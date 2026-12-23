@@ -195,7 +195,9 @@ The content slice authors one realm at a time, the Garrison first. The tables ar
 | spider brood | spiderling ×3 | 3–4 | 3 | 3 | ⅓ | Prefers (`ruins`) |
 | spider swarm | spiderling ×5 | 4–5 | 2 | 2 | ⅓ | Resides (`ruins`) |
 | giant spider | giant spider | 5 | 2 | 2 | ⅓ | Resides (`ruins`) |
-| restless graves | zombie walker ×3, buried | 3–5 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| restless graves | zombie walker ×3, buried | 3–5, 9–10 | 2, then 3 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| rising dead | zombie walker ×4, buried | 4 | 1 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| grave horde | zombie walker ×5, buried | 4 | 1 | 2 | ⅓ | Resides (`graves`, `crypt`) |
 | haunted graves | ghoul, zombie walker ×2, buried | 3–4 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
 
 - The spiderling and the giant spider get a spawn profile naming `ruins`, and rats one naming `stores`. Both tags come from the roster plan's first slice.

@@ -1,0 +1,61 @@
+using System.Linq;
+using Godot;
+
+/// <summary>
+/// Makes a water ambusher hunt along the bank: while its <see cref="AmbushComponent"/> waits submerged it swims to the
+/// spot nearest to where the hero is heading, its tell giving it away, and once a hero has left its reach it dives and
+/// follows again. It never leaves the water (<see cref="WaterPool"/>); without a pool, as in the combat arena, it only
+/// dives and rises in place.
+/// </summary>
+[GlobalClass]
+public partial class WaterLurkerComponent : Node
+{
+	[Export] public EnemyBase Actor { get; set; }
+	[Export(PropertyHint.Range, "0,12,0.1,suffix:m/s")] public float SwimSpeed { get; set; } = 5;
+	/// <summary>How near a living hero must be for it to follow them under water.</summary>
+	[Export(PropertyHint.Range, "1,30,0.5,suffix:m")] public float SenseRange { get; set; } = 12;
+	/// <summary>How far from where it first lurked it follows, so it does not hold a whole lake.</summary>
+	[Export(PropertyHint.Range, "0,40,0.5,suffix:m")] public float RoamRange { get; set; } = 14;
+	/// <summary>How far it keeps off the banks.</summary>
+	[Export(PropertyHint.Range, "0,2,0.05,suffix:m")] public float BankMargin { get; set; } = .7f;
+	/// <summary>Seconds the hero must stay out of its reach before it dives.</summary>
+	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float DiveDelay { get; set; } = .7f;
+	/// <summary>Seconds it stays down before it may strike again: the hero's opening to get past.</summary>
+	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float DiveSeconds { get; set; } = 1.5f;
+	/// <summary>How far ahead of a moving hero it swims.</summary>
+	[Export(PropertyHint.Range, "0,2,0.05,suffix:s")] public float LeadSeconds { get; set; } = .4f;
+
+	private WaterPool _pool;
+	private float _away;
+
+	/// <summary>Gives it the water it may swim in.</summary>
+	internal void SwimIn(WaterPool pool) => _pool = pool;
+
+	public override void _PhysicsProcess(double delta)
+	{
+		if (Actor?.AmbushComponent is not { } ambush || Actor.IsDead) return;
+		var hero = ambush.ClosestPlayer();
+		if (ambush.State == AmbushState.Waiting) Follow(hero, (float)delta);
+		else if (ambush.State == AmbushState.Hunting) DiveWhenAlone(ambush, hero, (float)delta);
+	}
+
+	private void Follow(Player hero, float delta)
+	{
+		if (hero == null || hero.Invisibility?.IsInvisible == true
+			|| hero.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) > SenseRange) return;
+		Vector3 heading = TargetLead.Predict(hero, LeadSeconds);
+		if (_pool != null)
+			Actor.GlobalPosition = _pool.Swim(Actor.GlobalPosition, _pool.Nearest(heading), SwimSpeed * delta);
+		Actor.MovementComponent.FaceDirection(heading - Actor.GlobalPosition);
+	}
+
+	private void DiveWhenAlone(AmbushComponent ambush, Player hero, float delta)
+	{
+		bool idle = Actor.EnemyBehaviorComponent.CurrentAction == EnemyAction.None && Actor.ActionGate?.IsBusy != true;
+		bool alone = hero == null || hero.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) > ambush.WakeRadius;
+		_away = idle && alone ? _away + delta : 0;
+		if (_away < DiveDelay) return;
+		_away = 0;
+		ambush.LieLow(DiveSeconds);
+	}
+}

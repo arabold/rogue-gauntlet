@@ -468,7 +468,7 @@ PACKS = [
     dict(name="sentry",        first=2, last=0, weight=1, members=["shooter"]),
     dict(name="escorted warband", first=4, last=5, weight=2, members=["standard", "standard", "caster"], escort=["fodder", "fodder"]),
     dict(name="warband",       first=6, last=0, weight=2, members=["standard", "standard", "caster"]),
-    dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),  # three in graves, about one and a half woken
+    dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),  # three in graves, at BURIED_SHARE
     dict(name="ghoul and zombie", first=3, last=4, weight=2, members=["standard", "brute"]),
     dict(name="guard post",    first=4, last=0, weight=2, members=["brute", "shooter"]),
     dict(name="vanguard",      first=4, last=0, weight=2, members=["brute", "standard", "shooter"]),
@@ -481,9 +481,10 @@ PACKS = [
     dict(name="lone caster",   first=21, last=0, weight=1, members=["caster"]),
 ]
 
-# The share of a pack's graves the hero comes close enough to wake (MonsterPack.BuriedScene): each buried monster costs
-# this share of its fight met alone. An assumption until a playtest counts them.
-GRAVES_WOKEN = 0.5
+# The share of its measured fight a pack's buried members cost (MonsterPack.BuriedScene). The measured hero stands among
+# them and takes every blow; a real one may pass their graves by, and walks away from slow zombies that rise together.
+# An assumption, to be corrected from playtests.
+BURIED_SHARE = 0.3
 
 # Gatekeeper escorts by realm (1 = the Garrison): archetypes that spawn around a realm's gatekeeper
 # (MonsterDefinition.Escort), authored for the realm's ordinary monsters, and fight beside it. Like the gatekeeper they

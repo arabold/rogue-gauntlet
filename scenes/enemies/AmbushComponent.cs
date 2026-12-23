@@ -52,15 +52,19 @@ public partial class AmbushComponent : Node
 	public bool IsAwake => State != AmbushState.Waiting;
 
 	[Signal] public delegate void WokeEventHandler();
+	/// <summary>It went back to lying in wait (<see cref="LieLow"/>).</summary>
+	[Signal] public delegate void LaidLowEventHandler();
 
 	/// <summary>Only guards placed together share the first sighting or hit, even across successive packs in one room.</summary>
 	internal void JoinFormation(List<AmbushComponent> guards)
 	{
 		_formation = guards;
+		_place = guards.Count;
 		guards.Add(this);
 	}
 
 	private List<AmbushComponent> _formation;
+	private int _place;
 
 	private uint _bodyLayer, _hurtBoxLayer;
 
@@ -166,7 +170,7 @@ public partial class AmbushComponent : Node
 		{
 			(Actor.CollisionLayer, Actor.HurtBoxComponent.CollisionLayer) = (_bodyLayer, _hurtBoxLayer);
 			Hunt(target);
-			Actor.EnemyBehaviorComponent.PlayEntrance();
+			Actor.EnemyBehaviorComponent.PlayEntrance(_place);
 			return;
 		}
 		if (TryOpen(target)) return;
@@ -209,7 +213,27 @@ public partial class AmbushComponent : Node
 		}
 	}
 
-	private Player ClosestPlayer()
+	/// <summary>
+	/// Goes back into hiding: sinks into its <see cref="DormantClip"/> through its wake clip in reverse, forgets its target
+	/// and waits to be woken again, by a close hero only after <paramref name="seconds"/>. For ambushers without a disguise.
+	/// </summary>
+	internal void LieLow(float seconds)
+	{
+		if (State != AmbushState.Hunting || Actor.IsDead || Disguise != null) return;
+		State = AmbushState.Waiting;
+		Actor.EnemyBehaviorComponent.SetTarget(null);
+		Actor.EnemyBehaviorComponent.SetBehavior(EnemyBehaviorState.Idle);
+		if (AnimationTree != null) AnimationTree.Active = false;
+		if (AnimationPlayer?.HasAnimation(WakeClip) == true) AnimationPlayer.PlayBackwards(WakeClip);
+		if (AnimationPlayer?.HasAnimation(DormantClip) == true) AnimationPlayer.Queue(DormantClip);
+		if (Tell != null) Tell.Visible = true;
+		_near = 0;
+		_scan = seconds;
+		SetPhysicsProcess(true);
+		EmitSignalLaidLow();
+	}
+
+	internal Player ClosestPlayer()
 	{
 		Player closest = null;
 		float best = float.PositiveInfinity;

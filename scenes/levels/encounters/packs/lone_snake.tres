@@ -22,4 +22,4 @@ script = ExtResource("pack")
 Id = "lone_snake"
 Members = PackedStringArray("res://scenes/enemies/snake/snake.tscn")
 Placements = [SubResource("placement_sewer"), SubResource("placement_mines")]
-ThreatLevel = 6.93
+ThreatLevel = 6.92

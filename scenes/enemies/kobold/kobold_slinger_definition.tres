@@ -23,4 +23,4 @@ MoveSpeed = 4.0
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
 Armor = 2.5
-ThreatLevel = 12.66
+ThreatLevel = 12.65

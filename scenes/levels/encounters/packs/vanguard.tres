@@ -17,4 +17,4 @@ Id = "vanguard"
 Members = PackedStringArray("res://scenes/enemies/orc/orc_captain.tscn", "res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_spearman.tscn")
 Placements = [SubResource("placement_prison")]
 Residence = 1
-ThreatLevel = 18.87
+ThreatLevel = 18.86

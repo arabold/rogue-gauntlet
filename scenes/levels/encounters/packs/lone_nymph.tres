@@ -15,4 +15,4 @@ script = ExtResource("pack")
 Id = "lone_nymph"
 Members = PackedStringArray("res://scenes/enemies/nymph/nymph.tscn")
 Placements = [SubResource("placement_prison")]
-ThreatLevel = 1.25
+ThreatLevel = 1.24

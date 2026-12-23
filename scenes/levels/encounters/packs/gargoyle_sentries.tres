@@ -22,4 +22,4 @@ Id = "gargoyle_sentries"
 Members = PackedStringArray("res://scenes/enemies/gargoyle/gargoyle.tscn", "res://scenes/enemies/gargoyle/gargoyle.tscn")
 Placements = [SubResource("placement_cathedral"), SubResource("placement_sanctum")]
 AmbushScene = "res://scenes/enemies/gargoyle/gargoyle_statue.tscn"
-ThreatLevel = 26.02
+ThreatLevel = 26.01

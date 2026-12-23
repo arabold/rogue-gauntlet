@@ -29,7 +29,7 @@ Duration = 0.95
 MinDamage = 53.5
 MaxDamage = 111.0
 Cooldown = 2.2
-MaximumRange = 2.7
+MaximumRange = 3.4
 UsesAttackSlot = false
 
 [sub_resource type="Resource" id="slam_attack"]
@@ -40,14 +40,16 @@ Knockback = 1.0
 Commit = 0.5
 HitStopDuration = 0.06
 FacingLockLead = 0.25
-WindUpTurnRate = 200.0
+LeadsTarget = true
+WindUpTurnRate = 360.0
 
 [sub_resource type="Resource" id="slam"]
 resource_name = "Slam"
 script = ExtResource("attack_action")
 Attack = SubResource("slam_attack")
 Style = &"tentacle.slam"
-Duration = 1.4
+Duration = 1.1
+MaximumRange = 3.6
 MinDamage = 80.5
 MaxDamage = 172.0
 Priority = 1
@@ -62,20 +64,21 @@ PoiseDamage = 15.0
 Knockback = 1.0
 Commit = 0.5
 HitStopDuration = 0.06
-FacingLockLead = 0.15
-WindUpTurnRate = 720.0
+FacingLockLead = 0.25
+LeadsTarget = true
+WindUpTurnRate = 1440.0
 
 [sub_resource type="Resource" id="erupt"]
 resource_name = "Erupt"
 script = ExtResource("attack_action")
 Attack = SubResource("erupt_attack")
 Style = &"tentacle.erupt"
-Duration = 1.083
+Duration = 0.85
 MinDamage = 66.0
 MaxDamage = 128.0
 Cooldown = 0.0
 OpensAmbush = true
-MaximumRange = 3.2
+MaximumRange = 3.6
 UsesAttackSlot = false
 
 [resource]

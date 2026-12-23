@@ -217,6 +217,12 @@ public partial class AttackDefinition : Resource
 	[ExportGroup("Tracking")]
 	[Export(PropertyHint.Range, "0,2,0.01")] public float FacingLockLead { get; set; }
 
+	/// <summary>
+	/// Melee only: aims where a moving target will be when contact starts (<see cref="TargetLead"/>), so running on is no
+	/// way out; stopping, turning or dodging is.
+	/// </summary>
+	[Export] public bool LeadsTarget { get; set; }
+
 	/// <summary>Maximum degrees per second an AI attacker turns toward its target before facing commits. Zero is unlimited.</summary>
 	[Export(PropertyHint.Range, "0,1440,1")] public float WindUpTurnRate { get; set; }
 

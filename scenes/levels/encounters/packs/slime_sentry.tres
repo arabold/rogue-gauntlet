@@ -15,4 +15,4 @@ script = ExtResource("pack")
 Id = "slime_sentry"
 Members = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn")
 Placements = [SubResource("placement_sewer")]
-ThreatLevel = 8.91
+ThreatLevel = 8.9

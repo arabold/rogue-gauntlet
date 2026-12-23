@@ -25,4 +25,4 @@ FireResistance = -0.5
 WaterResistance = 0.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-ThreatLevel = 7.24
+ThreatLevel = 7.23

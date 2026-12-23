@@ -1,5 +1,6 @@
 namespace RogueGauntlet.Tests;
 
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using GdUnit4;
@@ -7,8 +8,8 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// The sewer tentacle lies hidden in its pool, given away only by faint bubbles, until the hero comes to the bank; then
-/// it erupts straight into a slam like a trap, leaving a quick hero only a moment to dodge, and afterwards stays up
-/// and keeps striking from where it is rooted.
+/// it erupts straight into a slam like a trap, aimed where the hero is heading, and keeps striking while the hero stays in
+/// reach. Once the hero leaves it dives and follows along the bank, never leaving the water.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -47,6 +48,71 @@ public class SewerTentacleTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.HealthComponent.CurrentHealth < hurt, 5);
 		AssertBool(tentacle.AmbushComponent.IsDormant).IsFalse();
 		AssertFloat(tentacle.GlobalPosition.DistanceTo(root)).IsLess(0.05f);
+	}
+
+	/// <summary>It strikes where the hero is heading: running on along the bank is no way out, turning back is.</summary>
+	[TestCase(true)]
+	[TestCase(false)]
+	public async Task TentacleStrikesAheadOfARunningHero(bool runsOn)
+	{
+		var (runner, harness, tentacle) = await TestFactories.StageHarnessMonster(Tentacle, 7);
+		using var _ = runner;
+		var player = harness.Player;
+		Vector3 root = tentacle.GlobalPosition;
+		TestFactories.PlaceAt(player, root + new Vector3(-5, 0, 3.1f));
+		await TestFactories.AwaitPhysicsFrames(runner, 5);
+		float health = player.HealthComponent.CurrentHealth;
+		// Only its first strike counts: the later ones find the hero again wherever they went.
+		int awake = 0;
+		while (player.HealthComponent.CurrentHealth >= health && awake < 30 && player.GlobalPosition.X < root.X + 5)
+		{
+			if (runsOn || awake == 0) player.MovementComponent.SetInputDirection(Vector3.Right);
+			else player.MovementComponent.SetInputDirection(Vector3.Left);
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+			if (tentacle.AmbushComponent.IsAwake) awake++;
+		}
+		AssertBool(player.HealthComponent.CurrentHealth < health)
+			.OverrideFailureMessage($"at {player.GlobalPosition - root}, {awake} frames after it woke, at {player.Velocity.Length()} m/s").IsEqual(runsOn);
+	}
+
+	/// <summary>On a real sewer floor it follows the hero along the bank under water, strikes there, then dives again.</summary>
+	[TestCase]
+	public async Task TentacleFollowsTheHeroThroughItsPool()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var _ = runner;
+		for (ulong seed = 1; seed <= 40; seed++)
+		{
+			TestFactories.Regenerate(level, seed, 13);
+			var floor = level.Floor;
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			var tentacle = level.FindChildren("*", "", true, false).OfType<EnemyBase>().FirstOrDefault(enemy => enemy.SceneFilePath == Tentacle);
+			if (tentacle == null) continue;
+			bool InWater() => floor.Rooms.Any(room => room.WaterTiles.Contains(floor.Map.WorldToTile(tentacle.GlobalPosition)))
+				|| floor.Map.IsBasin(floor.Map.WorldToTile(tentacle.GlobalPosition).X, floor.Map.WorldToTile(tentacle.GlobalPosition).Y);
+			Vector3 home = tentacle.GlobalPosition;
+			// A bank spot it can only reach by swimming.
+			var bank = Enumerable.Range(0, 72).Select(i => home + Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Tau / 24) * (6 + i / 24 * 1.5f))
+				.Where(spot => floor.IsReachable(spot) && Enumerable.Range(0, 8).Any(a => floor.Rooms.Any(room =>
+					room.WaterTiles.Contains(floor.Map.WorldToTile(spot + Vector3.Forward.Rotated(Vector3.Up, a * Mathf.Tau / 8) * 1.5f)))))
+				.Cast<Vector3?>().FirstOrDefault();
+			if (bank is not { } goal) continue;
+			foreach (var other in level.FindChildren("*", "", true, false).OfType<EnemyBase>().Where(enemy => enemy != tentacle)) other.QueueFree();
+			var hero = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
+			hero.HurtBoxComponent.Invulnerable = true;
+			TestFactories.PlaceAt(hero, goal);
+			for (int frame = 0; frame < 300 && !tentacle.AmbushComponent.IsAwake; frame++)
+			{
+				await TestFactories.AwaitPhysicsFrames(runner, 1);
+				AssertBool(InWater()).OverrideFailureMessage($"seed {seed}: left the water at {tentacle.GlobalPosition}").IsTrue();
+			}
+			if (!tentacle.AmbushComponent.IsAwake) continue; // Another pool's bank, which its water does not reach.
+			AssertFloat(tentacle.GlobalPosition.HorizontalDistanceTo(home)).IsGreater(1.5f);
+			TestFactories.PlaceAt(hero, floor.Arrival.LandingPosition);
+			await TestFactories.AwaitPhysicsUntil(runner, () => tentacle.IsConcealed && tentacle.AmbushComponent.Tell.Visible, 5);
+			return;
+		}
+		AssertBool(false).OverrideFailureMessage("no sewer floor had a tentacle that could follow the hero").IsTrue();
 	}
 
 	/// <summary>Puts the hero <paramref name="distance"/> from the tentacle's root, on the side they stand.</summary>

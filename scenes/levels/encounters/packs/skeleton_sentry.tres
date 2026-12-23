@@ -16,4 +16,4 @@ Id = "skeleton_sentry"
 Members = PackedStringArray("res://scenes/enemies/skeleton/skeleton_crossbow.tscn")
 Placements = [SubResource("placement_garrison")]
 Residence = 1
-ThreatLevel = -0.65
+ThreatLevel = -0.66

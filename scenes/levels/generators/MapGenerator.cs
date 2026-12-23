@@ -824,19 +824,21 @@ public partial class MapGenerator : Node3D
 				break;
 			}
 		}
-		return new(sites);
+		// The pack rises together, so it lies around one grave.
+		return new(sites.OrderBy(site => site.Origin.HorizontalDistanceTo(sites[0].Origin)));
 	}
 
 	/// <summary>
 	/// Stands <paramref name="pack"/>'s first member at <paramref name="site"/>, already taken, and the rest around it in
-	/// its room; a member without space is dropped. Members the pack buries lie at <paramref name="graves"/>; past the last
-	/// free one they are dropped, or the first stands in for them all.
+	/// its room; a member without space is dropped. Members the pack buries lie at <paramref name="graves"/> and rise
+	/// together; past the last free grave they are dropped, and in a room without any the whole pack stands.
 	/// </summary>
 	private void PlacePackMembers(EncounterPack pack, string id, Transform3D site, List<Vector3> spawnPoints, Queue<Transform3D> graves = null)
 	{
 		var anchor = site.Origin;
 		var members = new List<Vector3> { anchor };
-		bool anchorTaken = false;
+		var risers = new List<AmbushComponent>();
+		bool anchorTaken = false, buried = false;
 		for (int m = 0; m < pack.Members.Length; m++)
 		{
 			bool buries = pack.Buries(pack.Members[m]);
@@ -844,11 +846,12 @@ public partial class MapGenerator : Node3D
 			{
 				var grave = graves.Dequeue();
 				spawnPoints.Add(grave.Origin);
-				AddEnemySpawnPoint(pack.BuriedScene, $"{id}:{m}", grave);
+				AddEnemySpawnPoint(pack.BuriedScene, $"{id}:{m}", grave).Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(risers);
+				buried = true;
 				continue;
 			}
-			// The pack is priced to meet these one at a time, so without a grave none joins a pack that already has a member.
-			if (buries && m > 0) continue;
+			// One standing among the graves would give the others away.
+			if (buries && buried) continue;
 			var point = anchor;
 			if (!anchorTaken) anchorTaken = true;
 			else
@@ -1002,6 +1005,11 @@ public partial class MapGenerator : Node3D
 	private void PlaceWaterPacks(IEnumerable<(EncounterPack Pack, int Index)> packs, List<List<Transform3D>> pools, List<Vector3> spawnPoints)
 	{
 		var open = pools.ToList();
+		var water = Floor.Rooms.SelectMany(room => room.WaterTiles).ToHashSet();
+		if (CurrentProfile?.Basin?.SpawnWaterMonsters == true)
+			for (int x = 0; x < Map.Width; x++)
+			for (int z = 0; z < Map.Height; z++)
+				if (Map.IsBasin(x, z)) water.Add(new(x, z));
 		foreach (var (pack, p) in packs)
 		{
 			Transform3D spot = default;
@@ -1018,7 +1026,12 @@ public partial class MapGenerator : Node3D
 				continue;
 			}
 			spawnPoints.Add(spot.Origin);
-			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
+			var home = spot.Origin;
+			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot).Spawned += node =>
+			{
+				if (node.GetNodeOrNull<WaterLurkerComponent>("WaterLurkerComponent") is { } lurker)
+					lurker.SwimIn(new WaterPool(Map, home, tile => water.Contains(tile), lurker.RoamRange, lurker.BankMargin));
+			};
 		}
 	}
 

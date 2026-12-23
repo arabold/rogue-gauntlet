@@ -13,10 +13,11 @@ public class GraveAmbushTest
 	private const string Buried = "res://scenes/enemies/undead/zombie_walker_buried.tscn";
 
 	/// <summary>
-	/// On generated graveyards every buried zombie lies still under open floor until the hero comes close.
+	/// On generated graveyards every buried zombie lies still under open floor; the hero coming close to one
+	/// brings its whole pack out at once.
 	/// </summary>
 	[TestCase]
-	public async Task BuriedZombiesRiseBesideTheirGravesWhenTheHeroComesClose()
+	public async Task BuriedZombiesRiseTogetherBesideTheirGraves()
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var cleanup = runner;
@@ -33,15 +34,17 @@ public class GraveAmbushTest
 
 			var hero = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
 			hero.HurtBoxComponent.Invulnerable = true;
-			foreach (var zombie in zombies)
+			foreach (var pack in zombies.GroupBy(PackOf))
 			{
-				string at = $"seed {seed}: {zombie.GetMeta("persistent_id")}";
-				AssertBool(zombie.IsConcealed).OverrideFailureMessage($"{at} woke on its own").IsTrue();
-				var spot = ((Node3D)zombie).ToGlobal(Vector3.Forward * 2f);
-				TestFactories.PlaceAt(hero, spot);
-				await TestFactories.AwaitPhysicsUntil(runner, () => !zombie.AmbushComponent.IsDormant, 12);
-				AssertBool(level.Floor.IsReachable(zombie.GlobalPosition)).OverrideFailureMessage($"{at} lies under something solid").IsTrue();
-				zombie.QueueFree();
+				string at = $"seed {seed}: {pack.Key}";
+				foreach (var zombie in pack)
+				{
+					AssertBool(zombie.IsConcealed).OverrideFailureMessage($"{at} woke on its own").IsTrue();
+					AssertBool(level.Floor.IsReachable(zombie.GlobalPosition)).OverrideFailureMessage($"{at} lies under something solid").IsTrue();
+				}
+				TestFactories.PlaceAt(hero, ((Node3D)pack.Last()).ToGlobal(Vector3.Forward * 2f));
+				await TestFactories.AwaitPhysicsUntil(runner, () => pack.All(zombie => zombie.AmbushComponent.IsAwake), 1);
+				foreach (var zombie in pack) zombie.QueueFree();
 			}
 		}
 		AssertInt(graveyards).IsEqual(2);
@@ -63,5 +66,11 @@ public class GraveAmbushTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => zombie.AmbushComponent.IsAwake, 1);
 		AssertBool(zombie.HurtBoxComponent.CollisionLayer != 0 && zombie.AmbushComponent.Model.Visible).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < health, 6);
+	}
+
+	private static string PackOf(EnemyBase zombie)
+	{
+		string id = zombie.GetMeta("persistent_id").AsString();
+		return id[..id.LastIndexOf(':')];
 	}
 }

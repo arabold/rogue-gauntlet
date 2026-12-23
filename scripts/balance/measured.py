@@ -65,7 +65,7 @@ def parties() -> dict[str, dict]:
     found: dict[str, dict] = {}
 
     def add(name: str, scenes: list[str], owner=None):
-        key = "+".join(Path(scene).stem for scene in scenes)
+        key = _key(scenes)
         entry = found.setdefault(key, dict(names=[], scenes=scenes, owners=[]))
         if name not in entry["names"]:
             entry["names"].append(name)
@@ -81,9 +81,10 @@ def parties() -> dict[str, dict]:
     catalog = R.load(C.ENCOUNTER_CATALOG)
     for ref in catalog.get(catalog.main, "Packs", []):
         pf, ps = catalog.follow(ref)
-        if not pf.get(ps, "BuriedScene"):
-            add(pf.get(ps, "Id"), C._party(pf.get(ps, "Members", [])), pf.path)
-        elif awake := _buried(pf, ps)[0]:
+        buried = pf.get(ps, "BuriedScene")
+        # `grave_prices` writes the worth of a pack with buried members.
+        add(pf.get(ps, "Id"), C._party(pf.get(ps, "Members", [])), None if buried else pf.path)
+        if buried and (awake := _awake(pf, ps)):
             add(f"{pf.get(ps, 'Id')}, above ground", awake)
     for realm in range(1, len(W.realms()) + 1):
         if scene := W.gatekeeper_scene(realm):
@@ -91,19 +92,21 @@ def parties() -> dict[str, dict]:
     return found
 
 
-def _buried(pack, section) -> tuple[list[str], list[str]]:
-    """A pack's members that stand in its room (escorts included), and those it buries: the ones its `BuriedScene` inherits."""
-    scene = pack.get(section, "BuriedScene")
-    variant = R.load(scene)
+def _key(scenes: list[str]) -> str:
+    return "+".join(Path(scene).stem for scene in scenes)
+
+
+def _awake(pack, section) -> list[str]:
+    """The members of a pack with a `BuriedScene` that stand in its room, escorts included: all but the ones it inherits."""
+    variant = R.load(pack.get(section, "BuriedScene"))
     base = variant.ext_path(re.search(r'ExtResource\("([^"]+)"\)', variant.root.attrs["instance"]).group(1))
-    members = pack.get(section, "Members", [])
-    return C._party([m for m in members if m != base]), [m for m in members if m == base]
+    return C._party([member for member in pack.get(section, "Members", []) if member != base])
 
 
 def grave_prices() -> dict[Path, dict]:
     """
-    What each pack with buried members is worth, by its file: those above ground as the party they are, and each buried
-    one as a fight of its own, since it wakes alone, times the share of graves a hero wakes (`params.GRAVES_WOKEN`).
+    What each pack with buried members is worth, by its file: those above ground in full, and what the buried ones add to
+    the whole pack's fight times `params.BURIED_SHARE`.
     """
     known, growth, found = prices(), M.cost_growth(), {}
     catalog = R.load(C.ENCOUNTER_CATALOG)
@@ -111,14 +114,13 @@ def grave_prices() -> dict[Path, dict]:
         pf, ps = catalog.follow(ref)
         if not pf.get(ps, "BuriedScene"):
             continue
-        awake, buried = _buried(pf, ps)
-        fights = [("+".join(Path(s).stem for s in awake), 1.0)] if awake else []
-        fights += [(Path(s).stem, P.GRAVES_WOKEN) for s in buried]
-        if any(key not in known for key, _ in fights):
+        whole, awake = C._party(pf.get(ps, "Members", [])), _awake(pf, ps)
+        if any(party and _key(party) not in known for party in (whole, awake)):
             continue
-        depth = balance_depth(awake + buried)
-        cost = sum(share * growth ** (known[key]["level"] - depth) for key, share in fights)
-        found[pf.path] = dict(size=len(awake + buried), depth=depth, cost=cost, level=depth + math.log(cost) / math.log(growth))
+        depth = balance_depth(whole)
+        full, above = (growth ** (known[_key(party)]["level"] - depth) if party else 0 for party in (whole, awake))
+        cost = above + P.BURIED_SHARE * (full - above)
+        found[pf.path] = dict(size=len(whole), depth=depth, cost=cost, level=depth + math.log(cost) / math.log(growth))
     return found
 
 

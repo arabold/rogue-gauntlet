@@ -1752,6 +1752,66 @@
     }
    ]
   },
+  "ghoul+zombie_walker+zombie_walker": {
+   "names": [
+    "haunted_graves"
+   ],
+   "fingerprint": "a40964db176a30a7",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 81.533,
+     "error": 0.014,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 1.14,
+       "dps": 81.533
+      }
+     },
+     "sources": {
+      "ghoul": 18.868,
+      "zombie_walker": 62.665
+     },
+     "closing": {
+      "dps": 81.533,
+      "error": 0.014,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 1.14,
+        "dps": 81.533
+       }
+      },
+      "sources": {
+       "ghoul": 18.868,
+       "zombie_walker": 62.665
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 2199.27,
+     "error": 0.014,
+     "seconds": 38.3,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 1209.02,
+     "error": 0.023,
+     "seconds": 19.5,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 683.93,
+     "error": 0.021,
+     "seconds": 9.8,
+     "finished": 1.0
+    }
+   ]
+  },
   "giant_bat": {
    "names": [
     "Giant Bat"
@@ -4438,25 +4498,32 @@
     "Sewer Tentacle",
     "lurking_tentacle"
    ],
-   "fingerprint": "def2a44baee85e43",
+   "fingerprint": "02a4d30efab21d04",
    "phases": [
     {
      "below": 1.0,
-     "dps": 0.0,
-     "error": 0.0,
-     "kinds": {},
-     "sources": {},
+     "dps": 3.947,
+     "error": 0.053,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 0.033,
+       "dps": 3.947
+      }
+     },
+     "sources": {
+      "sewer_tentacle": 3.947
+     },
      "closing": {
-      "dps": 62.1,
-      "error": 0.038,
+      "dps": 59.86,
+      "error": 0.012,
       "kinds": {
        "DirectMelee": {
-        "hits": 0.6,
-        "dps": 62.1
+        "hits": 0.567,
+        "dps": 59.86
        }
       },
       "sources": {
-       "sewer_tentacle": 62.1
+       "sewer_tentacle": 59.86
       }
      }
     }
@@ -4464,22 +4531,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 218.87,
-     "error": 0.113,
+     "taken": 493.19,
+     "error": 0.026,
      "seconds": 9.4,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 237.62,
-     "error": 0.071,
-     "seconds": 4.7,
+     "taken": 300.55,
+     "error": 0.043,
+     "seconds": 4.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 237.62,
-     "error": 0.144,
+     "taken": 212.04,
+     "error": 0.049,
      "seconds": 2.4,
      "finished": 1.0
     }
@@ -6142,6 +6209,180 @@
      "taken": 201.61,
      "error": 0.026,
      "seconds": 3.6,
+     "finished": 1.0
+    }
+   ]
+  },
+  "zombie_walker+zombie_walker+zombie_walker": {
+   "names": [
+    "restless_graves"
+   ],
+   "fingerprint": "acbae08fe9d3d808",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 91.243,
+     "error": 0.013,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 1.167,
+       "dps": 91.243
+      }
+     },
+     "sources": {
+      "zombie_walker": 91.243
+     },
+     "closing": {
+      "dps": 91.243,
+      "error": 0.013,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 1.167,
+        "dps": 91.243
+       }
+      },
+      "sources": {
+       "zombie_walker": 91.243
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 2929.79,
+     "error": 0.01,
+     "seconds": 42.2,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 1763.49,
+     "error": 0.017,
+     "seconds": 21.5,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 1015.67,
+     "error": 0.034,
+     "seconds": 10.5,
+     "finished": 1.0
+    }
+   ]
+  },
+  "zombie_walker+zombie_walker+zombie_walker+zombie_walker": {
+   "names": [
+    "rising_dead"
+   ],
+   "fingerprint": "140c4a4c70cd28de",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 83.684,
+     "error": 0.01,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 1.267,
+       "dps": 83.684
+      }
+     },
+     "sources": {
+      "zombie_walker": 83.684
+     },
+     "closing": {
+      "dps": 83.684,
+      "error": 0.01,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 1.267,
+        "dps": 83.684
+       }
+      },
+      "sources": {
+       "zombie_walker": 83.684
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 3971.35,
+     "error": 0.012,
+     "seconds": 57.1,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 2192.28,
+     "error": 0.011,
+     "seconds": 28.4,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 1290.45,
+     "error": 0.013,
+     "seconds": 14.0,
+     "finished": 1.0
+    }
+   ]
+  },
+  "zombie_walker+zombie_walker+zombie_walker+zombie_walker+zombie_walker": {
+   "names": [
+    "rising_dead"
+   ],
+   "fingerprint": "b9c9ed3741a42443",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 83.543,
+     "error": 0.011,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 1.267,
+       "dps": 83.543
+      }
+     },
+     "sources": {
+      "zombie_walker": 83.543
+     },
+     "closing": {
+      "dps": 83.543,
+      "error": 0.011,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 1.267,
+        "dps": 83.543
+       }
+      },
+      "sources": {
+       "zombie_walker": 83.543
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 5292.63,
+     "error": 0.01,
+     "seconds": 69.9,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 3064.02,
+     "error": 0.012,
+     "seconds": 35.7,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 1726.46,
+     "error": 0.013,
+     "seconds": 17.6,
      "finished": 1.0
     }
    ]

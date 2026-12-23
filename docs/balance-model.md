@@ -603,9 +603,10 @@ threat level is the depth where it would cost exactly one. `derive --only threat
 (which pay XP by them) and the packs (which cost floors by them). Prices count every blow as landed, on purpose, and a
 healer met alone is worth next to nothing: its worth shows in its packs' prices, not in its XP.
 
-A pack with buried members (`MonsterPack.BuriedScene`) has no fight of its own, since each wakes alone and a hero passes
-many by. It costs its members above ground as the party they are, plus each buried one's lone fight times
-`params.GRAVES_WOKEN` (0.5), the assumed share of graves a hero wakes; correct it from playtests.
+A pack with buried members (`MonsterPack.BuriedScene`) is measured as the party it is, since they rise together. It costs
+its members above ground in full, and what the buried ones add to the fight times `params.BURIED_SHARE` (0.3): the
+measured hero takes every blow, while a real one may pass the graves by or walk away from slow zombies. That share is an
+assumption; correct it from playtests.
 
 After changing a monster or a pack, run `measure`, then `derive --only threat`. Threat levels move floors, so bump
 `SaveGame.CurrentVersion` with them.
