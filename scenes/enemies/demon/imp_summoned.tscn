@@ -2,6 +2,21 @@
 
 [ext_resource type="Resource" path="res://scenes/enemies/demon/imp_summoned_definition.tres" id="definition"]
 [ext_resource type="PackedScene" uid="uid://jptog0u7honp" path="res://scenes/enemies/demon/imp.tscn" id="imp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spawn/ground_spawn.tscn" id="entrance"]
+
+[sub_resource type="StandardMaterial3D" id="Ember"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_color = Color(3, 1.1, 0.32, 1)
+
+[sub_resource type="QuadMesh" id="Spark"]
+material = SubResource("Ember")
+size = Vector2(0.035, 0.055)
+
+[sub_resource type="Curve" id="Shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [node name="SummonedImp" instance=ExtResource("imp")]
 Definition = ExtResource("definition")
@@ -10,3 +25,29 @@ Definition = ExtResource("definition")
 RewardsEnabled = false
 Delay = 1.5
 FadeDuration = 0.5
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
+[node name="Entrance" parent="." node_paths=PackedStringArray("Model", "Sparks") instance=ExtResource("entrance")]
+Model = NodePath("../Pivot/Model")
+Sparks = NodePath("Sparks")
+Depth = 1.65
+Duration = 1.06
+
+[node name="Sparks" type="CPUParticles3D" parent="Entrance"]
+mesh = SubResource("Spark")
+cast_shadow = 0
+emitting = false
+amount = 36
+lifetime = 0.72
+one_shot = true
+explosiveness = 0.44
+direction = Vector3(0, 1, 0)
+spread = 54.0
+gravity = Vector3(0, -8, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.5
+scale_amount_min = 0.4
+scale_amount_max = 1.1
+scale_amount_curve = SubResource("Shrink")

@@ -13,6 +13,66 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class AttackAnimationTest
 {
+	[TestCase]
+	public async Task LeapDustRequiresLandingAndStaysAtContactAfterTheHeroMoves()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var hero = harness.Player;
+		var attacks = hero.AttackController;
+		var tree = hero.GetTree();
+		var world = tree.CurrentScene ?? tree.Root;
+		GroundDustRing Dust() => world.GetChildren().OfType<GroundDustRing>().SingleOrDefault();
+
+		AssertBool(attacks.TryPrepareWeaponAttack(null, out var leap, isSpecial: true)).IsTrue();
+		AssertBool(attacks.StartPreparedWeaponAttack(leap, isSpecial: true)).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		attacks.CancelAttack();
+		await TestFactories.AwaitPhysicsSeconds(runner, .65f);
+		AssertBool(Dust() == null).IsTrue();
+
+		AssertBool(attacks.StartPreparedWeaponAttack(leap, isSpecial: true)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Dust() != null, 1);
+		var landing = Dust().GlobalPosition;
+		TestFactories.PlaceAt(hero, hero.GlobalPosition + Vector3.Right * 3);
+		await TestFactories.AwaitPhysicsFrames(runner, 4);
+		AssertBool(Dust().GlobalPosition.IsEqualApprox(landing)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Dust() == null, 1);
+	}
+
+	/// <summary>Sample the rendered pose before Godot restores the animation's unmodified bones.</summary>
+	[TestCase]
+	public async Task WeakenedHumanoidsSlumpAndRecoverWhenTheLastSourceEnds()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		harness.Monsters.AIEnabled = false;
+		var warrior = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 5);
+		var hero = harness.Player;
+		var weakened = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/weakened.tres");
+		var rigs = new[] { CharacterModel.FindSkeleton(hero), CharacterModel.FindSkeleton(warrior.Pivot) };
+		var statuses = new[] { hero.BuffController, warrior.BuffController };
+		float[] lean = new float[rigs.Length];
+		for (int i = 0; i < rigs.Length; i++)
+		{
+			int index = i;
+			var rig = rigs[i];
+			int head = rig.FindBone("head"), hips = rig.FindBone("hips");
+			rig.SkeletonUpdated += () => lean[index] = (rig.GetBoneGlobalPose(head).Origin - rig.GetBoneGlobalPose(hips).Origin).Normalized().Z;
+		}
+		await TestFactories.AwaitPhysicsFrames(runner, 4);
+		var upright = lean.ToArray();
+		foreach (var controller in statuses)
+		{
+			controller.HoldLook(weakened, this, true);
+			controller.HoldLook(weakened, hero, true);
+			controller.HoldLook(weakened, this, false);
+		}
+		await TestFactories.AwaitPhysicsUntil(runner, () => lean.Zip(upright).All(p => p.First > p.Second + .22f), 1);
+		foreach (var controller in statuses) controller.HoldLook(weakened, hero, false);
+		await TestFactories.AwaitPhysicsUntil(runner, () => lean.Zip(upright).All(p => Mathf.Abs(p.First - p.Second) < .09f), 1);
+	}
+
 	private readonly AttackAnimationProfile _profile = TestFactories.Load<AttackAnimationProfile>("res://scenes/attacks/animation_profiles/kaykit_player.tres");
 
 	/// <summary>

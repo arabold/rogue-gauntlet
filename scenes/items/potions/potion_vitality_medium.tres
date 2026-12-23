@@ -11,6 +11,7 @@ Points = 2.0
 
 [resource]
 script = ExtResource("item")
+UseCue = &"attribute_gain"
 Badge = ExtResource("badge")
 TypeId = "potion.vitality"
 TrueName = "Medium Potion of Vitality"

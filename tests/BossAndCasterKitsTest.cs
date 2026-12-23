@@ -8,7 +8,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Boss and caster kit integration tests: Skeleton Mage kit, Forsaken Warden Falling Rock ring, Minotaur Bellow &amp;
-/// resistances, Gelatinous Cube two-stage Divide, Stone Golem Seismic Slam &amp; distance-gated Stone Skin, Vampire Overlord
+/// resistances, Gelatinous Cube two-stage Divide, Stone Golem Seismic Slam, Vampire Overlord
 /// Life Drain/bats, and Horned Demon Hellfire Rain unblockable rings + per-strike Burning Ground.
 /// </summary>
 [TestSuite]
@@ -25,12 +25,12 @@ public partial class BossAndCasterKitsTest
 	private const string DemonScene = "res://scenes/enemies/demon/demon.tscn";
 
 	[TestCase]
-	public async Task SkeletonMageFiresBoneBoltRaisesMinionsAndEnfeeblesWithWeakened()
+	public async Task SkeletonMageFiresDeathCoilRaisesMinionsAndEnfeeblesWithWeakened()
 	{
 		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 7.0f, ai: false);
 		using var scope = runner;
 		var actions = mage.Definition.Behavior.Combat.Actions;
-		var bolt = actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Bone Bolt");
+		var bolt = actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Death Coil");
 		float heroHp = harness.Player.HealthComponent.CurrentHealth;
 		AssertBool(mage.AttackController.TryPrepareAttack(bolt.Attack, bolt.Style, bolt.Duration, out var prepared)
 			&& mage.AttackController.StartAttack(prepared, new AttackStats(3, 3, 0), 4)).IsTrue();
@@ -38,23 +38,30 @@ public partial class BossAndCasterKitsTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => !mage.AttackController.IsAttacking, 2);
 
 		var raise = actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Raise Minion");
+		AssertBool(mage.SpellCaster.TryResolve(raise.Spell, raise, 1, out var summon)).IsTrue();
+		AssertInt((int)summon.Warning(1).Shape).IsEqual((int)AttackWarningShape.None);
 		var ctx = TestFactories.EnemyContextFor(mage, harness.Player);
 		AssertInt((int)raise.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedSkeletonScene), 3);
 		var risen = harness.Arena.GetChildren().OfType<EnemyBase>().First(e => e.SceneFilePath == SummonedSkeletonScene);
 		AssertBool(risen.DeathComponent.RewardsEnabled).IsFalse();
+		var origin = risen.GlobalPosition;
+		AssertFloat((-risen.GlobalBasis.Z).Dot((harness.Player.GlobalPosition - origin).Horizontal().Normalized())).IsGreater(.99f);
+		AssertBool(risen.EnemyBehaviorComponent.TryAttack()).IsFalse();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => !mage.AttackController.IsAttacking, 2);
 		var enfeeble = actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Enfeeble");
 		AssertInt((int)enfeeble.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		var weakened = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/weakened.tres");
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.BuffController.HasCondition(weakened), 2);
+		AssertFloat(risen.GlobalPosition.HorizontalDistanceTo(origin)).IsLess(.1f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => risen.EnemyBehaviorComponent.CurrentAction != EnemyAction.Spawning, 5);
 		AssertBool(harness.Player.BuffController.HasCondition(weakened)).IsTrue();
 	}
 
 	[TestCase]
-	public async Task ForsakenWardenFallingRockSpawnsGuardableRingAndHitsFromSixteenMetres()
+	public async Task FallingRockLocksEachWarningAndRetargetsOnlyAfterLanding()
 	{
 		var (runner, harness, warden) = await TestFactories.StageHarnessMonster(TestFactories.WardenScene, 12.0f, ai: false);
 		using var scope = runner;
@@ -69,40 +76,64 @@ public partial class BossAndCasterKitsTest
 		var ctx = TestFactories.EnemyContextFor(warden, harness.Player);
 		AssertInt((int)action.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () =>
-			targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
-		var marker = targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().First(m => m.Visible);
-		AssertInt((int)marker.ThreatTier).IsEqual((int)AttackThreatTier.Normal);
-		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < startHp, 3);
-		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsLess(startHp);
+		StrikeLandingMarker Warning() => targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren())
+			.OfType<StrikeLandingMarker>().SingleOrDefault(m => m.Visible);
+		Vector3 origin = harness.Player.GlobalPosition;
+		Vector3 caster = warden.GlobalPosition;
+		int slams = 0;
+		void CountSlam(in CameraImpulseRequest request)
+		{
+			if (request.Position.HorizontalDistanceTo(caster) < 5) slams++;
+		}
+		harness.SubscribeUntilExit(SignalBus.Instance, _ => SignalBus.CameraImpulseRequested += CountSlam,
+			_ => SignalBus.CameraImpulseRequested -= CountSlam);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 2);
+		AssertInt(slams).IsEqual(1);
+		AssertInt((int)Warning().ThreatTier).IsEqual((int)AttackThreatTier.Unblockable);
+		TestFactories.PlaceAt(harness.Player, origin + Vector3.Right * 4);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertFloat(Warning().GlobalPosition.HorizontalDistanceTo(origin)).IsLess(.1f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() == null, 1.2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 1);
+		AssertFloat(Warning().GlobalPosition.HorizontalDistanceTo(harness.Player.GlobalPosition)).IsLess(.1f);
+		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(startHp);
+		TestFactories.PlaceAt(harness.Player, origin);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() == null, 1.2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 1);
+		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(startHp);
+		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < startHp, 2);
+		AssertBool(Warning() == null).IsTrue();
+		AssertInt(slams).IsEqual(1);
 	}
 
 	[TestCase]
-	public async Task StoneGolemSeismicSlamHitsAroundAndStoneSkinGatesOnFourPointEightMetres()
+	public async Task StoneGolemSeismicSlamHitsTheHero()
 	{
 		var (runner, harness, golem) = await TestFactories.StageHarnessMonster(GolemScene, 3.0f, ai: false);
 		using var scope = runner;
 		harness.Player.Stats.BaseMaxHealth = 500;
 		harness.Player.HealthComponent.SetHealth(500, harness.Player.Stats.MaxHealth);
 		var actions = golem.Definition.Behavior.Combat.Actions;
-		var skinAction = actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Stone Skin");
-		var ctx = TestFactories.EnemyContextFor(golem, harness.Player);
-		AssertBool(skinAction.Conditions.All(c => c.IsMet(ctx, golem))).IsFalse();
-
 		var slam = actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Seismic Slam");
 		float hpBefore = harness.Player.HealthComponent.CurrentHealth;
 		AssertBool(golem.AttackController.TryPrepareAttack(slam.Attack, slam.Style, slam.Duration, out var prepared)
 			&& golem.AttackController.StartAttack(prepared, new AttackStats(15, 15, 0), 4)).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < hpBefore, 3);
+		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsLess(hpBefore);
+		AssertBool(harness.Player.BuffController.HasState(ActorState.Stunned)).IsTrue();
+		float distance = harness.Player.GlobalPosition.DistanceTo(golem.GlobalPosition);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => !golem.AttackController.IsAttacking, 2);
-		TestFactories.PlaceAt(golem, harness.Player.Position + Vector3.Forward * 6.0f);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(skinAction.Conditions.All(c => c.IsMet(ctx, golem))).IsTrue();
-		AssertInt((int)skinAction.TryStart(ctx, golem, out _)).IsEqual((int)ActorActionRequestResult.Success);
-		var stoneSkin = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/stone_skin.tres");
-		await TestFactories.AwaitPhysicsUntil(runner, () => golem.BuffController.HasCondition(stoneSkin), 2);
-		AssertBool(golem.BuffController.HasCondition(stoneSkin)).IsTrue();
+		// The ground breaks where its fists land, well ahead of its feet, and clears away again.
+		Node3D[] Broken() => harness.GetTree().Root.FindChildren("*", "Node3D", true, false).OfType<Node3D>()
+			.Where(n => n is IAreaSpellVisual && !n.IsQueuedForDeletion()).ToArray();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Broken().Length > 0, 1);
+		Vector3 crater = Broken().Single().GlobalPosition - golem.GlobalPosition;
+		AssertFloat(crater.Dot(-golem.GlobalBasis.Z)).IsGreater(1.5f);
+		// It throws the hero back and lets go of them before the golem has recovered.
+		await TestFactories.AwaitPhysicsUntil(runner, () => !harness.Player.BuffController.HasState(ActorState.Stunned), 1);
+		AssertBool(golem.AttackController.IsAttacking).IsTrue();
+		AssertFloat(harness.Player.GlobalPosition.DistanceTo(golem.GlobalPosition)).IsGreater(distance + 1.5f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Broken().Length == 0, 4);
 	}
 
 	[TestCase]
@@ -128,6 +159,14 @@ public partial class BossAndCasterKitsTest
 		AssertInt((int)callBats.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedBatScene), 3);
+		var bats = harness.Arena.GetChildren().OfType<EnemyBase>().Where(e => e.SceneFilePath == SummonedBatScene).ToArray();
+		foreach (var bat in bats)
+		{
+			var toHero = (harness.Player.GlobalPosition - bat.GlobalPosition).Horizontal().Normalized();
+			AssertFloat((-bat.GlobalBasis.Z).Dot(toHero)).IsGreater(.99f);
+			AssertBool(bat.EnemyBehaviorComponent.TryAttack()).IsFalse();
+		}
+		await TestFactories.AwaitPhysicsUntil(runner, () => bats.All(b => b.EnemyBehaviorComponent.CurrentAction != EnemyAction.Spawning), 2);
 	}
 
 	[TestCase]
@@ -183,7 +222,7 @@ public partial class BossAndCasterKitsTest
 	{
 		var (runner, harness, cube) = await TestFactories.StageHarnessMonster(CubeScene, 5.0f, ai: false);
 		using var scope = runner;
-		int BlobCount() => harness.Arena.GetChildren().OfType<EnemyBase>().Count(e => e.SceneFilePath == SummonedBlobScene);
+		EnemyBase[] Blobs() => harness.Arena.GetChildren().OfType<EnemyBase>().Where(e => e.SceneFilePath == SummonedBlobScene).ToArray();
 		var divideFirst = cube.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Divide");
 		var divideSecond = cube.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Divide (Second Split)");
 
@@ -193,7 +232,12 @@ public partial class BossAndCasterKitsTest
 		AssertInt(cube.HealthPhases.CurrentPhase).IsEqual(1);
 		var cubeCtx = TestFactories.EnemyContextFor(cube, harness.Player);
 		AssertInt((int)divideFirst.TryStart(cubeCtx, cube, out _)).IsEqual((int)ActorActionRequestResult.Success);
-		await TestFactories.AwaitPhysicsUntil(runner, () => BlobCount() == 2, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Blobs().Length == 2, 3);
+		foreach (var blob in Blobs())
+		{
+			AssertFloat(blob.GlobalBasis.Z.Dot(cube.GlobalBasis.Z)).IsGreater(.99f);
+			AssertBool(blob.EnemyBehaviorComponent.TryAttack()).IsFalse();
+		}
 		await TestFactories.AwaitPhysicsUntil(runner, () => !cube.AttackController.IsAttacking, 2);
 
 		// Dropping past 2/3 health lost (<= 33%) reaches phase 2 and splits two more Acid Blobs (4 alive total).
@@ -201,7 +245,8 @@ public partial class BossAndCasterKitsTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		AssertInt(cube.HealthPhases.CurrentPhase).IsEqual(2);
 		AssertInt((int)divideSecond.TryStart(cubeCtx, cube, out _)).IsEqual((int)ActorActionRequestResult.Success);
-		await TestFactories.AwaitPhysicsUntil(runner, () => BlobCount() == 4, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Blobs().Length == 4, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Blobs().All(b => b.EnemyBehaviorComponent.CurrentAction != EnemyAction.Spawning), 2);
 		AssertInt(divideFirst.MaxUses).IsEqual(1);
 		AssertInt(divideSecond.MaxUses).IsEqual(1);
 

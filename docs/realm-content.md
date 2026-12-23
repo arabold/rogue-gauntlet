@@ -23,7 +23,7 @@ Monster rows restate the current encounter windows (what each floor adds), so th
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | lone rats, rat packs, skeleton pairs and warriors | + rat hordes, patrols, crossbow sentries, lone spiderlings, bone nests | + spiderling broods, zombies and ghouls in graveyards and crypts | + warbands, spiderling swarms in ruins | + giant spiders in ruins, the Warden |
+| *Monsters* | lone rats, rat packs, skeleton pairs and warriors | + rat hordes, patrols, crossbow sentries, lone spiderlings, bone nests | + spiderling broods, zombies and ghouls in graveyards and crypts | + warbands, spiderling swarms in ruins | + giant spiders in ruins, alone or with a brood, the Warden |
 | *Headline* | room | room | room | room | the Warden |
 | *Plans* | cluster, hallway | cluster, hallway | cluster, hallway | cluster, hallway | boss |
 | *Motifs* | | | `undead` on 1–2 of 3–4, and always on 5; `decay` on 1–2 of 3–5 | | |

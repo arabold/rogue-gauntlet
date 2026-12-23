@@ -4,9 +4,12 @@
 [ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_lightning_orb_combat.tres" id="definition"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/cultist/cultist_lightning_orb.tscn" id="visual"]
 
+[ext_resource type="Resource" path="res://scenes/magic/air/lightning_residue.tres" id="residue"]
+
 [node name="CultistLightningOrbSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
 Definition = ExtResource("definition")
 VisualScene = ExtResource("visual")
+HitBurst = ExtResource("residue")
 VisualRoot = NodePath("Visuals")
 
 [node name="Visuals" type="Node3D" parent="."]

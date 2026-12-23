@@ -1,5 +1,6 @@
 namespace RogueGauntlet.Tests;
 
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using GdUnit4;
@@ -15,7 +16,7 @@ public partial class CultistTest
 	private const string BulwarkScene = "res://scenes/enemies/cultist/cultist_bulwark.tscn";
 	private const string ArcanistScene = "res://scenes/enemies/cultist/cultist_arcanist.tscn";
 	private const string ZealotScene = "res://scenes/enemies/cultist/cultist_zealot.tscn";
-	private const string IronSkin = "res://scenes/buffs/conditions/iron_skin.tres";
+	private const string ArcaneWard = "res://scenes/buffs/conditions/arcane_ward.tres";
 
 	[TestCase]
 	public async Task BulwarkRaisesGuardToBlockIncomingHitAndStrikesBack()
@@ -64,15 +65,17 @@ public partial class CultistTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 4);
 		AssertInt(hits.Count).IsGreater(0);
 
-		// Wait until the Arcanist finishes casting, then test its Iron Ward support cast on a Zealot ally.
+		AssertBool(harness.Player.WorldEffects.InstancesRoot.GetChildren().OfType<LightningResidue>().Any(effect => effect.Visible)).IsTrue();
+
+		// Wait until the Arcanist finishes casting, then test its Arcane Ward support cast on a Zealot ally.
 		await TestFactories.AwaitPhysicsUntil(runner, () => !arcanist.AttackController.IsAttacking, 3);
 		harness.Player.HurtBoxComponent.Invulnerable = true;
 		var zealot = (EnemyBase)harness.Monsters.Spawn(TestFactories.Load<PackedScene>(ZealotScene), 3.0f);
-		var ironSkin = TestFactories.Load<StatusCondition>(IronSkin);
+		var ward = TestFactories.Load<StatusCondition>(ArcaneWard);
 		float baseArmor = zealot.HurtBoxComponent.Armor;
 		harness.ExecuteCommand("automation", value: 1);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => zealot.BuffController.HasCondition(ironSkin), 8);
+		await TestFactories.AwaitPhysicsUntil(runner, () => zealot.BuffController.HasCondition(ward), 8);
 		AssertFloat(zealot.HurtBoxComponent.Armor).IsGreater(baseArmor);
 	}
 

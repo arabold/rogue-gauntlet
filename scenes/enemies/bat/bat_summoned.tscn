@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/bat/giant_bat.tscn" id="bat"]
 [ext_resource type="Resource" path="res://scenes/enemies/bat/bat_summoned_definition.tres" id="definition"]
+[ext_resource type="Script" uid="uid://crrb751qi161r" path="res://scenes/enemies/spawn/DescentSpawnComponent.cs" id="entrance"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/spawn_fade.tres" id="fade"]
 
 [node name="SummonedBat" instance=ExtResource("bat")]
 Definition = ExtResource("definition")
@@ -10,3 +12,13 @@ Definition = ExtResource("definition")
 RewardsEnabled = false
 Delay = 1.5
 FadeDuration = 0.5
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Model", "Surface")]
+script = ExtResource("entrance")
+Model = NodePath("../Pivot/Model")
+Surface = NodePath("../SurfaceAppearanceController")
+Fade = ExtResource("fade")
+Duration = 1.03

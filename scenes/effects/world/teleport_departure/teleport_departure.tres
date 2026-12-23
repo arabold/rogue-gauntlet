@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/teleport_departure/teleport_departure.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/effects/world/teleport_wake/teleport_wake.tres" id="wake"]
 
 [resource]
 resource_name = "Teleport Departure"
@@ -9,3 +10,4 @@ script = ExtResource("script")
 Id = &"teleport_departure"
 Scene = ExtResource("scene")
 Retrigger = 1
+Wake = ExtResource("wake")

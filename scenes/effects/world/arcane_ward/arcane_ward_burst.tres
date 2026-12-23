@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WorldEffectDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/world/arcane_ward/arcane_ward_burst.tscn" id="scene"]
+[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+
+[resource]
+resource_name = "Arcane Ward Burst"
+script = ExtResource("script")
+Id = &"arcane_ward_burst"
+Scene = ExtResource("scene")

@@ -1,9 +1,7 @@
 using Godot;
 
 /// <summary>
-/// Shared palette-driven world burst backed by clean sigil/streak shaders and tinted motes. Layers whose material
-/// authors a <c>tint</c> take <see cref="Tint"/> and <see cref="Brightness"/>; others, such as Blessed's starburst,
-/// keep their own colours.
+/// Applies a shared palette to restoration ribbons, light, and motes. Each shader layer retains its authored opacity.
 /// </summary>
 [GlobalClass]
 public partial class TintedWorldEffect : WorldEffectInstance

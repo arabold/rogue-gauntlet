@@ -31,6 +31,6 @@ void fragment() {
 	float fade = 1.0 - smoothstep(0.35, 0.95, progress);
 	float energy = clamp(band + fissures * 0.7, 0.0, 1.0);
 	vec3 color = mix(vec3(0.24, 0.16, 0.1), vec3(0.36, 0.27, 0.17), energy);
-	ALBEDO = color * (1.5 + energy * 1.8);
-	ALPHA = clamp((band * (0.35 + turbulence * 0.35) + fissures * 0.3) * fade, 0.0, 0.8);
+	ALBEDO = color * (0.85 + energy * 0.9);
+	ALPHA = clamp((band * (0.25 + turbulence * 0.25) + fissures * 0.3) * fade, 0.0, 0.8);
 }

@@ -51,15 +51,19 @@ public class ScrollRuneStudyTest
 		var glyphs = ring.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => m.Mesh == study.MatchedGlyph).ToArray();
 		AssertInt(glyphs.Length).IsEqual(10);
 		float radius = new Vector2(glyphs[0].Position.X, glyphs[0].Position.Z).Length();
+		float height = glyphs[0].GlobalPosition.Y;
 		float angle = glyphs[0].GetParent<Node3D>().Rotation.Y;
 		AssertBool(study.RingLight.LightColor.IsEqualApprox(study.Appearance.GlyphColor)).IsTrue();
 		AssertBool(study.RingLight.ShadowEnabled).IsFalse();
 		AssertFloat(study.RingLight.LightEnergy).IsGreater(0);
-		study.SetTime(.6f);
+		study.SetTime(1f);
+		AssertFloat(glyphs[0].GlobalPosition.Y).IsGreater(height);
+		AssertFloat(((ShaderMaterial)glyphs[0].MaterialOverride).GetShaderParameter("dissolution").AsSingle()).IsEqual(0);
+		study.SetTime(1.48f);
 		AssertFloat(new Vector2(glyphs[0].Position.X, glyphs[0].Position.Z).Length()).IsGreater(radius);
-		AssertFloat(glyphs[0].GetParent<Node3D>().Rotation.Y).IsGreater(angle);
+		AssertBool(Mathf.IsEqualApprox(glyphs[0].GetParent<Node3D>().Rotation.Y, angle)).IsFalse();
 		AssertFloat(((ShaderMaterial)glyphs[0].MaterialOverride).GetShaderParameter("dissolution").AsSingle()).IsGreater(.5f);
-		study.SetTime(.8f);
+		study.SetTime(study.RuneRing.Duration);
 		AssertFloat(study.RingLight.LightEnergy).IsEqual(0);
 		AssertFloat(((ShaderMaterial)glyphs[0].MaterialOverride).GetShaderParameter("envelope").AsSingle()).IsEqual(0);
 	}

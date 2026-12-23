@@ -46,7 +46,7 @@ public partial class ScrollRuneStudy : Node3D, ILitWorld
 		Controls.AddChild(new Label { Text = "Assigned scroll appearance" }); Controls.MoveChild(PaperPreview, Controls.GetChildCount() - 1);
 		Button(Controls, "Replay", Replay);
 		_speedChoice = Playback(Controls, SetSpeed);
-		_playhead = new HSlider { MinValue = 0, MaxValue = .9, Step = .01, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		_playhead = new HSlider { MinValue = 0, Step = .01, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		_playhead.ValueChanged += v => SetTime((float)v); Row(Controls, "Still frame", _playhead);
 		DarkLighting(Controls, Lighting);
 		CameraControls(Controls, Camera as EffectPreviewCamera);
@@ -66,7 +66,7 @@ public partial class ScrollRuneStudy : Node3D, ILitWorld
 	}
 	public void Replay() { _clock = 0; foreach (var animation in _animations) animation.Seek(0, true); ApplyFrame(); }
 	public void SetSpeed(float speed) { _speed = Mathf.Clamp(speed, 0, 1); foreach (var animation in _animations) animation.SpeedScale = _speed; }
-	public void SetTime(float time) { SetSpeed(0); _speedChoice.Selected = 0; _clock = Mathf.Clamp(time, 0, .9f); ApplyFrame(); }
+	public void SetTime(float time) { SetSpeed(0); _speedChoice.Selected = 0; _clock = Mathf.Clamp(time, 0, RuneRing.Duration); ApplyFrame(); }
 	public void Rebuild()
 	{
 		RuneRing = null; _animations.Clear(); EffectPreviewStage.ClearChildren(Stage); EffectPreviewStage.ClearChildren(PaperRoot);
@@ -79,9 +79,10 @@ public partial class ScrollRuneStudy : Node3D, ILitWorld
 		EffectPreviewStage.PlayAnimations(_animations, 0, _speed);
 		var host = EffectHostScene.Instantiate<WorldEffectHost>(); host.PlaybackSpeed = 0; column.AddChild(host);
 		host.PlayBurstConfigured(ReadingEffect, 42, instance => { if (instance is not RuneRingEffect ring) return false; RuneRing = ring; return ring.Configure(Appearance); });
+		_playhead.MaxValue = RuneRing.Duration;
 		LastResult = Appearance.Descriptor; _status.Text = LastResult; _clock = _speed == 0 ? .275f : 0; ApplyFrame();
 	}
-	private void ApplyFrame() { RuneRing?.Seek(_clock); _playhead?.SetValueNoSignal(Mathf.Clamp(_clock, 0, .9f)); }
+	private void ApplyFrame() { RuneRing?.Seek(_clock); _playhead?.SetValueNoSignal(_clock); }
 	public override void _Process(double delta)
 	{
 		if (_speed <= 0 || RuneRing == null || _clock >= RuneRing.Duration) return;

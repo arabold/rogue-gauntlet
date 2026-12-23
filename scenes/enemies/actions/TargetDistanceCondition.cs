@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// Holds while the actor's current target stands within a horizontal distance band, letting self-targeted defensive
-/// casts (such as Stone Golem's Stone Skin) trigger only when the hero fights from outside melee reach.
+/// casts trigger only when the hero fights from outside melee reach.
 /// </summary>
 [Tool]
 [GlobalClass]

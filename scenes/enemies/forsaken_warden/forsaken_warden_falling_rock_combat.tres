@@ -7,10 +7,11 @@
 
 [sub_resource type="Resource" id="delivery"]
 script = ExtResource("delivery_script")
-WavesByLevel = PackedInt32Array(1)
+WavesByLevel = PackedInt32Array(3)
+RetargetOnImpact = true
+DefenseTraits = 1
 LeadTime = 0.9
 LandingMarkerScene = ExtResource("marker")
-GroundAtCastOrigin = true
 
 [sub_resource type="Resource" id="stagger"]
 script = ExtResource("fx_1")

@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
 [ext_resource type="AnimationLibrary" uid="uid://7b831v1y42df" path="res://assets/kaykit-character-animations/rig_medium/Rig_Medium_CombatMelee.glb" id="rig_medium_melee"]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
+
 [sub_resource type="Resource" id="binding_0"]
 script = ExtResource("binding")
 Style = &"sword.1h.slash"
@@ -105,6 +107,10 @@ script = ExtResource("binding")
 Style = &"sword.1h.special"
 DualWieldStyle = &"dualwield.slam"
 Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+GroundDust = ExtResource("dust_ring")
+GroundContact = 0.52
+GroundOffset = 0.25
+DustRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 
@@ -120,6 +126,10 @@ script = ExtResource("binding")
 Style = &"axe.1h.special"
 DualWieldStyle = &"dualwield.slam"
 Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+GroundDust = ExtResource("dust_ring")
+GroundContact = 0.52
+GroundOffset = 0.25
+DustRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 
@@ -142,6 +152,10 @@ script = ExtResource("binding")
 Style = &"dagger.1h.special"
 DualWieldStyle = &"dualwield.slam"
 Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+GroundDust = ExtResource("dust_ring")
+GroundContact = 0.52
+GroundOffset = 0.25
+DustRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 
@@ -150,6 +164,10 @@ script = ExtResource("binding")
 Style = &"blunt.1h.special"
 DualWieldStyle = &"dualwield.slam"
 Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+GroundDust = ExtResource("dust_ring")
+GroundContact = 0.52
+GroundOffset = 0.25
+DustRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 
@@ -327,6 +345,10 @@ ContactEnd = 0.4
 script = ExtResource("binding")
 Style = &"dualwield.slam"
 Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+GroundDust = ExtResource("dust_ring")
+GroundContact = 0.52
+GroundOffset = 0.25
+DustRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 
@@ -348,6 +370,10 @@ ContactEnd = 0.34
 script = ExtResource("binding")
 Style = &"unarmed.special"
 Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+GroundDust = ExtResource("dust_ring")
+GroundContact = 0.52
+GroundOffset = 0.25
+DustRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 

@@ -1,5 +1,10 @@
 [gd_scene format=3 uid="uid://cvvu87irfmqm1"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/buff_appearance.tscn" id="buff_appearance"]
+[ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spawn/ground_spawn.tscn" id="ground_spawn"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/spawn_fade.tres" id="spawn_fade"]
 [ext_resource type="Script" uid="uid://bh26x2esjipp1" path="res://scenes/enemies/EnemyBase.cs" id="1_j62no"]
 [ext_resource type="PackedScene" uid="uid://dt3ptc0tqgy5s" path="res://scenes/enemies/enemy_behavior_component.tscn" id="2_sr21q"]
 [ext_resource type="PackedScene" uid="uid://c6276kjx70mps" path="res://scenes/components/movement_component.tscn" id="4_qc6m8"]
@@ -84,7 +89,11 @@ Stats = NodePath("ActorStatsComponent")
 [node name="Pivot" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0, 0, 0)
 
-[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "HealthComponent") instance=ExtResource("2_sr21q")]
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "HealthComponent", "Locomotion", "SpawnSurface") instance=ExtResource("2_sr21q")]
+Locomotion = NodePath("AnimationTree")
+GroundEntrance = ExtResource("ground_spawn")
+SpawnFade = ExtResource("spawn_fade")
+SpawnSurface = NodePath("../SurfaceAppearanceController")
 Actor = NodePath("..")
 MovementComponent = NodePath("../MovementComponent")
 HealthComponent = NodePath("../HealthComponent")
@@ -189,6 +198,13 @@ script = ExtResource("status_controller")
 Actor = NodePath("..")
 Health = NodePath("../HealthComponent")
 
+[node name="WeakenedPoseComponent" type="Node" parent="." node_paths=PackedStringArray("VisualRoot", "Statuses", "Gate")]
+script = ExtResource("weakened_pose")
+VisualRoot = NodePath("../Pivot")
+Statuses = NodePath("../BuffController")
+Condition = ExtResource("weakened")
+Gate = NodePath("../ActorActionGateComponent")
+
 [node name="ActorStatsComponent" type="Node" parent="." node_paths=PackedStringArray("Movement", "Health", "HurtBox")]
 script = ExtResource("actor_stats_script")
 Movement = NodePath("../MovementComponent")
@@ -218,6 +234,10 @@ Statuses = NodePath("../BuffController")
 Host = NodePath("../WorldEffects")
 
 [node name="StoneSkinStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("stone_status")]
+Statuses = NodePath("../BuffController")
+Host = NodePath("../WorldEffects")
+
+[node name="BuffAppearance" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("buff_appearance")]
 Statuses = NodePath("../BuffController")
 Host = NodePath("../WorldEffects")
 

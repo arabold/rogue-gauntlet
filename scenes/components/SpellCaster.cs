@@ -88,20 +88,21 @@ public partial class SpellCaster : Node
 		Vector3? flareOrigin = null)
 	{
 		if (!release.Spell.Cast(in context, random)) return false;
-		if (showFlare) PlayCastFlare(in context, release.Definition.Element, flareOrigin);
+		if (showFlare) PlayCastFlare(in context, release.Definition, flareOrigin);
 		return true;
 	}
 
 	/// <summary>Spawns the spell's cast flare in its spell's color at <paramref name="origin"/>, or just ahead of the caster.</summary>
-	private void PlayCastFlare(in SpellCastContext context, DamageElement element, Vector3? origin = null)
+	private void PlayCastFlare(in SpellCastContext context, SpellDefinition definition, Vector3? origin = null)
 	{
-		if (CastFlareScene == null || !IsInsideTree() || context.Caster is not Node3D caster || !GodotObject.IsInstanceValid(caster))
+		if ((definition.CastFlare == null && CastFlareScene == null) || !IsInsideTree() || context.Caster is not Node3D caster || !GodotObject.IsInstanceValid(caster))
 		{
 			return;
 		}
 		if (!(-caster.GlobalBasis.Z).TryNormalizeHorizontal(out Vector3 forward)) forward = Vector3.Forward;
 		Vector3 position = origin ?? caster.GlobalPosition + Vector3.Up * CastFlareHeight + forward * 0.55f;
-		ScenePool.SpawnAt<PooledVfxBurst>(CastFlareScene, caster, position, forward)?.Tint(GamePalette.Spell(element));
+		if (definition.CastFlare != null) ScenePool.SpawnAt<Node3D>(definition.CastFlare, caster, position, forward);
+		else ScenePool.SpawnAt<PooledVfxBurst>(CastFlareScene, caster, position, forward)?.Tint(GamePalette.Spell(definition.Element));
 	}
 
 	/// <summary>Returns the actor-local spell instance, creating at most one per definition used by this actor.</summary>

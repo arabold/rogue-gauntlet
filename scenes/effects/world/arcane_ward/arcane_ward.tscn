@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/world/arcane_ward/ArcaneWardEffect.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/world/arcane_ward/ward_bubble.gdshader" id="bubble"]
+[ext_resource type="Resource" path="res://scenes/effects/world/arcane_ward/arcane_ward_profile.tres" id="surface"]
+
+[sub_resource type="Curve" id="envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="ShaderMaterial" id="bubble"]
+shader = ExtResource("bubble")
+
+[sub_resource type="SphereMesh" id="sphere"]
+radius = 1.0
+height = 2.0
+radial_segments = 48
+rings = 24
+
+[node name="ArcaneWard" type="Node3D" node_paths=PackedStringArray("Layers", "Bubble")]
+script = ExtResource("script")
+Duration = 1.0
+EnterTime = 0.06
+ExitTime = 0.5
+Envelope = SubResource("envelope")
+Layers = [NodePath("Bubble")]
+Bubble = NodePath("Bubble")
+Surface = ExtResource("surface")
+
+[node name="Bubble" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.05, 0)
+cast_shadow = 0
+extra_cull_margin = 2.0
+material_override = SubResource("bubble")
+mesh = SubResource("sphere")

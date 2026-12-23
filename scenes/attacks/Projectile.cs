@@ -46,7 +46,8 @@ public partial class Projectile : Node3D, IPooledNode
 	[Export] public Node3D LandingMarker { get; set; }
 
 	private HitBoxComponent _hitBoxComponent;
-	private float _distanceTravelled;
+	/// <summary>Distance flown this launch, for visuals that unfurl behind the shot.</summary>
+	protected float DistanceTravelled { get; private set; }
 	private AttackIdentity _executionId;
 	private AttackIdentity _parentExecution;
 	private CombatFeedbackSettings? _feedback;
@@ -200,7 +201,7 @@ public partial class Projectile : Node3D, IPooledNode
 		Hit = hit;
 		_attacker = attacker;
 		_attackerFaction = HurtBoxComponent.GetDamageSource(attacker);
-		_distanceTravelled = 0.0f;
+		DistanceTravelled = 0.0f;
 		_hasResolvedHit = false;
 		_pierced.Clear();
 		ResetFlight();
@@ -344,9 +345,9 @@ public partial class Projectile : Node3D, IPooledNode
 			return;
 		}
 
-		_distanceTravelled += movement.Length();
+		DistanceTravelled += movement.Length();
 
-		if (_distanceTravelled >= Range)
+		if (DistanceTravelled >= Range)
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.expired", ("execution", _executionId.Sequence));
 			GameDebug.Combat("Projectile reached max range");
@@ -462,7 +463,7 @@ public partial class Projectile : Node3D, IPooledNode
 			{
 				_pierced.Add(damageOwner);
 				if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.pierced", ("execution", _executionId.Sequence), ("target", CombatTrace.Identity(damageOwner)));
-				SpawnEffect(ImpactEffectScene);
+				SpawnEffect(ImpactEffectScene, damageOwner);
 				return;
 			}
 
@@ -472,7 +473,7 @@ public partial class Projectile : Node3D, IPooledNode
 
 			ApplyImpactRadiusDamage(damageOwner);
 			NotifyBurst();
-			SpawnEffect(ImpactEffectScene);
+			SpawnEffect(ImpactEffectScene, damageOwner);
 			CallDeferred(MethodName.ReturnToPoolOrFree);
 		}
 	}
@@ -700,7 +701,7 @@ public partial class Projectile : Node3D, IPooledNode
 		return false;
 	}
 
-	private void SpawnEffect(PackedScene effectScene)
+	private void SpawnEffect(PackedScene effectScene, Node struck = null)
 	{
 		if (effectScene == null) return;
 
@@ -711,6 +712,7 @@ public partial class Projectile : Node3D, IPooledNode
 		{
 			effect.LookAt(GlobalPosition + Direction, GetLookAtUpVector(Direction));
 		}
+		OnImpactSpawned(effect, struck, onSurface: false);
 		effect.ResetPhysicsInterpolation();
 	}
 
@@ -746,8 +748,12 @@ public partial class Projectile : Node3D, IPooledNode
 
 		Node3D effect = SpawnImpactVisual(effectScene);
 		effect.GlobalTransform = new Transform3D(new Basis(right, forward, normal).Scaled(Vector3.One * _effectScale), GlobalPosition + normal * 0.03f);
+		OnImpactSpawned(effect, struck: null, onSurface: true);
 		effect.ResetPhysicsInterpolation();
 	}
+
+	/// <summary>Hands a placed impact or expiry effect the flight it ends and the actor it struck, if any; <paramref name="onSurface"/> when it struck a wall or prop.</summary>
+	protected virtual void OnImpactSpawned(Node3D effect, Node struck, bool onSurface) { }
 
 	private Node3D SpawnImpactVisual(PackedScene scene)
 	{
@@ -775,7 +781,7 @@ public partial class Projectile : Node3D, IPooledNode
 
 	private void ResetRuntimeState()
 	{
-		_distanceTravelled = 0.0f;
+		DistanceTravelled = 0.0f;
 		_hasResolvedHit = false;
 		ResetFlight();
 		_restrictedTarget = false;

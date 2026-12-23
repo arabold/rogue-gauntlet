@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="PackedScene" uid="uid://cfhjniyfschr7" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+[ext_resource type="Shader" path="res://scenes/effects/world/shaders/smoke_volume.gdshader" id="smoke"]
+[ext_resource type="Texture3D" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_noise.tres" id="noise"]
+
+[sub_resource type="Curve" id="Envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="ShaderMaterial" id="Front"]
+render_priority = 1
+shader = ExtResource("smoke")
+shader_parameter/smoke_noise = ExtResource("noise")
+shader_parameter/front_half = true
+shader_parameter/radius = Vector2(1.4, 4.6)
+shader_parameter/height = Vector2(2.2, 2.6)
+shader_parameter/grow_time = 1.5
+shader_parameter/hollow = 0.6
+shader_parameter/density = 3.0
+shader_parameter/swirl = 0.9
+shader_parameter/rise = 0.3
+shader_parameter/core_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="Back"]
+render_priority = -11
+shader = ExtResource("smoke")
+shader_parameter/smoke_noise = ExtResource("noise")
+shader_parameter/front_half = false
+shader_parameter/radius = Vector2(1.4, 4.6)
+shader_parameter/height = Vector2(2.2, 2.6)
+shader_parameter/grow_time = 1.5
+shader_parameter/hollow = 0.6
+shader_parameter/density = 3.0
+shader_parameter/swirl = 0.9
+shader_parameter/rise = 0.3
+shader_parameter/core_strength = 0.0
+
+[sub_resource type="QuadMesh" id="Card"]
+size = Vector2(1, 1)
+
+[node name="VampireSpreading" type="Node3D" node_paths=PackedStringArray("Layers", "AccentLight")]
+script = ExtResource("script")
+Duration = 0.35
+ExitTime = 1.5
+Envelope = SubResource("Envelope")
+Layers = [NodePath("SmokeFront"), NodePath("SmokeBack")]
+AccentLight = NodePath("Light")
+
+[node name="SmokeFront" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 8.0
+mesh = SubResource("Card")
+material_override = SubResource("Front")
+
+[node name="SmokeBack" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 8.0
+mesh = SubResource("Card")
+material_override = SubResource("Back")
+
+[node name="Light" parent="." instance=ExtResource("accent_light")]
+position = Vector3(0, 2, 0)
+light_color = Color(0.7, 0.07, 0.16, 1)
+light_energy = 2.2
+light_specular = 0.2
+omni_range = 7.0

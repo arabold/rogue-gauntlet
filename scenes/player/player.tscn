@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://hshntmwu857e"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/buff_appearance.tscn" id="buff_appearance"]
+[ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="Script" uid="uid://cdixyxoip67xq" path="res://scenes/player/Player.cs" id="1_5y8vd"]
 [ext_resource type="PackedScene" uid="uid://clvqxenvpgif1" path="res://assets/kaykit-adventurers/Barbarian.glb" id="1_jv6xc"]
 [ext_resource type="Resource" uid="uid://nmu6am3fevbi" path="res://scenes/player/resources/player_stats.tres" id="2_sug4b"]
@@ -86,7 +89,7 @@
 [ext_resource type="Resource" uid="uid://dyfkkj5vo8sj6" path="res://scenes/effects/world/healing/healing.tres" id="vfx_healing"]
 [ext_resource type="PackedScene" uid="uid://c55aoxcajexkn" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
 [ext_resource type="Resource" uid="uid://h6do3dts5c4v" path="res://scenes/effects/world/runes/rune_ring.tres" id="vfx_scroll"]
-[ext_resource type="Resource" uid="uid://dhsar5dfh27uq" path="res://scenes/effects/world/strength/strength.tres" id="vfx_strength"]
+[ext_resource type="Resource" uid="uid://dhsar5dfh27uq" path="res://scenes/effects/world/attribute_gain/attribute_gain.tres" id="vfx_attribute_gain"]
 [ext_resource type="Script" uid="uid://xi6k1bn5o4rh" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="vfx_surface"]
 [ext_resource type="Script" uid="uid://ciaiejkejh513" path="res://scenes/effects/world/ItemUseWorldEffectDriver.cs" id="vfx_use"]
 [ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
@@ -522,6 +525,13 @@ script = ExtResource("12_t4bx0")
 Actor = NodePath("..")
 Health = NodePath("../HealthComponent")
 
+[node name="WeakenedPoseComponent" type="Node" parent="." node_paths=PackedStringArray("VisualRoot", "Statuses", "Gate")]
+script = ExtResource("weakened_pose")
+VisualRoot = NodePath("../Pivot")
+Statuses = NodePath("../BuffController")
+Condition = ExtResource("weakened")
+Gate = NodePath("../ActorActionGateComponent")
+
 [node name="ConfusionComponent" type="Node" parent="." unique_id=700213855 node_paths=PackedStringArray("Input", "Buffs")]
 script = ExtResource("confusion_script")
 Input = NodePath("../InputComponent")
@@ -670,7 +680,7 @@ Host = NodePath("../WorldEffects")
 ScrollReading = ExtResource("vfx_scroll")
 Cues = Dictionary[StringName, ExtResource("50_5xbmr")]({
 &"healing": ExtResource("vfx_healing"),
-&"strength": ExtResource("vfx_strength")
+&"attribute_gain": ExtResource("vfx_attribute_gain")
 })
 
 [node name="PoiseComponent" type="Node" parent="." unique_id=877021111 node_paths=PackedStringArray("ActionGate")]
@@ -719,6 +729,10 @@ Health = NodePath("../HealthComponent")
 Effects = NodePath("../WorldEffects")
 
 [node name="BurningStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("burning_status_scene")]
+Statuses = NodePath("../BuffController")
+Host = NodePath("../WorldEffects")
+
+[node name="BuffAppearance" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("buff_appearance")]
 Statuses = NodePath("../BuffController")
 Host = NodePath("../WorldEffects")
 

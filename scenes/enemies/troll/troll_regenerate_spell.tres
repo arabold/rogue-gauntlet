@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="SpellDefinition" format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/cast/crimson_cast_flare.tscn" id="cast_flare"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/regenerating.tres" id="look"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_1"]
 [ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
@@ -17,6 +19,7 @@ script = ExtResource("fx_1")
 Points = 8.0
 Seconds = 5.0
 Name = "Regeneration"
+Look = ExtResource("look")
 
 [sub_resource type="Resource" id="effect"]
 resource_name = "Regenerate"
@@ -27,6 +30,7 @@ Effects = [SubResource("buff")]
 script = ExtResource("spell")
 DisplayName = "Regenerate"
 SpellScene = ExtResource("scene")
+CastFlare = ExtResource("cast_flare")
 Effect = SubResource("effect")
 ManaCostByLevel = PackedFloat32Array(0)
 Cast = SubResource("cast")

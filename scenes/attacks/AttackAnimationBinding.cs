@@ -19,6 +19,15 @@ public partial class AttackAnimationBinding : Resource
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float RefireStart { get; set; }
 
+	/// <summary>Optional ground impact at a normalized execution time independent of damage and spell release.</summary>
+	[Export] public CameraShakeProfile GroundShake { get; set; }
+	[Export] public PackedScene GroundDust { get; set; }
+	/// <summary>Optional broken ground where the blow lands, an <see cref="IAreaSpellVisual"/> as wide as <see cref="DustRadius"/>.</summary>
+	[Export] public PackedScene GroundCrater { get; set; }
+	[Export(PropertyHint.Range, "0.01,1,0.01")] public float GroundContact { get; set; } = .5f;
+	[Export(PropertyHint.Range, "0,6,0.05,suffix:m")] public float GroundOffset { get; set; }
+	[Export(PropertyHint.Range, "0.1,4,0.05,suffix:m")] public float DustRadius { get; set; } = 1f;
+
 	/// <summary>Reject incomplete or ambiguous bindings before accepting an action.</summary>
 	public bool IsValid => !string.IsNullOrWhiteSpace(Style) && !string.IsNullOrWhiteSpace(Clip)
 		&& float.IsFinite(ContactStart) && float.IsFinite(ContactEnd)

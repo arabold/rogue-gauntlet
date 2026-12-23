@@ -19,7 +19,6 @@ public partial class SpawnPoint : Node3D
 	/// <summary>
 	/// Whether to spawn immediately on scene load
 	/// </summary>
-	[Export] public WorldEffectDefinition ArrivalEffect { get; set; }
 	[Export] public bool SpawnOnStart { get; set; } = true;
 
 	/// <summary>Local notification for encounter-specific wiring after actor initialization.</summary>
@@ -49,14 +48,14 @@ public partial class SpawnPoint : Node3D
 	{
 		if (level == Level && SpawnOnStart && !Engine.IsEditorHint())
 		{
-			Spawn();
+			Spawn(animate: false);
 		}
 	}
 
 	/// <summary>
-	/// Spawns an objecct at the spawn point
+	/// Live spawns play an entrance. Resident monsters are already present when a floor opens.
 	/// </summary>
-	public Node Spawn()
+	public Node Spawn(bool animate = true)
 	{
 		if (Scenes == null || Scenes.Count == 0)
 		{
@@ -86,7 +85,7 @@ public partial class SpawnPoint : Node3D
 
 		Level.AddWorldNode(node);
 		node.ResetPhysicsInterpolation();
-		if (ArrivalEffect != null && node is EnemyBase actor) actor.WorldEffects?.PlayBurst(ArrivalEffect, 271);
+		if (animate && node is EnemyBase actor) actor.EnemyBehaviorComponent.PlayEntrance();
 		EmitSignalSpawned(node);
 
 		GD.Print($"Spawned {node.Name} at {node.GlobalPosition}");
