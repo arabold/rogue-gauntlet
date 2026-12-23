@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 
 /// <summary>One journal per player installation, independent of slot replacement, death and run format changes.
@@ -65,7 +66,8 @@ public sealed class BestiaryProgress
 
 	public bool HasSeen(string id) => _entries.ContainsKey(id);
 	public bool IsUnread(string id) => _entries.TryGetValue(id, out bool read) && !read;
-	/// <summary>Whether any sighting waits to be read; every monster has a page, so this needs no roster.</summary>
+	/// <summary>Whether any sighting waits to be read; sightings without a page are read when the guide
+	/// opens (<see cref="MarkPagelessRead"/>), so this needs no roster.</summary>
 	public bool HasUnread => _entries.ContainsValue(false);
 
 	public void Discover(string id)
@@ -77,6 +79,16 @@ public sealed class BestiaryProgress
 	{
 		if (!IsUnread(id)) return;
 		_entries[id] = true;
+		Save();
+	}
+
+	/// <summary>Reads every sighting without a page among <paramref name="pages"/>, such as a removed monster's, so it cannot
+	/// hold the unread star forever. The open guide calls it, as only then is the roster loaded.</summary>
+	public void MarkPagelessRead(IEnumerable<string> pages)
+	{
+		string[] pageless = [.. _entries.Where(entry => !entry.Value).Select(entry => entry.Key).Except(pages)];
+		if (pageless.Length == 0) return;
+		foreach (string id in pageless) _entries[id] = true;
 		Save();
 	}
 

@@ -146,7 +146,7 @@ Every threat is a status payload on an attack, a spell or a passive reaction, or
 | Chill and freeze | — | Ghosts' chill | — | — | Vampire Overlord's and Evil Sorceress's frost | Break off while chilled; keep out of the nova's ring |
 | Burn | Skeleton mage's fireball | — | — | — | The Horned Demon's cleave, the Overlord's fireball, *fiends, fire elementals, infernal priestesses* | Dodge the cone and the ring |
 | Hold | Web | — | Goo bind, lichen's root, *the tentacle's grasp* | — | Petrification, the Vigil Eye's paralysis, *mummies' bind* | Dodge the tell; spells and bolts against what punishes melee; blunt weapons break a grasper's poise |
-| Armor and attributes | — | — | Acid burn, *aquator's rust* | Rattlesnake's sap | Wraith drain, *vampire bat drain* | Kill them first; armor swaps |
+| Armor and attributes | — | — | *Aquator's rust* | Rattlesnake's sap | Wraith drain, *vampire bat drain* | Kill them first; armor swaps |
 | Theft | — | Nymph, leprechaun | — | Leprechaun | — | Kill thieves first, at range |
 | Offspring | Bone nests, *brood mother* | Bat roosts | Slime vats | *Ant queen* | Medusa's snakes, the Horned Demon's imps, *reliquary*, *brimstone rift* | Kill the source; area spells for what it already called |
 | Support | Skeleton mage heals | Shaman hastes, captain rallies | — | — | *Cultists ward*, *priestesses haste* | Focus and interrupt the supporter |

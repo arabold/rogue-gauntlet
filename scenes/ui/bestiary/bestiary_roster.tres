@@ -73,11 +73,6 @@
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/stone_golem.png" id="stone_golem_portrait"]
 [ext_resource type="Resource" uid="uid://c67rdhywc7m1j" path="res://scenes/enemies/medusa/medusa_definition.tres" id="medusa"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/medusa.png" id="medusa_portrait"]
-[ext_resource type="Resource" uid="uid://cqpig67upg5a6" path="res://scenes/enemies/snake/snake_summoned_definition.tres" id="snake_summoned"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_summoned_definition.tres" id="skeleton_summoned"]
-[ext_resource type="Resource" path="res://scenes/enemies/bat/bat_summoned_definition.tres" id="bat_summoned"]
-[ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_summoned_definition.tres" id="acid_blob_summoned"]
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/snake_summoned.png" id="snake_summoned_portrait"]
 [ext_resource type="Resource" uid="uid://bg255vim6tvk" path="res://scenes/enemies/sorceress/evil_sorceress_definition.tres" id="evil_sorceress"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/evil_sorceress.png" id="evil_sorceress_portrait"]
 [ext_resource type="Resource" uid="uid://ojf34glcquet" path="res://scenes/enemies/eye/vigil_eye_definition.tres" id="vigil_eye"]
@@ -100,13 +95,11 @@
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/imp.png" id="imp_portrait"]
 [ext_resource type="Resource" uid="uid://bv3wx1s8la8dt" path="res://scenes/enemies/succubus/succubus_definition.tres" id="succubus"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/succubus.png" id="succubus_portrait"]
-[ext_resource type="Resource" uid="uid://cab6xvmkn5xfw" path="res://scenes/enemies/demon/imp_summoned_definition.tres" id="imp_summoned"]
 [ext_resource type="Resource" uid="uid://c6codmn46yvf7" path="res://scenes/enemies/demon/demon_definition.tres" id="demon"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/demon.png" id="demon_portrait"]
 [ext_resource type="Resource" uid="uid://bykd5jnkcmtvj" path="res://scenes/enemies/mimic/chest_mimic_definition.tres" id="chest_mimic"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/chest_mimic.png" id="chest_mimic_portrait"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/sewer_rat.png" id="portrait_sewer_rat"]
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/imp_summoned.png" id="portrait_imp_summoned"]
 
 [sub_resource type="Resource" id="skeleton_minion_entry"]
 script = ExtResource("entry")
@@ -432,15 +425,6 @@ Scene = "res://scenes/enemies/medusa/medusa.tscn"
 Frame = Vector3(-0.031, 1.194, 3.274)
 metadata/_custom_type_script = ExtResource("entry")
 
-[sub_resource type="Resource" id="snake_summoned_entry"]
-script = ExtResource("entry")
-Monster = ExtResource("snake_summoned")
-Description = "Medusa’s little attendants nip at the heels of Cathedral visitors. They’ll leave when she does, so spare them only as much attention as your ankles require."
-Portrait = ExtResource("snake_summoned_portrait")
-Scene = "res://scenes/enemies/snake/snake_summoned.tscn"
-Frame = Vector3(0.131, 0.422, 1.012)
-metadata/_custom_type_script = ExtResource("entry")
-
 [sub_resource type="Resource" id="evil_sorceress_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("evil_sorceress")
@@ -540,42 +524,6 @@ Scene = "res://scenes/enemies/succubus/succubus.tscn"
 Frame = Vector3(-0.081, 1.164, 2.932)
 metadata/_custom_type_script = ExtResource("entry")
 
-[sub_resource type="Resource" id="imp_summoned_entry"]
-script = ExtResource("entry")
-Monster = ExtResource("imp_summoned")
-Description = "These scraps of mischief answer the Horned Demon’s call in the Sanctum. Keep the great blade in sight while you swat them away. They’re bound to their master."
-Portrait = ExtResource("portrait_imp_summoned")
-Scene = "res://scenes/enemies/demon/imp_summoned.tscn"
-Frame = Vector3(0.081, 0.696, 1.935)
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="skeleton_summoned_entry"]
-script = ExtResource("entry")
-Monster = ExtResource("skeleton_summoned")
-Description = "Raised beside its summoner to press the line. Fell the mage and these brittle bones scatter."
-Portrait = ExtResource("skeleton_minion_portrait")
-Scene = "res://scenes/enemies/skeleton/skeleton_summoned.tscn"
-Frame = Vector3(-0.406, 1.049, 2.475)
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="bat_summoned_entry"]
-script = ExtResource("entry")
-Monster = ExtResource("bat_summoned")
-Description = "Called down from the rafters by the Overlord to harry intruders while he recovers."
-Portrait = ExtResource("giant_bat_portrait")
-Scene = "res://scenes/enemies/bat/bat_summoned.tscn"
-Frame = Vector3(0.256, 0.861, 2.158)
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="acid_blob_summoned_entry"]
-script = ExtResource("entry")
-Monster = ExtResource("acid_blob_summoned")
-Description = "Budded off a weakened Gelatinous Cube to squeeze through armor and multiply the hazard."
-Portrait = ExtResource("acid_blob_portrait")
-Scene = "res://scenes/enemies/slime/acid_blob_summoned.tscn"
-Frame = Vector3(0.025, 0.49, 1.518)
-metadata/_custom_type_script = ExtResource("entry")
-
 [sub_resource type="Resource" id="demon_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("demon")
@@ -596,5 +544,5 @@ metadata/_custom_type_script = ExtResource("entry")
 
 [resource]
 script = ExtResource("roster")
-Entries = Array[ExtResource("entry")]([SubResource("skeleton_minion_entry"), SubResource("skeleton_warrior_entry"), SubResource("skeleton_crossbow_entry"), SubResource("skeleton_mage_entry"), SubResource("skeleton_summoned_entry"), SubResource("ghoul_entry"), SubResource("zombie_walker_entry"), SubResource("rat_entry"), SubResource("spiderling_entry"), SubResource("giant_spider_entry"), SubResource("forsaken_warden_entry"), SubResource("giant_bat_entry"), SubResource("nymph_entry"), SubResource("orc_warrior_entry"), SubResource("orc_spearman_entry"), SubResource("orc_shaman_entry"), SubResource("orc_captain_entry"), SubResource("ghost_entry"), SubResource("minotaur_entry"), SubResource("sewer_rat_entry"), SubResource("acid_blob_entry"), SubResource("lichen_entry"), SubResource("giant_rat_entry"), SubResource("snake_entry"), SubResource("sewer_tentacle_entry"), SubResource("gelatinous_cube_entry"), SubResource("acid_blob_summoned_entry"), SubResource("troll_entry"), SubResource("soldier_ant_entry"), SubResource("black_ant_entry"), SubResource("rattlesnake_entry"), SubResource("kobold_entry"), SubResource("kobold_foreman_entry"), SubResource("kobold_shaman_entry"), SubResource("kobold_slinger_entry"), SubResource("leprechaun_entry"), SubResource("stone_golem_entry"), SubResource("medusa_entry"), SubResource("snake_summoned_entry"), SubResource("evil_sorceress_entry"), SubResource("vigil_eye_entry"), SubResource("gargoyle_entry"), SubResource("wraith_entry"), SubResource("cultist_zealot_entry"), SubResource("cultist_bulwark_entry"), SubResource("cultist_arcanist_entry"), SubResource("werewolf_entry"), SubResource("vampire_overlord_entry"), SubResource("bat_summoned_entry"), SubResource("imp_entry"), SubResource("succubus_entry"), SubResource("imp_summoned_entry"), SubResource("demon_entry"), SubResource("chest_mimic_entry")])
+Entries = Array[ExtResource("entry")]([SubResource("skeleton_minion_entry"), SubResource("skeleton_warrior_entry"), SubResource("skeleton_crossbow_entry"), SubResource("skeleton_mage_entry"), SubResource("ghoul_entry"), SubResource("zombie_walker_entry"), SubResource("rat_entry"), SubResource("spiderling_entry"), SubResource("giant_spider_entry"), SubResource("forsaken_warden_entry"), SubResource("giant_bat_entry"), SubResource("nymph_entry"), SubResource("orc_warrior_entry"), SubResource("orc_spearman_entry"), SubResource("orc_shaman_entry"), SubResource("orc_captain_entry"), SubResource("ghost_entry"), SubResource("minotaur_entry"), SubResource("sewer_rat_entry"), SubResource("acid_blob_entry"), SubResource("lichen_entry"), SubResource("giant_rat_entry"), SubResource("snake_entry"), SubResource("sewer_tentacle_entry"), SubResource("gelatinous_cube_entry"), SubResource("troll_entry"), SubResource("soldier_ant_entry"), SubResource("black_ant_entry"), SubResource("rattlesnake_entry"), SubResource("kobold_entry"), SubResource("kobold_foreman_entry"), SubResource("kobold_shaman_entry"), SubResource("kobold_slinger_entry"), SubResource("leprechaun_entry"), SubResource("stone_golem_entry"), SubResource("medusa_entry"), SubResource("evil_sorceress_entry"), SubResource("vigil_eye_entry"), SubResource("gargoyle_entry"), SubResource("wraith_entry"), SubResource("cultist_zealot_entry"), SubResource("cultist_bulwark_entry"), SubResource("cultist_arcanist_entry"), SubResource("werewolf_entry"), SubResource("vampire_overlord_entry"), SubResource("imp_entry"), SubResource("succubus_entry"), SubResource("demon_entry"), SubResource("chest_mimic_entry")])
 metadata/_custom_type_script = ExtResource("roster")

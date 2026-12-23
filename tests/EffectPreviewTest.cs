@@ -34,7 +34,7 @@ public class EffectPreviewTest
 	public async Task CurseReusesTheItemSurfaceAndHasNoProxyShell()
 	{
 		using var runner = TestFactories.LoadScene(Scene); await TestFactories.AwaitPhysicsFrames(runner, 2);
-		var preview = (ActorItemEffectPreview)runner.Scene(); preview.SelectEffect(7); preview.SelectSubject("Sword");
+		var preview = (ActorItemEffectPreview)runner.Scene(); preview.SelectEffect(System.Array.FindIndex(preview.Effects, e => e.Id == "cursed_item")); preview.SelectSubject("Sword");
 		var subject = preview.Stage.GetChild(0);
 		AssertInt(subject.FindChildren("*", "", true, false).OfType<ItemAuraPresenter>().Count()).IsEqual(0);
 		var host = subject.GetChildren().OfType<WorldEffectHost>().Single();

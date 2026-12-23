@@ -188,7 +188,7 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | [Scroll of Protection](../scenes/items/scrolls/scroll_protection.tres) | `scroll.protection` | Timed armor |
 | [Scroll of Rage](../scenes/items/scrolls/scroll_rage.tres) | `scroll.rage` | Timed damage |
 | [Scroll of Invisibility](../scenes/items/scrolls/scroll_invisibility.tres) | `scroll.invisibility` | Monsters lose sight of the reader for 20 s; the reader's first landed hit ends it |
-| [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | Timed Intelligence |
+| [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | +5 Intelligence for 4 minutes |
 | [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Loss of Strength and speed for 90 s (harmful) |
 
 ### Spell crystals (4)

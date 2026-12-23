@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="WorldEffectDefinition" format=3 uid="uid://jbfacqedjeyv"]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/world/blessed/blessed.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://scenes/effects/world/clarity/clarity.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
 
 [resource]
-resource_name = "Blessed"
+resource_name = "Clarity"
 script = ExtResource("script")
-Id = &"blessed"
+Id = &"clarity"
 Scene = ExtResource("scene")
 Lifetime = 1

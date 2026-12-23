@@ -101,7 +101,7 @@ public class WorldEffectLifecycleTest
 	{
 		var root = new Node3D { Visible = false };
 		var host = TestFactories.Load<PackedScene>("res://scenes/effects/world/actor_world_effects.tscn").Instantiate<WorldEffectHost>();
-		host.InitialEffects = [Definition("blessed"), Definition("healing")];
+		host.InitialEffects = [Definition("clarity"), Definition("healing")];
 		root.AddChild(host); TestFactories.AddToSceneTree(root);
 		AssertInt(host.ActiveInstanceCount).IsEqual(2);
 		AssertInt(host.LeaseCount).IsEqual(1);
@@ -110,7 +110,7 @@ public class WorldEffectLifecycleTest
 	[TestCase]
 	public void SustainedSourcesAreIdempotentAndOnlyTheLastReleaseEndsTheVisual()
 	{
-		var (_, host, _, _) = Fixture(); var definition = Definition("blessed");
+		var (_, host, _, _) = Fixture(); var definition = Definition("clarity");
 		var a = new object(); var b = new object();
 		AssertBool(host.SetSustained(a, definition, true, 42) == WorldEffectResult.Started).IsTrue();
 		AssertBool(host.SetSustained(a, definition, true, 42) == WorldEffectResult.Unchanged).IsTrue();
@@ -218,7 +218,7 @@ public class WorldEffectLifecycleTest
 		AssertObject(mesh.GetActiveMaterial(0)).IsSame(original); AssertInt(host.LeaseCount).IsEqual(0);
 		AssertBool(host.PlayBurst(Definition("healing"), 42) == WorldEffectResult.Rejected).IsTrue();
 		AssertBool(host.SurfaceController.IsStopped).IsTrue(); host.Clear();
-		AssertBool(host.SetSustained(new object(), Definition("blessed"), true, 42) == WorldEffectResult.Rejected).IsTrue();
+		AssertBool(host.SetSustained(new object(), Definition("clarity"), true, 42) == WorldEffectResult.Rejected).IsTrue();
 	}
 	[TestCase]
 	public void BurstFinishesAndSuppressedAuraKeepsItsSourceWithoutReplayingTheEntry()
@@ -228,7 +228,7 @@ public class WorldEffectLifecycleTest
 		var burst = Live(host);
 		burst._Process(burst.Duration); burst._Process(burst.ExitTime);
 		AssertInt(host.ActiveInstanceCount).IsEqual(0);
-		host.SetSustained(new object(), Definition("blessed"), true, 42);
+		host.SetSustained(new object(), Definition("clarity"), true, 42);
 		var effect = Live(host);
 		effect._Process(.4f); host.SetOwnerSuppressed(true);
 		AssertInt(host.LeaseCount).IsEqual(1);

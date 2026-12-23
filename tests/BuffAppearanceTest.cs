@@ -56,6 +56,7 @@ public partial class BuffAppearanceTest
 
 	[TestCase("rage", "rage")]
 	[TestCase("protection", "arcane_ward")]
+	[TestCase("clarity", "clarity")]
 	public async Task ReadingABuffScrollShowsItOnTheHero(string name, string effect)
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();

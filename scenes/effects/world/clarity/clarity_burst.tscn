@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bx0qpnaqw44c" path="res://scenes/effects/world/clarity/clarity.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dl720n6c8grhw" path="res://scenes/effects/world/restoration_ribbon.gdshader" id="ribbon"]
+[ext_resource type="Shader" uid="uid://di7u17hpg4tbq" path="res://scenes/effects/world/clarity/clarity_light.gdshader" id="light"]
+
+[sub_resource type="QuadMesh" id="ShaftMesh"]
+
+[sub_resource type="ShaderMaterial" id="Shaft"]
+shader = ExtResource("light")
+shader_parameter/tint = Color(1, 1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="Flow"]
+shader = ExtResource("ribbon")
+shader_parameter/tint = Color(1, 1, 1, 0.44)
+shader_parameter/current = 2
+shader_parameter/span = 0.46
+shader_parameter/lift = 1
+
+[node name="ClarityBurst" node_paths=PackedStringArray("Layers") instance=ExtResource("base")]
+Layers = [NodePath("Ribbon"), NodePath("LightShaft")]
+Brightness = 1.25
+LightEnergy = 1.75
+Duration = 2.4
+
+[node name="Motes" parent="." index="0"]
+position = Vector3(0, 2.1, 0)
+amount = 45
+
+[node name="Light" parent="." index="1"]
+visible = true
+
+[node name="Ribbon" parent="." index="2"]
+material_override = SubResource("Flow")
+
+[node name="LightShaft" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 15.0
+material_override = SubResource("Shaft")
+mesh = SubResource("ShaftMesh")

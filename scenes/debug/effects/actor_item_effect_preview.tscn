@@ -10,7 +10,8 @@
 [ext_resource type="Resource" path="res://scenes/effects/world/arcane_ward/arcane_ward_burst.tres" id="arcane_ward_burst"]
 [ext_resource type="PackedScene" path="res://scenes/levels/lighting/dungeon_surface_finish.tscn" id="surface_finish"]
 [ext_resource type="Resource" path="res://scenes/effects/world/item_aura/air_aura.tres" id="air_aura"]
-[ext_resource type="Resource" path="res://scenes/effects/world/blessed/blessed.tres" id="blessed"]
+[ext_resource type="Resource" path="res://scenes/effects/world/clarity/clarity.tres" id="clarity"]
+[ext_resource type="Resource" path="res://scenes/effects/world/clarity/clarity_burst.tres" id="clarity_burst"]
 [ext_resource type="Resource" path="res://scenes/effects/world/burning/burning.tres" id="burning"]
 [ext_resource type="Resource" path="res://scenes/effects/world/chilled/chilled.tres" id="chilled"]
 [ext_resource type="Resource" path="res://scenes/effects/world/cursed_item/cursed_item.tres" id="cursed_item"]
@@ -53,7 +54,7 @@ Lighting = NodePath("WorldLighting")
 ItemHostScene = ExtResource("host")
 TeleportDeparture = ExtResource("teleport_departure")
 TeleportArrival = ExtResource("teleport_arrival")
-Effects = [ExtResource("iron_skin"), ExtResource("stone_skin"), ExtResource("healing"), ExtResource("attribute_gain"), ExtResource("burning"), ExtResource("level_up"), ExtResource("blessed"), ExtResource("cursed_item"), ExtResource("teleport_departure"), ExtResource("teleport_arrival"), ExtResource("invisibility_effect"), ExtResource("frozen"), ExtResource("chilled"), ExtResource("fire_aura"), ExtResource("water_aura"), ExtResource("earth_aura"), ExtResource("air_aura"), ExtResource("mana"), ExtResource("rage"), ExtResource("rage_burst"), ExtResource("bloodlust"), ExtResource("bloodlust_burst"), ExtResource("bellow"), ExtResource("bellow_burst"), ExtResource("arcane_ward"), ExtResource("arcane_ward_burst")]
+Effects = [ExtResource("iron_skin"), ExtResource("stone_skin"), ExtResource("healing"), ExtResource("attribute_gain"), ExtResource("burning"), ExtResource("level_up"), ExtResource("clarity"), ExtResource("clarity_burst"), ExtResource("cursed_item"), ExtResource("teleport_departure"), ExtResource("teleport_arrival"), ExtResource("invisibility_effect"), ExtResource("frozen"), ExtResource("chilled"), ExtResource("fire_aura"), ExtResource("water_aura"), ExtResource("earth_aura"), ExtResource("air_aura"), ExtResource("mana"), ExtResource("rage"), ExtResource("rage_burst"), ExtResource("bloodlust"), ExtResource("bloodlust_burst"), ExtResource("bellow"), ExtResource("bellow_burst"), ExtResource("arcane_ward"), ExtResource("arcane_ward_burst")]
 Subjects = Dictionary[String, PackedScene]({
 "Player": ExtResource("subject0"),
 "Ring": ExtResource("subject4"),

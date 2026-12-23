@@ -15,6 +15,7 @@ public enum MonsterHabitat
 [GlobalClass]
 public partial class MonsterDefinition : Resource
 {
+	/// <summary>The bestiary page a sighting fills. Unique, except that a summoned form shares its ordinary monster's.</summary>
 	[Export] public string Id { get; set; } = "";
 	[Export] public string DisplayName { get; set; } = "";
 

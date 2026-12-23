@@ -22,7 +22,8 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 | `rage/bloodlust*.tres` | Energy ruptures outward with drops of blood; a darker red then beats like a heart | The `bloodlust` condition (Orc Warrior) |
 | `rage/bellow*.tres` | Shock waves leave the mouth over the rage surge; red breath then puffs from the nostrils | The `bellowing` condition (Minotaur) |
 | `arcane_ward/arcane_ward*.tres` | A bubble snaps shut from the floor up, then keeps a thin violet rim, a faint contour on the body and an occasional arc; its middle stays clear | The `arcane_ward` condition (Cultist Arcanist's ward on allies, Scroll of Protection) |
-| `arcane/arcane.tres`, `blessed/blessed.tres` | Violet counter-rotating strands; sustained shafts of light, a gold ribbon and drifting dust | Workbench and API only |
+| `clarity/clarity*.tres` | Shafts of pale light, a gold ribbon and drifting dust; one fine gold thread and a few motes then stay | The `clarity` condition (Scroll of Clarity) |
+| `arcane/arcane.tres` | Violet counter-rotating strands | Workbench and API only |
 | `cursed_item/cursed_item.tres` | Model-local dark veil, crimson wisps and embers | A known curse on a dropped, held or pictured item (see [item auras](#item-auras)) |
 | `item_aura/{fire,water,earth,air}_aura.tres` | The item aura in orange-gold, deep blue, emerald or pale teal | A wand or staff, by its bound spell's element; magic gear Detect Magic sensed, by its affixes' element |
 
@@ -40,8 +41,8 @@ The host exports the instances root, origin, body and ground anchors and optiona
 
 ```csharp
 actor.WorldEffects.PlayBurst(healingDefinition, cosmeticSeed);
-actor.WorldEffects.SetSustained(sourceToken, blessedDefinition, true, cosmeticSeed);
-actor.WorldEffects.SetSustained(sourceToken, blessedDefinition, false, cosmeticSeed);
+actor.WorldEffects.SetSustained(sourceToken, clarityDefinition, true, cosmeticSeed);
+actor.WorldEffects.SetSustained(sourceToken, clarityDefinition, false, cosmeticSeed);
 ```
 
 Repeated acquisition by one source is idempotent; several sources of the same definition share one sustained instance, and the final release starts its exit. Burst definitions may restart, overlap to their authored cap, or ignore repetition. Reacquiring a retiring sustained definition resumes it from its current amount. `Clear` removes presentation without killing the host. Health death permanently stops that host and restores the material baseline before the delayed corpse fade; later requests are rejected.
