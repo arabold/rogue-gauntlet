@@ -1756,7 +1756,7 @@
    "names": [
     "haunted_graves"
    ],
-   "fingerprint": "a40964db176a30a7",
+   "fingerprint": "dda38a63bc28779a",
    "phases": [
     {
      "below": 1.0,
@@ -1791,23 +1791,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2199.27,
-     "error": 0.014,
+     "taken": 2073.23,
+     "error": 0.018,
      "seconds": 38.3,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1209.02,
+     "taken": 1134.28,
      "error": 0.023,
-     "seconds": 19.5,
+     "seconds": 19.4,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 683.93,
-     "error": 0.021,
-     "seconds": 9.8,
+     "taken": 598.62,
+     "error": 0.017,
+     "seconds": 9.7,
      "finished": 1.0
     }
    ]
@@ -6159,32 +6159,32 @@
    "names": [
     "Zombie Walker"
    ],
-   "fingerprint": "0af998e676babcf6",
+   "fingerprint": "ae3476803a2d85ba",
    "phases": [
     {
      "below": 1.0,
-     "dps": 26.257,
-     "error": 0.012,
+     "dps": 26.084,
+     "error": 0.015,
      "kinds": {
       "DirectMelee": {
        "hits": 0.4,
-       "dps": 26.257
+       "dps": 26.084
       }
      },
      "sources": {
-      "zombie_walker": 26.257
+      "zombie_walker": 26.084
      },
      "closing": {
-      "dps": 26.257,
-      "error": 0.012,
+      "dps": 26.084,
+      "error": 0.015,
       "kinds": {
        "DirectMelee": {
         "hits": 0.4,
-        "dps": 26.257
+        "dps": 26.084
        }
       },
       "sources": {
-       "zombie_walker": 26.257
+       "zombie_walker": 26.084
       }
      }
     }
@@ -6192,23 +6192,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 428.55,
-     "error": 0.027,
-     "seconds": 14.2,
+     "taken": 348.2,
+     "error": 0.029,
+     "seconds": 14.0,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 282.1,
-     "error": 0.021,
-     "seconds": 7.2,
+     "taken": 235.27,
+     "error": 0.029,
+     "seconds": 7.1,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 201.61,
-     "error": 0.026,
-     "seconds": 3.6,
+     "taken": 150.57,
+     "error": 0.047,
+     "seconds": 3.5,
      "finished": 1.0
     }
    ]
@@ -6217,7 +6217,7 @@
    "names": [
     "restless_graves"
    ],
-   "fingerprint": "acbae08fe9d3d808",
+   "fingerprint": "aa001e6fc6bec8a2",
    "phases": [
     {
      "below": 1.0,
@@ -6250,23 +6250,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2929.79,
-     "error": 0.01,
-     "seconds": 42.2,
+     "taken": 2845.45,
+     "error": 0.012,
+     "seconds": 43.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1763.49,
-     "error": 0.017,
-     "seconds": 21.5,
+     "taken": 1556.88,
+     "error": 0.019,
+     "seconds": 21.1,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 1015.67,
-     "error": 0.034,
-     "seconds": 10.5,
+     "taken": 943.43,
+     "error": 0.027,
+     "seconds": 10.7,
      "finished": 1.0
     }
    ]
@@ -6275,7 +6275,7 @@
    "names": [
     "rising_dead"
    ],
-   "fingerprint": "140c4a4c70cd28de",
+   "fingerprint": "e0caf820f910c973",
    "phases": [
     {
      "below": 1.0,
@@ -6308,32 +6308,32 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 3971.35,
-     "error": 0.012,
+     "taken": 3723.93,
+     "error": 0.01,
      "seconds": 57.1,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 2192.28,
-     "error": 0.011,
-     "seconds": 28.4,
+     "taken": 1974.76,
+     "error": 0.017,
+     "seconds": 28.0,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 1290.45,
-     "error": 0.013,
-     "seconds": 14.0,
+     "taken": 1109.56,
+     "error": 0.016,
+     "seconds": 14.4,
      "finished": 1.0
     }
    ]
   },
   "zombie_walker+zombie_walker+zombie_walker+zombie_walker+zombie_walker": {
    "names": [
-    "rising_dead"
+    "grave_horde"
    ],
-   "fingerprint": "b9c9ed3741a42443",
+   "fingerprint": "e946bf601a18a2e2",
    "phases": [
     {
      "below": 1.0,
@@ -6366,23 +6366,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 5292.63,
-     "error": 0.01,
-     "seconds": 69.9,
+     "taken": 5048.57,
+     "error": 0.009,
+     "seconds": 70.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 3064.02,
-     "error": 0.012,
-     "seconds": 35.7,
+     "taken": 2756.68,
+     "error": 0.014,
+     "seconds": 35.1,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 1726.46,
-     "error": 0.013,
-     "seconds": 17.6,
+     "taken": 1506.69,
+     "error": 0.019,
+     "seconds": 17.8,
      "finished": 1.0
     }
    ]
