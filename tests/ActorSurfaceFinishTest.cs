@@ -96,6 +96,19 @@ public partial class ActorSurfaceFinishTest
 		AssertInt(tree.GetSignalConnectionList(SceneTree.SignalName.NodeAdded).Count).IsEqual(watches);
 	}
 
+	/// <summary>A single-sided model must not show its inside: the rat is one, the orc captain's shells show both sides.</summary>
+	[TestCase]
+	public void AFinishShowsTheSidesItsAuthoredMaterialDoes()
+	{
+		var kinds = TestFactories.Load<MaterialKindProfile>("res://scenes/levels/lighting/surface_finishes/material_kinds.tres");
+		var single = Finished(Spawn("res://scenes/enemies/rat/rat.tscn"));
+		var both = Finished(Spawn("res://scenes/enemies/orc/orc_captain.tscn"));
+		AssertBool(single.Any(material => material.Shader == kinds.ActorSurface)).IsTrue();
+		AssertBool(both.Any(material => material.Shader == kinds.ActorSurfaceDoubleSided)).IsTrue();
+		AssertBool(single.Concat(both).All(material => material.Shader ==
+			(material.Source.CullMode == BaseMaterial3D.CullModeEnum.Back ? kinds.ActorSurface : kinds.ActorSurfaceDoubleSided))).IsTrue();
+	}
+
 	[TestCase]
 	public void ABossThatStopsAtWallsKeepsItsKinds()
 	{

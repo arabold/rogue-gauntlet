@@ -8,6 +8,7 @@
 [ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface.gdshader" id="6_actor"]
 [ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface_clipped.gdshader" id="7_clipped"]
 [ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface_alpha.gdshader" id="8_alpha"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface_double_sided.gdshader" id="9_double"]
 
 [sub_resource type="ShaderMaterial" id="surface"]
 shader = ExtResource("3_shader")
@@ -249,6 +250,7 @@ script = ExtResource("1_profile")
 Surface = SubResource("surface")
 PlainSurface = ExtResource("5_plain")
 ActorSurface = ExtResource("6_actor")
+ActorSurfaceDoubleSided = ExtResource("9_double")
 ActorSurfaceClipped = ExtResource("7_clipped")
 ActorSurfaceAlpha = ExtResource("8_alpha")
 Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food"), SubResource("stone_rough"), SubResource("rock"), SubResource("skin"), SubResource("fur"), SubResource("scale"), SubResource("chitin"), SubResource("eye")]

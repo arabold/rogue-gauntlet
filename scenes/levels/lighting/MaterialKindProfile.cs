@@ -20,9 +20,10 @@ public partial class MaterialKindProfile : Resource
 	/// </summary>
 	[Export] public ShaderMaterial Surface { get; set; }
 	/// <summary>The surfaces monsters and items are drawn with by the same kinds (<see cref="ActorSurfaceFinish"/>): the usual one,
-	/// one that stops at walls, and one that blends for fades.</summary>
+	/// one for sources that show both sides of a face, one that stops at walls, and one that blends for fades.</summary>
 	[ExportGroup("Actors")]
 	[Export] public Shader ActorSurface { get; set; }
+	[Export] public Shader ActorSurfaceDoubleSided { get; set; }
 	[Export] public Shader ActorSurfaceClipped { get; set; }
 	[Export] public Shader ActorSurfaceAlpha { get; set; }
 	/// <summary>How strongly the grain shows on a monster or item against the dungeon's: a small moving body needs less.</summary>

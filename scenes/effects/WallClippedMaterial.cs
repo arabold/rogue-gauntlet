@@ -43,7 +43,7 @@ public partial class WallClippedMaterial : ShaderMaterial
 	{
 		get
 		{
-			if (_kinds == null || Shader != _kinds.ActorSurface) return this;
+			if (_kinds == null || (Shader != _kinds.ActorSurface && Shader != _kinds.ActorSurfaceDoubleSided)) return this;
 			_clipped ??= Build(Source, _kinds.ActorSurfaceClipped, _kinds.ActorSurfaceClipped, _alphaShader, _kinds, _swap);
 			_clipped.Detailed = Detailed;
 			return _clipped;
@@ -101,7 +101,13 @@ public partial class WallClippedMaterial : ShaderMaterial
 		{
 			BaseMaterial3D.TransparencyEnum.AlphaDepthPrePass => kinds.ActorSurfaceAlpha,
 			BaseMaterial3D.TransparencyEnum.AlphaScissor => kinds.ActorSurfaceClipped,
-			_ => kinds.ActorSurface,
+			_ => source.CullMode switch
+			{
+				BaseMaterial3D.CullModeEnum.Back => kinds.ActorSurface,
+				BaseMaterial3D.CullModeEnum.Disabled => kinds.ActorSurfaceDoubleSided,
+				// Showing only the inside is too rare for a shader of its own; the clipped one hides the outside itself.
+				_ => kinds.ActorSurfaceClipped,
+			},
 		};
 		return Build(source, shader, shader, kinds.ActorSurfaceAlpha, kinds, (replaced, replacement));
 	}
