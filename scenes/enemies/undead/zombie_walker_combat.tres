@@ -25,8 +25,8 @@ script = ExtResource("action")
 Attack = SubResource("body_blow_attack")
 Style = &"unarmed.body_blow"
 Duration = 1.5
-MinDamage = 5.0
-MaxDamage = 10.0
+MinDamage = 43.0
+MaxDamage = 89.0
 Cooldown = 2.5
 MaximumRange = 1.8
 

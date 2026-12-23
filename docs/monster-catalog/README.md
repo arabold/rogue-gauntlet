@@ -101,7 +101,7 @@ The Horned Demon guards the Sanctum's last floor. Imp flocks and succubi are its
 | --- | --- | --- |
 | [Mimic](../../scenes/enemies/mimic/chest_mimic_definition.tres) | Waits disguised as a real chest; wakes when opened, lingered beside or hit, then bites and lashes | Each placed chest at depths 6–20 has a 15% chance |
 
-Stats, rewards and policy tuning live in the linked definitions and Resources. The [balance model](../balance-model.md#game-content) derives each monster's stats and threat level from its archetype and `BalanceDepth`; there is no automatic depth scaling or monster level.
+Stats, rewards and policy tuning live in the linked definitions and Resources. The [balance model](../balance-model.md#game-content) derives each monster's health, armor and damage from its archetype and `BalanceDepth`, and its threat level from measured fights; there is no automatic depth scaling or monster level.
 
 Use the [Asset Studio character catalog](../../asset-studio/catalogs/characters/README.md) for published monster models and previews, including the [rat](../../asset-studio/catalogs/characters/beasts/rat/lineup.png) and [Warden](../../asset-studio/catalogs/characters/bosses/forsaken_warden/lineup.png). The gameplay roster above is separate from the art catalog: Studio art for future monsters does not automatically add them to encounters.
 

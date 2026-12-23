@@ -9,7 +9,7 @@
 script = ExtResource("script")
 WornScene = ExtResource("worn")
 HiddenModelParts = PackedStringArray("Hair")
-ArmorPoints = 1
+ArmorPoints = 7
 Tier = 3
 ValidSlots = 1
 RollTable = ExtResource("roll_table")

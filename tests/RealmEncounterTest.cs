@@ -76,7 +76,7 @@ public class RealmEncounterTest
 		string[] Party(MonsterPack pack) => [.. pack.Members.SelectMany(path => definitions[path].Escort.Prepend(path))];
 		// Without pools to lurk in or lairs to live in, the floor draws no water packs and no residents.
 		var costs = pool.Where(pack => pack.Residence != PackResidence.Resides && !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
-			.ToDictionary(pack => pack, pack => catalog.Cost(pack, depth, threat));
+			.ToDictionary(pack => pack, pack => EncounterCatalog.Cost(pack, depth, threat));
 		float budget = EncounterCatalog.FloorBudget(place, threat);
 		bool limited = false;
 		for (ulong seed = 1; seed <= 8; seed++)
@@ -109,22 +109,22 @@ public class RealmEncounterTest
 	}
 
 	/// <summary>
-	/// A Skeleton Mage brings two Skeleton Minions into every pack it leads, right behind it, and its pack pays for them.
+	/// A Skeleton Mage brings two Skeleton Minions into every pack it leads, right behind it.
 	/// </summary>
 	[TestCase]
-	public void MagesBringTwoMinionsTheirPackPaysFor()
+	public void MagesBringTwoMinions()
 	{
 		const string Mage = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
 		var (catalog, atlas, threat) = World();
 		var warband = catalog.Packs.Single(pack => pack.Members.Contains(Mage) && PlacedIn(pack, "garrison"));
 		string[] party = [.. warband.Members.SelectMany(path => path == Mage ? [Mage, TestFactories.MinionScene, TestFactories.MinionScene] : new[] { path })];
 		var place = atlas.Place(atlas.DepthOf(atlas.Realms[0], 4), 1);
-		float[] levels = [.. party.Select(path => EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)).ThreatLevel)];
-		AssertFloat(catalog.Cost(warband, place.Depth, threat)).IsEqualApprox(threat.PackCost(levels, place.Depth), 1e-4f);
 		AssertArray(EncounterCatalog.EscortOf(TestFactories.Load<PackedScene>(Mage)).Select(scene => scene.ResourcePath).ToArray())
 			.ContainsExactly(TestFactories.MinionScene, TestFactories.MinionScene);
-		// The escorted warband costs most of the floor, so isolate it: the floor's first draw is then the warband.
-		using var warbandOnly = new EncounterCatalog { Packs = [warband] };
+		// Alone in the pool and cheap, the warband is every draw; its real price may exceed a Garrison floor.
+		using var cheapWarband = (MonsterPack)warband.Duplicate();
+		cheapWarband.ThreatLevel = 1;
+		using var warbandOnly = new EncounterCatalog { Packs = [cheapWarband] };
 		using var rng = GenerationRandom.Create(1, GenerationRandom.Monsters);
 		var packs = Members(warbandOnly.CreatePacks(place, threat, rng));
 		AssertInt(packs.Length).IsGreater(0);
@@ -231,9 +231,9 @@ public class RealmEncounterTest
 		const string Rat = "res://scenes/enemies/rat/rat.tscn", Warrior = "res://scenes/enemies/skeleton/skeleton_warrior.tscn";
 		var test = TestFactories.Realm("test");
 		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
-		MonsterPack Pack(string id, string member, float weight) =>
-			new() { Id = id, Members = [member], Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
-		using var catalog = new EncounterCatalog { Packs = [Pack("rat", Rat, 100), Pack("warrior", Warrior, 1)] };
+		MonsterPack Pack(string id, string member, float threatLevel, float weight) =>
+			new() { Id = id, Members = [member], ThreatLevel = threatLevel, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
+		using var catalog = new EncounterCatalog { Packs = [Pack("rat", Rat, -6, 100), Pack("warrior", Warrior, 2, 1)] };
 		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
 		for (ulong seed = 1; seed <= 8; seed++)
 		{
@@ -252,12 +252,12 @@ public class RealmEncounterTest
 		const string Warrior = "res://scenes/enemies/skeleton/skeleton_warrior.tscn", Mage = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
 		var test = TestFactories.Realm("test");
 		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
-		MonsterPack Pack(string id, string[] members, float weight) =>
-			new() { Id = id, Members = members, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
-		var warband = Pack("warband", [Warrior, Warrior, Mage], 1);
-		using var catalog = new EncounterCatalog { Packs = [warband, Pack("warrior", [Warrior], 3)] };
+		MonsterPack Pack(string id, string[] members, float threatLevel, float weight) =>
+			new() { Id = id, Members = members, ThreatLevel = threatLevel, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
+		var warband = Pack("warband", [Warrior, Warrior, Mage], 13, 1);
+		using var catalog = new EncounterCatalog { Packs = [warband, Pack("warrior", [Warrior], 2, 3)] };
 		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
-		float budget = EncounterCatalog.FloorBudget(place, threat), cost = catalog.Cost(warband, place.Depth, threat);
+		float budget = EncounterCatalog.FloorBudget(place, threat), cost = EncounterCatalog.Cost(warband, place.Depth, threat);
 		// A few lone warriors before it leave too little for the warband.
 		AssertFloat(cost).IsBetween(budget / 2, budget);
 		int floors = 0;

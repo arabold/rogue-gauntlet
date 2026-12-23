@@ -64,8 +64,8 @@ position = Vector3(0, 1, 0)
 shape = SubResource("shape")
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
-MaxHealth = 1000.0
-CurrentHealth = 1000.0
+MaxHealth = 5000.0
+CurrentHealth = 5000.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent", "MovementComponent", "Poise") instance=ExtResource("hurtbox")]
 position = Vector3(0, 1, 0)

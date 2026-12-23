@@ -16,3 +16,4 @@ script = ExtResource("pack")
 Id = "kobold_band"
 Members = PackedStringArray("res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold_shaman.tscn")
 Placements = [SubResource("placement_mines")]
+ThreatLevel = 23.89

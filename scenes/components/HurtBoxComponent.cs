@@ -70,7 +70,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 	[Export] public float Armor { get; set; } = 0;
 	/// <summary>The least a physical hit deals through armor; a smaller hit deals itself (<see cref="ArmorRules"/>).</summary>
-	[Export(PropertyHint.Range, "0,5,0.5")] public float MinimumDamage { get; set; } = 1f;
+	[Export(PropertyHint.Range, "0,25,0.5")] public float MinimumDamage { get; set; } = 5f;
 	[Export] public bool Invulnerable { get; set; } = false;
 
 	public override void _Ready()

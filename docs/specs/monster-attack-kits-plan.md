@@ -74,7 +74,7 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 
 ## Family tiers
 
-Tiers keep their own combat profile, as the sewer rat copies the plague rat's: `derive` writes each primary attack's timing from its tier's archetype, and most tiers differ in archetype or payload. A `DamageScale` on the definition, applied in `ActorStatsComponent.ResolveAttack` and written by `derive` like `SpeedScale`, would let tiers of one archetype and payload (the rats, the mummies) share a profile; it waits until a third such tier exists.
+Tiers keep their own combat profile, as the sewer rat copies the plague rat's: `derive` writes each primary attack's damage from its tier's archetype, and most tiers differ in archetype or payload. A `DamageScale` on the definition, applied in `ActorStatsComponent.ResolveAttack` and written by `derive`, would let tiers of one archetype and payload (the rats, the mummies) share a profile; it waits until a third such tier exists.
 
 ## Slice
 

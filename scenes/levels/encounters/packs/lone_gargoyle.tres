@@ -21,3 +21,4 @@ script = ExtResource("pack")
 Id = "lone_gargoyle"
 Members = PackedStringArray("res://scenes/enemies/gargoyle/gargoyle.tscn")
 Placements = [SubResource("placement_cathedral"), SubResource("placement_sanctum")]
+ThreatLevel = 20.77

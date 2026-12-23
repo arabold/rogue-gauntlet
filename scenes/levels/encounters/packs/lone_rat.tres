@@ -17,3 +17,4 @@ Id = "lone_rat"
 Members = PackedStringArray("res://scenes/enemies/rat/rat.tscn")
 Placements = [SubResource("placement_garrison")]
 Residence = 1
+ThreatLevel = -2.67

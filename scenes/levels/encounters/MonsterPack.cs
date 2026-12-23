@@ -19,7 +19,7 @@ public enum PackResidence
 /// <summary>
 /// One pack of monsters that spawn together in one room, and where it belongs: a placement per realm or role it appears
 /// in (<see cref="PlacementProfile"/>), so a monster shared by several realms is one pack placed in each, and no realm
-/// lists its packs. What it costs a floor's budget follows from its members' threat levels (<see cref="EncounterCatalog.Cost"/>).
+/// lists its packs. What it costs a floor's budget follows from its <see cref="ThreatLevel"/>.
 /// The <see cref="EncounterCatalog"/> lists every pack.
 /// </summary>
 [Tool, GlobalClass]
@@ -29,6 +29,12 @@ public partial class MonsterPack : Resource
 	[Export] public string Id { get; set; } = "";
 	/// <summary>The pack's monster scenes, one entry per monster; repeat a scene for several of it.</summary>
 	[Export(PropertyHint.TypeString, "4/13:*.tscn")] public string[] Members { get; set; } = [];
+	/// <summary>
+	/// The depth at which fighting the whole pack, escorts included, is exactly one standard fight, on the scale of
+	/// <see cref="MonsterDefinition.ThreatLevel"/>: measured in the combat arena and written by the balance model
+	/// (<c>simulate.py measure</c>, then <c>derive --only threat</c>); read-only in the Inspector.
+	/// </summary>
+	[Export(PropertyHint.Range, "-20,40,0.01,or_greater,or_less")] public float ThreatLevel { get; set; } = 1;
 	/// <summary>Optional disguised variant for paired sentries or a four-guard aisle. Without space the pack roams.</summary>
 	[Export(PropertyHint.File, "*.tscn")] public string AmbushScene { get; set; } = "";
 	/// <summary>Where the pack spawns and how often; placements with an afterwards weight keep it returning deeper down.</summary>
@@ -38,6 +44,13 @@ public partial class MonsterPack : Resource
 
 	/// <summary>The run-draw key of the placement at <paramref name="index"/>.</summary>
 	public string PlacementKey(int index) => $"pack:{Id}#{index}";
+
+	/// <summary>The balance model owns <see cref="ThreatLevel"/>, so the Inspector shows it without letting it be edited.</summary>
+	public override void _ValidateProperty(Godot.Collections.Dictionary property)
+	{
+		if (property["name"].AsStringName() == PropertyName.ThreatLevel)
+			property["usage"] = (int)(property["usage"].As<PropertyUsageFlags>() | PropertyUsageFlags.ReadOnly);
+	}
 
 	public string[] Validate()
 	{

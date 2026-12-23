@@ -7,13 +7,13 @@
 
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
-Points = 8.0
+Points = 40.0
 Name = "Grilled T-Bone Steak"
 StartMessage = "A hearty, juicy steak. You are thoroughly sated."
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
-Points = -3.0
+Points = -15.0
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("fx_2")

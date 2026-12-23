@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="rot_poison"]
 script = ExtResource("hot")
-Points = -2.0
+Points = -10.0
 Look = ExtResource("poisoned")
 
 [sub_resource type="PlaneMesh" id="stain_mesh"]

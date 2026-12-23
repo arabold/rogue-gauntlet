@@ -11,8 +11,8 @@
 [resource]
 script = ExtResource("2_script")
 RequiredStrength = 30
-DamageMin = 5
-DamageMax = 22
+DamageMin = 27
+DamageMax = 110
 IsTwoHanded = true
 AttackStyle = &"sword.2h.slash"
 Grip = ExtResource("weapon_grip")

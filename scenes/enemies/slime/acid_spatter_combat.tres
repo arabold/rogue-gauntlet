@@ -16,7 +16,7 @@ TickInterval = 2.5
 
 [sub_resource type="Resource" id="acid_burn"]
 script = ExtResource("health_over_time")
-Points = -1.0
+Points = -5.0
 Seconds = 3.0
 Look = ExtResource("poisoned")
 

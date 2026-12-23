@@ -31,8 +31,8 @@ Attack = SubResource("bone_bolt_attack")
 RiposteEligible = true
 Style = &"staff.cast"
 Duration = 1.09
-MinDamage = 1.0
-MaxDamage = 2.5
+MinDamage = 17.0
+MaxDamage = 35.0
 Cooldown = 3.3
 MaximumRange = 14.0
 

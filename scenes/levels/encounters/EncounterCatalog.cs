@@ -44,10 +44,7 @@ public partial class EncounterCatalog : MobFactory
 		MonsterSpawnProfile[] SpawnProfiles = null, WorldTag[] LairTags = null);
 
 	/// <summary>What <paramref name="pack"/>, escorts included, spends of a floor budget at <paramref name="depth"/>.</summary>
-	public float Cost(MonsterPack pack, uint depth, ThreatProfile threat) => Cost(pack, depth, threat, new Loaded());
-
-	private static float Cost(MonsterPack pack, uint depth, ThreatProfile threat, Loaded loaded) =>
-		threat.PackCost(loaded.Party(pack).Select(path => loaded.Definition(path).ThreatLevel).ToArray(), depth);
+	public static float Cost(MonsterPack pack, uint depth, ThreatProfile threat) => threat.Cost(pack.ThreatLevel, depth);
 
 	/// <summary>
 	/// The scenes that spawn around <paramref name="leader"/> wherever generation places it (<see cref="MonsterDefinition.Escort"/>),
@@ -285,7 +282,7 @@ public partial class EncounterCatalog : MobFactory
 		errors.AddRange(ValidatePacks(candidates.Select(candidate => candidate.Pack), loaded));
 		if (errors.Count > 0) return [];
 		for (int i = 0; i < candidates.Length; i++)
-			candidates[i] = candidates[i] with { Cost = Cost(candidates[i].Pack, place.Depth, threat, loaded), Party = loaded.Party(candidates[i].Pack) };
+			candidates[i] = candidates[i] with { Cost = Cost(candidates[i].Pack, place.Depth, threat), Party = loaded.Party(candidates[i].Pack) };
 		float budget = FloorBudget(place, threat);
 		if (budget > 0 && !candidates.Any(candidate => candidate.Cost <= budget))
 			errors.Add($"Depth {place.Depth} has no affordable eligible pack.");

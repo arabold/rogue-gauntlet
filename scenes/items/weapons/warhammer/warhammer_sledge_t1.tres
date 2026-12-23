@@ -10,8 +10,8 @@
 
 [resource]
 script = ExtResource("2_script")
-DamageMin = 3
-DamageMax = 11
+DamageMin = 13
+DamageMax = 54
 IsTwoHanded = true
 AttackStyle = &"blunt.2h.chop"
 Grip = ExtResource("weapon_grip")

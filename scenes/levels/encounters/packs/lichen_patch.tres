@@ -16,3 +16,4 @@ script = ExtResource("pack")
 Id = "lichen_patch"
 Members = PackedStringArray("res://scenes/enemies/slime/lichen.tscn", "res://scenes/enemies/slime/lichen.tscn", "res://scenes/enemies/slime/lichen.tscn")
 Placements = [SubResource("placement_sewer")]
+ThreatLevel = 16.27

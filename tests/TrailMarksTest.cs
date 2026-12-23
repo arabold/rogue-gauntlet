@@ -33,7 +33,7 @@ public class TrailMarksTest
 		float health = hero.HealthComponent.CurrentHealth;
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < health, 1);
 		AssertBool(hero.BuffController.HasCondition(poison)).IsTrue();
-		AssertFloat(health - hero.HealthComponent.CurrentHealth).IsLessEqual(.26f);
+		AssertFloat(health - hero.HealthComponent.CurrentHealth).IsLessEqual(1.3f);
 
 		TestFactories.PlaceAt(hero, safe);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);

@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text.Json;
 
 /// <summary>Scene-scoped JSONL capture. Records use stable paths plus execution IDs; files are never appended across runs.</summary>
@@ -45,7 +46,25 @@ public partial class CombatTraceRecorder : Node
 		{
 			["seed"] = seed, ["physics_ticks_per_second"] = Engine.PhysicsTicksPerSecond,
 			["scene"] = scope.SceneFilePath, ["engine"] = Engine.GetVersionInfo()["string"].AsString(),
+			["commit"] = FindCommit(), ["save_version"] = SaveGame.CurrentVersion,
 		});
+	}
+
+	/// <summary>
+	/// The commit being played, so recordings of different versions are never compared; "-dirty" marks uncommitted changes
+	/// to tracked files. A checkout asks git, which also sees resources edited since the last build; an exported game has
+	/// only the commit .NET embedded when it was built. Empty when neither knows.
+	/// </summary>
+	private static string FindCommit()
+	{
+		if (OS.HasFeature("editor"))
+		{
+			var output = new Godot.Collections.Array();
+			string[] arguments = ["-C", ProjectSettings.GlobalizePath("res://"), "describe", "--always", "--dirty", "--abbrev=40", "--exclude", "*"];
+			if (OS.Execute("git", arguments, output) == 0) return output[0].AsString().Trim();
+		}
+		string version = typeof(CombatTraceRecorder).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
+		return version.Contains('+') ? version[(version.IndexOf('+') + 1)..] : "";
 	}
 
 	private void Record(Node source, string eventId, IReadOnlyDictionary<string, object> fields)

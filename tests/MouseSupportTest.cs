@@ -310,6 +310,7 @@ public partial class MouseSupportTest
 		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/crossbow.tres")).IsTrue();
 		EnemyBase monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.MinionScene, 8f);
 		TestFactories.PrepareCombatMonster(monster);
+		monster.HealthComponent.SetHealth(1000, 1000); // it must outlive the shots
 		monster.Position = player.GlobalPosition + Vector3.Back * 8f;
 		monster.ResetPhysicsInterpolation();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);

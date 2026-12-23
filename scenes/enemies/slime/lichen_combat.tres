@@ -31,8 +31,8 @@ resource_name = "Slam"
 script = ExtResource("action")
 Attack = SubResource("slam_attack")
 Duration = 0.83
-MinDamage = 2.5
-MaxDamage = 5.0
+MinDamage = 32.0
+MaxDamage = 66.5
 Cooldown = 2.0
 MaximumRange = 1.6
 

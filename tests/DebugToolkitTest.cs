@@ -185,6 +185,12 @@ public class DebugToolkitTest
 			for (int j = i + 1; j < spots.Length; j++)
 				AssertFloat(spots[i].HorizontalDistanceTo(spots[j])).IsGreaterEqual(tool.ScatterSeparation);
 		}
+
+		// A mixed party, such as an encounter pack, places one of each of its members whatever the count is.
+		tool.Clear();
+		var rat = TestFactories.Load<PackedScene>("res://scenes/enemies/rat/rat.tscn");
+		tool.SpawnParty([skeleton, rat], 4);
+		AssertArray(tool.Spawned.Select(target => target.SceneFilePath).ToArray()).ContainsExactly(skeleton.ResourcePath, rat.ResourcePath);
 	}
 
 	/// <summary>
@@ -295,7 +301,7 @@ public class DebugToolkitTest
 			foreach (EquipableItem piece in new EquipableItem[] { rogueBody, rogueHead, rogueWeapon, rogueOffhand })
 				AssertBool(harness.Player.Stats.MeetsRequirements(piece)).IsTrue();
 
-			// Mage: at 34 INT without jewelry, picks usable T5 light gear (nightweave_armor, veil_of_the_eclipse) and Celestial Wand;
+			// Mage: at 34 INT without jewelry, picks the T5 Nightweave, the T4 Glacier Hat (as much armor as a plain T5 hat, and it resists) and Celestial Wand;
 			// wearing a Ring of Mind lifts INT to 39 and unlocks Astral Vestments (higher resistance than Nightweave) and Amethyst Veil.
 			GameSession.Instance.BeginRun(1, "mage");
 			EquipPiece("res://scenes/items/armor/body/mage_coat.tres");
@@ -309,7 +315,7 @@ public class DebugToolkitTest
 			var mageHead = (Armor)inv.EquippedItems[EquipmentSlot.Head].Item;
 			var mageWeapon = (MagicStaff)inv.EquippedItems[EquipmentSlot.WeaponHand].Item;
 			AssertString(mageBody.DefinitionPath).IsEqual("res://scenes/items/armor/body/nightweave_armor.tres");
-			AssertString(mageHead.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/veil_of_the_eclipse.tres");
+			AssertString(mageHead.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/glacier_hat.tres");
 			AssertString(mageWeapon.DefinitionPath).IsEqual("res://scenes/items/weapons/wand/wand_celestial.tres");
 			AssertObject(mageWeapon.Crystal).IsSame(crystal);
 			foreach (EquipableItem piece in new EquipableItem[] { mageBody, mageHead, mageWeapon })
@@ -341,7 +347,7 @@ public class DebugToolkitTest
 			AssertString(knightBody.DefinitionPath).IsEqual("res://scenes/items/armor/body/bloodiron_full_plate.tres");
 			AssertString(knightHead.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/bloodiron_cathedral_helm.tres");
 			AssertString(knightShield.DefinitionPath).IsEqual("res://scenes/items/armor/shield/shield_dragon_scale.tres");
-			AssertString(knightWeapon.DefinitionPath).IsEqual("res://scenes/items/weapons/sword/sword_sunblade.tres");
+			AssertString(knightWeapon.DefinitionPath).IsEqual("res://scenes/items/weapons/sword/sword_flame.tres");
 			foreach (EquipableItem piece in new EquipableItem[] { knightBody, knightHead, knightShield, knightWeapon })
 				AssertBool(harness.Player.Stats.MeetsRequirements(piece)).IsTrue();
 		}

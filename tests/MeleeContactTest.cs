@@ -71,7 +71,7 @@ public class MeleeContactTest
 		var controller = Start(harness);
 		controller._PhysicsProcess(.05);
 		AssertInt(controller.ContactCount).IsEqual(0);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(1000);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(5000);
 		harness.PracticeTarget.Position = new Vector3(0, 0, 5);
 		await TestFactories.AwaitPhysicsFrames(runner);
 		controller._PhysicsProcess(.35); // window opens while the target is absent
@@ -80,9 +80,9 @@ public class MeleeContactTest
 		await TestFactories.AwaitPhysicsFrames(runner);
 		controller._PhysicsProcess(.1);
 		AssertInt(controller.ContactCount).IsEqual(1);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(990);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(4990);
 		controller._PhysicsProcess(.1);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(990);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(4990);
 		// The body envelope obeys the same wall test as the forward swing.
 		TestFactories.ResetPracticeTarget(harness);
 		var wall = new StaticBody3D { Position = new Vector3(0, 1, .65f), CollisionLayer = 2 };
@@ -91,7 +91,7 @@ public class MeleeContactTest
 		await TestFactories.AwaitPhysicsFrames(runner);
 		controller = Start(harness);
 		controller._PhysicsProcess(2);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(1000);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(5000);
 		AssertString(controller.LastResult).IsEqual("Obstructed");
 	}
 
@@ -114,7 +114,7 @@ public class MeleeContactTest
 			controller._PhysicsProcess(2);
 			string where = $"{profile} at {position}";
 			AssertInt(controller.ContactCount).OverrideFailureMessage($"{where}: contacts").IsEqual(hit ? 1 : 0);
-			AssertFloat(Health(harness).CurrentHealth).OverrideFailureMessage($"{where}: health").IsEqual(hit ? 990 : 1000);
+			AssertFloat(Health(harness).CurrentHealth).OverrideFailureMessage($"{where}: health").IsEqual(hit ? 4990 : 5000);
 			if (!hit) AssertString(controller.LastResult).OverrideFailureMessage(where).IsEqual("No contact");
 		}
 
@@ -160,7 +160,7 @@ public class MeleeContactTest
 		await PlaceTarget(runner, harness, new Vector3(0, 0, -2));
 		var controller = Start(harness);
 		controller._PhysicsProcess(2);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(1000);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(5000);
 		AssertString(controller.LastResult).IsEqual("Obstructed");
 
 		harness.Player.Position += Vector3.Up * 8;
@@ -168,13 +168,13 @@ public class MeleeContactTest
 		AssertObject(harness.Player.AttackController.FindMeleeAimAssistTarget()).IsSame(harness.PracticeTarget);
 		controller = Start(harness);
 		controller._PhysicsProcess(2);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(1000);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(5000);
 		AssertString(controller.LastResult).IsEqual("Obstructed");
 
 		wall.QueueFree();
 		await TestFactories.AwaitPhysicsFrames(runner);
 		Start(harness)._PhysicsProcess(2);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(990);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(4990);
 	}
 
 	[TestCase]
@@ -184,11 +184,11 @@ public class MeleeContactTest
 		var harness = await Settle(runner);
 		var controller = Start(harness);
 		controller._PhysicsProcess(.4);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(990);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(4990);
 		AssertInt(controller.ContactCount).IsEqual(1);
 		controller._PhysicsProcess(.1);
 		controller._PhysicsProcess(.6);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(990);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(4990);
 		AssertString(controller.LastResult).IsEqual("Damaged");
 	}
 
@@ -201,7 +201,7 @@ public class MeleeContactTest
 		await PlaceTarget(runner, harness, new Vector3(2, 0, 0));
 		var controller = Start(harness);
 		controller._PhysicsProcess(.4);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(990);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(4990);
 		AssertBool(controller.CommittedFacing.IsEqualApprox(Vector3.Right)).IsTrue();
 		harness.Player.LookAt(harness.Player.GlobalPosition + Vector3.Forward);
 		await PlaceTarget(runner, harness, new Vector3(0, 0, -4));
@@ -211,7 +211,7 @@ public class MeleeContactTest
 		harness.PracticeTarget.Position = new Vector3(0, 0, -2);
 		await TestFactories.AwaitPhysicsFrames(runner);
 		controller._PhysicsProcess(.1);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(990);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(4990);
 		AssertBool(controller.CommittedFacing.IsEqualApprox(Vector3.Forward)).IsTrue();
 	}
 
@@ -228,7 +228,7 @@ public class MeleeContactTest
 		var controller = Start(harness);
 		controller._PhysicsProcess(2);
 		AssertInt(controller.ContactCount).IsEqual(13);
-		foreach (var target in targets) AssertFloat(target.GetNode<HealthComponent>("HealthComponent").CurrentHealth).IsEqual(990);
+		foreach (var target in targets) AssertFloat(target.GetNode<HealthComponent>("HealthComponent").CurrentHealth).IsEqual(4990);
 	}
 
 	[TestCase]
@@ -239,11 +239,11 @@ public class MeleeContactTest
 		var controller = Start(harness, mask: 4);
 		controller._PhysicsProcess(2);
 		AssertInt(controller.ContactCount).IsEqual(0);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(1000);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(5000);
 		controller = Start(harness);
 		controller.CancelAttack();
 		controller._PhysicsProcess(2);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(1000);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(5000);
 		AssertString(controller.LastResult).IsEqual("Interrupted");
 	}
 
@@ -345,7 +345,7 @@ public class MeleeContactTest
 		var swoosh = harness.Player.GetParent().GetChildren().OfType<MeleeSwoosh>().Last();
 		AssertBool(swoosh.FollowsWeapon).IsTrue();
 		AssertInt(swoosh.TrailSampleCount).IsGreater(2);
-		AssertFloat(Health(harness).CurrentHealth).IsEqual(990);
+		AssertFloat(Health(harness).CurrentHealth).IsEqual(4990);
 		AssertBool(controller.IsAttacking).IsFalse();
 		swoosh.OnDespawnedToPool();
 		swoosh.OnSpawnedFromPool();
@@ -397,7 +397,7 @@ public class MeleeContactTest
 		AssertBool(controller.StartPreparedWeaponAttack(primaryAttack, weapon, isSpecial: false)).IsTrue();
 		controller.SetPhysicsProcess(false);
 		controller._PhysicsProcess(2);
-		float primaryDamage = 1000 - Health(harness).CurrentHealth;
+		float primaryDamage = 5000 - Health(harness).CurrentHealth;
 		AssertFloat(primaryDamage).IsEqual(10.0f);
 
 		TestFactories.ResetPracticeTarget(harness);
@@ -405,7 +405,7 @@ public class MeleeContactTest
 		AssertBool(action.TryPrepare(harness.Player, out var secondaryAttack)).IsTrue();
 		AssertBool(action.StartPrepared(harness.Player, secondaryAttack)).IsTrue();
 		controller._PhysicsProcess(2);
-		float secondaryDamage = 1000 - Health(harness).CurrentHealth;
+		float secondaryDamage = 5000 - Health(harness).CurrentHealth;
 		AssertFloat(secondaryDamage).IsEqual(20.0f);
 		AssertFloat(secondaryDamage).IsEqualApprox(primaryDamage * 2.0f, 0.001f);
 

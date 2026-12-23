@@ -23,20 +23,14 @@ public partial class MonsterDefinition : Resource
 	[Export] public MonsterArchetype Archetype { get; set; }
 	/// <summary>
 	/// The dungeon depth the <see cref="Archetype"/>'s stats are sized for. The pair is the balance model's authoring
-	/// input: <c>simulate.py derive</c> writes the health, armor, speed and attack values from it, and
-	/// <c>simulate.py audit</c> reports values that drifted.
+	/// input: <c>simulate.py derive</c> writes the health, armor and damage from it, and <c>simulate.py audit</c> reports
+	/// values that drifted. Speeds and attack timings are authored by hand.
 	/// </summary>
 	[Export(PropertyHint.Range, "1,30,0.5,or_greater")] public float BalanceDepth { get; set; } = 1;
 	/// <summary>
-	/// The monster's share of its <see cref="Archetype"/>'s pace, a balance input like <see cref="BalanceDepth"/>:
-	/// <c>simulate.py derive</c> writes <see cref="MoveSpeed"/> as the archetype's speed times this and counts that speed
-	/// in the threat level, so a slow blob costs less than a fodder skeleton sized for the same depth. Zero roots it in
-	/// place (a tentacle in its pool), which a hero can simply keep away from.
-	/// </summary>
-	[Export(PropertyHint.Range, "0,2,0.05")] public float SpeedScale { get; set; } = 1;
-	/// <summary>
-	/// The depth at which this monster is exactly one standard fight, computed by the balance model from the stats and
-	/// written by <c>simulate.py derive</c>; read-only in the Inspector. A brute sized for a depth is a harder fight
+	/// The depth at which this monster, met alone, is exactly one standard fight; its experience follows from it. Measured
+	/// in the combat arena and written by the balance model (<c>simulate.py measure</c>, then
+	/// <c>derive --only threat</c>); read-only in the Inspector. A brute sized for a depth is a harder fight
 	/// there, so its threat level is above its <see cref="BalanceDepth"/>; a lone swarmer is far easier, so its level
 	/// can fall below 1 or even 0 (the scale is logarithmic in fight cost).
 	/// </summary>
@@ -54,17 +48,18 @@ public partial class MonsterDefinition : Resource
 	[Export] public MonsterSpawnProfile SpawnProfile { get; set; }
 	/// <summary>
 	/// Monster scenes that spawn around this monster wherever a floor places it, in a pack or as a gatekeeper: fixed company
-	/// that follows a leader everywhere, one entry per monster. In a pack they count in its cost, its slots and each
+	/// that follows a leader everywhere, one entry per monster. In a pack they count in its threat level, its slots and each
 	/// monster's <see cref="MaximumPerFloor"/>; summons and the debug tools spawn the monster alone, and an escort's own
 	/// escort is ignored. A water monster lurks alone and takes none.
 	/// </summary>
 	[Export(PropertyHint.TypeString, "4/13:*.tscn")] public string[] Escort { get; set; } = [];
 
 	[ExportGroup("Stats")]
-	[Export(PropertyHint.Range, "1,10000,1,or_greater")] public float MaxHealth { get; set; } = 10;
+	[Export(PropertyHint.Range, "1,10000,1,or_greater")] public float MaxHealth { get; set; } = 50;
+	/// <summary>Metres per second when chasing; 0 roots it in place (a tentacle in its pool).</summary>
 	[Export(PropertyHint.Range, "0,20,0.1,or_greater")] public float MoveSpeed { get; set; } = 3.2f;
 	/// <summary>Base damage reduction before buffs; the hurtbox rolls it against every physical hit (elemental damage passes armor).</summary>
-	[Export(PropertyHint.Range, "0,100,0.5,or_greater")] public float Armor { get; set; }
+	[Export(PropertyHint.Range, "0,500,0.5,or_greater")] public float Armor { get; set; }
 	/// <summary>
 	/// A monster resists what it is (<see cref="ResistanceRules"/>), from −100% (double damage and doses) to 100%
 	/// (immune): a fiery imp fire +0.5 and water −0.5, the fire demon fire 100%. The monster review sets each.
@@ -99,7 +94,6 @@ public partial class MonsterDefinition : Resource
 		context.Check(!string.IsNullOrWhiteSpace(Id), "Definition.Id: enter a stable monster ID.");
 		context.Check(!string.IsNullOrWhiteSpace(DisplayName), "Definition.DisplayName: enter a display name.");
 		context.Check(MonsterValidationContext.IsPositive(BalanceDepth), "Definition.BalanceDepth: must be positive and finite.");
-		context.Check(MonsterValidationContext.IsNonnegative(SpeedScale), "Definition.SpeedScale: must be nonnegative and finite.");
 		context.Check(MaximumPerFloor >= 0, "Definition.MaximumPerFloor: must be 0 (unlimited) or more.");
 		if (context.Check(Escort != null, "Definition.Escort: use an empty list for no escort."))
 		{

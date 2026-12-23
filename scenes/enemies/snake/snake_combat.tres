@@ -14,7 +14,7 @@
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Points = -1.0
+Points = -5.0
 Seconds = 5.0
 Look = ExtResource("fx_1")
 StartMessage = "You feel sick as venom courses through your veins."
@@ -37,8 +37,8 @@ Attack = SubResource("bite_attack")
 RiposteEligible = true
 Style = &"bite"
 Duration = 0.66
-MinDamage = 2.5
-MaxDamage = 5.5
+MinDamage = 40.0
+MaxDamage = 83.5
 Cooldown = 1.9
 MaximumRange = 1.8
 
@@ -61,8 +61,8 @@ Attack = SubResource("lunge_attack")
 RiposteEligible = true
 Style = &"bite"
 Duration = 0.72
-MinDamage = 2.5
-MaxDamage = 5.5
+MinDamage = 38.5
+MaxDamage = 85.0
 Cooldown = 2.2
 MinimumRange = 2.0
 MaximumRange = 4.5

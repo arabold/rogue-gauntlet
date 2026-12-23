@@ -105,5 +105,5 @@ Targets = [NodePath("../SpikeBurst")]
 [node name="SpikeBurst" type="Node3D" parent="." node_paths=PackedStringArray("Spikes")]
 script = ExtResource("spike_script")
 Spikes = NodePath("../Spikes")
-Damage = 5
-DamagePerDepth = 1.13
+Damage = 25
+DamagePerDepth = 5.65

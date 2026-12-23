@@ -195,8 +195,8 @@ public partial class AttackDefinition : Resource
 
 	/// <summary>
 	/// Share of the wind-up after which the attack commits: it is hyper-armored from there until its contact ends, on top
-	/// of any authored window, so ordinary hits no longer stop it and only a poise break does. Zero never commits. Monster
-	/// attacks take the balance model's share through <c>simulate.py derive</c>; the hero's attacks never commit.
+	/// of any authored window, so ordinary hits no longer stop it and only a poise break does. Zero never commits. Authored
+	/// per monster attack, usually half; the hero's attacks never commit.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float Commit { get; set; }
 
