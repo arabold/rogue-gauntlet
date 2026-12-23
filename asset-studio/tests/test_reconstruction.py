@@ -97,15 +97,20 @@ class ConfigCheckTest(unittest.TestCase):
         head = next(rule for rule in config["cleanup"].values() if rule.get("outlines"))
         outline = {key: value for key, value in head["outlines"][0].items() if key not in ("center", "radii", "points")}
         square = [[0, 0], [1, 0], [1, 1], [0, 1]]
+        star = [[0, 1], [.59, -.81], [-.95, .31], [.95, .31], [-.59, -.81]]
         for bad, message in ((outline, "either points or center"),
                              ({**outline, "points": square, "center": [0, 0], "radii": [1, 1]}, "either points or center"),
                              ({**outline, "points": square, "slot": "missing"}, "part slot"),
-                             ({**outline, "points": [[0, 0], [1, 0], [.2, .2], [0, 1]]}, "concave outline")):
+                             ({**outline, "points": [[0, 0], [1, 0], [.2, .2], [0, 1]]}, "not convex"),
+                             ({**outline, "points": star}, "not convex"),
+                             ({**outline, "points": [[0, 0], [1, 1], [2, 2]]}, "not convex"),
+                             ({**outline, "points": [[0, 0], *square]}, "not convex")):
             with self.subTest(outline=bad):
                 head["outlines"] = [bad]
                 self.assertIn(message, " ".join(reconstruction.check_config(config)))
-        head["outlines"] = [{**outline, "points": square}]
-        self.assertEqual([], reconstruction.check_config(config))
+        for good in (square, square[::-1], [[0, 0], [.5, 0], *square[1:]]):
+            head["outlines"] = [{**outline, "points": good}]
+            self.assertEqual([], reconstruction.check_config(config))
 
     def test_fitted_rings_need_depth_and_ordered_sections(self):
         config = json.loads((STUDIO / "characters/demon/imp/reconstruction.json").read_text())

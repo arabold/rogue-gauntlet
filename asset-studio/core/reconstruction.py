@@ -117,9 +117,13 @@ def check_config(config):
                 and all(type(v) in (int, float) and math.isfinite(v) and (not positive or v > 0) for v in values))
 
     def convex(points):
-        turns = [(b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
-                 for a, b, c in zip(points, points[1:] + points[:1], points[2:] + points[:2])]
-        return min(turns) >= 0 or max(turns) <= 0
+        """Whether the shape is where the inner sides of all its edges meet, as the cleanup cuts it. That leaves out
+        flat shapes, repeated points and outlines that cross themselves, such as a star, though it never turns back."""
+        sides = [[(b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) for p in points]
+                 for a, b in zip(points, points[1:] + points[:1])]
+        flat = 1e-12
+        return (all(min(edge) >= -flat and max(edge) > flat for edge in sides)
+                or all(max(edge) <= flat and min(edge) < -flat for edge in sides))
 
     problems = []
     built = config.get("procedural", {})
@@ -245,7 +249,7 @@ def check_config(config):
                     or not 0 <= outline.get("tone", 0) <= 1):
                 problems.append(f"cleanup {name} needs outlines with a part slot and either points or center and radii")
             elif polygon and not convex(points):
-                problems.append(f"cleanup {name} has a concave outline for {outline['slot']}; split it into convex ones")
+                problems.append(f"cleanup {name} has an outline for {outline['slot']} that is not convex; split it into convex ones")
         for band in rule.get("bands", []):
             z = band.get("z")
             if band.get("slot") not in slots or not vector(z, 2) or z[0] >= z[1]:
