@@ -43,6 +43,21 @@ public class BasinFloorTest
 		}
 	}
 
+	/// <summary>
+	/// Run seed 17's gatekeeper floor once had no playable layout: lava and bridges beside the sealed link behind the boss
+	/// room opened it, so every attempt was rejected for a way around the gatekeeper.
+	/// </summary>
+	[TestCase]
+	public async Task GatekeeperLavaFloorGeneratesWithItsDescentSealedBehindTheBossRoom()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var _ = runner;
+		TestFactories.Regenerate(level, 17u, 25u);
+
+		AssertObject(level.Floor).OverrideFailureMessage("Run seed 17 has no playable floor 25.").IsNotNull();
+		AssertBasinFloorContracts(level, BasinKind.Lava, "lava_islands_boss run seed=17 depth=25");
+	}
+
 	[TestCase]
 	public async Task OpenBasinAffectsClearanceGridAndDiscoverySightlines()
 	{

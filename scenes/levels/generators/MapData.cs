@@ -114,7 +114,7 @@ public class MapData
             _connectorMasks[x, y] = 0;
         }
 
-        ClearSealedEdgesIfLeavingCorridor(x, y, previous, tile);
+        ClearSealedEdgesIfFilledIn(x, y, previous, tile);
     }
 
     /// <summary>Marks an open unwalled land tile (shoreline trail or volcanic island surface).</summary>
@@ -124,15 +124,15 @@ public class MapData
         _openGround[x, y] = true;
     }
 
-    private void ClearSealedEdgesIfLeavingCorridor(int x, int y, MapTile previous, MapTile next)
+    /// <summary>
+    /// Drops a corridor's seals, on both sides of each edge, when the corridor is filled in. Every other change keeps them:
+    /// a sealed edge outlives the basin, bridge or open ground laid beside it, so no later pass can open it.
+    /// </summary>
+    private void ClearSealedEdgesIfFilledIn(int x, int y, MapTile previous, MapTile next)
     {
-        if (previous == MapTile.Corridor && next != MapTile.Corridor)
+        if (previous == MapTile.Corridor && next is not (MapTile.Corridor or MapTile.Basin or MapTile.Bridge))
         {
             ClearTileSealedEdges(x, y);
-        }
-        else if (next != MapTile.Corridor)
-        {
-            _sealedEdges[x, y] = 0;
         }
     }
 
@@ -150,7 +150,10 @@ public class MapData
         }
     }
 
-    /// <summary>Seals a shared edge between adjacent corridor tiles (and symmetrically on the neighbor if in bounds).</summary>
+    /// <summary>
+    /// Seals a corridor tile's edge, symmetrically on the neighbor if in bounds, against whatever open floor lies or is
+    /// later laid beyond it: corridor, open ground, bridge or basin.
+    /// </summary>
     public void SealCorridorEdge(Vector2I tile, Vector2I direction)
     {
         byte bit = DirectionBit(direction);
@@ -198,7 +201,7 @@ public class MapData
         var previous = Tiles[x, y];
         Tiles[x, y] = MapTile.Connector;
         _openGround[x, y] = false;
-        ClearSealedEdgesIfLeavingCorridor(x, y, previous, MapTile.Connector);
+        ClearSealedEdgesIfFilledIn(x, y, previous, MapTile.Connector);
 
         byte mask = previous == MapTile.Connector ? _connectorMasks[x, y] : (byte)0;
         foreach (var direction in directions)
@@ -303,8 +306,8 @@ public class MapData
             return (_connectorMasks[nx, ny] & DirectionBit(-direction)) == 0;
         }
 
-        // Adjacent corridor tiles may be separated by an explicit partition edge.
-        if (IsCorridor(x, y) && IsCorridor(nx, ny))
+        // Adjacent passages, and a passage beside open basin, may be separated by an explicit partition edge.
+        if ((IsPassage(x, y) || IsBasin(x, y)) && (IsPassage(nx, ny) || IsBasin(nx, ny)))
         {
             return IsCorridorEdgeSealed(x, y, direction);
         }
