@@ -1,0 +1,13 @@
+{
+  "key": "bosses/vampire_overlord_transformed",
+  "inputs": "cd3af550a6b7e5cec708cdd9fd307c95792a64fcda69363fbe315eacc51003e1",
+  "files": {
+    "model.glb": "38afff97e421ecfc323c0bc747cf112748d4f60259e50c945a57d5b76b2a2981",
+    "lineup.png": "0a556d2a31c44c9e40eead2dbe78e39d9089dc4eba63cd707f8a82708d6dc9ff",
+    "lineup.gif": "28861432f37a0a8da3db4ddab05b97bfe75993b49960cfc8f4299400cd483846",
+    "asset.json": "eec7a9487853a0722fee540b16b13682136892ad27e89739842202d48e4e402a"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

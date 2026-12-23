@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/attacks/TetheredImpact.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="ArrayMesh" path="res://scenes/enemies/spider/web_shot.res" id="web"]
+[ext_resource type="Shader" path="res://scenes/enemies/spider/web_shot.gdshader" id="silk"]
+[ext_resource type="Shader" uid="uid://n6jlb6irgaf8" path="res://scenes/magic/shared/toon/toon_spark.gdshader" id="shred"]
+
+[sub_resource type="ShaderMaterial" id="silk_material"]
+render_priority = 0
+shader = ExtResource("silk")
+
+[sub_resource type="ShaderMaterial" id="shred_material"]
+render_priority = 2
+shader = ExtResource("shred")
+shader_parameter/brightness = 0.55
+shader_parameter/glow = 0.0
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 0.85), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="shrink_texture"]
+curve = SubResource("shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="shred_motion"]
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 0, 1)
+spread = 80.0
+initial_velocity_min = 1.2
+initial_velocity_max = 3.6
+gravity = Vector3(0, -4.5, 0)
+damping_min = 1.5
+damping_max = 3.0
+scale_min = 0.6
+scale_max = 1.4
+scale_curve = SubResource("shrink_texture")
+color = Color(0.93, 0.93, 0.88, 1)
+
+[sub_resource type="QuadMesh" id="shred_mesh"]
+size = Vector2(0.022, 0.26)
+
+[node name="WebImpact" type="Node3D" node_paths=PackedStringArray("Tether", "Timeline")]
+script = ExtResource("root")
+Tether = NodePath("Tether")
+Timeline = NodePath("Timeline")
+
+[node name="Tether" type="MeshInstance3D" parent="."]
+layers = 256
+material_override = SubResource("silk_material")
+cast_shadow = 0
+extra_cull_margin = 8.0
+mesh = ExtResource("web")
+
+[node name="Shreds" type="GPUParticles3D" parent="."]
+layers = 256
+material_override = SubResource("shred_material")
+cast_shadow = 0
+amount = 16
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("shred_motion")
+draw_pass_1 = SubResource("shred_mesh")
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Emitters")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../Tether")]
+Emitters = [NodePath("../Shreds")]
+Duration = 1.0
+FadeIn = 0.01
+FadeOutStart = 0.35

@@ -43,6 +43,7 @@ public partial class ItemSpawnTool : DebugTool
 		{ "Jewelry", "res://scenes/items/jewelry/" },
 		{ "Food", "res://scenes/items/food/food/" },
 		{ "Drinks", "res://scenes/items/food/drink/" },
+		{ "Backpacks", "res://scenes/items/backpacks/" },
 		{ "Gold", "res://scenes/items/gold/" },
 		{ "Lamps and torches", "res://scenes/items/tools/lamp/" },
 		{ "Crossbow bolts", "res://scenes/items/bolts/" },
@@ -58,7 +59,7 @@ public partial class ItemSpawnTool : DebugTool
 	/// <summary>Quality forced onto spawned equipment; null rolls it like a drop at the world's depth.</summary>
 	public ItemQuality? Quality { get; set; }
 
-	/// <summary>Whether spawned equipment is cursed, with its curse status still unknown.</summary>
+	/// <summary>Whether spawned equipment and crystals are cursed, with their curse status still unknown.</summary>
 	public bool Cursed { get; set; }
 
 	/// <summary>Where menu spawns go; an arena without an inventory screen equips them.</summary>
@@ -131,6 +132,9 @@ public partial class ItemSpawnTool : DebugTool
 		return Create(definition, crystal, Quality, Cursed, rng);
 	}
 
+	internal Item Create(Item definition, SpellCrystal crystal, RandomNumberGenerator rng) =>
+		Create(definition, crystal, Quality, Cursed, rng);
+
 	/// <summary>
 	/// A runtime copy of <paramref name="definition"/> rolled from <paramref name="rng"/>. Without a creation policy,
 	/// equipment is copied exactly as authored.
@@ -156,7 +160,18 @@ public partial class ItemSpawnTool : DebugTool
 		}
 		if (item is MagicStaff staff && crystal != null)
 		{
-			staff.Crystal = crystal;
+			staff.Crystal = crystal.Definition;
+			staff.CrystalQuality = crystal.Quality;
+		}
+		if (item is SpellCrystal spawnedCrystal)
+		{
+			ItemQuality? resolvedQuality = quality is { } q
+				? (SpellCrystal.IsAllowedQuality(q) ? q : ItemQuality.Normal)
+				: null;
+			if (CreationPolicy?.QualityLadder != null && Menu?.DebugWorld?.Place is { } crystalPlace)
+				LootRoller.RollCrystal(spawnedCrystal, crystalPlace, rng, CreationPolicy, resolvedQuality, cursed);
+			else if (resolvedQuality is { } fq)
+				spawnedCrystal.Quality = fq;
 		}
 		return item;
 	}

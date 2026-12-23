@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" uid="uid://c383c4icw4k8k" path="res://scenes/magic/water/hail_frost.gdshader" id="frost_shader"]
+[ext_resource type="Texture2D" uid="uid://d0agnied3mlqp" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
+[ext_resource type="Script" uid="uid://bpjtlou7q4rfa" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+
+[sub_resource type="ShaderMaterial" id="frost_material"]
+render_priority = -1
+shader = ExtResource("frost_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/color_ramp = ExtResource("ice_ramp")
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/brightness = 1.0
+
+[sub_resource type="PlaneMesh" id="frost_mesh"]
+size = Vector2(4, 4)
+
+[node name="FrostGround" type="Node3D" node_paths=PackedStringArray("Timeline")]
+script = ExtResource("root")
+AuthoredRadius = 2.0
+Timeline = NodePath("Timeline")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+material_override = SubResource("frost_material")
+cast_shadow = 0
+mesh = SubResource("frost_mesh")
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../Ground")]
+Duration = 5.0
+FadeIn = 0.08
+FadeOutStart = 0.82
+FreeOnCompletion = false

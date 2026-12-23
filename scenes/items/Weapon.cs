@@ -1,14 +1,60 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 [Tool]
 [GlobalClass]
 public partial class Weapon : EquipableItem, ICombatAttackAction
 {
+	/// <summary>Element built into the base weapon. An affix can reinforce it but cannot change it.</summary>
+	[Export] public DamageElement InnateElement { get; set => SetValue(ref field, value); }
+	[Export(PropertyHint.Range, "0,1,0.01")] public float BaseElementalDamage { get; set => SetValue(ref field, value); }
+
 	/// <summary>
-	/// Strength required to wield this weapon effectively.
+	/// The base and the one possible elemental affix together (<see cref="Admits"/> keeps a weapon to one element),
+	/// independent of the wielder's other hand. Combat reads the same modifiers from the wielder's sheet.
 	/// </summary>
-	[Export] public int RequiredStrength { get; protected set => SetValue(ref field, value); } = 0;
+	public WeaponElement ElementalDamage
+	{
+		get
+		{
+			WeaponElement total = default;
+			foreach (var modifier in AttributeModifiers)
+				if (ResistanceRules.DamageElementOf(modifier.Stat) is { } element)
+					total = new(element, total.Fraction + modifier.Value);
+			return total;
+		}
+	}
+
+	/// <summary>The average hit over the base's; extra elemental damage shows as the badge instead.</summary>
+	public override int? BonusOverBase => BonusOver((DamageMin + DamageMax) / 2, StatType.MinDamage, StatType.MaxDamage);
+
+	/// <summary>
+	/// The element its hits carry as far as the player knows it: the base's own, or an elemental affix once named
+	/// (<see cref="EquipableItem.IsNamed"/>), since "Flaming" already says fire.
+	/// </summary>
+	public DamageElement KnownElement => BaseModifiers.Concat(Affixes?.Where(affix => affix != null && IsNamed(affix))
+			.SelectMany(affix => affix.Modifiers ?? []) ?? [])
+		.Select(modifier => modifier == null ? null : ResistanceRules.DamageElementOf(modifier.Stat))
+		.FirstOrDefault(element => element != null) ?? DamageElement.None;
+
+	/// <summary>The bolt badge of <see cref="KnownElement"/>.</summary>
+	public override Texture2D EffectIcon => ElementBadges.Of(KnownElement);
+	public override Color EffectIconTint => GamePalette.Element(KnownElement);
+
+	/// <summary>A weapon learns its numbers by the hits it lands.</summary>
+	public override FamiliarityKind LearnsBy => FamiliarityKind.Hits;
+
+	/// <summary>The weapon's kind, the first word of its attack style (sword, axe, blunt, dagger, spear, crossbow).</summary>
+	public override string NameKind => AttackStyle?.ToString().Split('.')[0] ?? "";
+
+	/// <summary>One elemental damage family at most, and only the innate element's on a base that has one.</summary>
+	public override bool Admits(AffixFamily family, IReadOnlyCollection<RolledAffix> held) =>
+		family.WeaponDamage == DamageElement.None
+		|| ((InnateElement == DamageElement.None || InnateElement == family.WeaponDamage)
+			&& !held.Any(affix => affix.Modifiers.Any(modifier => ResistanceRules.DamageElementOf(modifier.Stat) != null)));
+
 	/// <summary>
 	/// Authored minimum damage bonus at quality scale 1. It adds to the wielder's damage only for attacks made with this
 	/// weapon, never to another weapon's; the wielder gets <see cref="ScaledDamageMin"/>.
@@ -75,6 +121,16 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	/// <summary>The secondary action this weapon assigns while held: its martial technique unless a subclass casts.</summary>
 	public virtual ICombatAttackAction CreateSecondaryAction() => new MartialTechniqueAction(this);
 
+	/// <summary>The kick of a shove with the off hand free, the bare hands' too.</summary>
+	public static readonly StringName KickStyle = "unarmed.kick";
+
+	/// <summary>
+	/// The motion of the shove (<see cref="ShoveAction"/>) on L while the off hand is empty: a one-handed weapon leaves the
+	/// free hand and foot to kick, and two-handed ranged weapons strike with themselves. Null for a two-handed melee weapon,
+	/// which guards with both hands instead.
+	/// </summary>
+	public virtual StringName ShoveStyle => IsTwoHanded ? null : KickStyle;
+
 	/// <summary>
 	/// Whether <paramref name="load"/> can feed this weapon's special, the load the run menu shows above its hand (see
 	/// <see cref="Inventory.Load"/>): bolts for a crossbow, a crystal for a wand or staff. Martial weapons take none.
@@ -125,10 +181,12 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 		yield return new StatModifier { Stat = StatType.MinDamage, Op = ModifierOp.Flat, Value = ScaledDamageMin };
 		yield return new StatModifier { Stat = StatType.MaxDamage, Op = ModifierOp.Flat, Value = ScaledDamageMax };
 		yield return new StatModifier { Stat = StatType.CritChance, Op = ModifierOp.Flat, Value = CritChance };
+		if (BaseElementalDamage > 0 && ResistanceRules.DamageStat(InnateElement) is { } stat)
+			yield return new StatModifier { Stat = stat, Value = BaseElementalDamage };
 	}
 
 	/// <summary>Damage and crit modifiers, including rolled affixes and curse penalties, apply only to this weapon's attacks.</summary>
-	protected override void RegisterStats(PlayerStats stats) => stats.AddWeaponModifiers(this, StatModifiers);
+	protected override void Register(PlayerStats stats, IEnumerable<StatModifier> modifiers) => stats.AddWeaponModifiers(this, modifiers);
 
 	public virtual void PerformAction(Player player)
 	{

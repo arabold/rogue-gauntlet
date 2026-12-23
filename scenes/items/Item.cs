@@ -27,13 +27,27 @@ public partial class Item : ObservableResource
 	[Export] public bool IsQuestItem { get; protected set => SetValue(ref field, value); } = false;
 
 	/// <summary>
-	/// What the item does, as a line icon in the style of the monsters' attack cues: a bolt's effect, a crystal's or spell
-	/// weapon's spell shape. Slots show it beside their count, as the hand slot does, and the item details above their
-	/// lines. Null for most items.
+	/// The effect of a consumable or bolt, the shape of a bound spell, or the element of a weapon's damage. Use
+	/// EffectIconDisplay in the UI so unidentified effects stay hidden. Null for items without a badge.
 	/// </summary>
 	public virtual Texture2D EffectIcon => null;
-	/// <summary>The color <see cref="EffectIcon"/> is drawn in: white keeps an icon's own colors; a spell's or an elemental bolt's element tints its icon.</summary>
+	/// <summary>The color <see cref="EffectIcon"/> is drawn in: white keeps an icon's own colors; an element tints its icon.</summary>
 	public virtual Color EffectIconTint => Colors.White;
+
+	/// <summary>
+	/// The hidden type using, wearing or identifying this item reveals: its own, or for a spell weapon the spell of the
+	/// crystal it holds. Null when nothing about it is hidden run-wide.
+	/// </summary>
+	public virtual IIdentifiable HiddenType => this as IIdentifiable;
+
+	/// <summary>Reveals what the item hides about itself, short of its run-wide type: attributes, a curse status.</summary>
+	public virtual void RevealOwnTraits() { }
+
+	/// <summary>
+	/// The item's own say over whether <paramref name="player"/> can take it now, before any room in the pack is
+	/// counted: a backpack no larger than the worn one is refused. Every acquisition asks it, pickups and purchases alike.
+	/// </summary>
+	public virtual ItemOperationResult CanPickUp(Player player) => ItemOperationResult.Ok;
 
 	public virtual void OnPickup(Player player, int quantity)
 	{ }

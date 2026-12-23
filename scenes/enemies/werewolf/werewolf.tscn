@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://cjaslc5xi7y11" path="res://assets/custom-monsters/werewolf/werewolf.glb" id="2_glb"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://dmv8tce5y77fd" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_definition.tres" id="definition"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://02cxvgxhu78r" path="res://scenes/enemies/locomotion/large_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" uid="uid://3v547h80ma22" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
+[ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
+
+[sub_resource type="CapsuleShape3D" id="cap_hurt"]
+radius = 1.0
+height = 3.2
+
+[sub_resource type="CapsuleShape3D" id="cap_body"]
+radius = 0.6
+height = 3.1
+
+[node name="Werewolf" instance=ExtResource("1_base")]
+Definition = ExtResource("definition")
+
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+
+[node name="WerewolfBody" parent="Pivot/Model/WerewolfRig/Skeleton3D" index="0"]
+layers = 8
+
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
+tree_root = ExtResource("locomotion")
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
+position = Vector3(0, 1.6, 0)
+
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("cap_hurt")
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+shape = SubResource("cap_body")
+
+[node name="CombatAnimationComponent" parent="."]
+Profile = ExtResource("attack_animation_profile")
+
+[node name="TallActorVisibilityComponent" type="Node" parent="." node_paths=PackedStringArray("Actor")]
+script = ExtResource("tall_visibility")
+Actor = NodePath("..")
+
+[node name="MovementComponent" parent="."]
+process_physics_priority = 1
+RotationSpeed = 6.0
+MaxTurnRate = 135.0
+ResistsKnockback = true
+
+[node name="Nameplate" parent="."]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 3.6, 0)
+
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../../PoiseComponent")
+
+[node name="ActorActionGateComponent" parent="."]
+AnimationProfile = ExtResource("defense_animation")
+
+[node name="WorldEffects" parent="."]
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="AttackController" parent="." node_paths=PackedStringArray("Movement")]
+Movement = NodePath("../MovementComponent")
+
+[node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
+Movement = NodePath("../MovementComponent")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+NaturalLocomotionSpeed = 3.8
+
+[node name="MovementEffectsComponent" parent="."]
+Profile = ExtResource("movement_profile")
+
+[node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
+Target = NodePath("../Pivot")
+
+[node name="AttackCue" parent="."]
+position = Vector3(0, 3.3, -0.7)
+
+[editable path="Pivot/Model"]

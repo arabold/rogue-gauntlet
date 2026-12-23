@@ -32,6 +32,8 @@ public partial class DemonTest
 		foreach (var imp in Imps(harness))
 		{
 			AssertBool(imp.DefinitionValid).IsTrue();
+			AssertFloat((-imp.GlobalBasis.Z).Dot((hero.GlobalPosition - imp.GlobalPosition).Horizontal().Normalized())).IsGreater(.99f);
+			AssertBool(imp.EnemyBehaviorComponent.TryAttack()).IsFalse();
 			imp.EnemyBehaviorComponent.AIEnabled = false;
 		}
 		await TestFactories.AwaitPhysicsUntil(runner, () => demon.EnemyBehaviorComponent.CurrentAction == EnemyAction.None, 2);

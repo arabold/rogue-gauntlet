@@ -20,6 +20,11 @@ MATERIALS = {"wood": {"metallic": 0, "roughness": .85, "crease": 50},
              "paper": {"metallic": 0, "roughness": 1, "crease": 40},
              "glass": {"metallic": .05, "roughness": .3, "crease": 55},
              "liquid": {"metallic": 0, "roughness": .65, "crease": 55}}
+# What the slots of the props the game places off the dungeon texture are made of (`core.material_kinds`): fountains
+# and plants. A fountain's liquid glows and keeps its own material whatever its kind; roots are wood like the walls'.
+MATERIAL_KINDS = {'stone': 'stone', 'stone_dark': 'stone', 'gold': 'gold', 'brass': 'gold', 'liquid': 'none',
+                  'moss': 'plant', 'moss_dark': 'plant', 'moss_light': 'plant', 'fern': 'plant', 'fern_dark': 'plant',
+                  'root': 'wood', 'stem': 'plant', 'cap': 'plant', 'gill': 'plant', 'spot': 'plant'}
 
 
 def sphere(center, radii):
@@ -315,6 +320,7 @@ def tool(design):
 
 from items import axes, blades, blunt, polearms, staves, ranged
 from items.crystals import crystal
+from items.backpacks import backpack
 from items.shieldcraft import shieldcraft
 from items.furnishings import furnishing
 from items.creatures import creature
@@ -332,4 +338,4 @@ WEAPONS = {"axe": axes, "blade": blades, "blunt": blunt, "polearm": polearms, "s
 FAMILIES = {"shieldcraft": shieldcraft, **{name: getattr(module, name) for name, module in WEAPONS.items()},
             "crystal": crystal, "furnishing": furnishing, "creature": creature, "potion": potion, "weapon": weapon, "shield": shield, "scroll": scroll,
             "jewelry": jewelry, "key": key, "food": food, "lamp": lamp, "tool": tool,
-            "fountain": fountain, "kaykit_headgear": kaykit_headgear}
+            "backpack": backpack, "fountain": fountain, "kaykit_headgear": kaykit_headgear}

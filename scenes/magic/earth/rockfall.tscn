@@ -1,11 +1,16 @@
 [gd_scene format=3 uid="uid://cv3gfqa77x0hj"]
 
-[ext_resource type="Shader" uid="uid://bgohvkxppfx27" path="res://scenes/magic/earth/shattered_ground.gdshader" id="cracks"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
+[ext_resource type="Shader" uid="uid://dnvy3uq6wvw73" path="res://scenes/magic/earth/rockfall_stone.gdshader" id="rock_shader"]
+[ext_resource type="PackedScene" path="res://scenes/magic/earth/quaking_ground.tscn" id="crater"]
 [ext_resource type="Script" uid="uid://bxjgs18xooi7w" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
 [ext_resource type="Script" uid="uid://d1ru7j3sxw74k" path="res://scenes/magic/earth/EarthSpellVisual.cs" id="script"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Shader" uid="uid://bs2ct1ax7aqj7" path="res://scenes/magic/earth/seismic_wave.gdshader" id="wave"]
 [ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
+
+[sub_resource type="ShaderMaterial" id="stone"]
+shader = ExtResource("rock_shader")
 
 [sub_resource type="Resource" id="wave_front"]
 script = ExtResource("wave_front_script")
@@ -18,18 +23,26 @@ script = ExtResource("script")
 Timeline = NodePath("Timeline")
 Fall = NodePath("Fall")
 Kind = 0
+ImpactDust = ExtResource("dust_ring")
 WaveShader = ExtResource("wave")
-CrackShader = ExtResource("cracks")
+StoneMaterial = SubResource("stone")
+CraterScene = ExtResource("crater")
 
 [node name="Timeline" type="Node" parent="."]
 script = ExtResource("timeline")
 WaveFront = SubResource("wave_front")
-Duration = 1.0
+Duration = 4.0
 FadeOutStart = 0.55
 
-[node name="Fall" type="Node" parent="." node_paths=PackedStringArray("Timeline")]
+[node name="Fall" type="Node" parent="." node_paths=PackedStringArray("Timeline", "Body")]
 script = ExtResource("fall")
+Body = NodePath("../Boulder")
 Timeline = NodePath("../Timeline")
-Start = Vector3(-1.5, 9, 0)
-End = Vector3(0, 0.5, 0)
+Start = Vector3(-0.65, 8, 0)
+FlightTime = 0.54
+RotationSpeed = 3.2
+End = Vector3(0, 0.74, 0)
 HideOnImpact = true
+
+[node name="Boulder" type="Node3D" parent="."]
+position = Vector3(-0.65, 8, 0)

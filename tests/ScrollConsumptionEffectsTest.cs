@@ -64,7 +64,8 @@ public class ScrollConsumptionEffectsTest
 		var effects = host.InstancesRoot.GetChildren().OfType<WorldEffectInstance>().Where(e => !e.IsQueuedForDeletion()).ToArray();
 		AssertBool(effects.Single(e => e.Definition == departure).GlobalPosition.IsEqualApprox(origin)).IsTrue();
 		AssertBool(effects.Single(e => e.Definition == arrival).GlobalPosition.IsEqualApprox(player.GlobalPosition)).IsTrue();
-		await TestFactories.AwaitPhysicsSeconds(runner, .8f); AssertInt(host.ActiveInstanceCount).IsEqual(0);
+		// The wakes outlast both phases, then clean up as well.
+		await TestFactories.AwaitPhysicsSeconds(runner, 2f); AssertInt(host.ActiveInstanceCount).IsEqual(0);
 	}
 	[TestCase]
 	public async Task CombatHarnessResolvesScrollAppearanceWithoutALevelAncestor()

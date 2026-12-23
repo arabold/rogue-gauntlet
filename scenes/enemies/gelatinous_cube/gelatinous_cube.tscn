@@ -6,18 +6,28 @@
 [ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres" id="definition"]
 [ext_resource type="Resource" uid="uid://blq081stgm4pm" path="res://scenes/effects/combat/impact_surface_profiles/goo.tres" id="goo"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/gelatinous_cube/slime_trail_patch.tscn" id="goo_patch"]
+[ext_resource type="Shader" path="res://scenes/enemies/slime/acid_ground.gdshader" id="acid_shader"]
 [ext_resource type="Shader" uid="uid://bb4qg8u57dcip" path="res://scenes/enemies/gelatinous_cube/jelly.gdshader" id="jelly_shader"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" uid="uid://cochjkqbuenq3" path="res://scenes/effects/surface_marks/TrailMarksComponent.cs" id="marks_script"]
 [ext_resource type="Resource" uid="uid://3v547h80ma22" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
 [ext_resource type="Script" uid="uid://dc7e60caigqvk" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_poise.tres" id="poise_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
+[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="poison_script"]
 [ext_resource type="PackedScene" uid="uid://cyyxcc13s1ax1" path="res://assets/custom-monsters/gelatinous_cube/gelatinous_cube_shell.glb" id="shell"]
-[ext_resource type="PackedScene" uid="uid://co4sd2mp767ss" path="res://scenes/enemies/gelatinous_cube/cube_slime_mark.tscn" id="slime_mark"]
 [ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
-[ext_resource type="Script" uid="uid://cshgr1tsiv0un" path="res://scenes/components/SlimeTrailComponent.cs" id="trail_script"]
+[ext_resource type="Script" path="res://scenes/enemies/slime/AcidTrailComponent.cs" id="trail_script"]
+
+[sub_resource type="ShaderMaterial" id="trail_material"]
+shader = ExtResource("acid_shader")
+shader_parameter/is_trail = true
+
+[sub_resource type="Resource" id="poison"]
+script = ExtResource("poison_script")
+Look = ExtResource("poisoned")
+Points = -0.25
+Ticks = 4.0
 
 [sub_resource type="ShaderMaterial" id="jelly"]
 render_priority = 0
@@ -441,26 +451,22 @@ NaturalLocomotionSpeed = 1.8
 [node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
 
-[node name="SlimeTrailComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Health")]
+[node name="AcidTrail" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("Movement", "Health")]
+physics_interpolation_mode = 2
+cast_shadow = 0
+material_override = SubResource("trail_material")
 script = ExtResource("trail_script")
-Actor = NodePath("..")
-Health = NodePath("../HealthComponent")
-Patch = ExtResource("goo_patch")
-Spacing = 2.0
-
-[node name="SlimeTrack" type="Node3D" parent="." node_paths=PackedStringArray("Movement")]
-script = ExtResource("marks_script")
 Movement = NodePath("../MovementComponent")
-MarkScene = ExtResource("slime_mark")
-Spacing = 0.9
-Lifetime = 6.0
-Capacity = 24
-SizeRange = Vector2(0.9, 1.1)
+Health = NodePath("../HealthComponent")
+Poison = SubResource("poison")
+Spacing = 0.85
+Radius = 1.25
+Lifetime = 6.5
 
 [node name="HealthPhaseComponent" type="Node" parent="." node_paths=PackedStringArray("Health")]
 script = ExtResource("phase_script")
 Health = NodePath("../HealthComponent")
-EnterHealthFractions = PackedFloat32Array(0.5)
+EnterHealthFractions = PackedFloat32Array(0.67, 0.33)
 
 [editable path="Pivot/Model/Body/Contents"]
 [editable path="Pivot/Model/Body/Shell"]

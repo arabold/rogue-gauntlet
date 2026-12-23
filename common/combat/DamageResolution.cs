@@ -1,5 +1,8 @@
-/// <summary>Observable contact resolution, distinct from whether the attack geometrically connected.</summary>
-public enum DamageOutcome { Damaged, Absorbed, Invulnerable, Filtered, Dodged, Parried, Blocked, GuardBroken }
+/// <summary>
+/// Observable contact resolution, distinct from whether the attack geometrically connected. <see cref="Affected"/> is a
+/// harmless contact (a spider's web) that landed its effects.
+/// </summary>
+public enum DamageOutcome { Damaged, Absorbed, Invulnerable, Filtered, Dodged, Parried, Blocked, GuardBroken, Affected }
 /// <summary><paramref name="HitStopScale"/> lets the defender's vulnerability emphasize rear and sneak hits in the attacker's hit-stop.</summary>
 public readonly record struct DamageResolution(DamageOutcome Outcome, float Amount, float HitStopScale = 1);
 

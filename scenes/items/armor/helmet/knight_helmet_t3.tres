@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Armor" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/helmet/knight_helmet_t3.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/helmet/knight_helmet_t3_worn.tscn" id="worn"]
+[ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+
+[resource]
+script = ExtResource("script")
+Weight = 2
+Tier = 3
+ValidSlots = 1
+RollTable = ExtResource("roll_table")
+Name = "Knight Helmet"
+Scene = ExtResource("scene")
+WornScene = ExtResource("worn")
+HiddenModelParts = PackedStringArray("Hair", "Ears")
+Value = 250
+ShowInInventory = true
+IsStackable = false
+IsQuestItem = false
+ArmorPoints = 2
+RequiredStrength = 17
+RequiredDexterity = 13
+metadata/_custom_type_script = ExtResource("script")

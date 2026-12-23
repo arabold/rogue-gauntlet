@@ -1,9 +1,9 @@
 {
   "key": "fountains/fountain_chalice_health",
-  "inputs": "20faccc62ff4de747c39e0a68419c9bf1f60ce36e59dc0abcdee95da42dfc940",
+  "inputs": "ccbdab9e4e3d7aeed63bdba29b5e637a64423204934e01a784fe103373e4326e",
   "files": {
-    "fountain_chalice_health.glb": "d913a7055a416b7e3158ed727757c78b10683e9e6542f88de80c5ea6a68ef648",
-    "lineup.png": "4f27a0b1fc9ff8c181aa9f269d791f0d028f70e69c2bdab693d5293ad0d4ee5e"
+    "fountain_chalice_health.glb": "42d7bf55eda15387e50231614009d0e6a3fbaaa63e072872634a0934acf9cd2c",
+    "lineup.png": "292c650563c819cc4182a7c5a2a879e69bd658d78004c713c478ab0b5f7988d1"
   },
   "metadata": {
     "report": {

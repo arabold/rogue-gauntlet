@@ -225,26 +225,29 @@ public partial class CombatAccessibilityTest
 		AssertBool(attack.Indicator.Visible).IsTrue();
 		AssertBool(attack.IsProjectileAimLocked).IsFalse();
 		AssertString(clips.AssignedAnimation).IsEqual("1H_Ranged_Aiming");
+		var def = attack.CurrentAttack;
+		float lockAt = def.HitWindowStart - def.ProjectileAimLockDuration;
 		harness.Player.Position += Vector3.Right;
-		attack._PhysicsProcess(.35);
+		attack._PhysicsProcess(lockAt + 0.05);
 		AssertBool(attack.IsProjectileAimLocked).IsTrue();
 		AssertBool(attack.Indicator.IsCommitted).IsTrue();
 		Vector3 locked = attack.CommittedFacing;
 		AssertBool(locked.X > 0).IsTrue();
 		harness.Player.Position += Vector3.Left * 3;
-		attack._PhysicsProcess(.1);
+		attack._PhysicsProcess(def.ProjectileAimLockDuration * 0.4);
 		await Frames(runner.Scene(), 2); // Let Skeleton3D move the attached crossbow to the sampled pose.
 		// The KayKit crossbow mesh points its barrel along local +Z, whatever the actor's own facing axis.
 		AssertFloat(crossbow.GlobalBasis.Z.Normalized().Dot(locked)).IsGreater(.98f);
 		AssertString(clips.AssignedAnimation).IsEqual("1H_Ranged_Aiming");
-		attack._PhysicsProcess(.2);
+		attack._PhysicsProcess(def.ProjectileAimLockDuration * 0.7);
 		AssertString(clips.AssignedAnimation).IsEqual("1H_Ranged_Shoot");
 		var shots = Shots();
 		AssertInt(shots.Length).IsEqual(1);
 		AssertThat(shots[0].Direction).IsEqual(locked);
-		attack._PhysicsProcess(1);
+		AssertBool(attack.Indicator.Visible).IsFalse();
+		attack._PhysicsProcess(attack.PerformDuration);
 		AssertBool(attack.IsAttacking).IsFalse();
-		await TestFactories.AwaitPhysicsUntil(runner, () => !attack.Indicator.Visible, 1);
+		AssertBool(attack.Indicator.Visible).IsFalse();
 		foreach (var shot in shots) ScenePool.Despawn(shot);
 
 		// The finished shot's cooldown blocks an immediate retry, so a fresh crossbowman takes the cancelled shot.
@@ -297,44 +300,75 @@ public partial class CombatAccessibilityTest
 		AssertBool(WarnsWhenStarted(plain, style)).IsTrue();
 	}
 
-	/// <summary>
-	/// A monster's forward spell warns like its shots: the skeleton mage's Fireball opens a wide aim cone toward the hero
-	/// as it winds up, narrows it to the one lane the fireball then flies along, and the warning fades once the cast ends.
-	/// </summary>
+	/// <summary>The sorceress telegraphs the lance until it launches, then the projectile shows its path.</summary>
 	[TestCase]
-	public async Task AMonsterFireballWarnsWithAnAimConeThatNarrowsToItsFlight()
+	public async Task IceLanceClearsTheAimConeAtLaunch()
 	{
-		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 6, ai: false);
+		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(
+			"res://scenes/enemies/sorceress/evil_sorceress.tscn", 6, ai: false);
 		using var _ = runner;
 		var behavior = mage.EnemyBehaviorComponent;
-		var fireball = behavior.Actions.Actions.OfType<MonsterSpellAction>().Single(action => action.Spell.DisplayName == "Fireball");
-		// Everything else is cooling down, so the mage's own selection casts the Fireball.
-		foreach (var action in behavior.Actions.Actions.Where(action => action != fireball)) behavior.Actions.Accepted(action, harness.Player);
+		var lance = behavior.Actions.Actions.OfType<MonsterSpellAction>().Single(action => action.Spell.DisplayName == "Ice Lance");
+		foreach (var action in behavior.Actions.Actions.Where(action => action != lance)) behavior.Actions.Accepted(action, harness.Player);
 		mage.MovementComponent.SetLookAtDirection(Vector3.Back);
 		await TestFactories.AwaitPhysicsUntil(runner, () => behavior.Actions.DecisionReady, 1);
 		AssertObject(behavior.TryRequestAction()).IsEqual(ActorActionRequestResult.Success);
 
 		var warning = mage.AttackController.Indicator;
-		var cue = mage.AttackController.Cue;
-		AssertBool(cue.IsVisibleInTree()).IsTrue();
-		AssertBool(cue.Texture.ResourcePath.EndsWith("/fireball.svg")).IsTrue();
-		// A cloaked caster gives nothing away, its wind-up icon included.
-		mage.Invisible = true;
-		AssertBool(cue.IsVisibleInTree()).IsFalse();
-		mage.Invisibility.SetInvisible(false, immediate: true);
-		AssertBool(cue.IsVisibleInTree()).IsTrue();
+		AssertBool(warning.Visible).IsTrue();
+		AssertFloat(warning.CoveredArea.Size.X).IsGreater(2);
+		Vector3 lane = (-warning.GlobalBasis.Z).Horizontal().Normalized();
+		AssertFloat(lane.Dot((harness.Player.GlobalPosition - mage.GlobalPosition).Horizontal().Normalized())).IsGreater(.98f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => warning.CoveredArea.Size.X < .6f, 2);
+		await TestFactories.AwaitPhysicsUntil(runner, () =>
+			runner.Scene().FindChildren("*", "", true, false).OfType<TravelingEffectVisual>().Any(), 2);
+		AssertBool(warning.Visible).IsFalse();
+	}
+
+	/// <summary>
+	/// A monster's ranged projectile attack warns with an aim cone that narrows to the shot's release lane, while a
+	/// wind-up cue icon hides whenever the attacker is invisible.
+	/// </summary>
+	[TestCase]
+	public async Task AMonsterRangedAttackWarnsWithAnAimConeThatNarrowsToItsFlightAndCloaksCueIcons()
+	{
+		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 6, ai: false);
+		using var _ = runner;
+		var behavior = mage.EnemyBehaviorComponent;
+		var bolt = behavior.Actions.Actions.OfType<MonsterAttackAction>().Single(action => action.ResourceName == "Death Coil");
+		foreach (var action in behavior.Actions.Actions.Where(action => action != bolt)) behavior.Actions.Accepted(action, harness.Player);
+		mage.MovementComponent.SetLookAtDirection(Vector3.Back);
+		await TestFactories.AwaitPhysicsUntil(runner, () => behavior.Actions.DecisionReady, 1);
+		AssertObject(behavior.TryRequestAction()).IsEqual(ActorActionRequestResult.Success);
+
+		var warning = mage.AttackController.Indicator;
 		AssertBool(warning.Visible).IsTrue();
 		AssertBool(warning.IsCommitted).IsFalse();
 		AssertFloat(warning.CoveredArea.Size.X).IsGreater(2);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => warning.IsCommitted, 2);
-		AssertBool(cue.IsVisibleInTree()).IsFalse();
 		AssertFloat(warning.CoveredArea.Size.X).IsLess(.5f);
 		Vector3 lane = (-warning.GlobalBasis.Z).Horizontal().Normalized();
 		AssertFloat(lane.Dot((harness.Player.GlobalPosition - mage.GlobalPosition).Horizontal().Normalized())).IsGreater(.98f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => mage.GetTree().GetNodesInGroup("projectile").OfType<Projectile>().Any(p => p.Attacker == mage), 2);
 		var flight = mage.GetTree().GetNodesInGroup("projectile").OfType<Projectile>().Single(projectile => projectile.Attacker == mage);
 		AssertFloat(flight.Direction.Horizontal().Normalized().Dot(lane)).IsGreater(.98f);
+		AssertBool(warning.Visible).IsFalse();
+		mage.QueueFree();
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => !warning.Visible, 3);
+		var ant = TestFactories.SpawnHarnessMonster(harness, "res://scenes/enemies/ant/black_ant.tscn", 3.5f);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		ant.MovementComponent.SetLookAtDirection(Vector3.Back);
+		var charge = ant.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().Single(action => action.ResourceName == "Charge");
+		AssertBool(ant.AttackController.TryPrepareAttack(charge.Attack, charge.Style, charge.Duration, out var prepared)
+			&& ant.AttackController.StartAttack(prepared, new AttackStats(10, 10, 0), 4)).IsTrue();
+		var cue = ant.AttackController.Cue;
+		AssertBool(cue.IsVisibleInTree()).IsTrue();
+		AssertBool(cue.Texture.ResourcePath.EndsWith("/charge.svg")).IsTrue();
+		ant.Invisible = true;
+		AssertBool(cue.IsVisibleInTree()).IsFalse();
+		ant.Invisibility.SetInvisible(false, immediate: true);
+		AssertBool(cue.IsVisibleInTree()).IsTrue();
 	}
 }

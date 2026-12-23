@@ -8,28 +8,28 @@
 script = ExtResource("2_range")
 Stat = 7
 Op = 1
-MinValue = 0.1
-MaxValue = 0.2
+MinValue = 0.2
+MaxValue = 0.3
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="Range_1"]
 script = ExtResource("2_range")
 Stat = 8
 Op = 1
-MinValue = 0.1
-MaxValue = 0.2
+MinValue = 0.2
+MaxValue = 0.3
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("placement_profile")
 FromTier = 2
-FromFloor = 3
+FromFloor = 1
 
 [resource]
 script = ExtResource("1_affix")
 NameFragment = "Savage"
 Group = "ferocity"
 Placement = SubResource("placement")
-Weight = 6.0
+Weight = 3.0
 Modifiers = [SubResource("Range_0"), SubResource("Range_1")]
 metadata/_custom_type_script = ExtResource("1_affix")

@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Godot.Collections;
 
@@ -41,6 +42,13 @@ public partial class CharacterClass : Resource
 	[Export] public Array<InventoryItemSlot> StartingItems { get; set; } = new();
 
 	/// <summary>
+	/// Definition paths of the starting equipment, which the run's loot and shops never repeat (<see cref="RunState.StartingGear"/>):
+	/// a chest holding the coat the hero already wears is no find. Supplies such as potions and bolts keep dropping.
+	/// </summary>
+	public System.Collections.Generic.IEnumerable<string> StartingGear =>
+		StartingItems.Select(slot => slot?.Item).OfType<EquipableItem>().Select(item => item.ResourcePath);
+
+	/// <summary>
 	/// Share of its damage each starting weapon keeps. The kit is worn (Poor quality), so the first weapon the hero finds
 	/// is an upgrade and the first floors take more blows; <c>simulate.py derive</c> writes it from the balance model.
 	/// </summary>
@@ -82,12 +90,12 @@ public partial class CharacterClass : Resource
 	}
 
 	/// <summary>
-	/// Builds a fresh runtime inventory from the starting items, with worn weapons (<see cref="StartingWeaponScale"/>);
-	/// the authored slot definitions are never mutated.
+	/// Builds a fresh runtime inventory from the starting items in <paramref name="pack"/>, with worn weapons
+	/// (<see cref="StartingWeaponScale"/>); the authored slot definitions are never mutated.
 	/// </summary>
-	public Inventory CreateStartingInventory(int capacity)
+	public Inventory CreateStartingInventory(Backpack pack = null)
 	{
-		var inventory = new Inventory { Capacity = capacity, Items = StartingItems }.CreateRuntimeCopy();
+		var inventory = new Inventory { Pack = pack, Items = StartingItems }.CreateRuntimeCopy();
 		if (StartingWeaponScale >= 1) return inventory;
 		foreach (var slot in inventory.Items)
 		{

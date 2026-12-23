@@ -92,7 +92,7 @@ public static class GamePalette
 	};
 
 	/// <summary>The item's quality color; the quality is never secret, so unidentified items show it too.</summary>
-	public static Color Quality(Item item) => item is EquipableItem equipment ? Quality(equipment.Quality) : QualityNeutral;
+	public static Color Quality(Item item) => item is IQualityItem qualityItem ? Quality(qualityItem.Quality) : QualityNeutral;
 
 	/// <summary>The element's badge tint; white for physical, which keeps an icon as drawn.</summary>
 	public static Color Element(DamageElement element) => element switch
@@ -106,7 +106,7 @@ public static class GamePalette
 	};
 
 	/// <summary>A spell's own color: its element's, or arcane's for a spell without one.</summary>
-	public static Color Spell(DamageElement element) => element == DamageElement.None ? ElementArcane : Element(element);
+	public static Color Spell(DamageElement element) => Element(SpellDefinition.ShownElement(element));
 
 	public static Color Feed(LogSeverity severity) => severity switch
 	{

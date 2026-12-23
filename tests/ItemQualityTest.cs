@@ -53,8 +53,9 @@ public class ItemQualityTest
 			for (int i = 0; i < 200; i++) { seen.Add((depth, ladder.Roll(place, rng))); }
 		}
 
-		AssertBool(seen.Contains((1, ItemQuality.Magic))).IsFalse();
-		AssertBool(seen.Any(s => s.Quality == ItemQuality.Rare && s.Depth < 5)).IsFalse();
+		AssertBool(seen.Contains((1, ItemQuality.Magic))).IsTrue();
+		AssertBool(seen.Any(s => s.Quality == ItemQuality.Rare && s.Depth < 3)).IsFalse();
+		AssertBool(seen.Contains((3, ItemQuality.Rare)) || seen.Contains((4, ItemQuality.Rare))).IsTrue();
 		AssertBool(seen.Contains((12, ItemQuality.Magic)) && seen.Contains((12, ItemQuality.Rare))).IsTrue();
 		AssertBool(seen.Contains((24, ItemQuality.Normal)) && seen.Contains((24, ItemQuality.Poor))).IsTrue();
 	}
@@ -117,14 +118,19 @@ public class ItemQualityTest
 		Vector2I band = atlas.GearBand(((EquipableItem)common).Tier);
 		FloorPlace bandStart = atlas.Place((uint)band.X, 1), bandEnd = atlas.Place((uint)band.Y, 1), belowTheRun = atlas.Place(40, 1),
 			rareStart = atlas.Place(rare.Placement.FirstDepthIn(atlas), 1), runEnd = atlas.Place(atlas.LastDepth, 1);
-		for (int i = 0; i < 12; i++)
+		var early = new HashSet<int>();
+		var late = new HashSet<int>();
+		for (int i = 0; i < 40; i++)
 		{
 			AssertFloat(Roll(common, bandStart, ItemQuality.Superior).MagnitudeScale).IsLessEqual(middle);
 			AssertFloat(Roll(common, bandEnd, ItemQuality.Superior).MagnitudeScale).IsGreaterEqual(middle);
 			AssertFloat(Roll(deepest, belowTheRun, ItemQuality.Superior).MagnitudeScale).IsGreater(superior.MaxScale);
-			AssertInt(Roll(common, rareStart, ItemQuality.Rare).Affixes.Count).IsEqual(rare.MinAffixes);
-			AssertInt(Roll(deepest, runEnd, ItemQuality.Rare).Affixes.Count).IsEqual(rare.MaxAffixes);
+			early.Add(Roll(common, rareStart, ItemQuality.Rare).Affixes.Count);
+			late.Add(Roll(deepest, runEnd, ItemQuality.Rare).Affixes.Count);
 		}
+		// Where Rares first drop they carry the fewest affixes or one more; at the run's end the most or one fewer.
+		AssertBool(early.Contains(rare.MinAffixes) && early.Max() < rare.MaxAffixes).IsTrue();
+		AssertBool(late.Contains(rare.MaxAffixes) && late.Min() > rare.MinAffixes).IsTrue();
 	}
 
 	[TestCase]
@@ -191,8 +197,9 @@ public class ItemQualityTest
 		AssertString(ItemIdentity.ComposeDisplayName(ring, service)).IsEqual("Keen Ring of Strength +2");
 	}
 
+	/// <summary>A Magic item names its properties from the start; use or identify teaches its numbers.</summary>
 	[TestCase]
-	public void MagicItemsHideTheirAttributesUntilIdentified()
+	public void MagicItemsNameTheirPropertiesAndLearnTheirNumbers()
 	{
 		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
 		var rng = new RandomNumberGenerator { Seed = 4 };
@@ -201,17 +208,66 @@ public class ItemQualityTest
 		var identify = new IdentifyScrollEffect();
 
 		AssertBool(sword.AttributesKnown).IsFalse();
-		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsEqual("Magic Broadsword");
+		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsEqual(sword.ComposeName(sword.Name));
+		AssertBool(sword.Affixes.All(sword.IsNamed)).IsTrue();
 		AssertBool(ItemIdentity.AreStatsKnown(sword)).IsFalse();
 		AssertBool(identify.IsValidTarget(null, slot)).IsTrue();
 
-		sword.RevealAttributes(); // what wearing it does
-		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsEqual(sword.ComposeName(sword.Name));
-		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsNotEqual("Magic Broadsword");
+		AssertBool(sword.Learn(0.6f)).IsFalse();
+		AssertBool(sword.AttributesKnown).IsFalse();
+		AssertBool(sword.Learn(0.6f)).IsTrue();
+		AssertBool(sword.AttributesKnown && ItemIdentity.AreStatsKnown(sword)).IsTrue();
+		AssertBool(sword.Learn(1)).IsFalse();
 		AssertBool(identify.IsValidTarget(null, slot)).IsTrue(); // its curse status is still unknown
 		identify.ApplyToTarget(null, slot);
 		AssertBool(sword.CurseStatusKnown).IsTrue();
 		AssertBool(identify.IsValidTarget(null, slot)).IsFalse();
+	}
+
+	[TestCase]
+	public void RaresGoByTheirOwnNameAndTheTooltipNamesTheBase()
+	{
+		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		LootRoller.ApplyRoll(sword, TestFactories.Place(12), new RandomNumberGenerator { Seed = 4 }, Policy, ItemQuality.Rare, cursed: false);
+		RareNameProfile names = Ladder.RareNames;
+		string[] words = ItemIdentity.ResolveDisplayName(sword).Split(' ');
+
+		AssertInt(words.Length).IsEqual(2);
+		AssertBool(names.FirstWords.Contains(words[0]) && names.Nouns["sword"].Contains(words[1])).IsTrue();
+		var view = new ItemDetailsView();
+		view.SetItem(sword);
+		List<string> lines = [.. view.GetChildren().OfType<Label>().Select(label => label.Text)];
+		view.Free();
+		AssertString(lines[1]).IsEqual(sword.Name);
+		AssertBool(lines.Any(line => line.Contains("Unknown property"))).IsTrue();
+
+		// A Rare ring keeps its own name while its type is hidden; the line below shows the disguise until identified.
+		var ring = Copy<IdentifiableEquipableItem>("res://scenes/items/jewelry/ring/ring_strength_1.tres");
+		LootRoller.ApplyRoll(ring, TestFactories.Place(12), new RandomNumberGenerator { Seed = 8 }, Policy, ItemQuality.Rare, cursed: false);
+		var service = new IdentificationService();
+		service.Initialize(42);
+		AssertBool(names.Nouns["ring"].Contains(ItemIdentity.ComposeDisplayName(ring, service).Split(' ')[1])).IsTrue();
+		AssertString(ItemIdentity.ComposeBaseLine(ring, service)).IsEqual(service.GetDisplayName(ring).UpperFirst());
+		service.Identify(ring.TypeId);
+		AssertBool(ItemIdentity.ComposeBaseLine(ring, service).StartsWith("Ring of Strength +")).IsTrue();
+
+		// Magic items keep their affix name and no second line.
+		var magic = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		LootRoller.ApplyRoll(magic, TestFactories.Place(12), new RandomNumberGenerator { Seed = 4 }, Policy, ItemQuality.Magic, cursed: false);
+		AssertString(ItemIdentity.ResolveDisplayName(magic)).Contains(magic.Name);
+		AssertObject(ItemIdentity.ResolveBaseLine(magic)).IsNull();
+	}
+
+	[TestCase]
+	public void EveryKindOfLootGearHasRareNames()
+	{
+		string[] kinds = [.. Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/items"), "*.tres", SearchOption.AllDirectories)
+			.Select(path => TestFactories.Load<Resource>(ProjectSettings.LocalizePath(path)))
+			.OfType<EquipableItem>().Where(item => item.RollTable != null).Select(item => item.NameKind).Distinct()];
+
+		AssertArray(kinds).Contains("sword", "wand", "staff", "helmet", "body", "shield", "ring", "amulet");
+		AssertArray(Ladder.RareNames.Validate(kinds)).IsEmpty();
+		AssertObject(TestFactories.Load<QualityLadder>("res://scenes/items/quality/quality_ladder_gatekeeper.tres").RareNames).IsSame(Ladder.RareNames);
 	}
 
 	[TestCase]
@@ -226,9 +282,8 @@ public class ItemQualityTest
 
 		AssertString(ItemIdentity.ComposeDisplayName(ring, service)).IsEqual($"Magic {descriptor} ring");
 		service.Identify(ring.TypeId);
-		AssertString(ItemIdentity.ComposeDisplayName(ring, service)).IsEqual("Magic Ring of Strength");
-		ring.RevealAttributes();
 		AssertBool(ItemIdentity.ComposeDisplayName(ring, service).EndsWith("Ring of Strength +2")).IsTrue();
+		AssertBool(ring.AttributesKnown).IsFalse();
 	}
 
 	[TestCase]
@@ -259,4 +314,111 @@ public class ItemQualityTest
 		// Every tier the tables stock drops somewhere; a realm past the last tier (the Sanctum) has none of its own.
 		AssertArray(dropped.Order().ToArray()).IsEqual(stocked.Order().ToArray());
 	}
+
+	/// <summary>Both kinds of martial weapon can find the four elements, but never two on one roll or enchantment.</summary>
+	[TestCase]
+	public void DamageAffixesRespectTheWeaponAndSurviveIdentificationAndSave()
+	{
+		var policy = Policy;
+		var early = TestFactories.Place(5);
+		var late = TestFactories.Place(23);
+		using var rng = GenerationRandom.Create(743, "weapon-elements");
+		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		var bow = Copy<Weapon>("res://scenes/items/weapons/crossbow.tres");
+		var staff = Copy<MagicStaff>("res://scenes/items/weapons/staff.tres");
+		var frost = Copy<Weapon>("res://scenes/items/weapons/sword/sword_frost.tres");
+		var badge = AutoFree(new TextureRect());
+		var found = new HashSet<DamageElement>();
+		foreach (var weapon in new Weapon[] { sword, bow, staff, frost })
+		{
+			found.Clear();
+			for (int i = 0; i < 80; i++)
+			{
+				LootRoller.ApplyRoll(weapon, late, rng, policy, ItemQuality.Magic, false);
+				AssertBool(LootRoller.Enchant(weapon, late, rng, policy.QualityLadder)).IsTrue();
+				var elements = weapon.AffixModifiers.Select(m => ResistanceRules.DamageElementOf(m.Stat))
+					.OfType<DamageElement>().ToArray();
+				AssertBool(elements.Length <= 1).IsTrue();
+				found.UnionWith(elements);
+			}
+			if (weapon == staff) AssertInt(found.Count).IsEqual(0);
+			else if (weapon == frost) AssertBool(found.SetEquals([DamageElement.Water])).IsTrue();
+			else AssertBool(found.SetEquals(ResistanceRules.Elements)).IsTrue();
+		}
+		for (int i = 0; i < 24; i++)
+		{
+			LootRoller.ApplyRoll(sword, early, rng, policy, ItemQuality.Rare, false);
+			AssertFloat(sword.ElementalDamage.Fraction).IsEqual(0);
+		}
+
+		// Choose a rolled bonus on a plain base, so the save must recover the roll from its modifiers.
+		for (int i = 0; i < 40 && sword.ElementalDamage.Fraction == 0; i++)
+			LootRoller.ApplyRoll(sword, late, rng, policy, ItemQuality.Rare, false);
+		AssertBool(sword.ElementalDamage.Fraction > 0).IsTrue();
+		var restored = (Weapon)ItemSaveCodec.Restore(ItemSaveCodec.Capture(sword, 1));
+		AssertThat(restored.ElementalDamage).IsEqual(sword.ElementalDamage);
+		restored.RevealAttributes();
+		badge.ShowEffectIcon(restored);
+		AssertBool(badge.Visible).IsTrue();
+		AssertThat(badge.SelfModulate).IsEqual(GamePalette.Element(restored.ElementalDamage.Element));
+
+		// An element among a Rare's unknown properties shows no badge until Detect Magic names it.
+		var rare = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		rare.Quality = ItemQuality.Rare;
+		rare.AttributesKnown = false;
+		rare.Affixes = [
+			new RolledAffix { NameFragment = "Sharp", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.MaxDamage, Value = 1 }] },
+			new RolledAffix { NameFragment = "of the Ox", Kind = AffixKind.Suffix, Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 1 }] },
+			new RolledAffix { NameFragment = "Flaming", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.FireDamage, Value = 0.1f }] }];
+		badge.ShowEffectIcon(rare);
+		AssertBool(badge.Visible).IsFalse();
+		rare.MagicSensed = true;
+		badge.ShowEffectIcon(rare);
+		AssertBool(badge.Visible).IsTrue();
+	}
+
+	/// <summary>
+	/// A gear slot shows how far the item's average hit or armor stands from its plain base's, as roguelikes show
+	/// upgrades: quality's scale, damage or armor affixes once identified, and a curse once revealed.
+	/// </summary>
+	[TestCase]
+	public void GearSlotsShowTheirBonusOverThePlainBase()
+	{
+		var overlay = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/ui/item_slot_overlay.tscn").Instantiate<ItemSlotOverlay>());
+		string Shown(Item item)
+		{
+			overlay.ShowItem(item, 1);
+			return overlay.CornerLabel.Visible ? overlay.CornerLabel.Text : "";
+		}
+		static StatModifier Flat(StatType stat, float value) => new() { Stat = stat, Value = value };
+
+		// A 3-12 base hits 7.5 on average; a superior one scaled to 4-14 hits 9.
+		var sword = new Weapon { DamageMin = 3, DamageMax = 12 };
+		AssertString(Shown(sword)).IsEmpty();
+		sword.MagnitudeScale = 1.2f;
+		AssertString(Shown(sword)).IsEqual("+2");
+		AssertString(overlay.CornerLabel.ThemeTypeVariation).IsEqual("CountBonusLabel");
+
+		// A hidden affix stays hidden; identified, +2-3 damage lifts the base to 10 on average.
+		sword.MagnitudeScale = 1;
+		sword.Affixes = [new RolledAffix { NameFragment = "Vicious", Modifiers = [Flat(StatType.MinDamage, 2), Flat(StatType.MaxDamage, 3)] }];
+		sword.AttributesKnown = false;
+		AssertString(Shown(sword)).IsEmpty();
+		sword.AttributesKnown = true;
+		AssertString(Shown(sword)).IsEqual("+3");
+
+		// A curse counts only once revealed, here dropping the hit to 5, below the base's.
+		sword.CursePenalty = [Flat(StatType.MinDamage, -4), Flat(StatType.MaxDamage, -6)];
+		sword.CurseStatusKnown = false;
+		AssertString(Shown(sword)).IsEqual("+3");
+		sword.CurseStatusKnown = true;
+		AssertString(Shown(sword)).IsEqual("-3");
+		AssertString(overlay.CornerLabel.ThemeTypeVariation).IsEqual("CountPenaltyLabel");
+
+		// Armor counts its points: +3 armor on a 2-point vest.
+		var vest = new Armor { ArmorPoints = 2, Affixes = [new RolledAffix { Modifiers = [Flat(StatType.Armor, 3)] }] };
+		AssertString(Shown(vest)).IsEqual("+3");
+	}
+
 }

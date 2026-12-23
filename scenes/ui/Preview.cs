@@ -91,6 +91,8 @@ public partial class Preview : SubViewport
 		get;
 		set
 		{
+			// Hand slots set it on every refresh; reframing an unchanged value would only render the model again.
+			if (field == value) return;
 			field = value;
 			if (IsNodeReady())
 			{
@@ -304,20 +306,20 @@ public partial class Preview : SubViewport
 
 	private void UpdateAura()
 	{
-		if (Engine.IsEditorHint() || _object == null || AuraPresentation == null || _item is not EquipableItem equipable)
+		if (Engine.IsEditorHint() || _object == null || AuraPresentation == null || _item is not ICursable)
 		{
 			ClearAura();
 			return;
 		}
 
-		if (_aura != null && _aura.Item == equipable)
+		if (_aura != null && _aura.Item == _item)
 		{
 			return;
 		}
 
 		ClearAura();
 		_aura = AuraPresentation.Instantiate<ItemAuraPresenter>();
-		_aura.Initialize(equipable, _object);
+		_aura.Initialize(_item, _object);
 		_aura.AuraChanged += OnAuraChanged;
 		_object.AddChild(_aura);
 		UpdateRenderMode();

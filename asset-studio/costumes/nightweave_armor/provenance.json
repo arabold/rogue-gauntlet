@@ -1,0 +1,12 @@
+{
+  "kind": "blender_authored",
+  "blender": "5.2.2",
+  "concept": {
+    "image": "../../prompts/hero-armor-lineup/concept.png",
+    "prompt": "../../prompts/hero-armor-lineup/concept.prompt.txt"
+  },
+  "technical_donor": "assets/custom-heroes/rogue.glb",
+  "head_fit_reference": "asset-studio/rigs/hosts/adventurer_heads.glb",
+  "source": "nightweave_armor.blend",
+  "atlas": "assets/kaykit-dungeon-remastered/dungeon_texture.png"
+}

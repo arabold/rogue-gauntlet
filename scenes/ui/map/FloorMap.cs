@@ -9,13 +9,12 @@ public partial class FloorMap : Control
 	/// <summary>Sideways variation of the hand-drawn wall strokes, in tiles.</summary>
 	[Export(PropertyHint.Range, "0,0.2,0.01")] public float WallWaviness { get; set; } = 0.11f;
 
-	private enum MarkerKind { Ascent, Descent, Lock, Loot }
+	private enum MarkerKind { Ascent, Descent, Lock, Loot, Monster }
 
 	private const double MarkerRefreshSeconds = 0.1;
 	private const int WallSegments = 6;
 	private const int FeatherTextureSize = 24;
 	private const float FeatherWidthInTiles = 0.62f;
-	private static readonly StringName LootGroup = "loot";
 	private static readonly Vector2[] StairArrow = [new(-5, -1), new(0, -6), new(0, -6), new(5, -1), new(0, -6), new(0, 6)];
 	private static readonly Vector2[] LootDiamond = [new(0, -5), new(5, 0), new(0, 5), new(-5, 0), new(0, -5)];
 
@@ -53,7 +52,7 @@ public partial class FloorMap : Control
 	public void Present(Level level, Vector3 playerPosition, Transform2D view, double delta, bool refreshMarkers = false)
 	{
 		var discovery = level.Discovery;
-		var revealed = discovery.RevealedTiles;
+		var revealed = discovery.MapTiles;
 		MapData map = level.Floor.Map;
 		bool floorChanged = _map != map;
 		bool terrainChanged = floorChanged || _revealedCount != revealed.Count || _doorRevision != discovery.DoorRevision;
@@ -297,9 +296,10 @@ public partial class FloorMap : Control
 	{
 		var discovery = level.Discovery;
 		var floor = level.Floor;
+		bool mapped = discovery.IsMapped;
 		_markers.Clear();
 		_closedDoors.Clear();
-		foreach (Node node in GetTree().GetNodesInGroup(LootGroup))
+		foreach (Node node in GetTree().GetNodesInGroup(LootableItem.Group))
 		{
 			if (node is (LootableItem { IsCollected: false } or Chest { IsOpen: false, LootTable: not null })
 				&& node is Node3D loot && level.IsAncestorOf(node) && !node.IsQueuedForDeletion())
@@ -308,17 +308,24 @@ public partial class FloorMap : Control
 		foreach (var (door, _) in floor.DoorBaselines.Values)
 		{
 			if (!IsInstanceValid(door) || !door.IsInsideTree() || door.IsOpen
-				|| !door.IsDiscovered || !discovery.IsDoorRevealed(door)) continue;
+				|| !door.IsDiscovered || !(mapped || discovery.IsDoorRevealed(door))) continue;
 			AddClosedDoorStroke(door);
 			if (door.Lock?.IsLocked == true)
 				_markers.Add((_map.WorldToTileSpace(door.GlobalPosition), MarkerKind.Lock));
 		}
+		// A mapped floor shows its stairs; its loot still waits to be seen.
 		if (IsInstanceValid(floor.Arrival))
-			AddRevealedMarker(discovery, floor.Arrival.LandingPosition, MarkerKind.Ascent);
+			AddMappedMarker(discovery, floor.Arrival.LandingPosition, MarkerKind.Ascent);
 		if (IsInstanceValid(floor.ArrivalFromBelow))
-			AddRevealedMarker(discovery, floor.ArrivalFromBelow.LandingPosition, MarkerKind.Descent);
+			AddMappedMarker(discovery, floor.ArrivalFromBelow.LandingPosition, MarkerKind.Descent);
 		else if (IsInstanceValid(floor.Descent))
-			AddRevealedMarker(discovery, floor.Descent.GlobalPosition, MarkerKind.Descent);
+			AddMappedMarker(discovery, floor.Descent.GlobalPosition, MarkerKind.Descent);
+		if (!discovery.HeroSensesMonsters) return;
+		foreach (Node node in GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup))
+		{
+			if (node is EnemyBase { IsDead: false, IsHiddenFromHero: false } monster && level.IsAncestorOf(monster))
+				_markers.Add((_map.WorldToTileSpace(monster.GlobalPosition), MarkerKind.Monster));
+		}
 	}
 
 	/// <summary>Uses the closed leaf's width and pose to draw across the actual doorway.</summary>
@@ -333,6 +340,11 @@ public partial class FloorMap : Control
 	private void AddRevealedMarker(FloorDiscovery discovery, Vector3 position, MarkerKind kind)
 	{
 		if (discovery.IsRevealedAt(position)) _markers.Add((_map.WorldToTileSpace(position), kind));
+	}
+
+	private void AddMappedMarker(FloorDiscovery discovery, Vector3 position, MarkerKind kind)
+	{
+		if (discovery.IsMappedAt(position)) _markers.Add((_map.WorldToTileSpace(position), kind));
 	}
 
 	private void DrawMarkers()
@@ -364,6 +376,11 @@ public partial class FloorMap : Control
 				case MarkerKind.Loot:
 					Markers.DrawCircle(Vector2.Zero, 6f, GamePalette.MapInk, antialiased: true);
 					Markers.DrawPolyline(LootDiamond, GamePalette.MapLoot, 2f, antialiased: true);
+					break;
+				case MarkerKind.Monster:
+					// Sensed, not seen: the hostile silhouette's tint, as the world shows it through walls.
+					Markers.DrawCircle(Vector2.Zero, 5.5f, GamePalette.MapInk, antialiased: true);
+					Markers.DrawCircle(Vector2.Zero, 3.5f, GamePalette.XrayHostile, antialiased: true);
 					break;
 			}
 		}

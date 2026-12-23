@@ -19,12 +19,11 @@ using static GdUnit4.Assertions;
 public partial class SpellWandTest
 {
 	private const string WandPath = "res://scenes/items/weapons/wand.tres";
-	private const string FireNovaPath = "res://scenes/magic/spells/fire_nova.tres";
-	private const string MeteorPath = "res://scenes/magic/spells/meteor.tres";
-	private const string EmberWardPath = "res://scenes/magic/spells/ember_ward.tres";
+	private const string FireNovaPath = "res://scenes/magic/spells/frost_nova.tres";
+	private const string TremorPath = "res://scenes/magic/spells/tremor.tres";
 	private const string FireballPath = "res://scenes/magic/spells/fireball.tres";
 	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rune.tres";
-	private const string IceLanceCrystalPath = "res://scenes/items/crystals/crystal_ice_lance.tres";
+	private const string FlashFreezeCrystalPath = "res://scenes/items/crystals/crystal_frost_nova.tres";
 
 	[TestCase]
 	public async Task SecondaryCastsTheBoundSpellOnceForItsManaCostAndNothingWhenUnaffordable()
@@ -59,7 +58,7 @@ public partial class SpellWandTest
 	public async Task MissilesThatDamageRestoreManaAndMissesRestoreNone()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, _) = await EquipWand(runner, FireballPath);
+		var (harness, wand) = await EquipWand(runner, FireballPath);
 		TestFactories.MovePracticeTargetAway(harness);
 		var player = harness.Player;
 		var mana = player.ManaComponent;
@@ -67,7 +66,7 @@ public partial class SpellWandTest
 
 		// The old post-cast cooldown now lives in the animation. The next shot is ready at recovery.
 		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
-		AssertFloat((float)player.AttackController.PerformDuration).IsEqualApprox(0.6f, 0.001f);
+		AssertFloat((float)player.AttackController.PerformDuration).IsEqualApprox(wand.PerformDuration, 0.001f);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.PrimaryAttackSlot.IsPerformingAction);
 		AssertBool(player.ActionManager.PrimaryAttackSlot.IsOnCooldown).IsFalse();
 
@@ -138,81 +137,38 @@ public partial class SpellWandTest
 			return rolled;
 		}
 
-		// A wand holds a crystal that drops where it is found: stronger spells only deeper.
-		var shallow = TestFactories.Place(2);
+		// All four kept crystals drop from floor 1 and roll deterministically by seed.
+		var shallow = TestFactories.Place(1);
 		var dropping = definition.Crystals.Candidates(shallow).Select(candidate => ((SpellCrystal)candidate.Entry.Item).Spell).ToHashSet();
+		AssertInt(dropping.Count).IsEqual(4);
 		var rolledShallow = Roll(shallow);
-		AssertBool(rolledShallow.IsSubsetOf(dropping)).IsTrue();
-		AssertInt(rolledShallow.Count).IsGreater(dropping.Count / 2);
-		AssertBool(Roll(TestFactories.Place(13)).Except(dropping).Any()).IsTrue();
+		AssertBool(rolledShallow.IsSubsetOf(dropping) && rolledShallow.Count == dropping.Count).IsTrue();
 
 		var fixedWand = (MagicStaff)ItemFactory.Create(definition);
 		AssertString(fixedWand.BoundSpell.ResourcePath).IsEqual("res://scenes/magic/spells/fireball.tres");
 		AssertString(ItemIdentity.ComposeDisplayName(fixedWand, null)).IsEqual("Wand of Fireball");
 		fixedWand.Quality = ItemQuality.Magic;
 		fixedWand.AttributesKnown = false;
-		AssertString(ItemIdentity.ComposeDisplayName(fixedWand, null)).IsEqual("Magic Wand of Fireball");
+		fixedWand.Affixes = [new RolledAffix { NameFragment = "Keen", Kind = AffixKind.Prefix }];
+		AssertString(ItemIdentity.ComposeDisplayName(fixedWand, null)).IsEqual("Keen Wand of Fireball");
 	}
 
 	[TestCase]
-	public async Task TooltipsQuoteTheSpellDamageTheWeaponDealsOnceWielded()
+	public void EquipmentShowsTheBoundSpellWithoutTheCastBreakdown()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, wand) = await EquipWand(runner, FireballPath);
-		var player = harness.Player;
-		var fireballDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/fire/fireball_combat.tres");
-		AssertArray(TooltipLines(wand, player))
-			.Contains("Fireball (Level 1)", $"{wand.BoundSpell.ManaCost(1):0} mana per cast", SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
-
-		// A staff in the backpack quotes the damage it deals once it replaces the wand.
+		// Spells show immediately on equipment even on a fresh run, alongside any crystal rarity bonus.
+		GameSession.Instance.StartUnsavedRun(91);
 		var staff = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
-		AssertBool(player.Inventory.TryAdd(staff).Success).IsTrue();
-		var quoted = TooltipLines(staff, player);
-		AssertArray(quoted).Contains("Chain Lightning (Level 4)", $"{staff.BoundSpell.ManaCost(4):0} mana per cast");
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, staff)), EquipmentSlot.WeaponHand);
-		AssertBool(player.SpellCaster.IsBoundTo(staff)).IsTrue();
-		AssertArray(TooltipLines(staff, player)).IsEqual(quoted);
-		var chainDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/air/chain_lightning_combat.tres");
-		AssertArray(quoted).Contains(SpellLevels.Damage(player.Stats.ResolveAttack(staff).Scaled(chainDef.DamageScaleByLevel[3])) + " per hit");
-
-		// No damage without a viewer, or for a weapon whose stats are unidentified.
-		var hidden = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
-		hidden.AttributesKnown = false;
-		AssertBool(TooltipLines(wand, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
-		AssertBool(TooltipLines(hidden, player).Any(line => line.EndsWith(" per hit"))).IsFalse();
-	}
-
-	[TestCase]
-	public async Task AnActiveWardKeepsItsRemainingCapacityThroughASave()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, _) = await EquipWand(runner, EmberWardPath);
-		var player = harness.Player;
-		var attacker = await SpawnTarget(runner, new Vector3(2, 0, 0));
-		var wand = (MagicStaff)player.Inventory.EquippedWeapon;
-		AssertBool(player.SpellCaster.TryGetSpell(wand, out var boundSpell)).IsTrue();
-		var ward = (MagicGuardSpell)boundSpell;
-		AssertBool(ward.Cast(TestFactories.CastContext(player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 1 })).IsTrue();
-		float full = ward.RemainingCapacity;
-		var contact = new DamageContext { OwnerNode = attacker, SourceNode = attacker, Faction = DamageSourceFlags.Enemy,
-			Amount = 4, IncomingDirection = Vector3.Left, DeliveryKind = DamageDeliveryKind.DirectMelee };
-		player.ResolveDamage(in contact);
-		float remaining = ward.RemainingCapacity;
-		AssertFloat(remaining).IsGreater(0).IsLess(full);
-
-		var saved = JsonSerializer.Deserialize<PlayerSaveData>(JsonSerializer.Serialize(PlayerSaveCodec.Capture(player, false)));
-		PlayerSaveCodec.Apply(player, saved);
-		var restoredWand = (MagicStaff)player.Inventory.EquippedWeapon;
-		AssertBool(player.SpellCaster.TryGetSpell(restoredWand, out var restoredSpell)).IsTrue();
-		AssertFloat(((MagicGuardSpell)restoredSpell).RemainingCapacity).IsEqual(remaining);
-
-		// A ward with no spell weapon to rise on is rejected before the player changes.
-		saved.Inventory.EquippedItems.RemoveAll(entry => entry.Slot == nameof(EquipmentSlot.WeaponHand));
-		bool rejected = false;
-		try { PlayerSaveCodec.Apply(player, saved); } catch (InvalidOperationException) { rejected = true; }
-		AssertBool(rejected).IsTrue();
-		AssertBool(player.SpellCaster.TryGetSpell(restoredWand, out var afterFailSpell)).IsTrue();
-		AssertFloat(((MagicGuardSpell)afterFailSpell).RemainingCapacity).IsEqual(remaining);
+		foreach (bool known in new[] { true, false })
+		{
+			staff.AttributesKnown = known;
+			var lines = TooltipLines(staff, null);
+			AssertInt(lines.Count(line => line.Contains("Chain Lightning"))).IsEqual(1);
+			AssertBool(lines.Any(line => line.Contains("per hit") || line.Contains("per cast"))).IsFalse();
+			AssertBool(lines.Any(line => line.EndsWith(" Damage"))).IsTrue();
+		}
+		staff.CrystalQuality = ItemQuality.Rare;
+		AssertBool(TooltipLines(staff, null).Any(line => line.Contains("+30% crystal spell power"))).IsTrue();
 	}
 
 	[TestCase]
@@ -221,23 +177,25 @@ public partial class SpellWandTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/staff.tres")).IsTrue();
-		var iceLance = TestFactories.Tool<SpellCastTool>(harness.Arena).Spells.Single(spell => spell.DisplayName == "Ice Lance");
-		AssertBool(harness.ExecuteCommand("spell", iceLance.ResourcePath)).IsTrue();
+		var flashFreeze = TestFactories.Tool<SpellCastTool>(harness.Arena).Spells.Single(spell => spell.DisplayName == "Flash Freeze");
+		AssertBool(harness.ExecuteCommand("spell", flashFreeze.ResourcePath)).IsTrue();
 
 		var equipped = (MagicStaff)harness.Player.Inventory.EquippedWeapon;
-		AssertString(equipped.BoundSpell.DisplayName).IsEqual("Ice Lance");
-		AssertBool(harness.Player.SpellCaster.TryGetSpell(equipped, out var lanceSpell)).IsTrue();
-		AssertString(lanceSpell.DisplayName).IsEqual("Ice Lance");
+		AssertString(equipped.BoundSpell.DisplayName).IsEqual("Flash Freeze");
+		AssertBool(harness.Player.SpellCaster.TryGetSpell(equipped, out var freezeSpell)).IsTrue();
+		AssertString(freezeSpell.DisplayName).IsEqual("Flash Freeze");
 	}
 
 	[TestCase]
-	public void SavedWandsRestoreTheirSpellAndRejectAnInvalidOne()
+	public void SavedWandsRestoreTheirSpellAndCrystalQualityAndRejectAnInvalidOne()
 	{
-		var wand = Wand(MeteorPath);
+		var wand = Wand(TremorPath);
+		wand.CrystalQuality = ItemQuality.Magic;
 		var data = ItemSaveCodec.Capture(wand, 1);
 
 		var restored = (MagicStaff)ItemSaveCodec.Restore(data);
-		AssertString(restored.BoundSpell.ResourcePath).IsEqual(MeteorPath);
+		AssertString(restored.BoundSpell.ResourcePath).IsEqual(TremorPath);
+		AssertObject(restored.CrystalQuality).IsEqual(ItemQuality.Magic);
 
 		data.CrystalPath = "res://scenes/items/crystals/missing.tres";
 		bool rejected = false;
@@ -323,25 +281,32 @@ public partial class SpellWandTest
 			AssertBool(inventory.TryAdd(item).Success).IsTrue();
 			return inventory.Items.First(entry => ReferenceEquals(entry.Item, item));
 		}
-		Item iceLance = TestFactories.Load<Item>(IceLanceCrystalPath);
-		InventoryItemSlot crystalSlot = Pack(ItemFactory.Create(iceLance));
+		Item flashFreeze = TestFactories.Load<Item>(FlashFreezeCrystalPath);
+		InventoryItemSlot crystalSlot = Pack(ItemFactory.Create(flashFreeze));
 		int packed = inventory.Items.Count;
 
-		// Fireball's crystal goes back where Ice Lance's lay, and the wand casts Ice Lance from now on.
+		// Fireball's crystal goes back where Flash Freeze's lay, and the wand casts Flash Freeze from now on.
 		AssertBool(player.InventoryController.TryLoad(crystalSlot).Success).IsTrue();
-		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
+		AssertString(wand.BoundSpell.DisplayName).IsEqual("Flash Freeze");
 		AssertBool(player.SpellCaster.TryGetSpell(wand, out var spell)).IsTrue();
-		AssertString(spell.DisplayName).IsEqual("Ice Lance");
+		AssertString(spell.DisplayName).IsEqual("Flash Freeze");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
 		AssertInt(inventory.Items.Count).IsEqual(packed);
 
+		// The crystal in the pack, not the wand, quotes the spell: at the wielded wand's level and with its hit.
+		var fireballDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/fire/fireball_combat.tres");
+		AssertArray(TooltipLines(crystalSlot.Item, player)).Contains("Fireball (Level 1)",
+			$"{((SpellCrystal)crystalSlot.Item).Spell.ManaCost(1):0} mana per cast",
+			SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
+		AssertBool(TooltipLines(crystalSlot.Item, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
+
 		// The same crystal changes nothing, and a cursed wand refuses.
-		var sameSpell = Pack(ItemFactory.Create(iceLance));
+		var sameSpell = Pack(ItemFactory.Create(flashFreeze));
 		AssertBool(player.InventoryController.TryLoad(sameSpell).Success).IsTrue();
-		AssertString(((SpellCrystal)sameSpell.Item).Spell.DisplayName).IsEqual("Ice Lance");
-		inventory.ChangeItem(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
+		AssertString(((SpellCrystal)sameSpell.Item).Spell.DisplayName).IsEqual("Flash Freeze");
+		inventory.ChangeItem<EquipableItem>(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
 		AssertObject(player.InventoryController.TryLoad(crystalSlot).Failure).IsEqual(ItemFailure.Cursed);
-		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
+		AssertString(wand.BoundSpell.DisplayName).IsEqual("Flash Freeze");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
 	}
 

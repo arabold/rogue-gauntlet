@@ -81,8 +81,8 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
   view; the Knight's orc walks round to that side, so its camera keeps the game's 45.
 - **Spawned monsters pop in**, with no arrival effect: spawn them before the clip's in-point and outside the frame,
   and let them walk in. The opening horde spawns at 0 s, 9–11 m out, beyond the size-7 close-up's corners (about
-  8.6 m), and the camera pulls back only once they are in view. Skeletons would rise out of the ground, which the game
-  hides by spawning them before the hero arrives; the recorder starts every spawned monster standing.
+  8.6 m), and the camera pulls back only once they are in view. Spawned monsters start standing; `"animate": true` on
+  the `spawn` step films their entrance, such as a skeleton rising out of the ground.
 - **A floor's own monsters join in**: a spitting slime's poison pool once tinted the whole cathedral take with the
   poison overlay. `kill_all` at 0, before the shot's own `spawn`, clears them (the hero may level up from it,
   well before the in-point).

@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave_crystal",
-  "inputs": "0558e379fb3919a56bffdbe9c63186d5c683629b40c4da71566bc7a076901b61",
+  "inputs": "98197c44270f21a3b9aa1f11f3bb7acd32e38d9fdc13430ac429740621c53022",
   "files": {
-    "lineup.png": "e99276031b1ad87f0a487a5b78d6a03a40ef63e442d06cd19aee1b5103d5724e"
+    "lineup.png": "067b4a6a7627e4fdf5ebff21e1d95280c7f81d83d6a1fb60774f796229745517"
   },
   "metadata": {
     "recipe": {
@@ -10,6 +10,7 @@
       "name": "Crystal cave wall",
       "concept": "Mine rock walls sharing wall_cave's timber seam posts, studded with faceted turquoise and cobalt crystal clusters erupting from recessed geode pockets.",
       "reference": "wall_cave.reference.png",
+      "palette": "dungeon",
       "kind": "wall",
       "style": "cave",
       "design": {
@@ -70,96 +71,6 @@
           207
         ]
       },
-      "materials": {
-        "rock": {
-          "crease": 18,
-          "ramp": [
-            [
-              131,
-              114,
-              101
-            ],
-            [
-              83,
-              71,
-              65
-            ]
-          ]
-        },
-        "rock_light": {
-          "crease": 18,
-          "ramp": [
-            [
-              140,
-              122,
-              108
-            ],
-            [
-              90,
-              77,
-              70
-            ]
-          ]
-        },
-        "rock_dark": {
-          "crease": 18,
-          "ramp": [
-            [
-              112,
-              97,
-              88
-            ],
-            [
-              70,
-              60,
-              55
-            ]
-          ]
-        },
-        "wood": {
-          "crease": 30
-        },
-        "wood_cut": {
-          "crease": 30
-        },
-        "iron": {
-          "metallic": 0.4,
-          "roughness": 0.55,
-          "crease": 30
-        },
-        "crystal": {
-          "crease": 18,
-          "roughness": 0.35,
-          "ramp": [
-            [
-              136,
-              224,
-              224
-            ],
-            [
-              41,
-              142,
-              151
-            ]
-          ]
-        },
-        "crystal_blue": {
-          "crease": 18,
-          "roughness": 0.35,
-          "ramp": [
-            [
-              146,
-              214,
-              242
-            ],
-            [
-              65,
-              115,
-              184
-            ]
-          ]
-        }
-      },
       "pieces": {
         "wall": [
           "A",
@@ -176,6 +87,84 @@
       },
       "export": {
         "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "rock": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.2,
+            0.8
+          ],
+          "crease": 18
+        },
+        "rock_light": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.05,
+            0.55
+          ],
+          "crease": 18
+        },
+        "rock_dark": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.55,
+            0.96
+          ],
+          "crease": 18
+        },
+        "wood": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.45,
+            0.85
+          ],
+          "crease": 30
+        },
+        "wood_cut": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.65,
+            0.96
+          ],
+          "crease": 30
+        },
+        "iron": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.2,
+            0.6
+          ],
+          "metallic": 0.4,
+          "roughness": 0.55,
+          "crease": 30
+        },
+        "crystal": {
+          "swatch": "kaykit_15",
+          "range": [
+            0.3,
+            0.7
+          ],
+          "crease": 18,
+          "roughness": 0.35
+        },
+        "crystal_blue": {
+          "swatch": "kaykit_26",
+          "range": [
+            0.3,
+            0.7
+          ],
+          "crease": 18,
+          "roughness": 0.35
+        },
+        "footing": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.3,
+            0.7
+          ],
+          "kind": "stone"
+        }
       }
     },
     "report": {
@@ -315,11 +304,11 @@
       "errors": []
     },
     "models": {
-      "wall_cave_crystal_A.glb": "1111853ac2d4895958d2008609a8102a99ed05268d23665974f71bb5aeeb5163",
-      "wall_cave_crystal_B.glb": "43b64d7aeaa7cd91df1547798a2504d949159d5caf1913f5215825bc90175006",
-      "wall_cave_crystal_C.glb": "713e5e6d955b2b133a84d57147c0bef3993cf1121f71996ebedeeb28b9c59049",
-      "wall_cave_crystal_D.glb": "afdd2e472dabb4bd757ee9405bcda1df781f9af31e05a781745d26253e1e2293",
-      "wall_cave_crystal_half_A.glb": "6bc3e6b119c394fffdaed1805f457eb156891cf933423a05421a415fed6415c1"
+      "wall_cave_crystal_A.glb": "90081b493cad812d94030f52d531432e045ff24ac93a639142b38672272715c2",
+      "wall_cave_crystal_B.glb": "d2d45fa8cefc16300833e2d88d8b640aa3143700aae9afa4ff30591852d708da",
+      "wall_cave_crystal_C.glb": "cfded482d943dee45087fc7f881e037a3462ab0940a166b5276c754224568a29",
+      "wall_cave_crystal_D.glb": "25a1b6555d39e8a86b029b48ddf040b4980ebdf82bab2c4faf9638ccbff33bd0",
+      "wall_cave_crystal_half_A.glb": "78439d215929faa6531b2e42444c6b881a96821e978eee7f910cdf708d47c0de"
     }
   }
 }

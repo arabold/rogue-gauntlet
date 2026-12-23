@@ -1,0 +1,9 @@
+{
+  "kind": "blender_authored",
+  "blender": "5.2.2",
+  "design_reference": "../../catalogs/costumes/field_family.png",
+  "design": "Tier 3 steel between the plain Knight starter and Gilded Full Plate, with wider stepped shoulders and overlapping hip protection.",
+  "technical_donor": "assets/custom-heroes/knight.glb",
+  "source": "steel_plate.blend",
+  "atlas": "assets/kaykit-dungeon-remastered/dungeon_texture.png"
+}

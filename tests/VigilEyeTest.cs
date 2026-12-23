@@ -1,63 +1,43 @@
 namespace RogueGauntlet.Tests;
 
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// The Vigil Eye shoots a hero standing at range with its Focus Ray, and whoever strikes it in melee is paralyzed for two
-/// seconds, while a crossbow bolt is safe.
+/// The Vigil Eye fires an instant gaze beam at range (`Focus Ray`); up close it flares (<see cref="CloseRangeBurstTest"/>).
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class VigilEyeTest
 {
 	private const string Eye = "res://scenes/enemies/eye/vigil_eye.tscn";
-	private const string Crossbow = "res://scenes/items/weapons/crossbow.tres";
-	private const string Sword = "res://scenes/items/weapons/shortsword.tres";
 
 	[TestCase]
-	public async Task TheFocusRayHitsAHeroStandingAtRange()
+	public async Task TheFocusRayFiresABeamInsteadOfAProjectileAndCanBeSidesteppedAfterAimLock()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		var hero = harness.Player;
-		TestFactories.SpawnHarnessMonster(harness, Eye, 8);
+		var eye = TestFactories.SpawnHarnessMonster(harness, Eye, 8);
 		hero.HurtBoxComponent.Armor = 0;
 		await TestFactories.AwaitPhysicsFrames(runner);
 		float health = hero.HealthComponent.CurrentHealth;
 
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < health, 2);
-	}
+		AssertBool(runner.Scene().GetTree().GetNodesInGroup("projectile").OfType<Projectile>().Any(p => p.IsPhysicsProcessing())).IsFalse();
+		AssertBool(harness.Arena.GetChildren().Any(n => n.Name.ToString().Contains("VigilEyeBeam"))).IsTrue();
 
-	[TestCase]
-	public async Task AMeleeHitParalyzesTheHeroForTwoSecondsAndABoltDoesNot()
-	{
-		var (runner, harness) = await TestFactories.LoadQuietHarness();
-		using var scope = runner;
-		var hero = harness.Player;
-		var eye = TestFactories.SpawnHarnessMonster(harness, Eye, 1.8f);
-		var paralyzed = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/paralyzed.tres");
-
-		AssertBool(harness.ExecuteCommand("equip", Crossbow)).IsTrue();
-		float health = eye.HealthComponent.CurrentHealth;
-		harness.Attack();
-		await TestFactories.AwaitPhysicsUntil(runner, () => eye.HealthComponent.CurrentHealth < health, 3);
-		AssertBool(hero.BuffController.HasCondition(paralyzed)).IsFalse();
-
-		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.AttackController.IsAttacking, 2);
-		AssertBool(harness.ExecuteCommand("equip", Sword)).IsTrue();
-		health = eye.HealthComponent.CurrentHealth;
-		harness.Attack();
-		await TestFactories.AwaitPhysicsUntil(runner, () => hero.BuffController.HasCondition(paralyzed), 3);
-		double heldAt = FrameClock.Seconds;
-		AssertFloat(eye.HealthComponent.CurrentHealth).IsLess(health);
-		AssertBool(hero.ActionGate.IsStatusLocked).IsTrue();
-		AssertBool(harness.ExecuteCommand("attack")).IsFalse();
-
-		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.BuffController.HasCondition(paralyzed), 2.5f);
-		AssertFloat((float)(FrameClock.Seconds - heldAt)).IsEqualApprox(2, .05f);
-		AssertBool(hero.ActionGate.IsStatusLocked).IsFalse();
+		// Stepping aside once the eye's aim locks makes the beam miss.
+		await TestFactories.AwaitPhysicsUntil(runner, () => eye.EnemyBehaviorComponent.RunningAction == null && !eye.AttackController.IsAttacking, 2);
+		eye.EnemyBehaviorComponent.Actions.Tick(10);
+		float hpBeforeSecond = hero.HealthComponent.CurrentHealth;
+		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => eye.AttackController.HasCommittedFacing, 1.5f);
+		TestFactories.PlaceAt(hero, hero.GlobalPosition + Vector3.Right * 3.5f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !eye.AttackController.IsAttacking, 2);
+		AssertFloat(hero.HealthComponent.CurrentHealth).IsEqual(hpBeforeSecond);
 	}
 }

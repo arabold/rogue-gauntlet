@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MagicStaff" format=3 uid="uid://ctgmrc1m7adva"]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_0m387"]
-[ext_resource type="Resource" uid="uid://bg8id3v8y4fni" path="res://scenes/items/crystals/crystal_lightning_orb.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://d068dd3f2iyfg" path="res://scenes/items/crystals/crystal_chain_lightning.tres" id="crystal"]
 [ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/wand_missiles.tres" id="missiles"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/wand/wand_carved.tscn" id="model"]
@@ -17,14 +17,13 @@ Missiles = ExtResource("missiles")
 ProjectileSpeed = 16.0
 Range = 16.0
 AimingAngle = 55.0
-RequiredStrength = 17
 DamageMin = 6.0
 DamageMax = 10.0
 CritChance = 0.04
 AttackStyle = &"staff.cast"
 Grip = ExtResource("weapon_grip")
-PerformDuration = 0.6
-PoiseDamage = 2.5
+PerformDuration = 0.5
+PoiseDamage = 2.0
 SecondaryPerformDuration = 0.36
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
@@ -32,4 +31,5 @@ Tier = 4
 Name = "Scholar's Wand"
 Scene = ExtResource("model")
 Value = 800
+RequiredIntelligence = 25
 metadata/_custom_type_script = ExtResource("script")

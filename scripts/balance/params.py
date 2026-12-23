@@ -16,6 +16,7 @@ from pathlib import Path
 # Demon. Every realm ends on its gatekeeper.
 REALMS = [5, 5, 5, 5, 3, 2]
 DEPTHS = sum(REALMS)
+VICTORY = DEPTHS + 1          # only a run that clears the final floor reaches this milestone
 LEVEL_CAP = 25
 
 # --- Difficulty dial: the standard monster against the reference hero ---------------------------
@@ -104,31 +105,96 @@ GEAR = dict(
 # is mean * (1 -/+ spread). Ranges are wide, as in Diablo II and Shattered Pixel Dungeon: daggers +-35%, one-handed
 # weapons and crossbows +-40%, two-handed melee +-60%, so a big hit is possible but not routine (Diablo II's Great Axe
 # rolls 9-30, Shattered's Greataxe 5-45). Magic foci keep +-25%, a missile's steady damage.
-# `cleave` = average monsters hit per swing while two or more are engaged: every swing hits every monster in its arc
-# (scenes/attacks/melee_profiles/). Ten floor playtests (2026-11-12..14) measured 1.45 over 164 landed one-handed axe
-# swings (120 degrees, 2.5 m); the other kinds scale the extra monster by their arc's angle and, below 2.5 m, its
-# reach: two-handed swords slash 140 degrees, daggers reach 1.9 m and spears thrust a line at one monster. `darts` split
-# a volley, each dealing `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ
-# in hit size (bigger hits cut through armor); two-handed melee kinds trade speed for reach and bigger hits. Ranged
+# `cleave` = the chance that each other engaged monster is also struck: every swing hits every monster in its arc
+# (scenes/attacks/melee_profiles/), and each one beside the target is in it on its own chance, so a crowd of three can
+# all be struck. Twelve playtests (2026-11-13..12-08) give 0.5-0.7 per other monster beside a landed one-handed axe or
+# sword swing (120 degrees, 2.5 m), about the same with two monsters close as with three. They predate the traced
+# crowd (`attack.crowd`, the monsters within reach as contact opens), so `calibrate` guesses it from the monsters
+# that attacked shortly before, and the answer moves with that window; 0.6 stands until a playtest measures it. The
+# other kinds scale it by their arc's angle and, below 2.5 m, its reach: two-handed swords slash 140 degrees, daggers
+# reach 1.9 m and spears thrust a line at one monster. At most `melee_cap` (ENGAGEMENT) are engaged:
+# crowds of four or more attacking within 2 s were 1 in 138 monster attacks, as the hero's attack slots hold
+# wind-ups to two at once.
+# `darts` split a volley, each dealing `dart_scale` of the hit and homing on its own monster of the pack, the target first
+# (AttackDefinition.SpreadsOverTargets), so a lone monster takes them all. One-handed melee kinds share the sword's damage per second and differ
+# in hit size (bigger hits cut through armor); two-handed melee kinds trade speed for reach and bigger hits, and deal a
+# fifth more a second than one-handers to pay for the shield they give up: a hero fares about the same with either
+# (`simulate.py offhand barbarian`), the two-hander striking the crowd harder, the shield asking less of its timing. Ranged
 # kinds hit one target and pay for it with `kite` (SKILL). The crossbow holds its aim between shots: `refire` = the share of a shot after which the next one may start,
 # raised (the animation profile's RefireStart), so `cycle` is the held-aim shot rate and PerformDuration = cycle / refire.
-# Its plain bolts deal 111% of a sword's damage per second, as a bolt hits one monster where a swing catches 1.45, its
+# Its plain bolts deal 111% of a sword's damage per second, as a bolt hits one monster where a swing catches the crowd beside its target, its
 # special bolts (BOLTS) add the burst, and the wand sits the mage at parity. Kinds no class starts with are not in the
 # parity runs.
 WEAPONS = {
-    "sword_1h": dict(hit=1.00, cycle=0.50, hands=1, spread=0.40, cleave=1.45),
-    "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35, cleave=1.35),
-    "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40, cleave=1.45),
-    "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40, cleave=1.45),
-    "sword_2h": dict(hit=1.35, cycle=0.65, hands=2, spread=0.60, cleave=1.50),
-    "axe_2h":   dict(hit=1.50, cycle=0.72, hands=2, spread=0.60, cleave=1.45),
-    "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=1.45),
-    "spear_2h": dict(hit=1.55, cycle=0.70, hands=2, spread=0.60),  # thrusts one target; reach is not modeled
+    "sword_1h": dict(hit=1.00, cycle=0.50, hands=1, spread=0.40, cleave=0.60),
+    "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35, cleave=0.45),
+    "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40, cleave=0.60),
+    "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40, cleave=0.60),
+    "sword_2h": dict(hit=1.55, cycle=0.65, hands=2, spread=0.60, cleave=0.65),
+    "axe_2h":   dict(hit=1.73, cycle=0.72, hands=2, spread=0.60, cleave=0.60),
+    "blunt_2h": dict(hit=2.01, cycle=0.84, hands=2, spread=0.60, cleave=0.60),
+    "spear_2h": dict(hit=1.78, cycle=0.70, hands=2, spread=0.60),  # thrusts one target; reach is not modeled
     "crossbow": dict(hit=1.25, cycle=0.56, hands=2, spread=0.40, ranged=True, refire=0.70),
-    "wand":     dict(hit=1.00, cycle=0.60, hands=1, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.24),
-    # A staff fires a wand's volley; its hit is fitted so a staff Mage fares as a wand Mage (`simulate.py offhand`): two
-    # hands give up the off hand, which on a Mage holds no shield (see the roadmap's gear requirements).
-    "staff":    dict(hit=1.10, cycle=0.60, hands=2, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.24),
+    # A wand fires quick, small volleys and a staff slow, big ones, at the same missile damage a second per point of
+    # hit (darts * dart_scale / cycle). Each dart that lands refills mana (MAGIC `mana_on_hit`), so a wand refills it
+    # faster: the sustained caster. Spells scale off the focus's hit, so a staff's bigger hit makes it the burst
+    # caster; that hit is fitted so a staff Mage fares as a wand Mage (`simulate.py offhand`): two hands give up the
+    # off hand, which on a Mage holds no shield (see the roadmap's gear requirements).
+    "wand":     dict(hit=1.00, cycle=0.50, hands=1, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.20),
+    "staff":    dict(hit=1.20, cycle=0.75, hands=2, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.30),
+}
+
+# Grades of weapon and armor bases, by file stem without a `_t<tier>` suffix, so a base keeps its grade at every tier
+# it drops at: `speed` = its attacks a second over its kind's (WEAPONS `cycle`), `power` = its damage a second, or its
+# armor, over its tier's curve, and `family` = the requirement family it asks as instead of its kind or weight; a
+# missing base or key is 1. Power runs from 0.85 to 1.1 by name (a short or crooked base below, a royal or gilded one
+# above), and only where its family has another base at the tier, so the expected hero's tier keeps its curve; a base
+# above it asks a floor's growth more per 5% (REQUIREMENTS), one below asks less, so a class without a ring of its
+# attribute still finds bases it handles (`audit` notes a tier where it finds none). At tier 5 that takes 0.85, half a
+# tier 4 ring being about three points. Magic robes add 15% armor for asking a Mage's Intelligence and Dexterity. `derive` writes a PerformDuration of the kind's cycle / speed and a mean hit of the
+# kind's hit * power / speed, and scales poise and knockback per hit alike, so speed alone trades hit size for rate at
+# the same damage a second: a quick base's small hits lose more to armor, a slow base's big ones cut through it and
+# stagger sooner. Names pick the grade (a stiletto is quick, an executioner's axe slow); quick runs to 1.15 and slow
+# to 0.85, as faster swings outrun their clips' reading and slower ones feel stuck. Wooden weapons stay ungraded, as
+# their one- and two-point hits have no room to shrink, and wands and staves keep their kinds' speeds, which already
+# split them. See docs/specs/gear-requirements-plan.md#speed.
+GRADES = {
+    # daggers and rapiers (0.36 s)
+    "dagger_short": dict(speed=1.1, power=0.9), "stiletto": dict(speed=1.15), "rapier_steel": dict(speed=1.1),
+    "dagger_assassin": dict(speed=1.1, power=1.1), "dagger_dirk": dict(speed=0.9), "dagger_fang": dict(power=1.1),
+    # one-handed swords (0.5 s)
+    "shortsword": dict(speed=1.1, power=0.9), "saber_steel": dict(speed=1.1), "saber_skeleton": dict(speed=1.1, power=0.9),
+    "longsword": dict(speed=0.9), "sword_knight": dict(speed=0.9), "sword_royal": dict(power=1.1),
+    "sword_sunblade": dict(power=1.1),
+    # one-handed axes (0.575 s) and maces (0.65 s)
+    "axe_old": dict(power=0.9), "war_axe": dict(speed=0.9), "axe_bearded": dict(power=0.9),
+    "axe_executioner": dict(speed=0.85),
+    "club_steel": dict(speed=1.1), "hammer": dict(power=0.9), "battle_hammer": dict(speed=0.9),
+    "morning_star_iron": dict(speed=0.9, power=0.9), "hammer_royal": dict(power=1.1),
+    # two-handed swords (0.65 s), axes (0.72 s), mauls (0.84 s) and spears (0.7 s)
+    "claymore_iron": dict(power=0.9), "broadsword": dict(power=0.9), "broadsword_royal": dict(power=1.1),
+    "longblade_crescent": dict(speed=1.1), "greatblade_curved": dict(speed=1.1),
+    "scythe_iron": dict(speed=0.9), "battleaxe_skeleton": dict(power=0.9), "halberd_steel": dict(power=1.1),
+    "double_axe": dict(speed=0.9), "double_axe_royal": dict(speed=0.9), "battleaxe_gilded": dict(power=1.1),
+    "great_axe": dict(speed=0.9), "warhammer_stone": dict(speed=0.85, power=0.9), "spear_steel": dict(speed=1.1),
+    "trident_storm": dict(power=0.85),
+    # crossbows (0.56 s a held shot)
+    "crossbow_2handed": dict(speed=0.9, power=0.9), "crossbow_heavy": dict(speed=0.85, power=1.1),
+    "arbalest": dict(speed=0.9), "crossbow_gilded": dict(speed=0.9),
+    # wands and staves keep their kinds' speeds
+    "wand_crooked": dict(power=0.9), "wand_bone": dict(power=0.9), "wand_ruby": dict(power=1.1),
+    "staff_crooked": dict(power=0.9), "staff_skeleton": dict(power=0.9), "staff_bone": dict(power=0.9),
+    "staff_emerald": dict(power=1.1), "staff_rune": dict(power=1.1),
+    # shields and heavy armor
+    "shield_dragon_scale": dict(power=0.85), "shield_aegis_gold": dict(power=1.1),
+    "bloodiron_full_plate": dict(power=0.85), "gilded_full_plate": dict(power=1.1),
+    "bloodiron_cathedral_helm": dict(power=0.85),
+    # medium helmets: the bear hood's black recolor is the lighter pelt, the polar one the heavier
+    "black_bear_hood": dict(power=0.9), "polar_bear_hood": dict(power=1.1),
+    # magic robes: light pieces with a caster's look, from tier 3 (REQUIREMENTS `robe`)
+    **{robe: dict(power=1.15, family="robe") for robe in (
+        "astral_vestments", "pyromancer_coat", "pyromancer_hat", "tideveil_coat", "tideveil_hood", "glacier_hat",
+        "starfall_veil", "amethyst_veil", "midnight_hat")},
 }
 
 # The magic economy: a focus's missiles build mana and its spell spends it, as Diablo III's generators and spenders do.
@@ -137,7 +203,7 @@ WEAPONS = {
 # most of it. Spells scale off the focus's hit like missiles, and their levels follow its tier. Every spell's mana per
 # cast comes from one budget: what a cast is worth on an expected `pack` of standard monsters, in focus hits, over
 # `budget` focus hits per point of mana. spells.py composes that worth (contacts, burns, crowd control, the punish
-# window, a ward's soak, the mark) and documents each part; the rates it reads:
+# window, the mark) and documents each part; the rates it reads:
 # - `spread`: packs stand within this many metres of each other, so a splash reaching r metres beyond the struck
 #   monster's body reaches r / spread of the rest (`spells.near`). `projectile`: a Fireball's StrikeRadius.
 # - `freeze`: the share of its seconds a frozen monster loses, measured in the combat harness
@@ -148,75 +214,38 @@ WEAPONS = {
 #   5 m pushes on orc warriors). `room`: walls cut pushes short; the free run behind monsters on generated floors is
 #   exponential with this mean in metres (2,825 monster positions, depths 1-25).
 # - `slowed`: a chilled monster's share of its speed (SlowStatusComponent). `chill`: the monster-seconds each chilled
-#   second takes, which the harness's standing hero cannot measure; fitted so the chilling spells sit with the rest in
-#   `simulate.py spells`, which plays the slow itself: at 0.6 Ice Lance and Ice Wall land at 0.98 and 1.02 of the other
-#   spells' mean (200 floors); at 0.3 they ran 16% strong.
-# - `soak`: how many times over a ward's soak is priced as crowd control, one step per spell level, fitted so the five
-#   wards' mean matches the Mage's attack spell at that level's depths (`simulate.py spells`): one 3.2 left the wards
-#   at 0.60-0.92 of the class mean, strongest at depth; Storm Ward's stagger still runs about 8% strong.
-# - `serpent_touches`: how often the Fire Serpent's flames touch each monster in reach; `wall_presence`: the share of
-#   the Ice Wall's life a monster spends pressing on it; `tornado_touches`: how often each of Tempest's tornadoes
-#   touches each monster closing in, about one pass in its 5.5 s of circling; `fire_wall_touches`: how often the Fire
-#   Wall's flames touch a monster crossing it, its 1.25 m strip and two body edges at a walk against 0.5 s ticks. All
-#   are unmeasured.
+#   second takes, which the harness's standing hero cannot measure directly; the simulator plays the slow itself.
+# - `zone_presence`: average fraction of a monster pack caught in a standing-ground zone per second (unmeasured).
 # - `cast`: the seconds a cast takes (MagicStaff.SecondaryPerformDuration).
 # - `cap`: no cast is worth more than this share of the Mage's pool where its level drops, so a full pool holds two;
 #   `derive` builds each level to fit it (SPELL_RULES).
 # - `lone`: a cast on one monster keeps at least this share of its worth on the pack, and `audit` flags a level below
 #   it: aimed spells (`aimed`) and area spells with their mark (`area`).
-MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.6, slowed=0.5, deceleration=16.0, room=5.15,
-             soak=(3.4, 3.8, 4.7, 5.1, 5.2), cast=0.36, serpent_touches=2.0, wall_presence=0.5, projectile=0.2,
-             tornado_touches=1.5, fire_wall_touches=2.0,
+MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.30, burn=0.70, slowed=0.5,
+             deceleration=16.0, room=5.15, cast=0.36, projectile=0.2, zone_presence=0.15,
+             bands=dict(tempo=(0.26, 0.34, 0.40, 0.45, 0.50),
+                        control=(0.50, 0.50, 0.50, 0.50, 0.50)),
+             damage_band=dict(tempo=(0.50, None), control=(0.15, 0.22)),
              lone=dict(aimed=0.5, area=0.4))
 
 # The level rules (docs/balance-model.md#gear), which `derive` builds every spell's level series from:
-# - an area spell reaches `reach` metres at level 1 and at its last level, evenly between;
-# - its effect's dose (its first entry but the mark, by its `AmountByLevel`: a status's seconds, a stagger's poise, a
-#   push's metres; a ward's reflection) grows by `dose` of level 1's a level;
-# - a cast is worth its base's `share` of MAGIC `cap` (spells.cap_worth), and the damage per contact fills what the
-#   effect and the mark leave, never below the level before; an extra wave, target or hop comes only when that holds;
-# - at least `damage` of a cast's worth on the expected pack is damage, burns included: when the effect and the mark
-#   would take more, the dose gives way (down to the level before's), not the damage. A ward's soak and Ice Wall's
-#   barrier are defenses and keep their whole dose.
-# Each step is rounded to `steps` (the rest to whole counts), the damage always down.
+# - an area spell reaches `reach` metres at level 1 and at its last level, evenly between (unless a spell overrides `radius`);
+# - active effects start at `start_level` (1 by default) and grow by `dose` per level, within `max_dose` caps;
+# - a cast is worth its band share of MAGIC `cap` (derive band_cap), and damage per contact fills what the effect and
+#   the mark leave, never below the level before; an extra wave or target comes only when that holds;
+# - Tempo keeps at least 50% of cast worth in damage (`damage_band["tempo"]`); Control keeps damage in 15–22%
+#   (`damage_band["control"]`), growing active effects up to `max_dose` before allowing damage above 22% as fallback.
 SPELL_RULES = dict(reach=(8.0, 12.0), dose=0.2, damage=0.5,
-                   steps=dict(DamageScaleByLevel=0.05, CapacityScaleByLevel=0.05, RadiusByLevel=0.1, effect=0.1,
-                              ReflectionByLevel=0.05))
+                   max_dose=dict(push=5.5, freeze=5.0, chill=8.0, stagger=60.0),
+                   steps=dict(DamageScaleByLevel=0.05, RadiusByLevel=0.1, effect=0.1,
+                              ZoneRadiusByLevel=0.1, ZoneDurationByLevel=0.1))
 
-# Each spell's base, by SpellDefinition file stem, which the level rules (SPELL_RULES) build its levels from; series the
-# base leaves out stay as authored. `share` = the share of the cap a cast is worth at each level (the last value holds
-# on): a quick bolt's first level is half the cap so a wand's first tier casts often. `count` = the series that adds a
-# wave, target or hop when the cap affords it, and its level 1 value. `dose` = each effect series' level 1 value.
-# `radius` = the reach at level 1 and the last level where the area rule does not apply (Ice Wall's ring is sized to
-# what it encloses). `density` = Hailstorm's shards a second per square metre of radius, so a wider storm keeps its
-# hail as dense. `steps` = finer rounding than SPELL_RULES' where a strike is a small share of a focus hit (the strike
-# showers), so every level's hit still grows. Every spell costs what it is worth, so `simulate.py offhand` compares a
-# wand of each in the off hand.
+# Each spell's base, by SpellDefinition file stem, which the level rules (SPELL_RULES) build its levels from.
 SPELL_LEVELS = {
-    "fireball":        dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
-    "ice_lance":       dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
-    "lightning_orb":   dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=12.0)),
-    "chain_lightning": dict(count=("TargetsByLevel", 3), dose=dict(effect=5.0)),
-    "petrify":         dict(dose=dict(effect=3.0)),
-    "meteor":          dict(dose=dict(effect=2.0), steps=dict(DamageScaleByLevel=0.01)),
-    "rockfall":        dict(count=("WavesByLevel", 2), dose=dict(effect=12.0)),
-    "fire_nova":       dict(count=("WavesByLevel", 1), dose=dict(effect=2.0)),
-    "stone_spears":    dict(count=("WavesByLevel", 1), dose=dict(effect=15.0)),
-    "thunderstorm":    dict(dose=dict(effect=2.5), steps=dict(DamageScaleByLevel=0.01)),
-    "tremor":          dict(count=("WavesByLevel", 1), dose=dict(effect=30.0)),
-    "fire_serpent":    dict(dose=dict(effect=2.0)),
-    "fire_wall":       dict(dose=dict(effect=2.0)),
-    "whirlwind":       dict(count=("CountByLevel", 1), dose=dict(effect=0.6)),
-    "life_drain":      dict(count=("BeamsByLevel", 1)),
-    "gust":            dict(dose=dict(effect=3.0)),
-    "frost_nova":      dict(count=("WavesByLevel", 1), dose=dict(effect=1.0)),
-    "hailstorm":       dict(density=1.09, dose=dict(effect=1.0)),
-    "ice_wall":        dict(share=0.75, radius=(2.6, 5.8), dose=dict(effect=2.0)),
-    "ember_ward":      dict(dose=dict(ReflectionByLevel=0.5, effect=2.0)),
-    "frost_ward":      dict(dose=dict(ReflectionByLevel=0.3, effect=2.0)),
-    "stone_ward":      dict(dose=dict(ReflectionByLevel=0.25, effect=10.0)),
-    "storm_ward":      dict(dose=dict(ReflectionByLevel=0.4, effect=1.5)),
-    "thorn_ward":      dict(dose=dict(ReflectionByLevel=0.45)),
+    "fireball":        dict(band="tempo", count=("TargetsByLevel", 1, 3), zone_radius=(2.4, 2.8), zone_duration=5.0, dose=dict(burn=2.0)),
+    "chain_lightning": dict(band="tempo", count=("TargetsByLevel", 3), dose=dict(stagger=5.0)),
+    "frost_nova":      dict(band="control", radius=(10.0, 10.0), zone_radius=(3.0, 5.0), zone_duration=5.0, dose=dict(chill=1.5, freeze=(2, 2.5))),
+    "tremor":          dict(band="control", radius=(10.0, 10.0), zone_radius=(3.0, 5.0), zone_duration=5.0, dose=dict(stagger=(2, 24.0), push=2.5)),
 }
 
 # The hero's heavy attack (K) with a melee weapon: a full circle, a leap slam one-handed and a spin two-handed, that
@@ -228,6 +257,14 @@ SPELL_LEVELS = {
 # swing's poise (PlayerAttackController.SecondaryPoiseScale). Ranged weapons have none:
 # the crossbow's special bolts and a focus's spell take its key.
 HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5, poise=2.5)
+
+# The shove (L) of an empty off hand, priced beside a ranged main hand (ShoveAction.cs; PlayerAttackController's Shove group):
+# a frontal half circle 2.2 m deep that pushes the engaged melee monsters it touches `push` metres back, priced like the
+# heavy's push; gatekeepers resist it and lose its poise (POISE `push` a metre) instead. It reaches the monster the hero
+# faces and each other engaged one on `arc` (unmeasured), deals `scale` of the weapon's hit as physical damage and a
+# default hit's poise (POISE `hit`), takes `seconds`, lands `contact` of the way in and is ready again `cooldown` seconds
+# after it ends. The hero shoves whenever a melee monster is engaged and the shove is ready.
+SHOVE = dict(scale=0.5, seconds=0.6, contact=0.35, cooldown=4.0, push=3.0, arc=0.8)
 
 # The crossbow's special bolts (K): the hero's loaded stack, one bolt a shot (CrossbowBolt.cs), fired at a pack of two or
 # more or at a gatekeeper while bolts last. A special shot is a plain shot with a better bolt: it takes WEAPONS'
@@ -252,9 +289,9 @@ BOLTS = dict(
         seeker=dict(scale=1.6, weight=2.0, homing=True),
         triple=dict(scale=1.0, weight=3.0, pack=1.0, fan=12.0),
         blast=dict(scale=1.4, weight=1.5, splash=0.5, radius=2.2),
-        fire=dict(scale=1.6, weight=1.5, armor=0.0, burn=2.0),
-        frost=dict(scale=1.2, weight=1.5, armor=0.0, chill=3.0),
-        shock=dict(scale=1.4, weight=1.5, armor=0.0, poise=37.5, breaks=True),
+        fire=dict(scale=1.6, weight=1.5, armor=0.0, element="Fire", burn=2.0),
+        frost=dict(scale=1.2, weight=1.5, armor=0.0, element="Water", chill=3.0),
+        shock=dict(scale=1.4, weight=1.5, armor=0.0, element="Air", poise=37.5, breaks=True),
         piercing=dict(scale=1.4, weight=1.5, pierce=2),
     ),
     line=0.25,
@@ -265,26 +302,26 @@ BOLTS = dict(
 # Classes differ by attributes, kit and defense bonuses only; attributes scale shared curves, so a class's
 # strengths keep their proportion at every depth. `growth` = attribute points gained per level.
 # `offhand` = what its off hand holds, a shield or a spell's wand by its SpellDefinition stem (`model.hero` names
-# other builds). `uses` = the weapon kinds the class picks up in place of its own: the expected hero wields the best of
-# them it has found.
+# other builds). `uses` = the weapon kinds the class's fight plays: the expected hero wields the strongest of them it
+# has found, a weapon it cannot handle (REQUIREMENTS) at the penalty's cost.
 CLASSES = {
     # The yardstick monsters are derived from; tuned to sit at the class mean.
     "reference": dict(attrs=dict(STR=12, DEX=11, VIT=12, INT=10),
                       growth=dict(STR=0.25, DEX=0.25, VIT=0.25, INT=0.25),
                       weapon="sword_1h", uses=["sword_1h", "axe_1h", "blunt_1h"], armor="medium"),
     # Heavy armor and a shield; pays with low Strength and the heavy armor's lost footwork.
-    "knight":    dict(attrs=dict(STR=9, DEX=8, VIT=10, INT=6),
-                      growth=dict(STR=0.3, DEX=0.2, VIT=0.3, INT=0.2),
+    "knight":    dict(attrs=dict(STR=9, DEX=9, VIT=10, INT=6),
+                      growth=dict(STR=0.3, DEX=0.25, VIT=0.3, INT=0.15),
                       weapon="sword_1h", uses=["sword_1h", "axe_1h", "blunt_1h"], armor="heavy", offhand="shield"),
     # Two-handed cleaving damage once found; starts with a one-handed axe. No shield, medium armor.
-    "barbarian": dict(attrs=dict(STR=12, DEX=8, VIT=10, INT=5),
-                      growth=dict(STR=0.45, DEX=0.15, VIT=0.25, INT=0.15),
+    "barbarian": dict(attrs=dict(STR=12, DEX=7, VIT=10, INT=5),
+                      growth=dict(STR=0.45, DEX=0.1, VIT=0.25, INT=0.15),
                       weapon="axe_2h", starter="axe_1h", uses=["axe_1h", "sword_1h", "blunt_1h", "axe_2h", "sword_2h", "blunt_2h",
                                                                   "spear_2h"],
                       armor="medium"),
     # Fast dagger crits after crossbow openers; light armor, quick feet.
     "rogue":     dict(attrs=dict(STR=9, DEX=15, VIT=11, INT=8),
-                      growth=dict(STR=0.2, DEX=0.5, VIT=0.25, INT=0.05),
+                      growth=dict(STR=0.2, DEX=0.5, VIT=0.25, INT=0.15),
                       weapon="dagger", opener="crossbow", uses=["dagger", "sword_1h", "axe_1h", "blunt_1h"],
                       armor="light", bolts=8,
                       profile=dict(crit_per_dex=0.02)),
@@ -293,6 +330,52 @@ CLASSES = {
                       growth=dict(STR=0.1, DEX=0.1, VIT=0.3, INT=0.5),
                       weapon="wand", spell="fireball", uses=["wand", "staff"], armor="light"),
 }
+# Extra damage per tier above the first, before any affix. The supply probe measures both together.
+WEAPON_ELEMENTS = dict(base_per_tier=0.03, bases={
+    "sword_flame": "Fire", "warhammer_stone": "Earth", "trident_storm": "Air", "sword_frost": "Water"})
+
+# Elemental resistance on gear: `bases` whose material resists an element (Armor.ResistedElement, a DamageElement) resist
+# `base_per_tier` of it for each tier above the first (a tier 1 base resists nothing), under the rolled affixes. The
+# model leaves the hero's resistances out (`model.monster_dps`), so they are a side bonus, not priced.
+RESISTANCE = dict(base_per_tier=0.05, bases={
+    "pyromancer_coat": "Fire", "pyromancer_hat": "Fire", "dragon_scale_mail": "Fire", "shield_dragon_scale": "Fire",
+    "emberfall_coat": "Fire", "emberfall_hood": "Fire", "cinderfox_cowl": "Fire", "shield_heroic_sun": "Fire",
+    "black_bear_hood": "Earth", "mossrunner_hood": "Earth", "briar_sage_hat": "Earth", "bloodrose_cowl": "Earth",
+    "shield_scutum_wood": "Earth", "shield_iron_tower": "Earth",
+    "tideveil_coat": "Water", "tideveil_hood": "Water", "glacier_hat": "Water", "polar_bear_hood": "Water",
+    "starfall_veil": "Air", "astral_vestments": "Air"})
+# Gear requirements (docs/specs/gear-requirements-plan.md): an item asks what the classes it suits have where its power is
+# on the curve, and one the hero cannot handle does `penalty` of its job worse (EquipmentRequirements.cs). Per family
+# and attribute, the class an item is meant for at tier 1 and at tier 5, blended a quarter of the way per tier; a
+# class's `own` attribute counts `jewelry` of a ring of the tier before, as a ring it may or may not have found. Weapon
+# families are the weapon kinds, armor families the weights, and a base may name another (GRADES' `family`). Gear's
+# slowdown of `root_slowdown` roots the hero.
+REQUIREMENTS = dict(
+    penalty=0.2,
+    jewelry=0.5,
+    root_slowdown=0.75,
+    own=dict(knight="STR", barbarian="STR", rogue="DEX", mage="INT"),
+    families=dict(
+        dagger=dict(DEX=("mage", "mage")),
+        sword_1h=dict(STR=("rogue", "rogue")),
+        axe_1h=dict(STR=("knight", "knight")),
+        blunt_1h=dict(STR=("knight", "knight")),
+        sword_2h=dict(STR=("barbarian", "barbarian")),
+        axe_2h=dict(STR=("barbarian", "barbarian")),
+        blunt_2h=dict(STR=("barbarian", "barbarian")),
+        spear_2h=dict(STR=("barbarian", "barbarian")),
+        crossbow=dict(DEX=("knight", "rogue")),
+        wand=dict(INT=("knight", "mage")),
+        staff=dict(INT=("mage", "mage")),
+        shield=dict(STR=("mage", "knight")),
+        heavy=dict(STR=("knight", "knight"), DEX=("barbarian", "knight")),
+        medium=dict(STR=("mage", "rogue")),
+        light=dict(),
+        robe=dict(INT=("mage", "mage"), DEX=("mage", "mage")),
+    ),
+    robe_tier=3,  # robes below it are plain light pieces, at the curve
+)
+SURVIVAL_TOLERANCE = 0.05     # absolute difference from the playable class mean after each gatekeeper
 PARITY_TOLERANCE = 0.10        # every class's realm cost (its floors and the gatekeeper) within +-10% of the class mean
 MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ more: classes have favorable matchups
 
@@ -364,7 +447,7 @@ VULNERABLE = dict(damage=1.5, follow=0.5)
 # careless hero with only occasional skeletons, and mixed groups take over from depth 3. From the Prison (depth 6) on,
 # swarms are bats, a lone fodder is a thieving nymph, and orc grunts come in pairs and threes. In the Sewer (depth 11)
 # rats return in packs and hordes, acid blobs ooze in alone or in twos and threes, snakes lie alone or in pairs, and
-# a spitting slime keeps watch alone. Soldier ants hunt the Mines in pairs, and a Medusa (whose snakes she calls
+# an acid blob keeps watch alone. Soldier ants hunt the Mines in pairs, and a Medusa (whose snakes she calls
 # herself) stands alone in the Cathedral. A realm's packs also return on later realms' floors, at a third of their weight
 # (each placement's AfterwardsWeight) and together at most a quarter of a floor's draws (EncounterCatalog.ReturningShare);
 # the floor model below plans only each realm's own packs. A pack's `escort` lists the archetypes its leader brings
@@ -398,6 +481,9 @@ PACKS = [
 # (MonsterDefinition.Escort), authored for the realm's ordinary monsters, and fight beside it. Like the gatekeeper they
 # are outside the floor's pack budget, so its gatekeeper share pays for them.
 GATEKEEPER_ESCORTS = {1: ["fodder", "fodder"]}
+# The spell crystals a hero carries into a gatekeeper fight, each of a different element drawn from the four; its spells
+# and missiles take the one most effective against the gatekeeper. `power_scale` mirrors `SpellCrystal.cs`.
+CRYSTALS = dict(carried=2, power_scale=dict(Normal=1.00, Magic=1.15, Rare=1.30))
 
 # --- Floors, supplies and experience ------------------------------------------------------------
 # Floor attrition: the share of max health a hero of REFERENCE_SKILL loses to a floor without potions, averaged over
@@ -459,7 +545,9 @@ SUPPLY = dict(
     attribute_potions=dict(per_floor=(1.0, 0.6),
                            sizes=dict(small=dict(points=1, weight=0.8), medium=dict(points=2, weight=0.4),
                                       large=dict(points=3, weight=0.2))),
-    food=1.0,                  # expected food per floor
+    # Expected food per floor (Poisson), depths 1 to 24; measured with `supply`: about 1.3 in the Garrison, about 2 from
+    # depth 8 where floors hold more monsters, some realms more (2026-12-13: 4.5 at depth 11).
+    food=(1.3, 2.2),
     # Food heals fixed points by its `Portion`, as a share of a level 1 hero's health: minor healing that fades deeper
     # down. Fruit and drinks are small, bread and cheese medium, meat large.
     food_portions=dict(small=0.06, medium=0.10, large=0.15),
@@ -468,16 +556,22 @@ SUPPLY = dict(
 )
 # Harmful potions and spoiled food. Poison takes fixed points, as healing gives them, in `poison_ticks` whole ticks over
 # `poison_seconds`: a poison potion takes `poison` of what the healing potion of its size gives, spoiled food
-# `food_poison` times what its portion heals. Any healing potion cures poison and blindness. Blindness and confusion
-# last, by potion size, long enough that a pack finds the hero before they pass (Rogue blinds for hundreds of turns and
-# confuses for about twenty). Rat venom is priced with the rat (ARCHETYPES' `status`).
+# `food_poison` times what its portion heals. Any healing potion cures poison and blindness. Floors take one to three
+# minutes with a fight every 20 to 40 s, and a hero can wait out any timer in a cleared room, so a harmful effect lasts
+# long enough to reach the next fight: poison still ticks there, blindness and confusion outlast a pack finding the
+# hero (Rogue blinds for hundreds of turns; its confusion is short, but it also turns blows, ours only steering), and
+# slowness, the most dangerous in a fight, a little less. Rat venom is priced with the rat (ARCHETYPES' `status`).
 STATUS = dict(
     poison=0.5,
     food_poison=2.0,
-    poison_seconds=10.0,
+    poison_seconds=20.0,
     poison_ticks=5,
     blindness=dict(small=30, medium=45, large=60),
-    confusion=dict(small=15, medium=20, large=30),
+    confusion=dict(small=30, medium=45, large=60),
+    slowness=dict(small=20, medium=30, large=45),
+    # Mind Vision shows every monster on the floor for its seconds: a large one about a whole floor (playtest floors took
+    # one to three minutes), a small one a fight or two. Unmodeled: the survival simulation does not use it.
+    mind_vision=dict(small=45, medium=90, large=180),
 )
 # Jewelry comes in tiers 1-5 that drop in the gear tier bands. A piece is sized at its tier's on-curve depth as a share of
 # the stat it raises: armor against the standard monster's mean hit, health against the hero's, damage against the
@@ -547,19 +641,22 @@ SKILL = {
 REACTION = dict(spread=0.25, measured_at=dict(melee=0.52, ranged=0.63, homing=0.66))
 REFERENCE_SKILL = "regular"
 
-# Difficulty targets: probability of arriving at a depth (25 = beating the depth-24 gatekeeper).
+# Difficulty targets: probability of reaching a floor or clearing the final gatekeeper.
 # Proposed reading of "hard like Rogue/NetHack/Shattered Pixel Dungeon"; tune them like any other parameter.
 TARGETS = {
     "novice":  {2: 0.75, 3: 0.35, 4: 0.03},   # most die on depths 1-3; the first gatekeeper stops nearly all
     "regular": {4: 0.40, 7: 0.10},            # beating the first gatekeeper is an achievement
-    "skilled": {4: 0.85, 13: 0.35, 25: 0.03},
-    "expert":  {13: 0.85, 25: 0.35},          # experts win about a third of their runs
+    "skilled": {4: 0.85, 13: 0.35, VICTORY: 0.03},
+    "expert":  {13: 0.85, VICTORY: 0.35},          # experts win about a third of their runs
 }
 TARGET_TOLERANCE = 0.10        # absolute probability slack before a target is flagged
 AUDIT_TOLERANCE = 0.10         # relative difference before `simulate.py audit` flags an authored value
 
 # Weapons the floors drop per depth, measured from the game's own loot by `simulate.py supply --save`: for each depth,
-# [kind, mean hit per swing as rolled (quality, affixes, combo), expected count per floor]. Re-measure after loot,
+# [kind, physical hit per swing, expected count per floor, tier, base, element, bonus fraction]. Re-measure after loot,
 # encounter or weapon changes.
 WEAPON_SUPPLY_PATH = Path(__file__).with_name("weapon_supply.json")
 WEAPON_SUPPLY = {int(depth): entries for depth, entries in json.loads(WEAPON_SUPPLY_PATH.read_text())["depths"].items()}
+CRYSTAL_SUPPLY_PATH = Path(__file__).with_name("crystal_supply.json")
+CRYSTAL_SUPPLY = ({int(depth): entries for depth, entries in json.loads(CRYSTAL_SUPPLY_PATH.read_text())["depths"].items()}
+                  if CRYSTAL_SUPPLY_PATH.exists() else {})

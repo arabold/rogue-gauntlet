@@ -173,7 +173,7 @@ Fixed strength sets two rules:
 
 ## Capabilities
 
-Each capability is a component, action, strategy or data on the monsters that use it; shared AI never names a monster. Flight, ambush, blink, contact retaliation, drain, summons, pounces and transformation reuse the landed components, as do root, sap and gold theft since the earlier-realm variants ([monster authoring](../monster-authoring-design.md)).
+Each capability is a component, action, strategy or data on the monsters that use it; shared AI never names a monster. Flight, ambush, blink, close-range bursts, drain, summons, pounces and transformation reuse the landed components, as do root, sap and gold theft since the earlier-realm variants ([monster authoring](../monster-authoring-design.md)).
 
 | Capability | Users | Proposal |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 | Confusion and blindness | Gas spore, yellow light, cultist | Payloads on the hero: `OnHitStatuses`, or a `GazeSpell` with a buff effect for the cultist's flash |
 | Burst | Gas spore, yellow light | The fuse is the orb's one attack, a self-centred cast sourced as Environment, as traps are, so it reaches the hero; dying plays the same burst. It affects the hero only |
 | Rust | Aquator | A harmful `StatChange` on Armor for a few seconds, as the rattlesnake's sap lowers Strength and speed under the weakened look |
-| Ward allies | Cultist | `MonsterSpellAction` with `AllyTargetSelector` and `BuffSpellEffect`, as the captain's rally, casting an Armor `StatModifierBuff` that shows `iron_skin`. Its cooldown is at least its duration, and cultists join only some packs, so idle wards cost no per-frame ally scans |
+| Ward allies | Cultist | `MonsterSpellAction` with `AllyTargetSelector` and `BuffSpellEffect`, as the captain's rally, casting an Armor `StatModifierBuff` that shows `arcane_ward`. Its cooldown is at least its duration, and cultists join only some packs, so idle wards cost no per-frame ally scans |
 | Call allies | Ant queen, brood mother, rat king | `SummonSpell` with a `SummonProfile` each |
 | Ambush openers | Piercer, gargoyle, mimic | `OpensAmbush` actions: the piercer's drop, its indicator marking the floor below; the gargoyle's dive from a statue disguise; the mimic's surprise chomp |
 | Morale | Goblin | Once half its pack has fallen, the rest flee: a condition on the pack's losses that starts the rat's retreat behavior |

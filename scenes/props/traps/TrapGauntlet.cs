@@ -16,7 +16,9 @@ public enum HazardPattern
 /// One arrangement of trap hazards, its direct children, on a shared beat. The clock starts when the gauntlet enters the
 /// tree, advances with physics and pauses with the game, so a floor replays the same beat on every load. The gauntlet
 /// wakes its hazards only while the hero is within <see cref="ActivationRadius"/> of their danger and their space is
-/// explored; asleep, they never fire or cut. Its hazards are all in place when it enters the tree.
+/// explored; asleep, they never fire or cut. Its hazards are all in place when it enters the tree, but one may come down
+/// later: a floor takes down a wall spout that a corridor junction leaves without a wall, so the gauntlet drops any hazard
+/// that leaves it.
 /// </summary>
 [GlobalClass]
 public partial class TrapGauntlet : Node3D
@@ -34,18 +36,34 @@ public partial class TrapGauntlet : Node3D
 	public bool IsAwake { get; private set; }
 
 	private TrapHazard[] _hazards = [];
-	/// <summary>The union of the hazards' danger, measured on the first tick, once physics knows the walls.</summary>
+	/// <summary>The union of the hazards' danger, measured on the first tick, once physics knows the walls, and again
+	/// after a hazard leaves.</summary>
 	private Aabb? _danger;
 	/// <summary>Explored space never fogs over again, so once revealed the gauntlet stops asking.</summary>
 	private bool _revealed;
 	private ExplorationVisibility _exploration;
 	private PlayerLookup _hero;
 
+	public override void _EnterTree()
+	{
+		_hazards = GetChildren().OfType<TrapHazard>().ToArray();
+		_danger = null;
+		SetPhysicsProcess(_hazards.Length > 0);
+	}
+
 	public override void _Ready()
 	{
 		ProcessPhysicsPriority = CombatPhysics.Damage;
 		_exploration = new ExplorationVisibility(this);
-		_hazards = GetChildren().OfType<TrapHazard>().ToArray();
+		ChildExitingTree += OnChildExitingTree;
+	}
+
+	/// <summary>Forgets a hazard leaving the gauntlet, freed or moved, and measures the danger of the rest again.</summary>
+	private void OnChildExitingTree(Node child)
+	{
+		if (child is not TrapHazard hazard) return;
+		_hazards = _hazards.Where(other => other != hazard).ToArray();
+		_danger = null;
 		SetPhysicsProcess(_hazards.Length > 0);
 	}
 

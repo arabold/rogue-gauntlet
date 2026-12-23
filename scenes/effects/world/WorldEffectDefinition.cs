@@ -17,4 +17,9 @@ public partial class WorldEffectDefinition : Resource
 	[Export] public WorldEffectRetrigger Retrigger { get; set; }
 	[Export(PropertyHint.Range, "1,8,1")] public int MaxConcurrent { get; set; } = 2;
 	[Export] public bool SuppressWhileInvisible { get; set; } = true;
+	/// <summary>
+	/// Optional second burst started with this one at the same place in the world. It stays there when the actor moves on
+	/// and may outlive this one: the rift or mist a teleport leaves behind.
+	/// </summary>
+	[Export] public WorldEffectDefinition Wake { get; set; }
 }

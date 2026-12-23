@@ -23,6 +23,10 @@ public partial class LootPool : Resource
 	/// <summary>In a pool that drops by tier, the weight multiplier for equipment on its debut depth and the next, so the
 	/// newest gear turns up early instead of drowning among older pieces; 1 turns it off.</summary>
 	[Export(PropertyHint.Range, "1,10,0.5")] public float DebutWeight { get; set; } = 3f;
+	/// <summary>The pool fills only a stretch of the run by design, as backpacks drop only before the shop that sells
+	/// them, so depths where it offers nothing are no coverage gap. A table's group draws nothing from it there, and its
+	/// weight goes to the other groups.</summary>
+	[Export] public bool SomeDepthsOnly { get; set; }
 
 	/// <summary>True if <paramref name="entry"/> may drop at <paramref name="place"/>: equipment in a pool that drops by
 	/// tier from its debut to the end of its tier's band, everything else by its own placement.</summary>
@@ -30,12 +34,13 @@ public partial class LootPool : Resource
 
 	/// <summary>The entries that can enter a weighted draw at <paramref name="place"/>, with their weight there, in
 	/// authored order.</summary>
-	public List<LootCandidate> Candidates(FloorPlace place)
+	public List<LootCandidate> Candidates(FloorPlace place, Func<Item, bool> filter = null)
 	{
 		var debuts = Debuts(place);
 		var candidates = new List<LootCandidate>();
 		foreach (LootTableItem entry in Items ?? [])
-			if (WeightAt(entry, place, debuts) is var weight && weight > 0) candidates.Add(new(entry, weight));
+			if (WeightAt(entry, place, debuts) is var weight && weight > 0 && filter?.Invoke(entry.Item) != false)
+				candidates.Add(new(entry, weight));
 		return candidates;
 	}
 
@@ -46,7 +51,7 @@ public partial class LootPool : Resource
 	/// </summary>
 	public List<LootTableItem> Draw(FloorPlace place, int count, bool distinct, RandomNumberGenerator rng, Func<Item, bool> filter = null)
 	{
-		var candidates = Candidates(place).Where(candidate => filter?.Invoke(candidate.Entry.Item) != false).ToList();
+		var candidates = Candidates(place, filter);
 		var drawn = new List<LootTableItem>();
 		for (int i = 0; i < count && candidates.Count > 0; i++)
 		{
@@ -85,7 +90,7 @@ public partial class LootPool : Resource
 	{
 		if (!LootTableItem.CanRoll(entry)) { return 0; }
 		if (!DropsByTier || entry.Item is not EquipableItem equipment) { return entry.IsEligibleAt(place) ? entry.Weight : 0; }
-		if (place == null || equipment.Tier < 0) { return 0; }
+		if (place == null || equipment.Tier < 0 || place.IsStartingGear(equipment)) { return 0; }
 		if (equipment.Tier == 0) { return entry.Weight; }
 		if (!debuts.TryGetValue(equipment, out uint debut)) { return 0; }
 		Vector2I band = place.Atlas.GearBand(equipment.Tier);
@@ -99,7 +104,8 @@ public partial class LootPool : Resource
 	/// ordered by a hash of the run seed and the piece and spread in that order over the tier's realm's first floors
 	/// (<see cref="WorldAtlas.GearDebut"/>), so every kind debuts on the realm's first floor and the rest arrive floor by
 	/// floor, in a different order each run. The hash keys only the run and the piece, so pools holding the same pieces
-	/// deal them alike.
+	/// deal them alike. The hero's own starting gear never drops, so it takes no place in the deal and the kind's other
+	/// pieces still debut from the realm's first floor.
 	/// </summary>
 	private Dictionary<Item, uint> Debuts(FloorPlace place) =>
 		!DropsByTier || place == null ? NoDebuts : place.Derived(this, () => Deal(place));
@@ -110,7 +116,7 @@ public partial class LootPool : Resource
 	{
 		var debuts = new Dictionary<Item, uint>();
 		var kinds = (Items ?? []).Select(entry => entry?.Item).OfType<EquipableItem>().Distinct()
-			.Where(item => item.Tier >= 1 && item.Tier <= place.Atlas.Realms.Length)
+			.Where(item => item.Tier >= 1 && item.Tier <= place.Atlas.Realms.Length && !place.IsStartingGear(item))
 			.GroupBy(item => (item.Tier, Kind: item.GetType(), item.ValidSlots));
 		foreach (var kind in kinds)
 		{

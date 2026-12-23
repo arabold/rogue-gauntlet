@@ -65,6 +65,7 @@ Tag = ExtResource("tag_realm_sewer")
 Look = ExtResource("tag_look_sewer")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
+Wetness = 1.0
 Shops = [ExtResource("quartermaster")]
 Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_flooded_0"), SubResource("motif_moss_0"), SubResource("motif_moss_1"), SubResource("motif_roots_0"), SubResource("motif_roots_1")]

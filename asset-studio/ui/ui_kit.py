@@ -477,16 +477,16 @@ def arrow(out):
     Image.open(out / 'arrow_right.png').transpose(Image.FLIP_LEFT_RIGHT).save(out / 'arrow_left.png')
 
 
-def capsule(c, a, b, radius):
-    return segment(c.x, c.y, a, b) - radius
-
-
 def disc(c, x, y, radius):
     return np.hypot(c.x - x, c.y - y) - radius
 
 
 def rect(c, x0, y0, x1, y1, radius=0.0):
     return round_rect(c.x, c.y, x0, y0, x1, y1, radius)
+
+
+def capsule(c, a, b, radius):
+    return segment(c.x, c.y, a, b) - radius
 
 
 def poly(c, points, grow=0.0):
@@ -500,52 +500,84 @@ def cut(shape, *holes):
     return shape
 
 
+def star(cx, cy, outer, inner):
+    """The corners of a four-pointed star, its first tip straight up."""
+    return [(cx + (outer if k % 2 == 0 else inner) * math.cos(-math.pi / 2 + k * math.pi / 4),
+             cy + (outer if k % 2 == 0 else inner) * math.sin(-math.pi / 2 + k * math.pi / 4)) for k in range(8)]
+
+
 def icon_shapes(c):
-    """Chunky silhouettes on a 96 px canvas: what each of the seven gear slots holds (helmet, armor, amulet, ring, weapon,
-    shield), the touch actions "use" and "dodge", and the crossbow's loaded bolts. New icons go last: each icon's
-    roughness is seeded by its place in this list, so inserting one would redraw those after it."""
+    """Chunky silhouettes on a 96 px canvas, each with the roughness seed that keeps its outline when the set changes.
+
+    The touch technique button's (K) glyphs: a melee weapon's technique, a crossbow's bolt shot and a spell. Then the other
+    touch buttons: dodge, the floor map, the quick-item pouch and the run menu. Last the interact button's, one per thing
+    the hero can do there: open a chest, open or close a door, unlock it with a key, pick its lock, drink from a fountain
+    and trade with a shopkeeper."""
     union = np.minimum.reduce
-    visor = union([rect(c, 26, 48, 70, 57, 2), rect(c, 43, 55, 53, 76, 2)])
+
+    def padlock(cx, top, width):
+        """A padlock `width` wide whose shackle tops out at `top`, with its keyhole cut through."""
+        shackle = np.maximum(np.abs(disc(c, cx, top + 24, width / 2 - 9)) - 4.5, c.y - (top + 28))
+        body = union([rect(c, cx - width / 2, top + 28, cx + width / 2, top + 66, 7), shackle])
+        return cut(body, disc(c, cx, top + 42, 5), poly(c, [(cx - 2, top + 42), (cx + 2, top + 42), (cx + 4, top + 54),
+                                                          (cx - 4, top + 54)]))
+
+    def pan(cx):
+        """A scale's pan hanging from the beam end at `cx`."""
+        bowl = np.maximum(disc(c, cx, 54, 16), 54 - c.y)
+        return union([bowl, capsule(c, (cx, 28), (cx - 13, 54), 1.8), capsule(c, (cx, 28), (cx + 13, 54), 1.8)])
+
     return {
-        'helmet': cut(union([np.maximum(disc(c, 48, 46, 30), c.y - 50), rect(c, 18, 44, 78, 74, 7)]), visor),
-        'armor': cut(poly(c, [(22, 22), (38, 17), (48, 27), (58, 17), (74, 22), (82, 40), (68, 45), (68, 76), (48, 83),
-                              (28, 76), (28, 45), (14, 40)], 3), np.abs(c.x - 48) - 1.3 + 100 * (c.y < 34)),
-        'weapon': union([capsule(c, (42, 54), (76, 20), 6.5), capsule(c, (30, 44), (52, 66), 4.5),
-                         capsule(c, (36, 60), (25, 71), 4), disc(c, 21, 75, 6.5)]),
-        'shield': cut(poly(c, [(22, 20), (74, 20), (74, 48), (48, 82), (22, 48)], 4),
-                      np.abs(poly(c, [(22, 20), (74, 20), (74, 48), (48, 82), (22, 48)], 4) + 9) - 1.6),
-        'ring': union([np.abs(disc(c, 48, 58, 19)) - 6.5, (np.abs(c.x - 48) + np.abs(c.y - 27) - 13) / math.sqrt(2)]),
-        'amulet': union([np.maximum(np.abs(disc(c, 48, 26, 26)) - 3, 26 - c.y), cut(disc(c, 48, 62, 15), disc(c, 48, 62, 5))]),
-        'hand': union([rect(c, 30, 42, 67, 82, 11), capsule(c, (36, 46), (36, 22), 5.2), capsule(c, (46, 46), (46, 16), 5.2),
-                       capsule(c, (56, 46), (56, 19), 5.2), capsule(c, (65, 50), (66, 28), 4.6), capsule(c, (31, 62), (17, 46), 5.6)]),
-        'dodge': union([poly(c, [(14, 20), (44, 48), (14, 76), (26, 48)], 3), poly(c, [(46, 20), (76, 48), (46, 76), (58, 48)], 3)]),
-        'bolt': union([capsule(c, (28, 68), (64, 32), 4.5), poly(c, [(80, 16), (56, 27), (69, 40)], 2.5),
-                       poly(c, [(29, 67), (13, 63), (17, 55), (37, 59)], 2), poly(c, [(29, 67), (33, 83), (41, 79), (37, 59)], 2)]),
-        'map': cut(poly(c, [(14, 26), (36, 18), (60, 26), (82, 18), (82, 70), (60, 78), (36, 70), (14, 78)], 3),
-                   union([rect(c, 34, 16, 37, 80, 1), rect(c, 59, 16, 62, 80, 1)])),
-        'pouch': union([disc(c, 48, 58, 24), poly(c, [(32, 22), (64, 22), (54, 39), (66, 55), (30, 55), (42, 39)], 3)]),
-        'secondary': union([capsule(c, (22, 62), (65, 26), 5), capsule(c, (36, 76), (79, 40), 5)]),
-        'menu': union([rect(c, 16, y, 80, y + 8, 3) for y in (18, 44, 70)]),
+        'technique': (union([capsule(c, (22, 62), (65, 26), 5), capsule(c, (36, 76), (79, 40), 5)]), 111),
+        'bolt': (union([capsule(c, (28, 68), (64, 32), 4.5), poly(c, [(80, 16), (56, 27), (69, 40)], 2.5),
+                        poly(c, [(29, 67), (13, 63), (17, 55), (37, 59)], 2),
+                        poly(c, [(29, 67), (33, 83), (41, 79), (37, 59)], 2)]), 108),
+        'cast': (union([poly(c, star(44, 52, 34, 9), 1.5), poly(c, star(74, 22, 13, 4), 1)]), 113),
+        'dodge': (union([poly(c, [(14, 20), (44, 48), (14, 76), (26, 48)], 3),
+                         poly(c, [(46, 20), (76, 48), (46, 76), (58, 48)], 3)]), 107),
+        'map': (cut(poly(c, [(14, 26), (36, 18), (60, 26), (82, 18), (82, 70), (60, 78), (36, 70), (14, 78)], 3),
+                    union([rect(c, 34, 16, 37, 80, 1), rect(c, 59, 16, 62, 80, 1)])), 109),
+        'pouch': (union([disc(c, 48, 58, 24), poly(c, [(32, 22), (64, 22), (54, 39), (66, 55), (30, 55), (42, 39)], 3)]), 110),
+        'menu': (union([rect(c, 16, y, 80, y + 8, 3) for y in (18, 44, 70)]), 112),
+        'chest': (cut(rect(c, 8, 22, 88, 82, 10), rect(c, 2, 40, 94, 44.5), np.abs(rect(c, 39, 33, 57, 57, 3)) - 2,
+                      capsule(c, (48, 41), (48, 48), 2.5)), 115),
+        'door': (cut(poly(c, [(22, 84), (22, 36)] + [(48 + 26 * np.cos(np.radians(a)), 36 - 26 * np.sin(np.radians(a)))
+                                                     for a in range(180, -1, -15)] + [(74, 84)], 2),
+                     poly(c, [(36, 80), (36, 40), (60, 30), (60, 84)])), 116),
+        'key': (cut(union([disc(c, 28, 48, 18), capsule(c, (40, 48), (82, 48), 5.5), rect(c, 66, 48, 74, 64, 2),
+                           rect(c, 54, 48, 61, 60, 2)]), disc(c, 26, 48, 7)), 117),
+        'lockpick': (union([padlock(37, 16, 46), capsule(c, (44, 62), (80, 26), 3.4), capsule(c, (80, 26), (86, 34), 3.4),
+                            capsule(c, (66, 52), (84, 70), 5.5)]), 118),
+        'drink': (cut(poly(c, [(48, 10)] + [(48 + 24 * np.cos(np.radians(a)), 62 + 24 * np.sin(np.radians(a)))
+                                            for a in range(-30, 211, 15)], 1.5),
+                      capsule(c, (36, 62), (40, 74), 3)), 119),
+        'trade': (union([rect(c, 46, 24, 50, 78, 1), rect(c, 30, 76, 66, 84, 3), capsule(c, (14, 28), (82, 28), 3.5),
+                         disc(c, 48, 22, 6), pan(18), pan(78)]), 120),
     }
 
 
 def icons(out):
-    """Gear-slot placeholders carved in muted wood, the gold touch actions, and the gold coin."""
+    """The gold action and touch-button icons, and the gold coin."""
     c = Canvas(96, 96)
-    for index, (name, shape) in enumerate(icon_shapes(c).items()):
+    for name, (shape, seed) in icon_shapes(c).items():
         c.rgba[:] = 0
-        shape = rough(c, shape, 100 + index, amount=0.18)
-        if name in ('hand', 'dodge', 'map', 'pouch', 'secondary', 'menu'):
-            drop_shadow(c, shape, offset=3, spread=4, opacity=0.5)
-            raised(c, shape, 5, GOLD_DARK, GOLD_LIGHT, outline=2.2)
-        else:
-            raised(c, shape, 5, WOOD_DARK * 0.85, WOOD_LIGHT * 0.8, outline=2)
-            c.rgba[..., 3] *= 0.85
+        shape = rough(c, shape, seed, amount=0.18)
+        drop_shadow(c, shape, offset=3, spread=4, opacity=0.5)
+        raised(c, shape, 5, GOLD_DARK, GOLD_LIGHT, outline=2.2)
         c.save(out / f'icon_{name}.png')
     c = Canvas(32, 32)
     raised(c, disc(c, 16, 16, 12), 5, GOLD_DARK, GOLD_LIGHT, outline=2)
     c.over(GOLD_DARK, fill(np.abs(disc(c, 16, 16, 7)) - 0.9) * 0.7)
     c.save(out / 'coin.png')
+
+
+def equipped_check(out):
+    """An outlined check that stays legible on bright and dark item models."""
+    c = Canvas(34, 32)
+    mark = polyline(c.x, c.y, [(7, 16), (14, 23), (27, 8)])
+    c.over(color('#000000'), fill(mark - 6))
+    c.over(color('#ffffff'), fill(mark - 3))
+    c.save(out / 'icon_equipped.png')
 
 
 def backdrop(out):
@@ -589,6 +621,7 @@ def main():
     tab_pennant(out)
     arrow(out)
     icons(out)
+    equipped_check(out)
     backdrop(out)
 
 

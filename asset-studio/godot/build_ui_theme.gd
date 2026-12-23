@@ -182,9 +182,18 @@ func _labels(theme: Theme) -> void:
 	_label_variation(theme, "WarningLabel", body_strong, 24, PALETTE.harm_text, 4)
 	# A stat's value in the run menu, and the gold bonus gear adds to it.
 	_label_variation(theme, "ValueLabel", display, 30, PALETTE.ui_cream, 5)
-	_label_variation(theme, "BonusLabel", body_strong, 22, PALETTE.ui_gold, 4)
+	# Match the total's font and baseline for both signs of the included modifier.
+	theme.set_type_variation("BonusLabel", "ValueLabel")
+	theme.set_color("font_color", "BonusLabel", PALETTE.ui_gold)
+	theme.set_type_variation("PenaltyLabel", "ValueLabel")
+	theme.set_color("font_color", "PenaltyLabel", PALETTE.harm_text)
 	# Numbers on the game: bar values, stack counts and costs.
 	_label_variation(theme, "CountLabel", body_strong, 22, PALETTE.ui_cream, 5)
+	# Gear's bonus over its plain base in a slot's count corner ("+2"): gold above the base, red below.
+	theme.set_type_variation("CountBonusLabel", "CountLabel")
+	theme.set_color("font_color", "CountBonusLabel", PALETTE.ui_gold)
+	theme.set_type_variation("CountPenaltyLabel", "CountLabel")
+	theme.set_color("font_color", "CountPenaltyLabel", PALETTE.harm_text)
 	# Floating world text in the menu buttons' serif. All of it, item and enemy names, prompts, notices and objectives,
 	# shares one size; combat numbers are larger because they vanish within a second.
 	_world_label_variation(theme, "WorldLabel", 32, 8)
@@ -340,6 +349,14 @@ func _panels(theme: Theme) -> void:
 	theme.set_stylebox("pressed_joystick", "VirtualJoystick", _round_control(Color(INK, 0.85), Color(MUTED, 0.76)))
 	theme.set_stylebox("normal_tip", "VirtualJoystick", _round_control(Color("46372a"), Color(MUTED, 0.60)))
 	theme.set_stylebox("pressed_tip", "VirtualJoystick", _round_control(Color("5b4834"), Color(MUTED, 0.85)))
+
+	# Backdrops: the veil under full-screen pages (the run menu, the title's Runs and Bestiary) leaves the world behind
+	# a hint, and the lighter dim under a dialog keeps the page it asks about readable.
+	for backdrop: Array in [["VeilPanel", 0.84], ["DimPanel", 0.6]]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(INK, backdrop[1])
+		theme.set_type_variation(backdrop[0], "Panel")
+		theme.set_stylebox("panel", backdrop[0], box)
 
 	theme.set_stylebox("separator", "HSeparator", kit("divider", Vector4(80, 0, 80, 0), Vector4(0, 20, 0, 20)))
 	theme.set_constant("separation", "HSeparator", 40)

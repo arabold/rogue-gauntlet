@@ -61,6 +61,7 @@ public partial class FloorDiscovery : Node3D
 	private Vector3 _lastPosition = Vector3.Inf;
 	private float _lastRadius;
 	private bool _refresh = true;
+	private HashSet<Vector2I> _mappedTiles;
 
 	/// <summary>Seconds since this floor's exploration began, offset so immediate reveals (stored as -1) are always faded in.</summary>
 	private float Clock => 1f + (float)(FrameClock.Seconds - _clockStart);
@@ -102,6 +103,7 @@ public partial class FloorDiscovery : Node3D
 		_model = null;
 		_floor = null;
 		_player = null;
+		_mappedTiles = null;
 		_doorsByConnector.Clear();
 		_indicatorDoors.Clear();
 		_indicatorsShown.Clear();
@@ -238,6 +240,45 @@ public partial class FloorDiscovery : Node3D
 	/// <summary>Tiles with explored samples on this floor, or null before exploration is initialized.</summary>
 	internal IReadOnlySet<Vector2I> RevealedTiles => _model?.RevealedTiles;
 
+	/// <summary>
+	/// Whether the hero senses every monster on the floor (<see cref="ActorState.MindVision"/>), so monsters show wherever
+	/// they are: their silhouettes through walls and fog, and their marks on the floor map.
+	/// </summary>
+	public bool HeroSensesMonsters => IsInstanceValid(_player) && _player.BuffController?.HasState(ActorState.MindVision) == true;
+
+	/// <summary>Whether the hero holds this floor's map (<see cref="Map"/>).</summary>
+	public bool IsMapped => _mappedTiles != null;
+
+	/// <summary>
+	/// The tiles the floor map draws: the explored ones, and once the floor is mapped every tile the hero's passages lead
+	/// to. Null before exploration is initialized.
+	/// </summary>
+	internal IReadOnlySet<Vector2I> MapTiles => _mappedTiles ?? RevealedTiles;
+
+	/// <summary>Whether the floor map draws the tile under <paramref name="worldPosition"/> (<see cref="MapTiles"/>).</summary>
+	public bool IsMappedAt(Vector3 worldPosition) => MapTiles?.Contains(_floor.Map.WorldToTile(worldPosition)) == true;
+
+	/// <summary>
+	/// Puts the floor's layout on the hero's map (a scroll of magic mapping): every room, corridor, door and stair the
+	/// explored passages lead to, through closed and locked doors alike. The world's fog stays, so rooms, their loot and
+	/// what waits in them are still found by walking in. An undiscovered secret door stays wall, so what lies only
+	/// behind it stays off the map, and hidden plates stay hidden.
+	/// </summary>
+	public void Map()
+	{
+		if (_model == null || IsMapped) return;
+		_mappedTiles = new HashSet<Vector2I>(_model.RevealedTiles);
+		var frontier = new Queue<Vector2I>(_mappedTiles);
+		while (frontier.TryDequeue(out var tile))
+		{
+			foreach (var direction in MapData.CardinalOffsets)
+			{
+				var next = tile + direction;
+				if (!_mappedTiles.Contains(next) && CanCross(tile, next, mapping: true) && _mappedTiles.Add(next)) frontier.Enqueue(next);
+			}
+		}
+	}
+
 	/// <summary>Whether this door borders explored space on a side that can see the threshold.</summary>
 	internal bool IsDoorRevealed(Door door) => _indicatorsShown.Contains(door);
 
@@ -306,24 +347,30 @@ public partial class FloorDiscovery : Node3D
 		Present(added, true);
 	}
 
-	internal bool CanSeeAcross(Vector2I from, Vector2I to)
+	internal bool CanSeeAcross(Vector2I from, Vector2I to) => CanCross(from, to, mapping: false);
+
+	/// <summary>
+	/// Whether sight, or with <paramref name="mapping"/> a magic mapping, crosses from one tile to the next. Every closed
+	/// door seals its connector's authored outward edge to sight, concealed passages included; a mapping passes every door
+	/// but an undiscovered secret one.
+	/// </summary>
+	private bool CanCross(Vector2I from, Vector2I to, bool mapping)
 	{
 		MapData map = _floor.Map;
 		if (!map.IsExplorable(from.X, from.Y) || !map.IsExplorable(to.X, to.Y)) return false;
 		Vector2I direction = to - from;
 		if (map.RequiresInteriorWall(from.X, from.Y, direction)) return false;
-		// Every closed door seals its connector's authored outward edge, including concealed passages.
-		return !(IsSealed(from) && map.IsConnectorOpenToward(from.X, from.Y, direction))
-			&& !(IsSealed(to) && map.IsConnectorOpenToward(to.X, to.Y, -direction));
+		return !(IsSealed(from, mapping) && map.IsConnectorOpenToward(from.X, from.Y, direction))
+			&& !(IsSealed(to, mapping) && map.IsConnectorOpenToward(to.X, to.Y, -direction));
 	}
 
-	/// <summary>A doored connector stays sealed while any of its doors is closed.</summary>
-	private bool IsSealed(Vector2I connector)
+	/// <summary>A doored connector stays sealed while any of its doors is closed, or for a mapping still undiscovered.</summary>
+	private bool IsSealed(Vector2I connector, bool mapping)
 	{
 		if (!_doorsByConnector.TryGetValue(connector, out var doors)) return false;
 		foreach (var door in doors)
 		{
-			if (IsInstanceValid(door) && !door.IsOpen) return true;
+			if (IsInstanceValid(door) && (mapping ? !door.IsDiscovered : !door.IsOpen)) return true;
 		}
 		return false;
 	}
@@ -340,6 +387,8 @@ public partial class FloorDiscovery : Node3D
 			_image?.SetPixel(sample % _model.Width, sample / _model.Width, new Color(1, time, 0, 1));
 			tiles.Add(_model.TileAt(sample));
 		}
+		// Ground explored after a mapping, such as behind a secret door found since, joins the map.
+		_mappedTiles?.UnionWith(tiles);
 		foreach (var tile in tiles)
 		foreach (var offset in MapData.CardinalOffsets)
 		{

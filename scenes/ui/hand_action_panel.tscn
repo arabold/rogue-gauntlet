@@ -2,21 +2,26 @@
 
 [ext_resource type="Script" uid="uid://d2lsiorilvd7y" path="res://scenes/ui/HandActionPanel.cs" id="1_hand"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="3_key"]
-[ext_resource type="Material" path="res://scenes/ui/item_icon.tres" id="4_halo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_slot_overlay.tscn" id="10_overlay"]
 [ext_resource type="Script" uid="uid://bejk5isolnf3u" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hands/hand_right.tscn" id="11_right"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hands/hand_left.tscn" id="12_left"]
+[ext_resource type="Resource" path="res://scenes/ui/action_glyphs.tres" id="13_glyphs"]
 
-[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "Cooldown", "BoltCount", "EffectIcon")]
+[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "Cooldown", "Overlay")]
 custom_minimum_size = Vector2(88, 88)
 mouse_filter = 0
 theme_type_variation = &"RoundSlotPanel"
 script = ExtResource("1_hand")
 Icon = NodePath("Icon")
+EmptyMainHand = ExtResource("11_right")
+EmptyOffHand = ExtResource("12_left")
+Glyphs = ExtResource("13_glyphs")
 FirstActionKey = NodePath("KeyOverlay/Keys/FirstActionKey")
 SecondActionKey = NodePath("KeyOverlay/Keys/SecondActionKey")
 Cooldown = NodePath("Cooldown")
-BoltCount = NodePath("BadgeContainer/Badge/BoltCount")
-EffectIcon = NodePath("BadgeContainer/Badge/EffectIcon")
+Overlay = NodePath("ItemSlotOverlay")
 
 [node name="Cooldown" type="Control" parent="."]
 layout_mode = 2
@@ -60,30 +65,5 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BadgeContainer" type="MarginContainer" parent="."]
+[node name="ItemSlotOverlay" parent="." instance=ExtResource("10_overlay")]
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-mouse_filter = 2
-
-[node name="Badge" type="HBoxContainer" parent="BadgeContainer"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="EffectIcon" type="TextureRect" parent="BadgeContainer/Badge"]
-visible = false
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-material = ExtResource("4_halo")
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="BoltCount" type="Label" parent="BadgeContainer/Badge"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"CountLabel"
-horizontal_alignment = 2
-vertical_alignment = 2

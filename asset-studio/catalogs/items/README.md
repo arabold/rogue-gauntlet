@@ -1,12 +1,14 @@
 # Item catalogs
 
-Current catalog: **264 items**, using the shared character shading pipeline.
+Current catalog: **272 items**, using the shared character shading pipeline.
 
 [Complete visual overview](overview.png) · [Current validation and export status](status.json)
 
 | Category | Items | Catalog |
 | --- | ---: | --- |
+| Backpacks | 3 | [View backpacks](backpacks.png) |
 | Creatures | 1 | [View creatures](creatures.png) |
+| Crystals | 5 | [View crystals](crystals.png) |
 | Food | 13 | [View food](food.png) |
 | Fountains | 8 | [View fountains](fountains.png) |
 | Furnishings | 92 | [View furnishings](furnishings.png) |
@@ -20,15 +22,29 @@ Current catalog: **264 items**, using the shared character shading pipeline.
 
 Each published item has a final GLB, fingerprint manifest and `lineup.png` in its category/name folder: front, three-quarter, side and gameplay-scale views.
 
-Godot-verified current exports: **0/264**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
+Godot-verified current exports: **0/272**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
 
 Regenerate these catalogs from published outputs with `./.venv/bin/python asset-studio/studio.py item catalog`. Use `item lineup` to render candidates in OS temporary storage, inspect them, then `item publish` to finalize. Rendering never updates this catalog. Changed sources set `source_current: false` until reviewed again.
 
 ## Individual lineups
 
+### Backpacks
+
+- [backpack_adventurer](backpacks/backpack_adventurer/lineup.png)
+- [backpack_expedition](backpacks/backpack_expedition/lineup.png)
+- [backpack_reinforced](backpacks/backpack_reinforced/lineup.png)
+
 ### Creatures
 
 - [gelatinous_cube_contents](creatures/gelatinous_cube_contents/lineup.png)
+
+### Crystals
+
+- [crystal_air](crystals/crystal_air/lineup.png)
+- [crystal_arcane](crystals/crystal_arcane/lineup.png)
+- [crystal_earth](crystals/crystal_earth/lineup.png)
+- [crystal_fire](crystals/crystal_fire/lineup.png)
+- [crystal_ice](crystals/crystal_ice/lineup.png)
 
 ### Food
 

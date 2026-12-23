@@ -162,12 +162,41 @@ public partial class MonsterTool : DebugTool
 	/// at the distance a monster's movement and opening action are designed for. Each faces and targets the player with
 	/// this tool's settings applied. Returns the copy straight ahead; null when nothing could spawn.
 	/// </summary>
-	public Node3D Spawn(PackedScene scene, float? distance = null)
+	public Node3D Spawn(PackedScene scene, float? distance = null, bool animate = false)
 	{
 		if (!CanSpawn(scene, out Player player, out IDebugWorld world)) return null;
 		if (!(-player.GlobalBasis.Z).TryNormalizeHorizontal(out Vector3 ahead)) { ahead = Vector3.Forward; }
-		return Place(scene, player, world, (target, index) => world.FindFreePositionNear(
-			player.GlobalPosition + ahead.Rotated(Vector3.Up, Mathf.Tau * index / Count) * (distance ?? PreferredDistance(target))));
+		return Place(scene, player, world, (target, index) => FindSpotAround(world, player.GetWorld3D(), player.GlobalPosition,
+			ahead.Rotated(Vector3.Up, Mathf.Tau * index / Count), distance ?? PreferredDistance(target)), animate);
+	}
+
+	/// <summary>How far a spawn may land from its distance, as a share of it.</summary>
+	private const float SpawnDistanceTolerance = .25f;
+	/// <summary>Height of the sight line from the hero to a spawn: above props, below the walls.</summary>
+	private static readonly Vector3 SpawnSightHeight = Vector3.Up;
+
+	/// <summary>
+	/// A free spot about <paramref name="distance"/> from <paramref name="center"/>: along <paramref name="heading"/>, or
+	/// the closest turn of it that has one, so a wall ahead turns the spawn aside instead of pulling it back beside the
+	/// hero. A spot no wall hides comes first; the free spot nearest the point straight ahead when no heading has one that far.
+	/// </summary>
+	private static Vector3 FindSpotAround(IDebugWorld world, World3D space, Vector3 center, Vector3 heading, float distance)
+	{
+		// The first spot at the distance a wall hides, kept in case no heading has one in sight.
+		Vector3? hidden = null;
+		bool InSight(Vector3 spot)
+		{
+			if (Mathf.Abs(spot.HorizontalDistanceTo(center) - distance) > distance * SpawnDistanceTolerance) return false;
+			if (space == null || WorldSight.IsClear(space, center + SpawnSightHeight, spot + SpawnSightHeight, mask: WorldSight.Structure)) return true;
+			hidden ??= spot;
+			return false;
+		}
+		foreach (float turn in VectorExtensions.ClosestTurns)
+		{
+			Vector3 candidate = center + heading.Rotated(Vector3.Up, Mathf.DegToRad(turn)) * distance;
+			if (world.TryFindFreePositionNear(candidate, InSight, out Vector3 spot)) return spot;
+		}
+		return hidden ?? world.FindFreePositionNear(center + heading * distance);
 	}
 
 	/// <summary>
@@ -177,10 +206,10 @@ public partial class MonsterTool : DebugTool
 	/// </summary>
 	public Node3D Scatter(PackedScene scene)
 	{
-		if (ScatterSeparation <= 0 || Menu?.DebugWorld is not DebugArena arena) return Spawn(scene);
+		if (ScatterSeparation <= 0 || Menu?.DebugWorld is not DebugArena arena) return Spawn(scene, animate: true);
 		if (!CanSpawn(scene, out Player player, out IDebugWorld world)) return null;
 		_scatterRandom ??= GenerationRandom.Create(arena.RunSeed, "debug.monster.scatter");
-		return Place(scene, player, world, (_, _) => FindScatteredPosition(arena, player));
+		return Place(scene, player, world, (_, _) => FindScatteredPosition(arena, player), animate: true);
 	}
 
 	private bool CanSpawn(PackedScene scene, out Player player, out IDebugWorld world)
@@ -193,7 +222,7 @@ public partial class MonsterTool : DebugTool
 	}
 
 	/// <summary>Adds <see cref="Count"/> configured copies of <paramref name="scene"/>, each where <paramref name="positionFor"/> puts it.</summary>
-	private Node3D Place(PackedScene scene, Player player, IDebugWorld world, System.Func<Node3D, int, Vector3> positionFor)
+	private Node3D Place(PackedScene scene, Player player, IDebugWorld world, System.Func<Node3D, int, Vector3> positionFor, bool animate)
 	{
 		Node3D first = null;
 		for (int index = 0; index < Count; index++)
@@ -206,6 +235,7 @@ public partial class MonsterTool : DebugTool
 
 			world.AddWorldNode(target, positionFor(target, index));
 			Prepare(target, player, world, index);
+			if (animate && target is EnemyBase monster) monster.EnemyBehaviorComponent.PlayEntrance(index % 4);
 			_spawned.Add(target);
 			first ??= target;
 			EmitSignalTargetSpawned(target);
@@ -233,7 +263,7 @@ public partial class MonsterTool : DebugTool
 				: new Vector2(_scatterRandom.RandfRange(field.Position.X, field.End.X), _scatterRandom.RandfRange(field.Position.Y, field.End.Y));
 			// The arena's navigation covers only its floor; a spot past its edge has nowhere to stand.
 			if (!field.HasPoint(point)) continue;
-			Vector3 spot = arena.FindFreePositionNear(new Vector3(point.X, player.GlobalPosition.Y, point.Y));
+			Vector3 spot = ((IDebugWorld)arena).FindFreePositionNear(new Vector3(point.X, player.GlobalPosition.Y, point.Y));
 			float room = occupied.Min(other => other.HorizontalDistanceTo(spot));
 			if (room >= ScatterSeparation) return spot;
 			if (room > bestRoom) (best, bestRoom) = (spot, room);

@@ -9,4 +9,7 @@ public sealed class ExplorationVisibility
 	public ExplorationVisibility(Node context) => _level = context.GetAncestorOrNull<Level>();
 	public bool IsRevealed(Vector3 worldPosition) => _level?.Discovery?.IsRevealedAt(worldPosition) ?? true;
 	public bool IsRevealed(Door door) => door != null && (_level?.Discovery?.IsDoorRevealed(door) ?? true);
+
+	/// <summary>Whether the level's hero senses every monster on it (<see cref="FloorDiscovery.HeroSensesMonsters"/>).</summary>
+	public bool SensesMonsters => _level?.Discovery?.HeroSensesMonsters == true;
 }

@@ -3,9 +3,54 @@
 [ext_resource type="PackedScene" uid="uid://dhdw0rh1k42a1" path="res://scenes/enemies/gelatinous_cube/goo_glob.tscn" id="1_glob"]
 [ext_resource type="PackedScene" uid="uid://d3iyf5l2o0w4m" path="res://scenes/enemies/slime/poison_pool.tscn" id="2_pool"]
 
+[ext_resource type="Shader" path="res://scenes/enemies/slime/spit_glob.gdshader" id="acid"]
+
+[sub_resource type="ShaderMaterial" id="glob"]
+shader = ExtResource("acid")
+
+[sub_resource type="SphereMesh" id="body"]
+radius = 1.0
+height = 2.0
+radial_segments = 36
+rings = 20
+
+[sub_resource type="ParticleProcessMaterial" id="shed"]
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 0, -1)
+spread = 17.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.8
+gravity = Vector3(0, -2, 0)
+scale_min = 0.32
+scale_max = 1.3
+
+[sub_resource type="ShaderMaterial" id="drop"]
+shader = ExtResource("acid")
+shader_parameter/droplet = true
+
+[sub_resource type="SphereMesh" id="bead"]
+material = SubResource("drop")
+radius = 0.075
+height = 0.16
+radial_segments = 10
+rings = 5
+
 [node name="SpitGlob" instance=ExtResource("1_glob")]
 ImpactEffectScene = ExtResource("2_pool")
 ImpactRadius = 1.0
 
 [node name="Glob" parent="Pivot" index="2"]
-transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 0, 0, 0)
+position = Vector3(0, 0, -0.5)
+cast_shadow = 0
+material_override = SubResource("glob")
+mesh = SubResource("body")
+
+[node name="Beads" type="GPUParticles3D" parent="Pivot/Glob"]
+layers = 64
+cast_shadow = 0
+amount = 21
+lifetime = 0.42
+local_coords = true
+process_material = SubResource("shed")
+draw_pass_1 = SubResource("bead")

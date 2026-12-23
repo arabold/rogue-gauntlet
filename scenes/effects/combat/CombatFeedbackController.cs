@@ -73,6 +73,15 @@ public partial class CombatFeedbackController : Node
 			PackedScene damageParticles = HurtBox.ImpactSurface != null ? HurtBox.ImpactSurface.DamageParticles : HurtBox.HitEffect;
 			PlayParticles(damageParticles, feedback.Position, feedback.IncomingDirection, "damage", feedback.Outcome);
 			PlayVfxBurst(HurtBox.ImpactSurface?.HitFlashEffect, feedback.Position, feedback.IncomingDirection);
+			// A blow through the ground throws the body off its feet, whatever its reaction.
+			if (feedback.Context.GroundBorne)
+			{
+				// Only the visual offset moves. Target position and the timing of the hit stay unchanged.
+				float tier = Mathf.Clamp((feedback.Context.Payload.Level - 1f) / (SpellLevels.Max - 1), 0, 1);
+				float strength = scale * (1f + .85f * tier);
+				bool jolted = VisualMotion?.Jolt(feedback.IncomingDirection, strength) == true;
+				if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.jolt", ("strength", strength), ("triggered", jolted));
+			}
 			if (feedback.Reaction == HitReaction.Flinch)
 			{
 				float distance = settings.RecoilDistance * scale;

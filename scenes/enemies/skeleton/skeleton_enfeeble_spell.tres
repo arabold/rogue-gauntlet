@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_stat"]
+[ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_apply"]
+[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+AttackStyle = &"staff.cast"
+HitWindowStart = 0.25
+DefenseTraits = 3
+IsRanged = true
+Range = 12.0
+
+[sub_resource type="Resource" id="mod_str"]
+script = ExtResource("modifier")
+Stat = 0
+Op = 0
+Value = -4.0
+
+[sub_resource type="Resource" id="mod_spd"]
+script = ExtResource("modifier")
+Stat = 5
+Op = 1
+Value = -0.15
+
+[sub_resource type="Resource" id="buff"]
+script = ExtResource("fx_stat")
+Modifiers = [SubResource("mod_str"), SubResource("mod_spd")]
+Seconds = 6.0
+Look = ExtResource("weakened")
+
+[sub_resource type="Resource" id="effect"]
+resource_name = "Enfeeble"
+script = ExtResource("fx_apply")
+Effects = [SubResource("buff")]
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Enfeeble"
+SpellScene = ExtResource("scene")
+Effect = SubResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

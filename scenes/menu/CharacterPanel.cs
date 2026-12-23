@@ -86,10 +86,10 @@ public partial class CharacterPanel : Control
 		CharacterClass characterClass = Catalog.Classes[_selectedIndex];
 		NameLabel.Text = characterClass.DisplayName;
 		TaglineLabel.Text = characterClass.Tagline;
-		StrengthValue.Text = characterClass.BaseStrength.ToString("0");
-		DexterityValue.Text = characterClass.BaseDexterity.ToString("0");
-		VitalityValue.Text = characterClass.BaseVitality.ToString("0");
-		IntelligenceValue.Text = characterClass.BaseIntelligence.ToString("0");
+		StrengthValue.Text = PlayerStats.WholeAttribute(characterClass.BaseStrength).ToString();
+		DexterityValue.Text = PlayerStats.WholeAttribute(characterClass.BaseDexterity).ToString();
+		VitalityValue.Text = PlayerStats.WholeAttribute(characterClass.BaseVitality).ToString();
+		IntelligenceValue.Text = PlayerStats.WholeAttribute(characterClass.BaseIntelligence).ToString();
 
 		// Run the class through the real stat derivation so the shown health and mana match what the hero spawns with.
 		var stats = new PlayerStats();

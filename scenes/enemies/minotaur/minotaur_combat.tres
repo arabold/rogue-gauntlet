@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_ejacj"]
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_bellow_spell.tres" id="bellow_spell"]
 [ext_resource type="Resource" uid="uid://bli5gye0udg8i" path="res://scenes/attacks/melee_profiles/minotaur_charge.tres" id="charge_contact"]
 [ext_resource type="Resource" path="res://scenes/magic/earth/tremor_shake.tres" id="impact_shake"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="modifier"]
@@ -13,6 +14,8 @@
 [ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_punch_contact.tres" id="punch_contact"]
 [ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
 [ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_smash_contact.tres" id="smash_contact"]
+[ext_resource type="Script" uid="uid://bobjwjhxmjxim" path="res://scenes/enemies/actions/SelfTargetSelector.cs" id="self_target"]
+[ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 
 [sub_resource type="Resource" id="punch_swing"]
@@ -152,10 +155,28 @@ MaximumStartAngle = 70.0
 UsesAttackSlot = false
 Conditions = Array[ExtResource("4_ejacj")]([SubResource("unchained")])
 
+[sub_resource type="Resource" id="self_selector"]
+script = ExtResource("self_target")
+
+[sub_resource type="Resource" id="bellow"]
+resource_name = "Bellow"
+script = ExtResource("spell_action")
+Spell = ExtResource("bellow_spell")
+Style = &"minotaur.bellow"
+Duration = 1.2
+MinDamage = 0.0
+MaxDamage = 0.0
+Priority = 2
+UsesAttackSlot = false
+Cooldown = 18.0
+MaximumRange = 0.0
+Target = SubResource("self_selector")
+Conditions = Array[ExtResource("4_ejacj")]([SubResource("unchained")])
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_7beqn")]([SubResource("punch"), SubResource("smash"), SubResource("charge"), SubResource("frenzy_charge")])
+Actions = Array[ExtResource("1_7beqn")]([SubResource("punch"), SubResource("smash"), SubResource("charge"), SubResource("frenzy_charge"), SubResource("bellow")])
 RepeatWeightMultiplier = 0.35
 TurnRateByPhase = PackedFloat32Array(1, 1.6)

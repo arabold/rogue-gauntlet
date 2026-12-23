@@ -20,7 +20,8 @@ var jobs: Array = []
 var job_index := 0
 const SHOTS = ["front", "three_quarter", "side", "game_context"]
 const HAT_OFFSET := Vector3(0, -0.0255, 0)
-const WORN_PARTS := ["_Head", "_Body", "_Arm", "_Leg"]
+# Match WornEquipment.ShowModelParts when a helmet hides the custom hero hair.
+const WORN_PARTS := ["_Head", "_Scalp", "_Body", "_Arm", "_Leg"]
 const StudioGlb = preload("res://asset-studio/godot/studio_glb.gd")
 
 func load_glb(path: String, base_path: String = "") -> Node3D:

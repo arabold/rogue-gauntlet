@@ -91,17 +91,25 @@ public partial class VisualEffectsTool : DebugTool
 		AddToggle(menu, "Monster x-ray", () => GameDebug.MonsterXrayEnabled, value => SetXray(() => GameDebug.MonsterXrayEnabled = value));
 		AddToggle(menu, "Loot x-ray", () => GameDebug.LootXrayEnabled, value => SetXray(() => GameDebug.LootXrayEnabled = value));
 		menu.AddSeparator();
+		AddEffectToggle(menu, "Overhead light", EnvironmentalEffect.OverheadLight);
 		AddEffectToggle(menu, "Atmospheric fog", EnvironmentalEffect.Fog);
 		_ssaoId = AddToggle(menu, "Ambient occlusion", () => Menu?.DebugWorld?.Lighting?.Environment?.SsaoEnabled == true,
 			value => { if (Menu?.DebugWorld?.Lighting?.Environment is { } environment) environment.SsaoEnabled = value; });
 		_blurId = AddToggle(menu, "Focus blur", () => Menu?.FocusBlur?.Visible == true,
 			value => { if (Menu?.FocusBlur is { } blur) blur.Visible = value; });
 		menu.AddSeparator();
+		AddEffectToggle(menu, "Surface detail (grain, damp, metal)", EnvironmentalEffect.SurfaceDetail);
 		AddEffectToggle(menu, "Surface marks", EnvironmentalEffect.SurfaceMarks);
+		AddEffectToggle(menu, "Smoke and vapor", EnvironmentalEffect.Smoke);
 		AddEffectToggle(menu, "Drips and splashes", EnvironmentalEffect.Drips);
 		AddEffectToggle(menu, "Dust and glimmer", EnvironmentalEffect.Dust);
 		AddEffectToggle(menu, "Wind (banners and plants)", EnvironmentalEffect.Wind);
 		AddEffectToggle(menu, "Reflections", EnvironmentalEffect.Reflections);
+		// Temporary, until a test on a phone settles which of these builds ship (SurfaceShaderComparison).
+		PopupMenu surfaceShader = AddSubmenu(menu, "Surface shader (comparing)");
+		AddShaderOption(surfaceShader, "Lambert diffuse", SurfaceShaderOption.Lambert);
+		AddShaderOption(surfaceShader, "Grain read by level of detail", SurfaceShaderOption.LodSampling);
+		AddShaderOption(surfaceShader, "Lower precision", SurfaceShaderOption.RelaxedPrecision);
 		menu.AddSeparator();
 		PopupMenu frameRates = AddSubmenu(menu, "Frame rate limit");
 		foreach (int limit in FrameRateLimits)
@@ -120,6 +128,10 @@ public partial class VisualEffectsTool : DebugTool
 			});
 		_effectIds.Add(id);
 	}
+
+	private void AddShaderOption(PopupMenu menu, string label, SurfaceShaderOption option) =>
+		AddToggle(menu, label, () => SurfaceShaderComparison.Options.HasFlag(option),
+			value => SurfaceShaderComparison.Options = value ? SurfaceShaderComparison.Options | option : SurfaceShaderComparison.Options & ~option);
 
 	protected override void OnRefresh()
 	{

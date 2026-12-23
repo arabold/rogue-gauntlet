@@ -169,7 +169,7 @@
     },
     "fern": {
       "metallic": 0,
-      "roughness": 0.45,
+      "roughness": 0.85,
       "crease": 30,
       "ramp": [
         [
@@ -191,7 +191,7 @@
     },
     "fern_dark": {
       "metallic": 0,
-      "roughness": 0.45,
+      "roughness": 0.85,
       "crease": 30,
       "ramp": [
         [
@@ -213,7 +213,7 @@
     },
     "root": {
       "metallic": 0,
-      "roughness": 0.45,
+      "roughness": 0.85,
       "crease": 30,
       "ramp": [
         [
@@ -235,7 +235,7 @@
     },
     "cap": {
       "metallic": 0,
-      "roughness": 0.5,
+      "roughness": 0.85,
       "crease": 60,
       "ramp": [
         [

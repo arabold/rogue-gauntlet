@@ -12,9 +12,8 @@ using static GdUnit4.Assertions;
 /// monster), Slowed halves movement while it lasts, an attribute potion raises its attribute for good without healing,
 /// every entry lands at its chance on a seeded stream, and an element's resistance scales its damage and its effects'
 /// doses. Freezes
-/// (<see cref="ActorFrozenStatusTest"/>), marks (<see cref="CombatPositioningTest"/>), pushes (<see cref="GustCombatTest"/>),
-/// cures (<see cref="StatusConditionTest"/>) and stat changes (<see cref="ActiveBuffTest"/>) have their own suites;
-/// the ward side of a burn is <see cref="MagicGuardSpellTest"/>.
+/// (<see cref="ActorFrozenStatusTest"/>), marks (<see cref="CombatPositioningTest"/>), pushes (<see cref="AreaDamageSpellTest"/>),
+/// cures (<see cref="StatusConditionTest"/>) and stat changes (<see cref="ActiveBuffTest"/>) have their own suites.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class EffectRulesTest
@@ -118,22 +117,30 @@ public partial class EffectRulesTest
 		double Seconds(EnemyBase monster, LastingEffect effect) =>
 			monster.BuffController.ActiveBuffs.FirstOrDefault(active => active.Effect == effect)?.RemainingDuration ?? 0;
 
-		// +50%: half the damage and no effect but the poison; −50%: half again the damage and twice the effects' seconds.
+		// +50%: half the damage and half the fire's seconds; −50%: half again of both. The poison has no element.
 		AssertFloat(resists.HurtBoxComponent.ResolveDamage(in blast).Amount).IsEqualApprox(5, .001);
 		AssertFloat(plain.HurtBoxComponent.ResolveDamage(in blast).Amount).IsEqualApprox(10, .001);
 		AssertFloat(weak.HurtBoxComponent.ResolveDamage(in blast).Amount).IsEqualApprox(15, .001);
 		AssertThat(emphasis[resists]).IsEqual(DamageEmphasis.Resisted);
 		AssertThat(emphasis[plain]).IsEqual(DamageEmphasis.None);
 		AssertThat(emphasis[weak]).IsEqual(DamageEmphasis.Weak);
-		AssertThat(new[] { Seconds(resists, burn), Seconds(resists, chill), Seconds(resists, poison) }).IsEqual(new[] { 0d, 0d, 2d });
+		AssertThat(new[] { Seconds(resists, burn), Seconds(resists, chill), Seconds(resists, poison) }).IsEqual(new[] { 1d, 1d, 2d });
 		AssertThat(new[] { Seconds(plain, burn), Seconds(plain, chill), Seconds(plain, poison) }).IsEqual(new[] { 2d, 2d, 2d });
-		AssertThat(new[] { Seconds(weak, burn), Seconds(weak, chill), Seconds(weak, poison) }).IsEqual(new[] { 4d, 4d, 2d });
+		AssertThat(new[] { Seconds(weak, burn), Seconds(weak, chill), Seconds(weak, poison) }).IsEqual(new[] { 3d, 3d, 2d });
 
-		// The burn's ticks take nothing more: a quarter of the hit a second, for however long the dose lets it burn.
+		// The burn's ticks take nothing more: a quarter of the hit a second, for however long the dose lets it burn, so a
+		// burn half as long deals half its damage.
 		await TestFactories.AwaitPhysicsUntil(runner, () => monsters.All(monster => monster.BuffController.ActiveBuffs.Count == 0), 6);
-		AssertFloat(resists.HealthComponent.CurrentHealth).IsEqualApprox(50 - 5 - 2, .01);
+		AssertFloat(resists.HealthComponent.CurrentHealth).IsEqualApprox(50 - 5 - 2.5 * 1 - 2, .01);
 		AssertFloat(plain.HealthComponent.CurrentHealth).IsEqualApprox(50 - 10 - 2.5 * 2 - 2, .01);
-		AssertFloat(weak.HealthComponent.CurrentHealth).IsEqualApprox(50 - 15 - 2.5 * 4 - 2, .01);
+		AssertFloat(weak.HealthComponent.CurrentHealth).IsEqualApprox(50 - 15 - 2.5 * 3 - 2, .01);
+
+		// 100% resists the element outright: no damage, nothing takes hold, and the hit reads as immunity.
+		plain.HurtBoxComponent.SetResistance(DamageElement.Fire, ResistanceRules.Immune);
+		float before = plain.HealthComponent.CurrentHealth;
+		AssertThat(plain.HurtBoxComponent.ResolveDamage(in blast).Outcome).IsEqual(DamageOutcome.Invulnerable);
+		AssertFloat(plain.HealthComponent.CurrentHealth).IsEqual(before);
+		AssertInt(plain.BuffController.ActiveBuffs.Count).IsEqual(0);
 
 		// Nothing resists arcane: a monster that resists every other element, and is told to resist arcane too, takes an
 		// arcane blast whole and its chill for every second.
@@ -174,4 +181,45 @@ public partial class EffectRulesTest
 		AssertInt(Landings(7)).IsEqual(landed);
 		AssertString(Effect.DescribeAll([venom]).Single()).EndsWith("(35% chance)");
 	}
+
+	/// <summary>Armor applies only to steel, resistance only to its own element, and the defender reacts once.</summary>
+	[TestCase]
+	public async Task MixedDamageResolvesAsOneHitEvenAgainstAnImmuneTarget()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(3, 0, 0), "Mixed");
+		TestFactories.PrepareCombatMonster(target);
+		var hurt = target.HurtBoxComponent;
+		hurt.SetResistance(DamageElement.Fire, -.5f);
+		hurt.SetResistance(DamageElement.Water, 1);
+		hurt.Armor = 8;
+		int contacts = 0;
+		hurt.DamageResolved += (_, _, _) => contacts++;
+		using var rng = new RandomNumberGenerator { Seed = 71 };
+		var hit = new DamageContext
+		{
+			Amount = 10, OwnerNode = harness.Player, Faction = DamageSourceFlags.Player, Random = rng,
+			Bonuses = new(new(DamageElement.Fire, .2f), new(DamageElement.Water, .4f)),
+			DeliveryKind = DamageDeliveryKind.DirectMelee,
+		};
+		float physical = ArmorRules.Mitigate(10, hurt.Armor, hurt.MinimumDamage, rng);
+		rng.Seed = 71;
+		AssertFloat(hurt.ResolveDamage(in hit).Amount).IsEqualApprox(physical + 3, .001);
+		AssertInt(contacts).IsEqual(1);
+		// A frost bolt on a fiery crossbow can still hurt a water-immune target.
+		var bolt = hit with { Element = DamageElement.Water, DeliveryKind = DamageDeliveryKind.Projectile };
+		AssertFloat(hurt.ResolveDamage(in bolt).Amount).IsEqualApprox(3, .001);
+		AssertInt(contacts).IsEqual(2);
+	}
+
+	[TestCase]
+	public void HealthEffectDescribeScalesWithPowerOnlyWhenEnabled()
+	{
+		var scaled = new HealthEffect { Points = 10, ScalesWithPower = true };
+		var fixedPoints = new HealthEffect { Points = 10, ScalesWithPower = false };
+		AssertString(scaled.Describe(powerScale: 1.30f)).IsEqual("Heals 13");
+		AssertString(fixedPoints.Describe(powerScale: 1.30f)).IsEqual("Heals 10");
+	}
+
 }

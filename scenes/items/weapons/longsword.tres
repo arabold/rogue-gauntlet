@@ -11,14 +11,14 @@
 
 [resource]
 script = ExtResource("2_e51uk")
-RequiredStrength = 10
+RequiredStrength = 11
 DamageMin = 3.0
-DamageMax = 6.0
+DamageMax = 7
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
-PerformDuration = 0.45
+PerformDuration = 0.51
 Guard = ExtResource("guard_weapon")
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
@@ -26,4 +26,6 @@ Tier = 2
 Name = "Longsword"
 Scene = ExtResource("1_x0rs4")
 Value = 400
+PoiseDamage = 11.0
+SecondaryPerformDuration = 1.01
 metadata/_custom_type_script = ExtResource("2_e51uk")

@@ -60,11 +60,18 @@ public class GauntletPlacementTest
 	}
 
 	/// <summary>
-	/// On a gauntlet floor of each realm that has them, the scheduled gauntlet stands between the arrival and the descent
-	/// and holds no monsters, loot or traps.
+	/// Mines floors where a corridor's wall meets a gauntlet's side wall behind a spout. The Mines' junction pieces end in
+	/// timber posts, so a junction splitting that edge once stood a post behind the spout and the floor took it down.
+	/// </summary>
+	private static readonly (ulong RunSeed, uint Depth)[] SplitWallFloors = [(52, 19), (84, 19)];
+
+	/// <summary>
+	/// On a gauntlet floor of each realm that has them, and where corridors meet a gauntlet's side walls, the scheduled
+	/// gauntlet stands between the arrival and the descent with every hazard the room built, and holds no monsters, loot
+	/// or traps.
 	/// </summary>
 	[TestCase]
-	public async Task AScheduledGauntletGuardsTheDescentAndHoldsNothingElse()
+	public async Task AScheduledGauntletGuardsTheDescentWholeAndHoldsNothingElse()
 	{
 		var floors = new List<(ulong RunSeed, uint Depth, RoomDefinition Room)>();
 		var unplaced = UnplacedLevel();
@@ -78,28 +85,39 @@ public class GauntletPlacementTest
 			var atlas = unplaced.MapGenerator.Atlas;
 			foreach (var realm in atlas.Realms)
 				if (schedules.FirstOrDefault(entry => atlas.RealmAt(entry.Depth) == realm) is { Room: not null } entry) floors.Add(entry);
+			foreach (var (runSeed, depth) in SplitWallFloors)
+			{
+				unplaced.MapGenerator.RunSeed = runSeed;
+				floors.Add((runSeed, depth, unplaced.MapGenerator.GauntletSchedule().Single(entry => entry.Depth == depth).Room));
+			}
 		}
 		finally
 		{
 			unplaced.Free();
 		}
 
-		AssertInt(floors.Count).OverrideFailureMessage("some realm schedules gauntlets").IsGreater(0);
-		var (runner, level) = await TestFactories.GenerateLevel(floors[0].RunSeed, floors[0].Depth);
+		AssertInt(floors.Count).OverrideFailureMessage("some realm schedules gauntlets").IsGreater(SplitWallFloors.Length);
+		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
 		var map = level.MapGenerator;
 		var failures = new List<string>();
-		for (int index = 0; index < floors.Count; index++)
+		// Hazards leaving their gauntlet while a floor generates. Rejected attempts drop whole gauntlets, but a gauntlet the
+		// floor keeps must keep every hazard, or its rows open a free lane.
+		var left = new List<(ulong Gauntlet, string Hazard)>();
+		void OnNodeRemoved(Node node)
 		{
-			var (runSeed, depth, scheduled) = floors[index];
-			if (index > 0)
-			{
-				GameSession.Instance.ResetLevelDebugState(depth);
-				level.ConfigureGeneration(new RunState(runSeed), depth, null, null);
-				level.Generate();
-				await runner.SimulateFrames(2);
-			}
+			if (node is TrapHazard && node.GetParent() is TrapGauntlet gauntlet) left.Add((gauntlet.GetInstanceId(), node.Name));
+		}
+		foreach (var (runSeed, depth, scheduled) in floors)
+		{
+			left.Clear();
+			level.GetTree().NodeRemoved += OnNodeRemoved;
+			try { TestFactories.Regenerate(level, runSeed, depth); }
+			finally { level.GetTree().NodeRemoved -= OnNodeRemoved; }
+			await runner.SimulateFrames(2);
 			string at = $"run {runSeed} depth {depth}";
+			foreach (var (_, hazard) in left.Where(entry => GodotObject.InstanceFromId(entry.Gauntlet) is Node { } gauntlet && gauntlet.IsInsideTree()))
+				failures.Add($"{at}: the gauntlet lost {hazard}");
 			var floor = level.Floor;
 			var room = floor.Rooms.SingleOrDefault(room => room.SlotId == GeneratedFloor.GauntletSlot);
 			if (room?.TypeId != scheduled.Id)

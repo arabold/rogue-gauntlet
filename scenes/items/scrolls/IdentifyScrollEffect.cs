@@ -23,7 +23,9 @@ public partial class IdentifyScrollEffect : ScrollEffect
 		}
 
 		bool typeRevealed = player?.GetAncestorOrNull<Level>()?.Run.IdentifyItemType(slot.Item, IdentificationSource.Scroll) == true;
-		(slot.Item as EquipableItem)?.RevealAll();
+		slot.Item.RevealOwnTraits();
+		// Announced as a change to a worn item, so the stat sheet and hand panels drop their "(+?)" for it.
+		player?.Inventory?.ChangeItem<Item>(slot, _ => { });
 		// A revealed type already says what the item is ("X is Y"); only gear whose type was known needs its own line.
 		if (!typeRevealed) Announce(ItemIdentity.ResolveDisplayName(slot.Item));
 	}

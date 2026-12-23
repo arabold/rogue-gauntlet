@@ -1,12 +1,50 @@
 [gd_scene format=3 uid="uid://bmgdehdleci5k"]
 
-[ext_resource type="PackedScene" uid="uid://sghugbuau0h1" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://8pkwvphxewmg" path="res://scenes/effects/world/attribute_gain/attribute_gain.tscn" id="base"]
+[ext_resource type="Shader" path="res://scenes/effects/world/level_up/ascension.gdshader" id="silk"]
+[ext_resource type="Shader" path="res://scenes/effects/world/level_up/ascension_beam.gdshader" id="beam"]
 
-[node name="LevelUp" instance=ExtResource("base")]
-Duration = 1.3
-ExitTime = 0.6
-Tint = Color(1, 0.78, 0.22, 1)
-Highlight = Color(1, 0.98, 0.82, 1)
-Brightness = 1.85
-LightEnergy = 1.35
-VisualScale = 1.5
+[sub_resource type="CylinderMesh" id="Veil"]
+top_radius = 1.55
+bottom_radius = 1.55
+height = 5.4
+rings = 32
+cap_top = false
+cap_bottom = false
+radial_segments = 48
+
+[sub_resource type="ShaderMaterial" id="Ribbon"]
+shader = ExtResource("silk")
+
+[sub_resource type="QuadMesh" id="Shaft"]
+size = Vector2(2.65, 24)
+
+[sub_resource type="ShaderMaterial" id="Pillar"]
+shader = ExtResource("beam")
+
+[node name="LevelUp" node_paths=PackedStringArray("Layers") instance=ExtResource("base")]
+Duration = 1.38
+Layers = [NodePath("Ripple"), NodePath("Veil"), NodePath("Beam")]
+
+[node name="Ripple" parent="." index="0"]
+scale = Vector3(3.15, 1, 3.15)
+
+[node name="Glints" parent="." index="1"]
+amount = 84
+scale = Vector3(1.9, 1.65, 1.9)
+
+[node name="Light" parent="." index="2"]
+light_energy = 2.9
+omni_range = 7.0
+
+[node name="Veil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.7, 0)
+cast_shadow = 0
+material_override = SubResource("Ribbon")
+mesh = SubResource("Veil")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 12.35, 0)
+cast_shadow = 0
+material_override = SubResource("Pillar")
+mesh = SubResource("Shaft")

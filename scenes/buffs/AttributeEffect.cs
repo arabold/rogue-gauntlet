@@ -41,6 +41,6 @@ public partial class AttributeEffect : Effect
 
 	public override bool IsUsefulOn(IBuffTarget target) => target is Player { IsDead: false };
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) =>
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) =>
 		$"Permanently raises {Attribute} by {SpellLevels.Points(AmountAt(level))}";
 }

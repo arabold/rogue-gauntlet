@@ -10,12 +10,13 @@ Generation stands keepers after locks and keys and before fountains, chests, tra
 
 ## Trading
 
-A keeper's trade opens the [run menu](user-interface.md#in-run-screens) on its **Buy** and **Sell** tabs, with the run's own tabs hidden. It has the same pause, gold readout, banner, key row and popup as the Pack. Selecting an item quotes its price. Choosing it shows the priced trade before anything happens, and confirming it trades at that price. If the price changed in between, the shop refuses the trade until the hero confirms the new price. Buy one offer at a time; a stack offer, such as bolts, comes whole at its count times the price. Sell one, or the whole stack with the alternate key. A sold offer stays on the shelf, dimmed, and the Sell tab dims what the keeper would not buy right now. The price line says why a trade is blocked. A compatible stack can accept a purchase in a full pack. Trades go through `PlayerInventoryController` (a purchase is an acquisition, with a quick slot and a log line; a sale is a hand-over), commit atomically and cannot lose items or gold.
+A keeper's trade opens the [run menu](user-interface.md#in-run-screens) on its **Buy** and **Sell** tabs, with the run's own tabs hidden. Selecting an item only inspects it and quotes its price. The priced button or the accept key trades at that quote, and the alternate key sells the whole stack at its displayed total. If the price changed in between, the shop refuses the trade until the hero confirms the new price. Buy one offer at a time; a stack offer, such as bolts, comes whole at its count times the price. A sold offer stays on the shelf, dimmed (a pack the hero has outgrown leaves it), and the Sell tab dims what the keeper would not buy right now. The price line says why a trade is blocked. A compatible stack can accept a purchase in a full pack. Trades go through `PlayerInventoryController` (a purchase is an acquisition, with a quick slot and a log line; a sale is a hand-over), commit atomically and cannot lose items or gold.
 
 ## The Quartermaster's shelf
 
 | Stock | Quantity | Drawn from |
 | --- | ---: | --- |
+| Backpacks | One of each unlocked upgrade | Reinforced from depth 6 (500 gold), Expedition from depth 16 (1,000 gold) |
 | Food | 2 | Bread loaves, never tainted |
 | Potions | 2 different | Small healing and attribute potions, weighted toward healing |
 | Scroll | 1 | Identify, Protection or Remove Curse |
@@ -24,13 +25,15 @@ A keeper's trade opens the [run menu](user-interface.md#in-run-screens) on its *
 | Weapons | 2 different | Battle axe, sword, dagger, crossbow and crooked wand, so every class can find its kind of weapon |
 | Armor | 1 | Ranger coat, round wooden shield or knight armor |
 
-Each stock category rolls independently from authored counts and depth eligibility, so adding equipment varieties cannot crowd out supplies. Equipment rolls under the shop's own creation policy, at most Superior and never cursed, with its stats shown and marked uncursed. The equipment pools follow the [tier depth bands](stats-and-itemization.md#loot-eligibility) and list only tier-1 pieces, so only the depth-6 shelf carries weapons and armor; deeper Quartermasters sell supplies alone until the profile gains higher-tier entries. Each purchase reduces the remaining quantity for the run. The hero's level and return visits do not affect stock. See the [item catalog](item-catalog.md) and [itemization rules](stats-and-itemization.md).
+Every later Quartermaster carries the same unlocked upgrades. A hero can jump straight from 20 to 30 slots. Only larger packs appear on the shelf. Buying an upgrade immediately removes it and any smaller packs from view. A lucky hero can also [find a pack early](item-catalog.md#source-budgets-and-eligibility).
+
+Each stock category rolls independently from authored counts and depth eligibility, so adding equipment varieties cannot crowd out supplies. Equipment rolls under the shop's own creation policy, at most Superior and never cursed, with its stats shown and marked uncursed. The equipment pools follow the [tier depth bands](stats-and-itemization.md#loot-eligibility) and list only tier-1 pieces, never the hero's own starting equipment, so only the depth-6 shelf carries weapons and armor; deeper Quartermasters sell supplies and backpacks until the profile gains higher-tier entries. Each purchase reduces the remaining quantity for the run. The hero's level and return visits do not affect stock. See the [item catalog](item-catalog.md) and [itemization rules](stats-and-itemization.md).
 
 Potions and scrolls use the same display names, models and knowledge checks as the Pack. A purchased item keeps its normal run appearance and shows its true name only if the run has learned the type through the usual rules. The shop communicates that it stocks beneficial supplies; within that selection, price, order, copy and previews disclose only what the hero already knows or can see, such as bottle size. Merchants are reputable: they sell neither cursed gear nor tainted food, and buy no gear known to be cursed. See [item identification](item-identification-system.md).
 
 ## Prices
 
-Every item's `Value` is its price once the hero knows what it is; that is the only price scale, so a new item is priced where it is authored. Until then, the shared `ShopPricingProfile` prices an unidentified item by what the hero sees: its identity category and appearance form (`potion:small`, `scroll`), else a flat fallback. Equipment adds its visible quality's multiplier and a capped premium for revealed affixes. Hidden attributes never change a price.
+Every item's `Value` is its price once the hero knows what it is; that is the only price scale, so a new item is priced where it is authored. Until then, the shared `ShopPricingProfile` prices an unidentified item by what the hero sees: its identity category and appearance form (`potion:small`, `scroll`, `crystal` for a spell not yet learned), else a flat fallback. Equipment adds its visible quality's multiplier and a capped premium for revealed affixes. Hidden attributes never change a price.
 
 A keeper buys the categories its profile accepts (the Quartermaster: unequipped weapons, armor, potions and scrolls) at the profile's `ResalePercent` of the current retail value, a fifth, rounded down per unit. Sales leave the shelf as it was. When tuning a merchant, check price changes against the resale spread so that learning a potion or scroll cannot make a purchase profitable on its own.
 

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WorldEffectDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/world/rage/rage_burst.tscn" id="scene"]
+[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+
+[resource]
+resource_name = "Rage Burst"
+script = ExtResource("script")
+Id = &"rage_burst"
+Scene = ExtResource("scene")

@@ -13,6 +13,8 @@ using System.Linq;
 public partial class QualityLadder : Resource
 {
 	[Export] public QualityLevel[] Levels { get; set; } = [];
+	/// <summary>The words a Rare's own name is rolled from; none leaves Rares named by their affixes.</summary>
+	[Export] public RareNameProfile RareNames { get; set; }
 	/// <summary>
 	/// The share of a range one roll can land in. The window slides from the range's bottom, where its band starts, to its
 	/// top, where the band ends, so a roll is never maxed out early nor bottomed out late, and averages the range's middle
@@ -31,10 +33,10 @@ public partial class QualityLadder : Resource
 		return Mathf.Max(0f, progress) * (1f - spread) + spread * rng.Randf();
 	}
 
-	/// <summary>Rolls a quality for a drop on the floor at <paramref name="place"/>; Normal when no level is eligible there.</summary>
-	public ItemQuality Roll(FloorPlace place, RandomNumberGenerator rng)
+	/// <summary>Rolls a quality for a drop on the floor at <paramref name="place"/>; Normal when no eligible level matches.</summary>
+	public ItemQuality Roll(FloorPlace place, RandomNumberGenerator rng, System.Predicate<ItemQuality> filter = null)
 	{
-		QualityLevel[] levels = (Levels ?? []).Where(level => level != null).ToArray();
+		QualityLevel[] levels = (Levels ?? []).Where(level => level != null && (filter == null || filter(level.Quality))).ToArray();
 		float[] weights = levels.Select(level => level.WeightAt(place)).ToArray();
 		return weights.Sum() > 0f ? levels[rng.RandWeighted(weights)].Quality : ItemQuality.Normal;
 	}
@@ -52,7 +54,8 @@ public partial class QualityLadder : Resource
 
 	/// <summary>
 	/// An affix count in the quality's range, leaning with the quality's progress through the run
-	/// (<see cref="QualityLevel.ProgressAt"/>): a Rare where Rares first drop carries the fewest affixes, a deep one the most.
+	/// (<see cref="QualityLevel.ProgressAt"/>): a Rare where Rares first drop carries the fewest affixes, a deep one the most,
+	/// each within the <see cref="RollSpread"/> window.
 	/// </summary>
 	public int RollAffixCount(ItemQuality quality, FloorPlace place, RandomNumberGenerator rng)
 	{

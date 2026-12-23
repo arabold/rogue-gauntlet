@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bcaksb6myuoar" path="res://assets/custom-ui/hand_empty.glb" id="1_hand"]
+[ext_resource type="Script" uid="uid://xb6crtotupkw" path="res://scenes/items/ItemIconPose.cs" id="2_pose"]
+
+[node name="HandRight" type="Node3D"]
+
+[node name="Hand" parent="." instance=ExtResource("1_hand")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="IconPose" type="Marker3D" parent="."]
+transform = Transform3D(0.906308, 0.130596, -0.401934, 0, 0.951057, 0.309017, 0.422618, -0.280065, 0.86195, 0, 0, 0)
+script = ExtResource("2_pose")

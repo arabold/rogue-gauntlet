@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://627dnjl1lf2j"]
-
-[ext_resource type="Script" uid="uid://bs33aqtxoqttk" path="res://scenes/magic/shared/LingeringAreaSpell.cs" id="script"]
-
-[node name="LingeringAreaSpell" type="Node"]
-script = ExtResource("script")

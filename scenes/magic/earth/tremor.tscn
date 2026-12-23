@@ -1,32 +1,34 @@
 [gd_scene format=3 uid="uid://bqgvipjulpojf"]
 
 [ext_resource type="Material" path="res://scenes/magic/shared/clouds/earth_dust_cloud.tres" id="dust"]
-[ext_resource type="Shader" uid="uid://ctg65kunp6uyx" path="res://scenes/magic/earth/area_ring.gdshader" id="ring"]
 [ext_resource type="Script" uid="uid://d1ru7j3sxw74k" path="res://scenes/magic/earth/EarthSpellVisual.cs" id="script"]
-[ext_resource type="Shader" uid="uid://dgpr02g2vrfhn" path="res://scenes/magic/earth/area_stone.gdshader" id="stone"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="PackedScene" uid="uid://df8mvupkbfe2d" path="res://scenes/effects/wall_dust.tscn" id="wall_dust"]
-[ext_resource type="Shader" uid="uid://bs2ct1ax7aqj7" path="res://scenes/magic/earth/seismic_wave.gdshader" id="wave"]
+[ext_resource type="Shader" path="res://scenes/magic/earth/tremor_wave.gdshader" id="wave"]
+[ext_resource type="Shader" path="res://scenes/magic/earth/tremor_lip.gdshader" id="lip"]
+[ext_resource type="Shader" path="res://scenes/magic/earth/rubble.gdshader" id="rubble"]
+[ext_resource type="Shader" path="res://scenes/magic/earth/tremor_dust_bank.gdshader" id="dust_bank"]
 [ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
 
 [sub_resource type="Resource" id="wave_front"]
 script = ExtResource("wave_front_script")
 Start = 0.08
 End = 0.86
-TravelFraction = 0.42
+TravelFraction = 0.2
 
 [node name="EarthSpellVisual" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("script")
 Timeline = NodePath("Timeline")
 Kind = 1
 WaveShader = ExtResource("wave")
-AreaStoneShader = ExtResource("stone")
-AreaRingShader = ExtResource("ring")
 AreaDustMaterial = ExtResource("dust")
 WallDustBurst = ExtResource("wall_dust")
+LipShader = ExtResource("lip")
+RubbleShader = ExtResource("rubble")
+DustBankShader = ExtResource("dust_bank")
 
 [node name="Timeline" type="Node" parent="."]
 script = ExtResource("timeline")
 WaveFront = SubResource("wave_front")
-Duration = 0.65
-FadeOutStart = 0.5
+Duration = 2.3
+FadeOutStart = 0.55

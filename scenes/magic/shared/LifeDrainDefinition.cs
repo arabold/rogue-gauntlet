@@ -1,7 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 
-/// <summary>Data for a Life Drain spell that tethers draining beams onto the nearest monsters and heals the caster.</summary>
+/// <summary>Data for a Life Drain spell that tethers draining beams onto the nearest opponents and heals the caster.</summary>
 [Tool]
 [GlobalClass]
 public partial class LifeDrainDefinition : SpellContactDefinition
@@ -12,7 +12,7 @@ public partial class LifeDrainDefinition : SpellContactDefinition
 	[Export(PropertyHint.Range, "1,2,0.05")] public float BreakRangeMultiplier { get; set; } = 1.25f;
 	[Export(PropertyHint.Range, "0.2,15,0.1,suffix:s")] public float Duration { get; set; } = 3.0f;
 	[Export(PropertyHint.Range, "0.1,5,0.05,suffix:s")] public float TickInterval { get; set; } = 0.45f;
-	/// <summary>Damage per tick of each beam as a multiple of the caster's weapon hit.</summary>
+	/// <summary>Damage per tick of each beam as a multiple of the caster's hit.</summary>
 	[Export] public float[] DamageScaleByLevel { get; set; } = [0.22f, 0.25f, 0.28f, 0.31f, 0.34f];
 	/// <summary>The share of the damage each tick deals that heals the caster.</summary>
 	[Export(PropertyHint.Range, "0,2,0.05")] public float LifeStealFraction { get; set; } = 0.5f;

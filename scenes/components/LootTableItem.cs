@@ -27,9 +27,11 @@ public partial class LootTableItem : Resource
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float QuantitySpread { get; set; }
 
-	/// <summary>True if this entry's own placement admits <paramref name="place"/>. A <see cref="LootPool"/> that drops
-	/// by tier uses its equipment's gear band instead, through <see cref="LootPool.IsEligibleAt"/>.</summary>
-	public bool IsEligibleAt(FloorPlace place) => place != null && (Placement?.Admits(place, $"loot:{Item?.ResourcePath}") ?? true);
+	/// <summary>True if this entry's own placement admits <paramref name="place"/> and its item is not the hero's own
+	/// starting gear (<see cref="FloorPlace.IsStartingGear"/>). A <see cref="LootPool"/> that drops by tier uses its
+	/// equipment's gear band instead, through <see cref="LootPool.IsEligibleAt"/>.</summary>
+	public bool IsEligibleAt(FloorPlace place) => place != null && !place.IsStartingGear(Item)
+		&& (Placement?.Admits(place, $"loot:{Item?.ResourcePath}") ?? true);
 
 	/// <summary>Whether this entry can enter a weighted draw at all: it has an item and a positive weight.</summary>
 	internal static bool CanRoll(LootTableItem entry) => entry?.Item != null && float.IsFinite(entry.Weight) && entry.Weight > 0;

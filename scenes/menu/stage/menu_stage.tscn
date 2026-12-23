@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/showcase/hero_showcase.tscn" id="5_hero"]
 [ext_resource type="Script" uid="uid://db8t60fawdurs" path="res://scenes/player/showcase/ShowcasePose.cs" id="6_pose"]
 [ext_resource type="CameraAttributesPractical" uid="uid://ypogpchlily1" path="res://scenes/menu/stage/menu_camera_attributes.tres" id="7_camera_attributes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/dungeon_surface_finish.tscn" id="8_surface_finish"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="Pose_cheer"]
@@ -83,6 +84,8 @@ HeroLight = NodePath("HeroLight")
 Atmosphere = NodePath("Embers")
 
 [node name="WorldLighting" parent="." instance=ExtResource("2_lighting")]
+
+[node name="DungeonSurfaceFinish" parent="." instance=ExtResource("8_surface_finish")]
 
 [node name="Hero" parent="." instance=ExtResource("5_hero")]
 Poses = [SubResource("Pose_cheer"), SubResource("Pose_inspect"), SubResource("Pose_reach"), SubResource("Pose_pick_up"), SubResource("Pose_rest")]

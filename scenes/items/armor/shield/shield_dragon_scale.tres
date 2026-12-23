@@ -4,11 +4,13 @@
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
 [ext_resource type="PackedScene" path="res://scenes/items/armor/shield/shield_dragon_scale.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="Resource" uid="uid://bceqight3yi5n" path="res://scenes/combat/definitions/shield_guard.tres" id="guard_shield"]
 
 [resource]
 script = ExtResource("script")
 RequiredStrength = 21
-ArmorPoints = 6
+ArmorPoints = 5
+Guard = ExtResource("guard_shield")
 SpeedModifier = 0.95
 ValidSlots = 512
 RollTable = ExtResource("roll_table")
@@ -16,4 +18,6 @@ Tier = 5
 Name = "Dragonscale Shield"
 Scene = ExtResource("scene")
 Value = 1000
+ResistedElement = 1
+BaseResistance = 0.2
 metadata/_custom_type_script = ExtResource("script")

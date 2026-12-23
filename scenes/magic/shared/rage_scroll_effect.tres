@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="fx_1"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_4"]
 [ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_6"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/raging.tres" id="raging_look"]
 
 [sub_resource type="Resource" id="modifier_2"]
 script = ExtResource("fx_1")
@@ -20,9 +21,8 @@ Value = 0.25
 script = ExtResource("fx_4")
 Modifiers = [SubResource("modifier_2"), SubResource("modifier_3")]
 Seconds = 30.0
+Look = ExtResource("raging_look")
 Name = "Rage"
-StartMessage = "Fierce battle fury fills your veins!"
-EndMessage = "Your battle fury subsides."
 
 [resource]
 script = ExtResource("fx_6")

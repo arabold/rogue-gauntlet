@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
+
+[ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_action"]
+[ext_resource type="Script" uid="uid://5hum1ndtjrb7" path="res://scenes/enemies/actions/AllyTargetSelector.cs" id="ally"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_lightning_orb_spell.tres" id="lightning_orb"]
+[ext_resource type="Resource" uid="uid://2eu85cihqw52" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
+[ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
+[ext_resource type="Resource" uid="uid://c4dogxs0sc6a6" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_ward_spell.tres" id="ward_spell"]
+
+[sub_resource type="Resource" id="orb_cast"]
+script = ExtResource("attack_definition")
+DefenseTraits = 3
+IsRanged = true
+Range = 14.0
+PoiseDamage = 6.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="orb"]
+resource_name = "Lightning orb"
+script = ExtResource("spell_action")
+Spell = ExtResource("lightning_orb")
+Cast = SubResource("orb_cast")
+Style = &"staff.cast"
+Duration = 1.09
+MinDamage = 4.0
+MaxDamage = 8.0
+Cooldown = 3.3
+MaximumRange = 11.0
+
+[sub_resource type="Resource" id="allies"]
+script = ExtResource("ally")
+
+[sub_resource type="Resource" id="ward"]
+resource_name = "Arcane ward"
+script = ExtResource("spell_action")
+Spell = ExtResource("ward_spell")
+Style = &"staff.ward"
+Duration = 1.2
+MinDamage = 0.0
+MaxDamage = 0.0
+Priority = 1
+Weight = 0.8
+Cooldown = 16.0
+MaximumRange = 10.0
+Target = SubResource("allies")
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = Array[ExtResource("1_action")]([SubResource("orb"), SubResource("ward")])

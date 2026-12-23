@@ -4,11 +4,13 @@
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_bidvr"]
 [ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="2_6f2nh"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://bceqight3yi5n" path="res://scenes/combat/definitions/shield_guard.tres" id="guard_shield"]
 
 [resource]
 script = ExtResource("2_6f2nh")
-RequiredStrength = 10
+RequiredStrength = 9
 ArmorPoints = 3
+Guard = ExtResource("guard_shield")
 ValidSlots = 512
 RollTable = ExtResource("roll_table")
 Tier = 2

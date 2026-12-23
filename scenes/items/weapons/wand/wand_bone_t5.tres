@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="MagicStaff" format=3]
+
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_vjo4q"]
+[ext_resource type="Resource" uid="uid://brcklxkqa6248" path="res://scenes/items/crystals/crystal_frost_nova.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
+[ext_resource type="Resource" path="res://scenes/magic/missile/wand_missiles.tres" id="missiles"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/wand/wand_bone.tscn" id="model"]
+[ext_resource type="Resource" uid="uid://bcmrc80lychg0" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
+[ext_resource type="Script" uid="uid://bncpld6hbytsn" path="res://scenes/items/MagicStaff.cs" id="script"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+
+[resource]
+script = ExtResource("script")
+Crystal = ExtResource("crystal")
+Crystals = ExtResource("crystals")
+Missiles = ExtResource("missiles")
+ProjectileSpeed = 16.0
+Range = 16.0
+AimingAngle = 55.0
+DamageMin = 7
+DamageMax = 12
+CritChance = 0.05
+AttackStyle = &"staff.cast"
+Grip = ExtResource("weapon_grip")
+PerformDuration = 0.5
+PoiseDamage = 2.0
+SecondaryPerformDuration = 0.36
+ValidSlots = 768
+RollTable = ExtResource("roll_table")
+Tier = 5
+Name = "Bone Wand"
+Scene = ExtResource("model")
+Value = 1000
+RequiredIntelligence = 31
+metadata/_custom_type_script = ExtResource("script")

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
+[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Script" path="res://scenes/magic/shared/WaveFront.cs" id="front"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_pool.tscn" id="pool"]
+
+[sub_resource type="Resource" id="spread"]
+script = ExtResource("front")
+Start = 0.02
+Power = 1.4
+TravelFraction = 0.05
+
+[node name="AcidGround" type="Node3D" node_paths=PackedStringArray("Timeline")]
+script = ExtResource("root")
+AuthoredRadius = 2.5
+Timeline = NodePath("Timeline")
+
+[node name="AcidPool" parent="." instance=ExtResource("pool")]
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Emitters")]
+script = ExtResource("timeline")
+Emitters = [NodePath("../AcidPool/Vapor")]
+Surfaces = [NodePath("../AcidPool/Pool")]
+WaveFront = SubResource("spread")
+Duration = 6.0
+FadeIn = 0.025
+FadeOutStart = 0.91
+FreeOnCompletion = false

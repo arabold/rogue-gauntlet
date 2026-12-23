@@ -19,6 +19,11 @@ public enum ActorState
 	Possessed,
 	/// <summary>Cannot move or dodge, but turns, attacks, guards and uses items (<see cref="SlowStatusComponent"/>).</summary>
 	Rooted,
+	/// <summary>
+	/// Senses every monster on the floor: their silhouettes show through walls and fog, and the floor map marks them
+	/// (<see cref="FloorDiscovery.HeroSensesMonsters"/>).
+	/// </summary>
+	MindVision,
 }
 
 /// <summary>
@@ -57,9 +62,9 @@ public partial class StateEffect : LastingEffect
 		public override LastingEffect CreateEffect() => new StateEffect { State = State };
 	}
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => State == ActorState.Vulnerable
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => State == ActorState.Vulnerable
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
 		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
 			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", ActorState.Rooted => "Roots",
-			_ => "Turns invisible" }, level);
+			ActorState.MindVision => "Senses every monster on the floor", _ => "Turns invisible" }, level, powerScale);
 }

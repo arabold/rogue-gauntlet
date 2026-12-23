@@ -62,6 +62,13 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// Authored behavior tuning for this enemy type.
 	/// </summary>
 	[Export] public EnemyBehaviorProfile Profile { get; set; }
+	/// <summary>Optional visual entrance that signals readiness in place of the fixed spawning timer.</summary>
+	[Export] public SpawnAnimationComponent SpawnAnimation { get; set; }
+	/// <summary>The rig's locomotion tree. A ground arrival follows its spawn clip when it has one.</summary>
+	[Export] public AnimationTree Locomotion { get; set; }
+	[Export] public PackedScene GroundEntrance { get; set; }
+	[Export] public SurfaceAppearanceController SpawnSurface { get; set; }
+	[Export] public SurfaceAppearanceProfile SpawnFade { get; set; }
 	private bool _aiEnabled = true;
 	[Export]
 	public bool AIEnabled
@@ -165,6 +172,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		// Ensure to properly initialize the enemy's state with the current selection
 		GameDebug.Ai($"{GetParent().Name} is initialized with {CurrentBehavior} and {CurrentAction}");
 		_actionCooldown.Start(_profile.GetActionDuration(CurrentAction));
+		if (CurrentAction == EnemyAction.Spawning) SpawnAnimation?.Begin();
 
 		if (HealthComponent != null)
 		{
@@ -206,6 +214,10 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 			{
 				_running.Tick(_context, delta);
 				if (_running.IsFinished) SetAction(EnemyAction.None);
+			}
+			else if (CurrentAction == EnemyAction.Spawning && SpawnAnimation != null)
+			{
+				if (SpawnAnimation.Advance(delta)) SetAction(EnemyAction.None);
 			}
 			else if (_actionCooldown.Tick(delta)) SetAction(EnemyAction.None);
 		}
@@ -346,10 +358,61 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		_context?.SetTarget(target);
 	}
 
+	/// <summary>Play a live arrival after placement. Floor reconstruction and disguised ambushes stay in their authored poses.</summary>
+	public void PlayEntrance(int index = 0)
+	{
+		if (_context == null || IsDead || Actor.AmbushComponent is { IsDormant: true }) return;
+		if (SpawnAnimation == null)
+		{
+			var entrance = CreateEntrance();
+			if (entrance == null) return;
+			SpawnAnimation = entrance;
+			Actor.AddChild(SpawnAnimation);
+		}
+		else if (CurrentAction == EnemyAction.Spawning) return; // Authored entrance started in _Ready.
+		SpawnAnimation.BatchIndex = index;
+		SetAction(EnemyAction.Spawning);
+		SpawnAnimation.Begin();
+	}
+
+	/// <summary>Use the navigation layer and body dimensions so new monsters inherit an entrance without extra scene wiring.</summary>
+	private SpawnAnimationComponent CreateEntrance()
+	{
+		// Every monster scene adds its rig as Pivot/Model. Pivot itself carries hit recoil and jolts.
+		var model = Actor.Pivot.GetNodeOrNull<Node3D>("Model");
+		if (model == null)
+		{
+			GD.PushError($"{Actor.Name}: an entrance needs the monster's rig at Pivot/Model.");
+			return null;
+		}
+		if (_navigation.Layer is NavigationLayer.Air or NavigationLayer.Phasing)
+			return new DescentSpawnComponent
+			{
+				Model = model, Surface = SpawnSurface, Fade = SpawnFade,
+				MaterializeInPlace = _navigation.Layer == NavigationLayer.Phasing,
+			};
+
+		var ground = GroundEntrance.Instantiate<GroundSpawnComponent>();
+		ground.Model = model;
+		if (GroundSpawnComponent.HasSpawnClip(Locomotion)) ground.Animation = Locomotion;
+		ground.Scale = Vector3.One * Mathf.Clamp(Actor.BodyRadius * 2, .55f, 2.5f);
+		var body = Actor.BodyShape;
+		float height = body.Shape switch
+		{
+			CapsuleShape3D capsule => capsule.Height,
+			CylinderShape3D cylinder => cylinder.Height,
+			SphereShape3D sphere => sphere.Radius * 2,
+			_ => Actor.BodyRadius * 4,
+		};
+		ground.Depth = body.Position.Y + height * body.Scale.Y * .5f + .35f;
+		return ground;
+	}
+
 	public void SetAction(EnemyAction newAction)
 	{
 		if (CurrentAction == newAction) return;
 		GameDebug.Ai($"{Actor.Name} is performing {newAction}");
+		if (CurrentAction == EnemyAction.Spawning) SpawnAnimation?.Finish();
 		CurrentAction = newAction;
 		_actionCooldown.Start(_profile.GetActionDuration(newAction));
 		if (newAction != EnemyAction.None) MovementComponent.Stop();

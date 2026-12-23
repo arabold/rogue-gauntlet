@@ -159,7 +159,7 @@
 			],
 			"compatibility_group": "kaykit",
 			"acquired": "2026-10-11",
-			"notes": "Low-poly flat-shaded 3D items, each with its own palette texture baked from KayKit dungeon_texture swatches, aligned to KayKit reference AABBs."
+			"notes": "Low-poly 3D items aligned to KayKit reference scale. The backpacks use the shared KayKit dungeon texture directly. Older models also use palettes baked from its swatches."
 		},
 		{
 			"id": "custom-props",

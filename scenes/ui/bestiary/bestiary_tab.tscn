@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/bestiary/BestiaryTab.cs" id="script"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/unread.svg" id="star"]
+[ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_preview.tscn" id="preview"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/divider.png" id="rule"]
+[ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_slot.tscn" id="slot"]
+
+[node name="Bestiary" type="Control" node_paths=PackedStringArray("Content", "Grid", "Count", "Scroll", "Preview", "Heading", "Matchups", "Description")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+MenuZIndex = 21
+Star = ExtResource("star")
+SlotScene = ExtResource("slot")
+Content = NodePath("Content")
+Grid = NodePath("Content/Scroll/Margin/Grid")
+Count = NodePath("Content/Count")
+Scroll = NodePath("Content/Scroll")
+Preview = NodePath("Preview")
+Heading = NodePath("Content/Details/TitleRow/Heading")
+Matchups = NodePath("Content/Details/Matchups")
+Description = NodePath("Content/Details/Description")
+Roster = "res://scenes/ui/bestiary/bestiary_roster.tres"
+
+[node name="Preview" parent="." instance=ExtResource("preview")]
+
+[node name="Content" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1600.0
+offset_bottom = 832.0
+
+[node name="Count" type="Label" parent="Content"]
+layout_mode = 0
+offset_left = 20.0
+offset_right = 640.0
+offset_bottom = 52.0
+theme_type_variation = &"AccentLabel"
+vertical_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Content"]
+layout_mode = 0
+offset_top = 56.0
+offset_right = 1600.0
+offset_bottom = 552.0
+horizontal_scroll_mode = 0
+follow_focus = true
+scroll_deadzone = 12
+
+[node name="Margin" type="MarginContainer" parent="Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="Grid" type="GridContainer" parent="Content/Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 6
+
+[node name="Details" type="VBoxContainer" parent="Content"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 568.0
+offset_right = 1440.0
+offset_bottom = 832.0
+theme_override_constants/separation = 16
+
+[node name="TitleRow" type="HBoxContainer" parent="Content/Details"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Left" type="TextureRect" parent="Content/Details/TitleRow"]
+custom_minimum_size = Vector2(192, 28)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("rule")
+expand_mode = 1
+
+[node name="Heading" type="Label" parent="Content/Details/TitleRow"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Right" type="TextureRect" parent="Content/Details/TitleRow"]
+custom_minimum_size = Vector2(192, 28)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("rule")
+expand_mode = 1
+
+[node name="Matchups" type="HBoxContainer" parent="Content/Details"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Description" type="Label" parent="Content/Details"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2

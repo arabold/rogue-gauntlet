@@ -28,7 +28,20 @@ public class ItemCatalogTest
 		return _catalogRoots.OfType<Item>();
 	}
 
-	private static bool ExcludedFromLoot(Item item) => item.ResourcePath.StartsWith("res://scenes/items/tools/", StringComparison.Ordinal)
+	private Backpack _startingPack;
+	/// <summary>The pack the hero wears from the start, as the player scene authors it.</summary>
+	private Backpack StartingPack => _startingPack ??= StartingPackOf(TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").GetState());
+
+	private static Backpack StartingPackOf(SceneState player)
+	{
+		for (int i = 0; i < player.GetNodePropertyCount(0); i++)
+			if (player.GetNodePropertyName(0, i) == "Inventory") return player.GetNodePropertyValue(0, i).As<Inventory>().Pack;
+		return null;
+	}
+
+	/// <summary>Only packs larger than the starting one drop: no hero could take any other.</summary>
+	private bool ExcludedFromLoot(Item item) => item is Backpack pack && !Backpack.IsUseful(pack, StartingPack.Capacity)
+		|| item.ResourcePath.StartsWith("res://scenes/items/tools/", StringComparison.Ordinal)
 		|| item.ResourcePath.StartsWith("res://scenes/items/keys/", StringComparison.Ordinal);
 
 	[TestCase]
@@ -43,8 +56,9 @@ public class ItemCatalogTest
 		{
 			AssertBool(definition.IsRuntimeInstance).IsFalse();
 			AssertBool(!string.IsNullOrWhiteSpace(definition.Name)).IsTrue();
-			// Identity types only ever show their run appearance, so they carry no model of their own.
-			if (definition is IIdentifiable { HasIdentity: true }) { AssertObject(definition.Scene).IsNull(); }
+			// Disguised types only ever show their run appearance, so they carry no model of their own; a crystal hides
+			// only its spell and shows its element's model.
+			if (definition is IIdentifiable { HasIdentity: true } and not SpellCrystal) { AssertObject(definition.Scene).IsNull(); }
 			else { AssertObject(definition.Scene).IsNotNull(); }
 			Item runtime = ItemFactory.Create(definition, ExcludedFromLoot(definition) ? null : policy, place, rng);
 			AssertString(runtime.DefinitionPath).IsEqual(definition.ResourcePath);
@@ -67,6 +81,9 @@ public class ItemCatalogTest
 				if (definition is not FoodItem) { AssertInt(definition.MaxStackSize).IsEqual(20); }
 			}
 			if (ExcludedFromLoot(definition) && definition is not PortableLightItem) { AssertBool(definition is EquipableItem).IsFalse(); }
+			// What only the off hand holds, a shield or a light, guards: without a guard it would shove like an empty hand.
+			if (definition is EquipableItem { ValidSlots: ValidSlots.ShieldHand } offhand)
+				AssertObject(offhand.Guard).OverrideFailureMessage($"{definition.ResourcePath} has no guard").IsNotNull();
 		}
 	}
 
@@ -109,20 +126,20 @@ public class ItemCatalogTest
 		const float minimumSize = 0.5f, maximumPickupOnlySize = 1.25f;
 		var catalog = TestFactories.Load<IdentityCatalog>("res://scenes/items/identity/identity_catalog.tres");
 		var models = Definitions().Where(item => item.Scene != null)
-			.Select(item => (item.Scene, Held: item is Weapon or Armor))
+			.Select(item => (item.Scene, Held: item is Weapon or Armor, Pack: item is Backpack))
 			.Concat(catalog.Categories.SelectMany(category => category.AppearancePool.Appearances)
-				.SelectMany(appearance => appearance.Models.Values).Select(scene => (Scene: scene, Held: false)))
+				.SelectMany(appearance => appearance.Models.Values).Select(scene => (Scene: scene, Held: false, Pack: false)))
 			.DistinctBy(model => model.Scene.ResourcePath);
-		foreach (var (scene, held) in models)
+		foreach (var (scene, held, pack) in models)
 		{
 			Node model = scene.Instantiate();
 			Aabb? bounds = LocalMeshBounds(model, Transform3D.Identity);
 			model.Free();
 			float size = bounds?.GetLongestAxisSize() ?? 0f;
-			AssertFloat(size).OverrideFailureMessage($"{scene.ResourcePath} is {size:F2} m, too small to read on the floor").IsGreaterEqual(minimumSize);
+			AssertFloat(size).OverrideFailureMessage($"{scene.ResourcePath} is {size:F2} m, too small to read on the floor").IsGreaterEqual(pack ? .9f : minimumSize);
 			if (!held)
 			{
-				AssertFloat(size).OverrideFailureMessage($"{scene.ResourcePath} is {size:F2} m, oversized next to the hero").IsLessEqual(maximumPickupOnlySize);
+				AssertFloat(size).OverrideFailureMessage($"{scene.ResourcePath} is {size:F2} m, oversized next to the hero").IsLessEqual(pack ? 1.35f : maximumPickupOnlySize);
 			}
 		}
 	}
@@ -155,7 +172,8 @@ public class ItemCatalogTest
 			if (table.Groups.Length > 0)
 			{
 				AssertInt(table.Items.Length).IsEqual(0);
-				AssertFloat(table.Groups.Sum(group => group.Weight)).IsEqual(100);
+				// Groups that drop at every depth share 100; one that fills only some depths adds its weight there.
+				AssertFloat(table.Groups.Where(group => group.Pool?.SomeDepthsOnly != true).Sum(group => group.Weight)).IsEqual(100);
 			}
 			else { AssertInt(table.Items.Length).IsGreater(0); }
 			foreach (var entry in table.Entries)
@@ -188,7 +206,7 @@ public class ItemCatalogTest
 			AssertInt(category.AppearancePool.Appearances.Select(a => a.Descriptor).Distinct().Count())
 				.IsEqual(category.AppearancePool.Appearances.Count);
 		}
-		foreach (var item in Definitions().OfType<IIdentifiable>().Where(item => item.HasIdentity))
+		foreach (var item in Definitions().OfType<IIdentifiable>().Where(item => item.HasIdentity && item is not SpellCrystal))
 		{
 			ItemAppearance appearance = service.GetAppearance(item);
 			AssertObject(appearance).IsNotNull();
@@ -233,7 +251,7 @@ public class ItemCatalogTest
 	}
 
 	[TestCase]
-	public void EquipmentNamesLeaveConditionToQualityAndNameOneBaseTier()
+	public void EquipmentNamesLeaveConditionToQualityAndAllowTierVariants()
 	{
 		var words = Paths("res://scenes/items/quality/tables", ".tres").Select(path => TestFactories.Load<EquipmentRollTable>(path))
 			.SelectMany(table => table.PoorAdjectives.Concat(table.SuperiorAdjectives)).Append("old").Append("common").Append("worn")
@@ -245,9 +263,24 @@ public class ItemCatalogTest
 			{ AssertObject(item.RollTable).OverrideFailureMessage($"{item.ResourcePath} has no roll table").IsNotNull(); }
 			AssertBool(item.Name.Split(' ').Any(words.Contains)).OverrideFailureMessage($"'{item.Name}' carries a condition word").IsFalse();
 		}
-		// A base name stands for one base tier, so "Battle Axe" never names two different strengths.
+		// Worn color variants share a name across tiers while keeping the same slot and weight, and weapon tier variants
+		// while keeping the same model and attack.
 		foreach (IGrouping<string, EquipableItem> sameName in equipment.GroupBy(item => item.Name))
 		{
+			if (sameName.All(item => item is Armor { WornScene: not null }))
+			{
+				AssertInt(sameName.Cast<Armor>().Select(item => (item.ValidSlots, item.Weight)).Distinct().Count())
+					.OverrideFailureMessage($"'{sameName.Key}' spans different armor types").IsEqual(1);
+				continue;
+			}
+			if (sameName.All(item => item is Weapon))
+			{
+				AssertInt(sameName.Cast<Weapon>().Select(item => (item.Scene?.ResourcePath, (string)item.AttackStyle, item.IsTwoHanded))
+					.Distinct().Count()).OverrideFailureMessage($"'{sameName.Key}' names different weapons").IsEqual(1);
+				AssertInt(sameName.Select(item => item.Tier).Distinct().Count())
+					.OverrideFailureMessage($"'{sameName.Key}' repeats a tier").IsEqual(sameName.Count());
+				continue;
+			}
 			AssertInt(sameName.Select(item => item.Tier).Distinct().Count())
 				.OverrideFailureMessage($"'{sameName.Key}' names several tiers").IsEqual(1);
 		}
@@ -304,9 +337,6 @@ public class ItemCatalogTest
 		var weapons = Definitions().OfType<MagicStaff>().ToArray();
 		AssertArray(weapons.Where(weapon => weapon.IsTwoHanded).Select(weapon => weapon.Tier).Distinct().Order().ToArray())
 			.ContainsExactly(1, 2, 3, 4, 5);
-		// A tier without its own model stays empty rather than renaming another tier's model.
-		AssertArray(weapons.GroupBy(weapon => weapon.Scene).Where(group => group.Count() > 1)
-			.Select(group => string.Join(", ", group.Select(weapon => weapon.ResourcePath))).ToArray()).IsEmpty();
 		foreach (var weapon in weapons)
 		{
 			AssertBool(weapon.Crystals != null && weapon.Missiles != null).OverrideFailureMessage(weapon.ResourcePath).IsTrue();

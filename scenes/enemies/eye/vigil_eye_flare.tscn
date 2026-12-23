@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bpjtlou7q4rfa" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/radial_wave.gdshader" id="wave_shader"]
+
+[sub_resource type="ShaderMaterial" id="wave_material"]
+render_priority = 0
+shader = ExtResource("wave_shader")
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(7.5, 7.5)
+
+[sub_resource type="Resource" id="wave_front"]
+script = ExtResource("wave_front_script")
+Start = 0.02
+Power = 1.2
+TravelFraction = 0.35
+
+[node name="VigilEyeFlare" type="Node3D" node_paths=PackedStringArray("Timeline")]
+script = ExtResource("root")
+AuthoredRadius = 3.0
+Timeline = NodePath("Timeline")
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+material_override = SubResource("wave_material")
+cast_shadow = 0
+mesh = SubResource("plane")
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces")]
+script = ExtResource("timeline")
+WaveFront = SubResource("wave_front")
+Surfaces = [NodePath("../Wave")]
+Duration = 0.5
+FadeIn = 0.02
+FadeOutStart = 0.29

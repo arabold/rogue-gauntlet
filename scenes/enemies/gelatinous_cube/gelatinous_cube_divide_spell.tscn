@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_blob_summoned.tscn" id="blob"]
+[ext_resource type="Script" uid="uid://j8kpty62m3y7" path="res://scenes/magic/shared/SummonProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://bkf5ssfg2nj61" path="res://scenes/magic/shared/SummonSpell.cs" id="spell"]
+
+[sub_resource type="Resource" id="summon_profile"]
+resource_name = "Divide"
+script = ExtResource("profile")
+Monster = ExtResource("blob")
+BatchSize = 2
+MaximumAlive = 4
+MinimumDistance = 1.6
+MaximumDistance = 3.2
+
+[node name="CubeDivide" type="Node"]
+script = ExtResource("spell")
+Profile = SubResource("summon_profile")

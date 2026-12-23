@@ -21,15 +21,21 @@ uniform float fade_far = 34.0;
 uniform float occlusion_bias = 0.0005;
 // Per-helper state; actor ground clipping never changes another actor's shared shader/material.
 instance uniform float xray_ground_height = -1e30;
+// 1 while the hero senses this actor beyond what they explored (Mind Vision): it shows wherever it stands, with nothing
+// in front of it to see through, so the occlusion test is skipped. Its masks are hidden meanwhile.
+instance uniform float xray_sensed = 0.0;
 
 void fragment() {
 	if ((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y < xray_ground_height) discard;
-	// Godot uses a reversed-Z depth buffer, so nearer geometry has a LARGER value. Only a surface nearer than this
-	// fragment can hide it, and that surface decides whether the hero should see through.
-	float scene_depth = texture(depth_texture, SCREEN_UV).x;
-	if (scene_depth <= FRAGCOORD.z + occlusion_bias) discard;
-	vec3 occluder = fog_surface_position(SCREEN_UV, scene_depth, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
-	float hidden = xray_occluder_hides(occluder, CAMERA_POSITION_WORLD);
+	float hidden = 1.0;
+	if (xray_sensed < 0.5) {
+		// Godot uses a reversed-Z depth buffer, so nearer geometry has a LARGER value. Only a surface nearer than this
+		// fragment can hide it, and that surface decides whether the hero should see through.
+		float scene_depth = texture(depth_texture, SCREEN_UV).x;
+		if (scene_depth <= FRAGCOORD.z + occlusion_bias) discard;
+		vec3 occluder = fog_surface_position(SCREEN_UV, scene_depth, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+		hidden = xray_occluder_hides(occluder, CAMERA_POSITION_WORLD);
+	}
 	float fade = 1.0 - smoothstep(fade_near, fade_far, length(VERTEX));
 	if (hidden * fade <= 0.0) {
 		discard;

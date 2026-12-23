@@ -8,7 +8,7 @@
 script = ExtResource("2_range")
 Stat = 7
 Op = 1
-MinValue = 0.25
+MinValue = 0.35
 MaxValue = 0.4
 metadata/_custom_type_script = ExtResource("2_range")
 
@@ -16,20 +16,20 @@ metadata/_custom_type_script = ExtResource("2_range")
 script = ExtResource("2_range")
 Stat = 8
 Op = 1
-MinValue = 0.25
+MinValue = 0.35
 MaxValue = 0.4
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("placement_profile")
-FromTier = 4
-FromFloor = 3
+FromTier = 3
+FromFloor = 4
 
 [resource]
 script = ExtResource("1_affix")
 NameFragment = "Merciless"
 Group = "ferocity"
 Placement = SubResource("placement")
-Weight = 5.0
+Weight = 2.0
 Modifiers = [SubResource("Range_0"), SubResource("Range_1")]
 metadata/_custom_type_script = ExtResource("1_affix")

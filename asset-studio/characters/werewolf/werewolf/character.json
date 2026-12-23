@@ -1,0 +1,38 @@
+{
+  "builder": "blender_source",
+  "source": "werewolf_rigged.blend",
+  "rig": "large",
+  "scale": 0.9,
+  "triangle_budget": 12000,
+  "roles": {
+    "Idle": "Idle_A",
+    "Walk": "Running_A",
+    "Punch": "Melee_Unarmed_Punch",
+    "Smash": "Melee_Unarmed_Smash",
+    "PounceWindup": "PounceWindup",
+    "Pounce": "Pounce"
+  },
+  "clips": [
+    "Idle_A",
+    "Running_A",
+    "Melee_Unarmed_Punch",
+    "Melee_Unarmed_Smash",
+    "PounceWindup",
+    "Pounce",
+    "Hit_A",
+    "Death_A",
+    "Death_A_Pose"
+  ],
+  "loops": ["Idle_A", "Running_A"],
+  "blender": {
+    "collection": "COL_Werewolf",
+    "rig_object": "ARM_Werewolf",
+    "rig_node": "WerewolfRig",
+    "body_object": "SM_Werewolf_Head",
+    "body_node": "WerewolfBody",
+    "attachments": {}
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/werewolf/werewolf.glb"
+  }
+}

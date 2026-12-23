@@ -23,28 +23,47 @@ public static class AreaSpellTargets
 
 	private static readonly Comparison<Node3D> ByNodePath = (a, b) => string.CompareOrdinal(a.GetPath().ToString(), b.GetPath().ToString());
 
+	/// <summary>Whether a ground-borne contact skips <paramref name="target"/> because it flies (<see cref="NavigationLayer.Air"/>).</summary>
+	public static bool IsGroundExcluded(Node3D target, bool groundBorne) => groundBorne && target is EnemyBase { IsFlying: true };
+
 	/// <summary>
 	/// Living actors on the other side from <paramref name="caster"/> (<see cref="CombatAllegiance"/>) whose body edge lies
 	/// within <paramref name="radius"/> of <paramref name="origin"/>, in node-path order, skipping <paramref name="exclude"/>;
 	/// null for a caster on neither side.
 	/// </summary>
-	public static Node3D[] Capture(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, HashSet<Node3D> exclude = null)
+	public static Node3D[] Capture(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, HashSet<Node3D> exclude = null,
+		bool groundBorne = false)
 	{
 		if (!CombatAllegiance.IsPlayerAllied(caster) && !CombatAllegiance.IsMonsterHostile(caster)) return null;
 		var results = new List<Node3D>();
-		CaptureInto(owner, caster, origin, radius, world, results, exclude);
+		CaptureInto(owner, caster, origin, radius, world, results, exclude, groundBorne);
 		return [.. results];
 	}
 
 	/// <summary><see cref="Capture"/> into a list the caller reuses, for a field that captures every tick.</summary>
 	public static void CaptureInto(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, List<Node3D> results,
-		HashSet<Node3D> exclude = null)
+		HashSet<Node3D> exclude = null, bool groundBorne = false)
 	{
 		CombatAllegiance.CollectHostileCandidates(owner?.GetTree(), caster, results);
+		FilterCaptured(origin, radius, world, results, exclude, groundBorne);
+	}
+
+	/// <summary>Side-captured overload of <see cref="CaptureInto"/> for world-owned fields that may outlive their caster.</summary>
+	public static void CaptureInto(Node owner, bool playerAllied, Vector3 origin, float radius, World3D world, List<Node3D> results,
+		Node excluded = null, bool groundBorne = false)
+	{
+		CombatAllegiance.CollectHostileCandidates(owner?.GetTree(), playerAllied, results, excluded);
+		FilterCaptured(origin, radius, world, results, null, groundBorne);
+	}
+
+	private static void FilterCaptured(Vector3 origin, float radius, World3D world, List<Node3D> results,
+		HashSet<Node3D> exclude, bool groundBorne)
+	{
 		for (int i = results.Count - 1; i >= 0; i--)
 		{
 			var target = results[i];
-			if (exclude?.Contains(target) == true || target is not ICombatDamageable || !AttackController.IsLivingTarget(target)
+			if (exclude?.Contains(target) == true || IsGroundExcluded(target, groundBorne)
+				|| target is not ICombatDamageable || !AttackController.IsLivingTarget(target)
 				|| target.GetWorld3D() != world || !Reaches(target, origin, radius))
 				results.RemoveAt(i);
 		}
@@ -96,13 +115,21 @@ public static class AreaSpellTargets
 		GodotObject.IsInstanceValid(target) && target.IsInsideTree() && target.GetWorld3D() == world
 		&& WorldSight.IsClear(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up);
 
+	/// <summary>Only a damaging hit leaves a burst. Use its identity for variation without advancing combat randomness.</summary>
+	public static void ResolveContact(Node3D target, in DamageContext contact, WorldEffectDefinition hitBurst)
+	{
+		var result = ((ICombatDamageable)target).ResolveDamage(in contact);
+		if (hitBurst == null || result.Amount <= 0 || !GodotObject.IsInstanceValid(target)) return;
+		WorldEffectHost.Of(target)?.PlayBurst(hitBurst, (uint)(contact.ExecutionId.Sequence ^ target.GetInstanceId()));
+	}
+
 	/// <summary>
 	/// Resolve each visible captured target once, rolling <paramref name="hit"/> per target as a projectile's splash
 	/// does, and stopping immediately when the caller invalidates the cast. <paramref name="facing"/> is the cast's flat
 	/// facing, the push direction for a target right at the origin.
 	/// </summary>
 	public static void Resolve(IReadOnlyList<Node3D> targets, World3D world, Vector3 origin, Vector3 facing,
-		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null)
+		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null, WorldEffectDefinition hitBurst = null)
 	{
 		for (int i = 0; i < targets.Count; i++)
 		{
@@ -113,7 +140,7 @@ public static class AreaSpellTargets
 			if (direction.LengthSquared() < .0001f) direction = facing;
 			var (amount, critical) = hit.Roll(contact.Random);
 			var directed = contact with { IncomingDirection = direction.Normalized(), Amount = amount, Critical = critical };
-			((ICombatDamageable)target).ResolveDamage(in directed);
+			ResolveContact(target, in directed, hitBurst);
 			if (!isActive()) break;
 			afterContact?.Invoke(target);
 		}

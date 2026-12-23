@@ -143,7 +143,7 @@ dotnet test "Rogue Gauntlet.csproj" --settings .runsettings
 
 ## Controls
 
-The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus the gamepad uses `A` to accept, `B` to go back, `LB` / `RB` to switch tabs, `X` for the alternate action and `Y` to drop.
+The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus, `Space` or `A` accepts, `Esc` or `B` goes back, `Q` / `E` or `LB` / `RB` switch tabs, `F` or `X` takes the alternate action (a controller's quick-slot picker for a consumable, since the D-pad navigates), and `X` or `Y` drops; number keys assign the quick slots.
 
 | Action | Keyboard | Mouse | Gamepad |
 | :--- | :--- | :--- | :--- |
@@ -155,7 +155,7 @@ The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus th
 | **Dodge** | `Space` | `Space` (aims toward cursor when standing still) | `B` |
 | **Interact** (Doors, Chests, Fountains) | `E` (hold to interact) | `Left Click` on target (walks over & auto-channels) | `RB` (hold to interact) |
 | **Item Quick Slots 1–4** | `1`, `2`, `3`, `4` | `Left Click` HUD slot | D-pad Up, Right, Down, Left |
-| **Run Menu: Gear** (equipment and pack) | `I` | — | `Menu` (Start) |
+| **Run Menu: Inventory** (equipment and pack) | `I` | — | `Menu` (Start) |
 | **Run Menu: System** (pause and settings) | `Esc` | — | `View` (Back) |
 | **Floor Map** | Hold `Tab` | — | Hold `LB` |
 | **Rotate Camera** | `,` / `.` | `Alt` + `Left` / `Middle Drag` | Right Stick left / right |

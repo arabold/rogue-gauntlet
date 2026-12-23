@@ -22,7 +22,7 @@ public partial class ApplySpellEffect : SpellEffect
 	}
 
 	public override bool IsUseful(in SpellCastContext context) =>
-		CanCast(in context) && Effect.AnyUseful(Effects, (IBuffTarget)Recipient(in context));
+		CanCast(in context) && Effect.AnyUseful(Effects, (IBuffTarget)Recipient(in context), context.Power.Level);
 
 	public override bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{

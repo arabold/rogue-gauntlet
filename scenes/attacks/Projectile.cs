@@ -46,13 +46,16 @@ public partial class Projectile : Node3D, IPooledNode
 	[Export] public Node3D LandingMarker { get; set; }
 
 	private HitBoxComponent _hitBoxComponent;
-	private float _distanceTravelled;
+	/// <summary>Distance flown this launch, for visuals that unfurl behind the shot.</summary>
+	protected float DistanceTravelled { get; private set; }
 	private AttackIdentity _executionId;
 	private AttackIdentity _parentExecution;
 	private CombatFeedbackSettings? _feedback;
 	private ContactPayload _payload;
 	private AttackDefenseTraits _defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable;
 	private AttackDefenseTraits _areaDefenseTraits;
+	/// <summary>Optional callback invoked once when the projectile bursts or expires at its impact point.</summary>
+	public System.Action<Vector3> OnBurst { get; set; }
 	/// <summary>The releasing attack's impact, set by its executor before flight; unset projectiles use the default.</summary>
 	public AttackImpact Impact { get; set; } = AttackImpact.Default;
 	/// <summary>The releasing attack's <see cref="AttackDefinition.ManaOnHit"/>, set by its executor; 0 on every new flight.</summary>
@@ -76,6 +79,7 @@ public partial class Projectile : Node3D, IPooledNode
 	private ProjectileFlight _flight = ProjectileFlight.Straight;
 	private Node3D _homingTarget;
 	private float _flightTime;
+	private float _launchDelay;
 	private bool _lobbing;
 	private Vector3 _lobOrigin;
 	private Vector3 _landing;
@@ -83,6 +87,9 @@ public partial class Projectile : Node3D, IPooledNode
 
 	/// <summary>Whether this flight still steers toward its captured target.</summary>
 	public bool IsHoming => _homingTarget != null;
+
+	/// <summary>Configures a freshly instantiated spell projectile's flight visuals and returns its impact scale.</summary>
+	public virtual float ConfigureSpellVisual(int level) => 1f;
 
 	/// <summary>Restricts this flight to one damage owner; null produces a cosmetic-only projectile.</summary>
 	public void RestrictToTarget(Node target, float effectScale = 1f)
@@ -171,6 +178,7 @@ public partial class Projectile : Node3D, IPooledNode
 		_assignedTarget = null;
 		_restrictedTarget = false;
 		EffectRoot = null;
+		OnBurst = null;
 		Element = DamageElement.None;
 		_payload = default;
 		_parentExecution = default;
@@ -178,7 +186,7 @@ public partial class Projectile : Node3D, IPooledNode
 		SetHitBoxMonitoring(false, deferred: true);
 	}
 
-	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, ContactPayload payload = default)
+	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, ContactPayload payload = default, float launchDelay = 0)
 	{
 		_parentExecution = parentExecution;
 		_feedback = feedback;
@@ -193,7 +201,7 @@ public partial class Projectile : Node3D, IPooledNode
 		Hit = hit;
 		_attacker = attacker;
 		_attackerFaction = HurtBoxComponent.GetDamageSource(attacker);
-		_distanceTravelled = 0.0f;
+		DistanceTravelled = 0.0f;
 		_hasResolvedHit = false;
 		_pierced.Clear();
 		ResetFlight();
@@ -217,11 +225,14 @@ public partial class Projectile : Node3D, IPooledNode
 		}
 		ResetPhysicsInterpolation();
 
+		// Queued shots belong to the cast immediately so cancellation removes the whole volley.
+		_launchDelay = launchDelay;
+		if (_launchDelay > 0) Hide();
 		if (_hitBoxComponent != null)
 		{
 			_damageCollisionMask = GetDamageCollisionMask();
 			_hitBoxComponent.CollisionMask = _damageCollisionMask;
-			SetHitBoxMonitoring(true);
+			SetHitBoxMonitoring(_launchDelay <= 0);
 		}
 	}
 
@@ -298,6 +309,17 @@ public partial class Projectile : Node3D, IPooledNode
 	{
 		if (_hasResolvedHit) return;
 
+		if (_launchDelay > 0)
+		{
+			_launchDelay -= (float)delta;
+			if (_launchDelay <= 0)
+			{
+				Show();
+				SetHitBoxMonitoring(true);
+			}
+			return;
+		}
+
 		_flightTime += (float)delta;
 		if (_lobbing)
 		{
@@ -323,13 +345,14 @@ public partial class Projectile : Node3D, IPooledNode
 			return;
 		}
 
-		_distanceTravelled += movement.Length();
+		DistanceTravelled += movement.Length();
 
-		if (_distanceTravelled >= Range)
+		if (DistanceTravelled >= Range)
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.expired", ("execution", _executionId.Sequence));
 			GameDebug.Combat("Projectile reached max range");
 			if (ImpactRadius > 0) ApplyImpactRadiusDamage();
+			NotifyBurst();
 			SpawnExpireEffect();
 			CallDeferred(MethodName.ReturnToPoolOrFree);
 		}
@@ -376,6 +399,8 @@ public partial class Projectile : Node3D, IPooledNode
 
 	private void ResetFlight()
 	{
+		if (_launchDelay > 0) Show();
+		_launchDelay = 0;
 		_lobbing = false;
 		HideLandingMarker();
 		_flight = ProjectileFlight.Straight;
@@ -395,7 +420,7 @@ public partial class Projectile : Node3D, IPooledNode
 			if (_restrictedTarget && (!GodotObject.IsInstanceValid(_assignedTarget) || damageOwner != _assignedTarget)) return;
 			if (!AttackController.IsLivingTarget(damageOwner)) return;
 			if (_pierced.Contains(damageOwner)) return;
-			var (damage, critical) = Hit.Roll(_random);
+			var (damage, critical) = Hit.Roll(_random, out var bonuses);
 			if (critical) GameDebug.Combat("Critical hit!");
 
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.contact", ("execution", _executionId.Sequence), ("target", CombatTrace.Identity(damageOwner)), ("critical", critical), ("raw_damage", damage));
@@ -412,6 +437,7 @@ public partial class Projectile : Node3D, IPooledNode
 				DefenseTraits = _defenseTraits,
 				DeliveryKind = DamageDeliveryKind.Projectile,
 				Element = Element,
+				Bonuses = bonuses,
 				Impact = Impact,
 					Critical = critical,
 					Feedback = _feedback
@@ -437,7 +463,7 @@ public partial class Projectile : Node3D, IPooledNode
 			{
 				_pierced.Add(damageOwner);
 				if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.pierced", ("execution", _executionId.Sequence), ("target", CombatTrace.Identity(damageOwner)));
-				SpawnEffect(ImpactEffectScene);
+				SpawnEffect(ImpactEffectScene, damageOwner);
 				return;
 			}
 
@@ -446,7 +472,8 @@ public partial class Projectile : Node3D, IPooledNode
 			SetHitBoxMonitoring(false, deferred: true);
 
 			ApplyImpactRadiusDamage(damageOwner);
-			SpawnEffect(ImpactEffectScene);
+			NotifyBurst();
+			SpawnEffect(ImpactEffectScene, damageOwner);
 			CallDeferred(MethodName.ReturnToPoolOrFree);
 		}
 	}
@@ -517,6 +544,7 @@ public partial class Projectile : Node3D, IPooledNode
 		SetHitBoxMonitoring(false, deferred: true);
 
 		ApplyImpactRadiusDamage();
+		NotifyBurst();
 		SpawnSurfaceAlignedEffect(ImpactEffectScene, hitNormal);
 		int returnVersion = _returnVersion;
 		// The tree's timer outlives a projectile freed with its scene (a level change), so it checks the projectile is still there.
@@ -578,7 +606,7 @@ public partial class Projectile : Node3D, IPooledNode
 				}
 
 				float damageScale = landing ? 1 : SplashDamageScale;
-				var (amount, critical) = Hit.Roll(_random);
+				var (amount, critical) = Hit.Roll(_random, out var bonuses);
 				float damage = amount * damageScale;
 				if (critical) GameDebug.Combat("Critical impact radius hit!");
 
@@ -603,6 +631,7 @@ public partial class Projectile : Node3D, IPooledNode
 					DefenseTraits = landing ? _defenseTraits : _areaDefenseTraits,
 					DeliveryKind = landing ? DamageDeliveryKind.Projectile : DamageDeliveryKind.AreaImpact,
 					Element = Element,
+					Bonuses = bonuses,
 					// A splash carries no effect: only the struck target is staggered or shoved.
 					Impact = landing ? Impact : Impact with { PoiseDamage = 0 },
 						Critical = critical,
@@ -672,7 +701,7 @@ public partial class Projectile : Node3D, IPooledNode
 		return false;
 	}
 
-	private void SpawnEffect(PackedScene effectScene)
+	private void SpawnEffect(PackedScene effectScene, Node struck = null)
 	{
 		if (effectScene == null) return;
 
@@ -683,6 +712,7 @@ public partial class Projectile : Node3D, IPooledNode
 		{
 			effect.LookAt(GlobalPosition + Direction, GetLookAtUpVector(Direction));
 		}
+		OnImpactSpawned(effect, struck, onSurface: false);
 		effect.ResetPhysicsInterpolation();
 	}
 
@@ -718,8 +748,12 @@ public partial class Projectile : Node3D, IPooledNode
 
 		Node3D effect = SpawnImpactVisual(effectScene);
 		effect.GlobalTransform = new Transform3D(new Basis(right, forward, normal).Scaled(Vector3.One * _effectScale), GlobalPosition + normal * 0.03f);
+		OnImpactSpawned(effect, struck: null, onSurface: true);
 		effect.ResetPhysicsInterpolation();
 	}
+
+	/// <summary>Hands a placed impact or expiry effect the flight it ends and the actor it struck, if any; <paramref name="onSurface"/> when it struck a wall or prop.</summary>
+	protected virtual void OnImpactSpawned(Node3D effect, Node struck, bool onSurface) { }
 
 	private Node3D SpawnImpactVisual(PackedScene scene)
 	{
@@ -747,7 +781,7 @@ public partial class Projectile : Node3D, IPooledNode
 
 	private void ResetRuntimeState()
 	{
-		_distanceTravelled = 0.0f;
+		DistanceTravelled = 0.0f;
 		_hasResolvedHit = false;
 		ResetFlight();
 		_restrictedTarget = false;
@@ -764,6 +798,7 @@ public partial class Projectile : Node3D, IPooledNode
 		PierceCount = 0;
 		_pierced.Clear();
 		_feedback = null;
+		OnBurst = null;
 		SetPhysicsProcess(false);
 		if (_hitBoxComponent != null)
 		{
@@ -771,6 +806,13 @@ public partial class Projectile : Node3D, IPooledNode
 			_damageCollisionMask = GetDamageCollisionMask();
 			_hitBoxComponent.CollisionMask = _damageCollisionMask;
 		}
+	}
+
+	private void NotifyBurst()
+	{
+		var callback = OnBurst;
+		OnBurst = null;
+		callback?.Invoke(GlobalPosition);
 	}
 
 	private Node GetValidAttacker()

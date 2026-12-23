@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d3iyf5l2o0w4m"]
 
-[ext_resource type="PackedScene" uid="uid://52vrg3jcjyj2" path="res://scenes/enemies/gelatinous_cube/goo_patch.tscn" id="1_patch"]
+[ext_resource type="Script" path="res://scenes/magic/shared/LingeringAreaField.cs" id="field"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_pool.tscn" id="pool"]
 [ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
 
@@ -9,10 +10,13 @@ script = ExtResource("fx_2")
 Points = -2.0
 Look = ExtResource("fx_1")
 
-[node name="PoisonPool" instance=ExtResource("1_patch")]
-Effects = [SubResource("effect_3")]
-Radius = 1.0
-Lifetime = 5.0
+[node name="PoisonPool" type="Node3D" node_paths=PackedStringArray("HoldVisual")]
+script = ExtResource("field")
+HeldEffects = [SubResource("effect_3")]
+HoldRadius = 1.0
+HoldLifetime = 5.0
+ShrinkTime = 0.0
+HoldVisual = NodePath("AcidPool")
 
-[node name="Puddle" parent="." index="0"]
-transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.9, 0, 0, 0)
+[node name="AcidPool" parent="." instance=ExtResource("pool")]
+scale = Vector3(0.4, 1, 0.4)

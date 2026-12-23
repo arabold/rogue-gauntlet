@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/world/teleport_departure/teleport_departure.tscn" id="base"]
+[ext_resource type="Resource" path="res://scenes/effects/world/mist_step/mist_profile.tres" id="surface"]
+[ext_resource type="Shader" uid="uid://djxq3thxgr4yr" path="res://scenes/effects/world/shaders/teleport.gdshader" id="teleport"]
+
+[sub_resource type="ShaderMaterial" id="Veil"]
+render_priority = 0
+shader = ExtResource("teleport")
+shader_parameter/haze_color = Color(0.2, 0.015, 0.06, 1)
+shader_parameter/glow_color = Color(0.62, 0.04, 0.12, 1)
+shader_parameter/core_color = Color(0.95, 0.26, 0.3, 1)
+shader_parameter/arriving = false
+shader_parameter/brightness = 0.22
+
+[node name="MistDeparture" instance=ExtResource("base")]
+Surface = ExtResource("surface")
+
+[node name="Veil" parent="." index="0"]
+material_override = SubResource("Veil")
+
+[node name="Light" parent="." index="1"]
+light_color = Color(0.62, 0.06, 0.14, 1)
+light_energy = 0.7

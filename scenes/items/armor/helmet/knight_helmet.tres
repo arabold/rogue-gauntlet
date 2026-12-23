@@ -17,4 +17,6 @@ RollTable = ExtResource("roll_table")
 Name = "Knight Helmet"
 Scene = ExtResource("scene")
 Value = 125
+RequiredStrength = 9
+RequiredDexterity = 7
 metadata/_custom_type_script = ExtResource("script")

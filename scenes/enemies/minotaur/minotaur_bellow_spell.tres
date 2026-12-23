@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/cast/crimson_cast_flare.tscn" id="cast_flare"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/bellowing.tres" id="look"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_stat"]
+[ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_apply"]
+[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+AttackStyle = &"minotaur.bellow"
+HitWindowStart = 0.25
+IsRanged = true
+
+[sub_resource type="Resource" id="mod_min"]
+script = ExtResource("modifier")
+Stat = 7
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="mod_max"]
+script = ExtResource("modifier")
+Stat = 8
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="mod_speed"]
+script = ExtResource("modifier")
+Stat = 5
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="rage_buff"]
+script = ExtResource("fx_stat")
+Modifiers = [SubResource("mod_min"), SubResource("mod_max")]
+Seconds = 15.0
+Name = "Rage"
+Look = ExtResource("look")
+
+[sub_resource type="Resource" id="haste_buff"]
+script = ExtResource("fx_stat")
+Modifiers = [SubResource("mod_speed")]
+Seconds = 15.0
+Name = "Haste"
+
+[sub_resource type="Resource" id="effect"]
+resource_name = "Bellow"
+script = ExtResource("fx_apply")
+Effects = [SubResource("rage_buff"), SubResource("haste_buff")]
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Bellow"
+SpellScene = ExtResource("scene")
+CastFlare = ExtResource("cast_flare")
+Effect = SubResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

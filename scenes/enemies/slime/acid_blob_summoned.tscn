@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_blob.tscn" id="blob"]
+[ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_summoned_definition.tres" id="definition"]
+[ext_resource type="Script" uid="uid://c05kyydj5hr75" path="res://scenes/enemies/spawn/BlobSpawnComponent.cs" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="Gel"]
+albedo_color = Color(0.52, 0.79, 0.16, 1)
+roughness = 0.19
+emission_enabled = true
+emission = Color(0.12, 0.22, 0.012, 1)
+emission_energy_multiplier = 0.48
+
+[sub_resource type="SphereMesh" id="Bridge"]
+material = SubResource("Gel")
+radius = 1.0
+height = 2.0
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="Drop"]
+material = SubResource("Gel")
+radius = 0.085
+height = 0.19
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Curve" id="Shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="SummonedAcidBlob" instance=ExtResource("blob")]
+Definition = ExtResource("definition")
+
+[node name="DeathComponent" parent="."]
+RewardsEnabled = false
+Delay = 1.5
+FadeDuration = 0.5
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Model", "Strand", "Droplets")]
+script = ExtResource("spawn")
+Model = NodePath("../Pivot/Model")
+Strand = NodePath("Strand")
+Droplets = NodePath("Droplets")
+
+[node name="Strand" type="MeshInstance3D" parent="Entrance"]
+mesh = SubResource("Bridge")
+visible = false
+cast_shadow = 0
+layers = 8
+
+[node name="Droplets" type="CPUParticles3D" parent="Entrance"]
+mesh = SubResource("Drop")
+cast_shadow = 0
+position = Vector3(0, 0.18, 0)
+emitting = false
+amount = 23
+lifetime = 0.52
+one_shot = true
+explosiveness = 0.95
+emission_shape = 1
+emission_sphere_radius = 0.36
+direction = Vector3(0, 1, 0)
+spread = 72.0
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.7
+scale_amount_min = 0.42
+scale_amount_max = 1.35
+scale_amount_curve = SubResource("Shrink")

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cusvq0yjltccr"]
 
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
-[ext_resource type="PackedScene" uid="uid://dxaps5onq8ebu" path="res://assets/custom-props/sewer/goo_barrel.glb" id="barrel"]
+[ext_resource type="PackedScene" path="res://scenes/props/furnishings/goo_barrel.tscn" id="barrel"]
 [ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
 [ext_resource type="Script" uid="uid://dmofbqvrppj87" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
 [ext_resource type="PackedScene" uid="uid://bfol3ridi0ig8" path="res://scenes/components/health_component.tscn" id="health"]

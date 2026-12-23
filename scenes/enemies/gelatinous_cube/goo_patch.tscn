@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://52vrg3jcjyj2"]
 
-[ext_resource type="Script" uid="uid://rjlonilhj6on" path="res://scenes/components/GooPatch.cs" id="1_patch"]
+[ext_resource type="Script" uid="uid://bt8yphf2k8401" path="res://scenes/magic/shared/LingeringAreaField.cs" id="1_patch"]
 [ext_resource type="PackedScene" uid="uid://c4dufat3edvc" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="3_puddle"]
 [ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
@@ -9,13 +9,13 @@
 script = ExtResource("fx_2")
 Look = ExtResource("fx_1")
 
-[node name="GooPatch" type="Node3D" node_paths=PackedStringArray("Visual")]
+[node name="GooPatch" type="Node3D" node_paths=PackedStringArray("HoldVisual")]
 script = ExtResource("1_patch")
-Effects = [SubResource("effect_3")]
-Radius = 1.1
-Lifetime = 6.0
+HeldEffects = [SubResource("effect_3")]
+HoldRadius = 1.1
+HoldLifetime = 6.0
 ShrinkTime = 0.8
-Visual = NodePath("Puddle")
+HoldVisual = NodePath("Puddle")
 
 [node name="Puddle" parent="." instance=ExtResource("3_puddle")]
 transform = Transform3D(1.8, 0, 0, 0, 1, 0, 0, 0, 2.2, 0, 0, 0)

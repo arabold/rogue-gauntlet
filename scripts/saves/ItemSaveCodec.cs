@@ -16,17 +16,28 @@ public static class ItemSaveCodec
 			ItemPath = item.DefinitionPath, InstanceId = item.InstanceId, Quantity = quantity,
 			Food = item is FoodItem food ? new FoodItemSaveData { IsPoisoned = food.IsPoisoned } : null,
 		};
+		if (item is IQualityItem qualityItem)
+			data.Quality = (int)qualityItem.Quality;
 		if (item is EquipableItem equipment)
 		{
-			data.Quality = (int)equipment.Quality;
 			data.MagnitudeScale = equipment.MagnitudeScale;
 			data.QualityAdjective = equipment.QualityAdjective;
 			data.AttributesKnown = equipment.AttributesKnown;
-			data.CursePenalty = CaptureModifiers(equipment.CursePenalty);
-			data.CurseStatusKnown = equipment.CurseStatusKnown;
+			data.MagicSensed = equipment.MagicSensed;
+			data.Familiarity = equipment.Familiarity;
+			data.RareName = equipment.RareName;
 			data.Affixes = CaptureAffixes(equipment.Affixes);
 		}
-		if (item is MagicStaff staff) data.CrystalPath = staff.Crystal?.ResourcePath ?? "";
+		if (item is ICursable cursable)
+		{
+			data.CursePenalty = CaptureModifiers(cursable.CursePenalty);
+			data.CurseStatusKnown = cursable.CurseStatusKnown;
+		}
+		if (item is MagicStaff staff)
+		{
+			data.CrystalPath = staff.Crystal?.ResourcePath ?? "";
+			data.CrystalQuality = (int)staff.CrystalQuality;
+		}
 		return data;
 	}
 
@@ -45,11 +56,25 @@ public static class ItemSaveCodec
 			equipment.MagnitudeScale = data.MagnitudeScale;
 			equipment.QualityAdjective = data.QualityAdjective ?? "";
 			equipment.AttributesKnown = data.AttributesKnown;
-			equipment.CursePenalty = BuildModifiers(data.CursePenalty);
-			equipment.CurseStatusKnown = data.CurseStatusKnown;
+			equipment.MagicSensed = data.MagicSensed;
+			if (!float.IsFinite(data.Familiarity) || data.Familiarity < 0f || data.Familiarity > 1f)
+			{ throw new InvalidOperationException("Invalid saved equipment familiarity."); }
+			equipment.Familiarity = data.Familiarity;
+			equipment.RareName = data.RareName ?? "";
 			equipment.Affixes = BuildAffixes(data.Affixes);
 		}
-		if (item is MagicStaff staff) staff.Crystal = RestoreCrystal(data.CrystalPath, staff);
+		if (item is ICursable cursable)
+		{
+			cursable.CursePenalty = BuildModifiers(data.CursePenalty);
+			cursable.CurseStatusKnown = data.CurseStatusKnown;
+		}
+		if (item is SpellCrystal crystalEntry)
+			crystalEntry.Quality = ParseCrystalQuality(data.Quality, "Invalid saved crystal quality.");
+		if (item is MagicStaff staff)
+		{
+			staff.Crystal = RestoreCrystal(data.CrystalPath, staff);
+			staff.CrystalQuality = ParseCrystalQuality(data.CrystalQuality, "Invalid saved socketed crystal quality.");
+		}
 		if (item is FoodItem food)
 		{
 			if (data.Food == null) { throw new InvalidOperationException("Missing saved food state."); }
@@ -59,6 +84,12 @@ public static class ItemSaveCodec
 		if (data.Quantity > cap) { throw new InvalidOperationException("Invalid saved stack quantity."); }
 		return item;
 	}
+
+	/// <summary>Validates a persisted crystal rarity against <see cref="SpellCrystal.IsAllowedQuality"/>.</summary>
+	private static ItemQuality ParseCrystalQuality(int raw, string message) =>
+		Enum.IsDefined(typeof(ItemQuality), raw) && SpellCrystal.IsAllowedQuality((ItemQuality)raw)
+			? (ItemQuality)raw
+			: throw new InvalidOperationException(message);
 
 	/// <summary>The saved crystal, which must exist and hold a spell the weapon can cast.</summary>
 	private static SpellCrystal RestoreCrystal(string path, MagicStaff staff)

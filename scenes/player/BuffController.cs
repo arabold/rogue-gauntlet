@@ -115,8 +115,9 @@ public partial class BuffController : Node
 	/// </summary>
 	public BuffApplication ApplyBuff(LastingEffect effect, in EffectContext context = default)
 	{
-		if (effect?.IsValid != true || Target == null || !effect.CanApplyTo(Target)
-			|| context.Level < 0) return BuffApplication.Rejected;
+		if (effect?.IsValid != true || Target == null || !effect.ActsAt(context.Level) || !effect.CanApplyTo(Target)
+			|| context.Level < 0 || (effect.AmountByLevel is { Length: > 0 } && effect.AmountFor(in context) <= 0f))
+			return BuffApplication.Rejected;
 		var look = effect.Look;
 		if (look != null && TimedActivationOf(look) is { } existing)
 		{
@@ -134,6 +135,16 @@ public partial class BuffController : Node
 		if (ShouldNarratePlayer()) SignalBus.EmitPlayerBuffApplied(effect, hadLook);
 		EmitSignalBuffsChanged();
 		return BuffApplication.Applied;
+	}
+
+	/// <summary>Seconds until the last activation showing <paramref name="look"/> ends: infinity while one is held, 0 for none.</summary>
+	public double SecondsLeft(StatusCondition look)
+	{
+		double left = 0;
+		foreach (var active in ActiveBuffs)
+			if (active.Effect.Look == look && !active.IsExpired)
+				left = Math.Max(left, active.IsPermanent ? double.PositiveInfinity : active.RemainingDuration);
+		return left;
 	}
 
 	/// <summary>The live activation unsourced applications of <paramref name="look"/> refresh, if any.</summary>

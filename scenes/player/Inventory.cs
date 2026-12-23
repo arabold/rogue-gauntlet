@@ -46,10 +46,29 @@ public partial class Inventory : Resource
 	public Weapon EquippedWeapon => EquippedItems[EquipmentSlot.WeaponHand]?.Item as Weapon;
 	public Weapon EquippedOffhandWeapon => EquippedItems[EquipmentSlot.ShieldHand]?.Item as Weapon;
 
+	/// <summary>Every worn piece of gear once, a two-handed weapon in both hands too.</summary>
+	public System.Collections.Generic.IEnumerable<EquipableItem> WornGear =>
+		EquippedItems.Values.Select(slot => slot?.Item).OfType<EquipableItem>().Distinct();
+
 	/// <summary>
-	/// The maximum number of items that can be stored in the inventory.
+	/// The pack the owner wears: its size is the inventory's <see cref="Capacity"/>. Picking up a larger
+	/// <see cref="Backpack"/> replaces it, even when every slot is taken; the pack itself takes none.
 	/// </summary>
-	[Export] public int Capacity = 20;
+	[Export]
+	public Backpack Pack
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			NotifyChanged();
+		}
+	}
+	/// <summary>How many stacks an inventory without a <see cref="Pack"/> holds, such as a scratch inventory.</summary>
+	[Export] public int BaseCapacity { get; set; } = 20;
+	/// <summary>How many stacks the inventory holds: the worn pack's size, else <see cref="BaseCapacity"/>.</summary>
+	public int Capacity => Pack?.Capacity ?? BaseCapacity;
 	/// <summary>
 	/// The list of items in the inventory.
 	/// </summary>
@@ -108,15 +127,16 @@ public partial class Inventory : Resource
 				InventoryItemSlot focus = EquippedItems[hand is { } chosen && hands.Contains(chosen) ? chosen : hands[0]];
 				var staff = (MagicStaff)focus.Item;
 				if (staff.IsCursed) return new(ItemFailure.Cursed, staff);
-				if (staff.Crystal.DefinitionPath == crystal.DefinitionPath) return ItemOperationResult.Ok;
+				if (staff.Crystal.DefinitionPath == crystal.DefinitionPath && staff.CrystalQuality == crystal.Quality)
+					return ItemOperationResult.Ok;
 				using (DeferChanges())
 				{
-					// Crystals do not stack, so the entry is this one crystal: the held one takes its place.
-					entry.Item = ItemFactory.Create(staff.Crystal);
-					ChangeItem(focus, item => ((MagicStaff)item).Crystal = crystal.Definition);
+					// Crystals do not stack, so the entry is this one crystal: the held one takes its place with its quality.
+					entry.Item = staff.CreateEjectedCrystal();
+					ChangeItem<MagicStaff>(focus, held => held.Socket(crystal));
 					NotifyChanged();
 				}
-				return ItemOperationResult.Ok;
+				return new(ItemFailure.None, staff);
 			default:
 				return new(ItemFailure.InvalidTarget);
 		}
@@ -168,7 +188,7 @@ public partial class Inventory : Resource
 
 	public Inventory CreateRuntimeCopy()
 	{
-		var inventory = new Inventory { Capacity = Capacity };
+		var inventory = new Inventory { Pack = Pack, BaseCapacity = BaseCapacity };
 		foreach (var entry in Items)
 		{
 			foreach (var copy in ItemFactory.CreateBatch(entry.Item, entry.Quantity))
@@ -411,7 +431,7 @@ public partial class Inventory : Resource
 	}
 
 	/// <summary>The equipment slots <paramref name="entry"/> is worn in.</summary>
-	private System.Collections.Generic.IEnumerable<EquipmentSlot> SlotsOf(InventoryItemSlot entry) =>
+	public System.Collections.Generic.IEnumerable<EquipmentSlot> SlotsOf(InventoryItemSlot entry) =>
 		EquippedItems.Where(pair => pair.Value == entry).Select(pair => pair.Key);
 
 	/// <summary>The sticky-curse rule: emptying these slots fails, naming the first cursed occupant, or succeeds.</summary>
@@ -420,17 +440,17 @@ public partial class Inventory : Resource
 			? new(ItemFailure.Cursed, cursed) : ItemOperationResult.Ok;
 
 	/// <summary>
-	/// Changes an owned equipment item in place, curses aside, as Enchant and Remove Curse do. The item keeps its
-	/// instance and its slots; when worn, <see cref="EquippedItemChanged"/> lets listeners re-register its stats. Item
-	/// views relabel from the item's own <c>Changed</c>.
+	/// Changes an owned item of type <typeparamref name="T"/> in place, curses aside, as Enchant and Remove Curse do. The
+	/// item keeps its instance and its slots; when worn, <see cref="EquippedItemChanged"/> lets listeners re-register its
+	/// stats. Item views relabel from the item's own <c>Changed</c>.
 	/// </summary>
-	public void ChangeItem(InventoryItemSlot entry, Action<EquipableItem> change)
+	public void ChangeItem<T>(InventoryItemSlot entry, Action<T> change) where T : class
 	{
-		if (entry?.Item is not EquipableItem { IsRuntimeInstance: true } item || !Items.Contains(entry)) { return; }
+		if (entry?.Item is not { IsRuntimeInstance: true } runtime || runtime is not T item || !Items.Contains(entry)) { return; }
 		change(item);
-		if (IsEquipped(entry))
+		if (runtime is EquipableItem worn && IsEquipped(entry))
 		{
-			EmitSignalEquippedItemChanged(item);
+			EmitSignalEquippedItemChanged(worn);
 		}
 	}
 

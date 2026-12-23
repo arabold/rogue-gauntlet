@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/cast/crimson_cast_flare.tscn" id="cast_flare"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/bloodlust.tres" id="look"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_3"]
+[ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
+[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+AttackStyle = &"orc.bloodlust"
+HitWindowStart = 0.25
+IsRanged = true
+
+[sub_resource type="Resource" id="modifier_1"]
+script = ExtResource("modifier")
+Stat = 7
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="modifier_2"]
+script = ExtResource("modifier")
+Stat = 8
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="buff"]
+script = ExtResource("fx_3")
+Modifiers = [SubResource("modifier_1"), SubResource("modifier_2")]
+Seconds = 20.0
+Name = "Rage"
+Look = ExtResource("look")
+
+[sub_resource type="Resource" id="effect"]
+resource_name = "Bloodlust"
+script = ExtResource("fx_4")
+Effects = [SubResource("buff")]
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Bloodlust"
+SpellScene = ExtResource("scene")
+CastFlare = ExtResource("cast_flare")
+Effect = SubResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

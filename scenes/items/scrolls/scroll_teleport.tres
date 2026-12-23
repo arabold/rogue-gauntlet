@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://bu6e6ayylfs28"]
 
+[ext_resource type="Texture2D" uid="uid://bugln2e4y0ecv" path="res://scenes/items/scrolls/icons/teleport.svg" id="badge"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
 [ext_resource type="Script" uid="uid://dg40jgktjrquo" path="res://scenes/items/scrolls/TeleportScrollEffect.cs" id="2_effect"]
 [ext_resource type="Resource" uid="uid://cjixvg1wkoig4" path="res://scenes/effects/world/teleport_arrival/teleport_arrival.tres" id="arrival"]
@@ -14,6 +15,7 @@ Message = "The world lurches, and you find yourself somewhere else."
 [resource]
 script = ExtResource("1_scroll")
 Effect = SubResource("Resource_teleport")
+Badge = ExtResource("badge")
 TypeId = "scroll.teleport"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Teleportation"

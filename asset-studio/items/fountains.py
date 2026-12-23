@@ -14,7 +14,7 @@ pools listed in `POOLS`, so the art stays a static, gameplay-free mesh.
 
 import numpy as np
 import manifold3d as mf
-from core import kit
+from core import kit, material_kinds
 from items.solid import Assembly, lathe, tube
 
 # Liquid level and the largest circle inside each pool, for placing game-side effects.
@@ -143,4 +143,23 @@ def fountain(design):
         raise ValueError(f'Unknown fountain design {kind}')
     basin, water = Assembly(), Assembly()
     DESIGNS[kind](basin, water)
-    return basin.build(), {'Liquid': water.build()}
+    liquid = water.build()
+    return wetted(basin.build(), liquid), {'Liquid': liquid}
+
+
+def wetted(basin, liquid, reach=.02, spacing=.01):
+    """`basin` with the faces the liquid rests on or runs past flagged as standing in water (`core.material_kinds`):
+    those with a corner or centre within `reach` of the liquid's surface, sampled every `spacing`."""
+    from scipy.spatial import cKDTree
+    points = []
+    for a, b, c in liquid.verts[liquid.faces]:
+        n = max(1, int(np.ceil(max(np.linalg.norm(b - a), np.linalg.norm(c - a), np.linalg.norm(c - b)) / spacing)))
+        i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing='ij')
+        keep = i + j <= n
+        u, v = i[keep] / n, j[keep] / n
+        points.append(a + u[:, None] * (b - a) + v[:, None] * (c - a))
+    tree = cKDTree(np.concatenate(points))
+    tri = basin.verts[basin.faces]
+    probes = np.concatenate([tri, tri.mean(1, keepdims=True)], axis=1)
+    near = tree.query(probes.reshape(-1, 3))[0].reshape(len(tri), 4).min(1) < reach
+    return material_kinds.standing(basin, near)

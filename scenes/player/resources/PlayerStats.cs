@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 [GlobalClass]
 public partial class PlayerStats : ObservableResource, IStatModifierTarget
@@ -8,6 +9,16 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	// that registered them so each source can be reversed cleanly without float drift.
 	// Hand-local entries are a weapon's attack stats, which count only for attacks made with that weapon.
 	private readonly StatModifierLedger _modifiers = new();
+	private bool _suppressChanged;
+
+	public override void SetValue<T>(ref T field, T value)
+	{
+		if (!EqualityComparer<T>.Default.Equals(field, value))
+		{
+			field = value;
+			if (!_suppressChanged) EmitChanged();
+		}
+	}
 
 	/// <summary>Registers a single modifier under <paramref name="source"/>.</summary>
 	public void AddModifier(object source, StatModifier modifier)
@@ -18,7 +29,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		}
 
 		_modifiers.Register(source, [modifier]);
-		EmitChanged();
+		if (!_suppressChanged) EmitChanged();
 	}
 
 	/// <summary>Registers all non-null modifiers under <paramref name="source"/>.</summary>
@@ -43,7 +54,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 			return;
 		}
 
-		if (_modifiers.Register(source, modifiers, isWeapon) > 0)
+		if (_modifiers.Register(source, modifiers, isWeapon) > 0 && !_suppressChanged)
 		{
 			EmitChanged();
 		}
@@ -62,10 +73,30 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	public void RemoveModifiersFrom(object source)
 	{
 		int removed = _modifiers.Remove(source);
-		if (removed > 0)
+		if (removed > 0 && !_suppressChanged)
 		{
 			EmitChanged();
 		}
+	}
+
+	/// <summary>
+	/// Swaps every modifier under <paramref name="source"/> for those <paramref name="register"/> adds, as one change.
+	/// Listeners never see the source half gone, whose passing lower maximum would clamp current health and mana.
+	/// </summary>
+	public void ReplaceModifiers(object source, System.Action register)
+	{
+		bool wasSuppressed = _suppressChanged;
+		_suppressChanged = true;
+		try
+		{
+			_modifiers.Remove(source);
+			register();
+		}
+		finally
+		{
+			_suppressChanged = wasSuppressed;
+		}
+		if (!_suppressChanged) EmitChanged();
 	}
 
 	/// <summary>
@@ -130,8 +161,103 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	public float Vitality => ResolveStat(StatType.Vitality, BaseVitality);
 	public float Intelligence => ResolveStat(StatType.Intelligence, BaseIntelligence);
 
-	// Resolved secondary stats: base + attribute derivation + active modifiers.
-	public float Speed => ResolveStat(StatType.Speed, BaseSpeed);
+	/// <summary>
+	/// Whole points of an attribute, rounded down with a small float tolerance so accumulated fractional growth never
+	/// falls just short of a whole point. Shared by <see cref="AttributePoints"/> and UI readouts so displayed values
+	/// and item requirements always agree.
+	/// </summary>
+	public static int WholeAttribute(float value) => Mathf.FloorToInt(value + 1e-4f);
+
+	/// <summary>
+	/// <paramref name="attribute"/> in whole points, rounded down as the game counts and shows attributes, from every
+	/// modifier but <paramref name="without"/>'s. What an attribute does (damage, mana, critical chance) keeps the fraction.
+	/// </summary>
+	public int AttributePoints(StatType attribute, object without = null) =>
+		WholeAttribute(_modifiers.Resolve(attribute, BaseAttribute(attribute), excluding: without));
+
+	private float BaseAttribute(StatType attribute) => attribute switch
+	{
+		StatType.Strength => BaseStrength,
+		StatType.Dexterity => BaseDexterity,
+		StatType.Vitality => BaseVitality,
+		StatType.Intelligence => BaseIntelligence,
+		_ => 0,
+	};
+
+	/// <summary>
+	/// Whether the hero handles <paramref name="item"/> well: every attribute it asks for, counted from levels, potions,
+	/// buffs, curses and every other worn item but not the item's own bonuses, so an axe "of the Ox" cannot carry itself
+	/// while a ring of Strength can. Penalties never change attributes, so the check has no loop. Null meets nothing to meet.
+	/// </summary>
+	public bool MeetsRequirements(EquipableItem item)
+	{
+		if (item == null || !item.HasRequirements) return true;
+		foreach (StatType attribute in EquipmentRequirements.Attributes)
+		{
+			int required = EquipmentRequirements.Required(item, attribute);
+			if (required > 0 && AttributePoints(attribute, item) < required) return false;
+		}
+		return true;
+	}
+
+	/// <summary>The attributes <paramref name="item"/> asks more of than the hero has (see <see cref="MeetsRequirements"/>).</summary>
+	public RequirementShortfall[] Shortfalls(EquipableItem item)
+	{
+		if (item == null || !item.HasRequirements) return [];
+		var shortfalls = new List<RequirementShortfall>();
+		foreach (StatType attribute in EquipmentRequirements.Attributes)
+		{
+			int required = EquipmentRequirements.Required(item, attribute);
+			int have = required > 0 ? AttributePoints(attribute, item) : 0;
+			if (have < required) shortfalls.Add(new RequirementShortfall(attribute, required, have));
+		}
+		return [.. shortfalls];
+	}
+
+	/// <summary>Share of its damage and of its attack rate <paramref name="weapon"/> keeps: 1, or less when unmet.</summary>
+	public float AttackRate(Weapon weapon) => MeetsRequirements(weapon) ? 1 : 1 - EquipmentRequirements.Penalty;
+
+	/// <summary>What the spells of <paramref name="focus"/> cost over their price: 1, or more when the focus is unmet.</summary>
+	public float ManaCostScale(MagicStaff focus) => MeetsRequirements(focus) ? 1 : 1 + EquipmentRequirements.Penalty;
+
+	/// <summary>Body armor, helmets and shields the hero wears whose requirements it misses.</summary>
+	public int UnmetArmorPieces
+	{
+		get
+		{
+			int unmet = 0;
+			foreach (object source in _modifiers.Sources)
+				if (source is Armor armor && !MeetsRequirements(armor)) unmet++;
+			return unmet;
+		}
+	}
+
+	/// <summary>
+	/// How much gear slows the hero as a share of its speed: each worn piece's weight (heavy armor 15%, light armor
+	/// quickens by 5%) and <see cref="EquipmentRequirements.Penalty"/> for every piece it cannot handle. Buffs and
+	/// affixes are not gear's weight and stay out.
+	/// </summary>
+	public float GearSlowdown
+	{
+		get
+		{
+			float slowdown = 0;
+			foreach (object source in _modifiers.Sources)
+			{
+				if (source is not Armor armor) continue;
+				slowdown += 1 - armor.SpeedModifier;
+				if (!MeetsRequirements(armor)) slowdown += EquipmentRequirements.Penalty;
+			}
+			return slowdown;
+		}
+	}
+
+	/// <summary>Gear so heavy for the hero that it cannot walk or dodge (<see cref="EquipmentRequirements.RootSlowdown"/>).</summary>
+	public bool IsOverburdened => GearSlowdown >= EquipmentRequirements.RootSlowdown - 1e-4f;
+
+	// Resolved secondary stats: base + attribute derivation + active modifiers. Every unmet armor piece takes its penalty
+	// off the speed's percent sum, beside the armor's own weight.
+	public float Speed => _modifiers.Resolve(StatType.Speed, BaseSpeed, extraPercent: -EquipmentRequirements.Penalty * UnmetArmorPieces);
 	/// <summary>Share of the dodge's full distance the hero covers: medium body armor cuts it by a third, heavy halves it.</summary>
 	public float DodgeDistanceScale => Mathf.Max(0.1f, ResolveStat(StatType.DodgeDistance, 1f));
 	public float MaxHealth => ResolveStat(StatType.MaxHealth, (BaseMaxHealth + (Leveling?.HealthPerLevel ?? 0) * (XpLevel - 1))
@@ -187,25 +313,49 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// <summary>
 	/// Damage range and crit chance for an attack made with <paramref name="weapon"/> (and optional paired
 	/// <paramref name="offhand"/> weapon), or unarmed when null: the weapon's attack stats folded into the character's,
-	/// then scaled by the attribute the weapon uses (<see cref="DamageMultiplier"/>). The base damage is the bare hands'
-	/// hit, so a weapon replaces it.
+	/// then scaled by the attribute the weapon uses (<see cref="DamageMultiplier"/>) and, for a weapon the hero cannot
+	/// handle, by <see cref="AttackRate"/>. The base damage is the bare hands' hit, so a weapon replaces it.
 	/// </summary>
 	public AttackStats ResolveAttack(Weapon weapon, Weapon offhand = null)
 	{
-		float min = ResolveStat(StatType.MinDamage, weapon == null ? BaseMinDamage : 0, weapon);
-		float max = ResolveStat(StatType.MaxDamage, weapon == null ? BaseMaxDamage : 0, weapon);
+		// A weapon the hero cannot handle hits softer; in a pair each hand pays for its own.
+		float rate = AttackRate(weapon);
+		float min = ResolveStat(StatType.MinDamage, weapon == null ? BaseMinDamage : 0, weapon) * rate;
+		float max = ResolveStat(StatType.MaxDamage, weapon == null ? BaseMaxDamage : 0, weapon) * rate;
 		float crit = ResolveStat(StatType.CritChance, BaseCritChance + Dexterity * Coefficient(p => p.CritChancePerDexterity), weapon);
 
+		float offMin = 0, offMax = 0;
+		WeaponElement secondary = default;
 		if (IsEligibleMeleePair(weapon, offhand))
 		{
-			float scale = offhand.OffhandDamageScale;
-			ResolveWeaponDamageContribution(offhand, out float offMin, out float offMax);
-			min += offMin * scale;
-			max += offMax * scale;
+			float scale = offhand.OffhandDamageScale * AttackRate(offhand);
+			ResolveWeaponDamageContribution(offhand, out offMin, out offMax);
+			offMin *= scale;
+			offMax *= scale;
+			secondary = ResolveElementalDamage(offhand);
 		}
 
-		float multiplier = DamageMultiplier(weapon);
-		return new AttackStats(min * multiplier, max * multiplier, crit);
+		return new AttackStats(min + offMin, max + offMax, crit)
+		{
+			Bonuses = new(ResolveElementalDamage(weapon), secondary),
+			OffhandMin = offMin,
+			OffhandMax = offMax,
+		}.Scaled(DamageMultiplier(weapon));
+	}
+
+	/// <summary>
+	/// The extra elemental damage of <paramref name="weapon"/>'s hits: its own element stat, hand-local like its damage
+	/// (<see cref="StatModifierLedger.IsAttackStat"/>), and any the hero's other gear or buffs add. A weapon holds one
+	/// element (<see cref="Weapon.Admits"/>).
+	/// </summary>
+	private WeaponElement ResolveElementalDamage(Weapon weapon)
+	{
+		foreach (var element in ResistanceRules.Elements)
+		{
+			float fraction = ResolveStat(ResistanceRules.DamageStat(element).Value, 0, weapon);
+			if (fraction > 0) return new(element, fraction);
+		}
+		return default;
 	}
 
 	/// <summary>
@@ -229,12 +379,46 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		return preview.ResolveAttack(weapon);
 	}
 
+	/// <summary>A scratch copy of this sheet without modifiers from <paramref name="excluded"/>, for evaluating gear replacements.</summary>
+	public PlayerStats CopyWithoutModifiers(IReadOnlySet<object> excluded)
+	{
+		var copy = CreateRuntimeCopy();
+		_modifiers.CopyTo(copy._modifiers, entry => !excluded.Contains(entry.Source));
+		return copy;
+	}
+
+	/// <summary>
+	/// The sheet as the player knows it: worn gear whose numbers are still hidden counts only what is known of it
+	/// (<see cref="EquipableItem.KnownModifiers"/>), so a stat display never gives a hidden number away. This sheet itself
+	/// when nothing worn hides a number. <paramref name="hidden"/> names the hero-wide stats hidden numbers would change;
+	/// a weapon's own attack stats count only for its hand (<see cref="HiddenAttackStats"/>).
+	/// </summary>
+	public PlayerStats KnownView(IEnumerable<EquipableItem> worn, out HashSet<StatType> hidden)
+	{
+		EquipableItem[] unfamiliar = [.. worn.Where(item => item is { HasHiddenNumbers: true })];
+		hidden = [.. unfamiliar.SelectMany(item => item.OnBase(item.AffixModifiers)
+			.Where(modifier => item is not Weapon || !StatModifierLedger.IsAttackStat(modifier.Stat)))
+			.Select(modifier => modifier.Stat)];
+		if (unfamiliar.Length == 0) return this;
+		PlayerStats view = CopyWithoutModifiers(unfamiliar.ToHashSet<object>());
+		foreach (EquipableItem item in unfamiliar) item.RegisterKnownStats(view);
+		return view;
+	}
+
+	/// <summary>
+	/// The attack stats <paramref name="weapon"/> still hides. They stay in its own hand
+	/// (<see cref="StatModifierLedger.IsAttackStat"/>), so they matter only where that hand's attack is shown.
+	/// </summary>
+	public static IEnumerable<StatType> HiddenAttackStats(Weapon weapon) => weapon is { HasHiddenNumbers: true }
+		? weapon.OnBase(weapon.AffixModifiers).Select(modifier => modifier.Stat).Where(StatModifierLedger.IsAttackStat)
+		: [];
+
 	// Defense Stats
 	public float Armor => ResolveStat(StatType.Armor, BaseArmor);
 
 	/// <summary>The resistance to <paramref name="element"/> the hero's gear grants, capped at <see cref="ResistanceRules.Cap"/>.</summary>
 	public float Resistance(DamageElement element) =>
-		ResistanceRules.Stat(element) is { } stat ? ResistanceRules.Clamp(ResolveStat(stat, 0)) : 0;
+		ResistanceRules.Stat(element) is { } stat ? ResistanceRules.Clamp(ResolveStat(stat, 0), ResistanceRules.Cap) : 0;
 
 	/// <summary>Reads a derivation coefficient from the profile, or 0 when none is set.</summary>
 	private float Coefficient(System.Func<StatProfile, float> selector) => Profile != null ? selector(Profile) : 0f;
@@ -274,25 +458,35 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// <summary>The inverse of <see cref="CreateSaveData"/>.</summary>
 	public void ApplySaveData(PlayerStatsSaveData data)
 	{
-		Health = data.Health;
-		Mana = data.Mana;
-		Xp = data.Xp;
-		XpLevel = data.XpLevel;
-		Gold = data.Gold;
-		BaseStrength = data.BaseStrength;
-		BaseDexterity = data.BaseDexterity;
-		BaseVitality = data.BaseVitality;
-		BaseIntelligence = data.BaseIntelligence;
-		BaseSpeed = data.BaseSpeed;
-		BaseMaxHealth = data.BaseMaxHealth;
-		BaseMaxMana = data.BaseMaxMana;
-		ManaRegenRate = data.ManaRegenRate;
-		BaseMinDamage = data.BaseMinDamage;
-		BaseMaxDamage = data.BaseMaxDamage;
-		BaseCritChance = data.BaseCritChance;
-		BaseArmor = data.BaseArmor;
-		XpModifier = data.XpModifier;
-		GoldModifier = data.GoldModifier;
+		bool wasSuppressed = _suppressChanged;
+		_suppressChanged = true;
+		try
+		{
+			Xp = data.Xp;
+			XpLevel = data.XpLevel;
+			Gold = data.Gold;
+			BaseStrength = data.BaseStrength;
+			BaseDexterity = data.BaseDexterity;
+			BaseVitality = data.BaseVitality;
+			BaseIntelligence = data.BaseIntelligence;
+			BaseSpeed = data.BaseSpeed;
+			BaseMaxHealth = data.BaseMaxHealth;
+			BaseMaxMana = data.BaseMaxMana;
+			ManaRegenRate = data.ManaRegenRate;
+			BaseMinDamage = data.BaseMinDamage;
+			BaseMaxDamage = data.BaseMaxDamage;
+			BaseCritChance = data.BaseCritChance;
+			BaseArmor = data.BaseArmor;
+			XpModifier = data.XpModifier;
+			GoldModifier = data.GoldModifier;
+			Health = data.Health;
+			Mana = data.Mana;
+		}
+		finally
+		{
+			_suppressChanged = wasSuppressed;
+		}
+		if (!_suppressChanged) EmitChanged();
 	}
 
 	/// <summary>XP gained toward the next level, and what that level takes in all (0 at the cap or without a ladder).</summary>
@@ -320,18 +514,49 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// </summary>
 	public void LevelUp()
 	{
-		float maxHealth = MaxHealth;
-		XpLevel++;
-		if (Profile != null)
-		{
-			BaseStrength += Profile.StrengthPerLevel;
-			BaseDexterity += Profile.DexterityPerLevel;
-			BaseVitality += Profile.VitalityPerLevel;
-			BaseIntelligence += Profile.IntelligencePerLevel;
-		}
-		Health += MaxHealth - maxHealth;
+		Grow(1);
 		EmitChanged();
 		EmitSignalLeveledUp(XpLevel);
+	}
+
+	/// <summary>
+	/// Moves the hero to <paramref name="level"/> at once, within the <see cref="Leveling"/> ladder, with the class's
+	/// attribute growth for every level between and the experience that level takes. No level-up is announced: this stages
+	/// a hero for testing (the Hero debug tool's Upgrade to match floor), it is not progress made in play.
+	/// </summary>
+	public void SetLevel(int level)
+	{
+		level = Mathf.Clamp(level, 1, Leveling?.LevelCap ?? level);
+		Grow(level - XpLevel);
+		if (Leveling != null) Xp = Leveling.XpToReach(level);
+		EmitChanged();
+	}
+
+	/// <summary>
+	/// Adds <paramref name="levels"/> levels, or takes them away when negative, with their attribute growth. Current health
+	/// rises with its maximum, so a level never heals damage taken, and a lost level only caps it at the new maximum.
+	/// </summary>
+	private void Grow(int levels)
+	{
+		bool wasSuppressed = _suppressChanged;
+		_suppressChanged = true;
+		try
+		{
+			float maxHealth = MaxHealth;
+			XpLevel += levels;
+			if (Profile != null)
+			{
+				BaseStrength += Profile.StrengthPerLevel * levels;
+				BaseDexterity += Profile.DexterityPerLevel * levels;
+				BaseVitality += Profile.VitalityPerLevel * levels;
+				BaseIntelligence += Profile.IntelligencePerLevel * levels;
+			}
+			Health = levels >= 0 ? Health + MaxHealth - maxHealth : Mathf.Min(Health, MaxHealth);
+		}
+		finally
+		{
+			_suppressChanged = wasSuppressed;
+		}
 	}
 
 	/// <summary>

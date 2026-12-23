@@ -3,7 +3,7 @@ using Godot;
 /// <summary>
 /// Dynamic curved twin-strand beam linking caster and drained target, rebuilding camera-facing ribbon geometry as either moves.
 /// </summary>
-public partial class DrainBeamVisual : Node3D
+public partial class DrainBeamVisual : Node3D, IPooledNode
 {
 	[Export] public MeshInstance3D BeamMesh { get; set; }
 	[Export] public MeshInstance3D TargetOrb { get; set; }
@@ -16,12 +16,26 @@ public partial class DrainBeamVisual : Node3D
 	private Vector3 _target;
 	private Vector3 _end = Vector3.Forward * 3f;
 	private float _age;
-	private readonly ImmediateMesh _mesh = new();
+	private readonly SurfaceTool _surface = new();
 
-	public void Configure(float duration, float width)
+	public void OnSpawnedFromPool()
 	{
+		_age = 0;
+		Visible = true;
+		SetProcess(true);
+	}
+
+	public void OnDespawnedToPool() => SetProcess(false);
+
+	public void Configure(float duration, float width, int level = 1)
+	{
+		int tier = Mathf.Clamp(level, 1, SpellLevels.Max);
 		Width = width;
-		if (Timeline != null) Timeline.Duration = duration;
+		if (Timeline != null)
+		{
+			Timeline.Duration = duration;
+			Timeline.SetLightMultiplier(1f + 0.14f * (tier - 1));
+		}
 	}
 
 	public void UpdateEndpoints(Vector3 start, Vector3 end)
@@ -40,12 +54,12 @@ public partial class DrainBeamVisual : Node3D
 	{
 		Visible = false;
 		SetProcess(false);
-		QueueFree();
+		if (ScenePool.IsTracked(this)) ScenePool.Despawn(this);
+		else QueueFree();
 	}
 
 	public override void _Ready()
 	{
-		if (BeamMesh != null) BeamMesh.Mesh = _mesh;
 		UpdateEndpoints(_start, _target);
 		Rebuild();
 	}
@@ -60,12 +74,18 @@ public partial class DrainBeamVisual : Node3D
 	private void Rebuild()
 	{
 		if (BeamMesh == null) return;
-		var (_, side, up) = LightningArc.GetCameraBasis(this, _end, Vector3.Forward, Vector3.Right);
-		_mesh.ClearSurfaces();
-		_mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+		Vector3 view = GetViewport()?.GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back;
+		Vector3 direction = _end.Normalized();
+		if (direction.LengthSquared() < 0.001f) direction = Vector3.Forward;
+		Vector3 side = direction.Cross(view).Normalized();
+		if (side.LengthSquared() < 0.001f) side = Vector3.Right;
+		Vector3 up = direction.Cross(side).Normalized();
+
+		_surface.Clear();
+		_surface.Begin(Mesh.PrimitiveType.Triangles);
 		AddStrand(side, up, Width, 0.24f, 0f);
 		AddStrand(side, up, Width * 0.55f, 0.16f, Mathf.Pi);
-		_mesh.SurfaceEnd();
+		BeamMesh.Mesh = _surface.Commit();
 	}
 
 	private void AddStrand(Vector3 side, Vector3 up, float width, float swayAmplitude, float phaseOffset)
@@ -80,7 +100,7 @@ public partial class DrainBeamVisual : Node3D
 			float lift = Mathf.Cos(t * Mathf.Tau + _age * 5.2f + phaseOffset) * (swayAmplitude * 0.5f) * envelope;
 			Vector3 point = _end * t + side * wave + up * lift;
 			float scale = 0.65f + 0.55f * envelope;
-			LightningArc.AddSegment(_mesh, previous, side * (width * prevScale), point, side * (width * scale), (i - 1f) / Steps, t);
+			LightningArc.AddSegment(_surface, previous, side * (width * prevScale), point, side * (width * scale), (i - 1f) / Steps, t);
 			previous = point;
 			prevScale = scale;
 		}

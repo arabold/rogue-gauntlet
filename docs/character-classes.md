@@ -38,13 +38,21 @@ Intelligence, so the pool follows INT, and the Rogue gains double crit chance pe
 | Mage | Intelligence; homing wand missiles and Fireball | Wand of Fireball and a pre-identified small healing potion, Mage Coat and Wizard Hat (light) |
 
 All starting equipment is first-tier (T1). Starting weapons are worn: Poor quality at a share of their authored damage
-(`StartingWeaponScale`), so the first weapon found is an upgrade. Armor starts at Normal quality.
+(`StartingWeaponScale`), so the first weapon found is an upgrade. Armor starts at Normal quality. The run never offers the
+hero's own starting equipment again, in drops or on a shelf ([loot eligibility](stats-and-itemization.md#loot-eligibility)).
 
 Only the Mage starts with a healing potion, pre-identified through its `PreIdentifiedTypeIds`. The other three classes
 start without one and must identify healing potions the normal way: a balance choice, not a limitation of the system;
 any class's `.tres` can add `StartingItems`/`PreIdentifiedTypeIds` entries the same way. Wands and staves spend mana on
 their spell; any class can equip and cast any of them, so the Mage simply casts more often. Classes do not lock
 elements or spells.
+
+Classes lock no gear either, but gear asks for attributes and gear the hero cannot handle does its job 20% worse
+([equipment requirements](stats-and-itemization.md#equipment-requirements)). Requirements follow the classes'
+attributes, so each class can use its own kind of weapons and armor at every tier: the Knight its swords, axes, maces,
+shields and heavy armor; the Barbarian two-handed weapons; the Rogue daggers, swords and crossbows; the Mage wands and
+staves. Other gear takes attribute potions or rings: a Barbarian may not handle even a tier 1 wand, and a Knight reaches
+tier 3 wands only with Intelligence to spare.
 
 ## Runtime flow
 

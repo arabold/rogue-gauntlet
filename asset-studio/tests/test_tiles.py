@@ -17,7 +17,7 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from core import kit
+from core import kit, material_kinds
 from items import solid
 from tiles import dressing, floors, kaykit, overlays, walls, workflow
 from tiles.geometry import clip, rect
@@ -158,7 +158,9 @@ class TileGeometryTest(unittest.TestCase):
             with self.subTest(name):
                 piece = decor.load(name)
                 self.assertAlmostEqual(piece.verts[:, 1].min(), 0.0, places=5)
-                self.assertTrue(set(map(str, piece.slots)) <= set(colors), "every face keeps a source color")
+                slots = [material_kinds.split(s) for s in piece.slots]
+                self.assertTrue({slot for slot, _ in slots} <= set(colors), "every face keeps a source color")
+                self.assertTrue(all(kind for _, kind in slots), "every face says what it is made of")
         book = decor.load("book_teal")
         self.assertGreater(len(set(map(str, book.slots))), 1, "covers and pages stay separate colors")
 
@@ -424,6 +426,7 @@ class TileWorkflowTest(unittest.TestCase):
         self.recipe = {"version": 1, "name": "Test planks", "kind": "floor", "style": "planks",
                        "colors": {"plank": [150, 92, 60], "plank_light": [162, 102, 66], "plank_dark": [134, 80, 52],
                                   "plank_warm": [156, 88, 54], "grout": [62, 40, 30]},
+                       "materials": {"grout": {"kind": "pitch"}},
                        "pieces": {"large": ["A"], "small": ["A"]}, "budget": {"triangles": 1200},
                        "export": {"folder": "res://assets/custom-tiles/test"}}
         self.path = self.repo / "asset-studio/tilesets/test/floor_test.json"

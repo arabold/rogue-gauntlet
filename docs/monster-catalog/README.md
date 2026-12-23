@@ -11,15 +11,16 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Skeleton Minion](../../scenes/enemies/skeleton/skeleton_minion_definition.tres) | Direct melee | Depths 1–5 |
-| [Skeleton Warrior](../../scenes/enemies/skeleton/skeleton_warrior_definition.tres) | Melee with guard and conditional riposte | Depths 1–5 |
-| [Skeleton Crossbowman](../../scenes/enemies/skeleton/skeleton_crossbow_definition.tres) | Projectile-only distance fighter | Depths 2–5 |
-| [Skeleton Mage](../../scenes/enemies/skeleton/skeleton_mage_definition.tres) | Missile volleys and Fireball; Regenerate and Rage on allies, Healing Light on itself | In warbands from depth 4, bringing two Skeleton Minions |
-| [Ghoul](../../scenes/enemies/undead/ghoul_definition.tres) | Quick melee skirmisher. Rakes or strikes upward with its claws, then backs away | Paired with a Zombie Walker in graveyards and crypts on depths 3–4, fading over the next two floors; returning below, in lower Prison crypts too |
-| [Zombie Walker](../../scenes/enemies/undead/zombie_walker_definition.tres) | Slow, sturdy melee pursuer with a wind-up body blow | Alone in graveyards and crypts on depths 3–5 or with a Ghoul on depths 3–4, fading over the next two floors; returning below |
-| [Plague Rat](../../scenes/enemies/rat/rat_definition.tres) | Venomous bite and rush, then retreat; bounded low-health override | Alone on depth 1, packs of three on depths 1–2, hordes of five from depth 2, packs and hordes favoring rooms tagged `stores`; and bone nests |
-| [Spiderling](../../scenes/enemies/spider/spiderling_definition.tres) | Swarmer: small spider in broods; venomous bite and rush, then darts back | Alone on depth 2, broods of three on depths 3–4 favoring rooms tagged `ruins`, swarms of five living in ruins on depths 4–5 |
-| [Giant Spider](../../scenes/enemies/spider/giant_spider_definition.tres) | As large as the hero: spits webbing that holds the hero fast for 2 s, pounces on a webbed hero and bites with venom, then darts back | Alone, living in ruins, from depth 5 |
-| [Forsaken Warden](../../scenes/enemies/forsaken_warden/forsaken_warden_definition.tres) | Gatekeeper: sword and guard with conditional riposte; from its second phase it stomps a Tremor at a hero within 7 m | Depth 5 |
+| [Skeleton Warrior](../../scenes/enemies/skeleton/skeleton_warrior_definition.tres) | Melee with guard holding ground and conditional riposte | Depths 1–5 |
+| [Skeleton Crossbowman](../../scenes/enemies/skeleton/skeleton_crossbow_definition.tres) | Projectile-only distance fighter; locks aim 0.6 s before firing | Depths 2–5 |
+| [Skeleton Mage](../../scenes/enemies/skeleton/skeleton_mage_definition.tres) | Death Coil physical projectiles, Raise Minion (`skeleton_summoned`) and Enfeeble (`Weakened`) | In warbands from depth 4, bringing two Skeleton Minions |
+| [Summoned Skeleton](../../scenes/enemies/skeleton/skeleton_summoned_definition.tres) | Brittle skeleton raised by a Skeleton Mage; pays no rewards and scatters with its summoner | Only through Skeleton Mage |
+| [Ghoul](../../scenes/enemies/undead/ghoul_definition.tres) | Quick melee skirmisher. Rakes or stuns for 1 s with its rising claw, then backs away | Paired with a Zombie Walker in graveyards and crypts on depths 3–4, fading over the next two floors; returning below, in lower Prison crypts too |
+| [Zombie Walker](../../scenes/enemies/undead/zombie_walker_definition.tres) | Slow, sturdy melee pursuer whose death spawns a lingering rot cloud that poisons whoever stands inside | Alone in graveyards and crypts on depths 3–5 or with a Ghoul on depths 3–4, fading over the next two floors; returning below |
+| [Plague Rat](../../scenes/enemies/rat/rat_definition.tres) | Venomous bite and single-move lunge, then retreat; bounded low-health override | Alone on depth 1, packs of three on depths 1–2, hordes of five from depth 2, packs and hordes favoring rooms tagged `stores`; and bone nests |
+| [Spiderling](../../scenes/enemies/spider/spiderling_definition.tres) | Swarmer: small spider in broods; venomous bite and single-move lunge, then darts back | Alone on depth 2, broods of three on depths 3–4 favoring rooms tagged `ruins`, swarms of five living in ruins on depths 4–5 |
+| [Giant Spider](../../scenes/enemies/spider/giant_spider_definition.tres) | As large as the hero: curls her abdomen over her back and shoots harmless webbing that holds the hero fast for 4 s, lunges on a webbed hero and bites with venom, then darts back | Alone or with three spiderlings that swarm a webbed hero, living in ruins, from depth 5 |
+| [Forsaken Warden](../../scenes/enemies/forsaken_warden/forsaken_warden_definition.tres) | Gatekeeper: sword and guard with conditional riposte; from its second phase it drops Falling Rock onto the hero's position anywhere within 16 m | Depth 5 |
 
 ## Prison, depths 6–10
 
@@ -27,25 +28,25 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | --- | --- | --- |
 | [Giant Bat](../../scenes/enemies/bat/giant_bat_definition.tres) | Swarmer that flies on the air grid over water, pits and low solids; bites and swoops, darting erratically so it never holds still | Depths 6–10 and 16–20, and bat roosts |
 | [Nymph](../../scenes/enemies/nymph/nymph_definition.tres) | Thief: jabs and kicks; her first damaging hit steals a pack item, then she runs and blinks away and vanishes with it unless killed first | Depths 6–10, at most one a floor |
-| [Orc Warrior](../../scenes/enemies/orc/orc_warrior_definition.tres) | Armored melee grunt: chop, diagonal and sweep swings | Depths 6–10 |
-| [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Shooter: keeps his distance throwing javelins, stabs up close | Sentries from depth 6, guard posts from depth 7, vanguards from depth 8 |
+| [Orc Warrior](../../scenes/enemies/orc/orc_warrior_definition.tres) | Armored melee grunt: chop, diagonal and sweep swings, plus self Bloodlust below 35% health | Depths 6–10 |
+| [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Skirmisher and shooter: keeps his distance throwing javelins, stabs up close, and occasionally sidesteps attacks | Sentries from depth 6, guard posts from depth 7, vanguards from depth 8 |
 | [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys; Haste on nearby orcs | In warbands from depth 8 |
 | [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte; rallies nearby orcs with Rage (+25% damage for 30 s) | Guard posts from depth 7, vanguards from depth 8 |
 | [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through discovered closed doors and walls with walkable floor on both sides. Its chilling touch slows the hero for 3 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
-| [The Minotaur](../../scenes/enemies/minotaur/minotaur_definition.tres) | Gatekeeper: punches, a guard-breaking smash and a lane-warned charge that staggers it against walls; faster charges below half health | Depth 10 |
+| [The Minotaur](../../scenes/enemies/minotaur/minotaur_definition.tres) | Gatekeeper: punches, guard-breaking smash and lane-warned charge (`Water +35% · Fire −35%`); below half health adds Bellow (`Rage` + `Haste`) and frenzy charges | Depth 10 |
 
 ## Sewer, depths 11–15
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Sewer Rat](../../scenes/enemies/rat/sewer_rat_definition.tres) | The plague rat's scene with Sewer-strength stats, in packs and hordes | Packs from depth 11, hordes from depth 12 |
-| [Acid Blob](../../scenes/enemies/slime/acid_blob_definition.tres) | Slow slam; burns whoever hits it in melee with acid and leaves a slime trail | Alone on depths 11–12, fading after; pairs from depth 12, threes from depth 13; and slime vats |
-| [Lichen](../../scenes/enemies/slime/lichen_definition.tres) | Fodder on the acid blob's scene, smaller and furred sage green: its slow slam roots the hero for 1.5 s, and striking it in melee roots them for 1 s. Rooted, the hero cannot walk or dodge but still fights | Pairs and patches of three from depth 14 |
+| [Acid Blob](../../scenes/enemies/slime/acid_blob_definition.tres) | Keeps its distance and spits acid. Bursts at close range and can slam while recovering. Its pools and movement trail poison the hero. | Alone from depth 11, pairs and slime vats from 12, trios from 13 |
+| [Lichen](../../scenes/enemies/slime/lichen_definition.tres) | Fodder on the acid blob's scene, smaller and furred sage green: its slow slam roots the hero for 1.5 s. Rooted, the hero cannot walk or dodge but still fights | Pairs and patches of three from depth 14 |
 | [Giant Rat](../../scenes/enemies/rat/giant_rat_definition.tres) | Brute on the plague rat's scene at the hero's size, in brown fur: a venomous bite and a rush, leading three sewer rats | Hordes from depth 13 |
-| [Spitting Slime](../../scenes/enemies/slime/spitting_slime_definition.tres) | Shooter on the acid blob's scene: keeps its distance and lobs globs that leave a poison pool; slams up close | Depths 12–15 |
 | [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Alone on depths 11–20, in pairs on depths 13–15 |
 | [Sewer Tentacle](../../scenes/enemies/tentacle/sewer_tentacle_definition.tres) | Water ambusher rooted in a pool: hidden but for faint bubbles until the hero comes to the bank, then erupts straight into a slam like a trap; stays up and slams and sweeps around the pool | One per room with water, from depth 11 |
-| [The Gelatinous Cube](../../scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres) | Gatekeeper: slow; lobs goo over cover that holds the hero in place while poison digests them, engulfs up close and drags a slowing slime trail; lobs more often below half health | Depth 15 |
+| [The Gelatinous Cube](../../scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres) | Gatekeeper: slow (`Water +50% · Earth +25% · Air −50%`); lobs acid globs (`spit_glob`) over cover, engulfs up close, drags a poisoning `AcidTrailComponent` slick and splits two acid blobs at 1/3 and again at 2/3 health lost | Depth 15 |
+| [Summoned Acid Blob](../../scenes/enemies/slime/acid_blob_summoned_definition.tres) | Acid blob budded off a weakened Gelatinous Cube; pays no rewards and leaves with it | Only through Gelatinous Cube |
 
 ## Mines, depths 16–20
 
@@ -53,29 +54,35 @@ The Stone Golem guards the Mines' last floor and bat roosts are the realm's nest
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
-| [Troll](../../scenes/enemies/troll/troll_definition.tres) | Brute bigger than the hero that guards its room or hunts in pairs: heavy, guard-breaking club swings | Alone from depth 17, with two bats from depth 18, in pairs from depth 19 |
-| [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
-| [Black Ant](../../scenes/enemies/ant/black_ant_definition.tres) | The soldier ant's larger, black-plated tier: a harder charge and bite | Alone or leading two soldier ants from depth 18, favoring caverns |
+| [Troll](../../scenes/enemies/troll/troll_definition.tres) | Brute bigger than the hero that guards its room or hunts in pairs: heavy, guard-breaking club swings and an interruptible Regenerate cast | Alone from depth 17, with two bats from depth 18, in pairs from depth 19 |
+| [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that closes in and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
+| [Black Ant](../../scenes/enemies/ant/black_ant_definition.tres) | The soldier ant's larger, black-plated tier: telegraphed charge and mandible bite | Alone or leading two soldier ants from depth 18, favoring caverns |
 | [Rattlesnake](../../scenes/enemies/snake/rattlesnake_definition.tres) | The snake's sandy tier with a rattle on its tail: lies coiled until the hero comes within 4.5 m, rattles for half a second, then bites and lunges; half its bites sap 4 Strength and 15% speed for 8 s | Alone or in pairs from depth 19, favoring rooms tagged `ruins` |
 | [Kobold](../../scenes/enemies/kobold/kobold_definition.tres) | Scrappy mine scavenger with a hatchet: closes in with its band and chops | Pairs from depth 16, bands with a shaman from depth 17 or a foreman from depth 18 |
 | [Kobold Foreman](../../scenes/enemies/kobold/kobold_foreman_definition.tres) | Larger mine leader with a pickaxe and wooden shield: chops, sweeps, guards and shield bashes | Leading bands with a kobold and shaman from depth 18 |
 | [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and calls chain lightning, crackling like the Mines' crystals, onto the hero; jabs a hero who closes in back out of reach | With kobolds from depth 17 |
 | [Kobold Slinger](../../scenes/enemies/kobold/kobold_slinger_definition.tres) | Shooter in blue-grey scales: keeps its distance and slings stones | With a kobold from depth 16, in pairs from depth 17 |
 | [Leprechaun](../../scenes/enemies/kobold/leprechaun_definition.tres) | Thief: a small kobold in green with gold trim that darts in and jabs; its first hit steals half the hero's gold, then it runs and blinks away and vanishes with it unless killed first, dropping the coins | Alone from depth 16, at most one a floor; a rare visitor in the Prison from depth 8 |
-| [The Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Gatekeeper more than twice the hero's height: punches, a guard-breaking smash, and from range a slam that brings rocks down on the hero; revives once from rubble and acts faster below half health | Depth 20 |
+| [The Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Gatekeeper (`Earth +50% · Fire +25% · Water −50%`): punches, guard-breaking smash, radial Seismic Slam that throws the hero back 3 m and stuns them for 0.8 s, and revives once from rubble | Depth 20 |
 
 ## Cathedral, depths 21–23
 
-The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimics yet: Medusa, the Vigil Eye, wraiths and the Evil Sorceress are its own packs so far, and the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
+The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimics yet: Medusa, the Vigil Eye, wraiths, Gargoyles, Evil Sorceresses, the Cathedral cultists and the Werewolf are its own packs so far, and the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–23, at most one a floor |
-| [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; bites, pays no rewards and leaves with her | Only through Medusa |
+| [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; venomous bite (35% poison), pays no rewards and leaves with her | Only through Medusa |
+| [Gargoyle](../../scenes/enemies/gargoyle/gargoyle_definition.tres) | Roaming or disguised among statues, wakes its formation together | From depth 22 through the Sanctum |
 | [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Depths 22–23 |
-| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; hitting it in melee paralyzes the hero for 2 s | Depths 21–23 |
+| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Caster that hovers at range on the air grid and fires an instant focus beam after its aim locks; when the hero is close it blinks and flares, paralyzing whoever stays in the ring for 1.5 s | Depths 21–23 |
 | [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 22; favors rooms tagged `crypt` |
-| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: keeps his distance casting fireballs; at half health purple smoke covers his change to a winged form that also swoops in for a bite, flies back and casts Flash Freeze up close | Depth 23 |
+| [Cultist Zealot](../../scenes/enemies/cultist/cultist_zealot_definition.tres) | Standard melee cultist with a gilded mace: closes in with chops and wide sweeps | Pairs and patrols from depth 21 |
+| [Cultist Bulwark](../../scenes/enemies/cultist/cultist_bulwark_definition.tres) | Elite shield-bearer with a morning star and iron tower shield: guards and parries incoming swings and answers with a riposte or shield bash | Cathedral patrols and covens from depth 21 |
+| [Cultist Arcanist](../../scenes/enemies/cultist/cultist_arcanist_definition.tres) | Caster with a horned staff: hurls traveling lightning orbs at range or up close, and shields allies with an arcane ward | Cathedral patrols and covens from depth 21 |
+| [Werewolf](../../scenes/enemies/werewolf/werewolf_definition.tres) | Elite brute: closes across half a hall with a telegraphed pounce lunge before tearing in with claw swipes and an uninterruptible rending smash | Alone from depth 22, at most one a floor |
+| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: tethers a draining Arcane Life Drain beam and calls summoned bats; at half health transforms into a winged form adding draining Swooping Bites and Mist Step blinks | Depth 23 |
+| [Summoned Bat](../../scenes/enemies/bat/bat_summoned_definition.tres) | Lesser bat called by the Vampire Overlord; pays no rewards and leaves with him | Only through Vampire Overlord |
 
 ## Sanctum, depths 24–25
 
@@ -84,9 +91,9 @@ The Horned Demon guards the Sanctum's last floor. Imp flocks and succubi are its
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Imp](../../scenes/enemies/demon/imp_definition.tres) | Swarmer: a small winged demon that blinks around the hero, claws and darts away | Flocks of three from depth 24 |
-| [Succubus](../../scenes/enemies/succubus/succubus_definition.tres) | Standard: from a few strides a telegraphed kiss pulls the hero 3.5 m to her side, and each dagger stab heals her by half the damage it deals | Alone or in pairs from depth 24 |
+| [Succubus](../../scenes/enemies/succubus/succubus_definition.tres) | Standard: nimble dodger; from a few strides a telegraphed kiss pulls the hero 3.5 m to her side and enfeebles them for 4 s, and each dagger stab heals her by half the damage it deals | Alone or in pairs from depth 24 |
 | [Summoned Imp](../../scenes/enemies/demon/imp_summoned_definition.tres) | A lesser imp the Horned Demon calls; claws, pays no rewards and leaves with it | Only through the Horned Demon |
-| [The Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Gatekeeper twice the hero's height: a broad greatsword cleave that sets the hero burning, and calls up to two imps to its side; its cooldowns shorten by a third below half health | Depth 25 |
+| [The Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Final gatekeeper twice the hero's height: a burning greatsword cleave, calls up to two imps, and in phase 2 calls Hellfire Rain meteors with unblockable landing rings leaving Burning Ground (`Fire +100% · Water −50%`) | Depth 25 |
 
 ## In any realm from the Prison on
 

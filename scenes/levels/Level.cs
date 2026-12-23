@@ -96,6 +96,7 @@ public partial class Level : Node, IDebugWorld
 	{
 		Run = run;
 		MapGenerator.RunSeed = run.RunSeed;
+		MapGenerator.StartingGear = run.StartingGear;
 		MapGenerator.Seed = RunState.GetLevelSeed(run.RunSeed, depth);
 		MapGenerator.DungeonDepth = depth;
 		MapGenerator.Profile = profileOverride;
@@ -118,7 +119,12 @@ public partial class Level : Node, IDebugWorld
 
 	ulong IDebugWorld.RunSeed => Run?.RunSeed ?? RunState.DefaultSeed;
 
-	Vector3 IDebugWorld.FindFreePositionNear(Vector3 origin) => Floor?.FindFreePositionNear(origin) ?? origin;
+	bool IDebugWorld.TryFindFreePositionNear(Vector3 origin, System.Func<Vector3, bool> accept, out Vector3 spot)
+	{
+		if (Floor != null) return Floor.TryFindFreePositionNear(origin, accept, out spot);
+		spot = origin;
+		return accept?.Invoke(origin) != false;
+	}
 
 	Vector3 IDebugWorld.FindDropLanding(Vector3 source, Vector3 direction, float distance) =>
 		Floor?.FindDropLanding(source, direction, distance) ?? source;
@@ -146,6 +152,7 @@ public partial class Level : Node, IDebugWorld
 					|| pair.Current.IsOpen != pair.Baseline.IsOpen)
 				.Select(pair => pair.Current).ToList(),
 			ExploredSamples = Discovery?.CaptureSamples() ?? [],
+			Mapped = Discovery?.IsMapped == true,
 			DiscoveredPlateIds = Floor.Plates.Where(plate => IsInstanceValid(plate) && plate.IsDiscovered).Select(plate => plate.PersistentId)
 				.OrderBy(id => id, System.StringComparer.Ordinal).ToList(),
 		};
@@ -173,6 +180,7 @@ public partial class Level : Node, IDebugWorld
 		foreach (var state in saved.Doors) Floor.DoorBaselines[state.ConnectionId].Door.RestoreAccess(state);
 		foreach (var id in saved.DiscoveredPlateIds) plates[id].RestoreDiscovered(true);
 		Discovery?.RestoreSamples(saved.ExploredSamples);
+		if (saved.Mapped) Discovery?.Map();
 	}
 
 	/// <summary>Replays the session's saved deltas for this depth onto the freshly generated baseline.</summary>
@@ -251,12 +259,8 @@ public partial class Level : Node, IDebugWorld
 			Encounters.Initialize(this, Floor.Encounter);
 		}
 
-		if (Lighting != null)
-		{
-			Lighting.AmbientScale = MapGenerator.CurrentRealm?.AmbientScale ?? 1f;
-			Lighting.AmbientTint = MapGenerator.CurrentRealm?.AmbientTint ?? Colors.White;
-		}
-		Atmosphere?.Initialize(Floor, MapGenerator.CurrentRealm?.Atmosphere, Seed);
+		Lighting?.ApplyRealm(MapGenerator.CurrentRealm);
+		Atmosphere?.Initialize(Floor, MapGenerator.CurrentAtmosphere, Seed);
 		GD.Print("Level is ready");
 		SignalBus.EmitLevelLoaded(this);
 	}

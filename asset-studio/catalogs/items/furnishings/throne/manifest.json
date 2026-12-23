@@ -1,9 +1,9 @@
 {
   "key": "furnishings/throne",
-  "inputs": "6abc87b52ee897d3a96822751871a5de018b16d5e88298fccf996bd60f61d534",
+  "inputs": "71b82c113f016b2806276934c6b942fbde3616e346f5165059bd63f0e17839d3",
   "files": {
-    "throne.glb": "2d1c5b0ff37f3d08794b16a0aed159309bc133473c73d060b9f3e499ef789ffa",
-    "lineup.png": "8e63a0b385c2d7cd2569d21d4b971c80a3092dc979422d4b47994682c71917d4"
+    "throne.glb": "db1b826e5081acc6e1dd92a5892710c089c14224a75e971794f4431ec734bb8b",
+    "lineup.png": "862d19df3243d208dd874d693bbcfd929966702e94c90b79dcf717d5e6191837"
   },
   "metadata": {
     "report": {

@@ -17,8 +17,13 @@ public partial class SpellDefinition : Resource
 	[Export] public string ItemTitle { get; set; } = "";
 	/// <summary>The spell's element, which also colors the carrying weapon's missiles; None for a spell that deals none.</summary>
 	[Export] public DamageElement Element { get; set; }
+
+	/// <summary>The element a spell of <paramref name="element"/> reads and shows as: its own, or arcane for one that deals none.</summary>
+	public static DamageElement ShownElement(DamageElement element) => element == DamageElement.None ? DamageElement.Arcane : element;
 	/// <summary>A self-contained scene whose root implements <see cref="ICombatSpell"/>.</summary>
 	[Export] public PackedScene SpellScene { get; set; }
+	/// <summary>Optional bespoke burst at the casting socket in place of the generic elemental flare.</summary>
+	[Export] public PackedScene CastFlare { get; set; }
 	/// <summary>Optional shared effect strategy assigned to the common effect spell scene.</summary>
 	[Export] public SpellEffect Effect { get; set; }
 	/// <summary>Default cue for a timed cast, including a monster cast that supplies its own attack timing.</summary>
@@ -47,14 +52,14 @@ public partial class SpellDefinition : Resource
 	/// the spell scene says a cast with <paramref name="hit"/> does, which a null hit (unknown stats) leaves out. The
 	/// scene is instantiated briefly, outside the tree, to read its definition.
 	/// </summary>
-	public List<string> Describe(int level, AttackStats? hit)
+	public List<string> Describe(int level, AttackStats? hit, float effectScale = 1f)
 	{
 		List<string> lines = [$"{DisplayName} (Level {level})"];
 		if (!IsValidLevel(level)) return lines;
 		lines.Add($"{ManaCost(level):0} mana per cast");
 		if (hit is { } known && Instantiate() is { } spell)
 		{
-			lines.AddRange(spell.DescribeLevel(new SpellPower(level, known)));
+			lines.AddRange(spell.DescribeLevel(new SpellPower(level, known, EffectScale: effectScale)));
 			((Node)spell).Free();
 		}
 		return lines;

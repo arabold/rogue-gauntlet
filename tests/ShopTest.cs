@@ -17,7 +17,9 @@ public class ShopTest
 	/// <summary>
 	/// Generation stands the Quartermaster as a solid prop the hero can walk up to: monsters cannot path through the
 	/// counter and nothing spawns or drops into it. Its shelf holds only sound, fully revealed goods, and what the hero
-	/// bought stays sold when the floor regenerates for the same run; another run rolls the same shelf unsold.
+	/// bought stays sold when the floor regenerates for the same run; another run rolls the same shelf unsold. A deeper
+	/// shelf offers larger backpacks: a full pack still takes one, a pack found meanwhile voids the outstanding quote, the
+	/// shelf shows only packs larger than the worn one, and the worn pack is saved.
 	/// </summary>
 	[TestCase]
 	public async Task KeeperStandsSolidAndItsShelfOutlivesTheFloor()
@@ -65,6 +67,51 @@ public class ShopTest
 			ShopComponent otherRun = level.Floor.Shops.Single();
 			AssertArray(otherRun.Offers.Select(offer => offer.InstanceId).ToArray()).ContainsExactly(shelf);
 			AssertBool(otherRun.Offers.Any(otherRun.IsSold)).IsFalse();
+
+			TestFactories.Regenerate(level, 42, 16);
+			TestFactories.RemoveFloorMonsters(level);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			player = FindPlayer(level);
+			shop = level.Floor.Shops.Single();
+			var packs = shop.Offers.OfType<Backpack>().OrderBy(pack => pack.Capacity).ToArray();
+			AssertInt(packs.Length).IsEqual(2);
+			var apple = TestFactories.Load<Item>("res://scenes/items/food/food/food_apple_red.tres");
+			while (!player.Inventory.IsFull) AssertBool(player.InventoryController.PickupItem(ItemFactory.Create(apple))).IsTrue();
+			player.Stats.AddGold(5000);
+			int gold = player.Stats.Gold;
+			var quote = shop.QuotePurchase(player, packs[0]);
+			AssertString(quote.Reason).IsEmpty();
+			// A chest's pack of the same size lands first: the quote for the shelf's is void, and nothing is paid.
+			AssertBool(player.InventoryController.PickupItem(ItemFactory.CopyDefinition(packs[0]))).IsTrue();
+			AssertInt(player.Inventory.Capacity).IsEqual(packs[0].Capacity);
+			AssertBool(shop.Buy(player, packs[0], quote).Length > 0).IsTrue();
+			AssertBool(shop.IsSold(packs[0])).IsFalse();
+			AssertInt(player.Stats.Gold).IsEqual(gold);
+			while (!player.Inventory.IsFull) AssertBool(player.InventoryController.PickupItem(ItemFactory.Create(apple))).IsTrue();
+			int carried = player.Inventory.Items.Count;
+			quote = shop.QuotePurchase(player, packs[1]);
+			var menu = TestFactories.AddRunMenu(level);
+			var buy = (BuyTab)menu.BuyTab;
+			ItemSlotPanel[] VisiblePacks() => [.. buy.List.Panels.Where(panel => panel.Slot?.Item is Backpack)];
+			try
+			{
+				menu.OpenTrade(shop, player);
+				var upgrade = VisiblePacks().Single();
+				AssertBool(upgrade.Slot.Item == packs[1]).IsTrue();
+				upgrade.FocusSlot();
+				buy.Invoke("ui_accept");
+				AssertInt(VisiblePacks().Length).IsEqual(0);
+				menu.Close();
+				menu.OpenTrade(shop, player);
+				AssertInt(VisiblePacks().Length).IsEqual(0);
+			}
+			finally { menu.Close(); }
+			AssertBool(shop.IsSold(packs[1])).IsTrue();
+			AssertInt(player.Stats.Gold).IsEqual(gold - quote.Gold);
+			AssertBool(player.InventoryController.PickupItem(packs[0])).IsFalse();
+			var restored = InventorySaveCodec.Restore(PlayerSaveCodec.Capture(player, false).Inventory);
+			AssertInt(restored.Capacity).IsEqual(packs[1].Capacity);
+			AssertInt(restored.Items.Count).IsEqual(carried);
 		}
 	}
 
@@ -125,8 +172,7 @@ public class ShopTest
 			ShopComponent shop = level.Floor.Shops.Single();
 			var keeper = (Node3D)shop.Owner;
 			Player player = FindPlayer(level);
-			var menu = TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>();
-			level.AddChild(menu);
+			RunMenu menu = TestFactories.AddRunMenu(level);
 			var hud = TestFactories.Load<PackedScene>("res://scenes/ui/hud.tscn").Instantiate<Hud>();
 			level.AddChild(hud);
 			AssertBool(shop.Interaction.IdleMarker.Visible).IsTrue();
@@ -154,7 +200,7 @@ public class ShopTest
 				AssertBool(level.GetTree().Paused).IsTrue();
 				AssertBool(hud.InteractionContainer.Visible).IsFalse();
 				AssertInt((int)menu.Page.Value).IsEqual((int)RunMenuPage.Buy);
-				AssertBool(menu.TabStrip.IsTabHidden((int)RunMenuPage.Gear) && menu.TabStrip.IsTabHidden((int)RunMenuPage.System)).IsTrue();
+				AssertBool(menu.TabStrip.IsTabHidden((int)RunMenuPage.Inventory) && menu.TabStrip.IsTabHidden((int)RunMenuPage.System)).IsTrue();
 
 				var buy = (BuyTab)menu.BuyTab;
 				int potionIndex = shop.Offers.ToList().FindIndex(offer => offer is ConsumableItem { HasIdentity: true });
@@ -162,6 +208,7 @@ public class ShopTest
 				player.Stats.PayGold(player.Stats.Gold);
 				Panel(buy, potionIndex).FocusSlot();
 				AssertString(buy.PriceLabel.Text).EndsWith("Not enough gold");
+				AssertBool(buy.Inspector.Actions.IsVisibleInTree()).IsFalse();
 				AssertArray(buy.Prompts.ToArray()).IsEmpty();
 				buy.Invoke("ui_accept");
 				AssertBool(shop.IsSold(potion)).IsFalse();
@@ -169,10 +216,15 @@ public class ShopTest
 				player.Stats.AddGold(5000);
 				int gold = player.Stats.Gold;
 				int price = shop.QuotePurchase(player, potion).Gold;
-				// Choosing the item shows the trade at its price before anything happens; the entry confirms it.
-				buy.Activate();
-				AssertString(menu.ActionMenu.GetItemText(0)).IsEqual($"Buy · {price} gold");
-				menu.ActionMenu.EmitSignal(PopupMenu.SignalName.IndexPressed, 0);
+				// The shelf only selects. The priced button confirms the quote.
+				var panel = Panel(buy, potionIndex);
+				panel.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, panel);
+				AssertBool(menu.ActionMenu.Visible).IsFalse();
+				AssertInt(player.Stats.Gold).IsEqual(gold);
+				var purchase = buy.Inspector.Actions.GetChild<ShortcutButton>(0);
+				AssertBool(purchase.IsVisibleInTree()).IsTrue();
+				AssertString(purchase.Text).IsEqual($"Buy · {price} gold");
+				purchase.EmitSignal(Button.SignalName.Pressed);
 				AssertBool(shop.IsSold(potion)).IsTrue();
 				AssertInt(player.Stats.Gold).IsEqual(gold - price);
 				// A potion the hero already carries takes the bought one into its stack.
@@ -198,10 +250,27 @@ public class ShopTest
 				Panel(sell, player.Inventory.Items.IndexOf(bought)).FocusSlot();
 				int each = shop.QuoteSale(player, bought, 1).Gold;
 				AssertInt(each).IsGreater(0);
+				// An empty niche of the pack is nothing to sell: clicking one keeps the item selected.
+				string[] offered = [.. sell.Prompts.Select(prompt => prompt.Label)];
+				ItemSlotPanel empty = Panel(sell, player.Inventory.Items.Count);
+				AssertObject(empty.Slot).IsNull();
+				empty.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, empty);
+				AssertArray(sell.Prompts.Select(prompt => prompt.Label).ToArray()).ContainsExactly(offered);
 				gold = player.Stats.Gold;
-				sell.Invoke("ui_accept");
+				// The engine runs a child's _Input before its parent's: the list sees the button, then the menu takes it
+				// for the prompt before the focused niche can turn it into a click.
+				var pad = new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true };
+				sell.List._Input(pad);
+				menu._Input(pad);
+				AssertBool(sell.Inspector.Actions.GetChild<ShortcutButton>(0).Hint.UseGamepad).IsTrue();
 				AssertInt(bought.Quantity).IsEqual(2);
-				sell.Invoke("menu_alternate");
+				var stack = sell.Inspector.Actions.GetChild<ShortcutButton>(1);
+				AssertString(stack.Text).IsEqual($"Sell 2 · {2 * each} gold");
+				AssertString(stack.Hint.ActionBinding).IsEqual("menu_alternate");
+				var key = new InputEventKey { PhysicalKeycode = Key.F, Pressed = true };
+				menu._Input(key);
+				AssertBool(stack.Hint.UseGamepad).IsFalse();
+				menu._UnhandledInput(key);
 				AssertBool(player.Inventory.Items.Contains(bought)).IsFalse();
 				AssertInt(player.Stats.Gold).IsEqual(gold + each * 3);
 
@@ -255,7 +324,7 @@ public class ShopTest
 
 	private static Player FindPlayer(Level level) => (Player)level.GetTree().GetFirstNodeInGroup("player");
 
-	private static ItemSlotPanel Panel(TradeTab tab, int index) => tab.Grid.GetChild<ItemSlotPanel>(index);
+	private static ItemSlotPanel Panel(TradeTab tab, int index) => tab.List.Panel(index);
 
 	private static void PressE(bool pressed)
 	{

@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("script")
 UnknownPrices = Dictionary[String, int]({
+"crystal": 150,
 "potion:large": 275,
 "potion:medium": 150,
 "potion:small": 90,

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_summoned_definition.tres" id="definition"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton/skeleton_minion.tscn" id="minion"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spawn/ground_spawn.tscn" id="entrance"]
+
+[node name="SummonedSkeleton" instance=ExtResource("minion")]
+Definition = ExtResource("definition")
+
+[node name="DeathComponent" parent="."]
+RewardsEnabled = false
+Delay = 1.5
+FadeDuration = 0.5
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
+[node name="Entrance" parent="." node_paths=PackedStringArray("Animation") instance=ExtResource("entrance")]
+Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")

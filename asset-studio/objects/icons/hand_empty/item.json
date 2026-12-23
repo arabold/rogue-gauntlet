@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Empty Hand",
+  "backend": "source",
+  "source": "source.glb",
+  "model": "source.py",
+  "concept": "A chunky open left hand, palm to the viewer, in a short leather cuff: the icon of a free hand",
+  "color_mode": "character",
+  "surface": {"palette": "materials"},
+  "colors": {
+    "skin": [232, 164, 124],
+    "leather": [147, 97, 66], "leather_light": [164, 110, 75]
+  },
+  "materials": {},
+  "crease": 50,
+  "topology": "closed_assembly",
+  "placement": {"pivot": "authored", "scale": 1.0},
+  "budget": {"triangles": 3000, "materials": 4},
+  "export": {"glb": "res://assets/custom-ui/hand_empty.glb"},
+  "provenance": {"kind": "blender_model", "concept": "modeled directly in source.py; no concept image"}
+}

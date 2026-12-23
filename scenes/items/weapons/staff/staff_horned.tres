@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MagicStaff" format=3 uid="uid://ra7xymyf6cx4"]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_xu8qa"]
-[ext_resource type="Resource" uid="uid://b57j7fdogwuej" path="res://scenes/items/crystals/crystal_fire_serpent.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://drvpjretfr5m0" path="res://scenes/items/crystals/crystal_fireball.tres" id="crystal"]
 [ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/staff_missiles.tres" id="missiles"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/staff/staff_horned.tscn" id="model"]
@@ -17,15 +17,14 @@ Missiles = ExtResource("missiles")
 ProjectileSpeed = 16.0
 Range = 16.0
 AimingAngle = 55.0
-RequiredStrength = 10
-DamageMin = 7.0
-DamageMax = 11.0
+DamageMin = 7
+DamageMax = 12
 CritChance = 0.03
 IsTwoHanded = true
 AttackStyle = &"staff.cast"
 Grip = ExtResource("weapon_grip")
-PerformDuration = 0.6
-PoiseDamage = 2.5
+PerformDuration = 0.75
+PoiseDamage = 3.5
 SecondaryPerformDuration = 0.36
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
@@ -33,4 +32,5 @@ Tier = 4
 Name = "Horned Staff"
 Scene = ExtResource("model")
 Value = 800
+RequiredIntelligence = 29
 metadata/_custom_type_script = ExtResource("script")

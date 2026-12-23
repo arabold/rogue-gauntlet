@@ -21,8 +21,6 @@ public partial class FallingBodyMotion : Node, IPooledNode
 	[Export] public bool HideOnImpact { get; set; }
 	private bool _landed;
 
-	/// <summary>Supplies a procedurally generated body before the first animation frame.</summary>
-	public void ConfigureBody(Node3D body) => Body = body;
 	public override void _Ready()
 	{
 		if (Timeline == null || FlightTime <= 0) { GD.PushError("Falling motion requires a timeline and positive flight time."); SetProcess(false); }

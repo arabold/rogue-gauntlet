@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dg04vmn2op1gd" path="res://scenes/magic/air/LightningResidue.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/magic/air/lightning_residue.gdshader" id="shader"]
+
+[sub_resource type="Curve" id="envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.02, 1), 0.0, 0.0, 0, 0, Vector2(0.3, 0.7), -1.1, -1.1, 0, 0, Vector2(0.75, 0.25), -0.8, -0.8, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="ShaderMaterial" id="static_material"]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/core_color = Color(0.95, 1, 0.99, 1)
+shader_parameter/mid_color = Color(0.18, 0.94, 1, 1)
+shader_parameter/glow_color = Color(0.07, 0.71, 0.76, 1)
+shader_parameter/envelope = 1.0
+shader_parameter/effect_time = 0.0
+shader_parameter/phase = 0.0
+shader_parameter/brightness = 1.65
+shader_parameter/mantle_size = Vector2(3.7, 1.7)
+shader_parameter/crawl = 0.3
+shader_parameter/crackle_rate = 14.0
+
+[sub_resource type="CylinderMesh" id="mantle"]
+top_radius = 0.62
+bottom_radius = 0.56
+height = 1.7
+radial_segments = 28
+rings = 12
+cap_top = false
+cap_bottom = false
+
+[node name="LightningResidue" type="Node3D" node_paths=PackedStringArray("Layers")]
+script = ExtResource("script")
+Duration = 3.2
+EnterTime = 0.0
+ExitTime = 0.25
+Envelope = SubResource("envelope")
+Layers = [NodePath("Static")]
+
+[node name="Static" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+material_override = SubResource("static_material")
+mesh = SubResource("mantle")

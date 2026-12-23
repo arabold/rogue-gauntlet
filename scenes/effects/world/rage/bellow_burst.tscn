@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/world/rage/rage_burst.tscn" id="base"]
+[ext_resource type="Script" path="res://scenes/effects/world/rage/BellowEffect.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/world/rage/bellow_wave.gdshader" id="wave"]
+
+[sub_resource type="ShaderMaterial" id="wave"]
+shader = ExtResource("wave")
+
+[sub_resource type="PlaneMesh" id="wave_card"]
+size = Vector2(3.6, 3.6)
+
+[node name="BellowBurst" node_paths=PackedStringArray("Voice", "Layers") instance=ExtResource("base")]
+script = ExtResource("script")
+Voice = NodePath("Voice")
+Duration = 1.05
+Layers = [NodePath("Surge"), NodePath("SurgeInner"), NodePath("Voice/Wave")]
+
+[node name="Sparks" parent="." index="2"]
+amount = 36
+
+[node name="Light" parent="." index="3"]
+light_energy = 2.2
+omni_range = 7.0
+
+[node name="Voice" type="Node3D" parent="."]
+
+[node name="Wave" type="MeshInstance3D" parent="Voice"]
+cast_shadow = 0
+extra_cull_margin = 2.0
+material_override = SubResource("wave")
+mesh = SubResource("wave_card")

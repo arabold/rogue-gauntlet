@@ -23,7 +23,6 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	[Export] public FloorProfile Profile { get; set; }
 	[Export] public MobFactory MobFactory { get; set; }
-	[Export] public WorldEffectDefinition SpawnArrivalEffect { get; set; }
 
 	/// <summary>The shared room catalog: entrances and exits by theme, and the rooms of realms that schedule none.</summary>
 	[Export] public RoomPool Rooms { get; set; }
@@ -36,12 +35,16 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>Where the current floor lies in the world, resolved once before its first layout attempt.</summary>
 	public FloorPlace CurrentPlace { get; private set; }
+	/// <summary>The run's hero's starting equipment (<see cref="RunState.StartingGear"/>), which the floor's loot skips; the level sets it.</summary>
+	public IReadOnlySet<string> StartingGear { get; set; }
 	/// <summary>The realm the current floor builds from.</summary>
 	public Realm CurrentRealm => CurrentPlace?.Realm;
 	/// <summary>The current floor's view of its realm's schedule: its number, headline and rooms on offer.</summary>
 	public RealmFloor CurrentRealmFloor { get; private set; }
 	/// <summary>The floor recipe every layout attempt of the current floor builds with.</summary>
 	public FloorProfile CurrentProfile { get; private set; }
+	/// <summary>The floor's air: its basin's own, else its realm's.</summary>
+	public AtmosphereProfile CurrentAtmosphere => CurrentProfile?.Basin?.Atmosphere ?? CurrentRealm?.Atmosphere;
 	/// <summary>The current attempt's map size in tiles: its profile's <see cref="FloorProfile.MapSize"/>, or the generator's.</summary>
 	public Vector2I FloorSize => CurrentProfile?.MapSize is { X: > 0, Y: > 0 } size ? size : new((int)MapWidth, (int)MapDepth);
 	/// <summary>The current attempt's room budget: its profile's <see cref="FloorProfile.RoomCount"/>, or <see cref="MaxRooms"/>.</summary>
@@ -236,7 +239,6 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	private void RegisterRoomRegion(Room room, Vector2I position, ClusterMember member, int clusterId, IEnumerable<Door> doors)
 	{
-		var roomMap = room.Map;
 		var region = new RoomRegion(Floor.Rooms.Count)
 		{
 			TypeId = room.Type?.Id ?? "",
@@ -247,51 +249,13 @@ public partial class MapGenerator : Node3D
 			ClusterId = clusterId,
 		};
 		room.RegionId = region.Id;
-		for (int lx = 0; lx < roomMap.Width; lx++)
-		{
-			for (int lz = 0; lz < roomMap.Height; lz++)
-			{
-				// Floor, doorways and chasms (interior pits, not walkable) reveal with the room.
-				if (!roomMap.IsExplorable(lx, lz))
-				{
-					continue;
-				}
-
-				var tile = new Vector2I(position.X + lx, position.Y + lz);
-				region.Tiles.Add(tile);
-
-				// Only interior floor tiles count as "the player is in this room".
-				// Connectors are doorway thresholds: counting them would announce room entry
-				// when the player merely stands against its closed door, since the
-				// position rounds onto the connector tile.
-				if (roomMap.IsRoom(lx, lz))
-				{
-					Floor.AssignTile(tile, region.Id);
-				}
-
-				if (roomMap.IsConnector(lx, lz))
-				{
-					region.ConnectorTiles.Add(tile);
-				}
-			}
-		}
-
-		foreach (var water in room.WaterTiles) region.WaterTiles.Add(position + water);
-		RegisterDoors(room, position, region, doors);
-		Floor.AddRoom(region);
+		Floor.AddRoom(region, room, position);
+		RegisterInteriorDoors(region, doors);
 	}
 
-	/// <summary>
-	/// Takes over the doors the room set into its doorways, each guarding its doorway's connector (closed, it stops fog
-	/// reveal there), and gives interior doors (cell gates) their room-scoped connection IDs.
-	/// </summary>
-	private void RegisterDoors(Room room, Vector2I position, RoomRegion region, IEnumerable<Door> doors)
+	/// <summary>Gives interior doors (cell gates) their room-scoped connection IDs.</summary>
+	private static void RegisterInteriorDoors(RoomRegion region, IEnumerable<Door> doors)
 	{
-		foreach (var (tile, door) in room.Doors)
-		{
-			Floor.AddDoor(door, position + tile);
-		}
-
 		var interiorIds = new HashSet<string>();
 		foreach (var door in doors.Where(door => door.Interior != null))
 		{
@@ -352,18 +316,18 @@ public partial class MapGenerator : Node3D
 		PlaceBasin();
 		PlaceCorridors();
 		if (!PlaceWalls()) return false;
-		RemoveWallPropsOffMounts();
-		return true;
+		return RemoveWallPropsOffMounts();
 	}
 
 	/// <summary>
 	/// Rooms hang their decor before the floor walls its corridors. Where a corridor wall then meets a room's wall, a
 	/// junction takes over half of the room's edge and may stand a post behind a prop; those props come down. The rest
-	/// are the floor's <see cref="_wallDecor"/>.
+	/// are the floor's <see cref="_wallDecor"/>. Trap hazards never come down, which would open a free lane through their
+	/// gauntlet: the wall pass keeps their edges whole (<see cref="HazardWallEdges"/>), and a hazard left off its wall all
+	/// the same fails the attempt.
 	/// </summary>
-	private void RemoveWallPropsOffMounts()
+	private bool RemoveWallPropsOffMounts()
 	{
-		var toGrid = WallGridMap.GlobalTransform.AffineInverse();
 		var itemCache = new System.Collections.Generic.Dictionary<int, (Aabb Bounds, Aabb UpperBounds, string Name)>();
 		MountSpan[] MountsAt(Vector2I tile, Vector2I outward) =>
 			WallFootprints.MeasureEdge(WallGridMap, WallStyle.EdgeCell(tile, outward), -outward, Room.TileSize, itemCache).Mounts;
@@ -372,14 +336,44 @@ public partial class MapGenerator : Node3D
 		{
 			foreach (var (node, envelope, inward) in room.WallProps)
 			{
-				var global = node.GlobalTransform;
-				var transform = toGrid * global;
-				var box = transform * envelope;
-				if (!RoomBlueprint.HasWallSupport(box, WallRun.Behind(box, transform.Basis * inward), MountsAt)) node.Free();
-				else _wallDecor.Add(global * envelope);
+				var (box, run) = WallPropInGrid(node, envelope, inward);
+				if (RoomBlueprint.HasWallSupport(box, run, MountsAt)) _wallDecor.Add(node.GlobalTransform * envelope);
+				else if (node is TrapHazard)
+				{
+					GD.Print($"Trap hazard {node.Name} in {room.Name} lost its wall; retrying layout.");
+					return false;
+				}
+				else node.Free();
 			}
 			room.WallProps.Clear();
 		}
+		return true;
+	}
+
+	/// <summary>
+	/// The wall edges, as wall-grid cells, that the rooms' trap hazards hang on. The floor's wall pass keeps them whole, so
+	/// a corridor junction never takes half of one and stands its seam behind a gauntlet's spout.
+	/// </summary>
+	private HashSet<(Vector3I Center, bool Horizontal)> HazardWallEdges()
+	{
+		var edges = new HashSet<(Vector3I Center, bool Horizontal)>();
+		foreach (var room in FloorContent.GetChildren().OfType<Room>())
+		foreach (var (node, envelope, inward) in room.WallProps)
+		{
+			if (node is not TrapHazard) continue;
+			var (_, run) = WallPropInGrid(node, envelope, inward);
+			for (int index = 0; index < run.Length; index++)
+				edges.Add((WallStyle.EdgeCell(run.TileAt(index), run.Outward), run.Outward.X == 0));
+		}
+		return edges;
+	}
+
+	/// <summary>A room's wall prop in the floor's wall grid: its envelope and the run of tile edges it hangs in front of.</summary>
+	private (Aabb Box, WallRun Run) WallPropInGrid(Node3D node, Aabb envelope, Vector3 inward)
+	{
+		var transform = WallGridMap.GlobalTransform.AffineInverse() * node.GlobalTransform;
+		var box = transform * envelope;
+		return (box, WallRun.Behind(box, transform.Basis * inward));
 	}
 
 	private bool AreAllWalkableTilesConnected()
@@ -435,6 +429,7 @@ public partial class MapGenerator : Node3D
 		var islandFloor = CurrentProfile?.Basin?.IslandFloor;
 		var floorLibrary = FloorGridMap.MeshLibrary;
 		var islandItemIds = islandFloor is { Large.Count: > 0 } ? new Dictionary<string, int>() : null;
+		var shore = islandItemIds != null ? BasinTiling.ShoreCorridors(Map) : null;
 		for (int x = 0; x < Map.Width; x++)
 		{
 			for (int z = 0; z < Map.Height; z++)
@@ -443,7 +438,7 @@ public partial class MapGenerator : Node3D
 				if ((Map.IsCorridor(x, z) || Map.IsConnector(x, z)) && FloorGridMap.GetCellItem(position) < 0)
 				{
 					int tileIndex;
-					if (Map.IsOpenGround(x, z) && islandItemIds != null)
+					if (shore?.Contains(new Vector2I(x, z)) == true)
 					{
 						string itemName = Weighted.Pick(islandFloor.Large, _random.Decoration);
 						if (!islandItemIds.TryGetValue(itemName, out tileIndex))
@@ -486,7 +481,8 @@ public partial class MapGenerator : Node3D
 				return id;
 			},
 			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: walls.Pieces,
-			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null);
+			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null,
+			heldEdges: HazardWallEdges());
 	}
 
 	/// <summary>
@@ -793,7 +789,6 @@ public partial class MapGenerator : Node3D
 			Vector3 facing = Map.TileToWorld(gallery ? center : start - axis);
 			var site = new Transform3D(Basis.LookingAt(facing - point), point);
 			var spawn = AddEnemySpawnPoint(pack.AmbushScene, $"{id}:{m}", site);
-			spawn.ArrivalEffect = null;
 			spawn.Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(guards);
 			taken.Add(point);
 		}
@@ -987,7 +982,7 @@ public partial class MapGenerator : Node3D
 
 	private SpawnPoint AddEnemySpawnPoint(PackedScene scene, string persistentId, Transform3D transform)
 	{
-		var spawnPoint = new SpawnPoint { SpawnOnStart = true, Scenes = [scene], PersistentId = persistentId, ArrivalEffect = SpawnArrivalEffect };
+		var spawnPoint = new SpawnPoint { SpawnOnStart = true, Scenes = [scene], PersistentId = persistentId };
 		AddChild(spawnPoint);
 		spawnPoint.GlobalTransform = transform;
 		EnemySpawnPoints.Add(spawnPoint);
@@ -1181,7 +1176,7 @@ public partial class MapGenerator : Node3D
 	{
 		var errors = Atlas?.ValidateRunContent() ?? [];
 		if (errors.Length > 0) throw new InvalidOperationException(string.Join("\n", errors));
-		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed);
+		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed, StartingGear);
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
 		var lookRooms = Rooms?.ForLook(realm?.Look);
@@ -1191,6 +1186,8 @@ public partial class MapGenerator : Node3D
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
+		if (realm != null && SurfaceFinish != null)
+			SurfaceFinish.Wetness = CurrentProfile?.Basin?.DriesFloor == true ? 0f : realm.Wetness;
 	}
 
 	private void Reset()

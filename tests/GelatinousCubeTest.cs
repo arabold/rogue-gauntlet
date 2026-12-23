@@ -61,38 +61,44 @@ public class GelatinousCubeTest
 		var slowed = TestFactories.Load<StatusCondition>(Slowed);
 		float pace = player.MovementComponent.LocomotionSpeed;
 
-		var patch = ScenePool.Spawn<GooPatch>(TestFactories.Load<PackedScene>(Patch), player.GetParent());
+		var patch = ScenePool.Spawn<LingeringAreaField>(TestFactories.Load<PackedScene>(Patch), player.GetParent());
 		patch.GlobalPosition = player.GlobalPosition;
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.BuffController.HasCondition(slowed), 1);
 		AssertFloat(player.MovementComponent.LocomotionSpeed).IsLess(pace * 0.9f);
 
 		// Stepping off the slime frees the hero at once, long before the patch dries up.
-		patch.GlobalPosition = player.GlobalPosition + Vector3.Right * (patch.Radius + 1);
+		patch.GlobalPosition = player.GlobalPosition + Vector3.Right * (patch.HoldRadius + 1);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.BuffController.HasCondition(slowed), 1);
 		AssertFloat(player.MovementComponent.LocomotionSpeed).IsEqualApprox(pace, 0.01f);
 		ScenePool.Despawn(patch);
 	}
 
 	[TestCase]
-	public async Task CubeDragsASlimeTrailButLeavesNoneAcrossATeleport()
+	public async Task CubeDragsAnAcidTrailButLeavesNoneAcrossATeleport()
 	{
-		var (runner, harness, cube) = await TestFactories.StageHarnessMonster(Cube, 6, ai: false);
+		var (runner, harness, cube) = await TestFactories.StageHarnessMonster(Cube, 8, ai: false);
 		using var _ = runner;
-		Node world = cube.GetParent();
-		int Patches() => world.GetChildren().OfType<GooPatch>().Count(p => p.Visible && p.IsPhysicsProcessing());
+		var poison = TestFactories.Load<StatusCondition>(Poisoned);
+		var hero = harness.Player;
+		var trail = cube.GetNode<AcidTrailComponent>("AcidTrail");
+		trail.Lifetime = 3;
+
 		// A blink across the room is not travel, and the trail starts afresh where the cube lands.
-		int before = Patches();
 		cube.GlobalPosition += Vector3.Left * 10;
 		await TestFactories.AwaitPhysicsFrames(runner, 3);
-		AssertInt(Patches()).IsEqual(before);
+		AssertInt(trail.Multimesh.VisibleInstanceCount).IsEqual(0);
 
-		// Creep 7.5 m back in small steps: a patch every Spacing metres travelled.
-		float spacing = cube.GetNode<SlimeTrailComponent>("SlimeTrailComponent").Spacing;
-		for (int step = 0; step < 30; step++)
+		// Creep slowly: stamps an acid trail along the cube's path that poisons whoever stands on it.
+		Vector3 start = cube.GlobalPosition;
+		for (int step = 0; step < 24; step++)
 		{
 			cube.GlobalPosition += Vector3.Right * 0.25f;
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 		}
-		AssertInt(Patches() - before).IsEqual((int)(7.5f / spacing));
+		AssertInt(trail.Multimesh.VisibleInstanceCount).IsGreater(0);
+		TestFactories.PlaceAt(hero, start.Lerp(cube.GlobalPosition, 0.5f));
+		float heroHp = hero.HealthComponent.CurrentHealth;
+		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < heroHp, 2);
+		AssertBool(hero.BuffController.HasCondition(poison)).IsTrue();
 	}
 }

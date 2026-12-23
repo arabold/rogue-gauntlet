@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 168;
+	public const int CurrentVersion = 190;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -94,15 +94,6 @@ public sealed class PlayerSaveData
 	public InventorySaveData Inventory { get; set; } = new();
 	public PlayerActionSaveData Actions { get; set; } = new();
 	public List<ActiveBuffSaveData> Buffs { get; set; } = [];
-	/// <summary>
-	/// Item instance ID of the equipped spell weapon owning the active ward, or empty without one.
-	/// </summary>
-	public string WardSourceItemInstanceId { get; set; } = string.Empty;
-	/// <summary>
-	/// Remaining capacity of the equipped spell weapon's active ward, or 0 without one. The weapon restores the spell
-	/// and its level, so the capacity is the only state the ward adds.
-	/// </summary>
-	public float WardCapacity { get; set; }
 }
 
 /// <summary>One lasting effect's activation on the player: its kind and settings, its look, its clock and its source.</summary>
@@ -180,7 +171,8 @@ public sealed class PlayerStatsSaveData
 
 public sealed class InventorySaveData
 {
-	public int Capacity { get; set; } = 20;
+	/// <summary>The worn <see cref="Backpack"/>'s definition, which sets the capacity.</summary>
+	public string PackPath { get; set; } = string.Empty;
 	public List<ItemEntrySaveData> Items { get; set; } = [];
 	public List<EquippedItemSaveData> EquippedItems { get; set; } = [];
 	/// <summary>The instance id of the bolt stack a crossbow's heavy shot fires from; empty without bolts.</summary>
@@ -194,16 +186,24 @@ public sealed class ItemEntrySaveData
 	public FoodItemSaveData Food { get; set; }
 	public int Quantity { get; set; }
 
-	// Exact equipment state. Non-equipment records leave quality at -1 and scale at 0.
+	// Quality state: EquipableItem and SpellCrystal (IQualityItem) records persist Quality; non-quality items leave it at -1.
 	public int Quality { get; set; } = -1;
 	public string QualityAdjective { get; set; } = string.Empty;
 	public bool AttributesKnown { get; set; } = true;
 	public List<StatModifierSaveData> CursePenalty { get; set; } = [];
 	public bool CurseStatusKnown { get; set; } = true;
+	/// <summary>Whether Detect Magic sensed the equipment's magic, so every property shows its name.</summary>
+	public bool MagicSensed { get; set; }
+	/// <summary>How far wearing the equipment has taught its hidden numbers, from 0 to 1.</summary>
+	public float Familiarity { get; set; }
+	/// <summary>A Rare's own name; empty for every other item.</summary>
+	public string RareName { get; set; } = string.Empty;
 	public float MagnitudeScale { get; set; }
 	public List<RolledAffixSaveData> Affixes { get; set; } = [];
 	/// <summary>The crystal definition a wand or staff holds; empty for other items.</summary>
 	public string CrystalPath { get; set; } = string.Empty;
+	/// <summary>Rarity of the socketed crystal on a wand or staff.</summary>
+	public int CrystalQuality { get; set; } = (int)ItemQuality.Normal;
 }
 
 public sealed class RolledAffixSaveData
@@ -265,6 +265,8 @@ public sealed class RewardSourceSaveData
 	public float Chance { get; set; }
 	public int CountMin { get; set; }
 	public int CountMax { get; set; }
+	/// <summary>The hero's pack capacity when the source opened: replays reroll the same outgrown packs, even after an upgrade.</summary>
+	public int PackCapacity { get; set; }
 	public Vector3SaveData Position { get; set; }
 }
 
@@ -279,6 +281,8 @@ public sealed class RevealedLevelSaveData
 	public List<int> ExploredSamples { get; set; } = [];
 	public List<DoorAccessSaveData> Doors { get; set; } = [];
 	public List<string> DiscoveredPlateIds { get; set; } = [];
+	/// <summary>Whether the hero mapped this floor (<see cref="FloorDiscovery.Map"/>).</summary>
+	public bool Mapped { get; set; }
 }
 
 public sealed class FoodItemSaveData

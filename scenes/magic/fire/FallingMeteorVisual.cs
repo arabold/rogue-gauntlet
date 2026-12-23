@@ -39,7 +39,7 @@ public partial class FallingMeteorVisual : Node, IPooledNode
 		Rewind();
 	}
 	/// <summary>Hides the body until its timeline starts, or shows it now when it starts without a delay.</summary>
-	private void Rewind()
+	public void Rewind()
 	{
 		_started = false;
 		SetOpacity(0);

@@ -68,9 +68,10 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 
 	public override void _Ready()
 	{
-
 		ProcessPhysicsPriority = CombatPhysics.Defense;
 		SetPhysicsProcess(false);
+		// A sibling on the same actor: both leave the tree together.
+		if (AnimationComponent != null) AnimationComponent.AttackPoseReleased += OnAttackPoseReleased;
 	}
 
 	public DefenseRequestResult TryBeginGuard(Vector3 facing)
@@ -318,14 +319,7 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 			if (_reactionRemaining <= 0)
 			{
 				_isReactionPlaying = false;
-				if (IsGuarding)
-				{
-					PlayGuardAnimation();
-				}
-				else if (IsGuardRecovering)
-				{
-					PlayGuardExitAnimation(_guardRecoveryRemaining);
-				}
+				ResumeGuardPose();
 			}
 		}
 
@@ -367,6 +361,33 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 
 	public void ApplyGuardDefinition(GuardDefinition def) => GuardDef = def;
 
+	/// <summary>
+	/// Runs <paramref name="start"/> inside the raised guard, a shield bash thrown from behind it: the action gets the
+	/// guard's lease, which it neither takes over nor releases, and the guard's pose for its own motion. The guard keeps
+	/// protecting and parrying throughout, a parry or block taking the pose back for its reaction, and takes its hold pose
+	/// back when the action lets the pose go, or at once if the action does not start.
+	/// </summary>
+	public bool TryHost(Func<ActorActionLease, bool> start)
+	{
+		if (!IsGuarding || _isReactionPlaying) return false;
+		StopGuardAnimation();
+		bool started = start(_guardLease);
+		if (!started) PlayGuardAnimation();
+		return started;
+	}
+
+	private void OnAttackPoseReleased()
+	{
+		if (!_isReactionPlaying) ResumeGuardPose();
+	}
+
+	/// <summary>Takes the guard's pose back after a reaction or a bash: the hold while raised, the exit while lowering.</summary>
+	private void ResumeGuardPose()
+	{
+		if (IsGuarding) PlayGuardAnimation();
+		else if (IsGuardRecovering) PlayGuardExitAnimation(_guardRecoveryRemaining);
+	}
+
 	private double _poseElapsed;
 	private void PlayGuardAnimation()
 	{
@@ -388,7 +409,9 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	private void PlayReaction(StringName clip)
 	{
 		_poseElapsed = 0;
-		if (AnimationComponent?.BeginPose(this, clip, 0.08f) == true)
+		// A bash thrown from the raised guard holds the pose: the reaction takes it over, and the bash lands on its own clock.
+		if (AnimationComponent?.BeginPose(this, clip, 0.08f) == true
+			|| IsGuarding && AnimationComponent?.TakePoseFromAttack(this, clip, 0.08f) == true)
 		{
 			_isReactionPlaying = true;
 			_reactionRemaining = (float)AnimationComponent.PoseLength(this);

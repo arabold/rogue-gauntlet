@@ -42,14 +42,14 @@ public class ItemLifecycleTest
 	public void FullBackpackAcceptsMergeButRejectsOverflowWithoutChangingOwnership()
 	{
 		var definition = TestFactories.Load<Item>(Potion);
-		var inventory = new Inventory { Capacity = 1 };
+		var inventory = new Inventory { BaseCapacity = 1 };
 		AssertBool(inventory.TryAdd(ItemFactory.Create(definition), 18).Success).IsTrue();
 		AssertBool(inventory.TryAdd(ItemFactory.Create(definition), 2).Success).IsTrue();
 		AssertInt(inventory.Items[0].Quantity).IsEqual(20);
 		AssertBool(inventory.TryAdd(ItemFactory.Create(definition), 1).Success).IsFalse();
 		AssertInt(inventory.Items[0].Quantity).IsEqual(20);
 		AssertBool(inventory.TrySplit(inventory.Items[0], 10).Success).IsFalse();
-		inventory.Capacity = 2;
+		inventory.BaseCapacity = 2;
 		AssertBool(inventory.TrySplit(inventory.Items[0], 10).Success).IsTrue();
 		AssertBool(inventory.Items[0].Item.InstanceId != inventory.Items[1].Item.InstanceId).IsTrue();
 		AssertBool(inventory.TryMerge(inventory.Items[1], inventory.Items[0]).Success).IsTrue();
@@ -60,7 +60,7 @@ public class ItemLifecycleTest
 	[TestCase]
 	public void DifferentVarietiesCannotMergeAndNonstackingBatchesExpand()
 	{
-		var inventory = new Inventory { Capacity = 3 };
+		var inventory = new Inventory { BaseCapacity = 3 };
 		inventory.TryAdd(ItemFactory.Create(TestFactories.Load<Item>(Potion)), 1);
 		inventory.TryAdd(ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/potions/potion_poison_small.tres")), 1);
 		AssertBool(inventory.TryMerge(inventory.Items[0], inventory.Items[1]).Success).IsFalse();
@@ -82,24 +82,29 @@ public class ItemLifecycleTest
 		item.MagnitudeScale = 1.37f;
 		item.QualityAdjective = "shiny";
 		item.AttributesKnown = false;
+		item.Familiarity = 0.4f;
+		item.RareName = "Gloom Loop";
 		item.Affixes.Add(new RolledAffix { NameFragment = "Test", Modifiers = [new StatModifier { Value = 7 }] });
 		var copy = (EquipableItem)ItemFactory.CopyDefinition(item);
 		copy.Affixes[0].Modifiers[0].Value = 99;
 		AssertFloat(item.Affixes[0].Modifiers[0].Value).IsEqual(7);
 		AssertInt(definition.Affixes.Count).IsEqual(0);
-		var inventory = new Inventory { Capacity = 23 };
+		var pack = TestFactories.Load<Backpack>("res://scenes/items/backpacks/backpack_reinforced.tres");
+		var inventory = new Inventory { Pack = pack };
 		inventory.TryAdd(item);
 		inventory.Equip(inventory.Items[0]);
 		var data = InventorySaveCodec.Capture(inventory);
 		data = JsonSerializer.Deserialize<InventorySaveData>(JsonSerializer.Serialize(data));
 		var restored = InventorySaveCodec.Restore(data);
-		AssertInt(restored.Capacity).IsEqual(23);
+		AssertObject(restored.Pack).IsSame(pack);
 		var restoredItem = (EquipableItem)restored.Items[0].Item;
 		AssertString(restoredItem.InstanceId).IsEqual(item.InstanceId);
 		AssertInt((int)restoredItem.Quality).IsEqual((int)item.Quality);
 		AssertFloat(restoredItem.MagnitudeScale).IsEqual(item.MagnitudeScale);
 		AssertString(restoredItem.QualityAdjective).IsEqual("shiny");
 		AssertBool(restoredItem.AttributesKnown).IsFalse();
+		AssertFloat(restoredItem.Familiarity).IsEqualApprox(0.4f, 1e-6f);
+		AssertString(restoredItem.RareName).IsEqual("Gloom Loop");
 		AssertFloat(restoredItem.Affixes[0].Modifiers[0].Value).IsEqual(7);
 		AssertString(data.EquippedItems[0].ItemInstanceId).IsEqual(item.InstanceId);
 	}
@@ -109,7 +114,7 @@ public class ItemLifecycleTest
 	{
 		var item = ItemFactory.Create(TestFactories.Load<Item>(Potion));
 		var record = ItemSaveCodec.Capture(item, 1);
-		var data = new InventorySaveData { Items = [record, record] };
+		var data = new InventorySaveData { PackPath = "res://scenes/items/backpacks/backpack_adventurer.tres", Items = [record, record] };
 		bool rejected = false;
 		try { InventorySaveCodec.Restore(data); } catch (InvalidOperationException) { rejected = true; }
 		AssertBool(rejected).IsTrue();

@@ -1,0 +1,65 @@
+{
+  "source": "emberfall_hood.blend",
+  "exports": {
+    "helmet.glb": "assets/custom-heroes/armor/emberfall_hood.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/emberfall_hood.glb"
+  },
+  "variants": {
+    "ashpath_hood": {
+      "hood": [
+        1,
+        2,
+        0.51,
+        0.96
+      ],
+      "mask": [
+        0,
+        1,
+        0.78,
+        0.99
+      ]
+    },
+    "briarwood_cowl": {
+      "hood": [
+        0,
+        2,
+        0.33,
+        0.9
+      ],
+      "mask": [
+        0,
+        7,
+        0.63,
+        0.97
+      ]
+    },
+    "mossrunner_hood": {
+      "hood": [
+        3,
+        4,
+        0.71,
+        0.99
+      ],
+      "mask": [
+        0,
+        3,
+        0.26,
+        0.76
+      ]
+    },
+    "cinderfox_cowl": {
+      "hood": [
+        0,
+        6,
+        0.29,
+        0.87
+      ],
+      "mask": [
+        1,
+        4,
+        0.85,
+        0.99
+      ]
+    }
+  }
+}

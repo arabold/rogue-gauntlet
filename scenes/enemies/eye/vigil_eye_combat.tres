@@ -3,29 +3,17 @@
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_giolr"]
 [ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_8pc3w"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_7njug"]
-[ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
-[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/eye/vigil_eye_ray.tscn" id="ray"]
+[ext_resource type="Resource" path="res://scenes/enemies/eye/vigil_eye_beam_spell.tres" id="ray_spell"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
-
-[sub_resource type="Resource" id="focus_ray_attack"]
-script = ExtResource("attack")
-DefenseTraits = 3
-Element = 3
-IsRanged = true
-ProjectileScene = ExtResource("ray")
-ProjectileSpeed = 28.0
-ProjectileAimLockDuration = 0.25
-Range = 18.0
-PoiseDamage = 8.0
-Commit = 0.5
+[ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
+[ext_resource type="Resource" path="res://scenes/enemies/eye/vigil_eye_flare_spell.tres" id="flare_spell"]
 
 [sub_resource type="Resource" id="focus_ray"]
 resource_name = "Focus Ray"
-script = ExtResource("action")
-Attack = SubResource("focus_ray_attack")
+script = ExtResource("spell_action")
+Spell = ExtResource("ray_spell")
 Style = &"eye.focus_ray"
 Duration = 1.26
 MinDamage = 10.5
@@ -33,8 +21,22 @@ MaxDamage = 22.0
 Cooldown = 3.2
 MaximumRange = 13.0
 
+[sub_resource type="Resource" id="flare"]
+resource_name = "Flare"
+script = ExtResource("spell_action")
+Spell = ExtResource("flare_spell")
+BurstsAroundCaster = true
+Style = &"eye.flare"
+Duration = 1.2
+MinDamage = 3.0
+MaxDamage = 6.0
+Priority = 1
+UsesAttackSlot = false
+Cooldown = 8.0
+MaximumRange = 2.2
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_giolr")]([SubResource("focus_ray")])
+Actions = Array[ExtResource("1_giolr")]([SubResource("focus_ray"), SubResource("flare")])

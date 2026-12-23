@@ -16,6 +16,8 @@ public sealed class AffixFamily
 	private AffixFamily(Affix[] tiers, uint[] introductions, uint depth, uint lastDepth)
 	{
 		_tiers = tiers;
+		WeaponDamage = tiers[0].Modifiers.Select(range => ResistanceRules.DamageElementOf(range.Stat))
+			.FirstOrDefault(element => element != null) ?? DamageElement.None;
 		Position = PositionAt(introductions, depth, lastDepth);
 		Weight = Position < 0 ? 0f
 			: tiers.Select((tier, index) => Mathf.Max(0f, tier.Weight) * (index == 0 ? 1f : Mathf.Clamp(Position - index + 1, 0f, 1f))).Sum();
@@ -23,6 +25,9 @@ public sealed class AffixFamily
 
 	/// <summary>The family's key, shared by its tiers; an item holds one affix per family.</summary>
 	public string Key => _tiers[0].Family;
+
+	/// <summary>All tiers of a weapon damage family grant the same element.</summary>
+	public DamageElement WeaponDamage { get; }
 
 	/// <summary>
 	/// The floor's place on the ladder: 0 where the first tier is introduced, 1 where the second is, growing steadily in

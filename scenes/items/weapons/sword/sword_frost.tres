@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_script")
-RequiredStrength = 15
+RequiredStrength = 17
 DamageMin = 4.0
 DamageMax = 10.0
 AttackStyle = &"sword.1h.slash"
@@ -24,4 +24,6 @@ Tier = 4
 Name = "Frost Blade"
 Scene = ExtResource("1_scene")
 Value = 800
+InnateElement = 4
+BaseElementalDamage = 0.09
 metadata/_custom_type_script = ExtResource("2_script")

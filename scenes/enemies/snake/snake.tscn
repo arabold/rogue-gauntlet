@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://c6o7l7myrge4j" path="res://assets/custom-monsters/snake/snake.glb" id="2_glb"]
 [ext_resource type="Script" uid="uid://w8m5ahv2keay" path="res://scenes/enemies/AmbushComponent.cs" id="ambush_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/snake/snake_animation.tres" id="attack_animation_profile"]
-[ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/snake/snake_definition.tres" id="definition"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
@@ -23,9 +22,8 @@ height = 2.5
 radius = 0.45
 height = 1.3
 
-[node name="Snake" node_paths=PackedStringArray("DashComponent", "AmbushComponent") instance=ExtResource("1_base")]
+[node name="Snake" node_paths=PackedStringArray("AmbushComponent") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
-DashComponent = NodePath("DashComponent")
 AmbushComponent = NodePath("AmbushComponent")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
@@ -55,6 +53,9 @@ shape = SubResource("cap_body")
 [node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
 
+[node name="AttackController" parent="." node_paths=PackedStringArray("Movement")]
+Movement = NodePath("../MovementComponent")
+
 [node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
 
@@ -69,16 +70,8 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 4.5
 
-[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dash")]
-Dash = NodePath("../DashComponent")
+[node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
-
-[node name="DashComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
-script = ExtResource("dash_script")
-Actor = NodePath("..")
-MovementComponent = NodePath("../MovementComponent")
-ActionGate = NodePath("../ActorActionGateComponent")
-AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [node name="AmbushComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Model", "AnimationPlayer", "AnimationTree")]
 script = ExtResource("ambush_script")

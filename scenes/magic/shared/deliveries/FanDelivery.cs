@@ -21,8 +21,12 @@ public abstract partial class FanDelivery : TargetedDelivery
 	/// </summary>
 	[Export(PropertyHint.Range, "0,30,0.5")] public float ScatterSpacing { get; set; } = 8;
 
+	/// <summary>Damage multiplier applied to the 2nd and subsequent side bolts in a multi-shot fan; shot 0 always deals full damage.</summary>
+	[Export(PropertyHint.Range, "0.1,1,0.05")] public float SecondaryShotDamageScale { get; set; } = 1f;
+
 	public override bool Splashes => SplashOnImpact;
-	public override bool IsValidLevel(int level) => float.IsFinite(ScatterSpacing) && ScatterSpacing >= 0;
+	public override bool IsValidLevel(int level) => float.IsFinite(ScatterSpacing) && ScatterSpacing >= 0
+		&& float.IsFinite(SecondaryShotDamageScale) && SecondaryShotDamageScale is > 0f and <= 1f;
 
 	public override void Release(TargetedVolley volley)
 	{
@@ -43,15 +47,16 @@ public abstract partial class FanDelivery : TargetedDelivery
 			// The fan's centre is the aimed monster's own shot, or the first shot when there is none.
 			Vector3 landing = target?.GlobalPosition
 				?? volley.Ahead(aim.Rotated(Vector3.Up, Mathf.DegToRad(FanAngle(i - candidates.Count + (aimed != null ? 1 : 0)))), distance);
-			Shoot(volley, start, landing, target);
+			float damageScale = i == 0 ? 1f : SecondaryShotDamageScale;
+			Shoot(volley, i, start, landing, target, damageScale);
 		}
 	}
 
 	/// <summary>
 	/// Shows one shot flying from <paramref name="start"/> to land on the floor point <paramref name="landing"/>, aimed at
-	/// <paramref name="target"/> or, in the fan, at no one, and schedules what it lands.
+	/// <paramref name="target"/> or, in the fan, at no one, scaling its contact hit by <paramref name="damageScale"/>.
 	/// </summary>
-	protected abstract void Shoot(TargetedVolley volley, Vector3 start, Vector3 landing, Node3D target);
+	protected abstract void Shoot(TargetedVolley volley, int index, Vector3 start, Vector3 landing, Node3D target, float damageScale);
 
 	/// <summary>Degrees off the fan's centre for its <paramref name="index"/>-th shot: the centre, then one spacing further out on alternate sides.</summary>
 	private float FanAngle(int index) => (index + 1) / 2 * (index % 2 == 1 ? 1f : -1f) * ScatterSpacing;

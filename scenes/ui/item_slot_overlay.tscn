@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bkc5w4ud4lewi" path="res://scenes/ui/ItemSlotOverlay.cs" id="1_overlay"]
+[ext_resource type="Material" path="res://scenes/ui/effect_icon.tres" id="2_outline"]
+
+[node name="ItemSlotOverlay" type="Control" node_paths=PackedStringArray("EffectIcon", "CornerLabel")]
+mouse_filter = 2
+script = ExtResource("1_overlay")
+EffectIcon = NodePath("EffectIcon")
+CornerLabel = NodePath("CornerLabel")
+
+[node name="EffectIcon" type="TextureRect" parent="."]
+visible = false
+material = ExtResource("2_outline")
+layout_mode = 0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 23.0
+offset_bottom = 23.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CornerLabel" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = -5.0
+offset_right = 3.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"CountLabel"
+horizontal_alignment = 2
+vertical_alignment = 2

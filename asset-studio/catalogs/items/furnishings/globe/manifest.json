@@ -1,9 +1,9 @@
 {
   "key": "furnishings/globe",
-  "inputs": "f7f4c6d77433e1dd8259771603133e226ec03086100e6fd357b84afa9c007416",
+  "inputs": "4ee5ce75af2489d6cef405c6ec9e821d6d4cfa814fdd41e4a2fb1576c9852065",
   "files": {
-    "globe.glb": "ed46a65c52a92b2662177f6de930609aab74a22074673fe85c719678f97cf3f8",
-    "lineup.png": "68bb1f9559856ab1d69ae49144165e5172777fad942d56954e3135bda50dd262"
+    "globe.glb": "5bd6865787318773761800f3085f8af41ac4f5494678db1b9ad22a8de36d4a27",
+    "lineup.png": "f41ff08e5b7308ed1e5adb7c7a2409806030ad1c2211624b8a84724cba4f98c4"
   },
   "metadata": {
     "report": {

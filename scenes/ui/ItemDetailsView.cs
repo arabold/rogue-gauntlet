@@ -2,14 +2,13 @@ using Godot;
 using System.Linq;
 
 /// <summary>
-/// Read-out of an item's display info: quality-colored name, quality, and one line per stat the item grants. The
-/// run menu's Gear and Pack tabs show it under the selected item. Builds its labels in <see cref="SetItem"/>, so it
-/// works whether or not it is already in the tree.
+/// Compact inventory and trade descriptions. Public handling and requirements stay visible
+/// even when identification hides rolled attributes and penalties.
 /// </summary>
 public partial class ItemDetailsView : VBoxContainer
 {
 	private const int MinWidth = 220;
-	/// <summary>Side of a bolt's effect icon, a little over two lines tall.</summary>
+	/// <summary>Side of an item's effect icon, a little over two lines tall.</summary>
 	private const int EffectIconSize = 48;
 
 	/// <summary>Whether the first line names the item. Off where the name is shown separately, as in the run menu.</summary>
@@ -18,8 +17,7 @@ public partial class ItemDetailsView : VBoxContainer
 	[Export] public StringName LineVariation { get; set; } = "";
 
 	/// <param name="viewer">The player the item is shown to, whose stats turn a spell weapon's spell into damage numbers.</param>
-	/// <param name="holder">The wand or staff a shown crystal sits in, whose level and hit it reads at.</param>
-	public void SetItem(Item item, Player viewer = null, MagicStaff holder = null)
+	public void SetItem(Item item, Player viewer = null)
 	{
 		// A floor on width so a short item's lines do not collapse to a sliver.
 		CustomMinimumSize = CustomMinimumSize with { X = MinWidth };
@@ -30,11 +28,11 @@ public partial class ItemDetailsView : VBoxContainer
 			child.QueueFree();
 		}
 
-		PopulateDetails(item, viewer, holder);
+		PopulateDetails(item, viewer);
 		this.GetAncestorOrNull<AutoScrollViewport>()?.ResetScroll();
 	}
 
-	private void PopulateDetails(Item item, Player viewer, MagicStaff holder)
+	private void PopulateDetails(Item item, Player viewer)
 	{
 		if (item == null)
 		{
@@ -43,18 +41,25 @@ public partial class ItemDetailsView : VBoxContainer
 
 		Color qualityColor = GamePalette.Quality(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
+		if (ItemIdentity.ResolveBaseLine(item) is { } baseLine) AddLine(baseLine, qualityColor);
 
-		if (item.EffectIcon != null)
+		var (texture, tint) = EffectIconDisplay.Resolve(item);
+		if (texture != null)
 		{
-			var icon = new TextureRect
-			{
-				CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize),
-				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-				SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-			};
-			icon.ShowEffectIcon(item);
+			var icon = new TextureRect { Texture = texture, SelfModulate = tint };
+			icon.Material = GD.Load<ShaderMaterial>("res://scenes/ui/effect_icon.tres");
+			icon.CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize);
+			icon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+			icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+			icon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
 			AddChild(icon);
+		}
+
+		if (item is Backpack pack)
+		{
+			AddLine($"{pack.Capacity} slots for the rest of this run");
+			AddLine("Replaces your pack immediately, even when full.");
+			return;
 		}
 
 		if (item is CrossbowBolt bolt)
@@ -66,7 +71,7 @@ public partial class ItemDetailsView : VBoxContainer
 
 		if (item is SpellCrystal { Spell: not null } crystal)
 		{
-			DescribeCrystal(crystal, viewer, holder);
+			DescribeCrystal(crystal, viewer);
 			return;
 		}
 
@@ -75,74 +80,182 @@ public partial class ItemDetailsView : VBoxContainer
 			return;
 		}
 
-		// The quality is never secret; an unidentified type or item (an unworn ring, a Magic sword) hides only its stats.
-		AddLine(equipable.Quality.ToString(), qualityColor);
-		// The spell is part of the base identity, so it reads the same before identification.
+		// The item's own numbers lead; handling, requirement and spell are public; rolled bonuses follow.
+		bool known = ItemIdentity.IsTypeKnown(item);
+		if (!known) AddLine("Unidentified");
+		else AddModifierLines(equipable.BaseModifiers, signed: equipable is IdentifiableEquipableItem);
+		if (equipable is Weapon weapon)
+		{
+			AddLine($"{SpeedName(weapon.PerformDuration)} · {(weapon.IsTwoHanded ? "Two-handed" : "One-handed")}");
+		}
+		AddRequirementLines(equipable, viewer);
 		if (equipable is MagicStaff { BoundSpell: { } spell } staff)
 		{
-			foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, GamePalette.ManaText);
+			if (!ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
+				AddLine(spell.DisplayName, GamePalette.ManaText);
+			AddCrystalPowerLine(staff.CrystalQuality, "crystal spell power");
 		}
-
-		if (ItemIdentity.AreStatsKnown(item))
-		{
-			AddModifierLines(equipable.AttributeModifiers);
-		}
-		else
-		{
-			AddLine("Unidentified");
-		}
-
-		// The curse status shows once known, with the penalty only after the curse itself is revealed.
-		if (equipable.CurseStatusKnown)
-		{
-			AddLine(equipable.IsCursed ? "Cursed" : "Uncursed", equipable.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
-			AddModifierLines(equipable.CurseModifiers, GamePalette.CursedText);
-		}
+		if (known) AddAffixLines(equipable);
+		AddCurseLines(equipable);
+		if (known) AddFamiliarityLine(equipable);
 	}
 
 	/// <summary>
-	/// The hit a spell weapon's damage lines quote: the wielded weapon's actual hit, or for another the hit it would deal
-	/// in its place from what the player knows of it. Null, leaving damage out, without a viewer or while its stats are
-	/// unidentified, so the numbers never reveal hidden affixes or curses.
+	/// The rolled bonuses as far as they are known: with numbers once known; otherwise each named property's stats with
+	/// "?" for the number ("+? Strength"), and a Rare's unnamed ones as "Unknown property".
+	/// </summary>
+	private void AddAffixLines(EquipableItem item)
+	{
+		if (item.AttributesKnown)
+		{
+			AddModifierLines(item.AffixModifiers);
+			return;
+		}
+		RolledAffix[] affixes = [.. (item.Affixes ?? []).Where(affix => affix?.Modifiers != null)];
+		AddModifierLines(affixes.Where(item.IsNamed).SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null), hideValues: true);
+		foreach (RolledAffix _ in affixes.Where(affix => !item.IsNamed(affix))) AddLine("Unknown property");
+	}
+
+	/// <summary>How an item with hidden numbers teaches them, and how far wearing it has come.</summary>
+	private void AddFamiliarityLine(EquipableItem item)
+	{
+		if (!item.HasHiddenNumbers) return;
+		string how = item.LearnsBy switch
+		{
+			FamiliarityKind.Hits => "Land hits with it",
+			FamiliarityKind.Blows => "Take blows wearing it",
+			_ => "Wear it",
+		};
+		int progress = Mathf.FloorToInt(item.Familiarity * 100);
+		AddLine(progress > 0 ? $"{how} to learn its numbers · {progress}%" : $"{how} to learn its numbers");
+	}
+
+	/// <summary>The curse status once known, with the penalty only after the curse itself is revealed.</summary>
+	private void AddCurseLines(ICursable item)
+	{
+		if (!item.CurseStatusKnown) return;
+		AddLine(item.IsCursed ? "Cursed" : "Uncursed", item.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
+		AddModifierLines(item.CurseModifiers, GamePalette.CursedText);
+	}
+
+	private void AddCrystalPowerLine(ItemQuality quality, string suffix)
+	{
+		if (quality == ItemQuality.Normal) return;
+		int percent = Mathf.RoundToInt((SpellCrystal.PowerScale(quality) - 1f) * 100f);
+		AddLine($"+{percent}% {suffix}", GamePalette.Quality(quality));
+	}
+
+	/// <summary>Group primary attack durations into readable bands around the default half-second swing.</summary>
+	private static string SpeedName(float duration) => duration switch
+	{
+		< 0.4f => "Very fast",
+		< 0.5f => "Fast",
+		< 0.64f => "Normal",
+		< 0.75f => "Slow",
+		_ => "Very slow",
+	};
+
+	/// <summary>
+	/// One line per attribute the item asks for, in the refusal color when the viewer falls short of it, counted the way
+	/// <see cref="PlayerStats.Shortfalls"/> counts: without the item's own bonuses.
+	/// </summary>
+	private void AddRequirementLines(EquipableItem item, Player viewer)
+	{
+		RequirementShortfall[] shortfalls = viewer?.Stats?.Shortfalls(item) ?? [];
+		foreach (StatType attribute in EquipmentRequirements.Attributes)
+		{
+			int required = EquipmentRequirements.Required(item, attribute);
+			if (required <= 0) continue;
+			bool unmet = shortfalls.Any(shortfall => shortfall.Attribute == attribute);
+			AddLine($"Requires {required} {AttributeAbbreviation(attribute)}", unmet ? GamePalette.Refusal : null);
+		}
+	}
+
+	private static string AttributeAbbreviation(StatType attribute) => attribute switch
+	{
+		StatType.Strength => "STR",
+		StatType.Dexterity => "DEX",
+		_ => "INT",
+	};
+
+	/// <summary>
+	/// The hit a spell weapon's damage lines quote, from what the player knows of the hero and the weapon
+	/// (<see cref="PlayerStats.KnownView"/>): the wielded weapon's hit, or for another the hit it would deal in its place.
+	/// Null, leaving damage out, without a viewer, so the numbers never reveal hidden affixes or curses.
 	/// </summary>
 	private static AttackStats? SpellHit(MagicStaff staff, Player viewer)
 	{
 		if (viewer?.Stats == null) return null;
-		if (ReferenceEquals(viewer.Inventory?.EquippedWeapon, staff)) return viewer.Stats.ResolveAttack(staff);
-		if (!ItemIdentity.AreStatsKnown(staff)) return null;
-		return viewer.Stats.PreviewAttack(staff, staff.CurseStatusKnown ? staff.StatModifiers : staff.AttributeModifiers);
+		PlayerStats known = viewer.Inventory == null ? viewer.Stats : viewer.Stats.KnownView(viewer.Inventory.WornGear, out _);
+		if (ReferenceEquals(viewer.Inventory?.EquippedWeapon, staff)) return known.ResolveAttack(staff);
+		return known.PreviewAttack(staff, staff.KnownModifiers);
 	}
 
 	/// <summary>
-	/// What the crystal's spell does at the level and with the hit of <paramref name="holder"/>, else of the first wielded
-	/// wand or staff that takes it, the weapon hand's first. Without one, the spell's name and what the crystal is for.
+	/// What the crystal's spell does at the level and with the hit of the first wielded wand or staff that takes it,
+	/// the weapon hand's first. Without one, the spell's name and what the crystal is for; a known curse follows.
 	/// </summary>
-	private void DescribeCrystal(SpellCrystal crystal, Player viewer, MagicStaff holder)
+	private void DescribeCrystal(SpellCrystal crystal, Player viewer)
 	{
 		SpellDefinition spell = crystal.Spell;
-		MagicStaff focus = holder ?? new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
+		ItemQuality shownQuality = crystal.Quality;
+		float scale = SpellCrystal.PowerScale(shownQuality);
+		AddCrystalPowerLine(shownQuality, "spell power");
+		MagicStaff focus = new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
 			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
 		if (focus == null)
 		{
 			AddLine(spell.DisplayName, GamePalette.ManaText);
 			AddLine("Socket it in a wielded wand or staff to cast it");
-			return;
 		}
-		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
-		AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
+		else
+		{
+			foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer)?.Scaled(scale), scale))
+				AddLine(line, GamePalette.ManaText);
+			AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
+		}
+		AddCurseLines(crystal);
 	}
 
-	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null)
+	/// <summary>Keep the equipment location above the scrolling item description.</summary>
+	public void ShowEquipped(string location)
 	{
-		foreach (StatModifier modifier in modifiers)
+		AddLine($"Equipped · {location}");
+		MoveChild(GetChild(-1), 0);
+	}
+
+	/// <summary>
+	/// One line per stat that shows, "Max Health" for MaxHealth, with a flat Min and Max Damage pair as one range. Bonuses
+	/// and penalties carry their sign; <paramref name="signed"/> off reads a flat number as the item's own (a weapon's
+	/// "5–9 Damage", armor's "12 Armor"), while fractions such as crit or speed keep theirs.
+	/// </summary>
+	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null, bool signed = true,
+		bool hideValues = false)
+	{
+		StatModifier[] shown = [.. modifiers];
+		for (int i = 0; i < shown.Length; i++)
 		{
-			if (modifier.Value != 0f)
+			StatModifier modifier = shown[i];
+			bool own = !signed && !modifier.IsFraction;
+			if (modifier is { Stat: StatType.MinDamage, Op: ModifierOp.Flat } && i + 1 < shown.Length
+				&& shown[i + 1] is { Stat: StatType.MaxDamage, Op: ModifierOp.Flat } max)
 			{
-				// The stat's name as words: "Max Health", not the enum's "MaxHealth".
-				AddLine($"{modifier.FormatValue()} {modifier.Stat.ToString().Capitalize()}", color);
+				i++;
+				if (modifier.Round(modifier.Value) == 0 && max.Round(max.Value) == 0) continue;
+				string range = hideValues ? HiddenValue(max) : AttackStats.FormatRange(modifier.Value, max.Value);
+				AddLine($"{(own || modifier.Value < 0 || hideValues ? "" : "+")}{range} Damage", color);
+			}
+			else if (modifier.Round(modifier.Value) != 0)
+			{
+				string value = hideValues ? HiddenValue(modifier) : own ? $"{modifier.Round(modifier.Value):0}" : modifier.FormatValue();
+				var element = ResistanceRules.Element(modifier.Stat) ?? ResistanceRules.DamageElementOf(modifier.Stat);
+				AddLine($"{value} {modifier.Stat.ToString().Capitalize()}", color ?? (element is { } e ? GamePalette.Element(e) : null));
 			}
 		}
 	}
+
+	/// <summary>A number not yet known, as its sign and unit read: "+?", "−?" or "+?%".</summary>
+	private static string HiddenValue(StatModifier modifier) => $"{(modifier.Value < 0 ? "−" : "+")}?{(modifier.IsFraction ? "%" : "")}";
 
 	/// <summary>Adds a line in the theme's text color, or in <paramref name="color"/> when the color itself says something.</summary>
 	private void AddLine(string text, Color? color = null)

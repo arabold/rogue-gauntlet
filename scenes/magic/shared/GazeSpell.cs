@@ -7,6 +7,10 @@ public partial class GazeSpell : EffectSpell
 	[Export(PropertyHint.Range, "1,180,1")] public float SectorAngle { get; set; } = 120;
 	[Export(PropertyHint.Range, "1,180,1")] public float FacingTolerance { get; set; } = 90;
 	[Export(PropertyHint.Range, "0.1,10,0.05")] public float SightHeight { get; set; } = 1.4f;
+	[Export] public PackedScene FlashScene { get; set; }
+	[Export] public float EyeHeight { get; set; } = 1.65f;
+	[Export] public float TargetHeight { get; set; } = 1.35f;
+
 	public override AttackWarning Warning(int level) => AttackWarning.Covering(SectorOutline());
 
 	private static bool HasHostileTarget(in SpellCastContext context) =>
@@ -28,8 +32,29 @@ public partial class GazeSpell : EffectSpell
 		if ((-caster.GlobalBasis.Z).HorizontalAngleTo(direction) > SectorAngle * .5f
 			|| (-target.GlobalBasis.Z).HorizontalAngleTo(-direction) >= FacingTolerance) return false;
 		var eyeOffset = Vector3.Up * SightHeight;
-		return WorldSight.IsClear(caster.GetWorld3D(), caster.GlobalPosition + eyeOffset, target.GlobalPosition + eyeOffset)
-			&& base.Cast(in context, random);
+		if (!WorldSight.IsClear(caster.GetWorld3D(), caster.GlobalPosition + eyeOffset, target.GlobalPosition + eyeOffset)
+			|| !base.Cast(in context, random)) return false;
+
+		// The flash confirms eye contact. Looking away or breaking sight never produces a hit visual.
+		if (FlashScene != null)
+			Flash(caster, target);
+		return true;
+	}
+
+	/// <summary>Span both faces with a camera-facing ribbon. Its shader sends the pulse along local X.</summary>
+	private void Flash(Node3D caster, Node3D target)
+	{
+		Vector3 start = caster.GlobalPosition + Vector3.Up * EyeHeight;
+		Vector3 end = target.GlobalPosition + Vector3.Up * TargetHeight;
+		Vector3 along = (end - start).Normalized();
+		Vector3 view = caster.GetViewport().GetCamera3D()?.GlobalBasis.Z ?? Vector3.Back;
+		Vector3 across = view.Cross(along);
+		if (across.IsZeroApprox()) across = Vector3.Up.Cross(along);
+		across = across.Normalized();
+		var basis = new Basis(along * start.DistanceTo(end), across, along.Cross(across));
+		var flash = ScenePool.Spawn<Node3D>(FlashScene, AreaCastLifecycle.WorldEffectsParent(caster));
+		flash.GlobalTransform = new Transform3D(basis, (start + end) * .5f);
+		flash.ResetPhysicsInterpolation();
 	}
 
 	private Vector2[] SectorOutline()

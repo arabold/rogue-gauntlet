@@ -36,6 +36,7 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 
 	private const float RetryDelay = 0.2f;
 	private readonly Dictionary<MonsterAction, Cooldown> _cooldowns = [];
+	private readonly Dictionary<MonsterAction, int> _uses = [];
 	private readonly List<MonsterAction> _cooldownKeys = [];
 	private readonly Dictionary<MonsterActionCondition, object> _conditionState = [];
 	private readonly Dictionary<MonsterAction, Node3D> _evaluated = [];
@@ -137,6 +138,7 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 	}
 
 	public bool IsCoolingDown(MonsterAction action) => _cooldowns.ContainsKey(action);
+	public bool IsExhausted(MonsterAction action) => action.MaxUses > 0 && _uses.TryGetValue(action, out int used) && used >= action.MaxUses;
 	public float CooldownRemaining(MonsterAction action) => _cooldowns.TryGetValue(action, out var cooldown) ? cooldown.Remaining : 0;
 
 	/// <summary>
@@ -214,7 +216,7 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 		{
 			if (CanEngage) return true;
 			foreach (var entry in Entries)
-				if (entry.Action.IsOffensive && !IsCoolingDown(entry.Action) && CanTakeSlot(entry.Action) && EvaluateTarget(entry.Action) != null)
+				if (entry.Action.IsOffensive && !IsExhausted(entry.Action) && !IsCoolingDown(entry.Action) && CanTakeSlot(entry.Action) && EvaluateTarget(entry.Action) != null)
 					return true;
 			return false;
 		}
@@ -251,7 +253,7 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 		foreach (var entry in Entries)
 		{
 			var action = entry.Action;
-			if (!Admits(filter, action) || (!riposte && IsCoolingDown(action)) || !CanTakeSlot(action)) continue;
+			if (!Admits(filter, action) || IsExhausted(action) || (!riposte && IsCoolingDown(action)) || !CanTakeSlot(action)) continue;
 			var target = EvaluateTarget(action);
 			if (target == null) continue;
 			float weight = ResolveWeight(action, target) * (ReferenceEquals(action, _lastAccepted) ? repeat : 1);
@@ -284,6 +286,7 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 	public void Accepted(MonsterAction action, Node3D target)
 	{
 		_lastAccepted = action;
+		if (action.MaxUses > 0) _uses[action] = _uses.GetValueOrDefault(action) + 1;
 		if (action.Cooldown > 0)
 		{
 			var cooldown = new Cooldown();
@@ -300,7 +303,12 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 	/// </summary>
 	public void RefundAttack()
 	{
-		if (_lastAccepted is MonsterAttackAction) _cooldowns.Remove(_lastAccepted);
+		if (_lastAccepted is MonsterAttackAction)
+		{
+			_cooldowns.Remove(_lastAccepted);
+			if (_lastAccepted.MaxUses > 0 && _uses.TryGetValue(_lastAccepted, out int used) && used > 0)
+				_uses[_lastAccepted] = used - 1;
+		}
 	}
 
 	/// <summary>Wait a short while before the next attempt instead of retrying every frame.</summary>

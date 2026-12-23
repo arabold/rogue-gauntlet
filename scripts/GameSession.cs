@@ -175,12 +175,12 @@ public partial class GameSession : Node
 		SaveService.GetSlotPath(slotId);
 		ClearSession();
 		ActiveSlotId = slotId;
-		_run = new RunState(seed ?? RunState.CreateSeed());
+		ResolveCharacterClass(characterClassId);
+		_run = new RunState(seed ?? RunState.CreateSeed(), startingGear: ActiveCharacterClass?.StartingGear);
 		GD.Print($"Starting run with seed {Run.RunSeed}.");
 		PendingTravelDirection = LevelTravelDirection.Down;
 		_sessionStartedAtMsec = Time.GetTicksMsec();
 		_saveAfterNextSpawn = true;
-		ResolveCharacterClass(characterClassId);
 
 		// The hero knows their own supplies: class starting consumables are never disguised.
 		foreach (string typeId in ActiveCharacterClass?.PreIdentifiedTypeIds ?? Array.Empty<string>())
@@ -319,7 +319,9 @@ public partial class GameSession : Node
 		identification.Initialize(saveGame.Seed, saveGame.Identification?.IdentifiedTypeIds, BuildAssignmentMap(saveGame.Identification));
 		ClearSession();
 		ActiveSlotId = slotId;
-		_run = new RunState(saveGame.Seed, saveGame.LootRollsConsumed, saveGame.World.ClearedEntityIds, identification);
+		ResolveCharacterClass(saveGame.CharacterClassId);
+		_run = new RunState(saveGame.Seed, saveGame.LootRollsConsumed, saveGame.World.ClearedEntityIds, identification,
+			ActiveCharacterClass?.StartingGear);
 		ActiveDungeonDepth = saveGame.DungeonDepth;
 		PendingTravelDirection = null;
 		_activeSave = saveGame;
@@ -327,7 +329,6 @@ public partial class GameSession : Node
 		_saveAfterNextSpawn = false;
 		_sessionStartedAtMsec = Time.GetTicksMsec();
 		RestoreNotes(saveGame.Notes);
-		ResolveCharacterClass(saveGame.CharacterClassId);
 		EnterGameplay();
 	}
 

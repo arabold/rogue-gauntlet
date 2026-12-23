@@ -13,10 +13,10 @@ public static class LootRoller
 {
 	/// <summary>
 	/// Rolls a created instance from one RNG in a fixed order: quality, adjective, scale, affix count, affixes, curse, penalty,
-	/// then the item's own intrinsic roll (a spell weapon's spell).
+	/// the item's own intrinsic roll (a spell weapon's spell), then a Rare's own name.
 	/// A forced <paramref name="quality"/> or <paramref name="cursed"/> skips that draw, which the debug spawner uses.
-	/// Harmful types are always cursed, Magic and Rare attributes start hidden, and every rolled item starts with an
-	/// unknown curse status.
+	/// Harmful types are always cursed, Magic and Rare numbers start hidden (their named properties show), and every rolled
+	/// item starts with an unknown curse status.
 	/// </summary>
 	public static void ApplyRoll(EquipableItem instance, FloorPlace place, RandomNumberGenerator rng, ItemCreationPolicy policy,
 		ItemQuality? quality = null, bool? cursed = null)
@@ -31,12 +31,37 @@ public static class LootRoller
 		instance.MagnitudeScale = ladder.RollScale(instance.Quality, place.Atlas.GearProgress(instance.Tier, place.Depth), rng);
 		int count = ladder.RollAffixCount(instance.Quality, place, rng);
 		instance.Affixes = new Godot.Collections.Array<RolledAffix>(
-			count > 0 ? table.RollAffixes(place, count, rng) : System.Array.Empty<RolledAffix>());
+			count > 0 ? table.RollAffixes(place, count, rng, instance) : System.Array.Empty<RolledAffix>());
 		instance.AttributesKnown = instance.Quality < ItemQuality.Magic;
-		bool isCursed = cursed ?? (instance.AlwaysCursed || rng.Randf() < policy.CurseChance);
-		instance.CursePenalty = isCursed ? RollPenalty(place, rng, policy.CursePenalties) : [];
-		instance.CurseStatusKnown = false;
+		RollCurse(instance, place, rng, policy, cursed ?? (instance.AlwaysCursed ? true : null));
 		instance.RollIntrinsic(place, rng);
+		instance.RareName = instance.Quality == ItemQuality.Rare ? ladder.RareNames?.Roll(instance, rng) ?? "" : "";
+	}
+
+	/// <summary>
+	/// Rolls crystal rarity over <c>{Normal, Magic, Rare}</c> from <see cref="ItemCreationPolicy.QualityLadder"/>
+	/// (unless forced via <paramref name="quality"/>) and rolls a hidden curse.
+	/// </summary>
+	public static void RollCrystal(SpellCrystal instance, FloorPlace place, RandomNumberGenerator rng, ItemCreationPolicy policy,
+		ItemQuality? quality = null, bool? cursed = null)
+	{
+		if (!instance.IsRuntimeInstance) { throw new System.InvalidOperationException("Cannot roll a shared definition."); }
+		System.ArgumentNullException.ThrowIfNull(place);
+		if (quality is { } forced && !SpellCrystal.IsAllowedQuality(forced))
+			throw new System.ArgumentOutOfRangeException(nameof(quality), forced, "Crystals only roll Normal, Magic or Rare.");
+		instance.Quality = quality ?? policy.QualityLadder.Roll(place, rng, SpellCrystal.IsAllowedQuality);
+		RollCurse(instance, place, rng, policy, cursed);
+	}
+
+	/// <summary>
+	/// Curses <paramref name="item"/> at the policy's chance, unless <paramref name="cursed"/> decides, with a penalty
+	/// open on the floor at <paramref name="place"/>, and hides whether it is cursed.
+	/// </summary>
+	public static void RollCurse(ICursable item, FloorPlace place, RandomNumberGenerator rng, ItemCreationPolicy policy, bool? cursed = null)
+	{
+		bool isCursed = cursed ?? rng.Randf() < policy.CurseChance;
+		item.CursePenalty = isCursed ? RollPenalty(place, rng, policy.CursePenalties) : [];
+		item.CurseStatusKnown = false;
 	}
 
 	/// <summary>
@@ -57,7 +82,8 @@ public static class LootRoller
 	/// <summary>
 	/// Scroll of Enchantment: adds one affix from the item's table eligible on the floor at <paramref name="place"/>, never stacking a
 	/// family it already holds. The quality becomes Magic or Rare to match the new affix count, so the Poor or Superior adjective
-	/// goes while the base scale stays; the item's attributes become known and any curse is lifted.
+	/// goes while the base scale stays; the item's attributes become known and any curse is lifted. An item that becomes Rare
+	/// rolls its own name.
 	/// Spending a found scroll is not depth-fenced beyond affix eligibility. Returns false when nothing could be added.
 	/// </summary>
 	public static bool Enchant(EquipableItem item, FloorPlace place, RandomNumberGenerator rng, QualityLadder ladder)
@@ -70,7 +96,7 @@ public static class LootRoller
 		if (!item.IsRuntimeInstance) { throw new System.InvalidOperationException("Cannot enchant a shared definition."); }
 
 		var affixes = new Godot.Collections.Array<RolledAffix>(item.Affixes ?? new Godot.Collections.Array<RolledAffix>());
-		RolledAffix added = item.RollTable.RollAdditional(place, affixes, rng);
+		RolledAffix added = item.RollTable.RollAdditional(place, affixes, rng, item);
 		if (added == null)
 		{
 			return false;
@@ -82,6 +108,7 @@ public static class LootRoller
 		item.RevealAttributes();
 		item.LiftCurse();
 		item.Quality = affixes.Count > (ladder.Level(ItemQuality.Magic)?.MaxAffixes ?? 0) ? ItemQuality.Rare : ItemQuality.Magic;
+		if (item.Quality == ItemQuality.Rare && string.IsNullOrEmpty(item.RareName)) item.RareName = ladder.RareNames?.Roll(item, rng) ?? "";
 		return true;
 	}
 }

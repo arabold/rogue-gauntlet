@@ -4,6 +4,8 @@ using Godot;
 [GlobalClass]
 public partial class CombatAnimationComponent : Node
 {
+	/// <summary>An attack let its pose go; a guard that hosted it (a shield's bash) takes its own pose back.</summary>
+	[Signal] public delegate void AttackPoseReleasedEventHandler();
 	[Export] public NodePath AnimationPlayerPath { get; set; }
 	[Export] public NodePath AnimationTreePath { get; set; }
 	[Export] public AttackAnimationProfile Profile { get; set; }
@@ -46,7 +48,11 @@ public partial class CombatAnimationComponent : Node
 			if (!double.IsFinite(windUpLength) || windUpLength <= 0) return false;
 		}
 		playback = new AttackPlayback(style, binding.Clip, length, binding.ContactStart, binding.ContactEnd,
-			binding.WindUpClip, windUpLength, binding.RefireStart, clip.Step > 0 ? clip.Step : 1 / 30.0);
+			binding.WindUpClip, windUpLength, binding.RefireStart, clip.Step > 0 ? clip.Step : 1 / 30.0)
+		{
+			GroundShake = binding.GroundShake, GroundDust = binding.GroundDust, GroundCrater = binding.GroundCrater,
+			GroundContact = binding.GroundContact, GroundOffset = binding.GroundOffset, DustRadius = binding.DustRadius
+		};
 		return true;
 	}
 
@@ -55,6 +61,25 @@ public partial class CombatAnimationComponent : Node
 	{
 		if (owner == null || (_owner != null && !ReferenceEquals(owner, _owner)) || !HasClip(clip)) return false;
 		if (_owner == null) _treeWasActive = _tree.Active;
+		Play(owner, clip, blend, loop);
+		return true;
+	}
+
+	/// <summary>
+	/// Takes the pose from the attack holding it for <paramref name="owner"/>'s clip: a guard's parry or block reaction over
+	/// the bash it hosts. The attack runs on by its own clock, which alone times its contact; its samples and its end no
+	/// longer touch the pose.
+	/// </summary>
+	public bool TakePoseFromAttack(object owner, StringName clip, double blend = 0)
+	{
+		if (owner == null || !ReferenceEquals(_owner, this) || !HasClip(clip)) return false;
+		CurrentStyle = "";
+		Play(owner, clip, blend, false);
+		return true;
+	}
+
+	private void Play(object owner, StringName clip, double blend, bool loop)
+	{
 		_owner = owner;
 		_clip = clip;
 		_loop = loop;
@@ -62,7 +87,6 @@ public partial class CombatAnimationComponent : Node
 		_player.Play(clip, customBlend: blend);
 		_player.Pause();
 		SamplePose(owner, 0);
-		return true;
 	}
 
 	public double PoseLength(object owner) => ReferenceEquals(owner, _owner) ? _player.GetAnimation(_clip).Length : 0;
@@ -107,6 +131,11 @@ public partial class CombatAnimationComponent : Node
 		}
 		SamplePose(this, seconds);
 	}
-	public void End() => EndPose(this);
+	public void End()
+	{
+		if (!ReferenceEquals(_owner, this)) return;
+		EndPose(this);
+		EmitSignalAttackPoseReleased();
+	}
 	public override void _ExitTree() { if (_owner != null) EndPose(_owner); }
 }

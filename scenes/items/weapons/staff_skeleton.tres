@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MagicStaff" format=3 uid="uid://b111md1aceaul"]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_5drja"]
-[ext_resource type="Resource" uid="uid://257dea0esajl" path="res://scenes/items/crystals/crystal_stone_spears.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://c41bnvqqwqkxn" path="res://scenes/items/crystals/crystal_tremor.tres" id="crystal"]
 [ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/staff_missiles.tres" id="missiles"]
 [ext_resource type="PackedScene" uid="uid://bho5s2rxlogin" path="res://scenes/items/weapons/staff_skeleton.tscn" id="model"]
@@ -17,14 +17,13 @@ Missiles = ExtResource("missiles")
 ProjectileSpeed = 16.0
 Range = 16.0
 AimingAngle = 55.0
-RequiredStrength = 12
-DamageMin = 4.0
-DamageMax = 7.0
+DamageMin = 4
+DamageMax = 7
 IsTwoHanded = true
 AttackStyle = &"staff.cast"
 Grip = ExtResource("weapon_grip")
-PerformDuration = 0.6
-PoiseDamage = 2.5
+PerformDuration = 0.75
+PoiseDamage = 3.0
 SecondaryPerformDuration = 0.36
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
@@ -32,4 +31,5 @@ Tier = 2
 Name = "Skeleton Staff"
 Scene = ExtResource("model")
 Value = 400
+RequiredIntelligence = 17
 metadata/_custom_type_script = ExtResource("script")

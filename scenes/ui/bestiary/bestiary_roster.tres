@@ -1,0 +1,600 @@
+[gd_resource type="Resource" script_class="BestiaryRoster" format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/bestiary/BestiaryRoster.cs" id="roster"]
+[ext_resource type="Script" path="res://scenes/ui/bestiary/BestiaryEntry.cs" id="entry"]
+[ext_resource type="Resource" uid="uid://j2ya7gaspik2" path="res://scenes/enemies/skeleton/skeleton_minion_definition.tres" id="skeleton_minion"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/skeleton_minion.png" id="skeleton_minion_portrait"]
+[ext_resource type="Resource" uid="uid://c86b4gny8q8vs" path="res://scenes/enemies/skeleton/skeleton_warrior_definition.tres" id="skeleton_warrior"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/skeleton_warrior.png" id="skeleton_warrior_portrait"]
+[ext_resource type="Resource" uid="uid://bnmtu7wkg4jsm" path="res://scenes/enemies/skeleton/skeleton_crossbow_definition.tres" id="skeleton_crossbow"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/skeleton_crossbow.png" id="skeleton_crossbow_portrait"]
+[ext_resource type="Resource" uid="uid://djofnldasixuu" path="res://scenes/enemies/skeleton/skeleton_mage_definition.tres" id="skeleton_mage"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/skeleton_mage.png" id="skeleton_mage_portrait"]
+[ext_resource type="Resource" uid="uid://c8ujlnmyv3wyj" path="res://scenes/enemies/undead/ghoul_definition.tres" id="ghoul"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/ghoul.png" id="ghoul_portrait"]
+[ext_resource type="Resource" uid="uid://dre2pgjqihx7c" path="res://scenes/enemies/undead/zombie_walker_definition.tres" id="zombie_walker"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/zombie_walker.png" id="zombie_walker_portrait"]
+[ext_resource type="Resource" uid="uid://c02xs0bf7lkk4" path="res://scenes/enemies/rat/rat_definition.tres" id="rat"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/rat.png" id="rat_portrait"]
+[ext_resource type="Resource" uid="uid://dn2qxoy3d8e58" path="res://scenes/enemies/spider/spiderling_definition.tres" id="spiderling"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/spiderling.png" id="spiderling_portrait"]
+[ext_resource type="Resource" uid="uid://h4coflbcj25g" path="res://scenes/enemies/spider/giant_spider_definition.tres" id="giant_spider"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/giant_spider.png" id="giant_spider_portrait"]
+[ext_resource type="Resource" uid="uid://dfsggsxlq7a42" path="res://scenes/enemies/forsaken_warden/forsaken_warden_definition.tres" id="forsaken_warden"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/forsaken_warden.png" id="forsaken_warden_portrait"]
+[ext_resource type="Resource" uid="uid://s7q4l3mhdcvl" path="res://scenes/enemies/bat/giant_bat_definition.tres" id="giant_bat"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/giant_bat.png" id="giant_bat_portrait"]
+[ext_resource type="Resource" uid="uid://defsdnolabpoy" path="res://scenes/enemies/nymph/nymph_definition.tres" id="nymph"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/nymph.png" id="nymph_portrait"]
+[ext_resource type="Resource" uid="uid://cjs0gppepghba" path="res://scenes/enemies/orc/orc_warrior_definition.tres" id="orc_warrior"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/orc_warrior.png" id="orc_warrior_portrait"]
+[ext_resource type="Resource" uid="uid://ctxs4c1lo1xya" path="res://scenes/enemies/orc/orc_spearman_definition.tres" id="orc_spearman"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/orc_spearman.png" id="orc_spearman_portrait"]
+[ext_resource type="Resource" uid="uid://tnhc2gxlk3i6" path="res://scenes/enemies/orc/orc_shaman_definition.tres" id="orc_shaman"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/orc_shaman.png" id="orc_shaman_portrait"]
+[ext_resource type="Resource" uid="uid://mko51t0isqxw" path="res://scenes/enemies/orc/orc_captain_definition.tres" id="orc_captain"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/orc_captain.png" id="orc_captain_portrait"]
+[ext_resource type="Resource" uid="uid://cjhvxnitrbnta" path="res://scenes/enemies/undead/ghost_definition.tres" id="ghost"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/ghost.png" id="ghost_portrait"]
+[ext_resource type="Resource" uid="uid://3cusimtd1ato" path="res://scenes/enemies/minotaur/minotaur_definition.tres" id="minotaur"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/minotaur.png" id="minotaur_portrait"]
+[ext_resource type="Resource" uid="uid://b2mrkvbwgovkc" path="res://scenes/enemies/rat/sewer_rat_definition.tres" id="sewer_rat"]
+[ext_resource type="Resource" uid="uid://ckaj0quujise0" path="res://scenes/enemies/slime/acid_blob_definition.tres" id="acid_blob"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/acid_blob.png" id="acid_blob_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/slime/lichen_definition.tres" id="lichen"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/lichen.png" id="lichen_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/giant_rat_definition.tres" id="giant_rat"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/giant_rat.png" id="giant_rat_portrait"]
+[ext_resource type="Resource" uid="uid://c3731cmk0xy5m" path="res://scenes/enemies/snake/snake_definition.tres" id="snake"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/snake.png" id="snake_portrait"]
+[ext_resource type="Resource" uid="uid://nhw8p8bw3yks" path="res://scenes/enemies/tentacle/sewer_tentacle_definition.tres" id="sewer_tentacle"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/sewer_tentacle.png" id="sewer_tentacle_portrait"]
+[ext_resource type="Resource" uid="uid://cy87iqbtra5d5" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres" id="gelatinous_cube"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/gelatinous_cube.png" id="gelatinous_cube_portrait"]
+[ext_resource type="Resource" uid="uid://o0xdcnd1rmqk" path="res://scenes/enemies/troll/troll_definition.tres" id="troll"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/troll.png" id="troll_portrait"]
+[ext_resource type="Resource" uid="uid://rb4m31n8rasu" path="res://scenes/enemies/ant/soldier_ant_definition.tres" id="soldier_ant"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/soldier_ant.png" id="soldier_ant_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/ant/black_ant_definition.tres" id="black_ant"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/black_ant.png" id="black_ant_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/snake/rattlesnake_definition.tres" id="rattlesnake"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/rattlesnake.png" id="rattlesnake_portrait"]
+[ext_resource type="Resource" uid="uid://dhhx7r114qwyo" path="res://scenes/enemies/kobold/kobold_definition.tres" id="kobold"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/kobold.png" id="kobold_portrait"]
+[ext_resource type="Resource" uid="uid://dku5n2tesh47d" path="res://scenes/enemies/kobold/kobold_foreman_definition.tres" id="kobold_foreman"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/kobold_foreman.png" id="kobold_foreman_portrait"]
+[ext_resource type="Resource" uid="uid://b4xymowh7hgq" path="res://scenes/enemies/kobold/kobold_shaman_definition.tres" id="kobold_shaman"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/kobold_shaman.png" id="kobold_shaman_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_slinger_definition.tres" id="kobold_slinger"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/kobold_slinger.png" id="kobold_slinger_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/leprechaun_definition.tres" id="leprechaun"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/leprechaun.png" id="leprechaun_portrait"]
+[ext_resource type="Resource" uid="uid://cee34ghbxq17t" path="res://scenes/enemies/golem/stone_golem_definition.tres" id="stone_golem"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/stone_golem.png" id="stone_golem_portrait"]
+[ext_resource type="Resource" uid="uid://c67rdhywc7m1j" path="res://scenes/enemies/medusa/medusa_definition.tres" id="medusa"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/medusa.png" id="medusa_portrait"]
+[ext_resource type="Resource" uid="uid://cqpig67upg5a6" path="res://scenes/enemies/snake/snake_summoned_definition.tres" id="snake_summoned"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_summoned_definition.tres" id="skeleton_summoned"]
+[ext_resource type="Resource" path="res://scenes/enemies/bat/bat_summoned_definition.tres" id="bat_summoned"]
+[ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_summoned_definition.tres" id="acid_blob_summoned"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/snake_summoned.png" id="snake_summoned_portrait"]
+[ext_resource type="Resource" uid="uid://bg255vim6tvk" path="res://scenes/enemies/sorceress/evil_sorceress_definition.tres" id="evil_sorceress"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/evil_sorceress.png" id="evil_sorceress_portrait"]
+[ext_resource type="Resource" uid="uid://ojf34glcquet" path="res://scenes/enemies/eye/vigil_eye_definition.tres" id="vigil_eye"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/vigil_eye.png" id="vigil_eye_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/gargoyle/gargoyle_definition.tres" id="gargoyle"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/gargoyle.png" id="gargoyle_portrait"]
+[ext_resource type="Resource" uid="uid://u0chnu56hs8l" path="res://scenes/enemies/undead/wraith_definition.tres" id="wraith"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/wraith.png" id="wraith_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_zealot_definition.tres" id="cultist_zealot"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/cultist_zealot.png" id="cultist_zealot_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_bulwark_definition.tres" id="cultist_bulwark"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/cultist_bulwark.png" id="cultist_bulwark_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_arcanist_definition.tres" id="cultist_arcanist"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/cultist_arcanist.png" id="cultist_arcanist_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_definition.tres" id="werewolf"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/werewolf.png" id="werewolf_portrait"]
+[ext_resource type="Resource" uid="uid://bpfa7ixsghn71" path="res://scenes/enemies/vampire_overlord/vampire_overlord_definition.tres" id="vampire_overlord"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/vampire_overlord.png" id="vampire_overlord_portrait"]
+[ext_resource type="Resource" uid="uid://dtarli5exe7wc" path="res://scenes/enemies/demon/imp_definition.tres" id="imp"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/imp.png" id="imp_portrait"]
+[ext_resource type="Resource" uid="uid://bv3wx1s8la8dt" path="res://scenes/enemies/succubus/succubus_definition.tres" id="succubus"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/succubus.png" id="succubus_portrait"]
+[ext_resource type="Resource" uid="uid://cab6xvmkn5xfw" path="res://scenes/enemies/demon/imp_summoned_definition.tres" id="imp_summoned"]
+[ext_resource type="Resource" uid="uid://c6codmn46yvf7" path="res://scenes/enemies/demon/demon_definition.tres" id="demon"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/demon.png" id="demon_portrait"]
+[ext_resource type="Resource" uid="uid://bykd5jnkcmtvj" path="res://scenes/enemies/mimic/chest_mimic_definition.tres" id="chest_mimic"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/chest_mimic.png" id="chest_mimic_portrait"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/sewer_rat.png" id="portrait_sewer_rat"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/imp_summoned.png" id="portrait_imp_summoned"]
+
+[sub_resource type="Resource" id="skeleton_minion_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("skeleton_minion")
+Description = "The Garrison still drills its recruits long after the flesh has gone. This one remembers how to march straight at you. A step to the side is usually more than it bargained for."
+Portrait = ExtResource("skeleton_minion_portrait")
+Scene = "res://scenes/enemies/skeleton/skeleton_minion.tscn"
+Frame = Vector3(-0.406, 1.049, 2.475)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="skeleton_warrior_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("skeleton_warrior")
+Description = "A veteran of the old guard, still keeping watch in the Garrison. Hear your blade ring against its guard? Mind the answering stroke."
+Portrait = ExtResource("skeleton_warrior_portrait")
+Scene = "res://scenes/enemies/skeleton/skeleton_warrior.tscn"
+Frame = Vector3(-0.287, 1.193, 2.842)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="skeleton_crossbow_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("skeleton_crossbow")
+Description = "Look past the front rank in the Garrison and you’ll spot a pair of bright eyes lining up a shot. Put a pillar between you and the bolt while you deal with the rest."
+Portrait = ExtResource("skeleton_crossbow_portrait")
+Scene = "res://scenes/enemies/skeleton/skeleton_crossbow.tscn"
+Frame = Vector3(-0.206, 0.835, 2.778)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="skeleton_mage_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("skeleton_mage")
+Description = "The Garrison’s dead march a little taller in this mage’s company. It mends their bones and stokes their fury. Slip past the escort before it gets comfortable."
+Portrait = ExtResource("skeleton_mage_portrait")
+Scene = "res://scenes/enemies/skeleton/skeleton_mage.tscn"
+Frame = Vector3(-0.181, 1.277, 2.984)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="ghoul_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("ghoul")
+Description = "Down in the Garrison crypts, a ghoul likes to get in a quick scratch and skip away. Let those claws rake empty air. Chasing it may lead you straight into a walker’s arms."
+Portrait = ExtResource("ghoul_portrait")
+Scene = "res://scenes/enemies/undead/ghoul.tscn"
+Frame = Vector3(-0.1, 0.887, 2.5)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="zombie_walker_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("zombie_walker")
+Description = "There’s scarcely a hurry in the Garrison graveyards. A walker will follow all evening for a chance to put its whole weight behind a blow. Watch for the lean."
+Portrait = ExtResource("zombie_walker_portrait")
+Scene = "res://scenes/enemies/undead/zombie_walker.tscn"
+Frame = Vector3(-0.188, 0.968, 2.574)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="rat_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("rat")
+Description = "The quartermaster blamed the missing flour on mice. Then something rushed out from under the Garrison sacks and bit clean through his boot. Give the little teeth a wide berth. They carry venom."
+Portrait = ExtResource("rat_portrait")
+Scene = "res://scenes/enemies/rat/rat.tscn"
+Frame = Vector3(0.056, 0.238, 0.774)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="spiderling_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("spiderling")
+Description = "The crumbling walls of the Garrison are full of tiny feet. Each spiderling darts back after a bite, just in time to make room for a sister. A narrow doorway helps."
+Portrait = ExtResource("spiderling_portrait")
+Scene = "res://scenes/enemies/spider/spiderling.tscn"
+Frame = Vector3(0.006, 0.282, 1.035)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="giant_spider_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("giant_spider")
+Description = "In the old ruins, a strand of silk across the face is your only invitation to dinner. Dodge the web and the great spider loses its chance to pin you down for a bite."
+Portrait = ExtResource("giant_spider_portrait")
+Scene = "res://scenes/enemies/spider/giant_spider.tscn"
+Frame = Vector3(0.006, 0.633, 2.272)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="forsaken_warden_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("forsaken_warden")
+Description = "The last watch of the Garrison has worn a hollow in the flagstones. Respect the Warden’s guard, and when that heavy boot rises, give the floor some room to shake."
+Portrait = ExtResource("forsaken_warden_portrait")
+Scene = "res://scenes/enemies/forsaken_warden/forsaken_warden.tscn"
+Frame = Vector3(-0.72, 2.2, 6.3)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="giant_bat_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("giant_bat")
+Description = "The Prison roosts hang well beyond reach. A bat can cross a pit as easily as a hall, so find solid footing and catch it on the swoop."
+Portrait = ExtResource("giant_bat_portrait")
+Scene = "res://scenes/enemies/bat/giant_bat.tscn"
+Frame = Vector3(0.256, 0.861, 2.158)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="nymph_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("nymph")
+Description = "The Prison’s most gifted pickpocket opens with a kick. If she takes something dear, be quick about the chase. She can disappear with it in the blink of an eye."
+Portrait = ExtResource("nymph_portrait")
+Scene = "res://scenes/enemies/nymph/nymph.tscn"
+Frame = Vector3(-0.125, 0.932, 2.455)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="orc_warrior_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("orc_warrior")
+Description = "Prison doors bear axe marks at just about waist height. Even if you dodge the overhead chop, leave room for a wide sweep."
+Portrait = ExtResource("orc_warrior_portrait")
+Scene = "res://scenes/enemies/orc/orc_warrior.tscn"
+Frame = Vector3(-0.087, 1.166, 3.218)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="orc_spearman_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("orc_spearman")
+Description = "Prison sentries have a cure for anyone too shy to come closer. Weave between their javelins, then watch the point. It works just as well in hand."
+Portrait = ExtResource("orc_spearman_portrait")
+Scene = "res://scenes/enemies/orc/orc_spearman.tscn"
+Frame = Vector3(-1.119, 1.807, 4.359)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="orc_shaman_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("orc_shaman")
+Description = "When stones begin to fly through the cell block, listen for a sudden quickening of boots. The shaman lends speed to the whole patrol."
+Portrait = ExtResource("orc_shaman_portrait")
+Scene = "res://scenes/enemies/orc/orc_shaman.tscn"
+Frame = Vector3(-0.719, 1.336, 3.454)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="orc_captain_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("orc_captain")
+Description = "A roar from the Captain puts fire in the bellies of the Prison guard. Get the patrol away from him if you can. That shield alone deserves your full attention."
+Portrait = ExtResource("orc_captain_portrait")
+Scene = "res://scenes/enemies/orc/orc_captain.tscn"
+Frame = Vector3(-0.425, 1.545, 3.938)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="ghost_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("ghost")
+Description = "Cell doors have never held these pale wanderers. A touch leaves your legs cold and slow, so glance back even after you’ve shut the door."
+Portrait = ExtResource("ghost_portrait")
+Scene = "res://scenes/enemies/undead/ghost.tscn"
+Frame = Vector3(0.106, 1.015, 1.92)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="minotaur_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("minotaur")
+Description = "There’s a reason the stonework at the far end of the Prison is cracked. Stand with a wall behind you, wait for the horns to drop, then step aside."
+Portrait = ExtResource("minotaur_portrait")
+Scene = "res://scenes/enemies/minotaur/minotaur.tscn"
+Frame = Vector3(0.131, 1.871, 5.28)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="sewer_rat_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("sewer_rat")
+Description = "The Sewer runs thick with cousins of the Garrison rat. One wet nose at the mouth of a pipe usually means a whole pack is about to come pouring out."
+Portrait = ExtResource("portrait_sewer_rat")
+Scene = "res://scenes/enemies/rat/sewer_rat.tscn"
+Frame = Vector3(0.056, 0.238, 0.774)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="acid_blob_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("acid_blob")
+Description = "This Sewer dweller spits acid from afar. Close in and it shudders before bursting into a poisonous splash. Watch your footing around its pools and slimy trail."
+Portrait = ExtResource("acid_blob_portrait")
+Scene = "res://scenes/enemies/slime/acid_blob.tscn"
+Frame = Vector3(0.025, 0.49, 1.518)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="lichen_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("lichen")
+Description = "That soft green patch in the Sewer has a surprisingly firm grip. One slap from it can leave your boots rooted to the spot. Keep swinging if it catches you."
+Portrait = ExtResource("lichen_portrait")
+Scene = "res://scenes/enemies/slime/lichen.tscn"
+Frame = Vector3(0.019, 0.442, 1.369)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="giant_rat_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("giant_rat")
+Description = "The biggest rat in the Sewer brings a little procession wherever it goes. Slip out of its rush and check behind you for the rest of the family."
+Portrait = ExtResource("giant_rat_portrait")
+Scene = "res://scenes/enemies/rat/giant_rat.tscn"
+Frame = Vector3(0.113, 0.429, 1.399)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="snake_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("snake")
+Description = "A loose coil of rope beside a Sewer drain deserves a second look. Once it uncoils, there’s precious little time to get clear of the fangs."
+Portrait = ExtResource("snake_portrait")
+Scene = "res://scenes/enemies/snake/snake.tscn"
+Frame = Vector3(0.2, 0.662, 1.577)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="sewer_tentacle_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("sewer_tentacle")
+Description = "A few bubbles break the still water of the Sewer. Take a step back from the bank. Whatever lives below likes to feel around for visitors."
+Portrait = ExtResource("sewer_tentacle_portrait")
+Scene = "res://scenes/enemies/tentacle/sewer_tentacle.tscn"
+Frame = Vector3(-0.131, 1.143, 4.634)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="gelatinous_cube_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("gelatinous_cube")
+Description = "The Sewer’s tidiest resident leaves nothing behind but a sticky trail. Even behind a wall you’ll want to keep moving. It can lob a helping of itself right over the top."
+Portrait = ExtResource("gelatinous_cube_portrait")
+Scene = "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"
+Frame = Vector3(0.019, 1.383, 4.854)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="troll_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("troll")
+Description = "A low ceiling in the Mines is a blessing until a troll swings sideways. Get clear of the club altogether. A stout guard can buckle under that much timber."
+Portrait = ExtResource("troll_portrait")
+Scene = "res://scenes/enemies/troll/troll.tscn"
+Frame = Vector3(-0.793, 1.441, 3.96)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="soldier_ant_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("soldier_ant")
+Description = "In the crystal caverns, a sudden click of jaws means a soldier has picked its line. Let it come, then slip across its path."
+Portrait = ExtResource("soldier_ant_portrait")
+Scene = "res://scenes/enemies/ant/soldier_ant.tscn"
+Frame = Vector3(-0.044, 0.541, 1.622)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="black_ant_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("black_ant")
+Description = "The dark shell at the head of a mining cavern patrol belongs to its heaviest charger. Give it a clear run past you and save a little room for its smaller companions."
+Portrait = ExtResource("black_ant_portrait")
+Scene = "res://scenes/enemies/ant/black_ant.tscn"
+Frame = Vector3(-0.044, 0.646, 1.964)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="rattlesnake_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("rattlesnake")
+Description = "Among the sandy ruins of the Mines, a dry rattle is a rare courtesy. Heed it. A bite can leave your sword arm weak and your feet heavy."
+Portrait = ExtResource("rattlesnake_portrait")
+Scene = "res://scenes/enemies/snake/rattlesnake.tscn"
+Frame = Vector3(0.2, 0.662, 1.577)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="kobold_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("kobold")
+Description = "The miners left their hatchets behind. The little scavengers who found them like to work in company, so draw them through a tight passage if you can."
+Portrait = ExtResource("kobold_portrait")
+Scene = "res://scenes/enemies/kobold/kobold.tscn"
+Frame = Vector3(-0.369, 0.869, 2.269)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="kobold_foreman_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("kobold_foreman")
+Description = "One knock of a wooden shield calls the shift to order in the Mines. Stay out of reach of the rim, or the pick may catch you on the way back."
+Portrait = ExtResource("kobold_foreman_portrait")
+Scene = "res://scenes/enemies/kobold/kobold_foreman.tscn"
+Frame = Vector3(-0.075, 1.006, 2.406)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="kobold_shaman_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("kobold_shaman")
+Description = "It’s easy to mistake a shaman’s sparks for the light of the mine crystals. Follow the crackle to its source and approach from an angle to avoid a jab from the staff."
+Portrait = ExtResource("kobold_shaman_portrait")
+Scene = "res://scenes/enemies/kobold/kobold_shaman.tscn"
+Frame = Vector3(-0.456, 0.999, 2.448)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="kobold_slinger_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("kobold_slinger")
+Description = "A blue-grey hide blends nicely with the walls of the Mines. The giveaway is the steady patter of stones whizzing past your ear. Close the gap under cover."
+Portrait = ExtResource("kobold_slinger_portrait")
+Scene = "res://scenes/enemies/kobold/kobold_slinger.tscn"
+Frame = Vector3(0.031, 0.802, 1.925)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="leprechaun_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("leprechaun")
+Description = "There’s gold in the Mines, and this little fellow knows exactly which pocket you keep it in. Catch him before he vanishes and you can have it back."
+Portrait = ExtResource("leprechaun_portrait")
+Scene = "res://scenes/enemies/kobold/leprechaun.tscn"
+Frame = Vector3(0.019, 0.579, 1.485)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="stone_golem_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("stone_golem")
+Description = "Miners say the mountain made itself a pair of fists. When the guardian falls apart, keep an eye on the rubble. The mountain has plenty of stone to spare."
+Portrait = ExtResource("stone_golem_portrait")
+Scene = "res://scenes/enemies/golem/stone_golem.tscn"
+Frame = Vector3(0.019, 2.131, 5.878)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="medusa_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("medusa")
+Description = "In the Cathedral, even the statues seem to avert their eyes. Follow their example when Medusa readies her gaze, however much you’d like to keep an eye on those snakes."
+Portrait = ExtResource("medusa_portrait")
+Scene = "res://scenes/enemies/medusa/medusa.tscn"
+Frame = Vector3(-0.031, 1.194, 3.274)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="snake_summoned_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("snake_summoned")
+Description = "Medusa’s little attendants nip at the heels of Cathedral visitors. They’ll leave when she does, so spare them only as much attention as your ankles require."
+Portrait = ExtResource("snake_summoned_portrait")
+Scene = "res://scenes/enemies/snake/snake_summoned.tscn"
+Frame = Vector3(0.131, 0.422, 1.012)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="evil_sorceress_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("evil_sorceress")
+Description = "The vampire’s court likes its Cathedral cold. Sidestep the lance of ice, but think twice before rushing in. The bitterest frost is right beside her."
+Portrait = ExtResource("evil_sorceress_portrait")
+Scene = "res://scenes/enemies/sorceress/evil_sorceress.tscn"
+Frame = Vector3(-0.775, 1.377, 3.229)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="vigil_eye_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("vigil_eye")
+Description = "High in the Cathedral hangs an eye that seldom blinks. When the pupil opens wide, step out of its sight; when it blinks at you up close, step back before the flash leaves you quite unable to move."
+Portrait = ExtResource("vigil_eye_portrait")
+Scene = "res://scenes/enemies/eye/vigil_eye.tscn"
+Frame = Vector3(0.062, 1.338, 1.637)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="gargoyle_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("gargoyle")
+Description = "The Cathedral’s stone sentries stand in such perfect pairs. When one stretches its wings, look across the aisle. Its partner will be stirring too."
+Portrait = ExtResource("gargoyle_portrait")
+Scene = "res://scenes/enemies/gargoyle/gargoyle.tscn"
+Frame = Vector3(0.15, 0.936, 2.991)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="wraith_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("wraith")
+Description = "No chasm in the Cathedral is wide enough to stop this reaper. Watch the scythe draw back. Every sweep that finds you puts a little life back into the dead."
+Portrait = ExtResource("wraith_portrait")
+Scene = "res://scenes/enemies/undead/wraith.tscn"
+Frame = Vector3(0.05, 1.542, 3.036)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="cultist_zealot_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("cultist_zealot")
+Description = "The Cathedral’s hooded faithful crowd the nave with gilded maces raised. They rush in together and swing wide, so keep their robes in front of you."
+Portrait = ExtResource("cultist_zealot_portrait")
+Scene = "res://scenes/enemies/cultist/cultist_zealot.tscn"
+Frame = Vector3(-0.267, 1.017, 2.358)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="cultist_bulwark_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("cultist_bulwark")
+Description = "Behind a tall iron tower shield, this Cathedral zealot waits for a careless swing. Heavy blows break its guard; light ones only invite a morning star in return."
+Portrait = ExtResource("cultist_bulwark_portrait")
+Scene = "res://scenes/enemies/cultist/cultist_bulwark.tscn"
+Frame = Vector3(-0.019, 1.017, 2.392)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="cultist_arcanist_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("cultist_arcanist")
+Description = "At the back of a Cathedral coven, a horned staff crackles while the others close in. Step aside when the slow orb of lightning drifts your way, and drop the caster before it hardens its allies’ robes."
+Portrait = ExtResource("cultist_arcanist_portrait")
+Scene = "res://scenes/enemies/cultist/cultist_arcanist.tscn"
+Frame = Vector3(-0.388, 1.017, 2.358)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="werewolf_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("werewolf")
+Description = "Deep in the Cathedral, a towering beast stalks the aisles alone. When it crouches low, step off its line—it clears half a hall in a single pounce before tearing in with heavy claws."
+Portrait = ExtResource("werewolf_portrait")
+Scene = "res://scenes/enemies/werewolf/werewolf.tscn"
+Frame = Vector3(0.032, 1.437, 3.483)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="vampire_overlord_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("vampire_overlord")
+Description = "The lord of the Cathedral greets guests with fire. When the blood mist clears, look up. His second welcome is a great deal more personal."
+Portrait = ExtResource("vampire_overlord_portrait")
+Scene = "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"
+Frame = Vector3(0.169, 1.519, 4.122)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="imp_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("imp")
+Description = "In the Sanctum a chuckle in front of you often means claws at your back. Wait for the imp to reappear before committing to a swing."
+Portrait = ExtResource("imp_portrait")
+Scene = "res://scenes/enemies/demon/imp.tscn"
+Frame = Vector3(0.081, 0.696, 1.935)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="succubus_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("succubus")
+Description = "A kiss blown across the Sanctum can draw you straight into a pair of daggers. Step out of its path. Every drop those blades draw restores their mistress."
+Portrait = ExtResource("succubus_portrait")
+Scene = "res://scenes/enemies/succubus/succubus.tscn"
+Frame = Vector3(-0.081, 1.164, 2.932)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="imp_summoned_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("imp_summoned")
+Description = "These scraps of mischief answer the Horned Demon’s call in the Sanctum. Keep the great blade in sight while you swat them away. They’re bound to their master."
+Portrait = ExtResource("portrait_imp_summoned")
+Scene = "res://scenes/enemies/demon/imp_summoned.tscn"
+Frame = Vector3(0.081, 0.696, 1.935)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="skeleton_summoned_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("skeleton_summoned")
+Description = "Raised beside its summoner to press the line. Fell the mage and these brittle bones scatter."
+Portrait = ExtResource("skeleton_minion_portrait")
+Scene = "res://scenes/enemies/skeleton/skeleton_summoned.tscn"
+Frame = Vector3(-0.406, 1.049, 2.475)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="bat_summoned_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("bat_summoned")
+Description = "Called down from the rafters by the Overlord to harry intruders while he recovers."
+Portrait = ExtResource("giant_bat_portrait")
+Scene = "res://scenes/enemies/bat/bat_summoned.tscn"
+Frame = Vector3(0.256, 0.861, 2.158)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="acid_blob_summoned_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("acid_blob_summoned")
+Description = "Budded off a weakened Gelatinous Cube to squeeze through armor and multiply the hazard."
+Portrait = ExtResource("acid_blob_portrait")
+Scene = "res://scenes/enemies/slime/acid_blob_summoned.tscn"
+Frame = Vector3(0.025, 0.49, 1.518)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="demon_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("demon")
+Description = "The Sanctum’s master has a burning blade long enough to clear a hall. Save room to dodge a second sweep. His temper grows shorter with every wound."
+Portrait = ExtResource("demon_portrait")
+Scene = "res://scenes/enemies/demon/demon.tscn"
+Frame = Vector3(-0.72, 2.251, 6.3)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="chest_mimic_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("chest_mimic")
+Description = "From the Prison onward, some treasure chests grow impatient if you take too long to open them. A cautious tap from a distance may spare you a very nasty bite."
+Portrait = ExtResource("chest_mimic_portrait")
+Scene = "res://scenes/enemies/mimic/chest_mimic.tscn"
+Frame = Vector3(0.0, 0.898, 2.667)
+metadata/_custom_type_script = ExtResource("entry")
+
+[resource]
+script = ExtResource("roster")
+Entries = Array[ExtResource("entry")]([SubResource("skeleton_minion_entry"), SubResource("skeleton_warrior_entry"), SubResource("skeleton_crossbow_entry"), SubResource("skeleton_mage_entry"), SubResource("skeleton_summoned_entry"), SubResource("ghoul_entry"), SubResource("zombie_walker_entry"), SubResource("rat_entry"), SubResource("spiderling_entry"), SubResource("giant_spider_entry"), SubResource("forsaken_warden_entry"), SubResource("giant_bat_entry"), SubResource("nymph_entry"), SubResource("orc_warrior_entry"), SubResource("orc_spearman_entry"), SubResource("orc_shaman_entry"), SubResource("orc_captain_entry"), SubResource("ghost_entry"), SubResource("minotaur_entry"), SubResource("sewer_rat_entry"), SubResource("acid_blob_entry"), SubResource("lichen_entry"), SubResource("giant_rat_entry"), SubResource("snake_entry"), SubResource("sewer_tentacle_entry"), SubResource("gelatinous_cube_entry"), SubResource("acid_blob_summoned_entry"), SubResource("troll_entry"), SubResource("soldier_ant_entry"), SubResource("black_ant_entry"), SubResource("rattlesnake_entry"), SubResource("kobold_entry"), SubResource("kobold_foreman_entry"), SubResource("kobold_shaman_entry"), SubResource("kobold_slinger_entry"), SubResource("leprechaun_entry"), SubResource("stone_golem_entry"), SubResource("medusa_entry"), SubResource("snake_summoned_entry"), SubResource("evil_sorceress_entry"), SubResource("vigil_eye_entry"), SubResource("gargoyle_entry"), SubResource("wraith_entry"), SubResource("cultist_zealot_entry"), SubResource("cultist_bulwark_entry"), SubResource("cultist_arcanist_entry"), SubResource("werewolf_entry"), SubResource("vampire_overlord_entry"), SubResource("bat_summoned_entry"), SubResource("imp_entry"), SubResource("succubus_entry"), SubResource("imp_summoned_entry"), SubResource("demon_entry"), SubResource("chest_mimic_entry")])
+metadata/_custom_type_script = ExtResource("roster")

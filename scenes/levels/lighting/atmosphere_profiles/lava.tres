@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AtmosphereProfile" format=3]
+
+[ext_resource type="Script" uid="uid://dljt3e3wp3eho" path="res://scenes/levels/lighting/AtmosphereProfile.cs" id="1_profile"]
+[ext_resource type="PackedScene" uid="uid://3m80mo88h7w1" path="res://scenes/levels/lighting/atmosphere_effects/haze_garrison.tscn" id="2_haze"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/embers.tscn" id="3_embers"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/embers_lava.tscn" id="4_lava"]
+
+[resource]
+script = ExtResource("1_profile")
+Effects = [ExtResource("2_haze"), ExtResource("3_embers"), ExtResource("4_lava")]

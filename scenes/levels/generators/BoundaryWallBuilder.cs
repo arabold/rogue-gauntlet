@@ -22,11 +22,15 @@ public static class BoundaryWallBuilder
 	/// <paramref name="familyOf"/> names another wall family for some tiles (a room built in another realm's look on
 	/// the floor): a junction or edge whose walls only such tiles need takes that family's pieces, and anything shared
 	/// with other tiles keeps <paramref name="structural"/>.
+	/// <paramref name="heldEdges"/> keep their own piece whole, such as the walls a trap gauntlet's spouts hang on: where
+	/// the wall runs straight on through an end of one, a wall meeting it there stops at its face, as at a doorway frame,
+	/// instead of a junction taking half the edge and standing its seam (a post, in some families) behind the spout.
 	/// </summary>
 	public static bool Build(GridMap grid, IEnumerable<(Vector2I Tile, Vector3I Center)> tiles,
 		Func<Vector2I, int, int, bool> needsWall, Func<Vector3I, bool, int> pickStraight = null,
 		IReadOnlySet<Vector3I> dividerCells = null, IReadOnlySet<(Vector3I Center, bool Horizontal)> framedEdges = null,
-		WallPieces? structural = null, Func<Vector2I, WallPieces?> familyOf = null)
+		WallPieces? structural = null, Func<Vector2I, WallPieces?> familyOf = null,
+		IReadOnlySet<(Vector3I Center, bool Horizontal)> heldEdges = null)
 	{
 		const int west = 1, east = 2, north = 4, south = 8;
 		var edges = new Dictionary<(Vector3I Cell, bool Horizontal), Vector2I>();
@@ -83,6 +87,21 @@ public static class BoundaryWallBuilder
 		}
 		foreach (var (vertex, axes) in frameAxes)
 			if (axes == 3) throw new InvalidOperationException($"Perpendicular doorway frames overlap at {vertex}.");
+		// A held edge stops perpendicular walls like a frame, but only where its wall continues straight through the end
+		// (a corner still needs its corner piece) and no frame across it claims the end already.
+		if (heldEdges != null)
+		foreach (var (center, horizontal) in heldEdges)
+		{
+			if (!edges.ContainsKey((center, horizontal))) continue;
+			int axis = horizontal ? 1 : 2, through = horizontal ? west | east : north | south;
+			var step = horizontal ? new Vector2I(distance, 0) : new Vector2I(0, distance);
+			var middle = new Vector2I(center.X, center.Z);
+			foreach (var vertex in new[] { middle - step, middle + step })
+			{
+				int axes = frameAxes.GetValueOrDefault(vertex);
+				if ((vertices.GetValueOrDefault(vertex) & through) == through && (axes | axis) != 3) frameAxes[vertex] = axes | axis;
+			}
+		}
 
 		var library = grid.MeshLibrary;
 		var set = structural ?? WallPieces.Default;

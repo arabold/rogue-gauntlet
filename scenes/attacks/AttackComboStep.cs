@@ -15,6 +15,8 @@ public partial class AttackComboStep : Resource
 	[Export(PropertyHint.Range, "0,5,0.05")] public float DamageScale { get; set; } = 1f;
 	[Export(PropertyHint.Range, "0,5,0.05")] public float PoiseDamageScale { get; set; } = 1f;
 	[Export(PropertyHint.Range, "0,5,0.05")] public float HitStopScale { get; set; } = 1f;
+	/// <summary>When true, a melee hit from this combo step breaks a raised guard (2H combo finishers).</summary>
+	[Export] public bool BreaksGuard { get; set; }
 
 	public bool IsValid => float.IsFinite(DurationScale) && DurationScale > 0
 		&& float.IsFinite(DamageScale) && DamageScale >= 0

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://2vrfb6l44x1k"]
 
+[ext_resource type="Texture2D" uid="uid://cggrpbfapbpxi" path="res://scenes/items/scrolls/icons/weakness.svg" id="badge"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="2_mod"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="4_scroll"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_3"]
@@ -18,11 +19,12 @@ Value = -0.15
 [sub_resource type="Resource" id="Resource_weakness"]
 script = ExtResource("fx_3")
 Modifiers = [SubResource("modifier_1"), SubResource("modifier_2")]
-Seconds = 45.0
+Seconds = 90.0
 Look = ExtResource("weakened")
 
 [resource]
 script = ExtResource("4_scroll")
+Badge = ExtResource("badge")
 TypeId = "scroll.weakness"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Weakness"

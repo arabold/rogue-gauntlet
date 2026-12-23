@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/MenuPage.cs" id="script"]
+[ext_resource type="Texture2D" uid="uid://d2os5jjj7o1je" path="res://assets/ui-kit/header_band.png" id="band"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="back"]
+
+[node name="MenuPage" type="Control" node_paths=PackedStringArray("TitleLabel", "BackButton")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("script")
+TitleLabel = NodePath("Header/Title")
+BackButton = NodePath("Header/BackButton")
+
+[node name="Veil" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"VeilPanel"
+
+[node name="Header" type="NinePatchRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 174.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("band")
+patch_margin_bottom = 68
+axis_stretch_horizontal = 1
+
+[node name="Title" type="Label" parent="Header"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 14.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_type_variation = &"HeaderLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BackButton" parent="Header" instance=ExtResource("back")]
+custom_minimum_size = Vector2(264, 76)
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -760.0
+offset_top = 14.0
+offset_right = -480.0
+offset_bottom = 90.0
+text = "Back"

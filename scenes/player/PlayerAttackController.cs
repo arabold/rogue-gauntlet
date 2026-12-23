@@ -7,7 +7,10 @@ using System.Linq;
 public partial class PlayerAttackController : AttackController
 {
 	[Export] public Player Player { get; set; }
+	/// <summary>The bare hands' heavy attack contact (a <see cref="MartialTechniqueAction"/> without a weapon); weapons bring their own.</summary>
 	[Export] public MeleeAttackProfile SpecialMeleeContact { get; set; }
+	/// <summary>The bare hands' heavy attack: the one-handed weapons' leap and slam.</summary>
+	public const string UnarmedTechniqueStyle = "unarmed.special";
 	[ExportGroup("Combat feedback")]
 	[Export] public CombatFeedbackProfile PrimaryFeedbackProfile { get; set; }
 	[Export] public CombatFeedbackProfile SecondaryFeedbackProfile { get; set; }
@@ -30,6 +33,42 @@ public partial class PlayerAttackController : AttackController
 	[Export(PropertyHint.Range, "0,1,0.01")] public float SecondaryHyperArmorEnd { get; set; } = 0.75f;
 	/// <summary>The default melee secondary breaks a monster's unparried guard.</summary>
 	[Export] public bool SecondaryBreaksGuard { get; set; } = true;
+
+	/// <summary>
+	/// The shove of an empty off hand (<see cref="ShoveAction"/> on L): a quick, weak blow over a wide arc that throws every
+	/// monster it touches <see cref="ShovePush"/> metres back, so a caster or shooter regains its distance and anyone else
+	/// clears room. Its motion comes from the main hand (<see cref="Weapon.ShoveStyle"/>, a kick when it is empty too);
+	/// the balance model's SHOVE prices these values.
+	/// </summary>
+	[ExportGroup("Shove")]
+	[Export] public MeleeAttackProfile ShoveContact { get; set; }
+	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float ShovePush { get; set; } = 3f;
+	/// <summary>Its hit as a share of the weapon's, landing as physical damage.</summary>
+	[Export(PropertyHint.Range, "0,2,0.05")] public float ShoveDamageScale { get; set; } = 0.5f;
+	[Export(PropertyHint.Range, "0.1,2,0.01,suffix:s")] public float ShoveDuration { get; set; } = 0.6f;
+	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float ShoveCooldown { get; set; } = 4f;
+
+	/// <summary>
+	/// Seconds until the hero may shove again, kick, sweep, jab and bash alike. A shove spends it as it starts, for its own
+	/// length plus <see cref="ShoveCooldown"/>, and it belongs to the hero rather than to the action slot, so neither cutting
+	/// a shove short nor changing hands or weapons refunds it. Counts game time and stops while paused.
+	/// </summary>
+	public double ShoveRechargeRemaining { get; private set; }
+	/// <summary>The full length of the last recharge spent, for the HUD's sweep.</summary>
+	public double ShoveRechargeTotal { get; private set; }
+
+	/// <summary>Spends the shove's recharge as a shove of <paramref name="duration"/> seconds starts.</summary>
+	public void SpendShove(double duration)
+	{
+		ShoveRechargeTotal = ShoveRechargeRemaining = duration + ShoveCooldown;
+		SetProcess(ShoveRechargeRemaining > 0);
+	}
+
+	public override void _Process(double delta)
+	{
+		ShoveRechargeRemaining = System.Math.Max(0, ShoveRechargeRemaining - delta);
+		if (ShoveRechargeRemaining <= 0) SetProcess(false);
+	}
 
 	/// <summary>
 	/// Target locked in at the start of the current attack for aim-assist facing, so the player turns
@@ -60,6 +99,7 @@ public partial class PlayerAttackController : AttackController
 	public override void _Ready()
 	{
 		base._Ready();
+		SetProcess(ShoveRechargeRemaining > 0);
 		Player ??= GetParent<Player>();
 		AttackFinished += OnAttackFinished;
 		// Any other action (dodge, guard, technique, item, stagger) ends the combo.
@@ -123,7 +163,7 @@ public partial class PlayerAttackController : AttackController
 		int comboStep = isSpecial ? -1 : NextComboStep(weapon);
 		var step = comboStep >= 0 ? weapon.PrimaryCombo.Steps[comboStep] : null;
 		definition ??= WeaponDefinition(weapon, isSpecial);
-		var style = isSpecial ? (weapon?.GetEffectiveSecondaryStyle() ?? "unarmed.kick") : (weapon?.AttackStyle ?? "unarmed.punch");
+		var style = isSpecial ? (weapon?.GetEffectiveSecondaryStyle() ?? UnarmedTechniqueStyle) : (weapon?.AttackStyle ?? "unarmed.punch");
 		if (!string.IsNullOrEmpty(step?.AttackStyle))
 		{
 			// A definition's own style wins over the weapon's, so the step's motion goes on a copy.
@@ -161,6 +201,8 @@ public partial class PlayerAttackController : AttackController
 			duration = isSpecial ? (weapon?.SecondaryPerformDuration ?? 0.9) : (weapon?.PerformDuration ?? 0.5);
 		}
 		duration *= step?.DurationScale ?? 1;
+		// A weapon the hero cannot handle swings slower; the clip and its contact window stretch with the duration.
+		duration /= Player?.Stats?.AttackRate(weapon) ?? 1;
 		var contact = ResolveMeleeContact(weapon, isSpecial);
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
 		if (weapon?.HitEffects is { Length: > 0 } weaponEffects)
@@ -176,6 +218,8 @@ public partial class PlayerAttackController : AttackController
 		if (step == null) return true;
 		attack.Definition.PoiseDamage *= step.PoiseDamageScale;
 		attack.Definition.HitStopDuration *= step.HitStopScale;
+		if (step.BreaksGuard && !attack.Definition.IsRanged)
+			attack.Definition.DefenseTraits |= AttackDefenseTraits.BreaksGuard;
 		attack = attack with { ComboStep = comboStep, DamageScale = step.DamageScale };
 		return true;
 	}
@@ -184,6 +228,8 @@ public partial class PlayerAttackController : AttackController
 	public MeleeAttackProfile ResolveMeleeContact(Weapon weapon, bool isSpecial) =>
 		isSpecial ? (weapon?.GetEffectiveSecondaryMeleeContact(SpecialMeleeContact) ?? SpecialMeleeContact) : weapon?.MeleeContact;
 
+	protected override float DefaultAimAssistReach => Player?.Inventory?.EquippedWeapon?.MeleeContact?.Reach ?? base.DefaultAimAssistReach;
+
 	/// <summary>Start the accepted snapshot with current actor stats and local aim assistance.</summary>
 	public bool StartPreparedWeaponAttack(PreparedAttack attack, Weapon weapon = null, bool isSpecial = false, ActorActionLease lease = default)
 	{
@@ -191,7 +237,7 @@ public partial class PlayerAttackController : AttackController
 		Weapon offhand = Player?.Inventory?.EquippedOffhandWeapon;
 		_activeWeapon = weapon;
 		_activeOffhandWeapon = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
-		_aimAssistTarget = FindMeleeAimAssistTarget();
+		_aimAssistTarget = FindMeleeAimAssistTarget(attack?.Definition?.MeleeContact?.Reach ?? 0f);
 		float multiplier = (isSpecial ? (weapon?.SecondaryDamageMultiplier ?? 2.5f) : 1.0f) * (attack?.DamageScale ?? 1);
 		if (!StartAttack(attack, Player.Stats.ResolveAttack(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
 		ResetCombo();
@@ -202,6 +248,30 @@ public partial class PlayerAttackController : AttackController
 			_comboWeapon = weapon;
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.combo_step", ("execution", CurrentExecutionId.Sequence), ("step", ComboStep));
 		}
+		return true;
+	}
+
+	/// <summary>
+	/// Prepares the shove beside the main hand's <paramref name="weapon"/> (null when it is empty): <see cref="ShoveContact"/>
+	/// in the given <paramref name="style"/> (<see cref="ShoveAction.Style"/>), pushing <see cref="ShovePush"/> metres,
+	/// slower from a weapon the hero cannot handle. Mutates nothing.
+	/// </summary>
+	public bool TryPrepareShove(Weapon weapon, StringName style, out PreparedAttack attack)
+	{
+		attack = null;
+		if (ShoveContact == null || ShoveRechargeRemaining > 0) return false;
+		var definition = new AttackDefinition
+		{
+			AttackStyle = style,
+			PoiseDamage = UnarmedPoiseDamage,
+			HitStopDuration = PrimaryHitStop,
+			Effects = ShovePush != 0 ? [new PushEffect { Metres = ShovePush }] : [],
+		};
+		double duration = ShoveDuration / (Player?.Stats?.AttackRate(weapon) ?? 1);
+		if (!TryPrepareAttack(definition, definition.AttackStyle, duration, out attack, ShoveContact)) return false;
+		// Started as a plain weapon attack (StartPreparedWeaponAttack), dealing this share of the main hand's hit.
+		attack = attack with { DamageScale = ShoveDamageScale };
+		if (SecondaryFeedbackProfile != null) attack = attack with { Feedback = SecondaryFeedbackProfile.Capture() };
 		return true;
 	}
 
@@ -308,14 +378,12 @@ public partial class PlayerAttackController : AttackController
 		if (weapon != null)
 		{
 			def.AttackStyle = isSpecial ? weapon.GetEffectiveSecondaryStyle() : weapon.AttackStyle;
-			float duration = isSpecial ? weapon.SecondaryPerformDuration : weapon.PerformDuration;
+			float duration = (isSpecial ? weapon.SecondaryPerformDuration : weapon.PerformDuration) / (Player?.Stats?.AttackRate(weapon) ?? 1);
 			def.HitWindowStart = (isSpecial ? 0.25f : 0.3f) * duration;
 			def.HitWindowEnd = (isSpecial ? 0.75f : 0.7f) * duration;
 			def.Range = weapon is RangedWeapon ranged ? ranged.Range : 20.0f;
 			def.IsRanged = weapon is RangedWeapon;
 			if (def.IsRanged) def.DefenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable;
-			if (isSpecial && !def.IsRanged && SecondaryBreaksGuard) def.DefenseTraits |= AttackDefenseTraits.BreaksGuard;
-			if (isSpecial && !def.IsRanged && SecondaryPush != 0) def.Effects = [new PushEffect { Metres = SecondaryPush }];
 
 			if (weapon is RangedWeapon rangedWeapon)
 			{
@@ -325,10 +393,13 @@ public partial class PlayerAttackController : AttackController
 		}
 		else
 		{
-			def.AttackStyle = isSpecial ? "unarmed.kick" : "unarmed.punch";
+			def.AttackStyle = isSpecial ? UnarmedTechniqueStyle : "unarmed.punch";
 			def.HitWindowStart = 0.2f;
 			def.HitWindowEnd = 0.6f;
 		}
+		// Every melee heavy attack, the bare hands' included, breaks guards and clears room.
+		if (isSpecial && !def.IsRanged && SecondaryBreaksGuard) def.DefenseTraits |= AttackDefenseTraits.BreaksGuard;
+		if (isSpecial && !def.IsRanged && SecondaryPush != 0) def.Effects = [new PushEffect { Metres = SecondaryPush }];
 
 		return def;
 	}

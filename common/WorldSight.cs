@@ -51,6 +51,10 @@ public static class WorldSight
 		return FirstHit(world.DirectSpaceState, Query, Hit) ? from.DistanceTo(Hit.Position) : maxDistance;
 	}
 
+	/// <summary>True when <paramref name="collider"/> is an upright structural surface (wall, not floor or prop).</summary>
+	public static bool IsWall(Rid collider, Vector3 normal) =>
+		collider.IsValid && Mathf.Abs(normal.Y) < .5f && (PhysicsServer3D.BodyGetCollisionLayer(collider) & Structure) != 0;
+
 	/// <summary>Points the shared query; nothing else on it ever changes, so it casts as a freshly created one would.</summary>
 	private static void Aim(Vector3 from, Vector3 to, uint mask)
 	{

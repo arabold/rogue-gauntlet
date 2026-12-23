@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Affix" format=3 uid="uid://bifksgfms7et"]
+
+[ext_resource type="Script" uid="uid://cb5nn7f4pvq3y" path="res://scenes/items/affixes/Affix.cs" id="1_affix"]
+[ext_resource type="Script" uid="uid://lbqt10kp4dca" path="res://scenes/items/affixes/AffixModifierRange.cs" id="2_range"]
+
+[sub_resource type="Resource" id="Range_0"]
+script = ExtResource("2_range")
+Stat = 10
+Op = 1
+MinValue = 0.4
+MaxValue = 0.6
+metadata/_custom_type_script = ExtResource("2_range")
+
+[resource]
+script = ExtResource("1_affix")
+NameFragment = "Guarded"
+Group = "warding"
+Weight = 6.0
+Modifiers = [SubResource("Range_0")]
+metadata/_custom_type_script = ExtResource("1_affix")

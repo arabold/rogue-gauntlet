@@ -23,7 +23,7 @@ Monster rows restate the current encounter windows (what each floor adds), so th
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | lone rats, rat packs, skeleton pairs and warriors | + rat hordes, patrols, crossbow sentries, lone spiderlings, bone nests | + spiderling broods, zombies and ghouls in graveyards and crypts | + warbands, spiderling swarms in ruins | + giant spiders in ruins, the Warden |
+| *Monsters* | lone rats, rat packs, skeleton pairs and warriors | + rat hordes, patrols, crossbow sentries, lone spiderlings, bone nests | + spiderling broods, zombies and ghouls in graveyards and crypts | + warbands, spiderling swarms in ruins | + giant spiders in ruins, alone or with a brood, the Warden |
 | *Headline* | room | room | room | room | the Warden |
 | *Plans* | cluster, hallway | cluster, hallway | cluster, hallway | cluster, hallway | boss |
 | *Motifs* | | | `undead` on 1–2 of 3–4, and always on 5; `decay` on 1–2 of 3–5 | | |
@@ -84,7 +84,7 @@ The Prison shares the garrison's walls but none of its great halls, libraries, c
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | sewer rat packs, lone blobs, snakes, tentacles in pools | + sewer rat hordes, blob pairs, spitting slime sentries, slime vats | + blob trios, snake pairs | | + the gelatinous cube |
+| *Monsters* | sewer rat packs, lone blobs, snakes, tentacles in pools | + sewer rat hordes, blob pairs, blob sentries, slime vats | + blob trios, snake pairs | | + the gelatinous cube |
 | *Headline* | shop | room | room | room | the gelatinous cube |
 | *Plans* | large cluster, cluster | large cluster, cluster | large cluster, cluster | large cluster | boss |
 | *Motifs* | | | `flooded` on 1–2 of 3–5; `moss` on 4–5, and on 3 in half the runs; `roots` on 5, and on 4 in half the runs | | |

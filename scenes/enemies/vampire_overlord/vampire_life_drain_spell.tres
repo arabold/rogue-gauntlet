@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="cast"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/vampire_life_drain_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("cast")
+AttackStyle = &"vampire.cast"
+HitWindowStart = 0.25
+Element = 5
+IsRanged = true
+Range = 11.0
+PoiseDamage = 0.0
+Commit = 0.5
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Life Drain"
+Element = 5
+SpellScene = ExtResource("scene")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("attack")

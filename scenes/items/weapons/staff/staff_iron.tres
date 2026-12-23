@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MagicStaff" format=3 uid="uid://dxe35fs4f2edb"]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_d0und"]
-[ext_resource type="Resource" uid="uid://duadqhum3kipk" path="res://scenes/items/crystals/crystal_hailstorm.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://brcklxkqa6248" path="res://scenes/items/crystals/crystal_frost_nova.tres" id="crystal"]
 [ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/staff_missiles.tres" id="missiles"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/staff/staff_iron.tscn" id="model"]
@@ -17,15 +17,14 @@ Missiles = ExtResource("missiles")
 ProjectileSpeed = 16.0
 Range = 16.0
 AimingAngle = 55.0
-RequiredStrength = 12
-DamageMin = 4.0
-DamageMax = 7.0
+DamageMin = 4
+DamageMax = 7
 CritChance = 0.02
 IsTwoHanded = true
 AttackStyle = &"staff.cast"
 Grip = ExtResource("weapon_grip")
-PerformDuration = 0.6
-PoiseDamage = 2.5
+PerformDuration = 0.75
+PoiseDamage = 3.5
 SecondaryPerformDuration = 0.36
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
@@ -33,4 +32,5 @@ Tier = 2
 Name = "Iron Staff"
 Scene = ExtResource("model")
 Value = 400
+RequiredIntelligence = 20
 metadata/_custom_type_script = ExtResource("script")

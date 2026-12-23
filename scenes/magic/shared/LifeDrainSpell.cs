@@ -2,20 +2,23 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>
-/// Latches draining beams onto the nearest visible monsters while the caster stays free to move. Each tick lands one
-/// contact per beam, carrying the spell's entries, and heals the caster for its share of the damage dealt; a beam snaps
-/// when its monster dies, leaves sight or strays past the break range.
+/// Latches draining beams onto visible hostile actors while the caster stays free to move. Each tick lands one contact
+/// per beam, carrying the spell's entries, and heals the caster for its share of the damage dealt; a beam snaps when its
+/// target dies, leaves sight, or strays past the break range.
 /// </summary>
 public partial class LifeDrainSpell : Node, ICombatSpell
 {
 	[Export] public LifeDrainDefinition Definition { get; set; }
 	[Export] public PackedScene BeamScene { get; set; }
 	[Export] public Node3D VisualRoot { get; set; }
+	[Export(PropertyHint.Range, "0,4,0.05,suffix:m")] public float OriginHeight { get; set; } = 1.0f;
+	[Export(PropertyHint.Range, "0,4,0.05,suffix:m")] public float TargetHeight { get; set; } = 1.0f;
+	[Export] public bool ShowAreaWarning { get; set; }
 
 	private sealed record BeamLink(Node3D Target, DrainBeamVisual Visual);
 
 	private sealed class DrainCast(AreaCastLifecycle.Cast frame, AttackStats hit, ContactPayload payload,
-		float breakRange, float duration, float tickInterval)
+		float breakRange, float duration, float tickInterval, float originHeight, float targetHeight)
 	{
 		public AreaCastLifecycle.Cast Frame { get; } = frame;
 		public AttackStats Hit { get; } = hit;
@@ -23,6 +26,8 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 		public float BreakRange { get; } = breakRange;
 		public float Duration { get; } = duration;
 		public float TickInterval { get; } = tickInterval;
+		public float OriginHeight { get; } = originHeight;
+		public float TargetHeight { get; } = targetHeight;
 		public List<BeamLink> Beams { get; } = [];
 		public double Elapsed;
 		public double UntilTick;
@@ -37,7 +42,7 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 	public int LevelCount => Definition?.LevelCount ?? 0;
 	public DamageDeliveryKind? Delivery => DamageDeliveryKind.AreaImpact;
 	public IEnumerable<string> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
-	public AttackWarning Warning(int level) => Definition?.IsValidLevel(level) == true
+	public AttackWarning Warning(int level) => ShowAreaWarning && Definition?.IsValidLevel(level) == true
 		? AttackWarning.Circle(Definition.RangeByLevel[level - 1]) : default;
 
 	public bool CanCast(in SpellCastContext context) => IsInstanceValid(context.Caster)
@@ -58,22 +63,24 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, range, out var captured)) return false;
 
 		int maxBeams = Definition.BeamsByLevel[level - 1];
-		var targets = AreaSpellTargets.NearestEligible(captured.Targets, captured.World, captured.Origin, maxBeams);
+		var targets = ResolveTargets(in context, in captured, range, maxBeams);
 		if (targets.Count == 0) return true;
 
 		AttackStats hit = context.Power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]);
-		var active = new DrainCast(captured, hit, Definition.PayloadAt(level), range * Definition.BreakRangeMultiplier, Definition.Duration,
-			Definition.TickInterval);
+		if (!context.Power.ApplyDamageScale && Definition.Ticks > 1)
+			hit = hit.Scaled(1f / Definition.Ticks);
+		SpellPower power = context.Power;
+		var active = new DrainCast(captured, hit, Definition.PayloadAt(in power),
+			range * Definition.BreakRangeMultiplier, Definition.Duration, Definition.TickInterval, OriginHeight, TargetHeight);
 
-		Vector3 start = captured.Origin + Vector3.Up;
-		float width = 0.2f + 0.02f * (level - 1);
+		Vector3 start = captured.Origin + Vector3.Up * OriginHeight;
+		float width = 0.2f + 0.035f * (level - 1);
 
 		foreach (var target in targets)
 		{
-			if (BeamScene.Instantiate() is not DrainBeamVisual beam) continue;
-			beam.Configure(Definition.Duration, width);
-			beam.UpdateEndpoints(start, target.GlobalPosition + Vector3.Up);
-			VisualRoot.AddChild(beam);
+			DrainBeamVisual beam = ScenePool.Spawn<DrainBeamVisual>(BeamScene, VisualRoot);
+			beam.Configure(Definition.Duration, width, level);
+			beam.UpdateEndpoints(start, target.GlobalPosition + Vector3.Up * TargetHeight);
 			beam.ResetPhysicsInterpolation();
 			active.Beams.Add(new BeamLink(target, beam));
 		}
@@ -87,6 +94,18 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 		if (_generation == generation)
 			active.UntilTick = active.TickInterval;
 		return true;
+	}
+
+	private static List<Node3D> ResolveTargets(in SpellCastContext context, in AreaCastLifecycle.Cast captured, float range, int maxBeams)
+	{
+		if (maxBeams == 1 && IsInstanceValid(context.Target)
+			&& CombatAllegiance.AreHostile(captured.Caster, context.Target)
+			&& AreaSpellTargets.Reaches(context.Target, captured.Origin, range)
+			&& AreaSpellTargets.IsEligible(context.Target, captured.World, captured.Origin))
+		{
+			return [context.Target];
+		}
+		return AreaSpellTargets.NearestEligible(captured.Targets, captured.World, captured.Origin, maxBeams);
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -132,7 +151,7 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 	private static void PruneAndUpdateBeams(DrainCast cast)
 	{
 		Vector3 casterOrigin = cast.Frame.Caster.GlobalPosition;
-		Vector3 start = casterOrigin + Vector3.Up;
+		Vector3 start = casterOrigin + Vector3.Up * cast.OriginHeight;
 		for (int i = cast.Beams.Count - 1; i >= 0; i--)
 		{
 			var link = cast.Beams[i];
@@ -143,7 +162,7 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 				continue;
 			}
 			if (IsInstanceValid(link.Visual))
-				link.Visual.UpdateEndpoints(start, link.Target.GlobalPosition + Vector3.Up);
+				link.Visual.UpdateEndpoints(start, link.Target.GlobalPosition + Vector3.Up * cast.TargetHeight);
 		}
 	}
 

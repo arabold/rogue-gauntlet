@@ -456,8 +456,28 @@ def dungeon_atlas(export_dir=None, embed=False):
     return _cached_dungeon_atlas(folder[len("res://"):].strip("/") or ".")
 
 
+def _split_kinds(name, nodes, kinds):
+    """`nodes` with every slot stripped of the kind it carries in its name, and, when `kinds` is given, each node's
+    per-face `TEXCOORD_1` u (`{node: array}`): a slot's own kind, else `kinds[slot]`. Fails on a slot of neither."""
+    from core import material_kinds
+    stripped, face_kinds = [], None if kinds is None else {}
+    for node, mesh_name, part in nodes:
+        split = {slot: material_kinds.split(slot) for slot in {str(s) for s in part.slots}}
+        if face_kinds is not None:
+            resolved = {s: material_kinds.resolve(s, kinds) for s in split}
+            missing = sorted({split[s][0] for s, kind in resolved.items() if kind is None})
+            if missing:
+                raise ValueError(f"{name}: no material kind for slots {missing}")
+            carriers = {s: material_kinds.carrier(kind) for s, kind in resolved.items()}
+            face_kinds[node] = np.array([carriers[str(s)] for s in part.slots], float).reshape(-1, 2)
+        if any(kind is not None for _, kind in split.values()):
+            part = part.recolored({s: slot for s, (slot, _) in split.items()})
+        stripped.append((node, mesh_name, part))
+    return stripped, face_kinds
+
+
 def export_static(path, name, piece, colors=None, materials=None, crease=50.0, parts=None, height_range=None, extras=None,
-                  shared_atlas=None, sampler=PALETTE_SAMPLER):
+                  shared_atlas=None, sampler=PALETTE_SAMPLER, kinds=None):
     """Export an item through the character surface model, without a skeleton or template geometry.
 
     `parts` adds further named nodes, `{node name: piece}`, sharing this file's palette and materials. They stay
@@ -470,9 +490,14 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
     `surface_palette` image is written. `sampler` is the glTF texture sampler (`KAYKIT_SAMPLER` samples the shared
     sheet as KayKit's own props do). Glowing and painted slots shade flat mid-swatch unless their look sets `flat`
     false (a world prop's flames follow the height ramp like every other slot).
+    A slot may carry its material kind in its name (`slot@kind`, `core.material_kinds`); the name is resolved without
+    it. `kinds` (`{slot: kind}`, for slots that carry none) makes this an environment export: every face's kind is
+    written as `TEXCOORD_1` (`u` the kind, `v` 1 where it stands in water), and a slot of no kind fails, naming the
+    asset and slot. Without it no kind is written.
     """
     w = _Writer()
     nodes = [("Item", name, piece)] + [(node, node, part) for node, part in (parts or {}).items()]
+    nodes, face_kinds = _split_kinds(name, nodes, kinds)
     used = sorted({str(s) for _, _, p in nodes for s in p.slots})
     palette, looks = resolve_palette(used, colors or {}, {**DEFAULT_MATERIALS, **(materials or {})})
     if shared_atlas is not None:
@@ -521,6 +546,8 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
         attrs = {"POSITION": w.add(tri.reshape(-1, 3), "VEC3", 5126, 34962, bounds=True),
                  "NORMAL": w.add(normals.reshape(-1, 3), "VEC3", 5126, 34962),
                  "TEXCOORD_0": w.add(uv, "VEC2", 5126, 34962)}
+        if face_kinds is not None:
+            attrs["TEXCOORD_1"] = w.add(np.repeat(face_kinds[node], 3, axis=0), "VEC2", 5126, 34962)
         groups = np.fromiter((slot_to_group[str(s)] for s in part.slots), dtype=np.int64, count=len(part.slots))
         f = np.arange(len(tri) * 3).reshape(-1, 3)
         primitives = []

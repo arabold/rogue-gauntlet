@@ -15,6 +15,21 @@ public partial class SuccubusTest
 {
 	private const string SuccubusScene = "res://scenes/enemies/succubus/succubus.tscn";
 
+	/// <summary>Closing in on a distant hero she kisses first, rather than circling into dagger range without using it.</summary>
+	[TestCase]
+	public async Task SheKissesOnHerWayInAndLeavesTheHeroWeakened()
+	{
+		var (runner, harness, succubus) = await TestFactories.StageHarnessMonster(SuccubusScene, 8);
+		using var scope = runner;
+		var hero = harness.Player;
+		var weakened = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/weakened.tres");
+		await TestFactories.AwaitPhysicsUntil(runner, () => hero.BuffController.HasCondition(weakened), 3);
+		AssertBool(hero.BuffController.HasCondition(weakened)).OverrideFailureMessage("she never kissed the hero").IsTrue();
+		AssertFloat(succubus.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition)).IsGreater(2.6f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.BuffController.HasCondition(weakened), 5);
+		AssertBool(hero.BuffController.HasCondition(weakened)).IsFalse();
+	}
+
 	[TestCase]
 	public async Task HerKissPullsAHeroInAndHerStabsHealHer()
 	{
@@ -46,6 +61,10 @@ public partial class SuccubusTest
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 		var stab = hits.Last();
 		AssertInt((int)stab.Context.DeliveryKind).IsEqual((int)DamageDeliveryKind.DirectMelee);
-		AssertFloat(health.CurrentHealth - before).IsEqualApprox(stab.Damage * succubus.GetNode<DrainComponent>("DrainComponent").Share, .01f);
+		var stabAction = succubus.EnemyBehaviorComponent.Profile.Combat.Actions
+			.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Dagger stab");
+		float share = stabAction.Attack.Effects.OfType<HealthEffect>().First(e => e.HealsAttacker).HitShare;
+		AssertFloat(share).IsEqualApprox(0.5f, .001f);
+		AssertFloat(health.CurrentHealth - before).IsEqualApprox(stab.Damage * share, .01f);
 	}
 }

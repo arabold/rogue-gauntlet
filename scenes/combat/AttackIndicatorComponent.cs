@@ -44,7 +44,7 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	private Rect2 _footprintArea;
 	private Rect2 _coveredArea;
 
-	public bool IsCommitted => _lastStage is AttackIndicatorStage.Committed or AttackIndicatorStage.Attacking or AttackIndicatorStage.Released;
+	public bool IsCommitted => _lastStage is AttackIndicatorStage.Committed or AttackIndicatorStage.Released;
 
 	/// <summary>
 	/// The ground the shown warning covers, in meters around its origin: X across its aim, Y along it (forward is -Y).
@@ -166,12 +166,13 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		Visible = true;
 	}
 
-	/// <summary>End only the execution that owns the current cue; a released projectile may leave a short tail.</summary>
+	/// <summary>End only the execution that owns the current cue; an area spell can fade briefly into its burst.</summary>
 	public void End(AttackIdentity execution, bool interrupted)
 	{
 		if (_execution != execution) return;
 		if (!interrupted && _lastStage == AttackIndicatorStage.Released && _profile != null && _profile.ReleaseFadeDuration > 0)
 		{
+			if (_releaseRemaining > 0) return; // Finishing recovery must not restart a release fade.
 			_releaseRemaining = _profile.ReleaseFadeDuration;
 			SetProcess(true);
 			return;

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/bust_pedestal",
-  "inputs": "83e6b19c7f6a14654276be891ced0a37ad0bfdad1b9457ebcaa878510ab5eaa0",
+  "inputs": "00a754fa350c2a33896e7cbd3e37fee8a9a0d9f8a678ad5e3a891410f0ccb64a",
   "files": {
-    "bust_pedestal.glb": "1e7fd9a209a5d69598da00f082d187411f59c6fed06e594f3cebdeca6a6de1cb",
-    "lineup.png": "d7463cfe189ec8ddbf4c40438615998a0d898c8ec17e483a7b7a5bfe3816c1b2"
+    "bust_pedestal.glb": "1cb8613e5480a424bda306e2955c0ac63326c86afdc11ce48e04f0f49a71e3d4",
+    "lineup.png": "8948b47c1ca89005ad6e88e969612393a9c39fc3d470b0320ba926a7ed651c16"
   },
   "metadata": {
     "report": {

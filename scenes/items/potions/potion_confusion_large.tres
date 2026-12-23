@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://cuesmfmgmss1y"]
 
+[ext_resource type="Texture2D" uid="uid://c6qr0pfljcx2c" path="res://scenes/items/potions/icons/confusion.svg" id="badge"]
 [ext_resource type="Resource" uid="uid://b2ekvd6xmyqpf" path="res://scenes/buffs/conditions/confused.tres" id="condition"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_1"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
@@ -7,11 +8,12 @@
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
 State = 4
-Seconds = 30.0
+Seconds = 60.0
 Look = ExtResource("condition")
 
 [resource]
 script = ExtResource("item")
+Badge = ExtResource("badge")
 TypeId = "potion.confusion"
 TrueName = "Large Potion of Confusion"
 UnidentifiedNameTemplate = "large {descriptor} potion"

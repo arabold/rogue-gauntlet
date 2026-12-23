@@ -3,8 +3,9 @@
 Some details already exist in the pack, such as the puffy pillow and soft blanket of the dungeon
 beds; props reuse them exactly instead of approximating them. A part is the triangles of a
 source model that pass a position test, written as a self-contained GLB that keeps the source
-material and texture. Pack meshes are open shells, so parts skip the Studio's closed-surface
-item gate and are written straight to the game art tree: `python -m items.borrowed_parts` from
+material and texture, and the material kind the game finishes it by (`core.material_kinds`, as
+`TEXCOORD_1`). Pack meshes are open shells, so parts skip the Studio's closed-surface item gate
+and are written straight to the game art tree: `python -m items.borrowed_parts` from
 `asset-studio/` regenerates every part in `PARTS`.
 """
 
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
+from core import material_kinds
 from core.export import matte_roughness
 
 COMPONENTS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
@@ -29,9 +31,10 @@ def _read(g, buffers, index):
     return data.reshape(accessor['count'], -1) if COMPONENTS[accessor['type']] > 1 else data
 
 
-def extract(source, target, keep, offset=(0, 0, 0)):
+def extract(source, target, keep, kind, offset=(0, 0, 0)):
     """Write the triangles of `source` (.gltf) whose corners all pass `keep(points)` to `target` (.glb), moved by
-    `offset`. The source must hold one untransformed mesh node, as the pack's single-object models do.
+    `offset`, made of material `kind`. The source must hold one untransformed mesh node, as the pack's single-object
+    models do.
     """
     source = Path(source)
     g = json.loads(source.read_text())
@@ -56,13 +59,15 @@ def extract(source, target, keep, offset=(0, 0, 0)):
     material = g['materials'][primitive['material']]
     texture = g['textures'][material['pbrMetallicRoughness']['baseColorTexture']['index']]
     image = (source.parent / g['images'][texture['source']]['uri']).read_bytes()
+    carrier = np.zeros((len(used), 2), np.float32)
+    carrier[:] = material_kinds.carrier(kind)
     blobs = [np.ascontiguousarray(position[used] + np.asarray(offset, np.float32), np.float32).tobytes(), np.ascontiguousarray(normal[used], np.float32).tobytes(),
-             np.ascontiguousarray(uv[used], np.float32).tobytes(), faces.tobytes(), image]
+             np.ascontiguousarray(uv[used], np.float32).tobytes(), carrier.tobytes(), faces.tobytes(), image]
     views, binary = [], b''
     for blob in blobs:
         views.append({'buffer': 0, 'byteOffset': len(binary), 'byteLength': len(blob)})
         binary += blob + b'\0' * (-len(blob) % 4)
-    for view, target_kind in zip(views[:4], (34962, 34962, 34962, 34963)):
+    for view, target_kind in zip(views[:5], (34962, 34962, 34962, 34962, 34963)):
         view['target'] = target_kind
     points = position[used] + np.asarray(offset, np.float32)
     material = json.loads(json.dumps(material))
@@ -73,17 +78,18 @@ def extract(source, target, keep, offset=(0, 0, 0)):
         'asset': {'version': '2.0', 'generator': 'Rogue Gauntlet Asset Studio borrowed_parts'},
         'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': Path(target).stem, 'mesh': 0}],
         'meshes': [{'name': Path(target).stem, 'primitives': [{
-            'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2}, 'indices': 3, 'material': 0}]}],
+            'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2, 'TEXCOORD_1': 3}, 'indices': 4, 'material': 0}]}],
         'accessors': [
             {'bufferView': 0, 'componentType': 5126, 'count': len(used), 'type': 'VEC3',
              'min': points.min(0).tolist(), 'max': points.max(0).tolist()},
             {'bufferView': 1, 'componentType': 5126, 'count': len(used), 'type': 'VEC3'},
             {'bufferView': 2, 'componentType': 5126, 'count': len(used), 'type': 'VEC2'},
-            {'bufferView': 3, 'componentType': 5125, 'count': faces.size, 'type': 'SCALAR'}],
+            {'bufferView': 3, 'componentType': 5126, 'count': len(used), 'type': 'VEC2'},
+            {'bufferView': 4, 'componentType': 5125, 'count': faces.size, 'type': 'SCALAR'}],
         'bufferViews': views, 'buffers': [{'byteLength': len(binary)}],
         'materials': [material], 'textures': [{'source': 0, **({'sampler': 0} if 'sampler' in texture else {})}],
         'samplers': [g['samplers'][texture['sampler']]] if 'sampler' in texture else [],
-        'images': [{'name': g['images'][texture['source']].get('name', 'texture'), 'mimeType': 'image/png', 'bufferView': 4}],
+        'images': [{'name': g['images'][texture['source']].get('name', 'texture'), 'mimeType': 'image/png', 'bufferView': 5}],
     }
     if not out['samplers']:
         del out['samplers']
@@ -99,17 +105,17 @@ def extract(source, target, keep, offset=(0, 0, 0)):
 
 REPO = Path(__file__).resolve().parents[2]
 PACK = REPO / 'assets/kaykit-dungeon-remastered'
-# Part name -> (pack source, triangle test, offset). Bedding: the pillow and blanket above the bed frame's plank
-# top (y > .68), lowered to rest on y = 0 so a bunk deck can carry it at any height.
+# Part name -> (pack source, triangle test, material kind, offset). Bedding: the cloth pillow and blanket above the bed
+# frame's plank top (y > .68), lowered to rest on y = 0 so a bunk deck can carry it at any height.
 PARTS = {
-    'barracks/bed_bedding': (PACK / 'bed_frame.gltf', lambda p: p[:, 1] > .68, (0, -.7, 0)),
+    'barracks/bed_bedding': (PACK / 'bed_frame.gltf', lambda p: p[:, 1] > .68, 'cloth', (0, -.7, 0)),
 }
 
 
 def main():
-    for name, (source, keep, offset) in PARTS.items():
+    for name, (source, keep, kind, offset) in PARTS.items():
         target = REPO / f'assets/custom-props/{name}.glb'
-        print(target.relative_to(REPO), extract(source, target, keep, offset), 'triangles')
+        print(target.relative_to(REPO), extract(source, target, keep, kind, offset), 'triangles')
 
 
 if __name__ == '__main__':

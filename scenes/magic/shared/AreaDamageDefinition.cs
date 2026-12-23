@@ -14,11 +14,14 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	[Export(PropertyHint.Range, "0.05,2,0.01")] public float WaveInterval { get; set; } = .24f;
 	/// <summary>Seconds between the visual's release and its contact, for delayed eruptions.</summary>
 	[Export(PropertyHint.Range, "0,10,0.05")] public float ContactDelay { get; set; }
-	/// <summary>Optional camera shake requested each time the area reaches a target.</summary>
+	/// <summary>Optional camera shake requested when the area reaches its first target.</summary>
 	[Export] public CameraShakeProfile CameraShake { get; set; }
 	/// <summary>What defenses do against this area's contacts. An area is never Dodgeable: only leaving it avoids it.</summary>
 	[Export] public AttackDefenseTraits DefenseTraits { get; set; } = AttackDefenseTraits.Guardable;
+	/// <summary>Optional standing-ground zone spawned at the cast origin reusing the cast's visibility.</summary>
+	[Export] public StandingGroundProfile Ground { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
+	public override float DamageScaleAt(int level) => SpellLevels.At(DamageScaleByLevel, level, 1f);
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public virtual bool IsValidLevel(int level)
 	{
@@ -29,7 +32,8 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 			&& IsValidPayload
 			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i)
 			&& float.IsFinite(ContactDelay) && ContactDelay >= 0
-			&& CameraShake?.IsValid != false;
+			&& CameraShake?.IsValid != false
+			&& Ground?.IsValidLevel(level) != false;
 	}
 
 	/// <summary>Damage per contact, the effect it carries (a push summed over the waves), and the exposure it leaves.</summary>
@@ -40,7 +44,9 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
 		string damage = SpellLevels.Damage(hit);
 		var lines = new List<string> { waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit" };
-		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, waves));
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, waves, power.EffectScale));
+		if (Ground != null)
+			lines.AddRange(Ground.DescribeAttached(in power, hit));
 		return lines;
 	}
 }

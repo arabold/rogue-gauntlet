@@ -8,6 +8,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	HealthComponent IBuffTarget.Health => HealthComponent;
 	ManaComponent IManaOwner.Mana => ManaComponent;
 	BuffController IBuffTarget.Buffs => BuffController;
+	HurtBoxComponent IBuffTarget.HurtBox => HurtBoxComponent;
 	IStatModifierTarget IBuffTarget.Modifiers => Stats;
 	HurtBoxComponent IShieldOwner.ShieldHurtBox => HurtBoxComponent;
 	[Export] public WorldEffectHost WorldEffects { get; set; }
@@ -113,7 +114,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		if (characterClass != null)
 		{
 			characterClass.ApplyToStats(Stats);
-			Inventory = characterClass.CreateStartingInventory(Inventory.Capacity);
+			Inventory = characterClass.CreateStartingInventory(Inventory.Pack);
 		}
 		else
 		{

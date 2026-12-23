@@ -2,6 +2,7 @@
 #pragma warning disable GdUnit0501
 namespace RogueGauntlet.Tests;
 
+using System.Linq;
 using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
@@ -222,6 +223,61 @@ public class BasinTilingTest
 		crossMap.SetTile(3, 2, MapTile.Bridge);
 		crossMap.SetTile(3, 4, MapTile.Bridge);
 		AssertBridge(crossMap, 3, 3, BridgePieceKind.Cross, 0f);
+	}
+
+	/// <summary>
+	/// The sealed link between two rooms of a group stays closed from both sides, whatever a basin floor lays beside it
+	/// afterwards; one open side would let the descent be reached around a gatekeeper.
+	/// </summary>
+	[TestCase]
+	public void SealedLinkStaysClosedToBasinBridgeAndOpenGroundLaidBesideIt()
+	{
+		var map = NewBasinMap(5, 5);
+		Vector2I link = new(2, 2), beside = new(3, 2);
+		map.SetTile(link.X, link.Y, MapTile.Corridor);
+		map.SealCorridorEdge(link, Vector2I.Right);
+
+		// The orders smoothing and routing lay tiles in: filled, eroded, promoted, refilled with rock and tunneled.
+		MapTile?[] laid = [MapTile.Basin, MapTile.Bridge, MapTile.Basin, null, MapTile.Basin, MapTile.Empty, MapTile.Corridor];
+		for (int step = 0; step < laid.Length; step++)
+		{
+			if (laid[step] is MapTile tile) map.SetTile(beside.X, beside.Y, tile);
+			else map.SetOpenGround(beside.X, beside.Y);
+			string label = $"step {step}: {laid[step]?.ToString() ?? "open ground"}";
+			AssertBool(map.HasWallToward(link.X, link.Y, Vector2I.Right)).OverrideFailureMessage($"{label} opens the link outward.").IsTrue();
+			if (!map.IsExplorable(beside.X, beside.Y)) continue;
+			AssertBool(map.HasWallToward(beside.X, beside.Y, Vector2I.Left)).OverrideFailureMessage($"{label} opens into the link.").IsTrue();
+		}
+	}
+
+	[TestCase]
+	public void ShoreFloorReachesUnwalledCornersButStopsAtSealedEdgesAndTunnels()
+	{
+		// z  x: 0 1 2 3 4 5 6 7 8 9 10 11
+		// 1       ~ ~ ~
+		// 2       o o o c c t t b b
+		// 3       s s . c c     b b
+		// 4       s s
+		// ~ water, o the shore walk's open ground, c a corner its routed corridors filled, t a one-wide tunnel leaving
+		// it, b ground beyond the tunnel, s a passage sealed off from the shore by a partition edge.
+		var map = NewBasinMap(12, 7);
+		for (int x = 2; x <= 4; x++)
+		{
+			map.SetTile(x, 1, MapTile.Basin);
+			map.SetOpenGround(x, 2);
+		}
+		Vector2I[] corner = [new(5, 2), new(6, 2), new(5, 3), new(6, 3)];
+		Vector2I[] tunnel = [new(7, 2), new(8, 2)];
+		Vector2I[] beyond = [new(9, 2), new(10, 2), new(9, 3), new(10, 3)];
+		Vector2I[] sealedOff = [new(2, 3), new(3, 3), new(2, 4), new(3, 4)];
+		foreach (var tile in corner.Concat(tunnel).Concat(beyond).Concat(sealedOff)) map.SetTile(tile.X, tile.Y, MapTile.Corridor);
+		map.SealCorridorEdge(new Vector2I(2, 2), Vector2I.Down);
+		map.SealCorridorEdge(new Vector2I(3, 2), Vector2I.Down);
+
+		var shore = BasinTiling.ShoreCorridors(map);
+
+		AssertArray(shore.OrderBy(tile => tile.X).ThenBy(tile => tile.Y).ToArray())
+			.IsEqual(new Vector2I[] { new(2, 2), new(3, 2), new(4, 2), new(5, 2), new(5, 3), new(6, 2), new(6, 3) });
 	}
 
 	private static void AssertLiquid(MapData map, int x, int z, BasinPieceKind expectedKind, float expectedDeg)

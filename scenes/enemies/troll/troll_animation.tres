@@ -10,6 +10,13 @@ Clip = &"Melee_1H_Slash"
 ContactStart = 0.34
 ContactEnd = 0.46
 
+[sub_resource type="Resource" id="regenerate"]
+script = ExtResource("binding")
+Style = &"troll.regenerate"
+Clip = &"Idle_A"
+ContactStart = 0.82
+ContactEnd = 0.9
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("club")]
+Bindings = [SubResource("club"), SubResource("regenerate")]

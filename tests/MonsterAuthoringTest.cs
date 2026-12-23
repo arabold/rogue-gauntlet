@@ -20,7 +20,12 @@ public partial class MonsterAuthoringTest
 	public void EveryAuthoredMonsterHasACompleteDefinition()
 	{
 		string root = ProjectSettings.GlobalizePath("res://");
+		var book = TestFactories.Load<PackedScene>("res://scenes/ui/bestiary/bestiary_tab.tscn").Instantiate<BestiaryTab>();
+		var roster = TestFactories.Load<BestiaryRoster>(book.Roster).Entries.ToDictionary(entry => entry.Monster.Id);
+		Vector2 stage = book.Preview.Size;
+		book.Free();
 		var validated = new List<string>();
+		var previews = new HashSet<string>();
 		var errors = new List<string>();
 		foreach (string file in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/enemies"), "*.tscn", SearchOption.AllDirectories))
 		{
@@ -29,12 +34,20 @@ public partial class MonsterAuthoringTest
 			var actor = TestFactories.Load<PackedScene>(path).Instantiate<Node>();
 			try
 			{
-				if (actor is not EnemyBase) continue;
+				if (actor is not EnemyBase enemy) continue;
+				if (!roster.TryGetValue(enemy.Definition.Id, out var entry) || entry.Monster != enemy.Definition
+					|| entry.Frame.Z <= 0 || entry.Portrait == null || string.IsNullOrWhiteSpace(entry.Description))
+					errors.Add($"{path}: Missing or incomplete bestiary entry.");
+				// A still the live preview did not render would cut when the niche comes alive.
+				else if (entry.Portrait.GetSize() != stage)
+					errors.Add($"{path}: Its portrait is not the preview's render; run asset-studio/godot/render_bestiary_portraits.gd.");
+				if (entry?.Scene == path) previews.Add(entry.Monster.Id);
 				validated.Add(path);
 				errors.AddRange(MonsterSceneValidator.Validate(actor).Select(error => $"{path}: {error}"));
 			}
 			finally { actor.Free(); }
 		}
+		foreach (string missing in roster.Keys.Except(previews)) errors.Add($"No matching preview scene for {missing}.");
 		AssertArray(validated).Contains(TestFactories.MinionScene, TestFactories.WardenScene);
 		AssertString(string.Join("\n", errors)).IsEmpty();
 	}
@@ -155,7 +168,7 @@ public partial class MonsterAuthoringTest
 			definition.Behavior = (EnemyBehaviorProfile)definition.Behavior.Duplicate();
 			definition.Behavior.Combat = (EnemyCombatProfile)definition.Behavior.Combat.Duplicate();
 			var fireball = (MonsterSpellAction)definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>()
-				.Single(action => action.Spell.DisplayName == "Fireball").Duplicate();
+				.First().Duplicate();
 			fireball.Spell = heroFireball;
 			definition.Behavior.Combat.Actions = [fireball];
 			mage.Definition = definition;

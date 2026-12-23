@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/eye/vigil_eye_flare_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/eye/vigil_eye_glint.tscn" id="glint"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+HitWindowStart = 0.2
+DefenseTraits = 3
+IsRanged = true
+Range = 8.0
+PoiseDamage = 0.0
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Flare"
+Element = 3
+SpellScene = ExtResource("scene")
+CastFlare = ExtResource("glint")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

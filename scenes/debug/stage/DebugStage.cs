@@ -5,6 +5,8 @@ using System.Linq;
 public partial class DebugStage : Node3D
 {
 	[Signal] public delegate void ArrangementChangedEventHandler();
+	/// <summary>The paved ground the walls stand on.</summary>
+	[Export] public SampleFloor Floor { get; set; }
 	[Export] public StaticBody3D WestWall { get; set; }
 	[Export] public StaticBody3D[] DefaultWalls { get; set; } = [];
 	[Export] public StaticBody3D[] RoomWalls { get; set; } = [];
@@ -13,12 +15,6 @@ public partial class DebugStage : Node3D
 	[Export] public int InitialArrangement { get; set; }
 	private StaticBody3D[] _walls = [];
 	public int Arrangement { get; private set; }
-	public bool HasWestWall => Arrangements[Arrangement].HasWestWall;
-	/// <summary>Walls suitable for effects emanating from the current room boundary.</summary>
-	public System.Collections.Generic.IEnumerable<StaticBody3D> BoundaryWalls()
-	{
-		foreach (int index in Arrangements[Arrangement].BoundaryWalls) yield return _walls[index];
-	}
 
 	public override void _Ready()
 	{
@@ -31,8 +27,7 @@ public partial class DebugStage : Node3D
 	{
 		if (index < 0 || index >= Arrangements.Length) return;
 		var preset = Arrangements[index];
-		if (preset == null || preset.Walls.Any(i => i < 0 || i >= _walls.Length)
-			|| preset.BoundaryWalls.Any(i => !preset.Walls.Contains(i)))
+		if (preset == null || preset.Walls.Any(i => i < 0 || i >= _walls.Length))
 		{ GD.PushError("Invalid debug stage arrangement."); return; }
 		Arrangement = index;
 		for (int i = 0; i < _walls.Length; i++) SetWall(_walls[i], preset.Walls.Contains(i));

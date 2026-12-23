@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://cm078mis4nj2k"]
 
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/dungeon_surface_finish.tscn" id="surface_finish"]
+[ext_resource type="PackedScene" uid="uid://1qlfysvfxsvp" path="res://scenes/levels/lighting/dungeon_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Script" uid="uid://bllyvwcwxso5r" path="res://scenes/debug/stage/DebugArena.cs" id="arena"]
 [ext_resource type="PackedScene" path="res://scenes/props/furnishings/brazier_lit.tscn" id="brazier"]
 [ext_resource type="PackedScene" path="res://scenes/main/camera/game_camera.tscn" id="camera"]
@@ -37,14 +39,21 @@ corner_radius_bottom_left = 8
 [sub_resource type="Theme" id="controls_theme"]
 default_font_size = 16
 
-[node name="CombatHarness" type="Node3D" node_paths=PackedStringArray("Stage", "Lighting")]
+[node name="CombatHarness" type="Node3D" node_paths=PackedStringArray("Stage", "Lighting", "SurfaceFinish", "Atmosphere")]
 script = ExtResource("arena")
 NavigationProfile = ExtResource("navigation_profile")
 Stage = NodePath("DebugStage")
 Lighting = NodePath("WorldLighting")
+SurfaceFinish = NodePath("DungeonSurfaceFinish")
+Atmosphere = NodePath("DungeonAtmosphere")
 Atlas = ExtResource("world_atlas")
 
 [node name="WorldLighting" parent="." instance=ExtResource("lighting")]
+
+[node name="DungeonSurfaceFinish" parent="." instance=ExtResource("surface_finish")]
+
+[node name="DungeonAtmosphere" parent="." node_paths=PackedStringArray("Lighting") instance=ExtResource("atmosphere")]
+Lighting = NodePath("../WorldLighting")
 
 [node name="GameCamera" parent="." instance=ExtResource("camera")]
 
@@ -85,9 +94,6 @@ InitialArrangement = 2
 collision_layer = 0
 HalfExtent = 18
 
-[node name="Ground" parent="DebugStage" index="4"]
-visible = false
-
 [node name="Braziers" type="Node3D" parent="."]
 
 [node name="BrazierNorthWest" parent="Braziers" instance=ExtResource("brazier")]
@@ -122,6 +128,10 @@ RiposteEnabled = false
 RewardsEnabled = false
 ScatterSeparation = 6.0
 ScatterRadius = 10.0
+
+[node name="HeroTool" parent="UI/HUD/DebugMenu" index="5"]
+Invulnerable = true
+UnlimitedMana = true
 
 [node name="Instructions" type="CanvasLayer" parent="." node_paths=PackedStringArray("Player", "ScreenEffects", "Arena", "Items", "Monsters", "Hero", "Recorder")]
 layer = 2

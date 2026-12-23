@@ -75,9 +75,11 @@ public abstract partial class LastingEffect : Effect
 	protected string Verb(string fallback) => Look?.Verb is { Length: > 0 } verb ? verb : fallback;
 
 	/// <summary>"Chills for 2 s": the verb, the look's if it has one, and the seconds at spell <paramref name="level"/>.</summary>
-	protected string ForSeconds(string verb, int level) => $"{Verb(verb)} for {AmountAt(level):0.#} s";
+	protected string ForSeconds(string verb, int level, float powerScale = 1f) =>
+		$"{Verb(verb)} for {ScaledAmountAt(level, powerScale):0.#} s";
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => ForSeconds(DisplayName, level);
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) =>
+		ForSeconds(DisplayName, level, powerScale);
 }
 
 /// <summary>

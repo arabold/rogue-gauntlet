@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dxaps5onq8ebu" path="res://assets/custom-props/sewer/goo_barrel.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/goo_vapor.tscn" id="2_vapor"]
+
+[node name="GooBarrel" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Vapor" parent="." instance=ExtResource("2_vapor")]
+position = Vector3(0, 0.95, 0)

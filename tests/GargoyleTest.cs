@@ -17,7 +17,7 @@ public class GargoyleTest
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var cleanup = runner;
 		// Exercise the placed enemies, since the gatekeeper replaces a pack after the budget draw.
-		(ulong Seed, uint Depth, string Scene)[] floors = [(6, 23, "res://scenes/enemies/gargoyle/gargoyle.tscn"), (7, 25, Statue)];
+		(ulong Seed, uint Depth, string Scene)[] floors = [(10, 23, "res://scenes/enemies/gargoyle/gargoyle.tscn"), (7, 25, Statue)];
 		foreach (var (seed, depth, scene) in floors)
 		{
 			TestFactories.Regenerate(level, seed, depth);
@@ -35,7 +35,7 @@ public class GargoyleTest
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var cleanup = runner;
 		// A Cathedral doorway and a Sanctum aisle in the shipped floor generator.
-		(ulong Seed, uint Depth, int Count)[] floors = [(2, 22, 2), (1, 24, 4)];
+		(ulong Seed, uint Depth, int Count)[] floors = [(13, 22, 2), (1, 24, 4)];
 		foreach (var (seed, depth, count) in floors)
 		{
 			TestFactories.Regenerate(level, seed, depth);

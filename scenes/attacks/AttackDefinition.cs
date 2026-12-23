@@ -152,6 +152,13 @@ public partial class AttackDefinition : Resource
 	/// <summary>Seconds of straight flight before homing starts, so a spread visibly opens first.</summary>
 	[Export(PropertyHint.Range, "0,0.5,0.01")] public float HomingDelay { get; set; }
 
+	/// <summary>
+	/// Each projectile of the release homes on its own target: the release takes up to <see cref="ProjectileCount"/>
+	/// distinct targets in aiming order and deals them out in turn, so a volley spreads over a crowd and a lone target
+	/// takes it all. Off, every projectile homes on the one aimed target. Homing, unlocked, unlobbed attacks only.
+	/// </summary>
+	[Export] public bool SpreadsOverTargets { get; set; }
+
 	/// <summary>Fraction of <see cref="ProjectileSpeed"/> at release; one launches at full speed.</summary>
 	[Export(PropertyHint.Range, "0.1,1,0.05")] public float LaunchSpeedScale { get; set; } = 1;
 
@@ -220,6 +227,8 @@ public partial class AttackDefinition : Resource
 	/// </summary>
 	[ExportGroup("Travel")]
 	[Export(PropertyHint.Range, "0,30,0.1,suffix:m")] public float TravelDistance { get; set; }
+	/// <summary>Hides the floor warning on normal-threat travelling attacks such as fast animal lunges.</summary>
+	[Export] public bool SuppressWarning { get; set; }
 	/// <summary>A run that meets a wall or solid prop head-on ends there; it staggers the attacker this long.</summary>
 	[Export(PropertyHint.Range, "0,5,0.05,suffix:s")] public float WallImpactStagger { get; set; }
 	/// <summary>Optional camera shake where a run meets a wall.</summary>
@@ -257,11 +266,13 @@ public partial class AttackDefinition : Resource
 
 	/// <summary>
 	/// Flight values are finite and nonnegative, the launch speed is a fraction of full speed, staggered, homing or piercing
-	/// flight belongs to a ranged attack, a lob is one unhoming, unpiercing shot, and, when the prepared release time and duration are known,
-	/// the last staggered projectile leaves before the attack ends. Shared with <see cref="MonsterSceneValidator"/>.
+	/// flight belongs to a ranged attack, a lob is one unhoming, unpiercing shot, a volley spreads over targets only while it
+	/// homes without an aim lock, and, when the prepared release time and duration are known, the last staggered projectile
+	/// leaves before the attack ends. Shared with <see cref="MonsterSceneValidator"/>.
 	/// </summary>
 	public bool HasValidFlight(float? contactStart = null, double? duration = null)
 	{
+		if (SpreadsOverTargets && (HomingTurnRate <= 0 || ProjectileAimLockDuration > 0)) return false;
 		if (!float.IsFinite(ProjectileStagger) || ProjectileStagger < 0
 			|| !float.IsFinite(HomingTurnRate) || HomingTurnRate < 0
 			|| !float.IsFinite(HomingDelay) || HomingDelay < 0

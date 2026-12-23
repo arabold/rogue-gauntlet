@@ -8,8 +8,8 @@ script = ExtResource("binding")
 Style = &"ranged"
 Clip = &"1H_Ranged_Shoot"
 WindUpClip = &"1H_Ranged_Aiming"
-ContactStart = 0.45
-ContactEnd = 0.45
+ContactStart = 0.61
+ContactEnd = 0.61
 
 [resource]
 script = ExtResource("profile")

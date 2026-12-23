@@ -4,7 +4,7 @@ Use this workflow for new enemies, helmets, body armor, and future heroes. The [
 
 ## Approve the design and turnaround
 
-1. Gather actual KayKit game assets of similar proportions and complexity, the project's art direction, and the subject brief. Use their silhouette, facet size, construction and palette as references for an original design. Approve the concept before reconstructing it.
+1. Gather actual KayKit game assets of similar proportions and complexity, the project's art direction, and the subject brief. For regular-sized humanoids, anchor proportions directly to an actual rendered KayKit hero (`assets/custom-heroes/knight.glb` or `mage.glb`, or `characters/heroes/knight/reference.png`) rather than previously generated concept art, and verify the draft side-by-side against a hero at matching standing height (~45% head height, ~1.3× head-to-torso width, ~55% chin/collar line) before generating a turnaround or reconstructing. Use their silhouette, facet size, construction and palette as references for an original design. Approve the concept before reconstructing it.
 2. Create aligned orthographic front, left, back, and right views of the same design. Match pose, scale, framing, and asymmetric details across views. Use empty hands for a character whose weapon comes from the game. Inspect the four views together, then split them into clean individual inputs in the order the reconstruction job expects.
 3. Save the selected concept, turnaround and exact prompts with the source. Use the [shared style prompt](prompts/stylized-fantasy.txt) as input and keep subject-specific decisions beside the asset.
 
@@ -87,7 +87,9 @@ Inspect `candidate.blend` and `cleanup.json` in the temporary folder. Run `recon
 
 ## Shade with the project's palette approach
 
-Use palette UVs to map faces and corners into a small shared gradient atlas. The Studio's [atlas builder](core/mesh.py) can produce the palette ramps. Choose swatches for the design and vary their shade across surfaces to show volume, cavities, and edges. Keep a distinguishable value range on steel, including the helmet, pauldrons, and fasteners. Keep metallic at zero like the KayKit comparators. Export makes non-metal surfaces matte (roughness 0.85) the way the game imports KayKit, so authored gloss between 0.25 and 0.85 does not survive; metal and deliberate gloss below 0.25 do. The baked axe carries its existing palette. Keep painted color variation in the atlas and use the stock game lighting for the final judgment.
+Use palette UVs to map each face's corners along a swatch in the shared gradient atlas. The [Studio ramp](core/color_math.py) uses height and surface slope to give broad faces a visible light-to-dark transition even under even lighting. Smooth the normals on continuous curves and keep sharp breaks at plate rims, seams, and ridges. Reserve constant swatch values for details such as deep openings. The [Gilded Full Plate](costumes/gilded_full_plate/README.md) shows this approach on Blender-authored wearables.
+
+Keep metallic at zero like the KayKit comparators. Export makes non-metal surfaces matte (roughness 0.85) the way the game imports KayKit. Deliberate gloss below 0.25 and authored metallic finishes retain their roughness. Judge the value range on steel, cloth, and trim under the stock game lighting.
 
 ## Rig and fit for the asset's role
 

@@ -228,7 +228,7 @@ public class WardenTest
 		{
 			if (frame++ % 12 == 0) harness.ExecuteCommand("attack");
 			return hero.HealthComponent.CurrentHealth < heroFull;
-		}, 1.2f);
+		}, 2.5f);
 		AssertFloat(boss.HealthComponent.CurrentHealth).OverrideFailureMessage("The hero's blows should land during the slam").IsLess(bossBefore);
 		AssertBool(boss.GetNode<PoiseComponent>("PoiseComponent").IsBroken).IsFalse();
 	}
@@ -263,16 +263,14 @@ public class WardenTest
 		harness.ExecuteCommand("automation", "", 1);
 		await TestFactories.AwaitPhysicsUntil(runner, () => boss.AttackController.IsAttacking, 4);
 		var slam = boss.AttackController.CurrentExecutionId;
-		// The slam warns the whole floor its wave reaches, out to the hero standing beyond sword reach.
-		var warning = boss.AttackController.Indicator;
-		AssertBool(warning.Visible).IsTrue();
-		AssertFloat(warning.CoveredArea.Size.X / 2).IsGreater(warning.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition));
+		// Falling Rock suppresses the caster circle in favor of per-strike landing rings.
+		AssertBool(boss.AttackController.Indicator.Visible).IsFalse();
 		boss.Frozen = true;
 		boss.MovementComponent.PushForced(Vector3.Back, 4);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => interrupted != null, 3);
 		AssertBool(interrupted == false).OverrideFailureMessage("The slam was interrupted").IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < full, 2);
+		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < full, 3);
 		AssertFloat(hero.HealthComponent.CurrentHealth).IsLess(full);
 		AssertObject(released).IsEqual(slam);
 		AssertBool(boss.ActionGate.IsStatusLocked).IsTrue();

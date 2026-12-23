@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/bat/bat_summoned.tscn" id="bat"]
+[ext_resource type="Script" uid="uid://j8kpty62m3y7" path="res://scenes/magic/shared/SummonProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://bkf5ssfg2nj61" path="res://scenes/magic/shared/SummonSpell.cs" id="spell"]
+
+[sub_resource type="Resource" id="summon_profile"]
+resource_name = "Call Bats"
+script = ExtResource("profile")
+Monster = ExtResource("bat")
+BatchSize = 3
+MaximumAlive = 3
+MinimumDistance = 1.6
+MaximumDistance = 3.2
+
+[node name="CallBats" type="Node"]
+script = ExtResource("spell")
+Profile = SubResource("summon_profile")

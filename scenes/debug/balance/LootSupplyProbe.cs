@@ -5,7 +5,7 @@ using Godot;
 /// <summary>
 /// Headless probe behind the balance model's supply check (<c>simulate.py supply</c>). It generates seeded floors for each
 /// depth, finds every loot source on them (loose pickups, chests, monsters, the gatekeeper) and samples each source's
-/// loot many times through the game's own <see cref="LootTableComponent.GenerateOutcome(LootDropProfile, FloorPlace, RandomNumberGenerator, string)"/>,
+/// loot many times through the game's own <see cref="LootTableComponent.GenerateOutcome(LootDropProfile, FloorPlace, RandomNumberGenerator, string, int)"/>,
 /// then writes the average items per floor as JSON and quits. Nest summons are not counted. Each weapon also counts under
 /// its definition and the mean damage it deals as rolled (quality, affixes and curse included), which the model's
 /// expected weapon draws from.
@@ -82,7 +82,13 @@ public partial class LootSupplyProbe : Node
 		if (item == null) return;
 		if (item is Weapon weapon)
 		{
-			string rolled = $"weapon|{weapon.DefinitionPath}|{MeanDamage(weapon):0.##}";
+			var bonus = weapon.ElementalDamage;
+			string rolled = System.FormattableString.Invariant($"weapon|{weapon.DefinitionPath}|{MeanDamage(weapon):0.##}|{bonus.Element}|{bonus.Fraction:0.##}");
+			totals[rolled] = totals.GetValueOrDefault(rolled) + quantity;
+		}
+		if (item is SpellCrystal crystal)
+		{
+			string rolled = System.FormattableString.Invariant($"crystal|{crystal.Spell?.Element ?? DamageElement.None}|{crystal.Quality}");
 			totals[rolled] = totals.GetValueOrDefault(rolled) + quantity;
 		}
 		string key = item switch

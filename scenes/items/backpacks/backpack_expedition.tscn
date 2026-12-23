@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/backpacks/backpack_expedition.glb" id="model"]
+
+[node name="BackpackExpedition" type="Node3D"]
+
+[node name="backpack_expedition" parent="." instance=ExtResource("model")]
+scale = Vector3(2.025, 2.025, 2.025)

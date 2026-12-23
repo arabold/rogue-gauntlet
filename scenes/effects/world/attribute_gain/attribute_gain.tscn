@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://8pkwvphxewmg"]
+
+[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/world/attribute_gain/gold_ripple.gdshader" id="ripple"]
+[ext_resource type="Texture2D" uid="uid://btb12elprq1kk" path="res://scenes/effects/world/textures/spark.svg" id="spark"]
+[ext_resource type="PackedScene" uid="uid://cfhjniyfschr7" path="res://scenes/effects/world/accent_light.tscn" id="light"]
+
+[sub_resource type="Curve" id="Envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.85), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="ShaderMaterial" id="Glow"]
+shader = ExtResource("ripple")
+
+[sub_resource type="PlaneMesh" id="Disc"]
+size = Vector2(4.9, 4.9)
+
+[sub_resource type="Gradient" id="Gold"]
+offsets = PackedFloat32Array(0, 0.24, 0.55, 1)
+colors = PackedColorArray(1, 0.65, 0.2, 0, 1, 0.95, 0.7, 1, 1, 0.84, 0.4, 0.85, 1, 0.72, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="Ramp"]
+gradient = SubResource("Gold")
+
+[sub_resource type="ParticleProcessMaterial" id="Lift"]
+emission_shape = 1
+emission_sphere_radius = 1.05
+direction = Vector3(0, 1, 0)
+spread = 14.0
+initial_velocity_min = 1.2
+initial_velocity_max = 2.9
+gravity = Vector3(0, 0.3, 0)
+scale_min = 0.23
+scale_max = 0.91
+color_ramp = SubResource("Ramp")
+
+[sub_resource type="StandardMaterial3D" id="Star"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(2, 1.85, 1.55, 1)
+albedo_texture = ExtResource("spark")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="Glint"]
+material = SubResource("Star")
+size = Vector2(0.14, 0.18)
+
+[node name="AttributeGain" type="Node3D" node_paths=PackedStringArray("Layers", "Emitters", "AccentLight")]
+script = ExtResource("script")
+Duration = 1.05
+ExitTime = 0.6
+Envelope = SubResource("Envelope")
+Layers = [NodePath("Ripple")]
+Emitters = [NodePath("Glints")]
+AccentLight = NodePath("Light")
+
+[node name="Ripple" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 0.5
+material_override = SubResource("Glow")
+mesh = SubResource("Disc")
+
+[node name="Glints" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.65, 0)
+cast_shadow = 0
+emitting = false
+amount = 78
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.18
+local_coords = true
+visibility_aabb = AABB(-2, -1.2, -2, 4, 5, 4)
+process_material = SubResource("Lift")
+draw_pass_1 = SubResource("Glint")
+
+[node name="Light" parent="." instance=ExtResource("light")]
+position = Vector3(0, 1.05, 0)
+light_color = Color(1, 0.81, 0.45, 1)
+light_energy = 1.55
+omni_range = 3.8

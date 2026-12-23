@@ -1,0 +1,7 @@
+{
+  "source": "nightweave_armor.blend",
+  "exports": {
+    "worn.glb": "assets/custom-heroes/armor/nightweave_armor.glb",
+    "body.glb": "assets/custom-items/armor/body/nightweave_armor.glb"
+  }
+}

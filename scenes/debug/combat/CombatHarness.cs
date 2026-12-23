@@ -78,6 +78,9 @@ public partial class CombatHarness : CanvasLayer
 				_commands = _commands.OrderBy(c => c.Frame).ToArray();
 				// The input controller keeps running so scripted presses use the real buffer and recovery cancels.
 				Player.InputComponent.DeviceEnabled = false;
+				// Scripted combat scenarios exercise real survival and mana limits rather than interactive playtest defaults.
+				Hero.Invulnerable = false;
+				Hero.UnlimitedMana = false;
 			}
 		}
 		// The hero and spawned monsters (which seed from the world) take the harness seed, so a run replays.
@@ -89,7 +92,7 @@ public partial class CombatHarness : CanvasLayer
 		_feedback = GetNode<Label>("%Controls/Feedback");
 		GetNode<Button>("%Controls/Attack").Pressed += () => ExecuteCommand("attack");
 		_heroGuardButton = GetNode<Button>("%Controls/HeroGuard");
-		_heroGuardButton.Pressed += () => ExecuteCommand(_heroGuardHeld ? "release_guard" : "guard");
+		_heroGuardButton.Pressed += () => ExecuteCommand(_heroGuardHeld ? "release_guard" : "press_offhand");
 		GetNode<Button>("%Controls/HeroDodge").Pressed += () => ExecuteCommand("dodge");
 		GetNode<Button>("%Controls/Reset").Pressed += () => ExecuteCommand("reset");
 		Recorder.Start(Arena, Seed, TracePath);
@@ -154,7 +157,7 @@ public partial class CombatHarness : CanvasLayer
 		var entry = Player.Inventory.EquippedItems[EquipmentSlot.WeaponHand];
 		if (entry?.Item is not MagicStaff staff || !staff.CanBind(spell) || ReferenceEquals(staff.BoundSpell, spell)) return true;
 		Player.AttackController.CancelAttack();
-		Player.Inventory.ChangeItem(entry, item => ((MagicStaff)item).Crystal = CrystalOf(staff, spell));
+		Player.Inventory.ChangeItem<MagicStaff>(entry, held => held.Crystal = CrystalOf(staff, spell));
 		return true;
 	}
 
@@ -167,12 +170,25 @@ public partial class CombatHarness : CanvasLayer
 
 	private bool _heroGuardHeld;
 
+	/// <summary>
+	/// Raises the hero's guard at once, or lowers it: the bare guard for staging parries and blocks, never a bash. A bash
+	/// thrown from a held L (<see cref="PressHeroOffhand"/>) lowers the guard itself as it ends.
+	/// </summary>
 	public bool RequestHeroGuard(bool held)
 	{
 		_heroGuardHeld = held;
 		Player.InputController.SetGuardIntent(held);
-		if (!held) { Player.GuardComponent?.EndGuard(); return true; }
-		return Player.GuardComponent?.TryBeginGuard(Player.MovementComponent.LookAtDirection) == DefenseRequestResult.Success;
+		if (held) return Player.GuardComponent?.TryBeginGuard(Player.MovementComponent.LookAtDirection) == DefenseRequestResult.Success;
+		if (Player.AttackController?.IsAttacking != true) Player.GuardComponent?.EndGuard();
+		return true;
+	}
+
+	/// <summary>Presses and holds L through the input controller, as the keyboard does: a shield guards and bashes, an empty off hand shoves.</summary>
+	public void PressHeroOffhand()
+	{
+		_heroGuardHeld = true;
+		Player.InputController.SetGuardIntent(true);
+		Player.InputController.PushIntent(PlayerIntent.Offhand);
 	}
 
 	public bool RequestHeroDodge(Vector3 direction)
@@ -375,6 +391,7 @@ public partial class CombatHarness : CanvasLayer
 			case "press_primary": Player.InputController.PushIntent(PlayerIntent.Primary); accepted = true; break;
 			case "press_secondary": Player.InputController.PushIntent(PlayerIntent.Secondary); accepted = true; break;
 			case "press_dodge": Player.InputController.PushIntent(PlayerIntent.Dodge); accepted = true; break;
+			case "press_offhand": PressHeroOffhand(); accepted = true; break;
 			case "move": Player.InputComponent.InputDirection = direction.Normalized(); Player.MovementComponent.SetInputDirection(direction); accepted = true; break;
 			case "monster_attack": accepted = monsterAlive
 				&& monster.EnemyBehaviorComponent.TryRequestAction(MonsterActionFilter.AttacksAndSpells) == ActorActionRequestResult.Success; break;

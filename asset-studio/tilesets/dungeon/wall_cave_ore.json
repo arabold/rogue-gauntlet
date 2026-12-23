@@ -131,14 +131,16 @@
       ],
       "metallic": 0.35,
       "roughness": 0.45,
-      "crease": 18
+      "crease": 18,
+      "kind": "gold"
     },
     "footing": {
       "swatch": "kaykit_01",
       "range": [
         0.3,
         0.7
-      ]
+      ],
+      "kind": "stone"
     }
   }
 }

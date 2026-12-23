@@ -17,6 +17,10 @@ uniform sampler2D source_normal : hint_normal;
 uniform bool source_normal_enabled = false;
 uniform float source_normal_scale = 1;
 
+// Metres on the body, whatever scale the model was authored at. Call it from vertex().
+vec3 body_metres(vec3 vertex, mat4 model) {
+ return vertex * vec3(length(model[0].xyz), length(model[1].xyz), length(model[2].xyz));
+}
 vec2 source_uv(vec2 mesh_uv) {
  return mesh_uv * source_uv_scale.xy + source_uv_offset.xy;
 }

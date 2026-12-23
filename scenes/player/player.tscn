@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://hshntmwu857e"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/buff_appearance.tscn" id="buff_appearance"]
+[ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="Script" uid="uid://cdixyxoip67xq" path="res://scenes/player/Player.cs" id="1_5y8vd"]
 [ext_resource type="PackedScene" uid="uid://clvqxenvpgif1" path="res://assets/kaykit-adventurers/Barbarian.glb" id="1_jv6xc"]
 [ext_resource type="Resource" uid="uid://nmu6am3fevbi" path="res://scenes/player/resources/player_stats.tres" id="2_sug4b"]
@@ -28,6 +31,8 @@
 [ext_resource type="Shader" path="res://scenes/effects/shaders/hover_outline_mask.gdshader" id="hover_outline_mask_shader"]
 [ext_resource type="Shader" path="res://scenes/effects/shaders/hover_outline.gdshader" id="hover_outline_shader"]
 [ext_resource type="Script" uid="uid://c3ep64ls3jnhc" path="res://scenes/player/PlayerAttackController.cs" id="17_sh3lf"]
+[ext_resource type="Script" uid="uid://btkadncaox871" path="res://scenes/player/GearFamiliarityComponent.cs" id="gear_familiarity_script"]
+[ext_resource type="Resource" path="res://scenes/player/familiarity_profile.tres" id="familiarity_profile"]
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="19_projectile"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="50_5xbmr"]
 [ext_resource type="Script" uid="uid://bh83jdlbm1ga7" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate_script"]
@@ -66,7 +71,8 @@
 [ext_resource type="Script" uid="uid://d2nktmasmdw41" path="res://scenes/components/ManaComponent.cs" id="mana_component_script"]
 [ext_resource type="Resource" uid="uid://jk806ggiwrng" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="melee_default"]
 [ext_resource type="Script" uid="uid://bm63kr1lxetb3" path="res://scenes/attacks/MeleeHitDetector.cs" id="melee_detector_script"]
-[ext_resource type="Resource" uid="uid://cuyyx1bawggcc" path="res://scenes/attacks/melee_profiles/spin.tres" id="melee_spin"]
+[ext_resource type="Resource" uid="uid://jvjov2kgoxyr" path="res://scenes/attacks/melee_profiles/slam.tres" id="melee_slam"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/shove.tres" id="melee_shove"]
 [ext_resource type="PackedScene" uid="uid://1oura6mk2siv" path="res://scenes/components/movement_effects_component.tscn" id="movement_effects"]
 [ext_resource type="Resource" uid="uid://b415p8ow2lgw4" path="res://scenes/effects/movement/movement_effect_profiles/medium.tres" id="movement_profile"]
 [ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="paralyzed_condition"]
@@ -83,7 +89,7 @@
 [ext_resource type="Resource" uid="uid://dyfkkj5vo8sj6" path="res://scenes/effects/world/healing/healing.tres" id="vfx_healing"]
 [ext_resource type="PackedScene" uid="uid://c55aoxcajexkn" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
 [ext_resource type="Resource" uid="uid://h6do3dts5c4v" path="res://scenes/effects/world/runes/rune_ring.tres" id="vfx_scroll"]
-[ext_resource type="Resource" uid="uid://dhsar5dfh27uq" path="res://scenes/effects/world/strength/strength.tres" id="vfx_strength"]
+[ext_resource type="Resource" uid="uid://dhsar5dfh27uq" path="res://scenes/effects/world/attribute_gain/attribute_gain.tres" id="vfx_attribute_gain"]
 [ext_resource type="Script" uid="uid://xi6k1bn5o4rh" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="vfx_surface"]
 [ext_resource type="Script" uid="uid://ciaiejkejh513" path="res://scenes/effects/world/ItemUseWorldEffectDriver.cs" id="vfx_use"]
 [ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
@@ -91,6 +97,7 @@
 [ext_resource type="Resource" uid="uid://bsjf7xrstumxm" path="res://scenes/effects/world/webbed/webbed.tres" id="webbed_effect"]
 [ext_resource type="Material" uid="uid://ur34dif2j2uw" path="res://scenes/effects/shaders/occlusion_xray_mask.tres" id="xray_mask"]
 [ext_resource type="Script" uid="uid://bykopn4l3y34p" path="res://scenes/components/XrayOccluderComponent.cs" id="xray_occluder_script"]
+[ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_adventurer.tres" id="starting_pack"]
 
 [sub_resource type="Resource" id="Resource_3j4b4"]
 script = ExtResource("3_uf5tr")
@@ -104,6 +111,7 @@ metadata/_custom_type_script = ExtResource("3_uf5tr")
 
 [sub_resource type="Resource" id="Resource_yj68g"]
 script = ExtResource("5_8ydkj")
+Pack = ExtResource("starting_pack")
 Items = Array[ExtResource("3_uf5tr")]([SubResource("Resource_3j4b4"), SubResource("Resource_ioxgp")])
 metadata/_custom_type_script = "uid://tqq4nke7m3g1"
 
@@ -517,6 +525,13 @@ script = ExtResource("12_t4bx0")
 Actor = NodePath("..")
 Health = NodePath("../HealthComponent")
 
+[node name="WeakenedPoseComponent" type="Node" parent="." node_paths=PackedStringArray("VisualRoot", "Statuses", "Gate")]
+script = ExtResource("weakened_pose")
+VisualRoot = NodePath("../Pivot")
+Statuses = NodePath("../BuffController")
+Condition = ExtResource("weakened")
+Gate = NodePath("../ActorActionGateComponent")
+
 [node name="ConfusionComponent" type="Node" parent="." unique_id=700213855 node_paths=PackedStringArray("Input", "Buffs")]
 script = ExtResource("confusion_script")
 Input = NodePath("../InputComponent")
@@ -544,6 +559,12 @@ ActionManager = NodePath("../ActionManager")
 StatsController = NodePath("../PlayerStatsController")
 LootableItemScene = ExtResource("11_wj3nu")
 
+[node name="GearFamiliarityComponent" type="Node" parent="." unique_id=1847204611 node_paths=PackedStringArray("Player", "HurtBox")]
+script = ExtResource("gear_familiarity_script")
+Player = NodePath("..")
+HurtBox = NodePath("../HurtBoxComponent")
+Profile = ExtResource("familiarity_profile")
+
 [node name="PlayerInputController" type="Node" parent="." unique_id=980165432 node_paths=PackedStringArray("Player", "InputComponent", "MovementComponent", "ActionManager", "InteractionController", "PointerController")]
 script = ExtResource("16_1atg5")
 Player = NodePath("..")
@@ -557,7 +578,7 @@ DodgeDirectionMemoryDuration = 0.08
 
 [node name="PlayerAttackController" type="Node" parent="." unique_id=648653454 node_paths=PackedStringArray("AnimationComponent", "ActionGate", "MeleeDetector", "VisualMotion")]
 script = ExtResource("17_sh3lf")
-SpecialMeleeContact = ExtResource("melee_spin")
+SpecialMeleeContact = ExtResource("melee_slam")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
 MeleeDetector = NodePath("../MeleeHitDetector")
@@ -566,6 +587,7 @@ PrimaryFeedbackProfile = ExtResource("combat_feedback_profile")
 SecondaryFeedbackProfile = ExtResource("combat_feedback_profile")
 DefaultMeleeContact = ExtResource("melee_default")
 DefaultProjectileScene = ExtResource("19_projectile")
+ShoveContact = ExtResource("melee_shove")
 
 [node name="MovementComponent" parent="." unique_id=956342266 node_paths=PackedStringArray("Actor", "StairsTrigger", "ActionGate") instance=ExtResource("7_7mjdt")]
 Actor = NodePath("..")
@@ -658,7 +680,7 @@ Host = NodePath("../WorldEffects")
 ScrollReading = ExtResource("vfx_scroll")
 Cues = Dictionary[StringName, ExtResource("50_5xbmr")]({
 &"healing": ExtResource("vfx_healing"),
-&"strength": ExtResource("vfx_strength")
+&"attribute_gain": ExtResource("vfx_attribute_gain")
 })
 
 [node name="PoiseComponent" type="Node" parent="." unique_id=877021111 node_paths=PackedStringArray("ActionGate")]
@@ -707,6 +729,10 @@ Health = NodePath("../HealthComponent")
 Effects = NodePath("../WorldEffects")
 
 [node name="BurningStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("burning_status_scene")]
+Statuses = NodePath("../BuffController")
+Host = NodePath("../WorldEffects")
+
+[node name="BuffAppearance" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("buff_appearance")]
 Statuses = NodePath("../BuffController")
 Host = NodePath("../WorldEffects")
 

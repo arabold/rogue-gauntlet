@@ -6,8 +6,6 @@
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" uid="uid://vicq2hiaxw3j" path="res://scenes/enemies/rat/rat_contact.tres" id="contact"]
-[ext_resource type="Script" uid="uid://nvgw65nssort" path="res://scenes/enemies/actions/MonsterDashAction.cs" id="dash_action"]
-[ext_resource type="Script" uid="uid://rw0vbabu2n2y" path="res://scenes/combat/DashProfile.cs" id="dash_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/flank_rear.tres" id="flank"]
 [ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
@@ -45,17 +43,27 @@ MaxDamage = 5.5
 Cooldown = 1.9
 MaximumRange = 1.4
 
-[sub_resource type="Resource" id="rush_dash"]
-script = ExtResource("dash_profile")
-Style = &"melee"
-WindUpDuration = 0.16
-Distance = 2.5
-TravelDuration = 0.45
+[sub_resource type="Resource" id="rush_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("contact")
+Effects = [SubResource("effect_3")]
+PoiseDamage = 6.0
+Commit = 0.5
+HitStopDuration = 0.03
+FacingLockLead = 0.1
+WindUpTurnRate = 720.0
+TravelDistance = 2.5
+SuppressWarning = true
 
 [sub_resource type="Resource" id="rush"]
 resource_name = "rush"
-script = ExtResource("dash_action")
-Dash = SubResource("rush_dash")
+script = ExtResource("attack_action")
+Attack = SubResource("rush_attack")
+RiposteEligible = true
+Style = &"rat.pounce"
+Duration = 0.85
+MinDamage = 2.5
+MaxDamage = 5.5
 Weight = 0.45
 Cooldown = 4.0
 MinimumRange = 2.0

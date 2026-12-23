@@ -1,0 +1,46 @@
+{
+  "blender": "5.2.2",
+  "script": "e5bceb6905c0ebb898ba6c89d225840982e86e6ec04076eb247757cda6b26edd",
+  "helpers": "120c759eef85bff4db183e28c22a8c821f936c65e16e8efe162c625a31b7d88b",
+  "host": null,
+  "glb": "bd05f07e9f9016fe522d65e7201d0fd84c3a4df580d85361cacb6b7323175788",
+  "objects": [
+    {
+      "name": "Cuff",
+      "triangles": 632,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "slots": [
+        "leather",
+        "leather_light"
+      ]
+    },
+    {
+      "name": "Fingers",
+      "triangles": 672,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "slots": [
+        "skin"
+      ]
+    },
+    {
+      "name": "Palm",
+      "triangles": 188,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "slots": [
+        "skin"
+      ]
+    },
+    {
+      "name": "Thumb",
+      "triangles": 168,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "slots": [
+        "skin"
+      ]
+    }
+  ]
+}

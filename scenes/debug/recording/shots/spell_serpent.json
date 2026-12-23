@@ -39,7 +39,7 @@
    "at": 0,
    "do": "give",
    "path": "res://scenes/items/weapons/staff_rune.tres",
-   "crystal": "res://scenes/items/crystals/crystal_fire_serpent.tres"
+   "crystal": "res://scenes/items/crystals/crystal_tremor.tres"
   },
   {
    "at": 0,

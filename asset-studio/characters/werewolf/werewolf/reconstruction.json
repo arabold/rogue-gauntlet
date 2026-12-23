@@ -1,0 +1,223 @@
+{
+  "name": "Werewolf",
+  "height": 3.5,
+  "center_on": ["Leg_L", "Leg_R"],
+  "offset": [0, 0, 0],
+  "parts": {
+    "Head": [0],
+    "Leg_R": [1],
+    "Leg_L": [2],
+    "Arm_R": [3],
+    "Arm_L": [4],
+    "Fist_R": [5],
+    "Fist_L": [6],
+    "Belt": [7],
+    "Cuff_R": [8],
+    "Cuff_L": [9],
+    "Loincloth": [10],
+    "Tail": [11]
+  },
+  "budgets": {
+    "Head": 4200,
+    "Arm_L": 750,
+    "Arm_R": 750,
+    "Fist_L": 400,
+    "Fist_R": 400,
+    "Cuff_L": 280,
+    "Cuff_R": 280,
+    "Leg_L": 850,
+    "Leg_R": 850,
+    "Belt": 700,
+    "Loincloth": 250,
+    "Tail": 550
+  },
+  "symmetric": ["Head"],
+  "part_scales": {
+    "Loincloth": {"pivot": [0.0, -0.22, 0.90], "scale": [1.0, 1.15, 1.0]}
+  },
+  "joints": {
+    "hips": [0.0, 0.04, 1.24],
+    "spine": [0.0, 0.06, 1.65],
+    "chest": [0.0, 0.08, 2.08],
+    "neck": [0.0, -0.08, 2.52],
+    "shoulder.l": [0.65, 0.17, 2.32],
+    "forearm.l": [0.87, 0.20, 1.88],
+    "fist_tip.l": [1.06, -0.04, 0.78],
+    "hip.l": [0.34, 0.02, 1.12],
+    "knee.l": [0.40, 0.0, 0.60],
+    "ankle.l": [0.40, 0.16, 0.32],
+    "foot_tip.l": [0.50, -0.10, 0.12],
+    "toe_tip.l": [0.52, -0.34, 0.06]
+  },
+  "cleanup": {
+    "Head": {
+      "max_area": 0.0015,
+      "regions": [
+        {"bounds": [[-1.0, 1.0], [0.02, 1.5], [1.4, 3.55]], "from": ["fur_light"], "slot": "fur_dark"},
+        {"bounds": [[-0.26, 0.26], [-1.0, 1.0], [2.95, 3.55]], "from": ["fur_light"], "slot": "fur_dark"},
+        {"bounds": [[-0.65, 0.65], [-1.0, 1.0], [3.08, 3.55]], "from": ["fur_light"], "slot": "fur_dark"},
+        {"bounds": [[0.0, 0.12], [-1.5, -0.55], [2.74, 3.05]], "from": ["fur_light"], "slot": "fur_dark"},
+        {"bounds": [[0.0, 0.20], [-1.5, 0.0], [2.80, 3.20]], "from": ["nose"], "slot": "fur_dark"},
+        {"bounds": [[0.0, 0.40], [-1.5, -0.5], [2.30, 2.75]], "from": ["fang"], "slot": "fur_light"}
+      ]
+    },
+    "Belt": {
+      "max_area": 0.005,
+      "protect": ["brass"],
+      "regions": [
+        {"bounds": [[0.0, 0.22], [-0.60, -0.32], [1.10, 1.46]], "from": ["leather"], "slot": "brass"}
+      ]
+    },
+    "Cuff_L": {
+      "bands": [
+        {"z": [1.1, 1.26], "slot": "iron"},
+        {"z": [1.26, 1.51], "slot": "leather"},
+        {"z": [1.51, 1.66], "slot": "iron"}
+      ]
+    },
+    "Cuff_R": {
+      "bands": [
+        {"z": [1.1, 1.26], "slot": "iron"},
+        {"z": [1.26, 1.51], "slot": "leather"},
+        {"z": [1.51, 1.66], "slot": "iron"}
+      ]
+    },
+    "Leg_L": {
+      "regions": [
+        {"bounds": [[0.0, 1.0], [-0.23, 1.0], [-0.3, 1.5]], "from": ["claw"], "slot": "fur_dark"},
+        {"bounds": [[0.0, 1.0], [-1.0, 1.0], [0.06, 1.5]], "from": ["claw"], "slot": "fur_dark"}
+      ]
+    },
+    "Leg_R": {
+      "regions": [
+        {"bounds": [[0.0, 1.0], [-0.23, 1.0], [-0.3, 1.5]], "from": ["claw"], "slot": "fur_dark"},
+        {"bounds": [[0.0, 1.0], [-1.0, 1.0], [0.06, 1.5]], "from": ["claw"], "slot": "fur_dark"}
+      ]
+    },
+    "Fist_L": {"bands": [{"z": [1.02, 1.4], "slot": "fur_dark"}]},
+    "Fist_R": {"bands": [{"z": [1.02, 1.4], "slot": "fur_dark"}]},
+    "Tail": {
+      "max_area": 0.008,
+      "regions": [
+        {"bounds": [[0.20, 0.50], [0.20, 0.45], [0.85, 1.25]], "from": ["fur_dark"], "slot": "cloth"}
+      ]
+    }
+  },
+  "supports": {
+    "ChestCore": {"host": "Head", "slot": "fur_dark", "center": [0.0, 0.12, 2.18], "radii": [0.72, 0.48, 0.54], "weights": {"chest": 1}},
+    "Shoulder_L": {"host": "Arm_L", "slot": "fur_dark", "center": [0.64, 0.14, 2.24], "radii": [0.36, 0.32, 0.34], "weights": {"upperarm.l": 1}},
+    "Shoulder_R": {"host": "Arm_R", "slot": "fur_dark", "center": [-0.65, 0.14, 2.24], "radii": [0.36, 0.32, 0.34], "weights": {"upperarm.r": 1}},
+    "Fang_L": {
+      "host": "Head",
+      "slot": "fang",
+      "weights": {"hips": 0.05, "spine": 0.15, "chest": 0.22, "head": 0.58},
+      "rings": [
+        [0.145, -0.89, 2.55, 0.036, 0.036],
+        [0.145, -0.915, 2.48, 0.032, 0.032],
+        [0.138, -0.925, 2.39, 0.006, 0.006]
+      ]
+    },
+    "Fang_R": {
+      "host": "Head",
+      "slot": "fang",
+      "weights": {"hips": 0.05, "spine": 0.15, "chest": 0.22, "head": 0.58},
+      "rings": [
+        [-0.145, -0.89, 2.55, 0.036, 0.036],
+        [-0.145, -0.915, 2.48, 0.032, 0.032],
+        [-0.138, -0.925, 2.39, 0.006, 0.006]
+      ]
+    }
+  },
+  "contacts": [
+    ["Head", "ChestCore"],
+    ["Shoulder_L", "Arm_L"],
+    ["Shoulder_R", "Arm_R"],
+    ["Shoulder_L", "ChestCore"],
+    ["Shoulder_R", "ChestCore"],
+    ["Head", "Fang_L"],
+    ["Head", "Fang_R"]
+  ],
+  "smooth_angle": 35,
+  "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
+  "min_island": 6,
+  "palette": {
+    "fur_dark": {"base": [86, 94, 110], "match": [108, 114, 128]},
+    "fur_light": {"base": [168, 174, 184], "match": [164, 164, 170]},
+    "nose": {"base": [40, 42, 48], "match": [32, 34, 40]},
+    "eye": {"base": [255, 178, 36], "match": [240, 160, 32]},
+    "fang": {"base": [240, 226, 194], "match": [212, 196, 168]},
+    "claw": {"base": [238, 224, 190], "match": [208, 194, 164]},
+    "leather": {"base": [126, 84, 58], "match": [104, 68, 46]},
+    "iron": {"base": [112, 116, 124], "match": [106, 110, 118]},
+    "brass": {"base": [200, 164, 98], "match": [172, 138, 76]},
+    "cloth": {"base": [152, 52, 54], "match": [114, 38, 40]}
+  },
+  "slots": {
+    "Head": ["fur_dark", "fur_light", "nose", "eye", "fang"],
+    "Arm_L": ["fur_dark"],
+    "Arm_R": ["fur_dark"],
+    "Fist_L": ["fur_dark", "claw"],
+    "Fist_R": ["fur_dark", "claw"],
+    "Cuff_L": ["leather", "iron"],
+    "Cuff_R": ["leather", "iron"],
+    "Belt": ["leather", "brass"],
+    "Loincloth": ["cloth"],
+    "Leg_L": ["fur_dark", "claw"],
+    "Leg_R": ["fur_dark", "claw"],
+    "Tail": ["fur_dark", "fur_light", "cloth"]
+  },
+  "regions": {
+    "nose": {"z": [2.58, 2.78], "half_width": 0.12, "facing": 0.25},
+    "eye": {"z": [2.80, 3.04], "half_width": [0.06, 0.28], "facing": 0.15},
+    "fang": {"z": [2.36, 2.66], "half_width": [0.08, 0.25], "facing": 0.05},
+    "claw": {"z": [0.0, 1.05], "half_width": 1.4, "facing": -0.5}
+  },
+  "emissive_slots": ["eye"],
+  "detail_slots": ["eye", "fang", "nose", "claw"],
+  "rig": {
+    "clips": [
+      "Idle_A",
+      "Running_A",
+      "Melee_Unarmed_Idle",
+      "Melee_Unarmed_Punch",
+      "Melee_Unarmed_Smash",
+      "Hit_A",
+      "Death_A",
+      "Death_A_Pose"
+    ],
+    "idle": "Idle_A",
+    "arm_fractions": {"elbow": 0.30, "wrist": 0.70, "hand": 0.75},
+    "head_length": 0.90,
+    "weights": {
+      "Head": ["hips", "spine", "chest", "head"],
+      "Arm_L": ["chest", "upperarm.l", "lowerarm.l"],
+      "Arm_R": ["chest", "upperarm.r", "lowerarm.r"],
+      "Fist_L": "hand.l",
+      "Fist_R": "hand.r",
+      "Cuff_L": "lowerarm.l",
+      "Cuff_R": "lowerarm.r",
+      "Belt": {"blend": ["hips", "spine", "upperleg.l", "upperleg.r"], "anchor_share": 0.4},
+      "Loincloth": {"blend": ["hips", "upperleg.l", "upperleg.r"], "anchor_share": 0.25},
+      "Leg_L": ["hips", "upperleg.l", "lowerleg.l", "foot.l", "toes.l"],
+      "Leg_R": ["hips", "upperleg.r", "lowerleg.r", "foot.r", "toes.r"],
+      "Tail": "hips"
+    },
+    "actions": {
+      "PounceWindup": {
+        "base": "Melee_Unarmed_Idle",
+        "keys": [
+          [0, {}],
+          [8, {"spine": {"rotation": [16, 0, 0]}, "chest": {"rotation": [14, 0, 0]}, "head": {"rotation": [18, 0, 0]}}],
+          [20, {"spine": {"rotation": [20, 0, 0]}, "chest": {"rotation": [16, 0, 0]}, "head": {"rotation": [22, 0, 0]}}]
+        ]
+      },
+      "Pounce": {
+        "base": "Running_A",
+        "repeat": 2,
+        "keys": [
+          [0, {"spine": {"rotation": [18, 0, 0]}, "chest": {"rotation": [14, 0, 0]}, "head": {"rotation": [16, 0, 0]}}]
+        ]
+      }
+    }
+  }
+}

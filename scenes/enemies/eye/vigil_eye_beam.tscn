@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/enemies/eye/vigil_eye_beam.gdshader" id="shader"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+
+[sub_resource type="ShaderMaterial" id="beam"]
+shader = ExtResource("shader")
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(1, 1)
+
+[node name="VigilEyeBeam" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("quad")
+material_override = SubResource("beam")
+extra_cull_margin = 1.0
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("..")]
+Duration = 0.36
+FadeIn = 0.02
+FadeOutStart = 0.42

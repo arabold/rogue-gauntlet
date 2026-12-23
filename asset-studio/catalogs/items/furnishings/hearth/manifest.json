@@ -1,9 +1,9 @@
 {
   "key": "furnishings/hearth",
-  "inputs": "b1dc52ef2035c84b853fd2af33853274ceb72e2025239f2b90d12e5921355819",
+  "inputs": "cb074ffd023e6dd4201ca6896b64bc2419167e5052c374138a2067a0e097e1c4",
   "files": {
-    "hearth.glb": "161c6d715601be725d0b8ebc6e2415fbe52a00b1faadf230d8e32a296c1ce4f8",
-    "lineup.png": "54e23b44abb5dcd166741cf6dfe86e3f36b1ae082436ee9d02a5b4ae663115e7"
+    "hearth.glb": "f4a249640930dd1bbf0f29e0c4f6e7432a2f9d31d9ce33a8d3bde2627fd7ccb5",
+    "lineup.png": "a57b4e315cb3ef1ee215addc0e6c76e8c98f1ca09f9cc46f26616e1c14641a2b"
   },
   "metadata": {
     "report": {

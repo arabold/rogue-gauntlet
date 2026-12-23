@@ -98,6 +98,10 @@ public partial class LootableItem : Node3D
 	private Vector3 _throwSource;
 	private float _throwDelay;
 	public bool IsCollected => _collected;
+	/// <summary>Still lying in the world: neither collected nor on its way out.</summary>
+	public bool IsLying => !_collected && !IsQueuedForDeletion();
+	/// <summary>The group pickups and chests join (set in their scenes), for whatever senses the loot lying on a floor.</summary>
+	public static readonly StringName Group = "loot";
 
 	public void CommitCollected()
 	{
@@ -158,10 +162,10 @@ public partial class LootableItem : Node3D
 		UpdateItemNodeProperties(itemScene);
 
 		Pivot.AddChild(itemScene);
-		if (AuraPresentation != null && Item is EquipableItem equipment && itemScene is Node3D model)
+		if (AuraPresentation != null && Item is ICursable && itemScene is Node3D model)
 		{
 			var aura = AuraPresentation.Instantiate<ItemAuraPresenter>();
-			aura.Initialize(equipment, model); model.AddChild(aura);
+			aura.Initialize(Item, model); model.AddChild(aura);
 		}
 		string yawSource = HasMeta("persistent_id") ? GetMeta("persistent_id").AsString() : Item?.InstanceId ?? Name;
 		using var yawRng = GenerationRandom.Create(_level?.Seed ?? RunState.DefaultSeed, GenerationRandom.Cosmetic, $"pickup-yaw:{yawSource}");
@@ -193,14 +197,21 @@ public partial class LootableItem : Node3D
 		}
 	}
 
-	/// <summary>Names the pickup in its loot color on top of its resting model, and renames it when its type is identified.</summary>
+	/// <summary>
+	/// Names the pickup in its loot color on top of its resting model, and renames it when its type is identified or the
+	/// item itself changes (Detect Magic reveals a curse).
+	/// </summary>
 	private void ConfigureNameplate(Node model, float restHeight)
 	{
 		if (Nameplate == null) return;
 		Nameplate.Position = Vector3.Up * (restHeight + (VisualHelper.MeshBounds(model, Pivot)?.End.Y ?? 0f));
 		Nameplate.NameLabel.Modulate = LootVisuals.ResolveColor(Item);
 		RefreshName();
-		if (Item is IIdentifiable)
+		if (Item is ICursable)
+		{
+			this.SubscribeUntilExit(Item, item => item.Changed += RefreshName, item => item.Changed -= RefreshName);
+		}
+		if (Item?.HiddenType != null)
 		{
 			this.SubscribeUntilExit(SignalBus.Instance, bus => bus.ItemIdentified += OnItemIdentified, bus => bus.ItemIdentified -= OnItemIdentified);
 		}
@@ -208,7 +219,7 @@ public partial class LootableItem : Node3D
 
 	private void OnItemIdentified(string typeId)
 	{
-		if (((IIdentifiable)Item).TypeId == typeId) RefreshName();
+		if (Item?.HiddenType?.TypeId == typeId) RefreshName();
 	}
 
 	private void RefreshName()

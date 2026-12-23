@@ -16,19 +16,21 @@ public partial class WallClippedMaterial : ShaderMaterial
 
 	private Shader _opaqueShader, _alphaShader;
 
-	/// <summary>The base material a surface renders: itself, or a wall-clipped material's source.</summary>
-	public static BaseMaterial3D SourceOf(Material material) => material is WallClippedMaterial clipped ? clipped.Source : material as BaseMaterial3D;
+	/// <summary>The base material a surface renders: itself, or a wall-clipped or finished dungeon surface's source.</summary>
+	public static BaseMaterial3D SourceOf(Material material) =>
+		material is WallClippedMaterial clipped ? clipped.Source : SurfaceFinishMaterial.SourceOf(material) as BaseMaterial3D;
 
 	/// <summary>
 	/// An instance-local blending copy of a surface's base or wall-clipped material, and the property holding its color,
-	/// for a fade to tween its alpha. Null for any other material, or a clipped one without the alpha variant.
+	/// for a fade to tween its alpha; a finished dungeon surface fades as its source. Null for any other material, or a
+	/// clipped one without the alpha variant.
 	/// </summary>
 	public static (Material Copy, StringName Color)? PrivateCopy(Material active)
 	{
 		if (active is WallClippedMaterial clipped)
 			return clipped._alphaShader == null ? null
 				: (Build(clipped.Source, clipped._alphaShader, clipped._opaqueShader, clipped._alphaShader), BaseColor);
-		if (active is not BaseMaterial3D source) return null;
+		if (SurfaceFinishMaterial.SourceOf(active) is not BaseMaterial3D source) return null;
 		var copy = (BaseMaterial3D)source.Duplicate();
 		copy.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
 		return (copy, AlbedoColor);
@@ -61,6 +63,8 @@ public partial class WallClippedMaterial : ShaderMaterial
 			_opaqueShader = opaqueShader, _alphaShader = alphaShader,
 		};
 		SurfaceMaterialFactory.ApplyFullSource(material, source);
+		material.SetShaderParameter("source_clearcoat", source.ClearcoatEnabled ? source.Clearcoat : 0f);
+		material.SetShaderParameter("source_clearcoat_roughness", source.ClearcoatRoughness);
 		return material;
 	}
 }

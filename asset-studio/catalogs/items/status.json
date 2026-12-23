@@ -1,11 +1,83 @@
 {
-  "items": 264,
+  "items": 272,
   "godot_verified_exports": 0,
   "authored_surface_exceptions": [
     "food/drink_beer_stein",
     "keys/key_bronze_ornate"
   ],
   "assets": [
+    {
+      "key": "backpacks/backpack_adventurer",
+      "source_current": true,
+      "inputs": "dfbf59face72fe28cb27c1bd06b4f31f0bca27d324e9d2d15b33cfbf5078a35a",
+      "triangles": 1722,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 19,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.051247504594625605
+      },
+      "warnings": [
+        "19 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-items/backpacks/backpack_adventurer.glb",
+      "export_verified": false,
+      "lineup": "backpacks/backpack_adventurer/lineup.png"
+    },
+    {
+      "key": "backpacks/backpack_expedition",
+      "source_current": true,
+      "inputs": "687bfe18e5eb874a62437f56e5615497a0a41606c1c63f4dbc2c84fa329217d2",
+      "triangles": 3634,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 37,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.08443095363561283
+      },
+      "warnings": [
+        "37 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-items/backpacks/backpack_expedition.glb",
+      "export_verified": false,
+      "lineup": "backpacks/backpack_expedition/lineup.png"
+    },
+    {
+      "key": "backpacks/backpack_reinforced",
+      "source_current": true,
+      "inputs": "56f151dae038ee4acd9729ccf7db1be4700784aa712610e5cbec3613d236f14e",
+      "triangles": 2568,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 30,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06317887495392564
+      },
+      "warnings": [
+        "30 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-items/backpacks/backpack_reinforced.glb",
+      "export_verified": false,
+      "lineup": "backpacks/backpack_reinforced/lineup.png"
+    },
     {
       "key": "creatures/gelatinous_cube_contents",
       "source_current": false,
@@ -29,6 +101,116 @@
       "export": "res://assets/custom-monsters/gelatinous_cube/gelatinous_cube_contents.glb",
       "export_verified": false,
       "lineup": "creatures/gelatinous_cube_contents/lineup.png"
+    },
+    {
+      "key": "crystals/crystal_air",
+      "source_current": false,
+      "inputs": "6445477b79c8ed18ccd755eb8a5df8e315111b643953efa5347dad9f45bafbc1",
+      "triangles": 76,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05071899192681129
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/crystals/crystal_air.glb",
+      "export_verified": false,
+      "lineup": "crystals/crystal_air/lineup.png"
+    },
+    {
+      "key": "crystals/crystal_arcane",
+      "source_current": false,
+      "inputs": "1e6f54b80d862b244404f539a9d3f32261560ee9f4ac2b3613fd629c378071ed",
+      "triangles": 76,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05071899192681129
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/crystals/crystal_arcane.glb",
+      "export_verified": false,
+      "lineup": "crystals/crystal_arcane/lineup.png"
+    },
+    {
+      "key": "crystals/crystal_earth",
+      "source_current": false,
+      "inputs": "ae717a173b8ac7feae7040409e3ffbedac4f6a5d3a0d5e2ad873ff5e1ce6f03b",
+      "triangles": 76,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.050718991926811306
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/crystals/crystal_earth.glb",
+      "export_verified": false,
+      "lineup": "crystals/crystal_earth/lineup.png"
+    },
+    {
+      "key": "crystals/crystal_fire",
+      "source_current": false,
+      "inputs": "633d36462da4e7aba6650f8cb6bf5b49047e80ed7fa941678570be9c4de7f3f7",
+      "triangles": 76,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05071899192681129
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/crystals/crystal_fire.glb",
+      "export_verified": false,
+      "lineup": "crystals/crystal_fire/lineup.png"
+    },
+    {
+      "key": "crystals/crystal_ice",
+      "source_current": false,
+      "inputs": "592769a9241a2959b5b5f42911cb92146cf035bc1a65b21ed091808ec3963dcc",
+      "triangles": 76,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05071899192681129
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/crystals/crystal_ice.glb",
+      "export_verified": false,
+      "lineup": "crystals/crystal_ice/lineup.png"
     },
     {
       "key": "food/drink_beer_stein",

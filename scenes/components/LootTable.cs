@@ -25,20 +25,24 @@ public partial class LootTable : Resource
 
 	/// <summary>Chooses an eligible category, then an eligible variety within that budget, for the floor at
 	/// <paramref name="place"/>: placements and gear bands are the only fence keeping higher-tier items off early floors.</summary>
-	public LootTableItem PickEntry(FloorPlace place, RandomNumberGenerator rng)
+	public LootTableItem PickEntry(FloorPlace place, RandomNumberGenerator rng, System.Func<Item, bool> filter = null)
 	{
 		if (rng == null || place == null) { return null; }
 		List<LootCandidate> candidates;
 		if (Groups?.Length > 0)
 		{
 			var groups = Groups.Where(g => g != null && float.IsFinite(g.Weight) && g.Weight > 0)
-				.Select(g => (Group: g, Candidates: g.Pool?.Candidates(place) ?? [])).Where(g => g.Candidates.Count > 0).ToArray();
+				.Select(g => (Group: g, Candidates: g.Pool?.Candidates(place, filter) ?? [])).Where(g => g.Candidates.Count > 0).ToArray();
 			if (groups.Length == 0) { return null; }
 			long selected = rng.RandWeighted(groups.Select(g => g.Group.Weight).ToArray());
 			if (selected < 0) { return null; }
 			candidates = groups[selected].Candidates;
 		}
-		else { candidates = [.. (Items ?? []).Where(entry => LootTableItem.CanRollAt(entry, place)).Select(entry => new LootCandidate(entry, entry.Weight))]; }
+		else
+		{
+			candidates = [.. (Items ?? []).Where(entry => LootTableItem.CanRollAt(entry, place) && filter?.Invoke(entry.Item) != false)
+				.Select(entry => new LootCandidate(entry, entry.Weight))];
+		}
 		if (candidates.Count == 0) { return null; }
 		long index = rng.RandWeighted(candidates.Select(candidate => candidate.Weight).ToArray());
 		return index < 0 ? null : candidates[(int)index].Entry;

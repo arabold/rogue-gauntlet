@@ -314,6 +314,53 @@ public class ProjectileFlightTest
 		foreach (var projectile in released.Where(p => GodotObject.IsInstanceValid(p) && p.IsInsideTree())) ScenePool.Despawn(projectile);
 	}
 
+	/// <summary>A wand's volley deals its darts out over a pack, one monster each, and a lone monster still takes every dart.</summary>
+	[TestCase]
+	public async Task AWandVolleySpreadsOverAPackAndALoneMonsterTakesEveryDart()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		harness.Player.MovementComponent.SetPhysicsProcess(false);
+
+		var root = runner.Scene();
+		EnemyBase[] pack =
+		[
+			TestFactories.SpawnCombatMonster(root, new Vector3(-2.5f, 0, -6), "Left"),
+			TestFactories.SpawnCombatMonster(root, new Vector3(0, 0, -7), "Middle"),
+			TestFactories.SpawnCombatMonster(root, new Vector3(2.5f, 0, -6), "Right"),
+		];
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		int[] hits = new int[pack.Length];
+		for (int i = 0; i < pack.Length; i++)
+		{
+			TestFactories.PrepareCombatMonster(pack[i]);
+			int index = i;
+			pack[i].HurtBoxComponent.DamageResolved += (outcome, _, _) =>
+			{
+				if (outcome == (int)DamageOutcome.Damaged) hits[index]++;
+			};
+		}
+
+		var controller = harness.Player.AttackController;
+		var missiles = TestFactories.Load<AttackDefinition>("res://scenes/magic/missile/magic_missile_fire_attack.tres");
+		async Task Volley(System.Func<bool> landed)
+		{
+			AssertBool(controller.TryPrepareAttack(missiles, "staff.cast", 1, out var attack)).IsTrue();
+			AssertBool(controller.StartAttack(attack, new AttackStats(10, 10, 0), 0)).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, landed, 3);
+		}
+
+		await Volley(() => hits.Sum() >= missiles.ProjectileCount);
+		AssertArray(hits).ContainsExactly(1, 1, 1);
+
+		pack[0].HealthComponent.TakeDamage(pack[0].HealthComponent.MaxHealth * 2);
+		pack[2].HealthComponent.TakeDamage(pack[2].HealthComponent.MaxHealth * 2);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !controller.IsAttacking, 2);
+		hits[1] = 0;
+		await Volley(() => hits[1] >= missiles.ProjectileCount);
+		AssertInt(hits[1]).IsEqual(missiles.ProjectileCount);
+	}
+
 	[TestCase]
 	public async Task ConfigureFlightDoesNotHomeOnADeadTarget()
 	{

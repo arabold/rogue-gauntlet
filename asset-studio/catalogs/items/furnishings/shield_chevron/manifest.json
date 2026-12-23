@@ -1,9 +1,9 @@
 {
   "key": "furnishings/shield_chevron",
-  "inputs": "01b07e4d7ec77001e96c4fd53a6b44769ba432739eedd4d10c7cfb3460995977",
+  "inputs": "2ba2eb8ab1c18b2a5fa2b5f8036bbb0abe4d25300108bc29b9e9c0de1695f019",
   "files": {
-    "shield_chevron.glb": "b9a65e806ccbbbbdf2ba2382d797f4e08f1c99e1d8eb44c5565f7023fc85452a",
-    "lineup.png": "f7623d7f4b1c848393ef08919560f42d6d9af5d5eb344dd794bc3cab096abdc0"
+    "shield_chevron.glb": "a463830f4a817b03cdc7cfcf510825f1fb371a765d280f6c16760e48f56db295",
+    "lineup.png": "3ffd6f8bb962fd00c553f082f9b1fdd806c749aa3331e07797db269690680a38"
   },
   "metadata": {
     "report": {

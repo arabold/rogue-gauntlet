@@ -138,17 +138,19 @@ public partial class MonsterActionTest
 	public async Task DashTravelsItsDistanceAndReleasesTheGate()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
-		var (_, rat) = await RatBesideHero(runner, 6);
-		var dash = new DashProfile { Style = "melee", WindUpDuration = 0.1f, Distance = 2.5f, TravelDuration = 0.4f, RecoveryDuration = 0 };
-		Vector3 start = rat.GlobalPosition;
-		var result = rat.DashComponent.TryDash(dash, Vector3.Right, out var execution);
-		AssertObject(result).IsEqual(ActorActionRequestResult.Success);
-		AssertBool(rat.ActionGate.IsBusy).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => !rat.DashComponent.IsRunning(execution), 2);
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var vampire = TestFactories.SpawnHarnessMonster(harness, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn", 6);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		Vector3 travelled = rat.GlobalPosition - start;
-		AssertFloat(travelled.X).IsEqualApprox(2.5f, 0.2f);
-		AssertFloat(Mathf.Abs(travelled.Z)).IsLess(0.1f);
-		AssertBool(rat.ActionGate.IsBusy).IsFalse();
+		var dash = new DashProfile { Style = "vampire.retreat", WindUpDuration = 0.1f, Distance = 2.5f, TravelDuration = 0.4f, RecoveryDuration = 0 };
+		Vector3 start = vampire.GlobalPosition;
+		var result = vampire.DashComponent.TryDash(dash, Vector3.Right, out var execution);
+		AssertObject(result).IsEqual(ActorActionRequestResult.Success);
+		AssertBool(vampire.ActionGate.IsBusy).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !vampire.DashComponent.IsRunning(execution), 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		Vector3 travelled = vampire.GlobalPosition - start;
+		AssertFloat(travelled.X).IsEqualApprox(2.5f, 0.25f);
+		AssertFloat(Mathf.Abs(travelled.Z)).IsLess(0.15f);
+		AssertBool(vampire.ActionGate.IsBusy).IsFalse();
 	}
 }

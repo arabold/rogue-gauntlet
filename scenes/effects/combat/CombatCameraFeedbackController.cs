@@ -51,7 +51,7 @@ public partial class CombatCameraFeedbackController : Node
 
 	private void OnContact(in CombatContactFeedback feedback)
 	{
-		if (!Enabled || _player == null || !feedback.Settings.Enabled) return;
+		if (!Enabled || _player == null || !feedback.Settings.Enabled || feedback.CameraImpulse <= 0) return;
 		bool incoming = ReferenceEquals(feedback.Target, _player.HurtBoxComponent);
 		bool outgoing = ReferenceEquals(feedback.Context.OwnerNode, _player);
 		if (!incoming && !outgoing) return;
@@ -63,7 +63,7 @@ public partial class CombatCameraFeedbackController : Node
 			DamageOutcome.Parried => ParriedImpulseScale,
 			_ => 1
 		};
-		float requestedImpulse = feedback.Settings.CameraImpulse * scale * outcomeScale;
+		float requestedImpulse = feedback.CameraImpulse * scale * outcomeScale;
 		bool emitted = AddImpulse(requestedImpulse, out float actualImpulse, out string reason);
 		string direction = incoming && outgoing ? "incoming_and_outgoing" : incoming ? "incoming" : "outgoing";
 		CombatTrace.Write(this, "effect.camera_shake", ("direction", direction), ("outcome", feedback.Outcome.ToString()),

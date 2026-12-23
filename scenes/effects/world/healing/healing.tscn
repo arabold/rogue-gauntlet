@@ -1,10 +1,41 @@
 [gd_scene format=3 uid="uid://dwihe3ejmig1s"]
 
 [ext_resource type="PackedScene" uid="uid://sghugbuau0h1" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dl720n6c8grhw" path="res://scenes/effects/world/restoration_ribbon.gdshader" id="ribbon"]
 
-[node name="Healing" instance=ExtResource("base")]
+[sub_resource type="PlaneMesh" id="Strip"]
+subdivide_depth = 95
+
+[sub_resource type="ShaderMaterial" id="Flow"]
+shader = ExtResource("ribbon")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/current = 0
+shader_parameter/span = 0.48
+shader_parameter/lift = 1
+
+[node name="Healing" node_paths=PackedStringArray("Layers") instance=ExtResource("base")]
+Layers = [NodePath("Ribbon"), NodePath("RibbonB"), NodePath("RibbonC")]
 Tint = Color(1, 0.14, 0.22, 1)
 Highlight = Color(1, 0.78, 0.8, 1)
-Brightness = 1.45
-LightEnergy = 0.85
-VisualScale = 1.0
+Brightness = 1.05
+LightEnergy = 1.23
+
+[node name="Ribbon" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 5.0
+material_override = SubResource("Flow")
+mesh = SubResource("Strip")
+
+[node name="RibbonB" type="MeshInstance3D" parent="."]
+rotation = Vector3(0, 2.0944, 0)
+cast_shadow = 0
+extra_cull_margin = 5.0
+material_override = SubResource("Flow")
+mesh = SubResource("Strip")
+
+[node name="RibbonC" type="MeshInstance3D" parent="."]
+rotation = Vector3(0, -2.0944, 0)
+cast_shadow = 0
+extra_cull_margin = 5.0
+material_override = SubResource("Flow")
+mesh = SubResource("Strip")

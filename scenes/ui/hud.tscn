@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://b280sfi6inl0j" path="res://scenes/ui/widgets/LevelShield.cs" id="8_shield"]
 [ext_resource type="Texture2D" uid="uid://bos60mdgph4ml" path="res://assets/ui-kit/icon_menu.png" id="9_menu"]
 [ext_resource type="Script" uid="uid://beeaqj8y6cm1d" path="res://scenes/ui/widgets/RoundSlot.cs" id="10_slot"]
+[ext_resource type="Resource" path="res://scenes/ui/interaction_glyphs.tres" id="11_interaction_glyphs"]
 
 [node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "OffHand", "QuickItems") groups=["interface"]]
 layout_mode = 3
@@ -35,6 +36,7 @@ RunReadouts = NodePath("Run")
 DesktopActions = NodePath("Actions")
 MainHand = NodePath("Actions/MainHandActionPanel")
 OffHand = NodePath("Actions/OffHandActionPanel")
+InteractionGlyphs = ExtResource("11_interaction_glyphs")
 QuickItems = [NodePath("Actions/ActionContainer1"), NodePath("Actions/ActionContainer2"), NodePath("Actions/ActionContainer3"), NodePath("Actions/ActionContainer4")]
 
 [node name="Vitals" type="HBoxContainer" parent="."]

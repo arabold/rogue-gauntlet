@@ -12,6 +12,8 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 	[Export] public DodgeComponent Dodge { get; set; }
 	/// <summary>The actor's rush or hop-back, smeared like a dodge.</summary>
 	[Export] public DashComponent Dash { get; set; }
+	/// <summary>Travelling melee attacks (<see cref="AttackDefinition.Travels"/>), smeared like a dash.</summary>
+	[Export] public AttackController Attack { get; set; }
 	/// <summary>The motion-blur smear, a camera-facing trail about the body's height that emits only while a dodge or dash travels.</summary>
 	[Export] public Trail3D Streak { get; set; }
 	[Export] public VisibleOnScreenNotifier3D ScreenVisibility { get; set; }
@@ -89,6 +91,17 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 			else this.SubscribeUntilExit(Dash,
 				dash => { dash.DashStarted += OnDashStarted; dash.DashEnded += OnDashEnded; },
 				dash => { dash.DashStarted -= OnDashStarted; dash.DashEnded -= OnDashEnded; });
+		}
+		if (Attack != null)
+		{
+			if (Attack.GetParent() != Actor)
+			{
+				GD.PushWarning($"{Name}: travel effects require the actor's own AttackController.");
+				Attack = null;
+			}
+			else this.SubscribeUntilExit(Attack,
+				attack => { attack.TravelStarted += OnDashStarted; attack.TravelEnded += OnDashEnded; },
+				attack => { attack.TravelStarted -= OnDashStarted; attack.TravelEnded -= OnDashEnded; });
 		}
 		this.SubscribeUntilExit(Effects, host => host.GateChanged += OnGateChanged, host => host.GateChanged -= OnGateChanged);
 		_previousPosition = Actor.GlobalPosition;
@@ -212,7 +225,7 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		}
 	}
 
-	private bool DashTravelIsActive() => (Dodge?.IsDodging == true || Dash?.IsDashing == true)
+	private bool DashTravelIsActive() => (Dodge?.IsDodging == true || Dash?.IsDashing == true || Attack?.IsTravelling == true)
 		&& Movement.LastMotionKind == MovementMotionKind.Override;
 
 	private bool CanFinishDash() => !ActionGate.Disabled && !ActionGate.IsStatusLocked && !ActionGate.IsStaggered

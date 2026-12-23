@@ -1,9 +1,9 @@
 {
   "key": "furnishings/blasting_kegs",
-  "inputs": "783027aa72fd4affc57ef199afce43879466f177d94ad120ba2005d407ac528a",
+  "inputs": "8f3dcb5c5bda45fe2b1e3ce1cd145f83b9645d47c9a9311aae7e71a2a5cd4e02",
   "files": {
-    "blasting_kegs.glb": "d679e2363cf9ca90504bbd5fdde626b5a778ee288b7927b69c4186af222f0df5",
-    "lineup.png": "bb7dee0a6843c2436656931e92fa2df2549317e6e6e0f60184b41ec2d57cd22c"
+    "blasting_kegs.glb": "33dfab50f208c7066c1f50d2dba85253c80b5acff6bb7437979ea84986fc86f8",
+    "lineup.png": "744399d5ff0c500cc9966913897938551228faef6bf6b75ccf62b06c559c41f3"
   },
   "metadata": {
     "report": {

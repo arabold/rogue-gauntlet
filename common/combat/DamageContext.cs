@@ -87,6 +87,8 @@ public readonly record struct DamageContext
 	public AttackDefenseTraits DefenseTraits { get; init; }
 	public DamageDeliveryKind DeliveryKind { get; init; }
 	public DamageElement Element { get; init; }
+	/// <summary>Weapon bonuses are relative to Amount, independent of the delivery element (e.g. a frost bolt).</summary>
+	public WeaponBonuses Bonuses { get; init; }
 	/// <summary>Poise removed from a defender with poise; see <see cref="PoiseComponent"/>.</summary>
 	public float PoiseDamage { get; init; }
 	/// <summary>Metres the defender is pushed when the contact interrupts or staggers it; a negative value pulls.</summary>
@@ -102,10 +104,14 @@ public readonly record struct DamageContext
 	/// <summary>Periodic status damage can bypass armor and avoid interrupting actions.</summary>
 	public bool BypassArmor { get; init; }
 	public bool SuppressHitReaction { get; init; }
+	/// <summary>Ongoing field damage has no new impact, even when it uses area defenses.</summary>
+	public bool IsLingering { get; init; }
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
+	/// <summary>The contact travelled through the ground, a tremor's wave: the struck body is thrown off its feet. Presentation only.</summary>
+	public bool GroundBorne { get; init; }
 	/// <summary>
-	/// The entries the contact applies once its damage lands (a burn, a chill, a freeze, venom), whatever delivers it; a
+	/// The entries the contact applies once its damage lands, or once it does if it deals none (a burn, a chill, a freeze, venom), whatever delivers it; a
 	/// splash carries none. Push and stagger among them already filled <see cref="ForcedPush"/> and
 	/// <see cref="PoiseDamage"/> (<see cref="ContactPayload.Carry"/>).
 	/// </summary>

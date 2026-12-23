@@ -4,11 +4,13 @@
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
 [ext_resource type="PackedScene" path="res://scenes/items/armor/shield/shield_scutum_wood.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="Resource" uid="uid://bceqight3yi5n" path="res://scenes/combat/definitions/shield_guard.tres" id="guard_shield"]
 
 [resource]
 script = ExtResource("script")
-RequiredStrength = 12
+RequiredStrength = 9
 ArmorPoints = 3
+Guard = ExtResource("guard_shield")
 SpeedModifier = 0.9
 ValidSlots = 512
 RollTable = ExtResource("roll_table")
@@ -16,4 +18,6 @@ Tier = 2
 Name = "Wooden Guard Scutum"
 Scene = ExtResource("scene")
 Value = 400
+ResistedElement = 2
+BaseResistance = 0.05
 metadata/_custom_type_script = ExtResource("script")

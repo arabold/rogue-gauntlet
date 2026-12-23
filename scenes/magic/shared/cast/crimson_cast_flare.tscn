@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://do5qyiy6f5dqx" path="res://scenes/magic/shared/cast/spell_cast_flare.tscn" id="base"]
+
+[node name="CrimsonCastFlare" instance=ExtResource("base")]
+PrimaryColor = Color(0.6, 0.1, 0.07, 1)
+SecondaryColor = Color(0.5, 0.01, 0.02, 1)
+LightColor = Color(1, 0.2, 0.14, 1)

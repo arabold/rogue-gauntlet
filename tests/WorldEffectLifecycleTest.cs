@@ -51,7 +51,7 @@ public class WorldEffectLifecycleTest
 	[TestCase]
 	public void ActivationBurstsIncludeTheirParticleTailsWithinTwoSeconds()
 	{
-		foreach (string id in new[] { "healing", "mana", "strength", "level_up" })
+		foreach (string id in new[] { "healing", "mana", "attribute_gain", "level_up" })
 		{
 			var instance = AutoFree(Definition(id).Scene.Instantiate<WorldEffectInstance>());
 			AssertFloat(instance.Duration + instance.ExitTime).IsLess(2);
@@ -85,7 +85,7 @@ public class WorldEffectLifecycleTest
 			.Where(id => ResourceLoader.Exists($"res://scenes/effects/world/{id}/{id}.tres"))
 			.Select(id => (Id: id, Profile: AutoFree(Definition(id).Scene.Instantiate<WorldEffectInstance>()).Surface))
 			.Where(skin => skin.Profile?.Kind == SurfaceAppearanceKind.Skin).ToArray();
-		AssertThat(skins.Select(skin => skin.Id)).Contains("frozen", "webbed", "goo_bound", "paralyzed", "chilled");
+		AssertThat(skins.Select(skin => skin.Id)).Contains("frozen", "goo_bound", "paralyzed", "chilled");
 		foreach (var (id, profile) in skins)
 		{
 			var token = new object();
@@ -135,6 +135,34 @@ public class WorldEffectLifecycleTest
 		host.Clear(); AssertObject(mesh.GetActiveMaterial(0)).IsSame(original);
 		AssertBool(mesh.CastShadow == GeometryInstance3D.ShadowCastingSetting.On).IsTrue();
 	}
+	/// <summary>Thawing leaves debris where the actor broke free. Refreezing during the tail follows the actor again.</summary>
+	[TestCase]
+	public void FrozenDebrisStaysAtReleaseAndRefreezeFollowsTheActor()
+	{
+		var (actor, host, mesh, original) = Fixture();
+		var frozen = Definition("frozen");
+		actor.Position = new Vector3(3, 0, 5);
+		host.SetSustained(actor, frozen, true, 42);
+		var effect = (FrozenEffect)Live(host);
+		effect._Process(effect.EnterTime);
+		var origin = effect.Crystals.GlobalPosition;
+		host.SetSustained(actor, frozen, false, 42);
+		effect._Process(effect.ExitTime);
+		AssertObject(mesh.GetActiveMaterial(0)).IsSame(original);
+		effect._Process(1.1);
+		var resting = effect.Crystals.Multimesh.GetInstanceTransform(0);
+		effect._Process(.25);
+		AssertBool(effect.Crystals.Multimesh.GetInstanceTransform(0).IsEqualApprox(resting)).IsTrue();
+		actor.Position += Vector3.Right * 3;
+		AssertVector(effect.Crystals.GlobalPosition).IsEqual(origin);
+		host.SetSustained(actor, frozen, true, 42);
+		actor.Position += Vector3.Forward;
+		AssertVector(effect.Crystals.GlobalPosition).IsEqual(actor.GlobalPosition);
+		host.SetSustained(actor, frozen, false, 42);
+		effect._Process(effect.TailDuration);
+		AssertInt(host.ActiveInstanceCount).IsEqual(0);
+		AssertObject(mesh.GetActiveMaterial(0)).IsSame(original);
+	}
 	[TestCase]
 	public void SkinsUseTheFullEntryAndExitEnvelope()
 	{
@@ -165,7 +193,7 @@ public class WorldEffectLifecycleTest
 		AssertInt(host.ActiveInstanceCount).IsEqual(1);
 		AssertBool(host.SetSustained(new object(), healing, true, 42) == WorldEffectResult.Rejected).IsTrue();
 		AssertInt(host.ActiveInstanceCount).IsEqual(1);
-		host.PlayBurst(Definition("strength"), 42); AssertInt(host.ActiveInstanceCount).IsEqual(2);
+		host.PlayBurst(Definition("attribute_gain"), 42); AssertInt(host.ActiveInstanceCount).IsEqual(2);
 		var levelUp = Definition("level_up");
 		for (int i = 0; i < 10; i++) host.PlayBurst(levelUp, 42);
 		AssertInt(host.ActiveInstanceCount).IsEqual(4);
@@ -255,6 +283,23 @@ public class WorldEffectLifecycleTest
 		await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
 		AssertObject(gear.GetActiveMaterial(0)).IsNotSame(gearMaterial);
 		AssertObject(auraMesh.GetActiveMaterial(0)).IsSame(own);
+	}
+	[TestCase]
+	public async Task EveryAttributePotionPlaysTheSameBurstOnConsumption()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var player = (await TestFactories.SettleCombatHarness(runner)).Player;
+		var catalog = TestFactories.Load<IdentityCatalog>("res://scenes/items/identity/identity_catalog.tres");
+		var potions = catalog.Categories.Single(c => c.Category == "potion").Types.OfType<ConsumableItem>()
+			.Where(item => item.Effects.Any(effect => effect is AttributeEffect)).ToArray();
+		AssertInt(potions.Length).IsGreater(0);
+		var burst = Definition("attribute_gain");
+		foreach (var potion in potions)
+		{
+			player.WorldEffects.Clear();
+			player.Inventory.NotifyConsumed(potion);
+			AssertObject(Live(player.WorldEffects).Definition).IsSame(burst);
+		}
 	}
 	[TestCase]
 	public async Task HealingTicksDoNotReplayTheActivation()

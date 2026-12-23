@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/magic/earth/quaking_ground.gdshader" id="quaking_shader"]
+[ext_resource type="Script" path="res://scenes/magic/earth/QuakingGroundVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Shader" path="res://scenes/magic/earth/rubble.gdshader" id="rubble"]
+[ext_resource type="Material" uid="uid://crd8og8y6jayo" path="res://scenes/magic/shared/clouds/earth_dust_cloud.tres" id="dust"]
+[ext_resource type="Texture2D" uid="uid://w58eavv4rsdm" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
+[ext_resource type="Texture2D" uid="uid://b10ruuy38bg8y" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
+
+[sub_resource type="ShaderMaterial" id="ground_material"]
+render_priority = -1
+shader = ExtResource("quaking_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/age = 10.0
+shader_parameter/shards = 4.5
+shader_parameter/floor_color = Color(0.4, 0.36, 0.31, 1)
+shader_parameter/rim_color = Color(0.55, 0.5, 0.43, 1)
+shader_parameter/crack_color = Color(0.05, 0.04, 0.035, 1)
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(4, 4)
+
+[sub_resource type="ParticleProcessMaterial" id="breath_process"]
+color = Color(1, 1, 1, 0.13)
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.05
+emission_ring_radius = 1.7
+emission_ring_inner_radius = 0.4
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, 0)
+spread = 25.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.45
+gravity = Vector3(0, 0.15, 0)
+damping_min = 0.6
+damping_max = 1.0
+scale_min = 0.55
+scale_max = 1.0
+scale_curve = ExtResource("cloud_scale")
+alpha_curve = ExtResource("cloud_alpha")
+
+[sub_resource type="QuadMesh" id="breath_mesh"]
+
+[node name="QuakingGround" type="Node3D" node_paths=PackedStringArray("Meters", "Breath", "Timeline")]
+script = ExtResource("root")
+Meters = NodePath("Meters")
+Breath = NodePath("Meters/Breath")
+RubbleShader = ExtResource("rubble")
+AuthoredRadius = 2.0
+Timeline = NodePath("Timeline")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+material_override = SubResource("ground_material")
+cast_shadow = 0
+mesh = SubResource("ground_mesh")
+
+[node name="Meters" type="Node3D" parent="."]
+
+[node name="Breath" type="GPUParticles3D" parent="Meters"]
+material_override = ExtResource("dust")
+cast_shadow = 0
+position = Vector3(0, 0.2, 0)
+amount = 3
+lifetime = 1.8
+visibility_aabb = AABB(-6, -1, -6, 12, 4, 12)
+process_material = SubResource("breath_process")
+draw_pass_1 = SubResource("breath_mesh")
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Emitters")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../Ground")]
+Emitters = [NodePath("../Meters/Breath")]
+Duration = 5.0
+FadeIn = 0.02
+FadeOutStart = 0.82
+FreeOnCompletion = false
+StopEmittersOnFadeOut = true

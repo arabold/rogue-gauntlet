@@ -16,7 +16,7 @@
    "at": 0,
    "do": "give",
    "path": "res://scenes/items/weapons/wand.tres",
-   "crystal": "res://scenes/items/crystals/crystal_life_drain.tres"
+   "crystal": "res://scenes/items/crystals/crystal_chain_lightning.tres"
   },
   {
    "at": 0,

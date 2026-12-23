@@ -115,8 +115,18 @@ public static partial class TestFactories
 		return actor.Definition.Behavior.Combat;
 	}
 
-	/// <summary>Load the combat harness scene; the caller owns (and may dispose) the runner.</summary>
-	public static ISceneRunner LoadCombatHarness() => LoadScene("res://scenes/debug/combat/combat_harness.tscn");
+	/// <summary>Load the combat harness scene; tests opt out of its interactive Invulnerable/UnlimitedMana defaults unless <paramref name="keepHeroDebugDefaults"/> is true.</summary>
+	public static ISceneRunner LoadCombatHarness(bool keepHeroDebugDefaults = false)
+	{
+		var runner = LoadScene("res://scenes/debug/combat/combat_harness.tscn");
+		if (!keepHeroDebugDefaults)
+		{
+			var hero = Tool<HeroTool>(runner.Scene());
+			hero.Invulnerable = false;
+			hero.UnlimitedMana = false;
+		}
+		return runner;
+	}
 
 	/// <summary>Let a loaded combat harness finish its first frames and return its controller.</summary>
 	public static async Task<CombatHarness> SettleCombatHarness(ISceneRunner runner, uint frames = 3)
@@ -201,6 +211,14 @@ public static partial class TestFactories
 
 	/// <summary>Moves the arena's practice target out of spell range, so a test's own monsters are the only spell targets.</summary>
 	public static void MovePracticeTargetAway(CombatHarness harness) => harness.PracticeTarget.Position = new Vector3(0, 0, -60);
+
+	/// <summary>Puts a fresh copy of <paramref name="definition"/> in the hero's pack and equips it in <paramref name="hand"/>.</summary>
+	public static void Equip(Player player, Item definition, EquipmentSlot hand)
+	{
+		var item = ItemFactory.Create(definition);
+		Assertions.AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
+		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, item)), hand);
+	}
 
 	/// <summary>The amount a definition scale yields with <see cref="SpellHit"/>.</summary>
 	public static float SpellAmount(float scale) => scale * SpellHit.MaxDamage;
@@ -294,12 +312,20 @@ public static partial class TestFactories
 	}
 
 	/// <summary>Every damage outcome <paramref name="hero"/>'s hurtbox resolves from now on, in order.</summary>
-	public static List<DamageOutcome> RecordOutcomes(Player hero)
+	public static List<DamageOutcome> RecordOutcomes(Player hero) => RecordOutcomes(hero.HurtBoxComponent);
+
+	/// <summary>Every damage outcome <paramref name="hurtBox"/> resolves from now on, in order.</summary>
+	public static List<DamageOutcome> RecordOutcomes(HurtBoxComponent hurtBox)
 	{
 		var outcomes = new List<DamageOutcome>();
-		hero.HurtBoxComponent.DamageResolved += (outcome, _, _) => outcomes.Add((DamageOutcome)outcome);
+		hurtBox.DamageResolved += (outcome, _, _) => outcomes.Add((DamageOutcome)outcome);
 		return outcomes;
 	}
+
+	/// <summary>AI context wired with <paramref name="actor"/>'s authored movement, perception, navigation, and behavior.</summary>
+	public static EnemyContext EnemyContextFor(EnemyBase actor, Node3D target = null) =>
+		new(actor, actor.MovementComponent, actor.EnemyBehaviorComponent.GetNode<PerceptionComponent>("Perception"),
+			actor.EnemyBehaviorComponent.Navigation, actor.Definition.Behavior, _ => { }) { Target = target };
 
 	/// <summary>Create an inert real monster for area-contact tests.</summary>
 	public static EnemyBase SpawnCombatMonster(Node root, Vector3 position, string name,
@@ -336,6 +362,18 @@ public static partial class TestFactories
 	{
 		((SceneTree)Engine.GetMainLoop()).Root.AddChild(Assertions.AutoFree(node));
 		return node;
+	}
+
+	/// <summary>
+	/// The run menu, closed, in the scene tree: under <paramref name="parent"/>, which frees it with itself, or else at
+	/// the root, freed after the test.
+	/// </summary>
+	public static RunMenu AddRunMenu(Node parent = null)
+	{
+		var menu = Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>();
+		if (parent == null) return AddToSceneTree(menu);
+		parent.AddChild(menu);
+		return menu;
 	}
 
 	/// <summary>A pickup of <paramref name="itemPath"/>'s item, ready to add to a scene.</summary>

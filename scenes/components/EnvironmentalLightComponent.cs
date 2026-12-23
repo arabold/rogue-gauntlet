@@ -10,6 +10,8 @@ public partial class EnvironmentalLightComponent : Node
 {
 	[Export] public Node3D Light { get; set; }
 	[Export] public Node3D Flame { get; set; }
+	/// <summary>Optional effect of a fixture that is out, such as a wisp of smoke; shown whenever the flame is not.</summary>
+	[Export] public Node3D Smolder { get; set; }
 
 	private bool _lightVisible = true;
 	private bool _flameVisible = true;
@@ -49,5 +51,6 @@ public partial class EnvironmentalLightComponent : Node
 	{
 		if (Light != null) Light.Visible = !isDark && _lightVisible;
 		if (Flame != null) Flame.Visible = !isDark && _flameVisible;
+		if (Smolder != null) Smolder.Visible = isDark || !_flameVisible;
 	}
 }

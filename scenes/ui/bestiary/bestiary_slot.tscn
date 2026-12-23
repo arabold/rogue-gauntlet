@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/bestiary/BestiarySlot.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/ui/bestiary/portrait.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/unread.svg" id="star"]
+
+[sub_resource type="ShaderMaterial" id="known"]
+shader = ExtResource("shader")
+
+[sub_resource type="ShaderMaterial" id="silhouette"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/unknown = true
+
+[node name="BestiarySlot" type="PanelContainer" node_paths=PackedStringArray("Button", "Portrait", "Glow", "Star")]
+custom_minimum_size = Vector2(240, 196)
+mouse_filter = 1
+theme_type_variation = &"SlotPanel"
+script = ExtResource("script")
+Button = NodePath("Button")
+Portrait = NodePath("Portrait")
+Glow = NodePath("Glow")
+Star = NodePath("Star")
+Known = SubResource("known")
+Silhouette = SubResource("silhouette")
+
+[node name="Portrait" type="TextureRect" parent="."]
+material = SubResource("silhouette")
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Glow" type="Panel" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SlotGlowPanel"
+
+[node name="Star" type="TextureRect" parent="."]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+mouse_filter = 2
+texture = ExtResource("star")
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"SlotButton"

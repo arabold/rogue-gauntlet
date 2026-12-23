@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ConsumableItem" format=3]
+
+[ext_resource type="Texture2D" uid="uid://b5x4iru28kihj" path="res://scenes/items/potions/icons/detect_magic.svg" id="badge"]
+[ext_resource type="Script" uid="uid://ci1t3ndho5wew" path="res://scenes/buffs/DetectMagicEffect.cs" id="fx_1"]
+[ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
+
+[sub_resource type="Resource" id="Detect"]
+script = ExtResource("fx_1")
+Reach = 500.0
+
+[resource]
+script = ExtResource("item")
+Badge = ExtResource("badge")
+TypeId = "potion.detect_magic"
+TrueName = "Large Potion of Detect Magic"
+UnidentifiedNameTemplate = "large {descriptor} potion"
+AppearanceForm = "large"
+Effects = [SubResource("Detect")]
+Name = "Large Potion of Detect Magic"
+Value = 200
+IsStackable = true
+MaxStackSize = 20
+metadata/_custom_type_script = ExtResource("item")

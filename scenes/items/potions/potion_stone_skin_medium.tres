@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ConsumableItem" format=3]
+
+[ext_resource type="Texture2D" uid="uid://bf4su85yuitw0" path="res://scenes/items/potions/icons/stone_skin.svg" id="badge"]
+[ext_resource type="Resource" uid="uid://bliwtqg30key4" path="res://scenes/buffs/conditions/stone_skin.tres" id="condition"]
+[ext_resource type="Script" uid="uid://cstatmod0000001" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
+[ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_1"]
+[ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
+
+[sub_resource type="Resource" id="resist_0"]
+script = ExtResource("mod")
+Stat = 13
+Value = 0.3
+
+[sub_resource type="Resource" id="resist_1"]
+script = ExtResource("mod")
+Stat = 14
+Value = 0.3
+
+[sub_resource type="Resource" id="resist_2"]
+script = ExtResource("mod")
+Stat = 15
+Value = 0.3
+
+[sub_resource type="Resource" id="resist_3"]
+script = ExtResource("mod")
+Stat = 16
+Value = 0.3
+
+[sub_resource type="Resource" id="Buff"]
+script = ExtResource("fx_1")
+Modifiers = [SubResource("resist_0"), SubResource("resist_1"), SubResource("resist_2"), SubResource("resist_3")]
+Seconds = 60.0
+Look = ExtResource("condition")
+
+[resource]
+script = ExtResource("item")
+Badge = ExtResource("badge")
+TypeId = "potion.stone_skin"
+TrueName = "Medium Potion of Stone Skin"
+UnidentifiedNameTemplate = "medium {descriptor} potion"
+AppearanceForm = "medium"
+Effects = [SubResource("Buff")]
+Name = "Medium Potion of Stone Skin"
+Value = 160
+IsStackable = true
+MaxStackSize = 20
+metadata/_custom_type_script = ExtResource("item")

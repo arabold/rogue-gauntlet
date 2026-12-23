@@ -52,29 +52,25 @@ public partial class GolemReviveTest
 	}
 
 	[TestCase]
-	public async Task RocksFallOnAHeroAtRangeAndMeleeHitsUpClose()
+	public async Task SeismicSlamAtMidRangeAndMeleeUpClose()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		var hero = harness.Player;
-		var golem = TestFactories.SpawnHarnessMonster(harness, Golem, 7);
+		var golem = TestFactories.SpawnHarnessMonster(harness, Golem, 4.9f);
 		var hits = TestFactories.FaceOff(harness, golem);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
-		// Out of punch/smash reach it slams the ground, and only after that readable wind-up do rocks land on the hero.
+		// At mid-range (4.9 m) outside punch/smash reach it uses Seismic Slam.
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
-		await TestFactories.AwaitPhysicsSeconds(runner, .6f);
-		AssertInt(hits.Count).IsEqual(0);
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 3);
-		// A rock landing on the hero strikes it directly.
-		AssertThat(hits[0].Context.DeliveryKind).IsEqual(DamageDeliveryKind.Projectile);
-		AssertThat(hits[0].Context.Element).IsEqual(DamageElement.Earth);
+		AssertThat(hits[0].Context.DeliveryKind).IsEqual(DamageDeliveryKind.DirectMelee);
 
 		// Up close it punches or smashes instead.
 		await TestFactories.AwaitPhysicsUntil(runner, () => !golem.AttackController.IsAttacking, 3);
 		TestFactories.PlaceAt(golem, hero.GlobalPosition + Vector3.Forward * 2.8f);
 		await TestFactories.AwaitPhysicsFrames(runner);
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Any(hit => hit.Context.DeliveryKind == DamageDeliveryKind.DirectMelee), 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 1 && hits[^1].Context.DeliveryKind == DamageDeliveryKind.DirectMelee, 3);
 	}
 }

@@ -19,6 +19,8 @@ public abstract partial class MonsterAction : Resource
 	[Export] public int Priority { get; set; }
 	[Export(PropertyHint.Range, "0,100,0.05")] public float Weight { get; set; } = 1;
 	[Export(PropertyHint.Range, "0,120,0.1,suffix:s")] public float Cooldown { get; set; } = 1;
+	/// <summary>Maximum times this action may run per encounter; 0 allows unlimited uses.</summary>
+	[Export(PropertyHint.Range, "0,10,1")] public int MaxUses { get; set; }
 	/// <summary>
 	/// The move a lurking monster springs out with, such as the tentacle erupting from its pool into a slam: its
 	/// <see cref="AmbushComponent"/> starts it the moment the monster wakes, in place of its wake clip, when the hero is
@@ -92,6 +94,7 @@ public abstract partial class MonsterAction : Resource
 	{
 		context.Check(MonsterValidationContext.IsPositive(Weight), "Weight must be positive.");
 		context.Check(MonsterValidationContext.IsNonnegative(Cooldown), "Cooldown must be nonnegative.");
+		context.Check(MaxUses >= 0, "MaxUses must be nonnegative.");
 		context.Check(MonsterValidationContext.IsNonnegative(MinimumRange) && float.IsFinite(MaximumRange) && MaximumRange >= MinimumRange,
 			"require 0 <= MinimumRange <= MaximumRange.");
 		context.Check(float.IsFinite(MaximumStartAngle) && MaximumStartAngle is >= 0 and <= 180, "MaximumStartAngle must lie between 0 and 180.");

@@ -36,7 +36,7 @@ public partial class ActionContainer : RoundSlot
 	[Export] public RadialCooldown Cooldown { get; set; }
 	[Export] public KeyBinding Shortcut { get; set; }
 	[Export] public ItemIcon Icon { get; set; }
-	[Export] public Label QuantityLabel { get; set; }
+	[Export] public ItemSlotOverlay Overlay { get; set; }
 	private ActionSlot _actionSlot;
 	private Player _player;
 	private ManaComponent _mana;
@@ -96,7 +96,7 @@ public partial class ActionContainer : RoundSlot
 		// The preview scene is already the run appearance model (see PlayerQuickItemController).
 		Icon.Preview.Scene = action?.PreviewScene;
 		Icon.Filled = action?.PreviewScene != null;
-		QuantityLabel.Text = action?.AssignedAction is Item { CanStack: true } ? $"x{action.Quantity}" : "";
+		Overlay.ShowItem(action?.AssignedAction as Item, action?.Quantity ?? 0);
 		RefreshAvailability();
 	}
 
@@ -108,8 +108,10 @@ public partial class ActionContainer : RoundSlot
 	private void RefreshAvailability()
 	{
 		IPlayerAction assigned = _actionSlot?.AssignedAction;
-		bool depleted = assigned != null && (_actionSlot.Quantity == 0 || !CanAfford(assigned, _mana));
-		Icon.Modulate = depleted ? DimmedColor : Colors.White;
+		bool depleted = assigned != null && (_actionSlot.Quantity == 0 || !CanAfford(assigned, _player));
+		Color tint = depleted ? DimmedColor : Colors.White;
+		Icon.Modulate = tint;
+		Overlay.EffectIcon.Modulate = tint;
 		Shortcut.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || depleted);
 		MouseDefaultCursorShape = !UiScale.TouchEnabled && assigned != null ? CursorShape.PointingHand : CursorShape.Arrow;
 	}

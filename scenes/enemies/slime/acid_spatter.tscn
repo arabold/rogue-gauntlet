@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bpjtlou7q4rfa" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
+[ext_resource type="Shader" path="res://scenes/enemies/slime/acid_spatter.gdshader" id="acid"]
+
+[sub_resource type="ShaderMaterial" id="sheet"]
+shader = ExtResource("acid")
+shader_parameter/crown = true
+
+[sub_resource type="ShaderMaterial" id="drop"]
+shader = ExtResource("acid")
+
+[sub_resource type="CylinderMesh" id="crown"]
+height = 1.0
+radial_segments = 252
+rings = 20
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="SphereMesh" id="glob"]
+radius = 0.1
+height = 0.23
+radial_segments = 10
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="tips"]
+shader = ExtResource("acid")
+shader_parameter/tips = true
+
+[sub_resource type="MultiMesh" id="heads"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("glob")
+custom_aabb = AABB(-2.6, -0.5, -2.6, 5.2, 3.5, 5.2)
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="droplets_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.2
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.2
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 30.0
+initial_velocity_min = 3.0
+initial_velocity_max = 8.5
+radial_velocity_min = 1.5
+radial_velocity_max = 3.4
+gravity = Vector3(0, -26, 0)
+scale_min = 0.33
+scale_max = 1.3
+
+[sub_resource type="Resource" id="wave_front"]
+script = ExtResource("wave_front_script")
+Start = 0.02
+Power = 1.4
+TravelFraction = 0.45
+
+[node name="AcidSpatter" type="Node3D" node_paths=PackedStringArray("Timeline")]
+script = ExtResource("root")
+AuthoredRadius = 2.5
+Timeline = NodePath("Timeline")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+material_override = SubResource("sheet")
+extra_cull_margin = 2.5
+cast_shadow = 0
+mesh = SubResource("crown")
+
+[node name="Tips" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("tips")
+cast_shadow = 0
+multimesh = SubResource("heads")
+
+[node name="Droplets" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.3, 0)
+material_override = SubResource("drop")
+cast_shadow = 0
+amount = 23
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.9
+randomness = 0.6
+local_coords = true
+visibility_aabb = AABB(-4, -2, -4, 8, 6, 8)
+process_material = SubResource("droplets_process")
+draw_pass_1 = SubResource("glob")
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Emitters")]
+script = ExtResource("timeline")
+WaveFront = SubResource("wave_front")
+Surfaces = [NodePath("../Crown"), NodePath("../Tips")]
+Emitters = [NodePath("../Droplets")]
+Duration = 0.6
+FadeIn = 0.03
+FadeOutStart = 0.45

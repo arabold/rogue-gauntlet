@@ -9,19 +9,19 @@
 [resource]
 script = ExtResource("2_crossunc")
 ProjectileSpeed = 24.0
-RequiredStrength = 13
-DamageMin = 5.0
-DamageMax = 11.0
+DamageMin = 6
+DamageMax = 14
 IsTwoHanded = true
 AttackStyle = &"crossbow.shoot"
 Grip = ExtResource("weapon_grip")
 Delay = 0.15
-PerformDuration = 0.8
-PoiseDamage = 12.5
+PerformDuration = 0.94
+PoiseDamage = 16.0
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
 Tier = 3
 Name = "Heavy Crossbow"
 Scene = ExtResource("1_crossunc")
 Value = 600
+RequiredDexterity = 21
 metadata/_custom_type_script = ExtResource("2_crossunc")

@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/targeted_spell.tscn" id="base"]
 [ext_resource type="Resource" uid="uid://4h3g0s336gb2" path="res://scenes/magic/air/chain_lightning_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_arc.tscn" id="visual"]
+[ext_resource type="PackedScene" path="res://scenes/magic/air/chain_lightning_arc.tscn" id="visual"]
 
 [node name="ChainLightningSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
 Definition = ExtResource("definition")

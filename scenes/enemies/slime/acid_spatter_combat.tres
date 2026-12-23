@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AreaDamageDefinition" format=3]
+
+[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
+[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="health_over_time"]
+[ext_resource type="Script" uid="uid://pu66tnh2w8hg" path="res://scenes/magic/shared/AreaDamageDefinition.cs" id="script"]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/StandingGroundProfile.cs" id="ground_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_ground.tscn" id="pool"]
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("ground_script")
+VisualScene = ExtResource("pool")
+RadiusByLevel = PackedFloat32Array(2.4)
+DurationByLevel = PackedFloat32Array(6.0)
+TickInterval = 2.5
+
+[sub_resource type="Resource" id="acid_burn"]
+script = ExtResource("health_over_time")
+Points = -1.0
+Seconds = 3.0
+Look = ExtResource("poisoned")
+
+[resource]
+script = ExtResource("script")
+RadiusByLevel = PackedFloat32Array(2.4)
+DamageScaleByLevel = PackedFloat32Array(1)
+WavesByLevel = PackedInt32Array(1)
+Ground = SubResource("ground")
+SpellName = "Acid Spatter"
+Effects = [SubResource("acid_burn")]
