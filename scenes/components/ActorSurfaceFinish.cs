@@ -35,6 +35,8 @@ public partial class ActorSurfaceFinish : Node
 	[Export] public MaterialKind Replacement { get; set; }
 
 	private readonly HashSet<WallClippedMaterial> _worn = [];
+	/// <summary>While re-entering the tree: what the models still wear from the world they left.</summary>
+	private WallClippedMaterial[] _former = [];
 	private Action _unwatch, _unlight;
 	private WorldLighting _lighting;
 	private ulong _world;
@@ -49,7 +51,10 @@ public partial class ActorSurfaceFinish : Node
 		_world = _lighting?.GetInstanceId() ?? 0;
 		if (!Worlds.TryGetValue(_world, out _shared)) Worlds[_world] = _shared = new SharedFinishes();
 		_shared.Claims++;
+		_former = [.. _worn];
+		_worn.Clear();
 		_unwatch = VisualHelper.WatchMeshes(this, Target, Dress);
+		_former = [];
 		if (_lighting == null) return;
 		_unlight = this.SubscribeUntilExit(_lighting, world => world.EffectsChanged += ApplyEffects, world => world.EffectsChanged -= ApplyEffects);
 		ApplyEffects();
@@ -84,6 +89,9 @@ public partial class ActorSurfaceFinish : Node
 
 	private WallClippedMaterial FinishFor(Material active)
 	{
+		// A model from another world trades its finish for this world's, and stays clipped if it was.
+		if (active is WallClippedMaterial worn && Array.Find(_former, finish => finish.Draws(worn)) is { } former)
+			return FinishFor(former.Source) is { } own ? worn == former ? own : own.Clipped : null;
 		if (active is not BaseMaterial3D source) return null;
 		var look = (source, Kinds, Replaced, Replacement);
 		if (!_shared.Finishes.TryGetValue(look, out var finish))

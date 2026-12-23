@@ -57,6 +57,24 @@ public partial class ActorSurfaceFinishTest
 		AssertBool(Finished(live).All(material => material.Detailed)).IsTrue();
 	}
 
+	/// <summary>The Minotaur's finish is its clipped twin, which it keeps.</summary>
+	[TestCase("res://scenes/enemies/orc/orc_warrior.tscn")]
+	[TestCase("res://scenes/enemies/minotaur/minotaur.tscn")]
+	public void AModelMovedToAnotherWorldTakesItsSurfaceDetail(string path)
+	{
+		var scene = TestFactories.Load<PackedScene>(path);
+		World left = LitWorld(), entered = LitWorld();
+		EnemyBase stays = scene.Instantiate<EnemyBase>(), moves = scene.Instantiate<EnemyBase>();
+		left.AddChild(stays);
+		left.AddChild(moves);
+		var shaders = Finished(moves).Select(material => material.Shader).ToArray();
+		moves.Reparent(entered);
+		entered.Lighting.DisabledEffects = EnvironmentalEffect.SurfaceDetail;
+		AssertBool(Finished(moves).Any(material => material.Detailed)).IsFalse();
+		AssertBool(Finished(stays).All(material => material.Detailed)).IsTrue();
+		AssertBool(Finished(moves).Select(material => material.Shader).SequenceEqual(shaders)).IsTrue();
+	}
+
 	/// <summary>The touch HUD moves item previews to another parent.</summary>
 	[TestCase]
 	public void MovingAFinishedModelWatchesTheTreeOnce()

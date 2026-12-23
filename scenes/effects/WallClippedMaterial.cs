@@ -50,6 +50,9 @@ public partial class WallClippedMaterial : ShaderMaterial
 		}
 	}
 
+	/// <summary>Whether <paramref name="material"/> is this look, clipped at walls or not.</summary>
+	public bool Draws(WallClippedMaterial material) => material == this || (_clipped != null && material == _clipped);
+
 	/// <summary>The base material a surface renders: itself, or a wall-clipped or finished dungeon surface's source.</summary>
 	public static BaseMaterial3D SourceOf(Material material) =>
 		material is WallClippedMaterial clipped ? clipped.Source : SurfaceFinishMaterial.SourceOf(material) as BaseMaterial3D;
