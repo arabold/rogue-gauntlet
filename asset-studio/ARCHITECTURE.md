@@ -4,10 +4,11 @@ The Studio owns art: geometry, materials, palettes, scale, skeletons, weights, a
 previews and export metadata. Game scenes, physics, hurtboxes, navigation dimensions, stats,
 behavior, combat timing, loot and spawning belong to game-side authoring.
 
-New enemies, helmets, body armor, and future heroes use the [Blender character workflow](character-workflow.md).
-The authoring source owns the geometry, UVs and skin. The Orc Warrior recipe exports its saved Blender source as a GLB.
-`studio.py reconstruct` (`core/reconstruction.py`, `core/tripo.py`, `blender/reconstruction/`) can script that source
-from a turnaround and a separate-parts reconstruction, driven by the character's `reconstruction.json`.
+New enemies, helmets, body armor, and future heroes use the [character workflow](character-workflow.md).
+The saved Blender source owns the geometry, UVs and skin. `studio.py reconstruct` (`core/reconstruction.py`,
+`core/tripo.py`, `blender/reconstruction/`) builds it from a turnaround and a separate-parts reconstruction and later
+cleans it up in place, driven by the character's [`reconstruction.json`](blender/reconstruction/README.md). Every
+creature export ends by baking the recipe's material kinds into the model (`core/actor_kinds.py`).
 The [standalone item workflow](README.md#standalone-item-workflow) continues to use the Studio recipe lifecycle.
 Godot scene and equipment authoring consumes the exported art and verifies it in the game.
 
@@ -58,7 +59,7 @@ Registered recipes use `studio.py list`, `lineup`, and `export`.
 
 Wolf and rat are registered as `beasts/wolf` and `beasts/rat`. Their selected GLBs retain
 adapted skeletons and animation keys; export does not reshape them or transfer weights
-again. `beasts/spider` is a surface-polished review candidate using the same builder;
+again. `beasts/spider` uses the same builder;
 its original geometry and motion are preserved, with named shell/eye palette controls.
 These are credited CC0 derivatives, not claims of wholly original geometry.
 Original donor appearance models and the old `creature study` builders are removed.
@@ -76,17 +77,12 @@ studies are already baked into the sources, so their current recipe scale is `1.
 Additional recipe scale applies once to mesh, skeleton and motion. Rat ground correction
 is preserved in its selected source and scales with the whole creature.
 
-The Forsaken Warden (`bosses/forsaken_warden`) is a `blender_source` reconstruction on the
-large rig, whose skeleton has KayKit's brute proportions. Its sword and shield are
-procedural props mounted on the rig's verified hand-slot frames and exported as separate
-meshes.
-
 ## Technical rig ownership
 
-`rigs/creatures/{blob,spider,wolf,rat}/rig.glb` contains skeleton/bind data and normalized
+`rigs/creatures/{bat,blob,spider,wolf,rat}/rig.glb` contains skeleton/bind data and normalized
 animation clips without appearance geometry or textures. Profiles retain source edition,
-author, license, original hash and technical-rig hash. Blob is rig-ready without selected authored art. Spider has a registered derivative
-under visual review; it has not been published to the final catalog or game.
+author, license, original hash and technical-rig hash. The blob and bat
+rigs drive the acid blob and giant bat.
 
 `rigs/large/rig.glb` includes general, movement and melee clips. Golem export retains rigid
 weights, adds the two half-rotation shoulder joints and bakes them into ordinary GLB tracks.

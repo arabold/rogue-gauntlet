@@ -1,114 +1,129 @@
-# Characters, helmets, and body armor
+# Monsters, heroes, helmets and body armor
 
-Use this workflow for new enemies, helmets, body armor, and future heroes. The [Orc Warrior](characters/orc/orc_warrior/README.md) is the first approved production example. Food, potions, weapons, shields, and props continue through the [item workflow](README.md#standalone-item-workflow).
+How to take a monster from an idea to finished game art, and to the same quality every time. Helmets, body armor and heroes follow the same steps, with the differences under [Rig and fit](#rig-and-fit-for-the-assets-role). A recolored tier of a landed monster is a [variant](README.md#monster-recolors); weapons, food and props use the [item workflow](README.md#standalone-item-workflow).
 
-## Approve the design and turnaround
+Each monster lives in `characters/<family>/<name>/`:
 
-1. Gather actual KayKit game assets of similar proportions and complexity, the project's art direction, and the subject brief. For regular-sized humanoids, anchor proportions directly to an actual rendered KayKit hero (`assets/custom-heroes/knight.glb` or `mage.glb`, or `characters/heroes/knight/reference.png`) rather than previously generated concept art, and verify the draft side-by-side against a hero at matching standing height (~45% head height, ~1.3× head-to-torso width, ~55% chin/collar line) before generating a turnaround or reconstructing. Use their silhouette, facet size, construction and palette as references for an original design. Approve the concept before reconstructing it.
-2. Create aligned orthographic front, left, back, and right views of the same design. Match pose, scale, framing, and asymmetric details across views. Use empty hands for a character whose weapon comes from the game. Inspect the four views together, then split them into clean individual inputs in the order the reconstruction job expects.
-3. Save the selected concept, turnaround and exact prompts with the source. Use the [shared style prompt](prompts/stylized-fantasy.txt) as input and keep subject-specific decisions beside the asset.
+| File | Holds |
+| --- | --- |
+| `reference.png`, `reference.prompt.txt` | Approved concept and its exact prompt |
+| `turnaround.png`, `turnaround.prompt.txt`, `turnaround/` | Approved four-view sheet, its prompt and the split views |
+| `provenance.json` | How the images and the reconstruction were made; its `reconstruction` block sets the Tripo job |
+| `reconstruction.json` | Parts, budgets, palette, rig, cleanup ([every setting](blender/reconstruction/README.md)) |
+| `<name>_rigged.blend` | The editable source the export reads |
+| `character.json` | Export recipe: rig, clips, roles, scale, triangle budget, material kinds |
+| `README.md` | Only what is special about this model |
 
-## Reconstruct the shape and retopologize in Blender
+Copy the JSON files from the closest finished monster: [orc captain](characters/orc/orc_captain/reconstruction.json) (humanoid), [minotaur](characters/minotaur/minotaur/reconstruction.json) (large brute), [giant bat](characters/bat/giant_bat/reconstruction.json) (creature rig), [snake](characters/snake/snake/reconstruction.json) (rig of its own). Drafts, renders and reconstructions stay in temporary storage, never in the repository.
 
-- Start with untextured multi-view image-to-3D and request separate mesh parts. The Orc used a direct Tripo H3.1 job. Use the provider's tool or API for this step. Record the inputs, provider, model version, view order and settings in the source's `provenance.json`, as the [Orc's](characters/orc/orc_warrior/provenance.json) does; export refuses a Blender source without one. Keep the dense result in temporary storage as a shape reference. Register it to the correct scale, ground plane, front direction, and rig before fitting clean geometry.
-- Keep the editable mesh organized by anatomical region or physical part. Separate rigid and reusable pieces such as the helmet, shoulder plates, belt hardware, wraps, and boots. Build continuous skin and edge loops through the chest, shoulders, and elbows where a generated split would open or pinch in motion. Inspect how separate parts seat against their actual supports.
-- Allocate triangles by surface and motion. Refit organic parts with edge flow around joints and retain the forms that define the silhouette. Rebuild hard pieces with clean planes, deliberate bevels, and simple fastening geometry. Center rivets on their straps and seat hardware flush. Compare front, back, side and three-quarter silhouettes to the turnaround and the reconstruction.
-- Use a comparable KayKit asset as the triangle baseline. Measure the triangulated export. Spend additional triangles where silhouettes, visible bevels, or deformation need them. The Orc's first target was about 4–5k triangles. Its final body uses 6,002 and its axe adds 274.
+## 1. Concept
 
-## Scripted reconstruction
+Draw the monster in KayKit's style from the [shared style prompt](prompts/stylized-fantasy.txt) and the brief, with renders of real KayKit models as reference images. Text alone drifts toward realism.
 
-`studio.py reconstruct` scripts the steps above for a humanoid on the KayKit skeleton, a creature on one of the creature rigs, or a rig authored in the config; the [Nymph](characters/nymph/nymph/README.md), the [acid blob](characters/slime/acid_blob/README.md), the [giant bat](characters/bat/giant_bat/README.md), the [chest mimic](characters/mimic/chest_mimic/README.md), the [snake](characters/snake/snake/README.md), the [Forsaken Warden](characters/bosses/forsaken_warden/README.md) and the [minotaur](characters/minotaur/minotaur/README.md) were built this way, and the procedural [sewer tentacle](characters/grasper/sewer_tentacle/README.md) without a reconstruction. Each command works on one character folder that already holds the approved `reference.png`, a `turnaround.prompt.txt`, a `provenance.json` with its `reconstruction` settings and a `blender_source` recipe.
+- Regular-sized humanoids take the hero's proportions: head about 45% of the height and 1.3 times as wide as the torso. Compare the draft beside a render of `knight.glb` or `mage.glb` at the same height.
+- A brute keeps the toy proportions too. State them in the brief and leave its size to the export scale; "bigger and heavier" alone gives a small head and long legs.
+- Tiers of one family are drawn over the approved base monster and differ in gear, palette and one silhouette mark.
+- Exaggerate accessories: big buckles, tall crown points, massive pauldrons. Realistic sizes look dull at game distance.
+- Faces carry the character: clear eyes, short thick brows, one or two bold features. Leave out thin painted lines, which break up at this triangle count. Mitten fists are right for hands.
 
-```bash
-./.venv/bin/python asset-studio/studio.py reconstruct turnaround nymph/nymph --count 2   # paid Nano Banana 3 drafts
-./.venv/bin/python asset-studio/studio.py reconstruct views nymph/nymph --image <selected draft>
-./.venv/bin/python asset-studio/studio.py reconstruct tripo nymph/nymph                  # spends Tripo credits
-./.venv/bin/python asset-studio/studio.py reconstruct parts nymph/nymph
-./.venv/bin/python asset-studio/studio.py reconstruct build nymph/nymph
-./.venv/bin/python asset-studio/studio.py reconstruct palette nymph/nymph                # recolor the saved source only
-```
+**Get the concept approved before going on.**
 
-`turnaround` drafts with Nano Banana 3; `--provider openai` uses gpt-image-2 instead, and `--transparent` asks for the figures as a cut-out, which `views` splits by its alpha (Tripo gets the views on white either way). `views` splits the selected sheet into four views at one figure height, since image models rarely keep the figures at one scale. A view the image model drew from the wrong camera can be left out of the Tripo job with the provenance's `reconstruction.omit_views` (any view but the front), as the [snake's](characters/snake/snake/README.md) raised rear view was. `tripo` reads `TRIPO_API_KEY` from the repo `.env` and keeps the result in temporary storage. `parts` renders each reconstructed piece highlighted, so the character's [`reconstruction.json`](characters/nymph/nymph/reconstruction.json) can name them. `build` runs one fresh Blender and writes the recipe's source:
+## 2. Turnaround
 
-- `parts` joins pieces into named parts; `height`, `center_on` and `offset` register them in the rig frame.
-- `procedural` (`{part: design}`) replaces `parts` for a body the Studio builds from solids instead of reconstructing it: a design of [`items/creatures.py`](items/creatures.py), modeled in the Studio frame with its faces already naming their slots, arrives in the rig frame and is palette-mapped by those slots, then rigged like a reconstruction. It needs no turnaround, Tripo job, budgets or registration, and its `provenance.json` names the concept it follows (`concept.image` may point at a concept shared by a group). The [sewer tentacle](characters/grasper/sewer_tentacle/README.md) is built this way.
-- `drop_islands` (`{part: {"min": [x, y, z], "max": [x, y, z]}}`, in the rig frame's metres) leaves out a part's loose shells whose center lies inside the box, as the chain links hanging beside the minotaur's shackles.
-- `budgets` sets each part's triangle count, decimated symmetrically for the parts in `symmetric` and island by island for the parts in `by_island` (overlapping lobes that shatter when decimated together).
-- `joints`, `chains` and `rings` rebuild arms and legs as ring loops along their joint chains, so elbows and knees bend on clean loops.
-  For a simple KayKit fist or shoe, use `rings.radii` to give each station a `[half_width, half_depth]` in rig metres. Use `null` at stations that should follow the reconstruction. Set `width_axis` to a rig-space direction such as `[1, 0, 0]` for a shoe that runs from heel to toe. The width direction is projected across the chain at each station. Use a few broad sections with a smaller final ring for a rounded, capped toe or fist. Choose rings per part so exposed toes and sandal straps can keep their modeled shapes. [Medusa’s recipe](characters/medusa/medusa/reconstruction.json) uses this for her fists.
-  For continuous color bands, give `rings.strip_slots` one palette slot per pair of adjacent stations. Each cap uses the slot of the strip beside it. The [Soldier Ant](characters/ant/soldier_ant/reconstruction.json) fits its abdomen rings to the reconstruction and places the color breaks on ring edges.
-- `part_scales` adjusts a named part with `{"pivot": [x, y, z], "scale": [width, depth, height]}` in the registered Blender frame. It runs after color projection, so enlarging a face carries its painted eyes and brows with it. Choose a pivot that keeps the neck and separate hair or helmet seated. Compare at a shared scale with a KayKit hero before export.
-- `smooth_angle` sets the hard-edge angle: 35° keeps a character's facets, 60° suits a soft slime.
-- `palette`, `slots` and `regions` color each face from the turnaround view that sees it best, snapped to its part's slots. Face details such as eyes, brows and mouths only take their slot inside their region on the front of the face; a region's `half_width` may be `[inner, outer]`, a band either side of the middle for paired details such as tusks.
-  Samples from the face interior can outvote an isolated center sample. `min_island` removes stray patches after sampling. Declare `detail_slots` for small marks such as irises. They can use consistent color from another visible view and survive the size filter. Use `detail_borders` to require adjacent colors on the same part, such as `{"snake_pupil": "snake_eye"}`. `soft_slots` lets small facets within one soft swatch share shading with a coherent surrounding surface.
-  A palette entry is an RGB triple shaded by the standard ramp, or `{"light", "base", "shadow"}` for a ramp that shifts hue. An entry's `match` is the tone the sheet draws when the game should show another: the [orc shaman's](characters/orc/orc_shaman/README.md) skull sockets match the sheet's mid-grey and render dark. Gate pale slots (tusks, bone, wraps, paint) with `regions` on a character whose skin the sheet draws pale and grey, since their shaded tones would match it.
-  `undersides` (`{part: {"slot", "facing"}}`) gives faces turned down past `facing` a slot outright, since no turnaround view shows a belly from below.
-  `facet_slots` assigns a palette slot to selected facets on a named part. Use points inside those faces in the registered rig frame before `part_scales` is applied. This is useful for sculpted details such as Medusa’s brow ridges. `front_marks` projects ellipses onto visible front facets for details whose outlines are missing from the mesh, such as pupils. `front_fill` can first restore the base slot over a band's `z`, `half_width`, and `facing` region on that part. `emissive_slots` uses the atlas color as emission on selected slots, such as the ghoul's eyes.
-  Palette entries are albedo, the colors the game lights. The turnaround draws them already shaded, so sampling its pixels gives swatches too dark for the game; brighten them to KayKit's levels (its steel sits near `[120, 130, 135]`) and let `shades` (value multipliers, such as `[0.5, 0.62, 0.75, 0.88, 1.0]`) match the sheet against each slot's lit and shadowed tones. `min_island` absorbs same-slot islands of fewer faces, the speckle shading and registration leave on broad plates.
-- `rig` with `kind` "humanoid" moves the KayKit skeleton's joints to the landmarks while keeping its bone directions and rolls, so the template clips play unchanged. A recipe `rig` of `large` fits KayKit's large rig instead, the brute skeleton with a long torso, long arms and short legs, as the [Forsaken Warden](characters/bosses/forsaken_warden/README.md) does. The A-posed mesh is weighted on the posed skeleton, using the rules described in [`rig.weights`](blender/reconstruction/rig.py), and unposed into the rest pose. `kind` "creature" uses a rig from [`rigs/creatures/`](rigs/creatures/README.md) with its bone directions kept: the reconstruction is registered at the rig's size, and the recipe's `scale` sizes it for the game. The [acid blob](characters/slime/acid_blob/README.md) uses the blob rig unchanged. When the mesh differs from the rig's rest pose, `rig.fit` moves joints to new head positions (a bone left out moves with its fitted ancestor), and each `rig.chains` entry (`bones` and one `points` entry per bone plus the tip) keeps the chain's rest directions at the mesh's lengths, then bends the chain onto the mesh to weight it and unposes it. The [giant bat](characters/bat/giant_bat/README.md) fits its spread wings this way onto a rig that rests with them raised.
-- `props` mounts procedural equipment (`prefab`, optional `args`) on the large rig's verified hand-slot `frame` from [`rigs/large/attachment_frames.json`](rigs/large/attachment_frames.json), skinned to that slot alone so the template clips swing it like KayKit's equipped weapons; `slots` maps each prefab material to a palette slot. Keep the turnaround empty-handed: a held weapon fuses with the fist and loses the slot's axes. The recipe lists each prop under `blender.attachments` to export it as its own mesh.
-- `rig` with `kind` "authored" builds a rig no template provides from `rig.bones` (head, tail and parent per bone, in the source's metres), keys every clip from `rig.actions`, and its recipe sets `"rig": "authored"` with the bones as `required_bones`. The [chest mimic](characters/mimic/chest_mimic/README.md) is rigged this way. A `{"split": [lower, upper], "z": height}` weight rule puts a piece fused across a hinge on one bone below the height and the other above it.
-- `rig.actions` keys clips the rig lacks, as poses per frame at 24 fps (bone-local `location`, `scale` and `rotation` in degrees; anything left out is at rest). They are baked to one linear key per frame, since the Studio exports linear samplers only. The acid blob's glide, melt and its held `Melted` pose are authored this way. `waves` adds sine rotations travelling down a bone chain on top of the keys (`bones`, `rotation`, `cycles`, `lag` in degrees per bone, optional `taper` and `envelope`); whole cycles loop seamlessly. The snake's slither, idle sway and death throes are waves on its spine. An action with `base` builds on one of the rig's clips instead of the rest pose: the clip is copied (`repeat` times end to end, for a longer cycle) and its keys become offsets, `rotation` turning each bone after the clip's own rotation and `location` adding to it, so the minotaur's head-down charge is the template run with the spine, chest and head pitched forward. List the base clip in `rig.clips`; the recipe's `clips` decide whether it ships too. A death clip that ends in a pose needs a one-key hold clip like `Melted` for the monster's dead state, or the dead state replays the death; `rig.holds` (`{"Dead": "Death"}`) keys one from a clip's last frame.
-
-`palette` recolors a saved source from the current `palette` without the reconstruction, which `build` needs and temporary storage loses: the atlas layout depends only on the slots, so faces, UVs, weights and clips stay as built. It refuses a palette whose slots changed. The [giant bat](characters/bat/giant_bat/README.md) was brightened this way.
-
-Review the build with `lineup`, then adjust the landmarks, budgets or palette and build again. Hand edits to the saved source are lost on the next build, so keep changes in `reconstruction.json` while the scripted build still serves.
-
-## Inspect and repair a saved monster
-
-Run these from the repository root. The first two commands only write temporary results. Both work from the saved Blender source without Tripo or new concept images.
+Write `turnaround.prompt.txt` for a 2 × 2 sheet of the same design: front, its left side, back, its right side, on white, level camera, one scale, arms 25–30° out from the body, **empty hands** (a held weapon fuses with the fist). Say which edge of the picture each side view faces; image models often draw both the same way. The [cultist's prompt](characters/cultist/cultist/turnaround.prompt.txt) is a good template.
 
 ```bash
-./.venv/bin/python asset-studio/studio.py reconstruct audit minotaur/minotaur
-./.venv/bin/python asset-studio/studio.py reconstruct cleanup minotaur/minotaur
+./.venv/bin/python asset-studio/studio.py reconstruct turnaround <family>/<name> --count 2     # paid image drafts
+./.venv/bin/python asset-studio/studio.py reconstruct views <family>/<name> --image <draft>
 ```
 
-Open the printed audit JSON. It lists open edges by part and small connected palette patches with a sample face center in Blender rest coordinates. A patch is a review candidate when it covers at most 0.5% of the part and shares at least 80% of its neighboring perimeter with one region over four times its area. Inspect eyes, trim, teeth and buckles before changing any labels. Custom UV layouts that don't match the recipe are flagged and skipped by the survey.
+Check that the four views agree, the side views face opposite ways, nothing touches its neighbor, and gear stays on its side. Leave out a view drawn from the wrong camera with `omit_views` in the provenance. Straighten a body the rig will bend, such as a snake's.
 
-Use the [Minotaur recipe](characters/minotaur/minotaur/reconstruction.json) as an example. The same finishing pass runs after skinning on fresh builds. All coordinates are in mesh rest space before export scaling.
+## 3. Reconstruction
 
-- **Color.** Projection uses another visible view to resolve split votes and spreads observed colors through hidden faces without growing detail slots. For a persistent wrong patch, set a part's `cleanup.max_area` to a fraction of its surface. Only patches meeting the perimeter and neighbor size checks above can merge. Detail, emissive, projected mark and per-part `protect` slots are excluded. Explicit `bands` override the slot within a height interval, including its lower bound and excluding its upper bound. They work for hooves and other horizontal divisions. A slot change preserves the face's position on the palette ramp.
-- **Geometry.** Set a part's `cleanup.angle` in degrees for nearly planar surfaces. The pass removes interior vertices only when the surrounding triangles agree on swatch, material and skin weights, the ramp stays close to linear and the edges are smooth and continuous. Irregular boundaries and changing joint weights limit savings. Rebuild broken shells or use limb rings where the topology needs more control. Compare exported vertex counts too, since hard normals and UV seams split vertices.
-- **Facial features.** If existing triangles cannot follow the outline, author the shape and its palette slots together. The [Minotaur](characters/minotaur/minotaur/README.md) uses `"face": "minotaur"` to replace the broken snout with a fitted muzzle, recessed nostrils, a mouth crease, eyes and a ring. This fit is specific to its head. Check the front, profile and three-quarter views before and after posing, and include the new parts in `contacts`.
-- **Motion.** Prefer continuous skin across bends. For hollow, overlapping shells, `supports` adds skinned interior volumes. Specify the host mesh, center, radii, palette slot and up to four normalized bone weights. List part pairs in `contacts` to check surface intersection at each integer frame of the exported clips. A contained piece may give a miss. A passing pair can still leave a local hole or poke through armor. Inspect the worst poses on all sides.
+```bash
+./.venv/bin/python asset-studio/studio.py reconstruct tripo <family>/<name>     # spends about 40 Tripo credits
+./.venv/bin/python asset-studio/studio.py reconstruct parts <family>/<name>
+```
 
-### Fitting small features
+**Ask before each paid run.** Request untextured, separate parts. `parts` renders every piece with its number; name them all in `parts`. The result lies in temporary storage, so finish step 4 before it is cleaned away.
 
-Use triangle targets as planning guides. The exporter checks the authored `triangle_budget`, so revise that number in `character.json` when reviewed detail justifies it. Check close-ups from both sides and compare the silhouette at game scale.
+## 4. Build
 
-- For a continuous color boundary crossing triangles, the Kobold's `cleanup.UpperHead.cut` splits faces along mirrored planes. Above `lower`, the boundary follows `z + slope * abs(x) = height`. Choose a cut that clears ears and brows. For existing facets, `cleanup` regions change only the listed source slots within inclusive bounds on absolute X, Y and Z.
-- For a face detail with a crisp edge, such as an eye, brow or mouth, use `cleanup.<part>.outlines`: each cuts a convex shape into the mesh and gives the faces inside its `slot`, so no color bleeds into a neighboring triangle. Give `points` or `center` and `radii` in the front view (or turned by `yaw`), limit it with `over` to the slots it may recolor, and set `tone` (0 light to 1 dark) for one flat shade. Later outlines lie over earlier ones, as a pupil on its iris. First return the badly projected marks to the skin with a `regions` entry over the whole part. A region with `"cut": true` also splits triangles along its box, `straighten` gives single triangles that jut into another color to that color, and `close` caps a part's open ends with a slot, such as a wrist cut open under a cuff. Check the result in a close-up from the front and both sides.
-- For fitted eyes, `remove_mark` deletes a separately projected mark by slot. Reserve that slot for the overlay alone. A fitted volume in `supports` follows its specified bones. Its optional `pupil` uses the faces within a cap around a rest-space direction. Medusa's crown eyes follow each snake independently. The Shaman's `socket` setting recesses the front of an insert and slopes it towards the side of the skull.
-- For a curved or tapered support, replace `center` and `radii` with `rings`. Each row is `[x, y, z, radius_a, radius_b]` in bind space. Use positive radii and advance strictly in one direction along the axis. The Demon’s shoulder spikes use the default Z axis with X/Y radii. The Imp’s brows use `"axis": "x"` with Y/Z radii. Seat the first ring of a spike inside the host and match the weights of nearby vertices.
-- When a reconstructed ridge pokes through a replacement, `cleanup.<part>.compress` takes `[height, slope, fraction]`. It keeps the given fraction of the distance above the mirrored planes `z + slope * abs(x) = height`, measured along their normals. Check the entire part for unintended changes. Compression is baked once per mesh. Start from the unmodified source to change the plane or fraction.
-- A hollow feature needs a real opening in the host. The Imp’s `face` recipe retains the upper skull, joins it to a replacement jaw, and turns the lip edges inward to form a recessed mouth. The fangs intersect the roof and follow the head bone. To reshape the baked jaw, start from the original head.
-- Add contacts between inserts and their hosts. Inspect the visible depth as well as the contact result. A sphere can touch its host and still stand too far forward.
+Fill in `reconstruction.json` and `character.json`, [material kinds](#6-material-kinds) included, then build and review until the shape, rig and broad colors are right:
 
-Inspect `candidate.blend` and `cleanup.json` in the temporary folder. Run `reconstruct cleanup minotaur/minotaur --apply` to install the candidate from a fresh pass. Missed contacts block installation. Review the lineup and export separately. Keep the original source under version control because removing a rule cannot undo edits already baked into a saved mesh.
+```bash
+./.venv/bin/python asset-studio/studio.py reconstruct build <family>/<name>
+./.venv/bin/python asset-studio/studio.py lineup <family>/<name>
+```
 
-## Shade with the project's palette approach
+- **Triangles.** Small creatures end at 3,000–5,000, regular monsters at 6,000–8,500, large ones at 10,000–15,000. Give the head the largest share, then hands and the parts that make the silhouette.
+- **Palette.** Entries are the colors before lighting. The sheet is already shaded, so sampled pixels come out too dark: brighten them to KayKit's level (its steel is about `[120, 130, 135]`) and let `shades` match the sheet's darker tones. Use `match` where the game should show another color than the sheet.
+- **Slots.** One slot per material and color. Metal trim gets its own slot even in the color of the leather beside it, since a slot has one material kind.
+- **Regions.** Limit eyes, brows, mouth, tusks and other small or pale details to the area where the sheet draws them; shaded skin matches them otherwise. Measure on a gridded crop of the front view.
+- **Contrast.** Keep the light-to-dark ramp on every surface. A limited palette is fine; flat patches are not.
 
-Use palette UVs to map each face's corners along a swatch in the shared gradient atlas. The [Studio ramp](core/color_math.py) uses height and surface slope to give broad faces a visible light-to-dark transition even under even lighting. Smooth the normals on continuous curves and keep sharp breaks at plate rims, seams, and ridges. Reserve constant swatch values for details such as deep openings. The [Gilded Full Plate](costumes/gilded_full_plate/README.md) shows this approach on Blender-authored wearables.
+`build` overwrites the saved source. Use it while the Tripo result exists and nobody has edited the `.blend` by hand. After that, change the saved source with `cleanup` and `palette`.
 
-Keep metallic at zero like the KayKit comparators. Export makes non-metal surfaces matte (roughness 0.85) the way the game imports KayKit. Deliberate gloss below 0.25 and authored metallic finishes retain their roughness. Judge the value range on steel, cloth, and trim under the stock game lighting.
+## 5. Face and color cleanup
 
-## Material kinds
+Each triangle gets one color from the sheet, so an eye bleeds into the triangle beside it. **Every face needs this pass.** Never recolor whole triangles to approximate an outline or lay shapes over the surface: cut the outline into the mesh.
 
-`kinds` in `character.json` names what each palette slot is made of, such as `"kinds": {"coat": "fur", "eyes": "eye"}`; [`core/material_kinds.py`](core/material_kinds.py) lists the names. Every creature export bakes them into the model (`core/actor_kinds.py`), and the game finishes each face by them: horn shines, cloth stays dull, iron looks beaten. An export fails, naming the slot, when a face's slot has no kind. Slots come from `reconstruction.json`'s palette or `surface.json`; art with neither names its palette columns under `palette_slots`, one column or an inclusive `[first, last]`. How a kind looks belongs to the game ([level design](../docs/level-design.md)), never to a recipe. Two materials need two slots, so give metal trim its own even when its color matches.
+```bash
+./.venv/bin/python asset-studio/studio.py reconstruct audit <family>/<name>       # open edges, stray patches, missed contacts
+./.venv/bin/python asset-studio/studio.py reconstruct cleanup <family>/<name>     # writes a candidate, changes nothing
+./.venv/bin/python asset-studio/studio.py reconstruct cleanup <family>/<name> --apply
+```
+
+1. Return the badly projected marks to the base color with a `regions` entry over the whole part.
+2. Cut each eye, brow and mouth back in with `outlines`. Later outlines lie on earlier ones: eye white, iris, pupil. Read the coordinates off the saved source in Blender's front view, in the rest pose: X across, Z up.
+3. Remove what is left: `max_area` for specks, `straighten` for jagged borders, a region with `cut` for straight color edges, `close` for wrists left open under a cuff.
+4. Where a flat mark is not enough (tusks, fangs, bulging eyes, spikes), seat a real volume in the surface with `supports` and list it with its host in `contacts`.
+
+```json
+"Head": {
+  "regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["eye", "tusk"], "slot": "skin"}],
+  "outlines": [{"slot": "eye", "center": [0.128, 1.768], "radii": [0.027, 0.033], "tone": 0.5}]
+}
+```
+
+Applied edits stay in the `.blend`, and removing a rule does not undo them: commit the source before `--apply` and restore it to try again. `reconstruct palette` recolors the saved source without touching anything else.
+
+## 6. Material kinds
+
+`kinds` in `character.json` names what each palette slot is made of, such as `{"skin": "skin", "eye": "eye", "iron": "iron_cast"}`; [`core/material_kinds.py`](core/material_kinds.py) lists the names. The export bakes them into the model and fails on a slot without one. The game then finishes each face by its kind: horn shines, cloth stays dull, iron looks beaten. How a kind looks is set [in the game](../docs/level-design.md), never in a recipe.
+
+- Two materials need two slots.
+- Glowing slots listed in `emissive_slots` keep their glow; name the kind of the thing that glows (`eye`, `crystal`).
+- Art without a `reconstruction.json` or `surface.json` palette names its palette columns under `palette_slots`.
+- KayKit's own monsters and weapons get theirs from [`kaykit.json`](characters/kaykit.json) through `studio.py kaykit`. Run it again after replacing one of those models. White metal that glows, such as the skeletons' eyes, takes `none`.
+
+## 7. Export and review
+
+```bash
+./.venv/bin/python asset-studio/studio.py export <family>/<name>
+.agents/skills/godot-mcp/scripts/godot.sh --path "$PWD" --script asset-studio/godot/render_closeups.gd -- <outdir> res://assets/custom-monsters/<family>/<name>.glb
+```
+
+Look at the close-up sheet at full size, then at the monster [in the combat harness](../docs/combat-harness.md) at the default distance and lighting. It is done when:
+
+- [ ] Eyes, brows and mouth have clean outlines from the front and both sides, with no color on a neighboring triangle.
+- [ ] No stray patches on the body, back or underside, and no pale or dark triangle inside a plain surface.
+- [ ] Hands read as closed mittens, with no open wrist.
+- [ ] Each material looks like itself, and the colors are neither washed out nor nearly black beside a KayKit monster.
+- [ ] Shoulders, elbows, hips and neck stay closed in every clip the game plays, seen from all sides and between the key poses.
+- [ ] Held weapons sit in the fist at their real size: never scale them with the monster.
+- [ ] The silhouette is recognizable at game distance.
+
+Judge color at the game's brightness; a brighter preview hides faults and invents others. Fix what fails in step 5 and export again. Then build the actor by the [monster authoring guide](../docs/monster-authoring-design.md).
 
 ## Rig and fit for the asset's role
 
-- **Enemies.** Use the existing technical rig for the character type. For a humanoid, preserve the compatible bone names and hierarchy, grip sockets, and required clips. Fit the bind pose and weights to the model. Weight skin and soft garments through the joints. Bind hard armor to rigid bones or pivots, then bake hinge corrections into the clips. Bake the enemy's fixed armor and weapon into the model and verify the actual held asset on its socket.
-- **Helmets.** Fit the sculpt and clean shell on the game head hosts in [`rigs/hosts/`](rigs/hosts/). Check the rim, ears, face, neck, and hair clearance on each supported head. Export in the existing head attachment frame and verify any hair or other covered parts on the equipped character.
-- **Body armor.** Author the full worn body as a replacement mesh with its own arms and legs. Use the same hero rig and compatible bind pose for skinned armor. Start with the shared hero proportions and only make a second masculine or feminine body fit where it is needed. Keep both within the same stylized proportions. Export a separate static torso-only model for inventory and floor display. In Godot, verify equip and unequip, and check that the replacement hides precisely the base body parts it covers while retaining the head. Existing costume recipes use a different torso fit. The first new replacement suit needs its own in-game coverage check.
-- **Future heroes.** Use the same modeling, palette and retopology process. Keep the base body, head and equipment coverage regions compatible with armor swaps. Preserve the shared hero skeleton and slots. The game equips hero helmets, armor, and weapons at runtime.
+- **Humanoid monsters** use the KayKit skeleton (`"rig": "skeleton"`), brutes KayKit's large one (`"large"`). The build moves the joints and keeps bone directions, so the template clips play unchanged. Ship only the clips the scene and its defense profile play; clips are most of the file. Fixed armor is baked in. Weapons are the game's items on the hand slots, so another weapon is a scene change.
+- **Creatures** use a rig from [`rigs/creatures/`](rigs/creatures/README.md), or one written in `reconstruction.json` with its clips (`"rig": "authored"`). A death that ends in a pose needs a hold clip (`rig.holds`), or the dead state replays it.
+- **Joints that open.** Prefer one continuous skin across a bend. Otherwise overlap the shells and fill the gap with a `supports` volume weighted to both bones, checked through `contacts`.
+- **Helmets** are fitted on the game heads in [`rigs/hosts/`](rigs/hosts/) and exported in the head attachment frame. Check rim, ears, face, neck and hair on each supported head.
+- **Body armor** is a full replacement body with arms and legs on the hero rig, plus a static torso-only model for the inventory. Check in the game that it hides exactly the body parts it covers.
+- **Heroes** keep the shared skeleton, slots and coverage regions, so armor and weapons still fit.
 
-For an existing model replacement, preserve the required clip names, loop modes, attachment and node contracts, dimensions, GLB path and Godot UID. A stable bone name alone does not preserve the motion on a changed bind pose. Retarget and check the resulting motion. Keep only the clips the game plays: the monster scene's states and attacks plus its defense profile's clips. Baked clips are most of a character's file size, so bake another template clip onto the rig when a behavior needs it.
-
-## Export and verify in Godot
-
-1. Keep one current editable Blender source with named meshes, packed palette images, and any needed actions. Put raw reconstructions, interim meshes, draft exports, and review captures under the OS temporary work root. Export a staged self-contained GLB with the correct scale, axis conversion, skins, materials, and clips. Check that weights, normals, UVs and the intended texture survive import.
-2. Install the reviewed GLB at the intended game art path. Preserve import settings and the UID when replacing existing art. Compose or update the actor or equipment scene separately. The [monster authoring guide](../docs/monster-authoring-design.md) covers behavior, collisions and other gameplay data.
-3. Spawn the enemy in the [regular combat harness](../docs/combat-harness.md) at the default distance. Judge it at the actual game-camera angle, with the default lighting and the equipped weapon. Use close views to inspect fit. Review idle, walk, each gameplay attack and the transitions, and check shoulder plates, elbows, straps, head clearance and weapon grip. Sample intermediate frames around tight clearance. For wearable art, use the actual equipped hero and validate the separate display model in inventory or item preview. Confirm the game rig, render layers and materials before publishing a final catalog image.
-
-Register a rigged humanoid with a `blender_source` recipe, following the [Orc recipe](characters/orc/orc_warrior/character.json). The Studio opens the saved Blender file in a separate process, builds a skinned GLB, and verifies the actual Godot import on export. Re-exporting an unchanged source writes byte-identical files. The recipe records the scene objects to export, the `clips` to ship (export fails when the source lacks one and drops any other action), animation roles and loop modes, and its `scale` (a number or `[width, height, depth]`) sizes the model against the heroes at the rig root without touching clips or weights. The Blender source owns the mesh, weights, palette images and actions. See [maintenance](maintenance/character-and-wearable-recipes.md) for earlier recipe builders.
+When replacing a shipped model, keep its clip names, loop modes, node names, attachment frames, GLB path and Godot UID.

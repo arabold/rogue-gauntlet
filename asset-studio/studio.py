@@ -18,7 +18,7 @@ Commands:
     .venv/bin/python asset-studio/studio.py creature --help   (independent creature rigs and motion)
     .venv/bin/python asset-studio/studio.py item --help   (3D-only item recipes and authoring)
     .venv/bin/python asset-studio/studio.py tile --help   (modular floor and wall tile families)
-    .venv/bin/python asset-studio/studio.py kaykit         (material kinds for the KayKit monsters)
+    .venv/bin/python asset-studio/studio.py kaykit         (material kinds for the KayKit monsters and weapons)
     .venv/bin/python asset-studio/studio.py list
     .venv/bin/python asset-studio/studio.py schema [section]
     .venv/bin/python asset-studio/studio.py new heroes/elf --base heroes/hero_base
