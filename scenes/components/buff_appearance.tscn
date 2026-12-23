@@ -16,6 +16,9 @@
 [ext_resource type="Resource" path="res://scenes/effects/world/arcane_ward/arcane_ward.tres" id="arcane_ward_effect"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/regenerating.tres" id="regenerating_look"]
 [ext_resource type="Resource" path="res://scenes/effects/world/healing/healing.tres" id="healing_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/clarity.tres" id="clarity_look"]
+[ext_resource type="Resource" path="res://scenes/effects/world/clarity/clarity_burst.tres" id="clarity_burst_effect"]
+[ext_resource type="Resource" path="res://scenes/effects/world/clarity/clarity.tres" id="clarity_effect"]
 
 [sub_resource type="Resource" id="raging"]
 script = ExtResource("appearance")
@@ -47,6 +50,12 @@ Condition = ExtResource("regenerating_look")
 Activation = ExtResource("healing_effect")
 PulseSeconds = 1.65
 
+[sub_resource type="Resource" id="clarity"]
+script = ExtResource("appearance")
+Condition = ExtResource("clarity_look")
+Activation = ExtResource("clarity_burst_effect")
+Sustained = ExtResource("clarity_effect")
+
 [node name="BuffAppearance" type="Node"]
 script = ExtResource("script")
-Appearances = Array[ExtResource("appearance")]([SubResource("raging"), SubResource("bloodlust"), SubResource("bellowing"), SubResource("arcane_ward"), SubResource("regenerating")])
+Appearances = Array[ExtResource("appearance")]([SubResource("raging"), SubResource("bloodlust"), SubResource("bellowing"), SubResource("arcane_ward"), SubResource("regenerating"), SubResource("clarity")])

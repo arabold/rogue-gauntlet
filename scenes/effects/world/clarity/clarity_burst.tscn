@@ -1,8 +1,8 @@
-[gd_scene format=3 uid="uid://bx0qpnaqw44c"]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://sghugbuau0h1" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
 [ext_resource type="Shader" uid="uid://dl720n6c8grhw" path="res://scenes/effects/world/restoration_ribbon.gdshader" id="ribbon"]
-[ext_resource type="Shader" uid="uid://di7u17hpg4tbq" path="res://scenes/effects/world/blessed/blessed_light.gdshader" id="light"]
+[ext_resource type="Shader" uid="uid://di7u17hpg4tbq" path="res://scenes/effects/world/clarity/clarity_light.gdshader" id="light"]
 
 [sub_resource type="Gradient" id="ParticleGradient"]
 offsets = PackedFloat32Array(0, 0.12, 0.6, 1)
@@ -43,13 +43,13 @@ shader_parameter/current = 2
 shader_parameter/span = 0.46
 shader_parameter/lift = 1
 
-[node name="Blessed" node_paths=PackedStringArray("Layers") instance=ExtResource("base")]
+[node name="ClarityBurst" node_paths=PackedStringArray("Layers") instance=ExtResource("base")]
 Layers = [NodePath("Ribbon"), NodePath("LightShaft")]
 Tint = Color(1, 0.86, 0.54, 1)
 Highlight = Color(1, 0.94, 0.76, 1)
 Brightness = 1.25
 LightEnergy = 1.75
-EnterTime = 0.38
+Duration = 2.4
 ExitTime = 0.85
 
 [node name="Motes" parent="." index="0"]

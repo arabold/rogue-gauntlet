@@ -2,26 +2,19 @@
 
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Resource" uid="uid://0m88mrkc2my7" path="res://scenes/enemies/slime/acid_blob_contact.tres" id="contact"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/corroded.tres" id="corroded"]
-[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
-[ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="stat_change"]
+[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="health_over_time"]
+[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
 
-[sub_resource type="Resource" id="corrode_armor"]
-script = ExtResource("modifier")
-Stat = 10
-Op = 1
-Value = -0.3
-
-[sub_resource type="Resource" id="corrode"]
-script = ExtResource("stat_change")
-Modifiers = [SubResource("corrode_armor")]
-Seconds = 6.0
-Look = ExtResource("corroded")
+[sub_resource type="Resource" id="acid_burn"]
+script = ExtResource("health_over_time")
+Points = -1.0
+Seconds = 3.0
+Look = ExtResource("poisoned")
 
 [resource]
 script = ExtResource("attack")
 MeleeContact = ExtResource("contact")
-Effects = [SubResource("corrode")]
+Effects = [SubResource("acid_burn")]
 PoiseDamage = 6.0
 Commit = 0.5
 HitStopDuration = 0.03

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="item"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/clarity.tres" id="look"]
 
 [sub_resource type="Resource" id="modifier_1"]
 script = ExtResource("mod")
@@ -13,10 +14,8 @@ Value = 5.0
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_2")
 Modifiers = [SubResource("modifier_1")]
-Seconds = 30.0
-Name = "Scroll of Clarity"
-StartMessage = "Your mind feels sharp and clear."
-EndMessage = "Your mental clarity subsides."
+Seconds = 240.0
+Look = ExtResource("look")
 
 [resource]
 script = ExtResource("item")

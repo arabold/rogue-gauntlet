@@ -22,10 +22,10 @@ Distinctness comes from shape, motion and timing as well as color. Similar funct
 | Scroll: Teleportation | Implemented paired contracting departure and expanding arrival veils; screen blink remains optional | No continuing overlay |
 | Scroll: Summoning | Implemented arrival veil on each spawned enemy; reader also receives the shared ring | Actual spawned enemies remain gameplay objects |
 | Scroll: Haste | Pale yellow forward-sweeping chevrons/afterimage streaks | No automatic persistent aura |
-| Scroll: Protection | Brief blue faceted shield lattice closing around the actor | Armor bonus remains separate; this must not imply invulnerability |
+| Scroll: Protection | Implemented arcane ward closing around the actor | The faint ward stays while the armor bonus lasts |
 | Scroll: Rage | Jagged scarlet outward burst and sharp serrated edge accent | No automatic persistent aura |
 | Scroll: Weakness | Gray-green downward wisps and a sagging/collapsing rune | No automatic persistent aura |
-| Scroll: Clarity | Silver-blue crystal lines aligning with a short clear-focus screen sweep | No continuing overlay |
+| Scroll: Clarity | Implemented shafts of pale gold light with a ribbon and drifting dust | One fine gold thread and a few motes while it lasts |
 | Scroll: Vitality | Rose-gold branching life runes that bloom and settle | No automatic persistent aura |
 
 These are starting compositions to review in motion. Full-screen accents remain brief, mostly peripheral and below the HUD. Reserve the strongest screen treatment for effects whose meaning supports it. Existing near-death, darkness, blindness and poison presentation retains its authority; ordinary activation must not reset or hide it. A repeated use still gets a fresh brief confirmation while its status is already active.
