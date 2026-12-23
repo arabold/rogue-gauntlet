@@ -23,7 +23,8 @@ from core import actor_kinds
 from core.mesh import read_glb
 
 REPO = Path(__file__).resolve().parents[2]
-TABLE = json.loads((Path(__file__).parent / "material_kinds.json").read_text())
+TABLE_PATH = Path(__file__).parent / "material_kinds.json"
+TABLE = json.loads(TABLE_PATH.read_text())
 ATLAS_GRID = (8, 4)
 FOLDERS = ("assets/custom-items", "assets/custom-heroes/armor")
 # Weapons only a monster holds are item recipes too, among the monsters' own models.

@@ -725,10 +725,20 @@ class ItemWorkflowTest(unittest.TestCase):
             item.validate()
         self.assertFalse((self.repo / "assets").exists())
 
+    def test_a_changed_kind_table_needs_a_new_build(self):
+        item = self.item()
+        item.build()
+        built = json.loads((item.built.parent / "build.json").read_text())["inputs"]
+        self.assertEqual(built, item.inputs(item.recipe()))
+        table = self.repo / "material_kinds.json"
+        table.write_text(item_kinds.TABLE_PATH.read_text() + "\n")
+        with patch.object(item_kinds, "TABLE_PATH", table):
+            self.assertNotEqual(built, item.inputs(item.recipe()))
+
     def test_source_palette_conversion_preserves_geometry_and_tracks_inputs(self):
         studio = self.repo / "asset-studio"
         for relative in ["rigs/item_palette.png", "items/source_surface.py", "items/model.py", "items/align.py", "core/export.py",
-                         "core/mesh.py", "core/color_math.py"]:
+                         "core/mesh.py", "core/color_math.py", "items/item_kinds.py", "core/actor_kinds.py"]:
             target = studio / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(workflow.STUDIO / relative, target)

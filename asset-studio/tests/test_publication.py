@@ -59,8 +59,15 @@ class PublicationTest(unittest.TestCase):
             shader.write_text("updated shading")
             second = publication.fingerprint(studio, recipe)
             self.assertNotEqual(first, second)
+            (studio/"items").mkdir()
+            kinds = studio/"items/material_kinds.json"
+            kinds.write_text('{"slots": {"steel": "iron_cast"}}')
+            third = publication.fingerprint(studio, recipe)
+            kinds.write_text('{"slots": {"steel": "metal_polished"}}')
+            fourth = publication.fingerprint(studio, recipe)
+            self.assertNotEqual(third, fourth)
             source.write_bytes(b"updated source")
-            self.assertNotEqual(second, publication.fingerprint(studio, recipe))
+            self.assertNotEqual(fourth, publication.fingerprint(studio, recipe))
 
     def test_armor_inventory_excludes_legacy_and_draft_studies(self):
         import fittings

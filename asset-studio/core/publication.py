@@ -17,6 +17,8 @@ def shared_hashes(studio):
         paths.update(p for p in (studio / directory).rglob("*")
                      if p.is_file() and p.suffix in (".py", ".gd", ".glb", ".png", ".npz"))
     paths.update((studio / "costumes").glob("*/costume.json"))
+    # The material kinds baked into every item and costume.
+    paths.update((studio / "items").glob("material_kinds.json"))
     return {str(p.relative_to(studio.parent)): digest(p) for p in sorted(paths)}
 
 

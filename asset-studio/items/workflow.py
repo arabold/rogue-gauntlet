@@ -635,6 +635,9 @@ class Item:
         if data["backend"] in ("procedural", "prefab", "source") and self._shared_atlas(data) is not None:
             from core.export import SHARED_TEXTURES
             paths.extend(map(Path, SHARED_TEXTURES))
+        if not self.environment(data):
+            # What its faces are made of, and the code that bakes it (`finish_kinds`).
+            paths.extend([item_kinds.TABLE_PATH, STUDIO / "items/item_kinds.py", STUDIO / "core/actor_kinds.py"])
         resolved_repo = REPO.resolve()
         return {str(path.relative_to(REPO)) if path.resolve().is_relative_to(resolved_repo) else str(path): digest(path)
                 for path in paths}
