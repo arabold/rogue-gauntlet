@@ -3,23 +3,23 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// Draws a monster by the material kinds baked into its model, so horn shines, cloth stays dull and iron looks beaten:
+/// Draws an actor or item by the material kinds baked into its model, so horn shines, cloth stays dull and iron looks beaten:
 /// every mesh under <see cref="Target"/> that carries them renders its authored material through a
 /// <see cref="WallClippedMaterial"/> with the dungeon's own kind tables. That material also draws the hit flash, and
-/// skins, fades and wall clipping work on it as on any actor's. Monsters that share an authored material share the
-/// finished one. Models without kinds, such as held items, keep their materials. Kinds follow the world's
+/// skins, fades and wall clipping work on it as on any actor's. Models that share an authored material share the
+/// finished one. Models without kinds, such as the bare heroes, keep their materials. Kinds follow the world's
 /// <see cref="EnvironmentalEffect.SurfaceDetail"/> switch.
 /// </summary>
 [GlobalClass]
 public partial class ActorSurfaceFinish : Node
 {
-	/// <summary>One finish per authored material and swapped kind, for every monster in the tree; null for a source the
-	/// shader cannot reproduce. Emptied when the last finished monster leaves.</summary>
+	/// <summary>One finish per authored material and swapped kind, for every model in the tree; null for a source the
+	/// shader cannot reproduce. Emptied when the last finish leaves.</summary>
 	private static readonly Dictionary<(BaseMaterial3D, MaterialKindProfile, MaterialKind, MaterialKind), WallClippedMaterial> Shared = [];
 	private static int _claims;
 
-	/// <summary>The monster's visual root.</summary>
-	[Export] public Node3D Target { get; set; }
+	/// <summary>The root of the models to finish: an actor's visuals, a lying item's pivot or an icon's viewport.</summary>
+	[Export] public Node Target { get; set; }
 	/// <summary>The look of every kind. Unassigned keeps the authored materials.</summary>
 	[Export] public MaterialKindProfile Kinds { get; set; }
 

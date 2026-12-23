@@ -18,7 +18,7 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from items import align, model, workflow
+from items import align, item_kinds, model, workflow
 from items.builders import steak
 from items import solid
 from items.designs import FAMILIES, COLORS
@@ -50,6 +50,11 @@ class ItemWorkflowTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.repo.parent / (self.repo.name + "-studio-work"), True)
         self.stack.enter_context(patch.object(workflow.publication, "fingerprint", return_value="test-inputs"))
         self.stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        # The made-up items' slots and texture cells: an item build fails on one without a material kind.
+        columns, rows = item_kinds.ATLAS_GRID
+        cells = {f"{column},{row}": "wood" for column in range(columns) for row in range(rows)}
+        self.stack.enter_context(patch.dict(item_kinds.TABLE["families"], {"potions": {"teal": "ceramic", "surface": "ceramic"}}))
+        self.stack.enter_context(patch.dict(item_kinds.TABLE["atlas"], {"shared_lamp": cells}))
         self.source = self.repo / "original.glb"
         # Tetrahedron: asymmetric bounds make orientation and pivot errors visible.
         verts = [(0, 0, 0), (1, 0, 0), (0, 2, 0), (0, 0, 1)]
@@ -1028,9 +1033,9 @@ class ItemWorkflowTest(unittest.TestCase):
         self.assertEqual(pg["images"][0]["uri"], "../../kaykit-dungeon-remastered/dungeon_texture.png")
         # Sampled like KayKit's own props: mipmapped, repeating.
         self.assertEqual(pg["samplers"], [{"magFilter": 9729, "minFilter": 9987}])
-        # The prop the game places carries what its faces are made of; the item does not.
+        # The prop the game places carries what its faces are made of; the item also where its grain sits.
         self.assertTrue(all("TEXCOORD_1" in p["attributes"] for m in pg["meshes"] for p in m["primitives"]))
-        self.assertFalse(any("TEXCOORD_1" in p["attributes"] for m in g["meshes"] for p in m["primitives"]))
+        self.assertTrue(all({"TEXCOORD_1", "TEXCOORD_2"} <= set(p["attributes"]) for m in g["meshes"] for p in m["primitives"]))
         standalone = self.repo / "standalone_prop.glb"
         world_surface.export(str(standalone), "standalone_prop", kit.bevel_box((0.5, 0.5, 0.5), 0.02, "wood"))
         sg, _ = model.read(standalone)

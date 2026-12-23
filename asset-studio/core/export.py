@@ -493,7 +493,7 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
     A slot may carry its material kind in its name (`slot@kind`, `core.material_kinds`); the name is resolved without
     it. `kinds` (`{slot: kind}`, for slots that carry none) makes this an environment export: every face's kind is
     written as `TEXCOORD_1` (`u` the kind, `v` 1 where it stands in water), and a slot of no kind fails, naming the
-    asset and slot. Without it no kind is written.
+    asset and slot. Without it no kind is written. Returns the slot names, one per palette column in order.
     """
     w = _Writer()
     nodes = [("Item", name, piece)] + [(node, node, part) for node, part in (parts or {}).items()]
@@ -568,6 +568,7 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
     base = {"pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": MATTE_ROUGHNESS}}
     w.g["materials"] = [surface_material(base, f"{name}_{i}", spec) for i, spec in enumerate(specs)]
     w.save(path)
+    return used
 
 
 def export(path, name, pieces, colors, template="skeleton", scale=1.0, hat=None, cape=None, weapons=None,

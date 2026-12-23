@@ -10,5 +10,43 @@
       "6,0": "leather", "1,2": "leather", "3,2": "leather", "6,2": "leather",
       "3,0": "iron_band", "4,0": "iron_cast"
     }
+  },
+  {
+    "folder": "assets/kaykit-skeletons",
+    "models": ["Skeleton_Axe.gltf", "Skeleton_Blade.gltf", "Skeleton_Crossbow.gltf"],
+    "grid": [8, 4],
+    "cells": {
+      "3,0": "iron_band", "3,1": "iron_band", "6,1": "iron_cast",
+      "6,0": "leather", "6,2": "leather", "7,0": "wood"
+    }
+  },
+  {
+    "folder": "assets/kaykit-skeletons",
+    "models": ["Skeleton_Shield_Small_B.gltf"],
+    "grid": [8, 4],
+    "cells": {"3,1": "iron_band", "4,2": "wood", "5,0": "wood", "7,1": "cloth"}
+  },
+  {
+    "folder": "assets/kaykit-dungeon-legacy",
+    "models": [
+      "axeDouble_common.gltf.glb", "axeDouble_uncommon.gltf.glb", "axeDouble_rare.gltf.glb",
+      "axe_common.gltf.glb", "axe_uncommon.gltf.glb", "axe_rare.gltf.glb",
+      "crossbow_common.gltf.glb", "crossbow_uncommon.gltf.glb", "crossbow_rare.gltf.glb",
+      "dagger_common.gltf.glb", "dagger_uncommon.gltf.glb", "dagger_rare.gltf.glb",
+      "hammer_common.gltf.glb", "hammer_uncommon.gltf.glb", "hammer_rare.gltf.glb",
+      "shield_common.gltf.glb", "shield_uncommon.gltf.glb", "shield_rare.gltf.glb",
+      "staff_common.gltf.glb", "staff_uncommon.gltf.glb", "staff_rare.gltf.glb",
+      "sword_common.gltf.glb", "sword_uncommon.gltf.glb", "sword_rare.gltf.glb"
+    ],
+    "materials": {
+      "Metal": "metal_polished", "White": "bone", "Stone": "iron_band", "StoneDark": "iron_band",
+      "Gold": "gold", "WoodDark": "wood", "BrownDark": "wood",
+      "Red": "crystal", "Purple": "crystal", "Green": "crystal"
+    }
+  },
+  {
+    "folder": "assets/kaykit-dungeon-legacy",
+    "models": ["arrow.gltf.glb"],
+    "materials": {"Metal": "metal_polished", "BrownDark": "wood", "GreenDark": "fur"}
   }
 ]

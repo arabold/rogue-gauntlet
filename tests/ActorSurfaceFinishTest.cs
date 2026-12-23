@@ -5,17 +5,17 @@ using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
-/// <summary>Monsters drawn by the material kinds baked into their models: finished in every world, shared between
-/// monsters of one look, and still their authored material underneath for the effects that restyle surfaces.</summary>
+/// <summary>Monsters and items drawn by the material kinds baked into their models: finished in every world, shared between
+/// models of one look, and still their authored material underneath for the effects that restyle surfaces.</summary>
 [TestSuite, RequireGodotRuntime]
 public class ActorSurfaceFinishTest
 {
 	private static EnemyBase Spawn(string path) =>
 		TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>(path).Instantiate<EnemyBase>());
 
-	/// <summary>The finishes a monster is drawn in; its x-ray silhouettes share the meshes, not the look.</summary>
-	private static WallClippedMaterial[] Finished(EnemyBase monster) =>
-		[.. monster.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+	/// <summary>The finishes a model is drawn in; a monster's x-ray silhouettes share the meshes, not the look.</summary>
+	private static WallClippedMaterial[] Finished(Node model) =>
+		[.. model.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
 			.Where(mesh => mesh.Mesh != null && MaterialKindProfile.CarriesActorKinds(mesh.Mesh, 0))
 			.Select(mesh => mesh.GetActiveMaterial(0)).OfType<WallClippedMaterial>()];
 
@@ -47,5 +47,27 @@ public class ActorSurfaceFinishTest
 		var plant = Look("res://scenes/enemies/slime/acid_blob.tscn", MaterialKind.Plant);
 		AssertThat(Look("res://scenes/enemies/slime/lichen.tscn", MaterialKind.Slime)).IsEqual(plant);
 		AssertThat(Look("res://scenes/enemies/slime/acid_blob.tscn", MaterialKind.Slime)).IsNotEqual(plant);
+	}
+
+	/// <summary>Gear is put on long after the hero's finish started watching.</summary>
+	[TestCase]
+	public void GearPutOnAShownHeroIsFinished()
+	{
+		var hero = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/player/showcase/hero_showcase.tscn").Instantiate<HeroShowcase>());
+		var inventory = new Inventory();
+		hero.Show(TestFactories.Load<CharacterClass>("res://scenes/player/classes/class_knight.tres"), inventory);
+		AssertInt(Finished(hero).Length).IsEqual(0);
+		inventory.AddItem(ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/sword_royal.tres")));
+		inventory.EquipAll();
+		AssertInt(Finished(hero).Length).IsGreater(0);
+	}
+
+	[TestCase]
+	public void APickupIsFinished()
+	{
+		var pickup = TestFactories.Load<PackedScene>("res://scenes/items/lootable_item.tscn").Instantiate<LootableItem>();
+		pickup.Item = TestFactories.Load<Item>("res://scenes/items/weapons/sword_royal.tres");
+		AssertInt(Finished(TestFactories.AddToSceneTree(pickup)).Length).IsGreater(0);
 	}
 }

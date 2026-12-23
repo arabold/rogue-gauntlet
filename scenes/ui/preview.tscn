@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://6brhycbekdik" path="res://scenes/ui/Preview.cs" id="1_lnfqo"]
 [ext_resource type="PackedScene" uid="uid://461dxq2ax16o" path="res://scenes/effects/world/item_aura_presenter.tscn" id="2_aura"]
+[ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 
 [sub_resource type="Environment" id="Environment_lpme6"]
 ambient_light_source = 2
@@ -41,3 +43,8 @@ light_energy = 0.25
 transform = Transform3D(-0.866025, -0.17101, 0.469846, 0, 0.939693, 0.34202, -0.5, 0.296198, -0.813798, 0, 0, 0)
 light_color = Color(1, 0.92, 0.8, 1)
 light_energy = 0.6
+
+[node name="ActorSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface_finish")
+Target = NodePath("..")
+Kinds = ExtResource("material_kinds")

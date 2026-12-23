@@ -1,5 +1,5 @@
 /// <summary>
-/// What a face of an environment mesh or a monster is made of. The Asset Studio and the KayKit import bake it into the mesh's UV2,
+/// What a face of an environment mesh, a monster or an item is made of. The Asset Studio and the KayKit import bake it into the mesh's UV2,
 /// as <c>u = kind / 255</c>, with <c>v</c> at 1 where the face stands in water and stays damp in a dry realm, and
 /// the game gives each kind its look once (<see cref="MaterialKindProfile"/>). The values are baked into assets: never renumber one, only add new ones.
 /// </summary>

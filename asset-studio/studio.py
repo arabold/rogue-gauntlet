@@ -411,7 +411,7 @@ def main():
         from core.palette_variants import main as variant_main
         variant_main(sys.argv[2:])
         return
-    # KayKit's own monsters only take the Studio's material kinds.
+    # KayKit's own monsters and weapons only take the Studio's material kinds.
     if len(sys.argv) > 1 and sys.argv[1] == "kaykit":
         from core.kaykit_actors import main as kaykit_main
         kaykit_main()

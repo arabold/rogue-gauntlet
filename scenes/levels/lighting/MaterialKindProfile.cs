@@ -3,7 +3,7 @@ using System;
 
 /// <summary>
 /// The look of every <see cref="MaterialKind"/>, defined once for the whole game, and the surfaces that draw an
-/// environment mesh or a monster by the kinds baked into it. A kind no entry names is neutral: no relief, matte, dry.
+/// environment mesh, a monster or an item by the kinds baked into it. A kind no entry names is neutral: no relief, matte, dry.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -19,13 +19,13 @@ public partial class MaterialKindProfile : Resource
 	/// Each finished material is a copy that takes its source's color and this profile's tables.
 	/// </summary>
 	[Export] public ShaderMaterial Surface { get; set; }
-	/// <summary>The surfaces monsters are drawn with by the same kinds (<see cref="ActorSurfaceFinish"/>): the usual one,
+	/// <summary>The surfaces monsters and items are drawn with by the same kinds (<see cref="ActorSurfaceFinish"/>): the usual one,
 	/// one that stops at walls, and one that blends for fades.</summary>
 	[ExportGroup("Actors")]
 	[Export] public Shader ActorSurface { get; set; }
 	[Export] public Shader ActorSurfaceClipped { get; set; }
 	[Export] public Shader ActorSurfaceAlpha { get; set; }
-	/// <summary>How strongly the grain shows on a monster against the dungeon's: a small moving body needs less.</summary>
+	/// <summary>How strongly the grain shows on a monster or item against the dungeon's: a small moving body needs less.</summary>
 	[Export(PropertyHint.Range, "0,1.5,0.05")] public float ActorGrain { get; set; } = .5f;
 	[ExportGroup("")]
 	[Export] public MaterialKindFinish[] Kinds { get; set; } = [];
@@ -37,7 +37,7 @@ public partial class MaterialKindProfile : Resource
 	[Export(PropertyHint.Range, "0,1,0.01")] public float PlainRoughness { get; set; } = .9f;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float PlainSpecular { get; set; } = MaterialKindFinish.DrySpecular;
 
-	/// <summary>Whether a mesh surface is a monster's with baked kinds: beside them it carries the place of its grain on
+	/// <summary>Whether a mesh surface is a monster's or item's with baked kinds: beside them it carries the place of its grain on
 	/// the body (<c>CUSTOM0</c>), which no environment mesh or item does.</summary>
 	public static bool CarriesActorKinds(Mesh mesh, int surface) => CarriesKinds(mesh, surface)
 		&& (((ArrayMesh)mesh).SurfaceGetFormat(surface) & Mesh.ArrayFormat.FormatCustom0) != 0;

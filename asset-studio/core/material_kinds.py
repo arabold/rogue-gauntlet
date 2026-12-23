@@ -3,8 +3,8 @@
 The game finishes a dungeon surface by its material kind: stone takes relief and damp, wood a grain, polished metal
 its gloss (`scenes/levels/lighting/MaterialKind.cs`, `MaterialKindProfile`). `core.export.export_static` writes each
 face's kind as a second UV set (glTF `TEXCOORD_1`, Godot's UV2): `u = kind / 255`, and `v` 1 on a face that stands in
-water, 0 elsewhere. Monsters carry it too, with the coordinates of their grain (`core/actor_kinds.py`); heroes and items
-export without one.
+water, 0 elsewhere. Monsters and items carry it too, with the coordinates of their grain (`core/actor_kinds.py`,
+`items/item_kinds.py`); bare heroes export without one.
 
 Standing in water is not a material: dressed stone, rock, earth and moss can all stand in it. A kind name carries it
 as a flag, `stone+wet`, wherever a kind name is valid (a tile recipe's `kind`, the slot tables, `slot@kind`), and the

@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +21,7 @@ sys.path.insert(0, str(STUDIO))
 from core import actor_kinds, kaykit_actors, kit, material_kinds
 from core.export import dungeon_atlas, export_static
 from core.mesh import read_glb
-from items import borrowed_parts
+from items import borrowed_parts, item_kinds
 from prefabs import decor
 from studio import Character
 from tiles import kaykit, workflow
@@ -184,9 +185,35 @@ class ActorKindTest(unittest.TestCase):
         self.assertTrue(models)
         for path, columns, kinds, cell_of in models:
             with self.subTest(monster=path.stem):
-                copy = Path(shutil.copy2(path, self.tmp / path.name))
-                actor_kinds.bake(copy, path.stem, columns, kinds, cell_of)
-                self.assertEqual(copy.read_bytes(), path.read_bytes())
+                files = [path] + [path.with_suffix(".bin")] * (path.suffix == ".gltf")
+                copies = [Path(shutil.copy2(file, self.tmp / file.name)) for file in files]
+                actor_kinds.bake(copies[0], path.stem, columns, kinds, cell_of)
+                for copy, file in zip(copies, files):
+                    self.assertEqual(copy.read_bytes(), file.read_bytes())
+
+
+class ItemKindTest(unittest.TestCase):
+    """Items take each palette slot's kind from one table, the most specific entry first."""
+
+    def test_the_most_specific_entry_names_a_slots_kind(self):
+        table = {"slots": {"steel": "metal_polished", "surface": "wood"}, "families": {"suits": {"surface": "cloth"}},
+                 "items": {"suits/guard": {"surface_ivory": "bone"}}}
+        with unittest.mock.patch.object(item_kinds, "TABLE", table):
+            self.assertEqual(item_kinds.kind_of("weapons/sword", "steel_dark"), "metal_polished")
+            self.assertEqual(item_kinds.kind_of("suits/mage", "surface_ivory"), "cloth")
+            self.assertEqual(item_kinds.kind_of("suits/guard", "surface_ivory"), "bone")
+            self.assertIsNone(item_kinds.kind_of("weapons/sword", "mystery"))
+
+    def test_shipped_items_match_their_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            # Side by side as shipped, since a recolored tier reads the model it recolors.
+            for path in item_kinds.shipped():
+                with self.subTest(item=path.stem):
+                    copy = Path(folder) / path.relative_to(item_kinds.REPO)
+                    if not copy.parent.exists():
+                        shutil.copytree(path.parent, copy.parent, ignore=shutil.ignore_patterns("*.import"))
+                    item_kinds.refresh(copy)
+                    self.assertEqual(copy.read_bytes(), path.read_bytes())
 
 
 if __name__ == "__main__":
