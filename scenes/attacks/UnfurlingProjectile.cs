@@ -23,5 +23,7 @@ public partial class UnfurlingProjectile : Projectile
 		Vector3 landing = onSurface ? effect.GlobalPosition
 			: WorldEffectHost.Of(struck)?.OriginAnchor?.GlobalPosition ?? (struck as Node3D)?.GlobalPosition ?? GlobalPosition + Vector3.Down;
 		impact.Attach(Strands[0].GlobalTransform, DistanceTravelled, landing, onSurface ? effect.GlobalBasis.Z.Normalized() : Vector3.Up, onSurface);
+		// A shot that hit a wall lingers a moment before it is freed, and its artwork is the impact's now.
+		Hide();
 	}
 }

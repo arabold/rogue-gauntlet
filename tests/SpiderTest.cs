@@ -47,6 +47,33 @@ public class SpiderTest
 		finally { harness.GetTree().NodeAdded -= OnAdded; }
 	}
 
+	/// <summary>A web that hits a wall becomes the one settling there, and the next shot from the pool shows again.</summary>
+	[TestCase]
+	public async Task AWebThatHitsAWallLeavesOnlyTheOneSettlingOnIt()
+	{
+		var scene = TestFactories.Load<PackedScene>("res://scenes/enemies/spider/web_shot.tscn");
+		var root = TestFactories.AddToSceneTree(new Node3D { Position = new Vector3(0, 200, 0) });
+		root.AddChild(TestFactories.Box(new Vector3(0, 0, -4), new Vector3(6, 6, 1), 2));
+		await TestFactories.AwaitPhysicsFrames(root);
+		UnfurlingProjectile Shoot()
+		{
+			var shot = ScenePool.Spawn<UnfurlingProjectile>(scene, root);
+			shot.EffectRoot = root;
+			shot.Initialize(root.GlobalPosition, Vector3.Forward, 16, 30, new AttackStats(1, 1, 0));
+			return shot;
+		}
+		var web = Shoot();
+		AssertBool(web.IsVisibleInTree()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(root, () => root.GetChildren().OfType<TetheredImpact>().Any(), 2);
+		AssertBool(root.GetChildren().OfType<TetheredImpact>().Single().Tether.IsVisibleInTree()).IsTrue();
+		AssertBool(web.IsVisibleInTree()).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(root, () => web.GetParent() != root, 2);
+		var next = Shoot();
+		AssertObject(next).IsSame(web);
+		AssertBool(next.IsVisibleInTree()).IsTrue();
+		ScenePool.Despawn(next);
+	}
+
 	/// <summary>The net starts to give before a timed hold ends and is gone as the hero can move, but stays whole while held.</summary>
 	[TestCase]
 	public async Task TheNetDissolvesBeforeTheHeroIsFree()
