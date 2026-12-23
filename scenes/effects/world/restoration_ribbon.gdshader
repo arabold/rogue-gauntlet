@@ -6,7 +6,7 @@ uniform float brightness = 1.0;
 uniform float phase;
 uniform float effect_time;
 uniform float envelope = 1.0;
-uniform int current : hint_enum("Gather","Rise","Blessing") = 0;
+uniform int current : hint_enum("Gather","Rise","Clarity") = 0;
 uniform float span = 0.4;
 uniform float lift = 1.0;
 

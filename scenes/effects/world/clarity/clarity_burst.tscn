@@ -1,40 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://sghugbuau0h1" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://bx0qpnaqw44c" path="res://scenes/effects/world/clarity/clarity.tscn" id="base"]
 [ext_resource type="Shader" uid="uid://dl720n6c8grhw" path="res://scenes/effects/world/restoration_ribbon.gdshader" id="ribbon"]
 [ext_resource type="Shader" uid="uid://di7u17hpg4tbq" path="res://scenes/effects/world/clarity/clarity_light.gdshader" id="light"]
-
-[sub_resource type="Gradient" id="ParticleGradient"]
-offsets = PackedFloat32Array(0, 0.12, 0.6, 1)
-colors = PackedColorArray(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0.7, 0, 0, 0, 0)
-
-[sub_resource type="GradientTexture1D" id="Ramp"]
-gradient = SubResource("ParticleGradient")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcess"]
-emission_shape = 1
-emission_sphere_radius = 1.62
-direction = Vector3(0, 1, 0)
-spread = 20.0
-initial_velocity_min = 0.12
-initial_velocity_max = 0.55
-gravity = Vector3(0, -0.15, 0)
-radial_accel_min = 0.15
-radial_accel_max = 0.5
-tangential_accel_min = 0.15
-tangential_accel_max = 0.35
-scale_min = 0.25
-scale_max = 1.32
-color_ramp = SubResource("Ramp")
 
 [sub_resource type="QuadMesh" id="ShaftMesh"]
 
 [sub_resource type="ShaderMaterial" id="Shaft"]
 shader = ExtResource("light")
 shader_parameter/tint = Color(1, 1, 1, 1)
-
-[sub_resource type="PlaneMesh" id="Strip"]
-subdivide_depth = 95
 
 [sub_resource type="ShaderMaterial" id="Flow"]
 shader = ExtResource("ribbon")
@@ -45,27 +19,19 @@ shader_parameter/lift = 1
 
 [node name="ClarityBurst" node_paths=PackedStringArray("Layers") instance=ExtResource("base")]
 Layers = [NodePath("Ribbon"), NodePath("LightShaft")]
-Tint = Color(1, 0.86, 0.54, 1)
-Highlight = Color(1, 0.94, 0.76, 1)
 Brightness = 1.25
 LightEnergy = 1.75
 Duration = 2.4
-ExitTime = 0.85
 
 [node name="Motes" parent="." index="0"]
 position = Vector3(0, 2.1, 0)
 amount = 45
-lifetime = 0.7
-one_shot = false
-explosiveness = 0.0
-randomness = 0.3
-process_material = SubResource("ParticleProcess")
 
-[node name="Ribbon" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-extra_cull_margin = 5.0
+[node name="Light" parent="." index="1"]
+visible = true
+
+[node name="Ribbon" parent="." index="2"]
 material_override = SubResource("Flow")
-mesh = SubResource("Strip")
 
 [node name="LightShaft" type="MeshInstance3D" parent="."]
 cast_shadow = 0

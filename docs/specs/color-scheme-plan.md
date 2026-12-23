@@ -110,7 +110,7 @@ The [combat effects review](combat-effects-review.md#damage-types-and-resistance
 | Stone skin | earth | `9e7d4c` | *keep* |
 | Strength potion's burst | Vulnerable orange | `ffa60e` | `ff8019`, the burst only |
 | Level-up | reward | `ffba3d` | *keep* |
-| Blessed | reward, pale | `ffd66e` | `fff0c2` |
+| Clarity | reward, pale | `ffd66e` | `fff0c2` |
 | Healing | health | `ff0e1f` | `ff2938` |
 | Mana | mana | `1f61ff` | `2f6bff` |
 | Teleport | arcane | `4080ff` | `732eff` |
@@ -192,7 +192,7 @@ Every color found carrying meaning, with its source. Values are hex; *→* marks
 | Arcane | ramp `420fad` `942eff` `d9b8ff`, missile `a86bff`/`6b29d1`, light `b857ff`, burst `732eff` | `scenes/magic/missile/toon_arcane_ramp.tres:6`, `scenes/magic/missile/magic_missile.tscn:15`, `scenes/effects/world/arcane/arcane.tscn:14` |
 | Venom | goo `428f29`→`bdf057`, goo glob and poison pool `8cd145`/`b8f55c`, jelly `73c738`/`ccf55c`, slime mark `5cad29`, poison screen `99ff73` | `scenes/effects/world/goo_bound/goo_surface.gdshader:17`, `scenes/enemies/gelatinous_cube/goo_glob.tscn:14`, `scenes/enemies/gelatinous_cube/jelly.gdshader:6`, `scenes/effects/surface_marks/slime.tres:5`, `scenes/effects/screen/shaders/poison.gdshader:19` |
 | Statuses | burning `ff3303`→`ffcc33`, frozen `388cb3`→`ccf7ff`, chilled rim `bfe6ff`, webbed `e6e3c9`, paralyzed `7a6a99`/`b38cff`, petrified uses stone skin →C13, invisibility veil `94c2d6` | `scenes/effects/world/burning/burning.tscn:9`, `scenes/magic/water/frozen_surface.gdshader:17`, `scenes/effects/world/chilled/chilled_surface.gdshader:17`, `scenes/effects/world/webbed/silk_thread.gdshaderinc:8`, `scenes/effects/world/paralyzed/paralyzed_surface.gdshader:16`, `scenes/player/player.tscn:269`, `scenes/effects/shaders/invisibility.gdshader:9` |
-| Buffs and bursts | iron skin `85b2e6` →C12, stone skin `9e7d4c`, strength `ffa60e`, level-up `ffba3d`, blessed `ffd66e` →C16, healing `ff0e1f`, mana `1f61ff` →C26 C27, teleport `732eff`; each burst's first layer is a ring flat on the floor →C34 | `scenes/effects/world/<name>/<name>.tscn:14` (iron and stone skin `:24`), its `Layer0` at height 0.035, `scenes/effects/world/teleport_base.tscn:29` |
+| Buffs and bursts | iron skin `85b2e6` →C12, stone skin `9e7d4c`, strength `ffa60e`, level-up `ffba3d`, clarity `ffd66e` →C16, healing `ff0e1f`, mana `1f61ff` →C26 C27, teleport `732eff`; each burst's first layer is a ring flat on the floor →C34 | `scenes/effects/world/<name>/<name>.tscn:14` (iron and stone skin `:24`), its `Layer0` at height 0.035, `scenes/effects/world/teleport_base.tscn:29` |
 | Screen | curse `7a0fad`/`db57ff`, near-death `730005`/`ff4c4c`, blindness `9ea3b2` | `scenes/effects/screen/shaders/` |
 | Curse aura | `b20940`/`ff477a` →C15 | `scenes/effects/world/cursed_item/cursed_item.tscn:6` |
 | Fountains | health `ff2938`, mana `4085ff` →C26 C27 | `scenes/props/fountains/fountain_*_{health,mana}.tscn:14` |
@@ -221,7 +221,7 @@ Every color found carrying meaning, with its source. Values are hex; *→* marks
 | C13 | Petrified reuses the stone skin buff's look | Petrified gets its own drained statue grey |
 | C14 | Paralysis's rose rim `ff5799` sits beside the cursed aura's crimson `ff477a` | **Done, shader merge:** Paralysis takes arcane, its cause (the Vigil Eye's gaze): drain `7a6a99`, rim and sparks `b38cff` |
 | C15 | A curse shows in two colors: a crimson aura on the item, a purple screen on the hero | One curse family (purple) for aura and screen; the item's name keeps its quality color |
-| C16 | Strength `ffa60e`, level-up `ffba3d` and blessed `ffd66e` are one amber on the hero's body | Strength Vulnerable orange, level-up gold, blessed pale gold |
+| C16 | Strength `ffa60e`, level-up `ffba3d` and clarity `ffd66e` are one amber on the hero's body | Strength Vulnerable orange, level-up gold, clarity pale gold |
 | C17 | Experience lines are lilac while the XP bar and level-up are gold | Reward gold |
 | C18 | Discovery lines are cyan while the discovery pulse in the world is gold | Reward gold |
 | C19 | Equipment lines are Rare blue and pickup lines nearly Magic green, so a feed line implies a quality the item may not have | Neutral lines with the item's name in its quality color |
@@ -239,7 +239,7 @@ Every color found carrying meaning, with its source. Values are hex; *→* marks
 | C31 | The badge tints' pale placeholders (`element_*`) lose the saturation that separates families: fire `ffbc79` and earth `d2a86a` read as the slot's gold frame and as each other, water `9fd8ff` is evasion's `99d1ff` and sits beside the mana cost `8fb8ff` | **Done, slice 3:** The family keys as badge tints |
 | C32 | The ice crystal's shadow `245ca8` (and the shader's default `2e6bb2`) is mana's royal blue `2f6fd6` on an item that spends mana | **Done, slice 3:** Water's ramp shade `335285` |
 | C33 | Bolt icons bake their colors: fire and blast share one pale orange though only fire is fire, shock's is gold though shock is air, frost's is its own pale blue, while crystal badges take the element's tint | **Done, slice 3:** Bolt icons drawn uncolored; elemental bolts take their element's tint through `EffectIconTint`, the rest stay cream |
-| C34 | Eight bursts (healing, mana, strength, level-up, blessed, arcane, iron and stone skin) open with a colored ring flat on the floor at the hero's feet, where only warnings draw: healing's red is the red warning's, level-up's gold nears the Normal yellow | Colors only here: each ring takes its burst's family. Its shape belongs to the effects rework, which may move it off the floor (a halo around the body would also end the fixed 0.035 lift floor markers must not use); until then healing's ring stays the one overlap with the red warning |
+| C34 | Eight bursts (healing, mana, strength, level-up, clarity, arcane, iron and stone skin) open with a colored ring flat on the floor at the hero's feet, where only warnings draw: healing's red is the red warning's, level-up's gold nears the Normal yellow | Colors only here: each ring takes its burst's family. Its shape belongs to the effects rework, which may move it off the floor (a halo around the body would also end the fixed 0.035 lift floor markers must not use); until then healing's ring stays the one overlap with the red warning |
 | C35 | Medusa's gaze warning, which asks a fourth answer (turn away), is amber `ffad33`, between the new Normal yellow and the Vulnerable orange | **Done, slice 2:** the Unblockable warning (red since 2026-12-07): a gaze is never blocked, and its eye glyph already tells it apart; `warning_gaze` and `UnblockableIsGaze` go |
 
 ## One source of values
@@ -254,7 +254,7 @@ After the shader rework merged (2026-12-06) it lists 2 band breaks, the curse au
 
 ## Slices
 
-4. **Statuses and bursts** (C12–C16, C26, C27, C34). Iron skin, a petrified look, paralysis, curse, the strength and blessed bursts, health and mana glows, and the burst rings' colors. Check: a contact sheet from the actor item effect preview (`scenes/debug/effects/`) and the screen effects harness.
+4. **Statuses and bursts** (C12–C16, C26, C27, C34). Iron skin, a petrified look, paralysis, curse, the strength and clarity bursts, health and mana glows, and the burst rings' colors. Check: a contact sheet from the actor item effect preview (`scenes/debug/effects/`) and the screen effects harness.
 5. **Text and map** (C17–C22). Feed lines collapse to neutral, reward and harm, with item names marked by quality; refusal reds merge; padlocks take key colors. Update [user interface](../user-interface.md). Check: feed and notes suites, a floor map capture with locked doors.
 6. **Land the rules.** Move the contexts, rules and families into a current-system document (`docs/color-language.md`), link it from the index, the UI, world effects and combat documents, and remove this plan.
 

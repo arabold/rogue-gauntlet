@@ -41,7 +41,6 @@ Layers = [NodePath("Ribbon")]
 Tint = Color(1, 0.86, 0.54, 1)
 Highlight = Color(1, 0.94, 0.76, 1)
 Brightness = 1.0
-LightEnergy = 0.3
 EnterTime = 2.4
 ExitTime = 0.85
 
@@ -53,6 +52,9 @@ one_shot = false
 explosiveness = 0.0
 randomness = 0.3
 process_material = SubResource("ParticleProcess")
+
+[node name="Light" parent="." index="1"]
+visible = false
 
 [node name="Ribbon" type="MeshInstance3D" parent="."]
 cast_shadow = 0

@@ -37,7 +37,7 @@ public class ScrollConsumptionEffectsTest
 		var player = preview.Stage.GetChildren().OfType<Player>().Single();
 		var identity = new IdentificationService(); identity.Initialize(42); player.ItemUseEffects.Identification = identity;
 		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_haste.tres"));
-		scroll.UseCue = "healing"; scroll.Set("PerformDuration", 0f); player.Inventory.TryAdd(scroll, 2);
+		scroll.UseCue = "healing"; scroll.Effects = []; scroll.Set("PerformDuration", 0f); player.Inventory.TryAdd(scroll, 2);
 		var slot = player.Inventory.Items.First(s => s.Item == scroll);
 		AssertBool(player.InventoryController.TryUse(slot).Success).IsTrue();
 		AssertInt(player.WorldEffects.ActiveInstanceCount).IsEqual(2);
