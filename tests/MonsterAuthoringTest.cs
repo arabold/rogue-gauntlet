@@ -35,7 +35,9 @@ public partial class MonsterAuthoringTest
 			try
 			{
 				if (actor is not EnemyBase enemy) continue;
-				if (!roster.TryGetValue(enemy.Definition.Id, out var entry) || entry.Monster != enemy.Definition
+				// Only a summoned form, which pays no rewards, may share another monster's page.
+				if (!roster.TryGetValue(enemy.Definition.Id, out var entry)
+					|| (entry.Monster != enemy.Definition && enemy.DeathComponent.RewardsEnabled)
 					|| entry.Frame.Z <= 0 || entry.Portrait == null || string.IsNullOrWhiteSpace(entry.Description))
 					errors.Add($"{path}: Missing or incomplete bestiary entry.");
 				// A still the live preview did not render would cut when the niche comes alive.

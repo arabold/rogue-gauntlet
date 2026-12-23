@@ -17,7 +17,7 @@ DyingActionDuration = 1.3
 
 [resource]
 script = ExtResource("definition")
-Id = "snake_summoned"
+Id = "snake"
 DisplayName = "Summoned Snake"
 MoveSpeed = 3.7
 Behavior = SubResource("movement")

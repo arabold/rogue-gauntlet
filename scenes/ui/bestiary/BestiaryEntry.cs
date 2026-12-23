@@ -8,7 +8,7 @@ using Godot;
 [GlobalClass]
 public partial class BestiaryEntry : Resource
 {
-	/// <summary>Name, resistances (shown as matchups) and the journal's ID. Forms sharing a definition share a page.</summary>
+	/// <summary>Name, resistances (shown as matchups) and the journal's ID. Forms sharing an ID share a page.</summary>
 	[Export] public MonsterDefinition Monster { get; set; }
 	/// <summary>Habitat, behavior and a useful tell; the page derives the elements, so the prose leaves them out.</summary>
 	[Export(PropertyHint.MultilineText)] public string Description { get; set; } = "";

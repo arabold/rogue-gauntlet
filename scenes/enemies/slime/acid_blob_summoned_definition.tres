@@ -15,7 +15,7 @@ HitActionDuration = 0.3
 
 [resource]
 script = ExtResource("definition")
-Id = "acid_blob_summoned"
+Id = "acid_blob"
 DisplayName = "Divided Blob"
 SpeedScale = 0.45
 MaxHealth = 25.0
