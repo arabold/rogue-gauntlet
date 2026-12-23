@@ -262,6 +262,12 @@ def threat(match=None) -> Group:
             name = f.get(f.main, "DisplayName") or f.get(f.main, "Id") or f.path.stem
             g.add(name, f, f.main, "ThreatLevel", round(price["level"], 2))
             g.rows.append([name, len(party["scenes"]), f"{price['depth']:g}", f"{price['cost']:.2f}", f"{price['level']:.1f}"])
+    for path, price in X.grave_prices().items():
+        if _selected(path, match):
+            f = R.load(path)
+            name = f.get(f.main, "Id")
+            g.add(name, f, f.main, "ThreatLevel", round(price["level"], 2))
+            g.rows.append([name, price["size"], f"{price['depth']:g}", f"{price['cost']:.2f}", f"{price['level']:.1f}"])
     return g
 
 

@@ -195,8 +195,8 @@ The content slice authors one realm at a time, the Garrison first. The tables ar
 | spider brood | spiderling ×3 | 3–4 | 3 | 3 | ⅓ | Prefers (`ruins`) |
 | spider swarm | spiderling ×5 | 4–5 | 2 | 2 | ⅓ | Resides (`ruins`) |
 | giant spider | giant spider | 5 | 2 | 2 | ⅓ | Resides (`ruins`) |
-| lone zombie walker | zombie walker | 3–5 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
-| ghoul and zombie | ghoul, zombie walker | 3–4 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| restless graves | zombie walker ×3, buried | 3–5 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| haunted graves | ghoul, zombie walker ×2, buried | 3–4 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
 
 - The spiderling and the giant spider get a spawn profile naming `ruins`, and rats one naming `stores`. Both tags come from the roster plan's first slice.
 - Ruins are on offer on Garrison floors 3–5 in four runs of five. A floor without them draws no swarm or giant spider. A run without them meets both in later realms' ruins.
@@ -236,7 +236,7 @@ Slice 3: residence and lairs
 ~ scenes/levels/generators/MapGenerator.cs           Lairs; residents first; claimed rooms closed
 ~ scenes/enemies/MonsterSpawnProfile.cs              SpawnWeightMultiplier removed; Resides validation
 ~ scenes/world/WorldAudit.cs                         dead Resides placements
-~ scenes/levels/encounters/packs/{ghoul_zombie_pair,lone_zombie_walker}.tres   the undead move in first
+~ scenes/levels/encounters/packs/{haunted_graves,restless_graves}.tres   the undead move in first
 ~ scripts/saves/SaveGame.cs
 ~ tests/GeneratedFloorSweepTest.cs, MonsterSpawnProfileTest.cs
 

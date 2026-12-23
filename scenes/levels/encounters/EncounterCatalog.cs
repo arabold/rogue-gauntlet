@@ -148,7 +148,8 @@ public partial class EncounterCatalog : MobFactory
 		{
 			bool inWater = LivesInWater(loaded.Definitions(drawn.Pack));
 			result.Add(new EncounterPack([.. drawn.Party.Select(loaded.Scene)], inWater, drawn.SpawnProfiles, lairRoomId,
-				string.IsNullOrEmpty(drawn.Pack.AmbushScene) ? null : loaded.Scene(drawn.Pack.AmbushScene)));
+				string.IsNullOrEmpty(drawn.Pack.AmbushScene) ? null : loaded.Scene(drawn.Pack.AmbushScene),
+				string.IsNullOrEmpty(drawn.Pack.BuriedScene) ? null : loaded.Scene(drawn.Pack.BuriedScene)));
 			Count(drawn, spawned, loaded);
 			if (inWater) waterSites--;
 			monsters += drawn.Party.Length;
@@ -315,6 +316,8 @@ public partial class EncounterCatalog : MobFactory
 		if (pack.Members is not { Length: > 0 }) return errors;
 		if (!string.IsNullOrEmpty(pack.AmbushScene) && !ResourceLoader.Exists(pack.AmbushScene))
 			errors.Add($"Missing ambush scene: {pack.AmbushScene}");
+		if (!string.IsNullOrEmpty(pack.BuriedScene) && !ResourceLoader.Exists(pack.BuriedScene))
+			errors.Add($"Missing buried scene: {pack.BuriedScene}");
 		foreach (string path in pack.Members.Distinct()) ValidateScene(path, "monster", loaded, errors);
 		// Read definitions only once every member scene loads and validates; then their escorts' scenes.
 		if (errors.Count > 0) return errors;
@@ -332,6 +335,18 @@ public partial class EncounterCatalog : MobFactory
 					errors.Add($"Monster pack {pack.Id}: the ambush needs a disguised guard with the same definition and no escort.");
 			}
 			finally { variant.Free(); }
+		}
+		if (!string.IsNullOrEmpty(pack.BuriedScene))
+		{
+			var variant = loaded.Scene(pack.BuriedScene);
+			var buried = variant.Instantiate<Node>();
+			try
+			{
+				if (buried is not EnemyBase { AmbushComponent.Buried: true } || pack.Residence != PackResidence.Resides
+					|| !pack.Members.Any(path => EncounterPack.IsVariantOf(variant, path)))
+					errors.Add($"Monster pack {pack.Id}: only a resident pack buries its members, in a buried variant that inherits a member's scene.");
+			}
+			finally { buried.Free(); }
 		}
 		if (!WithinLimits(loaded.Party(pack).Select(loaded.Definition), new Dictionary<string, int>()))
 			errors.Add($"Monster pack {pack.Id}: holds more of a monster, escorts included, than its MaximumPerFloor, so the pack can never spawn.");

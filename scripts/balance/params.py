@@ -468,7 +468,7 @@ PACKS = [
     dict(name="sentry",        first=2, last=0, weight=1, members=["shooter"]),
     dict(name="escorted warband", first=4, last=5, weight=2, members=["standard", "standard", "caster"], escort=["fodder", "fodder"]),
     dict(name="warband",       first=6, last=0, weight=2, members=["standard", "standard", "caster"]),
-    dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),
+    dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),  # three in graves, about one and a half woken
     dict(name="ghoul and zombie", first=3, last=4, weight=2, members=["standard", "brute"]),
     dict(name="guard post",    first=4, last=0, weight=2, members=["brute", "shooter"]),
     dict(name="vanguard",      first=4, last=0, weight=2, members=["brute", "standard", "shooter"]),
@@ -480,6 +480,10 @@ PACKS = [
     dict(name="fodder trio",   first=12, last=0, weight=2, members=["fodder"] * 3),
     dict(name="lone caster",   first=21, last=0, weight=1, members=["caster"]),
 ]
+
+# The share of a pack's graves the hero comes close enough to wake (MonsterPack.BuriedScene): each buried monster costs
+# this share of its fight met alone. An assumption until a playtest counts them.
+GRAVES_WOKEN = 0.5
 
 # Gatekeeper escorts by realm (1 = the Garrison): archetypes that spawn around a realm's gatekeeper
 # (MonsterDefinition.Escort), authored for the realm's ordinary monsters, and fight beside it. Like the gatekeeper they

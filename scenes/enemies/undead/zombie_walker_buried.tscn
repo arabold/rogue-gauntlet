@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://w8m5ahv2keay" path="res://scenes/enemies/AmbushComponent.cs" id="ambush"]
+[ext_resource type="PackedScene" uid="uid://cenrm3ddu2rty" path="res://scenes/enemies/undead/zombie_walker.tscn" id="base"]
+
+[node name="ZombieWalkerBuried" node_paths=PackedStringArray("AmbushComponent") instance=ExtResource("base")]
+AmbushComponent = NodePath("AmbushComponent")
+
+[node name="AmbushComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Model")]
+script = ExtResource("ambush")
+Actor = NodePath("..")
+Model = NodePath("../Pivot/Model")
+Buried = true
+WakeRadius = 2.6
+WakeDelay = 0.0

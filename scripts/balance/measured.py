@@ -81,10 +81,44 @@ def parties() -> dict[str, dict]:
     catalog = R.load(C.ENCOUNTER_CATALOG)
     for ref in catalog.get(catalog.main, "Packs", []):
         pf, ps = catalog.follow(ref)
-        add(pf.get(ps, "Id"), C._party(pf.get(ps, "Members", [])), pf.path)
+        if not pf.get(ps, "BuriedScene"):
+            add(pf.get(ps, "Id"), C._party(pf.get(ps, "Members", [])), pf.path)
+        elif awake := _buried(pf, ps)[0]:
+            add(f"{pf.get(ps, 'Id')}, above ground", awake)
     for realm in range(1, len(W.realms()) + 1):
         if scene := W.gatekeeper_scene(realm):
             add(f"gatekeeper: {_title(scene)}", C._party([scene]))
+    return found
+
+
+def _buried(pack, section) -> tuple[list[str], list[str]]:
+    """A pack's members that stand in its room (escorts included), and those it buries: the ones its `BuriedScene` inherits."""
+    scene = pack.get(section, "BuriedScene")
+    variant = R.load(scene)
+    base = variant.ext_path(re.search(r'ExtResource\("([^"]+)"\)', variant.root.attrs["instance"]).group(1))
+    members = pack.get(section, "Members", [])
+    return C._party([m for m in members if m != base]), [m for m in members if m == base]
+
+
+def grave_prices() -> dict[Path, dict]:
+    """
+    What each pack with buried members is worth, by its file: those above ground as the party they are, and each buried
+    one as a fight of its own, since it wakes alone, times the share of graves a hero wakes (`params.GRAVES_WOKEN`).
+    """
+    known, growth, found = prices(), M.cost_growth(), {}
+    catalog = R.load(C.ENCOUNTER_CATALOG)
+    for ref in catalog.get(catalog.main, "Packs", []):
+        pf, ps = catalog.follow(ref)
+        if not pf.get(ps, "BuriedScene"):
+            continue
+        awake, buried = _buried(pf, ps)
+        fights = [("+".join(Path(s).stem for s in awake), 1.0)] if awake else []
+        fights += [(Path(s).stem, P.GRAVES_WOKEN) for s in buried]
+        if any(key not in known for key, _ in fights):
+            continue
+        depth = balance_depth(awake + buried)
+        cost = sum(share * growth ** (known[key]["level"] - depth) for key, share in fights)
+        found[pf.path] = dict(size=len(awake + buried), depth=depth, cost=cost, level=depth + math.log(cost) / math.log(growth))
     return found
 
 

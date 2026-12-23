@@ -690,7 +690,7 @@ public partial class MapGenerator : Node3D
 			claimed.Add(pack.LairRoomId);
 			Floor.AddLair(pack.LairRoomId, id);
 			spawnPoints.Add(anchor);
-			PlacePackMembers(pack, id, new Transform3D(RandomHeading(), anchor), spawnPoints);
+			PlacePackMembers(pack, id, new Transform3D(RandomHeading(), anchor), spawnPoints, GraveSites(pack, spawnPoints));
 		}
 		if (claimed.Count > 0)
 		{
@@ -799,17 +799,59 @@ public partial class MapGenerator : Node3D
 	private Basis RandomHeading() => new(Vector3.Up, (float)(_random.Encounters.Randf() * 2 * Math.PI));
 
 	/// <summary>
-	/// Stands <paramref name="pack"/>'s first member at <paramref name="site"/>, already taken, and the rest around it in
-	/// its room; a member without space is dropped.
+	/// Where <paramref name="pack"/>'s buried members lie: under open floor beside the graves of their lair, since the graves
+	/// themselves are solid, facing away from them. One spot a grave at most, shuffled, reachable, outside the spawn
+	/// clearances and apart from every other monster. None for a pack that buries nobody.
 	/// </summary>
-	private void PlacePackMembers(EncounterPack pack, string id, Transform3D site, List<Vector3> spawnPoints)
+	private Queue<Transform3D> GraveSites(EncounterPack pack, List<Vector3> spawnPoints)
+	{
+		if (pack.BuriedScene == null) return new();
+		const float gap = .6f; // Half a monster's body and a little air between it and the grave.
+		const float spacing = 1.6f;
+		var graves = FloorContent.GetChildren().OfType<Room>().Where(room => room.RegionId == pack.LairRoomId)
+			.SelectMany(room => room.Graves).Select(grave => (grave.Node, grave.Envelope, Order: _random.Encounters.Randi())).ToArray();
+		var sites = new List<Transform3D>();
+		foreach (var (grave, envelope, _) in graves.OrderBy(grave => grave.Order))
+		{
+			var middle = envelope.GetCenter() with { Y = 0 };
+			var side = Vector3.Right * (envelope.Size.X * .5f + gap);
+			foreach (var beside in new[] { middle with { Z = envelope.End.Z + gap }, middle + side, middle - side })
+			{
+				var spot = (grave.GlobalTransform * beside) with { Y = 0 };
+				if (Floor.RoomIdAt(spot) != pack.LairRoomId || !Floor.IsReachable(spot) || Floor.IsInSpawnClearance(spot)
+					|| spawnPoints.Concat(sites.Select(site => site.Origin)).Any(taken => taken.HorizontalDistanceTo(spot) < spacing)) continue;
+				sites.Add(new(Basis.LookingAt((spot - grave.GlobalTransform * middle).Horizontal()), spot));
+				break;
+			}
+		}
+		return new(sites);
+	}
+
+	/// <summary>
+	/// Stands <paramref name="pack"/>'s first member at <paramref name="site"/>, already taken, and the rest around it in
+	/// its room; a member without space is dropped. Members the pack buries lie at <paramref name="graves"/>; past the last
+	/// free one they are dropped, or the first stands in for them all.
+	/// </summary>
+	private void PlacePackMembers(EncounterPack pack, string id, Transform3D site, List<Vector3> spawnPoints, Queue<Transform3D> graves = null)
 	{
 		var anchor = site.Origin;
 		var members = new List<Vector3> { anchor };
+		bool anchorTaken = false;
 		for (int m = 0; m < pack.Members.Length; m++)
 		{
+			bool buries = pack.Buries(pack.Members[m]);
+			if (buries && graves is { Count: > 0 })
+			{
+				var grave = graves.Dequeue();
+				spawnPoints.Add(grave.Origin);
+				AddEnemySpawnPoint(pack.BuriedScene, $"{id}:{m}", grave);
+				continue;
+			}
+			// The pack is priced to meet these one at a time, so without a grave none joins a pack that already has a member.
+			if (buries && m > 0) continue;
 			var point = anchor;
-			if (m > 0)
+			if (!anchorTaken) anchorTaken = true;
+			else
 			{
 				if (!Floor.TryPlacePackMember(anchor, members, PackRadius, PackSpacing, _random.Encounters, out point))
 				{

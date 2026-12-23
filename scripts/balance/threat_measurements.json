@@ -1752,66 +1752,6 @@
     }
    ]
   },
-  "ghoul+zombie_walker": {
-   "names": [
-    "ghoul_zombie_pair"
-   ],
-   "fingerprint": "f23be1a353f8402e",
-   "phases": [
-    {
-     "below": 1.0,
-     "dps": 44.583,
-     "error": 0.047,
-     "kinds": {
-      "DirectMelee": {
-       "hits": 0.783,
-       "dps": 44.583
-      }
-     },
-     "sources": {
-      "ghoul": 17.667,
-      "zombie_walker": 26.916
-     },
-     "closing": {
-      "dps": 44.583,
-      "error": 0.047,
-      "kinds": {
-       "DirectMelee": {
-        "hits": 0.783,
-        "dps": 44.583
-       }
-      },
-      "sources": {
-       "ghoul": 17.667,
-       "zombie_walker": 26.916
-      }
-     }
-    }
-   ],
-   "fights": [
-    {
-     "speed": 0.5,
-     "taken": 929.34,
-     "error": 0.03,
-     "seconds": 24.5,
-     "finished": 1.0
-    },
-    {
-     "speed": 1.0,
-     "taken": 541.21,
-     "error": 0.02,
-     "seconds": 11.8,
-     "finished": 1.0
-    },
-    {
-     "speed": 2.0,
-     "taken": 285.9,
-     "error": 0.097,
-     "seconds": 6.1,
-     "finished": 1.0
-    }
-   ]
-  },
   "giant_bat": {
    "names": [
     "Giant Bat"
@@ -6150,35 +6090,34 @@
   },
   "zombie_walker": {
    "names": [
-    "Zombie Walker",
-    "lone_zombie_walker"
+    "Zombie Walker"
    ],
-   "fingerprint": "570ac8ed2966b520",
+   "fingerprint": "0af998e676babcf6",
    "phases": [
     {
      "below": 1.0,
-     "dps": 25.858,
-     "error": 0.046,
+     "dps": 26.257,
+     "error": 0.012,
      "kinds": {
       "DirectMelee": {
        "hits": 0.4,
-       "dps": 25.858
+       "dps": 26.257
       }
      },
      "sources": {
-      "zombie_walker": 25.858
+      "zombie_walker": 26.257
      },
      "closing": {
-      "dps": 25.858,
-      "error": 0.046,
+      "dps": 26.257,
+      "error": 0.012,
       "kinds": {
        "DirectMelee": {
         "hits": 0.4,
-        "dps": 25.858
+        "dps": 26.257
        }
       },
       "sources": {
-       "zombie_walker": 25.858
+       "zombie_walker": 26.257
       }
      }
     }
@@ -6186,23 +6125,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 390.49,
-     "error": 0.048,
-     "seconds": 15.1,
+     "taken": 428.55,
+     "error": 0.027,
+     "seconds": 14.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 202.15,
-     "error": 0.092,
-     "seconds": 7.3,
+     "taken": 282.1,
+     "error": 0.021,
+     "seconds": 7.2,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 128.88,
-     "error": 0.109,
-     "seconds": 3.3,
+     "taken": 201.61,
+     "error": 0.026,
+     "seconds": 3.6,
      "finished": 1.0
     }
    ]

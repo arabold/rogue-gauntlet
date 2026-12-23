@@ -15,8 +15,9 @@ FadeFloors = 2
 
 [resource]
 script = ExtResource("pack")
-Id = "lone_zombie_walker"
-Members = PackedStringArray("res://scenes/enemies/undead/zombie_walker.tscn")
+Id = "restless_graves"
+Members = PackedStringArray("res://scenes/enemies/undead/zombie_walker.tscn", "res://scenes/enemies/undead/zombie_walker.tscn", "res://scenes/enemies/undead/zombie_walker.tscn")
+BuriedScene = "res://scenes/enemies/undead/zombie_walker_buried.tscn"
 Placements = [SubResource("placement_garrison")]
 Residence = 2
-ThreatLevel = 6.59
+ThreatLevel = 10.32

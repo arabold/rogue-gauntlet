@@ -37,6 +37,13 @@ public partial class MonsterPack : Resource
 	[Export(PropertyHint.Range, "-20,40,0.01,or_greater,or_less")] public float ThreatLevel { get; set; } = 1;
 	/// <summary>Optional disguised variant for paired sentries or a four-guard aisle. Without space the pack roams.</summary>
 	[Export(PropertyHint.File, "*.tscn")] public string AmbushScene { get; set; } = "";
+	/// <summary>
+	/// Optional buried variant (<see cref="AmbushComponent.Buried"/>) of one of the members: each member of its kind lies
+	/// beside a grave of the pack's room and comes out on its own when the hero comes close, so the pack is priced as fights the
+	/// hero meets one at a time and may leave. Members beyond the free graves are left out, except that a pack without any
+	/// grave still stands its first member.
+	/// </summary>
+	[Export(PropertyHint.File, "*.tscn")] public string BuriedScene { get; set; } = "";
 	/// <summary>Where the pack spawns and how often; placements with an afterwards weight keep it returning deeper down.</summary>
 	[Export] public PlacementProfile[] Placements { get; set; } = [];
 	/// <summary>How strictly the pack keeps to its members' preferred rooms.</summary>

@@ -49,7 +49,7 @@ Headline candidates:
 | graveyard (◆ `undead`, weighted high) | 3–4 |
 | treasury | 4 |
 
-The Garrison is the graveyard's only realm. Its upper floors are the living garrison, where lone rats and rat packs give way to hordes, mostly in the stores. The tombs open from floor 3, where the undead rise: the graveyard needs `undead`, so it headlines one of those floors with the crypts and bone piles around it, and its zombies and ghouls stay in their graves and crypts. The skeleton warbands march from floor 4, their mage with two minions. Spiders grow with the depth: a lone spiderling on floor 2, broods that favor the ruins on 3–4, and swarms and the giant spider living in them on 4–5, so a run without ruins (one in five) meets those two only in later realms' ruins. The prison rooms on floors 4–5 foreshadow the next realm.
+The Garrison is the graveyard's only realm. Its upper floors are the living garrison, where lone rats and rat packs give way to hordes, mostly in the stores. The tombs open from floor 3, where the undead rise: the graveyard needs `undead`, so it headlines one of those floors with the crypts and bone piles around it, and its ghouls keep to it and the crypts while zombies dig themselves out beside the graves a hero passes. The skeleton warbands march from floor 4, their mage with two minions. Spiders grow with the depth: a lone spiderling on floor 2, broods that favor the ruins on 3–4, and swarms and the giant spider living in them on 4–5, so a run without ruins (one in five) meets those two only in later realms' ruins. The prison rooms on floors 4–5 foreshadow the next realm.
 
 ### Prison, depths 6–10: the orc warband's jail
 
