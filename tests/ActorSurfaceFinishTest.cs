@@ -75,25 +75,40 @@ public partial class ActorSurfaceFinishTest
 		AssertBool(Finished(moves).Select(material => material.Shader).SequenceEqual(shaders)).IsTrue();
 	}
 
-	/// <summary>The touch HUD moves item previews to another parent.</summary>
+	/// <summary>Each actor watches its own model for new gear; the tree's additions must not cost more per actor.</summary>
 	[TestCase]
-	public void MovingAFinishedModelWatchesTheTreeOnce()
+	public void WatchedModelsShareOneTreeConnection()
 	{
-		var world = LitWorld();
-		var other = new Node();
-		world.AddChild(other);
-		var model = new Node3D();
-		model.AddChild(new ActorSurfaceFinish
+		var tree = (SceneTree)Engine.GetMainLoop();
+		int Connections() => tree.GetSignalConnectionList(SceneTree.SignalName.NodeAdded).Count;
+		int before = Connections();
+		var stage = TestFactories.AddToSceneTree(new Node());
+		var seen = new System.Collections.Generic.List<string>();
+		Node Watched(string name)
 		{
-			Target = model,
-			Kinds = TestFactories.Load<MaterialKindProfile>("res://scenes/levels/lighting/surface_finishes/material_kinds.tres"),
-		});
-		world.AddChild(model);
-		var tree = world.GetTree();
-		int watches = tree.GetSignalConnectionList(SceneTree.SignalName.NodeAdded).Count;
-		model.Reparent(other);
-		model.Reparent(world);
-		AssertInt(tree.GetSignalConnectionList(SceneTree.SignalName.NodeAdded).Count).IsEqual(watches);
+			var root = new Node();
+			stage.AddChild(root);
+			VisualHelper.WatchMeshes(root, root, _ => seen.Add(name));
+			return root;
+		}
+		Node first = Watched("first"), second = Watched("second");
+		VisualHelper.WatchMeshes(second, stage, _ => seen.Add("stage"));
+		AssertInt(Connections() - before).IsLessEqual(1);
+		var limb = new Node();
+		first.AddChild(limb);
+		limb.AddChild(new MeshInstance3D());
+		AssertArray(seen).ContainsExactly("first", "stage");
+		seen.Clear();
+		stage.RemoveChild(first);
+		stage.AddChild(new MeshInstance3D());
+		AssertArray(seen).ContainsExactly("stage");
+		first.Free();
+		stage.RemoveChild(second);
+		seen.Clear();
+		stage.AddChild(new MeshInstance3D());
+		AssertArray(seen).IsEmpty();
+		second.Free();
+		AssertInt(Connections()).IsEqual(before);
 	}
 
 	/// <summary>A single-sided model must not show its inside: the rat is one, the orc captain's shells show both sides.</summary>
