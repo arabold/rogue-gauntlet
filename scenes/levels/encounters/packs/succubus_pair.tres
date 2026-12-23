@@ -15,4 +15,4 @@ script = ExtResource("pack")
 Id = "succubus_pair"
 Members = PackedStringArray("res://scenes/enemies/succubus/succubus.tscn", "res://scenes/enemies/succubus/succubus.tscn")
 Placements = [SubResource("placement_sanctum")]
-ThreatLevel = 29.26
+ThreatLevel = 29.28

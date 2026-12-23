@@ -7,15 +7,15 @@
 [sub_resource type="Resource" id="Range_0"]
 script = ExtResource("2_range")
 Stat = 7
-MinValue = -10.0
-MaxValue = -5.0
+MinValue = -9.0
+MaxValue = -6.0
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="Range_1"]
 script = ExtResource("2_range")
 Stat = 8
-MinValue = -20.0
-MaxValue = -15.0
+MinValue = -21.0
+MaxValue = -14.0
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="placement"]

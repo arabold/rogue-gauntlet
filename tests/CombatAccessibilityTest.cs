@@ -335,7 +335,7 @@ public partial class CombatAccessibilityTest
 		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 6, ai: false);
 		using var _ = runner;
 		var behavior = mage.EnemyBehaviorComponent;
-		var bolt = behavior.Actions.Actions.OfType<MonsterAttackAction>().Single(action => action.ResourceName == "Bone Bolt");
+		var bolt = behavior.Actions.Actions.OfType<MonsterAttackAction>().Single(action => action.ResourceName == "Death Coil");
 		foreach (var action in behavior.Actions.Actions.Where(action => action != bolt)) behavior.Actions.Accepted(action, harness.Player);
 		mage.MovementComponent.SetLookAtDirection(Vector3.Back);
 		await TestFactories.AwaitPhysicsUntil(runner, () => behavior.Actions.DecisionReady, 1);

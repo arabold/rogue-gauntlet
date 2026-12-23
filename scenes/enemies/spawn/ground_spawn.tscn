@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://blntjn0qlbul8" path="res://scenes/enemies/spawn/GroundSpawnComponent.cs" id="entrance"]
+[ext_resource type="Shader" uid="uid://c5qsie7hgvseo" path="res://scenes/enemies/spawn/spawn_fracture.gdshader" id="fracture"]
+
+[sub_resource type="ShaderMaterial" id="CrackMaterial"]
+shader = ExtResource("fracture")
+
+[sub_resource type="PlaneMesh" id="Floor"]
+material = SubResource("CrackMaterial")
+size = Vector2(2.85, 2.85)
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.47, 0.38, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="QuadMesh" id="Cloud"]
+size = Vector2(1.0, 1.0)
+
+[sub_resource type="Gradient" id="DustFade"]
+offsets = PackedFloat32Array(0, 0.16, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="GroundSpawn" type="Node3D" node_paths=PackedStringArray("Cracks", "Rubble", "Dust")]
+script = ExtResource("entrance")
+Cracks = NodePath("Cracks")
+Rubble = NodePath("Rubble")
+Dust = NodePath("Dust")
+
+[node name="Cracks" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Floor")
+
+[node name="Rubble" type="CPUParticles3D" parent="."]
+material_override = SubResource("Stone")
+emitting = false
+amount = 40
+lifetime = 1.15
+one_shot = true
+explosiveness = 0.26
+emission_shape = 1
+emission_sphere_radius = 0.28
+direction = Vector3(0, 1, 0)
+spread = 50.0
+gravity = Vector3(0, -13, 0)
+initial_velocity_min = 1.8
+initial_velocity_max = 4.25
+angular_velocity_min = -510.0
+angular_velocity_max = 510.0
+particle_flag_rotate_y = true
+scale_amount_min = 0.36
+scale_amount_max = 1.1
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+mesh = SubResource("Cloud")
+cast_shadow = 0
+emitting = false
+amount = 20
+lifetime = 1.0
+one_shot = true
+explosiveness = 0.35
+emission_shape = 1
+emission_sphere_radius = 0.36
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -0.5, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.25
+scale_amount_min = 0.55
+scale_amount_max = 1.2
+color_ramp = SubResource("DustFade")

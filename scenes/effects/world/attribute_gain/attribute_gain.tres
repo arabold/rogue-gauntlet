@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WorldEffectDefinition" format=3 uid="uid://dhsar5dfh27uq"]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/world/attribute_gain/attribute_gain.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+
+[resource]
+resource_name = "Attribute gain"
+script = ExtResource("script")
+Id = &"attribute_gain"
+Scene = ExtResource("scene")

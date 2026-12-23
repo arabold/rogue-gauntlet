@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurfaceAppearanceProfile" format=3]
+
+[ext_resource type="Script" uid="uid://clxc8wik51wv5" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
+[ext_resource type="Shader" uid="uid://bvbr8is34a2fy" path="res://scenes/effects/world/shaders/teleport_depth.gdshader" id="depth"]
+[ext_resource type="Shader" uid="uid://csnhbn1rcrtfr" path="res://scenes/effects/world/shaders/teleport_surface.gdshader" id="fade"]
+
+[sub_resource type="ShaderMaterial" id="Color"]
+render_priority = -9
+shader = ExtResource("fade")
+
+[sub_resource type="ShaderMaterial" id="Depth"]
+render_priority = -10
+shader = ExtResource("depth")
+next_pass = SubResource("Color")
+
+[resource]
+script = ExtResource("profile")
+Material = SubResource("Depth")
+Kind = 2
+Priority = 100

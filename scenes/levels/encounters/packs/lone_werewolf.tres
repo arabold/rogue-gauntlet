@@ -16,4 +16,4 @@ script = ExtResource("pack")
 Id = "lone_werewolf"
 Members = PackedStringArray("res://scenes/enemies/werewolf/werewolf.tscn")
 Placements = [SubResource("placement_cathedral")]
-ThreatLevel = 25.11
+ThreatLevel = 25.07

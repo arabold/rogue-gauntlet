@@ -8,7 +8,9 @@
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
 [ext_resource type="Script" uid="uid://dc7e60caigqvk" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/vampire_overlord_smoke.tscn" id="smoke"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/transformation/vampire_shedding.tres" id="shedding"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/transformation/vampire_spreading.tres" id="spreading"]
+[ext_resource type="Script" path="res://scenes/enemies/WingFoldModifier.cs" id="wing_fold"]
 [ext_resource type="Script" uid="uid://c0bnsbqeh3rxu" path="res://scenes/enemies/TransformationComponent.cs" id="transformation"]
 [ext_resource type="PackedScene" uid="uid://byivqy1xexr25" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord_transformed.glb" id="winged"]
 
@@ -128,6 +130,13 @@ layers = 8
 [node name="VampireOverlordTransformedBody" parent="Pivot/TransformedModel/VampireOverlordTransformedRig/Skeleton3D" index="0"]
 layers = 8
 
+[node name="WingFold" type="SkeletonModifier3D" parent="Pivot/TransformedModel/VampireOverlordTransformedRig/Skeleton3D"]
+script = ExtResource("wing_fold")
+LeftBones = PackedStringArray("wing_root.l", "wing_arm.l", "wing_leading.l", "wing_finger_outer.l", "wing_finger_inner.l")
+FoldedDirections = PackedVector3Array(0.3, 0.75, -0.45, 0.16, -0.95, -0.25, 0.1, -1, -0.08, 0.02, -1, -0.12, -0.08, -1, -0.14)
+OpeningDelays = PackedFloat32Array(0, 0, 0.25, 0.32, 0.4)
+FoldedScale = 0.55
+
 [node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = SubResource("states")
 
@@ -164,10 +173,7 @@ script = ExtResource("phase")
 Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.5)
 
-[node name="TransformationSmoke" parent="." instance=ExtResource("smoke")]
-position = Vector3(0, 1.7, 0)
-
-[node name="TransformationComponent" type="Node" parent="." node_paths=PackedStringArray("Phases", "HurtBox", "ActionGate", "CombatAnimation", "AnimationTree", "InitialModel", "TransformedModel", "TransformedAnimations", "Smoke")]
+[node name="TransformationComponent" type="Node" parent="." node_paths=PackedStringArray("Phases", "HurtBox", "ActionGate", "CombatAnimation", "AnimationTree", "InitialModel", "TransformedModel", "TransformedAnimations", "Effects", "Wings")]
 script = ExtResource("transformation")
 Phases = NodePath("../HealthPhaseComponent")
 HurtBox = NodePath("../HurtBoxComponent")
@@ -177,7 +183,10 @@ AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 InitialModel = NodePath("../Pivot/Model")
 TransformedModel = NodePath("../Pivot/TransformedModel")
 TransformedAnimations = NodePath("../Pivot/TransformedModel/AnimationPlayer")
-Smoke = NodePath("../TransformationSmoke")
+Effects = NodePath("../WorldEffects")
+Shedding = ExtResource("shedding")
+Spreading = ExtResource("spreading")
+Wings = NodePath("../Pivot/TransformedModel/VampireOverlordTransformedRig/Skeleton3D/WingFold")
 
 [node name="DashComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
 script = ExtResource("dash_script")

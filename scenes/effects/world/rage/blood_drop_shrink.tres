@@ -1,0 +1,8 @@
+[gd_resource type="CurveTexture" format=3]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 0.2), 0.0, 6.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 3
+
+[resource]
+curve = SubResource("shrink")

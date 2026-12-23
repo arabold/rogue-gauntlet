@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CameraShakeProfile" format=3]
+
+[ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Strength = 0.38
+Radius = 8.0
+DecayTime = 0.16

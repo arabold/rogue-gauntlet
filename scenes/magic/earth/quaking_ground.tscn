@@ -26,6 +26,7 @@ shader_parameter/crack_color = Color(0.05, 0.04, 0.035, 1)
 size = Vector2(4, 4)
 
 [sub_resource type="ParticleProcessMaterial" id="breath_process"]
+color = Color(1, 1, 1, 0.13)
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.05
@@ -66,7 +67,7 @@ mesh = SubResource("ground_mesh")
 material_override = ExtResource("dust")
 cast_shadow = 0
 position = Vector3(0, 0.2, 0)
-amount = 9
+amount = 3
 lifetime = 1.8
 visibility_aabb = AABB(-6, -1, -6, 12, 4, 12)
 process_material = SubResource("breath_process")

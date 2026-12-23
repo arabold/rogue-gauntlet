@@ -14,6 +14,8 @@ public partial class WorldEffectHost : Node3D
 	[Export] public Node3D GroundAnchor { get; set; }
 	/// <summary>Above the head, where the actor's nameplate and health bar show; an actor with a nameplate points it there.</summary>
 	[Export] public Node3D OverheadAnchor { get; set; }
+	/// <summary>Markers where the actor breathes out, facing the way the breath blows (+Z).</summary>
+	[Export] public Node3D[] BreathAnchors { get; set; } = [];
 	[Export] public SurfaceAppearanceController SurfaceController { get; set; }
 	[Export] public HealthComponent Health { get; set; }
 	/// <summary>Visual-only effects started at runtime; they do not apply conditions or preview in the editor.</summary>
@@ -76,12 +78,17 @@ public partial class WorldEffectHost : Node3D
 		else if (existing.Length >= definition.MaxConcurrent) existing[0].Stop(true);
 		Start(instance, definition, cosmeticSeed);
 		if (worldPosition is Vector3 position) { instance.TopLevel = true; instance.GlobalPosition = position; }
+		if (definition.Wake != null) PlayBurstAt(definition.Wake, cosmeticSeed, instance.GlobalPosition);
 		return WorldEffectResult.Started;
 	}
-	/// <summary>Own a sustained effect by source; immediate requests finish entry or an unowned exit through this host.</summary>
-	public WorldEffectResult SetSustained(object source, WorldEffectDefinition definition, bool active, uint cosmeticSeed, Func<WorldEffectInstance, bool> configure = null, bool immediate = false)
+	/// <summary>
+	/// Own a sustained effect by source; immediate requests finish entry or an unowned exit through this host.
+	/// <paramref name="secondsLeft"/> lets an effect that <see cref="WorldEffectInstance.FadesBeforeRelease"/> see its end coming.
+	/// </summary>
+	public WorldEffectResult SetSustained(object source, WorldEffectDefinition definition, bool active, uint cosmeticSeed, Func<WorldEffectInstance, bool> configure = null, bool immediate = false, Func<double> secondsLeft = null)
 	{
 		var result = SetSustainedCore(source, definition, active, cosmeticSeed, configure);
+		if (active && secondsLeft != null && _sustained.TryGetValue(definition, out var timed)) timed.Instance.SecondsLeft = secondsLeft;
 		if (!immediate || result == WorldEffectResult.Rejected) return result;
 		if (active && _sustained.TryGetValue(definition, out var state)) state.Instance.EnterImmediately();
 		else if (!active && !_sustained.ContainsKey(definition))

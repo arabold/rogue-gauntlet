@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/magic/earth/quaking_ground.tscn" id="base"]
+
+[node name="GroundCrater" instance=ExtResource("base")]
+FlungStoneCount = 34
+FlungStoneSize = 0.2
+
+[node name="Timeline" parent="." index="3"]
+Duration = 2.6
+FadeOutStart = 0.6
+FreeOnCompletion = true

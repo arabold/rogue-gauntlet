@@ -19,6 +19,14 @@ Definition = ExtResource("definition")
 [node name="Model" parent="Pivot"]
 transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
 
+[node name="RaisedAbdomen" type="Node3D" parent="Pivot"]
+
+[node name="Muzzle" type="Marker3D" parent="Pivot/RaisedAbdomen"]
+position = Vector3(0.02, 1.02, -0.22)
+
+[node name="AttackController" parent="." node_paths=PackedStringArray("BakedWeapon")]
+BakedWeapon = NodePath("../Pivot/RaisedAbdomen")
+
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
 

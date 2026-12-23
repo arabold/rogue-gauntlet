@@ -16,4 +16,4 @@ script = ExtResource("pack")
 Id = "rattlesnake_pair"
 Members = PackedStringArray("res://scenes/enemies/snake/rattlesnake.tscn", "res://scenes/enemies/snake/rattlesnake.tscn")
 Placements = [SubResource("placement_mines")]
-ThreatLevel = 14.52
+ThreatLevel = 14.53

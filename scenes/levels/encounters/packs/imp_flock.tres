@@ -15,4 +15,4 @@ script = ExtResource("pack")
 Id = "imp_flock"
 Members = PackedStringArray("res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/demon/imp.tscn")
 Placements = [SubResource("placement_sanctum")]
-ThreatLevel = 24.49
+ThreatLevel = 24.51

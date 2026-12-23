@@ -225,6 +225,31 @@ public class BasinTilingTest
 		AssertBridge(crossMap, 3, 3, BridgePieceKind.Cross, 0f);
 	}
 
+	/// <summary>
+	/// The sealed link between two rooms of a group stays closed from both sides, whatever a basin floor lays beside it
+	/// afterwards; one open side would let the descent be reached around a gatekeeper.
+	/// </summary>
+	[TestCase]
+	public void SealedLinkStaysClosedToBasinBridgeAndOpenGroundLaidBesideIt()
+	{
+		var map = NewBasinMap(5, 5);
+		Vector2I link = new(2, 2), beside = new(3, 2);
+		map.SetTile(link.X, link.Y, MapTile.Corridor);
+		map.SealCorridorEdge(link, Vector2I.Right);
+
+		// The orders smoothing and routing lay tiles in: filled, eroded, promoted, refilled with rock and tunneled.
+		MapTile?[] laid = [MapTile.Basin, MapTile.Bridge, MapTile.Basin, null, MapTile.Basin, MapTile.Empty, MapTile.Corridor];
+		for (int step = 0; step < laid.Length; step++)
+		{
+			if (laid[step] is MapTile tile) map.SetTile(beside.X, beside.Y, tile);
+			else map.SetOpenGround(beside.X, beside.Y);
+			string label = $"step {step}: {laid[step]?.ToString() ?? "open ground"}";
+			AssertBool(map.HasWallToward(link.X, link.Y, Vector2I.Right)).OverrideFailureMessage($"{label} opens the link outward.").IsTrue();
+			if (!map.IsExplorable(beside.X, beside.Y)) continue;
+			AssertBool(map.HasWallToward(beside.X, beside.Y, Vector2I.Left)).OverrideFailureMessage($"{label} opens into the link.").IsTrue();
+		}
+	}
+
 	[TestCase]
 	public void ShoreFloorReachesUnwalledCornersButStopsAtSealedEdgesAndTunnels()
 	{

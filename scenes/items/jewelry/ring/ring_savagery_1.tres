@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Modifier_0"]
 script = ExtResource("3_modifier")
 Stat = 7
-Value = 5.0
+Value = 2.0
 metadata/_custom_type_script = ExtResource("3_modifier")
 
 [sub_resource type="Resource" id="Modifier_1"]

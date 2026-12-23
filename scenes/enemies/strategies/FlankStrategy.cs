@@ -5,7 +5,7 @@ using Godot;
 /// reshapes what its movement strategy decides. Whenever that strategy would close in from farther than
 /// <see cref="CommitDistance"/> while the monster stands more than <see cref="Tolerance"/> degrees off its ring bearing
 /// (spread over <see cref="Arc"/> behind the target's facing, <see cref="AttackSlotsComponent.GetRingBearing"/>), the monster
-/// first circles to that bearing at <see cref="Distance"/> without attacking. Once in position, closer than
+/// first circles to that bearing at <see cref="Distance"/>, attacking on the way only with <see cref="AttacksWhileCircling"/>. Once in position, closer than
 /// <see cref="CommitDistance"/> or after <see cref="MaximumDuration"/> of flanking, it commits and closes in until its
 /// movement strategy stops closing in, such as for a retreat or a wait for an attack slot. A narrow arc sends a pack to
 /// the target's back (rats); 360 spreads it all around, so it closes in from every side at once (minions). Shared and
@@ -32,6 +32,12 @@ public partial class FlankStrategy : Resource
 
 	/// <summary>Seconds of flanking before the monster closes in anyway, against a target that keeps turning to face it.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float MaximumDuration { get; set; } = 2;
+
+	/// <summary>
+	/// An attack that reaches from the circle, such as a succubus's kiss, may start before the monster is in position. Off
+	/// for ambushers, whose leap would give the approach away.
+	/// </summary>
+	[Export] public bool AttacksWhileCircling { get; set; }
 
 	/// <summary>One monster's flank episodes under these settings.</summary>
 	public FlankRuntime CreateRuntime() => new(this);

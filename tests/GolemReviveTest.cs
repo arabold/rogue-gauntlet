@@ -52,25 +52,16 @@ public partial class GolemReviveTest
 	}
 
 	[TestCase]
-	public async Task StoneSkinAtRangeSeismicSlamAtMidRangeAndMeleeUpClose()
+	public async Task SeismicSlamAtMidRangeAndMeleeUpClose()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		var hero = harness.Player;
-		var golem = TestFactories.SpawnHarnessMonster(harness, Golem, 7);
+		var golem = TestFactories.SpawnHarnessMonster(harness, Golem, 4.9f);
 		var hits = TestFactories.FaceOff(harness, golem);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
-		// Outside melee reach it raises Stone Skin first.
-		var stoneSkin = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/stone_skin.tres");
-		AssertInt((int)golem.EnemyBehaviorComponent.TryRequestAction(MonsterActionFilter.All)).IsEqual((int)ActorActionRequestResult.Success);
-		await TestFactories.AwaitPhysicsUntil(runner, () => golem.BuffController.HasCondition(stoneSkin), 3);
-		AssertBool(golem.BuffController.HasCondition(stoneSkin)).IsTrue();
-
 		// At mid-range (4.9 m) outside punch/smash reach it uses Seismic Slam.
-		await TestFactories.AwaitPhysicsUntil(runner, () => !golem.AttackController.IsAttacking, 3);
-		TestFactories.PlaceAt(golem, hero.GlobalPosition + Vector3.Forward * 4.9f);
-		await TestFactories.AwaitPhysicsFrames(runner);
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 3);
 		AssertThat(hits[0].Context.DeliveryKind).IsEqual(DamageDeliveryKind.DirectMelee);

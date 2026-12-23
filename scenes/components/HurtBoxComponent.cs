@@ -307,6 +307,12 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			if (pushes) MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
 			NoticeHit();
 			if (isDefended) return Complete(defenseEval.Outcome);
+			// An attack without damage of its own lands its effects, unless a ward stands in its way.
+			if (contact.Amount <= 0 && shield == null && Buffs != null && !contact.Payload.IsEmpty)
+			{
+				ApplyEffects(contact, attackerFaction, random, 0);
+				return Complete(DamageOutcome.Affected);
+			}
 			// An element the defender resists outright reads as immunity, not as a ward's absorption.
 			return Complete(resistance >= ResistanceRules.Immune ? DamageOutcome.Invulnerable : DamageOutcome.Absorbed);
 		}
@@ -331,7 +337,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	}
 
 	/// <summary>
-	/// Apply the contact's entries only after its damage has survived defenses, armor, wards and death, whatever delivered
+	/// Apply the contact's entries only after it has survived defenses, armor, wards and death, whatever delivered
 	/// it, each rolling its chance on the contact's stream and dosed by the defender's resistance to its element, which
 	/// can resist it outright. Lasting ones belong to the defender, lit by the contact's hit and credited to its
 	/// attacker, so they outlive the spell or blow that set them.

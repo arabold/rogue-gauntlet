@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="movement"]
 script = ExtResource("behavior")
 Combat = ExtResource("combat")
-InitialAction = 0
+InitialAction = 1
 DetectionRange = 9.0
 DetectionAngle = 180.0
 FacesTravel = true

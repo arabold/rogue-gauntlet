@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatusCondition" format=3]
+
+[ext_resource type="Script" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+
+[resource]
+resource_name = "Bellowing"
+script = ExtResource("condition")
+StartMessage = "You let out a thundering bellow!"
+EndMessage = "The echo of your bellow dies away."

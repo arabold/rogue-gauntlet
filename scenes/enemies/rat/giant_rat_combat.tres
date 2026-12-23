@@ -12,7 +12,7 @@
 
 [sub_resource type="Resource" id="venom"]
 script = ExtResource("health_over_time")
-Points = -5.0
+HitShare = 0.07
 Seconds = 4.0
 Look = ExtResource("poisoned")
 StartMessage = "You feel sick as venom courses through your veins."

@@ -111,7 +111,7 @@ public readonly record struct DamageContext
 	/// <summary>The contact travelled through the ground, a tremor's wave: the struck body is thrown off its feet. Presentation only.</summary>
 	public bool GroundBorne { get; init; }
 	/// <summary>
-	/// The entries the contact applies once its damage lands (a burn, a chill, a freeze, venom), whatever delivers it; a
+	/// The entries the contact applies once its damage lands, or once it does if it deals none (a burn, a chill, a freeze, venom), whatever delivers it; a
 	/// splash carries none. Push and stagger among them already filled <see cref="ForcedPush"/> and
 	/// <see cref="PoiseDamage"/> (<see cref="ContactPayload.Carry"/>).
 	/// </summary>

@@ -98,6 +98,13 @@ public partial class WorldLighting : WorldEnvironment
 		}
 	} = Colors.White;
 
+	/// <summary>Takes <paramref name="realm"/>'s fill, or the shared one without a realm.</summary>
+	public void ApplyRealm(Realm realm)
+	{
+		FillScale = realm?.FillScale ?? 1f;
+		FillTint = realm?.FillTint ?? Colors.White;
+	}
+
 	public bool IsEffectEnabled(EnvironmentalEffect effect) => (DisabledEffects & effect) == 0;
 
 	private float _normalOverhead;

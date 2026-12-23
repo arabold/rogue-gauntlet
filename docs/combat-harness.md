@@ -1,6 +1,6 @@
 # Combat harness and machine traces
 
-Open `scenes/debug/combat/combat_harness.tscn` and run it with F6. The arena is a `DebugArena` with the production player, HUD, game camera and lighting on the dungeon's stone floor, so it plays like a dungeon floor: production equipment, action slots, movement, damage resolution, mana and monster defense components. Instead of a floor's wall torches, four of the game's braziers light the fight area under a dungeon floor's ambient light; **Dark level** puts them out. The camera follows the hero at the game's angle with the game's turn and zoom bindings. The arena starts open with a passive practice dummy, which uses a monster's health, hurtbox, movement, poise, action gate, damage numbers and feedback components, so knockback and defensive responses can be inspected without a dungeon. Rooms and trap gauntlets play in the [room harness](../scenes/debug/README.md#room-generation) instead.
+Open `scenes/debug/combat/combat_harness.tscn` and run it with F6. The arena is a `DebugArena` with the production player, HUD, game camera and lighting on the dungeon's stone floor, so it plays like a dungeon floor: production equipment, action slots, movement, damage resolution, mana and monster defense components. It wears the look of the floor at the arena's `Depth`: the same finished, damp stone and the realm's fill light, haze, dust, drips and wet patches. Instead of a floor's wall torches, four of the game's braziers light the fight area under a dungeon floor's ambient light; **Dark level** puts them out. The camera follows the hero at the game's angle with the game's turn and zoom bindings. The arena starts open with a passive practice dummy, which uses a monster's health, hurtbox, movement, poise, action gate, damage numbers and feedback components, so knockback and defensive responses can be inspected without a dungeon. Rooms and trap gauntlets play in the [room harness](../scenes/debug/README.md#room-generation) instead.
 
 ## Debug menu in the arena
 
@@ -19,7 +19,7 @@ The monster section lists the spawned monster's health phase, current tactical d
 
 For ranged warning practice, spawn the **Skeleton Crossbowman**, move sideways or dodge as its [warning](combat-system.md#projectile-warnings) commits, and use slow motion to inspect the phases. The `monster_attack` scenario command requests a hostile attack or spell through the monster's production behavior while AI stays off, so you can inspect its timing without autonomous movement.
 
-Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, purple smoke covers the change to his winged form, which starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Flash Freeze up close.
+Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, he rises and dissolves into blood mist, and his winged form condenses from it with folded wings, then spreads them; it starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Flash Freeze up close.
 
 Spawn **Medusa** and enable Monster AI to see her call two small snakes and follow with Petrifying Gaze. Turn the hero away while the red sector and eye glyph are visible, or use the wall layout to break line of sight. Facing her at release turns the hero to stone for two seconds. The snakes can bite during the hold.
 
@@ -48,13 +48,13 @@ Scenarios live in `scenes/debug/combat/scenarios/`:
 | `magic_missile_practice.json` | 320 | Low- and high-tier wand volleys at a minion, a guarding warrior and a rat |
 | `movement_feedback.json` | 150 | Run, stop and dash for movement dust and the dash trail |
 | `combo_buffer.json` | 240 | A sword combo from buffered presses, a dodge buffered out of the finisher, both dodge charges and a switch to the axe combo |
+| `standing_ground_touches.json` | 1,800 | Fireball, Frost Nova and Tremor cast at a pack of three, for the ground each leaves behind |
 | `crowd_control.json` | 65,880 | A pack of three, a cast every 5 s: pushes of 0.5, 3 and 5 m and freezes of 1 and 3 s on orc warriors, a 3 m push and a poise break on guarding skeleton warriors, each against a baseline |
-| `ward_absorb.json` | 9,840 | Stone Ward and Frost Ward at level 1 taking an orc pack's hits, a cast every 8 s |
 | `mark_follow.json` | 4,320 | Ring of Fire marking an orc pack, then wand volleys at whatever stands in front |
 
 A scenario is a regression exercise, not a promise that every requested attack hits: geometry, timing and active defense stay live.
 
-The last three are measurements for the balance model rather than regression exercises: run each for several seeds with `--fixed-fps 60` and read the traces with `scripts/balance/simulate.py calibrate`; `scripts/balance/crowd_control.py`'s docstring has the commands.
+The last two are measurements for the balance model rather than regression exercises: run each for several seeds with `--fixed-fps 60` and read the traces with `scripts/balance/simulate.py calibrate`; `scripts/balance/crowd_control.py`'s docstring has the commands.
 
 `--combat-console` also echoes every record with the `COMBAT ` prefix. `--combat-log` takes an absolute or `user://` path whose directory must exist, creates a fresh file and flushes each entry. Without a path the recorder keeps the most recent 2048 records in memory (`Recorder.RecentRecordsJson`); a file keeps the whole run. Inspector `Seed`, `TracePath` and the recorder's `CaptureFrames`, `EchoToConsole` and `IgnoredEventPrefixes` configure interactive sessions. Engine errors stay in the separate Godot log, so keep both files when investigating a failure.
 

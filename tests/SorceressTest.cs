@@ -15,7 +15,7 @@ public partial class SorceressTest
 	private const string SorceressScene = "res://scenes/enemies/sorceress/evil_sorceress.tscn";
 
 	[TestCase]
-	public async Task HerIceLanceHurtsAtRangeAndHerNovaFreezesAHeroBesideHer()
+	public async Task HerIceLanceAndNovaBothFreezeTheHero()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -28,7 +28,11 @@ public partial class SorceressTest
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 4);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !sorceress.AttackController.IsAttacking, 3);
-		AssertBool(hero.Frozen).OverrideFailureMessage("the lance froze the hero; only the nova should").IsFalse();
+		AssertBool(hero.Frozen).IsTrue();
+		AssertBool(hero.BuffController.HasCondition(TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/frozen.tres"))).IsTrue();
+		AssertBool(hero.ActionGate.IsStatusLocked).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.Frozen, 2);
+		AssertBool(hero.ActionGate.IsStatusLocked).IsFalse();
 
 		// A hero beside her is caught in her nova and frozen.
 		int before = hits.Count;

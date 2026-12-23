@@ -32,6 +32,15 @@ scale = Vector3(1.15, 1.15, 1.15)
 [node name="MinotaurBody" parent="Pivot/Model/MinotaurRig/Skeleton3D" index="0"]
 layers = 8
 
+[node name="Face" type="BoneAttachment3D" parent="Pivot/Model/MinotaurRig/Skeleton3D"]
+bone_name = "head"
+
+[node name="BreathL" type="Marker3D" parent="Pivot/Model/MinotaurRig/Skeleton3D/Face"]
+position = Vector3(-0.07, 0.33, 0.93)
+
+[node name="BreathR" type="Marker3D" parent="Pivot/Model/MinotaurRig/Skeleton3D/Face"]
+position = Vector3(0.07, 0.33, 0.93)
+
 [node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = ExtResource("locomotion")
 
@@ -69,7 +78,8 @@ HealthPhases = NodePath("../../HealthPhaseComponent")
 [node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
 
-[node name="WorldEffects" parent="."]
+[node name="WorldEffects" parent="." node_paths=PackedStringArray("BreathAnchors")]
+BreathAnchors = [NodePath("../Pivot/Model/MinotaurRig/Skeleton3D/Face/BreathL"), NodePath("../Pivot/Model/MinotaurRig/Skeleton3D/Face/BreathR")]
 scale = Vector3(2.3, 2.3, 2.3)
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]

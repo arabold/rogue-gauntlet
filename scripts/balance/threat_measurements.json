@@ -6,12 +6,12 @@
     "lone_blob",
     "slime_sentry"
    ],
-   "fingerprint": "05f4d35c74d04105",
+   "fingerprint": "3fad16534df04103",
    "phases": [
     {
      "below": 1.0,
-     "dps": 40.06,
-     "error": 0.021,
+     "dps": 47.894,
+     "error": 0.018,
      "kinds": {
       "Projectile": {
        "hits": 0.3,
@@ -19,16 +19,16 @@
       },
       "Status": {
        "hits": 1.567,
-       "dps": 15.667
+       "dps": 23.5
       }
      },
      "sources": {
-      "": 15.667,
+      "": 23.5,
       "acid_blob": 24.394
      },
      "closing": {
-      "dps": 27.81,
-      "error": 0.03,
+      "dps": 29.527,
+      "error": 0.028,
       "kinds": {
        "Projectile": {
         "hits": 0.3,
@@ -36,11 +36,11 @@
        },
        "Status": {
         "hits": 0.4,
-        "dps": 3.417
+        "dps": 5.133
        }
       },
       "sources": {
-       "": 3.417,
+       "": 5.133,
        "acid_blob": 24.394
       }
      }
@@ -49,15 +49,15 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 209.57,
-     "error": 0.027,
+     "taken": 234.57,
+     "error": 0.024,
      "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 91.29,
-     "error": 0.103,
+     "taken": 96.29,
+     "error": 0.098,
      "seconds": 2.8,
      "finished": 1.0
     },
@@ -74,12 +74,12 @@
    "names": [
     "blob_pair"
    ],
-   "fingerprint": "159ca60050a78045",
+   "fingerprint": "b11f102a4f2cf6a3",
    "phases": [
     {
      "below": 1.0,
-     "dps": 83.692,
-     "error": 0.015,
+     "dps": 99.942,
+     "error": 0.012,
      "kinds": {
       "Projectile": {
        "hits": 0.633,
@@ -87,16 +87,16 @@
       },
       "Status": {
        "hits": 3.1,
-       "dps": 32.5
+       "dps": 48.75
       }
      },
      "sources": {
-      "": 32.5,
+      "": 48.75,
       "acid_blob": 51.192
      },
      "closing": {
-      "dps": 55.384,
-      "error": 0.019,
+      "dps": 58.767,
+      "error": 0.018,
       "kinds": {
        "Projectile": {
         "hits": 0.6,
@@ -104,11 +104,11 @@
        },
        "Status": {
         "hits": 0.733,
-        "dps": 6.75
+        "dps": 10.133
        }
       },
       "sources": {
-       "": 6.75,
+       "": 10.133,
        "acid_blob": 48.634
       }
      }
@@ -117,21 +117,21 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 618.31,
-     "error": 0.018,
+     "taken": 728.31,
+     "error": 0.016,
      "seconds": 11.3,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 217.57,
-     "error": 0.019,
+     "taken": 247.57,
+     "error": 0.016,
      "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 167.57,
+     "taken": 172.57,
      "error": 0.024,
      "seconds": 2.8,
      "finished": 1.0
@@ -142,12 +142,12 @@
    "names": [
     "blob_trio"
    ],
-   "fingerprint": "ef38e94b0fb4fede",
+   "fingerprint": "4f81d3149c89de0a",
    "phases": [
     {
      "below": 1.0,
-     "dps": 91.704,
-     "error": 0.004,
+     "dps": 109.62,
+     "error": 0.003,
      "kinds": {
       "Projectile": {
        "hits": 0.7,
@@ -155,15 +155,15 @@
       },
       "Status": {
        "hits": 3.433,
-       "dps": 35.833
+       "dps": 53.75
       }
      },
      "sources": {
-      "": 35.833,
+      "": 53.75,
       "acid_blob": 55.87
      },
      "closing": {
-      "dps": 65.87,
+      "dps": 70.87,
       "error": 0.005,
       "kinds": {
        "Projectile": {
@@ -172,11 +172,11 @@
        },
        "Status": {
         "hits": 1.0,
-        "dps": 10.0
+        "dps": 15.0
        }
       },
       "sources": {
-       "": 10.0,
+       "": 15.0,
        "acid_blob": 55.87
       }
      }
@@ -185,22 +185,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1150.16,
-     "error": 0.011,
+     "taken": 1367.66,
+     "error": 0.009,
      "seconds": 17.0,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 565.95,
-     "error": 0.025,
+     "taken": 650.95,
+     "error": 0.022,
      "seconds": 8.5,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 261.61,
-     "error": 0.025,
+     "taken": 276.61,
+     "error": 0.023,
      "seconds": 4.2,
      "finished": 1.0
     }
@@ -211,7 +211,7 @@
     "Black Ant",
     "lone_black_ant"
    ],
-   "fingerprint": "a8994d349e97554e",
+   "fingerprint": "1ad084970bec27d3",
    "phases": [
     {
      "below": 1.0,
@@ -269,7 +269,7 @@
    "names": [
     "black_ant_escort"
    ],
-   "fingerprint": "e5eb233fa663d528",
+   "fingerprint": "c0cfd0c20b98c006",
    "phases": [
     {
      "below": 1.0,
@@ -329,7 +329,7 @@
    "names": [
     "Mimic"
    ],
-   "fingerprint": "472280de461e2c04",
+   "fingerprint": "c09623cf0af5eed5",
    "phases": [
     {
      "below": 1.0,
@@ -348,23 +348,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 456.86,
-     "error": 0.037,
+     "taken": 456.64,
+     "error": 0.067,
      "seconds": 13.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 229.99,
-     "error": 0.1,
-     "seconds": 6.8,
+     "taken": 214.99,
+     "error": 0.09,
+     "seconds": 6.6,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 148.8,
      "error": 0.112,
-     "seconds": 3.5,
+     "seconds": 3.4,
      "finished": 1.0
     }
    ]
@@ -373,7 +373,7 @@
    "names": [
     "Cultist Arcanist"
    ],
-   "fingerprint": "69e68c8090b30523",
+   "fingerprint": "3f2a3876b7926bf8",
    "phases": [
     {
      "below": 1.0,
@@ -431,7 +431,7 @@
    "names": [
     "Cultist Bulwark"
    ],
-   "fingerprint": "873419d59a1f60e9",
+   "fingerprint": "7a60c7479681effa",
    "phases": [
     {
      "below": 1.0,
@@ -473,14 +473,14 @@
      "speed": 1.0,
      "taken": 756.19,
      "error": 0.051,
-     "seconds": 6.8,
+     "seconds": 6.6,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 442.02,
      "error": 0.074,
-     "seconds": 3.5,
+     "seconds": 3.7,
      "finished": 1.0
     }
    ]
@@ -489,7 +489,7 @@
    "names": [
     "cultist_patrol"
    ],
-   "fingerprint": "08c478102c61942b",
+   "fingerprint": "45420db785cbce46",
    "phases": [
     {
      "below": 1.0,
@@ -524,23 +524,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 5391.11,
+     "taken": 5270.71,
      "error": 0.09,
-     "seconds": 26.4,
+     "seconds": 25.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 2322.39,
-     "error": 0.052,
-     "seconds": 12.5,
+     "taken": 2301.37,
+     "error": 0.045,
+     "seconds": 12.3,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 1349.29,
-     "error": 0.073,
-     "seconds": 6.5,
+     "taken": 1299.63,
+     "error": 0.07,
+     "seconds": 6.3,
      "finished": 1.0
     }
    ]
@@ -549,7 +549,7 @@
    "names": [
     "cultist_coven"
    ],
-   "fingerprint": "315787c9d41d04d0",
+   "fingerprint": "165791138e937465",
    "phases": [
     {
      "below": 1.0,
@@ -602,9 +602,9 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 5646.25,
-     "error": 0.067,
-     "seconds": 31.1,
+     "taken": 5782.46,
+     "error": 0.086,
+     "seconds": 31.6,
      "finished": 1.0
     },
     {
@@ -618,7 +618,7 @@
      "speed": 2.0,
      "taken": 1476.63,
      "error": 0.067,
-     "seconds": 7.9,
+     "seconds": 8.0,
      "finished": 1.0
     }
    ]
@@ -627,7 +627,7 @@
    "names": [
     "Cultist Zealot"
    ],
-   "fingerprint": "bf703c88c8cf0f16",
+   "fingerprint": "6fa84a4aea7ba48b",
    "phases": [
     {
      "below": 1.0,
@@ -685,7 +685,7 @@
    "names": [
     "cultist_zealot_pair"
    ],
-   "fingerprint": "3ec26d5b5fab34ab",
+   "fingerprint": "41e835e2da102004",
    "phases": [
     {
      "below": 1.0,
@@ -744,111 +744,111 @@
     "Horned Demon",
     "gatekeeper: Horned Demon"
    ],
-   "fingerprint": "8172370f4f2ac33c",
+   "fingerprint": "8db3bfb12bd32c9c",
    "phases": [
     {
      "below": 1.0,
-     "dps": 164.001,
-     "error": 0.002,
+     "dps": 160.886,
+     "error": 0.013,
      "kinds": {
       "DirectMelee": {
-       "hits": 1.025,
-       "dps": 77.705
+       "hits": 1.033,
+       "dps": 78.769
       },
       "DirectMelee:Fire": {
-       "hits": 0.433,
-       "dps": 61.092
+       "hits": 0.4,
+       "dps": 56.304
       },
       "Status:Fire": {
-       "hits": 1.217,
-       "dps": 25.205
+       "hits": 1.25,
+       "dps": 25.814
       }
      },
      "sources": {
-      "demon": 86.297,
-      "imp_summoned": 77.705
+      "demon": 82.117,
+      "imp_summoned": 78.769
      },
      "closing": {
-      "dps": 162.391,
-      "error": 0.006,
+      "dps": 159.675,
+      "error": 0.01,
       "kinds": {
        "DirectMelee": {
-        "hits": 1.025,
-        "dps": 76.342
+        "hits": 1.033,
+        "dps": 77.359
        },
        "DirectMelee:Fire": {
-        "hits": 0.433,
-        "dps": 61.092
+        "hits": 0.4,
+        "dps": 56.304
        },
        "Status:Fire": {
-        "hits": 1.208,
-        "dps": 24.957
+        "hits": 1.258,
+        "dps": 26.013
        }
       },
       "sources": {
-       "demon": 86.048,
-       "imp_summoned": 76.342
+       "demon": 82.317,
+       "imp_summoned": 77.359
       }
      }
     },
     {
      "below": 0.5,
-     "dps": 239.226,
-     "error": 0.006,
+     "dps": 245.573,
+     "error": 0.009,
      "kinds": {
       "AreaImpact:Fire": {
-       "hits": 0.242,
-       "dps": 20.981
+       "hits": 0.258,
+       "dps": 21.628
       },
       "DirectMelee": {
-       "hits": 0.992,
-       "dps": 75.382
+       "hits": 1.0,
+       "dps": 75.704
       },
       "DirectMelee:Fire": {
        "hits": 0.4,
-       "dps": 54.232
+       "dps": 54.317
       },
       "Projectile:Fire": {
-       "hits": 0.325,
-       "dps": 43.388
+       "hits": 0.333,
+       "dps": 46.935
       },
       "Status:Fire": {
-       "hits": 1.867,
-       "dps": 45.244
+       "hits": 1.9,
+       "dps": 46.989
       }
      },
      "sources": {
-      "demon": 163.844,
-      "imp_summoned": 75.382
+      "demon": 169.87,
+      "imp_summoned": 75.704
      },
      "closing": {
-      "dps": 245.863,
-      "error": 0.002,
+      "dps": 253.218,
+      "error": 0.009,
       "kinds": {
        "AreaImpact:Fire": {
-        "hits": 0.3,
-        "dps": 26.219
+        "hits": 0.283,
+        "dps": 22.75
        },
        "DirectMelee": {
-        "hits": 1.0,
-        "dps": 76.16
+        "hits": 1.008,
+        "dps": 77.606
        },
        "DirectMelee:Fire": {
-        "hits": 0.4,
-        "dps": 54.232
+        "hits": 0.433,
+        "dps": 58.195
        },
        "Projectile:Fire": {
-        "hits": 0.3,
-        "dps": 39.864
+        "hits": 0.308,
+        "dps": 43.953
        },
        "Status:Fire": {
         "hits": 2.0,
-        "dps": 49.388
+        "dps": 50.715
        }
       },
       "sources": {
-       "demon": 169.703,
-       "imp_summoned": 76.16
+       "demon": 175.612,
+       "imp_summoned": 77.606
       }
      }
     }
@@ -856,23 +856,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 10718.04,
-     "error": 0.029,
+     "taken": 10554.88,
+     "error": 0.003,
      "seconds": 50.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 4286.17,
-     "error": 0.006,
-     "seconds": 24.5,
+     "taken": 4265.99,
+     "error": 0.024,
+     "seconds": 25.0,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 2101.69,
-     "error": 0.016,
-     "seconds": 12.7,
+     "taken": 2093.74,
+     "error": 0.014,
+     "seconds": 12.8,
      "finished": 1.0
     }
    ]
@@ -882,7 +882,7 @@
     "Evil Sorceress",
     "lone_sorceress"
    ],
-   "fingerprint": "d2d3c5062572f630",
+   "fingerprint": "52a97bc28f2a8800",
    "phases": [
     {
      "below": 1.0,
@@ -919,22 +919,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 169.7,
-     "error": 0.029,
+     "taken": 199.7,
+     "error": 0.025,
      "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 91.18,
-     "error": 0.091,
+     "taken": 116.18,
+     "error": 0.072,
      "seconds": 2.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 76.18,
-     "error": 0.092,
+     "taken": 88.05,
+     "error": 0.121,
      "seconds": 1.4,
      "finished": 1.0
     }
@@ -944,7 +944,7 @@
    "names": [
     "The Forsaken Warden"
    ],
-   "fingerprint": "2c2ba0565f00ae81",
+   "fingerprint": "98b2f8eb9f2eb896",
    "phases": [
     {
      "below": 1.0,
@@ -975,25 +975,33 @@
     },
     {
      "below": 0.65,
-     "dps": 35.857,
-     "error": 0.031,
+     "dps": 54.585,
+     "error": 0.03,
      "kinds": {
+      "AreaImpact:Earth": {
+       "hits": 0.033,
+       "dps": 4.6
+      },
       "DirectMelee": {
        "hits": 0.4,
        "dps": 24.709
       },
       "Projectile:Earth": {
-       "hits": 0.117,
-       "dps": 11.149
+       "hits": 0.267,
+       "dps": 25.277
       }
      },
      "sources": {
-      "forsaken_warden": 35.857
+      "forsaken_warden": 54.585
      },
      "closing": {
-      "dps": 43.329,
-      "error": 0.027,
+      "dps": 54.628,
+      "error": 0.018,
       "kinds": {
+       "AreaImpact:Earth": {
+        "hits": 0.133,
+        "dps": 11.299
+       },
        "DirectMelee": {
         "hits": 0.433,
         "dps": 27.608
@@ -1004,31 +1012,39 @@
        }
       },
       "sources": {
-       "forsaken_warden": 43.329
+       "forsaken_warden": 54.628
       }
      }
     },
     {
      "below": 0.3,
-     "dps": 34.888,
-     "error": 0.031,
+     "dps": 56.223,
+     "error": 0.015,
      "kinds": {
+      "AreaImpact:Earth": {
+       "hits": 0.033,
+       "dps": 3.4
+      },
       "DirectMelee": {
        "hits": 0.4,
        "dps": 25.079
       },
       "Projectile:Earth": {
-       "hits": 0.108,
-       "dps": 9.809
+       "hits": 0.292,
+       "dps": 27.744
       }
      },
      "sources": {
-      "forsaken_warden": 34.888
+      "forsaken_warden": 56.223
      },
      "closing": {
-      "dps": 41.349,
-      "error": 0.023,
+      "dps": 52.693,
+      "error": 0.016,
       "kinds": {
+       "AreaImpact:Earth": {
+        "hits": 0.133,
+        "dps": 11.344
+       },
        "DirectMelee": {
         "hits": 0.433,
         "dps": 28.063
@@ -1039,7 +1055,7 @@
        }
       },
       "sources": {
-       "forsaken_warden": 41.349
+       "forsaken_warden": 52.693
       }
      }
     }
@@ -1047,23 +1063,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1688.27,
-     "error": 0.018,
-     "seconds": 49.1,
+     "taken": 2308.99,
+     "error": 0.039,
+     "seconds": 50.0,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 781.78,
-     "error": 0.054,
-     "seconds": 24.3,
+     "taken": 1104.77,
+     "error": 0.036,
+     "seconds": 24.5,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 374.6,
-     "error": 0.063,
-     "seconds": 12.2,
+     "taken": 526.83,
+     "error": 0.032,
+     "seconds": 12.4,
      "finished": 1.0
     }
    ]
@@ -1072,7 +1088,7 @@
    "names": [
     "gatekeeper: The Forsaken Warden"
    ],
-   "fingerprint": "54e02347ae9557e1",
+   "fingerprint": "e4b714e97840a46e",
    "phases": [
     {
      "below": 1.0,
@@ -1105,74 +1121,90 @@
     },
     {
      "below": 0.65,
-     "dps": 68.789,
-     "error": 0.015,
+     "dps": 86.739,
+     "error": 0.014,
      "kinds": {
+      "AreaImpact:Earth": {
+       "hits": 0.075,
+       "dps": 9.116
+      },
       "DirectMelee": {
        "hits": 1.267,
-       "dps": 55.177
+       "dps": 55.381
       },
       "Projectile:Earth": {
-       "hits": 0.125,
-       "dps": 13.612
+       "hits": 0.2,
+       "dps": 22.242
       }
      },
      "sources": {
-      "forsaken_warden": 40.886,
-      "skeleton_minion": 27.902
+      "forsaken_warden": 58.633,
+      "skeleton_minion": 28.106
      },
      "closing": {
-      "dps": 70.082,
-      "error": 0.023,
+      "dps": 89.333,
+      "error": 0.008,
       "kinds": {
+       "AreaImpact:Earth": {
+        "hits": 0.05,
+        "dps": 6.623
+       },
        "DirectMelee": {
         "hits": 1.325,
-        "dps": 57.821
+        "dps": 57.819
        },
        "Projectile:Earth": {
-        "hits": 0.117,
-        "dps": 12.261
+        "hits": 0.242,
+        "dps": 24.891
        }
       },
       "sources": {
-       "forsaken_warden": 40.157,
-       "skeleton_minion": 29.925
+       "forsaken_warden": 59.411,
+       "skeleton_minion": 29.923
       }
      }
     },
     {
      "below": 0.3,
-     "dps": 69.185,
-     "error": 0.02,
+     "dps": 92.599,
+     "error": 0.007,
      "kinds": {
+      "AreaImpact:Earth": {
+       "hits": 0.075,
+       "dps": 10.178
+      },
       "DirectMelee": {
        "hits": 1.3,
-       "dps": 57.618
+       "dps": 58.234
       },
       "Projectile:Earth": {
-       "hits": 0.117,
-       "dps": 11.567
+       "hits": 0.242,
+       "dps": 24.187
       }
      },
      "sources": {
-      "forsaken_warden": 40.387,
-      "skeleton_minion": 28.798
+      "forsaken_warden": 63.658,
+      "skeleton_minion": 28.94
      },
      "closing": {
-      "dps": 68.988,
-      "error": 0.024,
+      "dps": 90.091,
+      "error": 0.016,
       "kinds": {
+       "AreaImpact:Earth": {
+        "hits": 0.067,
+        "dps": 8.608
+       },
        "DirectMelee": {
         "hits": 1.333,
         "dps": 57.781
        },
        "Projectile:Earth": {
-        "hits": 0.108,
-        "dps": 11.207
+        "hits": 0.233,
+        "dps": 23.702
        }
       },
       "sources": {
-       "forsaken_warden": 38.998,
+       "forsaken_warden": 60.101,
        "skeleton_minion": 29.99
       }
      }
@@ -1181,22 +1213,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2559.98,
+     "taken": 3156.88,
      "error": 0.024,
-     "seconds": 60.9,
+     "seconds": 60.4,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1290.95,
+     "taken": 1632.46,
      "error": 0.019,
-     "seconds": 30.0,
+     "seconds": 30.2,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 690.58,
-     "error": 0.044,
+     "taken": 792.11,
+     "error": 0.037,
      "seconds": 15.1,
      "finished": 1.0
     }
@@ -1207,7 +1239,7 @@
     "Gargoyle",
     "lone_gargoyle"
    ],
-   "fingerprint": "daf7fcb923c4e9e7",
+   "fingerprint": "bb2c76568121cb8f",
    "phases": [
     {
      "below": 1.0,
@@ -1265,7 +1297,7 @@
    "names": [
     "gargoyle_sentries"
    ],
-   "fingerprint": "7ac815985168dcbe",
+   "fingerprint": "302f4091a16a1942",
    "phases": [
     {
      "below": 1.0,
@@ -1298,8 +1330,8 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1794.59,
-     "error": 0.056,
+     "taken": 1828.59,
+     "error": 0.05,
      "seconds": 22.6,
      "finished": 1.0
     },
@@ -1323,7 +1355,7 @@
    "names": [
     "gargoyle_gallery"
    ],
-   "fingerprint": "9e7542066d3facc2",
+   "fingerprint": "6a78093c16be22cf",
    "phases": [
     {
      "below": 1.0,
@@ -1370,8 +1402,8 @@
     },
     {
      "speed": 2.0,
-     "taken": 1269.89,
-     "error": 0.054,
+     "taken": 1267.64,
+     "error": 0.059,
      "seconds": 11.3,
      "finished": 1.0
     }
@@ -1382,7 +1414,7 @@
     "The Gelatinous Cube",
     "gatekeeper: The Gelatinous Cube"
    ],
-   "fingerprint": "0e3d3d32fcda185b",
+   "fingerprint": "58a284f29a771b04",
    "phases": [
     {
      "below": 1.0,
@@ -1413,110 +1445,110 @@
     },
     {
      "below": 0.67,
-     "dps": 99.049,
-     "error": 0.008,
+     "dps": 98.093,
+     "error": 0.012,
      "kinds": {
       "AreaImpact": {
        "hits": 0.017,
-       "dps": 0.238
+       "dps": 0.292
       },
       "DirectMelee": {
-       "hits": 0.417,
-       "dps": 40.345
+       "hits": 0.433,
+       "dps": 41.008
       },
       "Projectile": {
-       "hits": 0.583,
-       "dps": 56.384
+       "hits": 0.567,
+       "dps": 54.355
       },
       "Status": {
-       "hits": 0.217,
-       "dps": 2.083
+       "hits": 0.167,
+       "dps": 2.438
       }
      },
      "sources": {
-      "": 1.583,
-      "acid_blob_summoned": 57.601,
+      "": 1.625,
+      "acid_blob_summoned": 56.604,
       "gelatinous_cube": 39.865
      },
      "closing": {
-      "dps": 99.049,
-      "error": 0.008,
+      "dps": 98.093,
+      "error": 0.012,
       "kinds": {
        "AreaImpact": {
         "hits": 0.017,
-        "dps": 0.238
+        "dps": 0.292
        },
        "DirectMelee": {
-        "hits": 0.417,
-        "dps": 40.345
+        "hits": 0.433,
+        "dps": 41.008
        },
        "Projectile": {
-        "hits": 0.583,
-        "dps": 56.384
+        "hits": 0.567,
+        "dps": 54.355
        },
        "Status": {
-        "hits": 0.217,
-        "dps": 2.083
+        "hits": 0.167,
+        "dps": 2.438
        }
       },
       "sources": {
-       "": 1.583,
-       "acid_blob_summoned": 57.601,
+       "": 1.625,
+       "acid_blob_summoned": 56.604,
        "gelatinous_cube": 39.865
       }
      }
     },
     {
      "below": 0.33,
-     "dps": 114.214,
-     "error": 0.032,
+     "dps": 114.397,
+     "error": 0.018,
      "kinds": {
       "AreaImpact": {
-       "hits": 0.033,
-       "dps": 0.518
+       "hits": 0.025,
+       "dps": 0.457
       },
       "DirectMelee": {
-       "hits": 0.508,
-       "dps": 45.973
+       "hits": 0.492,
+       "dps": 44.94
       },
       "Projectile": {
        "hits": 0.65,
-       "dps": 64.682
+       "dps": 63.863
       },
       "Status": {
-       "hits": 0.3,
-       "dps": 3.042
+       "hits": 0.358,
+       "dps": 5.138
       }
      },
      "sources": {
-      "": 2.208,
-      "acid_blob_summoned": 68.774,
+      "": 3.688,
+      "acid_blob_summoned": 67.478,
       "gelatinous_cube": 43.232
      },
      "closing": {
-      "dps": 114.214,
-      "error": 0.032,
+      "dps": 114.397,
+      "error": 0.018,
       "kinds": {
        "AreaImpact": {
-        "hits": 0.033,
-        "dps": 0.518
+        "hits": 0.025,
+        "dps": 0.457
        },
        "DirectMelee": {
-        "hits": 0.508,
-        "dps": 45.973
+        "hits": 0.492,
+        "dps": 44.94
        },
        "Projectile": {
         "hits": 0.65,
-        "dps": 64.682
+        "dps": 63.863
        },
        "Status": {
-        "hits": 0.3,
-        "dps": 3.042
+        "hits": 0.358,
+        "dps": 5.138
        }
       },
       "sources": {
-       "": 2.208,
-       "acid_blob_summoned": 68.774,
+       "": 3.688,
+       "acid_blob_summoned": 67.478,
        "gelatinous_cube": 43.232
       }
      }
@@ -1525,23 +1557,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 3301.2,
-     "error": 0.014,
-     "seconds": 46.7,
+     "taken": 3538.34,
+     "error": 0.019,
+     "seconds": 47.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1722.84,
-     "error": 0.061,
-     "seconds": 22.9,
+     "taken": 1751.11,
+     "error": 0.04,
+     "seconds": 23.1,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 789.14,
-     "error": 0.063,
-     "seconds": 11.6,
+     "taken": 752.59,
+     "error": 0.057,
+     "seconds": 11.7,
      "finished": 1.0
     }
    ]
@@ -1550,7 +1582,7 @@
    "names": [
     "Ghost"
    ],
-   "fingerprint": "8bff49536f2c9b89",
+   "fingerprint": "948162ebf3690340",
    "phases": [
     {
      "below": 1.0,
@@ -1608,7 +1640,7 @@
    "names": [
     "ghost_pair"
    ],
-   "fingerprint": "4af052c93659e626",
+   "fingerprint": "e7f8d7dc8ac6bdc4",
    "phases": [
     {
      "below": 1.0,
@@ -1666,7 +1698,7 @@
    "names": [
     "Ghoul"
    ],
-   "fingerprint": "749fa587b327cf5e",
+   "fingerprint": "370864c38733eaea",
    "phases": [
     {
      "below": 1.0,
@@ -1699,8 +1731,8 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 202.07,
-     "error": 0.109,
+     "taken": 203.9,
+     "error": 0.04,
      "seconds": 10.4,
      "finished": 1.0
     },
@@ -1708,7 +1740,7 @@
      "speed": 1.0,
      "taken": 94.27,
      "error": 0.096,
-     "seconds": 5.2,
+     "seconds": 5.4,
      "finished": 1.0
     },
     {
@@ -1724,7 +1756,7 @@
    "names": [
     "ghoul_zombie_pair"
    ],
-   "fingerprint": "9bec46c3c305d85d",
+   "fingerprint": "f23be1a353f8402e",
    "phases": [
     {
      "below": 1.0,
@@ -1759,23 +1791,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 907.13,
-     "error": 0.046,
-     "seconds": 25.5,
+     "taken": 929.34,
+     "error": 0.03,
+     "seconds": 24.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 516.95,
-     "error": 0.046,
-     "seconds": 12.3,
+     "taken": 541.21,
+     "error": 0.02,
+     "seconds": 11.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 271.91,
-     "error": 0.047,
-     "seconds": 5.9,
+     "taken": 285.9,
+     "error": 0.097,
+     "seconds": 6.1,
      "finished": 1.0
     }
    ]
@@ -1784,7 +1816,7 @@
    "names": [
     "Giant Bat"
    ],
-   "fingerprint": "e343314d5843c1d9",
+   "fingerprint": "60488f5b8cb9f57d",
    "phases": [
     {
      "below": 1.0,
@@ -1842,7 +1874,7 @@
    "names": [
     "bat_swarm"
    ],
-   "fingerprint": "f7ee131cf979ad69",
+   "fingerprint": "eee4efd313bc3b73",
    "phases": [
     {
      "below": 1.0,
@@ -1900,7 +1932,7 @@
    "names": [
     "bat_flock"
    ],
-   "fingerprint": "46957f016162c050",
+   "fingerprint": "05f9b087d1f1ac98",
    "phases": [
     {
      "below": 1.0,
@@ -1958,12 +1990,12 @@
    "names": [
     "Giant Rat"
    ],
-   "fingerprint": "fb6d119aea474ce4",
+   "fingerprint": "8ce20a85d5c705a0",
    "phases": [
     {
      "below": 1.0,
-     "dps": 49.174,
-     "error": 0.042,
+     "dps": 51.245,
+     "error": 0.045,
      "kinds": {
       "DirectMelee": {
        "hits": 0.4,
@@ -1971,15 +2003,15 @@
       },
       "Status": {
        "hits": 0.5,
-       "dps": 2.542
+       "dps": 4.614
       }
      },
      "sources": {
-      "giant_rat": 49.174
+      "giant_rat": 51.245
      },
      "closing": {
-      "dps": 49.174,
-      "error": 0.042,
+      "dps": 51.245,
+      "error": 0.045,
       "kinds": {
        "DirectMelee": {
         "hits": 0.4,
@@ -1987,11 +2019,11 @@
        },
        "Status": {
         "hits": 0.5,
-        "dps": 2.542
+        "dps": 4.614
        }
       },
       "sources": {
-       "giant_rat": 49.174
+       "giant_rat": 51.245
       }
      }
     }
@@ -1999,23 +2031,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 708.91,
-     "error": 0.065,
-     "seconds": 13.2,
+     "taken": 729.13,
+     "error": 0.074,
+     "seconds": 13.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 349.28,
-     "error": 0.101,
-     "seconds": 6.8,
+     "taken": 360.58,
+     "error": 0.109,
+     "seconds": 6.6,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 228.42,
-     "error": 0.094,
-     "seconds": 3.3,
+     "taken": 201.26,
+     "error": 0.132,
+     "seconds": 3.2,
      "finished": 1.0
     }
    ]
@@ -2024,12 +2056,12 @@
    "names": [
     "giant_rat_horde"
    ],
-   "fingerprint": "b2eeb566bb0d0938",
+   "fingerprint": "8550f807347ccf80",
    "phases": [
     {
      "below": 1.0,
-     "dps": 162.46,
-     "error": 0.022,
+     "dps": 180.78,
+     "error": 0.02,
      "kinds": {
       "DirectMelee": {
        "hits": 1.867,
@@ -2037,16 +2069,16 @@
       },
       "Status": {
        "hits": 0.9,
-       "dps": 5.125
+       "dps": 23.445
       }
      },
      "sources": {
-      "giant_rat": 52.876,
-      "sewer_rat": 109.584
+      "giant_rat": 52.079,
+      "sewer_rat": 128.701
      },
      "closing": {
-      "dps": 162.46,
-      "error": 0.022,
+      "dps": 180.78,
+      "error": 0.02,
       "kinds": {
        "DirectMelee": {
         "hits": 1.867,
@@ -2054,12 +2086,12 @@
        },
        "Status": {
         "hits": 0.9,
-        "dps": 5.125
+        "dps": 23.445
        }
       },
       "sources": {
-       "giant_rat": 52.876,
-       "sewer_rat": 109.584
+       "giant_rat": 52.079,
+       "sewer_rat": 128.701
       }
      }
     }
@@ -2067,23 +2099,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2653.77,
-     "error": 0.073,
+     "taken": 3003.16,
+     "error": 0.056,
      "seconds": 25.0,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1430.43,
-     "error": 0.044,
+     "taken": 1583.21,
+     "error": 0.035,
      "seconds": 12.3,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 690.14,
-     "error": 0.079,
-     "seconds": 6.4,
+     "taken": 724.8,
+     "error": 0.081,
+     "seconds": 6.3,
      "finished": 1.0
     }
    ]
@@ -2093,32 +2125,28 @@
     "Giant Spider",
     "lone_giant_spider"
    ],
-   "fingerprint": "b0537b228f6126ee",
+   "fingerprint": "6d09f6344bbde553",
    "phases": [
     {
      "below": 1.0,
-     "dps": 31.212,
-     "error": 0.025,
+     "dps": 39.109,
+     "error": 0.018,
      "kinds": {
       "DirectMelee": {
-       "hits": 0.433,
-       "dps": 24.763
-      },
-      "Projectile": {
-       "hits": 0.133,
-       "dps": 0.762
+       "hits": 0.408,
+       "dps": 26.188
       },
       "Status": {
        "hits": 1.0,
-       "dps": 5.688
+       "dps": 12.92
       }
      },
      "sources": {
-      "giant_spider": 31.212
+      "giant_spider": 39.109
      },
      "closing": {
-      "dps": 25.228,
-      "error": 0.034,
+      "dps": 30.751,
+      "error": 0.03,
       "kinds": {
        "DirectMelee": {
         "hits": 0.433,
@@ -2126,11 +2154,11 @@
        },
        "Status": {
         "hits": 1.0,
-        "dps": 5.083
+        "dps": 10.607
        }
       },
       "sources": {
-       "giant_spider": 25.228
+       "giant_spider": 30.751
       }
      }
     }
@@ -2138,23 +2166,91 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 318.76,
-     "error": 0.095,
-     "seconds": 10.4,
+     "taken": 371.79,
+     "error": 0.091,
+     "seconds": 10.9,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 135.79,
-     "error": 0.087,
-     "seconds": 5.0,
+     "taken": 172.79,
+     "error": 0.034,
+     "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 58.59,
-     "error": 0.167,
-     "seconds": 2.5,
+     "taken": 65.81,
+     "error": 0.137,
+     "seconds": 2.7,
+     "finished": 1.0
+    }
+   ]
+  },
+  "giant_spider+spiderling+spiderling+spiderling": {
+   "names": [
+    "giant_spider_brood"
+   ],
+   "fingerprint": "623e6cea80887ae7",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 98.596,
+     "error": 0.004,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 1.692,
+       "dps": 84.435
+      },
+      "Status": {
+       "hits": 1.0,
+       "dps": 14.16
+      }
+     },
+     "sources": {
+      "giant_spider": 30.635,
+      "spiderling": 67.961
+     },
+     "closing": {
+      "dps": 97.56,
+      "error": 0.004,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 1.683,
+        "dps": 83.399
+       },
+       "Status": {
+        "hits": 1.0,
+        "dps": 14.16
+       }
+      },
+      "sources": {
+       "giant_spider": 30.62,
+       "spiderling": 66.94
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 1196.92,
+     "error": 0.019,
+     "seconds": 16.5,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 384.95,
+     "error": 0.065,
+     "seconds": 8.3,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 232.91,
+     "error": 0.106,
+     "seconds": 4.0,
      "finished": 1.0
     }
    ]
@@ -2163,7 +2259,7 @@
    "names": [
     "Imp"
    ],
-   "fingerprint": "8840a16b02f2847b",
+   "fingerprint": "0854f927623f27ca",
    "phases": [
     {
      "below": 1.0,
@@ -2221,7 +2317,7 @@
    "names": [
     "imp_flock"
    ],
-   "fingerprint": "0adc66d331fe20dd",
+   "fingerprint": "b43a005b4865964b",
    "phases": [
     {
      "below": 1.0,
@@ -2279,7 +2375,7 @@
    "names": [
     "Kobold"
    ],
-   "fingerprint": "7d1926e52edabb6a",
+   "fingerprint": "a2f96a17f32786ad",
    "phases": [
     {
      "below": 1.0,
@@ -2337,7 +2433,7 @@
    "names": [
     "kobold_pair"
    ],
-   "fingerprint": "2704c46e3ea976bc",
+   "fingerprint": "f02e82216e3f2615",
    "phases": [
     {
      "below": 1.0,
@@ -2395,7 +2491,7 @@
    "names": [
     "kobold_band"
    ],
-   "fingerprint": "7f997f0f188ead94",
+   "fingerprint": "96ed9d92bd80cb3f",
    "phases": [
     {
      "below": 1.0,
@@ -2445,15 +2541,15 @@
     },
     {
      "speed": 1.0,
-     "taken": 1153.59,
-     "error": 0.043,
+     "taken": 1146.71,
+     "error": 0.045,
      "seconds": 14.2,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 637.8,
-     "error": 0.073,
+     "taken": 667.8,
+     "error": 0.092,
      "seconds": 7.1,
      "finished": 1.0
     }
@@ -2463,7 +2559,7 @@
    "names": [
     "kobold_skirmish"
    ],
-   "fingerprint": "21da73f7fdb15e71",
+   "fingerprint": "64c4f66e3259de36",
    "phases": [
     {
      "below": 1.0,
@@ -2506,16 +2602,16 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1065.35,
-     "error": 0.045,
-     "seconds": 17.5,
+     "taken": 1138.4,
+     "error": 0.044,
+     "seconds": 18.9,
      "finished": 1.0
     },
     {
      "speed": 1.0,
      "taken": 650.02,
      "error": 0.058,
-     "seconds": 8.7,
+     "seconds": 9.0,
      "finished": 1.0
     },
     {
@@ -2531,7 +2627,7 @@
    "names": [
     "Kobold Foreman"
    ],
-   "fingerprint": "dcc5f3b527ae2c06",
+   "fingerprint": "fcd84517095fe097",
    "phases": [
     {
      "below": 1.0,
@@ -2564,9 +2660,9 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1354.9,
-     "error": 0.116,
-     "seconds": 14.6,
+     "taken": 1419.36,
+     "error": 0.087,
+     "seconds": 15.1,
      "finished": 1.0
     },
     {
@@ -2580,7 +2676,7 @@
      "speed": 2.0,
      "taken": 383.88,
      "error": 0.082,
-     "seconds": 3.4,
+     "seconds": 3.5,
      "finished": 1.0
     }
    ]
@@ -2589,7 +2685,7 @@
    "names": [
     "kobold_foreman_band"
    ],
-   "fingerprint": "364cb4debad04e15",
+   "fingerprint": "dcd4003df31b534a",
    "phases": [
     {
      "below": 1.0,
@@ -2634,23 +2730,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 3517.24,
-     "error": 0.048,
-     "seconds": 31.1,
+     "taken": 3478.48,
+     "error": 0.05,
+     "seconds": 30.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
      "taken": 1871.22,
      "error": 0.034,
-     "seconds": 15.3,
+     "seconds": 15.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 1000.88,
      "error": 0.063,
-     "seconds": 7.8,
+     "seconds": 7.7,
      "finished": 1.0
     }
    ]
@@ -2659,7 +2755,7 @@
    "names": [
     "Kobold Shaman"
    ],
-   "fingerprint": "c1fdcf68ee870f45",
+   "fingerprint": "3fe4e1c1375697fe",
    "phases": [
     {
      "below": 1.0,
@@ -2717,7 +2813,7 @@
    "names": [
     "Kobold Slinger"
    ],
-   "fingerprint": "0cd0bf80a020304e",
+   "fingerprint": "465d09c837127a23",
    "phases": [
     {
      "below": 1.0,
@@ -2750,9 +2846,9 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 193.25,
-     "error": 0.036,
-     "seconds": 5.7,
+     "taken": 210.83,
+     "error": 0.091,
+     "seconds": 6.1,
      "finished": 1.0
     },
     {
@@ -2766,7 +2862,7 @@
      "speed": 2.0,
      "taken": 98.46,
      "error": 0.117,
-     "seconds": 1.7,
+     "seconds": 1.5,
      "finished": 1.0
     }
    ]
@@ -2775,7 +2871,7 @@
    "names": [
     "slinger_pair"
    ],
-   "fingerprint": "339e4c019998a35b",
+   "fingerprint": "913087c1b015ef67",
    "phases": [
     {
      "below": 1.0,
@@ -2808,9 +2904,9 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 528.89,
-     "error": 0.084,
-     "seconds": 11.8,
+     "taken": 608.45,
+     "error": 0.076,
+     "seconds": 13.2,
      "finished": 1.0
     },
     {
@@ -2824,7 +2920,7 @@
      "speed": 2.0,
      "taken": 190.81,
      "error": 0.026,
-     "seconds": 3.1,
+     "seconds": 3.0,
      "finished": 1.0
     }
    ]
@@ -2834,7 +2930,7 @@
     "Leprechaun",
     "lone_leprechaun"
    ],
-   "fingerprint": "c7a020a1e51d5e22",
+   "fingerprint": "0641d276e2321c82",
    "phases": [
     {
      "below": 1.0,
@@ -2892,7 +2988,7 @@
    "names": [
     "Lichen"
    ],
-   "fingerprint": "fdeedf5ea5d71156",
+   "fingerprint": "e1183ba004efda15",
    "phases": [
     {
      "below": 1.0,
@@ -2950,7 +3046,7 @@
    "names": [
     "lichen_pair"
    ],
-   "fingerprint": "7cc0aabfd4073999",
+   "fingerprint": "f751716460707c53",
    "phases": [
     {
      "below": 1.0,
@@ -3008,7 +3104,7 @@
    "names": [
     "lichen_patch"
    ],
-   "fingerprint": "313d5bdc05151c4f",
+   "fingerprint": "2e83dee99c770762",
    "phases": [
     {
      "below": 1.0,
@@ -3024,16 +3120,16 @@
       "lichen": 78.851
      },
      "closing": {
-      "dps": 78.733,
-      "error": 0.024,
+      "dps": 78.851,
+      "error": 0.023,
       "kinds": {
        "DirectMelee": {
         "hits": 1.5,
-        "dps": 78.733
+        "dps": 78.851
        }
       },
       "sources": {
-       "lichen": 78.733
+       "lichen": 78.851
       }
      }
     }
@@ -3041,8 +3137,8 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 954.39,
-     "error": 0.072,
+     "taken": 918.97,
+     "error": 0.039,
      "seconds": 17.0,
      "finished": 1.0
     },
@@ -3067,40 +3163,40 @@
     "Medusa",
     "lone_medusa"
    ],
-   "fingerprint": "05f2e56469543294",
+   "fingerprint": "39c7d0e679c32755",
    "phases": [
     {
      "below": 1.0,
-     "dps": 104.895,
-     "error": 0.009,
+     "dps": 116.713,
+     "error": 0.01,
      "kinds": {
       "DirectMelee": {
-       "hits": 1.458,
-       "dps": 99.603
+       "hits": 1.467,
+       "dps": 98.64
       },
       "Status": {
-       "hits": 0.942,
-       "dps": 5.292
+       "hits": 0.933,
+       "dps": 18.073
       }
      },
      "sources": {
-      "snake_summoned": 104.895
+      "snake_summoned": 116.713
      },
      "closing": {
-      "dps": 103.977,
-      "error": 0.006,
+      "dps": 117.817,
+      "error": 0.01,
       "kinds": {
        "DirectMelee": {
         "hits": 1.467,
-        "dps": 98.706
+        "dps": 99.859
        },
        "Status": {
         "hits": 0.933,
-        "dps": 5.271
+        "dps": 17.957
        }
       },
       "sources": {
-       "snake_summoned": 103.977
+       "snake_summoned": 117.817
       }
      }
     }
@@ -3108,15 +3204,15 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 460.21,
-     "error": 0.034,
+     "taken": 443.95,
+     "error": 0.106,
      "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 127.84,
-     "error": 0.043,
+     "taken": 72.43,
+     "error": 0.345,
      "seconds": 2.8,
      "finished": 1.0
     },
@@ -3134,7 +3230,7 @@
     "The Minotaur",
     "gatekeeper: The Minotaur"
    ],
-   "fingerprint": "5d5165a9061e9d8e",
+   "fingerprint": "175ccb73f64eaf2f",
    "phases": [
     {
      "below": 1.0,
@@ -3194,23 +3290,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2036.05,
-     "error": 0.046,
-     "seconds": 46.2,
+     "taken": 2118.52,
+     "error": 0.028,
+     "seconds": 47.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1088.88,
-     "error": 0.033,
-     "seconds": 23.4,
+     "taken": 1052.18,
+     "error": 0.04,
+     "seconds": 23.1,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 634.94,
-     "error": 0.076,
-     "seconds": 11.7,
+     "taken": 671.27,
+     "error": 0.053,
+     "seconds": 11.8,
      "finished": 1.0
     }
    ]
@@ -3220,7 +3316,7 @@
     "Nymph",
     "lone_nymph"
    ],
-   "fingerprint": "83b0ff175cc3eba6",
+   "fingerprint": "7b1b1d8357cad623",
    "phases": [
     {
      "below": 1.0,
@@ -3278,7 +3374,7 @@
    "names": [
     "Orc Captain"
    ],
-   "fingerprint": "4dae77323ad71c59",
+   "fingerprint": "1784eba2d3a74a69",
    "phases": [
     {
      "below": 1.0,
@@ -3311,23 +3407,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 909.91,
-     "error": 0.097,
-     "seconds": 13.7,
+     "taken": 886.84,
+     "error": 0.077,
+     "seconds": 13.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 456.74,
-     "error": 0.125,
-     "seconds": 6.8,
+     "taken": 461.56,
+     "error": 0.1,
+     "seconds": 7.1,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 193.22,
      "error": 0.06,
-     "seconds": 3.5,
+     "seconds": 3.4,
      "finished": 1.0
     }
    ]
@@ -3336,7 +3432,7 @@
    "names": [
     "guard_post"
    ],
-   "fingerprint": "f44fe384e7690eef",
+   "fingerprint": "713739d80a063583",
    "phases": [
     {
      "below": 1.0,
@@ -3393,9 +3489,9 @@
     },
     {
      "speed": 2.0,
-     "taken": 348.99,
-     "error": 0.056,
-     "seconds": 5.0,
+     "taken": 304.62,
+     "error": 0.167,
+     "seconds": 4.8,
      "finished": 1.0
     }
    ]
@@ -3404,7 +3500,7 @@
    "names": [
     "vanguard"
    ],
-   "fingerprint": "02d8db29900b4d07",
+   "fingerprint": "080971702907c29a",
    "phases": [
     {
      "below": 1.0,
@@ -3449,9 +3545,9 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 3129.21,
-     "error": 0.072,
-     "seconds": 29.7,
+     "taken": 3203.6,
+     "error": 0.062,
+     "seconds": 30.7,
      "finished": 1.0
     },
     {
@@ -3463,9 +3559,9 @@
     },
     {
      "speed": 2.0,
-     "taken": 709.53,
-     "error": 0.071,
-     "seconds": 7.7,
+     "taken": 727.62,
+     "error": 0.056,
+     "seconds": 7.9,
      "finished": 1.0
     }
    ]
@@ -3474,7 +3570,7 @@
    "names": [
     "Orc Shaman"
    ],
-   "fingerprint": "1f4e8d245af91fee",
+   "fingerprint": "6266f61fdd790f70",
    "phases": [
     {
      "below": 1.0,
@@ -3526,7 +3622,7 @@
     "Orc Spearman",
     "orc_sentry"
    ],
-   "fingerprint": "8eb4ca6d5b31303e",
+   "fingerprint": "0c230dfd2b459bd7",
    "phases": [
     {
      "below": 1.0,
@@ -3585,7 +3681,7 @@
     "Orc Warrior",
     "lone_grunt"
    ],
-   "fingerprint": "e1521081922c1c12",
+   "fingerprint": "2aa351edccb5e859",
    "phases": [
     {
      "below": 1.0,
@@ -3625,9 +3721,9 @@
     },
     {
      "speed": 1.0,
-     "taken": 350.13,
-     "error": 0.044,
-     "seconds": 5.7,
+     "taken": 332.97,
+     "error": 0.082,
+     "seconds": 5.4,
      "finished": 1.0
     },
     {
@@ -3643,7 +3739,7 @@
    "names": [
     "raiders"
    ],
-   "fingerprint": "316a314983f038c1",
+   "fingerprint": "014cb8df3bb74235",
    "phases": [
     {
      "below": 1.0,
@@ -3678,22 +3774,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1284.54,
-     "error": 0.06,
+     "taken": 1291.29,
+     "error": 0.063,
      "seconds": 17.0,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 596.97,
-     "error": 0.068,
+     "taken": 600.22,
+     "error": 0.082,
      "seconds": 8.5,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 344.3,
-     "error": 0.058,
+     "taken": 375.8,
+     "error": 0.043,
      "seconds": 4.2,
      "finished": 1.0
     }
@@ -3703,7 +3799,7 @@
    "names": [
     "grunt_pair"
    ],
-   "fingerprint": "df71b93196308391",
+   "fingerprint": "4768f98731471c67",
    "phases": [
     {
      "below": 1.0,
@@ -3736,23 +3832,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2303.79,
-     "error": 0.074,
+     "taken": 2362.63,
+     "error": 0.045,
      "seconds": 22.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1163.65,
+     "taken": 1162.59,
      "error": 0.071,
-     "seconds": 11.1,
+     "seconds": 11.3,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 562.29,
-     "error": 0.056,
-     "seconds": 5.3,
+     "taken": 598.5,
+     "error": 0.037,
+     "seconds": 5.7,
      "finished": 1.0
     }
    ]
@@ -3761,7 +3857,7 @@
    "names": [
     "orc_warband"
    ],
-   "fingerprint": "f18464493e49af9d",
+   "fingerprint": "4d15557717c6080a",
    "phases": [
     {
      "below": 1.0,
@@ -3804,8 +3900,8 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2653.91,
-     "error": 0.029,
+     "taken": 2710.44,
+     "error": 0.039,
      "seconds": 27.8,
      "finished": 1.0
     },
@@ -3813,14 +3909,14 @@
      "speed": 1.0,
      "taken": 1420.61,
      "error": 0.023,
-     "seconds": 14.2,
+     "seconds": 13.9,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 653.78,
      "error": 0.054,
-     "seconds": 7.1,
+     "seconds": 7.0,
      "finished": 1.0
     }
    ]
@@ -3829,7 +3925,7 @@
    "names": [
     "grunt_trio"
    ],
-   "fingerprint": "cfbb31770c265b20",
+   "fingerprint": "bca8fbb1c737263f",
    "phases": [
     {
      "below": 1.0,
@@ -3862,15 +3958,15 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 4173.61,
-     "error": 0.059,
+     "taken": 4092.58,
+     "error": 0.075,
      "seconds": 33.0,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1907.06,
-     "error": 0.017,
+     "taken": 1914.11,
+     "error": 0.013,
      "seconds": 16.8,
      "finished": 1.0
     },
@@ -3888,12 +3984,12 @@
     "Plague Rat",
     "lone_rat"
    ],
-   "fingerprint": "bb4dae1949c259b1",
+   "fingerprint": "a1cfc82f33984d18",
    "phases": [
     {
      "below": 1.0,
-     "dps": 10.264,
-     "error": 0.048,
+     "dps": 12.062,
+     "error": 0.058,
      "kinds": {
       "DirectMelee": {
        "hits": 0.267,
@@ -3901,15 +3997,15 @@
       },
       "Status": {
        "hits": 0.333,
-       "dps": 1.667
+       "dps": 3.464
       }
      },
      "sources": {
-      "rat": 10.264
+      "rat": 12.062
      },
      "closing": {
-      "dps": 8.951,
-      "error": 0.028,
+      "dps": 10.444,
+      "error": 0.035,
       "kinds": {
        "DirectMelee": {
         "hits": 0.233,
@@ -3917,11 +4013,11 @@
        },
        "Status": {
         "hits": 0.3,
-        "dps": 1.5
+        "dps": 2.993
        }
       },
       "sources": {
-       "rat": 8.951
+       "rat": 10.444
       }
      }
     }
@@ -3929,15 +4025,15 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 38.26,
-     "error": 0.171,
+     "taken": 44.55,
+     "error": 0.211,
      "seconds": 3.8,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 33.26,
-     "error": 0.155,
+     "taken": 35.36,
+     "error": 0.159,
      "seconds": 1.9,
      "finished": 1.0
     },
@@ -3954,12 +4050,12 @@
    "names": [
     "rat_pack"
    ],
-   "fingerprint": "81dfd12316b46244",
+   "fingerprint": "7404fd4d8468581b",
    "phases": [
     {
      "below": 1.0,
-     "dps": 58.798,
-     "error": 0.021,
+     "dps": 66.381,
+     "error": 0.023,
      "kinds": {
       "DirectMelee": {
        "hits": 1.5,
@@ -3967,15 +4063,15 @@
       },
       "Status": {
        "hits": 0.917,
-       "dps": 5.229
+       "dps": 12.812
       }
      },
      "sources": {
-      "rat": 58.798
+      "rat": 66.381
      },
      "closing": {
-      "dps": 47.264,
-      "error": 0.018,
+      "dps": 53.187,
+      "error": 0.013,
       "kinds": {
        "DirectMelee": {
         "hits": 1.2,
@@ -3983,11 +4079,11 @@
        },
        "Status": {
         "hits": 0.808,
-        "dps": 4.333
+        "dps": 10.257
        }
       },
       "sources": {
-       "rat": 47.264
+       "rat": 53.187
       }
      }
     }
@@ -3995,22 +4091,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 343.17,
-     "error": 0.084,
+     "taken": 384.11,
+     "error": 0.104,
      "seconds": 11.3,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 106.38,
-     "error": 0.118,
+     "taken": 115.69,
+     "error": 0.135,
      "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 101.38,
-     "error": 0.117,
+     "taken": 106.03,
+     "error": 0.119,
      "seconds": 2.8,
      "finished": 1.0
     }
@@ -4020,12 +4116,12 @@
    "names": [
     "rat_horde"
    ],
-   "fingerprint": "8766114ab55a7589",
+   "fingerprint": "eada1f8f25c3dbff",
    "phases": [
     {
      "below": 1.0,
-     "dps": 85.25,
-     "error": 0.016,
+     "dps": 93.489,
+     "error": 0.018,
      "kinds": {
       "DirectMelee": {
        "hits": 2.2,
@@ -4033,15 +4129,15 @@
       },
       "Status": {
        "hits": 0.917,
-       "dps": 5.25
+       "dps": 13.489
       }
      },
      "sources": {
-      "rat": 85.25
+      "rat": 93.489
      },
      "closing": {
-      "dps": 85.25,
-      "error": 0.016,
+      "dps": 93.489,
+      "error": 0.018,
       "kinds": {
        "DirectMelee": {
         "hits": 2.2,
@@ -4049,11 +4145,11 @@
        },
        "Status": {
         "hits": 0.917,
-        "dps": 5.25
+        "dps": 13.489
        }
       },
       "sources": {
-       "rat": 85.25
+       "rat": 93.489
       }
      }
     }
@@ -4061,22 +4157,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 945.64,
-     "error": 0.028,
+     "taken": 1047.58,
+     "error": 0.025,
      "seconds": 18.9,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 532.67,
-     "error": 0.05,
+     "taken": 573.58,
+     "error": 0.055,
      "seconds": 9.4,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 252.2,
-     "error": 0.084,
+     "taken": 263.56,
+     "error": 0.093,
      "seconds": 4.7,
      "finished": 1.0
     }
@@ -4087,7 +4183,7 @@
     "Rattlesnake",
     "lone_rattlesnake"
    ],
-   "fingerprint": "538b5756be595b39",
+   "fingerprint": "de505a8959418cb3",
    "phases": [
     {
      "below": 1.0,
@@ -4145,7 +4241,7 @@
    "names": [
     "rattlesnake_pair"
    ],
-   "fingerprint": "c90d48684e596ea3",
+   "fingerprint": "4fb581b7e6f8e4c4",
    "phases": [
     {
      "below": 1.0,
@@ -4203,12 +4299,12 @@
    "names": [
     "Sewer Rat"
    ],
-   "fingerprint": "cfbd205c0aa6bf12",
+   "fingerprint": "e6b3cac03daf9ab7",
    "phases": [
     {
      "below": 1.0,
-     "dps": 18.135,
-     "error": 0.045,
+     "dps": 23.043,
+     "error": 0.055,
      "kinds": {
       "DirectMelee": {
        "hits": 0.267,
@@ -4216,15 +4312,15 @@
       },
       "Status": {
        "hits": 0.333,
-       "dps": 1.667
+       "dps": 6.574
       }
      },
      "sources": {
-      "sewer_rat": 18.135
+      "sewer_rat": 23.043
      },
      "closing": {
-      "dps": 15.688,
-      "error": 0.029,
+      "dps": 19.859,
+      "error": 0.036,
       "kinds": {
        "DirectMelee": {
         "hits": 0.233,
@@ -4232,11 +4328,11 @@
        },
        "Status": {
         "hits": 0.3,
-        "dps": 1.5
+        "dps": 5.671
        }
       },
       "sources": {
-       "sewer_rat": 15.688
+       "sewer_rat": 19.859
       }
      }
     }
@@ -4244,15 +4340,15 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 66.36,
-     "error": 0.14,
+     "taken": 85.26,
+     "error": 0.203,
      "seconds": 3.8,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 61.36,
-     "error": 0.136,
+     "taken": 67.66,
+     "error": 0.143,
      "seconds": 1.9,
      "finished": 1.0
     },
@@ -4269,12 +4365,12 @@
    "names": [
     "sewer_rat_pack"
    ],
-   "fingerprint": "9f77fabc9dcedcff",
+   "fingerprint": "a6af39cc990596db",
    "phases": [
     {
      "below": 1.0,
-     "dps": 106.801,
-     "error": 0.02,
+     "dps": 125.586,
+     "error": 0.023,
      "kinds": {
       "DirectMelee": {
        "hits": 1.5,
@@ -4282,15 +4378,15 @@
       },
       "Status": {
        "hits": 0.917,
-       "dps": 5.229
+       "dps": 24.014
       }
      },
      "sources": {
-      "sewer_rat": 106.801
+      "sewer_rat": 125.586
      },
      "closing": {
-      "dps": 85.86,
-      "error": 0.019,
+      "dps": 100.801,
+      "error": 0.013,
       "kinds": {
        "DirectMelee": {
         "hits": 1.2,
@@ -4298,11 +4394,11 @@
        },
        "Status": {
         "hits": 0.808,
-        "dps": 4.333
+        "dps": 19.274
        }
       },
       "sources": {
-       "sewer_rat": 85.86
+       "sewer_rat": 100.801
       }
      }
     }
@@ -4310,22 +4406,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 619.16,
-     "error": 0.074,
+     "taken": 730.05,
+     "error": 0.097,
      "seconds": 11.3,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 193.48,
-     "error": 0.106,
+     "taken": 220.22,
+     "error": 0.129,
      "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 188.48,
-     "error": 0.107,
+     "taken": 201.85,
+     "error": 0.11,
      "seconds": 2.8,
      "finished": 1.0
     }
@@ -4335,12 +4431,12 @@
    "names": [
     "sewer_rat_horde"
    ],
-   "fingerprint": "acd8959e5c824ae7",
+   "fingerprint": "2077f8154c375f81",
    "phases": [
     {
      "below": 1.0,
-     "dps": 157.166,
-     "error": 0.014,
+     "dps": 176.864,
+     "error": 0.016,
      "kinds": {
       "DirectMelee": {
        "hits": 2.2,
@@ -4348,15 +4444,15 @@
       },
       "Status": {
        "hits": 0.917,
-       "dps": 5.25
+       "dps": 24.949
       }
      },
      "sources": {
-      "sewer_rat": 157.166
+      "sewer_rat": 176.864
      },
      "closing": {
-      "dps": 157.166,
-      "error": 0.014,
+      "dps": 176.864,
+      "error": 0.016,
       "kinds": {
        "DirectMelee": {
         "hits": 2.2,
@@ -4364,11 +4460,11 @@
        },
        "Status": {
         "hits": 0.917,
-        "dps": 5.25
+        "dps": 24.949
        }
       },
       "sources": {
-       "sewer_rat": 157.166
+       "sewer_rat": 176.864
       }
      }
     }
@@ -4376,22 +4472,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1726.05,
-     "error": 0.028,
+     "taken": 1983.43,
+     "error": 0.025,
      "seconds": 18.9,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 981.06,
-     "error": 0.047,
+     "taken": 1089.44,
+     "error": 0.052,
      "seconds": 9.4,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 466.9,
-     "error": 0.08,
+     "taken": 501.26,
+     "error": 0.087,
      "seconds": 4.7,
      "finished": 1.0
     }
@@ -4402,7 +4498,7 @@
     "Sewer Tentacle",
     "lurking_tentacle"
    ],
-   "fingerprint": "43f29713ab64f507",
+   "fingerprint": "def2a44baee85e43",
    "phases": [
     {
      "below": 1.0,
@@ -4435,16 +4531,16 @@
     },
     {
      "speed": 1.0,
-     "taken": 243.87,
-     "error": 0.101,
+     "taken": 237.62,
+     "error": 0.071,
      "seconds": 4.7,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 218.87,
-     "error": 0.113,
-     "seconds": 2.5,
+     "taken": 237.62,
+     "error": 0.144,
+     "seconds": 2.4,
      "finished": 1.0
     }
    ]
@@ -4454,7 +4550,7 @@
     "Skeleton Crossbowman",
     "skeleton_sentry"
    ],
-   "fingerprint": "0f407a84e27d5671",
+   "fingerprint": "d4a3dd5f32b6efa5",
    "phases": [
     {
      "below": 1.0,
@@ -4512,42 +4608,42 @@
    "names": [
     "Skeleton Mage"
    ],
-   "fingerprint": "78347c0fd3c8b5e8",
+   "fingerprint": "614c14e91f825ceb",
    "phases": [
     {
      "below": 1.0,
-     "dps": 35.595,
-     "error": 0.023,
+     "dps": 35.513,
+     "error": 0.026,
      "kinds": {
       "DirectMelee": {
-       "hits": 1.0,
-       "dps": 26.136
+       "hits": 0.983,
+       "dps": 26.082
       },
       "Projectile": {
        "hits": 0.3,
-       "dps": 9.458
+       "dps": 9.431
       }
      },
      "sources": {
-      "skeleton_mage": 9.458,
-      "skeleton_summoned": 26.136
+      "skeleton_mage": 9.431,
+      "skeleton_summoned": 26.082
      },
      "closing": {
-      "dps": 34.364,
-      "error": 0.024,
+      "dps": 33.16,
+      "error": 0.03,
       "kinds": {
        "DirectMelee": {
-        "hits": 0.967,
-        "dps": 25.488
+        "hits": 0.925,
+        "dps": 24.815
        },
        "Projectile": {
         "hits": 0.267,
-        "dps": 8.876
+        "dps": 8.345
        }
       },
       "sources": {
-       "skeleton_mage": 8.876,
-       "skeleton_summoned": 25.488
+       "skeleton_mage": 8.345,
+       "skeleton_summoned": 24.815
       }
      }
     }
@@ -4555,15 +4651,15 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 131.38,
-     "error": 0.044,
+     "taken": 37.61,
+     "error": 0.151,
      "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 39.84,
-     "error": 0.148,
+     "taken": 0.0,
+     "error": 0.0,
      "seconds": 2.8,
      "finished": 1.0
     },
@@ -4580,7 +4676,7 @@
    "names": [
     "Skeleton Minion"
    ],
-   "fingerprint": "0c34ccc66883aef7",
+   "fingerprint": "f48776ac542f2463",
    "phases": [
     {
      "below": 1.0,
@@ -4638,7 +4734,7 @@
    "names": [
     "fodder_pair"
    ],
-   "fingerprint": "bf528d61249a42ef",
+   "fingerprint": "f4251ec6d86b8dbd",
    "phases": [
     {
      "below": 1.0,
@@ -4697,7 +4793,7 @@
     "Skeleton Warrior",
     "lone_warrior"
    ],
-   "fingerprint": "ca89dcf3e1924894",
+   "fingerprint": "ea41498ae19e87eb",
    "phases": [
     {
      "below": 1.0,
@@ -4732,7 +4828,7 @@
      "speed": 0.5,
      "taken": 217.16,
      "error": 0.053,
-     "seconds": 11.3,
+     "seconds": 10.9,
      "finished": 1.0
     },
     {
@@ -4744,9 +4840,9 @@
     },
     {
      "speed": 2.0,
-     "taken": 48.57,
-     "error": 0.174,
-     "seconds": 2.5,
+     "taken": 41.35,
+     "error": 0.131,
+     "seconds": 2.4,
      "finished": 1.0
     }
    ]
@@ -4755,7 +4851,7 @@
    "names": [
     "patrol"
    ],
-   "fingerprint": "a057c624c1e499a4",
+   "fingerprint": "60e26447d7639766",
    "phases": [
     {
      "below": 1.0,
@@ -4790,8 +4886,8 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 416.13,
-     "error": 0.048,
+     "taken": 417.51,
+     "error": 0.061,
      "seconds": 16.0,
      "finished": 1.0
     },
@@ -4804,9 +4900,9 @@
     },
     {
      "speed": 2.0,
-     "taken": 115.44,
-     "error": 0.184,
-     "seconds": 4.0,
+     "taken": 121.7,
+     "error": 0.04,
+     "seconds": 4.1,
      "finished": 1.0
     }
    ]
@@ -4815,46 +4911,46 @@
    "names": [
     "skeleton_warband"
    ],
-   "fingerprint": "b5a0b1667f1b0785",
+   "fingerprint": "626685afe7fe6e4d",
    "phases": [
     {
      "below": 1.0,
-     "dps": 88.921,
-     "error": 0.011,
+     "dps": 87.382,
+     "error": 0.039,
      "kinds": {
       "DirectMelee": {
-       "hits": 2.058,
-       "dps": 78.758
+       "hits": 2.083,
+       "dps": 77.716
       },
       "Projectile": {
        "hits": 0.3,
-       "dps": 10.163
+       "dps": 9.666
       }
      },
      "sources": {
-      "skeleton_mage": 10.163,
-      "skeleton_minion": 15.952,
-      "skeleton_summoned": 20.011,
-      "skeleton_warrior": 42.796
+      "skeleton_mage": 9.666,
+      "skeleton_minion": 19.921,
+      "skeleton_summoned": 18.539,
+      "skeleton_warrior": 39.256
      },
      "closing": {
-      "dps": 88.652,
-      "error": 0.017,
+      "dps": 83.771,
+      "error": 0.039,
       "kinds": {
        "DirectMelee": {
-        "hits": 2.075,
-        "dps": 78.563
+        "hits": 2.042,
+        "dps": 74.091
        },
        "Projectile": {
         "hits": 0.3,
-        "dps": 10.089
+        "dps": 9.68
        }
       },
       "sources": {
-       "skeleton_mage": 10.089,
-       "skeleton_minion": 19.321,
-       "skeleton_summoned": 18.951,
-       "skeleton_warrior": 40.292
+       "skeleton_mage": 9.68,
+       "skeleton_minion": 18.317,
+       "skeleton_summoned": 19.086,
+       "skeleton_warrior": 36.689
       }
      }
     }
@@ -4862,23 +4958,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2800.01,
-     "error": 0.037,
-     "seconds": 37.7,
+     "taken": 2925.37,
+     "error": 0.038,
+     "seconds": 39.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1389.04,
-     "error": 0.036,
-     "seconds": 18.9,
+     "taken": 1350.15,
+     "error": 0.025,
+     "seconds": 19.1,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 672.54,
-     "error": 0.068,
-     "seconds": 9.6,
+     "taken": 664.29,
+     "error": 0.052,
+     "seconds": 9.7,
      "finished": 1.0
     }
    ]
@@ -4888,12 +4984,12 @@
     "Snake",
     "lone_snake"
    ],
-   "fingerprint": "29d70c5c84abcddd",
+   "fingerprint": "cd0156d72f71bf94",
    "phases": [
     {
      "below": 1.0,
-     "dps": 37.942,
-     "error": 0.039,
+     "dps": 50.539,
+     "error": 0.04,
      "kinds": {
       "DirectMelee": {
        "hits": 0.533,
@@ -4901,15 +4997,15 @@
       },
       "Status": {
        "hits": 0.875,
-       "dps": 4.604
+       "dps": 17.2
       }
      },
      "sources": {
-      "snake": 37.942
+      "snake": 50.539
      },
      "closing": {
-      "dps": 33.492,
-      "error": 0.04,
+      "dps": 45.314,
+      "error": 0.041,
       "kinds": {
        "DirectMelee": {
         "hits": 0.467,
@@ -4917,11 +5013,11 @@
        },
        "Status": {
         "hits": 0.842,
-        "dps": 4.271
+        "dps": 16.092
        }
       },
       "sources": {
-       "snake": 33.492
+       "snake": 45.314
       }
      }
     }
@@ -4929,15 +5025,15 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 126.91,
-     "error": 0.107,
+     "taken": 142.56,
+     "error": 0.138,
      "seconds": 3.8,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 61.36,
-     "error": 0.136,
+     "taken": 66.19,
+     "error": 0.14,
      "seconds": 1.9,
      "finished": 1.0
     },
@@ -4954,12 +5050,12 @@
    "names": [
     "snake_pair"
    ],
-   "fingerprint": "1501349c07e7ba8a",
+   "fingerprint": "93c5529984c38ff8",
    "phases": [
     {
      "below": 1.0,
-     "dps": 72.375,
-     "error": 0.037,
+     "dps": 89.068,
+     "error": 0.031,
      "kinds": {
       "DirectMelee": {
        "hits": 1.067,
@@ -4967,15 +5063,15 @@
       },
       "Status": {
        "hits": 0.983,
-       "dps": 5.396
+       "dps": 22.089
       }
      },
      "sources": {
-      "snake": 72.375
+      "snake": 89.068
      },
      "closing": {
-      "dps": 66.635,
-      "error": 0.038,
+      "dps": 83.267,
+      "error": 0.034,
       "kinds": {
        "DirectMelee": {
         "hits": 0.967,
@@ -4983,11 +5079,11 @@
        },
        "Status": {
         "hits": 0.975,
-        "dps": 5.354
+        "dps": 21.986
        }
       },
       "sources": {
-       "snake": 66.635
+       "snake": 83.267
       }
      }
     }
@@ -4995,22 +5091,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 366.07,
-     "error": 0.087,
+     "taken": 427.19,
+     "error": 0.124,
      "seconds": 7.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 181.84,
-     "error": 0.094,
+     "taken": 209.01,
+     "error": 0.128,
      "seconds": 3.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 124.73,
-     "error": 0.13,
+     "taken": 133.79,
+     "error": 0.144,
      "seconds": 1.9,
      "finished": 1.0
     }
@@ -5020,7 +5116,7 @@
    "names": [
     "Soldier Ant"
    ],
-   "fingerprint": "357c14e77057e505",
+   "fingerprint": "8e4374186847f311",
    "phases": [
     {
      "below": 1.0,
@@ -5078,7 +5174,7 @@
    "names": [
     "ant_pair"
    ],
-   "fingerprint": "8bfa1ac9c3ea9cc4",
+   "fingerprint": "34bd21f6b0301187",
    "phases": [
     {
      "below": 1.0,
@@ -5111,22 +5207,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 513.68,
-     "error": 0.057,
+     "taken": 519.31,
+     "error": 0.071,
      "seconds": 7.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 291.81,
-     "error": 0.049,
+     "taken": 314.93,
+     "error": 0.063,
      "seconds": 3.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 161.66,
-     "error": 0.131,
+     "taken": 180.41,
+     "error": 0.107,
      "seconds": 1.9,
      "finished": 1.0
     }
@@ -5137,12 +5233,12 @@
     "Spiderling",
     "lone_spiderling"
    ],
-   "fingerprint": "dff4a383211fc844",
+   "fingerprint": "e2b887bed53c2a21",
    "phases": [
     {
      "below": 1.0,
-     "dps": 11.342,
-     "error": 0.032,
+     "dps": 12.844,
+     "error": 0.04,
      "kinds": {
       "DirectMelee": {
        "hits": 0.267,
@@ -5150,15 +5246,15 @@
       },
       "Status": {
        "hits": 0.383,
-       "dps": 1.917
+       "dps": 3.419
       }
      },
      "sources": {
-      "spiderling": 11.342
+      "spiderling": 12.844
      },
      "closing": {
-      "dps": 9.851,
-      "error": 0.024,
+      "dps": 11.134,
+      "error": 0.038,
       "kinds": {
        "DirectMelee": {
         "hits": 0.233,
@@ -5166,11 +5262,11 @@
        },
        "Status": {
         "hits": 0.342,
-        "dps": 1.708
+        "dps": 2.992
        }
       },
       "sources": {
-       "spiderling": 9.851
+       "spiderling": 11.134
       }
      }
     }
@@ -5178,8 +5274,8 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 36.66,
-     "error": 0.093,
+     "taken": 38.25,
+     "error": 0.102,
      "seconds": 1.9,
      "finished": 1.0
     },
@@ -5203,12 +5299,12 @@
    "names": [
     "spider_brood"
    ],
-   "fingerprint": "b6ed1d71cb5e425e",
+   "fingerprint": "64e66726da51f4b1",
    "phases": [
     {
      "below": 1.0,
-     "dps": 73.266,
-     "error": 0.011,
+     "dps": 79.72,
+     "error": 0.009,
      "kinds": {
       "DirectMelee": {
        "hits": 1.667,
@@ -5216,15 +5312,15 @@
       },
       "Status": {
        "hits": 0.992,
-       "dps": 5.521
+       "dps": 11.975
       }
      },
      "sources": {
-      "spiderling": 73.266
+      "spiderling": 79.72
      },
      "closing": {
-      "dps": 52.743,
-      "error": 0.017,
+      "dps": 57.601,
+      "error": 0.015,
       "kinds": {
        "DirectMelee": {
         "hits": 1.267,
@@ -5232,11 +5328,11 @@
        },
        "Status": {
         "hits": 0.883,
-        "dps": 4.792
+        "dps": 9.649
        }
       },
       "sources": {
-       "spiderling": 52.743
+       "spiderling": 57.601
       }
      }
     }
@@ -5244,22 +5340,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 236.14,
-     "error": 0.08,
+     "taken": 249.52,
+     "error": 0.093,
      "seconds": 5.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 139.07,
-     "error": 0.068,
+     "taken": 142.49,
+     "error": 0.072,
      "seconds": 2.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 107.72,
-     "error": 0.081,
+     "taken": 109.43,
+     "error": 0.082,
      "seconds": 1.4,
      "finished": 1.0
     }
@@ -5269,12 +5365,12 @@
    "names": [
     "spider_swarm"
    ],
-   "fingerprint": "abb55a793538a004",
+   "fingerprint": "e47e18726d3552db",
    "phases": [
     {
      "below": 1.0,
-     "dps": 98.067,
-     "error": 0.013,
+     "dps": 104.96,
+     "error": 0.01,
      "kinds": {
       "DirectMelee": {
        "hits": 2.267,
@@ -5282,15 +5378,15 @@
       },
       "Status": {
        "hits": 0.992,
-       "dps": 5.875
+       "dps": 12.768
       }
      },
      "sources": {
-      "spiderling": 98.067
+      "spiderling": 104.96
      },
      "closing": {
-      "dps": 92.706,
-      "error": 0.013,
+      "dps": 99.258,
+      "error": 0.011,
       "kinds": {
        "DirectMelee": {
         "hits": 2.3,
@@ -5298,11 +5394,11 @@
        },
        "Status": {
         "hits": 0.967,
-        "dps": 5.708
+        "dps": 12.261
        }
       },
       "sources": {
-       "spiderling": 92.706
+       "spiderling": 99.258
       }
      }
     }
@@ -5310,22 +5406,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 470.78,
-     "error": 0.054,
+     "taken": 496.21,
+     "error": 0.061,
      "seconds": 9.4,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 306.11,
-     "error": 0.066,
+     "taken": 314.7,
+     "error": 0.072,
      "seconds": 4.7,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 193.74,
-     "error": 0.087,
+     "taken": 198.01,
+     "error": 0.089,
      "seconds": 2.4,
      "finished": 1.0
     }
@@ -5336,20 +5432,20 @@
     "The Stone Golem",
     "gatekeeper: The Stone Golem"
    ],
-   "fingerprint": "e4b2ead483fdd9bc",
+   "fingerprint": "86525a0501bc4e11",
    "phases": [
     {
      "below": 1.0,
-     "dps": 56.355,
-     "error": 0.027,
+     "dps": 55.582,
+     "error": 0.035,
      "kinds": {
       "DirectMelee": {
-       "hits": 0.392,
-       "dps": 56.355
+       "hits": 0.4,
+       "dps": 55.582
       }
      },
      "sources": {
-      "stone_golem": 56.355
+      "stone_golem": 55.582
      },
      "closing": {
       "dps": 65.312,
@@ -5367,16 +5463,16 @@
     },
     {
      "below": 0.5,
-     "dps": 49.997,
-     "error": 0.02,
+     "dps": 55.058,
+     "error": 0.039,
      "kinds": {
       "DirectMelee": {
-       "hits": 0.342,
-       "dps": 49.997
+       "hits": 0.383,
+       "dps": 55.058
       }
      },
      "sources": {
-      "stone_golem": 49.997
+      "stone_golem": 55.058
      },
      "closing": {
       "dps": 65.518,
@@ -5396,23 +5492,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 4291.08,
-     "error": 0.032,
-     "seconds": 74.5,
+     "taken": 4251.4,
+     "error": 0.019,
+     "seconds": 72.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1964.03,
-     "error": 0.033,
-     "seconds": 40.1,
+     "taken": 1988.2,
+     "error": 0.023,
+     "seconds": 38.9,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 800.04,
-     "error": 0.073,
-     "seconds": 23.2,
+     "taken": 933.0,
+     "error": 0.039,
+     "seconds": 21.2,
      "finished": 1.0
     }
    ]
@@ -5422,7 +5518,7 @@
     "Succubus",
     "lone_succubus"
    ],
-   "fingerprint": "45cf41fb5140708f",
+   "fingerprint": "72a1f4b5c3b89d70",
    "phases": [
     {
      "below": 1.0,
@@ -5469,9 +5565,9 @@
     },
     {
      "speed": 2.0,
-     "taken": 252.09,
-     "error": 0.123,
-     "seconds": 3.3,
+     "taken": 249.59,
+     "error": 0.093,
+     "seconds": 3.4,
      "finished": 1.0
     }
    ]
@@ -5480,7 +5576,7 @@
    "names": [
     "succubus_pair"
    ],
-   "fingerprint": "4ac76e60ccb2f594",
+   "fingerprint": "84a65a3ff200a69d",
    "phases": [
     {
      "below": 1.0,
@@ -5529,7 +5625,7 @@
      "speed": 2.0,
      "taken": 612.42,
      "error": 0.077,
-     "seconds": 6.5,
+     "seconds": 6.4,
      "finished": 1.0
     }
    ]
@@ -5539,7 +5635,7 @@
     "Troll",
     "lone_troll"
    ],
-   "fingerprint": "dcbe5916594198ba",
+   "fingerprint": "9809416dde8dccae",
    "phases": [
     {
      "below": 1.0,
@@ -5572,23 +5668,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1407.14,
-     "error": 0.119,
-     "seconds": 27.8,
+     "taken": 1119.43,
+     "error": 0.133,
+     "seconds": 22.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 378.84,
-     "error": 0.188,
-     "seconds": 8.5,
+     "taken": 307.08,
+     "error": 0.206,
+     "seconds": 7.3,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 133.69,
      "error": 0.13,
-     "seconds": 3.7,
+     "seconds": 3.4,
      "finished": 1.0
     }
    ]
@@ -5597,7 +5693,7 @@
    "names": [
     "troll_with_bats"
    ],
-   "fingerprint": "1a883ef7ee244c8e",
+   "fingerprint": "367c4ffe3ee498d6",
    "phases": [
     {
      "below": 1.0,
@@ -5632,16 +5728,16 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1865.63,
-     "error": 0.067,
-     "seconds": 31.1,
+     "taken": 1853.78,
+     "error": 0.062,
+     "seconds": 30.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 696.22,
-     "error": 0.088,
-     "seconds": 12.5,
+     "taken": 694.03,
+     "error": 0.042,
+     "seconds": 12.0,
      "finished": 1.0
     },
     {
@@ -5657,7 +5753,7 @@
    "names": [
     "troll_pair"
    ],
-   "fingerprint": "1ec7ddccc76f1160",
+   "fingerprint": "b0a4f92923f38fa2",
    "phases": [
     {
      "below": 1.0,
@@ -5690,22 +5786,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 4497.3,
-     "error": 0.087,
-     "seconds": 51.4,
+     "taken": 4291.68,
+     "error": 0.155,
+     "seconds": 50.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 2021.19,
-     "error": 0.053,
+     "taken": 2161.98,
+     "error": 0.116,
      "seconds": 20.3,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 643.05,
-     "error": 0.064,
+     "taken": 663.2,
+     "error": 0.086,
      "seconds": 7.1,
      "finished": 1.0
     }
@@ -5716,79 +5812,79 @@
     "Vampire Overlord",
     "gatekeeper: Vampire Overlord"
    ],
-   "fingerprint": "8e30bda31eba8964",
+   "fingerprint": "35723f659f651e46",
    "phases": [
     {
      "below": 1.0,
-     "dps": 152.867,
-     "error": 0.011,
+     "dps": 155.149,
+     "error": 0.017,
      "kinds": {
       "AreaImpact:Arcane": {
        "hits": 1.667,
-       "dps": 61.81
+       "dps": 62.405
       },
       "DirectMelee": {
        "hits": 1.683,
-       "dps": 91.057
+       "dps": 92.744
       }
      },
      "sources": {
-      "bat_summoned": 91.057,
-      "vampire_overlord": 61.81
+      "bat_summoned": 92.744,
+      "vampire_overlord": 62.405
      },
      "closing": {
-      "dps": 140.451,
-      "error": 0.015,
+      "dps": 142.835,
+      "error": 0.012,
       "kinds": {
        "AreaImpact:Arcane": {
         "hits": 1.633,
-        "dps": 60.735
+        "dps": 60.508
        },
        "DirectMelee": {
-        "hits": 1.458,
-        "dps": 79.716
+        "hits": 1.492,
+        "dps": 82.327
        }
       },
       "sources": {
-       "bat_summoned": 79.716,
-       "vampire_overlord": 60.735
+       "bat_summoned": 82.327,
+       "vampire_overlord": 60.508
       }
      }
     },
     {
      "below": 0.5,
-     "dps": 153.692,
-     "error": 0.014,
+     "dps": 154.292,
+     "error": 0.016,
      "kinds": {
       "AreaImpact:Arcane": {
-       "hits": 1.633,
-       "dps": 60.566
+       "hits": 1.667,
+       "dps": 62.008
       },
       "DirectMelee": {
-       "hits": 1.708,
-       "dps": 93.127
+       "hits": 1.675,
+       "dps": 92.284
       }
      },
      "sources": {
-      "bat_summoned": 93.127,
-      "vampire_overlord": 60.566
+      "bat_summoned": 92.284,
+      "vampire_overlord": 62.008
      },
      "closing": {
-      "dps": 148.522,
-      "error": 0.028,
+      "dps": 142.214,
+      "error": 0.022,
       "kinds": {
        "AreaImpact:Arcane": {
-        "hits": 1.35,
-        "dps": 47.321
+        "hits": 1.275,
+        "dps": 45.804
        },
        "DirectMelee": {
-        "hits": 1.442,
-        "dps": 101.201
+        "hits": 1.492,
+        "dps": 96.41
        }
       },
       "sources": {
-       "bat_summoned": 75.712,
-       "vampire_overlord": 72.811
+       "bat_summoned": 77.315,
+       "vampire_overlord": 64.899
       }
      }
     }
@@ -5796,23 +5892,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 22534.15,
-     "error": 0.009,
+     "taken": 22384.33,
+     "error": 0.006,
      "seconds": 150.0,
      "finished": 0.0
     },
     {
      "speed": 1.0,
-     "taken": 7573.44,
-     "error": 0.017,
-     "seconds": 51.9,
+     "taken": 7930.8,
+     "error": 0.012,
+     "seconds": 55.0,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 3053.9,
-     "error": 0.043,
-     "seconds": 21.9,
+     "taken": 3185.67,
+     "error": 0.024,
+     "seconds": 23.7,
      "finished": 1.0
     }
    ]
@@ -5822,7 +5918,7 @@
     "Vigil Eye",
     "lone_vigil_eye"
    ],
-   "fingerprint": "84d547f660e3d96c",
+   "fingerprint": "91afa36f4f35fee0",
    "phases": [
     {
      "below": 1.0,
@@ -5881,7 +5977,7 @@
     "Werewolf",
     "lone_werewolf"
    ],
-   "fingerprint": "f127bf0e505ab8a0",
+   "fingerprint": "27ae5ce2829090a3",
    "phases": [
     {
      "below": 1.0,
@@ -5914,23 +6010,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1527.87,
-     "error": 0.077,
-     "seconds": 14.2,
+     "taken": 1473.85,
+     "error": 0.037,
+     "seconds": 13.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
      "taken": 699.43,
      "error": 0.063,
-     "seconds": 7.1,
+     "seconds": 7.3,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 547.06,
      "error": 0.083,
-     "seconds": 3.5,
+     "seconds": 3.7,
      "finished": 1.0
     }
    ]
@@ -5940,7 +6036,7 @@
     "Wraith",
     "lone_wraith"
    ],
-   "fingerprint": "52095438a7c87453",
+   "fingerprint": "4d6179c44b41c00f",
    "phases": [
     {
      "below": 1.0,
@@ -5973,23 +6069,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1146.69,
-     "error": 0.079,
-     "seconds": 20.8,
+     "taken": 1175.39,
+     "error": 0.086,
+     "seconds": 21.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 350.72,
-     "error": 0.092,
+     "taken": 354.47,
+     "error": 0.087,
      "seconds": 6.6,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 223.57,
-     "error": 0.11,
-     "seconds": 3.0,
+     "taken": 227.32,
+     "error": 0.124,
+     "seconds": 3.1,
      "finished": 1.0
     }
    ]
@@ -5998,7 +6094,7 @@
    "names": [
     "wraith_pair"
    ],
-   "fingerprint": "7755914011b163c5",
+   "fingerprint": "5abd32b0d63fbeee",
    "phases": [
     {
      "below": 1.0,
@@ -6031,9 +6127,9 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 3236.31,
-     "error": 0.11,
-     "seconds": 40.1,
+     "taken": 3197.04,
+     "error": 0.092,
+     "seconds": 39.2,
      "finished": 1.0
     },
     {
@@ -6047,7 +6143,7 @@
      "speed": 2.0,
      "taken": 565.53,
      "error": 0.077,
-     "seconds": 5.9,
+     "seconds": 6.1,
      "finished": 1.0
     }
    ]
@@ -6057,7 +6153,7 @@
     "Zombie Walker",
     "lone_zombie_walker"
    ],
-   "fingerprint": "aac91d040b58afdc",
+   "fingerprint": "570ac8ed2966b520",
    "phases": [
     {
      "below": 1.0,
@@ -6090,23 +6186,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 356.4,
-     "error": 0.032,
-     "seconds": 14.2,
+     "taken": 390.49,
+     "error": 0.048,
+     "seconds": 15.1,
      "finished": 1.0
     },
     {
      "speed": 1.0,
      "taken": 202.15,
      "error": 0.092,
-     "seconds": 6.8,
+     "seconds": 7.3,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 128.88,
      "error": 0.109,
-     "seconds": 3.5,
+     "seconds": 3.3,
      "finished": 1.0
     }
    ]

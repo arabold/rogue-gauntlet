@@ -376,7 +376,7 @@ Archetypes are multiples of the standard monster at the same depth (`ARCHETYPES`
 
 Behavior gives each role its response and numbers only scale it: rats flank to the rear, bite and dart out; minions
 close in numbers and surround; warriors guard and counter; shooters keep their distance; casters heal and keep back
-(see [monster authoring](monster-authoring-design.md)). A swarmer's archetype includes its venom, priced with it.
+(see [monster authoring](monster-authoring-design.md)). A swarmer's archetype includes its venom, priced with it. A venomous attack's poison is a share of its hit (`HitShare`), never fixed points, so it follows whatever `derive` writes for the bite; pools and trails, which have no hit, keep points.
 
 Wind-ups are the time from an attack's start to its contact. The game's timings and speeds
 are [authored](#authored-derived-measured); the archetypes' own only time the simulator's fights. Quick monster tells are
@@ -730,7 +730,7 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   opens (`attack.crowd`), and older traces fall back to the monsters that attacked in the two seconds before, which
   reads high. Move the tiers toward the measured values, then retune the targets with `survival`.
 - Measure crowd control with the staged scenarios in `scenes/debug/combat/scenarios/` (`crowd_control.json`,
-  `ward_absorb.json`, `mark_follow.json`): each makes the hero untouchable and counts what the effect changes, and
+  `mark_follow.json`): each makes the hero untouchable and counts what the effect changes, and
   `calibrate` recognizes their traces and reports hits prevented per freeze second and push metre, how often a ward is
   struck per cast, and the share of the mark's seconds the darts spend on a marked monster. `mark_follow` puts that
   share's ceiling at 0.84 with a scripted aim; `VULNERABLE["follow"]` stays 0.5 until a playtest measures it.

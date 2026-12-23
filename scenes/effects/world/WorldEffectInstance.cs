@@ -12,6 +12,15 @@ public partial class WorldEffectInstance : Node3D
 	[Export(PropertyHint.Range, "0.05,10,0.05")] public float Duration { get; set; } = 1.2f;
 	[Export(PropertyHint.Range, "0,3,0.05")] public float EnterTime { get; set; } = 0.18f;
 	[Export(PropertyHint.Range, "0.05,5,0.05")] public float ExitTime { get; set; } = 0.8f;
+	/// <summary>An ending effect stays where the actor stood instead of following them, such as a net left on the floor.</summary>
+	[Export] public bool StaysBehind { get; set; }
+	/// <summary>
+	/// A sustained effect leaves during the last <see cref="ExitTime"/> of a timed status, so it is gone when the actor is
+	/// free again, instead of only starting to leave then.
+	/// </summary>
+	[Export] public bool FadesBeforeRelease { get; set; }
+	/// <summary>Seconds left of what sustains the effect, infinity while it is held; null when its owner does not say.</summary>
+	public System.Func<double> SecondsLeft { get; set; }
 	[Export] public Curve Envelope { get; set; }
 	[Export] public Curve SurfaceEnvelope { get; set; }
 	[Export] public MeshInstance3D[] Layers { get; set; } = [];
@@ -33,6 +42,7 @@ public partial class WorldEffectInstance : Node3D
 	private float _lightEnergy;
 	private float _emitterSpeed = float.NaN;
 	private Vector3 _lightOffset;
+	private Transform3D _attached;
 
 	public virtual bool Validate(SurfaceAppearanceController controller)
 	{
@@ -108,6 +118,7 @@ public partial class WorldEffectInstance : Node3D
 		if (!_started || _finished || !IsEnding) return;
 		if (ExitElapsed >= ExitTime && Surface != null && !_host.SurfaceController.Acquire(this, Definition.Id, Surface, 0))
 		{ Finish(); return; }
+		if (StaysBehind) { TopLevel = false; Transform = _attached; ResetPhysicsInterpolation(); }
 		IsEnding = false; ExitElapsed = 0; _enterFrom = _amount; _enteredAt = Elapsed;
 		foreach (var emitter in Emitters) if (!emitter.OneShot) emitter.Emitting = !IsSuppressed;
 		UpdateEnvelope(); ApplyVisuals();
@@ -117,6 +128,7 @@ public partial class WorldEffectInstance : Node3D
 		_amount = Definition.Lifetime == WorldEffectLifetime.Sustained
 			? (EnterTime <= 0 ? 1 : Mathf.Lerp(_enterFrom, 1, Mathf.SmoothStep(0, EnterTime, Elapsed - _enteredAt)))
 			: SampleBurstEnvelope(Elapsed);
+		if (FadesBeforeRelease && SecondsLeft != null) _amount *= (float)Mathf.Clamp(SecondsLeft() / ExitTime, 0, 1);
 	}
 	protected virtual float SampleBurstEnvelope(float elapsed) => Envelope.SampleBaked(Mathf.Clamp(elapsed / Duration, 0, 1));
 	protected virtual float VisualTime => Elapsed;
@@ -154,6 +166,10 @@ public partial class WorldEffectInstance : Node3D
 		if (immediate) { Finish(); return; }
 		if (IsEnding) return;
 		IsEnding = true; _exitFrom = _amount;
+		if (StaysBehind)
+		{
+			_attached = Transform; TopLevel = true; ResetPhysicsInterpolation();
+		}
 		foreach (var emitter in Emitters) emitter.Emitting = false;
 	}
 	private void Finish()

@@ -7,13 +7,13 @@
 
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
-Points = 40.0
+Points = 41.0
 Name = "Raw Meat"
 StartMessage = "You choke down the raw, bloody meat. At least it fills your belly."
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
-Points = -15.0
+Points = -16
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("fx_2")

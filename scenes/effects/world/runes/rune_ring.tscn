@@ -1,84 +1,55 @@
 [gd_scene format=3 uid="uid://bktu52qwsb4nk"]
 
 [ext_resource type="PackedScene" uid="uid://cfhjniyfschr7" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
-[ext_resource type="Shader" uid="uid://cthocwlfrv4og" path="res://scenes/effects/world/shaders/energy.gdshader" id="energy"]
 [ext_resource type="Shader" uid="uid://b8b8tmhnb622r" path="res://scenes/effects/world/runes/rune_echo.gdshader" id="glyph_shader"]
 [ext_resource type="Script" uid="uid://dkv4v8q2so7pa" path="res://scenes/effects/world/runes/RuneRingEffect.cs" id="script"]
-[ext_resource type="Shader" uid="uid://cw82xb4yyo7vp" path="res://scenes/effects/world/runes/rune_ground_sigil.gdshader" id="sigil_shader"]
-[ext_resource type="Shader" uid="uid://c1wb1ir78p6yq" path="res://scenes/effects/world/runes/rune_streaks.gdshader" id="streaks_shader"]
+
+[ext_resource type="Shader" path="res://scenes/effects/world/runes/rune_band.gdshader" id="band"]
+[ext_resource type="Shader" path="res://scenes/effects/world/runes/rune_resonance.gdshader" id="wave"]
 
 [sub_resource type="Curve" id="Envelope"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.142, 1), 0.0, 0.0, 0, 0, Vector2(0.581, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.142, 1), 0.0, 0.0, 0, 0, Vector2(0.735, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
 
 [sub_resource type="QuadMesh" id="Placeholder"]
 size = Vector2(0.5, 1)
 
 [sub_resource type="ShaderMaterial" id="Glyph"]
-render_priority = 0
+render_priority = 2
 shader = ExtResource("glyph_shader")
 shader_parameter/tint = Color(1, 1, 1, 0.95)
 shader_parameter/effect_time = 0.0
 shader_parameter/envelope = 1.0
 shader_parameter/dissolution = 0.0
 
-[sub_resource type="PlaneMesh" id="RimMesh"]
-size = Vector2(2.6, 2.6)
-
-[sub_resource type="ShaderMaterial" id="Rim"]
-render_priority = 0
-shader = ExtResource("energy")
-shader_parameter/tint = Color(1, 1, 1, 0.35)
-shader_parameter/envelope = 1.0
-shader_parameter/entry_only = false
-shader_parameter/effect_time = 0.0
-shader_parameter/phase = 0.0
-shader_parameter/shape = 0
-shader_parameter/speed = 1.0
-shader_parameter/density = 3.0
-shader_parameter/brightness = 1.25
-shader_parameter/softness = 0.018
-shader_parameter/twist = 1.0
-
-[sub_resource type="PlaneMesh" id="SigilMesh"]
-size = Vector2(3.4, 3.4)
-
-[sub_resource type="ShaderMaterial" id="SigilMat"]
-render_priority = 0
-shader = ExtResource("sigil_shader")
-shader_parameter/tint = Color(1, 1, 1, 0.82)
-shader_parameter/envelope = 1.0
-shader_parameter/effect_time = 0.0
-shader_parameter/phase = 0.0
-shader_parameter/brightness = 1.45
-
-[sub_resource type="CylinderMesh" id="StreaksMesh"]
-top_radius = 1.45
-bottom_radius = 1.05
-height = 2.1
-radial_segments = 32
-rings = 6
+[sub_resource type="CylinderMesh" id="BandMesh"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.77
+radial_segments = 96
 cap_top = false
 cap_bottom = false
 
-[sub_resource type="ShaderMaterial" id="StreaksMat"]
-render_priority = 0
-shader = ExtResource("streaks_shader")
-shader_parameter/tint = Color(1, 1, 1, 0.72)
-shader_parameter/envelope = 1.0
-shader_parameter/effect_time = 0.0
-shader_parameter/phase = 0.0
-shader_parameter/brightness = 1.5
+[sub_resource type="ShaderMaterial" id="BandMat"]
+shader = ExtResource("band")
 
-[node name="RuneRing" type="Node3D" node_paths=PackedStringArray("GlyphRing", "Glyphs", "Rims", "Layers", "AccentLight")]
+[sub_resource type="PlaneMesh" id="WaveMesh"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="WaveMat"]
+render_priority = 1
+shader = ExtResource("wave")
+
+[node name="RuneRing" type="Node3D" node_paths=PackedStringArray("GlyphRing", "Glyphs", "Band", "Wave", "Layers", "AccentLight")]
 script = ExtResource("script")
-Duration = 0.775
+Duration = 1.93
 ExitTime = 0.05
 Envelope = SubResource("Envelope")
 GlyphRing = NodePath("GlyphRing")
 Glyphs = [NodePath("GlyphRing/Glyph0"), NodePath("GlyphRing/Glyph1"), NodePath("GlyphRing/Glyph2"), NodePath("GlyphRing/Glyph3"), NodePath("GlyphRing/Glyph4"), NodePath("GlyphRing/Glyph5"), NodePath("GlyphRing/Glyph6"), NodePath("GlyphRing/Glyph7"), NodePath("GlyphRing/Glyph8"), NodePath("GlyphRing/Glyph9")]
-Rims = [NodePath("GlyphRing/Rim0"), NodePath("GlyphRing/Rim1")]
-Layers = [NodePath("GlyphRing/Glyph0"), NodePath("GlyphRing/Glyph1"), NodePath("GlyphRing/Glyph2"), NodePath("GlyphRing/Glyph3"), NodePath("GlyphRing/Glyph4"), NodePath("GlyphRing/Glyph5"), NodePath("GlyphRing/Glyph6"), NodePath("GlyphRing/Glyph7"), NodePath("GlyphRing/Glyph8"), NodePath("GlyphRing/Glyph9"), NodePath("GlyphRing/Rim0"), NodePath("GlyphRing/Rim1"), NodePath("GroundSigil"), NodePath("ArcaneStreaks")]
+Band = NodePath("GlyphRing/Band")
+Wave = NodePath("GlyphRing/Wave")
+Layers = [NodePath("GlyphRing/Glyph0"), NodePath("GlyphRing/Glyph1"), NodePath("GlyphRing/Glyph2"), NodePath("GlyphRing/Glyph3"), NodePath("GlyphRing/Glyph4"), NodePath("GlyphRing/Glyph5"), NodePath("GlyphRing/Glyph6"), NodePath("GlyphRing/Glyph7"), NodePath("GlyphRing/Glyph8"), NodePath("GlyphRing/Glyph9"), NodePath("GlyphRing/Band"), NodePath("GlyphRing/Wave")]
 AccentLight = NodePath("Light")
 
 [node name="GlyphRing" type="Node3D" parent="."]
@@ -133,32 +104,19 @@ cast_shadow = 0
 mesh = SubResource("Placeholder")
 material_override = SubResource("Glyph")
 
-[node name="Rim0" type="MeshInstance3D" parent="GlyphRing"]
-position = Vector3(0, 0.85, 0)
+[node name="Band" type="MeshInstance3D" parent="GlyphRing"]
 cast_shadow = 0
-mesh = SubResource("RimMesh")
-material_override = SubResource("Rim")
+mesh = SubResource("BandMesh")
+material_override = SubResource("BandMat")
 
-[node name="Rim1" type="MeshInstance3D" parent="GlyphRing"]
-position = Vector3(0, 1.5, 0)
+[node name="Wave" type="MeshInstance3D" parent="GlyphRing"]
 cast_shadow = 0
-mesh = SubResource("RimMesh")
-material_override = SubResource("Rim")
-
-[node name="GroundSigil" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.02, 0)
-cast_shadow = 0
-mesh = SubResource("SigilMesh")
-material_override = SubResource("SigilMat")
-
-[node name="ArcaneStreaks" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.05, 0)
-cast_shadow = 0
-mesh = SubResource("StreaksMesh")
-material_override = SubResource("StreaksMat")
+mesh = SubResource("WaveMesh")
+material_override = SubResource("WaveMat")
 
 [node name="Light" parent="." instance=ExtResource("accent_light")]
-light_energy = 2.2
+light_energy = 0.86
+position = Vector3(0, 1.1, 0)
 light_specular = 0.5
 shadow_enabled = false
 omni_range = 4.6

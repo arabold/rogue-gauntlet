@@ -54,7 +54,7 @@ Look = ExtResource("fx_1")
 
 [sub_resource type="Resource" id="effect_6"]
 script = ExtResource("fx_5")
-Points = -15.0
+HitShare = 0.24
 Seconds = 3.0
 Look = ExtResource("fx_4")
 

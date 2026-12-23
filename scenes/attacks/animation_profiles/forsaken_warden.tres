@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/ground_impact_heavy.tres" id="ground_shake"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
 
 [sub_resource type="Resource" id="slash"]
 script = ExtResource("binding")
@@ -21,6 +23,11 @@ ContactEnd = 0.62
 script = ExtResource("binding")
 Style = &"stomp"
 Clip = &"Melee_2H_Slam"
+GroundShake = ExtResource("ground_shake")
+GroundDust = ExtResource("dust_ring")
+GroundContact = 0.35
+GroundOffset = 3.55
+DustRadius = 2.1
 ContactStart = 0.54
 ContactEnd = 0.6
 

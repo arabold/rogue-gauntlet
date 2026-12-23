@@ -1,0 +1,16 @@
+[gd_resource type="SphereMesh" format=3]
+
+[sub_resource type="StandardMaterial3D" id="blood"]
+albedo_color = Color(0.42, 0.008, 0.012, 1)
+metallic_specular = 0.8
+roughness = 0.12
+emission_enabled = true
+emission = Color(0.7, 0.012, 0.018, 1)
+emission_energy_multiplier = 0.6
+
+[resource]
+material = SubResource("blood")
+radius = 0.04
+height = 0.12
+radial_segments = 10
+rings = 6

@@ -88,6 +88,10 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 		var minion = MinionScene.Instantiate<EnemyBase>();
 		minion.SetMeta("persistent_id", id);
 		_level.AddWorldNode(minion, position);
+		if (GetTree().GetFirstNodeInGroup(PlayerGroup) is Node3D hero)
+			minion.MovementComponent.SnapLookAtDirection(hero.GlobalPosition - position);
+		minion.EnemyBehaviorComponent.PlayEntrance();
+		minion.ResetPhysicsInterpolation();
 		_minions.Add(minion);
 		return minion;
 	}

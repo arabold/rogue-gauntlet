@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" uid="uid://cwy0oxy0ro3r5" path="res://scenes/enemies/eye/vigil_eye_glint.gdshader" id="glint"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="clock"]
+
+[sub_resource type="ShaderMaterial" id="iris"]
+shader = ExtResource("glint")
+
+[sub_resource type="QuadMesh" id="card"]
+size = Vector2(3.2, 3.2)
+
+[node name="VigilEyeGlint" type="Node3D"]
+
+[node name="Iris" type="MeshInstance3D" parent="."]
+mesh = SubResource("card")
+material_override = SubResource("iris")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.41, 0.7, 1)
+light_energy = 1.15
+light_specular = 0.75
+omni_range = 3.3
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights")]
+script = ExtResource("clock")
+Surfaces = [NodePath("../Iris")]
+Lights = [NodePath("../Light")]
+Duration = 0.34
+FadeIn = 0.045
+FadeOutStart = 0.22

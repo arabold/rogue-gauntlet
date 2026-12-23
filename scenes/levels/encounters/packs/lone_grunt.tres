@@ -18,4 +18,4 @@ Id = "lone_grunt"
 Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn")
 Placements = [SubResource("placement_prison")]
 Residence = 1
-ThreatLevel = 11.45
+ThreatLevel = 11.37

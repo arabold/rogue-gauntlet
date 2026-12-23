@@ -15,4 +15,4 @@ script = ExtResource("pack")
 Id = "lone_sorceress"
 Members = PackedStringArray("res://scenes/enemies/sorceress/evil_sorceress.tscn")
 Placements = [SubResource("placement_cathedral")]
-ThreatLevel = 14.59
+ThreatLevel = 15.53

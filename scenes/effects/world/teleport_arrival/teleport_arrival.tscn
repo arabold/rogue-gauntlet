@@ -10,7 +10,9 @@ point_count = 2
 [sub_resource type="ShaderMaterial" id="Veil"]
 render_priority = 0
 shader = ExtResource("teleport")
-shader_parameter/tint = Color(0.45, 0.18, 1, 0.85)
+shader_parameter/haze_color = Color(0.2, 0.04, 0.55, 1)
+shader_parameter/glow_color = Color(0.5, 0.2, 1, 1)
+shader_parameter/core_color = Color(0.88, 0.78, 1, 1)
 shader_parameter/effect_time = 0.0
 shader_parameter/envelope = 0.0
 shader_parameter/phase = 0.0

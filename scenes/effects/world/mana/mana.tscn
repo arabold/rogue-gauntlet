@@ -1,10 +1,44 @@
 [gd_scene format=3 uid="uid://bn0rqpbgn8m7p"]
 
 [ext_resource type="PackedScene" uid="uid://sghugbuau0h1" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dl720n6c8grhw" path="res://scenes/effects/world/restoration_ribbon.gdshader" id="ribbon"]
 
-[node name="Mana" instance=ExtResource("base")]
-Tint = Color(0.18, 0.48, 1, 1)
+[sub_resource type="PlaneMesh" id="Strip"]
+subdivide_depth = 95
+
+[sub_resource type="ShaderMaterial" id="Flow"]
+shader = ExtResource("ribbon")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/current = 1
+shader_parameter/span = 0.58
+shader_parameter/lift = 1
+
+[sub_resource type="ShaderMaterial" id="Wake"]
+shader = ExtResource("ribbon")
+shader_parameter/tint = Color(1, 1, 1, 0.68)
+shader_parameter/current = 1
+shader_parameter/span = 0.46
+shader_parameter/lift = 0.56
+
+[node name="Mana" node_paths=PackedStringArray("Layers") instance=ExtResource("base")]
+Layers = [NodePath("Ribbon"), NodePath("Wake")]
+Tint = Color(0.09, 0.55, 1, 1)
 Highlight = Color(0.76, 0.92, 1, 1)
-Brightness = 1.5
-LightEnergy = 0.9
-VisualScale = 1.0
+Brightness = 1.12
+LightEnergy = 1.75
+
+[node name="Motes" parent="." index="0"]
+amount = 116
+
+[node name="Ribbon" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 5.0
+material_override = SubResource("Flow")
+mesh = SubResource("Strip")
+
+[node name="Wake" type="MeshInstance3D" parent="."]
+rotation = Vector3(0, 2.45, 0)
+cast_shadow = 0
+extra_cull_margin = 5.0
+material_override = SubResource("Wake")
+mesh = SubResource("Strip")

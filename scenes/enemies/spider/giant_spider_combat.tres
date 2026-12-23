@@ -18,7 +18,7 @@
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Points = -5.0
+HitShare = 0.17
 Seconds = 5.0
 Look = ExtResource("fx_1")
 StartMessage = "You feel sick as venom courses through your veins."
@@ -48,7 +48,7 @@ MaximumRange = 2.0
 [sub_resource type="Resource" id="effect_5"]
 script = ExtResource("fx_4")
 State = 1
-Seconds = 2.0
+Seconds = 4.0
 Look = ExtResource("webbed")
 
 [sub_resource type="Resource" id="web_attack"]
@@ -60,7 +60,7 @@ ProjectileScene = ExtResource("web_shot")
 ProjectileSpeed = 12.0
 ProjectileAimLockDuration = 0.3
 Range = 12.0
-PoiseDamage = 2.0
+PoiseDamage = 0.0
 Commit = 0.5
 
 [sub_resource type="Resource" id="target_free"]
@@ -72,9 +72,9 @@ resource_name = "Web"
 script = ExtResource("attack_action")
 Attack = SubResource("web_attack")
 Style = &"spider.web"
-Duration = 0.9
-MinDamage = 4.0
-MaxDamage = 8.0
+Duration = 1.15
+MinDamage = 0.0
+MaxDamage = 0.0
 Weight = 1.5
 Cooldown = 7.0
 MinimumRange = 3.0

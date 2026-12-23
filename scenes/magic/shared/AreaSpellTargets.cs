@@ -115,13 +115,21 @@ public static class AreaSpellTargets
 		GodotObject.IsInstanceValid(target) && target.IsInsideTree() && target.GetWorld3D() == world
 		&& WorldSight.IsClear(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up);
 
+	/// <summary>Only a damaging hit leaves a burst. Use its identity for variation without advancing combat randomness.</summary>
+	public static void ResolveContact(Node3D target, in DamageContext contact, WorldEffectDefinition hitBurst)
+	{
+		var result = ((ICombatDamageable)target).ResolveDamage(in contact);
+		if (hitBurst == null || result.Amount <= 0 || !GodotObject.IsInstanceValid(target)) return;
+		WorldEffectHost.Of(target)?.PlayBurst(hitBurst, (uint)(contact.ExecutionId.Sequence ^ target.GetInstanceId()));
+	}
+
 	/// <summary>
 	/// Resolve each visible captured target once, rolling <paramref name="hit"/> per target as a projectile's splash
 	/// does, and stopping immediately when the caller invalidates the cast. <paramref name="facing"/> is the cast's flat
 	/// facing, the push direction for a target right at the origin.
 	/// </summary>
 	public static void Resolve(IReadOnlyList<Node3D> targets, World3D world, Vector3 origin, Vector3 facing,
-		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null)
+		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null, WorldEffectDefinition hitBurst = null)
 	{
 		for (int i = 0; i < targets.Count; i++)
 		{
@@ -132,7 +140,7 @@ public static class AreaSpellTargets
 			if (direction.LengthSquared() < .0001f) direction = facing;
 			var (amount, critical) = hit.Roll(contact.Random);
 			var directed = contact with { IncomingDirection = direction.Normalized(), Amount = amount, Critical = critical };
-			((ICombatDamageable)target).ResolveDamage(in directed);
+			ResolveContact(target, in directed, hitBurst);
 			if (!isActive()) break;
 			afterContact?.Invoke(target);
 		}

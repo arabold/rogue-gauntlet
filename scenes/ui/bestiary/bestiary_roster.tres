@@ -516,7 +516,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="vampire_overlord_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("vampire_overlord")
-Description = "The lord of the Cathedral greets guests with fire. When the purple smoke clears, look up. His second welcome is a great deal more personal."
+Description = "The lord of the Cathedral greets guests with fire. When the blood mist clears, look up. His second welcome is a great deal more personal."
 Portrait = ExtResource("vampire_overlord_portrait")
 Scene = "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"
 Frame = Vector3(0.169, 1.519, 4.122)

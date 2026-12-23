@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
 [ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_3"]
-[ext_resource type="Resource" uid="uid://cbn70uji74c6q" path="res://scenes/buffs/conditions/iron_skin.tres" id="look"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/arcane_ward.tres" id="look"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
@@ -24,16 +24,16 @@ script = ExtResource("fx_2")
 Modifiers = [SubResource("modifier_1")]
 Seconds = 12.0
 Look = ExtResource("look")
-Name = "Iron Ward"
+Name = "Arcane Ward"
 
 [sub_resource type="Resource" id="effect"]
-resource_name = "Iron Ward"
+resource_name = "Arcane Ward"
 script = ExtResource("fx_3")
 Effects = [SubResource("buff")]
 
 [resource]
 script = ExtResource("spell")
-DisplayName = "Iron Ward"
+DisplayName = "Arcane Ward"
 SpellScene = ExtResource("scene")
 Effect = SubResource("effect")
 ManaCostByLevel = PackedFloat32Array(0)

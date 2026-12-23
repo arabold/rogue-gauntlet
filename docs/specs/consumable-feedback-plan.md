@@ -1,20 +1,17 @@
 # Potion and scroll activation feedback
 
-Status: not started. Every potion family and scroll type should have recognizable feedback when its use commits. This expands the implemented [world effects](../world-effects.md#item-use) and [screen effects](../screen-effects.md). Today only the healing and strength potions have activation bursts; every scroll shares the appearance-matched reading ring, teleportation and summons have their arrival veils, and status overlays follow their conditions.
+Status: not started. Every potion family and scroll type should have recognizable feedback when its use commits. This expands the implemented [world effects](../world-effects.md#item-use) and [screen effects](../screen-effects.md). Healing potions and the four attribute potion families have activation bursts. Every scroll shares the appearance-matched reading ring, teleportation and summons have their arrival veils, and status overlays follow their conditions.
 
 ## Coverage and visual language
 
-The active catalog contains **9 potion families (27 size definitions) and 11 scroll types**. Give each of these 20 types its own authored activation profile. Keep activation animations under one second at normal speed, including their screen feedback and particle tails; persistent status presentation has its own lifetime. Small/medium/large potions share the family's signature; modest brightness, density or duration variation is optional and must remain bounded. Result signatures use their semantic colors; the shared scroll-reading ring separately matches its assigned paper rune and color. Nothing plays before committed consumption, so unknown items reveal no hidden identity early.
+Preserve the shared gold ripple for permanent attribute gains and the appearance-matched reading sequence for scrolls. Keep new result accents under one second at normal speed. Small/medium/large potions share the family's signature; modest brightness, density or duration variation is optional and must remain bounded. Result signatures use their semantic colors; the shared scroll-reading ring separately matches its assigned paper rune and color. Nothing plays before committed consumption, so unknown items reveal no hidden identity early.
 
 Distinctness comes from shape, motion and timing as well as color. Similar functions may share small layers, but a scroll and potion still get separate signatures. Initial art direction:
 
 | Type | Brief activation signature | Continuing presentation |
 | --- | --- | --- |
 | Potion: Healing | Existing crimson inward gathering/rising ribbons | Healing ticks do not repeat activation |
-| Potion: Strength | Existing amber angular surge and pressure ring | No automatic persistent aura |
-| Potion: Dexterity | Cyan quick crossing arcs and fine directional streaks | None required |
-| Potion: Vitality | Magenta heartbeat-shaped body pulses that expand and settle | None required |
-| Potion: Intelligence | Indigo orbiting glyphs that align and converge above the reader | None required |
+| Attribute potions | Shared gold ripple and rising glints for Strength, Dexterity, Vitality and Intelligence | No automatic persistent aura |
 | Potion: Poison | Acid-green descending droplets with a brief sickly edge contraction | Existing poison overlay follows actual condition |
 | Potion: Slowness | Brief cool desaturation and staggered contracting time rings at the screen edge | Existing time-scale mechanic follows its own buff |
 | Potion: Blindness | A short pupil/iris closure at the screen edge | Existing blindness overlay follows actual condition |
@@ -55,7 +52,7 @@ Names here are proposed; existing public types named above retain their responsi
 
 Rename `ItemUseWorldEffectDriver` to `ItemUseFeedbackDriver`, keeping its injected runtime `Inventory` and exported world `Host`. Replace its cue map with `Dictionary<StringName, ItemUseFeedbackDefinition>`. The runtime-only `ScreenEffectsLayer ScreenEffects` is assigned by `ScreenEffectsLayer.Bind`; rebinding disconnects the old inventory/screen association. Dispatch each committed item once to its assigned channels with a derived cosmetic seed. Missing optional channels remain unavailable; a missing sink for assigned screen content is diagnosed rather than discovered globally. Dispatch world and screen channels independently: a suppressed or rejected world burst does not cancel its screen confirmation. Screen confirmation remains local to the player even while the actor is invisible. Visual failure never rolls back consumed gameplay.
 
-Keep `ConsumableItem.UseCue` explicit. Standardize potion/scroll cues on their type IDs (`potion.healing`, `scroll.invisibility`, etc.) and update the existing healing/strength mappings together. All sizes of one potion share a cue/profile; different types have separate profiles. These are presentation/content edits, with no new save state or compatibility adapter. Other consumers such as fountains may reuse the same effect assets directly without acquiring a potion identity.
+Keep `ConsumableItem.UseCue` explicit. Standardize potion/scroll cues on their type IDs (`potion.healing`, `scroll.invisibility`, etc.) and update the existing healing and attribute mappings together. All sizes of one potion share a cue. The four attribute families share one profile. These are presentation/content edits, with no new save state or compatibility adapter. Other consumers such as fountains may reuse the same effect assets directly without acquiring a potion identity.
 
 Extend `ScreenEffectsLayer` with an explicitly assigned `ConsumptionBurstsRoot` and the abbreviated API:
 
@@ -99,8 +96,8 @@ BuffController / Health notifications (existing parallel path)
 
 Hybrid delivery: establish one world-plus-screen use end to end, then finish catalog art in reviewable groups.
 
-1. **Two-channel feedback.** Introduce the profile, rename/update the existing driver, bind its screen sink and add transient screen lifetime. Keep healing/strength working; add one confusion activation as the first combined/status case. Verify repeated use while already confused, fast successive consumption, cancellation, pause, death/rebind and persistent overlays staying active. Remaining types are still explicitly uncovered during this slice.
-2. **All potion families.** Author the other seven families and assign every size definition. Review shapes/motion side by side in both lighting presets and at gameplay zoom. Healing/strength retain their current shared world assets.
+1. **Two-channel feedback.** Introduce the profile, rename/update the existing driver, bind its screen sink and add transient screen lifetime. Keep healing and attribute working; add one confusion activation as the first combined/status case. Verify repeated use while already confused, fast successive consumption, cancellation, pause, death/rebind and persistent overlays staying active. Remaining types are still explicitly uncovered during this slice.
+2. **All potion families.** Author the remaining families and assign every size definition. Review shapes/motion side by side in both lighting presets and at gameplay zoom. Healing/strength retain their current shared world assets.
 3. **All scroll types.** Author and wire all eleven signatures, with real targeted-use cancellation/commit tests and arrival-only teleport acceptance. Review distinctness for potion/scroll vitality, intelligence/clarity, strength/rage and protection/blessing.
 4. **Coverage gate and harness.** Make incomplete active potion/scroll coverage fail content validation. Expand the VFX workbench with type/profile selection and the production screen layer; keep visual-only preview clearly separate from real use, where the debug menu's **Items** packs the potion or scroll for the hero to use in the game or the combat harness. Existing screen-effect buff controls still exercise persistent states, rather than pretending to test committed consumption.
 

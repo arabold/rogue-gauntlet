@@ -97,6 +97,26 @@ public class RoomGenerationHarnessTest
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 	}
 
+	/// <summary>A prison room is staged with the blood its realm leaves there, which only falls in rooms of that type.</summary>
+	[TestCase]
+	public async Task PrisonRoomsAreStagedWithTheirBlood()
+	{
+		using var runner = TestFactories.LoadScene(Scene);
+		var harness = await Settle(runner);
+		harness.SelectRealm(harness.Realms.ToList().FindIndex(realm => realm.Id == "prison"));
+		foreach (string type in new[] { "prison", "interrogation" })
+		{
+			harness.SelectRecipe(harness.Recipes.ToList().FindIndex(recipe => recipe is RoomType room && room.Id == type));
+			harness.Regenerate();
+			AssertString(harness.LastError).IsEmpty();
+			var blood = harness.Arena.Atmosphere.GetChildren().OfType<AtmosphereSurfaceMarks>()
+				.Single(layer => layer.SeedKey == "blood-splatters").GetChildren().OfType<Decal>().ToArray();
+			AssertArray(blood).OverrideFailureMessage($"{type} has no blood").IsNotEmpty();
+			AssertBool(blood.All(mark => harness.Arena.StagedFloor.RoomIdAt(mark.GlobalPosition) == 0)).IsTrue();
+		}
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+	}
+
 	private static string Props(Room room) => string.Join("|", room.GetNode("Props").GetChildren().OfType<Node3D>()
 		.Select(prop => $"{prop.GetMeta("prop_id")}:{prop.Transform.Origin.Snapped(Vector3.One * .001f)}"));
 

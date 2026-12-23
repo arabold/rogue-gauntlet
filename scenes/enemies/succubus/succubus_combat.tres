@@ -12,6 +12,9 @@
 [ext_resource type="Resource" uid="uid://c1v36ep4sovou" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
+[ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="stat_change"]
+[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="Resource" uid="uid://dkmbau7gyx4kl" path="res://scenes/attacks/melee_profiles/dagger.tres" id="stab_contact"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 
@@ -45,10 +48,28 @@ MaximumRange = 1.9
 script = ExtResource("push_effect")
 Metres = -3.5
 
+[sub_resource type="Resource" id="kiss_weaker"]
+script = ExtResource("modifier")
+Stat = 0
+Op = 0
+Value = -4.0
+
+[sub_resource type="Resource" id="kiss_slower"]
+script = ExtResource("modifier")
+Stat = 5
+Op = 1
+Value = -0.15
+
+[sub_resource type="Resource" id="kiss_enfeeble"]
+script = ExtResource("stat_change")
+Modifiers = [SubResource("kiss_weaker"), SubResource("kiss_slower")]
+Seconds = 4.0
+Look = ExtResource("weakened")
+
 [sub_resource type="Resource" id="kiss_attack"]
 script = ExtResource("attack")
 DefenseTraits = 3
-Effects = [SubResource("kiss_attack_push")]
+Effects = [SubResource("kiss_attack_push"), SubResource("kiss_enfeeble")]
 IsRanged = true
 ProjectileScene = ExtResource("kiss_bolt")
 ProjectileSpeed = 14.0

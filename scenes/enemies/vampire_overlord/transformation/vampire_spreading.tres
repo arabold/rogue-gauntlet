@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WorldEffectDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/transformation/vampire_spreading.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+
+[resource]
+resource_name = "Vampire Spreading"
+script = ExtResource("script")
+Id = &"vampire_spreading"
+Scene = ExtResource("scene")
+Retrigger = 1

@@ -7,13 +7,13 @@
 
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
-Points = 15.0
+Points = 16.0
 Name = "Water Canteen"
 StartMessage = "Cool water soothes your parched throat."
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
-Points = -5.0
+Points = -6
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("fx_2")

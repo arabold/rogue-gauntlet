@@ -5,12 +5,10 @@
 [ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="4_7abrk"]
 [ext_resource type="MeshLibrary" uid="uid://cdkoxk8gs2jhr" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="5_dogu5"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
-[ext_resource type="Resource" uid="uid://cjixvg1wkoig4" path="res://scenes/effects/world/teleport_arrival/teleport_arrival.tres" id="spawn_arrival"]
 [ext_resource type="Script" uid="uid://daooqvjtktlkx" path="res://scenes/levels/lighting/DungeonSurfaceFinish.cs" id="surface_finish"]
 
 [node name="MapGenerator" type="Node3D" node_paths=PackedStringArray("FloorGridMap", "WallGridMap", "DecorationGridMap", "OcclusionGridMap", "FloorContent", "SurfaceFinish")]
 script = ExtResource("1_wxtnq")
-SpawnArrivalEffect = ExtResource("spawn_arrival")
 FloorGridMap = NodePath("FloorGridMap")
 WallGridMap = NodePath("WallGridMap")
 DecorationGridMap = NodePath("DecorationGridMap")

@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
-Points = -120.0
+Points = -118
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("poisoned")

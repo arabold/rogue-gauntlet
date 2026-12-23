@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="SpellDefinition" format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/cast/crimson_cast_flare.tscn" id="cast_flare"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/bloodlust.tres" id="look"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_3"]
 [ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
@@ -30,6 +32,7 @@ script = ExtResource("fx_3")
 Modifiers = [SubResource("modifier_1"), SubResource("modifier_2")]
 Seconds = 20.0
 Name = "Rage"
+Look = ExtResource("look")
 
 [sub_resource type="Resource" id="effect"]
 resource_name = "Bloodlust"
@@ -40,6 +43,7 @@ Effects = [SubResource("buff")]
 script = ExtResource("spell")
 DisplayName = "Bloodlust"
 SpellScene = ExtResource("scene")
+CastFlare = ExtResource("cast_flare")
 Effect = SubResource("effect")
 ManaCostByLevel = PackedFloat32Array(0)
 Cast = SubResource("cast")

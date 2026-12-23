@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatusCondition" format=3]
+
+[ext_resource type="Script" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+
+[resource]
+resource_name = "Arcane Ward"
+script = ExtResource("condition")
+StartMessage = "An arcane ward closes around you."
+EndMessage = "The arcane ward around you fades."

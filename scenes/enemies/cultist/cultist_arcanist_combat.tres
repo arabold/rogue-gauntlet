@@ -34,7 +34,7 @@ MaximumRange = 11.0
 script = ExtResource("ally")
 
 [sub_resource type="Resource" id="ward"]
-resource_name = "Iron ward"
+resource_name = "Arcane ward"
 script = ExtResource("spell_action")
 Spell = ExtResource("ward_spell")
 Style = &"staff.ward"
