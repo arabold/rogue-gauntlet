@@ -1,11 +1,11 @@
 {
   "key": "mage/evil_sorceress",
-  "inputs": "9e86a7824299cfc3a8933d940013f466f35d96ca4334f331a15734de2a7254ca",
+  "inputs": "6aae076dc585f8dd0b047b0e31aeacb192360c084742aeecadfb3e5414cf7ed0",
   "files": {
-    "model.glb": "517e5564e61233c640069cc787381e405f364ec04ff40c9dc7dd2668ac669637",
-    "lineup.png": "57e84e065933e94176100073f497cd60ba60999f9e20a12981afc868e4c40c49",
-    "lineup.gif": "4aabc36b7ffb06df6b5e448171071f78d7b04ddfcc7ed8545b8004adaf14dd33",
-    "asset.json": "00c243cd1f0bcb4012441e4331a76731a307be97fb559960d84e76abca03b3a5"
+    "model.glb": "1e2cc74ababd46193acf62d9f2c534b57acc0a99394b702ab067c5b69799773e",
+    "lineup.png": "cdc9693f16e1dc0f66ef98e121e7e7a8bc330f9e817f7ecb12985de10bc4686b",
+    "lineup.gif": "8cdb95c949707f2c2b97682370864aa5bff92743611d30222e1bc222ebcaafac",
+    "asset.json": "07977e8682e4d2fa8e86c500b5db91d5759062b5c9582d8ee2d116c82da96259"
   },
   "metadata": {
     "engine_import_verified": true

@@ -98,6 +98,8 @@
 [ext_resource type="Material" uid="uid://ur34dif2j2uw" path="res://scenes/effects/shaders/occlusion_xray_mask.tres" id="xray_mask"]
 [ext_resource type="Script" uid="uid://bykopn4l3y34p" path="res://scenes/components/XrayOccluderComponent.cs" id="xray_occluder_script"]
 [ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_adventurer.tres" id="starting_pack"]
+[ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 
 [sub_resource type="Resource" id="Resource_3j4b4"]
 script = ExtResource("3_uf5tr")
@@ -643,6 +645,11 @@ InventoryController = NodePath("../PlayerInventoryController")
 script = ExtResource("interaction_script")
 Actor = NodePath("..")
 ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="ActorSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface_finish")
+Target = NodePath("../Pivot")
+Kinds = ExtResource("material_kinds")
 
 [node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
 Target = NodePath("../Pivot")

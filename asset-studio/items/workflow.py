@@ -24,7 +24,7 @@ from core.publication import digest
 from items import align, model
 from items.builders import BUILDERS
 from items.designs import FAMILIES, COLORS, MATERIAL_KINDS, MATERIALS, WEAPONS
-from items import forge
+from items import forge, item_kinds
 from items import solid
 
 STUDIO = Path(__file__).resolve().parents[1]
@@ -354,6 +354,7 @@ class Item:
         base_dir = self.destination(data).parent if shared_atlas is not None else None
         self.built.parent.mkdir(parents=True, exist_ok=True)
         raw = self.built.parent / "raw.glb"
+        slots = None  # the palette columns of a model the Studio colored; an adopted one keeps its own materials
         if backend == "source":
             source = self.resolve(data["source"])
             if not source.is_file():
@@ -385,7 +386,7 @@ class Item:
                     from items.cheese import carve_holes
                     piece, report = carve_holes(piece)
                     save(self.built.parent / "source-carving.json", report)
-                export_static(str(raw), self.id, piece, {**colors, **data.get("colors", {})},
+                slots = export_static(str(raw), self.id, piece, {**colors, **data.get("colors", {})},
                               materials=data.get("materials"), crease=data.get("crease", 50),
                               height_range=data["surface"].get("height_range"), shared_atlas=shared_atlas)
                 source = raw
@@ -424,10 +425,11 @@ class Item:
                     colors = {**COLORS, **(forge.COLORS if weapon else {}), **getattr(built_piece, "colors", {}),
                               **data.get("colors", {})}
                     materials = {**MATERIALS, **(forge.MATERIALS if weapon else {}), **looks, **data.get("materials", {})}
-                    export_static(str(raw), self.id, built_piece, colors, materials=materials, crease=data.get("crease", 50),
+                    slots = export_static(str(raw), self.id, built_piece, colors, materials=materials, crease=data.get("crease", 50),
                                   parts=parts, shared_atlas=shared_atlas, kinds=kinds)
                 source = raw
                 model.place(source, self.built, data.get("placement", {}), base_dir=base_dir)
+                self.finish_kinds(slots)
                 return self.finish_build(data)
             elif backend == "procedural" and data.get("builder"):
                 verts, faces, cols = BUILDERS[data["builder"]]()
@@ -469,7 +471,7 @@ class Item:
                     names = np.array([f"surface_{i}" for i in range(len(palette_rgb))], dtype=object)
                     built_piece = kit.Piece(verts, faces, names[labels])
                     colors = {str(name): rgb for name, rgb in zip(names, palette_rgb)}
-                export_static(str(raw), self.id, built_piece, {**colors, **data.get("colors", {})},
+                slots = export_static(str(raw), self.id, built_piece, {**colors, **data.get("colors", {})},
                               materials=data.get("materials"), crease=data.get("crease", 50), shared_atlas=shared_atlas)
             elif data["color_mode"] == "vertex":
                 model.colored(raw, verts, faces, cols, crease=data.get("crease", 50))
@@ -478,10 +480,21 @@ class Item:
                 align.write_item_glb(str(raw), *packed, str(PALETTE))
             source = raw
         model.place(source, self.built, data.get("placement", {}), base_dir=base_dir)
+        self.finish_kinds(slots)
         result = self.finish_build(data)
         if backend in ("source", "procedural", "prefab") and raw.exists():
             raw.unlink()
         return result
+
+    def finish_kinds(self, slots):
+        """Bake what each face is made of into an item or held weapon. Dungeon props carry theirs from
+        `export_static`."""
+        if not slots or self.environment(self.recipe()):
+            return
+        if self._shared_atlas(self.recipe()) is None:
+            item_kinds.finish(self.built, self.key, slots)
+        else:
+            item_kinds.finish_atlas(self.built)
 
     def finish_build(self, data):
         """All backends pass the same topology, budget, and preview gate."""
@@ -622,6 +635,9 @@ class Item:
         if data["backend"] in ("procedural", "prefab", "source") and self._shared_atlas(data) is not None:
             from core.export import SHARED_TEXTURES
             paths.extend(map(Path, SHARED_TEXTURES))
+        if not self.environment(data):
+            # What its faces are made of, and the code that bakes it (`finish_kinds`).
+            paths.extend([item_kinds.TABLE_PATH, STUDIO / "items/item_kinds.py", STUDIO / "core/actor_kinds.py"])
         resolved_repo = REPO.resolve()
         return {str(path.relative_to(REPO)) if path.resolve().is_relative_to(resolved_repo) else str(path): digest(path)
                 for path in paths}
@@ -897,6 +913,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("schema", help="Print the item recipe JSON schema")
     sub.add_parser("catalog", help="Update the current overview and category catalogs from Godot lineups")
+    sub.add_parser("kinds", help="Bake items/material_kinds.json into every shipped item again")
     listing = sub.add_parser("list", help="List authored recipes or existing game models")
     listing.add_argument("--existing", action="store_true", help="Inventory custom-items GLBs")
     new = sub.add_parser("new", help="Create a persistent item recipe")
@@ -936,6 +953,9 @@ def main(argv=None):
     try:
         if args.command == "schema":
             print(json.dumps(SCHEMA, indent=2))
+        elif args.command == "kinds":
+            for path in item_kinds.shipped():
+                item_kinds.refresh(path)
         elif args.command == "catalog":
             from items.catalogs import write_catalogs
             write_catalogs([Item(p.parent.relative_to(OBJECTS).as_posix()) for p in sorted(OBJECTS.glob("*/*/item.json"))],

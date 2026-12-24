@@ -1,5 +1,5 @@
 {
-  "triangles": 3414,
+  "triangles": 4069,
   "joints": 23,
   "bounds": [
     [
@@ -33,7 +33,7 @@
     "Fly"
   ],
   "scale": 0.4,
-  "source_inputs": "1082f63c17749dd290232fafcf3219e84527562beb6b3870f617c30d2960aee2",
+  "source_inputs": "beca0ddaa4af208a63781a8457690e2bba91aacc10260c317eadf14f77d0d899",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

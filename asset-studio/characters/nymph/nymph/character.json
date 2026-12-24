@@ -39,5 +39,11 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/nymph/nymph.glb"
+  },
+  "kinds": {
+    "skin": "skin", "eye": "eye", "brow": "fur", "mouth": "skin", "hair": "fur", "vine": "plant",
+    "blossom": "plant", "blossom_center": "plant", "mantle": "plant", "bronze": "gold", "tunic": "cloth",
+    "skirt_green": "plant", "skirt_plum": "cloth", "leather": "leather", "wrap": "leather", "leggings": "cloth",
+    "boot": "leather", "boot_cuff": "leather"
   }
 }

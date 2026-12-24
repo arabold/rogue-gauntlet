@@ -69,37 +69,20 @@ Notes specific to our needs:
 - **Monsters are the scarce category for us.** KayKit's free GitHub packs contain no monster
   *creatures* (Halloween Bits is props; Skeletons is the only free enemy set, already owned). The
   cohesive KayKit monster characters ("Mystery Monthly" Series 4 & 5: Vampire, Witch, Frost Golem,
-  …) are **Patreon-gated → excluded** by the open-source rule above. Realistic cohesive-monster
-  routes are therefore (a) **kitbash/recolor** the modular Skeletons parts we own, or (b) **author
-  our own** creatures on the free KayKit humanoid rig (+ free CC0 Character Animations pack) so they
-  inherit our style and animations. A non-KayKit free creator (e.g. Quaternius) was rejected as too
-  cartoony for the dungeon-crawler tone.
-### Authoring our own assets (AI-assisted pipeline)
+  …) are **Patreon-gated → excluded** by the open-source rule above. So we author our own on KayKit's
+  rigs (below), which keeps the style and the animations. Quaternius creatures as they are read too
+  cartoony; a few serve as reworked derivatives and rigs.
 
-For content we can't get cohesively for free (monsters especially), the realistic route is a
-**semi-automated pipeline with one manual Blender step** — not a one-click generator. Stages:
+### Authoring our own assets
 
-1. **Concept image** in KayKit style (flat-shaded, palette colors). Hand-drawn or AI-generated.
-2. **Image/text → mesh.** Prefer **self-hosted MIT-licensed models** so every output is
-   unambiguously ours and reproducible by any contributor: **TripoSR** (MIT, fast, ~6-8 GB VRAM),
-   **TRELLIS.2** (MIT), Hi3DGen (MIT). Avoid relying on hosted free tiers for shipped assets —
-   Meshy free output is CC-BY (attribution), Tripo free is public-only, SF3D is revenue-capped.
-   **Do NOT use Hunyuan3D for committed assets** despite its strong quality: its Tencent Hunyuan
-   Community License is non-permissive and **voids use of the model *and its outputs* in the EU, UK,
-   and South Korea** — incompatible with a worldwide open-source project. Output: a raw GLB.
-3. **Style pass (manual, the cohesion gatekeeper).** AI meshes are high-poly organic PBR — the
-   opposite of our look. In Blender: decimate/retopo to low-poly and replace the texture with a
-   KayKit palette material. There is no automatic way to match the KayKit atlas.
-4. **Rig.** For animation reuse, skin to a **KayKit-compatible skeleton** (practically: the actual
-   KayKit rig) rather than auto-rigging to a foreign skeleton. Humanoid creatures work well; for
-   non-humanoid, **UniRig** (open, SIGGRAPH 2025) rigs diverse skeletons but then needs its own
-   animations.
-5. **Import** the GLB (existing `--import` flow) and add a manifest entry with `author` = us and
-   a note recording the generation tool + model used.
+What we cannot get cohesively for free, monsters above all, we make in the [Asset Studio](../asset-studio/README.md):
+monsters and wearables by its [character workflow](../asset-studio/character-workflow.md) (approved concept, four-view
+turnaround, Tripo reconstruction, scripted low-poly build on a KayKit rig, face cleanup, material kinds), items and
+props by its item workflow. The Studio exports into `assets/custom-*`. Manifest entries name us as `author` and the
+generation tool and model in `notes`.
 
-Honest scope: fully-automated "prompt → shippable KayKit monster" is not achievable today; the
-style and rig-compatibility steps are craft. Easiest cohesive monster wins remain non-AI:
-**kitbash/recolor the modular Skeletons we own**, and fetch free KayKit props for atmosphere.
+**Do not use Hunyuan3D for committed assets.** Its license voids use of the model *and its outputs* in the EU, the UK
+and South Korea. Check the output terms of any other generator before shipping its results.
 
 ### Monster & Equipment Scaling Rule (Never Scale Held Equipment)
 

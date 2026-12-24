@@ -1515,10 +1515,13 @@ _WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 def read_glb(path):
     """
     A GLB's JSON header, its binary chunk and an accessor reader `acc(i)`: a read-only `(count, components)` view
-    of accessor `i`, strided buffer views included (normalized integers stay raw).
+    of accessor `i`, strided buffer views included (normalized integers stay raw). `path` may be an open stream.
     """
-    with open(path, "rb") as stream:
-        data = stream.read()
+    if hasattr(path, "read"):
+        data = path.read()
+    else:
+        with open(path, "rb") as stream:
+            data = stream.read()
     n = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + n])
     binary = data[20 + n + 8:]

@@ -88,6 +88,13 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 			_animation = player;
 			_model = model;
 			model.GetParent().RemoveChild(model);
+			// Its materials' finish comes along, dressing the model once both are on the stage.
+			if (actor.GetChildren().OfType<ActorSurfaceFinish>().FirstOrDefault() is { } finish)
+			{
+				actor.RemoveChild(finish);
+				finish.Target = model;
+				model.AddChild(finish);
+			}
 		}
 		finally { actor.Free(); }
 

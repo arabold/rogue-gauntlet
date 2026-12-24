@@ -1,11 +1,11 @@
 {
   "key": "cultist/cultist",
-  "inputs": "433a953aedf21bd6da25ccbb598e4cd4ba630417cf22400c53898a7eb1479bdc",
+  "inputs": "ed5407558ebf1b8c57e45f8c194b07217f9d0a0ffb4ce810da37eb89e8966028",
   "files": {
-    "model.glb": "9ff8b0415b17a1c6923d17630a380afd573e3728a0d674944db342789997d77a",
-    "lineup.png": "f3f22bff6404d0619ba2b9b97b0c7a4648246480d78c2a2cbc2d5c62d8e4043f",
-    "lineup.gif": "96ad16e02cc3d007ef59f29048c5def05298527c70d1406621c13bd0e77ddae2",
-    "asset.json": "53f0266c0db3bc196fe1bae92ea3b57370f3ba4d5a854e20ff6333ce940732b9"
+    "model.glb": "bfc46866b332fc0ca843f55839621d0a7e1c22b9998c32e02c2b2494bafd34bb",
+    "lineup.png": "b7a2536232ff65299f4e91ca4f35725eb723e7d5ad0b8f52b98f767f47099bb7",
+    "lineup.gif": "78b79a3845a8604086563eff1dd47b199185e1523fe68be288175e673befc063",
+    "asset.json": "b317fecc0d997c018600788d43ccd2c5a9b2e7ac3142e30cae3d47b4bdc2ed52"
   },
   "metadata": {
     "engine_import_verified": true

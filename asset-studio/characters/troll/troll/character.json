@@ -3,7 +3,7 @@
   "source": "troll_rigged.blend",
   "rig": "large",
   "scale": 1.0,
-  "triangle_budget": 10000,
+  "triangle_budget": 10400,
   "roles": {
     "Idle": "Idle_A",
     "Walk": "Walking_A",
@@ -35,5 +35,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/troll/troll.glb"
+  },
+  "kinds": {
+    "slate": "skin", "moss": "plant", "ivory": "bone", "eye": "eye", "dark": "skin", "leather": "leather",
+    "cloth": "cloth", "rope": "rope", "iron": "iron_cast"
   }
 }

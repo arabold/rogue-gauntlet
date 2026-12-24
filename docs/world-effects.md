@@ -21,7 +21,7 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 | `rage/rage*.tres` | Crimson energy surges up from the feet; red light then smoulders along the edges and threads crawl over body and gear | The `raging` condition: the Orc Captain's rally and the hero's Rage scroll |
 | `rage/bloodlust*.tres` | Energy ruptures outward with drops of blood; a darker red then beats like a heart | The `bloodlust` condition (Orc Warrior) |
 | `rage/bellow*.tres` | Shock waves leave the mouth over the rage surge; red breath then puffs from the nostrils | The `bellowing` condition (Minotaur) |
-| `arcane_ward/arcane_ward*.tres` | A bubble snaps shut from the floor up, then keeps a thin violet rim, a faint contour on the body and an occasional arc; its middle stays clear | The `arcane_ward` condition (Cultist Arcanist's ward on allies) |
+| `arcane_ward/arcane_ward*.tres` | A bubble snaps shut from the floor up, then keeps a thin violet rim, a faint contour on the body and an occasional arc; its middle stays clear | The `arcane_ward` condition (Cultist Arcanist's ward on allies, Scroll of Protection) |
 | `arcane/arcane.tres`, `blessed/blessed.tres` | Violet counter-rotating strands; sustained shafts of light, a gold ribbon and drifting dust | Workbench and API only |
 | `cursed_item/cursed_item.tres` | Model-local dark veil, crimson wisps and embers | A known curse on a dropped, held or pictured item (see [item auras](#item-auras)) |
 | `item_aura/{fire,water,earth,air}_aura.tres` | The item aura in orange-gold, deep blue, emerald or pale teal | A wand or staff, by its bound spell's element; magic gear Detect Magic sensed, by its affixes' element |

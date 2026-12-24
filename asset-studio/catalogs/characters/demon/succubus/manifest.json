@@ -1,11 +1,11 @@
 {
   "key": "demon/succubus",
-  "inputs": "486fb090ea046eea0a1310c1517592695a228153413aedd514a7db2904c3a2a9",
+  "inputs": "d728256af0bfa29fea2d260a5ac708170be72702277e5e8b3ce15c5ee6114a56",
   "files": {
-    "model.glb": "dd91d70790bf767cf480ed6a8598658e0f2648430449947598622cecf7df28dd",
-    "lineup.png": "450805e0f3ad652d42ffe9d7c24a0afed174cb519bfd4d5a35a0781c987e5730",
-    "lineup.gif": "00100ea1bafc8716fada6f513f98164ee5275e360cba5bf2ce23ede18d825161",
-    "asset.json": "7f6729f5d5c25c798c0766ded5df1ae3a2a25052b0e40d637fff37d99df1d079"
+    "model.glb": "295bb31e6f755307eeccb097f2edf157ca8e91fdd15cb6e85c6a482bcb951206",
+    "lineup.png": "968545c91255839b7694f1bf2f47a1c12f095472a72987b6281e3fc5bf3bc011",
+    "lineup.gif": "a7a184e390a92aa975c61dbe0eaf3d2e00514a0095259c6ccb58474b5f5f19e6",
+    "asset.json": "a164a06dbc8f90f00e16fdd58d999039b9f7dfbea2b1f5de35b419b72505656a"
   },
   "metadata": {
     "engine_import_verified": true

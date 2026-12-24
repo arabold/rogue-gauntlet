@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://cl2qskq2w5s8t"]
 
 [ext_resource type="Script" uid="uid://cl2qskq2w5b87" path="res://scenes/menu/CharacterPreview.cs" id="1_preview"]
+[ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 
 [node name="CharacterPreview" type="SubViewport"]
 own_world_3d = true
@@ -22,3 +24,8 @@ transform = Transform3D(0.815939, -0.0041906, -0.578122, 0.434696, 0.663717, 0.6
 [node name="FillLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 0.825, 0.564, 0, 0.564, -0.825, 0, 0, 0)
 light_energy = 0.4
+
+[node name="ActorSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface_finish")
+Target = NodePath("../Turntable")
+Kinds = ExtResource("material_kinds")

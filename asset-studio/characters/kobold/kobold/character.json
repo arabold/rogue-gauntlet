@@ -45,5 +45,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/kobold/kobold.glb"
+  },
+  "kinds": {
+    "scale": "scale", "belly": "scale", "horn": "chitin", "eye": "eye", "vest": "cloth", "iron": "iron_cast",
+    "leather": "leather", "pouch": "leather"
   }
 }

@@ -32,5 +32,10 @@
   "export": {
     "glb": "res://assets/custom-monsters/zombie/zombie_walker.glb"
   },
-  "concept": "turn this mannequin into a shambling zombie: grey-green rotting skin, one eye bigger than the other, a slack jaw with crooked teeth, stringy messy hair, a torn ragged shirt and torn trousers with patches and stitches, bandaged spots, one bare foot and one worn shoe; for the whole roster: a chunky stylized dungeon-crawler monster with heroic stylized proportions (big head, short limbs), a bold readable silhouette, exaggerated oversized accessories, a limited palette of four to six flat colors, empty hands (no weapons)"
+  "concept": "turn this mannequin into a shambling zombie: grey-green rotting skin, one eye bigger than the other, a slack jaw with crooked teeth, stringy messy hair, a torn ragged shirt and torn trousers with patches and stitches, bandaged spots, one bare foot and one worn shoe; for the whole roster: a chunky stylized dungeon-crawler monster with heroic stylized proportions (big head, short limbs), a bold readable silhouette, exaggerated oversized accessories, a limited palette of four to six flat colors, empty hands (no weapons)",
+  "kinds": {
+    "skin": "skin", "skin_foot": "skin", "eye_white": "eye", "pupil": "eye", "mouth": "skin", "hair": "fur",
+    "shirt": "cloth", "bandage": "cloth", "stitch": "cloth", "pants": "cloth", "patch": "cloth", "boot": "leather",
+    "boot_sole": "leather", "tooth": "bone"
+  }
 }

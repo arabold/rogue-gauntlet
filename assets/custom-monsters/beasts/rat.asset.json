@@ -3,14 +3,14 @@
   "joints": 31,
   "bounds": [
     [
-      -0.3405449392527535,
+      -0.33916256010815393,
       0.0005858045206021834,
       -1.2108166465800616
     ],
     [
       0.7241248725784595,
       0.6342581226920728,
-      0.6106073224580318
+      0.5823379856171074
     ]
   ],
   "clips": [
@@ -37,7 +37,7 @@
     "Run"
   ],
   "scale": 1.0,
-  "source_inputs": "9e2ba4b56a5aaea27f63aeb0ee550eb1bdc6601e54f4c015322a265953b9ffd4",
+  "source_inputs": "397f09e7f74d5bd7b75e187d2a7d22e2a35a2f6e57aa548e16da0af21ce8903a",
   "gameplay": false,
   "provenance": {
     "kind": "selected_cc0_derivative",

@@ -40,5 +40,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/demon/demon.glb"
+  },
+  "kinds": {
+    "hide": "skin", "obsidian": "chitin", "iron": "iron_cast", "leather": "leather", "soot": "skin",
+    "hoof": "chitin", "cloth": "cloth", "fang": "bone", "ember": "crystal", "eye_glow": "eye"
   }
 }

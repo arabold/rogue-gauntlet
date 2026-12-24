@@ -3,7 +3,7 @@
   "source": "evil_sorceress_rigged.blend",
   "rig": "skeleton",
   "scale": 1.1,
-  "triangle_budget": 7000,
+  "triangle_budget": 7200,
   "animation_fps": 60,
   "roles": {
     "Idle": "Idle_Combat",
@@ -52,5 +52,10 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/mage/evil_sorceress.glb"
+  },
+  "kinds": {
+    "skin": "skin", "eye": "eye", "mouth": "skin", "brow": "fur", "hair": "fur", "hair_tie": "cloth",
+    "silver": "metal_polished", "amethyst": "crystal", "brooch_gem": "crystal", "collar": "cloth",
+    "robe_plum": "cloth", "robe_dark": "cloth", "belt": "leather", "boot": "leather"
   }
 }

@@ -1,11 +1,11 @@
 {
   "key": "nymph/nymph",
-  "inputs": "a77f007f6d502f0f546f7380c78b99f6c026550b464570da4b16d3a2b433df21",
+  "inputs": "a87e2ae7ca363f250201ee2a6e2fb61c4a60b85b96d37e0c357a4f22f2d8537d",
   "files": {
-    "model.glb": "5c48c78a6162ce94b5999bed3ba9b9d75b33f318fc026446bd578d42ccf894c7",
-    "lineup.png": "c8bb751370db73f2a6822f238aaa7355b4b130e4c97323af3ecf61e90057c1c5",
-    "lineup.gif": "14f63c3c2674e784c1d2b251e1a26373d67db242092c7159b61d050b38a1707d",
-    "asset.json": "5f4e129be38db1ae1cf055e5f0258c76f05bd1129f405032083c1f1bf5f6ab94"
+    "model.glb": "e5aed5d0785436625650b4d6c9f7b283b78403fb971eaebac85c0438d0345edf",
+    "lineup.png": "18d927081cc5702f7c08156380beb968cf1620f4a63d4faad295917da0b02a63",
+    "lineup.gif": "15eed4965079ae9ea9e5c57173e45354b2578b35c462fee8c25f101aad11dce0",
+    "asset.json": "9a819527be41c945bbf4d48d7eb9bd50920696644cdbc44852444623ac17e301"
   },
   "metadata": {
     "engine_import_verified": true

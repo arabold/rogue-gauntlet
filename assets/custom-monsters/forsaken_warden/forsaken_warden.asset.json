@@ -1,5 +1,5 @@
 {
-  "triangles": 13559,
+  "triangles": 14632,
   "joints": 23,
   "bounds": [
     [
@@ -42,7 +42,7 @@
     "Melee_Blocking"
   ],
   "scale": 1.15,
-  "source_inputs": "8eff683117959bc09b1aec3809516c6117b5d15b8474641281536304d6025ad9",
+  "source_inputs": "7b21c12b750800606d1080e0df358baaf88e2c5e7eccb9d690d3c984589b8a1b",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

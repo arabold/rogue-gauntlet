@@ -101,5 +101,19 @@
       "Foot_R": ["lowerleg.r", "foot.r", "toes.r"],
       "BackMoss": "chest"
     }
+  },
+  "supports": {
+    "Nape": {"host": "Head", "slot": "slate", "rings": [[0, 0, 2.9, 0.4, 0.28], [0, 0, 3.3, 0.4, 0.28]], "axis": "z", "weights": {"head": 1}}
+  },
+  "cleanup": {
+    "Head": {
+      "regions": [
+        {"bounds": [[0, 0.284], [-99, 99], [2.86, 3.05]], "from": ["ivory"], "slot": "slate", "cut": true},
+        {"bounds": [[0, 0.45], [-99, 99], [2.985, 3.4]], "from": ["eye", "dark"], "slot": "slate"}
+      ],
+      "outlines": [
+        {"slot": "eye", "center": [0.272, 3.195], "radii": [0.07, 0.062], "tone": 0.5, "facing": -0.5, "depth": 0.4}
+      ]
+    }
   }
 }

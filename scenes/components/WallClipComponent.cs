@@ -53,7 +53,7 @@ public partial class WallClipComponent : Node
 	{
 		if (mesh.Mesh == null) return;
 		bool clipped = false;
-		if (mesh.MaterialOverride is BaseMaterial3D whole)
+		if (mesh.MaterialOverride is { } whole)
 		{
 			if (ClippedFor(whole) is { } material)
 			{
@@ -64,7 +64,7 @@ public partial class WallClipComponent : Node
 		else
 		{
 			for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
-				if (mesh.GetActiveMaterial(i) is BaseMaterial3D source && ClippedFor(source) is { } material)
+				if (ClippedFor(mesh.GetActiveMaterial(i)) is { } material)
 				{
 					mesh.SetSurfaceOverrideMaterial(i, material);
 					clipped = true;
@@ -75,8 +75,11 @@ public partial class WallClipComponent : Node
 		mesh.SetInstanceShaderParameter(AnchorParameter, Anchor);
 	}
 
-	private WallClippedMaterial ClippedFor(BaseMaterial3D source)
+	private WallClippedMaterial ClippedFor(Material active)
 	{
+		// A monster's finished surface (ActorSurfaceFinish, which enters the tree first) brings its own clipped twin.
+		if (active is WallClippedMaterial finished) return finished.Clipped;
+		if (active is not BaseMaterial3D source) return null;
 		if (!_materials.TryGetValue(source, out var clipped))
 			_materials[source] = clipped = WallClippedMaterial.Create(source, Shader, AlphaShader);
 		return clipped;
