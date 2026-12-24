@@ -129,13 +129,16 @@ public partial class DungeonSurfaceFinish : Node
 	private void Wear(MeshLibrary library) => _finish.Wear(library, WallLibraries.Contains(library) ? SurfaceCut.Wall : SurfaceCut.None);
 
 	/// <summary>
-	/// A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use. A prop counts
-	/// as mounted where it is placed off the floor, such as a torch, or its model starts well above it, such as a banner.
+	/// Whether a prop's model hangs on a wall: it is placed off the floor, such as a torch, or starts well above it, such
+	/// as a banner or a sconce.
 	/// </summary>
+	public static bool IsMounted(MeshInstance3D instance) => instance.GlobalPosition.Y > 1f || instance.Mesh.GetAabb().Position.Y > 0.5f;
+
+	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use.</summary>
 	private static SurfaceCut CutOf(MeshInstance3D instance)
 	{
 		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaf == instance ? SurfaceCut.None : SurfaceCut.Wall;
-		return instance.GlobalPosition.Y > 1f || instance.Mesh.GetAabb().Position.Y > 0.5f ? SurfaceCut.Mounted : SurfaceCut.None;
+		return IsMounted(instance) ? SurfaceCut.Mounted : SurfaceCut.None;
 	}
 
 	private void ApplyRecursive(Node node, bool environment)

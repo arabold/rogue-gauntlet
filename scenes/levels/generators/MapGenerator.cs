@@ -54,6 +54,8 @@ public partial class MapGenerator : Node3D
 	private DungeonTileFactory Corridors => CurrentRealm?.Corridors;
 	/// <summary>The current floor's corridor wall family, which its motifs choose (<see cref="DungeonTileFactory.WallsFor"/>).</summary>
 	private WallStyle CorridorWalls => Corridors?.WallsFor(CurrentPlace?.Motifs);
+	/// <summary>The full wall tile rooms build partitions from; an arcade's piers are half tiles that carry arches.</summary>
+	private const string PartitionItem = "wall";
 	private readonly HashSet<Vector3I> _dividerCells = [];
 	/// <summary>Floor library items the rooms laid as inlays (drains, gutters): no trap lies on a tile holding one.</summary>
 	private readonly HashSet<int> _inlayItems = [];
@@ -104,9 +106,9 @@ public partial class MapGenerator : Node3D
 	public override void _Ready()
 	{
 		GD.Print("Initializing map generator...");
-		if (FloorGridMap == null || WallGridMap == null || DecorationGridMap == null || OcclusionGridMap == null || FloorContent == null)
+		if (FloorGridMap == null || WallGridMap == null || DecorationGridMap == null || OcclusionGridMap == null || FloorContent == null || VoidCapShader == null)
 		{
-			GD.PushError($"{Name}: assign the floor, wall, decoration and occlusion GridMaps and the floor content node.");
+			GD.PushError($"{Name}: assign the floor, wall, decoration and occlusion GridMaps, the floor content node and the void cap shader.");
 			return;
 		}
 		OcclusionGridMap.MeshLibrary = BuildOcclusionMeshLibrary();
@@ -1064,8 +1066,11 @@ public partial class MapGenerator : Node3D
 
 		// Step 2c: Cap permanent void. Exploration is the level's FloorDiscovery, started once the floor is handed off.
 		PlaceOcclusion();
-		Floor.SolidWalls = WallFootprints.Collect(WallGridMap, solidOnly: true)
-			.Select(box => CollisionOutlines.FromBox(WallGridMap.Transform * box).Polygon).ToList();
+		Floor.SolidWalls = Outlines(WallFootprints.Collect(WallGridMap, solidOnly: true));
+		Floor.DoorFrames = Outlines(WallFootprints.Collect(WallGridMap, cells: WallGridMap.GetUsedCells()
+			.Where(cell => WallGridMap.MeshLibrary.GetItemShapes(WallGridMap.GetCellItem(cell)).Count == 0)));
+		Floor.Partitions = StructuralProps.Where(piece => piece.MeshItem == PartitionItem)
+			.SelectMany(piece => CollisionOutlines.FromStaticBodies(piece.Node, piece.Node.GlobalTransform)).Select(solid => solid.Polygon).ToList();
 		Floor.InteriorWallSegments = CollectInteriorWallSegments();
 		await renderFrame();
 
@@ -1107,6 +1112,12 @@ public partial class MapGenerator : Node3D
 		return true;
 	}
 
+	private List<Vector2[]> Outlines(IEnumerable<Aabb> boxes) =>
+		boxes.Select(box => CollisionOutlines.FromBox(WallGridMap.Transform * box).Polygon).ToList();
+
+	private IEnumerable<(Node3D Node, string MeshItem, Vector3 Run)> StructuralProps =>
+		FloorContent.GetChildren().OfType<Room>().SelectMany(room => room.StructuralProps);
+
 	/// <summary>Captures the fixed partitions after rooms have reached their final rotation and position.</summary>
 	private List<(Vector2 Start, Vector2 End)> CollectInteriorWallSegments()
 	{
@@ -1117,7 +1128,7 @@ public partial class MapGenerator : Node3D
 			AddSegment(bounds, bounds.Size.X >= bounds.Size.Z);
 		}
 
-		foreach (var (node, meshItem, run) in FloorContent.GetChildren().OfType<Room>().SelectMany(room => room.StructuralProps))
+		foreach (var (node, meshItem, run) in StructuralProps)
 		foreach (var solid in CollisionOutlines.FromStaticBodies(node, node.GlobalTransform))
 		{
 			if (solid.Bottom >= ClearanceGrid.MaximumBlockingHeight || solid.Top <= ClearanceGrid.MinimumBlockingHeight) continue;

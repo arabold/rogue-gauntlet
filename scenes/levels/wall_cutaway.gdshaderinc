@@ -3,7 +3,7 @@
 #ifndef WALL_CUTAWAY_GDSHADERINC
 #define WALL_CUTAWAY_GDSHADERINC
 // Red: 0 standing, 1 cut to the stub; filtered, so a wall slopes between its cut and its standing part. Green: 1 inside a
-// wall, doors left out.
+// wall or a partition, doors left out.
 global uniform sampler2D wall_cutaway : filter_linear, repeat_disable;
 // World XZ origin of the window and one over its size in metres; a zero size while nothing is cut.
 global uniform vec4 wall_cutaway_window;
@@ -56,6 +56,7 @@ bool wall_cutaway_core(vec3 world, float above, vec3 view) {
 	vec2 travel = view.xz / max(-view.y, 0.2);
 	vec2 landing = world.xz + travel * above;
 	vec2 uv = (landing - wall_cutaway_window.xy) * wall_cutaway_window.zw;
+	if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0)))) return false;
 	return texelFetch(wall_cutaway, ivec2(uv * vec2(textureSize(wall_cutaway, 0))), 0).g > 0.5;
 }
 

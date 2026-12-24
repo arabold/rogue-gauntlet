@@ -20,28 +20,32 @@ public partial class WallCutaway : Node
 	/// <summary>Seconds a wall takes to sink or rise.</summary>
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float FadeSeconds { get; set; } = 0.35f;
 
-	/// <summary>Samples along one side of the window texture: 10 m around the hero, which covers everything a cut can
-	/// reach (<see cref="OuterRadius"/> and the ground a wall hides) and walls still rising behind them.</summary>
-	private const int WindowSize = 40;
+	/// <summary>Metres the window reaches past the farthest wall it can cut, for walls still rising behind the hero.</summary>
+	private const float WindowMargin = 1f;
+	/// <summary>The window's side grows by this many samples, so a tilting camera seldom resizes it.</summary>
+	private const int WindowStep = 8;
 	private const float WallHeight = 4f;
 	private const float HeroHeight = 1.6f;
 	/// <summary>How many samples a cut spreads into open ground, taking a wall's torches and a door's lintel with it.</summary>
 	private const int Spread = 2;
-	/// <summary>Fixtures above this height hang on a wall.</summary>
-	private const float MountHeight = 1f;
 	private static readonly StringName TextureGlobal = "wall_cutaway", WindowGlobal = "wall_cutaway_window";
 
 	private WallMask _walls;
 	private PlayerLookup _hero;
-	/// <summary>Samples of the void between rooms, whose black roof hides as much as a wall does.</summary>
-	private bool[] _void;
+	/// <summary>What hides ground besides <see cref="_walls"/>: door frames, open or not, partitions inside rooms and the
+	/// void between rooms, whose black roof hides as much as a wall does.</summary>
+	private bool[] _cover;
+	/// <summary>Where a cut shows broken stone: walls, partitions and the disguises of undiscovered secret doors.</summary>
+	private WallMask _stone;
+	private SecretDoorComponent[] _secrets = [];
 	private float[] _target, _amount;
-	private readonly byte[] _pixels = new byte[2 * WindowSize * WindowSize];
+	private byte[] _pixels = [];
 	private Image _image;
 	private ImageTexture _texture;
-	private Vector2I _window;
+	/// <summary>The square of samples around the hero that the texture holds: all a cut can reach.</summary>
+	private Rect2I _window;
 	/// <summary>The window the shaders draw with, or null while they draw every wall whole.</summary>
-	private Vector2I? _published;
+	private Rect2I? _published;
 	/// <summary>The part of the window that lies on the floor's sample grid.</summary>
 	private Rect2I _view;
 	private Vector2 _lastHero, _lastAway;
@@ -58,18 +62,20 @@ public partial class WallCutaway : Node
 		_walls = walls;
 		_target = new float[walls.Data.Length];
 		_amount = new float[walls.Data.Length];
-		_void = new bool[walls.Data.Length];
-		_view = default;
-		for (int i = 0; i < _void.Length; i++)
-			_void[i] = !floor.Map.IsExplorable(i % walls.Width / DungeonDiscovery.SamplesPerTile, i / walls.Width / DungeonDiscovery.SamplesPerTile);
-		_fixtures = [.. floor.LightFixtures.Where(fixture => fixture.GlobalPosition.Y > MountHeight)
+		var frames = new WallMask(floor.Map, floor.DoorFrames.Concat(floor.Partitions));
+		_cover = new bool[walls.Data.Length];
+		for (int i = 0; i < _cover.Length; i++)
+			_cover[i] = frames.Data[i] != 0
+				|| !floor.Map.IsExplorable(i % walls.Width / DungeonDiscovery.SamplesPerTile, i / walls.Width / DungeonDiscovery.SamplesPerTile);
+		_stone = new WallMask(floor.Map, floor.SolidWalls.Concat(floor.Partitions));
+		_secrets = [.. floor.DoorBaselines.Values.Select(pair => pair.Door.Secret).Where(secret => secret is { IsSecret: true })];
+		foreach (var secret in _secrets) secret.Connect(SecretDoorComponent.SignalName.Changed, new Callable(this, MethodName.Refresh));
+		_window = _view = default;
+		_fixtures = [.. floor.LightFixtures.Where(IsMounted)
 			.Select(fixture => (fixture, walls.TryIndex(walls.SampleAt(fixture.GlobalPosition.Xz()), out int index) ? index : -1))
 			.Where(mounted => mounted.Item2 >= 0)];
 		_canCross = (_, to) => !walls.IsWall(to);
-		_image = Image.CreateFromData(WindowSize, WindowSize, false, Image.Format.Rg8, _pixels);
-		_texture = ImageTexture.CreateFromImage(_image);
-		RenderingServer.GlobalShaderParameterSet(TextureGlobal, _texture);
-		_dirty = true;
+		Refresh();
 		SetProcess(true);
 	}
 
@@ -79,11 +85,32 @@ public partial class WallCutaway : Node
 		_walls = null;
 		_hero = default;
 		_fixtures = [];
+		_secrets = [];
 		SetProcess(false);
 	}
 
-	/// <summary>Works the cut out again after a door opened or closed.</summary>
-	public void Refresh() => _dirty = true;
+	/// <summary>Works the cut out again after a door opened, closed or was discovered.</summary>
+	public void Refresh()
+	{
+		// A disguise breaks like the wall around it, so a cut does not give the secret away.
+		_stone?.SetClosedDoors(_secrets.Where(secret => IsInstanceValid(secret) && !secret.IsDiscovered).Select(secret => secret.DisguiseOutline));
+		_dirty = true;
+	}
+
+	/// <summary>How far the wall at a world position is cut right now: 0 standing, 1 down to the stub.</summary>
+	public float AmountAt(Vector3 worldPosition) =>
+		_published != null && _walls.TryIndex(_walls.SampleAt(worldPosition.Xz()), out int index) ? _amount[index] : 0f;
+
+	/// <summary>Whether a cut shows broken stone at a world position rather than an opening.</summary>
+	public bool IsStoneAt(Vector3 worldPosition) => _stone?.IsWall(worldPosition.Xz()) == true;
+
+	/// <summary>Whether the fixture hangs on a wall, by the same rule its model shrinks away with the wall.</summary>
+	private static bool IsMounted(LightFixture fixture)
+	{
+		var models = fixture.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()
+			.Where(model => model.Mesh != null && fixture.Flame?.IsAncestorOf(model) != true).ToArray();
+		return models.Length > 0 && models.All(DungeonSurfaceFinish.IsMounted);
+	}
 
 	public override void _ExitTree() => Withdraw();
 
@@ -118,18 +145,21 @@ public partial class WallCutaway : Node
 			_dirty = false;
 			_lastHero = hero;
 			_lastAway = away;
-			MoveWindow(_walls.SampleAt(hero) - Vector2I.One * (WindowSize / 2));
+			MoveWindow(hero, away);
 			Aim(hero, away);
 			_easing = true;
 		}
 		if (_easing) Ease((float)delta / FadeSeconds);
 	}
 
-	private void MoveWindow(Vector2I window)
+	private void MoveWindow(Vector2 hero, Vector2 away)
 	{
 		Rect2I left = _view;
-		_window = window;
-		_view = new Rect2I(window, Vector2I.One * WindowSize).Intersection(new Rect2I(0, 0, _walls.Width, _walls.Height));
+		// The farthest wall that can be cut hides ground at the edge of the hero's radius: a lower camera sees farther.
+		float reach = away.Length() * WallHeight + OuterRadius + WindowMargin;
+		int size = Mathf.CeilToInt(2f * reach / WallMask.SampleSize / WindowStep) * WindowStep;
+		_window = new Rect2I(_walls.SampleAt(hero) - Vector2I.One * (size / 2), Vector2I.One * size);
+		_view = _window.Intersection(new Rect2I(0, 0, _walls.Width, _walls.Height));
 		// A wall outside the window is drawn whole, so it stands again at once.
 		for (int y = left.Position.Y; y < left.End.Y; y++)
 		for (int x = left.Position.X; x < left.End.X; x++)
@@ -146,7 +176,7 @@ public partial class WallCutaway : Node
 		for (int x = _view.Position.X; x < _view.End.X; x++)
 		{
 			int index = y * _walls.Width + x;
-			_target[index] = IsSolid(index) ? CutAt(_walls.CenterOf(x, y), hero, head, direction, hidden) : 0f;
+			_target[index] = IsSolid(index) ? CutOf(_walls.CenterOf(x, y), hero, head, direction, hidden) : 0f;
 		}
 		// Open ground beside a cut wall follows it, so what hangs on the wall and spans a doorway goes with it.
 		for (int y = _view.Position.Y; y < _view.End.Y; y++)
@@ -166,7 +196,7 @@ public partial class WallCutaway : Node
 
 	/// <summary>How far to cut the sample at <paramref name="at"/>, which hides the ground from there to
 	/// <paramref name="hidden"/> metres along <paramref name="direction"/>.</summary>
-	private float CutAt(Vector2 at, Vector2 hero, Vector2 head, Vector2 direction, float hidden)
+	private float CutOf(Vector2 at, Vector2 hero, Vector2 head, Vector2 direction, float hidden)
 	{
 		if (NearestSquared(0f) >= OuterRadius * OuterRadius) return 0f;
 		float step = WallMask.SampleSize / 2f, distance = step;
@@ -191,7 +221,9 @@ public partial class WallCutaway : Node
 	private void Ease(float step)
 	{
 		bool moving = false, changed = _published != _window;
-		Array.Clear(_pixels);
+		int size = _window.Size.X;
+		if (_pixels.Length != 2 * size * size) _pixels = new byte[2 * size * size];
+		else Array.Clear(_pixels);
 		for (int y = _view.Position.Y; y < _view.End.Y; y++)
 		for (int x = _view.Position.X; x < _view.End.X; x++)
 		{
@@ -199,20 +231,22 @@ public partial class WallCutaway : Node
 			float before = _amount[index], amount = _amount[index] = Mathf.MoveToward(before, _target[index], step);
 			changed |= amount != before;
 			moving |= amount != _target[index];
-			int pixel = 2 * ((y - _window.Y) * WindowSize + x - _window.X);
+			int pixel = 2 * ((y - _window.Position.Y) * size + x - _window.Position.X);
 			_pixels[pixel] = (byte)(amount * 255f + 0.5f);
-			_pixels[pixel + 1] = _walls.IsWallSample(x, y) ? (byte)255 : (byte)0;
+			_pixels[pixel + 1] = _stone.Data[index];
 		}
 		_easing = moving;
 		if (!changed) return;
 		ShowFlames();
-		_image.SetData(WindowSize, WindowSize, false, Image.Format.Rg8, _pixels);
-		_texture.Update(_image);
+		_image ??= new Image();
+		_image.SetData(size, size, false, Image.Format.Rg8, _pixels);
+		if (_texture?.GetWidth() == size) _texture.Update(_image);
+		else RenderingServer.GlobalShaderParameterSet(TextureGlobal, _texture = ImageTexture.CreateFromImage(_image));
 		if (_published == _window) return;
 		_published = _window;
-		Vector2 corner = _walls.Origin + (Vector2)_window * WallMask.SampleSize;
-		float size = 1f / (WindowSize * WallMask.SampleSize);
-		RenderingServer.GlobalShaderParameterSet(WindowGlobal, new Vector4(corner.X, corner.Y, size, size));
+		Vector2 corner = _walls.Origin + (Vector2)_window.Position * WallMask.SampleSize;
+		float scale = 1f / (size * WallMask.SampleSize);
+		RenderingServer.GlobalShaderParameterSet(WindowGlobal, new Vector4(corner.X, corner.Y, scale, scale));
 	}
 
 	/// <summary>Hides the flames on cut walls and shows the others.</summary>
@@ -222,8 +256,8 @@ public partial class WallCutaway : Node
 			if (IsInstanceValid(fixture)) fixture.FlameHidden = _amount[index] > 0.3f;
 	}
 
-	/// <summary>Wall, closed door or void: what hides the ground behind it.</summary>
-	private bool IsSolid(int index) => _void[index] || _walls.Data[index] != 0;
+	/// <summary>Wall, partition, door frame, closed door or void: what hides the ground behind it.</summary>
+	private bool IsSolid(int index) => _cover[index] || _walls.Data[index] != 0;
 
 	private bool IsSolid(Vector2 at) => !_walls.TryIndex(_walls.SampleAt(at), out int index) || IsSolid(index);
 }

@@ -10,6 +10,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (wall_cutaway_above(world_position) > 0.0) discard;
+	if (!IN_SHADOW_PASS && wall_cutaway_above(world_position) > 0.0) discard;
 	ALBEDO = vec3(0.0);
 }
