@@ -209,7 +209,7 @@ The content slice authors one realm at a time, the Garrison first. The tables ar
 
 The Prison, Sewer and Mines get the same treatment, one realm per change and each playtested:
 
-- **Stagger the debuts** so each floor adds a formation. In the Prison: a lone grunt, a sentry and bat swarms on floor 1; guard posts, raiders and ghosts on floor 2; warbands, the vanguard, grunt trios and bat flocks on floor 3.
+- **Stagger the debuts** so each floor adds a formation. In the Prison: a lone grunt, a sentry and bat swarms on floor 1; guard posts and ghosts on floor 2; warbands, the vanguard, grunt trios and bat flocks on floor 3.
 - **Fade the realm's strays.**
 - **Keep orcs and skeletons roaming.** Lairs go to families with a home: undead, spiders, and later the roster plan's room dwellers.
 

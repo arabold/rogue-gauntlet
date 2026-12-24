@@ -8,11 +8,10 @@
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
 FirstFloor = 4
-AfterwardsWeight = 0.33
 
 [resource]
 script = ExtResource("pack")
 Id = "troll_pair"
 Members = PackedStringArray("res://scenes/enemies/troll/troll.tscn", "res://scenes/enemies/troll/troll.tscn")
 Placements = [SubResource("placement_mines")]
-ThreatLevel = 26.31
+ThreatLevel = 26.62

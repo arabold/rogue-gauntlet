@@ -10,10 +10,11 @@ Requires = [ExtResource("tag_realm_sewer")]
 FirstFloor = 4
 Weight = 2.0
 AfterwardsWeight = 0.33
+UntilTier = 4
 
 [resource]
 script = ExtResource("pack")
 Id = "lichen_patch"
 Members = PackedStringArray("res://scenes/enemies/slime/lichen.tscn", "res://scenes/enemies/slime/lichen.tscn", "res://scenes/enemies/slime/lichen.tscn")
 Placements = [SubResource("placement_sewer")]
-ThreatLevel = 16.21
+ThreatLevel = 16.28

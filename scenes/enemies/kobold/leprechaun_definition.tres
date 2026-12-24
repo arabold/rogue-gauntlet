@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/kobold/leprechaun_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/workings_spawn.tres" id="habitat"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -21,10 +22,11 @@ Id = "leprechaun"
 DisplayName = "Leprechaun"
 Archetype = 1
 BalanceDepth = 8.0
+SpawnProfile = ExtResource("habitat")
 MaximumPerFloor = 1
 FloorsPerRun = 3
 MaxHealth = 85.0
 MoveSpeed = 5.8
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-ThreatLevel = 1.2
+ThreatLevel = 1.02

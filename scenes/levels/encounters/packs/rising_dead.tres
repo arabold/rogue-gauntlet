@@ -20,4 +20,4 @@ Members = PackedStringArray("res://scenes/enemies/undead/zombie_walker.tscn", "r
 BuriedScene = "res://scenes/enemies/undead/zombie_walker_buried.tscn"
 Placements = [SubResource("placement_garrison")]
 Residence = 2
-ThreatLevel = 11.82
+ThreatLevel = 11.78

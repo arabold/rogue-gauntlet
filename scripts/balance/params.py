@@ -450,7 +450,7 @@ VULNERABLE = dict(damage=1.5, follow=0.5)
 # Packs a floor spends its budget on. A pack spawns together in one room; it may appear from `first` to `last`
 # depth (0 = to the end). Rats lead: depth 1 opens with small rat groups, depth 2 brings hordes that can overwhelm a
 # careless hero with only occasional skeletons, and mixed groups take over from depth 3. From the Prison (depth 6) on,
-# swarms are bats, a lone fodder is a thieving nymph, and orc grunts come in pairs and threes. In the Sewer (depth 11)
+# swarms are bats, a lone fodder is a leprechaun (the nymph follows from the Sewer), and orc grunts come in pairs and threes. In the Sewer (depth 11)
 # rats return in packs and hordes, acid blobs ooze in alone or in twos and threes, snakes lie alone or in pairs, and
 # an acid blob keeps watch alone. Soldier ants hunt the Mines in pairs, and a Medusa (whose snakes she calls
 # herself) stands alone in the Cathedral. A realm's packs also return on later realms' floors, at a third of their weight

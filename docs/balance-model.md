@@ -434,7 +434,7 @@ below its budget. Each draw takes only packs whose monsters each cost at least `
 per free slot, and the rest only when none does, so cheap monsters cannot take the slots the budget means for stronger
 ones. All three are written to the threat profile. The game also
 skips packs that would take a monster past its `MaximumPerFloor` (the Nymph: one a floor); the model's packs are
-archetypes and do not see that, so a Prison floor may leave up to a lone Nymph's cost unspent that the model spends.
+archetypes and do not see that, so a floor may leave up to a lone Nymph's cost unspent that the model spends.
 
 Some leaders bring an **escort** (`MonsterDefinition.Escort`): monsters that spawn around them wherever a floor places
 them. A model pack lists its escort (`escort` in `params.PACKS`), which counts in its cost, its XP and the floor's

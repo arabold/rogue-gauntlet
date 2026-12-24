@@ -255,8 +255,21 @@ public class RealmEncounterTest
 	}
 
 	/// <summary>
+	/// A returning pack stays out of every realm below the one its band ends in, however strong it still is there.
+	/// </summary>
+	[TestCase]
+	public void PacksReturnOnlyDownToTheirLastRealm()
+	{
+		Realm home = TestFactories.Realm("home", floors: 1), below = TestFactories.Realm("below", floors: 1), beyond = TestFactories.Realm("beyond", floors: 1);
+		var atlas = new WorldAtlas { Realms = [home, below, beyond] };
+		var placement = new PlacementProfile { Requires = [home.Tag], AfterwardsWeight = 1, UntilTier = 2 };
+		AssertFloat(placement.AfterwardsAt(atlas.Place(2, 1), "test")).IsGreater(0);
+		AssertFloat(placement.AfterwardsAt(atlas.Place(3, 1), "test")).IsEqual(0);
+	}
+
+	/// <summary>
 	/// Over whole runs, a monster limited to some floors of a run and a number per floor never exceeds either across all
-	/// its packs, and still shows up in most runs; thieves turn up below their own realm too.
+	/// its packs, and still shows up in most runs; the leprechaun turns up below its own realms too.
 	/// </summary>
 	[TestCase]
 	public void RareMonstersStayRareAcrossARun()
@@ -266,7 +279,7 @@ public class RealmEncounterTest
 			.ToDictionary(path => path, path => EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)));
 		var rare = definitions.Where(pair => pair.Value.FloorsPerRun > 0).ToDictionary(pair => pair.Key, pair => pair.Value);
 		AssertBool(rare.Count > 0).IsTrue();
-		const int Runs = 6;
+		const int Runs = 12;
 		var met = new HashSet<string>();
 		var thiefDepths = new HashSet<uint>();
 		for (ulong run = 1; run <= Runs; run++)
@@ -280,14 +293,14 @@ public class RealmEncounterTest
 					floors[kind.Key]++;
 					met.Add(kind.Key);
 					AssertInt(kind.Count()).OverrideFailureMessage($"{kind.Key} at depth {depth} of run {run}").IsLessEqual(rare[kind.Key].MaximumPerFloor);
-					if (kind.Key == "res://scenes/enemies/nymph/nymph.tscn") thiefDepths.Add(depth);
+					if (kind.Key == "res://scenes/enemies/kobold/leprechaun.tscn") thiefDepths.Add(depth);
 				}
 			}
 			foreach (var (path, count) in floors)
 				AssertInt(count).OverrideFailureMessage($"{path} in run {run}").IsLessEqual(rare[path].FloorsPerRun);
 		}
 		AssertArray(rare.Keys.Except(met).ToArray()).IsEmpty();
-		AssertBool(thiefDepths.Any(depth => depth > atlas.LastDepthOf(atlas.Realms[1]))).IsTrue();
+		AssertBool(thiefDepths.Any(depth => depth > atlas.LastDepthOf(atlas.Realms[3]))).IsTrue();
 	}
 
 	/// <summary>
@@ -360,16 +373,16 @@ public class RealmEncounterTest
 	[
 		("prison", ["res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_spearman.tscn",
 			"res://scenes/enemies/orc/orc_shaman.tscn", "res://scenes/enemies/orc/orc_captain.tscn", "res://scenes/enemies/bat/giant_bat.tscn",
-			"res://scenes/enemies/nymph/nymph.tscn", "res://scenes/enemies/undead/ghost.tscn", "res://scenes/enemies/kobold/leprechaun.tscn"],
+			"res://scenes/enemies/undead/ghost.tscn", "res://scenes/enemies/kobold/leprechaun.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/minotaur/minotaur.tscn"),
 		("sewer", ["res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/snake/snake.tscn",
-			Tentacle, "res://scenes/enemies/rat/giant_rat.tscn", "res://scenes/enemies/slime/lichen.tscn"],
+			Tentacle, "res://scenes/enemies/nymph/nymph.tscn", "res://scenes/enemies/rat/giant_rat.tscn", "res://scenes/enemies/slime/lichen.tscn"],
 			"res://scenes/levels/encounters/slime_vat.tscn", "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"),
 		("mines", ["res://scenes/enemies/troll/troll.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/snake/snake.tscn",
 			"res://scenes/enemies/ant/soldier_ant.tscn",
 			"res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold_foreman.tscn", "res://scenes/enemies/kobold/kobold_shaman.tscn",
 			"res://scenes/enemies/kobold/kobold_slinger.tscn", "res://scenes/enemies/kobold/leprechaun.tscn", "res://scenes/enemies/ant/black_ant.tscn",
-			"res://scenes/enemies/snake/rattlesnake.tscn"],
+			"res://scenes/enemies/snake/rattlesnake.tscn", "res://scenes/enemies/nymph/nymph.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/golem/stone_golem.tscn"),
 		("cathedral", [Gargoyle, "res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
 			"res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/werewolf/werewolf.tscn",

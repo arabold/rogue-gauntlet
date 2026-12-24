@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_bulwark_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/shrine_spawn.tres" id="habitat"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior_script")
@@ -19,7 +20,8 @@ Id = "cultist_bulwark"
 DisplayName = "Cultist Bulwark"
 Archetype = 4
 BalanceDepth = 22.0
-ThreatLevel = 24.82
+SpawnProfile = ExtResource("habitat")
+ThreatLevel = 24.36
 MaxHealth = 600.0
 MoveSpeed = 3.8
 Armor = 27.5

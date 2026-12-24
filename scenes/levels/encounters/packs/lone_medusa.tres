@@ -14,4 +14,4 @@ script = ExtResource("pack")
 Id = "lone_medusa"
 Members = PackedStringArray("res://scenes/enemies/medusa/medusa.tscn")
 Placements = [SubResource("placement_cathedral")]
-ThreatLevel = 13.82
+ThreatLevel = 13.87

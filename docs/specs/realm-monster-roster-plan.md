@@ -23,9 +23,9 @@ The [monster catalog](../monster-catalog/README.md) lists each landed monster an
 | Realm | Fodder | Swarmer | Standard | Brute | Shooter | Caster | Gatekeeper | Nest |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Garrison 1–5 | Skeleton Minion | Plague Rat, Spiderling | Skeleton Warrior, Ghoul, Giant Spider | Zombie Walker | Skeleton Crossbowman | Skeleton Mage | Forsaken Warden | Bone nest |
-| Prison 6–10 | Nymph, Ghost | Giant Bat | Orc Warrior | Orc Captain, Mimic | Orc Spearman | Orc Shaman | Minotaur | Bat roost |
-| Sewer 11–15 | Acid Blob, Lichen | Sewer Rat, Snake | Sewer Tentacle | Giant Rat | Spitting Slime | — | Gelatinous Cube | Slime vat |
-| Mines 16–20 | Leprechaun | Soldier Ant, Giant Bat, Snake, Rattlesnake | Kobold, Black Ant | Troll, Kobold Foreman | Kobold Slinger | Kobold Shaman | Stone Golem | Bat roost |
+| Prison 6–10 | Ghost, Leprechaun | Giant Bat | Orc Warrior | Orc Captain, Mimic | Orc Spearman | Orc Shaman | Minotaur | Bat roost |
+| Sewer 11–15 | Acid Blob, Lichen, Nymph | Sewer Rat, Snake | Sewer Tentacle | Giant Rat | Spitting Slime | — | Gelatinous Cube | Slime vat |
+| Mines 16–20 | Leprechaun, Nymph | Soldier Ant, Giant Bat, Snake, Rattlesnake | Kobold, Black Ant | Troll, Kobold Foreman | Kobold Slinger | Kobold Shaman | Stone Golem | Bat roost |
 | Cathedral 21–23 | — | — | Wraith | — | Vigil Eye | Medusa, Evil Sorceress | Vampire Overlord | — |
 | Sanctum 24–25 | — | Imp | Succubus | — | — | — | Horned Demon | — |
 
@@ -115,14 +115,14 @@ Hordes of manes, the fiend (the realm's elite) leading them, the fire elemental 
 | Brimstone rift | Nest: a lava vent that releases manes and imps | Floor 1 | Procedural |
 | Infernal priestess | Caster: the Evil Sorceress's Sanctum tier; fireballs, and Haste on nearby demons | Floor 2, beside the Horned Demon | Variant: Evil Sorceress |
 
-Proposed room tags (`scenes/world/tags/rooms/`, beside today's `graves`, `crypt`, `caverns`, `ruins` and `stores`):
+Room tags the new monsters share with landed ones ([all tags](../level-design.md#encounters)):
 
 | Tag | Rooms |
 | --- | --- |
-| `water` | Junction, sewer vault, cistern hall, outfall chamber, sunken shrine, lake cavern, baptistry |
+| `water` | Cistern hall, outfall chamber, sunken shrine, lake cavern, baptistry |
 | `shrine` | Chapel, side chapel, baptistry, reliquary, ruined shrine, sunken shrine, temple hall |
 
-Wanderers keep one placement from their first floor and return everywhere below, as the ghost does from the Prison: the gas spore from the Sewer, the leprechaun at home in the Mines with a low-weight visit in the Prison; each is at most one a floor. The ghost prefers `graves` and `crypt` wherever they are built, so it gathers in the Cathedral's crypts as it returns.
+Wanderers keep one placement from their first floor and return everywhere below, as the ghost does from the Prison: the gas spore from the Sewer, the leprechaun at home in the Mines with a low-weight visit in the Prison; each is at most one a floor. The ghost prefers `graves`, `crypt` and `cells` wherever they are built.
 
 ## Late-game hordes
 
@@ -161,9 +161,9 @@ Every pack is a `MonsterPack` in the [encounter catalog](../../scenes/levels/enc
 
 | Kind | Placement | Below its window | Today |
 | --- | --- | --- | --- |
-| **Realm cast** | The realm's tag, a floor window, a weight, `AfterwardsWeight` 0.33 | Returns on every deeper floor, together at most `ReturningShare` (a quarter) of a floor's draws | Every landed pack |
+| **Realm cast** | The realm's tag, a floor window, a weight, `AfterwardsWeight` 0.33 | Returns on deeper floors as far as its threat and `UntilTier` allow, together at most `ReturningShare` (a quarter) of a floor's draws | Every landed pack |
 | **Motif-preferring** | A realm placement that weighs floors carrying a motif up (`Prefers`, `PreferWeight`, to add) | As its placement | None |
-| **Room dweller** | Any placement, plus a `MonsterSpawnProfile` with `PreferredRoomTags`; the pack's `Residence` says whether it prefers those rooms or lives only in them ([level design](../level-design.md#encounters)) | As its placement | Prefer: rats (`stores`), spider broods (`ruins`), ghosts (`graves`, `crypt`), wraiths (`crypt`), soldier ants (`caverns`). Reside: zombies and ghouls (`graves`, `crypt`), spider swarms and giant spiders (`ruins`) |
+| **Room dweller** | Any placement, plus a `MonsterSpawnProfile` with `PreferredRoomTags`; the pack's `Residence` says whether it prefers those rooms or lives only in them ([level design](../level-design.md#encounters)) | As its placement | Prefer: rats (`warrens`, `stores`), spider broods (`ruins`), ghosts (`graves`, `crypt`, `cells`), wraiths (`crypt`), ants, trolls and bats (`caverns`), kobolds and the leprechaun (`workings`), the Nymph (`water`), Medusa, the Vigil Eye and cultists (`shrine`). Reside: zombies and ghouls (`graves`, `crypt`), spider swarms and giant spiders (`ruins`) |
 | **Wanderer** | A low-weight placement, usually with `MaximumPerFloor` 1, that its returning share carries through every realm below | Returns everywhere below | The leprechaun (the Mines, with a Prison visit); bats and snakes have a placement in each realm they fly or crawl through |
 
 Fixed strength sets two rules:

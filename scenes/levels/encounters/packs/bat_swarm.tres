@@ -10,16 +10,18 @@ script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_prison")]
 Weight = 6.0
 AfterwardsWeight = 0.33
+UntilTier = 5
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
 Weight = 6.0
 AfterwardsWeight = 0.33
+UntilTier = 5
 
 [resource]
 script = ExtResource("pack")
 Id = "bat_swarm"
 Members = PackedStringArray("res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn")
 Placements = [SubResource("placement_prison"), SubResource("placement_mines")]
-ThreatLevel = 11.89
+ThreatLevel = 12.54

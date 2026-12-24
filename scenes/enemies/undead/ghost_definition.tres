@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/crypt.tres" id="tag_room_crypt"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/graves.tres" id="tag_room_graves"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -20,7 +21,7 @@ DyingActionDuration = 1.5
 
 [sub_resource type="Resource" id="haunt"]
 script = ExtResource("habitat")
-PreferredRoomTags = [ExtResource("tag_room_graves"), ExtResource("tag_room_crypt")]
+PreferredRoomTags = [ExtResource("tag_room_graves"), ExtResource("tag_room_crypt"), ExtResource("tag_room_cells")]
 PreferredRoomChance = 0.6
 
 [resource]
@@ -29,7 +30,7 @@ Id = "ghost"
 DisplayName = "Ghost"
 Archetype = 1
 BalanceDepth = 8.0
-ThreatLevel = 3.04
+ThreatLevel = 2.9
 SpawnProfile = SubResource("haunt")
 MaxHealth = 85.0
 MoveSpeed = 3.5

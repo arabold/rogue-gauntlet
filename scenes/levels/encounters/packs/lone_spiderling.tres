@@ -18,4 +18,4 @@ Id = "lone_spiderling"
 Members = PackedStringArray("res://scenes/enemies/spider/spiderling.tscn")
 Placements = [SubResource("placement_garrison")]
 Residence = 1
-ThreatLevel = -2.05
+ThreatLevel = -2.25

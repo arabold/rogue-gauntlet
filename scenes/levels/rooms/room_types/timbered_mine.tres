@@ -39,6 +39,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/workings.tres" id="tag_room_workings"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -116,3 +117,4 @@ Weight = 3.6
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
 metadata/_custom_type_script = ExtResource("2_roomtype")
+Tags = [ExtResource("tag_room_workings")]

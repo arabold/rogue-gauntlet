@@ -3,6 +3,7 @@
 [ext_resource type="Resource" uid="uid://d185c8rworueo" path="res://scenes/enemies/troll/troll_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/caverns_spawn.tres" id="habitat"]
 
 [resource]
 script = ExtResource("script")
@@ -10,8 +11,9 @@ Id = "troll"
 DisplayName = "Troll"
 Archetype = 4
 BalanceDepth = 18.0
+SpawnProfile = ExtResource("habitat")
 MaximumPerFloor = 2
-ThreatLevel = 17.93
+ThreatLevel = 18.49
 MaxHealth = 370.0
 MoveSpeed = 4.0
 Armor = 17.5

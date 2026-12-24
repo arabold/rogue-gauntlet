@@ -9,11 +9,10 @@ script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
 FirstFloor = 4
 Weight = 1.5
-AfterwardsWeight = 0.33
 
 [resource]
 script = ExtResource("pack")
 Id = "rattlesnake_pair"
 Members = PackedStringArray("res://scenes/enemies/snake/rattlesnake.tscn", "res://scenes/enemies/snake/rattlesnake.tscn")
 Placements = [SubResource("placement_mines")]
-ThreatLevel = 14.52
+ThreatLevel = 14.78
