@@ -1,8 +1,0 @@
-[gd_scene format=3 uid="uid://db6qsjilcta7e"]
-
-[ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/surface_mark.tscn" id="base"]
-[ext_resource type="Resource" uid="uid://bdyh1aawmo87x" path="res://scenes/effects/surface_marks/slime.tres" id="profile"]
-
-[node name="SlimeMark" instance=ExtResource("base")]
-size = Vector3(0.9, 0.4, 1.1)
-Profile = ExtResource("profile")

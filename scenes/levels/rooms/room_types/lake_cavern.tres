@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="tag_room_caverns"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/deep_crystal_walls.tres" id="w_deep_crystal_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/water.tres" id="tag_room_water"]
 
 [sub_resource type="Resource" id="CornerColumns_0"]
 script = ExtResource("7_cornercolumns")
@@ -140,6 +141,6 @@ Id = "lake_cavern"
 Weight = 2.0
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
-Tags = [ExtResource("tag_room_caverns")]
+Tags = [ExtResource("tag_room_caverns"), ExtResource("tag_room_water")]
 MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_roomtype")

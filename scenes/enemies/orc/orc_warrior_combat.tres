@@ -30,8 +30,8 @@ script = ExtResource("action")
 Attack = SubResource("chop_attack")
 Style = &"axe.1h.chop"
 Duration = 0.7
-MinDamage = 5.5
-MaxDamage = 11.5
+MinDamage = 42.5
+MaxDamage = 88.0
 Cooldown = 2.2
 MaximumRange = 2.7
 
@@ -50,8 +50,8 @@ script = ExtResource("action")
 Attack = SubResource("diagonal_attack")
 Style = &"axe.1h.combo2"
 Duration = 0.95
-MinDamage = 5.5
-MaxDamage = 10.0
+MinDamage = 42.0
+MaxDamage = 77.0
 Cooldown = 2.8
 MaximumRange = 2.7
 
@@ -70,8 +70,8 @@ script = ExtResource("action")
 Attack = SubResource("sweep_attack")
 Style = &"axe.1h.special"
 Duration = 1.35
-MinDamage = 6.5
-MaxDamage = 12.0
+MinDamage = 50.0
+MaxDamage = 92.0
 Cooldown = 3.4
 MaximumRange = 2.7
 

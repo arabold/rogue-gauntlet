@@ -32,8 +32,8 @@ script = ExtResource("action")
 Attack = SubResource("rake_attack")
 Style = &"claw.rake"
 Duration = 1.17
-MinDamage = 3.5
-MaxDamage = 8.0
+MinDamage = 30.5
+MaxDamage = 63.5
 Cooldown = 2.2
 MaximumRange = 1.8
 
@@ -53,8 +53,8 @@ script = ExtResource("action")
 Attack = SubResource("rising_claw_attack")
 Style = &"claw.rising"
 Duration = 1.5
-MinDamage = 4.5
-MaxDamage = 7.0
+MinDamage = 37.0
+MaxDamage = 57.0
 Cooldown = 3.4
 MaximumRange = 1.8
 

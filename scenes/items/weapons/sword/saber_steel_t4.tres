@@ -10,8 +10,8 @@
 
 [resource]
 script = ExtResource("script")
-DamageMin = 4
-DamageMax = 9
+DamageMin = 19
+DamageMax = 44
 CritChance = 0.05
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("profile")
 Volume = 1
-Reach = 3.0
+Reach = 3.9
 CenterHeight = 0.5
 ArcDegrees = 30.0
 EngagementMargin = 0.3

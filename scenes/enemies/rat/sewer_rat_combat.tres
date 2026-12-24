@@ -16,7 +16,7 @@
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Points = -1.0
+HitShare = 0.3
 Seconds = 4.0
 Look = ExtResource("fx_1")
 StartMessage = "You feel sick as venom courses through your veins."
@@ -38,8 +38,8 @@ script = ExtResource("attack_action")
 Attack = SubResource("bite_attack")
 RiposteEligible = true
 Duration = 0.52
-MinDamage = 2.5
-MaxDamage = 5.5
+MinDamage = 40.0
+MaxDamage = 83.5
 Cooldown = 1.9
 MaximumRange = 1.4
 
@@ -62,8 +62,8 @@ Attack = SubResource("rush_attack")
 RiposteEligible = true
 Style = &"rat.pounce"
 Duration = 0.85
-MinDamage = 2.5
-MaxDamage = 5.5
+MinDamage = 38.5
+MaxDamage = 85.0
 Weight = 0.45
 Cooldown = 4.0
 MinimumRange = 2.0

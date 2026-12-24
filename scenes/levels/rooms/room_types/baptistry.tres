@@ -27,6 +27,8 @@
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/water.tres" id="tag_room_water"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -110,3 +112,4 @@ Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_cathedral")]
 MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_RoomType")
+Tags = [ExtResource("tag_room_shrine"), ExtResource("tag_room_water")]

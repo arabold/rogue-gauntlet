@@ -12,8 +12,8 @@
 [resource]
 script = ExtResource("2_rmilr")
 RequiredStrength = 12
-DamageMin = 2.0
-DamageMax = 9
+DamageMin = 12
+DamageMax = 46
 IsTwoHanded = true
 AttackStyle = &"axe.2h.chop"
 Grip = ExtResource("weapon_grip")

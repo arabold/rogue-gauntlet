@@ -10,7 +10,7 @@
 script = ExtResource("script")
 WornScene = ExtResource("worn")
 HiddenModelParts = PackedStringArray("Arms", "Legs")
-ArmorPoints = 5
+ArmorPoints = 24
 DodgeDistanceModifier = 0.67
 ValidSlots = 2
 RollTable = ExtResource("roll_table")

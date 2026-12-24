@@ -58,6 +58,10 @@ codegraph init
 - Player behavior is component-scene based: `Player.cs` exports its components (`MovementComponent`, `InputComponent`, `HealthComponent`, `HurtBoxComponent`, `ActionManager`, attack and inventory controllers) and `player.tscn` wires them; it injects only runtime state such as the per-run inventory copy.
 - Data authored in Godot resources matters: items, player stats, dungeon factories, mesh libraries, and rooms are `.tres`/`.tscn` assets under `scenes/`; C# changes often need matching exported properties/resources in scenes.
 
+## Balance Ownership
+- Feel is authored, amounts are derived, worth is measured. A monster's attack timing, movement, moves, effects and pack make-up are authored by hand and never changed to balance it; `simulate.py derive` writes only amounts (health, armor, damage, poise); threat levels come from fights measured in the combat arena. Before adding or tuning a balance value, or changing what `derive` writes, follow the ruleset in `docs/balance-model.md` ("Authored, derived, measured").
+- After changing how a monster or pack fights, run `simulate.py measure`, then `derive --only threat`, and bump `SaveGame.CurrentVersion`.
+
 ## Architecture & Godot C# Guidelines
 Use the `godot-csharp` skill (`.agents/skills/godot-csharp/SKILL.md`) whenever writing or refactoring C# gameplay, component, UI, or Resource scripts.
 

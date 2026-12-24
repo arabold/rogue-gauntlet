@@ -10,9 +10,11 @@ Requires = [ExtResource("tag_realm_sewer")]
 FirstFloor = 3
 Weight = 2.0
 AfterwardsWeight = 0.33
+UntilTier = 5
 
 [resource]
 script = ExtResource("pack")
 Id = "giant_rat_horde"
 Members = PackedStringArray("res://scenes/enemies/rat/giant_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn")
 Placements = [SubResource("placement_sewer")]
+ThreatLevel = 21.97

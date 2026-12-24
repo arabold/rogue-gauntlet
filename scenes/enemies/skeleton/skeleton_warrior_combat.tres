@@ -28,8 +28,8 @@ script = ExtResource("attack_action")
 Attack = SubResource("strike_attack")
 RiposteEligible = true
 Duration = 0.67
-MinDamage = 3.5
-MaxDamage = 7.0
+MinDamage = 28.0
+MaxDamage = 58.5
 Cooldown = 2.2
 MaximumRange = 2.7
 

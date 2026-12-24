@@ -3,6 +3,7 @@
 [ext_resource type="Resource" uid="uid://dmnxixyyybmhd" path="res://scenes/enemies/rat/sewer_rat_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/stores_spawn.tres" id="habitat"]
 
 [resource]
 script = ExtResource("script")
@@ -10,8 +11,9 @@ Id = "sewer_rat"
 DisplayName = "Sewer Rat"
 Archetype = 2
 BalanceDepth = 13.0
-ThreatLevel = 1.5
-MaxHealth = 10.0
+SpawnProfile = ExtResource("habitat")
+ThreatLevel = 6.06
+MaxHealth = 50.0
 MoveSpeed = 6.5
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")

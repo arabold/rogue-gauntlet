@@ -22,7 +22,9 @@ LEVEL_CAP = 25
 # --- Difficulty dial: the standard monster against the reference hero ---------------------------
 STANDARD = dict(
     hits_to_kill=(5.5, 7.0),   # landed reference sword hits (no crit) to kill a standard monster; misses come on top
-    hits_to_die=(19.0, 30.0),   # standard monster hits (after the hero's armor) to kill the reference hero
+    # Standard monster hits (after the hero's armor) to kill the reference hero: few on the first floors, where a weak
+    # hero must fear every blow as in Shattered Pixel Dungeon, and more once levels and gear have earned them.
+    hits_to_die=(9.0, 20.0),
     spread=0.35,               # damage range is mean * (1 -/+ spread)
     # Ordinary monsters (not gatekeepers) hold at least this many average hits of the heaviest class weapon at their
     # authored depth, so a one-blow kill takes a high roll or a crit instead of being routine. An archetype's own
@@ -52,8 +54,8 @@ ENGAGEMENT = dict(gap=4.0, hero_speed=6.0, close_speed=4.0, melee_cap=3, rest=20
 
 # --- Attributes: what one point buys ----------------------------------------------------------
 ATTRIBUTES = dict(
-    hp_base=50.0,              # max health at level 1 with 10 Vitality
-    hp_per_level=7.0,          # max health per level, before Vitality
+    hp_base=250.0,             # max health at level 1 with 10 Vitality
+    hp_per_level=35.0,         # max health per level, before Vitality
     hp_per_vit=0.04,           # max health +4% per Vitality point above 10
     damage_per_str=0.03,       # physical damage +3% per Strength point above 10
     crit_per_dex=0.01,         # critical chance per Dexterity point (crits deal x2)
@@ -70,25 +72,25 @@ MAGIC_ARMOR_SHARE = 0.0       # share of armor that applies to missiles and spel
 # Armor blocks a uniform roll in [0, armor] from a physical hit, but a hit always deals at least `minimum` (a smaller hit
 # deals itself), as in Shattered Pixel Dungeon and Dungeon Crawl. The game's ArmorRules holds the same minimum; `audit`
 # checks it.
-ARMOR = dict(minimum=1.0)
+ARMOR = dict(minimum=5.0)
 
 # --- Gear -------------------------------------------------------------------------------------
 GEAR = dict(
-    # Reference one-handed sword mean hit at depth 1 (a T1 sword rolls 2-5) and its growth per depth: about 3x from tier 1
+    # Reference one-handed sword mean hit at depth 1 (a T1 sword rolls 10-25) and its growth per depth: about 3x from tier 1
     # to tier 5, like Shattered Pixel Dungeon's base weapons; quality and affixes add the rest, as Diablo II's magic
     # modifiers do. Armor follows the same curve.
-    weapon_hit=(3.7, 1.05),
+    weapon_hit=(18.5, 1.05),
     found_bonus=(0.0, 0.25),   # quality and affixes on the armor a hero is expected to wear (weapons: WEAPON_SUPPLY)
     tier_lag=1,                # depths before the expected hero wears a newly introduced tier (its band: world.tier_bands)
     # A class's starting weapons are worn (Poor): this share of a tier 1 weapon's damage. The expected hero keeps them
     # until the floors' loot (WEAPON_SUPPLY) likely gave it something better (model.expected_weapon).
     starter=0.7,
     # Wood is a terrible weapon: wooden melee weapons (practice swords, clubs, mallets: the `wooden_weapon` roll table)
-    # deal and stagger this share of their kind and tier, 1-2 damage at tier 1. Crossbows, wands and staves are wooden
+    # deal and stagger this share of their kind and tier, 5-10 damage at tier 1. Crossbows, wands and staves are wooden
     # by nature and keep full strength.
     wooden=0.25,
     # Armor of a Normal medium piece, as a share of the reference sword's mean hit at its tier's depth, so armor numbers
-    # stay in the weapons' range: a T1 medium body piece holds 3, a helmet 1 and a shield 2. Body armor holds about three
+    # stay in the weapons' range: a T1 medium body piece holds about 15, a helmet 5 and a shield 10. Body armor holds about three
     # helmets, as in Diablo II; a shield protects without timing, so all its worth is armor: fitted to the Knight with the
     # unmeasured 15% block it replaced (held guard and parry are a skill bonus on top).
     slot_armor=dict(body=0.75, helmet=0.25, shield=0.55),
@@ -96,9 +98,9 @@ GEAR = dict(
     # body piece's movement `speed` and `dodge` distance factors (helmets keep both). Medium body armor shortens the dodge
     # by a third, heavy halves it and slows its wearer 15%, which costs footwork (ENGAGEMENT) on top. The avoid shares
     # are unmeasured guesses for those rules.
-    weight=dict(light=dict(armor=0.6, avoid=+0.05, speed=1.05, dodge=1.0),
+    weight=dict(light=dict(armor=0.65, avoid=+0.05, speed=1.05, dodge=1.0),
                 medium=dict(armor=1.0, avoid=-0.05, speed=1.0, dodge=0.67),
-                heavy=dict(armor=1.3, avoid=-0.15, speed=0.85, dodge=0.5)),
+                heavy=dict(armor=1.7, avoid=-0.15, speed=0.85, dodge=0.5)),
 )
 
 # Weapon kinds relative to the reference sword: hit multiplier, seconds per attack, hands, and `spread`: the damage range
@@ -189,6 +191,8 @@ GRADES = {
     "shield_dragon_scale": dict(power=0.85), "shield_aegis_gold": dict(power=1.1),
     "bloodiron_full_plate": dict(power=0.85), "gilded_full_plate": dict(power=1.1),
     "bloodiron_cathedral_helm": dict(power=0.85),
+    # the Mage starts in plain cloth, half a leather coat
+    "mage_coat": dict(power=0.5),
     # medium helmets: the bear hood's black recolor is the lighter pelt, the polar one the heavier
     "black_bear_hood": dict(power=0.9), "polar_bear_hood": dict(power=1.1),
     # magic robes: light pieces with a caster's look, from tier 3 (REQUIREMENTS `robe`)
@@ -283,7 +287,7 @@ SHOVE = dict(scale=0.5, seconds=0.6, contact=0.35, cooldown=4.0, push=3.0, arc=0
 #   other monster standing in its line at `line` odds (unmeasured).
 # `found` = bolts found per floor at depths 1 and 24 (Poisson), from chests, loose loot and crossbowmen, fitted to
 # `supply`; shops add more (not modeled). A gatekeeper is met with one floor's bolts. The average bolt is worth about
-# 1.34 crossbow hits on one monster and 1.77 on a pack of MAGIC `pack` standard monsters (`model.average_bolt`).
+# 1.34 crossbow hits on one monster and 1.77 on a pack of MAGIC `pack` standard monsters.
 BOLTS = dict(
     kinds=dict(
         seeker=dict(scale=1.6, weight=2.0, homing=True),
@@ -382,32 +386,34 @@ MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ mo
 # --- Monster archetypes, relative to the standard monster at the same depth ------------------------
 # armor = share of the reference hero's mean hit (it blocks half that on average); kind decides avoidance; support heals
 # allies.
-# Fodder and swarmers hit softly so floors hold many of them: armor shrugs off most of a bite, a swarmer's venom does not.
-# `windup` = seconds from an attack's start to its contact, which `derive` sets through the primary attack's Duration.
+# Fodder and swarmers hit softer than the rest, but no longer softly: heavy armor stops most of a bite, light armor does
+# not, and a swarmer's venom passes it.
+# `windup` = seconds from an attack's start to its contact. It, `cycle` and `speed` time only the simulator's own fights:
+# the game's timing and movement are authored, and `derive` never writes them.
 # Rats bite in 0.25 s and skeletons strike in 0.35 s (the Normal tier's floor is 0.25 s); shooters, casters and the
 # gatekeeper keep their longer, authored tells.
 # `radius` = metres of the body's horizontal radius (EnemyBase.BodyRadius), which spells measure their reach to: the
 # authored monsters' mean per archetype. `audit` notes a monster more than `RADIUS_TOLERANCE` off its archetype's.
 ARCHETYPES = {
-    "fodder":   dict(hp=0.55, armor=0.00, damage=0.325, cycle=2.0, windup=0.35, kind="melee", speed=5.0, radius=0.5),
+    "fodder":   dict(hp=0.55, armor=0.00, damage=0.60, cycle=2.0, windup=0.35, kind="melee", speed=5.0, radius=0.5),
     # Horde dial (2026-12-08): swarmers fall to one or two blows of any class, and the heaviest often fells one outright
     # (`min_hits` 0), so they come cheap and the budget buys hordes of them. They had `hp` 0.36 and the shared `min_hits`.
-    "swarmer":  dict(hp=0.22, min_hits=0.0, armor=0.00, damage=0.35, cycle=1.9, windup=0.25, kind="melee", speed=6.5,
+    "swarmer":  dict(hp=0.22, min_hits=0.0, armor=0.00, damage=0.75, cycle=1.9, windup=0.25, kind="melee", speed=6.5,
                      radius=0.35,
                      status=(0.35, 1.2)),   # venom passes armor, so heavy armor shrugs off less of a swarm
     "standard": dict(hp=1.00, armor=0.10, damage=1.00, cycle=2.2, windup=0.35, kind="melee", speed=4.5, radius=0.5),
-    "brute":    dict(hp=1.36, armor=0.35, damage=1.30, cycle=2.5, windup=0.45, kind="melee", speed=4.0, radius=0.6,
+    "brute":    dict(hp=1.36, armor=0.35, damage=1.40, cycle=2.5, windup=0.45, kind="melee", speed=4.0, radius=0.6,
                      guard=0.25),
     "shooter":  dict(hp=0.55, armor=0.05, damage=0.95, cycle=3.2, windup=0.63, kind="ranged", speed=4.0, radius=0.55),
-    "caster":   dict(hp=0.55, armor=0.00, damage=0.35, cycle=3.3, windup=0.60, kind="homing", speed=3.5, radius=0.5,
+    "caster":   dict(hp=0.55, armor=0.00, damage=0.60, cycle=3.3, windup=0.60, kind="homing", speed=3.5, radius=0.5,
                      darts=3, support=dict(heal=0.30, cycle=9.0)),
-    "boss":     dict(hp=5.00, armor=0.35, damage=1.00, cycle=2.4, windup=0.51, kind="melee", speed=3.5, radius=0.95,
+    "boss":     dict(hp=5.00, armor=0.35, damage=1.10, cycle=2.4, windup=0.51, kind="melee", speed=3.5, radius=0.95,
                      guard=0.25, phases=[(0.65, 1.25), (0.30, 1.55)], area=0.35),
 }
 RADIUS_TOLERANCE = 0.25
 
-# Hit reactions. A monster attack commits at `commit` of its wind-up: from there until its contact ends, hits no longer
-# stop it, only a poise break does, so the hero must dodge, parry or block a committed swing. Poise ignores damage and
+# Hit reactions. A monster attack commits at its authored share (usually half) of its wind-up: from there until its
+# contact ends, hits no longer stop it, only a poise break does, so the hero must dodge, parry or block a committed swing. Poise ignores damage and
 # armor: each hit removes `hit` times its weapon kind's hit share (WEAPONS' `hit`; a missile its dart's share), `blunt`
 # times more for blunt weapons, and a monster's meter holds `hits` such reference hits by archetype (0: no poise; the
 # hit recovery of the hurtbox instead). Each break leaves the next meter `growth` larger until `memory` seconds pass
@@ -423,7 +429,6 @@ RADIUS_TOLERANCE = 0.25
 # crowd_control scenario, where a skeleton warrior's 1.2 s break took 0.56. `spells.breaks` counts a cast's breaks and
 # `spells.break_worth` prices their hold and `spells.punish_worth` the punish window, a freeze's as a stagger's.
 POISE = dict(
-    commit=0.5,
     hit=10.0,
     blunt=1.3,
     hits=dict(fodder=2, swarmer=0, standard=3, brute=4, shooter=2, caster=2, boss=8),
@@ -445,11 +450,12 @@ VULNERABLE = dict(damage=1.5, follow=0.5)
 # Packs a floor spends its budget on. A pack spawns together in one room; it may appear from `first` to `last`
 # depth (0 = to the end). Rats lead: depth 1 opens with small rat groups, depth 2 brings hordes that can overwhelm a
 # careless hero with only occasional skeletons, and mixed groups take over from depth 3. From the Prison (depth 6) on,
-# swarms are bats, a lone fodder is a thieving nymph, and orc grunts come in pairs and threes. In the Sewer (depth 11)
+# swarms are bats, a lone fodder is a leprechaun (the nymph follows from the Sewer), and orc grunts come in pairs and threes. In the Sewer (depth 11)
 # rats return in packs and hordes, acid blobs ooze in alone or in twos and threes, snakes lie alone or in pairs, and
 # an acid blob keeps watch alone. Soldier ants hunt the Mines in pairs, and a Medusa (whose snakes she calls
 # herself) stands alone in the Cathedral. A realm's packs also return on later realms' floors, at a third of their weight
-# (each placement's AfterwardsWeight) and together at most a quarter of a floor's draws (EncounterCatalog.ReturningShare);
+# (each placement's AfterwardsWeight) and together at most a quarter of a floor's draws (EncounterCatalog.ReturningShare),
+# until their threat lies too far below the floor's depth (EncounterCatalog.ReturningReach);
 # the floor model below plans only each realm's own packs. A pack's `escort` lists the archetypes its leader brings
 # (MonsterDefinition.Escort): they spawn around it and count in the pack's cost and the floor's monster cap. Escorted,
 # the Garrison's skeleton warband costs more, so it debuts on depth 4; later realms' warbands come without an escort.
@@ -464,7 +470,7 @@ PACKS = [
     dict(name="sentry",        first=2, last=0, weight=1, members=["shooter"]),
     dict(name="escorted warband", first=4, last=5, weight=2, members=["standard", "standard", "caster"], escort=["fodder", "fodder"]),
     dict(name="warband",       first=6, last=0, weight=2, members=["standard", "standard", "caster"]),
-    dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),
+    dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),  # three in graves, at BURIED_SHARE
     dict(name="ghoul and zombie", first=3, last=4, weight=2, members=["standard", "brute"]),
     dict(name="guard post",    first=4, last=0, weight=2, members=["brute", "shooter"]),
     dict(name="vanguard",      first=4, last=0, weight=2, members=["brute", "standard", "shooter"]),
@@ -476,6 +482,11 @@ PACKS = [
     dict(name="fodder trio",   first=12, last=0, weight=2, members=["fodder"] * 3),
     dict(name="lone caster",   first=21, last=0, weight=1, members=["caster"]),
 ]
+
+# The share of its measured fight a pack's buried members cost (MonsterPack.BuriedScene). The measured hero stands among
+# them and takes every blow; a real one may pass their graves by, and walks away from slow zombies that rise together.
+# An assumption, to be corrected from playtests.
+BURIED_SHARE = 0.3
 
 # Gatekeeper escorts by realm (1 = the Garrison): archetypes that spawn around a realm's gatekeeper
 # (MonsterDefinition.Escort), authored for the realm's ordinary monsters, and fight beside it. Like the gatekeeper they

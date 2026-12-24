@@ -24,8 +24,8 @@ script = ExtResource("attack_action")
 Attack = SubResource("claw_attack")
 Style = &"claw"
 Duration = 1.3
-MinDamage = 11.0
-MaxDamage = 23.0
+MinDamage = 74.5
+MaxDamage = 154.5
 Cooldown = 2.2
 MaximumRange = 1.5
 

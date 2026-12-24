@@ -27,11 +27,14 @@ from functools import cache, partial
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bot as B  # noqa: E402
 import content as C  # noqa: E402
+import measured as X  # noqa: E402
 import model as M  # noqa: E402
 import params as P  # noqa: E402
 import resources as R  # noqa: E402
 import spells as SP  # noqa: E402
+import traces as T  # noqa: E402
 import world as W  # noqa: E402
 
 KEY_DEPTHS = [1, 3, 6, 9, 12, 15, 18, 21, 24]
@@ -627,9 +630,8 @@ def fight(h, state, members, skill, rng):
             if rng.random() < (own if kind == u.m.kind else avoid[kind]):
                 continue
             mult = phase_multiplier(u)
-            # Elemental attacks (a caster's missiles, an elemental blow, a gatekeeper's area attack) pass armor, as in
-            # `M.monster_dps`.
-            armor = h.armor * (P.MAGIC_ARMOR_SHARE if kind in ("homing", "area") or u.m.elemental else 1.0)
+            # A caster's missiles and a gatekeeper's area attack pass armor, as in `M.monster_dps`.
+            armor = h.armor * (P.MAGIC_ARMOR_SHARE if kind in ("homing", "area") else 1.0)
             for _ in range(u.m.darts):
                 dmg = rng.uniform(u.lo, u.hi) * mult
                 dmg = M.roll_armor(dmg, armor, rng)
@@ -1101,7 +1103,41 @@ def report_audit(categories, match):
     print(f"{off_total} values off target by more than {P.AUDIT_TOLERANCE:.0%}. `derive` writes the targets.")
 
 
-GODOT = R.ROOT / ".agents/skills/godot-mcp/scripts/godot.sh"
+def report_threat():
+    """What the game measured of every monster, pack and gatekeeper phase, and what each is worth, dearest first."""
+    if not (prices := X.prices()):
+        print("Nothing measured yet; run `measure`.")
+        return
+    known, measured = X.parties(), X.load()
+    print("Measured in the combat arena: damage per second on a hero without armor who never dodges or guards, standing")
+    print("still (dps) and walking up to the monsters (closing), and the share of the reference hero's health a fight takes")
+    print("at half, normal and double damage (+: unfinished). `cost` is that fight in standard fights at the party's depth;")
+    print("`together` how much more a pack costs than its members met one at a time.\n")
+
+    def together(key):
+        scenes = known[key]["scenes"]
+        alone = [prices.get(Path(scene).stem) for scene in scenes]
+        if len(scenes) == 1 or None in alone:
+            return ""
+        growth = M.cost_growth()
+        return f"{prices[key]['cost'] / sum(growth ** (a['level'] - prices[key]['depth']) for a in alone):.1f}x"
+
+    rows = []
+    for key, price in sorted(prices.items(), key=lambda item: -item[1]["cost"]):
+        standing = measured[key]["phases"][0]
+        fights = [f"{share:.0%}{'+' if fight['finished'] < 1 else ''}" for share, fight in zip(price["shares"], measured[key]["fights"])]
+        rows.append([known[key]["names"][0], len(known[key]["scenes"]), f"{price['depth']:g}", f"{standing['dps']:.1f}",
+                     f"{standing['error']:.0%}", f"{standing['closing']['dps']:.1f}", *fights, f"{price['cost']:.2f}",
+                     together(key), f"{price['level']:.1f}"])
+    table(["party", "size", "depth", "dps", "+-", "closing", "half", "normal", "double", "cost", "together", "threat level"], rows)
+    print("Phases, by the share of health each starts at\n")
+    table(["party", "from health", "dps", "+-", "closing", "damage by delivery, closing"],
+          [[known[key]["names"][0], f"{phase['below']:.0%}", f"{phase['dps']:.1f}", f"{phase['error']:.0%}",
+            f"{phase['closing']['dps']:.1f}",
+            ", ".join(f"{kind} {part['dps']:.1f}" for kind, part in phase["closing"]["kinds"].items())]
+           for key in prices if len(measured[key]["phases"]) > 1 for phase in measured[key]["phases"]])
+    if outdated := X.stale():
+        print(f"{len(outdated)} parties changed since they were measured; run `measure`.")
 
 
 def report_supply(depths, seeds, samples, save=False):
@@ -1119,7 +1155,7 @@ def report_supply(depths, seeds, samples, save=False):
     def probe(depth: int) -> dict:
         # One engine per depth: a long multi-floor run in one process could abort in the engine, and depths run in parallel.
         out = folder / f"supply_{depth}.json"
-        subprocess.run([str(GODOT), "--headless", "--path", str(R.ROOT), "res://scenes/debug/balance/loot_supply_probe.tscn",
+        subprocess.run([str(X.GODOT), "--headless", "--path", str(R.ROOT), "res://scenes/debug/balance/loot_supply_probe.tscn",
                         "--", f"--supply-out={out}", f"--supply-depths={depth}", f"--supply-seeds={seeds}",
                         f"--supply-samples={samples}"], check=True, capture_output=True)
         return json.loads(out.read_text())
@@ -1192,99 +1228,23 @@ def weapon_supply(report: dict) -> dict:
     return supply
 
 
-# How an attack's contacts arrive (`delivery` on `attack.started`) as the model's attack kinds; projectiles that home in
-# are "homing". A spell that deals no damage has none.
-TRACE_KINDS = {"DirectMelee": "melee", "Projectile": "ranged", "AreaImpact": "area"}
-
-
-@cache
-def records(path) -> tuple:
-    """The events of a combat trace or playtest log, in order, parsed once per run for every report that reads them."""
-    return tuple(json.loads(line.removeprefix("COMBAT ")) for line in Path(path).read_text().splitlines() if line.strip())
-
-
-def is_hero(actor: str) -> bool:
-    """Whether a node path belongs to the hero."""
-    return "/Player/" in actor + "/"
-
-
-# Seconds before a swing's contact in which a monster's melee attack counts it in the crowd around the hero: about a
-# monster's attack cycle.
-CROWD_WINDOW = 2.0
-
-
-def weapon_kind(style: str) -> str | None:
-    """The WEAPONS kind a hero attack style belongs to (`axe.1h.chop` is `axe_1h`), or None for a dual-wield pair."""
-    family, hands = (style.split(".") + ["", ""])[:2]
-    if family == "dagger":
-        return "dagger"
-    kind = f"{family}_{hands}"
-    return kind if kind in P.WEAPONS else None
-
-
-def read_trace(path):
-    """
-    What a combat trace (`--combat-log`, or a playtest log) shows of skill: every attack with who made it, its kind, its
-    wind-up (seconds to its first contact) and whether it landed; the hero's hits with their zone and crit; and each monster's attacks over the time it fought. A
-    projectile's or spell's hit names the attack that released it as its parent and counts for that attack.
-    """
-    attacks, landed = {}, set()
-    hits, fighting, fights = [], {}, []
-    swings, struck, melee, deaths, reach = {}, {}, [], {}, {}
-
-    def engaged(monster, time):
-        return fighting.setdefault(monster, {"actor": monster, "start": time, "end": time, "attacks": 0,
-                                             "name": monster.rsplit("/", 1)[-1]})
-
-    for record in records(path):
-        event, data, actor, time = record["event"], record["data"], record["actor"], record["time"]
-        if event == "attack.started" and "delivery" not in data or event == "damage.resolved" and "parent_source" not in data:
-            raise SystemExit(f"{path}: recorded before traces named each hit's attack; record it again")
-        hero = is_hero(actor)
-        if event == "attack.started":
-            kind = "homing" if data["homing"] else TRACE_KINDS.get(data["delivery"])
-            key = (data["execution_source"], data["execution"])
-            attacks[key] = {"hero": hero, "kind": kind, "windup": data.get("contact_start")}
-            if data["delivery"] == "DirectMelee":
-                if hero:  # the crowd is counted at the swing's contact
-                    swings[key] = (time + data["contact_start"] * data["duration"], data["style"])
-                else:
-                    melee.append((time, actor.rsplit("/", 1)[0]))
-            if not hero:
-                f = engaged(actor.rsplit("/", 1)[0], time)
-                f["attacks"] += 1
-                f["end"] = time
-        elif event == "attack.crowd":
-            reach[(data["execution_source"], data["execution"])] = data["in_reach"]
-        elif event.startswith("ai.") and not hero:
-            engaged(actor, time)
-        elif event == "actor.died" and actor in fighting:
-            deaths[actor] = time
-            f = fighting.pop(actor)
-            fights.append(dict(f, end=time, name=data.get("monster", f["name"])))
-        elif event == "damage.resolved" and data["outcome"] == "Damaged":
-            parent = (data["parent_source"], data["parent_execution"])
-            key = parent if parent[0] else (data["execution_source"], data["execution"])
-            landed.add(key)
-            if key in swings:
-                struck.setdefault(key, set()).add(actor.rsplit("/", 1)[0])
-            if is_hero(data.get("owner", "")) and not hero:
-                hits.append({"rear": data.get("zone") == "Rear", "critical": bool(data.get("critical")),
-                             "damage": data["damage"]})
-    fights += fighting.values()
-    monsters = {f["actor"] for f in fights}
-    crowds = []
-    for key, (time, style) in swings.items():
-        hit = struck.get(key, set()) & monsters  # props the hero struck are no crowd
-        if hit:
-            # The crowd: the monsters within the swing's reach all around the hero as its contact opened. Traces
-            # recorded before the game counted them (`attack.crowd`) stand in the monsters that started a melee attack
-            # in the CROWD_WINDOW seconds before it and still lived, which guesses high.
-            near = {m for t, m in melee if time - CROWD_WINDOW <= t <= time and deaths.get(m, time) >= time}
-            crowds.append({"style": style, "near": max(reach[key], len(hit)) if key in reach else len(near | hit),
-                           "struck": len(hit), "measured": key in reach})
-    return {"attacks": [dict(a, landed=key in landed) for key, a in attacks.items()], "hits": hits, "fights": fights,
-            "crowds": crowds}
+def report_bot(logs, seeds):
+    """What the hero bot avoids: against recorded players when given their logs, else in every party, saved."""
+    if logs:
+        rows = B.check(logs, seeds)
+        total = sum(row[1] for row in rows)
+        miss = lambda guess: sum(row[1] * abs(guess(row) - row[2]) for row in rows) / total
+        usual = min((row[2] for row in rows), key=lambda share: miss(lambda row: share))  # the best single guess
+        table(["monster", "people", "avoided", "margin", "bot", "avoided"],
+              [[name, n, f"{share:.0%}", f"{margin:.0%}", played, f"{bot:.0%}"] for name, n, share, margin, played, bot in rows])
+        print(f"mean miss {miss(lambda row: row[5]):.1%}; the best single guess, {usual:.0%} for every monster, misses by "
+              f"{miss(lambda row: usual):.1%}. Only recordings the bot was not tuned on can show that it is worth trusting.")
+        return
+    share = lambda value: "-" if value is None else f"{value:.0%}"
+    table(["party", "attacks", "avoided", "health", "seconds", "won", "of flat"],
+          [[party["names"][0], party["attacks"], share(party["avoided"]), share(party["taken"]), f"{party['seconds']:.1f}",
+            share(party["finished"]), share(party["through"])]
+           for party in sorted(B.measure(seeds).values(), key=lambda party: -(party["through"] or 0))])
 
 
 def report_calibration(paths):
@@ -1300,7 +1260,7 @@ def report_calibration(paths):
     paths = [path for path in paths if path not in staged]
     if not paths:
         return
-    traces = [read_trace(path) for path in paths]
+    traces = [T.read_trace(path) for path in paths]
     attacks = [a for t in traces for a in t["attacks"]]
 
     def nearest(value, field, kind=None, tried=()):
@@ -1349,14 +1309,14 @@ def report_calibration(paths):
         measured = sum(c["measured"] for c in crowds)
         print(f"\nMelee swings in a crowd of two or more monsters, to fit WEAPONS `cleave`: the chance each other monster "
               f"in the crowd is struck too. {measured} of {len(crowds)} crowds were counted within the swing's reach; the "
-              f"rest are guessed from monsters that attacked within {CROWD_WINDOW:.0f} s, which reads high\n")
+              f"rest are guessed from monsters that attacked within {T.CROWD_WINDOW:.0f} s, which reads high\n")
         by_style = {}
         for c in crowds:
             by_style.setdefault(".".join(c["style"].split(".")[:2]), []).append(c)
         rows = []
         for style, group in sorted(by_style.items()):
             others = sum(c["near"] - 1 for c in group)
-            kind = weapon_kind(style)
+            kind = T.weapon_kind(style)
             rows.append([style, len(group), f"{sum(c['near'] for c in group) / len(group):.1f}",
                          f"{sum(c['struck'] for c in group) / len(group):.2f}",
                          f"{sum(c['struck'] - 1 for c in group) / others:.2f}",
@@ -1385,9 +1345,9 @@ def report_calibration(paths):
 def read_playtest(path):
     """Floors of a playtest log (the debug menu's Playtest tool): what each held and what the hero found, used, took and gained."""
     floors, floor = [], None
-    for record in records(path):
+    for record in T.records(path):
         event, data, time = record["event"], record["data"], record["time"]
-        hero = is_hero(record["actor"])
+        hero = T.is_hero(record["actor"])
         if event == "floor.entered":
             floor = dict(depth=data["depth"], start=time, end=time, monsters=len(data["monsters"]), nests=data["nests"], kills=0, xp=0,
                          damage=0.0, healed=0.0, found=Counter(), used=Counter(), gear=[], level=None, max_health=None,
@@ -1434,6 +1394,14 @@ def item_label(item):
     return item["kind"]
 
 
+def game_version(path) -> str:
+    """The game version a log was recorded on; logs from before 2026-12-23 do not name it."""
+    started = next((r["data"] for r in T.records(path) if r["event"] == "run.started"), {})
+    if "save_version" not in started:
+        return "unknown game version"
+    return f"commit {started['commit'] or 'unknown'}, save version {started['save_version']}"
+
+
 def report_playtest(paths):
     """Per-floor summary of recorded playtests against the model's expectations, then the measured skill profile."""
     rows = []
@@ -1449,7 +1417,9 @@ def report_playtest(paths):
                          level, f"{f['damage'] / health:.1f}", f"{f['healed']:.0%}", f"{expected:.0%}",
                          ", ".join(f"{n} {size}" for size, n in heal) or "-", used, ", ".join(f["gear"]) or "-",
                          "died" if f["died"] else ""])
-    print(f"Playtest from {len(paths)} log(s): damage and healing in the hero's max health on arrival\n")
+    for path in paths:
+        print(f"{Path(path).name}: {game_version(path)}")
+    print(f"\nPlaytest from {len(paths)} log(s): damage and healing in the hero's max health on arrival\n")
     table(["depth", "minutes", "kills", "xp", "level", "damage taken", "healed", "model healing", "healing potions found",
            "used", "gear found", ""], rows)
     print()
@@ -1475,7 +1445,7 @@ def read_fights(path):
     """
     fights, names = defaultdict(lambda: dict(contacts=0, first=None, died=None, dealt=0.0, hits=0)), {}
     hazards, first_weapon, depth = dict(traps=[0.0, 0], gauntlets=[0.0, 0]), None, 0
-    for record in records(path):
+    for record in T.records(path):
         event, data, time = record["event"], record["data"], record["time"]
         if event == "floor.entered":
             depth = data["depth"]
@@ -1486,11 +1456,11 @@ def read_fights(path):
             first_weapon = dict(time=time, depth=depth, **data["item"])
         elif event == "damage.resolved":
             owner, target, damage = data.get("owner", ""), _actor_root(record["actor"]), data.get("damage") or 0.0
-            if is_hero(owner + "/"):
+            if T.is_hero(owner + "/"):
                 fight = fights[target]
                 fight["contacts"] += 1
                 fight["first"] = time if fight["first"] is None else fight["first"]
-            elif is_hero(record["actor"]):
+            elif T.is_hero(record["actor"]):
                 if "/FloorContent/" in owner:
                     hazard = hazards["gauntlets" if "/Gauntlet/" in owner else "traps"]
                     hazard[0] += damage
@@ -1499,9 +1469,9 @@ def read_fights(path):
                     fight = fights[_actor_root(owner)]
                     fight["dealt"] += damage
                     fight["hits"] += 1
-    by_node = {name.lower().removeprefix("the ").replace(" ", ""): name for name in C.monster_archetypes()}
+    by_node = T.monsters_by_node()
     for actor, fight in fights.items():
-        fight["name"] = names.get(actor) or by_node.get(actor.rsplit("/", 1)[-1].lower(), "unidentified")
+        fight["name"] = names.get(actor) or by_node(actor)
     return list(fights.values()), hazards, first_weapon
 
 
@@ -1550,7 +1520,7 @@ def report_identities(paths):
     """
     found, used, names, identified, cursed = Counter(), Counter(), {}, {}, []
     for path in paths:
-        for record in records(path):
+        for record in T.records(path):
             event, data = record["event"], record["data"]
             item = data.get("item", {})
             if event == "item.picked_up" and item.get("type_id"):
@@ -1581,9 +1551,9 @@ def report_statuses(paths):
     started, refreshed, seconds, poison = Counter(), Counter(), Counter(), Counter()
     conditions, ends, open_since = {}, defaultdict(Counter), defaultdict(list)
     for path in paths:
-        for record in records(path):
+        for record in T.records(path):
             event, data, actor = record["event"], record["data"], record["actor"]
-            if not is_hero(actor) or not event.startswith(("buff.", "status.tick")):
+            if not T.is_hero(actor) or not event.startswith(("buff.", "status.tick")):
                 continue
             name = data.get("buff", "")
             if event == "status.tick":
@@ -1680,6 +1650,14 @@ def main():
     sp.add_argument("--seeds", type=int, default=12)
     sp.add_argument("--samples", type=int, default=40)
     sp.add_argument("--save", action="store_true", help="write the weapons each depth drops to weapon_supply.json")
+    me = sub.add_parser("measure", help="play the monsters, packs and gatekeeper phases that changed in the game and save what they deal")
+    me.add_argument("--all", action="store_true", help="measure every party again, as after changing how monsters act in C#")
+    me.add_argument("--match", action="append", help="only parties whose name or scene contains this text (repeatable)")
+    me.add_argument("--seeds", type=int, default=X.SEEDS, help="runs per phase and per fight speed")
+    bt = sub.add_parser("bot", help="let the hero bot fight every party and save what it avoids, or check it against playtests")
+    bt.add_argument("--check", nargs="+", metavar="LOG", help="compare it with these playtest logs instead")
+    bt.add_argument("--seeds", type=int, default=6, help="fights per party")
+    sub.add_parser("threat", help="the measured monsters and packs, and what each is worth")
     for name in ("audit", "derive"):
         c = sub.add_parser(name)
         c.add_argument("--only", default=",".join(C.CATEGORIES), help="categories: " + ", ".join(C.CATEGORIES))
@@ -1718,6 +1696,12 @@ def main():
             report_playtest(args.logs)
         case "supply":
             report_supply(args.depths, args.seeds, args.samples, args.save)
+        case "measure":
+            print(f"Measured {len(X.measure(args.match, args.all, args.seeds))} parties into {X.PATH.name}; `derive --only threat` writes what they are worth.")
+        case "bot":
+            report_bot(args.check, args.seeds)
+        case "threat":
+            report_threat()
         case "audit" | "derive":
             categories = [c.strip() for c in args.only.split(",")]
             unknown = set(categories) - set(C.CATEGORIES)

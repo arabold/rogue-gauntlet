@@ -189,7 +189,11 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		if (BuffController != null) BuffController.BuffsChanged += OnBuffsChanged;
 		Pivot = GetNode<Node3D>("Pivot");
 		if (Invisibility != null) Invisibility.Changed += () => HiddenChanged?.Invoke();
-		if (AmbushComponent != null) AmbushComponent.Woke += () => HiddenChanged?.Invoke();
+		if (AmbushComponent != null)
+		{
+			AmbushComponent.Woke += () => HiddenChanged?.Invoke();
+			AmbushComponent.LaidLow += () => HiddenChanged?.Invoke();
+		}
 
 		HealthComponent.Died += StopActing;
 

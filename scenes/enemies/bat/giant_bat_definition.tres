@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://bppgo84j3p3er" path="res://scenes/enemies/bat/giant_bat_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/caverns_spawn.tres" id="habitat"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -20,8 +21,9 @@ Id = "giant_bat"
 DisplayName = "Giant Bat"
 Archetype = 2
 BalanceDepth = 8.0
-ThreatLevel = -1.76
-MaxHealth = 7.0
+SpawnProfile = ExtResource("habitat")
+ThreatLevel = 2.17
+MaxHealth = 35.0
 MoveSpeed = 6.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")

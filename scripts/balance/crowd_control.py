@@ -48,6 +48,7 @@ import content as C  # noqa: E402
 import params as P  # noqa: E402
 import simulate as S  # noqa: E402
 import spells as SP  # noqa: E402
+import traces as T  # noqa: E402
 
 # Seconds from a segment's spawn to its first cast; the measured window opens here in every segment, baselines too. A
 # scenario's frame-zero commands run on the first tick, a frame late, so the window opens a little early.
@@ -81,7 +82,7 @@ def events(path) -> tuple:
 
 def is_monster(node: str) -> bool:
     """Whether a damage owner is one of the arena's monsters rather than the hero, the harness or nothing."""
-    return bool(node) and not S.is_hero(node) and "/CombatHarness/" in node + "/"
+    return bool(node) and not T.is_hero(node) and "/CombatHarness/" in node + "/"
 
 
 def segments(path) -> list[dict]:
@@ -109,11 +110,11 @@ def segments(path) -> list[dict]:
         elif event == "harness.command" and data["command"] in EFFECTS and data["accepted"]:
             current["effect"] = (data["command"], data["path"], data["value"])
             current["casts"].append(time)
-        elif event == "damage.resolved" and S.is_hero(record["actor"]) and is_monster(data.get("owner", "")):
+        elif event == "damage.resolved" and T.is_hero(record["actor"]) and is_monster(data.get("owner", "")):
             current["hits"] += 1
-        elif event == "attack.started" and not S.is_hero(record["actor"]):
+        elif event == "attack.started" and not T.is_hero(record["actor"]):
             current["attacks"] += 1
-        elif event == "actor.died" and not S.is_hero(record["actor"]):
+        elif event == "actor.died" and not T.is_hero(record["actor"]):
             current["died"] += 1
     for this, following in zip(found, found[1:] + [None]):
         this["seconds"] = (following["start"] - WARMUP if following else end) - this["start"]
@@ -214,10 +215,10 @@ def wards(paths) -> dict[str, dict]:
         casts, hits, spawns = [], [], []
         for record in events(path):
             event, data, time = record["event"], record["data"], record["time"]
-            if event == "attack.spell_released" and S.is_hero(record["actor"]) and data["cast"] \
+            if event == "attack.spell_released" and T.is_hero(record["actor"]) and data["cast"] \
                     and data["spell"].endswith("Ward"):
                 casts.append((time, data["spell"]))
-            elif event == "damage.resolved" and S.is_hero(record["actor"]) and is_monster(data.get("owner", "")):
+            elif event == "damage.resolved" and T.is_hero(record["actor"]) and is_monster(data.get("owner", "")):
                 hits.append((time, data["outcome"], data["damage"]))
             elif event == "harness.command" and data["command"] == "spawn":
                 spawns.append(time)
@@ -269,12 +270,12 @@ def marks(paths) -> dict:
         focus = set()
         for record in events(path):
             event, data, actor = record["event"], record["data"], record["actor"]
-            if event == "harness.equipped" or event == "item.equipped" and S.is_hero(actor):
+            if event == "harness.equipped" or event == "item.equipped" and T.is_hero(actor):
                 weapon = (data.get("weapon") or data.get("item", {}).get("name", "")).lower()
                 kind = next((k for k in ("staff", "wand") if k in weapon), kind)
-            elif event == "attack.started" and S.is_hero(actor) and data.get("style", "").startswith("staff."):
+            elif event == "attack.started" and T.is_hero(actor) and data.get("style", "").startswith("staff."):
                 focus.add((data["execution_source"], data["execution"]))
-            elif event == "attack.spell_released" and S.is_hero(actor) and data["spell"] in exposes:
+            elif event == "attack.spell_released" and T.is_hero(actor) and data["spell"] in exposes:
                 casts += 1
                 seconds += exposes[data["spell"]]
             elif event == "damage.resolved" and data["outcome"] == "Damaged" and data["delivery"] == "Projectile" \

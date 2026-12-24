@@ -60,7 +60,6 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Ant queen | Call soldier ants (cast), bite shove; keep distance |
 | Brood mother | Call spiderlings (cast), bite shove; keep distance |
 | Giant rat | Bite; close in at the head of a horde |
-| Lichen | Touch that roots the hero (strike) |
 | Rattlesnake | Bite that saps strength, the rattle as its wind-up cue; bite and dart |
 | Vampire bat | Bite that drains; erratic flight |
 | Leprechaun | Swipe that steals gold; escape |
@@ -74,7 +73,7 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 
 ## Family tiers
 
-Tiers keep their own combat profile, as the sewer rat copies the plague rat's: `derive` writes each primary attack's timing from its tier's archetype, and most tiers differ in archetype or payload. A `DamageScale` on the definition, applied in `ActorStatsComponent.ResolveAttack` and written by `derive` like `SpeedScale`, would let tiers of one archetype and payload (the rats, the mummies) share a profile; it waits until a third such tier exists.
+Tiers keep their own combat profile, as the sewer rat copies the plague rat's: `derive` writes each primary attack's damage from its tier's archetype, and most tiers differ in archetype or payload. A `DamageScale` on the definition, applied in `ActorStatsComponent.ResolveAttack` and written by `derive`, would let tiers of one archetype and payload (the rats, the mummies) share a profile; it waits until a third such tier exists.
 
 ## Slice
 

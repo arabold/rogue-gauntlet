@@ -9,8 +9,8 @@
 script = ExtResource("1_launcher")
 Shot = NodePath("Shot")
 ClickEffect = NodePath("Model/Dust")
-Damage = 3
-DamagePerDepth = 0.69
+Damage = 15
+DamagePerDepth = 3.45
 
 [node name="Model" parent="." instance=ExtResource("model")]
 

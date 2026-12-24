@@ -9,10 +9,10 @@ script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
 FirstFloor = 2
 Weight = 2.0
-AfterwardsWeight = 0.33
 
 [resource]
 script = ExtResource("pack")
 Id = "kobold_band"
 Members = PackedStringArray("res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold_shaman.tscn")
 Placements = [SubResource("placement_mines")]
+ThreatLevel = 23.95

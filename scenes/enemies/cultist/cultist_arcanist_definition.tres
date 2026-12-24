@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_arcanist_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/shrine_spawn.tres" id="habitat"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior_script")
@@ -20,8 +21,9 @@ Id = "cultist_arcanist"
 DisplayName = "Cultist Arcanist"
 Archetype = 6
 BalanceDepth = 22.0
-ThreatLevel = 13.83
-MaxHealth = 59.0
+SpawnProfile = ExtResource("habitat")
+ThreatLevel = 10.5
+MaxHealth = 295.0
 MoveSpeed = 3.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")

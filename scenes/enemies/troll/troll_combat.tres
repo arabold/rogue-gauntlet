@@ -31,8 +31,8 @@ script = ExtResource("attack_action")
 Attack = SubResource("club_swing")
 Style = &"club"
 Duration = 1.47
-MinDamage = 12.0
-MaxDamage = 25.0
+MinDamage = 91.0
+MaxDamage = 188.5
 Cooldown = 2.5
 MaximumStartAngle = 45.0
 

@@ -65,7 +65,7 @@ collision_mask = 0
 shape = SubResource("ConvexPolygonShape3D_g7g4t")
 
 [node name="HealthComponent" parent="." instance=ExtResource("2_mdpgq")]
-MaxHealth = 2
+MaxHealth = 10
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("4_jmo8b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

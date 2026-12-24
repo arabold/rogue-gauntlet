@@ -6,14 +6,13 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// A lichen's slam roots the hero: rooted, the hero can neither walk nor dodge but still fights, and walks on once the
-/// root wears off.
+/// Rooted, the hero can neither walk nor dodge but still fights, and walks on once the root wears off.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
-public class LichenRootTest
+public class RootedHeroTest
 {
-	private const string Lichen = "res://scenes/enemies/slime/lichen.tscn";
+	private const string Target = "res://scenes/enemies/skeleton/skeleton_warrior.tscn";
 	private const string Sword = "res://scenes/items/weapons/shortsword.tres";
 
 	[TestCase]
@@ -25,17 +24,16 @@ public class LichenRootTest
 		hero.InputComponent.SetPhysicsProcess(false);
 		harness.ExecuteCommand("automation", value: 0);
 		AssertBool(harness.ExecuteCommand("equip", Sword)).IsTrue();
-		var lichen = TestFactories.SpawnHarnessMonster(harness, Lichen, 1.4f);
-		TestFactories.FaceOff(harness, lichen);
+		var target = TestFactories.SpawnHarnessMonster(harness, Target, 1.4f);
+		TestFactories.FaceOff(harness, target);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
-		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => hero.BuffController.HasState(ActorState.Rooted), 3);
+		hero.BuffController.ApplyBuff(new StateEffect { State = ActorState.Rooted, Seconds = 3 });
 
 		// Rooted, the hero still strikes.
-		float health = lichen.HealthComponent.CurrentHealth;
+		float health = target.HealthComponent.CurrentHealth;
 		harness.Attack();
-		await TestFactories.AwaitPhysicsUntil(runner, () => lichen.HealthComponent.CurrentHealth < health, 2);
+		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < health, 2);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.AttackController.IsAttacking, 2);
 
 		// But neither walks nor dodges.
@@ -46,7 +44,7 @@ public class LichenRootTest
 		AssertFloat(hero.GlobalPosition.HorizontalDistanceTo(start)).IsLess(.05f);
 		AssertObject(hero.DodgeComponent.TryDodge(Vector3.Back)).IsEqual(DefenseRequestResult.Disabled);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.BuffController.HasState(ActorState.Rooted), 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.BuffController.HasState(ActorState.Rooted), 4);
 		start = hero.GlobalPosition;
 		await TestFactories.AwaitPhysicsSeconds(runner, .3f);
 		AssertFloat(hero.GlobalPosition.HorizontalDistanceTo(start)).IsGreater(.5f);

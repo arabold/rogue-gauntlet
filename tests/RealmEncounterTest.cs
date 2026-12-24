@@ -35,7 +35,8 @@ public class RealmEncounterTest
 	/// <summary>The packs a floor at <paramref name="place"/> may draw: those at home there and those returning to it.</summary>
 	private static MonsterPack[] PoolAt(EncounterCatalog catalog, FloorPlace place) =>
 		catalog.Packs.Where(pack => pack.Placements.Where((placement, index) =>
-			placement.Admits(place, pack.PlacementKey(index)) || placement.AfterwardsAt(place, pack.PlacementKey(index)) > 0).Any()).ToArray();
+			placement.Admits(place, pack.PlacementKey(index)) || placement.AfterwardsAt(place, pack.PlacementKey(index)) > 0
+				&& (placement.InOwnRealm(place) || catalog.MayReturn(pack, place.Depth))).Any()).ToArray();
 
 	/// <summary>
 	/// A copy of <paramref name="pack"/> whose placements end with their windows, without a fade that could reach the next
@@ -74,9 +75,10 @@ public class RealmEncounterTest
 		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().SelectMany(path => definitions[path].Escort).Distinct().Where(path => !definitions.ContainsKey(path)).ToArray())
 			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
 		string[] Party(MonsterPack pack) => [.. pack.Members.SelectMany(path => definitions[path].Escort.Prepend(path))];
-		// Without pools to lurk in or lairs to live in, the floor draws no water packs and no residents.
-		var costs = pool.Where(pack => pack.Residence != PackResidence.Resides && !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
-			.ToDictionary(pack => pack, pack => catalog.Cost(pack, depth, threat));
+		// Without pools to lurk in or lairs to live in, the floor draws no water packs and no residents, nor a rare monster
+		// this run deals to other floors.
+		var costs = pool.Where(pack => pack.Members.All(path => catalog.MeetsThisRun(path, definitions[path], place)) && pack.Residence != PackResidence.Resides && !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
+			.ToDictionary(pack => pack, pack => EncounterCatalog.Cost(pack, depth, threat));
 		float budget = EncounterCatalog.FloorBudget(place, threat);
 		bool limited = false;
 		for (ulong seed = 1; seed <= 8; seed++)
@@ -109,22 +111,22 @@ public class RealmEncounterTest
 	}
 
 	/// <summary>
-	/// A Skeleton Mage brings two Skeleton Minions into every pack it leads, right behind it, and its pack pays for them.
+	/// A Skeleton Mage brings two Skeleton Minions into every pack it leads, right behind it.
 	/// </summary>
 	[TestCase]
-	public void MagesBringTwoMinionsTheirPackPaysFor()
+	public void MagesBringTwoMinions()
 	{
 		const string Mage = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
 		var (catalog, atlas, threat) = World();
 		var warband = catalog.Packs.Single(pack => pack.Members.Contains(Mage) && PlacedIn(pack, "garrison"));
 		string[] party = [.. warband.Members.SelectMany(path => path == Mage ? [Mage, TestFactories.MinionScene, TestFactories.MinionScene] : new[] { path })];
 		var place = atlas.Place(atlas.DepthOf(atlas.Realms[0], 4), 1);
-		float[] levels = [.. party.Select(path => EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)).ThreatLevel)];
-		AssertFloat(catalog.Cost(warband, place.Depth, threat)).IsEqualApprox(threat.PackCost(levels, place.Depth), 1e-4f);
 		AssertArray(EncounterCatalog.EscortOf(TestFactories.Load<PackedScene>(Mage)).Select(scene => scene.ResourcePath).ToArray())
 			.ContainsExactly(TestFactories.MinionScene, TestFactories.MinionScene);
-		// The escorted warband costs most of the floor, so isolate it: the floor's first draw is then the warband.
-		using var warbandOnly = new EncounterCatalog { Packs = [warband] };
+		// Alone in the pool and cheap, the warband is every draw; its real price may exceed a Garrison floor.
+		using var cheapWarband = (MonsterPack)warband.Duplicate();
+		cheapWarband.ThreatLevel = 1;
+		using var warbandOnly = new EncounterCatalog { Packs = [cheapWarband] };
 		using var rng = GenerationRandom.Create(1, GenerationRandom.Monsters);
 		var packs = Members(warbandOnly.CreatePacks(place, threat, rng));
 		AssertInt(packs.Length).IsGreater(0);
@@ -222,6 +224,86 @@ public class RealmEncounterTest
 	}
 
 	/// <summary>
+	/// A returning pack the hero has outgrown stays behind, while a stronger one of the same monster still comes, and a weak
+	/// pack at home is never cut.
+	/// </summary>
+	[TestCase]
+	public void OutgrownPacksStopReturning()
+	{
+		const string Rat = "res://scenes/enemies/rat/rat.tscn", Skeleton = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
+		Realm above = TestFactories.Realm("above", floors: 10), here = TestFactories.Realm("here", floors: 1);
+		var atlas = new WorldAtlas { Realms = [above, here] };
+		int Rats(float threatLevel, uint depth)
+		{
+			using var catalog = new EncounterCatalog
+			{
+				Packs =
+				[
+					new() { Id = "rats", Members = [Rat], ThreatLevel = threatLevel, Placements = [new PlacementProfile { Requires = [above.Tag], Weight = 100, AfterwardsWeight = 1 }] },
+					new() { Id = "own", Members = [Skeleton], Placements = [new PlacementProfile { Requires = [here.Tag] }] },
+				],
+			};
+			return Enumerable.Range(1, 40).Count(seed =>
+			{
+				using var rng = GenerationRandom.Create((ulong)seed, GenerationRandom.Monsters);
+				return catalog.CreateEnemy(atlas.Place(depth, 1), rng).ResourcePath == Rat;
+			});
+		}
+		AssertInt(Rats(-10, 11)).IsEqual(0);
+		AssertInt(Rats(10, 11)).IsGreater(0);
+		AssertInt(Rats(-10, 10)).IsEqual(40);
+	}
+
+	/// <summary>
+	/// A returning pack stays out of every realm below the one its band ends in, however strong it still is there.
+	/// </summary>
+	[TestCase]
+	public void PacksReturnOnlyDownToTheirLastRealm()
+	{
+		Realm home = TestFactories.Realm("home", floors: 1), below = TestFactories.Realm("below", floors: 1), beyond = TestFactories.Realm("beyond", floors: 1);
+		var atlas = new WorldAtlas { Realms = [home, below, beyond] };
+		var placement = new PlacementProfile { Requires = [home.Tag], AfterwardsWeight = 1, UntilTier = 2 };
+		AssertFloat(placement.AfterwardsAt(atlas.Place(2, 1), "test")).IsGreater(0);
+		AssertFloat(placement.AfterwardsAt(atlas.Place(3, 1), "test")).IsEqual(0);
+	}
+
+	/// <summary>
+	/// Over whole runs, a monster limited to some floors of a run and a number per floor never exceeds either across all
+	/// its packs, and still shows up in most runs; the leprechaun turns up below its own realms too.
+	/// </summary>
+	[TestCase]
+	public void RareMonstersStayRareAcrossARun()
+	{
+		var (catalog, atlas, threat) = World();
+		var definitions = catalog.Packs.SelectMany(pack => pack.Members).Distinct()
+			.ToDictionary(path => path, path => EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)));
+		var rare = definitions.Where(pair => pair.Value.FloorsPerRun > 0).ToDictionary(pair => pair.Key, pair => pair.Value);
+		AssertBool(rare.Count > 0).IsTrue();
+		const int Runs = 12;
+		var met = new HashSet<string>();
+		var thiefDepths = new HashSet<uint>();
+		for (ulong run = 1; run <= Runs; run++)
+		{
+			var floors = rare.Keys.ToDictionary(path => path, _ => 0);
+			for (uint depth = 1; depth <= atlas.LastDepth; depth++)
+			{
+				using var rng = GenerationRandom.Create(GenerationRandom.DeriveSeed(run, "test", $"{depth}"), GenerationRandom.Monsters);
+				foreach (var kind in Members(catalog.CreatePacks(atlas.Place(depth, run), threat, rng)).SelectMany(pack => pack).Where(rare.ContainsKey).GroupBy(path => path))
+				{
+					floors[kind.Key]++;
+					met.Add(kind.Key);
+					AssertInt(kind.Count()).OverrideFailureMessage($"{kind.Key} at depth {depth} of run {run}").IsLessEqual(rare[kind.Key].MaximumPerFloor);
+					if (kind.Key == "res://scenes/enemies/kobold/leprechaun.tscn") thiefDepths.Add(depth);
+				}
+			}
+			foreach (var (path, count) in floors)
+				AssertInt(count).OverrideFailureMessage($"{path} in run {run}").IsLessEqual(rare[path].FloorsPerRun);
+		}
+		AssertArray(rare.Keys.Except(met).ToArray()).IsEmpty();
+		AssertBool(thiefDepths.Any(depth => depth > atlas.LastDepthOf(atlas.Realms[3]))).IsTrue();
+	}
+
+	/// <summary>
 	/// Cheap packs cannot take the slots the budget means for stronger ones: a floor opens with the stronger pack however
 	/// heavily the cheap one is weighted.
 	/// </summary>
@@ -231,9 +313,9 @@ public class RealmEncounterTest
 		const string Rat = "res://scenes/enemies/rat/rat.tscn", Warrior = "res://scenes/enemies/skeleton/skeleton_warrior.tscn";
 		var test = TestFactories.Realm("test");
 		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
-		MonsterPack Pack(string id, string member, float weight) =>
-			new() { Id = id, Members = [member], Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
-		using var catalog = new EncounterCatalog { Packs = [Pack("rat", Rat, 100), Pack("warrior", Warrior, 1)] };
+		MonsterPack Pack(string id, string member, float threatLevel, float weight) =>
+			new() { Id = id, Members = [member], ThreatLevel = threatLevel, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
+		using var catalog = new EncounterCatalog { Packs = [Pack("rat", Rat, -6, 100), Pack("warrior", Warrior, 2, 1)] };
 		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
 		for (ulong seed = 1; seed <= 8; seed++)
 		{
@@ -252,12 +334,12 @@ public class RealmEncounterTest
 		const string Warrior = "res://scenes/enemies/skeleton/skeleton_warrior.tscn", Mage = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
 		var test = TestFactories.Realm("test");
 		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
-		MonsterPack Pack(string id, string[] members, float weight) =>
-			new() { Id = id, Members = members, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
-		var warband = Pack("warband", [Warrior, Warrior, Mage], 1);
-		using var catalog = new EncounterCatalog { Packs = [warband, Pack("warrior", [Warrior], 3)] };
+		MonsterPack Pack(string id, string[] members, float threatLevel, float weight) =>
+			new() { Id = id, Members = members, ThreatLevel = threatLevel, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
+		var warband = Pack("warband", [Warrior, Warrior, Mage], 13, 1);
+		using var catalog = new EncounterCatalog { Packs = [warband, Pack("warrior", [Warrior], 2, 3)] };
 		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
-		float budget = EncounterCatalog.FloorBudget(place, threat), cost = catalog.Cost(warband, place.Depth, threat);
+		float budget = EncounterCatalog.FloorBudget(place, threat), cost = EncounterCatalog.Cost(warband, place.Depth, threat);
 		// A few lone warriors before it leave too little for the warband.
 		AssertFloat(cost).IsBetween(budget / 2, budget);
 		int floors = 0;
@@ -291,16 +373,16 @@ public class RealmEncounterTest
 	[
 		("prison", ["res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_spearman.tscn",
 			"res://scenes/enemies/orc/orc_shaman.tscn", "res://scenes/enemies/orc/orc_captain.tscn", "res://scenes/enemies/bat/giant_bat.tscn",
-			"res://scenes/enemies/nymph/nymph.tscn", "res://scenes/enemies/undead/ghost.tscn", "res://scenes/enemies/kobold/leprechaun.tscn"],
+			"res://scenes/enemies/undead/ghost.tscn", "res://scenes/enemies/kobold/leprechaun.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/minotaur/minotaur.tscn"),
 		("sewer", ["res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/snake/snake.tscn",
-			Tentacle, "res://scenes/enemies/rat/giant_rat.tscn", "res://scenes/enemies/slime/lichen.tscn"],
+			Tentacle, "res://scenes/enemies/nymph/nymph.tscn", "res://scenes/enemies/rat/giant_rat.tscn"],
 			"res://scenes/levels/encounters/slime_vat.tscn", "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"),
 		("mines", ["res://scenes/enemies/troll/troll.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/snake/snake.tscn",
 			"res://scenes/enemies/ant/soldier_ant.tscn",
 			"res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold_foreman.tscn", "res://scenes/enemies/kobold/kobold_shaman.tscn",
 			"res://scenes/enemies/kobold/kobold_slinger.tscn", "res://scenes/enemies/kobold/leprechaun.tscn", "res://scenes/enemies/ant/black_ant.tscn",
-			"res://scenes/enemies/snake/rattlesnake.tscn"],
+			"res://scenes/enemies/snake/rattlesnake.tscn", "res://scenes/enemies/nymph/nymph.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/golem/stone_golem.tscn"),
 		("cathedral", [Gargoyle, "res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
 			"res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/werewolf/werewolf.tscn",

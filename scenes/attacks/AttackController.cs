@@ -83,6 +83,8 @@ public partial class AttackController : Node, IParryInterruptible
 	public int ContactCount { get; private set; }
 	public bool HasCommittedFacing { get; private set; }
 	public Vector3 CommittedFacing { get; private set; }
+	/// <summary>Seconds of wind-up left before the running attack's contact starts.</summary>
+	public float SecondsToContact => IsAttacking ? Mathf.Max(0, (float)_currentAttack.HitWindowStart - _elapsedTime) : 0;
 	private Basis _contactBasis;
 	private bool _contactEvaluated;
 	private bool _blockedContact;

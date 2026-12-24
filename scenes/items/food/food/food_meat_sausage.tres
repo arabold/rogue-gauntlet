@@ -7,13 +7,13 @@
 
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
-Points = 8.0
+Points = 41.0
 Name = "Smoked Hunter's Sausage"
 StartMessage = "Smoky and peppery. Your belly feels full."
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
-Points = -3.0
+Points = -16
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("fx_2")

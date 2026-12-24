@@ -53,6 +53,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="x_checker_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_runner.tres" id="x_checker_runner"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/crypt_walls.tres" id="x_crypt_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
 
 [sub_resource type="Resource" id="PerimeterColumns_2"]
 script = ExtResource("9_PerimeterCol")
@@ -203,3 +204,4 @@ Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_garrison"), SubResource("placement_cathedral"), SubResource("placement_sanctum")]
 MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_RoomType")
+Tags = [ExtResource("tag_room_shrine")]

@@ -9,7 +9,7 @@ using static GdUnit4.Assertions;
 /// <summary>A gliding acid blob poisons its path until the last of the residue fades.</summary>
 [TestSuite]
 [RequireGodotRuntime]
-public class TrailMarksTest
+public class AcidTrailTest
 {
 	[TestCase]
 	public async Task AcidTrailPoisonsOnlyWhileStandingOnLiveResidue()
@@ -33,7 +33,8 @@ public class TrailMarksTest
 		float health = hero.HealthComponent.CurrentHealth;
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < health, 1);
 		AssertBool(hero.BuffController.HasCondition(poison)).IsTrue();
-		AssertFloat(health - hero.HealthComponent.CurrentHealth).IsLessEqual(.26f);
+		// Overlapping marks share one poison: the first tick costs one dose, not one per mark.
+		AssertFloat(health - hero.HealthComponent.CurrentHealth).IsLessEqual(-trail.Poison.Points + .01f);
 
 		TestFactories.PlaceAt(hero, safe);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);

@@ -21,7 +21,6 @@ public partial class WallClippedMaterial : ShaderMaterial
 
 	private Shader _opaqueShader, _alphaShader;
 	private MaterialKindProfile _kinds;
-	private (MaterialKind From, MaterialKind To) _swap;
 	private WallClippedMaterial _clipped;
 
 	/// <summary>Whether faces show their kinds; off, they keep the source's own gloss. Only for a finished material.</summary>
@@ -44,7 +43,7 @@ public partial class WallClippedMaterial : ShaderMaterial
 		get
 		{
 			if (_kinds == null || (Shader != _kinds.ActorSurface && Shader != _kinds.ActorSurfaceDoubleSided)) return this;
-			_clipped ??= Build(Source, _kinds.ActorSurfaceClipped, _kinds.ActorSurfaceClipped, _alphaShader, _kinds, _swap);
+			_clipped ??= Build(Source, _kinds.ActorSurfaceClipped, _kinds.ActorSurfaceClipped, _alphaShader, _kinds);
 			_clipped.Detailed = Detailed;
 			return _clipped;
 		}
@@ -68,7 +67,7 @@ public partial class WallClippedMaterial : ShaderMaterial
 		{
 			if (clipped._alphaShader == null) return null;
 			var fade = Build(clipped.Source, clipped._alphaShader, clipped._opaqueShader, clipped._alphaShader,
-				clipped._kinds, clipped._swap);
+				clipped._kinds);
 			fade.Detailed = clipped.Detailed;
 			return (fade, BaseColor);
 		}
@@ -90,11 +89,9 @@ public partial class WallClippedMaterial : ShaderMaterial
 
 	/// <summary>
 	/// <paramref name="source"/> finished by the material kinds baked into the faces that draw it, or null when the
-	/// shader cannot reproduce it. Faces of no kind keep the source's own gloss; those of <paramref name="replaced"/> look like
-	/// <paramref name="replacement"/>.
+	/// shader cannot reproduce it. Faces of no kind keep the source's own gloss.
 	/// </summary>
-	public static WallClippedMaterial Finish(BaseMaterial3D source, MaterialKindProfile kinds,
-		MaterialKind replaced = MaterialKind.None, MaterialKind replacement = MaterialKind.None)
+	public static WallClippedMaterial Finish(BaseMaterial3D source, MaterialKindProfile kinds)
 	{
 		if (!Supports(source)) return null;
 		Shader shader = source.Transparency switch
@@ -109,7 +106,7 @@ public partial class WallClippedMaterial : ShaderMaterial
 				_ => kinds.ActorSurfaceClipped,
 			},
 		};
-		return Build(source, shader, shader, kinds.ActorSurfaceAlpha, kinds, (replaced, replacement));
+		return Build(source, shader, shader, kinds.ActorSurfaceAlpha, kinds);
 	}
 
 	/// <summary>The features character and item materials use; anything else keeps its authored material.</summary>
@@ -122,12 +119,12 @@ public partial class WallClippedMaterial : ShaderMaterial
 		&& !source.Uv1Triplanar && source.NextPass == null;
 
 	private static WallClippedMaterial Build(BaseMaterial3D source, Shader shader, Shader opaqueShader, Shader alphaShader,
-		MaterialKindProfile kinds = null, (MaterialKind From, MaterialKind To) swap = default)
+		MaterialKindProfile kinds = null)
 	{
 		var material = new WallClippedMaterial
 		{
 			Shader = shader, Source = source, RenderPriority = source.RenderPriority,
-			_opaqueShader = opaqueShader, _alphaShader = alphaShader, _kinds = kinds, _swap = swap,
+			_opaqueShader = opaqueShader, _alphaShader = alphaShader, _kinds = kinds,
 		};
 		SurfaceMaterialFactory.ApplyFullSource(material, source);
 		material.SetShaderParameter("source_clearcoat", source.ClearcoatEnabled ? source.Clearcoat : 0f);
@@ -136,11 +133,6 @@ public partial class WallClippedMaterial : ShaderMaterial
 		foreach (var name in Relief) material.SetShaderParameter(name, kinds.Surface.GetShaderParameter(name));
 		material.SetShaderParameter(ActorGrain, kinds.ActorGrain);
 		var (response, detail) = kinds.Tables();
-		if (swap.From != MaterialKind.None)
-		{
-			response[(int)swap.From] = response[(int)swap.To];
-			detail[(int)swap.From] = detail[(int)swap.To];
-		}
 		response[(int)MaterialKind.None] = new Vector4(0, source.Roughness, source.Metallic, 0);
 		detail[(int)MaterialKind.None] = new Vector4(0, 1, source.MetallicSpecular, 0);
 		material.SetShaderParameter(KindTable, response);

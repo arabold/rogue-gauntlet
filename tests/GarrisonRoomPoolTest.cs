@@ -82,7 +82,9 @@ public partial class GarrisonRoomPoolTest
 			level.Generate();
 			AssertString(failure).OverrideFailureMessage($"seed={runSeed} depth={depth}: {failure}").IsEmpty();
 			AssertArray(TestFactories.ConnectivityFailures(generator).ToArray()).OverrideFailureMessage($"seed={runSeed} depth={depth}").IsEmpty();
-			// Every pack's members are placed, and stand together in one room around the pack's first member.
+			// Every pack's members are placed, and stand together in one room around the pack's first member;
+			// buried ones lie at the graves all over that room.
+			static bool IsBuried(SpawnPoint spawn) => spawn.Scenes[0].ResourcePath.EndsWith("_buried.tscn");
 			using var encounterRng = GenerationRandom.Create(generator.Seed, GenerationRandom.Monsters);
 			var packs = encounters.CreatePacks(generator.CurrentPlace, level.ThreatProfile, encounterRng, generator.Floor.Sites);
 			int replaced = gatekeeperFloor ? 1 : nestFloor ? MapGenerator.NestsPerFloor : 0;
@@ -94,15 +96,15 @@ public partial class GarrisonRoomPoolTest
 			foreach (var pack in ordinary.GroupBy(spawn => spawn.PersistentId[..spawn.PersistentId.LastIndexOf(':')]))
 			{
 				Vector3 lead = pack.First().GlobalPosition;
-				AssertBool(pack.All(spawn => spawn.GlobalPosition.HorizontalDistanceTo(lead) <= MapGenerator.PackRadius + .01f
+				AssertBool(pack.All(spawn => (IsBuried(spawn) || spawn.GlobalPosition.HorizontalDistanceTo(lead) <= MapGenerator.PackRadius + .01f)
 					&& generator.Floor.RoomIdAt(spawn.GlobalPosition) == generator.Floor.RoomIdAt(lead))).OverrideFailureMessage(pack.Key).IsTrue();
 			}
 			// Monsters keep the rules their pack's anchor keeps: off props and decoration, clear of the arrival and stairs.
-			// A nest is a prop itself, so its own tile counts as occupied once it stands there.
+			// A nest is a prop itself, so its own tile counts as occupied once it stands there, and a buried monster shares its grave's.
 			foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn != generator.Floor.GatekeeperSpawn && !generator.Floor.IsNest(spawn)))
 			{
 				Vector2I tile = generator.Floor.Map.WorldToTile(spawn.GlobalPosition);
-				AssertBool(generator.Floor.IsOccupied(tile.X, tile.Y) || generator.Floor.IsInSpawnClearance(spawn.GlobalPosition))
+				AssertBool((!IsBuried(spawn) && generator.Floor.IsOccupied(tile.X, tile.Y)) || generator.Floor.IsInSpawnClearance(spawn.GlobalPosition))
 					.OverrideFailureMessage($"seed={runSeed} {spawn.PersistentId}").IsFalse();
 			}
 			AssertInt(generator.EnemySpawnPoints.Count(generator.Floor.IsNest)).IsEqual(nestFloor ? MapGenerator.NestsPerFloor : 0);

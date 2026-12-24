@@ -21,6 +21,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
@@ -64,3 +65,4 @@ Id = "cell"
 Weight = 3.0
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_prison")]
+Tags = [ExtResource("tag_room_cells")]

@@ -13,11 +13,11 @@ using Godot;
 [GlobalClass]
 public partial class ActorSurfaceFinish : Node
 {
-	/// <summary>One finish per authored material and swapped kind, for every model lit by one world, so a bestiary preview
+	/// <summary>One finish per authored material, for every model lit by one world, so a bestiary preview
 	/// never switches the detail of the monsters in play; null for a source the shader cannot reproduce.</summary>
 	private sealed class SharedFinishes
 	{
-		public readonly Dictionary<(BaseMaterial3D, MaterialKindProfile, MaterialKind, MaterialKind), WallClippedMaterial> Finishes = [];
+		public readonly Dictionary<(BaseMaterial3D, MaterialKindProfile), WallClippedMaterial> Finishes = [];
 		public int Claims;
 	}
 
@@ -28,11 +28,6 @@ public partial class ActorSurfaceFinish : Node
 	[Export] public Node Target { get; set; }
 	/// <summary>The look of every kind. Unassigned keeps the authored materials.</summary>
 	[Export] public MaterialKindProfile Kinds { get; set; }
-
-	/// <summary>A palette variant made of something else than its base: faces of <see cref="Replaced"/> look like
-	/// <see cref="Replacement"/> instead, as the lichen's slime does like a plant. None changes nothing.</summary>
-	[Export] public MaterialKind Replaced { get; set; }
-	[Export] public MaterialKind Replacement { get; set; }
 
 	private readonly HashSet<WallClippedMaterial> _worn = [];
 	/// <summary>While re-entering the tree: what the models still wear from the world they left.</summary>
@@ -93,9 +88,9 @@ public partial class ActorSurfaceFinish : Node
 		if (active is WallClippedMaterial worn && Array.Find(_former, finish => finish.Draws(worn)) is { } former)
 			return FinishFor(former.Source) is { } own ? worn == former ? own : own.Clipped : null;
 		if (active is not BaseMaterial3D source) return null;
-		var look = (source, Kinds, Replaced, Replacement);
+		var look = (source, Kinds);
 		if (!_shared.Finishes.TryGetValue(look, out var finish))
-			_shared.Finishes[look] = finish = WallClippedMaterial.Finish(source, Kinds, Replaced, Replacement);
+			_shared.Finishes[look] = finish = WallClippedMaterial.Finish(source, Kinds);
 		if (finish == null) return null;
 		_worn.Add(finish);
 		if (_lighting != null) finish.Detailed = _lighting.IsEffectEnabled(EnvironmentalEffect.SurfaceDetail);

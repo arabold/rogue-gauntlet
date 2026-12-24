@@ -23,6 +23,8 @@ public static class GenerationRandom
 	public const string Gauntlets = "gauntlets";
 	/// <summary>Each realm's schedule of its floors' content, such as headline rooms, keyed by the run seed.</summary>
 	public const string RealmContent = "realm-content";
+	/// <summary>The run's deal of the floors a rare monster may appear on, keyed by the run seed, the monster and the depth.</summary>
+	public const string MonsterRuns = "monster-runs";
 	/// <summary>The run's gear deal: the order each tier's equipment debuts in, keyed by the run seed and the piece.</summary>
 	public const string LootDebuts = "loot-debuts";
 	/// <summary>Rolls made during play without a stable source (enchanting, summons), keyed by a saved counter.</summary>

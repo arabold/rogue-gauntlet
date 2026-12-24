@@ -8,7 +8,8 @@ using System.Linq;
 /// <see cref="ThreatProfile"/> gives its depth on packs, and each pack costs what its members' threat levels are worth
 /// there as a group. Packs come by their placements (<see cref="MonsterPack.Placements"/>): at their weight on the floors
 /// a placement admits, fading over its <see cref="PlacementProfile.FadeFloors"/> after them, and at its afterwards share on
-/// every deeper floor, so a realm's monsters keep returning below it. A pack fading in its own realm is still at home
+/// every deeper floor, so a realm's monsters keep returning below it until the hero has outgrown them
+/// (<see cref="ReturningReach"/>). A pack fading in its own realm is still at home
 /// there; in later realms it returns. Together the returning packs hold at most <see cref="ReturningShare"/> of a floor's
 /// draw weight, so each realm's own cast keeps the upper hand however many realms lie above it. Gatekeepers, nests and mimics stay with their realm
 /// (<see cref="Realm.Encounters"/>) and never return. A member's escort (<see cref="MonsterDefinition.Escort"/>) joins its
@@ -35,6 +36,13 @@ public partial class EncounterCatalog : MobFactory
 	/// a ceiling every realm above would add its whole cast, until earlier monsters outweigh the realm's own.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ReturningShare { get; set; } = .25f;
+	/// <summary>
+	/// How many levels a returning pack's <see cref="MonsterPack.ThreatLevel"/> may lie below the floor's depth. Monsters
+	/// never grow with depth, so one the hero has outgrown stays behind: a lone monster soon, a horde of the same kind
+	/// later. At 6 a returning pack is worth at least about a third of a standard fight. Packs at home are never cut, and
+	/// thieves always return (<see cref="MonsterPack.AlwaysReturns"/>).
+	/// </summary>
+	[Export(PropertyHint.Range, "0,25,0.5")] public float ReturningReach { get; set; } = 6;
 
 	/// <summary>
 	/// One pack the floor may draw: its weight there (reduced for a returning pack), what it costs there, the scenes it
@@ -44,10 +52,7 @@ public partial class EncounterCatalog : MobFactory
 		MonsterSpawnProfile[] SpawnProfiles = null, WorldTag[] LairTags = null);
 
 	/// <summary>What <paramref name="pack"/>, escorts included, spends of a floor budget at <paramref name="depth"/>.</summary>
-	public float Cost(MonsterPack pack, uint depth, ThreatProfile threat) => Cost(pack, depth, threat, new Loaded());
-
-	private static float Cost(MonsterPack pack, uint depth, ThreatProfile threat, Loaded loaded) =>
-		threat.PackCost(loaded.Party(pack).Select(path => loaded.Definition(path).ThreatLevel).ToArray(), depth);
+	public static float Cost(MonsterPack pack, uint depth, ThreatProfile threat) => threat.Cost(pack.ThreatLevel, depth);
 
 	/// <summary>
 	/// The scenes that spawn around <paramref name="leader"/> wherever generation places it (<see cref="MonsterDefinition.Escort"/>),
@@ -87,6 +92,7 @@ public partial class EncounterCatalog : MobFactory
 		var loaded = new Loaded();
 		var candidates = Candidates(place);
 		Require(ValidatePacks(candidates.Select(candidate => candidate.Pack), loaded));
+		candidates = DealtTo(place, candidates, loaded);
 		// Every pack is affordable on an unlimited budget, so only the weights decide. A summon stands on the floor.
 		var pack = Pick(candidates.Where(candidate => !LivesInWater(loaded.Definitions(candidate.Pack))).ToArray(), float.PositiveInfinity, rng).Pack;
 		return pack == null ? null : loaded.Scene(pack.Members[rng.RandiRange(0, pack.Members.Length - 1)]);
@@ -95,6 +101,7 @@ public partial class EncounterCatalog : MobFactory
 	/// <summary>
 	/// Spend the floor's budget on packs. A pack fits the floor while it keeps each member within its
 	/// <see cref="MonsterDefinition.MaximumPerFloor"/>, so the cheapest monster cannot fill the end of every budget, while
+	/// the run deals its members to this floor (<see cref="MonsterDefinition.FloorsPerRun"/>), while
 	/// the monster slots left under <see cref="ThreatProfile.MaximumMonsters"/> hold it, for a water pack while a pool is
 	/// free, and for a resident while a lair in <paramref name="sites"/> it suits is free (the first in room order); a lair
 	/// no resident takes stays an ordinary room.
@@ -114,6 +121,7 @@ public partial class EncounterCatalog : MobFactory
 		var loaded = new Loaded();
 		var candidates = ValidPool(place, threat, loaded, out var errors);
 		Require(errors);
+		candidates = DealtTo(place, candidates, loaded);
 		for (int i = 0; i < candidates.Length; i++)
 			candidates[i] = ApplySpawnProfiles(candidates[i], candidates[i].Party.Select(loaded.Definition).ToArray(), sites?.LandRoomTags);
 		float budget = FloorBudget(place, threat);
@@ -151,7 +159,8 @@ public partial class EncounterCatalog : MobFactory
 		{
 			bool inWater = LivesInWater(loaded.Definitions(drawn.Pack));
 			result.Add(new EncounterPack([.. drawn.Party.Select(loaded.Scene)], inWater, drawn.SpawnProfiles, lairRoomId,
-				string.IsNullOrEmpty(drawn.Pack.AmbushScene) ? null : loaded.Scene(drawn.Pack.AmbushScene)));
+				string.IsNullOrEmpty(drawn.Pack.AmbushScene) ? null : loaded.Scene(drawn.Pack.AmbushScene),
+				string.IsNullOrEmpty(drawn.Pack.BuriedScene) ? null : loaded.Scene(drawn.Pack.BuriedScene)));
 			Count(drawn, spawned, loaded);
 			if (inWater) waterSites--;
 			monsters += drawn.Party.Length;
@@ -209,6 +218,45 @@ public partial class EncounterCatalog : MobFactory
 	/// <summary>The packs at home on <paramref name="place"/>, in catalog order, each once: in their window, or fading in their own realm.</summary>
 	public IEnumerable<MonsterPack> PacksAtHome(FloorPlace place) =>
 		Packs.Where(pack => pack != null && pack.Placements.Where((placement, index) => placement != null && AtHome(placement, place, pack.PlacementKey(index))).Any());
+
+	/// <summary>Whether <paramref name="pack"/> is still a threat at <paramref name="depth"/>, so it may return there (<see cref="ReturningReach"/>); thieves always may.</summary>
+	public bool MayReturn(MonsterPack pack, uint depth) => pack.AlwaysReturns || pack.ThreatLevel >= depth - ReturningReach;
+
+	/// <summary>
+	/// Whether the run of <paramref name="place"/> may hold the monster of scene <paramref name="monster"/> on that floor.
+	/// One limited by <see cref="MonsterDefinition.FloorsPerRun"/> is dealt that many of the floors its packs reach, from
+	/// the run seed, so every floor agrees on the deal without knowing what the others drew.
+	/// </summary>
+	internal bool MeetsThisRun(string monster, MonsterDefinition definition, FloorPlace place)
+	{
+		if (definition.FloorsPerRun <= 0) return true;
+		var packs = Packs.Where(pack => pack?.Members?.Contains(monster) == true).ToArray();
+		return Enumerable.Range(1, (int)place.Atlas.LastDepth).Select(depth => (uint)depth)
+			.Where(depth => packs.Any(pack => Reaches(pack, place.Atlas, depth)))
+			.OrderBy(depth => GenerationRandom.OrderKey(place.RunSeed, GenerationRandom.MonsterRuns, $"{definition.Id}:{depth}"))
+			.Take(definition.FloorsPerRun).Contains(place.Depth);
+	}
+
+	/// <summary>Whether <paramref name="pack"/> can appear at <paramref name="depth"/> in some run, at home or returning.</summary>
+	private bool Reaches(MonsterPack pack, WorldAtlas atlas, uint depth)
+	{
+		var realm = atlas.RealmAt(depth);
+		return pack.Placements.Any(placement =>
+		{
+			if (placement == null) return false;
+			bool own = placement.Requires.All(tag => tag?.Kind != WorldTagKind.Realm || tag.Equals(realm.Tag));
+			return (own && placement.Spans(atlas.FloorOf(depth), realm.FloorCount) && placement.InBand(atlas, depth))
+				|| (placement.ShareBelow(atlas, depth) > 0 && (own || MayReturn(pack, depth)));
+		});
+	}
+
+	/// <summary>The <paramref name="candidates"/> whose every member the run deals to this floor (<see cref="MeetsThisRun"/>).</summary>
+	private Candidate[] DealtTo(FloorPlace place, Candidate[] candidates, Loaded loaded)
+	{
+		var met = new Dictionary<string, bool>();
+		bool Meets(string path) => met.TryGetValue(path, out bool meets) ? meets : met[path] = MeetsThisRun(path, loaded.Definition(path), place);
+		return [.. candidates.Where(candidate => candidate.Pack.Members.All(Meets))];
+	}
 
 	private static bool AtHome(PlacementProfile placement, FloorPlace place, string key) =>
 		placement.Admits(place, key) || (placement.InOwnRealm(place) && placement.AfterwardsAt(place, key) > 0);
@@ -285,7 +333,7 @@ public partial class EncounterCatalog : MobFactory
 		errors.AddRange(ValidatePacks(candidates.Select(candidate => candidate.Pack), loaded));
 		if (errors.Count > 0) return [];
 		for (int i = 0; i < candidates.Length; i++)
-			candidates[i] = candidates[i] with { Cost = Cost(candidates[i].Pack, place.Depth, threat, loaded), Party = loaded.Party(candidates[i].Pack) };
+			candidates[i] = candidates[i] with { Cost = Cost(candidates[i].Pack, place.Depth, threat), Party = loaded.Party(candidates[i].Pack) };
 		float budget = FloorBudget(place, threat);
 		if (budget > 0 && !candidates.Any(candidate => candidate.Cost <= budget))
 			errors.Add($"Depth {place.Depth} has no affordable eligible pack.");
@@ -318,6 +366,8 @@ public partial class EncounterCatalog : MobFactory
 		if (pack.Members is not { Length: > 0 }) return errors;
 		if (!string.IsNullOrEmpty(pack.AmbushScene) && !ResourceLoader.Exists(pack.AmbushScene))
 			errors.Add($"Missing ambush scene: {pack.AmbushScene}");
+		if (!string.IsNullOrEmpty(pack.BuriedScene) && !ResourceLoader.Exists(pack.BuriedScene))
+			errors.Add($"Missing buried scene: {pack.BuriedScene}");
 		foreach (string path in pack.Members.Distinct()) ValidateScene(path, "monster", loaded, errors);
 		// Read definitions only once every member scene loads and validates; then their escorts' scenes.
 		if (errors.Count > 0) return errors;
@@ -335,6 +385,18 @@ public partial class EncounterCatalog : MobFactory
 					errors.Add($"Monster pack {pack.Id}: the ambush needs a disguised guard with the same definition and no escort.");
 			}
 			finally { variant.Free(); }
+		}
+		if (!string.IsNullOrEmpty(pack.BuriedScene))
+		{
+			var variant = loaded.Scene(pack.BuriedScene);
+			var buried = variant.Instantiate<Node>();
+			try
+			{
+				if (buried is not EnemyBase { AmbushComponent.Buried: true } || pack.Residence != PackResidence.Resides
+					|| !pack.Members.Any(path => EncounterPack.IsVariantOf(variant, path)))
+					errors.Add($"Monster pack {pack.Id}: only a resident pack buries its members, in a buried variant that inherits a member's scene.");
+			}
+			finally { buried.Free(); }
 		}
 		if (!WithinLimits(loaded.Party(pack).Select(loaded.Definition), new Dictionary<string, int>()))
 			errors.Add($"Monster pack {pack.Id}: holds more of a monster, escorts included, than its MaximumPerFloor, so the pack can never spawn.");
@@ -374,7 +436,7 @@ public partial class EncounterCatalog : MobFactory
 	/// <summary>
 	/// Every pack that may spawn at <paramref name="place"/>, in catalog order: those at home there (in their window, or
 	/// fading in their own realm) at their weight there, then those returning from shallower realms at their faded or
-	/// afterwards share, scaled down together to at most
+	/// afterwards share while they are still a threat (<see cref="MayReturn"/>), scaled down together to at most
 	/// <see cref="ReturningShare"/> of the floor's weight. A pack placed in several realms appears once per placement that
 	/// reaches the floor. Unpriced: <see cref="ValidPool"/> prices them once their packs validate.
 	/// </summary>
@@ -390,7 +452,11 @@ public partial class EncounterCatalog : MobFactory
 				if (placement == null || placement.Weight <= 0) continue;
 				string key = pack.PlacementKey(index);
 				if (placement.Admits(place, key)) home.Add((pack, placement.Weight));
-				else if (placement.AfterwardsAt(place, key) is > 0 and var weight) (placement.InOwnRealm(place) ? home : returning).Add((pack, weight));
+				else if (placement.AfterwardsAt(place, key) is > 0 and var weight)
+				{
+					if (placement.InOwnRealm(place)) home.Add((pack, weight));
+					else if (MayReturn(pack, place.Depth)) returning.Add((pack, weight));
+				}
 			}
 		}
 		float homeWeight = home.Sum(entry => entry.Weight), returningWeight = returning.Sum(entry => entry.Weight);

@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("script")
 RequiredStrength = 18
-ArmorPoints = 4
+ArmorPoints = 22
 Guard = ExtResource("guard_shield")
 SpeedModifier = 0.9
 ValidSlots = 512

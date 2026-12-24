@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("2_script")
 RequiredStrength = 18
-ArmorPoints = 4
+ArmorPoints = 22
 Guard = ExtResource("guard_shield")
 ValidSlots = 512
 RollTable = ExtResource("roll_table")

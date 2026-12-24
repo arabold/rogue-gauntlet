@@ -11,6 +11,7 @@ Requires = [ExtResource("tag_realm_prison")]
 FirstFloor = 3
 Weight = 3.0
 AfterwardsWeight = 0.33
+UntilTier = 5
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -18,9 +19,11 @@ Requires = [ExtResource("tag_realm_mines")]
 FirstFloor = 2
 Weight = 3.0
 AfterwardsWeight = 0.33
+UntilTier = 5
 
 [resource]
 script = ExtResource("pack")
 Id = "bat_flock"
 Members = PackedStringArray("res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn")
 Placements = [SubResource("placement_prison"), SubResource("placement_mines")]
+ThreatLevel = 16.93

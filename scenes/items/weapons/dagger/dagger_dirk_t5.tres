@@ -11,8 +11,8 @@
 
 [resource]
 script = ExtResource("2_script")
-DamageMin = 5
-DamageMax = 10
+DamageMin = 23
+DamageMax = 48
 AttackStyle = &"dagger.1h.thrust"
 Grip = ExtResource("weapon_grip")
 OffhandGrip = ExtResource("offhand_grip")
