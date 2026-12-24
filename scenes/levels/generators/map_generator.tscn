@@ -6,6 +6,7 @@
 [ext_resource type="MeshLibrary" uid="uid://cdkoxk8gs2jhr" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="5_dogu5"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 [ext_resource type="Script" uid="uid://daooqvjtktlkx" path="res://scenes/levels/lighting/DungeonSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Shader" path="res://scenes/levels/void_cap.gdshader" id="void_cap"]
 
 [node name="MapGenerator" type="Node3D" node_paths=PackedStringArray("FloorGridMap", "WallGridMap", "DecorationGridMap", "OcclusionGridMap", "FloorContent", "SurfaceFinish")]
 script = ExtResource("1_wxtnq")
@@ -15,11 +16,14 @@ DecorationGridMap = NodePath("DecorationGridMap")
 OcclusionGridMap = NodePath("OcclusionGridMap")
 FloorContent = NodePath("FloorContent")
 SurfaceFinish = NodePath("DungeonSurfaceFinish")
+VoidCapShader = ExtResource("void_cap")
 
 [node name="FloorContent" type="Node3D" parent="."]
 
 [node name="DungeonSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("GridMaps")]
 script = ExtResource("surface_finish")
+WallLibraries = [ExtResource("4_7abrk")]
+PropLibraries = [ExtResource("5_dogu5")]
 GridMaps = [NodePath("../FloorGridMap"), NodePath("../WallGridMap"), NodePath("../DecorationGridMap")]
 Kinds = ExtResource("material_kinds")
 

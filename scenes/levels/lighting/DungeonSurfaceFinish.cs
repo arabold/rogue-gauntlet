@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 /// <summary>
 /// Finishes a world's environment by the material kinds baked into its meshes (<see cref="MaterialKindProfile"/>): the
@@ -22,6 +23,10 @@ public partial class DungeonSurfaceFinish : Node
 	[Export] public GridMap[] GridMaps { get; set; } = [];
 	/// <summary>Mesh libraries to finish that none of <see cref="GridMaps"/> draws, such as one a room is built from later.</summary>
 	[Export] public MeshLibrary[] Libraries { get; set; } = [];
+	/// <summary>The libraries of wall tiles, which the wall cutaway cuts.</summary>
+	[Export] public MeshLibrary[] WallLibraries { get; set; } = [];
+	/// <summary>The libraries of props, which leave with the wall they hang on.</summary>
+	[Export] public MeshLibrary[] PropLibraries { get; set; } = [];
 	/// <summary>The look of every material kind and the surfaces that draw them.</summary>
 	[Export] public MaterialKindProfile Kinds { get; set; }
 
@@ -115,28 +120,37 @@ public partial class DungeonSurfaceFinish : Node
 				GD.PushError($"{Name}: assign each GridMap and its mesh library.");
 				continue;
 			}
-			_finish.Wear(grid.MeshLibrary);
+			Wear(grid.MeshLibrary);
 		}
 		foreach (var library in Libraries)
 		{
-			if (library != null) _finish.Wear(library);
+			if (library != null) Wear(library);
 		}
 	}
+
+	private void Wear(MeshLibrary library) => _finish.Wear(library,
+		WallLibraries.Contains(library) ? SurfaceCut.Wall : PropLibraries.Contains(library) ? SurfaceCut.Prop : SurfaceCut.None);
+
+	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use.
+	/// A world with no walls to cut keeps its props on the tiles' own finishes.</summary>
+	private SurfaceCut CutOf(MeshInstance3D instance) => WallLibraries.Length == 0 ? SurfaceCut.None
+		: instance.GetAncestorOrNull<Door>() is not { } door ? SurfaceCut.Prop
+		: door.Leaf == instance ? SurfaceCut.None : SurfaceCut.Wall;
 
 	private void ApplyRecursive(Node node, bool environment)
 	{
 		environment = Decides(node) ?? environment;
 		if (node is GridMap { MeshLibrary: { } library })
 		{
-			_finish.Wear(library);
+			Wear(library);
 		}
 		else if (environment && node is MeshInstance3D { Mesh: { } mesh } instance)
 		{
-			_finish.Dress(instance, mesh);
+			_finish.Dress(instance, mesh, CutOf(instance));
 		}
 		else if (environment && node is MultiMeshInstance3D { Multimesh.Mesh: { } shared })
 		{
-			_finish.Wear(shared);
+			_finish.Wear(shared, SurfaceCut.None);
 		}
 		foreach (Node child in node.GetChildren()) ApplyRecursive(child, environment);
 	}
@@ -149,7 +163,7 @@ public partial class DungeonSurfaceFinish : Node
 		if (node is not MeshInstance3D { Mesh: { } mesh } instance) return;
 		// A mesh with nothing to finish, or finished where it is, leaves its nodes as they are wherever they hang.
 		if (_finish == null || _finish.IsSettled(mesh)) return;
-		if (IsEnvironment(instance) && _world.IsAncestorOf(instance)) _finish.Dress(instance, mesh);
+		if (IsEnvironment(instance) && _world.IsAncestorOf(instance)) _finish.Dress(instance, mesh, CutOf(instance));
 	}
 
 	/// <summary>

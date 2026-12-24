@@ -13,6 +13,15 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_s
 #else
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 #endif
+// Walls also build with SURFACE_CUTAWAY, which cuts down what hides the hero (`wall_cutaway.gdshaderinc`) and paints the
+// broken top. Shadows keep the whole wall, so the light does not change.
+#ifdef SURFACE_CUTAWAY
+#include "res://scenes/levels/wall_cutaway.gdshaderinc"
+#endif
+// A prop on such a wall shrinks into its mount instead, in the vertex stage, so props need no discard.
+#ifdef SURFACE_MOUNTED
+#include "res://scenes/levels/wall_cutaway.gdshaderinc"
+#endif
 // Colors, masks and tilts fit 16 bits; positions and texture coordinates keep full precision.
 #ifdef SURFACE_RELAXED_PRECISION
 #define COARSE mediump
@@ -65,6 +74,14 @@ varying flat int kind;
 varying flat float standing;
 
 void vertex() {
+#ifdef SURFACE_MOUNTED
+#ifdef SURFACE_HUNG
+	bool mounted = true;
+#else
+	bool mounted = MODEL_MATRIX[3].y > 1.0;
+#endif
+	if (mounted && !IN_SHADOW_PASS) VERTEX *= wall_cutaway_mount(MODEL_MATRIX[3].xz);
+#endif
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = MODEL_NORMAL_MATRIX * NORMAL;
 	int baked = int(round(UV2.x * 255.0));
@@ -73,6 +90,16 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef SURFACE_CUTAWAY
+	float above_cut = IN_SHADOW_PASS ? -1.0 : wall_cutaway_above(world_position);
+	if (above_cut > 0.0 && !wall_cutaway_core(world_position, above_cut, -INV_VIEW_MATRIX[2].xyz)) discard;
+	if (above_cut > 0.0) {
+		ALBEDO = WALL_CUTAWAY_CORE;
+		ROUGHNESS = 0.95;
+		SPECULAR = 0.2;
+		NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	} else {
+#endif
 	COARSE vec4 response = kinds[kind];
 	COARSE vec4 detail = kind_detail[kind];
 	COARSE float relief_amount = response.x, roughness = response.y, metallic = response.z, absorbs = response.w;
@@ -116,4 +143,9 @@ void fragment() {
 	vec3 along = level ? vec3(1.0, 0.0, 0.0) : normalize(vec3(n.z, 0.0, -n.x));
 	vec3 across = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n + along * tilt.x + across * tilt.y, 0.0)).xyz);
+#ifdef SURFACE_CUTAWAY
+	}
+	// The broken edge catches the light, so the stub's outline reads against the floor behind it.
+	ALBEDO = mix(ALBEDO, WALL_CUTAWAY_CORE * 1.6, smoothstep(-0.09, -0.03, above_cut) * (1.0 - step(0.0, above_cut)));
+#endif
 }

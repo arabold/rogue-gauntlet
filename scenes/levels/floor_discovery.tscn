@@ -3,10 +3,16 @@
 [ext_resource type="Script" uid="uid://clxhj4ybmyjih" path="res://scenes/levels/FloorDiscovery.cs" id="1_discovery"]
 [ext_resource type="Shader" uid="uid://bhsk71vpkunaa" path="res://scenes/levels/discovery.gdshader" id="2_shader"]
 
+[ext_resource type="Script" path="res://scenes/levels/WallCutaway.cs" id="3_cutaway"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_discovery"]
 render_priority = 0
 shader = ExtResource("2_shader")
 
-[node name="FloorDiscovery" type="Node3D"]
+[node name="FloorDiscovery" type="Node3D" node_paths=PackedStringArray("Cutaway")]
 script = ExtResource("1_discovery")
 DiscoveryMaterial = SubResource("ShaderMaterial_discovery")
+Cutaway = NodePath("WallCutaway")
+
+[node name="WallCutaway" type="Node" parent="."]
+script = ExtResource("3_cutaway")

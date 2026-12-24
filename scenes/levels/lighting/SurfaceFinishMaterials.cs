@@ -17,7 +17,7 @@ public sealed class SurfaceFinishMaterials
 	private int _claims;
 	// Tiles ship one material copy each; those that look alike (texture, color, and the authored gloss and metal that
 	// faces of no kind keep) share one finish.
-	private readonly Dictionary<(Texture2D, Color, float, float, int), SurfaceFinishMaterial> _looks = [];
+	private readonly Dictionary<(Texture2D, Color, float, float, int, SurfaceCut Cut), SurfaceFinishMaterial> _looks = [];
 	// Every mesh met: the finish of each surface as authored, or null where it has nothing to finish.
 	private readonly Dictionary<Mesh, SurfaceFinishMaterial[]> _meshes = [];
 	private readonly HashSet<MeshLibrary> _libraries = [];
@@ -54,7 +54,8 @@ public sealed class SurfaceFinishMaterials
 		}
 	} = true;
 
-	private Shader Surface => SurfaceShaderComparison.Build(Detailed ? _kinds.Surface.Shader : _kinds.PlainSurface);
+	private Shader Surface(SurfaceCut cut) =>
+		SurfaceShaderComparison.Build(Detailed ? _kinds.Surface.Shader : _kinds.PlainSurface, GameDebug.WallCutawayEnabled ? cut : SurfaceCut.None);
 
 	/// <summary>The set for <paramref name="kinds"/>, held until <see cref="Release"/>.</summary>
 	public static SurfaceFinishMaterials Claim(MaterialKindProfile kinds)
@@ -73,20 +74,20 @@ public sealed class SurfaceFinishMaterials
 	}
 
 	/// <summary>Finishes every tile of <paramref name="library"/> where it is, for every GridMap that draws it.</summary>
-	public void Wear(MeshLibrary library)
+	public void Wear(MeshLibrary library, SurfaceCut cut)
 	{
 		if (!_libraries.Add(library)) return;
 		foreach (int id in library.GetItemList())
 		{
-			if (library.GetItemMesh(id) is { } mesh) Wear(mesh);
+			if (library.GetItemMesh(id) is { } mesh) Wear(mesh, cut);
 		}
 	}
 
 	/// <summary>Finishes <paramref name="mesh"/> where it is, for everything that draws it: a tile, or the mesh of a
 	/// <see cref="MultiMesh"/>, whose instances take no material of their own.</summary>
-	public void Wear(Mesh mesh)
+	public void Wear(Mesh mesh, SurfaceCut cut)
 	{
-		if (!_worn.Add(mesh) || FinishesOf(mesh) is not { } finishes) return;
+		if (!_worn.Add(mesh) || FinishesOf(mesh, cut) is not { } finishes) return;
 		for (int surface = 0; surface < finishes.Length; surface++)
 		{
 			if (finishes[surface] == null) continue;
@@ -103,9 +104,9 @@ public sealed class SurfaceFinishMaterials
 	/// Finishes <paramref name="instance"/> alone, by surface overrides, so its mesh stays as authored for whatever
 	/// else draws it (an item, a monster's gear). A surface that already has an override keeps it.
 	/// </summary>
-	public void Dress(MeshInstance3D instance, Mesh mesh)
+	public void Dress(MeshInstance3D instance, Mesh mesh, SurfaceCut cut)
 	{
-		if (_worn.Contains(mesh) || FinishesOf(mesh) is not { } finishes) return;
+		if (_worn.Contains(mesh) || FinishesOf(mesh, cut) is not { } finishes) return;
 		for (int surface = 0; surface < finishes.Length; surface++)
 		{
 			if (finishes[surface] != null && instance.GetSurfaceOverrideMaterial(surface) == null)
@@ -123,32 +124,33 @@ public sealed class SurfaceFinishMaterials
 
 	private void Reshade()
 	{
-		Shader surface = Surface;
-		foreach (var finish in _looks.Values) finish.Shader = surface;
+		foreach (var (look, finish) in _looks) finish.Shader = Surface(look.Cut);
 	}
 
-	private SurfaceFinishMaterial[] FinishesOf(Mesh mesh)
+	private SurfaceFinishMaterial[] FinishesOf(Mesh mesh, SurfaceCut cut)
 	{
 		if (_meshes.TryGetValue(mesh, out var finishes)) return finishes;
 		int count = mesh.GetSurfaceCount();
+		// Authored from the floor up but starting well above it: a banner or shelf on the wall.
+		if (cut == SurfaceCut.Prop && mesh.GetAabb().Position.Y > 0.5f) cut = SurfaceCut.Hung;
 		for (int surface = 0; surface < count; surface++)
 		{
 			if (MaterialKindProfile.CarriesKinds(mesh, surface) && mesh.SurfaceGetMaterial(surface) is BaseMaterial3D material
 				&& SurfaceFinishMaterial.Supports(material))
 			{
-				(finishes ??= new SurfaceFinishMaterial[count])[surface] = FinishOf(material);
+				(finishes ??= new SurfaceFinishMaterial[count])[surface] = FinishOf(material, cut);
 			}
 		}
 		_meshes.Add(mesh, finishes);
 		return finishes;
 	}
 
-	private SurfaceFinishMaterial FinishOf(BaseMaterial3D material)
+	private SurfaceFinishMaterial FinishOf(BaseMaterial3D material, SurfaceCut cut)
 	{
-		var look = (material.AlbedoTexture, material.AlbedoColor, material.Roughness, material.Metallic, material.RenderPriority);
+		var look = (material.AlbedoTexture, material.AlbedoColor, material.Roughness, material.Metallic, material.RenderPriority, cut);
 		if (_looks.TryGetValue(look, out var finish)) return finish;
 		finish = SurfaceFinishMaterial.Create(material, _kinds);
-		finish.Shader = Surface;
+		finish.Shader = Surface(cut);
 		finish.SetWetness(Wetness);
 		_looks.Add(look, finish);
 		return finish;

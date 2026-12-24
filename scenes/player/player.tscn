@@ -653,6 +653,7 @@ Kinds = ExtResource("material_kinds")
 
 [node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
 Target = NodePath("../Pivot")
+YieldsToCutaway = true
 
 [node name="XrayOccluderComponent" type="Node" parent="." node_paths=PackedStringArray("Target")]
 script = ExtResource("xray_occluder_script")

@@ -40,10 +40,10 @@ shapes/stdout/print_fps=false
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/mode=2
+window/frame_pacing/android/swappy_mode=0
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
-window/frame_pacing/android/swappy_mode=0
 
 [dotnet]
 
@@ -1228,7 +1228,6 @@ textures/vram_compression/import_etc2_astc=true
 environment/ssao/half_size=false
 environment/ssao/blur_passes=1
 anti_aliasing/quality/msaa_3d=2
-anti_aliasing/quality/msaa_3d.mobile=0
 anti_aliasing/quality/use_debanding=true
 environment/volumetric_fog/volume_size=80
 environment/volumetric_fog/volume_depth=96
@@ -1236,6 +1235,7 @@ lights_and_shadows/positional_shadow/atlas_size=8192
 lights_and_shadows/positional_shadow/atlas_quadrant_0_subdiv=3
 lights_and_shadows/positional_shadow/atlas_quadrant_1_subdiv=3
 lights_and_shadows/positional_shadow/atlas_quadrant_3_subdiv=3
+anti_aliasing/quality/msaa_3d.mobile=0
 scaling_3d/scale.mobile=0.67
 
 [shader_globals]
@@ -1267,4 +1267,12 @@ fog_feather_width={
 floor_wall_mask={
 "type": "sampler2D",
 "value": ""
+}
+wall_cutaway={
+"type": "sampler2D",
+"value": ""
+}
+wall_cutaway_window={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }

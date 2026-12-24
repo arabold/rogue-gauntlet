@@ -1,0 +1,61 @@
+// Walls between the camera and the hero sink to a jagged stub, so the hero and the ground behind the wall show.
+// WallCutaway publishes how far each half-metre sample of the floor around the hero is cut as a small window texture.
+#ifndef WALL_CUTAWAY_GDSHADERINC
+#define WALL_CUTAWAY_GDSHADERINC
+// Red: 0 standing, 1 cut to the stub; filtered, so a wall slopes between its cut and its standing part. Green: 1 inside a
+// wall, doors left out.
+global uniform sampler2D wall_cutaway : filter_linear, repeat_disable;
+// World XZ origin of the window and one over its size in metres; a zero size while nothing is cut.
+global uniform vec4 wall_cutaway_window;
+
+const float WALL_CUTAWAY_STUB = 0.75;
+// Just above the tallest wall, so an uncut sample keeps everything.
+const float WALL_CUTAWAY_TOP = 4.6;
+// The stone inside a wall, shown where it is broken off.
+const vec3 WALL_CUTAWAY_CORE = vec3(0.2, 0.19, 0.18);
+
+float wall_cutaway_hash(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float wall_cutaway_noise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(wall_cutaway_hash(i), wall_cutaway_hash(i + vec2(1.0, 0.0)), f.x),
+		mix(wall_cutaway_hash(i + vec2(0.0, 1.0)), wall_cutaway_hash(i + vec2(1.0)), f.x), f.y);
+}
+
+// How far the walls are cut around a point of the floor plan.
+float wall_cutaway_amount(vec2 world_xz) {
+	if (wall_cutaway_window.z <= 0.0) return 0.0;
+	vec2 uv = (world_xz - wall_cutaway_window.xy) * wall_cutaway_window.zw;
+	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return 0.0;
+	return textureLod(wall_cutaway, uv, 0.0).r;
+}
+
+// How much of a prop mounted on the wall there is left: gone by the time the cut reaches it.
+float wall_cutaway_mount(vec2 world_xz) {
+	return 1.0 - smoothstep(0.15, 0.5, wall_cutaway_amount(world_xz));
+}
+
+// Metres a world position lies above the cut, negative below it and where nothing is cut.
+float wall_cutaway_above(vec3 world) {
+	float amount = wall_cutaway_amount(world.xz);
+	if (amount <= 0.004) return -1.0;
+	float jag = (wall_cutaway_noise(world.xz * 1.7) - 0.5) * 0.9 + (wall_cutaway_noise(world.xz * 6.0) - 0.5) * 0.3;
+	return world.y - mix(WALL_CUTAWAY_TOP, WALL_CUTAWAY_STUB, amount) - jag * smoothstep(0.0, 0.3, amount);
+}
+
+// Whether a view ray that meets the wall at `world`, `above` metres over the cut, comes down on the broken top: then the
+// stone inside shows there. Otherwise it passes over the stub. The meshes are hollow, so this stands in for their core.
+// It keeps the depth of the wall it replaces: writing the right one costs twice as much as the rest of the cutaway, and
+// only unexplored fog shows the difference.
+bool wall_cutaway_core(vec3 world, float above, vec3 view) {
+	vec2 travel = view.xz / max(-view.y, 0.2);
+	vec2 landing = world.xz + travel * above;
+	vec2 uv = (landing - wall_cutaway_window.xy) * wall_cutaway_window.zw;
+	return texelFetch(wall_cutaway, ivec2(uv * vec2(textureSize(wall_cutaway, 0))), 0).g > 0.5;
+}
+#endif

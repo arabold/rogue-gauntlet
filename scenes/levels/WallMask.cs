@@ -43,6 +43,9 @@ public sealed class WallMask
 		foreach (var leaf in leaves) Stamp(Data, leaf, -LeafOverlap);
 	}
 
+	/// <summary>Whether a sample lies inside a wall, whatever stands in its doorways.</summary>
+	public bool IsWallSample(int x, int y) => _walls[y * Width + x] != 0;
+
 	public bool IsWall(Vector2 worldXZ)
 	{
 		var sample = ((worldXZ - _origin) / SampleSize).Floor();

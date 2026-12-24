@@ -68,6 +68,8 @@ public partial class MapGenerator : Node3D
 	[Export] public GridMap WallGridMap { get; set; }
 	[Export] public GridMap DecorationGridMap { get; set; }
 	[Export] public GridMap OcclusionGridMap { get; set; }
+	/// <summary>Draws the black roof over the void, opened where a wall is cut away.</summary>
+	[Export] public Shader VoidCapShader { get; set; }
 	/// <summary>Parent of everything generation places on the floor: rooms, doors, props, traps and loose loot.</summary>
 	[Export] public Node3D FloorContent { get; set; }
 	/// <summary>Applies the floor's authored surface finishes to runtime mesh-library props under <see cref="FloorContent"/>.</summary>
@@ -531,12 +533,7 @@ public partial class MapGenerator : Node3D
 	private PlaneMesh OcclusionCapMesh => _occlusionCapMesh ??= new PlaneMesh
 	{
 		Size = new Vector2(Room.TileSize, Room.TileSize),
-		Material = new StandardMaterial3D
-		{
-			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-			AlbedoColor = Colors.Black,
-			CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-		},
+		Material = new ShaderMaterial { Shader = VoidCapShader },
 	};
 
 	/// <summary>Decorates corridor walls, corners, thresholds, and straight spans using the realm's corridor steps that suit the floor's motifs.</summary>
