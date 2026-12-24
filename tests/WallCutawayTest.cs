@@ -92,6 +92,20 @@ public class WallCutawayTest
 		AssertBool(sconce.FlameHidden).IsFalse();
 	}
 
+	/// <summary>A prop hangs on a wall or stands on the floor as a whole, however high some of its parts are.</summary>
+	[TestCase("furnishings/bunk_bed", false)]
+	[TestCase("furnishings/chopping_block", false)]
+	[TestCase("furnishings/mine_lantern_post_lit", false)]
+	[TestCase("furnishings/mine_lantern_wall_lit", true)]
+	[TestCase("furnishings/sconce_lit", true)]
+	public void APropGoesWithItsWallAsAWhole(string scene, bool mounted)
+	{
+		var prop = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>($"res://scenes/props/{scene}.tscn").Instantiate<Node3D>());
+		foreach (var part in prop.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+			AssertBool(DungeonSurfaceFinish.IsMounted(part)).OverrideFailureMessage($"{part.Name} parts from its prop").IsEqual(mounted);
+		prop.Free();
+	}
+
 	/// <summary>A camera near the horizon sees far less over a wall, so walls farther from the hero come down as well.</summary>
 	[TestCase]
 	public async Task ALowCameraCutsWallsFartherAway()

@@ -75,7 +75,7 @@ public partial class WallCutaway : Node
 		_secrets = [.. floor.DoorBaselines.Values.Select(pair => pair.Door.Secret).Where(secret => secret is { IsSecret: true })];
 		foreach (var secret in _secrets) secret.Connect(SecretDoorComponent.SignalName.Changed, new Callable(this, MethodName.Refresh));
 		_window = _view = default;
-		_fixtures = [.. floor.LightFixtures.Where(IsMounted)
+		_fixtures = [.. floor.LightFixtures.Where(DungeonSurfaceFinish.IsMounted)
 			.Select(fixture => (fixture, walls.TryIndex(walls.SampleAt(fixture.GlobalPosition.Xz()), out int index) ? index : -1))
 			.Where(mounted => mounted.Item2 >= 0)];
 		_canCross = (_, to) => !walls.IsWall(to);
@@ -112,14 +112,6 @@ public partial class WallCutaway : Node
 		if (_published is not { } window) return Colors.Black;
 		Vector2I sample = _walls.SampleAt(worldPosition.Xz());
 		return window.HasPoint(sample) ? _image.GetPixelv(sample - window.Position) : Colors.Black;
-	}
-
-	/// <summary>Whether the fixture hangs on a wall, by the same rule its model shrinks away with the wall.</summary>
-	private static bool IsMounted(LightFixture fixture)
-	{
-		var models = fixture.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()
-			.Where(model => model.Mesh != null && fixture.Flame?.IsAncestorOf(model) != true).ToArray();
-		return models.Length > 0 && models.All(DungeonSurfaceFinish.IsMounted);
 	}
 
 	public override void _ExitTree() => Withdraw();

@@ -129,10 +129,17 @@ public partial class DungeonSurfaceFinish : Node
 	private void Wear(MeshLibrary library) => _finish.Wear(library, WallLibraries.Contains(library) ? SurfaceCut.Wall : SurfaceCut.None);
 
 	/// <summary>
-	/// Whether a prop's model hangs on a wall: it is placed off the floor, such as a torch, or starts well above it, such
-	/// as a banner or a sconce.
+	/// Whether the prop that <paramref name="part"/> belongs to hangs on a wall: all of it is placed off the floor, such
+	/// as a torch, or starts well above it, such as a banner or a sconce. A raised part of a prop that stands on the
+	/// floor, such as a bunk's upper bed, stays with the rest.
 	/// </summary>
-	public static bool IsMounted(MeshInstance3D instance) => instance.GlobalPosition.Y > 1f || instance.Mesh.GetAabb().Position.Y > 0.5f;
+	public static bool IsMounted(Node3D part)
+	{
+		Node prop = part;
+		while (prop.Owner is { } scene) prop = scene;
+		return prop.FindChildren("*", nameof(MeshInstance3D), true, false).Append(prop).OfType<MeshInstance3D>()
+			.All(mesh => mesh.Mesh == null || mesh.GlobalPosition.Y > 1f || mesh.Mesh.GetAabb().Position.Y > 0.5f);
+	}
 
 	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use.</summary>
 	private static SurfaceCut CutOf(MeshInstance3D instance)
