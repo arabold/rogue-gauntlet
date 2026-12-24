@@ -37,9 +37,11 @@ public class WallCutawayTest
 
 			door.Secret.Restore(true);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertFloat(stage.Cutaway.AmountAt(center)).IsGreater(.9f);
 			AssertBool(stage.Cutaway.IsStoneAt(center)).OverrideFailureMessage("A found door breaks like a wall").IsFalse();
 
 			door.IsOpen = true;
+			SignalBus.EmitDoorOpened(door); // Takes the leaf out of the wall mask, so only the frame is left to cut.
 			await TestFactories.AwaitPhysicsSeconds(runner, Settled);
 			AssertBool(across.All(point => stage.Cutaway.AmountAt(point) > .9f)).OverrideFailureMessage("The open door's lintel stands").IsTrue();
 

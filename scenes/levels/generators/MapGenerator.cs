@@ -557,6 +557,7 @@ public partial class MapGenerator : Node3D
 		}
 
 		blueprint.EmitProps(this, dungeonTiles.FixtureLitChance);
+		Floor.DoorFrames = Outlines(blueprint.PassagewayFrames);
 	}
 
 	/// <summary>Caps permanent void and the outer margin. Gameplay exploration is rendered separately.</summary>
@@ -1067,8 +1068,12 @@ public partial class MapGenerator : Node3D
 		// Step 2c: Cap permanent void. Exploration is the level's FloorDiscovery, started once the floor is handed off.
 		PlaceOcclusion();
 		Floor.SolidWalls = Outlines(WallFootprints.Collect(WallGridMap, solidOnly: true));
-		Floor.DoorFrames = Outlines(WallFootprints.Collect(WallGridMap, cells: WallGridMap.GetUsedCells()
-			.Where(cell => WallGridMap.MeshLibrary.GetItemShapes(WallGridMap.GetCellItem(cell)).Count == 0)));
+		// A doorway's frame belongs to its door or stands on its own, so its place is read from the edge it reserves.
+		Floor.DoorFrames = [.. Floor.DoorFrames, .. Outlines(_framedEdges.Select(edge =>
+		{
+			Vector3 size = edge.Horizontal ? new(Room.TileSize, 1, 1) : new(1, 1, Room.TileSize);
+			return new Aabb(edge.Center - size / 2, size);
+		}))];
 		Floor.Partitions = StructuralProps.Where(piece => piece.MeshItem == PartitionItem)
 			.SelectMany(piece => CollisionOutlines.FromStaticBodies(piece.Node, piece.Node.GlobalTransform)).Select(solid => solid.Polygon).ToList();
 		Floor.InteriorWallSegments = CollectInteriorWallSegments();
