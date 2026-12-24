@@ -43,7 +43,7 @@ public partial class HandActionPanel : RoundSlot
 	/// <summary>Only ammunition has a numeric count. Spells keep their element and shape badge.</summary>
 	[Export] public ItemSlotOverlay Overlay { get; set; }
 
-	private Control _touchSecondary;
+	private RoundSlot _touchSecondary;
 	private TextureRect _touchSecondaryGlyph;
 	/// <summary>Whether the slot shows something this hand does not hold itself; set by <see cref="Refresh"/>.</summary>
 	private bool _showsFaded;
@@ -54,7 +54,7 @@ public partial class HandActionPanel : RoundSlot
 	/// Uses the same equipped item and cooldowns with separately positioned touch targets. The main hand's technique gets
 	/// its own button, <paramref name="secondary"/>, showing the technique's glyph in <paramref name="secondaryGlyph"/>.
 	/// </summary>
-	public void UseTouchPresentation(Control secondary = null, TextureRect secondaryGlyph = null)
+	public void UseTouchPresentation(RoundSlot secondary = null, TextureRect secondaryGlyph = null)
 	{
 		_touchSecondary = secondary;
 		_touchSecondaryGlyph = secondaryGlyph;
@@ -220,7 +220,7 @@ public partial class HandActionPanel : RoundSlot
 			if (FirstActionKey != null) FirstActionKey.IsDisabled = _player == null || dead;
 			bool disabled = dead || action == null || !affordable || (action is BoltShotAction && bolts == null);
 			if (SecondActionKey != null) SecondActionKey.IsDisabled = disabled;
-			if (_touchSecondary != null) _touchSecondary.Modulate = disabled ? DimmedColor : Colors.White;
+			if (_touchSecondary != null) _touchSecondary.Dimmed = disabled;
 			return;
 		}
 
