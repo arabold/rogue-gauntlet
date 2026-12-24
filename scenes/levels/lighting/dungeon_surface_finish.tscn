@@ -10,5 +10,4 @@
 script = ExtResource("surface_finish")
 Libraries = [ExtResource("floors"), ExtResource("walls"), ExtResource("decorations")]
 WallLibraries = [ExtResource("walls")]
-PropLibraries = [ExtResource("decorations")]
 Kinds = ExtResource("material_kinds")

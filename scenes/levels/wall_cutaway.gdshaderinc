@@ -58,4 +58,19 @@ bool wall_cutaway_core(vec3 world, float above, vec3 view) {
 	vec2 uv = (landing - wall_cutaway_window.xy) * wall_cutaway_window.zw;
 	return texelFetch(wall_cutaway, ivec2(uv * vec2(textureSize(wall_cutaway, 0))), 0).g > 0.5;
 }
+
+// Finishes a wall fragment that was not discarded: the stone core on the broken top, and below it an edge that catches
+// the light, so the stub's outline reads against the floor behind it. `up` is the view-space up direction.
+void wall_cutaway_paint(float above, vec3 up, inout vec3 albedo, inout float roughness, inout float metallic,
+		inout float specular, inout vec3 normal) {
+	if (above > 0.0) {
+		albedo = WALL_CUTAWAY_CORE;
+		roughness = 0.95;
+		metallic = 0.0;
+		specular = 0.2;
+		normal = up;
+	} else {
+		albedo = mix(albedo, WALL_CUTAWAY_CORE * 1.6, smoothstep(-0.09, -0.03, above));
+	}
+}
 #endif

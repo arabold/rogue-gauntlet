@@ -25,8 +25,6 @@ public partial class DungeonSurfaceFinish : Node
 	[Export] public MeshLibrary[] Libraries { get; set; } = [];
 	/// <summary>The libraries of wall tiles, which the wall cutaway cuts.</summary>
 	[Export] public MeshLibrary[] WallLibraries { get; set; } = [];
-	/// <summary>The libraries of props, which leave with the wall they hang on.</summary>
-	[Export] public MeshLibrary[] PropLibraries { get; set; } = [];
 	/// <summary>The look of every material kind and the surfaces that draw them.</summary>
 	[Export] public MaterialKindProfile Kinds { get; set; }
 
@@ -128,14 +126,17 @@ public partial class DungeonSurfaceFinish : Node
 		}
 	}
 
-	private void Wear(MeshLibrary library) => _finish.Wear(library,
-		WallLibraries.Contains(library) ? SurfaceCut.Wall : PropLibraries.Contains(library) ? SurfaceCut.Prop : SurfaceCut.None);
+	private void Wear(MeshLibrary library) => _finish.Wear(library, WallLibraries.Contains(library) ? SurfaceCut.Wall : SurfaceCut.None);
 
-	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use.
-	/// A world with no walls to cut keeps its props on the tiles' own finishes.</summary>
-	private SurfaceCut CutOf(MeshInstance3D instance) => WallLibraries.Length == 0 ? SurfaceCut.None
-		: instance.GetAncestorOrNull<Door>() is not { } door ? SurfaceCut.Prop
-		: door.Leaf == instance ? SurfaceCut.None : SurfaceCut.Wall;
+	/// <summary>
+	/// A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use. A prop counts
+	/// as mounted where it is placed off the floor, such as a torch, or its model starts well above it, such as a banner.
+	/// </summary>
+	private static SurfaceCut CutOf(MeshInstance3D instance)
+	{
+		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaf == instance ? SurfaceCut.None : SurfaceCut.Wall;
+		return instance.GlobalPosition.Y > 1f || instance.Mesh.GetAabb().Position.Y > 0.5f ? SurfaceCut.Mounted : SurfaceCut.None;
+	}
 
 	private void ApplyRecursive(Node node, bool environment)
 	{
@@ -161,8 +162,7 @@ public partial class DungeonSurfaceFinish : Node
 	private void OnNodeAdded(Node node)
 	{
 		if (node is not MeshInstance3D { Mesh: { } mesh } instance) return;
-		// A mesh with nothing to finish, or finished where it is, leaves its nodes as they are wherever they hang.
-		if (_finish == null || _finish.IsSettled(mesh)) return;
+		if (_finish == null || _finish.IsBare(mesh)) return;
 		if (IsEnvironment(instance) && _world.IsAncestorOf(instance)) _finish.Dress(instance, mesh, CutOf(instance));
 	}
 

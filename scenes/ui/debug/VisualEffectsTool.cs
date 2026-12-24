@@ -90,7 +90,7 @@ public partial class VisualEffectsTool : DebugTool
 		AddToggle(menu, "Door x-ray", () => GameDebug.DoorXrayEnabled, value => SetXray(() => GameDebug.DoorXrayEnabled = value));
 		AddToggle(menu, "Monster x-ray", () => GameDebug.MonsterXrayEnabled, value => SetXray(() => GameDebug.MonsterXrayEnabled = value));
 		AddToggle(menu, "Loot x-ray", () => GameDebug.LootXrayEnabled, value => SetXray(() => GameDebug.LootXrayEnabled = value));
-		AddToggle(menu, "Wall cutaway", () => GameDebug.WallCutawayEnabled, SetWallCutaway);
+		AddToggle(menu, "Wall cutaway", () => GameDebug.WallCutawayEnabled, value => GameDebug.WallCutawayEnabled = value);
 		menu.AddSeparator();
 		AddEffectToggle(menu, "Overhead light", EnvironmentalEffect.OverheadLight);
 		AddEffectToggle(menu, "Atmospheric fog", EnvironmentalEffect.Fog);
@@ -139,14 +139,6 @@ public partial class VisualEffectsTool : DebugTool
 		foreach (int id in _effectIds) SetDisabled(Popup, id, Menu?.DebugWorld?.Lighting == null);
 		SetDisabled(Popup, _ssaoId, Menu?.DebugWorld?.Lighting?.Environment == null);
 		SetDisabled(Popup, _blurId, Menu?.FocusBlur == null);
-	}
-
-	/// <summary>Cuts down the walls that hide the hero, or draws every wall whole with the shaders of before and
-	/// clips the hero's visuals at them instead (<see cref="WallClipComponent.YieldsToCutaway"/>).</summary>
-	public void SetWallCutaway(bool enabled)
-	{
-		GameDebug.WallCutawayEnabled = enabled;
-		SurfaceFinishMaterials.ReshadeAll();
 	}
 
 	private static void SetXray(Action change)

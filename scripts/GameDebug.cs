@@ -18,7 +18,16 @@ public static class GameDebug
 	public static bool LootXrayEnabled { get; set; } = true;
 
 	/// <summary>Whether walls that hide the hero are cut down to a stub (<see cref="WallCutaway"/>).</summary>
-	public static bool WallCutawayEnabled { get; set; } = true;
+	public static bool WallCutawayEnabled
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			SurfaceFinishMaterials.ReshadeAll();
+		}
+	} = true;
 
 	/// <summary>
 	/// Hides the on-screen interface for recording footage (<see cref="VisualEffectsTool.InterfaceHidden"/>). Kept here

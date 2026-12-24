@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 /// <summary>
 /// A lighting fixture prop (candles, torches, braziers, hearths) with authored flame effect
@@ -8,6 +9,7 @@ using Godot;
 public partial class LightFixture : Node3D
 {
 	private bool _isLit = true;
+	private (VisualInstance3D Visual, uint Layers)[] _flameVisuals;
 
 	/// <summary>Whether this fixture is currently lit.</summary>
 	[Export]
@@ -35,6 +37,24 @@ public partial class LightFixture : Node3D
 	/// <summary>Optional component managing dark level visibility.</summary>
 	[Export]
 	public EnvironmentalLightComponent EnvironmentalLight { get; set; }
+
+	/// <summary>
+	/// Whether the flame is out of view while its light stays, as on a wall that is cut away. It works on render layers,
+	/// since visibility belongs to <see cref="IsLit"/> and the exploration gate and world-space particles ignore scale.
+	/// </summary>
+	public bool FlameHidden
+	{
+		get;
+		set
+		{
+			if (field == value || Flame == null) return;
+			field = value;
+			_flameVisuals ??= [.. Flame.FindChildren("*", "", true, false).Append(Flame).OfType<VisualInstance3D>()
+				.Select(visual => (visual, visual.Layers))];
+			foreach (var (visual, layers) in _flameVisuals)
+				if (IsInstanceValid(visual)) visual.Layers = value ? 0 : layers;
+		}
+	}
 
 	public override void _Ready()
 	{

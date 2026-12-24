@@ -18,8 +18,9 @@ public sealed class SurfaceFinishMaterials
 	// Tiles ship one material copy each; those that look alike (texture, color, and the authored gloss and metal that
 	// faces of no kind keep) share one finish.
 	private readonly Dictionary<(Texture2D, Color, float, float, int, SurfaceCut Cut), SurfaceFinishMaterial> _looks = [];
-	// Every mesh met: the finish of each surface as authored, or null where it has nothing to finish.
-	private readonly Dictionary<Mesh, SurfaceFinishMaterial[]> _meshes = [];
+	// Every mesh met, by how it is cut: the finish of each surface, or null where it has nothing to finish.
+	private readonly Dictionary<(Mesh, SurfaceCut), SurfaceFinishMaterial[]> _meshes = [];
+	private readonly HashSet<Mesh> _bare = [];
 	private readonly HashSet<MeshLibrary> _libraries = [];
 	// Meshes wearing their finish in place, and what each of their surfaces was authored with.
 	private readonly HashSet<Mesh> _worn = [];
@@ -55,7 +56,7 @@ public sealed class SurfaceFinishMaterials
 	} = true;
 
 	private Shader Surface(SurfaceCut cut) =>
-		SurfaceShaderComparison.Build(Detailed ? _kinds.Surface.Shader : _kinds.PlainSurface, GameDebug.WallCutawayEnabled ? cut : SurfaceCut.None);
+		SurfaceShaderBuilds.Get(Detailed ? _kinds.Surface.Shader : _kinds.PlainSurface, GameDebug.WallCutawayEnabled ? cut : SurfaceCut.None);
 
 	/// <summary>The set for <paramref name="kinds"/>, held until <see cref="Release"/>.</summary>
 	public static SurfaceFinishMaterials Claim(MaterialKindProfile kinds)
@@ -96,17 +97,17 @@ public sealed class SurfaceFinishMaterials
 		}
 	}
 
-	/// <summary>Whether <paramref name="mesh"/> is known to leave a node drawing it nothing to take: it has no
-	/// surface to finish, or wears its finish in place.</summary>
-	public bool IsSettled(Mesh mesh) => _worn.Contains(mesh) || (_meshes.TryGetValue(mesh, out var finishes) && finishes == null);
+	/// <summary>Whether <paramref name="mesh"/> is known to have no surface to finish.</summary>
+	public bool IsBare(Mesh mesh) => _bare.Contains(mesh);
 
 	/// <summary>
 	/// Finishes <paramref name="instance"/> alone, by surface overrides, so its mesh stays as authored for whatever
-	/// else draws it (an item, a monster's gear). A surface that already has an override keeps it.
+	/// else draws it (an item, a monster's gear). A mesh wearing its finish in place needs none, unless this instance
+	/// is mounted on a wall. A surface that already has an override keeps it.
 	/// </summary>
 	public void Dress(MeshInstance3D instance, Mesh mesh, SurfaceCut cut)
 	{
-		if (_worn.Contains(mesh) || FinishesOf(mesh, cut) is not { } finishes) return;
+		if ((cut != SurfaceCut.Mounted && _worn.Contains(mesh)) || FinishesOf(mesh, cut) is not { } finishes) return;
 		for (int surface = 0; surface < finishes.Length; surface++)
 		{
 			if (finishes[surface] != null && instance.GetSurfaceOverrideMaterial(surface) == null)
@@ -129,19 +130,18 @@ public sealed class SurfaceFinishMaterials
 
 	private SurfaceFinishMaterial[] FinishesOf(Mesh mesh, SurfaceCut cut)
 	{
-		if (_meshes.TryGetValue(mesh, out var finishes)) return finishes;
+		if (_meshes.TryGetValue((mesh, cut), out var finishes)) return finishes;
 		int count = mesh.GetSurfaceCount();
-		// Authored from the floor up but starting well above it: a banner or shelf on the wall.
-		if (cut == SurfaceCut.Prop && mesh.GetAabb().Position.Y > 0.5f) cut = SurfaceCut.Hung;
 		for (int surface = 0; surface < count; surface++)
 		{
-			if (MaterialKindProfile.CarriesKinds(mesh, surface) && mesh.SurfaceGetMaterial(surface) is BaseMaterial3D material
+			if (MaterialKindProfile.CarriesKinds(mesh, surface) && SurfaceFinishMaterial.SourceOf(mesh.SurfaceGetMaterial(surface)) is BaseMaterial3D material
 				&& SurfaceFinishMaterial.Supports(material))
 			{
 				(finishes ??= new SurfaceFinishMaterial[count])[surface] = FinishOf(material, cut);
 			}
 		}
-		_meshes.Add(mesh, finishes);
+		_meshes.Add((mesh, cut), finishes);
+		if (finishes == null) _bare.Add(mesh);
 		return finishes;
 	}
 

@@ -112,7 +112,7 @@ public partial class FloorDiscovery : Node3D
 		_indicatorsShown.Clear();
 		_textureDirty = false;
 		_walls = null;
-		if (!Engine.IsEditorHint()) Cutaway?.Clear();
+		Cutaway?.Clear();
 		_wallTexture = null;
 		_wallsDirty = false;
 		SetProcess(false);
@@ -199,7 +199,7 @@ public partial class FloorDiscovery : Node3D
 		_wallTexture = ImageTexture.CreateFromImage(WallImage());
 		RenderingServer.GlobalShaderParameterSet(WallMaskGlobal, _wallTexture);
 		_wallsDirty = true;
-		if (!Engine.IsEditorHint()) Cutaway?.Initialize(_floor.Map, _walls);
+		Cutaway?.Initialize(_floor, _walls);
 		SetProcess(true);
 	}
 
@@ -211,7 +211,7 @@ public partial class FloorDiscovery : Node3D
 			.Where(door => IsInstanceValid(door) && door.IsInsideTree() && !door.IsOpen && door.Collision?.Shape != null)
 			.Select(door => door.LeafOutline(open: false, door.GlobalTransform).Polygon));
 		_wallTexture.Update(WallImage());
-		if (!Engine.IsEditorHint()) Cutaway?.Refresh();
+		Cutaway?.Refresh();
 	}
 
 	private Image WallImage() => Image.CreateFromData(_walls.Width, _walls.Height, false, Image.Format.R8, _walls.Data);

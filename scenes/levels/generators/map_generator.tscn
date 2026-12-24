@@ -23,7 +23,6 @@ VoidCapShader = ExtResource("void_cap")
 [node name="DungeonSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("GridMaps")]
 script = ExtResource("surface_finish")
 WallLibraries = [ExtResource("4_7abrk")]
-PropLibraries = [ExtResource("5_dogu5")]
 GridMaps = [NodePath("../FloorGridMap"), NodePath("../WallGridMap"), NodePath("../DecorationGridMap")]
 Kinds = ExtResource("material_kinds")
 
