@@ -26,6 +26,7 @@ public partial class Hud
 
 	private Control _touchLayout;
 	private VirtualJoystick _joystick;
+	private RoundSlot _dodgeButton;
 	private Control _interactButton;
 	private TextureRect _interactGlyph;
 	private string _interactOperation;
@@ -85,9 +86,10 @@ public partial class Hud
 
 		// The technique button shows the main hand's technique glyph, which the hand's panel keeps current.
 		var (secondary, techniqueGlyph) = AddIconPanel(_touchLayout, "SecondaryAction", "technique", ActionSize, round: true);
-		MainHand.UseTouchPresentation(secondary, techniqueGlyph);
+		MainHand.UseTouchPresentation((RoundSlot)secondary, techniqueGlyph);
 		OffHand.UseTouchPresentation();
 		var (dodge, _) = AddIconPanel(_touchLayout, "Dodge", "dodge", ActionSize, round: true);
+		_dodgeButton = (RoundSlot)dodge;
 		(_interactButton, _interactGlyph) = AddIconPanel(_touchLayout, "Interact", "door", ActionSize, round: true);
 		AddTouchTarget(MainHand, MainHand.FirstActionKey.ActionBinding, reach: TouchReach);
 		AddTouchTarget(OffHand, OffHand.FirstActionKey.ActionBinding, reach: TouchReach);
@@ -186,6 +188,7 @@ public partial class Hud
 			_touchLayout.Show();
 			_badgeTouch?.Show();
 		}
+		_dodgeButton.Dimmed = _player.DodgeComponent?.IsPrevented == true;
 		var interactions = _player.InteractionController;
 		// A running interaction keeps the glyph it started with; the glyph changes only with the operation.
 		if (interactions?.HasActionableOffer == true && interactions.FocusedOffer.OperationId != _interactOperation)

@@ -36,6 +36,9 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 	/// <summary>Seconds until another dodge may start: the interval, or the next recharge when no charge is left.</summary>
 	public float CooldownRemaining => ChargesRemaining > 0 ? IntervalRemaining : Mathf.Max(IntervalRemaining, RechargeRemaining);
 
+	/// <summary>A status refuses every dodge while it lasts: a root holds the actor in place, weakness leaves it too exhausted.</summary>
+	public bool IsPrevented => MovementComponent?.IsRooted == true || Actor is IBuffTarget { Buffs.PreventsDash: true };
+
 	private float _dodgeElapsed;
 	private int _spentCharges;
 	private bool _perfectRefunded;
@@ -106,9 +109,9 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 			return DefenseRequestResult.Disabled;
 		}
 
-		// A push carries the actor and a root holds it in place, so neither leaves room to dodge.
+		// A push carries the actor, so it leaves no room to dodge.
 		if (Actor is Player { IsDead: true } || Actor is EnemyBase { IsDead: true } || MovementComponent?.IsPushed == true
-			|| MovementComponent?.IsRooted == true)
+			|| IsPrevented)
 			return DefenseRequestResult.Disabled;
 		if (!float.IsFinite(DodgeDef.TravelDuration) || DodgeDef.TravelDuration <= 0 || !float.IsFinite(DodgeDef.Distance) || DodgeDef.Distance < 0
 			|| !float.IsFinite(DodgeDef.RecoveryDuration) || DodgeDef.RecoveryDuration < 0 || !float.IsFinite(DodgeDef.CooldownDuration) || DodgeDef.CooldownDuration < 0

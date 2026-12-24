@@ -12,7 +12,7 @@ The executor owns its timing and releases ownership on completion or interruptio
 
 `AttackExecution` owns the attack phase and elapsed clock (`WindUp`, `Active`, `Recovery`), including the once-per-execution attacker hit-stop. `AttackController` owns action-gate leases, contact sampling, projectile release and interruption. Effects and debug switches observe the execution; they never drive phase transitions.
 
-Dashes (a monster rush or hop-back) use a `DashComponent` beside `MovementComponent`, like `DodgeComponent`. It acquires the action gate, runs wind-up, travel and recovery through an `AttackExecution`, and drives the mover through a locomotion override. `MoveAndSlide` resolves travel against the world, a blocked dash stops instead of extending, navigation checks a clear corridor first, and pushes, status locks, stagger and death interrupt it. A dash grants no immunity and deals no damage.
+A monster's hop-back uses a `DashComponent` beside `MovementComponent`, like `DodgeComponent`. It acquires the action gate, runs wind-up, travel and recovery through an `AttackExecution`, and drives the mover through a locomotion override. `MoveAndSlide` resolves travel against the world, a blocked dash stops instead of extending, navigation checks a clear corridor first, and pushes, status locks, stagger and death interrupt it. A dash grants no immunity and deals no damage. Rushes (charges, pounces, lunges) are attacks with a `TravelDistance`, moved by `AttackController`. Weakness refuses all three where each starts: `TryDodge`, `TryDash`, and a rush's action selection, so the monster falls back to another action.
 
 ## Contact feedback
 
