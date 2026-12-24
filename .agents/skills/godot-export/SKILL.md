@@ -73,7 +73,7 @@ Animation: include when needed
 ### MUST DO
 - Prefer GLB unless project says otherwise
 - Test import once
-- Keep naming consistent with `naming-conventions.md`
+- Keep naming consistent with `../references/naming-conventions.md`
 
 ### MUST NOT DO
 - Rely on Blender-only shader nodes that do not export

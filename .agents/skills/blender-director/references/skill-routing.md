@@ -6,8 +6,8 @@ Extended routing tables for the Blender Director.
 
 | Engine | Export Skill | Notes |
 |--------|--------------|-------|
-| Unity | unity-export | GLB/GLTF modern; FBX for humanoid/legacy |
-| Unreal | unreal-export | FBX; UCX collision; verify cm scale |
+| Unity | export-pipeline | GLB/GLTF modern; FBX for humanoid/legacy |
+| Unreal | export-pipeline | FBX; UCX collision; verify cm scale |
 | Godot | godot-export | GLTF/GLB preferred |
 | Generic / multi | export-pipeline | Confirm axis and scale; then engine skill if known |
 
@@ -26,7 +26,7 @@ Extended routing tables for the Blender Director.
 | Reference compare | rendering + lighting | visual-match-checklist |
 | Scene layout | scene-assembly + set-dressing | qa-review |
 | Performance | asset-optimization + lod-pipeline | collision-proxy |
-| Delivery | unity-export / unreal-export / godot-export / export-pipeline | qa-review + validation-checklist |
+| Delivery | godot-export / export-pipeline | qa-review + validation-checklist |
 
 ## Style + Discipline Matrix (core)
 
@@ -35,31 +35,23 @@ Extended routing tables for the Blender Director.
 | Horror | + horror-style | + horror-style | + horror-style | + horror-style | + horror-style | + horror-style |
 | PSX Horror | + psx-horror-style | + psx-horror-style | + psx-horror-style | + psx-horror-style | + psx-horror-style | + psx-horror-style |
 | Lowpoly | + lowpoly-style | + lowpoly-style | + lowpoly-style | + lowpoly-style | + lowpoly-style | + lowpoly-style |
-| Anime | + anime-style | + anime-style | + anime-style | + anime-style | + anime-style | + anime-style |
 | Voxel | + voxel-style | + voxel-style | + voxel-style | + voxel-style | + voxel-style | + voxel-style |
 | Isometric | + isometric-style | + isometric-style | + isometric-style | + isometric-style | + isometric-style | + isometric-style |
 | Stylized | + stylized-style | + stylized-style | + stylized-style | + stylized-style | + stylized-style | + stylized-style |
 | Realistic | + realistic-style | + realistic-style | + realistic-style | + realistic-style | + realistic-style | + realistic-style |
 
-Add world/mood/genre packs on top (e.g. `sci-fi-punk-worlds` + `neon-retrofuturism` + `genre-shooter`).
+Add world/mood/genre packs on top (e.g. `fantasy-worlds` + `dark-gritty-mood` + `genre-rpg`).
 
 ## Pack Routers (load references inside)
 
 | Pack | Examples covered in refs |
 |------|--------------------------|
-| sci-fi-punk-worlds | hard sci-fi, space, cyber/steam/diesel/atom/solar/bio/clockpunk |
 | fantasy-worlds | medieval, high/dark/urban fantasy |
 | historical-worlds | western, pirate, samurai, viking, ancients, victorian, military |
-| apocalypse-worlds | wasteland, zombie, dystopia/utopia, alien invasion |
 | biome-worlds | underwater, desert, arctic, jungle, underground, floating islands |
-| indie-horror-aesthetics | Silent Hill, Fear to Fathom, Puppet Combo, corporate, cabin/hospital/forest |
 | character-archetypes | fantasy races, horror bodies, sci-fi bodies, role kits |
-| visual-console-eras | PS1–PS5, CRT, VHS, DOS, arcade, film grain |
 | painterly-style | watercolor, oil |
-| stop-motion-craft-style | claymation, paper craft |
 | genre-rpg | JRPG, CRPG, ARPG, MMORPG |
-| genre-shooter | FPS, TPS, BR, extraction |
-| genre-strategy-sim | RTS, TBS, TD, MOBA, city/colony/life/farming sim |
 
 ## Parallel vs Sequential
 

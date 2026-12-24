@@ -135,6 +135,4 @@ Coordinate with rendering skill:
 | Color palettes | `references/palette-examples.md` | Art direction |
 
 ## Related Style Packs
-- `cartoon-style`, `anime-style`, `comic-book-style`, `manga-style`, `hand-painted-style`, `painterly-style`
-- `chibi-style`, `pixel-art-style`, `hd-2d-style`, `stop-motion-craft-style`
-
+- `cartoon-style`, `hand-painted-style`, `painterly-style`, `chibi-style`
