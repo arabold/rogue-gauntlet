@@ -60,7 +60,6 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Ant queen | Call soldier ants (cast), bite shove; keep distance |
 | Brood mother | Call spiderlings (cast), bite shove; keep distance |
 | Giant rat | Bite; close in at the head of a horde |
-| Lichen | Touch that roots the hero (strike) |
 | Rattlesnake | Bite that saps strength, the rattle as its wind-up cue; bite and dart |
 | Vampire bat | Bite that drains; erratic flight |
 | Leprechaun | Swipe that steals gold; escape |

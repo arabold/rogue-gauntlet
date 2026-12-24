@@ -399,17 +399,6 @@
    "finished": 1.0,
    "through": 0.657
   },
-  "lichen": {
-   "names": [
-    "Lichen"
-   ],
-   "attacks": 8,
-   "avoided": 0.5,
-   "taken": 0.014,
-   "seconds": 2.9,
-   "finished": 1.0,
-   "through": 0.331
-  },
   "rattlesnake": {
    "names": [
     "Rattlesnake",
@@ -993,28 +982,6 @@
    "seconds": 3.4,
    "finished": 1.0,
    "through": 0.817
-  },
-  "lichen+lichen+lichen": {
-   "names": [
-    "lichen_patch"
-   ],
-   "attacks": 33,
-   "avoided": 0.121,
-   "taken": 0.106,
-   "seconds": 4.6,
-   "finished": 1.0,
-   "through": 0.901
-  },
-  "lichen+lichen": {
-   "names": [
-    "lichen_pair"
-   ],
-   "attacks": 25,
-   "avoided": 0.12,
-   "taken": 0.076,
-   "seconds": 5.0,
-   "finished": 1.0,
-   "through": 0.865
   },
   "cultist_zealot+cultist_zealot": {
    "names": [

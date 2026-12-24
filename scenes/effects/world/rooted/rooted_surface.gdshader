@@ -3,7 +3,7 @@ render_mode depth_draw_opaque, cull_disabled;
 #include "res://scenes/effects/world/shaders/source_surface.gdshaderinc"
 #include "res://scenes/effects/world/shaders/skin_transition.gdshaderinc"
 #include "res://scenes/effects/shaders/hit_flash.gdshaderinc"
-// The lichen's root over an actor's own surfaces: matte, speckled moss-green growth that climbs the feet and legs (to
+// The root over an actor's own surfaces: matte, speckled moss-green growth that climbs the feet and legs (to
 // `reach` above the actor's feet) as `amount` grows, leaving the arms and weapon clean, since a rooted actor still fights.
 // Height is measured in the world from `target_ground`, which SurfaceAppearanceController sets to the actor's height, so
 // a held weapon or shield, whose own origin is at the hand, measures from the feet like the body.
