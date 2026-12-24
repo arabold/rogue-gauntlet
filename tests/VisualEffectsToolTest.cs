@@ -70,10 +70,23 @@ public class VisualEffectsToolTest
 		var lid = chest.GetNode<MeshInstance3D>("chest/chest_lid");
 		var kinds = level.MapGenerator.SurfaceFinish.Kinds;
 		AssertObject(lid.GetActiveMaterial(0)).IsInstanceOf<SurfaceFinishMaterial>();
+		// Without the wall cutaway, surfaces draw with the profile's own shaders, and the hero's visuals stop at the
+		// whole walls; with it the hero stays whole.
+		var player = scene.GetTree().GetFirstNodeInGroup("player") as Player;
+		var body = player.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+			.First(mesh => mesh.Mesh != null && mesh.GetActiveMaterial(0) is WallClippedMaterial);
+		Vector2 ClipAnchor() => body.GetInstanceShaderParameter("wall_clip_anchor").AsVector2();
+		AssertFloat(ClipAnchor().X).IsGreater(1e29f);
+		TestFactories.Press(popup, "Wall cutaway");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertFloat(ClipAnchor().DistanceTo(new Vector2(player.GlobalPosition.X, player.GlobalPosition.Z))).IsLess(1f);
 		TestFactories.Press(popup, "Surface detail (grain, damp, metal)");
 		AssertObject(((ShaderMaterial)lid.GetActiveMaterial(0)).Shader).IsSame(kinds.PlainSurface);
 		TestFactories.Press(popup, "Surface detail (grain, damp, metal)");
 		AssertObject(((ShaderMaterial)lid.GetActiveMaterial(0)).Shader).IsSame(kinds.Surface.Shader);
+		TestFactories.Press(popup, "Wall cutaway");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertFloat(ClipAnchor().X).IsGreater(1e29f);
 		chest.QueueFree();
 
 		// Every floor and wall tile the surface shader can draw is finished, so none stands plain beside its neighbors.

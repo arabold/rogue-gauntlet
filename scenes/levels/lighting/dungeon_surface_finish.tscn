@@ -9,4 +9,5 @@
 [node name="DungeonSurfaceFinish" type="Node"]
 script = ExtResource("surface_finish")
 Libraries = [ExtResource("floors"), ExtResource("walls"), ExtResource("decorations")]
+WallLibraries = [ExtResource("walls")]
 Kinds = ExtResource("material_kinds")

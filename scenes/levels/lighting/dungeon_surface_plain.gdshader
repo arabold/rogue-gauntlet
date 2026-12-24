@@ -7,6 +7,12 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_s
 #else
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 #endif
+// Walls build with CUTAWAY_WALL, which cuts down what hides the hero and paints the broken top, and props hanging on
+// them with CUTAWAY_MOUNTED, which shrinks them into their mount in the vertex stage, so they need no discard
+// (`wall_cutaway.gdshaderinc`, `SurfaceShaderBuilds`). Shadows keep both whole, so the light does not change.
+#if defined(CUTAWAY_WALL) || defined(CUTAWAY_MOUNTED)
+#include "res://scenes/levels/wall_cutaway.gdshaderinc"
+#endif
 
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo : source_color = vec4(1.0);
@@ -15,9 +21,29 @@ uniform float plain_roughness : hint_range(0.0, 1.0) = 0.9;
 uniform float plain_metallic : hint_range(0.0, 1.0) = 0.0;
 uniform float plain_specular : hint_range(0.0, 1.0) = 0.3;
 
+#ifdef CUTAWAY_WALL
+varying vec3 world_position;
+#endif
+
+void vertex() {
+#ifdef CUTAWAY_WALL
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#endif
+#ifdef CUTAWAY_MOUNTED
+	if (!IN_SHADOW_PASS) VERTEX *= wall_cutaway_mount(MODEL_MATRIX[3].xz);
+#endif
+}
+
 void fragment() {
+#ifdef CUTAWAY_WALL
+	float above_cut = IN_SHADOW_PASS ? -1.0 : wall_cutaway_above(world_position);
+	if (above_cut > 0.0 && !wall_cutaway_core(world_position, above_cut, -INV_VIEW_MATRIX[2].xyz)) discard;
+#endif
 	ALBEDO = texture(albedo_texture, UV).rgb * albedo.rgb;
 	ROUGHNESS = plain_roughness;
 	METALLIC = plain_metallic;
 	SPECULAR = plain_specular;
+#ifdef CUTAWAY_WALL
+	wall_cutaway_paint(above_cut, mat3(VIEW_MATRIX) * vec3(0.0, 1.0, 0.0), ALBEDO, ROUGHNESS, METALLIC, SPECULAR, NORMAL);
+#endif
 }

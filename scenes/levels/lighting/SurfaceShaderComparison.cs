@@ -1,6 +1,4 @@
 using Godot;
-using System.Collections.Generic;
-using System.Text;
 
 /// <summary>What a comparison build of the surface shaders changes (<see cref="SurfaceShaderComparison"/>).</summary>
 [System.Flags]
@@ -17,14 +15,12 @@ public enum SurfaceShaderOption
 }
 
 /// <summary>
-/// Temporary: builds of the dungeon surface shaders with cheaper variants compiled in, switched from the debug menu to
-/// compare their look and cost on a phone. Once that settles which ship, the chosen code moves into the shaders and
-/// this class, its menu entries and the shaders' <c>SURFACE_*</c> blocks go.
+/// Temporary: cheaper variants of the dungeon surface shaders (<see cref="SurfaceShaderBuilds"/>), switched from
+/// the debug menu to compare their look and cost on a phone. Once that settles which ship, the chosen code moves into
+/// the shaders and this class, its menu entries and the shaders' <c>SURFACE_*</c> blocks go.
 /// </summary>
 public static class SurfaceShaderComparison
 {
-	private static readonly Dictionary<(Shader, SurfaceShaderOption), Shader> Builds = [];
-
 	/// <summary>The variants every finished surface is drawn with, in every world.</summary>
 	public static SurfaceShaderOption Options
 	{
@@ -35,21 +31,5 @@ public static class SurfaceShaderComparison
 			field = value;
 			SurfaceFinishMaterials.ReshadeAll();
 		}
-	}
-
-	/// <summary><paramref name="authored"/> with <see cref="Options"/> compiled in; itself with none.</summary>
-	public static Shader Build(Shader authored)
-	{
-		if (Options == SurfaceShaderOption.None) return authored;
-		if (Builds.TryGetValue((authored, Options), out var build)) return build;
-		var defines = new StringBuilder();
-		if (Options.HasFlag(SurfaceShaderOption.Lambert)) defines.Append("#define SURFACE_LAMBERT\n");
-		if (Options.HasFlag(SurfaceShaderOption.LodSampling)) defines.Append("#define SURFACE_LOD_SAMPLING\n");
-		if (Options.HasFlag(SurfaceShaderOption.RelaxedPrecision)) defines.Append("#define SURFACE_RELAXED_PRECISION\n");
-		// The defines follow the first line, which names the shader type and must stay first.
-		string code = authored.Code;
-		build = new Shader { Code = code.Insert(code.IndexOf('\n') + 1, defines.ToString()) };
-		Builds.Add((authored, Options), build);
-		return build;
 	}
 }

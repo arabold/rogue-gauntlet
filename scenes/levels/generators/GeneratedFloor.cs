@@ -33,6 +33,7 @@ public sealed class GeneratedFloor
 	private bool[] _reachable;
 	private readonly Dictionary<string, (Door Door, DoorAccessSaveData Baseline)> _doorBaselines = new();
 	private List<PressurePlate> _plates;
+	private List<LightFixture> _lightFixtures;
 	/// <summary>The tiles of every trap gauntlet room, kept free of spawns and loot.</summary>
 	private readonly HashSet<Vector2I> _gauntletTiles = [];
 	private HashSet<Vector2I> _decoratedTiles;
@@ -87,11 +88,18 @@ public sealed class GeneratedFloor
 	public IReadOnlyDictionary<string, (Door Door, DoorAccessSaveData Baseline)> DoorBaselines => _doorBaselines;
 	/// <summary>Authored and generated pressure plates, collected when the floor freezes.</summary>
 	public IReadOnlyList<PressurePlate> Plates => _plates ?? [];
+	/// <summary>Torches, braziers and other fixtures, collected when the floor freezes.</summary>
+	public IReadOnlyList<LightFixture> LightFixtures => _lightFixtures ?? [];
 	/// <summary>The slot of the trap gauntlet room in its approach group (<c>gauntlet_exit.tres</c>).</summary>
 	public const string GauntletSlot = "gauntlet";
 	/// <summary>World XZ outlines of the solid wall pieces, from their mesh footprints rather than collision hulls: a corner
 	/// counts as its two arms, so a room's inner corner stays open. Set once the walls are final.</summary>
 	public IReadOnlyList<Vector2[]> SolidWalls { get; internal set; } = [];
+	/// <summary>World XZ outlines of the frames around doorways, with and without a door, and corridor passageways; they
+	/// have no collision.</summary>
+	internal IReadOnlyList<Vector2[]> DoorFrames { get; set; } = [];
+	/// <summary>World XZ outlines of the wall pieces rooms place as props, such as a depot's partitions.</summary>
+	internal IReadOnlyList<Vector2[]> Partitions { get; set; } = [];
 	/// <summary>World XZ centerlines of fixed structures inside rooms, including cell walls and GridMap dividers.</summary>
 	internal IReadOnlyList<(Vector2 Start, Vector2 End)> InteriorWallSegments { get; set; } = [];
 
@@ -255,7 +263,9 @@ public sealed class GeneratedFloor
 	{
 		RequireLive();
 		FreezeDecorations();
-		_plates = _world.FindChildren("*", "", true, false).OfType<PressurePlate>().Where(plate => !plate.IsQueuedForDeletion()).ToList();
+		var nodes = _world.FindChildren("*", "", true, false).Where(node => !node.IsQueuedForDeletion()).ToList();
+		_plates = nodes.OfType<PressurePlate>().ToList();
+		_lightFixtures = nodes.OfType<LightFixture>().ToList();
 		IsFrozen = true;
 	}
 
