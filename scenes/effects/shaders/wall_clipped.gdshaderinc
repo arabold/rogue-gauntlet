@@ -1,10 +1,15 @@
 // An authored StandardMaterial3D rebuilt on the source contract, so it renders the same but stops at walls
 // (wall_clip.gdshaderinc) and takes the hit flash (hit_flash.gdshaderinc). WallClippedMaterial copies the parameters and
 // lists the supported features. wall_clipped.gdshader is the opaque variant; wall_clipped_alpha.gdshader defines
-// WALL_CLIPPED_ALPHA for blending.
+// WALL_CLIPPED_ALPHA for blending. The actor_surface*.gdshader variants define ACTOR_KINDS, which finishes each face by
+// the material kind baked into it (actor_kinds.gdshaderinc), and UNCLIPPED on actors that never cross walls: without a
+// discard their pixels keep early depth rejection.
 #define SOURCE_TEXTURE_HINTS source_color, hint_default_white, filter_linear_mipmap, repeat_enable
 #include "res://scenes/effects/world/shaders/source_surface.gdshaderinc"
 #include "res://scenes/effects/shaders/hit_flash.gdshaderinc"
+#ifdef ACTOR_KINDS
+#include "res://scenes/effects/shaders/actor_kinds.gdshaderinc"
+#endif
 
 uniform bool source_vertex_color = false;
 // False samples only the base level, as a texture filter without mipmaps does.
@@ -29,16 +34,28 @@ vec4 wall_clipped_sample(sampler2D tex, vec2 uv) {
 
 void vertex() {
 	UV = source_uv(UV);
+#ifdef ACTOR_KINDS
+	face_kind = read_kind(UV2);
+	body_place = CUSTOM0.xy;
+#endif
 }
 
 void fragment() {
+#ifndef UNCLIPPED
 	if (source_is_hidden(FRONT_FACING, VERTEX, INV_VIEW_MATRIX)) discard;
+#endif
 	vec4 albedo = wall_clipped_sample(source_texture, UV) * base_color;
 	if (source_vertex_color) albedo *= COLOR;
+#ifndef UNCLIPPED
 	if (source_is_cutout(albedo.a)) discard;
+#endif
+#ifdef ACTOR_KINDS
+	finish_kind(albedo.rgb, NORMAL, ROUGHNESS, METALLIC, SPECULAR, VERTEX);
+#else
 	ROUGHNESS = source_roughness;
 	METALLIC = source_metallic;
 	SPECULAR = source_specular;
+#endif
 	CLEARCOAT = source_clearcoat;
 	CLEARCOAT_ROUGHNESS = source_clearcoat_roughness;
 	vec3 emission = vec3(0.0);

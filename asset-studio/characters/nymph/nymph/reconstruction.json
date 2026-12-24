@@ -107,5 +107,8 @@
       "Mantle": {"blend": ["spine", "chest"], "caps": {"upperarm.l": "shoulder.l", "upperarm.r": "shoulder.r"},
                  "cap_radius": [0.07, 0.17], "cap_share": 0.5}
     }
+  },
+  "cleanup": {
+    "Head": {"regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["eye"], "slot": "skin"}], "outlines": [{"slot": "eye", "points": [[0.099, 1.5703], [0.1139, 1.546], [0.1381, 1.546], [0.153, 1.5703], [0.153, 1.6137], [0.1381, 1.638], [0.1139, 1.638], [0.099, 1.6137]], "tone": 0.4}]}
   }
 }

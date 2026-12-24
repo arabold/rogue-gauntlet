@@ -278,6 +278,7 @@ public sealed class CorridorBlueprint
 
 		AcceptPiece(prop, variant, transform, envelope, tile);
 		_passageways.Add((center, tile));
+		if (prop.Library != null) _passagewayFrames.Add(envelope);
 		return true;
 	}
 
@@ -380,6 +381,10 @@ public sealed class CorridorBlueprint
 		AcceptPiece(prop, variant, transform, envelope, deadEnd.Tile);
 		return true;
 	}
+
+	private readonly List<Aabb> _passagewayFrames = [];
+	/// <summary>World bounds of the passageways built from wall tiles, which break and cut like a doorway's frame.</summary>
+	internal IEnumerable<Aabb> PassagewayFrames => _passagewayFrames.Select(frame => frame with { Position = frame.Position + Map.TileToWorld(0, 0) });
 
 	/// <summary>Instantiates all accepted corridor props under a CorridorProps node on <paramref name="parent"/>.</summary>
 	public Node3D EmitProps(Node3D parent, float fixtureLitChance)

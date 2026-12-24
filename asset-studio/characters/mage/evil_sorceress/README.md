@@ -1,11 +1,5 @@
-# Evil Sorceress (`mage/evil_sorceress`)
+# Evil Sorceress
 
-Late-game Cathedral / Hell enemy built in KayKit hero proportions via scripted Blender reconstruction from Tripo H3.1 (`model_version: v3.1-20260211`), using `part_scales` (1.24× on the head, crown and crystal) to align head proportions directly with the game's heroes.
+A humanoid on the KayKit skeleton, exported at 1.1. Edit it by the [character workflow](../../../character-workflow.md).
 
-- **Rig:** `skeleton` (KayKit humanoid template clips, `scale: 1.1`)
-- **Output:** `res://assets/custom-monsters/mage/evil_sorceress.glb`
-- **Build & Export:**
-  ```bash
-  ./.venv/bin/python asset-studio/studio.py reconstruct build mage/evil_sorceress
-  ./.venv/bin/python asset-studio/studio.py export mage/evil_sorceress
-  ```
+`part_scales` enlarges the head, crown and crystal by 1.24 to match the heroes' head size.

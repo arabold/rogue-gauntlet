@@ -1,0 +1,139 @@
+{
+  "slots": {
+    "gold": "gold", "brass": "gold", "trim": "metal_polished",
+    "steel": "metal_polished", "edge": "metal_polished", "silver": "metal_polished", "metal": "metal_polished",
+    "armor": "metal_polished", "rivet": "iron_band", "iron": "iron_band",
+    "leather": "leather", "strap": "leather", "hide": "leather", "scuff": "leather",
+    "wood": "wood", "birch": "wood", "ebony": "wood", "pale": "wood", "cork": "wood",
+    "cloth": "cloth", "cloak": "cloth", "wrap": "cloth", "lining": "cloth",
+    "pelt": "fur", "fur": "fur", "feather": "fur", "fletch": "fur",
+    "bone": "bone", "ivory": "bone", "horn": "chitin", "obsidian": "chitin",
+    "gem": "crystal", "crystal": "crystal", "emerald": "crystal", "moonstone": "crystal", "ice": "crystal",
+    "flame": "none", "lightning": "none",
+    "stone": "stone", "string": "rope", "rope": "rope", "stitch": "rope",
+    "glass": "glass", "liquid": "glass", "paper": "paper", "ink": "paper", "wax": "wax", "wick": "pitch",
+
+    "kay_barbarian_02": "eye", "kay_barbarian_07": "fur", "kay_barbarian_12": "fur",
+    "kay_knight_03": "metal_polished", "kay_knight_07": "gold",
+    "kay_mage_03": "metal_polished", "kay_mage_05": "leather", "kay_mage_11": "cloth",
+    "kay_skeleton_22": "cloth",
+
+    "barbarian_03": "iron_band", "barbarian_06": "leather", "barbarian_11": "cloth", "barbarian_12": "fur",
+    "barbarian_17": "cloth", "barbarian_23": "leather", "barbarian_27": "leather",
+    "knight_03": "metal_polished", "knight_04": "cloth", "knight_06": "leather", "knight_07": "metal_polished",
+    "knight_17": "cloth",
+    "mage_04": "cloth", "mage_10": "cloth", "mage_17": "cloth", "mage_23": "leather", "mage_27": "skin",
+    "rogue_00": "leather", "rogue_05": "cloth", "rogue_10": "cloth", "rogue_11": "cloth", "rogue_17": "cloth",
+    "rogue_23": "leather", "rogue_25": "leather"
+  },
+  "families": {
+    "shields": {
+      "azure": "wood", "crimson": "wood", "dark": "wood", "ivory": "wood", "purple": "wood",
+      "dragon": "scale", "dragon_frame": "iron_band", "dragon_rivet": "iron_band"
+    },
+    "crystals": {"body": "crystal", "deep": "crystal", "glow": "crystal", "light": "crystal"},
+    "food": {"surface": "food", "bread": "food"},
+    "jewelry": {"iron": "metal_polished", "leather": "wood", "bone": "crystal", "surface": "crystal"},
+    "potions": {"cork_bark": "leather", "cork_copper": "leather"},
+    "scrolls": {"ink_obsidian": "iron_band", "surface": "paper"}
+  },
+  "items": {
+    "headgear/dark_knight_winged_helm": {"dark": "cloth"},
+    "headgear/shaman_antler_headdress": {"socket": "bone"},
+    "food/drink_beer_stein": {
+      "surface": "wood", "surface_amber": "food", "surface_ivory": "food",
+      "surface_dark_iron": "iron_band", "surface_steel": "iron_band"
+    },
+    "food/drink_water_canteen": {
+      "surface": "leather", "surface_ivory": "wood", "surface_cobalt": "crystal", "surface_sky_blue": "crystal",
+      "surface_dark_iron": "iron_band", "surface_steel": "iron_band", "surface_silver": "iron_band"
+    },
+    "food/drink_wine_bottle": {
+      "surface": "paper", "surface_emerald": "glass", "surface_green": "glass", "surface_lime": "glass",
+      "surface_sea_green": "glass"
+    },
+    "food/food_meat_drumstick": {"surface_ivory": "bone", "surface_tan": "bone"},
+    "keys/key_arcane_crystal": {
+      "iron_brass": "gold", "iron_gold": "gold", "iron_magenta": "crystal", "iron_purple": "crystal",
+      "iron_rose": "crystal", "iron_obsidian": "crystal"
+    },
+    "keys/key_silver_crypt": {
+      "iron": "metal_polished", "iron_cobalt": "crystal", "iron_sky_blue": "crystal", "iron_obsidian": "crystal"
+    },
+    "keys/key_gold_treasury": {"gold_crimson": "crystal", "gold_rose": "crystal"},
+    "keys/key_bone_skull": {"iron": "bone", "iron_emerald": "crystal", "iron_lime": "crystal"},
+    "tools/tool_lamp_oil": {"bone": "cloth", "leather": "gold", "surface": "ceramic"},
+    "tools/tool_lantern_brass": {"bone": "glass", "leather": "gold", "surface": "glass", "surface_obsidian": "iron_band"},
+    "tools/tool_mirror_hand": {
+      "leather": "wood", "metal_amber": "gold", "metal_brass": "gold", "metal_copper": "gold", "metal_gold": "gold",
+      "surface": "crystal"
+    },
+    "tools/tool_torch_wooden": {"leather": "wood", "leather_tan": "cloth", "surface": "pitch"},
+    "tools/tool_torch_iron": {"surface": "pitch"},
+    "tools/tool_horn_bugle": {"gold": "chitin", "leather": "chitin", "bone": "chitin", "surface": "cloth"},
+    "tools/tool_bell_silver": {
+      "leather": "wood", "metal_amber": "gold", "metal_brass": "gold", "metal_copper": "gold", "metal_gold": "gold",
+      "surface": "iron_cast"
+    },
+    "tools/tool_pickaxe_dwarven": {"leather": "wood", "leather_tan": "leather", "surface": "iron_cast"},
+    "tools/tool_lockpick_set": {"surface": "iron_cast"},
+    "tools/tool_candle_tallow": {"leather": "gold"}
+  },
+  "atlas": {
+    "backpack_adventurer": {"1,1": "leather", "2,0": "leather", "4,0": "leather", "7,0": "leather", "1,3": "gold", "0,3": "rope"},
+    "backpack_expedition": {"1,1": "leather", "2,0": "leather", "4,0": "leather", "7,0": "leather", "3,0": "leather", "1,3": "gold", "2,3": "cloth"},
+    "backpack_reinforced": {"1,1": "leather", "2,0": "leather", "4,0": "leather", "7,0": "leather", "1,3": "gold", "0,3": "rope"},
+    "astral_vestments": {
+      "0,0": "cloth", "2,3": "cloth", "3,1": "cloth", "1,1": "gold", "1,3": "gold", "0,3": "crystal", "7,0": "leather"
+    },
+    "dragon_scale_mail": {
+      "Dragon scale nacre": "scale", "0,0": "iron_band", "0,2": "cloth", "1,2": "scale", "3,1": "scale",
+      "0,3": "bone", "1,1": "leather", "4,0": "leather", "7,0": "leather"
+    },
+    "gilded_full_plate": {
+      "0,0": "cloth", "2,3": "cloth", "6,2": "cloth", "1,0": "metal_polished", "2,1": "metal_polished", "1,3": "gold",
+      "7,0": "leather"
+    },
+    "mithril_hauberk": {
+      "0,0": "cloth", "2,3": "cloth", "0,1": "metal_polished", "0,3": "metal_polished", "2,1": "metal_polished",
+      "1,0": "iron_band", "7,0": "leather"
+    },
+    "nightweave_armor": {
+      "0,0": "cloth", "0,2": "cloth", "1,0": "cloth", "3,0": "cloth", "0,1": "metal_polished", "2,1": "metal_polished",
+      "7,0": "leather"
+    },
+    "oathbreaker_harness": {
+      "0,0": "iron_cast", "1,0": "iron_band", "2,1": "metal_polished", "1,1": "leather", "3,0": "leather",
+      "4,0": "leather", "7,0": "fur"
+    },
+    "scale_mail": {
+      "0,0": "iron_band", "1,0": "metal_polished", "1,1": "leather", "4,0": "leather", "7,0": "leather", "6,2": "cloth"
+    },
+    "steel_plate": {
+      "0,0": "iron_band", "1,0": "metal_polished", "2,1": "metal_polished", "3,0": "cloth", "3,2": "cloth",
+      "7,0": "leather"
+    },
+    "studded_leather": {
+      "0,0": "leather", "1,0": "leather", "1,1": "leather", "2,0": "leather", "4,0": "leather", "7,0": "leather",
+      "1,2": "cloth", "2,1": "metal_polished"
+    },
+    "tideveil_hood": {"0,2": "cloth", "1,1": "gold", "1,3": "gold", "3,0": "none", "6,2": "crystal"},
+    "emberfall_hood": {"4,1": "cloth", "0,3": "leather", "2,0": "leather", "3,0": "none"},
+    "ironward_cathedral_helm": {
+      "0,1": "metal_polished", "2,1": "metal_polished", "1,0": "iron_band", "1,1": "gold", "1,3": "gold", "3,0": "none"
+    },
+    "ironward_kettle": {"1,0": "iron_band", "5,0": "iron_band", "2,0": "leather", "7,0": "leather", "3,0": "cloth"}
+  },
+  "recolors": {
+    "astral_vestments": ["astral_vestments_t2", "astral_vestments_t4"],
+    "gilded_full_plate": ["blacksteel_full_plate", "bloodiron_full_plate"],
+    "mithril_hauberk": ["mithril_hauberk_t4"],
+    "nightweave_armor": ["nightweave_armor_t4"],
+    "scale_mail": ["scale_mail_t2"],
+    "steel_plate": ["steel_plate_t2", "steel_plate_t4"],
+    "studded_leather": ["studded_leather_t2"],
+    "tideveil_hood": ["amethyst_veil", "bloodrose_cowl", "starfall_veil", "veil_of_the_eclipse"],
+    "emberfall_hood": ["ashpath_hood", "briarwood_cowl", "cinderfox_cowl", "mossrunner_hood"],
+    "ironward_cathedral_helm": ["blacksteel_cathedral_helm", "bloodiron_cathedral_helm"]
+  }
+}

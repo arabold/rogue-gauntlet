@@ -1,11 +1,11 @@
 {
   "key": "ant/soldier_ant",
-  "inputs": "456c75bfab7331fa4d69c5c5dc27a10ef76853e00185303069b031610b5ebc2d",
+  "inputs": "be07afbcff9ceceba6a041cf37a27164a2a61107eaf075fa4b84a3e4783f51c1",
   "files": {
-    "model.glb": "419fbed05c8c2da01c7269f22a1240ba3be0c5a1bd386e7658c6e32d12a1bfcb",
-    "lineup.png": "b1ae0df9574a2b0f8aac7270c722171c4e217d1267eefbc0603e5c8d36624afa",
-    "lineup.gif": "648fa1c8624b2dbc0efb1ddd5550d69ce2e94d2467dc20cabba48877c6ed5bd7",
-    "asset.json": "32169f9b7aac1fb3800d74b0b109455d382d2b0ab961e122a3988d187e1d0707"
+    "model.glb": "0180813eeaac3f62fa5a65147f0ec8a251f34b2185c20942ceca5bbca7abc058",
+    "lineup.png": "3bf49872397fb9760e020c6ac2b67620a82e2e4f3142e66a2a91e6c8ffcb4d7c",
+    "lineup.gif": "d34a11bbb589184ced623680c98eb46ffd29e2445077a6ff22184c6e3d256748",
+    "asset.json": "13704482d1911b49600582fc5324f8b6491a0e4b817c0952b46287e3f4991f5d"
   },
   "metadata": {
     "engine_import_verified": true

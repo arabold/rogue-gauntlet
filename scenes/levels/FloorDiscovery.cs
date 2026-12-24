@@ -24,6 +24,9 @@ public partial class FloorDiscovery : Node3D
 	/// <summary>Authored fog surface; each floor gets a private runtime copy. Unset disables the fog surface.</summary>
 	[Export] public ShaderMaterial DiscoveryMaterial { get; set; }
 
+	/// <summary>Cuts down the walls that hide the hero. Unset leaves every wall standing.</summary>
+	[Export] public WallCutaway Cutaway { get; set; }
+
 	/// <summary>Transparent draw order of the fog surface.</summary>
 	public const int FogRenderPriority = 120;
 	/// <summary>Draw order for x-rays (doors, chests, monsters, loot) and lock markers, which stay readable over fogged
@@ -109,6 +112,7 @@ public partial class FloorDiscovery : Node3D
 		_indicatorsShown.Clear();
 		_textureDirty = false;
 		_walls = null;
+		Cutaway?.Clear();
 		_wallTexture = null;
 		_wallsDirty = false;
 		SetProcess(false);
@@ -195,6 +199,7 @@ public partial class FloorDiscovery : Node3D
 		_wallTexture = ImageTexture.CreateFromImage(WallImage());
 		RenderingServer.GlobalShaderParameterSet(WallMaskGlobal, _wallTexture);
 		_wallsDirty = true;
+		Cutaway?.Initialize(_floor, _walls);
 		SetProcess(true);
 	}
 
@@ -206,6 +211,7 @@ public partial class FloorDiscovery : Node3D
 			.Where(door => IsInstanceValid(door) && door.IsInsideTree() && !door.IsOpen && door.Collision?.Shape != null)
 			.Select(door => door.LeafOutline(open: false, door.GlobalTransform).Polygon));
 		_wallTexture.Update(WallImage());
+		Cutaway?.Refresh();
 	}
 
 	private Image WallImage() => Image.CreateFromData(_walls.Width, _walls.Height, false, Image.Format.R8, _walls.Data);

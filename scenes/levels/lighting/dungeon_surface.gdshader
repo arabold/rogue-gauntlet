@@ -4,14 +4,20 @@ shader_type spatial;
 // gives it. A face of kind 0 (none) draws plain, with its material's own roughness and metal, and so does a value
 // outside the table, negative or past its end. UV2's v is 1 on a face that stands in water, which stays damp in a dry
 // realm. Over the material's color this lays world-anchored grain, grit and damp patches, so neighbouring tiles share
-// one continuous surface whatever their rotation. One texture read beside the color and no discard, so floors keep
-// early depth rejection.
+// one continuous surface whatever their rotation. One texture read beside the color and, but for cut walls, no
+// discard, so floors keep early depth rejection.
 // The SURFACE_* defines are comparison builds, switched from the debug menu (`SurfaceShaderComparison`) until a test
-// on a phone settles which of them ship; the file as written is the game's.
+// on a phone settles which of them ship; the file as written is what floors draw.
 #ifdef SURFACE_LAMBERT
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_schlick_ggx;
 #else
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+#endif
+// Walls build with CUTAWAY_WALL, which cuts down what hides the hero and paints the broken top, and props hanging on
+// them with CUTAWAY_MOUNTED, which shrinks them into their mount in the vertex stage, so they need no discard
+// (`wall_cutaway.gdshaderinc`, `SurfaceShaderBuilds`). Shadows keep both whole, so the light does not change.
+#if defined(CUTAWAY_WALL) || defined(CUTAWAY_MOUNTED)
+#include "res://scenes/levels/wall_cutaway.gdshaderinc"
 #endif
 // Colors, masks and tilts fit 16 bits; positions and texture coordinates keep full precision.
 #ifdef SURFACE_RELAXED_PRECISION
@@ -65,6 +71,9 @@ varying flat int kind;
 varying flat float standing;
 
 void vertex() {
+#ifdef CUTAWAY_MOUNTED
+	if (!IN_SHADOW_PASS) VERTEX *= wall_cutaway_mount(MODEL_MATRIX[3].xz);
+#endif
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = MODEL_NORMAL_MATRIX * NORMAL;
 	int baked = int(round(UV2.x * 255.0));
@@ -73,6 +82,10 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef CUTAWAY_WALL
+	float above_cut = IN_SHADOW_PASS ? -1.0 : wall_cutaway_above(world_position);
+	if (above_cut > 0.0 && !wall_cutaway_core(world_position, above_cut, -INV_VIEW_MATRIX[2].xyz)) discard;
+#endif
 	COARSE vec4 response = kinds[kind];
 	COARSE vec4 detail = kind_detail[kind];
 	COARSE float relief_amount = response.x, roughness = response.y, metallic = response.z, absorbs = response.w;
@@ -116,4 +129,7 @@ void fragment() {
 	vec3 along = level ? vec3(1.0, 0.0, 0.0) : normalize(vec3(n.z, 0.0, -n.x));
 	vec3 across = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n + along * tilt.x + across * tilt.y, 0.0)).xyz);
+#ifdef CUTAWAY_WALL
+	wall_cutaway_paint(above_cut, mat3(VIEW_MATRIX) * vec3(0.0, 1.0, 0.0), ALBEDO, ROUGHNESS, METALLIC, SPECULAR, NORMAL);
+#endif
 }

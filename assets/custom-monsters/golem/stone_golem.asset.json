@@ -1,10 +1,10 @@
 {
-  "triangles": 3948,
+  "triangles": 5532,
   "joints": 25,
   "bounds": [
     [
       -3.325566578011134,
-      -0.7434457680503213,
+      -0.7375461271200558,
       -3.6694667683135713
     ],
     [
@@ -58,7 +58,7 @@
     "Melee_Blocking"
   ],
   "scale": 1,
-  "source_inputs": "b0767859676e01f6604d206fbe6bb7333cbf2c36994e8afda28cbc9334c0400b",
+  "source_inputs": "e07a39a04ed9a862e06a91b6900dca8ea46798b272a624640dcaa04f02be3fb4",
   "gameplay": false,
   "provenance": {
     "kind": "procedural_geometry"

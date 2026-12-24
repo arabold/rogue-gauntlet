@@ -58,17 +58,17 @@ public partial class SecretDoorComponent : Node, IProximityDiscoverable
 		if (_walls != null) _walls.SetCellItem(_cell, discovered ? -1 : _item, _orientation);
 		EmitSignal(SignalName.Changed);
 	}
+	/// <summary>World XZ outline of the wall tile that conceals the door.</summary>
+	public Vector2[] DisguiseOutline => CollisionOutlines.FromBox(DisguiseBounds).Polygon;
+	private Aabb DisguiseBounds => _walls.GlobalTransform * _walls.GetCellTransform(_cell) * _walls.MeshLibrary.GetItemMeshTransform(_item)
+		* _walls.MeshLibrary.GetItemMesh(_item).GetAabb();
 	public bool IsDiscoverable => IsSecret && !IsDiscovered && !Engine.IsEditorHint();
 	public Vector3 DiscoveryAnchor => Door.GlobalPosition;
 	public Vector3 SightTarget => Door.GlobalPosition + Vector3.Up * 2;
 	public bool CanBeObservedFrom(Vector3 observer) => _twoSided || (observer - Door.GlobalPosition).Dot(_approach) > 0;
 	/// <summary>Any wall variant may conceal a door, including protruding/thick tiles, so the concealing wall itself counts as seen.</summary>
-	public bool AcceptsSightHit(GodotObject collider, Vector3 point)
-	{
-		var bounds = _walls.GlobalTransform * _walls.GetCellTransform(_cell) * _walls.MeshLibrary.GetItemMeshTransform(_item)
-			* _walls.MeshLibrary.GetItemMesh(_item).GetAabb();
-		return bounds.Grow(0.05f).HasPoint(point) && (collider == _walls || collider is Node node && Door.IsAncestorOf(node));
-	}
+	public bool AcceptsSightHit(GodotObject collider, Vector3 point) =>
+		DisguiseBounds.Grow(0.05f).HasPoint(point) && (collider == _walls || collider is Node node && Door.IsAncestorOf(node));
 	public void Discover()
 	{
 		if (Reveal() && !Engine.IsEditorHint())

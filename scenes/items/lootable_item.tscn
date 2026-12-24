@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://d2l47r6atc27d" path="res://scenes/components/trigger_component.tscn" id="2_an4ny"]
 [ext_resource type="PackedScene" uid="uid://461dxq2ax16o" path="res://scenes/effects/world/item_aura_presenter.tscn" id="aura_vfx"]
 [ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
+[ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_gwbx5"]
 
@@ -79,6 +81,11 @@ Nameplate = NodePath("Nameplate")
 
 [node name="Pivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="ActorSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface_finish")
+Target = NodePath("../Pivot")
+Kinds = ExtResource("material_kinds")
 
 [node name="TriggerComponent" parent="." instance=ExtResource("2_an4ny")]
 

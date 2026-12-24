@@ -90,6 +90,7 @@ public partial class VisualEffectsTool : DebugTool
 		AddToggle(menu, "Door x-ray", () => GameDebug.DoorXrayEnabled, value => SetXray(() => GameDebug.DoorXrayEnabled = value));
 		AddToggle(menu, "Monster x-ray", () => GameDebug.MonsterXrayEnabled, value => SetXray(() => GameDebug.MonsterXrayEnabled = value));
 		AddToggle(menu, "Loot x-ray", () => GameDebug.LootXrayEnabled, value => SetXray(() => GameDebug.LootXrayEnabled = value));
+		AddToggle(menu, "Wall cutaway", () => GameDebug.WallCutawayEnabled, value => GameDebug.WallCutawayEnabled = value);
 		menu.AddSeparator();
 		AddEffectToggle(menu, "Overhead light", EnvironmentalEffect.OverheadLight);
 		AddEffectToggle(menu, "Atmospheric fog", EnvironmentalEffect.Fog);

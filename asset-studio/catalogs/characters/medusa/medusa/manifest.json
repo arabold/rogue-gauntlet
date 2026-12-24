@@ -1,11 +1,11 @@
 {
   "key": "medusa/medusa",
-  "inputs": "870149d4f74095da1b9c9e7d382bcd986e1ac9e83fe2d79868165e69d46aaad0",
+  "inputs": "ea15c20d5556b6771f75dd897a6b9b7c0c2789926e1321b88e0636380ca8825f",
   "files": {
-    "model.glb": "cb47fdeb235143a0b3a8d2da3e5413d0f7d2e2a4fcfc24d3c9fe4f2357041db7",
-    "lineup.png": "460adceb034c6c1099b2e6465963a5c9f3adf2cf12551eb0b0a7fe821a150e14",
-    "lineup.gif": "8a48cc2af44f3c92210b2e873ae434cb62ee34e7dfa96de3afe244c211a3455b",
-    "asset.json": "33101d50f270799262c0d7ea8d92608836ad115cb65b17b91212fcf7ccb3c9a0"
+    "model.glb": "f091f0679c94fa434ecaef85d8e6fe15a46eb6fad84a60b493e45be45230af9b",
+    "lineup.png": "dddcf3f0a68d889aa7211e271f5eb26bb1168eb006c05db618c2918130b54208",
+    "lineup.gif": "141512e6ee006e18b797e434e4c8ed2a293c8d185fb4c17a0d68666c5b6ead35",
+    "asset.json": "cbfcbe2a06c2e7d641f12f7fb134f0a7efb4a502a00ab8694a433ab01cd18fb2"
   },
   "metadata": {
     "engine_import_verified": true

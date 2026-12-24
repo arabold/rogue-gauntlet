@@ -3,8 +3,15 @@
 [ext_resource type="Script" uid="uid://d4a74bbanvsja" path="res://scenes/player/showcase/HeroShowcase.cs" id="1_showcase"]
 [ext_resource type="PackedScene" uid="uid://n0xkrntlfaa1" path="res://scenes/components/bone_attachment_manager.tscn" id="2_attachments"]
 [ext_resource type="Resource" uid="uid://dct1orgrtmguy" path="res://scenes/attacks/animation_profiles/kaykit_player.tres" id="3_animations"]
+[ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 
 [node name="HeroShowcase" type="Node3D"]
 script = ExtResource("1_showcase")
 AttachmentManagerScene = ExtResource("2_attachments")
 Animations = ExtResource("3_animations")
+
+[node name="ActorSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface_finish")
+Target = NodePath("..")
+Kinds = ExtResource("material_kinds")

@@ -73,6 +73,7 @@ public partial class ShotRecorder : Node
 		_shot.Steps = _shot.Steps.OrderBy(step => step.At).ToArray();
 		// Door, monster and loot outlines through walls read as stray shapes in footage; a shot may turn them off.
 		GameDebug.DoorXrayEnabled = GameDebug.MonsterXrayEnabled = GameDebug.LootXrayEnabled = _shot.Xray;
+		GameDebug.WallCutawayEnabled = _shot.Cutaway;
 		if (_shot.World == "floor") GameSession.Instance.PrepareUnsavedFloor(_shot.Seed, _shot.Depth);
 		// Before the world enters the tree, so its hero is dressed as the class when it spawns.
 		if (!string.IsNullOrEmpty(_shot.Class)) GameSession.Instance.UseCharacterClass(_shot.Class);
@@ -436,6 +437,8 @@ public partial class ShotRecorder : Node
 		public bool Plates { get; set; }
 		/// <summary>Whether doors, monsters and loot show through walls (<see cref="VisualEffectsTool"/>'s x-rays).</summary>
 		public bool Xray { get; set; } = true;
+		/// <summary>Whether walls that hide the hero are cut down (<see cref="WallCutaway"/>).</summary>
+		public bool Cutaway { get; set; } = true;
 		/// <summary>Seconds the timeline plays before the run quits.</summary>
 		public double Length { get; set; } = 5;
 		public Step[] Steps { get; set; } = [];

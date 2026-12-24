@@ -1,11 +1,11 @@
 {
   "key": "bosses/forsaken_warden",
-  "inputs": "8eff683117959bc09b1aec3809516c6117b5d15b8474641281536304d6025ad9",
+  "inputs": "7b21c12b750800606d1080e0df358baaf88e2c5e7eccb9d690d3c984589b8a1b",
   "files": {
-    "model.glb": "7effa123832421fe09475492cc7d8b5a102ac83dadb69dd0519a93dcd1a9fbf3",
-    "lineup.png": "7e494fe562e8214b37d15e10af1ac2ddb84ca6b9f2b5f246f10168e355801d42",
-    "lineup.gif": "7abacfd80062f388ff0c9441166992958e6508d05e60ad2ade66c32e832d71f0",
-    "asset.json": "c9857cbfa45f73c22395facbe6af64f1de8af1985704fec03f5864e994db912f"
+    "model.glb": "b7cecd543cf36fd00b31a3c2f2a0c3f4f294fe822169a976c2d7eb2a258dd9b4",
+    "lineup.png": "712f2ecb5037d21fd80aae8b61caaa82f5e867c43c3a51f7591e4aa40152474f",
+    "lineup.gif": "c6ccb2033b35ce0328249832474dd75288de9b3cd18b2ab1f244698ac28c9bda",
+    "asset.json": "b635614a6f39ccfd01792a775c2b287539e02a813ee8f939fd2369f85b4d9e42"
   },
   "metadata": {
     "engine_import_verified": true

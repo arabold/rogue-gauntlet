@@ -1,11 +1,11 @@
 {
   "key": "orc/orc_captain",
-  "inputs": "f9e960ea46e283858cea4c2a9885ca7710fe59428e28ed37cb9c8c289d6aa786",
+  "inputs": "e91b46122bade4850ef4c366d18478108b128bcec5f2f24785276c72dc927316",
   "files": {
-    "model.glb": "b08d773dc341f660360c33d765bbc901683775d150626f62f7d4241a7bd00b40",
-    "lineup.png": "16aca87333df32771eeb56dc10b1f1cbb4713acacdbbfdda6cbe475756dda72b",
-    "lineup.gif": "b1da32ba4bd4d1a66b08b045ae0b08333cc57a56939363e0815046ad93d30a20",
-    "asset.json": "ca39a3c0034bc6aac2d64ba548377d5a4321833f8266ae52c25597be56c5bb46"
+    "model.glb": "0782cb828c4ba61ba80f9f4f116ebcda7244036265a3c8540ec6eb15eadd5e01",
+    "lineup.png": "983b6602405415ef1d74112e9a256bcef7aa434869e2f90adc12c2810c6060db",
+    "lineup.gif": "df0dd1ade2c4b857485c9470d5113f6d763653b951979362b48f39f69011824a",
+    "asset.json": "4026148d113d8727caca92deee0500825132fe4beb97925b1b0dcc94f2f2b85a"
   },
   "metadata": {
     "engine_import_verified": true

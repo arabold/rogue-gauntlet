@@ -1,11 +1,11 @@
 {
   "key": "orc/orc_shaman",
-  "inputs": "3077adfa8d89a8d2a6345b813835a715f1e94287cce902b557efbfb52494ae40",
+  "inputs": "ca009f8feea95e473cde9fff09c6221fc64c489a8deeee3dc5bb097c1d03be2c",
   "files": {
-    "model.glb": "65ea9eb249a5a24fee38aec4a9d79b037fd91036750548fef761cf3d209ea8c1",
-    "lineup.png": "128cfeeea551d38bd108e6ec75eb78a923d6af30423f463e2338415920e5b337",
-    "lineup.gif": "5db5250b79b99c930720cf540ff09eb794f8363770b4feda5d5c5c23c0b95a5a",
-    "asset.json": "1c51a8d67a93d80fee0bf306a8092b33824284ed866c13015424948f2abbca20"
+    "model.glb": "1e6f5ef8f83d8d0a1ec36b823a3ec368eb6a9912c42e442a46383b33e1a45891",
+    "lineup.png": "ddf27de59eeb4368e57c5c965162e19b1ca25eb4cf1173743e7a2d89589dc3fd",
+    "lineup.gif": "bdc047afb9ab5de7410252a22f672be32cd92ba52bf415babdd2bbf0e0ba822e",
+    "asset.json": "4c60a8cc588adf347011e450354dcb88a8d2aea249846a9b8d47f828137f4827"
   },
   "metadata": {
     "engine_import_verified": true

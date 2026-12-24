@@ -1,11 +1,11 @@
 {
   "key": "troll/troll",
-  "inputs": "722e254b69eb22e7caa2cb9e85aa2e5f6b93bcbb79045050dba3632d00c5523b",
+  "inputs": "02c72ac2104bf8da62abd5527a672529320231b0428c971100cff66313ef3c5f",
   "files": {
-    "model.glb": "e36795612104a075016ca6f1e5b51047958182e9d932d163c359918fcb7a07da",
-    "lineup.png": "fc95c98fd619865b8bc1e4c536e29ae664955cce7b41f69053f76ba94ec1dc2c",
-    "lineup.gif": "b537ae794abacd6611785bcec448e439e7e88293619d0732b1b4ac7b0691dfd2",
-    "asset.json": "3af33ecfc3480cc2b6dfb71a11e47c7f0abf2ec9dd05fddba0b936fc8b94f2d0"
+    "model.glb": "b4cd72d61f8d5b882361b953108be06d066c1ffd7b1ad54053b46a61ef3d49d5",
+    "lineup.png": "82ca7ed4f7cb0d2076e06e83890d9fc37ed2aace81fc38d6625572d1dcc3e7cf",
+    "lineup.gif": "1a6dc41ba8e128c5da27d994d395611f6b390229836a7b1acac62babc0534868",
+    "asset.json": "821afa6653bb582ac6460349afdf3ce7b46a5ab9634225f3875af17d38f56dc7"
   },
   "metadata": {
     "engine_import_verified": true

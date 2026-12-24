@@ -57,51 +57,21 @@
         {"bounds": [[-0.26, 0.26], [-1.0, 1.0], [2.95, 3.55]], "from": ["fur_light"], "slot": "fur_dark"},
         {"bounds": [[-0.65, 0.65], [-1.0, 1.0], [3.08, 3.55]], "from": ["fur_light"], "slot": "fur_dark"},
         {"bounds": [[0.0, 0.12], [-1.5, -0.55], [2.74, 3.05]], "from": ["fur_light"], "slot": "fur_dark"},
-        {"bounds": [[0.0, 0.20], [-1.5, 0.0], [2.80, 3.20]], "from": ["nose"], "slot": "fur_dark"},
-        {"bounds": [[0.0, 0.40], [-1.5, -0.5], [2.30, 2.75]], "from": ["fang"], "slot": "fur_light"}
-      ]
+        {"bounds": [[0.0, 0.2], [-1.5, 0.0], [2.8, 3.2]], "from": ["nose"], "slot": "fur_dark"},
+        {"bounds": [[0.0, 0.4], [-1.5, -0.5], [2.3, 2.75]], "from": ["fang"], "slot": "fur_light"},
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["eye"], "slot": "fur_dark"}
+      ],
+      "straighten": true,
+      "outlines": [{"slot": "eye", "points": [[0.12, 2.83], [0.17, 2.793], [0.23, 2.81], [0.288, 2.888], [0.265, 2.902], [0.19, 2.866]], "tone": 0.35, "facing": -0.5, "depth": 0.2}]
     },
-    "Belt": {
-      "max_area": 0.005,
-      "protect": ["brass"],
-      "regions": [
-        {"bounds": [[0.0, 0.22], [-0.60, -0.32], [1.10, 1.46]], "from": ["leather"], "slot": "brass"}
-      ]
-    },
-    "Cuff_L": {
-      "bands": [
-        {"z": [1.1, 1.26], "slot": "iron"},
-        {"z": [1.26, 1.51], "slot": "leather"},
-        {"z": [1.51, 1.66], "slot": "iron"}
-      ]
-    },
-    "Cuff_R": {
-      "bands": [
-        {"z": [1.1, 1.26], "slot": "iron"},
-        {"z": [1.26, 1.51], "slot": "leather"},
-        {"z": [1.51, 1.66], "slot": "iron"}
-      ]
-    },
-    "Leg_L": {
-      "regions": [
-        {"bounds": [[0.0, 1.0], [-0.23, 1.0], [-0.3, 1.5]], "from": ["claw"], "slot": "fur_dark"},
-        {"bounds": [[0.0, 1.0], [-1.0, 1.0], [0.06, 1.5]], "from": ["claw"], "slot": "fur_dark"}
-      ]
-    },
-    "Leg_R": {
-      "regions": [
-        {"bounds": [[0.0, 1.0], [-0.23, 1.0], [-0.3, 1.5]], "from": ["claw"], "slot": "fur_dark"},
-        {"bounds": [[0.0, 1.0], [-1.0, 1.0], [0.06, 1.5]], "from": ["claw"], "slot": "fur_dark"}
-      ]
-    },
+    "Belt": {"max_area": 0.005, "protect": ["brass"], "regions": [{"bounds": [[0.0, 0.22], [-0.6, -0.32], [1.1, 1.46]], "from": ["leather"], "slot": "brass"}]},
+    "Cuff_L": {"bands": [{"z": [1.1, 1.26], "slot": "iron"}, {"z": [1.26, 1.51], "slot": "leather"}, {"z": [1.51, 1.66], "slot": "iron"}]},
+    "Cuff_R": {"bands": [{"z": [1.1, 1.26], "slot": "iron"}, {"z": [1.26, 1.51], "slot": "leather"}, {"z": [1.51, 1.66], "slot": "iron"}]},
+    "Leg_L": {"regions": [{"bounds": [[0.0, 1.0], [-0.23, 1.0], [-0.3, 1.5]], "from": ["claw"], "slot": "fur_dark"}, {"bounds": [[0.0, 1.0], [-1.0, 1.0], [0.06, 1.5]], "from": ["claw"], "slot": "fur_dark"}]},
+    "Leg_R": {"regions": [{"bounds": [[0.0, 1.0], [-0.23, 1.0], [-0.3, 1.5]], "from": ["claw"], "slot": "fur_dark"}, {"bounds": [[0.0, 1.0], [-1.0, 1.0], [0.06, 1.5]], "from": ["claw"], "slot": "fur_dark"}]},
     "Fist_L": {"bands": [{"z": [1.02, 1.4], "slot": "fur_dark"}]},
     "Fist_R": {"bands": [{"z": [1.02, 1.4], "slot": "fur_dark"}]},
-    "Tail": {
-      "max_area": 0.008,
-      "regions": [
-        {"bounds": [[0.20, 0.50], [0.20, 0.45], [0.85, 1.25]], "from": ["fur_dark"], "slot": "cloth"}
-      ]
-    }
+    "Tail": {"max_area": 0.008, "regions": [{"bounds": [[0.2, 0.5], [0.2, 0.45], [0.85, 1.25]], "from": ["fur_dark"], "slot": "cloth"}]}
   },
   "supports": {
     "ChestCore": {"host": "Head", "slot": "fur_dark", "center": [0.0, 0.12, 2.18], "radii": [0.72, 0.48, 0.54], "weights": {"chest": 1}},

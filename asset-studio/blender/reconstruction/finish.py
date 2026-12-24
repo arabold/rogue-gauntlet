@@ -5,6 +5,7 @@ from collections import Counter
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from .color import map_palette
@@ -92,10 +93,134 @@ def _simplify(bm, uv, degrees, locked):
     return before - len(bm.verts)
 
 
-def _clean(obj, cells, rule, protected):
+def _outlines(rule):
+    """The convex outlines of a cleanup rule, mirrored copies included: the slot, the view axis the outline is seen
+    along, its horizontal axis, and its counter-clockwise points across that axis and Z. `yaw` turns the view from the
+    front (0) to the character's left side (90), where the horizontal axis runs along Y."""
+    for spec in rule.get("outlines", []):
+        if "points" in spec:
+            points = np.array(spec["points"], float)
+        else:
+            turn = np.radians(np.arange(spec.get("sides", 12)) * 360 / spec.get("sides", 12))
+            tilt = math.radians(spec.get("tilt", 0))
+            oval = np.stack([np.cos(turn), np.sin(turn)], 1) * spec["radii"]
+            points = oval @ [[math.cos(tilt), math.sin(tilt)], [-math.sin(tilt), math.cos(tilt)]] + spec["center"]
+        area = np.cross(points, np.roll(points, -1, 0)).sum()
+        points = points if area > 0 else points[::-1]
+        yaw = math.radians(spec.get("yaw", 0))
+        for sign in ((1, -1) if spec.get("mirror", True) else (1,)):
+            view = np.array([sign * math.sin(yaw), -math.cos(yaw), 0])
+            across = np.array([sign * math.cos(yaw), math.sin(yaw), 0])
+            yield spec, view, across, points
+
+
+def _facing(face, spec, view):
+    """An outline marks only the surface turned toward its view and not deeper than its `depth` along it."""
+    return face.normal @ Vector(view) > spec.get("facing", 0.05) and (
+        "depth" not in spec or face.calc_center_median() @ Vector(view) >= spec["depth"])
+
+
+def _cut_outlines(bm, rule):
+    """Split the triangles an outline crosses along its exact edges, so a color can end there instead of at whichever
+    triangle border is nearest. The surface, its weights and its shading stay as they were."""
+    todo = bm.faces.layers.int.new("outline")
+    for spec, view, across, points in _outlines(rule):
+        bm.normal_update()
+        low, high = points.min(0), points.max(0)
+        for f in bm.faces:
+            u, z = [v.co @ Vector(across) for v in f.verts], [v.co.z for v in f.verts]
+            f[todo] = int(_facing(f, spec, view) and max(u) > low[0] and min(u) < high[0]
+                          and max(z) > low[1] and min(z) < high[1])
+        for a, b in zip(points, np.roll(points, -1, 0)):
+            faces = [f for f in bm.faces if f[todo]]
+            outward = Vector(across * (b - a)[1] + np.array([0, 0, -(b - a)[0]])).normalized()
+            origin = Vector(across * a[0] + np.array([0, 0, a[1]]))
+            geom = {*faces, *(e for f in faces for e in f.edges), *(v for f in faces for v in f.verts)}
+            bmesh.ops.bisect_plane(bm, geom=list(geom), dist=1e-5, plane_co=origin, plane_no=outward)
+            for f in bm.faces:
+                if f[todo] and (f.calc_center_median() - origin) @ outward > 0:
+                    f[todo] = 0
+    bm.faces.layers.int.remove(todo)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=list(bm.edges))
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bm.normal_update()
+
+
+def _paint_outlines(rule, labels):
+    """Give the faces inside each outline its slot. Later outlines lie over earlier ones, as a pupil on its iris."""
+    for spec, view, across, points in _outlines(rule):
+        ends = np.roll(points, -1, 0) - points
+        for f, slot in labels.items():
+            center = f.calc_center_median()
+            offset = np.array([center @ Vector(across), center.z]) - points
+            if (slot in spec.get("over", [slot]) and _facing(f, spec, view)
+                    and (ends[:, 0] * offset[:, 1] - ends[:, 1] * offset[:, 0]).min() > -1e-7):
+                labels[f] = spec["slot"]
+
+
+def _cut_regions(bm, rule):
+    """Split triangles along the box faces of every region marked `cut`, so its color ends on straight lines."""
+    for region in rule.get("regions", []):
+        if not region.get("cut"):
+            continue
+        for axis, limits in enumerate(region["bounds"]):
+            for limit in limits:
+                for sign in ((1, -1) if axis == 0 and limit else (1,)):
+                    origin, normal = Vector((0, 0, 0)), Vector((0, 0, 0))
+                    origin[axis], normal[axis] = sign * limit, 1
+                    faces = [f for f in bm.faces if all(
+                        lo - 1e-5 <= max(abs(v.co[i]) if i == 0 else v.co[i] for v in f.verts)
+                        and min(abs(v.co[i]) if i == 0 else v.co[i] for v in f.verts) <= hi + 1e-5
+                        for i, (lo, hi) in enumerate(region["bounds"]))]
+                    geom = {*faces, *(e for f in faces for e in f.edges), *(v for f in faces for v in f.verts)}
+                    bmesh.ops.bisect_plane(bm, geom=list(geom), dist=1e-5, plane_co=origin, plane_no=normal)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+
+
+def _close_holes(bm, uv, cells, slot):
+    """Cap every open boundary with a fan of `slot`, such as a wrist cut open where its cuff was separated."""
+    before = set(bm.faces)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    caps = [f for f in bm.faces if f not in before]
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bmesh.ops.triangulate(bm, faces=[f for f in caps if f.is_valid and len(f.verts) > 3])
+    cell = cells[slot]
+    caps = [f for f in bm.faces if f not in before]
+    for f in caps:
+        f.smooth = True
+        for loop in f.loops:
+            loop[uv].uv = cell["u"], 1 - (cell["v_top"] + cell["v_bot"]) / 2
+    return len(caps)
+
+
+def _straighten(labels, protected):
+    """Hand single triangles that jut into another color to it: most of their outline already borders that color."""
+    for _ in range(8):
+        moved = {}
+        for face, slot in labels.items():
+            border = Counter()
+            for edge in face.edges:
+                for other in edge.link_faces:
+                    if other is not face and labels[other] != slot:
+                        border[labels[other]] += edge.calc_length()
+            if border and slot not in protected:
+                target, length = border.most_common(1)[0]
+                if target not in protected and length > 0.6 * sum(e.calc_length() for e in face.edges):
+                    moved[face] = target
+        if not moved:
+            break
+        labels.update(moved)
+
+
+def _clean(obj, cells, rule, protected, emissive=()):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     uv = bm.loops.layers.uv["Palette"]
+    capped = _close_holes(bm, uv, cells, rule["close"]) if "close" in rule else 0
+    _cut_regions(bm, rule)
+    if rule.get("outlines"):
+        _cut_outlines(bm, rule)
     cut = rule.get("cut")
     if cut:
         for sign in (-1, 1):
@@ -134,17 +259,28 @@ def _clean(obj, cells, rule, protected):
         for face in labels:
             if band["z"][0] <= face.calc_center_median().z < band["z"][1]:
                 labels[face] = band["slot"]
+    if rule.get("straighten"):
+        _straighten(labels, protected)
     changes = Counter()
     for patch, target, fraction in _patches(labels):
         source = labels[patch[0]]
         if fraction <= rule.get("max_area", 0) and not {source, target} & protected:
             labels.update(dict.fromkeys(patch, target))
+    _paint_outlines(rule, labels)
+    flat = {spec["slot"]: spec["tone"] for spec in rule.get("outlines", []) if "tone" in spec}
+    glow = next((i for i, m in enumerate(obj.data.materials) if "Emissive" in m.name), 0)
+    lit = next((i for i, m in enumerate(obj.data.materials) if "Emissive" not in m.name), 0)
     for f, old in original.items():
         new = labels[f]
+        if new in flat:
+            for loop in f.loops:
+                cell = cells[new]
+                loop[uv].uv = cell["u"], 1 - cell["v_top"] - flat[new] * (cell["v_bot"] - cell["v_top"])
         if old == new:
             continue
         changes[f"{old} -> {new}"] += 1
-        for loop in f.loops:
+        f.material_index = glow if new in emissive else lit
+        for loop in f.loops if new not in flat else ():
             p = loop[uv].uv
             p.x = cells[new]["u"]
             p.y += cells[old]["v_top"] - cells[new]["v_top"]
@@ -154,10 +290,10 @@ def _clean(obj, cells, rule, protected):
         # Removing one fan can make a neighbouring fan eligible. Finish the same rule in one run.
         while count := _simplify(bm, uv, rule["angle"], locked):
             removed += count
-    if changes or removed or removed_marks or cut or compression:
+    if changes or removed or removed_marks or cut or compression or capped or {"outlines", "regions"} & rule.keys():
         bm.to_mesh(obj.data)
     bm.free()
-    return {"faces": dict(changes), "overlay_faces_removed": len(removed_marks), "vertices_removed": removed}
+    return {"faces": dict(changes), "overlay_faces_removed": len(removed_marks), "vertices_removed": removed, "capped": capped}
 
 
 def _loft(bm, rings, axis):
@@ -179,6 +315,14 @@ def _loft(bm, rings, axis):
     bmesh.ops.triangulate(bm, faces=list(bm.faces))
 
 
+def _material(parts, host, glows):
+    """The palette material of a fitted volume: its host's, or the character's glowing copy for an emissive slot."""
+    found = [m for obj in (host, *parts.values()) for m in obj.data.materials if ("Emissive" in m.name) == glows]
+    if not found:
+        raise ValueError("No material for an emissive support")
+    return found[0]
+
+
 def _support(arm, config, cells, name, spec, parts):
     """A low-poly volume seated inside moving shells, in the same rest coordinates as its host."""
     host = parts[spec["host"]]
@@ -186,6 +330,7 @@ def _support(arm, config, cells, name, spec, parts):
     if old := bpy.data.objects.get(key):
         if not old.get("joint_support"):
             raise ValueError(f"Refusing to replace {key}")
+        parts.pop(name, None)
         bpy.data.objects.remove(old, do_unlink=True)
     mesh = bpy.data.meshes.new(key)
     bm = bmesh.new()
@@ -211,7 +356,7 @@ def _support(arm, config, cells, name, spec, parts):
         axis = np.array(pupil["direction"])
         labels = np.array([int(np.dot(f.normal, axis) > .84 * np.linalg.norm(axis)) for f in mesh.polygons])
     map_palette(mesh, palette, labels,
-                host.data.materials[0], config.get("smooth_angle", 35))
+                _material(parts, host, spec["slot"] in config.get("emissive_slots", [])), config.get("smooth_angle", 35))
     obj = bpy.data.objects.new(key, mesh)
     host.users_collection[0].objects.link(obj)
     obj["joint_support"] = True
@@ -289,13 +434,16 @@ def finish(config, atlas, arm, clips):
     for name, rule in config.get("cleanup", {}).items():
         cells = {s: atlas[s] for s in config["slots"][name]}
         marks = {m["slot"] for m in config.get("front_marks", {}).get(name, [])}
-        report[name] = _clean(parts[name], cells, rule, protected | marks | set(rule.get("protect", [])))
+        report[name] = _clean(parts[name], cells, rule, protected | marks | set(rule.get("protect", [])),
+                              set(config.get("emissive_slots", [])))
     if config.get("face") == "imp":
         from . import imp
         imp.rebuild(parts, atlas)
     if config.get("face") == "minotaur":
         from . import minotaur
         minotaur.rebuild(parts, atlas)
+    for name in [n for n, obj in parts.items() if obj.get("joint_support") and n not in config.get("supports", {})]:
+        bpy.data.objects.remove(parts.pop(name), do_unlink=True)
     for name, spec in config.get("supports", {}).items():
         _support(arm, config, atlas, name, spec, parts)
     if pairs := config.get("contacts"):

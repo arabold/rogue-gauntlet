@@ -111,6 +111,7 @@ def recolor(atlas: Image.Image, slots: list[tuple[str, tuple]], colors: dict) ->
 
 def trim_parts(base: str, name: str, trims: list[dict]) -> Path:
     """Writes the base's model with the parts `trims` names cut down to short points, as `<name>.glb`."""
+    from core import actor_kinds
     from core.blender import BLENDER, export_character, run
     recipe = json.loads((CHARACTERS / base / "character.json").read_text())
     if recipe.get("builder") != "blender_source":
@@ -131,6 +132,7 @@ def trim_parts(base: str, name: str, trims: list[dict]) -> Path:
         model = Path(folder) / f"{name}.glb"
         export_character(blend, model, {**recipe["blender"], "idle": recipe["roles"]["Idle"], "clips": recipe["clips"]},
                          recipe.get("scale", 1))
+        actor_kinds.finish(model, name, CHARACTERS / base, recipe)
         shutil.move(model, out)
     return out
 

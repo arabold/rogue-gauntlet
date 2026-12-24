@@ -3,6 +3,7 @@ render_mode cull_disabled;
 
 #define SOURCE_TEXTURE_HINTS source_color, filter_nearest, repeat_enable
 #include "res://scenes/effects/world/shaders/source_surface.gdshaderinc"
+#include "res://scenes/levels/wall_cutaway.gdshaderinc"
 
 uniform mat4 mesh_to_target;
 uniform mat4 target_to_mesh;
@@ -18,6 +19,8 @@ uniform vec3 motion_wind;
 uniform float motion_time = 0.0;
 uniform float motion_phase = 0.0;
 uniform bool source_vertex_color = false;
+// Hangs on a wall, so it shrinks away with a wall that is cut down. Its shadow stays.
+uniform bool wall_mounted = false;
 
 vec3 deform(vec3 point) {
 	vec3 p = (mesh_to_target * vec4(point, 1.0)).xyz;
@@ -50,6 +53,7 @@ void vertex() {
 	// Godot detects animated shadow casters through TIME reads directly in vertex().
 	// This cache marker preserves our shared, pausable clock while refreshing point-light shadows.
 	VERTEX = p + vec3(TIME * 0.0);
+	if (wall_mounted && !IN_SHADOW_PASS) VERTEX *= wall_cutaway_mount(MODEL_MATRIX[3].xz);
 }
 
 void fragment() {

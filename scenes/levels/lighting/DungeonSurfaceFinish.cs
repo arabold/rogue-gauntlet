@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 /// <summary>
 /// Finishes a world's environment by the material kinds baked into its meshes (<see cref="MaterialKindProfile"/>): the
@@ -22,6 +23,8 @@ public partial class DungeonSurfaceFinish : Node
 	[Export] public GridMap[] GridMaps { get; set; } = [];
 	/// <summary>Mesh libraries to finish that none of <see cref="GridMaps"/> draws, such as one a room is built from later.</summary>
 	[Export] public MeshLibrary[] Libraries { get; set; } = [];
+	/// <summary>The libraries of wall tiles, which the wall cutaway cuts.</summary>
+	[Export] public MeshLibrary[] WallLibraries { get; set; } = [];
 	/// <summary>The look of every material kind and the surfaces that draw them.</summary>
 	[Export] public MaterialKindProfile Kinds { get; set; }
 
@@ -115,12 +118,34 @@ public partial class DungeonSurfaceFinish : Node
 				GD.PushError($"{Name}: assign each GridMap and its mesh library.");
 				continue;
 			}
-			_finish.Wear(grid.MeshLibrary);
+			Wear(grid.MeshLibrary);
 		}
 		foreach (var library in Libraries)
 		{
-			if (library != null) _finish.Wear(library);
+			if (library != null) Wear(library);
 		}
+	}
+
+	private void Wear(MeshLibrary library) => _finish.Wear(library, WallLibraries.Contains(library) ? SurfaceCut.Wall : SurfaceCut.None);
+
+	/// <summary>
+	/// Whether the prop that <paramref name="part"/> belongs to hangs on a wall: all of it is placed off the floor, such
+	/// as a torch, or starts well above it, such as a banner or a sconce. A raised part of a prop that stands on the
+	/// floor, such as a bunk's upper bed, stays with the rest.
+	/// </summary>
+	public static bool IsMounted(Node3D part)
+	{
+		Node prop = part;
+		while (prop.Owner is { } scene) prop = scene;
+		return prop.FindChildren("*", nameof(MeshInstance3D), true, false).Append(prop).OfType<MeshInstance3D>()
+			.All(mesh => mesh.Mesh == null || mesh.GlobalPosition.Y > 1f || mesh.Mesh.GetAabb().Position.Y > 0.5f);
+	}
+
+	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use.</summary>
+	private static SurfaceCut CutOf(MeshInstance3D instance)
+	{
+		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaf == instance ? SurfaceCut.None : SurfaceCut.Wall;
+		return IsMounted(instance) ? SurfaceCut.Mounted : SurfaceCut.None;
 	}
 
 	private void ApplyRecursive(Node node, bool environment)
@@ -128,15 +153,15 @@ public partial class DungeonSurfaceFinish : Node
 		environment = Decides(node) ?? environment;
 		if (node is GridMap { MeshLibrary: { } library })
 		{
-			_finish.Wear(library);
+			Wear(library);
 		}
 		else if (environment && node is MeshInstance3D { Mesh: { } mesh } instance)
 		{
-			_finish.Dress(instance, mesh);
+			_finish.Dress(instance, mesh, CutOf(instance));
 		}
 		else if (environment && node is MultiMeshInstance3D { Multimesh.Mesh: { } shared })
 		{
-			_finish.Wear(shared);
+			_finish.Wear(shared, SurfaceCut.None);
 		}
 		foreach (Node child in node.GetChildren()) ApplyRecursive(child, environment);
 	}
@@ -147,9 +172,8 @@ public partial class DungeonSurfaceFinish : Node
 	private void OnNodeAdded(Node node)
 	{
 		if (node is not MeshInstance3D { Mesh: { } mesh } instance) return;
-		// A mesh with nothing to finish, or finished where it is, leaves its nodes as they are wherever they hang.
-		if (_finish == null || _finish.IsSettled(mesh)) return;
-		if (IsEnvironment(instance) && _world.IsAncestorOf(instance)) _finish.Dress(instance, mesh);
+		if (_finish == null || _finish.IsBare(mesh)) return;
+		if (IsEnvironment(instance) && _world.IsAncestorOf(instance)) _finish.Dress(instance, mesh, CutOf(instance));
 	}
 
 	/// <summary>

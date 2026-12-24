@@ -1,11 +1,11 @@
 {
   "key": "beasts/spider",
-  "inputs": "f445d203c66653eaf7021d48c08e8156ce3cc217b584c41b479a4178c929b742",
+  "inputs": "c163b41652f4104fcb274b4492a9998aa6de693ee0fff747d2b7c660389afcbb",
   "files": {
-    "model.glb": "792f284db5feca11c37838f7d29afb72cd556646f9d10172a40cdebe3dc0f747",
-    "lineup.png": "2fe1f487a77afab873d96ece0843afd616927f2c0f48aed5156935fc814c84fe",
-    "lineup.gif": "bc76507056d2e46028521da757832e340ce619f0131769265e4a5934519a4f58",
-    "asset.json": "7da3157888667a01f13d67831f0b6f2f205bb9ed7ff1190a9c2fa7f11eaceba5"
+    "model.glb": "e1599984d770fae8e44cefc37709815f7633658abd60e01b99e4872e3c1c3a58",
+    "lineup.png": "1e56afe023fb11ffc27fe1a89c0061ee4bc5e2dc1e528d2185b1e745ac0cc4ad",
+    "lineup.gif": "39e7885c5d0b132569d9fe3ec230a80e07ad7939e77336a03a25f142b30a2f6b",
+    "asset.json": "13e59c060afaeee77013c5b235ad8c8e737fe60c950b29bf1c5935ada4987636"
   },
   "metadata": {
     "engine_import_verified": true

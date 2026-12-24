@@ -49,8 +49,9 @@
   "cleanup": {
     "Ponytail": {"max_area": 0.0003},
     "Torso": {"max_area": 0.001},
-    "Arm_L": {"max_area": 0.002},
-    "Arm_R": {"max_area": 0.002}
+    "Arm_L": {"max_area": 0.002, "straighten": true, "regions": [{"bounds": [[0.652, 99], [-99, 99], [-99, 1.065]], "from": ["gold"], "slot": "skin", "cut": true}]},
+    "Arm_R": {"max_area": 0.002, "straighten": true, "regions": [{"bounds": [[0.652, 99], [-99, 99], [-99, 1.065]], "from": ["gold"], "slot": "skin", "cut": true}]},
+    "Head": {"regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["eye"], "slot": "skin"}], "outlines": [{"slot": "eye", "points": [[0.135, 1.4654], [0.1548, 1.433], [0.1872, 1.433], [0.207, 1.4654], [0.207, 1.5646], [0.1872, 1.597], [0.1548, 1.597], [0.135, 1.5646]], "tone": 0.4}]}
   },
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
