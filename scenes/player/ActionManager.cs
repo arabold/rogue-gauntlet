@@ -75,10 +75,10 @@ public partial class ActionManager : Node
 		ClassActionSlot ??= GetNodeOrNull<ActionSlot>("ClassActionSlot");
 		if (ClassActionSlot == null)
 		{
-			ClassActionSlot = new ActionSlot { Name = "ClassActionSlot", ActionKind = ActorActionKind.SecondaryTechnique };
+			ClassActionSlot = new ActionSlot { Name = "ClassActionSlot", ActionKind = ActorActionKind.ClassAction };
 			AddChild(ClassActionSlot);
 		}
-		ClassActionSlot.ActionKind = ActorActionKind.SecondaryTechnique;
+		ClassActionSlot.ActionKind = ActorActionKind.ClassAction;
 		ClassActionSlot.SlotIndex = ClassActionSlotIndex;
 		ClassActionSlot.PerformAction += () => OnActionPerformed(ClassActionSlot);
 		ClassActionSlot.ActionPerformed += () => OnActionCompleted(ClassActionSlot);
@@ -172,8 +172,12 @@ public partial class ActionManager : Node
 	public void AssignSecondary(ICombatAttackAction action, PackedScene previewScene) =>
 		AssignCombatSlot(SecondaryTechniqueSlot, SecondarySlotIndex, action, previewScene);
 
-	public void AssignClassAction(ICombatAttackAction action, PackedScene previewScene) =>
+	public void AssignClassAction(ICombatAttackAction action, PackedScene previewScene)
+	{
+		// An off-hand wand's cast hands over to the other hand like any weapon attack; only the class's move runs to its end.
+		ClassActionSlot.ActionKind = action is SpellCastAction ? ActorActionKind.SecondaryTechnique : ActorActionKind.ClassAction;
 		AssignCombatSlot(ClassActionSlot, ClassActionSlotIndex, action, previewScene);
+	}
 
 	/// <summary>Has the class slot take up its action's recharge again, after a save restored it.</summary>
 	public void ResumeClassRecharge()

@@ -101,6 +101,27 @@ public class ClassActionTest
 		AssertBool(player.ActionManager.ClassActionSlot.IsPerformingAction).IsTrue();
 	}
 
+	/// <summary>The weapon's K waits for a class move to finish, while a dodge ends its recovery and leaves nothing of it running.</summary>
+	[TestCase(Rage)]
+	[TestCase(Burst)]
+	[TestCase(Smoke)]
+	[TestCase(Charge)]
+	public async Task OnlyADodgeCutsTheMovesRecovery(string action)
+	{
+		var (runner, player) = await Load(action);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		var actions = player.ActionManager;
+		AssertBool(actions.TryPerformClassAction()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.Phase == ActorActionPhase.Recovery, 2);
+		AssertBool(actions.TryPerformSecondary()).OverrideFailureMessage("K cut the move short").IsFalse();
+		AssertBool(actions.ClassActionSlot.IsPerformingAction).IsTrue();
+		AssertThat(player.DodgeComponent.TryDodge(Vector3.Right)).IsEqual(DefenseRequestResult.Success);
+		AssertBool(player.AttackController.IsAttacking).OverrideFailureMessage("The interrupted move kept running").IsFalse();
+		await runner.SimulateFrames(2);
+		AssertBool(actions.ClassActionSlot.IsPerformingAction).IsFalse();
+	}
+
 	/// <summary>A press on L during a swing's recovery starts the move at once, but never cuts the strike itself short. An unspent shield fades with its seconds.</summary>
 	[TestCase]
 	public async Task TheMoveCutsAnAttacksRecoveryButNotItsStrike()

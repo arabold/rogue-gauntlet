@@ -316,7 +316,7 @@ public partial class CombatHarness : CanvasLayer
 			(_, ActorActionPhase.Recovery) => "Recovering",
 			(ActorActionKind.Dodge, _) => "Dodging",
 			(_, ActorActionPhase.WindUp) => "Preparing",
-			(ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique, _) => "Attacking",
+			(ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique or ActorActionKind.ClassAction, _) => "Attacking",
 			_ => "Busy"
 		};
 	}

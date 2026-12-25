@@ -278,15 +278,15 @@ public partial class ActorActionGateComponent : Node
 
 		// Wind-up yields to dodge or guard and recovery to dodge; active contact stays committed. With recovery
 		// cancels, the next primary step may also replace primary recovery, and a refire may
-		// replace either attack kind's recovery.
-		if (currentKind == ActorActionKind.PrimaryAttack || currentKind == ActorActionKind.SecondaryTechnique)
+		// replace either weapon attack's recovery. A class move always finishes its own.
+		if (currentKind.IsAttack())
 		{
 			return currentPhase switch
 			{
 				ActorActionPhase.WindUp => newKind is ActorActionKind.Dodge or ActorActionKind.Guard,
 				ActorActionPhase.Recovery => newKind == ActorActionKind.Dodge
-					|| (recoveryCancels && (newKind == currentKind
-						|| (refire && newKind is ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique))),
+					|| (recoveryCancels && currentKind != ActorActionKind.ClassAction
+						&& (newKind == currentKind || (refire && newKind.IsAttack()))),
 				_ => false
 			};
 		}

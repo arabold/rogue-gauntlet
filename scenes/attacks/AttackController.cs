@@ -233,7 +233,7 @@ public partial class AttackController : Node, IParryInterruptible
 		{
 			if (lease.IsValid)
 			{
-				if (lease.Kind is not (ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique)
+				if (!lease.Kind.IsAttack()
 					|| !ActionGate.Adopt(lease, _ => CancelAttack())) return false;
 			}
 			else if (ActionGate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp,

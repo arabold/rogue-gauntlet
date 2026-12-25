@@ -37,7 +37,7 @@ The leap slam's clip comes from KayKit's medium-rig combat pack, imported as an 
 
 ## Class moves
 
-L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scenes/player/classes/actions/`), run by the hero's `ClassActionComponent`. It may cut any attack's recovery short, costs no mana and recharges for `Recharge` seconds after it ends. The recharge is spent as the move starts, so neither cutting it short nor changing gear refunds it, and it is saved with the run.
+L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scenes/player/classes/actions/`), run by the hero's `ClassActionComponent`. It may cut any weapon attack's recovery short, only a dodge cuts its own, and it costs no mana and recharges for `Recharge` seconds after it ends. The recharge is spent as the move starts, so neither cutting it short nor changing gear refunds it, and it is saved with the run.
 
 | Class | Move | What it does | Recharge |
 | --- | --- | --- | --- |
