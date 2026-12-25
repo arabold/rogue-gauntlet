@@ -286,6 +286,13 @@ public static partial class TestFactories
 	public static Task AwaitDescentUnlocked(ISceneRunner runner) =>
 		AwaitPhysicsUntil(runner, () => GameSession.Instance.CanUseTransition(GameSession.LevelTravelDirection.Down), 1.5f);
 
+	/// <summary>The ID of the pack a floor spawned <paramref name="monster"/> with.</summary>
+	public static string PackOf(EnemyBase monster)
+	{
+		string id = monster.GetMeta("persistent_id").AsString();
+		return id[..id.LastIndexOf(':')];
+	}
+
 	/// <summary>Stands <paramref name="body"/> at <paramref name="point"/>'s spot on the ground, keeping its own height.</summary>
 	public static void PlaceAt(Node3D body, Vector3 point)
 	{

@@ -736,12 +736,14 @@ public partial class MapGenerator : Node3D
 	}
 
 	/// <summary>
-	/// Pairs flank an entrance. Four guards face across two consecutive rows of a clear aisle.
+	/// Pairs flank an entrance, a lone guard one side of it. Four guards face across two consecutive rows of a clear
+	/// aisle. Where no room holds the formation, as on island floors that are mostly open ground, it lines a path between the
+	/// rooms instead.
 	/// Reserve the whole formation together so its own spacing never cuts a row in half.
 	/// </summary>
 	private bool TryPlaceGuards(EncounterPack pack, string id, List<Vector3> candidates, List<Vector3> taken)
 	{
-		var open = candidates.Where(point => Floor.RoomIdAt(point) >= 0 && !Floor.IsInGatekeeperArena(point)
+		var open = candidates.Where(point => !Floor.IsInGatekeeperArena(point)
 			&& !Floor.IsBlockedSpawnPoint(point, taken)).Select(point => Map.WorldToTile(point)).ToHashSet();
 		var sites = new List<(Vector2I Center, Vector2I Forward)>();
 		bool gallery = pack.Members.Length == 4;
@@ -755,15 +757,18 @@ public partial class MapGenerator : Node3D
 			if (Row(center) && (!gallery || Row(center + forward))) sites.Add((center, forward));
 		}
 
-		if (gallery)
+		void ConsiderAisles(bool inRooms)
 		{
 			foreach (var point in candidates)
 			{
 				var tile = Map.WorldToTile(point);
+				if ((Floor.RoomIdAt(tile) >= 0) != inRooms) continue;
 				Consider(tile, Vector2I.Right);
 				Consider(tile, Vector2I.Down);
 			}
 		}
+
+		if (gallery) ConsiderAisles(inRooms: true);
 		else
 		{
 			// Open archways have connector tiles too. Leave space for the frame and any swinging door.
@@ -777,6 +782,7 @@ public partial class MapGenerator : Node3D
 				if (open.Contains(entry)) Consider(entry - outside, -outside);
 			}
 		}
+		if (sites.Count == 0) ConsiderAisles(inRooms: false);
 		if (sites.Count == 0) return false;
 
 		var (start, axis) = sites[_random.Encounters.RandiRange(0, sites.Count - 1)];
@@ -788,8 +794,7 @@ public partial class MapGenerator : Node3D
 			Vector3 point = Map.TileToWorld(center + offset);
 			Vector3 facing = Map.TileToWorld(gallery ? center : start - axis);
 			var site = new Transform3D(Basis.LookingAt(facing - point), point);
-			var spawn = AddEnemySpawnPoint(pack.AmbushScene, $"{id}:{m}", site);
-			spawn.Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(guards);
+			AddAmbushSpawnPoint(pack.AmbushScene, $"{id}:{m}", site, guards);
 			taken.Add(point);
 		}
 		return true;
@@ -831,13 +836,14 @@ public partial class MapGenerator : Node3D
 	/// <summary>
 	/// Stands <paramref name="pack"/>'s first member at <paramref name="site"/>, already taken, and the rest around it in
 	/// its room; a member without space is dropped. Members the pack buries lie at <paramref name="graves"/> and rise
-	/// together; past the last free grave they are dropped, and in a room without any the whole pack stands.
+	/// together; past the last free grave they are dropped, and in a room without any the whole pack stands. Guards without
+	/// space for their formation (<see cref="TryPlaceGuards"/>) wait here in disguise all the same.
 	/// </summary>
 	private void PlacePackMembers(EncounterPack pack, string id, Transform3D site, List<Vector3> spawnPoints, Queue<Transform3D> graves = null)
 	{
 		var anchor = site.Origin;
 		var members = new List<Vector3> { anchor };
-		var risers = new List<AmbushComponent>();
+		var formation = new List<AmbushComponent>();
 		bool anchorTaken = false, hasGraves = graves is { Count: > 0 };
 		for (int m = 0; m < pack.Members.Length; m++)
 		{
@@ -846,7 +852,7 @@ public partial class MapGenerator : Node3D
 				// One standing among the graves would give the others away.
 				if (!graves.TryDequeue(out var grave)) continue;
 				spawnPoints.Add(grave.Origin);
-				AddEnemySpawnPoint(pack.BuriedScene, $"{id}:{m}", grave).Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(risers);
+				AddAmbushSpawnPoint(pack.BuriedScene, $"{id}:{m}", grave, formation);
 				continue;
 			}
 			var point = anchor;
@@ -862,7 +868,9 @@ public partial class MapGenerator : Node3D
 				spawnPoints.Add(point);
 			}
 			// Enemy scenes are loaded lazily by the factory to keep unused variants out of memory.
-			if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", new Transform3D(site.Basis, point));
+			var stand = new Transform3D(site.Basis, point);
+			if (pack.AmbushScene != null) AddAmbushSpawnPoint(pack.AmbushScene, $"{id}:{m}", stand, formation);
+			else if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", stand);
 		}
 	}
 
@@ -1021,6 +1029,10 @@ public partial class MapGenerator : Node3D
 			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
 		}
 	}
+
+	/// <summary>Spawns a disguised or buried monster that wakes together with the rest of <paramref name="formation"/>.</summary>
+	private void AddAmbushSpawnPoint(PackedScene scene, string persistentId, Transform3D transform, List<AmbushComponent> formation) =>
+		AddEnemySpawnPoint(scene, persistentId, transform).Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(formation);
 
 	private SpawnPoint AddEnemySpawnPoint(PackedScene scene, string persistentId, Transform3D transform)
 	{
