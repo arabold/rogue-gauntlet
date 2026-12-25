@@ -736,7 +736,7 @@ public partial class MapGenerator : Node3D
 	}
 
 	/// <summary>
-	/// Pairs flank an entrance, a lone guard one side of it. Four guards face across two consecutive rows of a clear
+	/// Pairs flank an entrance, a lone guard either side of it. Four guards face across two consecutive rows of a clear
 	/// aisle. Where no room holds the formation, as on island floors that are mostly open ground, it lines a path between the
 	/// rooms instead.
 	/// Reserve the whole formation together so its own spacing never cuts a row in half.
@@ -745,16 +745,31 @@ public partial class MapGenerator : Node3D
 	{
 		var open = candidates.Where(point => !Floor.IsInGatekeeperArena(point)
 			&& !Floor.IsBlockedSpawnPoint(point, taken)).Select(point => Map.WorldToTile(point)).ToHashSet();
-		var sites = new List<(Vector2I Center, Vector2I Forward)>();
-		bool gallery = pack.Members.Length == 4;
+		// Side is where the first guard of each row stands.
+		var sites = new List<(Vector2I Center, Vector2I Forward, Vector2I Side)>();
+		bool gallery = pack.Members.Length == 4, alone = pack.Members.Length == 1;
 		void Consider(Vector2I center, Vector2I forward)
 		{
 			if (!open.Contains(center)) return;
 			int room = Floor.RoomIdAt(center);
 			var side = new Vector2I(-forward.Y, forward.X);
-			bool Clear(Vector2I tile) => open.Contains(tile) && Floor.RoomIdAt(tile) == room;
-			bool Row(Vector2I tile) => Clear(tile - side) && Clear(tile) && Clear(tile + side);
-			if (Row(center) && (!gallery || Row(center + forward))) sites.Add((center, forward));
+			// Neighbouring passages can be walled off from each other, so each step must also cross open floor.
+			bool Clear(Vector2I from, Vector2I to) => open.Contains(to) && Floor.RoomIdAt(to) == room && Map.CanSeeAcross(from, to);
+			bool Row(Vector2I tile) => Clear(tile, tile - side) && Clear(tile, tile + side);
+			if (gallery)
+			{
+				if (Row(center) && Clear(center, center + forward) && Row(center + forward)) sites.Add((center, forward, side));
+				return;
+			}
+			// Sentries watch the way the hero comes, never a wall.
+			if (!Map.CanSeeAcross(center, center - forward)) return;
+			if (!alone)
+			{
+				if (Row(center)) sites.Add((center, forward, side));
+				return;
+			}
+			if (Clear(center, center + side)) sites.Add((center, forward, side));
+			if (Clear(center, center - side)) sites.Add((center, forward, -side));
 		}
 
 		void ConsiderAisles(bool inRooms)
@@ -785,12 +800,12 @@ public partial class MapGenerator : Node3D
 		if (sites.Count == 0) ConsiderAisles(inRooms: false);
 		if (sites.Count == 0) return false;
 
-		var (start, axis) = sites[_random.Encounters.RandiRange(0, sites.Count - 1)];
+		var (start, axis, flank) = sites[_random.Encounters.RandiRange(0, sites.Count - 1)];
 		var guards = new List<AmbushComponent>();
 		for (int m = 0; m < pack.Members.Length; m++)
 		{
 			var center = start + axis * (m / 2);
-			var offset = new Vector2I(-axis.Y, axis.X) * (m % 2 == 0 ? 1 : -1);
+			var offset = m % 2 == 0 ? flank : -flank;
 			Vector3 point = Map.TileToWorld(center + offset);
 			Vector3 facing = Map.TileToWorld(gallery ? center : start - axis);
 			var site = new Transform3D(Basis.LookingAt(facing - point), point);
