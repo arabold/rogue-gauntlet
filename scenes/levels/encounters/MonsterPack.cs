@@ -35,7 +35,7 @@ public partial class MonsterPack : Resource
 	/// (<c>simulate.py measure</c>, then <c>derive --only threat</c>); read-only in the Inspector.
 	/// </summary>
 	[Export(PropertyHint.Range, "-20,40,0.01,or_greater,or_less")] public float ThreatLevel { get; set; } = 1;
-	/// <summary>Optional disguised variant for paired sentries or a four-guard aisle. Without space the pack roams.</summary>
+	/// <summary>Optional disguised variant every member spawns as: a lone or paired sentry, or a four-guard aisle, in a room or else along a path.</summary>
 	[Export(PropertyHint.File, "*.tscn")] public string AmbushScene { get; set; } = "";
 	/// <summary>
 	/// Optional buried variant (<see cref="AmbushComponent.Buried"/>) of one of the members: the members of its kind lie
@@ -68,8 +68,8 @@ public partial class MonsterPack : Resource
 		var errors = new List<string>();
 		if (string.IsNullOrWhiteSpace(Id)) errors.Add("Monster pack: assign a stable ID.");
 		if (Members is not { Length: > 0 }) errors.Add($"Monster pack {Id}: list its members.");
-		if (!string.IsNullOrEmpty(AmbushScene) && (Members?.Length is not (2 or 4) || Members.Distinct().Count() != 1))
-			errors.Add($"Monster pack {Id}: an ambush requires two or four identical guards.");
+		if (!string.IsNullOrEmpty(AmbushScene) && (Members?.Length is not (1 or 2 or 4) || Members.Distinct().Count() != 1))
+			errors.Add($"Monster pack {Id}: an ambush requires one, two or four identical guards.");
 		if (Placements.Length == 0 || Placements.Any(placement => placement == null)) errors.Add($"Monster pack {Id}: give it placements without empty entries.");
 		if (Placements.Any(placement => placement?.Headline == true)) errors.Add($"Monster pack {Id}: headlines are rooms; clear Headline on its placements.");
 		errors.AddRange(Placements.Where(placement => placement != null).SelectMany(placement => placement.Validate($"Monster pack {Id}")));

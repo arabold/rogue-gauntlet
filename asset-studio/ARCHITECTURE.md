@@ -13,8 +13,8 @@ The [standalone item workflow](README.md#standalone-item-workflow) continues to 
 Godot scene and equipment authoring consumes the exported art and verifies it in the game.
 
 No separate Godot project is required. The existing game project can host optional GPU
-reviews and import validation. `godot/godot.sh` locates the engine through `GODOT_BIN` or
-standard executable locations; Studio commands no longer depend on an agent skill launcher.
+reviews and import validation. `godot/godot.sh` forwards to the project's `scripts/godot.sh`, which
+locates the engine through `GODOT_BIN` or standard executable locations and keeps windowed renders in the background.
 
 ## Sources, builds, publications and game exports
 
