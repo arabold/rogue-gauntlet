@@ -428,7 +428,7 @@ public partial class Inventory : Resource
 
 	/// <summary>
 	/// Takes an entry off wherever it is worn; fails without change when it is cursed. Taking the main weapon out of a
-	/// pair moves the other one to the main hand, since it would do nothing alone in the off hand.
+	/// pair moves the other one to the main hand, since it would do nothing alone in the off hand; a curse holds it there.
 	/// </summary>
 	public ItemOperationResult Unequip(InventoryItemSlot itemSlot)
 	{
@@ -437,7 +437,7 @@ public partial class Inventory : Resource
 		{
 			using var update = DeferChanges();
 			InventoryItemSlot remaining = IsDualWielding && EquippedItems[EquipmentSlot.WeaponHand] == itemSlot
-				? EquippedItems[EquipmentSlot.ShieldHand] : null;
+				&& !EquippedOffhandWeapon.IsCursed ? EquippedItems[EquipmentSlot.ShieldHand] : null;
 			ReleaseEntry(itemSlot);
 			if (remaining != null)
 			{
