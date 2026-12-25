@@ -59,12 +59,13 @@ public partial class MapGenerator
 	/// the same way rooms already do). Every content type shares one
 	/// running list of placed points so chests/traps/items all keep clear of each other, not
 	/// just their own kind. Access pickups and keepers, placed earlier, seed that list, the run's scheduled
-	/// fountains claim their spots first and the locked and secret rooms' reward chests claim theirs next.
+	/// fountains claim their spots first, the run's Unique piece next and then the locked and secret rooms' reward chests.
 	/// </summary>
 	private void PlaceLoot(List<Vector3> placedLootPoints)
 	{
 		var doorClearances = DoorClearances();
 		PlaceFountains(placedLootPoints, doorClearances);
+		PlaceUniquePiece(placedLootPoints);
 		PlaceRewardChests(placedLootPoints, doorClearances);
 		PlaceChests(placedLootPoints, doorClearances);
 		PlaceTraps(placedLootPoints, doorClearances);

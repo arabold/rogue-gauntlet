@@ -1,6 +1,6 @@
 # Item Catalog
 
-The [helmet](helmets.md) and [body armor](armor.md) galleries show equipment on heroes by tier, up close and from the gameplay angle.
+The [helmet](helmets.md) and [body armor](armor.md) galleries show equipment on heroes by tier, up close and from the gameplay angle. The [Unique sets](uniques.md) have a page of their own.
 
 Pictures of every weapon and shield definition, by tier, beside the [monster catalog](../monster-catalog/README.md). The [gameplay item catalog](../item-catalog.md) maps all definitions, families and rules; stats live in each linked `.tres`. Renders come from each item's world model (the one shown in the inventory and dropped in the world) through `asset-studio/godot/render_item_catalog.gd` (see the `assets` skill); the Studio shields without a render here link to their [Asset Studio lineup](../../asset-studio/catalogs/items/README.md#shields).
 

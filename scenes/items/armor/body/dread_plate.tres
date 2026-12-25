@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/body/dread_plate.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/dread_plate.glb" id="worn"]
+[ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+
+[resource]
+script = ExtResource("script")
+Weight = 2
+WornScene = ExtResource("worn")
+HiddenModelParts = PackedStringArray("Arms", "Legs")
+ValidSlots = 2
+RollTable = ExtResource("roll_table")
+Quality = 5
+SetName = "Dread"
+Tier = 5
+RequiredStrength = 22
+RequiredDexterity = 21
+Name = "Dread Plate"
+Scene = ExtResource("scene")
+Value = 1000
+ArmorPoints = 79
+SpeedModifier = 0.85
+DodgeDistanceModifier = 0.5
+metadata/_custom_type_script = ExtResource("script")

@@ -67,7 +67,7 @@ Status components read states, never looks, and show the looks through the actor
 Equipment has two independent properties:
 
 1. **Base item.** The authored definition: kind, model and baseline values. Weapons, armor and jewelry with points carry a `Tier` (1–5) whose depth band fences where they drop; a higher tier gives more. Jewelry that changes speed or damage by a percentage is tier 0 and drops at every depth.
-2. **Quality.** `ItemQuality` is rolled once at creation, stored on the instance and never secret, not even on unidentified jewelry. Poor and Superior scale base stats; Magic and Rare add affixes instead. One color per quality is shared by loot beams, slot tints, names and tooltips (`GamePalette.Quality`); orange is reserved for future Unique items.
+2. **Quality.** `ItemQuality` is rolled once at creation, stored on the instance and never secret, not even on unidentified jewelry. Poor and Superior scale base stats; Magic and Rare add affixes instead. One color per quality is shared by loot beams, slot tints, names and tooltips (`GamePalette.Quality`). Unique is the one quality never rolled: its definitions are authored so ([Unique sets](#unique-sets)).
 
 | Quality | Color | Base stats | Affixes | Introduced at depth |
 | --- | --- | --- | --- | --- |
@@ -76,8 +76,17 @@ Equipment has two independent properties:
 | Superior | white | scaled up | 0 | 1 |
 | Magic | green | as authored | 1–2 | 2 |
 | Rare | blue | as authored | 3–5 | 5 |
+| Unique | orange | as authored | 5 | [by run](#unique-sets) |
 
 The odds, scale bands and affix counts live in [quality_ladder.tres](../scenes/items/quality/quality_ladder.tres). Each `QualityLevel` is introduced where its `Placement` band starts (Magic on the Garrison's first floor, Rare on its third) and its weight grows (or, for Poor, shrinks) linearly per depth from there, never below zero. Magic and Rare start at one depth's growth, so they ramp in from nothing instead of appearing at once. Later qualities simply outweigh earlier ones, so a Normal item can still drop deep. Depth mainly makes items better at what they are, through base tiers and affixes, rather than more often magical.
+
+### Unique sets
+
+A Unique is a named piece of a set: body armor, helmet and weapon with a look of their own ([gallery](item-catalog/uniques.md)). Every run holds exactly one set, whole, scheduled by the atlas's [unique_sets.tres](../scenes/items/unique/unique_sets.tres) (`UniqueSetProfile`): the run seed picks the set, whatever the hero's class, shuffles its pieces and lays one on a random floor of each third of depths 12–23 ([placement](level-design.md#loot)). They are in no loot table and no shop's stock.
+
+- **Keep or sell.** The pieces of a set ask different attributes, two each: one piece per set asks a little Strength and Intelligence that most heroes reach late, the others suit one or two classes. So any hero gets some use out of any set and few can carry a whole one, and a piece mostly turns up before the hero can handle it ([requirement penalty](#equipment-requirements)). A shop pays well for one (`QualityMultipliers`).
+- **Rolls.** Base values stand a fifth above tier 5's curve, and a piece rolls its five ordinary affixes as on the run's last floor wherever it is found. It is never cursed, cannot be enchanted, hides its numbers like a Rare and always goes by its own name, with its set below. Sets give no bonus for wearing several pieces.
+- **Adding a set.** Author its pieces with `Quality` Unique and a shared `SetName`, list them in `unique_sets.tres`, give each its requirements in `UNIQUES` in [params.py](../scripts/balance/params.py) and run `simulate.py derive` for the amounts.
 
 **Rolls lean with depth.** Where a roll lands in its ranges depends on how deep it drops, so an item is weak where it first drops and strong deep down, and the odds of a strong one rise on every floor instead of jumping when a tier arrives:
 - **Base-stat scale.** Inside the quality's band, a roll lands in a window `RollSpread` wide (half the band) that slides from the band's bottom where the item's gear tier first drops to its top where the tier stops (`WorldAtlas.GearProgress`). A Superior tier-1 sword on depth 1 rolls the lower half and is never maxed out. The last tier never stops dropping, so past the floors it is measured over, its window slides on beyond the top.

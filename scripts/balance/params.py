@@ -201,6 +201,20 @@ GRADES = {
         "starfall_veil", "amethyst_veil", "midnight_hat")},
 }
 
+# The Unique sets (scenes/items/unique/unique_sets.tres), by base: what each piece asks, authored instead of derived, so
+# that pieces of one set suit different classes and only a hero near the end of the run meets a set's stricter ones. Each
+# stands `UNIQUE_POWER` over its tier's curve. They come one set a run, so they are no part of a class's own kit
+# (`content.gear_by_kit`) nor of the measured weapon supply.
+_ANYONE = dict(STR=15, INT=15)
+UNIQUES = {
+    "raven_mantle": _ANYONE, "raven_hood": dict(DEX=32, INT=18), "crossbow_raven": dict(STR=20, DEX=32),
+    "bonehunter_helm": _ANYONE, "bonehunter_harness": dict(STR=28, DEX=16), "axe_dragonbone": dict(STR=28, DEX=16),
+    "dread_helm": _ANYONE, "dread_plate": dict(STR=22, DEX=21), "greatsword_obsidian": dict(STR=22, INT=15),
+    "crystal_vestments": _ANYONE, "ice_hood": dict(DEX=19, INT=32), "staff_ice": dict(DEX=19, INT=32),
+}
+UNIQUE_POWER = 1.2
+GRADES |= {base: dict(power=UNIQUE_POWER) for base in UNIQUES}
+
 # The magic economy: a focus's missiles build mana and its spell spends it, as Diablo III's generators and spenders do.
 # Each dart that damages a monster restores `mana_on_hit` (AttackDefinition.ManaOnHit on the wand's and staff's
 # missiles), and the pool regenerates ATTRIBUTES `mana_regen` of itself a second, so the walk between fights refills

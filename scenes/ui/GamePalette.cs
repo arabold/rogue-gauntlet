@@ -32,6 +32,7 @@ public static class GamePalette
 	public static Color QualityPoor => Get("quality_poor");
 	public static Color QualityMagic => Get("quality_magic");
 	public static Color QualityRare => Get("quality_rare");
+	public static Color QualityUnique => Get("quality_unique");
 	public static Color GoldGlint => Get("gold_glint");
 	public static Color GoldShadow => Get("gold_shadow");
 	public static Color GoldEdge => Get("gold_edge");
@@ -82,12 +83,13 @@ public static class GamePalette
 	public static Color MapLock => Get("map_lock");
 	public static Color MapLoot => Get("map_loot");
 
-	/// <summary>One color per quality, shared by loot beams, slot tints, names and item lines; orange waits for Unique.</summary>
+	/// <summary>One color per quality, shared by loot beams, slot tints, names and item lines.</summary>
 	public static Color Quality(ItemQuality quality) => quality switch
 	{
 		ItemQuality.Poor => QualityPoor,
 		ItemQuality.Magic => QualityMagic,
 		ItemQuality.Rare => QualityRare,
+		ItemQuality.Unique => QualityUnique,
 		_ => QualityNeutral,
 	};
 

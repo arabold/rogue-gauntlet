@@ -39,6 +39,7 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | Weapons | [weapons/](../scenes/items/weapons/) | 93 | Tiers 1–5; one subfolder per kind for the newer models. A tier variant (`stiletto_t4.tres`) reuses its base's model, name and grade at another tier; wands and staves may too. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
 | Shields | [armor/shield/](../scenes/items/armor/shield/) | 28 | Tiers 1–5; pictured in the [visual catalog](item-catalog/README.md#shields) |
 | Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 69 | Listed below |
+| Unique sets | in the weapon, body and helmet folders | 12 | Four sets of three, one a run; [listed below](#unique-sets-12), not counted above |
 | Jewelry | [jewelry/ring/](../scenes/items/jewelry/ring/), [jewelry/amulet/](../scenes/items/jewelry/amulet/) | 68 | 16 types; listed below |
 | Food and drink | [food/food/](../scenes/items/food/food/), [food/drink/](../scenes/items/food/drink/) | 13 | Listed below |
 | Potions | [potions/](../scenes/items/potions/) | 36 | 12 types in three sizes; listed below |
@@ -125,6 +126,25 @@ Body armor replaces the hero's arms and legs and is skinned to the hero's skelet
 | [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t2.tres) | Helmet | Heavy | 2 |
 | [Ironward Kettle Helm](../scenes/items/armor/helmet/ironward_kettle.tres) | Helmet | Heavy | 1 |
 | [Ironward Cathedral Helm](../scenes/items/armor/helmet/ironward_cathedral_helm.tres) | Helmet | Heavy | 5 |
+
+### Unique sets (12)
+
+One set comes per run ([rules](stats-and-itemization.md#unique-sets), [gallery](item-catalog/uniques.md)). All are tier 5.
+
+| Definition | Set | Kind |
+| --- | --- | --- |
+| [Raven Mantle](../scenes/items/armor/body/raven_mantle.tres) | Raven | Light body armor |
+| [Raven Hood](../scenes/items/armor/helmet/raven_hood.tres) | Raven | Light helmet |
+| [Raven Crossbow](../scenes/items/weapons/crossbow/crossbow_raven.tres) | Raven | Crossbow |
+| [Bonehunter Harness](../scenes/items/armor/body/bonehunter_harness.tres) | Bonehunter | Medium body armor |
+| [Bonehunter Helm](../scenes/items/armor/helmet/bonehunter_helm.tres) | Bonehunter | Medium helmet |
+| [Bonehunter Axe](../scenes/items/weapons/battleaxe/axe_dragonbone.tres) | Bonehunter | Battleaxe |
+| [Dread Plate](../scenes/items/armor/body/dread_plate.tres) | Dread | Heavy body armor |
+| [Dread Helm](../scenes/items/armor/helmet/dread_helm.tres) | Dread | Heavy helmet |
+| [Dread Greatsword](../scenes/items/weapons/greatsword/greatsword_obsidian.tres) | Dread | Greatsword |
+| [Crystal Vestments](../scenes/items/armor/body/crystal_vestments.tres) | Crystal | Light body armor |
+| [Crystal Hood](../scenes/items/armor/helmet/ice_hood.tres) | Crystal | Light helmet |
+| [Crystal Staff](../scenes/items/weapons/staff/staff_ice.tres) | Crystal | Spell staff |
 
 ### Jewelry (16 types, 68 definitions)
 

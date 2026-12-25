@@ -20,6 +20,8 @@ public partial class WorldAtlas : Resource
 	[Export] public GauntletProfile Gauntlets { get; set; }
 	/// <summary>The run's fountains; none without.</summary>
 	[Export] public FountainProfile Fountains { get; set; }
+	/// <summary>The Unique sets, one of which each run holds; none without.</summary>
+	[Export] public UniqueSetProfile UniqueSets { get; set; }
 	/// <summary>
 	/// The equipment tiers, one introduced by each realm from the surface down. The last keeps dropping to the bottom of
 	/// the run, through any realm past it (the Sanctum) and below (<see cref="GearBand"/>).
@@ -152,10 +154,10 @@ public partial class WorldAtlas : Resource
 		return errors.ToArray();
 	}
 
-	/// <summary>The run's one-off floors and gauntlets, which generation checks before every floor.</summary>
+	/// <summary>The run's one-off floors, gauntlets and Unique sets, which generation checks before every floor.</summary>
 	public string[] ValidateRunContent() =>
 		[.. UniqueFloorPlans.SelectMany(plan => plan?.Validate() ?? [$"{(string.IsNullOrEmpty(ResourcePath) ? nameof(WorldAtlas) : ResourcePath)}: remove empty unique floor plan entries."]),
-			.. Gauntlets?.Validate() ?? []];
+			.. Gauntlets?.Validate() ?? [], .. UniqueSets?.Validate() ?? []];
 
 	/// <summary>The first depth of the realm at <paramref name="index"/>; past the last realm, one below its floors.</summary>
 	private uint FirstDepthAt(int index) => 1 + (uint)Realms.Take(index).Sum(realm => realm?.FloorCount ?? 0);

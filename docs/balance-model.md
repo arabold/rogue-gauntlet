@@ -333,6 +333,9 @@ attribute (`own`), half a ring of the tier before. So each class can use its own
 and the bases below the curve let it do so on arriving without that ring: `audit` notes a class and tier where none
 of its own kit's bases would.
 
+The Unique sets are the exception: what each piece asks is authored (`UNIQUES`), their amounts are derived at
+`UNIQUE_POWER` (1.2), and they count neither as a class's own kit nor in the supply, since a run holds one set.
+
 The expected hero counts the penalty (`penalty`, 20%) where it falls short: a found weapon it cannot handle hits 20%
 softer and as much less often, an off-hand wand's spells cost 20% more, and each armor piece or shield it cannot handle
 slows it by 20%. Its attributes leave affixes out, which leans conservative. `uses` still names the kinds a class's

@@ -122,7 +122,7 @@ A family recolors a look where it already shows; it adds no display of its own. 
 | Meaning | Value |
 | --- | --- |
 | Quality: Poor, Normal and Superior, Magic, Rare | `8f8f8f`, `dfe4ea`, `4caf50`, `3b82f6` *keep* (`quality_*`) |
-| Unique (future) | orange, set when Unique lands; purple is never a quality, because arcane and curse own it |
+| Unique | orange; purple is never a quality, because arcane and curse own it |
 | Cursed item | name keeps its quality color, with no curse color or icon; the curse shows as its aura and the Cursed line |
 | Gold | reward glow `ffcf40` *keep* |
 | Keys | material identities *keep*: bronze `bf591f`, gold `e6a61f`, silver `bfd9ff`, iron `596673`, bone `f2e6a6`, crystal `5966ff` |
