@@ -30,8 +30,8 @@ script = ExtResource("action")
 Attack = SubResource("snatch_attack")
 Style = &"unarmed.punch"
 Duration = 1.3
-MinDamage = 2.0
-MaxDamage = 3.5
+MinDamage = 25.5
+MaxDamage = 52.5
 Cooldown = 2.0
 MaximumRange = 1.7
 

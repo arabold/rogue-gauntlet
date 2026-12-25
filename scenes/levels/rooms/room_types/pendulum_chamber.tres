@@ -27,6 +27,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="floor_earth"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="look_garrison"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/torture_pendulum.tres" id="interior"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
@@ -99,6 +100,7 @@ Floors = [ExtResource("floor_stone"), ExtResource("floor_flagstones"), ExtResour
 Steps = [SubResource("pendulum"), SubResource("gears"), SubResource("hourglass"), SubResource("cage"), SubResource("fire"), SubResource("shackles"), SubResource("remains")]
 Interior = ExtResource("interior")
 Id = "pendulum_chamber"
+Tags = [ExtResource("tag_room_cells")]
 Looks = [ExtResource("look_garrison")]
 Placements = [SubResource("placement_prison")]
 MaxPerFloor = 1

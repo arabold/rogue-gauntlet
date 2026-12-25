@@ -39,6 +39,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/cargo_crane.tres" id="g_cargo_crane"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/workings.tres" id="tag_room_workings"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -151,6 +152,6 @@ Id = "ore_chamber"
 Weight = 2.4
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
-Tags = [ExtResource("tag_room_caverns")]
+Tags = [ExtResource("tag_room_caverns"), ExtResource("tag_room_workings")]
 MaxPerFloor = 3
 metadata/_custom_type_script = ExtResource("1_roomtype")

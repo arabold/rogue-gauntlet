@@ -656,6 +656,7 @@ public sealed class RoomBlueprint
 			var inward = piece.Transform.Basis.Z.Normalized();
 			if (piece.Prop.Mount == PropMount.Wall && Mathf.Max(Mathf.Abs(inward.X), Mathf.Abs(inward.Z)) > .99f)
 				Room.WallProps.Add((node, node.Transform.AffineInverse() * piece.Envelope, node.Basis.Inverse() * inward));
+			if (piece.Prop.Grave) Room.Graves.Add((node, node.Transform.AffineInverse() * piece.Envelope));
 			if (piece.Prop.Structural)
 			{
 				string meshItem = piece.Prop.Scenes.Length == 0 ? piece.Prop.Items[piece.Variant] : null;

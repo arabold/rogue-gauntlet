@@ -40,5 +40,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/demon/imp.glb"
+  },
+  "kinds": {
+    "skin": "skin", "belly": "skin", "brow": "skin", "tooth": "bone", "iris": "eye", "pupil": "eye",
+    "horn": "chitin", "wing": "leather", "cloth": "cloth", "claw": "chitin"
   }
 }

@@ -9,10 +9,10 @@ script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
 FirstFloor = 3
 Weight = 1.5
-AfterwardsWeight = 0.33
 
 [resource]
 script = ExtResource("pack")
 Id = "lone_black_ant"
 Members = PackedStringArray("res://scenes/enemies/ant/black_ant.tscn")
 Placements = [SubResource("placement_mines")]
+ThreatLevel = 17.55

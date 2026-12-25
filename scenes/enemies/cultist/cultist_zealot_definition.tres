@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_zealot_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/shrine_spawn.tres" id="habitat"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior_script")
@@ -19,9 +20,10 @@ Id = "cultist_zealot"
 DisplayName = "Cultist Zealot"
 Archetype = 3
 BalanceDepth = 22.0
-ThreatLevel = 21.93
-MaxHealth = 102.0
+SpawnProfile = ExtResource("habitat")
+ThreatLevel = 23.63
+MaxHealth = 510.0
 MoveSpeed = 4.5
-Armor = 1.5
+Armor = 7.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")

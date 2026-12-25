@@ -21,6 +21,11 @@ public partial class WallClipComponent : Node
 	[Export] public Shader Shader { get; set; }
 	/// <summary><c>wall_clipped_alpha.gdshader</c>, for sources using depth-prepass alpha and for death fades.</summary>
 	[Export] public Shader AlphaShader { get; set; }
+	/// <summary>
+	/// Leaves the actor whole while the wall cutaway is on (<see cref="GameDebug.WallCutawayEnabled"/>). For the hero
+	/// alone: only walls hiding the hero are cut, so other actors still stand behind whole ones.
+	/// </summary>
+	[Export] public bool YieldsToCutaway { get; set; }
 
 	/// <summary>One clipped material per authored source, so meshes sharing a material still share one; null for sources
 	/// the shader cannot reproduce.</summary>
@@ -29,7 +34,11 @@ public partial class WallClipComponent : Node
 	private Action _unwatch;
 	private Vector2 _anchor = Vector2.Inf;
 
-	private Vector2 Anchor => new(Target.GlobalPosition.X, Target.GlobalPosition.Z);
+	/// <summary>The shader's default anchor, which never clips.</summary>
+	private static readonly Vector2 Unclipped = new(1e30f, 1e30f);
+
+	private Vector2 Anchor => YieldsToCutaway && GameDebug.WallCutawayEnabled ? Unclipped
+		: new(Target.GlobalPosition.X, Target.GlobalPosition.Z);
 
 	/// <summary>Clips before any sibling's <c>_Ready</c>, so effects started there capture the clipped materials.</summary>
 	public override void _EnterTree()
@@ -53,7 +62,7 @@ public partial class WallClipComponent : Node
 	{
 		if (mesh.Mesh == null) return;
 		bool clipped = false;
-		if (mesh.MaterialOverride is BaseMaterial3D whole)
+		if (mesh.MaterialOverride is { } whole)
 		{
 			if (ClippedFor(whole) is { } material)
 			{
@@ -64,7 +73,7 @@ public partial class WallClipComponent : Node
 		else
 		{
 			for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
-				if (mesh.GetActiveMaterial(i) is BaseMaterial3D source && ClippedFor(source) is { } material)
+				if (ClippedFor(mesh.GetActiveMaterial(i)) is { } material)
 				{
 					mesh.SetSurfaceOverrideMaterial(i, material);
 					clipped = true;
@@ -75,8 +84,11 @@ public partial class WallClipComponent : Node
 		mesh.SetInstanceShaderParameter(AnchorParameter, Anchor);
 	}
 
-	private WallClippedMaterial ClippedFor(BaseMaterial3D source)
+	private WallClippedMaterial ClippedFor(Material active)
 	{
+		// A monster's finished surface (ActorSurfaceFinish, which enters the tree first) brings its own clipped twin.
+		if (active is WallClippedMaterial finished) return finished.Clipped;
+		if (active is not BaseMaterial3D source) return null;
 		if (!_materials.TryGetValue(source, out var clipped))
 			_materials[source] = clipped = WallClippedMaterial.Create(source, Shader, AlphaShader);
 		return clipped;

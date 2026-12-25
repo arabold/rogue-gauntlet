@@ -12,8 +12,8 @@
 [resource]
 script = ExtResource("2_e51uk")
 RequiredStrength = 11
-DamageMin = 3.0
-DamageMax = 7
+DamageMin = 14
+DamageMax = 33
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")

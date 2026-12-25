@@ -1,11 +1,11 @@
 {
   "key": "undead/ghoul",
-  "inputs": "e0aba76de90301955b30653a0a859bc49f60b8e2a721f7e108b1446ca22fef2e",
+  "inputs": "873cdad887f24807f4af0585c915882e504bcda8500aa7b2d63d5a531c4e5436",
   "files": {
-    "model.glb": "1b07a138ecbcd95b0fb07c82e28878f38f102a4a4752e40688dbef83a38517bf",
-    "lineup.png": "cc1f9574581f2dd91e4716e6216eeec12a9c3e5020ae02aa2b877fed2a852def",
-    "lineup.gif": "95529492f589b8f366e7f4e333ac9998bfa3995fce943a9f05322fbcd4c2d584",
-    "asset.json": "a5c82fb491129764fc47e241826af39e3ddaf8bd7cd54e68463af27917350942"
+    "model.glb": "e95cf13f8bb6f726bfa58603ec1fe0ea8af2ee146b6072a0955a5310ebc6b593",
+    "lineup.png": "4501f9f655aba865e33f527166401a7ee96fa863b9844dbd97551887875eb727",
+    "lineup.gif": "e6c762df3a57a8f17bc79df640fc31b1187579b3549c40c7c3cdc945e14db749",
+    "asset.json": "942b38ba3a2d942ec42c64d691ae776277aa57ddc3a3614d78f11ccbbf20f0f7"
   },
   "metadata": {
     "engine_import_verified": true

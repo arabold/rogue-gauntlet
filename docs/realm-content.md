@@ -17,7 +17,7 @@ The legend for the tables below:
 
 Flavour rooms appear only in some runs (a placement's run chance below 1, shown in the world report), so a ● room is on offer on every floor of its window in the runs that include it. A realm's `MinimumRoomTypes` (7 in the Sewer, 6 in the Mines) brings back the ones a run came closest to having when its chances leave a floor fewer kinds.
 
-Monster rows restate the current encounter windows (what each floor adds), so the rooms can be read against them. They name what each realm introduces; a stray or a small formation fades over the next floors as its larger one arrives ([fade curves](level-design.md#current-generation)), and from the next realm on, a realm's packs keep returning at a third of their weight, together at most a quarter of a floor's draws (the Prison's floors also meet rats, skeletons and spiders of both sizes, and so on down). A pack that lives in a lair appears only where its room is built: undead in graveyards and crypts, spiderling swarms and giant spiders in ruins. The [encounter pacing probe](../scenes/debug/README.md#debug-harnesses) prints the share of floors each pack appears on. Headline candidates list their windows; each run places one per open floor.
+Monster rows restate the current encounter windows (what each floor adds), so the rooms can be read against them. They name what each realm introduces; a stray or a small formation fades over the next floors as its larger one arrives ([fade curves](level-design.md#current-generation)), and from the next realm on, a realm's packs keep returning at a third of their weight, as far down as the creature would go, together at most a quarter of a floor's draws (the Prison's floors also meet rats, skeletons and spiders of both sizes, and so on down). A pack that lives in a lair appears only where its room is built: undead in graveyards and crypts, spiderling swarms and giant spiders in ruins. Others gather where their legend puts them: rats in warrens and stores, ghosts among graves, crypts and cells, nymphs at the water, kobolds and leprechauns in the mine workings, trolls and bats in caverns, Medusa, the Vigil Eye and the cultists in chapels and shrines. The [encounter pacing probe](../scenes/debug/README.md#debug-harnesses) prints the share of floors each pack appears on. Headline candidates list their windows; each run places one per open floor.
 
 ### Garrison, depths 1–5: from the keep down into its tombs
 
@@ -50,13 +50,13 @@ Headline candidates:
 | graveyard (◆ `undead`, weighted high) | 3–4 |
 | treasury | 4 |
 
-The Garrison is the graveyard's only realm. Its upper floors are the living garrison, where lone rats and rat packs give way to hordes, mostly in the stores. The tombs open from floor 3, where the undead rise: the graveyard needs `undead`, so it headlines one of those floors with the crypts and bone piles around it, and its zombies and ghouls stay in their graves and crypts. The skeleton warbands march from floor 4, their mage with two minions. Spiders grow with the depth: a lone spiderling on floor 2, broods that favor the ruins on 3–4, and swarms and the giant spider living in them on 4–5, so a run without ruins (one in five) meets those two only in later realms' ruins. Storerooms end with floor 3, so the lower floors belong to the guards and the dead: armouries with suits of armor on parade, and ossuaries walled with stacked skulls and bones. In the graveyard an iron fence can close off a family plot, and a mausoleum can tower over the graves. The prison block on floor 5 foreshadows the next realm. Its headline rooms are staged around oversized pieces: the great hall's high seat, kegs and chandelier, the guardroom's ballista behind sandbags, the treasury's scales and gold racks, and the alchemist's glowing still under a stuffed crocodile.
+The Garrison is the graveyard's only realm. Its upper floors are the living garrison, where lone rats and rat packs give way to hordes, mostly in the stores. The tombs open from floor 3, where the undead rise: the graveyard needs `undead`, so it headlines one of those floors with the crypts and bone piles around it, and its ghouls keep to it and the crypts while packs of three to five zombies dig themselves out together beside the graves a hero passes. The skeleton warbands march from floor 4, their mage with two minions. Spiders grow with the depth: a lone spiderling on floor 2, broods that favor the ruins on 3–4, and swarms and the giant spider living in them on 4–5, so a run without ruins (one in five) meets those two only in later realms' ruins. Storerooms end with floor 3, so the lower floors belong to the guards and the dead: armouries with suits of armor on parade, and ossuaries walled with stacked skulls and bones. In the graveyard an iron fence can close off a family plot, and a mausoleum can tower over the graves. The prison block on floor 5 foreshadows the next realm. Its headline rooms are staged around oversized pieces: the great hall's high seat, kegs and chandelier, the guardroom's ballista behind sandbags, the treasury's scales and gold racks, and the alchemist's glowing still under a stuffed crocodile.
 
 ### Prison, depths 6–10: the orc warband's jail
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | bat swarms, nymphs, lone orc grunts and pairs, spearman sentries | + guard posts, raiders, ghost pairs, bat roosts | + warbands, vanguards, grunt trios, bat flocks | | + the Minotaur |
+| *Monsters* | bat swarms, lone orc grunts, spearman sentries | + guard posts, ghost pairs, bat roosts | + warbands, vanguards, grunt pairs and trios, bat flocks, a rare leprechaun | | + the Minotaur |
 | *Headline* | shop | room | room | room | the Minotaur |
 | *Plans* | hallway | hallway, cluster | hallway, cluster | hallway, cluster | boss |
 | *Motifs* | | `warband` on 2–3 of 2–5 | | | |
@@ -75,13 +75,13 @@ Headline candidates:
 | execution yard | 3–4 |
 | fighting pit, war camp (◆ `warband`) | 3–4 |
 
-In the war camp the orcs sit around a fire before their chief's throne, a stolen chair on a heap of loot; it can also preside over the fighting pit. The Prison shares the garrison's walls, but of its rooms only the guardroom and the prison block. Cells make up almost half of it, in several kinds: plain ones, solitary cells around a grated pit, cells with a hanging cage and, on the lower floors, cells whose floor has caved in and flooded. Collapsed cell blocks house its spiders, and the contraband room holds what was taken from the prisoners, often behind a secret door. Torture has four chambers, each staged around one oversized machine, so a run rarely sees the same one twice: the interrogation room's iron maidens, the rack chamber's stretching rack and treadwheel, the branding forge's fire pit and furnace, and the pendulum over its stone table. No scenery carries a lever, crank or hand wheel, since a handle promises the player something to pull. The execution yard, fighting pit and warden's office each have their own centerpiece (gallows, ring, desk under a chandelier), and cages hang from the cell block's ceiling. They are headlines, and the orcs camp on the warband floors in quarters of their own, with hammocks and bedrolls around a fire.
+In the war camp the orcs sit around a fire before their chief's throne, a stolen chair on a heap of loot; it can also preside over the fighting pit. The Prison shares the garrison's walls, but of its rooms only the guardroom and the prison block. Cells make up almost half of it, in several kinds: plain ones, solitary cells around a grated pit, cells with a hanging cage and, on the lower floors, cells whose floor has caved in and flooded. Collapsed cell blocks house its spiders, and the contraband room holds what was taken from the prisoners, often behind a secret door. Torture has four chambers, each staged around one oversized machine, so a run rarely sees the same one twice: the interrogation room's iron maidens, the rack chamber's stretching rack and treadwheel, the branding forge's fire pit and furnace, and the pendulum over its stone table. No scenery carries a lever, crank or hand wheel, since a handle promises the player something to pull. The execution yard, fighting pit and warden's office each have their own centerpiece (gallows, ring, desk under a chandelier), and cages hang from the cell block's ceiling. They are headlines, and the orcs camp on the warband floors in quarters of their own, with hammocks and bedrolls around a fire. The labyrinth, once a run, lies on one of floors 2–4, above the Minotaur it holds.
 
 ### Sewer, depths 11–15: from the prison's drains into the deep cisterns
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | sewer rat packs, lone blobs, snakes, tentacles in pools | + sewer rat hordes, blob pairs, blob sentries, slime vats | + blob trios, snake pairs | | + the gelatinous cube |
+| *Monsters* | sewer rat packs, lone blobs, snakes, nymphs, tentacles in pools | + sewer rat hordes, blob pairs, blob sentries, slime vats | + blob trios, snake pairs | | + the gelatinous cube |
 | *Headline* | shop | room | room | room | the gelatinous cube |
 | *Plans* | large cluster, cluster | large cluster, cluster | large cluster, cluster | large cluster | boss |
 | *Motifs* | | | `flooded` on 1–2 of 3–5; `moss` on 4–5, and on 3 in half the runs; `roots` on 5, and on 4 in half the runs | | |
@@ -109,7 +109,7 @@ The headline rooms tell who lives in the drains: smugglers with a cargo barge, a
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | bat swarms, snakes, soldier ant pairs, kobold pairs | + lone trolls, kobold bands, bat flocks, bat roosts | + kobold foremen, trolls with bats | + troll pairs | + the Stone Golem |
+| *Monsters* | bat swarms, snakes, nymphs, leprechauns, soldier ant pairs, kobold pairs | + lone trolls, kobold bands, bat flocks, bat roosts | + kobold foremen, trolls with bats | + troll pairs | + the Stone Golem |
 | *Headline* | shop | room | room | room | the Stone Golem |
 | *Plans* | large cluster, mines, underground lake | mines, large cluster, underground lake | mines, large cluster, underground lake | mines, underground lake | boss |
 | *Motifs* | `worked` on 1, and on 2 in half the runs | `crystals` on 3–5, and on 2 in half the runs | | `crystal_depths` on 1–2 of 4–5 | |
@@ -139,7 +139,7 @@ The Cathedral is the oldest temple of the run ([realm arc](realms-and-monster-de
 
 | | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| *Monsters* | Medusa, Vigil Eyes, wraiths, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, Evil Sorceresses, Gargoyles | + the Vampire Overlord |
+| *Monsters* | Medusa, Vigil Eyes, wraiths, with the stronger packs of earlier realms returning to fill the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, Evil Sorceresses, Gargoyles | + the Vampire Overlord |
 | *Headline* | shop | room | the Vampire Overlord |
 | *Plans* | cloister, cluster | cloister, cathedral | vampire halls |
 | *Motifs* | | `vampire` on 2–3 | + `molten` |
@@ -172,7 +172,7 @@ Below the temple, where the Anchor has melted the bedrock, lie the lava depths a
 
 | | 1 | 2 |
 | --- | --- | --- |
-| *Monsters* | Gargoyles, imp flocks, succubi alone and in pairs, with every earlier realm's returning packs filling the rest | + the Horned Demon |
+| *Monsters* | Gargoyles, imp flocks, a lone succubus, with the stronger packs of earlier realms returning to fill the rest | + the Horned Demon |
 | *Headline* | shop | the Horned Demon |
 | *Plans* | lava islands, cathedral | lava islands (gatekeeper hall) |
 | *Motifs* | `molten` | `molten` |

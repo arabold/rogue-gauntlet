@@ -1,6 +1,6 @@
 # Existing character and wearable recipes
 
-These commands maintain existing recipe-built assets. Use the [Blender workflow](../character-workflow.md) for new characters, helmets, and body armor. Use the [item workflow](../README.md#standalone-item-workflow) for food, potions, weapons, shields, and props.
+These commands maintain existing recipe-built assets. Use the [character workflow](../character-workflow.md) for new characters, helmets, and body armor. Use the [item workflow](../README.md#standalone-item-workflow) for food, potions, weapons, shields, and props.
 
 ## Character recipes and creature rigs
 
@@ -15,7 +15,7 @@ Use the named recipe for each operation. See the [Orc Warrior archive](orc-warri
 
 `lineup` stages reviews in temporary storage. The bound-source and rigid creature `export` handlers verify the Godot import, preserve the UID, and write art metadata and current catalog outputs. `--no-import` defers Godot verification. The [architecture](../ARCHITECTURE.md) describes the builders and [creature rig docs](../rigs/creatures/README.md) cover technical rig inputs.
 
-- The [wolf](../characters/beasts/wolf/README.md) and [rat](../characters/beasts/rat/README.md) export from already-bound sources. The [spider](../characters/beasts/spider/README.md) is a derivative review candidate on the same workflow.
+- The [wolf](../characters/beasts/wolf/README.md), [rat](../characters/beasts/rat/README.md) and [spider](../characters/beasts/spider/README.md) export from already-bound sources.
 - The [stone golem](../characters/golem/stone_golem/README.md) binds rigid pieces and bakes shoulder helpers.
 - Existing kit character recipes can select whole outfits with `{"kind":"costume_ref","name":"knight"}`. Character colors take precedence over costume colors. Low-level `kind: costume` and `costume_set` remain supported by the older recipes. Explicit recipe export paths preserve game asset locations.
 

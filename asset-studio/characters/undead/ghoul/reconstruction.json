@@ -343,5 +343,12 @@
     ],
     "idle": "Unarmed_Idle"
   },
-  "name": "Ghoul"
+  "name": "Ghoul",
+  "cleanup": {
+    "Head": {"regions": [{"bounds": [[0.055, 99], [-99, 99], [1.42, 99]], "from": ["socket"], "slot": "skin"}], "outlines": [{"slot": "socket", "points": [[0.06, 1.605], [0.1, 1.545], [0.18, 1.478], [0.255, 1.483], [0.297, 1.545], [0.302, 1.62], [0.265, 1.69], [0.18, 1.7], [0.1, 1.668]], "tone": 0.5}]},
+    "Arm_L": {"straighten": true},
+    "Arm_R": {"straighten": true},
+    "Leg_L": {"straighten": true},
+    "Leg_R": {"straighten": true}
+  }
 }

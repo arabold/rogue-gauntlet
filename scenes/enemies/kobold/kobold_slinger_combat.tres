@@ -27,8 +27,8 @@ Attack = SubResource("throw_attack")
 RiposteEligible = true
 Style = &"sling.throw"
 Duration = 1.26
-MinDamage = 9.0
-MaxDamage = 18.5
+MinDamage = 61.5
+MaxDamage = 128.0
 Cooldown = 3.2
 MaximumRange = 12.0
 

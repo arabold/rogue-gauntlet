@@ -1,11 +1,11 @@
 {
   "key": "undead/ghost",
-  "inputs": "37d6db79a8d3d752dde0b4ee157e48fe4e5a731880d5a4e39c77f31c08e8f42d",
+  "inputs": "680dedb7b3ac4527804af3ab1e82cb0a339422b94a61d262f7e46eaaec3ddd33",
   "files": {
-    "model.glb": "bc84476fe07ef2956f641d5d3478f81308fe0a1cc3db0666334afbf23fd335aa",
-    "lineup.png": "8ca7c782063914d53e8eab2060b47510aa7f69fba939bfdf8fc63441948652e7",
-    "lineup.gif": "2c9486f57ca976b1186ce96d947badbd2f94a8e1ce8b668964c8a9a64a4cce9f",
-    "asset.json": "45cd406135197fa52b93bbd1307c50e44fcfdc19c326dc56baf7c5e293517c8d"
+    "model.glb": "130870140289acd5ba6b096b2c4c19346f4e8b8dd2aa609aa9c4fba440b489f1",
+    "lineup.png": "d2269e56a6d09766e07b84be00770c0cf2dff84b9d54bb960f923c1e312fda58",
+    "lineup.gif": "cb72bd78f71d4de146c65b66f072b8ada1e46ec8e0bc41509f85972c5de6c934",
+    "asset.json": "c2e17cb1e8dc25c60f0a332b0166452417e95b346bee3983888ef8d53e785c1b"
   },
   "metadata": {
     "engine_import_verified": true

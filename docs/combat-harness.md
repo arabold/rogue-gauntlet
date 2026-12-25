@@ -94,7 +94,7 @@ Each line is one JSON object with `schema`, `run`, a monotonically increasing `s
 
 | Event | Important data |
 | --- | --- |
-| `run.started`, `run.ended` | Seed, engine version, physics tick rate, scene; the closing record marks a complete capture |
+| `run.started`, `run.ended` | Seed, game version (`commit`, with `-dirty` for uncommitted changes, and `save_version`), engine version, physics tick rate, scene; the closing record marks a complete capture |
 | `harness.command`, `harness.automatic_action` | Command, arguments and acceptance, rejections included; accepted repeated behavior |
 | `harness.equipped`, `harness.spawned` | Authored item or monster path, style and seed |
 | `action.acquired`, `action.phase`, `action.released`, `action.interrupted`, `action.hyper_armor` | Kind, phase, lease, interruption reason or armored state |

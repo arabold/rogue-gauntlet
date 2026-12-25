@@ -11,8 +11,8 @@
 [resource]
 script = ExtResource("2_hamrare")
 RequiredStrength = 21
-DamageMin = 6
-DamageMax = 14
+DamageMin = 30
+DamageMax = 69
 AttackStyle = &"blunt.1h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")

@@ -37,10 +37,23 @@
     "neck": [0, 0.08, 3.05]
   },
   "cleanup": {
-    "Torso": {"max_area": 0.0015},
-    "Arm_L": {"max_area": 0.0015},
-    "Arm_R": {"max_area": 0.0015},
-    "Leg_L": {"max_area": 0.0006}
+    "Torso": {"max_area": 0.0015, "straighten": true},
+    "Arm_L": {"max_area": 0.0015, "straighten": true},
+    "Arm_R": {"max_area": 0.0015, "straighten": true},
+    "Leg_L": {"max_area": 0.0006, "straighten": true},
+    "Helmet": {
+      "regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["dark", "eye"], "slot": "steel"}, {"bounds": [[0, 99], [-99, 99], [3.728, 3.842]], "from": ["steel"], "slot": "brass", "cut": true}],
+      "outlines": [
+        {"slot": "dark", "points": [[-0.001, 3.444], [0.3, 3.444], [0.3, 3.514], [-0.001, 3.514]], "tone": 0.5},
+        {"slot": "dark", "points": [[0.092, 3.2], [0.126, 3.2], [0.126, 3.356], [0.092, 3.356]], "tone": 0.5},
+        {"slot": "dark", "points": [[0.21, 3.2], [0.244, 3.2], [0.244, 3.356], [0.21, 3.356]], "tone": 0.5},
+        {"slot": "eye", "points": [[0.118, 3.449], [0.206, 3.449], [0.206, 3.503], [0.118, 3.503]], "tone": 0.35}
+      ]
+    },
+    "Belt": {"regions": [{"bounds": [[0, 0.27], [-99, 0], [1.7, 2.2]], "from": ["brass"], "slot": "leather"}], "outlines": [{"slot": "brass", "points": [[-0.001, 1.775], [0.235, 1.775], [0.235, 2.095], [-0.001, 2.095]]}, {"slot": "leather", "points": [[-0.001, 1.862], [0.145, 1.862], [0.145, 2.012], [-0.001, 2.012]]}]},
+    "Pauldron_L": {"straighten": true},
+    "Pauldron_R": {"straighten": true},
+    "Leg_R": {"straighten": true}
   },
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],

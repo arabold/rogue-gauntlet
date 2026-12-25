@@ -32,6 +32,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/straw_cart.tres" id="n_straw_cart"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/war_drum.tres" id="n_war_drum"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
@@ -136,6 +137,7 @@ Walls = [ExtResource("19_prison_walls"), ExtResource("20_ruined_walls")]
 Floors = [ExtResource("21_earth_floor"), ExtResource("22_dirt_floor"), ExtResource("23_flagstones_ruined_flo")]
 Steps = [SubResource("step_gallows"), SubResource("step_stands"), SubResource("step_block"), SubResource("step_yard"), SubResource("step_pillories"), SubResource("step_cages"), SubResource("step_shackles"), SubResource("step_braziers"), SubResource("step_remains"), ExtResource("step_door_torches")]
 Id = "execution_yard"
+Tags = [ExtResource("tag_room_cells")]
 Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_prison")]
 MaxPerFloor = 1

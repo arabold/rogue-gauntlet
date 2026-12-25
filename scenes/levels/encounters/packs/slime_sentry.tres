@@ -9,9 +9,11 @@ script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_sewer")]
 FirstFloor = 2
 AfterwardsWeight = 0.33
+UntilTier = 4
 
 [resource]
 script = ExtResource("pack")
 Id = "slime_sentry"
 Members = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn")
 Placements = [SubResource("placement_sewer")]
+ThreatLevel = 8.94

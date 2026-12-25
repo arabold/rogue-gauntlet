@@ -1268,3 +1268,11 @@ floor_wall_mask={
 "type": "sampler2D",
 "value": ""
 }
+wall_cutaway={
+"type": "sampler2D",
+"value": ""
+}
+wall_cutaway_window={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

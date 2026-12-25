@@ -28,6 +28,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="floors_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/mine.tres" id="interior_profiles_mine"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/workings.tres" id="tag_room_workings"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("PlacementProfile_s")
@@ -109,6 +110,7 @@ Floors = [ExtResource("floors_earth_floor")]
 Steps = [SubResource("step_crossing"), SubResource("step_hopper"), SubResource("step_stores"), SubResource("step_spoil"), SubResource("step_tools"), SubResource("step_lanterns")]
 Interior = ExtResource("interior_profiles_mine")
 Id = "rail_junction"
+Tags = [ExtResource("tag_room_workings")]
 Weight = 2.2
 Looks = [ExtResource("looks_jungle")]
 Placements = [SubResource("placement_mines")]

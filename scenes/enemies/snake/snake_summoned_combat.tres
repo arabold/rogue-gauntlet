@@ -22,7 +22,7 @@ EngagementMargin = 0.12
 
 [sub_resource type="Resource" id="venom"]
 script = ExtResource("hot")
-Points = -1.0
+HitShare = 0.25
 Seconds = 4.0
 Look = ExtResource("poisoned")
 StartMessage = "You feel sick as venom courses through your veins."
@@ -42,7 +42,8 @@ script = ExtResource("action")
 Attack = SubResource("bite_attack")
 Style = &"bite"
 Duration = 0.68
-MinDamage = 3.0
+MinDamage = 45.5
+MaxDamage = 76.0
 Cooldown = 1.35
 MaximumRange = 1.12
 

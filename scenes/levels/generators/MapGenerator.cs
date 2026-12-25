@@ -54,6 +54,8 @@ public partial class MapGenerator : Node3D
 	private DungeonTileFactory Corridors => CurrentRealm?.Corridors;
 	/// <summary>The current floor's corridor wall family, which its motifs choose (<see cref="DungeonTileFactory.WallsFor"/>).</summary>
 	private WallStyle CorridorWalls => Corridors?.WallsFor(CurrentPlace?.Motifs);
+	/// <summary>The full wall tile rooms build partitions from; an arcade's piers are half tiles that carry arches.</summary>
+	private const string PartitionItem = "wall";
 	private readonly HashSet<Vector3I> _dividerCells = [];
 	/// <summary>Floor library items the rooms laid as inlays (drains, gutters): no trap lies on a tile holding one.</summary>
 	private readonly HashSet<int> _inlayItems = [];
@@ -68,6 +70,8 @@ public partial class MapGenerator : Node3D
 	[Export] public GridMap WallGridMap { get; set; }
 	[Export] public GridMap DecorationGridMap { get; set; }
 	[Export] public GridMap OcclusionGridMap { get; set; }
+	/// <summary>Draws the black roof over the void, opened where a wall is cut away.</summary>
+	[Export] public Shader VoidCapShader { get; set; }
 	/// <summary>Parent of everything generation places on the floor: rooms, doors, props, traps and loose loot.</summary>
 	[Export] public Node3D FloorContent { get; set; }
 	/// <summary>Applies the floor's authored surface finishes to runtime mesh-library props under <see cref="FloorContent"/>.</summary>
@@ -102,9 +106,9 @@ public partial class MapGenerator : Node3D
 	public override void _Ready()
 	{
 		GD.Print("Initializing map generator...");
-		if (FloorGridMap == null || WallGridMap == null || DecorationGridMap == null || OcclusionGridMap == null || FloorContent == null)
+		if (FloorGridMap == null || WallGridMap == null || DecorationGridMap == null || OcclusionGridMap == null || FloorContent == null || VoidCapShader == null)
 		{
-			GD.PushError($"{Name}: assign the floor, wall, decoration and occlusion GridMaps and the floor content node.");
+			GD.PushError($"{Name}: assign the floor, wall, decoration and occlusion GridMaps, the floor content node and the void cap shader.");
 			return;
 		}
 		OcclusionGridMap.MeshLibrary = BuildOcclusionMeshLibrary();
@@ -525,12 +529,7 @@ public partial class MapGenerator : Node3D
 	private PlaneMesh OcclusionCapMesh => _occlusionCapMesh ??= new PlaneMesh
 	{
 		Size = new Vector2(Room.TileSize, Room.TileSize),
-		Material = new StandardMaterial3D
-		{
-			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-			AlbedoColor = Colors.Black,
-			CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-		},
+		Material = new ShaderMaterial { Shader = VoidCapShader },
 	};
 
 	/// <summary>Decorates corridor walls, corners, thresholds, and straight spans using the realm's corridor steps that suit the floor's motifs.</summary>
@@ -552,6 +551,7 @@ public partial class MapGenerator : Node3D
 		}
 
 		blueprint.EmitProps(this, dungeonTiles.FixtureLitChance);
+		Floor.DoorFrames = Outlines(blueprint.PassagewayFrames);
 	}
 
 	/// <summary>Caps permanent void and the outer margin. Gameplay exploration is rendered separately.</summary>
@@ -684,7 +684,7 @@ public partial class MapGenerator : Node3D
 			claimed.Add(pack.LairRoomId);
 			Floor.AddLair(pack.LairRoomId, id);
 			spawnPoints.Add(anchor);
-			PlacePackMembers(pack, id, new Transform3D(RandomHeading(), anchor), spawnPoints);
+			PlacePackMembers(pack, id, new Transform3D(RandomHeading(), anchor), spawnPoints, GraveSites(pack, spawnPoints));
 		}
 		if (claimed.Count > 0)
 		{
@@ -793,17 +793,59 @@ public partial class MapGenerator : Node3D
 	private Basis RandomHeading() => new(Vector3.Up, (float)(_random.Encounters.Randf() * 2 * Math.PI));
 
 	/// <summary>
-	/// Stands <paramref name="pack"/>'s first member at <paramref name="site"/>, already taken, and the rest around it in
-	/// its room; a member without space is dropped.
+	/// Where <paramref name="pack"/>'s buried members lie: under open floor beside the graves of their lair, since the graves
+	/// themselves are solid, facing away from them. One spot a grave at most, shuffled, reachable, outside the spawn
+	/// clearances and apart from every other monster. None for a pack that buries nobody.
 	/// </summary>
-	private void PlacePackMembers(EncounterPack pack, string id, Transform3D site, List<Vector3> spawnPoints)
+	private Queue<Transform3D> GraveSites(EncounterPack pack, List<Vector3> spawnPoints)
+	{
+		if (pack.BuriedScene == null) return new();
+		const float gap = .6f; // Half a monster's body and a little air between it and the grave.
+		const float spacing = 1.6f;
+		var graves = FloorContent.GetChildren().OfType<Room>().Where(room => room.RegionId == pack.LairRoomId)
+			.SelectMany(room => room.Graves).Select(grave => (grave.Node, grave.Envelope, Order: _random.Encounters.Randi())).ToArray();
+		var sites = new List<Transform3D>();
+		foreach (var (grave, envelope, _) in graves.OrderBy(grave => grave.Order))
+		{
+			var middle = envelope.GetCenter() with { Y = 0 };
+			var side = Vector3.Right * (envelope.Size.X * .5f + gap);
+			foreach (var beside in new[] { middle with { Z = envelope.End.Z + gap }, middle + side, middle - side })
+			{
+				var spot = (grave.GlobalTransform * beside) with { Y = 0 };
+				if (Floor.RoomIdAt(spot) != pack.LairRoomId || !Floor.IsReachable(spot) || Floor.IsInSpawnClearance(spot)
+					|| spawnPoints.Concat(sites.Select(site => site.Origin)).Any(taken => taken.HorizontalDistanceTo(spot) < spacing)) continue;
+				sites.Add(new(Basis.LookingAt((spot - grave.GlobalTransform * middle).Horizontal()), spot));
+				break;
+			}
+		}
+		// The pack rises together, so it lies around one grave.
+		return new(sites.OrderBy(site => site.Origin.HorizontalDistanceTo(sites[0].Origin)));
+	}
+
+	/// <summary>
+	/// Stands <paramref name="pack"/>'s first member at <paramref name="site"/>, already taken, and the rest around it in
+	/// its room; a member without space is dropped. Members the pack buries lie at <paramref name="graves"/> and rise
+	/// together; past the last free grave they are dropped, and in a room without any the whole pack stands.
+	/// </summary>
+	private void PlacePackMembers(EncounterPack pack, string id, Transform3D site, List<Vector3> spawnPoints, Queue<Transform3D> graves = null)
 	{
 		var anchor = site.Origin;
 		var members = new List<Vector3> { anchor };
+		var risers = new List<AmbushComponent>();
+		bool anchorTaken = false, hasGraves = graves is { Count: > 0 };
 		for (int m = 0; m < pack.Members.Length; m++)
 		{
+			if (hasGraves && pack.Buries(pack.Members[m]))
+			{
+				// One standing among the graves would give the others away.
+				if (!graves.TryDequeue(out var grave)) continue;
+				spawnPoints.Add(grave.Origin);
+				AddEnemySpawnPoint(pack.BuriedScene, $"{id}:{m}", grave).Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(risers);
+				continue;
+			}
 			var point = anchor;
-			if (m > 0)
+			if (!anchorTaken) anchorTaken = true;
+			else
 			{
 				if (!Floor.TryPlacePackMember(anchor, members, PackRadius, PackSpacing, _random.Encounters, out point))
 				{
@@ -1061,8 +1103,15 @@ public partial class MapGenerator : Node3D
 
 		// Step 2c: Cap permanent void. Exploration is the level's FloorDiscovery, started once the floor is handed off.
 		PlaceOcclusion();
-		Floor.SolidWalls = WallFootprints.Collect(WallGridMap, solidOnly: true)
-			.Select(box => CollisionOutlines.FromBox(WallGridMap.Transform * box).Polygon).ToList();
+		Floor.SolidWalls = Outlines(WallFootprints.Collect(WallGridMap, solidOnly: true));
+		// A doorway's frame belongs to its door or stands on its own, so its place is read from the edge it reserves.
+		Floor.DoorFrames = [.. Floor.DoorFrames, .. Outlines(_framedEdges.Select(edge =>
+		{
+			Vector3 size = edge.Horizontal ? new(Room.TileSize, 1, 1) : new(1, 1, Room.TileSize);
+			return new Aabb(edge.Center - size / 2, size);
+		}))];
+		Floor.Partitions = StructuralProps.Where(piece => piece.MeshItem == PartitionItem)
+			.SelectMany(piece => CollisionOutlines.FromStaticBodies(piece.Node, piece.Node.GlobalTransform)).Select(solid => solid.Polygon).ToList();
 		Floor.InteriorWallSegments = CollectInteriorWallSegments();
 		await renderFrame();
 
@@ -1105,6 +1154,12 @@ public partial class MapGenerator : Node3D
 		return true;
 	}
 
+	private List<Vector2[]> Outlines(IEnumerable<Aabb> boxes) =>
+		boxes.Select(box => CollisionOutlines.FromBox(WallGridMap.Transform * box).Polygon).ToList();
+
+	private IEnumerable<(Node3D Node, string MeshItem, Vector3 Run)> StructuralProps =>
+		FloorContent.GetChildren().OfType<Room>().SelectMany(room => room.StructuralProps);
+
 	/// <summary>Captures the fixed partitions after rooms have reached their final rotation and position.</summary>
 	private List<(Vector2 Start, Vector2 End)> CollectInteriorWallSegments()
 	{
@@ -1115,7 +1170,7 @@ public partial class MapGenerator : Node3D
 			AddSegment(bounds, bounds.Size.X >= bounds.Size.Z);
 		}
 
-		foreach (var (node, meshItem, run) in FloorContent.GetChildren().OfType<Room>().SelectMany(room => room.StructuralProps))
+		foreach (var (node, meshItem, run) in StructuralProps)
 		foreach (var solid in CollisionOutlines.FromStaticBodies(node, node.GlobalTransform))
 		{
 			if (solid.Bottom >= ClearanceGrid.MaximumBlockingHeight || solid.Top <= ClearanceGrid.MinimumBlockingHeight) continue;

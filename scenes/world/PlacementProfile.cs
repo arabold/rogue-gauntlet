@@ -117,13 +117,14 @@ public partial class PlacementProfile : Resource
 	/// The share of <see cref="Weight"/> the content keeps at <paramref name="depth"/> below the last floor of its window in
 	/// the realm it requires: on the <see cref="FadeFloors"/> floors after it, fade floor k (from 0) keeps
 	/// A + (1 − A) × (F − k) / (F + 1) of an <see cref="AfterwardsWeight"/> A, then A on every deeper floor. 0 on and above
-	/// the window's last floor and without exactly one realm to continue.
+	/// the window's last floor, outside the band (an <see cref="UntilTier"/> keeps a creature out of realms it would never enter)
+	/// and without exactly one realm to continue.
 	/// </summary>
 	public float ShareBelow(WorldAtlas atlas, uint depth)
 	{
 		if ((AfterwardsWeight <= 0 && FadeFloors <= 0) || atlas == null) return 0;
 		var realm = Requires.Select(atlas.RealmTagged).FirstOrDefault(realm => realm != null);
-		if (realm == null) return 0;
+		if (realm == null || !InBand(atlas, depth)) return 0;
 		long past = depth - (long)atlas.DepthOf(realm, LastFloorIn(realm.FloorCount));
 		if (past <= 0) return 0;
 		return past > FadeFloors ? AfterwardsWeight : AfterwardsWeight + (1 - AfterwardsWeight) * (FadeFloors - past + 1) / (FadeFloors + 1f);

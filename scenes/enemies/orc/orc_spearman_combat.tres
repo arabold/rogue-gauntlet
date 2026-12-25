@@ -29,8 +29,8 @@ Attack = SubResource("throw_attack")
 RiposteEligible = true
 Style = &"javelin.throw"
 Duration = 1.26
-MinDamage = 5.0
-MaxDamage = 11.0
+MinDamage = 40.0
+MaxDamage = 83.5
 Cooldown = 3.2
 MinimumRange = 3.0
 MaximumRange = 13.0
@@ -50,8 +50,8 @@ script = ExtResource("action")
 Attack = SubResource("stab_attack")
 Style = &"spear.stab"
 Duration = 1.3
-MinDamage = 4.5
-MaxDamage = 8.0
+MinDamage = 34.5
+MaxDamage = 62.0
 Cooldown = 2.4
 
 [resource]

@@ -62,6 +62,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/blood_fountains.tres" id="step_blood_fountains"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_fountains.tres" id="step_lava_fountains"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_cracks.tres" id="step_lava_cracks"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
 
 [sub_resource type="Resource" id="PerimeterColumns_2"]
 script = ExtResource("9_PerimeterCol")
@@ -218,6 +219,7 @@ ColumnChance = 0.4
 Steps = [SubResource("ArcadeStep_aisles"), SubResource("AlongWallsStep_3"), ExtResource("step_blood_fountains"), ExtResource("step_lava_fountains"), SubResource("RowsStep_4"), SubResource("hung_wheels"), SubResource("hung_chandeliers"), SubResource("CornersStep_9"), SubResource("AlongWallsStep_10"), SubResource("ScatterStep_candles"), SubResource("WallDecorStep_5"), SubResource("WallDecorStep_6"), ExtResource("step_door_torches"), SubResource("WallDecorStep_vampire_hangings"), ExtResource("step_lava_cracks")]
 Interior = ExtResource("interior_profile")
 Id = "chapel"
+Tags = [ExtResource("tag_room_shrine")]
 Weight = 0.6
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_cathedral")]
 Placements = [SubResource("placement_garrison"), SubResource("placement_cathedral")]

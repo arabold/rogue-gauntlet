@@ -50,5 +50,8 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/grasper/sewer_tentacle.glb"
+  },
+  "kinds": {
+    "hide": "slime", "underside": "slime", "sucker": "slime", "sucker_pit": "slime", "slime": "slime"
   }
 }

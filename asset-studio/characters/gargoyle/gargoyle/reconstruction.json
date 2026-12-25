@@ -142,41 +142,13 @@
     "Forearm_R": {"pivot": [0, -0.34, 0.32], "scale": [1, 1.08, 1.13]}
   },
   "cleanup": {
-    "Head": {
-      "regions": [
-        {
-          "bounds": [[0, 0.7], [-1, 0.3], [1.1, 2.5]],
-          "slot": "stone",
-          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
-        },
-        {
-          "bounds": [[0.204, 0.515], [-0.6, 0.21], [2.072, 2.5]],
-          "slot": "horn",
-          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
-        },
-        {
-          "bounds": [[0, 0.25], [-1, -0.72], [1.445, 1.68]],
-          "slot": "limestone",
-          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
-        },
-        {
-          "bounds": [[0, 0.216], [-0.946, -0.52], [1.295, 1.45]],
-          "slot": "shadow",
-          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
-        },
-        {
-          "bounds": [[0, 0.14], [-1, -0.7], [1.195, 1.296]],
-          "slot": "limestone",
-          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
-        }
-      ],
-      "max_area": 0.00065
-    },
+    "Head": {"regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["amber"], "slot": "stone"}], "max_area": 0.00065, "straighten": true, "outlines": [{"slot": "amber", "points": [[0.125, 1.765], [0.185, 1.722], [0.265, 1.735], [0.312, 1.8], [0.3, 1.847], [0.21, 1.815]], "tone": 0.35}]},
     "Leg_L": {"regions": [{"bounds": [[0, 0.65], [-0.55, -0.265], [-0.25, 0.13]], "slot": "horn", "from": ["stone"]}]},
     "Leg_R": {"regions": [{"bounds": [[0, 0.65], [-0.55, -0.265], [-0.25, 0.13]], "slot": "horn", "from": ["stone"]}]},
     "Torso": {
-      "regions": [{"bounds": [[0, 0.17], [-0.56, -0.468], [0.75, 1.19]], "slot": "horn", "from": ["stone", "limestone"]}],
-      "max_area": 0.002
+      "regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["limestone"], "slot": "stone"}],
+      "max_area": 0.002,
+      "outlines": [{"slot": "limestone", "over": ["stone"], "points": [[-0.001, 0.7], [0.16, 0.8], [0.33, 0.95], [0.36, 1.1], [0.3, 1.24], [-0.001, 1.24]], "facing": 0.15, "depth": 0}, {"slot": "limestone", "over": ["stone"], "points": [[-0.001, 0.47], [0.12, 0.5], [0.19, 0.62], [0.17, 0.8], [-0.001, 0.8]], "facing": 0.15, "depth": 0}]
     }
   },
   "supports": {

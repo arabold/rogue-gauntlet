@@ -1,5 +1,5 @@
 {
-  "triangles": 3499,
+  "triangles": 4809,
   "joints": 11,
   "bounds": [
     [
@@ -38,7 +38,7 @@
     "Coiled"
   ],
   "scale": 1.3,
-  "source_inputs": "289e4bf7f0eb9474655fca32a8cefda93136a7e7f0ad86c7c37edb61abd6c15b",
+  "source_inputs": "8b8cfdf7e57d1f5819f4982e565f42e1c453e3440efba664bd41da48130f84eb",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

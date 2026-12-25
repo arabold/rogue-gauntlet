@@ -451,12 +451,6 @@ def bolt_hits(kind: dict, n: int, archetype: str = "standard") -> float:
     return kind["scale"] * (1 + rest)
 
 
-def average_bolt(n: int, archetype: str = "standard") -> float:
-    """`bolt_hits` of the average special bolt found, by the kinds' weights."""
-    kinds = P.BOLTS["kinds"].values()
-    return sum(k["weight"] * bolt_hits(k, n, archetype) for k in kinds) / sum(k["weight"] for k in kinds)
-
-
 def bolts_found(depth: float) -> float:
     """Expected special crossbow bolts found on a floor at `depth` (BOLTS)."""
     return lerp(P.BOLTS["found"], depth)
@@ -623,7 +617,6 @@ class Monster:
     area: float = 0.0
     boss: bool = False
     windup: float = 0.5        # seconds from an attack's start to its contact
-    elemental: bool = False    # its blows carry an element (a ghost's touch), so they pass armor as missiles do
     resistances: dict = field(default_factory=dict)  # a gatekeeper's per element (its definition's); others none
 
     def share(self, element: str | None) -> float:
@@ -773,13 +766,13 @@ def uptime(m: Monster) -> float:
 def monster_dps(m: Monster, h: Hero, skill: dict) -> float:
     """
     Damage per second the hero takes, counting only the attacks that start (`uptime`). Elemental damage (a caster's
-    missiles, an elemental blow, a gatekeeper's area attacks) meets only `MAGIC_ARMOR_SHARE` of the hero's armor, like
+    missiles, a gatekeeper's area attacks) meets only `MAGIC_ARMOR_SHARE` of the hero's armor, like
     the hero's own magic. The hero's resistances are not modeled: gear is worn for its armor, so they stay small.
     """
     spread = P.STANDARD["spread"]
     per_dart = m.hit / m.darts
     magic_armor = h.armor * P.MAGIC_ARMOR_SHARE
-    landed = m.darts * net_hit(*spread_range(per_dart, spread), magic_armor if m.kind == "homing" or m.elemental else h.armor)
+    landed = m.darts * net_hit(*spread_range(per_dart, spread), magic_armor if m.kind == "homing" else h.armor)
     chance, extra = m.status
     landed += chance * extra * per_dart * m.darts
     direct = landed * (1 - m.area) * (1 - avoid(h, m.kind, skill, m.speed, m.windup))

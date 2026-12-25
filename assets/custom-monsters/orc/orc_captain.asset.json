@@ -1,5 +1,5 @@
 {
-  "triangles": 7086,
+  "triangles": 7764,
   "joints": 41,
   "bounds": [
     [
@@ -52,7 +52,7 @@
     1.3,
     1.4
   ],
-  "source_inputs": "f9e960ea46e283858cea4c2a9885ca7710fe59428e28ed37cb9c8c289d6aa786",
+  "source_inputs": "e91b46122bade4850ef4c366d18478108b128bcec5f2f24785276c72dc927316",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

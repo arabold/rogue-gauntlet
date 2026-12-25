@@ -10,8 +10,8 @@
 
 [resource]
 script = ExtResource("script")
-DamageMin = 5
-DamageMax = 11
+DamageMin = 25
+DamageMax = 57
 AttackStyle = &"blunt.1h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")

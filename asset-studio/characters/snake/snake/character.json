@@ -16,7 +16,7 @@
     "Head"
   ],
   "scale": 1.3,
-  "triangle_budget": 3500,
+  "triangle_budget": 5000,
   "roles": {
     "Idle": "Idle",
     "Walk": "Slither",
@@ -49,5 +49,8 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/snake/snake.glb"
+  },
+  "kinds": {
+    "hide": "scale", "marking": "scale", "belly": "scale", "eye": "eye", "pupil": "eye", "fang": "bone"
   }
 }

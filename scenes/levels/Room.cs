@@ -33,6 +33,8 @@ public partial class Room : Node3D
 	/// <summary>Wall-hung props, each with its envelope and the direction into the room in the node's own frame, so the
 	/// floor can check them against its final walls after the room's later rotation.</summary>
 	internal List<(Node3D Node, Aabb Envelope, Vector3 Inward)> WallProps { get; } = [];
+	/// <summary>Graves and tombs monsters may lie beside, each with its envelope in the node's own frame.</summary>
+	internal List<(Node3D Node, Aabb Envelope)> Graves { get; } = [];
 	/// <summary>Floor library items laid as inlays (drains, gutters), which the floor keeps traps off.</summary>
 	internal HashSet<int> InlayItems { get; } = [];
 	/// <summary>Edges occupied by doorway frames or concealed walls, in room-local grid coordinates.</summary>

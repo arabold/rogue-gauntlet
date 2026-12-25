@@ -51,6 +51,8 @@
 [ext_resource type="PackedScene" uid="uid://bjg4xc663ohll" path="res://scenes/components/stone_skin_status.tscn" id="stone_status"]
 [ext_resource type="PackedScene" uid="uid://c55aoxcajexkn" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
 [ext_resource type="Script" uid="uid://xi6k1bn5o4rh" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="vfx_surface"]
+[ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 [ext_resource type="Resource" uid="uid://wawvt3jovbde" path="res://scenes/combat/definitions/humanoid_vulnerability.tres" id="vulnerability"]
 
 [sub_resource type="Resource" id="stone_hold"]
@@ -88,6 +90,11 @@ Stats = NodePath("ActorStatsComponent")
 
 [node name="Pivot" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0, 0, 0)
+
+[node name="ActorSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface_finish")
+Target = NodePath("../Pivot")
+Kinds = ExtResource("material_kinds")
 
 [node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "HealthComponent", "Locomotion", "SpawnSurface") instance=ExtResource("2_sr21q")]
 Locomotion = NodePath("AnimationTree")

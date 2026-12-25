@@ -366,11 +366,12 @@ public sealed class WorldAudit
 	/// <summary>
 	/// Each pack's draw weight at every depth, in runs that include its placements and before the returning packs' cap
 	/// (<see cref="EncounterCatalog.ReturningShare"/>): its window's weight, then its fade and afterwards share, returning
-	/// (↩) in later realms. Depths of one weight merge into runs, so the curve reads at a glance.
+	/// (↩) in later realms until the hero has outgrown the pack (<see cref="EncounterCatalog.ReturningReach"/>). Depths of one weight merge into runs, so the curve reads at a glance.
 	/// </summary>
 	private void SurveyPackWeights()
 	{
-		foreach (var pack in (_encounters as EncounterCatalog)?.Packs.Where(pack => pack != null) ?? [])
+		if (_encounters is not EncounterCatalog catalog) return;
+		foreach (var pack in catalog.Packs.Where(pack => pack != null))
 		{
 			var runs = new List<(uint First, uint Last, string Weight)>();
 			for (uint depth = 1; depth <= LastDepth; depth++)
@@ -386,7 +387,7 @@ public sealed class WorldAudit
 					else if (placement.ShareBelow(_atlas, depth) is > 0 and var share)
 					{
 						if (placement.Requires.Contains(realm.Tag)) home += placement.Weight * share;
-						else returning += placement.Weight * share;
+						else if (catalog.MayReturn(pack, depth)) returning += placement.Weight * share;
 					}
 				}
 				string weight = home > 0 && returning > 0 ? $"{Number(home)} + ↩{Number(returning)}"

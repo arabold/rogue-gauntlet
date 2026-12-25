@@ -31,6 +31,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="f_gothic_worn_floor"]
 [ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="h_CenterStep"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gothic_chandelier.tres" id="h_gothic_chandelier"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -104,6 +105,7 @@ Floors = [ExtResource("f_tracery_floor"), ExtResource("f_gothic_floor"), ExtReso
 Steps = [SubResource("AlongWallsStep_altar"), SubResource("hung_chandelier"), SubResource("CornersStep_candles"), SubResource("AlongWallsStep_statue"), SubResource("WallDecorStep_hangings"), SubResource("WallDecorStep_vampire_hangings")]
 Interior = ExtResource("interior_profile")
 Id = "side_chapel"
+Tags = [ExtResource("tag_room_shrine")]
 Weight = 2.0
 Looks = [ExtResource("tag_look_cathedral")]
 Placements = [SubResource("placement_cathedral"), SubResource("placement_sanctum")]

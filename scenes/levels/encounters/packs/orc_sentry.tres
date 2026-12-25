@@ -8,6 +8,7 @@
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_prison")]
 AfterwardsWeight = 0.33
+UntilTier = 5
 
 [resource]
 script = ExtResource("pack")
@@ -15,3 +16,4 @@ Id = "orc_sentry"
 Members = PackedStringArray("res://scenes/enemies/orc/orc_spearman.tscn")
 Placements = [SubResource("placement_prison")]
 Residence = 1
+ThreatLevel = 3.95

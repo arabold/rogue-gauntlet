@@ -12,10 +12,9 @@ The [Studio architecture](../../ARCHITECTURE.md) explains source and export owne
 ./.venv/bin/python asset-studio/studio.py export beasts/wolf beasts/rat
 ```
 
-The selected wolf and rat are normal character recipes, with bound sources under
+The wolf, rat and spider are normal character recipes, with bound sources under
 `characters/beasts/`. `creature build wolf` and `creature lineup wolf` also resolve that
-selected art. The old `creature study` workflow is superseded. Spider now has a surface-polished `beasts/spider` review candidate using the same
-source workflow. Blob drives the [acid blob](../../characters/slime/acid_blob/README.md) and bat the
+selected art. Blob drives the [acid blob](../../characters/slime/acid_blob/README.md) and bat the
 [giant bat](../../characters/bat/giant_bat/README.md), `blender_source` recipes built by the scripted
 reconstruction. The bat rig was extracted from the CC0 Quaternius `bat.glb` that the retired monster pack
 kept in `assets/quaternius-monsters/` (removed in 10384c93); its clips are renamed to roles (Fly, Attack,

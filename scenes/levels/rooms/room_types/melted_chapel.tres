@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="floors_gothic_worn_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/melted.tres" id="interior_profiles_melted"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="looks_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
 
 [sub_resource type="Resource" id="placement_sanctum"]
 script = ExtResource("PlacementProfile_s")
@@ -110,6 +111,7 @@ Floors = [ExtResource("floors_gothic_bordered_tracery"), ExtResource("floors_tra
 Steps = [SubResource("step_altar"), SubResource("step_columns"), SubResource("step_arch"), SubResource("step_candle"), SubResource("step_pews"), SubResource("step_ruin"), ExtResource("steps_lava_cracks"), ExtResource("steps_door_torches")]
 Interior = ExtResource("interior_profiles_melted")
 Id = "melted_chapel"
+Tags = [ExtResource("tag_room_shrine")]
 Weight = 1.4
 Looks = [ExtResource("looks_cathedral")]
 Placements = [SubResource("placement_sanctum")]

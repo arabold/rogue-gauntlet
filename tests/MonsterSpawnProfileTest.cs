@@ -12,6 +12,7 @@ public class MonsterSpawnProfileTest
 {
 	private const string Ghoul = "res://scenes/enemies/undead/ghoul.tscn";
 	private const string Zombie = "res://scenes/enemies/undead/zombie_walker.tscn";
+	private const string BuriedZombie = "res://scenes/enemies/undead/zombie_walker_buried.tscn";
 	private const string Skeleton = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
 
 	[TestCase]
@@ -107,7 +108,7 @@ public class MonsterSpawnProfileTest
 			TestFactories.Regenerate(level, seed, depth);
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 			var spawns = level.MapGenerator.EnemySpawnPoints;
-			var undead = spawns.Where(spawn => spawn.Scenes[0].ResourcePath is Ghoul or Zombie).ToArray();
+			var undead = spawns.Where(spawn => spawn.Scenes[0].ResourcePath is Ghoul or Zombie or BuriedZombie).ToArray();
 			if (undead.Length == 0) continue;
 			foreach (var spawn in undead)
 			{

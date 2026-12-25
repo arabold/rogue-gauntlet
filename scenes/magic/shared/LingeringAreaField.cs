@@ -11,6 +11,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	private const string FieldScenePath = "res://scenes/magic/shared/lingering_area_field.tscn";
 	private static PackedScene _fieldScene;
 	private static ulong _nextSpawnSequence;
+	private static readonly StringName Dissipated = "dissipated";
 
 	[ExportGroup("Standalone Hold Patch")]
 	/// <summary>Lasting effects held on the hero while they stand inside a standalone puddle; empty for spell fields.</summary>
@@ -18,7 +19,14 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	[Export(PropertyHint.Range, "0.2,5,0.05,suffix:m")] public float HoldRadius { get; set; } = 1.1f;
 	[Export(PropertyHint.Range, "0.5,30,0.5,suffix:s")] public float HoldLifetime { get; set; } = 6f;
 	[Export(PropertyHint.Range, "0,3,0.05,suffix:s")] public float ShrinkTime { get; set; } = 0.8f;
+	/// <summary>Seconds the puddle swells to its full size before it holds anyone: the hero's warning to step out.</summary>
+	[Export(PropertyHint.Range, "0,3,0.05,suffix:s")] public float SwellTime { get; set; }
 	[Export] public Node3D HoldVisual { get; set; }
+	/// <summary>
+	/// Gas that thins out in place over the last <see cref="ShrinkTime"/> instead of shrinking, and is harmless once it
+	/// starts to; its shader reads the instance uniform <c>dissipated</c>. Optional.
+	/// </summary>
+	[Export] public GeometryInstance3D HoldCloud { get; set; }
 
 	private HashSet<BuffController> _inside = [];
 	private HashSet<BuffController> _previous = [];
@@ -254,8 +262,13 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 			ReturnToPoolOrFree();
 			return;
 		}
-		if (HoldVisual != null && ShrinkTime > 0)
-			HoldVisual.Scale = _holdVisualScale * (float)Mathf.Clamp((HoldLifetime - _holdAge) / ShrinkTime, 0.05, 1);
+		ShowHoldAge();
+		if (_holdAge < SwellTime) return;
+		if (HoldCloud != null && _holdAge >= HoldLifetime - ShrinkTime)
+		{
+			ReleaseHold();
+			return;
+		}
 		if (!GodotObject.IsInstanceValid(_cachedHoldHero) || !_cachedHoldHero.IsInsideTree())
 			_cachedHoldHero = GetTree().GetFirstNodeInGroup(CombatAllegiance.PlayerGroup) as Node3D;
 		BuffController inside = _cachedHoldHero is IBuffTarget { Buffs: { } statuses } target
@@ -268,6 +281,16 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		_holding = inside;
 	}
 
+	/// <summary>Swells the puddle out, fast at first, and at the end shrinks it away or thins out its cloud.</summary>
+	private void ShowHoldAge()
+	{
+		float size = _holdAge < SwellTime ? Mathf.Ease((float)_holdAge / SwellTime, .4f) : 1;
+		float left = ShrinkTime > 0 ? Mathf.Clamp((float)(HoldLifetime - _holdAge) / ShrinkTime, 0, 1) : 1;
+		if (HoldCloud != null) HoldCloud.SetInstanceShaderParameter(Dissipated, 1 - left);
+		else size = Mathf.Min(size, left);
+		if (HoldVisual != null) HoldVisual.Scale = _holdVisualScale * Mathf.Clamp(size, .05f, 1);
+	}
+
 	private bool ContainsHoldPoint(Vector3 point)
 	{
 		Vector3 offset = point - GlobalPosition;
@@ -278,11 +301,8 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	{
 		ReleaseHold();
 		_holdAge = 0;
-		if (HoldVisual != null)
-		{
-			HoldVisual.Scale = _holdVisualScale;
-			RestartHoldEmitters(HoldVisual);
-		}
+		ShowHoldAge();
+		if (HoldVisual != null) RestartHoldEmitters(HoldVisual);
 		SetPhysicsProcess(true);
 	}
 

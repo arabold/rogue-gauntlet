@@ -33,5 +33,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/slime/acid_blob.glb"
+  },
+  "kinds": {
+    "slime": "slime", "flange": "slime", "brow": "slime", "mouth": "slime", "eye": "eye", "bubble": "slime",
+    "drip": "slime"
   }
 }

@@ -70,6 +70,9 @@ public partial class BuffController : Node
 		return false;
 	}
 
+	/// <summary>Whether any active look sets <see cref="StatusCondition.PreventsDash"/>.</summary>
+	public bool PreventsDash => ActiveBuffs.Exists(static active => active.Effect.Look?.PreventsDash == true);
+
 	/// <summary>Whether any activation puts the actor in <paramref name="state"/>.</summary>
 	public bool HasState(ActorState state)
 	{

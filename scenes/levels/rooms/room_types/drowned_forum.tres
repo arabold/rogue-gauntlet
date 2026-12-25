@@ -35,6 +35,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="floors_drained_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/forum.tres" id="interior_profiles_forum"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/water.tres" id="tag_room_water"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("PlacementProfile_s")
@@ -141,6 +142,7 @@ Floors = [ExtResource("floors_flagstones_ruined_floor"), ExtResource("floors_dra
 Steps = [SubResource("step_colossus"), SubResource("step_pools"), SubResource("step_colonnade"), SubResource("step_pediment"), SubResource("step_hand"), SubResource("step_obelisk"), SubResource("step_columns"), SubResource("step_growth"), ExtResource("steps_door_torches"), ExtResource("steps_root_growth")]
 Interior = ExtResource("interior_profiles_forum")
 Id = "drowned_forum"
+Tags = [ExtResource("tag_room_water")]
 Looks = [ExtResource("looks_sewer")]
 Placements = [SubResource("placement_sewer")]
 MaxPerFloor = 1

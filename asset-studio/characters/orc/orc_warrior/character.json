@@ -43,5 +43,14 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/orc/orc_warrior.glb"
+  },
+  "palette_slots": {
+    "skin": 0, "ear": 1, "brow": 2, "eye": 3, "mouth": 4, "iron": 5, "tusk": 6, "harness": 7, "belt": 8, "boot": 9,
+    "hide_skirt": 10, "axe_edge": 28, "axe_haft": 29, "axe_head": 30
+  },
+  "kinds": {
+    "skin": "skin", "ear": "skin", "brow": "fur", "eye": "eye", "mouth": "skin", "iron": "iron_cast",
+    "tusk": "bone", "harness": "leather", "belt": "leather", "boot": "leather", "hide_skirt": "leather",
+    "axe_edge": "metal_polished", "axe_haft": "wood", "axe_head": "iron_cast"
   }
 }

@@ -7,7 +7,14 @@ description: Use for Rogue Gauntlet 3D art authoring, fitting, preview and expor
 
 Read the [Studio guide](../../../asset-studio/README.md) and select the workflow for the asset.
 
-- **New enemies, helmets, body armor, and future heroes:** Follow the [character workflow](../../../asset-studio/character-workflow.md). The [approved Orc Warrior](../../../asset-studio/characters/orc/orc_warrior/README.md) shows the source layout. Match the exact measured KayKit humanoid proportions in `asset-studio/prompts/stylized-fantasy.txt` (~45% head height, ~1.3× torso width, ~55% chin line) and verify regular-sized humanoid concepts side-by-side against a rendered hero (`knight.glb` / `mage.glb`) before turnaround or Tripo reconstruction. Get the concept approved, create a consistent four-view turnaround, reconstruct untextured parts, and finish topology, palette UVs and rigging in Blender. Use the regular Godot combat harness camera and lighting for acceptance.
+- **Monsters, helmets, body armor and heroes:** Follow the [character workflow](../../../asset-studio/character-workflow.md) step by step, from concept to the review checklist. Look up settings in the [`reconstruction.json` reference](../../../asset-studio/blender/reconstruction/README.md) and copy the recipe of the closest finished monster. What decides the quality:
+  - Get the concept approved, and ask before every paid image or Tripo run.
+  - Hold regular-sized humanoids to KayKit's proportions, compared beside a rendered hero.
+  - Give every face the cleanup pass: cut eyes, brows and mouth in with `outlines`, never by recoloring triangles or laying shapes on top.
+  - Name a material kind for every palette slot.
+  - Look at the `render_closeups.gd` sheet at full size, front and both sides, before calling a monster done. The game-camera lineup hides face faults.
+- **A fault on a finished monster:** Start at [face and color cleanup](../../../asset-studio/character-workflow.md#5-face-and-color-cleanup). It works on the saved Blender source, without Tripo.
+- **A recolored tier of a monster:** Write a [variant](../../../asset-studio/README.md#monster-recolors).
 - **Food, potions, weapons, shields, tools, and props:** Follow the [standalone item workflow](../../../asset-studio/README.md#standalone-item-workflow). Use the existing recipe, validation, lineup, publication and export commands. See the [weapon guide](../../../asset-studio/objects/weapons/README.md) and [room furnishing workflow](../../../asset-studio/README.md#room-furnishings) when applicable.
 - **Existing kit characters, creature rigs, and costumes:** Use the [maintenance guide](../../../asset-studio/maintenance/character-and-wearable-recipes.md) and target named recipes. The earlier Orc Warrior kit recipe is archived. The active Orc recipe exports its saved Blender source.
 

@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/tentacle/sewer_tentacle_definition.tres" id="definition"]
 [ext_resource type="Resource" uid="uid://bfhlltg2b5xo2" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
+[ext_resource type="Script" path="res://scenes/enemies/tentacle/WaterLurkerComponent.cs" id="lurker_script"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
 [sub_resource type="AnimationNodeAnimation" id="anim_dead"]
@@ -60,8 +61,8 @@ transitions = ["Start", "Idle", SubResource("t_start_idle"), "Idle", "Hit", SubR
 graph_offset = Vector2(0, 40)
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
-radius = 0.55
-height = 2.6
+radius = 0.65
+height = 3.2
 
 [sub_resource type="CapsuleShape3D" id="cap_body"]
 radius = 0.4
@@ -73,6 +74,7 @@ Definition = ExtResource("definition")
 AmbushComponent = NodePath("AmbushComponent")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
 
 [node name="SewerTentacleBody" parent="Pivot/Model/SewerTentacleRig/Skeleton3D" index="0"]
 layers = 8
@@ -88,7 +90,7 @@ FadeDuration = 1.0
 Poise = NodePath("../PoiseComponent")
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("cap_hurt")
 
 [node name="CollisionShape3D" parent="."]
@@ -112,7 +114,7 @@ ResistsKnockback = true
 MaxTurnRate = 240.0
 
 [node name="Nameplate" parent="."]
-position = Vector3(0, 3, 0)
+position = Vector3(0, 3.7, 0)
 
 [node name="CombatFeedbackController" parent="."]
 LungesOnHit = false
@@ -128,8 +130,12 @@ AnimationPlayer = NodePath("../Pivot/Model/AnimationPlayer")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 DormantClip = &"Submerged"
 WakeClip = &"Emerge"
-WakeRadius = 3.2
+WakeRadius = 3.6
 WakeDelay = 0.0
 Tell = NodePath("../TentacleBubbles")
+
+[node name="WaterLurkerComponent" type="Node" parent="." node_paths=PackedStringArray("Actor")]
+script = ExtResource("lurker_script")
+Actor = NodePath("..")
 
 [editable path="Pivot/Model"]

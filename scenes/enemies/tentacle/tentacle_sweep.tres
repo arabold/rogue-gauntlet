@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("profile")
-Reach = 2.7
+Reach = 3.4
 Width = 2.0
 CenterHeight = 0.7
 ArcDegrees = 170.0

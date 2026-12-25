@@ -5,7 +5,7 @@ using Godot;
 /// <summary>
 /// Headless probe for encounter pacing: generates seeded floors for each depth, re-draws each floor's packs from the
 /// encounter catalog with the sites the floor offered (its lairs and pools included), and prints the share of floors
-/// each pack appears on, residents marked. A family's formations should arrive in their intended order: strays first,
+/// each pack appears on, residents marked, with the monsters and experience its packs average. A family's formations should arrive in their intended order: strays first,
 /// then groups, residents only where their lairs are built.
 /// <code>godot --headless --path . res://scenes/debug/balance/encounter_pacing_probe.tscn -- [--pacing-depths=1-5] [--pacing-seeds=50]</code>
 /// </summary>
@@ -36,6 +36,7 @@ public partial class EncounterPacingProbe : Node
 		{
 			var floors = new Dictionary<string, int>();
 			var resident = new HashSet<string>();
+			int monsters = 0, experience = 0;
 			for (int seed = 1; seed <= seeds; seed++)
 			{
 				level.ConfigureGeneration(new RunState((ulong)seed), depth, null, null);
@@ -46,6 +47,9 @@ public partial class EncounterPacingProbe : Node
 				using var rng = GenerationRandom.Create(generator.Seed, GenerationRandom.Monsters);
 				// The re-draw loads the packs' scenes again, a load boundary like the floor's own (godotengine/godot#83762).
 				var packs = ResourceCacheGuard.LoadProtected(() => catalog.CreatePacks(generator.CurrentPlace, level.ThreatProfile, rng, generator.Floor.Sites));
+				var members = packs.SelectMany(pack => pack.Members).Select(EncounterCatalog.DefinitionOf).ToArray();
+				monsters += members.Length;
+				experience += members.Sum(level.ThreatProfile.Xp);
 				var seen = new HashSet<string>();
 				foreach (var pack in packs)
 				{
@@ -55,7 +59,7 @@ public partial class EncounterPacingProbe : Node
 				}
 				foreach (var id in seen) floors[id] = floors.GetValueOrDefault(id) + 1;
 			}
-			GD.Print($"depth {depth} ({level.Place.Realm.Id} {level.Place.Floor}), {seeds} floors:");
+			GD.Print($"depth {depth} ({level.Place.Realm.Id} {level.Place.Floor}), {seeds} floors, {(float)monsters / seeds:F1} monsters and {(float)experience / seeds:F0} XP each:");
 			foreach (var (id, count) in floors.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key))
 				GD.Print($"  {(float)count / seeds,5:P0}  {id}{(resident.Contains(id) ? "  (resides)" : "")}");
 		}

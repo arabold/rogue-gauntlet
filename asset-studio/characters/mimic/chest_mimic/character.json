@@ -48,5 +48,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/mimic/chest_mimic.glb"
+  },
+  "kinds": {
+    "wood": "wood", "steel": "iron_band", "mouth": "skin", "tongue": "slime", "tooth": "bone", "eye": "eye",
+    "pupil": "eye", "brow": "skin", "keyhole": "none"
   }
 }

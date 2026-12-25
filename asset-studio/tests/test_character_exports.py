@@ -30,12 +30,35 @@ def posed(path,clip,t):
     return np.vstack(out)
 
 
+def corners(path):
+    g,_,acc=mesh.read_glb(str(path));out=[]
+    for m in g['meshes']:
+        for p in m['primitives']:
+            tri=acc(p['indices']).ravel().astype(int)
+            out.append(np.hstack([acc(p['attributes'][k])[tri] for k in ('POSITION','NORMAL','TEXCOORD_0','JOINTS_0','WEIGHTS_0')]))
+    return np.vstack(out)
+
+
 class CharacterExportTests(unittest.TestCase):
+    def test_reordering_the_palette_asks_for_a_new_bake(self):
+        c=Character('orc/orc_captain')
+        with tempfile.TemporaryDirectory(dir=Path(c.dir).parent) as folder:
+            for path in Path(c.dir).iterdir():
+                if path.is_file():(Path(folder)/path.name).symlink_to(path)
+            config=Path(folder)/'reconstruction.json';settings=json.loads(config.read_text());config.unlink()
+            with patch.object(workflow,'local',lambda _,value:Path(c.dir)/value),patch.object(c,'dir',folder):
+                config.write_text(json.dumps(settings));before=workflow.signature(c)
+                settings['smooth_angle']=1;config.write_text(json.dumps(settings))
+                self.assertEqual(workflow.signature(c),before)
+                settings['palette']=dict(reversed(settings['palette'].items()));config.write_text(json.dumps(settings))
+                self.assertNotEqual(workflow.signature(c),before)
+
     def test_selected_sources_survive_build_without_donors(self):
         for name in ['wolf','rat','spider']:
             c=Character('beasts/'+name);source=Path(c.dir)/'source.glb';original=source.read_bytes()
             folder=workflow.build(c)
-            self.assertEqual((folder/'model.glb').read_bytes(),original)
+            # The build only adds the material kinds: every face keeps its place, color and weights.
+            np.testing.assert_array_equal(corners(folder/'model.glb'),corners(source))
             self.assertEqual(source.read_bytes(),original)
             r=Rig(str(source))
             for clip,a in r.clips.items():

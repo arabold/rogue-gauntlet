@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_profile.tres" id="profile"]
 [ext_resource type="PackedScene" uid="uid://b4ks58yt7urcq" path="res://assets/custom-heroes/rogue.glb" id="rogue"]
 [ext_resource type="Script" uid="uid://3qmfcv5kjmk3" path="res://scenes/shops/ShopComponent.cs" id="shop"]
+[ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 
 [sub_resource type="CylinderShape3D" id="Body"]
 height = 1.8
@@ -28,6 +30,11 @@ CharacterScene = ExtResource("rogue")
 Outfit = [ExtResource("coat")]
 
 [node name="Appearance" type="Node3D" parent="."]
+
+[node name="ActorSurfaceFinish" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface_finish")
+Target = NodePath("../Appearance")
+Kinds = ExtResource("material_kinds")
 
 [node name="Body" type="StaticBody3D" parent="."]
 collision_layer = 16

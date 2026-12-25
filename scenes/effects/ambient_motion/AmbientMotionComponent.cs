@@ -57,7 +57,8 @@ public partial class AmbientMotionComponent : Node
 	private static readonly StringName MeshToTarget = "mesh_to_target", TargetToMesh = "target_to_mesh",
 		Anchor = "motion_anchor", Axis = "free_axis", Support = "support_normal", Span = "free_span", Pinned = "pinned_fraction",
 		Bend = "bend_amplitude", Flutter = "flutter_amplitude", FlutterFrequency = "flutter_frequency",
-		Wind = "motion_wind", Time = "motion_time", Phase = "motion_phase", VertexColor = "source_vertex_color";
+		Wind = "motion_wind", Time = "motion_time", Phase = "motion_phase", VertexColor = "source_vertex_color",
+		WallMounted = "wall_mounted";
 
 	public override void _Ready()
 	{
@@ -125,6 +126,7 @@ public partial class AmbientMotionComponent : Node
 				material.SetShaderParameter(MeshToTarget, toTarget);
 				material.SetShaderParameter(TargetToMesh, toMesh);
 				material.SetShaderParameter(Phase, phase);
+				material.SetShaderParameter(WallMounted, DungeonSurfaceFinish.IsMounted(mesh));
 			}
 			_surfaces.Add(new(snapshot, materials, mesh.ExtraCullMargin));
 			snapshot.ApplySurfaces(materials);

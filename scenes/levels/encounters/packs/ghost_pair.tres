@@ -16,3 +16,4 @@ script = ExtResource("pack")
 Id = "ghost_pair"
 Members = PackedStringArray("res://scenes/enemies/undead/ghost.tscn", "res://scenes/enemies/undead/ghost.tscn")
 Placements = [SubResource("placement_prison")]
+ThreatLevel = 8.29

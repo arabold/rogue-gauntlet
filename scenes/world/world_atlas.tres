@@ -16,7 +16,7 @@
 script = ExtResource("unique_floor_plan")
 Profile = ExtResource("labyrinth")
 FirstDepth = 7
-LastDepth = 19
+LastDepth = 9
 
 [resource]
 script = ExtResource("atlas")

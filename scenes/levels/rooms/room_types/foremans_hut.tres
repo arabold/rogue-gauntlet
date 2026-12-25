@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/pot_stove.tres" id="g_pot_stove"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="g_map_board"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="g_hammock"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/workings.tres" id="tag_room_workings"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -122,6 +123,7 @@ Floors = [ExtResource("5_earth_floor")]
 Steps = [SubResource("AlongWallsStep_bench"), SubResource("CornersStep_stores"), SubResource("guest_bunk"), SubResource("guest_survey"), SubResource("guest_comforts"), SubResource("ScatterStep_gear"), SubResource("WallDecorStep_tools"), SubResource("WallDecorStep_lanterns")]
 Interior = ExtResource("interior_profile")
 Id = "foremans_hut"
+Tags = [ExtResource("tag_room_workings")]
 Weight = 2.8
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]

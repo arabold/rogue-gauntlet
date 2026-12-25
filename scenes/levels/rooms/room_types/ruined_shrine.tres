@@ -45,6 +45,7 @@
 [ext_resource type="Resource" uid="uid://c00pew3xyycju" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
 [ext_resource type="Resource" uid="uid://b6etr2etltunx" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="w_web_wall_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/corner_webs.tres" id="step_corner_webs"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
 
 [sub_resource type="Resource" id="CornerColumns_2"]
 script = ExtResource("11_cornercolumns")
@@ -161,5 +162,5 @@ Id = "ruined_shrine"
 Weight = 0.5
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
-Tags = [ExtResource("tag_room_ruins")]
+Tags = [ExtResource("tag_room_ruins"), ExtResource("tag_room_shrine")]
 metadata/_custom_type_script = ExtResource("2_roomtype")

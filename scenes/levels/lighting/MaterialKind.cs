@@ -1,5 +1,5 @@
 /// <summary>
-/// What a face of an environment mesh is made of. The Asset Studio and the KayKit import bake it into the mesh's UV2,
+/// What a face of an environment mesh, a monster or an item is made of. The Asset Studio and the KayKit import bake it into the mesh's UV2,
 /// as <c>u = kind / 255</c>, with <c>v</c> at 1 where the face stands in water and stays damp in a dry realm, and
 /// the game gives each kind its look once (<see cref="MaterialKindProfile"/>). The values are baked into assets: never renumber one, only add new ones.
 /// </summary>
@@ -36,4 +36,13 @@ public enum MaterialKind
 	StoneRough = 24,
 	/// <summary>Natural rock nobody worked: cave walls, boulders, rubble.</summary>
 	Rock = 25,
+	/// <summary>Bare skin and hide, also of undead and spirits.</summary>
+	Skin = 26,
+	/// <summary>Fur, hair and feathers.</summary>
+	Fur = 27,
+	Scale = 28,
+	/// <summary>Horn, claws, hooves, beaks and insect shell.</summary>
+	Chitin = 29,
+	/// <summary>A wet eyeball, pupil or iris; a glowing eye keeps its glow.</summary>
+	Eye = 30,
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 /// <summary>Tags generated presentation meshes (x-ray silhouettes, door indicators) so material-swapping effects such
@@ -32,12 +33,43 @@ public static class VisualHelper
 	public static Action WatchMeshes(Node owner, Node root, Action<MeshInstance3D> apply)
 	{
 		ForEachMesh(root, apply);
-		return owner.SubscribeUntilExit(owner.GetTree(), tree => tree.NodeAdded += OnAdded, tree => tree.NodeAdded -= OnAdded);
+		ulong id = root.GetInstanceId();
+		MeshWatch watch = null;
+		return owner.SubscribeUntilExit(owner.GetTree(), Begin, End);
 
-		void OnAdded(Node node)
+		void Begin(SceneTree tree)
 		{
-			if (node is MeshInstance3D mesh && root.IsAncestorOf(mesh) && !IsInHelperSubtree(mesh)) apply(mesh);
+			if (MeshWatches.Count == 0) tree.NodeAdded += OnNodeAdded;
+			if (!MeshWatches.TryGetValue(id, out var watches)) MeshWatches[id] = watches = [];
+			watches.Add(watch = new MeshWatch(_nextWatch++, apply));
 		}
+
+		void End(SceneTree tree)
+		{
+			var watches = MeshWatches[id];
+			watches.Remove(watch);
+			if (watches.Count == 0) MeshWatches.Remove(id);
+			if (MeshWatches.Count == 0) tree.NodeAdded -= OnNodeAdded;
+		}
+	}
+
+	private sealed record MeshWatch(ulong Order, Action<MeshInstance3D> Apply);
+
+	/// <summary>Every running watch by the instance ID of its root. They share one connection to the tree, which looks only
+	/// above a new mesh for its watches, so an effect's mesh costs the same however many actors watch their own.</summary>
+	private static readonly Dictionary<ulong, List<MeshWatch>> MeshWatches = [];
+	private static ulong _nextWatch;
+
+	private static void OnNodeAdded(Node node)
+	{
+		if (node is not MeshInstance3D mesh) return;
+		List<MeshWatch> found = null;
+		for (var above = mesh.GetParent(); above != null; above = above.GetParent())
+			if (MeshWatches.TryGetValue(above.GetInstanceId(), out var watches)) (found ??= []).AddRange(watches);
+		if (found == null || IsInHelperSubtree(mesh)) return;
+		// In the order they began, whatever their roots: a finish dresses a mesh before its actor's wall clipping.
+		if (found.Count > 1) found.Sort((one, other) => one.Order.CompareTo(other.Order));
+		foreach (var watch in found) watch.Apply(mesh);
 	}
 
 	private static void ForEachMesh(Node node, Action<MeshInstance3D> apply)

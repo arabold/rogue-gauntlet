@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_bordered_flagstones.tres" id="floors_bricks_bordered_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/sewer.tres" id="interior_profiles_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/water.tres" id="tag_room_water"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("PlacementProfile_s")
@@ -116,6 +117,7 @@ Floors = [ExtResource("floors_drained_flagstones"), ExtResource("floors_grated_f
 Steps = [SubResource("step_basin"), SubResource("step_inlets"), SubResource("step_dredgers"), SubResource("step_silt"), SubResource("step_buckets"), ExtResource("steps_torches"), ExtResource("steps_moss_growth"), ExtResource("steps_root_growth")]
 Interior = ExtResource("interior_profiles_sewer")
 Id = "settling_basin"
+Tags = [ExtResource("tag_room_water")]
 Looks = [ExtResource("looks_sewer")]
 Placements = [SubResource("placement_sewer")]
 MaxPerFloor = 2

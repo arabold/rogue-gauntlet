@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
@@ -59,6 +60,7 @@ Walls = [ExtResource("prison"), ExtResource("crypt"), ExtResource("stone")]
 Floors = [ExtResource("flagstones"), ExtResource("bricks"), ExtResource("earth")]
 Steps = [SubResource("AlongWallsStep_bedding"), SubResource("WallDecorStep_shackles"), SubResource("ScatterStep_slop")]
 Id = "cell"
+Tags = [ExtResource("tag_room_cells")]
 Weight = 2.0
 Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_prison")]

@@ -195,8 +195,8 @@ public partial class AttackDefinition : Resource
 
 	/// <summary>
 	/// Share of the wind-up after which the attack commits: it is hyper-armored from there until its contact ends, on top
-	/// of any authored window, so ordinary hits no longer stop it and only a poise break does. Zero never commits. Monster
-	/// attacks take the balance model's share through <c>simulate.py derive</c>; the hero's attacks never commit.
+	/// of any authored window, so ordinary hits no longer stop it and only a poise break does. Zero never commits. Authored
+	/// per monster attack, usually half; the hero's attacks never commit.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float Commit { get; set; }
 
@@ -216,6 +216,12 @@ public partial class AttackDefinition : Resource
 	/// </summary>
 	[ExportGroup("Tracking")]
 	[Export(PropertyHint.Range, "0,2,0.01")] public float FacingLockLead { get; set; }
+
+	/// <summary>
+	/// Melee only: aims where a moving target will be when contact starts (<see cref="TargetLead"/>), so running on is no
+	/// way out; stopping, turning or dodging is.
+	/// </summary>
+	[Export] public bool LeadsTarget { get; set; }
 
 	/// <summary>Maximum degrees per second an AI attacker turns toward its target before facing commits. Zero is unlimited.</summary>
 	[Export(PropertyHint.Range, "0,1440,1")] public float WindUpTurnRate { get; set; }

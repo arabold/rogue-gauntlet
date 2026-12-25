@@ -1,17 +1,13 @@
 # Sewer Tentacle
 
-One tentacle of the Sewer's ambush grasper. It lies in wait under a pool, bursts out, then slams down or sweeps at the hero. It follows the tall middle tentacle of the [Sewer Tentacles concept](../sewer_tentacles/reference.png) ([prompt](../sewer_tentacles/reference.prompt.txt)) without the plinth: a faceted dusky mauve tube with a pink underside, two rows of chunky ring suckers, a hooked tip and lime slime dripping off its end. A tapered tube with modeled suckers needs no image-to-3D reconstruction, so the body is procedural, and the [scripted reconstruction](../../../character-workflow.md#scripted-reconstruction) rigs it from its `procedural` part.
+One tentacle of the Sewer's ambush grasper, after the tall middle one of the [Sewer Tentacles concept](../sewer_tentacles/reference.png). The body is procedural: `sewer_tentacle` in [`items/creatures.py`](../../../items/creatures.py) builds the tube, suckers and slime, and the `procedural` part of [`reconstruction.json`](reconstruction.json) rigs it. It needs no Tripo job, so it can always be rebuilt with `reconstruct build` ([character workflow](../../../character-workflow.md)).
 
-| Source | Content |
-| --- | --- |
-| [`sewer_tentacle` in `items/creatures.py`](../../../items/creatures.py) | The body: a nine-sided D-section tube, its flat front pink and its rounded back mauve, tapering from 0.29 m to 0.09 m radius over the 3.22 m above its pivot. Below the pivot, an untapered base runs 0.9 m down into the water. Two rows of octagonal ring suckers with carved pits stand on the front from the water surface up, and a slime cap with two drops sits on the blunt tip |
-| [`reconstruction.json`](reconstruction.json) and the [built Blender source](sewer_tentacle_rigged.blend) | Palette, the chain rig, its weights and every clip; the rigged source they build |
-| [`character.json`](character.json) and [`provenance.json`](provenance.json) | The `blender_source` export recipe and the record of what the source was built from |
-| [Godot GLB](../../../../assets/custom-monsters/grasper/sewer_tentacle.glb) | The imported model. The monster scene and its gameplay are game-side |
+- It fits the game's pool pieces: bank floor at y = 0, water at y = −0.56, opaque pool bottom at y = −1.65, which hides everything below it. The origin is the pivot at floor level, about 0.9 m inside the pool from the bank, and it strikes along +Z.
+- The rig is one chain. `Root` points 0.9 m down into the pool and raises or sinks the whole tentacle; `Segment1` to `Segment8` and `Tip` run up to 3.22 m.
+- `Slam`, `Sweep`, `Hit` and `Death` start on the first frame of `Idle`. `Emerge`, `Erupt`, `Slam`, `Sweep` and `Hit` end on it exactly, so returning never pops.
+- Blender writes a new `.blend` on every build, which marks the catalog entry stale. Rebuild only for a real change, then export.
 
-It fits the game's pool pieces (`floor_pool_center_A`, `floor_pool_edge_A`): bank floor at y = 0, water surface at y = −0.56 and the opaque pool bottom at y = −1.65. The origin is the pivot at the bank's floor level, and the actor stands about 0.9 m inside the pool from the bank, facing it. The base continues down through the water to y = −0.9. Everything below −1.65 is hidden by the pool bottom.
-
-The model has 4,632 triangles and one matte palette material. It faces +Z like the other monsters, so clips strike toward the hero along +Z. The rig is one chain: `Root` sits at the origin and points 0.9 m down into the pool. It carries the base, and translating it raises or sinks the whole tentacle. `Segment1` to `Segment8` and `Tip` run up the tentacle, and `Tip`'s tail is 3.22 m above the origin at rest. The body takes inverse-distance weights over the whole chain, so it bends smoothly and bends out of the base at the pivot. Clips are keyed at 24 fps:
+Clips are keyed at 24 fps. The attack timings in the game follow these numbers:
 
 | Clip | Length | Motion |
 | --- | --- | --- |
@@ -24,13 +20,3 @@ The model has 4,632 triangles and one matte palette material. It faces +Z like t
 | `Hit` | 0.29 s | Jerks back and uncurls, then returns to `Idle` |
 | `Death` | 1.21 s | Thrashes side to side, then sinks straight down within 0.81 m of the axis. It is under the water by 0.97 s and under the pool bottom by 1.12 s, ending between y = −5.29 and −1.84 |
 | `Dead` | hold | `Death`'s last frame: y = −5.30 to −1.85 |
-
-`Slam`, `Sweep`, `Hit` and `Death` start on `Idle`'s first frame. `Emerge`, `Erupt`, `Slam`, `Sweep` and `Hit` end on it exactly: `reconstruction.json` keys that pose with the idle's sway already composed in, so returning to `Idle` never pops.
-
-```bash
-./.venv/bin/python asset-studio/studio.py reconstruct build grasper/sewer_tentacle   # no Tripo job: the body is procedural
-./.venv/bin/python asset-studio/studio.py lineup grasper/sewer_tentacle
-./.venv/bin/python asset-studio/studio.py export grasper/sewer_tentacle
-```
-
-A rebuild reproduces the GLB byte for byte, but Blender writes a new `.blend` each time, which marks the published catalog entry stale. Rebuild only when the design, palette or clips change, then export again.

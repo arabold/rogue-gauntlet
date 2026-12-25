@@ -43,10 +43,47 @@
     "neck": [0, -0.019, 1.357]
   },
   "cleanup": {
-    "Torso": {"max_area": 0.0006},
-    "Hips": {"max_area": 0.0005},
-    "Leg_R": {"max_area": 0.0016},
-    "Arm_R": {"max_area": 0.0016}
+    "Torso": {
+      "max_area": 0.0006
+    },
+    "Hips": {
+      "max_area": 0.0005
+    },
+    "Leg_R": {
+      "max_area": 0.0016
+    },
+    "Arm_R": {
+      "max_area": 0.0016
+    },
+    "Head": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["eye", "tusk"], "slot": "skin"}
+      ],
+      "outlines": [
+        {"slot": "eye", "center": [0.128, 1.768], "radii": [0.027, 0.033], "tone": 0.5}
+      ]
+    },
+    "Fist_L": {
+      "close": "skin"
+    },
+    "Fist_R": {
+      "close": "skin"
+    },
+    "Vambrace_L": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["skin"], "slot": "leather"}
+      ]
+    },
+    "Vambrace_R": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["skin"], "slot": "leather"}
+      ]
+    },
+    "StrapArm_L": {
+      "regions": [
+        {"bounds": [[0, 0.45], [0.36, 99], [0.94, 1.5]], "from": ["leather"], "slot": "iron", "cut": true}
+      ]
+    }
   },
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
@@ -70,7 +107,7 @@
     "Head": ["skin", "eye", "brow", "mouth", "tusk"],
     "Pauldron_L": ["iron", "bronze", "leather"], "Pauldron_R": ["iron", "bronze", "leather"],
     "Torso": ["iron", "bronze", "leather", "skin"],
-    "StrapArm_L": ["skin", "leather"], "Arm_R": ["skin", "leather"],
+    "StrapArm_L": ["skin", "leather", "iron"], "Arm_R": ["skin", "leather"],
     "Vambrace_L": ["iron", "leather", "skin"], "Vambrace_R": ["iron", "leather", "skin"],
     "Fist_L": ["skin"], "Fist_R": ["skin"],
     "Hips": ["skin", "crimson", "leather"],
@@ -104,5 +141,12 @@
       "Leg_L": ["upperleg.l", "lowerleg.l", "foot.l", "toes.l"],
       "Leg_R": ["upperleg.r", "lowerleg.r", "foot.r", "toes.r"]
     }
-  }
+  },
+  "supports": {
+    "Tusk_L": {"host": "Head", "slot": "tusk", "rings": [[0.18, -0.306, 1.56, 0.0418, 0.041], [0.18, -0.306, 1.5856, 0.058, 0.057], [0.1824, -0.294, 1.624, 0.0429, 0.0422], [0.186, -0.276, 1.72, 0.007, 0.0068]], "weights": {"head": 1}},
+    "Tusk_R": {"host": "Head", "slot": "tusk", "rings": [[-0.18, -0.306, 1.56, 0.0418, 0.041], [-0.18, -0.306, 1.5856, 0.058, 0.057], [-0.1824, -0.294, 1.624, 0.0429, 0.0422], [-0.186, -0.276, 1.72, 0.007, 0.0068]], "weights": {"head": 1}},
+    "Wrist_L": {"host": "Fist_L", "slot": "skin", "axis": "x", "rings": [[0.93, 0.075, 1.315, 0.108, 0.10350000000000001], [0.985, 0.075, 1.315, 0.12, 0.115], [1.04, 0.075, 1.315, 0.1104, 0.1058]], "weights": {"lowerarm.l": 0.5, "hand.l": 0.5}},
+    "Wrist_R": {"host": "Fist_R", "slot": "skin", "axis": "x", "rings": [[-0.93, 0.075, 1.315, 0.108, 0.10350000000000001], [-0.985, 0.075, 1.315, 0.12, 0.115], [-1.04, 0.075, 1.315, 0.1104, 0.1058]], "weights": {"lowerarm.r": 0.5, "hand.r": 0.5}}
+  },
+  "contacts": [["Head", "Tusk_L"], ["Head", "Tusk_R"]]
 }

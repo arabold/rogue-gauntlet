@@ -10,9 +10,11 @@ Requires = [ExtResource("tag_realm_sewer")]
 FirstFloor = 3
 Weight = 2.0
 AfterwardsWeight = 0.33
+UntilTier = 4
 
 [resource]
 script = ExtResource("pack")
 Id = "blob_trio"
 Members = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/slime/acid_blob.tscn")
 Placements = [SubResource("placement_sewer")]
+ThreatLevel = 17.34

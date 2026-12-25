@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/lake_runner_end.tres" id="lake_runner_end"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_in_floor.tres" id="cave_in_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="flagstones_ruined_floor"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/water.tres" id="tag_room_water"]
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("PlacementProfile")
@@ -85,6 +87,7 @@ Walls = [ExtResource("prison_walls"), ExtResource("crypt_walls")]
 Floors = [ExtResource("cave_in_floor"), ExtResource("flagstones_ruined_floor")]
 Steps = [SubResource("step_flooding"), SubResource("step_bunk"), SubResource("step_irons"), SubResource("step_flotsam")]
 Id = "flooded_cell"
+Tags = [ExtResource("tag_room_cells"), ExtResource("tag_room_water")]
 Weight = 1.5
 Looks = [ExtResource("garrison")]
 Placements = [SubResource("placement")]

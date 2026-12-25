@@ -17,7 +17,7 @@ import resources as R
 import spells as SP
 import world as W
 
-CATEGORIES = ("monsters", "encounters", "weapons", "spells", "armor", "jewelry", "curses", "classes", "supplies",
+CATEGORIES = ("monsters", "threat", "encounters", "weapons", "spells", "armor", "jewelry", "curses", "classes", "supplies",
               "statuses", "traps", "loot")
 
 
@@ -96,7 +96,7 @@ def _selected(path, match) -> bool:
 
 
 def collect(categories=CATEGORIES, match=None) -> list[Group]:
-    groups = [{"monsters": monsters, "encounters": encounters, "weapons": weapons, "spells": spells, "armor": armor,
+    groups = [{"monsters": monsters, "threat": threat, "encounters": encounters, "weapons": weapons, "spells": spells, "armor": armor,
                "jewelry": jewelry,
                "curses": curses, "classes": classes, "supplies": supplies, "statuses": statuses,
                "traps": traps, "loot": loot}[c](match) for c in categories]
@@ -174,41 +174,6 @@ def _volley(file: R.TextResource, action: R.Section) -> tuple[int, float]:
     return int(af.get(a, "ProjectileCount", 1)), float(af.get(a, "ProjectileDamageScale", 1.0))
 
 
-def _elemental(file: R.TextResource, action: R.Section) -> bool:
-    """Whether the action's attack or spell carries an element, which passes armor."""
-    attack = file.get(action, "Attack")
-    if isinstance(attack, R.Ref):
-        af, a = file.follow(attack)
-        return int(af.get(a, "Element", 0) or 0) != 0
-    spell = file.get(action, "Spell")
-    if isinstance(spell, R.Ref):
-        sf, s = file.follow(spell)
-        return int(sf.get(s, "Element", 0) or 0) != 0
-    return False
-
-
-# AttackThreatRules.MinimumWindUp (common/combat/DamageContext.cs): seconds from start to contact an attack's threat tier
-# needs to stay readable. The game rejects a shorter one, so `derive` never sets a primary attack's wind-up below it.
-TIER_WINDUP = dict(normal=0.25, heavy=0.5, unblockable=0.6)
-
-
-def _minimum_windup(file: R.TextResource, action: R.Section) -> float:
-    """The shortest wind-up the action's attack tier allows, plus tracking lead for long aim locks."""
-    attack = file.get(action, "Attack")
-    if not isinstance(attack, R.Ref):
-        return TIER_WINDUP["normal"]
-    af, a = file.follow(attack)
-    raw = af.get(a, "DefenseTraits")  # a number, or the C# default spelled as flag names
-    traits = int(raw) if isinstance(raw, (int, float)) else sum(
-        bit for name, bit in (("Dodgeable", 1), ("Guardable", 2), ("Parryable", 4), ("BreaksGuard", 8)) if name in str(raw))
-    if traits & (2 | 4) == 0:
-        tier_windup = TIER_WINDUP["unblockable"]
-    else:
-        tier_windup = TIER_WINDUP["heavy"] if traits & 8 else TIER_WINDUP["normal"]
-    aim_lock = float(af.get(a, "ProjectileAimLockDuration", 0) or 0)
-    return max(tier_windup, aim_lock + 0.5) if aim_lock >= 0.5 else tier_windup
-
-
 THREAT_PROFILE = "res://scenes/levels/encounters/threat_profile.tres"
 
 
@@ -233,8 +198,12 @@ def monster_archetypes() -> dict[str, str]:
 
 
 def monsters(match=None) -> Group:
-    g = Group("Monsters", headers=["monster", "archetype", "sized for depth", "threat stored", "threat now",
-                                   "threat derived", "XP derived"])
+    """
+    Each monster's health, armor, damage and poise for its archetype and depth. Its timing, movement and moves are
+    authored and never written, and what the result is worth is measured (`threat`); docs/balance-model.md, "Authored,
+    derived, measured", says which value is which.
+    """
+    g = Group("Monsters", headers=["monster", "archetype", "sized for depth", "health", "hit", "attack every", "speed"])
     _threat_profile(g, match)
     for d, name, archetype in _definitions(match):
         s = d.main
@@ -248,77 +217,54 @@ def monsters(match=None) -> Group:
             continue
 
         pf, primary = attacks[0]
-        target = replace(M.monster(archetype, depth), elemental=_elemental(pf, primary))
+        target = M.monster(archetype, depth)
         darts, dart_scale = _volley(pf, primary)
         lo, hi = M.spread_range(target.hit / darts / dart_scale, P.STANDARD["spread"])
         lo, hi = snap(lo, 0.5, 0.5), snap(hi, 0.5, 0.5)
-        cooldown = snap(target.cycle, 0.05)
-        duration = pf.get(primary, "Duration")
-        share = _contact_share(d, pf.get(primary, "Style"))
-        windup_now = windup = target.windup
-        if share:
-            # The clip plays over Duration, so its contact lands at the archetype's wind-up, or the attack tier's minimum
-            # when that is longer; within 0.02 s of the authored Duration the authored timing stands. Threat prices the
-            # wind-up the monster ends up with, since quick tells are avoided less (REACTION).
-            windup_now = duration * share
-            windup = max(target.windup, _minimum_windup(pf, primary))
-            if abs(windup / share - duration) > 0.02:
-                duration = round(windup / share, 2)
-            windup = duration * share
-            g.add(f"{name}: {pf.get(primary, 'resource_name') or primary.id}", pf, primary, "Duration", duration)
-        else:
-            g.note(f"{name}: no attack animation binding for style {pf.get(primary, 'Style')!r}; wind-up not derived")
-        # A monster moves at its authored share of the archetype's pace, and that speed sets its footwork and threat.
-        speed = round(target.speed * float(d.get(s, "SpeedScale", 1.0)), 1)
-        derived = replace(target, hp=float(max(1, round(target.hp))), armor=snap(target.armor, 0.5),
-                          hit=(lo + hi) / 2 * dart_scale * darts, cycle=max(cooldown, duration),
-                          speed=speed, darts=darts, windup=windup)
-        old_lo, old_hi, old_cooldown = pf.get(primary, "MinDamage"), pf.get(primary, "MaxDamage"), pf.get(primary, "Cooldown")
-        now = replace(target, hp=d.get(s, "MaxHealth"), armor=d.get(s, "Armor"),
-                      hit=(old_lo + old_hi) / 2 * dart_scale * darts, cycle=max(old_cooldown, pf.get(primary, "Duration")),
-                      speed=d.get(s, "MoveSpeed"), darts=darts, windup=windup_now)
-        threat = M.threat_level(derived)
-
-        g.add(name, d, s, "MaxHealth", derived.hp)
-        g.add(name, d, s, "Armor", derived.armor)
-        g.add(name, d, s, "MoveSpeed", derived.speed)
-        g.add(name, d, s, "ThreatLevel", round(threat, 2))
-        damage_scale = (lo + hi) / (old_lo + old_hi)
-        g.add(f"{name}: {pf.get(primary, 'resource_name') or primary.id}", pf, primary, "Cooldown", cooldown)
+        g.add(name, d, s, "MaxHealth", float(max(1, round(target.hp))))
+        g.add(name, d, s, "Armor", snap(target.armor, 0.5))
+        damage_scale = (lo + hi) / (pf.get(primary, "MinDamage") + pf.get(primary, "MaxDamage"))
         for f, a in attacks:
-            # Signature attacks keep their authored cooldowns, which set how often they come around.
             label = f"{name}: {f.get(a, 'resource_name') or a.id}"
             new_lo, new_hi = (lo, hi) if a is primary else (snap(f.get(a, "MinDamage") * damage_scale, 0.5),
                                                               snap(f.get(a, "MaxDamage") * damage_scale, 0.5, 0.5))
             g.add(label, f, a, "MinDamage", new_lo)
             g.add(label, f, a, "MaxDamage", new_hi)
-            attack = f.get(a, "Attack")
-            if isinstance(attack, R.Ref):
-                g.add(label, *f.follow(attack), "Commit", P.POISE["commit"])
         _poise(g, d, name, archetype)
         radius, typical = _body_radius(d), P.ARCHETYPES[archetype]["radius"]
         if radius is not None and abs(radius - typical) > P.RADIUS_TOLERANCE:
             g.note(f"{name}: a {radius:.2f} m body, where spells are priced on a {typical:.2f} m {archetype}")
-        g.rows.append([name, archetype, f"{depth:g}", f"{d.get(s, 'ThreatLevel', 1.0):.1f}",
-                       f"{M.threat_level(now):.1f}", f"{threat:.1f}",
-                       f"{M.xp_reward(derived):.0f}"])
+        cycle = max(pf.get(primary, "Cooldown"), pf.get(primary, "Duration"))
+        g.rows.append([name, archetype, f"{depth:g}", f"{d.get(s, 'MaxHealth'):g}",
+                       f"{pf.get(primary, 'MinDamage'):g}-{pf.get(primary, 'MaxDamage'):g}", f"{cycle:g}", f"{d.get(s, 'MoveSpeed'):g}"])
+    return g
+
+
+def threat(match=None) -> Group:
+    """
+    The threat level of every monster and encounter pack, from the fights measured in the game (`measured.prices`).
+    A party that changed since keeps its value until it is measured again.
+    """
+    import measured as X  # it lists its parties with this module
+
+    g = Group("Threat", headers=["monster or pack", "size", "depth", "standard fights there", "threat level"])
+    current, outdated = X.prices(), set(X.stale())
+    for path, price in X.owner_prices({key: price for key, price in current.items() if key not in outdated}).items():
+        if not _selected(path, match):
+            continue
+        f = R.load(path)
+        name = f.get(f.main, "DisplayName") or f.get(f.main, "Id") or f.path.stem
+        if price is None:
+            g.note(f"{name}: changed since it was measured, or never was; run `measure`, then this again")
+            continue
+        g.add(name, f, f.main, "ThreatLevel", round(price["level"], 2))
+        g.rows.append([name, price["size"], f"{price['depth']:g}", f"{price['cost']:.2f}", f"{price['level']:.1f}"])
     return g
 
 
 def _poise_definitions(definition: R.TextResource):
     """The poise definitions of the scenes whose root saves `definition`."""
     return [f for f in _scene_resources().get(definition.path, []) if f.script_class == "PoiseDefinition"]
-
-
-def _contact_share(definition: R.TextResource, style: str) -> float | None:
-    """The share of its clip at which an attack of `style` makes contact, from the monster's attack animation profile."""
-    for f in _scene_resources().get(definition.path, []):
-        if f.script_class == "AttackAnimationProfile":
-            for ref in f.get(f.main, "Bindings", []):
-                bf, b = f.follow(ref)
-                if bf.get(b, "Style") == style:
-                    return bf.get(b, "ContactStart")
-    return None
 
 
 @functools.cache

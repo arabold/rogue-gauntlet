@@ -27,8 +27,8 @@ script = ExtResource("action")
 Attack = SubResource("chop_attack")
 Style = &"axe.1h.chop"
 Duration = 0.7
-MinDamage = 9.5
-MaxDamage = 19.5
+MinDamage = 65.0
+MaxDamage = 134.5
 Cooldown = 2.2
 MaximumRange = 2.4
 

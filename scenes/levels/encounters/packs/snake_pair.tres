@@ -10,9 +10,11 @@ Requires = [ExtResource("tag_realm_sewer")]
 FirstFloor = 3
 Weight = 2.0
 AfterwardsWeight = 0.33
+UntilTier = 4
 
 [resource]
 script = ExtResource("pack")
 Id = "snake_pair"
 Members = PackedStringArray("res://scenes/enemies/snake/snake.tscn", "res://scenes/enemies/snake/snake.tscn")
 Placements = [SubResource("placement_sewer")]
+ThreatLevel = 12.35

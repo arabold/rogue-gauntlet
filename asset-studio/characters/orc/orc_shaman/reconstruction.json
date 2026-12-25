@@ -53,13 +53,64 @@
     "neck": [0, 0.104, 1.307]
   },
   "cleanup": {
-    "Skull": {"regions": [{"bounds": [[0.104, 0.208], [-0.308, -0.17], [1.937, 2.019]], "from": ["bone"], "slot": "socket"}, {"bounds": [[0, 0.05], [-0.48, -0.35], [1.903, 1.93]], "from": ["socket_nose"], "slot": "bone"}]}
+    "Skull": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["socket"], "slot": "bone"}
+      ],
+      "outlines": [
+        {"slot": "socket", "yaw": 35, "center": [-0.012, 1.972], "radii": [0.08, 0.056], "tilt": 14, "tone": 0.6, "facing": -0.6, "depth": -0.1}
+      ]
+    },
+    "Head": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["eye", "tusk", "nose"], "slot": "skin"}
+      ],
+      "outlines": [
+        {"slot": "eye", "center": [0.128, 1.66], "radii": [0.03, 0.026], "tone": 0.3}
+      ]
+    },
+    "Fist_R": {
+      "close": "skin"
+    },
+    "Arm_L": {
+      "regions": [
+        {"bounds": [[0, 0.8], [-99, 99], [-99, 99]], "from": ["wrap", "bead"], "slot": "skin", "cut": true},
+        {"bounds": [[0.93, 99], [-99, 99], [-99, 99]], "from": ["wrap", "bead"], "slot": "skin", "cut": true},
+        {"bounds": [[0.8, 0.93], [-99, 99], [-99, 99]], "from": ["skin", "bead"], "slot": "wrap", "cut": true}
+      ]
+    },
+    "Arm_R": {
+      "regions": [
+        {"bounds": [[0, 0.8], [-99, 99], [-99, 99]], "from": ["wrap", "bead"], "slot": "skin", "cut": true},
+        {"bounds": [[0.93, 99], [-99, 99], [-99, 99]], "from": ["wrap", "bead"], "slot": "skin", "cut": true},
+        {"bounds": [[0.8, 0.93], [-99, 99], [-99, 99]], "from": ["skin", "bead"], "slot": "wrap", "cut": true}
+      ]
+    },
+    "Foot_L": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["skin"], "slot": "wrap"}
+      ]
+    },
+    "Foot_R": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["skin"], "slot": "wrap"}
+      ]
+    },
+    "Feathers": {
+      "regions": [
+        {"bounds": [[0, 99], [0, 99], [-99, 1.9]], "from": ["feather_band", "band_red"], "slot": "feather"}
+      ],
+      "outlines": [
+        {"slot": "band_red", "over": ["feather"], "yaw": 180, "mirror": false, "points": [[-0.27, 1.7], [0.27, 1.7], [0.27, 1.83], [-0.27, 1.83]], "depth": 0.05}
+      ]
+    }
   },
   "supports": {
-    "Socket_L": {"host": "Skull", "slot": "socket", "center": [0.155, -0.293, 1.964], "socket": true, "radii": [0.057, 0.045, 0.045], "weights": {"head": 1}},
-    "Socket_R": {"host": "Skull", "slot": "socket", "center": [-0.155, -0.293, 1.964], "socket": true, "radii": [0.057, 0.045, 0.045], "weights": {"head": 1}}
+    "Tusk_L": {"host": "Head", "slot": "tusk", "rings": [[0.182, -0.324, 1.47, 0.0432, 0.0418], [0.182, -0.324, 1.4991, 0.06, 0.058], [0.1852, -0.312, 1.5428, 0.0444, 0.0429], [0.19, -0.294, 1.652, 0.0072, 0.007]], "weights": {"head": 1}},
+    "Tusk_R": {"host": "Head", "slot": "tusk", "rings": [[-0.182, -0.324, 1.47, 0.0432, 0.0418], [-0.182, -0.324, 1.4991, 0.06, 0.058], [-0.1852, -0.312, 1.5428, 0.0444, 0.0429], [-0.19, -0.294, 1.652, 0.0072, 0.007]], "weights": {"head": 1}},
+    "Wrist_R": {"host": "Fist_R", "slot": "skin", "axis": "x", "rings": [[-0.84, 0.09, 1.345, 0.12150000000000001, 0.12150000000000001], [-0.92, 0.09, 1.345, 0.135, 0.135], [-1.0, 0.09, 1.345, 0.12420000000000002, 0.12420000000000002]], "weights": {"lowerarm.r": 0.5, "hand.r": 0.5}}
   },
-  "contacts": [["Skull", "Socket_L"], ["Skull", "Socket_R"]],
+  "contacts": [["Head", "Tusk_L"], ["Head", "Tusk_R"]],
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
   "min_island": 8,

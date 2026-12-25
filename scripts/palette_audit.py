@@ -49,7 +49,7 @@ FAMILY_FILES = {
 	"arcane": [r"^scenes/effects/world/(arcane|paralyzed|possessed|teleport)",
 		r"^scenes/magic/missile/magic_missile(_impact)?\.tscn", r"toon_arcane_ramp", r"staff_muzzle_burst_arcane",
 		r"item_aura/arcane_aura", r"fletching_seeker"],
-	"venom": [r"^scenes/effects/world/goo_bound/", r"^scenes/enemies/gelatinous_cube/", r"surface_marks/slime",
+	"venom": [r"^scenes/effects/world/goo_bound/", r"^scenes/enemies/gelatinous_cube/",
 		r"screen/shaders/poison"],
 	"curse": [r"^scenes/effects/world/cursed_item/", r"screen/shaders/curse"],
 }

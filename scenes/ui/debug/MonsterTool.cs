@@ -162,12 +162,18 @@ public partial class MonsterTool : DebugTool
 	/// at the distance a monster's movement and opening action are designed for. Each faces and targets the player with
 	/// this tool's settings applied. Returns the copy straight ahead; null when nothing could spawn.
 	/// </summary>
-	public Node3D Spawn(PackedScene scene, float? distance = null, bool animate = false)
+	public Node3D Spawn(PackedScene scene, float? distance = null, bool animate = false) => SpawnParty([.. Enumerable.Repeat(scene, Count)], distance, animate);
+
+	/// <summary>
+	/// Places one of each of <paramref name="party"/>'s scenes, such as an encounter pack's members, as <see cref="Spawn"/>
+	/// places copies. Returns the first, straight ahead; null when nothing could spawn.
+	/// </summary>
+	public Node3D SpawnParty(IReadOnlyList<PackedScene> party, float? distance = null, bool animate = false)
 	{
-		if (!CanSpawn(scene, out Player player, out IDebugWorld world)) return null;
+		if (!CanSpawn(party, out Player player, out IDebugWorld world)) return null;
 		if (!(-player.GlobalBasis.Z).TryNormalizeHorizontal(out Vector3 ahead)) { ahead = Vector3.Forward; }
-		return Place(scene, player, world, (target, index) => FindSpotAround(world, player.GetWorld3D(), player.GlobalPosition,
-			ahead.Rotated(Vector3.Up, Mathf.Tau * index / Count), distance ?? PreferredDistance(target)), animate);
+		return Place(party, player, world, (target, index) => FindSpotAround(world, player.GetWorld3D(), player.GlobalPosition,
+			ahead.Rotated(Vector3.Up, Mathf.Tau * index / party.Count), distance ?? PreferredDistance(target)), animate);
 	}
 
 	/// <summary>How far a spawn may land from its distance, as a share of it.</summary>
@@ -207,27 +213,28 @@ public partial class MonsterTool : DebugTool
 	public Node3D Scatter(PackedScene scene)
 	{
 		if (ScatterSeparation <= 0 || Menu?.DebugWorld is not DebugArena arena) return Spawn(scene, animate: true);
-		if (!CanSpawn(scene, out Player player, out IDebugWorld world)) return null;
+		PackedScene[] party = [.. Enumerable.Repeat(scene, Count)];
+		if (!CanSpawn(party, out Player player, out IDebugWorld world)) return null;
 		_scatterRandom ??= GenerationRandom.Create(arena.RunSeed, "debug.monster.scatter");
-		return Place(scene, player, world, (_, _) => FindScatteredPosition(arena, player), animate: true);
+		return Place(party, player, world, (_, _) => FindScatteredPosition(arena, player), animate: true);
 	}
 
-	private bool CanSpawn(PackedScene scene, out Player player, out IDebugWorld world)
+	private bool CanSpawn(IReadOnlyList<PackedScene> party, out Player player, out IDebugWorld world)
 	{
 		player = Menu?.Player;
 		world = Menu?.DebugWorld;
-		if (scene != null && player != null && world != null) return true;
+		if (party.Count > 0 && party.All(scene => scene != null) && player != null && world != null) return true;
 		GD.PrintErr("Cannot spawn a monster without a scene, an active player and a world.");
 		return false;
 	}
 
-	/// <summary>Adds <see cref="Count"/> configured copies of <paramref name="scene"/>, each where <paramref name="positionFor"/> puts it.</summary>
-	private Node3D Place(PackedScene scene, Player player, IDebugWorld world, System.Func<Node3D, int, Vector3> positionFor, bool animate)
+	/// <summary>Adds a configured target from each of <paramref name="party"/>'s scenes, each where <paramref name="positionFor"/> puts it.</summary>
+	private Node3D Place(IReadOnlyList<PackedScene> party, Player player, IDebugWorld world, System.Func<Node3D, int, Vector3> positionFor, bool animate)
 	{
 		Node3D first = null;
-		for (int index = 0; index < Count; index++)
+		for (int index = 0; index < party.Count; index++)
 		{
-			Node3D target = Instantiate(scene);
+			Node3D target = Instantiate(party[index]);
 			if (target == null)
 			{
 				break;

@@ -28,5 +28,8 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/beasts/wolf.glb"
+  },
+  "kinds": {
+    "coat": "fur", "eyes": "eye", "markings": "fur", "nose": "skin"
   }
 }
