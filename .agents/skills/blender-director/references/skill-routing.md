@@ -15,7 +15,7 @@ Extended routing tables for the Blender Director.
 
 | Phase | Lead Skill | Validators |
 |-------|------------|------------|
-| Reference analysis | blender-director + reference-image-match | reference-analysis-template |
+| [Reference analysis](../../references/reference-image-match.md) | blender-director | [Analysis template](../../references/reference-analysis-template.md) |
 | Genre / style / world lock | matching genre/style/world/mood skill | production brief |
 | Blockout | blender-modeler / discipline skill | blender-director |
 | Detail pass | discipline skill | asset-optimization |

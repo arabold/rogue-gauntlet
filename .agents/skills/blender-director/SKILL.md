@@ -123,11 +123,11 @@ Choose from the skills installed under `.agents/skills/<name>/SKILL.md`. For Rog
 | Soulslike monumental dread | genre-soulslike | dark-gritty-mood, fantasy-worlds, lighting |
 | Exaggerated, NPR, hand-painted broad | stylized-style | materials, rendering |
 | Photoreal, scan cleanup, AAA PBR | realistic-style | texture-workflow, rendering, lookdev |
-| **Reference photo / concept art attached** | `../references/reference-image-match.md` | blender-director → discipline skill → style → materials → lighting → rendering |
+| **Reference photo / concept art attached** | blender-director | materials, lighting, rendering |
 
 ## Reference Image Workflow (Mandatory)
 
-When user provides a photo or render to match:
+For a photo, concept or render to match, follow the [reference image workflow](../references/reference-image-match.md) with the relevant discipline and style skills.
 
 ```
 1. REFERENCE ANALYSIS  → reference-analysis-template.md (written, before MCP)
