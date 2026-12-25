@@ -27,6 +27,9 @@ public static class CollisionOutlines
 	public const uint PropsLayer = 1 << 4;
 	/// <summary>Actor-only terrain barriers; projectiles and sight ignore this layer.</summary>
 	public const uint WalkingTerrainLayer = 1 << 9;
+	/// <summary>Marks the props that close a room off like a wall: doors, cell fronts and partitions. They carry it beside
+	/// <see cref="PropsLayer"/>, so <see cref="WorldSight.Walls"/> tells them from furniture and columns.</summary>
+	public const uint PartitionLayer = 1 << 10;
 	/// <summary>Collision layers that block actors: world, walls, props and walking terrain.</summary>
 	public const uint BlockingLayers = 1 | WallLayer | PropsLayer | WalkingTerrainLayer;
 
@@ -146,7 +149,7 @@ public static class CollisionOutlines
 				uint layer = body.CollisionLayer;
 				if ((layer & layers) != 0) result.Add(FromShape(collision.Shape, transform) with
 				{
-					IsWall = layer == WallLayer || (partition && layer == PropsLayer),
+					IsWall = layer == WallLayer || (partition && (layer & PropsLayer) != 0),
 				});
 			}
 			foreach (Node child in node.GetChildren())

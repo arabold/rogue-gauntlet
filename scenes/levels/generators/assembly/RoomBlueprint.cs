@@ -628,6 +628,8 @@ public sealed class RoomBlueprint
 				// so express that direction in the node's own frame to survive the room's later rotation.
 				Vector3 run = node.Basis.Inverse() * (piece.Transform.Basis * piece.Prop.Turn).X;
 				Room.StructuralProps.Add((node, meshItem, run));
+				foreach (var body in node.FindChildren("*", nameof(StaticBody3D), true, false).Cast<StaticBody3D>())
+					if ((body.CollisionLayer & CollisionOutlines.PropsLayer) != 0) body.CollisionLayer |= CollisionOutlines.PartitionLayer;
 			}
 		}
 		// A low curb can be climbed by rounded character colliders. Water needs a full-height actor-only barrier.

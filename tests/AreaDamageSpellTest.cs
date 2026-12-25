@@ -144,6 +144,75 @@ public partial class AreaDamageSpellTest
 	}
 
 	[TestCase]
+	public async Task TremorRunsOnUnderColumnsButStopsAtWallsAndShutDoors()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await SettleAtOrigin(runner);
+		var root = runner.Scene();
+		root.AddChild(TestFactories.Box(new Vector3(1.5f, 1, 0), new Vector3(.8f, 2, .8f), CollisionOutlines.PropsLayer));
+		AddWall(root, new Vector3(-1.5f, 1, 0));
+		var door = TestFactories.Load<PackedScene>("res://scenes/props/door.tscn").Instantiate<Door>();
+		door.Position = new Vector3(0, 0, 2.5f);
+		root.AddChild(door);
+		var behindColumn = TestFactories.SpawnCombatMonster(root, new Vector3(3, 0, 0), "BehindColumn");
+		var behindWall = TestFactories.SpawnCombatMonster(root, new Vector3(-3, 0, 0), "BehindWall");
+		var behindDoor = TestFactories.SpawnCombatMonster(root, new Vector3(0, 0, 4.5f), "BehindDoor");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		foreach (var actor in new[] { behindColumn, behindWall, behindDoor }) TestFactories.PrepareCombatMonster(actor);
+		var freeze = TestFactories.GetSpell<AreaDamageSpell>(harness, "Flash Freeze");
+		var tremor = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
+
+		// Ice spreads over the floor, so the column shields the monster behind it.
+		AssertBool(TestFactories.CastSpell(harness, freeze.DisplayName, 1)).IsTrue();
+		await AwaitContact(runner, freeze);
+		AssertFloat(behindColumn.HealthComponent.CurrentHealth).IsEqual(50);
+
+		AssertBool(TestFactories.CastSpell(harness, tremor.DisplayName, 1)).IsTrue();
+		await AwaitContact(runner, tremor);
+		AssertFloat(behindColumn.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(behindWall.HealthComponent.CurrentHealth).IsEqual(50);
+		AssertFloat(behindDoor.HealthComponent.CurrentHealth).IsEqual(50);
+	}
+
+	[TestCase]
+	public async Task TremorStopsAtPartitionsARoomPlacesButNotAtItsPillars()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await SettleAtOrigin(runner);
+		var root = runner.Scene();
+		// Both pieces are props to the room assembler, on the same collision layer; only the partition closes a room off.
+		var room = new Room();
+		var type = TestFactories.Load<RoomType>("res://scenes/levels/rooms/room_types/storage.tres");
+		var floor = new bool[5, 5];
+		for (int i = 0; i < floor.Length; i++) floor[i / 5, i % 5] = true;
+		var blueprint = new RoomBlueprint(room, type, new RoomFootprint(floor), [], 1, RoomAssembler.ActorRadius);
+		var plan = new PlacementPlan();
+		plan.Add(TestFactories.Load<Prop>("res://scenes/levels/rooms/props/structure/partition_wall.tres"), 0,
+			new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), new Vector3(5, 0, 8)), optional: false);
+		plan.Add(TestFactories.Load<Prop>("res://scenes/levels/rooms/props/structure/pillar.tres"), 0,
+			new Transform3D(Basis.Identity, new Vector3(11, 0, 8)), optional: false);
+		AssertBool(blueprint.TryPlace(plan, Transform3D.Identity)).IsTrue();
+		blueprint.EmitProps();
+		var props = room.GetNode<Node3D>("Props");
+		room.RemoveChild(props);
+		room.Free();
+		props.Position = new Vector3(-8, 0, -8);
+		root.AddChild(props);
+		var behindPartition = TestFactories.SpawnCombatMonster(root, new Vector3(-5, 0, 0), "BehindPartition");
+		var behindPillar = TestFactories.SpawnCombatMonster(root, new Vector3(5, 0, 0), "BehindPillar");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(behindPartition); TestFactories.PrepareCombatMonster(behindPillar);
+		// The pillar does stand in the way: ordinary sight to the monster behind it is blocked.
+		AssertBool(AreaSpellTargets.IsVisible(behindPillar, harness.Player.GetWorld3D(), Vector3.Zero)).IsFalse();
+		var tremor = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
+
+		AssertBool(TestFactories.CastSpell(harness, tremor.DisplayName, 1)).IsTrue();
+		await AwaitContact(runner, tremor);
+		AssertFloat(behindPillar.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(behindPartition.HealthComponent.CurrentHealth).IsEqual(50);
+	}
+
+	[TestCase]
 	public async Task TremorShakesDustDownTheWallsItsWaveReachesButNotProps()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
