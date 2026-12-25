@@ -39,6 +39,10 @@ The next construction studies are [segmented plate](segmented/README.md), [briga
 
 Segmented plate uses real overlapping bands, with all upper bands and rivets attached to the chest. Brigandine uses a close leather shell, an integrated front closure and rows of seated iron rivets. Gambeson uses continuous, softly skinned padded torso shells, diamond stitching on the same surface and quilted cloth skirt/hip panels, with no metal plate overlays. The shared fitted lower construction supplies the belt and suspension proportions; material-specific construction replaces the corresponding plate parts.
 
+## Loose cloth
+
+Capes, cloaks and long skirts hang on bones of their own, described by a `Drape` in [cloth.py](../core/cloth.py): chains named `cloth_<drape><chain>_<joint>` down a cape or around a skirt. A Blender suit adds them with `wearable.hang(Drape(...))` and passes the result as the skin of its cloth; `armor equip` hangs every `capes.build` cape by itself. No hero animation moves these bones. The game's [WornCloth](../../scenes/player/classes/WornCloth.cs) adds them to the wearer and swings them. Keep armor skirts and short tunic hems on the hips.
+
 ## Moving overlaps
 
 Keep the original spine attachment for the upper belly. Binding it to the chest carries its lower portion through the hips-mounted belt during walking. Instead, shorten the upper waist edge (0.02 rig units at the regular front, 0.005 at the back and 0.015 at the curved female front) and recess its upper lip only where the outer plate already covers it, retaining the visible belly and belt cross-section. Lower skirt plates, belt, hip laps and suspension straps stay on the hips.
@@ -59,7 +63,7 @@ Scale armor reuses `prefabs/details/heraldry.scale_plate`, the actual pointed ri
 
 ## Traveling clothes and reusable capes
 
-Ranger, scout, arcanist and adventurer now use a single complete cape from `prefabs/outfits/capes.py`. One continuous closed cloth surface runs from the front chest bib over the shoulders into the back drape. There is no separate collar/gorget component attached to it. The garment fits over the completed armor, preserves the open throat, arches over sleeve roots and follows the chest. It has no physical cloth simulation yet. Current replacements are external review candidates; existing published catalog outputs show the previously approved version until explicit publication.
+Ranger, scout, arcanist and adventurer now use a single complete cape from `prefabs/outfits/capes.py`. One continuous closed cloth surface runs from the front chest bib over the shoulders into the back drape. There is no separate collar/gorget component attached to it. The garment fits over the completed armor, preserves the open throat, arches over sleeve roots and follows the chest. On a body armor suit its back drape hangs on cloth bones and swings in the game (see [cloth](#loose-cloth)). Current replacements are external review candidates; existing published catalog outputs show the previously approved version until explicit publication.
 
 A gorget and a cape are alternative garment choices. Keep steel gorgets as separate metal neck armor; reject an assembly that includes both. The cape's front yoke belongs to its own smooth cloth shell, with colors and hems on that surface. The blue barbarian uses the same construction in its pelt palette, and the Crusader uses the full-front variant over its existing mail. Travelers retain their own tunics, closures, hems, utility pouches and cape lengths.
 

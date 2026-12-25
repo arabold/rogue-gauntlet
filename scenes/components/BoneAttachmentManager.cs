@@ -81,8 +81,8 @@ public partial class BoneAttachmentManager : Node
 	}
 
 	private readonly System.Collections.Generic.Dictionary<AttachmentType, BoneAttachment3D> _weaponMounts = new();
-	/// <summary>Skinned armor meshes worn on the character's own skeleton, by the attachment they replace.</summary>
-	private readonly System.Collections.Generic.Dictionary<AttachmentType, System.Collections.Generic.List<MeshInstance3D>> _worn = new();
+	/// <summary>Skinned armor worn on the character's own skeleton, by the attachment it replaces: meshes, then cloth.</summary>
+	private readonly System.Collections.Generic.Dictionary<AttachmentType, System.Collections.Generic.List<Node3D>> _worn = new();
 
 	/// <summary>Use the shared hand socket rather than a character's weapon- or shield-specific prop bone.</summary>
 	private BoneAttachment3D GetWeaponMount(AttachmentType type, WeaponGrip grip)
@@ -153,8 +153,8 @@ public partial class BoneAttachmentManager : Node
 
 		if (_worn.Remove(attachmentType, out var worn))
 		{
-			foreach (MeshInstance3D mesh in worn)
-				if (IsInstanceValid(mesh)) { mesh.GetParent()?.RemoveChild(mesh); mesh.QueueFree(); }
+			foreach (Node3D part in worn)
+				if (IsInstanceValid(part)) { part.GetParent()?.RemoveChild(part); part.QueueFree(); }
 		}
 		AttachmentNodes.TryGetValue(attachmentType, out var boneAttachment);
 		if (boneAttachment != null)

@@ -50,7 +50,7 @@ void fragment() {
 	if (source_is_cutout(albedo.a)) discard;
 #endif
 #ifdef ACTOR_KINDS
-	finish_kind(albedo.rgb, NORMAL, ROUGHNESS, METALLIC, SPECULAR, VERTEX);
+	finish_kind(albedo.rgb, NORMAL, ROUGHNESS, METALLIC, SPECULAR, VERTEX, VIEW);
 #else
 	ROUGHNESS = source_roughness;
 	METALLIC = source_metallic;

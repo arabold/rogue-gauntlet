@@ -6,6 +6,7 @@ The origin is the lower hand; heads sit at the top of +Y, and axe bits point to 
 """
 
 import numpy as np
+import manifold3d as mf
 from core import kit
 from prefabs.details import hilts
 from items.forge import Haft, Blade, collar, loft, pyramid, tube, dispatch
@@ -134,6 +135,51 @@ def storm_trident():
     return a.build()
 
 
+
+def moon_glaive():
+    """Glaive with a great silver crescent moon standing open to one side, its horns nearly closing round a pale stone.
+    The moon is as deep as a fist and the stone bulges past it, so neither thins to a line edge-on."""
+    a = Assembly()
+    haft = Haft(a, SHAFT, 'ebony')
+    for lo, hi in ((-.12, .12), (.36, .60)):
+        haft.wraps(lo, hi)
+    haft.knob(hilts.flared_knob, slot='silver')
+    a.add(collar((0, 1.44, 0), (0, 1, 0), .11, .26, 'silver'))
+    # Two circles make the moon: the inner one sits off center toward the opening, so the horns taper to points.
+    center, turn = np.array([-.06, 2.02]), np.radians(28)
+    t = np.linspace(np.radians(32), np.radians(328), 13) + turn
+    outer = center + np.column_stack([np.cos(t), np.sin(t)])*.62
+    s = np.linspace(np.radians(318), np.radians(42), 11) + turn
+    inner = center + np.array([np.cos(turn), np.sin(turn)])*.17 + np.column_stack([np.cos(s), np.sin(s)])*.44
+    Blade(a, [*outer, *inner], outer, .20, .11, .03, 'silver', 'edge').finish()
+    hold = center + np.array([np.cos(turn), np.sin(turn)])*.02
+    a.add(tube([(*(center - np.array([np.cos(turn), np.sin(turn)])*.36), 0), (*hold, 0)], [.06, .05], 'silver'))
+    a.add(mf.Manifold.sphere(.19, 10).translate((*hold, 0)), 'moonstone')
+    return a.build()
+
+
+def coral_trident():
+    """Trident grown from red coral: three crooked prongs with side twigs reaching out in depth, studded with pearls."""
+    a = Assembly()
+    haft = Haft(a, SHAFT, 'ebony')
+    for lo, hi in ((-.12, .12), (.36, .60)):
+        haft.wraps(lo, hi)
+    haft.knob(hilts.flared_knob, slot='coral')
+    limbs = (([(0, 1.18, 0), (.02, 1.45, .02), (-.05, 1.75, -.03), (.04, 2.05, .03), (-.02, 2.42, 0)], (.12, .125, .10, .08, .02)),
+             ([(0, 1.42, 0), (-.24, 1.56, .10), (-.44, 1.78, .06), (-.40, 2.02, .14), (-.50, 2.28, .10)], (.11, .10, .085, .07, .02)),
+             ([(0, 1.48, 0), (.24, 1.60, -.10), (.42, 1.80, -.16), (.52, 2.04, -.08), (.44, 2.28, -.14)], (.11, .10, .085, .07, .02)),
+             ([(0, 1.55, 0), (.04, 1.72, .22), (-.03, 1.88, .38), (.03, 2.06, .40)], (.09, .08, .06, .02)),
+             ([(0, 1.62, 0), (-.05, 1.78, -.22), (.03, 1.96, -.36), (-.03, 2.14, -.36)], (.09, .08, .06, .02)),
+             ([(-.43, 1.76, .06), (-.62, 1.88, .02), (-.72, 2.04, .05)], (.07, .06, .02)),
+             ([(.43, 1.82, -.15), (.62, 1.88, -.12), (.74, 2.02, -.15)], (.07, .06, .02)),
+             ([(0, 1.30, 0), (.18, 1.36, .10), (.27, 1.48, .15)], (.08, .06, .02)))
+    for points, radii in limbs:
+        a.add(tube(points, radii, 'coral', 7))
+    for center in ((-.26, 1.58, .19), (.26, 1.62, -.19), (.02, 1.46, .13), (.02, 1.70, -.13)):
+        a.add(mf.Manifold.sphere(.062, 8).translate(center), 'pearl')
+    return a.build()
+
+
 KINDS = {'spear': spear, 'halberd': halberd, 'war_scythe': war_scythe, 'wraith_scythe': wraith_scythe,
-         'storm_trident': storm_trident}
+         'storm_trident': storm_trident, 'moon_glaive': moon_glaive, 'coral_trident': coral_trident}
 polearm = dispatch(KINDS, 'polearm')

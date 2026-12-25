@@ -106,22 +106,58 @@ class Wearable:
         return obj
 
 
-    def bands(self, name, zone, rings, slots, skin=None, crease=42):
-        """Close a series of equal-vertex rings with crease-aware normals."""
+    def bands(self, name, zone, rings, slots, skin=None, crease=42, sockets=None):
+        """Close a series of equal-vertex rings with crease-aware normals. A row's slot can be a list with a color for
+        every side, so one surface changes color along its length. `sockets` sinks a side into a hollow of its own
+        color, such as a skull's eyes: `{(row, side): (slot, depth)}`. `skin` has the weights of each ring, or finds
+        those of a point (`hang`)."""
         stride = len(rings[0])
         vertices = [point for row in rings for point in row]
+        sides = [[row] * stride if isinstance(row, str) else row for row in slots]
         faces = [tuple(reversed(range(stride)))]
-        colors = [slots[0]]
+        colors = [sides[0][0]]
         for row in range(len(rings) - 1):
             for j in range(stride):
                 a = row * stride + j
                 b = row * stride + (j + 1) % stride
                 faces.append((a, b, b + stride, a + stride))
-                colors.append(slots[row])
+                colors.append(sides[row][j])
         faces.append(tuple(range(len(vertices) - stride, len(vertices))))
-        colors.append(slots[-1])
-        return self.mesh(name, zone, vertices, faces, colors,
-                    [weight for weight in skin for _ in range(stride)] if skin else None, crease=crease)
+        colors.append(sides[-1][0])
+        if callable(skin):
+            weights = [skin(vertex) for vertex in vertices]
+        else:
+            weights = [weight for weight in skin for _ in range(stride)] if skin else None
+        for (row, side), (slot, depth) in (sockets or {}).items():
+            index = 1 + row * stride + side
+            rim = faces[index]
+            corners = [Vector(vertices[i]) for i in rim]
+            center = sum(corners, Vector()) / 4
+            inward = sum((Vector(p) for ring in rings[row:row + 2] for p in ring), Vector()) / (2 * stride) - center
+            floor = tuple(range(len(vertices), len(vertices) + 4))
+            vertices.extend(tuple(corner.lerp(center, .3) + inward.normalized() * depth) for corner in corners)
+            if weights:
+                weights.extend(weights[i] for i in rim)
+            faces[index], colors[index] = floor, slot
+            for i in range(4):
+                faces.append((rim[i], rim[(i + 1) % 4], floor[(i + 1) % 4], floor[i]))
+                colors.append(slot)
+        return self.mesh(name, zone, vertices, faces, colors, weights, crease=crease)
+
+    def horn(self, name, zone, path, radii, slots, bone=None, sides=8, crease=42):
+        """Sweep a round section along `path`: horns, tusks, spikes and crystals. A small last radius makes the tip.
+        Headgear mounts whole on the head and names no `bone`."""
+        points = [Vector(point) for point in path]
+        across, rings = None, []
+        for index, (point, radius) in enumerate(zip(points, radii, strict=True)):
+            along = (points[min(index + 1, len(points) - 1)] - points[max(index - 1, 0)]).normalized()
+            if across is None:
+                across = along.cross(Vector((0, 1, 0)) if abs(along.y) < .9 else Vector((1, 0, 0)))
+            across = (across - along * across.dot(along)).normalized()
+            other = along.cross(across)
+            rings.append([tuple(point + across * (radius * cos(2 * pi * side / sides))
+                                + other * (radius * sin(2 * pi * side / sides))) for side in range(sides)])
+        return self.bands(name, zone, rings, slots, [rigid(bone)] * len(rings) if bone else None, crease)
 
 
     def trunk(self, name, rows, slots, skin, zone="Torso"):
@@ -140,8 +176,24 @@ class Wearable:
         return self.bands(name, zone, [back, points, face], [material_slot, edge or material_slot, material_slot],
                      skin, crease=None)
 
+    def hang(self, drape):
+        """Add the bones of a `core.cloth.Drape` to the suit and return its `weights`, a skin for `bands` and
+        `lined_cloth`."""
+        bpy.context.view_layer.objects.active = self.rig
+        bpy.ops.object.mode_set(mode="EDIT")
+        bones, into = self.rig.data.edit_bones, self.rig.matrix_world.inverted()
+        for names, points in drape.chains():
+            above = bones[drape.parent]
+            for name, head, tail in zip(names, points, points[1:]):
+                bone = bones.new(name)
+                bone.head, bone.tail = into @ Vector(head), into @ Vector(tail)
+                bone.parent, above = above, bone
+        bpy.ops.object.mode_set(mode="OBJECT")
+        return drape.weights
+
     def lined_cloth(self, name, rows, colors, skin, lining, thickness=.032, zone="Torso"):
-        """Give curved cloth panels an inner surface and stitched, closed outer edges."""
+        """Give curved cloth panels an inner surface and stitched, closed outer edges. A row's color can be a list with
+        one for every column, for a panel with a border. `skin` has the weights of each point, or finds them (`hang`)."""
         width = len(rows[0])
         outer = [point for row in rows for point in row]
         count = len(outer)
@@ -152,7 +204,7 @@ class Wearable:
                 i = row * width + column
                 face = (i, i + 1, i + width + 1, i + width)
                 faces.extend([face, tuple(index + count for index in reversed(face))])
-                slots.extend([color, lining])
+                slots.extend([color if isinstance(color, str) else color[column], lining])
 
         boundary = list(range(width))
         boundary += [row * width + width - 1 for row in range(1, len(rows))]
@@ -162,7 +214,10 @@ class Wearable:
             faces.append((start, end, end + count, start + count))
             slots.append(lining)
 
-        weights = [entry for row in skin for entry in row] * 2 if skin else None
+        if callable(skin):
+            weights = [skin(point) for point in outer] * 2
+        else:
+            weights = [entry for row in skin for entry in row] * 2 if skin else None
         self.mesh(name, zone, outer + inner, faces, slots, weights, crease=38)
 
 

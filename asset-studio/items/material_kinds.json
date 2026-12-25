@@ -7,9 +7,9 @@
     "wood": "wood", "birch": "wood", "ebony": "wood", "pale": "wood", "cork": "wood",
     "cloth": "cloth", "cloak": "cloth", "wrap": "cloth", "lining": "cloth",
     "pelt": "fur", "fur": "fur", "feather": "fur", "fletch": "fur",
-    "bone": "bone", "ivory": "bone", "horn": "chitin", "obsidian": "chitin",
+    "bone": "bone", "ivory": "bone", "tooth": "bone", "horn": "chitin", "obsidian": "chitin", "coral": "chitin", "pearl": "chitin",
     "gem": "crystal", "crystal": "crystal", "emerald": "crystal", "moonstone": "crystal", "ice": "crystal",
-    "flame": "none", "lightning": "none",
+    "flame": "none", "lightning": "none", "seam": "none",
     "stone": "stone", "string": "rope", "rope": "rope", "stitch": "rope",
     "glass": "glass", "liquid": "glass", "paper": "paper", "ink": "paper", "wax": "wax", "wick": "pitch",
 
@@ -29,7 +29,7 @@
   "families": {
     "shields": {
       "azure": "wood", "crimson": "wood", "dark": "wood", "ivory": "wood", "purple": "wood",
-      "dragon": "scale", "dragon_frame": "iron_band", "dragon_rivet": "iron_band"
+      "dragon": "iridescent", "dragon_frame": "iron_band", "dragon_rivet": "iron_band"
     },
     "crystals": {"body": "crystal", "deep": "crystal", "glow": "crystal", "light": "crystal"},
     "food": {"surface": "food", "bread": "food"},
@@ -38,6 +38,7 @@
     "scrolls": {"ink_obsidian": "iron_band", "surface": "paper"}
   },
   "items": {
+    "weapons/crossbow_raven": {"feather": "iridescent"},
     "headgear/dark_knight_winged_helm": {"dark": "cloth"},
     "headgear/shaman_antler_headdress": {"socket": "bone"},
     "food/drink_beer_stein": {
@@ -87,7 +88,7 @@
       "0,0": "cloth", "2,3": "cloth", "3,1": "cloth", "1,1": "gold", "1,3": "gold", "0,3": "crystal", "7,0": "leather"
     },
     "dragon_scale_mail": {
-      "Dragon scale nacre": "scale", "0,0": "iron_band", "0,2": "cloth", "1,2": "scale", "3,1": "scale",
+      "Dragon scale nacre": "iridescent", "0,0": "iron_band", "0,2": "cloth", "1,2": "iridescent", "3,1": "scale",
       "0,3": "bone", "1,1": "leather", "4,0": "leather", "7,0": "leather"
     },
     "gilded_full_plate": {
@@ -98,6 +99,14 @@
       "0,0": "cloth", "2,3": "cloth", "0,1": "metal_polished", "0,3": "metal_polished", "2,1": "metal_polished",
       "1,0": "iron_band", "7,0": "leather"
     },
+    "raven_mantle": {"0,0": "cloth", "0,3": "bone", "0,1": "metal_polished", "1,0": "metal_polished", "2,1": "iridescent", "3,0": "iridescent", "3,1": "iridescent", "7,0": "leather"},
+    "raven_hood": {"0,0": "cloth", "0,3": "bone", "1,0": "chitin", "2,1": "iridescent", "3,0": "iridescent", "3,1": "iridescent"},
+    "bonehunter_harness": {"0,0": "iron_cast", "0,3": "bone", "1,0": "iron_band", "1,1": "leather", "2,1": "metal_polished", "3,0": "leather", "4,0": "leather", "7,0": "fur"},
+    "bonehunter_helm": {"0,3": "bone", "3,0": "bone", "7,0": "fur"},
+    "dread_plate": {"0,0": "metal_polished", "1,0": "metal_polished", "2,1": "metal_polished", "3,0": "iron_band", "3,2": "cloth", "7,0": "leather"},
+    "dread_helm": {"0,0": "metal_polished", "2,1": "metal_polished", "1,0": "metal_polished", "3,0": "iron_band", "3,2": "crystal"},
+    "crystal_vestments": {"0,0": "cloth", "0,1": "metal_polished", "0,3": "crystal", "2,1": "metal_polished", "2,3": "cloth", "3,1": "cloth", "5,1": "crystal", "6,2": "crystal", "7,0": "leather"},
+    "ice_hood": {"0,1": "metal_polished", "2,3": "cloth", "3,1": "cloth", "5,1": "crystal", "6,2": "crystal"},
     "nightweave_armor": {
       "0,0": "cloth", "0,2": "cloth", "1,0": "cloth", "3,0": "cloth", "0,1": "metal_polished", "2,1": "metal_polished",
       "7,0": "leather"

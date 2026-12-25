@@ -245,6 +245,15 @@ Roughness = 0.12
 Damp = 0.0
 Specular = 0.7
 
+[sub_resource type="Resource" id="iridescent"]
+script = ExtResource("2_kind")
+Kind = 31
+Relief = 0.0
+Roughness = 0.38
+Damp = 0.0
+Specular = 0.5
+Sheen = 0.45
+
 [resource]
 script = ExtResource("1_profile")
 Surface = SubResource("surface")
@@ -253,4 +262,4 @@ ActorSurface = ExtResource("6_actor")
 ActorSurfaceDoubleSided = ExtResource("9_double")
 ActorSurfaceClipped = ExtResource("7_clipped")
 ActorSurfaceAlpha = ExtResource("8_alpha")
-Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food"), SubResource("stone_rough"), SubResource("rock"), SubResource("skin"), SubResource("fur"), SubResource("scale"), SubResource("chitin"), SubResource("eye")]
+Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food"), SubResource("stone_rough"), SubResource("rock"), SubResource("skin"), SubResource("fur"), SubResource("scale"), SubResource("chitin"), SubResource("eye"), SubResource("iridescent")]

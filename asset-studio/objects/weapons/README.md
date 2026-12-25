@@ -4,6 +4,21 @@ Weapons match the modern KayKit packs the characters come from: Adventurers (`as
 
 All dimensions are metres. The origin is the hand grip and +Y runs along the weapon. One-handed axe blades point to -X.
 
+## Silhouette
+
+The game camera looks down at 50 degrees and shows the hero about a hundred pixels tall, so an item is told apart by its outline before its color or detail. The hero's head covers the chest and most of the shoulders, and a flat blade thins to a line in the facings that turn it edge-on. A weapon or armor piece that should stand out therefore:
+
+- spreads past the haft or the body, beside or above the head rather than on the chest;
+- has real depth along Z, so it keeps its shape edge-on;
+- leaves open gaps, and builds them from a few big shapes. Many small ones blur into a feather.
+
+Judge it in the game's view before finishing the model. The renderer puts items on a hero at the camera's own angle and scale in eight facings; `item.tres=model.glb` tries a staged model in another item's place, and `suit.tres+helmet.tres+weapon.tres` shows an outfit. `suit.tres@blockout.glb` adds rough shapes to a worn suit, to settle an armor's outline before modeling it: each mesh, placed in the hero's rest pose, follows the bone it is named after. `--pose=Running_A:0.2` before the items holds a moment of an animation. The script draws the outlines and counts, in pixels of a 1080p view, what each item adds to the bare hero (`own`) and what separates it from the most similar one (`apart`). Compare it with every item of its kind: color variants share one outline, and most plain weapons lie 50 to 350 pixels apart.
+
+```bash
+.agents/skills/godot-mcp/scripts/godot.sh --path "$PWD" --script asset-studio/godot/render_silhouettes.gd -- /tmp/outlines res://scenes/player/classes/class_knight.tres bare res://scenes/items/weapons/mace/mace_gilded.tres
+./.venv/bin/python asset-studio/silhouettes.py /tmp/outlines /tmp/outlines.png
+```
+
 ## Reference proportions
 
 | KayKit model | Length | Shaft or grip width | Head width | Blade slab |

@@ -387,8 +387,30 @@ def hellfire():
     return a.build()
 
 
+
+def obsidian():
+    """Greatsword of knapped black glass: three flaring sections stacked like arrowheads give both edges the same big
+    steps, round a violet seam, over a guard of hooked black iron."""
+    a = Assembly()
+    disc(a, (0, -.43), .105, .068, 'iron')
+    g = grip(a, -.37, .24, .066, 'leather')
+    for y in (-.24, -.04, .14):
+        g.band(y, .055, 'wrap', .016)
+    a.add(kit.hull([(x, y, z) for x in (-.15, .15) for y in (.17, .35) for z in (-.12, .12)], 'iron'), 'iron')
+    for side in (1, -1):
+        a.add(kit.sweep([(side*.08, .27, 0), (side*.26, .28, 0), (side*.40, .20, 0), (side*.45, .04, 0)], kit.ring_profile(1, 1.1, 6),
+                        'iron', up=(0, 0, 1), scale=[.085, .080, .062, .008]))
+    straight(a, [(1.24, .13), (1.62, .225)], (0, 2.10), .13, .10, .02, 'obsidian', 'obsidian_edge').finish()
+    straight(a, [(.74, .14), (1.16, .245)], (0, 1.52), .15, .10, .02, 'obsidian', 'obsidian_edge').finish()
+    straight(a, [(.26, .15), (.68, .265)], (0, 1.04), .17, .10, .02, 'obsidian', 'obsidian_edge').finish()
+    for side in (1, -1):
+        a.add(kit.hull([(-.03, .36, side*.05), (.03, .36, side*.05), (.045, .95, side*.05), (-.045, .95, side*.05),
+                        (0, 1.60, side*.05), (0, .36, side*.10), (0, .95, side*.105)], 'seam'))
+    return a.build()
+
+
 KINDS = {'knight': knight, 'sunblade': sunblade, 'claymore': claymore, 'winged': winged, 'broadsword': broadsword,
          'greatsword': greatsword, 'rapier': rapier, 'saber': saber, 'dirk': dirk, 'fang': fang, 'wavy': wavy,
          'short': short, 'practice': practice, 'crescent': crescent, 'curved_great': curved_great, 'flame': flame,
-         'frost': frost, 'hellfire': hellfire}
+         'frost': frost, 'hellfire': hellfire, 'obsidian': obsidian}
 blade = dispatch(KINDS, 'blade')

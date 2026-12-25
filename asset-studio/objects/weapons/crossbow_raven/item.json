@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Crossbow Raven",
+  "backend": "procedural",
+  "builder": "ranged",
+  "design": {
+    "kind": "raven"
+  },
+  "color_mode": "character",
+  "colors": {
+    "ebony": [
+      58,
+      56,
+      66
+    ],
+    "feather": [
+      78,
+      88,
+      102
+    ],
+    "obsidian": [
+      52,
+      58,
+      70
+    ],
+    "obsidian_edge": [
+      126,
+      70,
+      178
+    ]
+  },
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 2400,
+    "materials": 9,
+    "texture_size": 1024
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/crossbow/crossbow_raven.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Set weapon per objects/weapons/README.md, built from items/forge.py and judged with silhouettes.py. Grip-centered origin. No gameplay data."
+  }
+}

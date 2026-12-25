@@ -433,8 +433,8 @@ class ItemWorkflowTest(unittest.TestCase):
                 # A chunky haft: KayKit hafts are roughly a tenth of an axe's length thick.
                 # Cut the surface at y = 0.4, between the grip bands and the head.
                 self.assertGreaterEqual(np.ptp(section(p, .4)[:, 2]), .13 if kind.endswith("double") else .10)
-                # Cutting edges are broad bevels, and the bit reaches -X for one-handed mounting.
-                self.assertIn("edge", set(map(str, p.slots)))
+                # Cutting edges are broad bevels, or a jaw's teeth, and the bit reaches -X for one-handed mounting.
+                self.assertTrue({"edge", "tooth"} & set(map(str, p.slots)))
                 self.assertLess(p.verts[:, 0].min(), -.55)
 
     def test_swords_and_daggers_follow_the_kaykit_weapon_style_guide(self):

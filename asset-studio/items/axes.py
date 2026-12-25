@@ -4,8 +4,9 @@ Built from the shared weapon construction in `items.forge`. One-handed bits poin
 """
 
 import numpy as np
+from core import kit
 from prefabs.details import hilts
-from items.forge import Haft, Blade, plate, gem, placed, dispatch
+from items.forge import Haft, Blade, plate, gem, placed, tube, dispatch
 from items.solid import Assembly, box
 
 # One-handed haft stations (x, y, radius): a flared butt bending back from the blade side, then straight under the head.
@@ -49,11 +50,14 @@ def executioner():
     return a.build()
 
 
+TWO_HANDED = [(.018, -.455, .066), (.02, -.43, .092), (.014, -.30, .090), (.006, -.10, .087),
+              (0, .20, .085), (0, .60, .083), (0, 1.00, .080), (0, 1.44, .078), (0, 1.47, .060)]
+
+
 def double(bits, socket, socket_slot):
     """Shared two-handed haft and socket; `bits` are (outline, edge) for the -X side, mirrored to +X."""
     a = Assembly()
-    haft = Haft(a, [(.018, -.455, .066), (.02, -.43, .092), (.014, -.30, .090), (.006, -.10, .087),
-                    (0, .20, .085), (0, .60, .083), (0, 1.00, .080), (0, 1.44, .078), (0, 1.47, .060)])
+    haft = Haft(a, TWO_HANDED)
     a.add(box(*socket), socket_slot)
     made = []
     for mirror in (1, -1):
@@ -103,5 +107,29 @@ def runic_double():
     return a.build()
 
 
-KINDS = {'bearded': bearded, 'executioner': executioner, 'cleaver_double': cleaver_double, 'runic_double': runic_double}
+
+def dragonbone():
+    """Two-handed axe cut from one dragon's shoulder blade: a single deep crescent with a chipped edge, lashed to a stout
+    haft, a horn behind it. The haft is short, so the head stays off the floor when the hero carries it low."""
+    a = Assembly()
+    haft = Haft(a, [(x, y*.78, r) for x, y, r in TWO_HANDED], 'ebony')
+    haft.wraps(-.26, .12)
+    haft.band(.56, .09, 'leather')
+    haft.knob(hilts.flared_knob, slot='bone')
+    a.add(box((.26, .44, .26), (0, .90, 0), .05), 'leather')
+    edge = [(-.40, 1.38), (-.62, 1.30), (-.79, 1.10), (-.83, .86), (-.75, .62), (-.56, .42)]
+    bit = Blade(a, [(.02, 1.08), (-.20, 1.10), *edge, (-.44, .60), (-.22, .74), (.02, .74)], edge, .19, .15, .022, 'bone', 'tooth',
+                taper=(.11, -.14))
+    bit.chip(.30, .07, .09, .3)
+    bit.chip(.72, .055, .07, -.3)
+    bit.finish()
+    for y in (.80, 1.00):
+        a.add(box((.32, .075, .30), (0, y, 0), .02), 'wrap')
+    a.add(tube([(.02, .90, 0), (.24, .92, 0), (.44, 1.02, 0), (.54, 1.20, 0), (.50, 1.38, 0)],
+               [.12, .115, .092, .06, .008], 'horn', 8))
+    return a.build()
+
+
+KINDS = {'bearded': bearded, 'executioner': executioner, 'cleaver_double': cleaver_double, 'runic_double': runic_double,
+         'dragonbone': dragonbone}
 axe = dispatch(KINDS, 'axe')

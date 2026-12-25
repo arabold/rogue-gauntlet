@@ -1,0 +1,7 @@
+{
+  "kind": "blender_authored",
+  "blender": "5.2.2",
+  "technical_donor": "assets/custom-heroes/barbarian.glb",
+  "source": "bonehunter_harness.blend",
+  "atlas": "assets/kaykit-dungeon-remastered/dungeon_texture.png"
+}
