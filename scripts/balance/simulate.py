@@ -502,7 +502,8 @@ def fight(h, state, members, skill, rng):
                 move_ready = hero_next + move["recharge"]
                 if "absorbs" in move:
                     ward, warded = hero_next + move["lasts"], move["absorbs"] * h.hp
-                for i, u in enumerate(engaged_melee):
+                # The burst and the smoke surround the hero; the charge is aimed, and all it does rides on its contact.
+                for i, u in enumerate(engaged_melee if rng.random() < move.get("lands", 1.0) else []):
                     if i and rng.random() >= move["reach"]:
                         continue
                     if "scale" in move:

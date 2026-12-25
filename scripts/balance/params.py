@@ -273,13 +273,15 @@ HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5,
 #   its attacks; a gatekeeper is only Vulnerable. Measured in the arena on packs of three skeletons, orcs and rats: all
 #   stand inside the cloud, wander in it for 3 s and strike 6.3 times in 6 s instead of 10. Shooters stand outside it;
 # - charge: once a melee monster is engaged: `scale` of a hit on each in the lane, thrown `push` metres aside and
-#   Vulnerable for `lasts` seconds; a gatekeeper loses the push's poise instead.
+#   Vulnerable for `lasts` seconds; a gatekeeper loses the push's poise instead. `lands` = the share of charges that
+#   strike anyone, in place of the skill's `efficiency`: 93% of the hero bot's 98 charges at 33 packs did, against 59% of
+#   its swings, since the rush sweeps five metres (2026-12-25).
 # Each reaches the monster the hero faces and each other engaged one on `reach` (unmeasured for the burst and the charge).
 MOVES = dict(
     rage=dict(seconds=0.6, recharge=25.0, damage=1.25, lasts=6.0),
     burst=dict(seconds=0.5, recharge=8.0, push=3.0, absorbs=0.10, lasts=3.0, reach=1.0),
     smoke=dict(seconds=0.45, recharge=12.0, held=2.3, lasts=3.0, reach=1.0),
-    charge=dict(seconds=0.75, recharge=10.0, scale=0.5, push=2.0, lasts=2.0, reach=0.8),
+    charge=dict(seconds=0.75, recharge=10.0, scale=0.5, push=2.0, lasts=2.0, reach=0.8, lands=0.93),
 )
 
 # The crossbow's special bolts (K): the hero's loaded stack, one bolt a shot (CrossbowBolt.cs), fired at a pack of two or
