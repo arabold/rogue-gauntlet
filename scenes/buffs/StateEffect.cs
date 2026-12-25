@@ -59,7 +59,7 @@ public partial class StateEffect : LastingEffect
 	public override bool CanApplyTo(IBuffTarget target) =>
 		base.CanApplyTo(target) && !(Incapacitates && target?.ResistsIncapacitation == true);
 
-	public override LastingEffectSaveData CaptureSaveData() => new SaveData(State);
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => new SaveData(State);
 
 	/// <summary>A save's state effect: the state it puts its target in.</summary>
 	public sealed record SaveData(ActorState State) : LastingEffectSaveData

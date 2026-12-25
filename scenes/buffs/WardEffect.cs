@@ -28,9 +28,10 @@ public partial class WardEffect : LastingEffect
 		activation.State = null;
 	}
 
-	public override LastingEffectSaveData CaptureSaveData() => new SaveData(HealthShare);
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) =>
+		new SaveData(((Pool)activation.State).Remaining / activation.Target.Health.MaxHealth);
 
-	/// <summary>A save's ward: its share of maximum health, so a loaded run finds the pool full for the seconds left.</summary>
+	/// <summary>A save's ward: what is left of its pool as a share of maximum health, so loading refunds no spent protection.</summary>
 	public sealed record SaveData(float HealthShare) : LastingEffectSaveData
 	{
 		public override LastingEffect CreateEffect() => new WardEffect { HealthShare = HealthShare };
@@ -42,11 +43,18 @@ public partial class WardEffect : LastingEffect
 	/// <summary>One activation's remaining pool.</summary>
 	private sealed class Pool(ActiveBuff activation, float remaining) : ICombatShield
 	{
+		public float Remaining => remaining;
+
 		public float Absorb(float damage)
 		{
 			float absorbed = Mathf.Min(Mathf.Max(0, damage), remaining);
 			remaining -= absorbed;
-			if (remaining <= 0) activation.Expire();
+			if (remaining <= 0)
+			{
+				// The activation goes on its controller's next tick; a spent pool must not shield from another hit before then.
+				activation.Target.HurtBox.RemoveShield(this);
+				activation.Expire();
+			}
 			return absorbed;
 		}
 

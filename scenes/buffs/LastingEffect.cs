@@ -60,10 +60,10 @@ public abstract partial class LastingEffect : Effect
 	public virtual void OnApply(ActiveBuff activation) { }
 
 	/// <summary>
-	/// What a save keeps of its kind: the settings the kind adds to what every activation shares (seconds, look, name,
+	/// What a save keeps of <paramref name="activation"/>'s kind: the settings the kind adds to what every activation shares (seconds, look, name,
 	/// end line, clock and source), as a plain record that rebuilds it. None for a kind that cannot be saved.
 	/// </summary>
-	public virtual LastingEffectSaveData CaptureSaveData() => null;
+	public virtual LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => null;
 
 	/// <summary>Reverses exactly what <see cref="OnApply"/> registered for <paramref name="activation"/>.</summary>
 	public virtual void OnRemove(ActiveBuff activation) { }

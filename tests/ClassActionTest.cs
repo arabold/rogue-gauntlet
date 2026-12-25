@@ -122,6 +122,12 @@ public class ClassActionTest
 		AssertBool(player.ActionGate.IsStaggered).OverrideFailureMessage("Blows staggered the raging hero").IsFalse();
 		AssertBool(player.AttackController.IsAttacking).OverrideFailureMessage("A hit interrupted the raging hero").IsTrue();
 		AssertFloat(player.HealthComponent.CurrentHealth).IsLess(500);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2);
+		AssertThat(player.ActionGate.TryAcquire(ActorActionKind.ItemUse, ActorActionPhase.Active, null, out var drink)).IsEqual(ActorActionRequestResult.Success);
+		player.HurtBoxComponent.ResolveDamage(new DamageContext { Amount = 10, IncomingDirection = Vector3.Back,
+			Faction = DamageSourceFlags.Enemy, BypassArmor = true });
+		AssertBool(player.ActionGate.IsLeaseCurrent(drink)).OverrideFailureMessage("A hit interrupted the raging hero's drink").IsTrue();
+		player.ActionGate.Release(drink);
 
 		float raging = player.Stats.MaxDamage, rush = player.Stats.Speed;
 		var scroll = TestFactories.Load<ConsumableItem>(RageScroll);
@@ -163,6 +169,10 @@ public class ClassActionTest
 		var heavy = hit with { Amount = player.HealthComponent.MaxHealth * .1f + 9 };
 		player.HurtBoxComponent.ResolveDamage(in heavy);
 		AssertFloat(player.HealthComponent.CurrentHealth).IsEqualApprox(90, .01f);
+		// The spent shield stops nothing more, not even a spell without damage in the same moment.
+		var frost = new StateEffect { State = ActorState.Slowed, Seconds = 1 };
+		player.HurtBoxComponent.ResolveDamage(hit with { Amount = 0, Payload = new ContactPayload([frost]) });
+		AssertBool(player.BuffController.HasState(ActorState.Slowed)).OverrideFailureMessage("A spent shield still stopped a spell").IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		AssertBool(player.BuffController.ActiveBuffs.Any(buff => buff.Effect is WardEffect)).OverrideFailureMessage("A spent shield still shows").IsFalse();
 	}
@@ -209,7 +219,7 @@ public class ClassActionTest
 
 	/// <summary>
 	/// The charge runs about five metres in full armor, striking all before it once and throwing each to its own side, open
-	/// to the next blow; a hit on the way does not stop it, and what stands behind the Knight is spared.
+	/// to the next blow; neither a hit nor a weapon swap on the way stops it, and what stands behind the Knight is spared.
 	/// </summary>
 	[TestCase]
 	public async Task TheChargeThrowsEverythingBeforeItToTheSide()
@@ -220,6 +230,7 @@ public class ClassActionTest
 		var pack = await Spawn(runner, new(-.6f, 0, -2.5f), new(.6f, 0, -4), new(0, 0, 2.5f));
 		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.IsTravelling, 1);
+		TestFactories.Equip(player, TestFactories.Load<Item>(Axe), EquipmentSlot.WeaponHand);
 		player.HurtBoxComponent.ResolveDamage(new DamageContext { Amount = 20, IncomingDirection = Vector3.Back, Faction = DamageSourceFlags.Enemy });
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2);
 		AssertFloat(player.GlobalPosition.Z).IsBetween(-5.6f, -4.2f);

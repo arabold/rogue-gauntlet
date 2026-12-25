@@ -265,8 +265,8 @@ HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5,
 # The class moves (L), free and on a recharge, whatever the hands hold (scenes/player/classes/actions/). `seconds` = the
 # move itself and `recharge` = from its end until it is ready again, both kept in step by hand with each action's
 # Duration and Recharge. The simulator uses a move whenever it is ready and has a use:
-# - rage: on the walk up to a pack or a gatekeeper, so its `seconds` cost no swing: `damage` on every hit for `lasts`
-#   seconds from then. Its speed and its freedom from interruptions are not priced;
+# - rage: at a pack or a gatekeeper: `damage` on every hit for `lasts` seconds. Its `seconds` cost no swing while the
+#   hero or the monsters close the distance, and are lost to swings in the middle of a fight. Its speed and its freedom from interruptions are not priced;
 # - burst: once a melee monster is engaged: pushes each engaged one `push` metres back, as the heavy does, and the ward
 #   takes `absorbs` of the hero's health in damage for `lasts` seconds;
 # - smoke: once a melee monster is engaged: each engaged one is Vulnerable for `lasts` seconds and loses `held` seconds of

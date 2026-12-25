@@ -174,8 +174,11 @@ public partial class HandActionPanel : RoundSlot
 	private void RefreshCooldown(float remaining, float total)
 	{
 		Cooldown.UpdateTime(remaining, total);
-		// The primary and technique share a weapon. Mark only the binding that owns the timer.
-		if (SecondActionKey != null) SecondActionKey.Recharging = Hand == EquipmentSlot.WeaponHand && remaining > 0;
+		// The primary and technique share a weapon. Mark only the binding that owns the timer: K's there, L's here.
+		bool recharging = remaining > 0, main = Hand == EquipmentSlot.WeaponHand;
+		if (FirstActionKey != null) FirstActionKey.Recharging = !main && recharging;
+		if (SecondActionKey != null) SecondActionKey.Recharging = main && recharging;
+		if (ClassGlyph != null) ClassGlyph.Modulate = !main && recharging ? DimmedColor : Colors.White;
 	}
 
 	public void Refresh()

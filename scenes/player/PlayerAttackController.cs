@@ -193,18 +193,14 @@ public partial class PlayerAttackController : AttackController
 
 	protected override float DefaultAimAssistReach => Player?.Inventory?.EquippedWeapon?.MeleeContact?.Reach ?? base.DefaultAimAssistReach;
 
-	/// <summary>
-	/// Start the accepted snapshot with current actor stats and local aim assistance; without <paramref name="aimAssist"/> it
-	/// goes where the hero faces, as a charge does.
-	/// </summary>
-	public bool StartPreparedWeaponAttack(PreparedAttack attack, Weapon weapon = null, bool isSpecial = false, ActorActionLease lease = default,
-		bool aimAssist = true)
+	/// <summary>Start the accepted snapshot with current actor stats and local aim assistance.</summary>
+	public bool StartPreparedWeaponAttack(PreparedAttack attack, Weapon weapon = null, bool isSpecial = false, ActorActionLease lease = default)
 	{
 		if (Player.IsDead || Player.IsHit || IsAttacking) return false;
 		Weapon offhand = Player?.Inventory?.EquippedOffhandWeapon;
 		_activeWeapon = weapon;
 		_activeOffhandWeapon = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
-		_aimAssistTarget = aimAssist ? FindMeleeAimAssistTarget(attack?.Definition?.MeleeContact?.Reach ?? 0f) : null;
+		_aimAssistTarget = FindMeleeAimAssistTarget(attack?.Definition?.MeleeContact?.Reach ?? 0f);
 		float multiplier = (isSpecial ? (weapon?.SecondaryDamageMultiplier ?? 2.5f) : 1.0f) * (attack?.DamageScale ?? 1);
 		if (!StartAttack(attack, Player.Stats.ResolveAttack(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
 		ResetCombo();
@@ -215,6 +211,22 @@ public partial class PlayerAttackController : AttackController
 			_comboWeapon = weapon;
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.combo_step", ("execution", CurrentExecutionId.Sequence), ("step", ComboStep));
 		}
+		return true;
+	}
+
+	/// <summary>
+	/// Start an accepted class charge where the hero faces, without aim assistance. It takes the damage of the weapons in
+	/// hand as it starts and depends on neither after that, so swapping them does not end it.
+	/// </summary>
+	public bool StartPreparedCharge(PreparedAttack attack, ActorActionLease lease = default)
+	{
+		if (attack == null || Player.IsDead || Player.IsHit || IsAttacking) return false;
+		_activeWeapon = null;
+		_activeOffhandWeapon = null;
+		_aimAssistTarget = null;
+		var hit = Player.Stats.ResolveAttack(Player.Inventory?.EquippedWeapon, Player.Inventory?.EquippedOffhandWeapon);
+		if (!StartAttack(attack, hit.Scaled(attack.DamageScale), 24, lease)) return false;
+		ResetCombo();
 		return true;
 	}
 

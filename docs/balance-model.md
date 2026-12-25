@@ -235,8 +235,8 @@ through a standard monster's armor, with the crowd a swing strikes).
   ordinary swings. It costs every kind the same single-target damage and pays only against packs; the simulator fires
   it whenever it is ready. Ranged weapons have none; the crossbow's special bolts and a focus's spell take the key ([combat roles plan](specs/combat-roles-plan.md)).
 - **Class moves** (`MOVES`): L is free, on a recharge and the same whatever the hands hold ([class
-  moves](weapon-attack-system.md#class-moves)). The simulator uses each whenever it is ready and has a use: rage on the
-  walk up to a pack or a gatekeeper, the others once a melee monster is engaged, on the one the hero faces and each other
+  moves](weapon-attack-system.md#class-moves)). The simulator uses each whenever it is ready and has a use: rage at a
+  pack or a gatekeeper, as the two sides close in where it can, the others once a melee monster is engaged, on the one the hero faces and each other
   at `reach` odds (unmeasured). It prices rage's damage but not its speed or freedom from interruptions, and the seconds a
   monster stays in the smoke as measured in the arena. The reference has no move, so monsters are derived against a
   hero without one, and every class now fares better than the monsters were sized for.

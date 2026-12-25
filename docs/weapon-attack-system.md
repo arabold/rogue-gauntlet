@@ -74,7 +74,7 @@ A crossbow stays raised while the hero keeps shooting. A shot raises the crossbo
 
 ## Paired melee attacks
 
-Two one-handed melee weapons attack together on J and K as one combined hit. The main weapon supplies the attack definition, reach, contact shape, combo, timing, critical chance and cooldown; the off-hand weapon adds its `OffhandDamageScale` share of its damage. The defender resolves one hit, never a second roll or cooldown. Eligible pairs play paired styles (`dualwield.chop`, `dualwield.slice`, `dualwield.stab`) that animate both arms. The second weapon has no action of its own.
+Two one-handed melee weapons attack together on J and K as one combined hit. The main weapon supplies the attack definition, reach, contact shape, combo, timing, critical chance and cooldown; the off-hand weapon adds its `OffhandDamageScale` share of its damage, raised by the hero's own damage percentages (rage) as the main hand's is. The defender resolves one hit, never a second roll or cooldown. Eligible pairs play paired styles (`dualwield.chop`, `dualwield.slice`, `dualwield.stab`) that animate both arms. The second weapon has no action of its own.
 
 ## Spell weapons (wands and staves)
 

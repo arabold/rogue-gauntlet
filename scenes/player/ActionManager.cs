@@ -175,6 +175,13 @@ public partial class ActionManager : Node
 	public void AssignClassAction(ICombatAttackAction action, PackedScene previewScene) =>
 		AssignCombatSlot(ClassActionSlot, ClassActionSlotIndex, action, previewScene);
 
+	/// <summary>Has the class slot take up its action's recharge again, after a save restored it.</summary>
+	public void ResumeClassRecharge()
+	{
+		ClassActionSlot.AssignAction(ClassActionSlotIndex, ClassActionSlot.AssignedAction, ClassActionSlot.PreviewScene);
+		SignalBus.EmitPlayerActionSlotChanged(ClassActionSlotIndex, ClassActionSlot);
+	}
+
 	public bool TryPerformPrimary()
 	{
 		if (_player == null || _player.IsDead || _player.IsHit) return false;

@@ -348,6 +348,14 @@ def fight(h, state, members, skill, rng):
     move_ready, raging, ward, warded = 0.0, 0.0, 0.0, 0.0  # when the move is ready, rage and the ward end; the ward's pool
     melee_cap = P.ENGAGEMENT["melee_cap"]
 
+    def rage(start):
+        """Works up a rage from `start`, if the move is ready then and a pack or a gatekeeper is worth it; whether it did."""
+        nonlocal raging, move_ready
+        if h.move != "rage" or start < move_ready or not (len(alive) >= 2 or any(u.m.boss for u in alive)):
+            return False
+        raging, move_ready = start + move["seconds"] + move["lasts"], start + move["seconds"] + move["recharge"]
+        return True
+
     def vulnerable(u):
         """VULNERABLE `damage` while a mark, a freeze or a stagger keeps `u` Vulnerable, else 1."""
         return P.VULNERABLE["damage"] if t < max(u.exposed, u.held, u.staggered) else 1.0
@@ -477,13 +485,17 @@ def fight(h, state, members, skill, rng):
             reach = alive if ranged or opening else [u for u in alive if u.m.kind != "melee" or t >= u.engage]
             if not reach:
                 hero_next = min(u.engage for u in alive) + P.ENGAGEMENT["strike"]
+                if move:
+                    rage(max(t, hero_next - move["seconds"]))  # worked up while they close in
                 continue
             target = max(reach, key=lambda u: u.dps / max(u.hp, 1e-6))
             if not target.approached:
                 target.approached = True
-                if h.move == "rage" and t >= move_ready and (len(alive) >= 2 or target.m.boss):
-                    raging, move_ready = t + move["seconds"] + move["lasts"], t + move["seconds"] + move["recharge"]
+                rage(t)
                 hero_next = t + gap / P.ENGAGEMENT["close_speed"] + P.ENGAGEMENT["strike"]
+                continue
+            if rage(t):
+                hero_next = t + move["seconds"]
                 continue
             if move and t >= move_ready and h.move != "rage" and engaged_melee:
                 hero_next = t + move["seconds"]

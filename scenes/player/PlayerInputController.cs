@@ -35,6 +35,8 @@ public partial class PlayerInputController : Node
 	// Gameplay clock for the intent buffer; it stops while the tree is paused.
 	private double _clock;
 	private bool _isFocused = true;
+	/// <summary>The cursor aim the running action was accepted with; zero for one aimed by facing.</summary>
+	private Vector3 _acceptedAim;
 	private bool IsPrimaryHeld => InputComponent.IsPrimaryActionPressed() || PointerController?.IsPrimaryHeld == true;
 	/// <summary>Drops buffered presses, dodge steering and pointer orders, so nothing pressed before a pause or a load acts after it.</summary>
 	public void RequireFreshInput()
@@ -170,6 +172,11 @@ public partial class PlayerInputController : Node
 			{
 				MovementComponent.FaceDirection(assistFacing);
 			}
+			else if (_acceptedAim != Vector3.Zero && Player.AttackController?.CurrentAttack?.Travels == true)
+			{
+				// A charge aimed at the cursor goes there, whatever movement keys are held through its wind-up.
+				MovementComponent.FaceDirection(_acceptedAim);
+			}
 			else if (InputComponent.IsMoving())
 			{
 				// No aim-assist target: face where the player is aiming. Leave the current facing
@@ -179,6 +186,7 @@ public partial class PlayerInputController : Node
 			return;
 		}
 
+		_acceptedAim = Vector3.Zero;
 		// The class's own move: one request per buffered press
 		bool started = TryBufferedClassAction();
 
@@ -297,6 +305,7 @@ public partial class PlayerInputController : Node
 			if (aim != Vector3.Zero) RestoreFacing(prevLook, prevBasis);
 			return false;
 		}
+		_acceptedAim = aim;
 		PointerController?.ConsumePendingAimDirection();
 		if (cancelOrder) PointerController?.CancelOrder();
 		_intents.TryConsume(intent, _clock);

@@ -142,6 +142,7 @@ public static class PlayerSaveCodec
 		player.MovementComponent?.ResetTransientMotion();
 		player.DodgeComponent?.RestoreCharges(data.DodgeChargesRemaining, data.DodgeRechargeRemaining, data.DodgeIntervalRemaining);
 		player.ClassAction?.RestoreRecharge(data.ClassActionRechargeRemaining);
+		player.ActionManager.ResumeClassRecharge();
 		player.InputController?.RequireFreshInput();
 		if (data.RecoveryLockoutRemaining > 0) player.ActionGate?.TryStagger(data.RecoveryLockoutRemaining);
 	}

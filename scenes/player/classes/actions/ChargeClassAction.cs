@@ -3,7 +3,7 @@ using Godot;
 /// <summary>
 /// A class move that rushes ahead where the hero faces, striking everything before them once with a share of a normal hit
 /// and throwing it aside: the Knight's shield charge. It takes the damage of the weapon in hand but not its speed, so
-/// neither a heavy weapon nor heavy armor shortens it, and it needs no shield.
+/// neither a heavy weapon nor heavy armor shortens it, and it needs no shield. Changing gear does not end it.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -23,5 +23,5 @@ public partial class ChargeClassAction : ClassAction
 	}
 
 	public override bool StartPrepared(Player player, PreparedAttack attack, ActorActionLease lease) =>
-		player.AttackController.StartPreparedWeaponAttack(attack, player.Inventory?.EquippedWeapon, lease: lease, aimAssist: false);
+		player.AttackController.StartPreparedCharge(attack, lease);
 }

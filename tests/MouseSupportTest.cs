@@ -429,10 +429,13 @@ public partial class MouseSupportTest
 		AssertFloat(player.MovementComponent.LookAtDirection.Dot(Vector3.Left)).IsGreater(0.9f);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 3f);
 
-		// The Knight's charge runs toward the cursor.
+		// The Knight's charge runs toward the cursor, also with a movement key held.
 		player.ClassAction.Action = TestFactories.Load<ClassAction>("res://scenes/player/classes/actions/charge/shield_charge_action.tres");
 		Vector3 from = player.GlobalPosition;
 		player.PointerController.IssueClassActionAt(from + Vector3.Back * 6f);
+		player.InputComponent.InputDirection = Vector3.Left;
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.IsTravelling, 1f);
+		player.InputComponent.InputDirection = Vector3.Zero;
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.GlobalPosition.Z > from.Z + 3f, 2f);
 		AssertFloat((player.GlobalPosition - from).Normalized().Dot(Vector3.Back)).IsGreater(0.9f);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2f);

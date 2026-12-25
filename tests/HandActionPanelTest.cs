@@ -63,5 +63,7 @@ public class HandActionPanelTest
 		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(harnessRunner, () => !player.IsPerformingAction, 2);
 		AssertBool(player.ActionManager.ClassActionSlot.IsOnCooldown).IsTrue();
+		AssertBool(panel.FirstActionKey.Recharging).IsTrue();
+		AssertFloat(panel.ClassGlyph.Modulate.V).IsLess(1f);
 	}
 }
