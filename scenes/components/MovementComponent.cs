@@ -99,6 +99,8 @@ public partial class MovementComponent : Node
 	private Vector3 _pushDirection = Vector3.Zero;
 	private float _pushStrength = 0.0f;
 	private bool _forcePushWhileLocked;
+	/// <summary>Metres left of a pull, which keeps its speed; 0 for a push, which slows down.</summary>
+	private float _pullRemaining;
 	private bool _pushCoveredByStagger;
 	private Vector3 _lungeDirection;
 	private float _lungeSpeed;
@@ -244,6 +246,19 @@ public partial class MovementComponent : Node
 		return true;
 	}
 
+	/// <summary>
+	/// Drags the body <paramref name="distance"/> metres along <paramref name="direction"/> at a steady
+	/// <paramref name="speed"/>, whatever its action or status. Only <see cref="ResistsKnockback"/> holds against it.
+	/// </summary>
+	public bool PullForced(Vector3 direction, float distance, float speed)
+	{
+		if (!(distance > 0) || !(speed > 0) || !SetPush(direction, distance, true)) return false;
+		_pushStrength = speed;
+		_pullRemaining = distance;
+		_forcePushWhileLocked = true;
+		return true;
+	}
+
 	private bool SetPush(Vector3 direction, float distance, bool bypassStatusLock)
 	{
 		if (distance < 0) (direction, distance) = (-direction, -distance);
@@ -256,6 +271,7 @@ public partial class MovementComponent : Node
 		_pushDirection = direction.Normalized();
 		// The starting speed that slows to rest over the distance: d = v² / (2a).
 		_pushStrength = Mathf.Sqrt(2 * PushDeceleration * Mathf.Max(distance, 0));
+		_pullRemaining = 0;
 		_pushCoveredByStagger = ActionGate?.IsStaggered == true;
 		_forcePushWhileLocked = false;
 		_hasOverrideVelocity = false;
@@ -322,7 +338,7 @@ public partial class MovementComponent : Node
 	{
 		Stop();
 		_pushDirection = Vector3.Zero;
-		_pushStrength = 0;
+		_pushStrength = _pullRemaining = 0;
 		_forcePushWhileLocked = false;
 		CancelLunge();
 		_locomotionOverrideOwner = null;
@@ -403,7 +419,7 @@ public partial class MovementComponent : Node
 		Vector3 realVelocity = Actor.GetRealVelocity();
 		GroundSpeed = new Vector2(realVelocity.X, realVelocity.Z).Length();
 
-		if (LastMotionKind == MovementMotionKind.Push && EmitsWallSlam && _pushStrength > 0.1f && Actor.GetSlideCollisionCount() > 0)
+		if (LastMotionKind == MovementMotionKind.Push && EmitsWallSlam && _pullRemaining <= 0 && _pushStrength > 0.1f && Actor.GetSlideCollisionCount() > 0)
 		{
 			for (int i = 0; i < Actor.GetSlideCollisionCount(); i++)
 			{
@@ -446,7 +462,15 @@ public partial class MovementComponent : Node
 			// Pushed by an external force; a poise break's knockback plays out during its stagger.
 			velocity = _pushDirection * _pushStrength;
 			if (ActionGate?.IsStaggered == true) _pushCoveredByStagger = true;
-			_pushStrength -= PushDeceleration * (float)delta;
+			if (_pullRemaining > 0)
+			{
+				// The last tick covers only what is left, so the body stops where the pull meant it to.
+				float step = Mathf.Min(_pullRemaining, _pushStrength * (float)delta);
+				velocity = _pushDirection * (step / (float)delta);
+				_pullRemaining -= step;
+				if (_pullRemaining <= 0.001f) _pushStrength = _pullRemaining = 0;
+			}
+			else _pushStrength -= PushDeceleration * (float)delta;
 			if (_pushStrength <= 0.1f) _forcePushWhileLocked = false;
 		}
 		else if (ActionGate?.IsStatusLocked == true || ActionGate?.IsStaggered == true)

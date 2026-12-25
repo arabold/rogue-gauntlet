@@ -85,6 +85,8 @@
       "Walking_A",
       "Running_A",
       "Unarmed_Melee_Attack_Punch_A",
+      "1H_Melee_Attack_Slice_Diagonal",
+      "Dualwield_Melee_Attack_Slice",
       "Unarmed_Melee_Attack_Punch_B",
       "Unarmed_Melee_Attack_Kick",
       "Hit_A",

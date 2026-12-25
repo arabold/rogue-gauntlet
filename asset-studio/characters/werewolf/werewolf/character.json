@@ -7,7 +7,7 @@
   "roles": {
     "Idle": "Idle_A",
     "Walk": "Running_A",
-    "Punch": "Melee_Unarmed_Punch",
+    "Slash": "Melee_1H_Slash",
     "Smash": "Melee_Unarmed_Smash",
     "PounceWindup": "PounceWindup",
     "Pounce": "Pounce"
@@ -15,7 +15,8 @@
   "clips": [
     "Idle_A",
     "Running_A",
-    "Melee_Unarmed_Punch",
+    "Melee_1H_Slash",
+    "Melee_Dualwield_Slash",
     "Melee_Unarmed_Smash",
     "PounceWindup",
     "Pounce",

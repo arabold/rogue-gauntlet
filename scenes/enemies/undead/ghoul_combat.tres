@@ -11,6 +11,12 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+
+[sub_resource type="Resource" id="unseen_target"]
+script = ExtResource("hostile_target")
+RequireLineOfSight = false
 
 [sub_resource type="Resource" id="claw_stun"]
 script = ExtResource("state_effect")
@@ -52,14 +58,48 @@ resource_name = "Rising Claw"
 script = ExtResource("action")
 Attack = SubResource("rising_claw_attack")
 Style = &"claw.rising"
-Duration = 1.5
+Duration = 1.25
 MinDamage = 37.0
 MaxDamage = 57.0
 Cooldown = 3.4
 MaximumRange = 1.8
 
+[sub_resource type="Resource" id="lunge_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("contact")
+Commit = 0.5
+HitStopDuration = 0.03
+FacingLockLead = 0.12
+WindUpTurnRate = 270.0
+TravelDistance = 2.5
+SuppressWarning = true
+
+[sub_resource type="Resource" id="lunge"]
+resource_name = "Lunging rake"
+script = ExtResource("action")
+Attack = SubResource("lunge_attack")
+Style = &"claw.lunge"
+Duration = 1.17
+MinDamage = 30.5
+MaxDamage = 63.5
+Cooldown = 6.0
+MinimumRange = 2.0
+MaximumRange = 4.0
+
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 9.5
+StartDistance = 4.5
+StopDistance = 1.3
+MaximumDistance = 7.0
+Priority = 1
+Cooldown = 6.0
+MaximumRange = 60.0
+Target = SubResource("unseen_target")
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_bjm2c")]([SubResource("rake"), SubResource("rising_claw")])
+Actions = Array[ExtResource("1_bjm2c")]([SubResource("rake"), SubResource("lunge"), SubResource("rising_claw"), SubResource("pursuit")])

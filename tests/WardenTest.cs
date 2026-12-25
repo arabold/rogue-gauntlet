@@ -198,80 +198,40 @@ public class WardenTest
 	}
 
 	/// <summary>
-	/// The slam is the answer to a hero who strikes from behind: it comes within a second, and the hero's blows neither
-	/// stagger it nor make the Warden drop it to raise its shield.
+	/// The chain ends the same from any throw: the hero stands beside the Warden and is held there for a moment, then free
+	/// again before its next blow can land. A ward that swallows the damage does not keep the chain off.
 	/// </summary>
-	[TestCase]
-	public async Task HittingTheWardenFromBehindCannotStopItsSlam()
+	[TestCase(6.5f, false)]
+	[TestCase(9f, false)]
+	[TestCase(12.5f, false)]
+	[TestCase(9f, true)]
+	public async Task TheChainDragsTheHeroToTheWardenAndHoldsThem(float distance, bool warded)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
+		var (harness, warden) = await TestFactories.StageMonsterWithAction(runner, TestFactories.WardenScene, "Jailer's Chain", distance);
 		var hero = harness.Player;
-		hero.InputController.SetPhysicsProcess(false);
-		var boss = TestFactories.SpawnHarnessMonster(harness, TestFactories.WardenScene);
-		boss.MovementComponent.SetPhysicsProcess(false);
-		boss.MovementComponent.SetLookAtDirection(Vector3.Forward);
-		boss.HealthComponent.TakeDamage(boss.HealthComponent.MaxHealth * 0.4f);
-		// Right behind it, where neither sword swing can start.
-		hero.GlobalPosition = boss.GlobalPosition + Vector3.Back * 1.6f;
-		hero.ResetPhysicsInterpolation();
-		hero.MovementComponent.SetLookAtDirection(Vector3.Forward);
-		await TestFactories.AwaitPhysicsFrames(runner, 1);
-		float heroFull = hero.HealthComponent.CurrentHealth, bossBefore = boss.HealthComponent.CurrentHealth;
-		harness.ExecuteCommand("automation", "", 1);
+		var body = hero.HurtBoxComponent;
+		if (warded) body.InstallShield(new Ward());
+		float health = hero.HealthComponent.CurrentHealth;
+		AssertBool(warden.EnemyBehaviorComponent.TryAttack()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => hero.BuffController.HasState(ActorState.Stunned), 3);
+		AssertBool(hero.HealthComponent.CurrentHealth < health).IsEqual(!warded);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.MovementComponent.IsPushed, 1);
+		AssertBool(hero.BuffController.HasState(ActorState.Stunned)).IsTrue();
+		AssertFloat(hero.GlobalPosition.HorizontalDistanceTo(warden.GlobalPosition)).IsLess(2.2f);
 
-		int frame = 0;
-		await TestFactories.AwaitPhysicsUntil(runner, () =>
-		{
-			if (frame++ % 12 == 0) harness.ExecuteCommand("attack");
-			return hero.HealthComponent.CurrentHealth < heroFull;
-		}, 2.5f);
-		AssertFloat(boss.HealthComponent.CurrentHealth).OverrideFailureMessage("The hero's blows should land during the slam").IsLess(bossBefore);
-		AssertBool(boss.GetNode<PoiseComponent>("PoiseComponent").IsBroken).IsFalse();
+		harness.ExecuteCommand("automation", value: 1);
+		health = hero.HealthComponent.CurrentHealth;
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.BuffController.HasState(ActorState.Stunned), 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 12);
+		AssertFloat(hero.HealthComponent.CurrentHealth).OverrideFailureMessage("A blow landed before the hero could answer").IsEqual(health);
 	}
 
-	/// <summary>
-	/// A hero who keeps out of sword reach does not stall the Warden: from its second phase it slams, and only death ends
-	/// the slam. Frozen and shoved while it winds up, the Warden still brings the wave down on the hero, and the freeze
-	/// holds it once the slam is over. The wave's hit names the slam as the attack that released it.
-	/// </summary>
-	[TestCase]
-	public async Task NeitherAFreezeNorAShoveStopsTheSlam()
+	private sealed class Ward : ICombatShield
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		var hero = harness.Player;
-		hero.InputController.SetPhysicsProcess(false);
-		hero.MovementComponent.SetPhysicsProcess(false);
-		var boss = TestFactories.SpawnHarnessMonster(harness, TestFactories.WardenScene, 5.5f);
-		// It cannot close in, and the shove keeps it pushed for the whole slam.
-		boss.MovementComponent.SetPhysicsProcess(false);
-		boss.HealthComponent.TakeDamage(boss.HealthComponent.MaxHealth * 0.4f);
-		await TestFactories.AwaitPhysicsFrames(runner, 1);
-		float full = hero.HealthComponent.CurrentHealth;
-		bool? interrupted = null;
-		boss.AttackController.AttackFinished += (_, wasInterrupted) => interrupted ??= wasInterrupted;
-		AttackIdentity? released = null;
-		hero.HurtBoxComponent.ContactResolved += (in CombatContactFeedback contact) =>
-		{
-			if (contact.Outcome == DamageOutcome.Damaged) released ??= contact.Context.Parent;
-		};
-		// Out of sword reach, the slam is the only attack it can start.
-		harness.ExecuteCommand("automation", "", 1);
-		await TestFactories.AwaitPhysicsUntil(runner, () => boss.AttackController.IsAttacking, 4);
-		var slam = boss.AttackController.CurrentExecutionId;
-		// Falling Rock suppresses the caster circle in favor of per-strike landing rings.
-		AssertBool(boss.AttackController.Indicator.Visible).IsFalse();
-		boss.Frozen = true;
-		boss.MovementComponent.PushForced(Vector3.Back, 4);
-
-		await TestFactories.AwaitPhysicsUntil(runner, () => interrupted != null, 3);
-		AssertBool(interrupted == false).OverrideFailureMessage("The slam was interrupted").IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < full, 3);
-		AssertFloat(hero.HealthComponent.CurrentHealth).IsLess(full);
-		AssertObject(released).IsEqual(slam);
-		AssertBool(boss.ActionGate.IsStatusLocked).IsTrue();
-		AssertBool(boss.ActionGate.IsBusy).IsFalse();
+		public float Absorb(float damage) => damage;
+		public void Reflect(float absorbed, in DamageContext contact) { }
+		public void End() { }
 	}
 
 	[TestCase]

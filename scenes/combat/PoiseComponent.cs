@@ -32,6 +32,7 @@ public partial class PoiseComponent : Node
 	private double _sinceBreak;
 	private int _recentBreaks;
 	private float _emitted;
+	private bool _breakPending;
 
 	public override void _Ready()
 	{
@@ -41,8 +42,8 @@ public partial class PoiseComponent : Node
 	}
 
 	/// <summary>
-	/// Remove poise for one unprotected contact and return whether it broke. Never cancels actions except
-	/// through a break's stagger.
+	/// Remove poise for one unprotected contact and return whether it staggered the actor. Never cancels actions except
+	/// through a break's stagger, which an actor with <see cref="ActorActionGateComponent.StaggersAfterAction"/> takes later.
 	/// </summary>
 	public bool Apply(float poiseDamage)
 	{
@@ -58,6 +59,9 @@ public partial class PoiseComponent : Node
 		_sinceBreak = 0;
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "poise.broken", ("stagger", Definition.BreakStaggerDuration), ("next", Maximum));
 		ActionGate.TryStagger(Definition.BreakStaggerDuration);
+		// A boss finishes its action first: the contact only flinches it, and the meter stays empty until the stagger is over.
+		_breakPending = ActionGate.IsStaggerPending;
+		if (_breakPending) return false;
 		EmitSignalPoiseBroken();
 		return true;
 	}
@@ -66,6 +70,7 @@ public partial class PoiseComponent : Node
 	public void Restore()
 	{
 		_sinceDamage = 0;
+		_breakPending = false;
 		Current = Maximum;
 		SetPhysicsProcess(_recentBreaks > 0);
 		EmitChanged();
@@ -76,7 +81,12 @@ public partial class PoiseComponent : Node
 		if (!IsAvailable) { SetPhysicsProcess(false); return; }
 		if (IsBroken)
 		{
-			if (!ActionGate.IsStaggered) Restore();
+			if (_breakPending && ActionGate.IsStaggered)
+			{
+				_breakPending = false;
+				EmitSignalPoiseBroken();
+			}
+			if (!ActionGate.IsStaggered && !ActionGate.IsStaggerPending) Restore();
 			return;
 		}
 		if (_recentBreaks > 0 && (_sinceBreak += delta) >= Definition.BreakMemory)

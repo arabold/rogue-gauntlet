@@ -8,9 +8,9 @@
 [sub_resource type="Resource" id="claw"]
 script = ExtResource("binding")
 Style = &"werewolf.claw"
-Clip = &"Melee_Unarmed_Punch"
-ContactStart = 0.37
-ContactEnd = 0.47
+Clip = &"Melee_1H_Slash"
+ContactStart = 0.34
+ContactEnd = 0.46
 
 [sub_resource type="Resource" id="smash"]
 script = ExtResource("binding")
@@ -37,6 +37,13 @@ WindUpClip = &"PounceWindup"
 ContactStart = 0.25
 ContactEnd = 0.85
 
+[sub_resource type="Resource" id="rake"]
+script = ExtResource("binding")
+Style = &"werewolf.rake"
+Clip = &"Melee_Dualwield_Slash"
+ContactStart = 0.46
+ContactEnd = 0.58
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("claw"), SubResource("smash"), SubResource("pounce")]
+Bindings = [SubResource("claw"), SubResource("smash"), SubResource("pounce"), SubResource("rake")]

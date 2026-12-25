@@ -46,6 +46,7 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 	private bool _dashPending;
 	private bool _dashTravelled;
 	private bool _dashEnded;
+	private bool _travelling;
 	private bool _suppressed;
 
 	public override void _EnterTree() => _exploration = new ExplorationVisibility(this);
@@ -126,8 +127,8 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		Vector3 direction = displacement.LengthSquared() > 0.0001f ? displacement.Normalized() : Vector3.Zero;
 		bool onGround = Actor.IsOnFloor();
 		bool visible = CanPresent();
-		if (visible && onGround) ProcessDash(displacement, direction);
-		else if (!visible || !onGround) CancelDash(clearTrail: false);
+		if (visible && (onGround || _travelling)) ProcessDash(displacement, direction);
+		else CancelDash(clearTrail: false);
 
 		bool canRun = visible && onGround && !ActionGate.Disabled && !ActionGate.IsStatusLocked
 			&& !ActionGate.IsStaggered && Movement.LastMotionKind == MovementMotionKind.Locomotion && !Movement.IsFalling;
@@ -225,11 +226,26 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		}
 	}
 
-	private bool DashTravelIsActive() => (Dodge?.IsDodging == true || Dash?.IsDashing == true || Attack?.IsTravelling == true)
+	private bool DashTravelIsActive() => (Dodge?.IsDodging == true || Dash?.IsDashing == true || Attack?.IsTravelling == true || _travelling)
 		&& Movement.LastMotionKind == MovementMotionKind.Override;
 
 	private bool CanFinishDash() => !ActionGate.Disabled && !ActionGate.IsStatusLocked && !ActionGate.IsStaggered
 		&& Movement.LastMotionKind != MovementMotionKind.Push;
+
+	/// <summary>The smear and dust of a dash for a movement without a component of its own, on foot or in the air (a monster's pursuit).</summary>
+	public void BeginTravel(Vector3 direction)
+	{
+		if (!Enabled) return;
+		_travelling = true;
+		OnDashStarted(direction);
+	}
+
+	public void EndTravel()
+	{
+		if (!_travelling) return;
+		_travelling = false;
+		OnDashEnded();
+	}
 
 	private void OnDashStarted(Vector3 direction)
 	{

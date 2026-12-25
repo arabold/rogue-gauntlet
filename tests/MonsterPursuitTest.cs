@@ -1,0 +1,113 @@
+namespace RogueGauntlet.Tests;
+
+using System.Threading.Tasks;
+using Godot;
+using GdUnit4;
+using static GdUnit4.Assertions;
+
+/// <summary>Monsters close the gap to a hero who breaks away, on foot and in the vampire's case through the air.</summary>
+[TestSuite, RequireGodotRuntime]
+public class MonsterPursuitTest
+{
+	private const string Vampire = "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn";
+	private const string Orc = "res://scenes/enemies/orc/orc_warrior.tscn";
+
+	/// <summary>A hero who keeps a pillar between them, running as fast as a hero runs, is still caught and attacked.</summary>
+	[TestCase(Orc)]
+	[TestCase("res://scenes/enemies/werewolf/werewolf.tscn")]
+	[TestCase(Vampire)]
+	public async Task CirclingAPillarNoLongerShakesAPursuer(string scene)
+	{
+		var (runner, harness, monster) = await Stage(scene, new Vector3(0, 0, 2.9f), new Vector3(3, 3, 3), CollisionOutlines.WallLayer);
+		using var scope = runner;
+		var hero = harness.Player;
+		bool pursued = false, attacked = false;
+		for (int frame = 0; frame < 60 * 20 && !attacked; frame++)
+		{
+			float angle = Mathf.Atan2(hero.GlobalPosition.X, hero.GlobalPosition.Z);
+			float away = Mathf.Atan2(-monster.GlobalPosition.X, -monster.GlobalPosition.Z);
+			float step = 6f / 2.9f / 60;
+			angle += Mathf.Clamp(Mathf.AngleDifference(angle, away), -step, step);
+			hero.GlobalPosition = new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * 2.9f;
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+			pursued |= monster.EnemyBehaviorComponent.RunningAction is MonsterPursuitRun;
+			attacked |= monster.EnemyBehaviorComponent.RunningAction is MonsterTimedRun { Action.IsOffensive: true };
+		}
+		AssertBool(pursued).OverrideFailureMessage("It never dashed after the hero.").IsTrue();
+		AssertBool(attacked).OverrideFailureMessage("It never got to attack the hero.").IsTrue();
+	}
+
+	/// <summary>The vampire crosses a low wall the hero would run around, cannot be stopped by hits, and comes down on open floor.</summary>
+	[TestCase]
+	public async Task TheVampireFliesOverALowBarrierAndLandsOnOpenFloor()
+	{
+		var (runner, harness, vampire) = await Stage(Vampire, new Vector3(0, 0, 6), new Vector3(24, .9f, 1.5f), CollisionOutlines.PropsLayer);
+		using var scope = runner;
+		var brain = vampire.EnemyBehaviorComponent;
+		float mask = vampire.CollisionMask, gravity = vampire.MovementComponent.Gravity, floor = vampire.GlobalPosition.Y;
+		await TestFactories.AwaitPhysicsUntil(runner, () => brain.RunningAction is MonsterPursuitRun, 8);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Mathf.Abs(vampire.GlobalPosition.Z) < .8f, 3);
+		AssertBool(vampire.IsFlying).IsTrue();
+		AssertBool(vampire.ActionGate.TryStagger(1)).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(runner, () => brain.RunningAction is not MonsterPursuitRun, 4);
+		await TestFactories.AwaitPhysicsFrames(runner, 30);
+		AssertBool(!vampire.IsFlying && brain.Navigation.CanLandAt(vampire.GlobalPosition)).IsTrue();
+		AssertFloat(vampire.GlobalPosition.Y).IsEqualApprox(floor, .1f);
+		AssertFloat(vampire.CollisionMask).IsEqual(mask);
+		AssertFloat(vampire.MovementComponent.Gravity).IsEqual(gravity);
+		AssertFloat(vampire.GlobalPosition.HorizontalDistanceTo(harness.Player.GlobalPosition)).IsLess(6);
+	}
+
+	/// <summary>Reaching half health over an obstacle starts the transformation on open floor, not inside the obstacle.</summary>
+	[TestCase]
+	public async Task ATransformationInMidFlightSetsTheVampireDownBesideTheObstacle()
+	{
+		var (runner, _, vampire) = await Stage(Vampire, new Vector3(0, 0, 6), new Vector3(24, .9f, 1.5f), CollisionOutlines.PropsLayer);
+		using var scope = runner;
+		await TestFactories.AwaitPhysicsUntil(runner, () => vampire.IsFlying && Mathf.Abs(vampire.GlobalPosition.Z) < .5f, 10);
+		vampire.HealthComponent.TakeDamage(vampire.HealthComponent.MaxHealth * .6f);
+		await TestFactories.AwaitPhysicsFrames(runner, 40);
+		AssertBool(!vampire.IsFlying && vampire.EnemyBehaviorComponent.Navigation.CanLandAt(vampire.GlobalPosition)).IsTrue();
+		AssertFloat(vampire.GlobalPosition.Y).IsLess(.2f);
+	}
+
+	/// <summary>A monster across a box in the middle of the arena from an invulnerable hero, chasing.</summary>
+	private static async Task<(ISceneRunner, CombatHarness, EnemyBase)> Stage(string scene, Vector3 heroSpot, Vector3 box, uint layer)
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		var hero = harness.Player;
+		hero.HurtBoxComponent.Invulnerable = true;
+		hero.MovementComponent.SetPhysicsProcess(false);
+		hero.GlobalPosition = heroSpot;
+		harness.Arena.AddChild(TestFactories.Box(Vector3.Up * box.Y / 2, box, layer));
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		harness.Arena.RebuildNavigation();
+		var monster = TestFactories.SpawnHarnessMonster(harness, scene, 12);
+		await TestFactories.AwaitPhysicsFrames(runner, 5);
+		var brain = monster.EnemyBehaviorComponent;
+		brain.SetAction(EnemyAction.None);
+		harness.ExecuteCommand("automation", value: 1);
+		brain.SetTarget(hero);
+		brain.SetBehavior(EnemyBehaviorState.Chasing);
+		return (runner, harness, monster);
+	}
+
+	/// <summary>A hero just out of a fighter's normal reach is not safe: it lunges in and lands the blow.</summary>
+	[TestCase("orc/orc_warrior", 4.4f)]
+	[TestCase("cultist/cultist_zealot", 4.3f)]
+	[TestCase("kobold/kobold", 4.1f)]
+	[TestCase("skeleton/skeleton_warrior", 4.4f)]
+	[TestCase("gargoyle/gargoyle", 3.4f)]
+	[TestCase("undead/ghoul", 3.6f)]
+	public async Task ALungeReachesAHeroBeyondNormalReach(string scene, float distance)
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var monster = TestFactories.SpawnHarnessMonster(harness, $"res://scenes/enemies/{scene}.tscn", distance);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		float health = harness.Player.HealthComponent.CurrentHealth;
+		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
+		AssertBool(monster.EnemyBehaviorComponent.RunningAction.Action is MonsterAttackAction { IsRush: true }).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < health, 2);
+	}
+}

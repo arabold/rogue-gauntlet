@@ -31,6 +31,13 @@ Clip = &"Idle_Combat"
 ContactStart = 0.45
 ContactEnd = 0.55
 
+[sub_resource type="Resource" id="lunge"]
+script = ExtResource("binding")
+Style = &"axe.1h.lunge"
+Clip = &"1H_Melee_Attack_Chop"
+ContactStart = 0.36
+ContactEnd = 0.64
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("chop"), SubResource("diagonal"), SubResource("sweep"), SubResource("bloodlust")]
+Bindings = [SubResource("chop"), SubResource("diagonal"), SubResource("sweep"), SubResource("bloodlust"), SubResource("lunge")]

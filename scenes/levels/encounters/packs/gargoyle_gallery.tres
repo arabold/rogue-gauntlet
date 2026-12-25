@@ -22,4 +22,4 @@ Id = "gargoyle_gallery"
 Members = PackedStringArray("res://scenes/enemies/gargoyle/gargoyle.tscn", "res://scenes/enemies/gargoyle/gargoyle.tscn", "res://scenes/enemies/gargoyle/gargoyle.tscn", "res://scenes/enemies/gargoyle/gargoyle.tscn")
 Placements = [SubResource("placement_cathedral"), SubResource("placement_sanctum")]
 AmbushScene = "res://scenes/enemies/gargoyle/gargoyle_statue.tscn"
-ThreatLevel = 30.99
+ThreatLevel = 31.44

@@ -17,4 +17,4 @@ Id = "skeleton_warband"
 Members = PackedStringArray("res://scenes/enemies/skeleton/skeleton_warrior.tscn", "res://scenes/enemies/skeleton/skeleton_warrior.tscn", "res://scenes/enemies/skeleton/skeleton_mage.tscn")
 Placements = [SubResource("placement_garrison")]
 Residence = 1
-ThreatLevel = 15.57
+ThreatLevel = 15.55

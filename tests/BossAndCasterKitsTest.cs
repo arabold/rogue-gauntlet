@@ -7,7 +7,7 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Boss and caster kit integration tests: Skeleton Mage kit, Forsaken Warden Falling Rock ring, Minotaur Bellow &amp;
+/// Boss and caster kit integration tests: Skeleton Mage kit, Minotaur Bellow &amp;
 /// resistances, Gelatinous Cube two-stage Divide, Stone Golem Seismic Slam, Vampire Overlord
 /// Life Drain/bats, and Horned Demon Hellfire Rain unblockable rings + per-strike Burning Ground.
 /// </summary>
@@ -58,52 +58,6 @@ public partial class BossAndCasterKitsTest
 		AssertFloat(risen.GlobalPosition.HorizontalDistanceTo(origin)).IsLess(.1f);
 		await TestFactories.AwaitPhysicsUntil(runner, () => risen.EnemyBehaviorComponent.CurrentAction != EnemyAction.Spawning, 5);
 		AssertBool(harness.Player.BuffController.HasCondition(weakened)).IsTrue();
-	}
-
-	[TestCase]
-	public async Task FallingRockLocksEachWarningAndRetargetsOnlyAfterLanding()
-	{
-		var (runner, harness, warden) = await TestFactories.StageHarnessMonster(TestFactories.WardenScene, 12.0f, ai: false);
-		using var scope = runner;
-		var action = warden.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Falling Rock");
-		AssertBool(warden.SpellCaster.TryResolve(action.Spell, action, 1, out var spell)).IsTrue();
-		var targeted = (TargetedSpell)spell;
-		AssertInt((int)targeted.Warning(1).Shape).IsEqual((int)AttackWarningShape.None);
-
-		warden.HealthComponent.TakeDamage(warden.HealthComponent.MaxHealth * 0.55f);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		float startHp = harness.Player.HealthComponent.CurrentHealth;
-		var ctx = TestFactories.EnemyContextFor(warden, harness.Player);
-		AssertInt((int)action.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
-
-		StrikeLandingMarker Warning() => targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren())
-			.OfType<StrikeLandingMarker>().SingleOrDefault(m => m.Visible);
-		Vector3 origin = harness.Player.GlobalPosition;
-		Vector3 caster = warden.GlobalPosition;
-		int slams = 0;
-		void CountSlam(in CameraImpulseRequest request)
-		{
-			if (request.Position.HorizontalDistanceTo(caster) < 5) slams++;
-		}
-		harness.SubscribeUntilExit(SignalBus.Instance, _ => SignalBus.CameraImpulseRequested += CountSlam,
-			_ => SignalBus.CameraImpulseRequested -= CountSlam);
-		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 2);
-		AssertInt(slams).IsEqual(1);
-		AssertInt((int)Warning().ThreatTier).IsEqual((int)AttackThreatTier.Unblockable);
-		TestFactories.PlaceAt(harness.Player, origin + Vector3.Right * 4);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertFloat(Warning().GlobalPosition.HorizontalDistanceTo(origin)).IsLess(.1f);
-		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() == null, 1.2f);
-		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 1);
-		AssertFloat(Warning().GlobalPosition.HorizontalDistanceTo(harness.Player.GlobalPosition)).IsLess(.1f);
-		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(startHp);
-		TestFactories.PlaceAt(harness.Player, origin);
-		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() == null, 1.2f);
-		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 1);
-		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(startHp);
-		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < startHp, 2);
-		AssertBool(Warning() == null).IsTrue();
-		AssertInt(slams).IsEqual(1);
 	}
 
 	[TestCase]

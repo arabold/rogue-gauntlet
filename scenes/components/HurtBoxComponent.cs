@@ -243,6 +243,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		// Blocked and guard-broken contacts both carry the guard's reduced amount; the guard owns their reaction.
 		bool isDefended = defenseEval.Outcome is DamageOutcome.Blocked or DamageOutcome.GuardBroken;
 		bool pushes = !isDefended && float.IsFinite(contact.ForcedPush) && contact.ForcedPush != 0;
+		bool pulls = !isDefended && contact.Pull != null;
 		if (Invulnerable) return isDefended ? Resolved(defenseEval.Outcome, 0f) : Resolved(DamageOutcome.Invulnerable, 0f);
 
 		float incomingAmount = isDefended ? defenseEval.Amount : contact.Amount;
@@ -305,10 +306,16 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (finalDamage <= 0)
 		{
 			if (pushes) MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+			if (pulls)
+			{
+				// A ward takes the damage, not the chain around the body: what holds the target there lands with it.
+				Pull(contact);
+				ApplyEffects(contact, attackerFaction, random, 0);
+			}
 			NoticeHit();
 			if (isDefended) return Complete(defenseEval.Outcome);
 			// An attack without damage of its own lands its effects, unless a ward stands in its way.
-			if (contact.Amount <= 0 && shield == null && Buffs != null && !contact.Payload.IsEmpty)
+			if (!pulls && contact.Amount <= 0 && shield == null && Buffs != null && !contact.Payload.IsEmpty)
 			{
 				ApplyEffects(contact, attackerFaction, random, 0);
 				return Complete(DamageOutcome.Affected);
@@ -331,9 +338,18 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
 		else if (pushes && !lethal)
 			MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+		if (pulls && !lethal) Pull(contact);
 		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
 
 		return isDefended ? Complete(defenseEval.Outcome, finalDamage) : Complete(DamageOutcome.Damaged, finalDamage);
+	}
+
+	/// <summary>Drag the actor to where the attacker stands now, not where it threw from.</summary>
+	private void Pull(in DamageContext contact)
+	{
+		if (contact.Pull is not { } pull || contact.OwnerNode is not Node3D owner || !GodotObject.IsInstanceValid(owner)) return;
+		var toward = (owner.GlobalPosition - GlobalPosition).Horizontal();
+		MovementComponent?.PullForced(toward, toward.Length() - pull.Gap, pull.Speed);
 	}
 
 	/// <summary>

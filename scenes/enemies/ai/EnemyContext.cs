@@ -66,6 +66,31 @@ public sealed class EnemyContext
 		}
 	}
 
+	/// <summary>
+	/// Whether the running tactics approach a target they have not reached: beyond the distance the strategy wants or the
+	/// primary action's reach. Only then may a <see cref="MonsterPursuitAction"/> close the gap.
+	/// </summary>
+	public bool IsPursuing { get; private set; }
+	/// <summary>How long this approach has lasted, and how long the target has been out of sight during the chase.</summary>
+	public float SecondsPursuing { get; private set; }
+	public float SecondsWithoutSight { get; private set; }
+	/// <summary>Factor on the delays before a pursuit, drawn anew after each one so a pack does not dash as one.</summary>
+	public float PursuitPatience { get; private set; } = 1;
+
+	/// <summary>Start timing the chase afresh, for a new target or after a pursuit.</summary>
+	public void ResetPursuit()
+	{
+		SecondsPursuing = SecondsWithoutSight = 0;
+		PursuitPatience = RandomRange(.6f, 1.6f);
+	}
+
+	private void TrackPursuit(bool approaching)
+	{
+		IsPursuing = approaching;
+		SecondsPursuing = approaching ? SecondsPursuing + (float)Delta : 0;
+		SecondsWithoutSight = Target == null || HasLineOfSightToTarget() ? 0 : SecondsWithoutSight + (float)Delta;
+	}
+
 	/// <summary>Bridge to the host's action layer, so states never poke <c>CurrentAction</c> directly.</summary>
 	public Action<MonsterActionFilter> RequestAction { get; }
 
@@ -111,6 +136,7 @@ public sealed class EnemyContext
 				TacticalSelector?.ClearTarget();
 				Flanking?.Reset();
 				Actions.ClearTargetMemory();
+				ResetPursuit();
 				_lastDecision = null;
 				_hasRingPoint = false;
 			}
@@ -356,8 +382,12 @@ public sealed class EnemyContext
 		var decision = TacticalSelector.Select(intent, HorizontalTargetDistance, intent.Goal == EnemyMovementGoal.Retreat && Actions.CanActNow);
 		if (decision.Intent.Goal == EnemyMovementGoal.Retreat && !FollowRetreat())
 			decision = TacticalSelector.RetreatBlocked(Actions.CanActNow);
-		// An approach that is already in reach (but not yet facing or eligible) holds and turns instead.
-		bool approaching = decision.Intent.Goal == EnemyMovementGoal.Approach && !Actions.IsPrimaryInReach;
+		// An approach that is already in reach (but not yet facing or eligible) holds and turns instead, unless its strategy
+		// wants to come closer than that reach.
+		float wanted = decision.Intent.DesiredDistance;
+		bool approaching = decision.Intent.Goal == EnemyMovementGoal.Approach
+			&& (!Actions.IsPrimaryInReach || (wanted > 0 && HorizontalTargetDistance > wanted));
+		TrackPursuit(approaching);
 		if (approaching)
 		{
 			RecordTargetPosition();
@@ -379,6 +409,7 @@ public sealed class EnemyContext
 				("reason", decision.Reason), ("allow_attack", decision.Intent.AllowAttack));
 		}
 		RequestAction(decision.Intent.AllowAttack ? MonsterActionFilter.All : MonsterActionFilter.SupportOnly);
+		IsPursuing = false;
 	}
 
 	/// <summary>Chase the target down its shared field. A stall only restarts progress tracking: the field updates as the target moves.</summary>

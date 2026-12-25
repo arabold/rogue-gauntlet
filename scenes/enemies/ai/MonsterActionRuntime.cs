@@ -282,6 +282,13 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 		_ => true,
 	};
 
+	/// <summary>Take back the cooldown and use of an action that came to nothing, such as a cast that fizzled.</summary>
+	public void Refund(MonsterAction action)
+	{
+		_cooldowns.Remove(action);
+		if (_uses.TryGetValue(action, out int used) && used > 0) _uses[action] = used - 1;
+	}
+
 	/// <summary>Start the cooldown (scaled for the actor's health phase) and repeat history of an action that actually started.</summary>
 	public void Accepted(MonsterAction action, Node3D target)
 	{

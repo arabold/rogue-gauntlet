@@ -14,6 +14,12 @@
 [ext_resource type="Resource" uid="uid://br6wqyuiwkspb" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="slash_contact"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+
+[sub_resource type="Resource" id="unseen_target"]
+script = ExtResource("hostile_target")
+RequireLineOfSight = false
 
 [sub_resource type="Resource" id="chop_attack"]
 script = ExtResource("attack")
@@ -97,8 +103,43 @@ MaximumRange = 0.0
 Target = SubResource("self_selector")
 Conditions = Array[ExtResource("4_qdmtt")]([SubResource("self_below_35")])
 
+[sub_resource type="Resource" id="lunge_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("chop_contact")
+PoiseDamage = 15.0
+Commit = 0.5
+HitStopDuration = 0.04
+FacingLockLead = 0.12
+WindUpTurnRate = 300.0
+TravelDistance = 2.5
+SuppressWarning = true
+
+[sub_resource type="Resource" id="lunge"]
+resource_name = "Lunging chop"
+script = ExtResource("action")
+Attack = SubResource("lunge_attack")
+Style = &"axe.1h.lunge"
+Duration = 0.95
+MinDamage = 42.5
+MaxDamage = 88.0
+Cooldown = 6.0
+MinimumRange = 2.9
+MaximumRange = 4.8
+
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 9.5
+StartDistance = 7.0
+StopDistance = 1.5
+MaximumDistance = 7.0
+Priority = 1
+Cooldown = 6.0
+MaximumRange = 60.0
+Target = SubResource("unseen_target")
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_eilk6")]([SubResource("chop"), SubResource("diagonal"), SubResource("sweep"), SubResource("bloodlust")])
+Actions = Array[ExtResource("1_eilk6")]([SubResource("chop"), SubResource("lunge"), SubResource("diagonal"), SubResource("sweep"), SubResource("bloodlust"), SubResource("pursuit")])

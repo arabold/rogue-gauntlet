@@ -138,6 +138,9 @@ public partial class AttackController : Node, IParryInterruptible
 
 	private Node3D _actor;
 	private readonly RandomNumberGenerator _random = new();
+	/// <summary>Cosmetic only: picks the roll of each release burst.</summary>
+	private readonly RandomNumberGenerator _burstRandom = new();
+	private int _lastBurstRoll = -1;
 
 	public override void _Ready()
 	{
@@ -322,12 +325,14 @@ public partial class AttackController : Node, IParryInterruptible
 
 	/// <summary>
 	/// End the parried execution and stagger its attacker. An uninterruptible window refuses: the parry still stopped the
-	/// hit, but only death ends the attack.
+	/// hit, but only death ends the attack. A boss finishes its attack and staggers after it
+	/// (<see cref="ActorActionGateComponent.StaggersAfterAction"/>).
 	/// </summary>
 	public bool TryInterruptForParry(AttackIdentity execution, float staggerDuration)
 	{
 		if (!_execution.IsRunning || _preparedAttack == null) return false;
 		if (CurrentExecutionId != execution || ActionGate?.IsUnstoppable == true) return false;
+		if (ActionGate?.DefersStagger == true) return ActionGate.TryStagger(staggerDuration);
 
 		_actor ??= GetParent<Node3D>();
 		CancelAttack();
@@ -482,8 +487,7 @@ public partial class AttackController : Node, IParryInterruptible
 				if (EffectsEnabled && firstContact && profile.ReleaseBurstScene != null)
 				{
 					if (!(-_contactBasis.Z).TryNormalizeHorizontal(out Vector3 forward)) forward = Vector3.Forward;
-					ScenePool.SpawnAt<Node3D>(profile.ReleaseBurstScene, _actor,
-						_actor.GlobalPosition + Vector3.Up * profile.CenterHeight + forward * (profile.Reach * 0.55f), forward);
+					PlayReleaseBurst(profile, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight + forward * (profile.Reach * 0.55f), forward);
 				}
 				if (EffectsEnabled && profile.SwooshScene != null)
 			{
@@ -615,6 +619,24 @@ public partial class AttackController : Node, IParryInterruptible
 		visual.Position = center;
 		(_actor.GetTree().CurrentScene ?? _actor.GetTree().Root).AddChild(visual);
 		area.SetAreaVisibility(AreaVisibility.Capture(_actor.GetWorld3D(), center, radius, AreaVisibility.SmallPatchSamples));
+	}
+
+	/// <summary>Show the contact's burst, turned by one of its rolls from a stream of its own, so no combat draw shifts.</summary>
+	private void PlayReleaseBurst(MeleeAttackProfile profile, Vector3 position, Vector3 forward)
+	{
+		if (ScenePool.SpawnAt<Node3D>(profile.ReleaseBurstScene, _actor, position, forward) is not { } burst) return;
+		float roll = 0;
+		if (profile.ReleaseBurstRolls is { Length: > 0 } rolls)
+		{
+			int next = _burstRandom.RandiRange(0, rolls.Length - 1);
+			if (rolls.Length > 1 && next == _lastBurstRoll) next = (next + _burstRandom.RandiRange(1, rolls.Length - 1)) % rolls.Length;
+			_lastBurstRoll = next;
+			roll = rolls[next];
+		}
+		// Set whole, never turned further: the pool hands the same burst out again with its last pose.
+		burst.GlobalBasis = Basis.LookingAt(forward, Vector3.Up) * new Basis(Vector3.Back, Mathf.DegToRad(roll))
+			* Basis.FromScale(Vector3.One * profile.ReleaseBurstScale);
+		burst.ResetPhysicsInterpolation();
 	}
 
 	private void StopTravel()

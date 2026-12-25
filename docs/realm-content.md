@@ -202,7 +202,7 @@ Each realm ends in a room built around how its gatekeeper fights: solid cover bl
 
 | Room | Realm | Landmark | The fight |
 | --- | --- | --- | --- |
-| the Warden's court | Garrison | his seat with a ring of giant keys, cells, ceiling cages | four chained pillars hide the hero from falling rocks |
+| the Warden's court | Garrison | his seat with a ring of giant keys, cells, ceiling cages | four chained pillars block the Warden's chain |
 | the bull ring | Prison | a walled-up labyrinth gate with colossal horns, spectators' stands | six stone posts on the sand; a charge into one stuns the Minotaur |
 | the great cistern | Sewer | an iron main welling with slime, half-digested leftovers | a ring and a cross of walkways between four basins, always another way round |
 | the golem quarry | Mines | the hollow it stepped out of, unfinished stone giants, a hoist | five cut blocks stop its blows and shock wave, not its boulders |

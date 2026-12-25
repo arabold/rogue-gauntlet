@@ -9,6 +9,12 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+
+[sub_resource type="Resource" id="unseen_target"]
+script = ExtResource("hostile_target")
+RequireLineOfSight = false
 
 [sub_resource type="Resource" id="venom"]
 script = ExtResource("health_over_time")
@@ -66,8 +72,20 @@ Cooldown = 5.0
 MinimumRange = 3.0
 MaximumRange = 6.0
 
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 9.5
+StartDistance = 7.0
+StopDistance = 1.5
+MaximumDistance = 7.0
+Priority = 1
+Cooldown = 6.0
+MaximumRange = 60.0
+Target = SubResource("unseen_target")
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("action_base")]([SubResource("bite"), SubResource("rush")])
+Actions = Array[ExtResource("action_base")]([SubResource("bite"), SubResource("rush"), SubResource("pursuit")])

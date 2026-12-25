@@ -20,7 +20,7 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | [Plague Rat](../../scenes/enemies/rat/rat_definition.tres) | Venomous bite and single-move lunge, then retreat; bounded low-health override | Alone on depth 1, packs of three on depths 1–2, hordes of five from depth 2, packs and hordes favoring rooms tagged `warrens` or `stores`; and bone nests |
 | [Spiderling](../../scenes/enemies/spider/spiderling_definition.tres) | Swarmer: small spider in broods; venomous bite and single-move lunge, then darts back | Alone on depth 2, broods of three on depths 3–4 favoring rooms tagged `ruins`, swarms of five living in ruins on depths 4–5 |
 | [Giant Spider](../../scenes/enemies/spider/giant_spider_definition.tres) | As large as the hero: curls her abdomen over her back and shoots harmless webbing that holds the hero fast for 4 s, lunges on a webbed hero and bites with venom, then darts back | Alone or with three spiderlings that swarm a webbed hero, living in ruins, from depth 5 |
-| [Forsaken Warden](../../scenes/enemies/forsaken_warden/forsaken_warden_definition.tres) | Gatekeeper: sword and guard with conditional riposte; throws a chain that drags a distant hero in; from its second phase it drops Falling Rock onto the hero's position anywhere within 16 m | Depth 5 |
+| [Forsaken Warden](../../scenes/enemies/forsaken_warden/forsaken_warden_definition.tres) | Gatekeeper: sword and guard with conditional riposte; throws a chain that drags a distant hero all the way in and stuns them; strides round a pillar after a hidden hero | Depth 5 |
 
 ## Prison, depths 6–10
 
@@ -80,7 +80,7 @@ The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimic
 | [Cultist Bulwark](../../scenes/enemies/cultist/cultist_bulwark_definition.tres) | Elite shield-bearer with a morning star and iron tower shield: guards and parries incoming swings and answers with a riposte or shield bash | Cathedral patrols and covens from depth 21, favoring chapels and shrines (`shrine`) |
 | [Cultist Arcanist](../../scenes/enemies/cultist/cultist_arcanist_definition.tres) | Caster with a horned staff: hurls traveling lightning orbs at range or up close, and shields allies with an arcane ward | Cathedral patrols and covens from depth 21, favoring chapels and shrines (`shrine`) |
 | [Werewolf](../../scenes/enemies/werewolf/werewolf_definition.tres) | Elite brute: closes across half a hall with a telegraphed pounce lunge before tearing in with claw swipes and an uninterruptible rending smash | Alone from depth 22, at most one a floor on two floors of a run |
-| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: tethers a draining Arcane Life Drain beam and calls summoned bats; at half health transforms into a winged form adding draining Swooping Bites and Mist Step blinks | Depth 23 |
+| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: tethers a draining Arcane Life Drain beam, calls summoned bats, flies over low obstacles after a distant or hidden hero, and slips behind a close one with Mist Step; at half health transforms into a winged form adding draining Swooping Bites | Depth 23 |
 | [Summoned Bat](../../scenes/enemies/bat/bat_summoned_definition.tres) | Lesser bat called by the Vampire Overlord; pays no rewards and leaves with him | Only through Vampire Overlord |
 
 ## Sanctum, depths 24–25

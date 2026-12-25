@@ -48,6 +48,9 @@ public readonly record struct AttackImpact(float PoiseDamage, float Knockback)
 	public static readonly AttackImpact Default = new(AttackDefinition.DefaultPoiseDamage, 0);
 }
 
+/// <summary>Drags the defender toward the attacker until <paramref name="Gap"/> metres remain, at <paramref name="Speed"/> metres a second.</summary>
+public readonly record struct ContactPull(float Gap, float Speed);
+
 public enum DamageDeliveryKind
 {
 	DirectMelee,
@@ -99,6 +102,11 @@ public readonly record struct DamageContext
 	/// knockback takes it as poise instead (<see cref="PoiseDefinition.ResistedPushPoise"/>).
 	/// </summary>
 	public float ForcedPush { get; init; }
+	/// <summary>
+	/// An unblocked contact drags its defender to the attacker from wherever it struck, through hyper-armor and a ward that
+	/// takes its damage; only a defender that resists knockback holds its ground. Filled by a <see cref="PullEffect"/>.
+	/// </summary>
+	public ContactPull? Pull { get; init; }
 	/// <summary>Reflection cannot trigger another guard reflection.</summary>
 	public bool IsReflected { get; init; }
 	/// <summary>Periodic status damage can bypass armor and avoid interrupting actions.</summary>

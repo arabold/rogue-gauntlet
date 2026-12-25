@@ -9,3 +9,4 @@ Volume = 2
 Reach = 1.8
 Width = 1.5
 ReleaseBurstScene = ExtResource("claw_slash")
+ReleaseBurstRolls = PackedFloat32Array(-90, -45, 45, 90)

@@ -8,17 +8,17 @@
   "roles": {
     "Idle": "Unarmed_Idle",
     "Walk": "Running_A",
-    "Punch": "Unarmed_Melee_Attack_Punch_A",
+    "Slash": "1H_Melee_Attack_Slice_Diagonal",
     "Uppercut": "Unarmed_Melee_Attack_Punch_B",
     "Kick": "Unarmed_Melee_Attack_Kick",
     "Cast": "Spellcast_Shoot"
   },
   "clips": [
+    "1H_Melee_Attack_Slice_Diagonal",
     "Idle",
     "Unarmed_Idle",
     "Walking_A",
     "Running_A",
-    "Unarmed_Melee_Attack_Punch_A",
     "Unarmed_Melee_Attack_Punch_B",
     "Unarmed_Melee_Attack_Kick",
     "Spellcast_Shoot",

@@ -213,7 +213,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 			if (_running != null)
 			{
 				_running.Tick(_context, delta);
-				if (_running.IsFinished) SetAction(EnemyAction.None);
+				if (_running?.IsFinished == true) SetAction(EnemyAction.None);
 			}
 			else if (CurrentAction == EnemyAction.Spawning && SpawnAnimation != null)
 			{
@@ -287,6 +287,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	{
 		if (_attackController != null) _attackController.AttackFinished -= OnAttackFinished;
 		ForgetSlots();
+		EndRunningAction();
 	}
 
 	/// <summary>Leave the previous target's ring and slots when the target changes or is lost.</summary>
@@ -338,7 +339,8 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// </summary>
 	public bool CanRequestAction(MonsterActionFilter filter) => IsFreeToAct && _context.Actions.HasReady(filter);
 
-	private bool IsFreeToAct => _context?.CombatProfile != null && CurrentAction == EnemyAction.None && !IsDead && !MovementComponent.IsPushed;
+	private bool IsFreeToAct => _context?.CombatProfile != null && CurrentAction == EnemyAction.None && !IsDead
+		&& !MovementComponent.IsPushed && Actor.ActionGate?.IsStaggerPending != true;
 
 	/// <summary>Request one of the monster's weapon attacks now, through the same selection and executors as the AI.</summary>
 	public bool TryAttack() => TryRequestAction(MonsterActionFilter.Attacks) == ActorActionRequestResult.Success;
@@ -429,6 +431,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		_running = null;
 		run.Cancel();
 		run.ReleaseSlots(Actor);
+		if (run is MonsterPursuitRun) _context.ResetPursuit();
 	}
 
 	public void OnDie()

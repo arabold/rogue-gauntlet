@@ -13,6 +13,11 @@
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/golem/hurled_boulder.tscn" id="boulder"]
+[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
+
+[sub_resource type="Resource" id="unseen_target"]
+script = ExtResource("hostile_target")
+RequireLineOfSight = false
 
 [sub_resource type="Resource" id="punch_swing"]
 script = ExtResource("attack_definition")
@@ -124,6 +129,7 @@ MaxDamage = 127.0
 Cooldown = 5.5
 MinimumRange = 6.0
 MaximumRange = 18.0
+Target = SubResource("unseen_target")
 UsesAttackSlot = false
 
 [resource]

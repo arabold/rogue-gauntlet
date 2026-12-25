@@ -15,6 +15,12 @@
 [ext_resource type="Resource" uid="uid://cl3aawegoourx" path="res://scenes/buffs/conditions/webbed.tres" id="webbed"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/spider/web_shot.tscn" id="web_shot"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="weight_modifier"]
+[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+
+[sub_resource type="Resource" id="unseen_target"]
+script = ExtResource("hostile_target")
+RequireLineOfSight = false
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -116,8 +122,20 @@ MinimumRange = 3.0
 MaximumRange = 6.5
 WeightModifiers = Array[ExtResource("weight_modifier")]([SubResource("favor_webbed")])
 
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 9.5
+StartDistance = 7.0
+StopDistance = 1.5
+MaximumDistance = 7.0
+Priority = 1
+Cooldown = 6.0
+MaximumRange = 60.0
+Target = SubResource("unseen_target")
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_holxk")]([SubResource("bite"), SubResource("web_spit"), SubResource("pounce")])
+Actions = Array[ExtResource("1_holxk")]([SubResource("bite"), SubResource("web_spit"), SubResource("pounce"), SubResource("pursuit")])

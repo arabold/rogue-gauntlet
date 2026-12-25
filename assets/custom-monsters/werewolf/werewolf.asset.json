@@ -10,7 +10,7 @@
     [
       1.9214645119466593,
       3.759529619962406,
-      2.9861765776418108
+      2.451458756244035
     ]
   ],
   "clips": [
@@ -18,7 +18,8 @@
     "Death_A_Pose",
     "Hit_A",
     "Idle_A",
-    "Melee_Unarmed_Punch",
+    "Melee_1H_Slash",
+    "Melee_Dualwield_Slash",
     "Melee_Unarmed_Smash",
     "Pounce",
     "PounceWindup",
@@ -29,7 +30,7 @@
   "roles": {
     "Idle": "Idle_A",
     "Walk": "Running_A",
-    "Punch": "Melee_Unarmed_Punch",
+    "Slash": "Melee_1H_Slash",
     "Smash": "Melee_Unarmed_Smash",
     "PounceWindup": "PounceWindup",
     "Pounce": "Pounce"
@@ -39,7 +40,7 @@
     "Running_A"
   ],
   "scale": 0.9,
-  "source_inputs": "689be548f4c737cd3f0df1e18325ef58e4a3cb30011a5a0baa9fa8570166b4a9",
+  "source_inputs": "c6b7f64103d9b53247f1baa32966426e877e65b92065d68787c32a94f025dbee",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

@@ -16,4 +16,4 @@ script = ExtResource("pack")
 Id = "wraith_pair"
 Members = PackedStringArray("res://scenes/enemies/undead/wraith.tscn", "res://scenes/enemies/undead/wraith.tscn")
 Placements = [SubResource("placement_cathedral")]
-ThreatLevel = 26.99
+ThreatLevel = 26.85
