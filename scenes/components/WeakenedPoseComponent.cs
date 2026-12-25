@@ -43,7 +43,7 @@ public partial class WeakenedPoseComponent : Node
 		float dt = (float)delta;
 		// Give hand-authored strikes and defensive reactions full control of the weapon and shield.
 		bool locked = Gate.IsStatusLocked || Gate.Disabled;
-		bool attacking = Gate.CurrentKind is ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique;
+		bool attacking = Gate.CurrentKind.IsAttack();
 		bool suspended = Gate.IsBusy || locked;
 		float headTarget = !_weakened || locked ? 0 : attacking ? .55f : Gate.IsBusy ? 0 : 1;
 		_headWeight = Mathf.MoveToward(_headWeight, headTarget, dt / (suspended ? .12f : .35f));

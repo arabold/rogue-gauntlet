@@ -10,7 +10,16 @@ public enum ActorActionKind
 	Guard,
 	Dash,
 	WorldInteraction,
-	ForcedReaction
+	ForcedReaction,
+	/// <summary>The hero's class move (L): an attack of its own, which the weapon's K never cuts short.</summary>
+	ClassAction
+}
+
+public static class ActorActionKindExtensions
+{
+	/// <summary>Whether the attack controller runs this kind of action.</summary>
+	public static bool IsAttack(this ActorActionKind kind) =>
+		kind is ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique or ActorActionKind.ClassAction;
 }
 
 public enum ActorActionPhase

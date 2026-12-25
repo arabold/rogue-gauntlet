@@ -6,11 +6,11 @@ public partial class ActionManager : Node
 {
 	public const int PrimarySlotIndex = -1;
 	public const int SecondarySlotIndex = -2;
-	public const int OffhandSlotIndex = -3;
+	public const int ClassActionSlotIndex = -3;
 
 	[Export] public ActionSlot PrimaryAttackSlot { get; set; }
 	[Export] public ActionSlot SecondaryTechniqueSlot { get; set; }
-	[Export] public ActionSlot OffhandActionSlot { get; set; }
+	[Export] public ActionSlot ClassActionSlot { get; set; }
 
 	public int ActionSlotCount => _quickItemSlots.Count;
 	/// <summary>
@@ -25,7 +25,7 @@ public partial class ActionManager : Node
 			if (_player?.ActionGate?.IsBusy == true) return true;
 			if (PrimaryAttackSlot?.IsDelayed == true || PrimaryAttackSlot?.IsPerformingAction == true) return true;
 			if (SecondaryTechniqueSlot?.IsDelayed == true || SecondaryTechniqueSlot?.IsPerformingAction == true) return true;
-			if (OffhandActionSlot?.IsDelayed == true || OffhandActionSlot?.IsPerformingAction == true) return true;
+			if (ClassActionSlot?.IsDelayed == true || ClassActionSlot?.IsPerformingAction == true) return true;
 			if (_quickItemSlots != null)
 			{
 				for (int i = 0; i < _quickItemSlots.Count; i++)
@@ -71,17 +71,17 @@ public partial class ActionManager : Node
 		SecondaryTechniqueSlot.PerformAction += () => OnActionPerformed(SecondaryTechniqueSlot);
 		SecondaryTechniqueSlot.ActionPerformed += () => OnActionCompleted(SecondaryTechniqueSlot);
 
-		// Wire dedicated offhand action slot
-		OffhandActionSlot ??= GetNodeOrNull<ActionSlot>("OffhandActionSlot");
-		if (OffhandActionSlot == null)
+		// Wire the class's own move
+		ClassActionSlot ??= GetNodeOrNull<ActionSlot>("ClassActionSlot");
+		if (ClassActionSlot == null)
 		{
-			OffhandActionSlot = new ActionSlot { Name = "OffhandActionSlot", ActionKind = ActorActionKind.SecondaryTechnique };
-			AddChild(OffhandActionSlot);
+			ClassActionSlot = new ActionSlot { Name = "ClassActionSlot", ActionKind = ActorActionKind.ClassAction };
+			AddChild(ClassActionSlot);
 		}
-		OffhandActionSlot.ActionKind = ActorActionKind.SecondaryTechnique;
-		OffhandActionSlot.SlotIndex = OffhandSlotIndex;
-		OffhandActionSlot.PerformAction += () => OnActionPerformed(OffhandActionSlot);
-		OffhandActionSlot.ActionPerformed += () => OnActionCompleted(OffhandActionSlot);
+		ClassActionSlot.ActionKind = ActorActionKind.ClassAction;
+		ClassActionSlot.SlotIndex = ClassActionSlotIndex;
+		ClassActionSlot.PerformAction += () => OnActionPerformed(ClassActionSlot);
+		ClassActionSlot.ActionPerformed += () => OnActionCompleted(ClassActionSlot);
 
 		// An empty weapon hand punches and has the bare hands' heavy attack.
 		AssignPrimary(UnarmedAttackAction.Instance, null);
@@ -103,7 +103,7 @@ public partial class ActionManager : Node
 		{
 			foreach (var child in GetChildren())
 			{
-				if (child is ActionSlot slot && slot != PrimaryAttackSlot && slot != SecondaryTechniqueSlot && slot != OffhandActionSlot)
+				if (child is ActionSlot slot && slot != PrimaryAttackSlot && slot != SecondaryTechniqueSlot && slot != ClassActionSlot)
 				{
 					slot.ActionKind = ActorActionKind.ItemUse;
 					_quickItemSlots.Add(slot);
@@ -131,7 +131,7 @@ public partial class ActionManager : Node
 	{
 		if (slotIndex == PrimarySlotIndex) return PrimaryAttackSlot;
 		if (slotIndex == SecondarySlotIndex) return SecondaryTechniqueSlot;
-		if (slotIndex == OffhandSlotIndex) return OffhandActionSlot;
+		if (slotIndex == ClassActionSlotIndex) return ClassActionSlot;
 		if (slotIndex < 0 || slotIndex >= _quickItemSlots.Count) return null;
 		return _quickItemSlots[slotIndex];
 	}
@@ -172,8 +172,19 @@ public partial class ActionManager : Node
 	public void AssignSecondary(ICombatAttackAction action, PackedScene previewScene) =>
 		AssignCombatSlot(SecondaryTechniqueSlot, SecondarySlotIndex, action, previewScene);
 
-	public void AssignOffhand(ICombatAttackAction action, PackedScene previewScene) =>
-		AssignCombatSlot(OffhandActionSlot, OffhandSlotIndex, action, previewScene);
+	public void AssignClassAction(ICombatAttackAction action, PackedScene previewScene)
+	{
+		// An off-hand wand's cast hands over to the other hand like any weapon attack; only the class's move runs to its end.
+		ClassActionSlot.ActionKind = action is SpellCastAction ? ActorActionKind.SecondaryTechnique : ActorActionKind.ClassAction;
+		AssignCombatSlot(ClassActionSlot, ClassActionSlotIndex, action, previewScene);
+	}
+
+	/// <summary>Has the class slot take up its action's recharge again, after a save restored it.</summary>
+	public void ResumeClassRecharge()
+	{
+		ClassActionSlot.AssignAction(ClassActionSlotIndex, ClassActionSlot.AssignedAction, ClassActionSlot.PreviewScene);
+		SignalBus.EmitPlayerActionSlotChanged(ClassActionSlotIndex, ClassActionSlot);
+	}
 
 	public bool TryPerformPrimary()
 	{
@@ -192,18 +203,16 @@ public partial class ActionManager : Node
 		return PrimaryAttackSlot?.TryPerformAction(_player, chain: true) == true;
 	}
 
-	private bool TryPerformCombatSlot(ActionSlot slot, ActorActionLease host = default)
+	private bool TryPerformCombatSlot(ActionSlot slot)
 	{
 		if (_player == null || _player.IsDead || _player.IsHit || slot?.AssignedAction == null) return false;
-		return slot.TryPerformAction(_player, host: host);
+		return slot.TryPerformAction(_player);
 	}
 
 	public bool TryPerformSecondary() => TryPerformCombatSlot(SecondaryTechniqueSlot);
 
-	/// <summary>Performs the off-hand action, inside the <paramref name="host"/> action when given (a shield's bash in its guard).</summary>
-	public bool TryPerformOffhand() => TryPerformCombatSlot(OffhandActionSlot);
-	/// <summary>The off hand's action run inside <paramref name="host"/>: a shield's bash inside its guard.</summary>
-	public bool TryPerformOffhand(ActorActionLease host) => TryPerformCombatSlot(OffhandActionSlot, host);
+	/// <summary>Performs the class's own move (L).</summary>
+	public bool TryPerformClassAction() => TryPerformCombatSlot(ClassActionSlot);
 
 	public void ClearActions()
 	{

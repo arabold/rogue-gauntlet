@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://cp3wetcej178d" path="res://assets/kenny-input-prompts/keyboard/keyboard_e.svg" id="11_interact"]
 [ext_resource type="Texture2D" uid="uid://0dx6cyje8okj" path="res://assets/kenny-input-prompts/keyboard/keyboard_j.svg" id="12_primary"]
 [ext_resource type="Texture2D" uid="uid://cigk74wiupga8" path="res://assets/kenny-input-prompts/keyboard/keyboard_k.svg" id="13_secondary"]
-[ext_resource type="Texture2D" uid="uid://lp66s14mgm12" path="res://assets/kenny-input-prompts/keyboard/keyboard_l.svg" id="14_offhand"]
+[ext_resource type="Texture2D" uid="uid://lp66s14mgm12" path="res://assets/kenny-input-prompts/keyboard/keyboard_l.svg" id="14_class"]
 [ext_resource type="Texture2D" uid="uid://cfrkhna87c6i3" path="res://assets/kenny-input-prompts/keyboard/keyboard_q.svg" id="20_q"]
 [ext_resource type="Texture2D" uid="uid://c0b7rwqblaxx2" path="res://assets/kenny-input-prompts/keyboard/keyboard_x.svg" id="21_x"]
 [ext_resource type="Texture2D" uid="uid://d1jrcu88qg0t1" path="res://assets/kenny-input-prompts/keyboard/keyboard_f.svg" id="22_f"]
@@ -17,7 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://hh6llkh6pabv" path="res://assets/kenny-input-prompts/keyboard/keyboard_escape.svg" id="24_escape"]
 [ext_resource type="Texture2D" uid="uid://w0qsrd5twegd" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_b.svg" id="pad_b"]
 [ext_resource type="Texture2D" uid="uid://dr1dsn00sae84" path="res://assets/kenny-input-prompts/xbox/xbox_lb.svg" id="pad_lb"]
-[ext_resource type="Texture2D" uid="uid://bx5ffxd8f76wt" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_y.svg" id="pad_offhand_action"]
+[ext_resource type="Texture2D" uid="uid://bx5ffxd8f76wt" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_y.svg" id="pad_class_action"]
 [ext_resource type="Texture2D" uid="uid://o7nvjs2jj71b" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_a.svg" id="pad_primary_action"]
 [ext_resource type="Texture2D" uid="uid://cgtjfeufkjbr3" path="res://assets/kenny-input-prompts/xbox/xbox_dpad_up.svg" id="pad_quick_item_1"]
 [ext_resource type="Texture2D" uid="uid://pj3o0lvue1ri" path="res://assets/kenny-input-prompts/xbox/xbox_dpad_right.svg" id="pad_quick_item_2"]
@@ -37,7 +37,7 @@ KeyboardDict = Dictionary[String, Texture2D]({
 "menu_drop": ExtResource("21_x"),
 "menu_next_tab": ExtResource("11_interact"),
 "menu_previous_tab": ExtResource("20_q"),
-"offhand_action": ExtResource("14_offhand"),
+"class_action": ExtResource("14_class"),
 "pause": ExtResource("24_escape"),
 "primary_action": ExtResource("12_primary"),
 "quick_item_1": ExtResource("1_dcgba"),
@@ -49,10 +49,10 @@ KeyboardDict = Dictionary[String, Texture2D]({
 })
 XboxDict = Dictionary[String, Texture2D]({
 "menu_alternate": ExtResource("pad_secondary_action"),
-"menu_drop": ExtResource("pad_offhand_action"),
+"menu_drop": ExtResource("pad_class_action"),
 "menu_next_tab": ExtResource("pad_rb"),
 "menu_previous_tab": ExtResource("pad_lb"),
-"offhand_action": ExtResource("pad_offhand_action"),
+"class_action": ExtResource("pad_class_action"),
 "primary_action": ExtResource("pad_primary_action"),
 "quick_item_1": ExtResource("pad_quick_item_1"),
 "quick_item_2": ExtResource("pad_quick_item_2"),

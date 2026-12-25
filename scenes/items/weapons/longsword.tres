@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_dr1gf"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/longsword.tscn" id="1_x0rs4"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_e51uk"]
-[ext_resource type="Resource" uid="uid://c6impykd7marf" path="res://scenes/combat/definitions/weapon_guard.tres" id="guard_weapon"]
 [ext_resource type="Resource" uid="uid://br6wqyuiwkspb" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="melee_contact"]
 [ext_resource type="Resource" uid="uid://uubdhe3yvcyf" path="res://scenes/attacks/combos/sword_1h.tres" id="primary_combo"]
 [ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
@@ -19,7 +18,6 @@ Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.51
-Guard = ExtResource("guard_weapon")
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Tier = 2

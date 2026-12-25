@@ -104,9 +104,9 @@ public partial class PlayerComboTest
 		}
 	}
 
-	/// <summary>Recovery yields only to a chain request (a fresh press) or a guard; a plain request is still busy.</summary>
+	/// <summary>Recovery yields only to a chain request (a fresh press) or a dodge; a plain request is still busy.</summary>
 	[TestCase]
-	public async Task RecoveryYieldsOnlyToAFreshPressOrAGuard()
+	public async Task RecoveryYieldsOnlyToAFreshPressOrADodge()
 	{
 		var (runner, harness) = await Load();
 		using (runner)
@@ -120,7 +120,7 @@ public partial class PlayerComboTest
 			AssertInt(Attack(harness).ComboStep).IsEqual(1);
 
 			await Until(runner, () => Attack(harness).Phase == ActorActionPhase.Recovery, "the follow-up's recovery");
-			AssertBool(harness.RequestHeroGuard(true)).IsTrue();
+			AssertBool(harness.RequestHeroDodge(Vector3.Right)).IsTrue();
 			AssertBool(Attack(harness).IsAttacking).IsFalse();
 			AssertInt(Attack(harness).ComboStep).IsEqual(-1);
 		}

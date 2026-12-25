@@ -35,6 +35,9 @@ public partial class CharacterClass : Resource
 	[Export] public float BaseVitality { get; set; } = 10;
 	[Export] public float BaseIntelligence { get; set; } = 10;
 
+	/// <summary>The class's own move on L, whatever its hands hold; none leaves L without a move.</summary>
+	[Export] public ClassAction Action { get; set; }
+
 	/// <summary>
 	/// Starting inventory. Auto-equip lets the last equipable item of a slot win, so list
 	/// the intended main-hand weapon last.

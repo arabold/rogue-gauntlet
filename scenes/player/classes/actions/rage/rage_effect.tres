@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ApplySpellEffect" format=3]
+
+[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
+[ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="stat_change"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state"]
+[ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="apply"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/raging.tres" id="raging_look"]
+
+[sub_resource type="Resource" id="min_damage"]
+script = ExtResource("modifier")
+Stat = 7
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="max_damage"]
+script = ExtResource("modifier")
+Stat = 8
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="speed"]
+script = ExtResource("modifier")
+Stat = 5
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="fury"]
+script = ExtResource("stat_change")
+Modifiers = [SubResource("min_damage"), SubResource("max_damage"), SubResource("speed")]
+Seconds = 6.0
+Look = ExtResource("raging_look")
+Name = "Rage"
+
+[sub_resource type="Resource" id="steadfast"]
+script = ExtResource("state")
+State = 9
+Seconds = 6.0
+Name = "Rage steadfastness"
+
+[resource]
+script = ExtResource("apply")
+Effects = [SubResource("fury"), SubResource("steadfast")]

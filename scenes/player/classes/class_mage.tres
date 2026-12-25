@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://b0ek7egdqm8bc" path="res://scenes/items/potions/potion_healing_small.tres" id="6_potion"]
 [ext_resource type="Resource" uid="uid://dkspwhkousb1r" path="res://scenes/items/armor/body/mage_coat.tres" id="kit_body"]
 [ext_resource type="Resource" uid="uid://b3suw47swbrs7" path="res://scenes/items/armor/helmet/wizard_hat.tres" id="kit_helmet"]
+[ext_resource type="Resource" path="res://scenes/player/classes/actions/burst/protective_burst_action.tres" id="class_action"]
 
 [sub_resource type="Resource" id="Slot_body"]
 script = ExtResource("4_slot")
@@ -38,6 +39,7 @@ CharacterScene = ExtResource("2_model")
 StatProfile = ExtResource("3_profile")
 BaseStrength = 6.0
 BaseIntelligence = 15.0
+Action = ExtResource("class_action")
 StartingItems = Array[ExtResource("4_slot")]([SubResource("Slot_body"), SubResource("Slot_helmet"), SubResource("Slot_staff"), SubResource("Slot_potion")])
 StartingWeaponScale = 0.7
 PreIdentifiedTypeIds = PackedStringArray("potion.healing", "spell.fireball")

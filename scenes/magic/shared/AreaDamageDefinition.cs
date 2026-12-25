@@ -2,6 +2,7 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>Shared immutable contact values for an independently authored area spell.</summary>
+[Tool]
 [GlobalClass]
 public partial class AreaDamageDefinition : SpellContactDefinition
 {

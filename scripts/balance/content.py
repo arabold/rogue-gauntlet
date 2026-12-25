@@ -882,6 +882,10 @@ def classes(match=None) -> Group:
             g.note(f"{name}: starts with gear it cannot handle: {', '.join(misses)}")
         if gaps := _own_gear_gaps(f.get(s, "Id"), cls):
             g.note(f"{name}: arrives at a tier without a ring of its attribute and handles none of its own: {', '.join(gaps)}")
+        mf, move = f.follow(f.get(s, "Action"))
+        for key, param in (("Recharge", "recharge"), ("Duration", "seconds")):
+            if mf.get(move, key) != P.MOVES[cls["move"]][param]:
+                g.note(f"{name}: its class move's {key} is {mf.get(move, key)}, the model's {P.MOVES[cls['move']][param]}")
         kinds = _kit_kinds(f, s)
         expected = {cls.get("starter", cls["weapon"])} | ({cls["opener"]} if "opener" in cls else set())
         if not expected <= kinds:
