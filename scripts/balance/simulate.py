@@ -1244,6 +1244,22 @@ def weapon_supply(report: dict) -> dict:
     return supply
 
 
+def report_bot_classes(match, seeds, mana):
+    """Every class kit against every encounter, played by the hero bot, and what the class move is worth to it."""
+    fights = B.classes(match, seeds, mana)
+    for title, boss, floors in [("Ordinary packs", False, None), *[(f"Ordinary packs, floors {a}-{b}", False, (a, b)) for a, b in ((1, 5), (6, 15), (16, 25))],
+                                ("Gatekeepers", True, None)]:
+        chosen = [f for f in fights if f["boss"] == boss and (not floors or floors[0] <= f["depth"] <= floors[1])]
+        if not chosen:
+            continue
+        print(f"\n{title} ({len({f['party'] for f in chosen})}): health lost per fight, without the class move and with it")
+        table(["class", "with", "no L", "with L", "saved", "margin", "deaths", "with L", "seconds", "with L"],
+              [[row["kit"][0], row["kit"][1], f"{row['plain']:.0%}", f"{row['moved']:.0%}", f"{row['saved']:.0%}", f"{row['margin']:.0%}",
+                f"{row['died']:.0%}", f"{row['moved_died']:.0%}", f"{row['seconds']:.1f}", f"{row['moved_seconds']:.1f}"] for row in B.worth(chosen)])
+    print("\nLosses over a full bar are deaths. `saved` is health a fight, `margin` its 95% margin over the fights. The bot is not validated"
+          " against people: trust the move's worth to a kit more than one kit against another.")
+
+
 def report_bot(logs, seeds):
     """What the hero bot avoids: against recorded players when given their logs, else in every party, saved."""
     if logs:
@@ -1672,7 +1688,10 @@ def main():
     me.add_argument("--seeds", type=int, default=X.SEEDS, help="runs per phase and per fight speed")
     bt = sub.add_parser("bot", help="let the hero bot fight every party and save what it avoids, or check it against playtests")
     bt.add_argument("--check", nargs="+", metavar="LOG", help="compare it with these playtest logs instead")
-    bt.add_argument("--seeds", type=int, default=6, help="fights per party")
+    bt.add_argument("--seeds", type=int, help="fights per party: 6, or 2 of each class setup")
+    bt.add_argument("--mana", type=float, default=1.0, help="with --classes, the share of mana an ordinary fight starts with")
+    bt.add_argument("--classes", nargs="*", metavar="ENCOUNTER",
+                    help="play every class's kits, with and without the class move, against the encounters matching these texts (all by default)")
     sub.add_parser("threat", help="the measured monsters and packs, and what each is worth")
     for name in ("audit", "derive"):
         c = sub.add_parser(name)
@@ -1715,7 +1734,10 @@ def main():
         case "measure":
             print(f"Measured {len(X.measure(args.match, args.all, args.seeds))} parties into {X.PATH.name}; `derive --only threat` writes what they are worth.")
         case "bot":
-            report_bot(args.check, args.seeds)
+            if args.classes is not None:
+                report_bot_classes(args.classes, args.seeds or 2, args.mana)
+            else:
+                report_bot(args.check, args.seeds or 6)
         case "threat":
             report_threat()
         case "audit" | "derive":

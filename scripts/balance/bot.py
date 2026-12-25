@@ -4,11 +4,14 @@ The hero bot: how much of a party's damage a player avoids, played in the game i
 `HeroBot` (`scenes/debug/balance/HeroBot.cs`) plays the real hero through its input in the threat probe's arena, with
 the reactions, attention and misjudgements in `hero_bot.json`. Its fights are recorded like playtests and read by the
 same analysis, so `check` can hold it against recorded people: the share of each monster's attacks avoided.
+
+`classes` has it play each class's kits, with and without the class move, against the packs and gatekeepers of the game.
 """
 from __future__ import annotations
 
 import json
 import re
+import statistics
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -21,6 +24,14 @@ PATH = Path(__file__).with_name("hero_bot.json")
 LIMIT = 150.0               # seconds after which a fight counts as unfinished
 # Playtests from before this day's rules (monster attacks that commit, quicker tells) tell nothing about today's game.
 RULES_SINCE = "2026-11-14T14"
+# What each class fights with: a tier 1 weapon of each kind it plays, which the probe swaps for the depth's.
+_WEAPONS = "res://scenes/items/weapons/"
+KITS = {
+    ("knight", "sword"): "sword.tres", ("barbarian", "axe"): "axe.tres", ("barbarian", "battleaxe"): "battleaxe_starter.tres",
+    ("rogue", "crossbow"): "crossbow.tres", ("rogue", "dagger"): "dagger.tres",
+    ("mage", "wand"): "wand.tres", ("mage", "staff"): "staff.tres",
+}
+CLASS_LIMIT = 90.0          # seconds after which a class's fight counts as unfinished
 CHECK_ATTACKS = 8           # fewer recorded attacks than this say nothing about a monster
 
 
@@ -46,14 +57,18 @@ def trials(keys, seeds, how) -> list[dict]:
                  Bot=how, Depth=max(1, round(X.balance_depth(known[key]["scenes"])))) for key in keys for seed in range(1, seeds + 1)]
 
 
+def _run(todo: list[dict]) -> list[dict]:
+    results, errors = X.play_all(todo)
+    if errors:
+        raise RuntimeError("\n".join(errors))
+    return results
+
+
 def play(todo: list[dict]) -> list[dict]:
     """Plays `todo` over several engines; each result gets its fight's `Monsters` attacks from the trace."""
     with tempfile.TemporaryDirectory() as folder:
         todo = [dict(trial, Trace=str(Path(folder) / f"{i}.jsonl")) for i, trial in enumerate(todo)]
-        results, errors = X.play_all(todo)
-        if errors:
-            raise RuntimeError("\n".join(errors))
-        return [dict(result, Monsters=read([trial["Trace"]])) for trial, result in zip(todo, results)]
+        return [dict(result, Monsters=read([trial["Trace"]])) for trial, result in zip(todo, _run(todo))]
 
 
 def met(paths) -> list[str]:
@@ -108,3 +123,49 @@ def measure(seeds: int = 4) -> dict[str, dict]:
                           through=round(damage / seconds / rate, 3) if rate else None)
     PATH.write_text(json.dumps(dict(skill=skill(), parties=found), indent=1) + "\n")
     return found
+
+
+def _is_gatekeeper(party: dict) -> bool:
+    return any(name.startswith("gatekeeper") for name in party["names"])
+
+
+def encounters(match=None) -> dict[str, dict]:
+    """The parties the game's floors field, encounter packs and gatekeepers with their escorts; those matching `match` only."""
+    return {key: party for key, party in X.parties().items()
+            if (any("/packs/" in str(owner) for owner in party["owners"]) or _is_gatekeeper(party))
+            and (not match or any(m in key or m in " ".join(party["names"]) for m in match))}
+
+
+def classes(match=None, seeds: int = 2, mana: float = 1.0, kits=tuple(KITS)) -> list[dict]:
+    """
+    Every class kit's fights against every encounter, with the class move and without: per kit and encounter the health
+    lost in each fight as a share of the hero's own, the seconds it took and the share finished. An ordinary fight starts
+    with a `mana` share of the pool, a gatekeeper's with all of it.
+    """
+    known, how = encounters(match), skill()
+    setups = [(key, kit, move) for key in known for kit in kits for move in (True, False)]
+    results = _run([dict(trial, Seconds=CLASS_LIMIT, Class=kit[0], Weapon=_WEAPONS + KITS[kit], ClassMove=move,
+                         Mana=1.0 if _is_gatekeeper(known[key]) else mana)
+                    for key, kit, move in setups for trial in trials([key], seeds, how)])
+    found = []
+    for i, (key, kit, move) in enumerate(setups):
+        runs = results[i * seeds:(i + 1) * seeds]
+        lost = [run["Lost"] / run["Health"] for run in runs]
+        found.append(dict(party=key, boss=_is_gatekeeper(known[key]),
+                          depth=X.balance_depth(known[key]["scenes"]), kit=kit, move=move, lost=lost,
+                          seconds=sum(run["Seconds"] for run in runs) / seeds, finished=sum(run["Killed"] for run in runs) / seeds))
+    return found
+
+
+def worth(fights: list[dict]) -> list[dict]:
+    """Per kit over `fights`: the health it loses, how often it dies and how long it takes, without its class move and with it."""
+    rows = []
+    for kit in dict.fromkeys(f["kit"] for f in fights):
+        plain, moved = ([f for f in fights if f["kit"] == kit and f["move"] == move] for move in (False, True))
+        both = [[min(1.0, x) for f in side for x in f["lost"]] for side in (plain, moved)]
+        saved = [a - b for a, b in zip(*both, strict=True)]
+        rows.append(dict(kit=kit, plain=statistics.fmean(both[0]), moved=statistics.fmean(both[1]), saved=statistics.fmean(saved),
+                         margin=1.96 * statistics.stdev(saved) / len(saved) ** 0.5 if len(saved) > 1 else 0.0,
+                         died=statistics.fmean(x >= 1 for x in both[0]), moved_died=statistics.fmean(x >= 1 for x in both[1]),
+                         seconds=statistics.fmean(f["seconds"] for f in plain), moved_seconds=statistics.fmean(f["seconds"] for f in moved)))
+    return rows

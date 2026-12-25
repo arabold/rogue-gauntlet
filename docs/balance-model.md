@@ -614,16 +614,25 @@ After changing a monster or a pack, run `measure`, then `derive --only threat`. 
 ### Hero bot
 
 `HeroBot` plays the real hero through its input against the same parties: it walks up, swings its weapon, steps back and
-dodges the attacks it notices, after a human reaction time. It casts nothing, drinks nothing and never guards. How it
+dodges the attacks it notices, after a human reaction time. It drinks nothing and never changes weapons. How it
 plays (reaction, attention, caution, misjudged reach) is in [`hero_bot.json`](../scripts/balance/hero_bot.json), beside
 what it avoided in every party.
 
 ```bash
 uv run scripts/balance/simulate.py bot                       # every party: attacks avoided, damage against the flat rate
 uv run scripts/balance/simulate.py bot --check <logs>        # its avoidance next to recorded melee players'
+uv run scripts/balance/simulate.py bot --classes             # every class's kits, with and without the class move
+uv run scripts/balance/simulate.py bot --classes orc_ --seeds 6 --mana 0.4
 ```
 
-**It is not validated, so nothing reads its numbers.** It failed both checks on recordings it had not been tuned on; the
+With `--classes` it plays whole kits (`bot.KITS`): the class's armor and a weapon of one kind, both as expected at the
+encounter's depth. It strings its attacks together, shoots from a distance and backs off, and uses K and, in every
+second set of fights, L. Each encounter pack comes from one side of the open arena; each fight starts at full health with
+K and L ready and allows two special bolts. The report gives the health lost per fight and what the class move saved.
+Both sets make the bot's mistakes, so a move's worth to one kit is surer than one kit against another: the arena has no
+walls to be cornered against, which favors the ranged kits. Without `--classes` the bot uses neither K nor L.
+
+**It is not validated, so nothing derives from its numbers.** It failed both checks on recordings it had not been tuned on; the
 latest, a melee run to floor 17 (2026-12-23), it missed by more than one flat guess for every monster does. The reason
 is how players avoid attacks:
 

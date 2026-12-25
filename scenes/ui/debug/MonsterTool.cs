@@ -166,14 +166,15 @@ public partial class MonsterTool : DebugTool
 
 	/// <summary>
 	/// Places one of each of <paramref name="party"/>'s scenes, such as an encounter pack's members, as <see cref="Spawn"/>
-	/// places copies. Returns the first, straight ahead; null when nothing could spawn.
+	/// places copies, or on <paramref name="arc"/> of the circle around the player, as a pack that comes from one side.
+	/// Returns the first, straight ahead; null when nothing could spawn.
 	/// </summary>
-	public Node3D SpawnParty(IReadOnlyList<PackedScene> party, float? distance = null, bool animate = false)
+	public Node3D SpawnParty(IReadOnlyList<PackedScene> party, float? distance = null, bool animate = false, float arc = 1f)
 	{
 		if (!CanSpawn(party, out Player player, out IDebugWorld world)) return null;
 		if (!(-player.GlobalBasis.Z).TryNormalizeHorizontal(out Vector3 ahead)) { ahead = Vector3.Forward; }
 		return Place(party, player, world, (target, index) => FindSpotAround(world, player.GetWorld3D(), player.GlobalPosition,
-			ahead.Rotated(Vector3.Up, Mathf.Tau * index / party.Count), distance ?? PreferredDistance(target)), animate);
+			ahead.Rotated(Vector3.Up, Mathf.Tau * arc * index / party.Count), distance ?? PreferredDistance(target)), animate);
 	}
 
 	/// <summary>How far a spawn may land from its distance, as a share of it.</summary>

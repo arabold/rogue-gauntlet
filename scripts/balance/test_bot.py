@@ -22,6 +22,13 @@ class BotTest(unittest.TestCase):
         self.assertEqual((row[0], row[1], row[4], row[5]), ("Rat", 10, 2, 0.5))
         self.assertAlmostEqual(row[2], 0.4)
 
+    def test_a_class_move_is_worth_the_health_it_saves_up_to_a_full_bar(self):
+        def fight(move, lost):
+            return dict(kit=("mage", "wand"), move=move, lost=lost, seconds=4.0)
+        (row,) = B.worth([fight(True, [0.2, 0.4]), fight(False, [0.4, 3.0])])
+        self.assertAlmostEqual(row["saved"], 0.4)
+        self.assertEqual((row["died"], row["moved_died"]), (0.5, 0.0))
+
 
 if __name__ == "__main__":
     unittest.main()
