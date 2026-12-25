@@ -121,7 +121,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 			if (material != null) visibility.Apply(material);
 		// Airborne dust keeps drifting beyond the damage boundary as it dissipates.
 		if (_areaDustMaterial != null)
-			AreaVisibility.Capture(GetWorld3D(), visibility.Origin, PreviewRadius + 3, AreaVisibility.SmallPatchSamples).Apply(_areaDustMaterial);
+			AreaVisibility.Capture(GetWorld3D(), visibility.Origin, PreviewRadius + 3, AreaVisibility.SmallPatchSamples, visibility.Cover).Apply(_areaDustMaterial);
 		PlanWallDust(visibility);
 	}
 

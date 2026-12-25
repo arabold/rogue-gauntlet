@@ -1216,6 +1216,7 @@ debug_toggle_interface={
 3d_physics/layer_8="npcs"
 3d_physics/layer_9="effects"
 3d_physics/layer_10="walking_terrain"
+3d_physics/layer_11="partitions"
 
 [physics]
 

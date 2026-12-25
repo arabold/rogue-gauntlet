@@ -9,6 +9,9 @@ public static class WorldSight
 	public const uint Structure = 1u | 2u;
 	/// <summary>Structure and props (5): solid geometry that blocks sight and spawn placement.</summary>
 	public const uint Blockers = Structure | 16u;
+	/// <summary>Structure and the props that close a room off (partitions, shut doors), but no columns or furniture: what
+	/// stops a tremor running through the ground.</summary>
+	public const uint Walls = Structure | CollisionOutlines.PartitionLayer;
 	/// <summary>How far aside <see cref="FirstHit"/> casts a missed ray again: well under any gap a shot should pass.</summary>
 	private const float SeamNudge = .001f;
 

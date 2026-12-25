@@ -144,6 +144,37 @@ public partial class AreaDamageSpellTest
 	}
 
 	[TestCase]
+	public async Task TremorRunsOnUnderColumnsButStopsAtWallsAndShutDoors()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await SettleAtOrigin(runner);
+		var root = runner.Scene();
+		root.AddChild(TestFactories.Box(new Vector3(1.5f, 1, 0), new Vector3(.8f, 2, .8f), CollisionOutlines.PropsLayer));
+		AddWall(root, new Vector3(-1.5f, 1, 0));
+		var door = TestFactories.Load<PackedScene>("res://scenes/props/door.tscn").Instantiate<Door>();
+		door.Position = new Vector3(0, 0, 2.5f);
+		root.AddChild(door);
+		var behindColumn = TestFactories.SpawnCombatMonster(root, new Vector3(3, 0, 0), "BehindColumn");
+		var behindWall = TestFactories.SpawnCombatMonster(root, new Vector3(-3, 0, 0), "BehindWall");
+		var behindDoor = TestFactories.SpawnCombatMonster(root, new Vector3(0, 0, 4.5f), "BehindDoor");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		foreach (var actor in new[] { behindColumn, behindWall, behindDoor }) TestFactories.PrepareCombatMonster(actor);
+		var freeze = TestFactories.GetSpell<AreaDamageSpell>(harness, "Flash Freeze");
+		var tremor = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
+
+		// Ice spreads over the floor, so the column shields the monster behind it.
+		AssertBool(TestFactories.CastSpell(harness, freeze.DisplayName, 1)).IsTrue();
+		await AwaitContact(runner, freeze);
+		AssertFloat(behindColumn.HealthComponent.CurrentHealth).IsEqual(50);
+
+		AssertBool(TestFactories.CastSpell(harness, tremor.DisplayName, 1)).IsTrue();
+		await AwaitContact(runner, tremor);
+		AssertFloat(behindColumn.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(behindWall.HealthComponent.CurrentHealth).IsEqual(50);
+		AssertFloat(behindDoor.HealthComponent.CurrentHealth).IsEqual(50);
+	}
+
+	[TestCase]
 	public async Task TremorShakesDustDownTheWallsItsWaveReachesButNotProps()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
