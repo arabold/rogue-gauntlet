@@ -140,29 +140,21 @@ public partial class PlayerInputController : Node
 		if (Player.IsPerformingAction)
 		{
 			MovementComponent.SetInputDirection(Vector3.Zero);
+			// During recovery, a press on L starts the class's own move and K a crossbow's heavy shot or the other hand's wand.
+			// They go before J as they do at rest, or a held J would always fire first and let the press run out.
+			bool cut = Player.AttackController?.Phase == ActorActionPhase.Recovery
+				&& (TryBufferedClassAction() || TryBufferedSecondary());
+
 			// A fresh primary press cancels a combo step's recovery into the next step. A crossbow keeps its aim between
-			// shots: a press, or held J/LMB, cuts a shot's recovery into the next plain shot, and K/RMB into the heavy shot.
-			if (_intents.IsPending(PlayerIntent.Primary, _clock)
-				|| (Player.AttackController?.CanRefire == true && IsPrimaryHeld))
+			// shots: a press, or held J/LMB, cuts a shot's recovery into the next plain shot.
+			if (!cut && (_intents.IsPending(PlayerIntent.Primary, _clock)
+				|| (Player.AttackController?.CanRefire == true && IsPrimaryHeld)))
 			{
 				TryPerformAimedAction(
 					PlayerIntent.Primary,
 					ActionManager.TryChainPrimary,
 					allowCursorFallback: PointerController?.IsPrimaryHeld == true,
 					cancelOrder: false);
-			}
-
-			// Opposite wand handoff, a crossbow's heavy shot, or the class's own move, during recovery:
-			if (Player.AttackController?.Phase == ActorActionPhase.Recovery)
-			{
-				if (_intents.IsPending(PlayerIntent.Secondary, _clock))
-				{
-					TryPerformAimedAction(PlayerIntent.Secondary, ActionManager.TryPerformSecondary, allowCursorFallback: false);
-				}
-				else
-				{
-					TryBufferedClassAction();
-				}
 			}
 
 			// Aim-assist: while attacking, turn toward the locked target so the player does not have to
@@ -187,14 +179,8 @@ public partial class PlayerInputController : Node
 		}
 
 		_acceptedAim = Vector3.Zero;
-		// The class's own move: one request per buffered press
-		bool started = TryBufferedClassAction();
-
-		// Secondary technique: one request per buffered press
-		if (!started && _intents.IsPending(PlayerIntent.Secondary, _clock))
-		{
-			started = TryPerformAimedAction(PlayerIntent.Secondary, ActionManager.TryPerformSecondary, allowCursorFallback: false);
-		}
+		// The class's own move, then the secondary technique: one request per buffered press
+		bool started = TryBufferedClassAction() || TryBufferedSecondary();
 		// Primary action: press, or hold to repeat complete attacks (and combo steps) at normal cadence
 		if (!started && (_intents.IsPending(PlayerIntent.Primary, _clock) || IsPrimaryHeld))
 		{
@@ -338,6 +324,10 @@ public partial class PlayerInputController : Node
 	/// <summary>Start the class's move while a press on L is buffered.</summary>
 	private bool TryBufferedClassAction() => _intents.IsPending(PlayerIntent.ClassAction, _clock)
 		&& TryPerformAimedAction(PlayerIntent.ClassAction, ActionManager.TryPerformClassAction, allowCursorFallback: InputComponent.IsClassActionFromCursorKey);
+
+	/// <summary>Start the weapon's secondary technique while a press on K is buffered.</summary>
+	private bool TryBufferedSecondary() => _intents.IsPending(PlayerIntent.Secondary, _clock)
+		&& TryPerformAimedAction(PlayerIntent.Secondary, ActionManager.TryPerformSecondary, allowCursorFallback: false);
 
 	/// <summary>Dodge while a press is buffered; an accepted dodge drops every older press.</summary>
 	private bool TryBufferedDodge()
