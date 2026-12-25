@@ -31,22 +31,17 @@ public partial class InventoryTab : ItemGridTab
 	private static readonly StringName Left = "ui_left", Right = "ui_right", Up = "ui_up", Down = "ui_down";
 	private static readonly MenuPrompt QuickSlotPrompt = new("Quick Slot", QuickActions);
 
-	/// <summary>Two slots that take the same things; the player picks one by name.</summary>
-	private readonly record struct SlotPair(EquipmentSlot First, EquipmentSlot Second);
+	/// <summary>Two slots that take the same things. The menu tells them apart as (L) and (R) only while both are taken.</summary>
+	private readonly record struct SlotPair(EquipmentSlot Left, EquipmentSlot Right);
 
-	private static readonly SlotPair Hands = new(EquipmentSlot.WeaponHand, EquipmentSlot.ShieldHand);
-	private static readonly SlotPair[] Pairs = [Hands, new(EquipmentSlot.LeftRing, EquipmentSlot.RightRing)];
+	private static readonly SlotPair Hands = new(EquipmentSlot.ShieldHand, EquipmentSlot.WeaponHand);
+	private static readonly SlotPair Fingers = new(EquipmentSlot.LeftRing, EquipmentSlot.RightRing);
 
-	private static readonly Dictionary<EquipmentSlot, string> SlotNames = new()
-	{
-		[EquipmentSlot.Head] = "Helmet",
-		[EquipmentSlot.Chest] = "Armor",
-		[EquipmentSlot.WeaponHand] = "Main Hand",
-		[EquipmentSlot.ShieldHand] = "Off Hand",
-		[EquipmentSlot.LeftRing] = "Left Ring",
-		[EquipmentSlot.RightRing] = "Right Ring",
-		[EquipmentSlot.Neck] = "Amulet",
-	};
+	/// <summary>Something the player can do with a piece of gear, by the words on its button.</summary>
+	private readonly record struct GearChoice(string Label, Func<ItemOperationResult> Perform);
+
+	/// <summary>The keys of a piece of gear's choices, in their order.</summary>
+	private static readonly StringName[] ChoiceActions = [Accept, Alternate];
 
 	/// <summary>The scroll waiting for the player to choose what it acts on; null outside such a choice.</summary>
 	private InventoryItemSlot _reading;
@@ -168,7 +163,8 @@ public partial class InventoryTab : ItemGridTab
 			}
 			else
 			{
-				foreach (MenuPrompt prompt in WearPrompts(entry)) yield return prompt;
+				foreach ((GearChoice choice, StringName action) in GearChoices(entry).Zip(ChoiceActions))
+					yield return new MenuPrompt(choice.Label, action);
 			}
 			if (CanDrop(entry)) yield return new MenuPrompt("Drop", Drop);
 		}
@@ -195,10 +191,10 @@ public partial class InventoryTab : ItemGridTab
 		if (quickSlot >= 0) Player.QuickItemController.ToggleAssignment(quickSlot, entry.Item as ConsumableItem);
 		else if (action == Alternate && entry.Item is ConsumableItem { AllowQuickUse: true })
 			EmitSignalChoiceRequested(Selected, QuickSlotPrompt.Label, QuickActions);
-		else if (action == Alternate && PairFor(entry) is { } pair) PutIn(entry, OtherOf(entry, pair));
 		else if (action == Accept && entry.Item is ConsumableItem) Use(entry);
-		else if (action == Accept) ToggleWear(entry, PairFor(entry)?.First);
 		else if (action == Drop && CanDrop(entry)) Report(Player.InventoryController.TryDrop(entry, entry.Quantity));
+		else if (entry.Item is not ConsumableItem && Array.IndexOf(ChoiceActions, action) is >= 0 and int choice
+			&& GearChoices(entry).ElementAtOrDefault(choice).Perform is { } perform) Report(perform());
 	}
 
 	public override bool Cancel()
@@ -291,7 +287,7 @@ public partial class InventoryTab : ItemGridTab
 		EmitSignalPromptsChanged();
 	}
 
-	/// <summary>The hero, or the selected item in their place. A worn item names its slot, which its model cannot show.</summary>
+	/// <summary>The hero, or the selected item in their place. A worn item says so, and which side it is on in a pair.</summary>
 	protected override void Describe()
 	{
 		HeroView.Visible = Selected == null;
@@ -300,11 +296,20 @@ public partial class InventoryTab : ItemGridTab
 		Inspector.Visible = Selected != null;
 		base.Describe();
 		if (Selected?.Slot is not { } entry) return;
-		EquipmentSlot[] worn = [.. Player.Inventory.SlotsOf(entry)];
-		if (worn.Length > 0)
+		if (Player.Inventory.IsEquipped(entry)) Inspector.Details.ShowEquipped(SideOf(entry));
+	}
+
+	/// <summary>The hand or finger <paramref name="entry"/> is on while its pair is full; null when it needs no telling.</summary>
+	private string SideOf(InventoryItemSlot entry)
+	{
+		var worn = Player.Inventory.EquippedItems;
+		if (Player.Inventory.IsDualWielding)
 		{
-			Inspector.Details.ShowEquipped(entry.Item is Weapon { IsTwoHanded: true } ? "Both Hands" : SlotNames[worn[0]]);
+			if (worn[Hands.Left] == entry) return "Left Hand";
+			if (worn[Hands.Right] == entry) return "Right Hand";
 		}
+		if (worn[Fingers.Left] == null || worn[Fingers.Right] == null) return null;
+		return worn[Fingers.Left] == entry ? "Left Ring" : worn[Fingers.Right] == entry ? "Right Ring" : null;
 	}
 
 	private void RefreshStats()
@@ -352,78 +357,49 @@ public partial class InventoryTab : ItemGridTab
 	}
 
 	/// <summary>
-	/// What wearing offers for <paramref name="entry"/>. Something either slot of a pair takes names the slots instead of
-	/// Equip, and once worn offers the other one, so it changes sides without coming off. Bolts load and a crystal goes
-	/// into the wand that takes it.
+	/// What the player can do with a piece of gear. Equip puts it where it belongs, so a second choice comes up only
+	/// where there is one: a weapon beside the one in hand, the two wielded weapons trading hands, or which of two rings
+	/// or weapons to replace. Bolts load, and a crystal goes into the wand that takes it.
 	/// </summary>
-	private IEnumerable<MenuPrompt> WearPrompts(InventoryItemSlot entry)
+	private IEnumerable<GearChoice> GearChoices(InventoryItemSlot entry)
 	{
-		bool worn = Player.Inventory.IsEquipped(entry);
-		if (PairFor(entry) is { } pair)
+		Inventory inventory = Player.Inventory;
+		PlayerInventoryController controller = Player.InventoryController;
+		if (entry.Item is CrossbowBolt)
 		{
-			yield return new MenuPrompt(worn ? "Unequip" : SlotNames[pair.First], Accept);
-			yield return new MenuPrompt(SlotNames[OtherOf(entry, pair)], Alternate);
+			return ReferenceEquals(entry, inventory.LoadedBolts) ? [] : [new("Load", () => controller.TryLoad(entry))];
 		}
-		else if (entry.Item is CrossbowBolt)
+		if (entry.Item is SpellCrystal crystal)
 		{
-			if (!ReferenceEquals(entry, Player.Inventory.LoadedBolts)) yield return new MenuPrompt("Load", Accept);
+			return inventory.HandsTaking(crystal).Count() > 1 ? Sides("Socket", Hands, hand => controller.TryLoad(entry, hand))
+				: [new("Socket", () => controller.TryLoad(entry))];
 		}
-		else if (entry.Item is SpellCrystal)
+		if (entry.Item is not EquipableItem item) return [];
+		if (inventory.IsEquipped(entry))
 		{
-			yield return new MenuPrompt("Socket", Accept);
+			var unequip = new GearChoice("Unequip", () => controller.TryUnequip(entry));
+			return item is Weapon && inventory.CanSwapHands ? [unequip, new("Swap", controller.TrySwapHands)] : [unequip];
 		}
-		else if (entry.Item is EquipableItem)
+
+		ItemOperationResult PutIn(EquipmentSlot slot) => controller.TryEquip(entry, slot);
+		var equip = new GearChoice("Equip", () => controller.TryEquip(entry));
+		if (item is Weapon weapon)
 		{
-			yield return new MenuPrompt(worn ? "Unequip" : "Equip", Accept);
+			bool pairs = Inventory.CanDualWield(inventory.EquippedWeapon, weapon);
+			if (!inventory.IsDualWielding) return pairs ? [equip, new("Dual Wield", () => PutIn(Hands.Left))] : [equip];
+			return pairs && Inventory.CanDualWield(weapon, inventory.EquippedOffhandWeapon) ? Sides("Replace", Hands, PutIn) : [equip];
 		}
+		bool fingersFull = inventory.EquippedItems[Fingers.Left] != null && inventory.EquippedItems[Fingers.Right] != null;
+		return fingersFull && Inventory.Fits(item, Fingers.Left) ? Sides("Replace", Fingers, PutIn) : [equip];
 	}
 
-	/// <summary>
-	/// The pair of slots the player picks between for <paramref name="entry"/>: the hands or the ring fingers when the
-	/// item fits both, or the hands when both hold a wand that takes the crystal. Null when there is nothing to pick.
-	/// </summary>
-	private SlotPair? PairFor(InventoryItemSlot entry)
-	{
-		if (entry.Item is SpellCrystal crystal) return Player.Inventory.HandsTaking(crystal).Count() > 1 ? Hands : null;
-		if (entry.Item is not EquipableItem gear) return null;
-		foreach (SlotPair pair in Pairs)
-		{
-			if (Inventory.Fits(gear, pair.First) && Inventory.Fits(gear, pair.Second)) return pair;
-		}
-		return null;
-	}
-
-	/// <summary>The slot of <paramref name="pair"/> the alternate action puts <paramref name="entry"/> in: the second, or the first for what the second holds.</summary>
-	private EquipmentSlot OtherOf(InventoryItemSlot entry, SlotPair pair) =>
-		Player.Inventory.EquippedItems[pair.Second] == entry ? pair.First : pair.Second;
-
-	/// <summary>Whether <paramref name="item"/> feeds a weapon's special rather than being worn: bolts and crystals.</summary>
-	private static bool IsLoad(Item item) => item is CrossbowBolt or SpellCrystal;
+	/// <summary>The same thing done to either side of a pair.</summary>
+	private static GearChoice[] Sides(string verb, SlotPair pair, Func<EquipmentSlot, ItemOperationResult> perform) =>
+		[new($"{verb} (L)", () => perform(pair.Left)), new($"{verb} (R)", () => perform(pair.Right))];
 
 	/// <summary>Only what is in the pack drops, not a crystal in its wand; worn things come off first, and quest items stay.</summary>
 	private bool CanDrop(InventoryItemSlot entry) =>
 		Player.Inventory.Items.Contains(entry) && !Player.Inventory.IsEquipped(entry) && !entry.Item.IsQuestItem;
-
-	/// <summary>Puts <paramref name="entry"/> in <paramref name="slot"/>: wears it there, or loads it into what that hand holds.</summary>
-	private void PutIn(InventoryItemSlot entry, EquipmentSlot slot) => Report(IsLoad(entry.Item)
-		? Player.InventoryController.TryLoad(entry, slot) : Player.InventoryController.TryEquip(entry, slot));
-
-	/// <summary>
-	/// Wears <paramref name="entry"/>, or takes it off when it is worn; loads bolts or sockets a crystal. It goes to
-	/// <paramref name="preferred"/>, else to the main hand when it can, else wherever it belongs.
-	/// </summary>
-	private void ToggleWear(InventoryItemSlot entry, EquipmentSlot? preferred)
-	{
-		if (IsLoad(entry.Item))
-		{
-			Report(Player.InventoryController.TryLoad(entry, preferred));
-		}
-		else if (entry.Item is EquipableItem item)
-		{
-			Report(Player.Inventory.IsEquipped(entry) ? Player.InventoryController.TryUnequip(entry)
-				: Player.InventoryController.TryEquip(entry, preferred ?? (Inventory.Fits(item, EquipmentSlot.WeaponHand) ? EquipmentSlot.WeaponHand : null)));
-		}
-	}
 
 	/// <summary>Tells the player why an item operation did not happen.</summary>
 	private void Report(ItemOperationResult? result)

@@ -375,6 +375,15 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
+	/// <summary>Exchanges the two wielded weapons (<see cref="Inventory.SwapHands"/>).</summary>
+	public ItemOperationResult TrySwapHands()
+	{
+		if (IsCommittingItemOperation) { return Report(ItemFailure.Busy); }
+		IsCommittingItemOperation = true;
+		try { using var update = Inventory.DeferChanges(); return Report(Inventory.SwapHands()); }
+		finally { IsCommittingItemOperation = false; }
+	}
+
 	private void OnItemEquipped(EquipableItem item, EquipmentSlot slot)
 	{
 		item.OnEquipped(Player);

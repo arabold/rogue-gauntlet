@@ -7,7 +7,7 @@ Players and monsters share one attack executor for melee contact, projectiles an
 - **One-handed weapons:** swords, daggers, axes, maces and wands go in either the main hand (`EquipmentSlot.WeaponHand`) or the off hand (`EquipmentSlot.ShieldHand`).
 - **Two-handed weapons:** greatswords, two-handed axes, polearms, warhammers, crossbows and staves take the main hand and occupy both.
 - **Off-hand only:** shields and [portable lights](stats-and-itemization.md#portable-light-equipment) (torches, lanterns, lamps, candles, the candelabrum).
-- **Equipping:** in the run menu, what either hand can hold offers **Main Hand** and **Off Hand**; everything else offers **Equip** and goes where it belongs. Auto-equipping uses the main hand, so the off hand is always an explicit choice.
+- **Equipping:** a weapon goes to the main hand, and the off hand is always an explicit choice (**Dual Wield** and **Replace (L)** in the [run menu](user-interface.md)). An off-hand weapon never stays without a partner: when the main weapon comes off, it moves to the main hand, and a main weapon it cannot pair with takes it off.
 
 | Main hand | Off hand | J: primary | K: secondary |
 | --- | --- | --- | --- |

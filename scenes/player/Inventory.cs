@@ -366,9 +366,20 @@ public partial class Inventory : Resource
 	}
 
 	/// <summary>
+	/// Whether two weapons work together, <paramref name="main"/> in the main hand and <paramref name="offhand"/> in the
+	/// other: melee weapons strike as one, and an off-hand wand casts by itself while those are allowed.
+	/// </summary>
+	public static bool CanDualWield(Weapon main, Weapon offhand) => PlayerStats.IsEligibleMeleePair(main, offhand)
+		|| (AllowsOffhandWands && main is { IsTwoHanded: false } && offhand is MagicStaff { IsTwoHanded: false });
+
+	/// <summary>Whether the hero holds a working pair of weapons.</summary>
+	public bool IsDualWielding => CanDualWield(EquippedWeapon, EquippedOffhandWeapon);
+
+	/// <summary>
 	/// Equips into <paramref name="equipSlot"/>, first removing whatever that displaces: the slot's occupant, the item's
-	/// own current slot, and the other hand for two-handed combinations. Fails without any change when a displaced item
-	/// is cursed, naming it as the result's subject.
+	/// own current slot, the other hand for two-handed combinations, and an off-hand weapon the new main weapon cannot
+	/// pair with, which would do nothing. Fails without any change when a displaced item is cursed, naming it as the
+	/// result's subject.
 	/// </summary>
 	public ItemOperationResult Equip(InventoryItemSlot itemSlot, EquipmentSlot equipSlot)
 	{
@@ -387,7 +398,8 @@ public partial class Inventory : Resource
 		}
 
 		var displaced = SlotsOf(itemSlot).Append(equipSlot).ToList();
-		if (isTwoHanded)
+		if (isTwoHanded || (equipSlot == EquipmentSlot.WeaponHand && EquippedOffhandWeapon is { } offhand
+			&& !CanDualWield(item as Weapon, offhand)))
 		{
 			displaced.Add(EquipmentSlot.ShieldHand);
 		}
@@ -414,13 +426,45 @@ public partial class Inventory : Resource
 		return ItemOperationResult.Ok;
 	}
 
-	/// <summary>Takes an entry off wherever it is worn; fails without change when it is cursed.</summary>
+	/// <summary>
+	/// Takes an entry off wherever it is worn; fails without change when it is cursed. Taking the main weapon out of a
+	/// pair moves the other one to the main hand, since it would do nothing alone in the off hand.
+	/// </summary>
 	public ItemOperationResult Unequip(InventoryItemSlot itemSlot)
 	{
 		ItemOperationResult vacate = CanVacate(SlotsOf(itemSlot));
 		if (vacate.Success)
 		{
+			using var update = DeferChanges();
+			InventoryItemSlot remaining = IsDualWielding && EquippedItems[EquipmentSlot.WeaponHand] == itemSlot
+				? EquippedItems[EquipmentSlot.ShieldHand] : null;
 			ReleaseEntry(itemSlot);
+			if (remaining != null)
+			{
+				Release(EquipmentSlot.ShieldHand);
+				Place(remaining, EquipmentSlot.WeaponHand);
+			}
+		}
+
+		return vacate;
+	}
+
+	/// <summary>Whether the two wielded weapons also work with their hands exchanged.</summary>
+	public bool CanSwapHands => IsDualWielding && CanDualWield(EquippedOffhandWeapon, EquippedWeapon);
+
+	/// <summary>Exchanges the two wielded weapons; fails without change when either is cursed, which holds it in its hand.</summary>
+	public ItemOperationResult SwapHands()
+	{
+		if (!CanSwapHands) { return new(ItemFailure.InvalidTarget); }
+		ItemOperationResult vacate = CanVacate([EquipmentSlot.WeaponHand, EquipmentSlot.ShieldHand]);
+		if (vacate.Success)
+		{
+			using var update = DeferChanges();
+			InventoryItemSlot main = EquippedItems[EquipmentSlot.WeaponHand], offhand = EquippedItems[EquipmentSlot.ShieldHand];
+			Release(EquipmentSlot.WeaponHand);
+			Release(EquipmentSlot.ShieldHand);
+			Place(offhand, EquipmentSlot.WeaponHand);
+			Place(main, EquipmentSlot.ShieldHand);
 		}
 
 		return vacate;
