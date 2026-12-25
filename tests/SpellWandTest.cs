@@ -232,6 +232,12 @@ public partial class SpellWandTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 50);
 
 		AssertString(player.AttackController.LastResult).IsEqual("Cast");
+
+		// With such wands switched off, one still in the off hand leaves L to the class's own move.
+		Inventory.AllowsOffhandWands = false;
+		player.Inventory.Unequip(EquipmentSlot.WeaponHand);
+		AssertObject(player.Inventory.EquippedOffhandWeapon).IsEqual(wand);
+		AssertObject(player.ActionManager.ClassActionSlot.AssignedAction).IsSame(player.ClassAction);
 	}
 
 	[TestCase]

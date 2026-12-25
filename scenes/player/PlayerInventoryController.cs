@@ -85,7 +85,7 @@ public partial class PlayerInventoryController : Node
 	private void RefreshClassAction()
 	{
 		if (ActionManager == null) return;
-		if (Inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item is MagicStaff wand)
+		if (Inventory.AllowsOffhandWands && Inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item is MagicStaff wand)
 			ActionManager.AssignClassAction(new SpellCastAction(wand, EquipmentSlot.ShieldHand), wand.Scene);
 		else
 			ActionManager.AssignClassAction(Player.ClassAction, null);
