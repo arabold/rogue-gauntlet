@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/column_drums",
+  "inputs": "aaf6bf620a4144809d29fc724a4c120f846834c4dc5daf724e273ade60bfc03b",
+  "files": {
+    "column_drums.glb": "37ae249551b18959e32ee1acbde35bbd823456dec3ee5ed4abce053faf0f635a",
+    "lineup.png": "036c891fdcf2a7c356395d53f9d309d8d614515ea7d8e51ba3677a2e8e2948ab"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1336,
+      "bounds": [
+        [
+          -1.8564636707305908,
+          0.0,
+          -0.7976263165473938
+        ],
+        [
+          1.7883760929107666,
+          1.1051183938980103,
+          1.087524652481079
+        ]
+      ],
+      "dimensions": [
+        3.6448397636413574,
+        1.1051183938980103,
+        1.885150969028473
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 5,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.7031530557020176
+      },
+      "host_fit": null,
+      "warnings": [
+        "5 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Column Drums",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "column_drums"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/column_drums.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

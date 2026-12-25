@@ -167,9 +167,13 @@ public partial class MapGenerator : Node3D
 	{
 		GD.Print("Generating rooms...");
 
-		var headline = CurrentRealmFloor?.Headline;
+		// The shop's room or the headline first, then the rare room the run may have put here.
+		var special = new List<SpecialRoom>();
+		if (CurrentRealmFloor?.Headline is { } headline) special.Add(new(headline));
+		else if (ShopRoom() is { } shop) special.Add(new(shop, nearArrival: true));
+		if (CurrentRealmFloor?.Rare is { } rare) special.Add(new(rare));
 		var goal = AttemptGoal();
-		var context = new FloorBuildContext(_realmRooms, CurrentProfile, Floor.Encounter, RoomBudget, _random.Layout, new HeadlineSlot(headline), goal);
+		var context = new FloorBuildContext(_realmRooms, CurrentProfile, Floor.Encounter, RoomBudget, _random.Layout, [.. special], goal);
 		// Until a plan is returned, the layout owns unparented rooms, including any it
 		// has already placed. Free is idempotent for clusters the layout rejected itself.
 		var created = new List<RoomCluster>();
@@ -185,8 +189,9 @@ public partial class MapGenerator : Node3D
 			throw;
 		}
 		finally { _realmRooms.ClusterCreated -= created.Add; }
-		if (headline != null && !plan.Placements.Any(placed => (placed.Cluster.Definition ?? placed.Cluster.PrimaryRoom?.Type) == headline))
-			GD.Print($"No room for the headline {headline.Id} on this layout attempt.");
+		foreach (var owed in special.Select(room => room.Definition))
+			if (!plan.Placements.Any(placed => (placed.Cluster.Definition ?? placed.Cluster.PrimaryRoom?.Type) == owed))
+				GD.Print($"No room for the special room {owed.Id} on this layout attempt.");
 		if (CurrentGauntlet != null && goal == null) GD.Print($"No room for the gauntlet {CurrentGauntlet.Id}; this attempt goes without it.");
 		PlaceClusters(plan.Placements);
 		return plan;
@@ -467,41 +472,30 @@ public partial class MapGenerator : Node3D
 		using var rng = GenerationRandom.Create(Seed, GenerationRandom.Decoration, $"corridor-walls:{GenerationAttempt}");
 		var library = WallGridMap.MeshLibrary;
 		var itemIds = new System.Collections.Generic.Dictionary<string, int>();
-		var borrowed = BorrowedWallFamilies();
 		var walls = CorridorWalls;
-		return BoundaryWallBuilder.Build(WallGridMap, tiles, (tile, dx, dz) => Map.HasWallToward(tile.X, tile.Y, new Vector2I(dx, dz)),
-			(_, isPartition) =>
-			{
-				string name = walls.DrawEdge(rng, isPartition);
-				if (!itemIds.TryGetValue(name, out int id))
-				{
-					id = library.FindItemByName(name);
-					itemIds[name] = id;
-				}
-				return id;
-			},
-			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: walls.Pieces,
-			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null,
-			heldEdges: HazardWallEdges());
-	}
-
-	/// <summary>
-	/// The wall family of every tile of a room built in another realm's look, such as a descent room on a realm border.
-	/// The floor's wall pass keeps that family's junction pieces wherever only the room needs a wall, so its corners
-	/// read in its own look rather than the corridors'. Rooms in the floor's own look share the corridors' junctions.
-	/// </summary>
-	private System.Collections.Generic.Dictionary<Vector2I, BoundaryWallBuilder.WallPieces> BorrowedWallFamilies()
-	{
-		var families = new System.Collections.Generic.Dictionary<Vector2I, BoundaryWallBuilder.WallPieces>();
-		var look = CurrentRealm?.Look;
-		if (look == null || FloorContent == null) return families;
-		foreach (var room in FloorContent.GetChildren().OfType<Room>())
+		int ItemOf(string name)
 		{
-			if (room.IsQueuedForDeletion() || room.Walls == null || room.RegionId < 0 || room.Look == null || room.Look.Equals(look))
-				continue;
-			foreach (var tile in Floor.Rooms[room.RegionId].Tiles) families[tile] = room.Walls.Pieces;
+			if (!itemIds.TryGetValue(name, out int id)) itemIds[name] = id = library.FindItemByName(name);
+			return id;
 		}
-		return families;
+		// Its own stream, so dressing the halves leaves the whole pieces as drawn. Only between corridors: a room chose
+		// where its decor hangs by its own plain halves.
+		using var halfRng = GenerationRandom.Create(Seed, GenerationRandom.Decoration, $"corridor-halves:{GenerationAttempt}");
+		int PickHalf(Vector3I center, bool horizontal)
+		{
+			var side = horizontal ? Vector3I.Back : Vector3I.Right;
+			bool room = false;
+			foreach (var at in new[] { center + side * (Room.TileSize / 2), center - side * (Room.TileSize / 2) })
+			{
+				var tile = Map.WorldToTile(at);
+				room |= Map.IsWithinBounds(tile.X, tile.Y) && Map.IsRoom(tile.X, tile.Y);
+			}
+			return room ? -1 : ItemOf(Weighted.Pick(walls.CorridorHalves, halfRng));
+		}
+		return BoundaryWallBuilder.Build(WallGridMap, tiles, (tile, dx, dz) => Map.HasWallToward(tile.X, tile.Y, new Vector2I(dx, dz)),
+			(_, isPartition) => ItemOf(walls.DrawEdge(rng, isPartition)),
+			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: walls.Pieces,
+			heldEdges: HazardWallEdges(), pickHalf: walls.CorridorHalves.Count > 0 ? PickHalf : null);
 	}
 
 	/// <summary>
@@ -1082,6 +1076,7 @@ public partial class MapGenerator : Node3D
 
 		// Step 3.1: Reachability over the finished geometry; everything placed from here on lands on reachable cells.
 		BuildWalkability();
+		PlaceDocks();
 		PlaceIslandProps();
 		await renderFrame();
 
@@ -1167,6 +1162,13 @@ public partial class MapGenerator : Node3D
 	/// <summary>A floor of this run with neither a gatekeeper nor a shop (<see cref="WorldAtlas.IsOrdinaryFloor"/>).</summary>
 	private bool IsOrdinaryFloor(uint depth) => Atlas?.IsOrdinaryFloor(depth, MobFactory, RunSeed) ?? true;
 
+	/// <summary>The run's rare rooms by depth, on ordinary floors no one-off plan takes.</summary>
+	private Dictionary<uint, RoomDefinition> RareRooms()
+	{
+		var oneOff = UniqueFloorPlan.Schedule(Atlas.UniqueFloorPlans, RunSeed, IsOrdinaryFloor);
+		return RareRoomSchedule.Draw(Atlas, Rooms?.Rooms ?? [], RunSeed, depth => !oneOff.ContainsKey(depth) && IsOrdinaryFloor(depth));
+	}
+
 	/// <summary>
 	/// Floor-wide choices every layout attempt shares: the realm, the special encounters (planned before anything else,
 	/// since they decide the floor plan, which sizes the map), the floor's share of its realm's schedule, its gauntlet and
@@ -1180,9 +1182,10 @@ public partial class MapGenerator : Node3D
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
 		var lookRooms = Rooms?.ForLook(realm?.Look);
-		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
+		// Shop and gatekeeper floors are headlined by their shop's room or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null
-			: RealmFloor.Create(CurrentPlace, lookRooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)));
+			: RealmFloor.Create(CurrentPlace, Rooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)),
+				RareRooms().GetValueOrDefault(DungeonDepth));
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
@@ -1201,6 +1204,7 @@ public partial class MapGenerator : Node3D
 		_inlayItems.Clear();
 		_dividerCells.Clear();
 		_framedEdges.Clear();
+		_dockTiles.Clear();
 
 		// Initialize the map with empty tiles and a walled border
 		Map = new MapData(FloorSize.X, FloorSize.Y);

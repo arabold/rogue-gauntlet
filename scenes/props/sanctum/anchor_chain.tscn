@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/sanctum/anchor_chain.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/sanctum/anchor_chain_lava.glb" id="lava"]
+[ext_resource type="Material" path="res://scenes/levels/dungeon/water/lava.tres" id="surface"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/sanctum/anchor_chain_top.glb" id="top"]
+[ext_resource type="Material" path="res://scenes/props/hanging/ceiling_chain.tres" id="top_material"]
+[ext_resource type="Script" path="res://scenes/components/HangingPropComponent.cs" id="hanging"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+
+[node name="AnchorChain" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Lava" parent="." instance=ExtResource("lava")]
+
+[node name="Item" parent="Lava" index="0"]
+cast_shadow = 0
+surface_material_override/0 = ExtResource("surface")
+
+[node name="Top" type="Node3D" parent="."]
+
+[node name="Model" parent="Top" instance=ExtResource("top")]
+
+[node name="Item" parent="Top/Model" index="0"]
+cast_shadow = 0
+material_override = ExtResource("top_material")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 1.6
+light_specular = 0.2
+omni_range = 8
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")
+
+[node name="HangingPropComponent" type="Node" parent="." node_paths=PackedStringArray("Visual")]
+script = ExtResource("hanging")
+Visual = NodePath("../Top")
+Radius = 1.1
+Top = 8.0
+
+[editable path="Lava"]
+[editable path="Top/Model"]

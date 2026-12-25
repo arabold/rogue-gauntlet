@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/anchor_chain_top",
+  "inputs": "84d204c3ac9101b2b97faacc4b707c581d2bb8e535779c556d044e8b3fbef71b",
+  "files": {
+    "anchor_chain_top.glb": "43542391aadf4a77fd1c759e759469f93e786b6380e64a67302496adbf88788b",
+    "lineup.png": "d1a9a147c8403120f22300faabdeeeb12a9a1e0461ddffa62c502cfdca56ed50"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2300,
+      "bounds": [
+        [
+          -0.937562108039856,
+          5.400000095367432,
+          -0.937562108039856
+        ],
+        [
+          0.937562108039856,
+          10.399999618530273,
+          0.937562108039856
+        ]
+      ],
+      "dimensions": [
+        1.875124216079712,
+        4.999999523162842,
+        1.875124216079712
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.6843178537622734
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Anchor Chain Top",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "anchor_chain_top"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/anchor_chain_top.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

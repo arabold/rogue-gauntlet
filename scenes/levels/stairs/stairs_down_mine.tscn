@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bx3ide13w58cl" path="res://scenes/levels/stairs/stairs_down.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/stairs/mine_stairs_down.glb" id="2_model"]
+
+[node name="StairsDownMine" instance=ExtResource("1_base")]
+
+[node name="stairs_long" parent="." index="0"]
+visible = false
+
+[node name="Enclosure" parent="." index="3"]
+visible = false
+
+[node name="Railing" parent="." index="4"]
+visible = false
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

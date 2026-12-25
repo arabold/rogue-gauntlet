@@ -1,13 +1,13 @@
 {
   "key": "furnishings/reliquary",
-  "inputs": "95cbf84ec5bb4f2588a2c169a5dc8f750509f0dbf91dd29b1c655ac06e1f533a",
+  "inputs": "4854d222c4df81a6b16421cf852cbc06c07eece5272226c08a863fed3d1c18c3",
   "files": {
-    "reliquary.glb": "deac681375f426f7fdc780ea9e79cb31d94ac5f4d710971afdfec69030390bba",
-    "lineup.png": "faae973fde414c1d0902e1999a7eb4fd930c0633fcbbfc78e82d0536231b30c5"
+    "reliquary.glb": "11592e18d30ea254912a75f815c2cf25e82424d7617fd0c9189d321baf43a982",
+    "lineup.png": "cc08503c872d95cd3af2ce4a595a23a8cab9d23a252f3ad9ad9ad012e7fbb288"
   },
   "metadata": {
     "report": {
-      "triangles": 1748,
+      "triangles": 1752,
       "bounds": [
         [
           -0.9259818196296692,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.906154843237083
+        "signed_volume": 1.9063254293534009
       },
       "host_fit": null,
       "warnings": [],

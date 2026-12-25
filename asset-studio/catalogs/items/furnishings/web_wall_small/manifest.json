@@ -1,0 +1,81 @@
+{
+  "key": "furnishings/web_wall_small",
+  "inputs": "5ca25eccd9a5dc3f564f02f3b85784b0917f61a6717659067cb533beb00725f7",
+  "files": {
+    "web_wall_small.glb": "fc9ffaa2ed946fdc9e130562810af75636c59e6863f66862b13427d0987010d4",
+    "lineup.png": "78b163fbe432b4fc53049021036e7fb25ea35b5bcc26d9e5a342840ff8b0d0b0"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2164,
+      "bounds": [
+        [
+          -0.6304000020027161,
+          1.7196727991104126,
+          0.0
+        ],
+        [
+          0.6543999910354614,
+          2.822327136993408,
+          0.03500000014901161
+        ]
+      ],
+      "dimensions": [
+        1.2847999930381775,
+        1.1026543378829956,
+        0.03500000014901161
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.0155046800734506
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Web Wall Small",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "web_wall_small"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4800,
+        "materials": 1,
+        "texture_size": 1024
+      },
+      "crease": 40,
+      "materials": {
+        "web": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/wall/web_wall_small.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Small trapezoid wall spiderweb at KayKit dungeon scale. Stylized 3D polygonal strands with catenary arcs and nodes. Non-blocking decorative prop."
+      }
+    }
+  }
+}

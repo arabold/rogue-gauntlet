@@ -151,7 +151,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 			if (time < _wallDust[i].Time) continue;
 			var (_, foot, normal) = _wallDust[i];
 			_wallDust.RemoveAt(i);
-			ScenePool.Spawn<WallDust>(WallDustBurst, GetParent()).Play(foot, normal);
+			ScenePool.Spawn<WallDust>(WallDustBurst, GetParent()).Play(foot, normal, 1);
 		}
 	}
 

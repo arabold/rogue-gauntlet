@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/carboy_rack",
+  "inputs": "24194e27818f85d69beb1c0a106e3487af76c6e57e77f0d45e34aa5d8eaf301b",
+  "files": {
+    "carboy_rack.glb": "9d2f9a4bb27b47a4deac0f0dcbc78cfd9fe3c61a36778782b8c9e742b8cd13de",
+    "lineup.png": "9733d198e21fd877078599aff7dbf795d3604e06ecf9577b9a9c99d8736cd7f3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4718,
+      "bounds": [
+        [
+          -1.6605758666992188,
+          0.0,
+          -0.6223682761192322
+        ],
+        [
+          1.6627782583236694,
+          2.240000009536743,
+          0.6197530627250671
+        ]
+      ],
+      "dimensions": [
+        3.323354125022888,
+        2.240000009536743,
+        1.2421213388442993
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.6500526018365207
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Carboy Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "carboy_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/carboy_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

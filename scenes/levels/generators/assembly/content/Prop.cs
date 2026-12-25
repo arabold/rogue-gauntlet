@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-public enum PropMount { Floor, Wall }
+/// <summary>What carries a prop. Ceiling props hang over open floor at the height they are modelled, above walkers.</summary>
+public enum PropMount { Floor, Wall, Ceiling }
 
 /// <summary>
 /// One object: a mesh-library item (with cosmetic variants) or a scene for props that need nodes, such as lights.
@@ -61,9 +62,14 @@ public partial class Prop : Placeable
 	[Export] public bool Interactive { get; set; }
 	/// <summary>Most copies of this prop one room holds, whichever step places them (one globe, one throne); 0 is unlimited.</summary>
 	[Export(PropertyHint.Range, "0,8")] public int MaxPerRoom { get; set; }
+	/// <summary>A fountain that may stand over the floor channel it feeds (<see cref="ChannelStep"/>).</summary>
+	[Export] public bool FeedsChannel { get; set; }
 	/// <summary>Sinks into a pit cut from the floor tiles under it, and may reach under the perimeter walls there: the
 	/// down-stairs' stairwell, a pool's water. Circulation and prop overlap still apply.</summary>
 	[Export] public bool Sunken { get; set; }
+	/// <summary>The floor materials a sunken piece's modelled bank blends into; none fits every floor. A room must not lay
+	/// any other beside it.</summary>
+	[Export] public FloorMaterial[] Banks { get; set; } = [];
 	/// <summary>Bars, fences, corners, posts and corridor frames: structural pieces may overlap each other where they join
 	/// (a corner over the ends of two runs), never furniture. In corridors they may also stand over walk-over floor
 	/// pieces such as rails.</summary>
@@ -88,8 +94,9 @@ public partial class Prop : Placeable
 
 	public override void Compose(RoomBlueprint room, RandomNumberGenerator rng, PlacementPlan plan, Transform3D at, bool optional)
 	{
-		int variant = room.PickVariant(this, rng);
-		plan.Add(this, variant, at * Jitter(rng), optional);
+		var own = room.InStone(this);
+		int variant = room.PickVariant(own, rng);
+		plan.Add(own, variant, at * Jitter(rng), optional);
 	}
 
 	/// <summary>A seeded nudge about the prop's own origin. Props without jitter draw nothing, keeping other streams stable.</summary>
@@ -112,6 +119,7 @@ public partial class Prop : Placeable
 			else errors.AddRange(Items.Where(item => Library.FindItemByName(item) < 0).Select(item => $"item '{item}' is not in {Library.ResourcePath}"));
 		}
 		if (Mount == PropMount.Wall && BackToWall) errors.Add("wall props are always mounted on a wall; clear BackToWall");
+		if (Mount == PropMount.Ceiling && (BackToWall || Blocking)) errors.Add("ceiling props hang over walkers; clear BackToWall and Blocking");
 		if (WallReach > 0 && !BackToWall) errors.Add("only back-to-wall props reach into a wall; clear WallReach");
 		if (Mount == PropMount.Wall && (TurnJitter > 0 || ShiftJitter > 0)) errors.Add("wall props hang flat on the wall; clear the jitter");
 		return errors.Select(error => $"Prop {Id}: {error}.").ToArray();

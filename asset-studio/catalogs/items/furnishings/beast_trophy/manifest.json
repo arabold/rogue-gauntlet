@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/beast_trophy",
+  "inputs": "2858e76a8ce59111633fb9c0eb3cc848c93e4bf37e3257007568e320cf4eabc5",
+  "files": {
+    "beast_trophy.glb": "0ec777c666d8e76c029fa87a8b7d3b4d34366dfed68a3fe299ced2ab7ea96950",
+    "lineup.png": "0127394783d0b7625429ad3f453721f50f1ff97b6f5591107b1d0874e36b3f24"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4034,
+      "bounds": [
+        [
+          -1.9500000476837158,
+          0.0,
+          -1.6770000457763672
+        ],
+        [
+          1.9500000476837158,
+          4.489999771118164,
+          1.8350000381469727
+        ]
+      ],
+      "dimensions": [
+        3.9000000953674316,
+        4.489999771118164,
+        3.51200008392334
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 10.834570967022449
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Beast Trophy",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "beast_trophy"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/beast_trophy.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/levels/dungeon/water/thick_liquid.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/deep_color = Color(0.45, 0.09, 0.03, 1)
+shader_parameter/bright_color = Color(1, 0.42, 0.08, 1)
+shader_parameter/glow = 1.1
+shader_parameter/fold_speed = 0.12
+shader_parameter/fall_speed = 0.7
+shader_parameter/surface_roughness = 0.8

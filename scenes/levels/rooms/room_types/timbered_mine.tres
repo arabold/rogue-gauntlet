@@ -39,6 +39,8 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/sandbags.tres" id="g_sandbags"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="g_hammock"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -102,6 +104,24 @@ Content = [ExtResource("m_lantern_wall")]
 MaximumCount = 3
 metadata/_custom_type_script = ExtResource("23_walldecorstep")
 
+[sub_resource type="Resource" id="guest_shelter"]
+script = ExtResource("14_alongwallsstep")
+Id = "shelter"
+Content = [ExtResource("g_sandbags")]
+MaximumCount = 2
+Chance = 0.3
+metadata/_custom_type_script = ExtResource("14_alongwallsstep")
+
+[sub_resource type="Resource" id="guest_bunk"]
+script = ExtResource("20_scatterstep")
+WallChance = 0.9
+Attempts = 32
+Id = "bunk"
+Content = [ExtResource("g_hammock")]
+MaximumCount = 1
+Chance = 0.25
+metadata/_custom_type_script = ExtResource("20_scatterstep")
+
 [resource]
 script = ExtResource("2_roomtype")
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("RectangleShape_2")]
@@ -109,10 +129,11 @@ MaxDoorways = 2
 DoorChance = 0.6
 Walls = [ExtResource("cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_earth_floor")]
-Steps = [SubResource("CornersStep_2"), SubResource("AlongWallsStep_3"), SubResource("ScatterStep_4"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_5")]
+Steps = [SubResource("CornersStep_2"), SubResource("guest_bunk"), SubResource("guest_shelter"), SubResource("AlongWallsStep_3"), SubResource("ScatterStep_4"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_5")]
 Interior = ExtResource("interior_profile")
 Id = "timbered_mine"
-Weight = 3.6
+Weight = 2.4
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
+MaxPerFloor = 3
 metadata/_custom_type_script = ExtResource("2_roomtype")

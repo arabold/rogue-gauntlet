@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Ore-vein cave wall",
-  "concept": "Mine rock walls sharing wall_cave's timber seam posts, inlaid with glinting gold-pyrite ore seams, dark fractured pockets, iron mining wedges and a leaning shore prop.",
+  "concept": "Mine rock walls sharing wall_cave's timber seam posts, with glinting gold-pyrite nuggets pooled in dark fractured pockets, iron mining wedges and a leaning shore prop.",
   "reference": "wall_cave.reference.png",
   "palette": "dungeon",
   "kind": "wall",
@@ -11,7 +11,7 @@
     "core": 0.24,
     "face_relief": 0.22,
     "ore": [
-      "diagonal",
+      "mother",
       "pocket"
     ]
   },
@@ -74,26 +74,26 @@
   },
   "materials": {
     "rock": {
-      "swatch": "kaykit_07",
+      "swatch": "kaykit_01",
       "range": [
-        0.2,
-        0.8
+        0.55,
+        0.95
       ],
       "crease": 18
     },
     "rock_light": {
-      "swatch": "kaykit_07",
+      "swatch": "kaykit_01",
       "range": [
-        0.05,
-        0.55
+        0.42,
+        0.8
       ],
       "crease": 18
     },
     "rock_dark": {
-      "swatch": "kaykit_07",
+      "swatch": "kaykit_01",
       "range": [
-        0.55,
-        0.96
+        0.75,
+        1.0
       ],
       "crease": 18
     },

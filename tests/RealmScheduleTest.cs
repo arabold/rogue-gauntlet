@@ -31,8 +31,8 @@ public class RealmScheduleTest
 		{
 			var reserved = Enumerable.Range(0, realm.FloorCount + 1).Select(floor => floor > 0 && !atlas.IsOrdinaryFloor(atlas.DepthOf(realm, floor), mobs, 1)).ToArray();
 			bool Reserved(int floor) => reserved[floor];
-			var catalog = Catalog(realm);
-			var candidates = PlacedIn(realm, catalog).Where(entry => entry.Placement.Headline).ToDictionary(entry => entry.Room, entry => entry.Placement);
+			var catalog = Catalog();
+			var candidates = PlacedIn(realm, catalog).Where(entry => entry.Placement.Role == RoomRole.Headline).ToDictionary(entry => entry.Room, entry => entry.Placement);
 			for (int floor = 1; floor <= realm.FloorCount; floor++)
 				if (!Reserved(floor))
 					AssertInt(candidates.Values.Count(placement => placement.Spans(floor, realm.FloorCount))).OverrideFailureMessage($"{realm.Id}: floor {floor} has too few headline candidates")
@@ -75,15 +75,15 @@ public class RealmScheduleTest
 		AssertArray(atlas.Validate()).IsEmpty();
 		foreach (var realm in atlas.Realms)
 		{
-			var catalog = Catalog(realm);
+			var catalog = Catalog();
 			var placed = PlacedIn(realm, catalog).ToList();
-			var candidates = placed.Where(entry => entry.Placement.Headline).Select(entry => entry.Room).ToHashSet();
+			var candidates = placed.Where(entry => entry.Placement.Role == RoomRole.Headline).Select(entry => entry.Room).ToHashSet();
 			for (int floor = 1; floor <= realm.FloorCount; floor++)
 			{
 				var view = RealmFloor.Create(atlas.Place(atlas.DepthOf(realm, floor), 1), catalog, _ => false);
 				AssertBool(view.Rooms?.Count > 0).OverrideFailureMessage($"{realm.Id}: floor {floor} offers no rooms").IsTrue();
 				foreach (var room in view.Rooms)
-					AssertBool(placed.Any(entry => entry.Room == room && !entry.Placement.Headline && entry.Placement.Spans(floor, realm.FloorCount))).IsTrue();
+					AssertBool(placed.Any(entry => entry.Room == room && entry.Placement.Role == RoomRole.Ordinary && entry.Placement.Spans(floor, realm.FloorCount))).IsTrue();
 				foreach (var candidate in candidates)
 					AssertBool(view.Offers(candidate)).OverrideFailureMessage($"{realm.Id}: {candidate.Id} offered as ordinary").IsFalse();
 			}
@@ -94,8 +94,7 @@ public class RealmScheduleTest
 
 	/// <summary>
 	/// Motifs land on their windows in their counts, the same for the same run; rooms bound to a motif appear only on
-	/// floors carrying it, so the graveyard headlines only on an undead floor; the undead floors vary between runs; and a
-	/// realm's last floor builds its descent room with the motifs of the floor below, so both ends of the stairs agree.
+	/// floors carrying it, so the graveyard headlines only on an undead floor; and the undead floors vary between runs.
 	/// </summary>
 	[TestCase]
 	public void MotifsBringTheirRoomsAlong()
@@ -103,7 +102,7 @@ public class RealmScheduleTest
 		var atlas = Atlas();
 		foreach (var realm in atlas.Realms)
 		{
-			var catalog = Catalog(realm);
+			var catalog = Catalog();
 			var bound = PlacedIn(realm, catalog).Select(entry => (entry.Room, Motif: entry.Placement.Requires.FirstOrDefault(tag => tag.Kind == WorldTagKind.Motif)))
 				.Where(entry => entry.Motif != null).ToList();
 			var undeadFloors = new HashSet<string>();
@@ -124,10 +123,6 @@ public class RealmScheduleTest
 					if (offered) AssertBool(floor.Place.Motifs.Contains(entry.Motif)).OverrideFailureMessage($"{realm.Id}: {entry.Room.Id} on floor {floor.Place.Floor} without {entry.Motif}").IsTrue();
 				}
 				AssertBool(atlas.Place(atlas.LastDepthOf(realm), run).Motifs.SetEquals(floors[^1].Place.Motifs)).IsTrue();
-				var last = atlas.Place(atlas.LastDepthOf(realm), run);
-				if (last.DescentLook != null)
-					AssertBool(last.DescentMotifs.SetEquals(atlas.Place(atlas.LastDepthOf(realm) + 1, run).Motifs))
-						.OverrideFailureMessage($"{realm.Id} run {run}: the descent room's motifs differ from the floor below's").IsTrue();
 			}
 			if (realm.Id == "garrison")
 			{
@@ -206,10 +201,68 @@ public class RealmScheduleTest
 		AssertBool(Placement(0, 2).InOwnRealm(atlas.Place(4, 1))).IsFalse();
 	}
 
+	/// <summary>
+	/// Every run draws its rare rooms for ordinary floors inside their windows, each in a realm of its own and the same
+	/// for the same run; no floor offers one as an ordinary room; and every candidate turns up in some runs but far from all.
+	/// </summary>
+	[TestCase]
+	public void RunsDrawTheirRareRoomsInRealmsOfTheirOwn()
+	{
+		var mobs = TestFactories.Load<MobFactory>(TestFactories.EncounterCatalogPath);
+		var atlas = Atlas();
+		var catalog = Catalog();
+		var candidates = catalog.Where(room => room.Placements.Any(placement => placement?.Role == RoomRole.Rare)).ToList();
+		var drawn = candidates.ToDictionary(room => room, _ => 0);
+		for (ulong run = 1; run <= Runs; run++)
+		{
+			var rare = RareRooms(atlas, catalog, mobs, run);
+			AssertInt(rare.Count).OverrideFailureMessage($"run {run}: rare rooms").IsEqual(atlas.RareRooms);
+			AssertInt(rare.Keys.Select(depth => atlas.Place(depth, run).Realm).Distinct().Count()).OverrideFailureMessage($"run {run}: two rare rooms in a realm").IsEqual(rare.Count);
+			if (run <= 3) AssertBool(RareRooms(atlas, catalog, mobs, run).OrderBy(entry => entry.Key).SequenceEqual(rare.OrderBy(entry => entry.Key))).IsTrue();
+			foreach (var (depth, room) in rare)
+			{
+				drawn[room]++;
+				var place = atlas.Place(depth, run);
+				AssertBool(atlas.IsOrdinaryFloor(depth, mobs, run)).OverrideFailureMessage($"run {run}: {room.Id} on reserved depth {depth}").IsTrue();
+				AssertBool(room.Placements.Any(placement => placement.Admits(place, room.Id))).OverrideFailureMessage($"run {run}: {room.Id} outside its window at depth {depth}").IsTrue();
+				AssertBool(RealmFloor.Create(place, catalog, _ => false, room).Offers(room)).OverrideFailureMessage($"{room.Id} offered as ordinary").IsFalse();
+			}
+		}
+		foreach (var (room, count) in drawn)
+			AssertInt(count).OverrideFailureMessage($"{room.Id} in {count} of {Runs} runs").IsBetween(Runs / 10, Runs * 2 / 5);
+	}
+
+	/// <summary>Every rare room stands once on the floor its run drew it for, beside that floor's headline.</summary>
+	[TestCase]
+	public async Task GeneratedFloorsHoldTheirRareRoom()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		var map = level.MapGenerator;
+		var pending = Catalog().Where(room => room.Placements.Any(placement => placement?.Role == RoomRole.Rare)).ToHashSet();
+		for (ulong run = 1; run <= Runs && pending.Count > 0; run++)
+			foreach (var (depth, room) in RareRooms(map.Atlas, Catalog(), map.MobFactory, run))
+			{
+				if (!pending.Remove(room)) continue;
+				TestFactories.Regenerate(level, run, depth);
+				var types = map.FloorContent.GetChildren().OfType<Room>().Select(placed => placed.Type).ToList();
+				AssertInt(types.Count(type => type == room)).OverrideFailureMessage($"run {run} depth {depth}: {room.Id} placements").IsEqual(1);
+				AssertBool(types.Contains(map.CurrentRealmFloor.Headline)).OverrideFailureMessage($"run {run} depth {depth}: headline missing beside {room.Id}").IsTrue();
+			}
+		AssertArray(pending.Select(room => room.Id).ToArray()).IsEmpty();
+	}
+
+	/// <summary>The rare rooms a run draws, on the floors the generator leaves open to them.</summary>
+	private static Dictionary<uint, RoomDefinition> RareRooms(WorldAtlas atlas, RoomDefinition[] catalog, MobFactory mobs, ulong run)
+	{
+		var oneOff = UniqueFloorPlan.Schedule(atlas.UniqueFloorPlans, run, depth => atlas.IsOrdinaryFloor(depth, mobs, run));
+		return RareRoomSchedule.Draw(atlas, catalog, run, depth => !oneOff.ContainsKey(depth) && atlas.IsOrdinaryFloor(depth, mobs, run));
+	}
+
 	private static WorldAtlas Atlas() => TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
 
 	/// <summary>The room catalog of the realm's look, as the generator narrows it.</summary>
-	private static RoomDefinition[] Catalog(Realm realm) => TestFactories.RoomPool().ForLook(realm.Look).Rooms;
+	private static RoomDefinition[] Catalog() => TestFactories.RoomPool().Rooms;
 
 	/// <summary>Every placement of the catalog that puts its room in <paramref name="realm"/>.</summary>
 	private static IEnumerable<(RoomDefinition Room, PlacementProfile Placement)> PlacedIn(Realm realm, RoomDefinition[] catalog) =>

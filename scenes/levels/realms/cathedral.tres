@@ -1,19 +1,22 @@
 [gd_resource type="Resource" script_class="Realm" format=3 uid="uid://cmgwufagvwkge"]
 
 [ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/cathedral.tres" id="atmosphere"]
-[ext_resource type="Resource" uid="uid://pc6ewpd0ny56" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/vampire_halls.tres" id="boss"]
 [ext_resource type="Resource" uid="uid://dovhg0sn5opu3" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
 [ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
 [ext_resource type="Resource" uid="uid://b6jjiawawacef" path="res://scenes/levels/generators/floor_profiles/cloister.tres" id="cloister"]
 [ext_resource type="Resource" uid="uid://ch1qxpjtjaiyk" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
-[ext_resource type="Resource" uid="uid://djtuce71qkm72" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
+[ext_resource type="Resource" path="res://scenes/levels/realms/cathedral_corridors.tres" id="corridors"]
 [ext_resource type="Resource" uid="uid://dcrc252tdvnul" path="res://scenes/levels/encounters/cathedral_encounters.tres" id="encounters"]
 [ext_resource type="Script" uid="uid://c4fbjatja6s27" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
 [ext_resource type="Script" uid="uid://c73r346vgtncn" path="res://scenes/levels/generators/Realm.cs" id="realm"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/molten.tres" id="tag_motif_molten"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_up_gothic.tres" id="stairs_up"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_down_gothic.tres" id="stairs_down"]
 
 [sub_resource type="Resource" id="plan_cathedral"]
 script = ExtResource("choice")
@@ -39,17 +42,26 @@ FirstFloor = 2
 LastFloor = 3
 Tag = ExtResource("tag_motif_vampire")
 
+[sub_resource type="Resource" id="motif_molten"]
+script = ExtResource("motif_RealmMotif")
+FirstFloor = 3
+LastFloor = 3
+Tag = ExtResource("tag_motif_molten")
+
 [resource]
 script = ExtResource("realm")
 Id = "cathedral"
 Tag = ExtResource("tag_realm_cathedral")
-Look = ExtResource("tag_look_garrison")
+Look = ExtResource("tag_look_cathedral")
 FloorCount = 3
 Corridors = ExtResource("corridors")
+StairsUp = ExtResource("stairs_up")
+StairsDown = ExtResource("stairs_down")
 Atmosphere = ExtResource("atmosphere")
 Wetness = 0.0
+FillScale = 2.0
 Shops = [ExtResource("quartermaster")]
 Encounters = ExtResource("encounters")
-Motifs = [SubResource("motif_vampire")]
+Motifs = [SubResource("motif_vampire"), SubResource("motif_molten")]
 FloorPlans = [SubResource("plan_cathedral"), SubResource("plan_cloister"), SubResource("plan_cluster")]
 BossProfile = ExtResource("boss")

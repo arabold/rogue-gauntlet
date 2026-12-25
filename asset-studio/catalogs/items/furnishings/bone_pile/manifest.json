@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/bone_pile",
+  "inputs": "4bcb04d57d54c86d5033f617279437d29b44d0c423829d654b0b6b6095672cd9",
+  "files": {
+    "bone_pile.glb": "c2b3374de8dd8a5a55c69731cca3b39f727b6c8d8ba28e4427107791e21d9add",
+    "lineup.png": "b060cbd557387c4053d4c5c777e490b64b1708fce6c223674ab4caf25f36532b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3042,
+      "bounds": [
+        [
+          -0.5474912524223328,
+          -0.026112616062164307,
+          -0.5680475831031799
+        ],
+        [
+          0.7443506121635437,
+          0.4699999988079071,
+          0.4319072663784027
+        ]
+      ],
+      "dimensions": [
+        1.2918418645858765,
+        0.4961126148700714,
+        0.9999548494815826
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.16977927832863834
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bone Pile",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bone_pile"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3900,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/ruins/bone_pile.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

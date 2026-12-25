@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="realms_sanctum"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="CrossShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/summoning_ring.tres" id="prop_groups_summoning_ring"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/horned_altar.tres" id="sanctum_horned_altar"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/chained_lectern.tres" id="sanctum_chained_lectern"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/horn_rack.tres" id="sanctum_horn_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/crimson_candles.tres" id="sanctum_crimson_candles"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/offering_heap.tres" id="sanctum_offering_heap"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="debris_bone_pile"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="wall_banner_red"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tapestry_red.tres" id="wall_tapestry_red"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="walls_gothic_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_plain_walls.tres" id="walls_gothic_plain_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="floors_gothic_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="floors_gothic_worn_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/ritual.tres" id="interior_profiles_ritual"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="looks_cathedral"]
+
+[sub_resource type="Resource" id="placement_sanctum"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_sanctum")]
+RunChance = 0.85
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("CrossShape_s")
+ArmWidth = 3
+Weight = 0.6
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("CrossShape_s")
+
+[sub_resource type="Resource" id="step_circle"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "circle"
+Content = [ExtResource("prop_groups_summoning_ring")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_altar"]
+script = ExtResource("AlongWallsStep_s")
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "altar"
+Content = [ExtResource("sanctum_horned_altar")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_book"]
+script = ExtResource("CornersStep_s")
+MaximumCount = 1
+Id = "book"
+Content = [ExtResource("sanctum_chained_lectern")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_trophies"]
+script = ExtResource("ScatterStep_s")
+WallChance = 1.0
+Attempts = 32
+MaximumCount = 1
+Id = "trophies"
+Content = [ExtResource("sanctum_horn_rack")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_candles"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 2
+Id = "candles"
+Content = [ExtResource("sanctum_crimson_candles")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_offerings"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.9
+Attempts = 32
+MinimumCount = 1
+MaximumCount = 3
+Id = "offerings"
+Content = [ExtResource("sanctum_offering_heap"), ExtResource("debris_bone_pile")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_hangings"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 3.0
+MinimumCount = 1
+MaximumCount = 4
+Id = "hangings"
+Content = [ExtResource("wall_banner_red"), ExtResource("wall_tapestry_red")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 2
+DoorChance = 0.7
+Walls = [ExtResource("walls_gothic_walls"), ExtResource("walls_gothic_plain_walls")]
+Floors = [ExtResource("floors_gothic_floor"), ExtResource("floors_gothic_worn_floor")]
+Steps = [SubResource("step_circle"), SubResource("step_altar"), SubResource("step_book"), SubResource("step_trophies"), SubResource("step_candles"), SubResource("step_offerings"), SubResource("step_hangings"), ExtResource("steps_door_torches")]
+Interior = ExtResource("interior_profiles_ritual")
+Id = "summoning_circle"
+Weight = 1.4
+Looks = [ExtResource("looks_cathedral")]
+Placements = [SubResource("placement_sanctum")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

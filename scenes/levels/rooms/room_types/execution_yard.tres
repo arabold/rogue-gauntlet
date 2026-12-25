@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="3_CenterStep"]
 [ext_resource type="Resource" uid="uid://cwmfw6cw8feh5" path="res://scenes/levels/rooms/props/prison/gallows.tres" id="4_gallows"]
 [ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="5_AlongWallsStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/breaking_wheel.tres" id="breaking_wheel"]
 [ext_resource type="Resource" uid="uid://hdkcc6lr4aym" path="res://scenes/levels/rooms/props/prison/stocks.tres" id="6_stocks"]
-[ext_resource type="Resource" uid="uid://cv7arretwo51v" path="res://scenes/levels/rooms/props/furniture/chopping_block.tres" id="7_chopping_block"]
 [ext_resource type="Resource" uid="uid://budjvy81h56h3" path="res://scenes/levels/rooms/props/prison/iron_maiden.tres" id="8_iron_maiden"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="9_WallDecorStep"]
 [ext_resource type="Resource" uid="uid://crqnnbr8nytdr" path="res://scenes/levels/rooms/props/prison/hanging_cage.tres" id="10_hanging_cage"]
@@ -17,7 +17,6 @@
 [ext_resource type="Resource" uid="uid://cbd0immwhvstm" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="15_bone_pile"]
 [ext_resource type="Resource" uid="uid://cj1i51l853vy8" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="16_bucket"]
 [ext_resource type="Resource" uid="uid://jv5nmaeq6wd8" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="17_hay_bale"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="18_torch"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/prison_walls.tres" id="19_prison_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="20_ruined_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="21_earth_floor"]
@@ -27,13 +26,19 @@
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/guillotine.tres" id="n_guillotine"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/spectator_stand.tres" id="n_spectator_stand"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/headsman_block.tres" id="n_headsman_block"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/straw_cart.tres" id="n_straw_cart"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/war_drum.tres" id="n_war_drum"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_prison")]
 FirstFloor = 3
 LastFloor = 4
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -48,8 +53,8 @@ metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="step_gallows"]
 script = ExtResource("3_CenterStep")
-Id = "gallows"
-Content = [ExtResource("4_gallows")]
+Id = "scaffold"
+Content = [ExtResource("n_guillotine"), ExtResource("4_gallows")]
 MinimumCount = 1
 MaximumCount = 1
 metadata/_custom_type_script = ExtResource("3_CenterStep")
@@ -59,9 +64,9 @@ script = ExtResource("5_AlongWallsStep")
 AvoidDoorwayWalls = true
 Spacing = 1.5
 Id = "pillories"
-Content = [ExtResource("6_stocks"), ExtResource("7_chopping_block"), ExtResource("8_iron_maiden")]
+Content = [ExtResource("6_stocks"), ExtResource("breaking_wheel"), ExtResource("8_iron_maiden")]
 MinimumCount = 1
-Density = 0.22
+Density = 0.14
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_cages"]
@@ -94,13 +99,33 @@ Content = [ExtResource("15_bone_pile"), ExtResource("16_bucket"), ExtResource("1
 Density = 0.22
 metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
-[sub_resource type="Resource" id="step_door_torches"]
-script = ExtResource("9_WallDecorStep")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("18_torch")]
+[sub_resource type="Resource" id="step_stands"]
+script = ExtResource("5_AlongWallsStep")
+Centered = true
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "stands"
+Content = [ExtResource("n_spectator_stand")]
+metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
+
+[sub_resource type="Resource" id="step_block"]
+script = ExtResource("14_ScatterStep")
+WallChance = 1.0
+MinimumCount = 1
+MaximumCount = 1
+Attempts = 48
+Id = "block"
+Content = [ExtResource("n_headsman_block")]
+metadata/_custom_type_script = ExtResource("14_ScatterStep")
+
+[sub_resource type="Resource" id="step_yard"]
+script = ExtResource("14_ScatterStep")
+WallChance = 0.9
 MaximumCount = 2
-metadata/_custom_type_script = ExtResource("9_WallDecorStep")
+Id = "yard"
+Content = [ExtResource("n_straw_cart"), ExtResource("n_war_drum")]
+metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
 [resource]
 script = ExtResource("1_RoomType")
@@ -109,7 +134,7 @@ MaxDoorways = 2
 DoorChance = 0.4
 Walls = [ExtResource("19_prison_walls"), ExtResource("20_ruined_walls")]
 Floors = [ExtResource("21_earth_floor"), ExtResource("22_dirt_floor"), ExtResource("23_flagstones_ruined_flo")]
-Steps = [SubResource("step_gallows"), SubResource("step_pillories"), SubResource("step_cages"), SubResource("step_shackles"), SubResource("step_braziers"), SubResource("step_remains"), SubResource("step_door_torches")]
+Steps = [SubResource("step_gallows"), SubResource("step_stands"), SubResource("step_block"), SubResource("step_yard"), SubResource("step_pillories"), SubResource("step_cages"), SubResource("step_shackles"), SubResource("step_braziers"), SubResource("step_remains"), ExtResource("step_door_torches")]
 Id = "execution_yard"
 Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_prison")]

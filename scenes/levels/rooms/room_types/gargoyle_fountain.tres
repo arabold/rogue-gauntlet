@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="5_CornersStep"]
+[ext_resource type="Resource" uid="uid://bqai80i43pj4f" path="res://scenes/levels/rooms/props/decor/statue.tres" id="6_statue"]
+[ext_resource type="Resource" uid="uid://bfvl1ps5ak5wi" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="7_candelabra"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="10_WallDecorStep"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="13_ScatterStep"]
+[ext_resource type="Resource" uid="uid://d3h654tsudlg" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="14_candle_stubs"]
+[ext_resource type="Resource" uid="uid://cxfbquuedneq8" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="15_candle_plate"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" uid="uid://b8fl7i02a6ud5" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="x_gothic_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/tracery_floor.tres" id="f_tracery_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_bordered_tracery.tres" id="f_gothic_bordered_tracery"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/blood_channel.tres" id="blood_channel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/blood_fountain_wall.tres" id="blood_fountain_wall"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/blood_fountain.tres" id="blood_fountain"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="f_gothic_floor"]
+[ext_resource type="Script" uid="uid://i23on6r7hn4a" path="res://scenes/levels/generators/assembly/steps/CenterChannelStep.cs" id="center_channel"]
+[ext_resource type="Resource" uid="uid://c8gp6pswktu2c" path="res://scenes/levels/rooms/props/wall/tapestry_red.tres" id="tapestry_red"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="banner_red"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="tag_realm_sanctum"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/lava_channel.tres" id="lava_channel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/lava_fountain_wall.tres" id="lava_fountain_wall"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/molten.tres" id="tag_motif_molten"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/lava_fountain.tres" id="lava_fountain"]
+
+[sub_resource type="Resource" id="placement_cathedral"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_cathedral"), ExtResource("tag_motif_vampire")]
+FirstFloor = 2
+LastFloor = 3
+
+[sub_resource type="Resource" id="placement_sanctum"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sanctum"), ExtResource("tag_motif_molten")]
+
+[sub_resource type="Resource" id="RectangleShape_square"]
+script = ExtResource("2_RectangleShape")
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 5)
+
+[sub_resource type="Resource" id="RectangleShape_long"]
+script = ExtResource("2_RectangleShape")
+Weight = 0.6
+MinimumSize = Vector2i(5, 7)
+MaximumSize = Vector2i(5, 7)
+
+[sub_resource type="Resource" id="CrossShape_wide"]
+script = ExtResource("cross_shape")
+ArmWidth = 3
+MinimumSize = Vector2i(7, 7)
+MaximumSize = Vector2i(7, 7)
+
+[sub_resource type="Resource" id="step_blood"]
+script = ExtResource("center_channel")
+Outlets = [ExtResource("blood_fountain_wall")]
+Channel = ExtResource("blood_channel")
+Id = "blood_fountain"
+Content = [ExtResource("blood_fountain")]
+MinimumCount = 1
+Motifs = [ExtResource("tag_motif_vampire")]
+
+[sub_resource type="Resource" id="step_lava"]
+script = ExtResource("center_channel")
+Outlets = [ExtResource("lava_fountain_wall")]
+Channel = ExtResource("lava_channel")
+Id = "lava_fountain"
+Content = [ExtResource("lava_fountain")]
+MinimumCount = 1
+Motifs = [ExtResource("tag_motif_molten")]
+
+[sub_resource type="Resource" id="step_saints"]
+script = ExtResource("5_CornersStep")
+Id = "saints"
+Content = [ExtResource("6_statue"), ExtResource("7_candelabra")]
+MinimumCount = 2
+metadata/_custom_type_script = ExtResource("5_CornersStep")
+
+[sub_resource type="Resource" id="step_hangings"]
+script = ExtResource("10_WallDecorStep")
+Spacing = 3.0
+Id = "hangings"
+Content = [ExtResource("tapestry_red"), ExtResource("banner_red")]
+MaximumCount = 3
+Uniform = true
+metadata/_custom_type_script = ExtResource("10_WallDecorStep")
+
+[sub_resource type="Resource" id="step_candles"]
+script = ExtResource("13_ScatterStep")
+WallChance = 0.8
+Id = "candles"
+Content = [ExtResource("14_candle_stubs"), ExtResource("15_candle_plate")]
+Density = 0.26
+metadata/_custom_type_script = ExtResource("13_ScatterStep")
+
+[resource]
+script = ExtResource("1_RoomType")
+Shapes = [SubResource("RectangleShape_square"), SubResource("RectangleShape_long"), SubResource("CrossShape_wide")]
+MaxDoorways = 2
+DoorChance = 0.6
+Walls = [ExtResource("x_gothic_walls")]
+Floors = [ExtResource("f_tracery_floor"), ExtResource("f_gothic_bordered_tracery"), ExtResource("f_gothic_floor")]
+Steps = [SubResource("step_blood"), SubResource("step_lava"), SubResource("step_saints"), SubResource("step_hangings"), SubResource("step_candles"), ExtResource("step_door_torches")]
+Interior = ExtResource("interior_profile")
+Id = "gargoyle_fountain"
+Looks = [ExtResource("tag_look_cathedral")]
+Placements = [SubResource("placement_cathedral"), SubResource("placement_sanctum")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("1_RoomType")

@@ -66,6 +66,8 @@ public partial class RoomGenerationHarness : CanvasLayer
 	[Export] public int ColumnsOverride { get; set; } = RoomAssemblyOptions.Seeded;
 	/// <summary>The floor motifs a room assembles with: 0 every motif step, 1 none, then the realm's motifs one by one.</summary>
 	[Export] public int SelectedMotif { get; set; }
+	/// <summary>Previews a stairs room on the realm's border: an exit as on its last floor, an entrance as on its first.</summary>
+	[Export] public bool AtBorder { get; set; }
 
 	/// <summary>The previewed room; a group's primary room.</summary>
 	public Room PreviewRoom { get; private set; }
@@ -99,7 +101,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 	private OptionButton _realmPicker, _recipePicker, _shapePicker, _wallsPicker, _floorPicker, _columnPicker, _motifPicker;
 	private HBoxContainer _shapeRow, _wallsRow, _floorRow, _columnRow;
 	private SpinBox _seedInput;
-	private CheckButton _furnishingsToggle, _walkabilityToggle, _overviewToggle;
+	private CheckButton _furnishingsToggle, _borderToggle, _walkabilityToggle, _overviewToggle;
 	private bool _syncing;
 	private bool _regenerationPending;
 
@@ -142,6 +144,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 		AddControlRow("Seed", _seedInput);
 
 		_furnishingsToggle = Toggle("Furnishings", enabled => { Furnishings = enabled; RequestRegeneration(); });
+		_borderToggle = Toggle("Stairs into the next realm", enabled => { AtBorder = enabled; RequestRegeneration(); });
 		_walkabilityToggle = Toggle("Walkability overlay", enabled => { ShowWalkability = enabled; RequestRegeneration(); });
 		_overviewToggle = Toggle("Overview camera", enabled => Overview = enabled);
 		var buttons = new HBoxContainer();
@@ -294,15 +297,26 @@ public partial class RoomGenerationHarness : CanvasLayer
 		SyncControls();
 	}
 
+	/// <summary>
+	/// The options of a preview of <paramref name="definition"/>: the realm's look and the picked motifs, and for an
+	/// entrance or exit the realm's stairs, leading into the neighbouring realm with <see cref="AtBorder"/>.
+	/// </summary>
+	private RoomAssemblyOptions OptionsFor(RoomDefinition definition, RoomAssemblyOptions options)
+	{
+		var resolved = options with { Furnish = Furnishings, Look = Realm.Look, Motifs = PreviewMotifs };
+		bool down = Rooms.Exits.Contains(definition);
+		return down || Rooms.Entrances.Contains(definition)
+			? resolved.WithStairs(Realm, AtBorder ? Atlas.Neighbour(Realm, down ? 1 : -1) : null, down) : resolved;
+	}
+
 	private void StageRoomType(RoomDefinition definition)
 	{
 		if (definition is not RoomType type)
 			throw new InvalidOperationException($"The harness plays room types and groups, not {definition?.Id ?? "null"}.");
-		var options = new RoomAssemblyOptions
+		var options = OptionsFor(type, new RoomAssemblyOptions
 		{
-			Shape = ShapeOverride, Walls = WallsOverride, Floor = FloorOverride, Columns = ColumnsOverride, Furnish = Furnishings,
-			Look = Realm.Look, Motifs = PreviewMotifs,
-		};
+			Shape = ShapeOverride, Walls = WallsOverride, Floor = FloorOverride, Columns = ColumnsOverride,
+		});
 		var blueprint = RoomAssembler.Build(type, Seed, options);
 		var room = blueprint.Room;
 		float pockets;
@@ -328,7 +342,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 
 	private void StageGroup(RoomGroup group)
 	{
-		var options = new RoomAssemblyOptions { Furnish = Furnishings, Look = Realm.Look, Motifs = PreviewMotifs };
+		var options = OptionsFor(group, new RoomAssemblyOptions());
 		var cluster = RoomAssembler.AssembleCluster(group, Seed, options, Pool);
 		try
 		{
@@ -551,6 +565,8 @@ public partial class RoomGenerationHarness : CanvasLayer
 		Fill(null, _motifPicker, _motifs.Select(motif => motif.Id), SelectedMotif, "Every motif", "No motif");
 		_seedInput.SetValueNoSignal(Seed);
 		_furnishingsToggle.SetPressedNoSignal(Furnishings);
+		_borderToggle.SetPressedNoSignal(AtBorder);
+		_borderToggle.Visible = Rooms.Exits.Contains(type) || Rooms.Entrances.Contains(type);
 		_walkabilityToggle.SetPressedNoSignal(ShowWalkability);
 		_walkabilityToggle.Visible = type != null;
 		_overviewToggle.SetPressedNoSignal(Overview);

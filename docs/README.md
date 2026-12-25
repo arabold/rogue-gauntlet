@@ -26,7 +26,7 @@ These documents explain code that exists today. Proposed extensions are marked s
 | Document | Coverage |
 | --- | --- |
 | [Level design](level-design.md) | Realms, floor plans and room groups, room assembly with room-owned doorways and theme tags, encounters (packs, budgets, nests, gatekeepers), fountains, trap gauntlets, triggers and plate traps, loot, corridor styling, lighting and atmosphere, clearance-grid navigation, fog of war and reachability |
-| [Realm content](realm-content.md) | Each realm's arc across its floors: room windows, headline candidates, motifs and the set dressing they switch on |
+| [Realm content](realm-content.md) | Each realm's arc across its floors: room windows, headline candidates, rare rooms, motifs and the set dressing they switch on |
 | [Door access](door-access.md) | Locks, lock presets and key chains, consumable keys/picks, colored door markers, room-owned secret doors, discovery and saved access state |
 | [Randomness and seeds](randomness-and-seeds.md) | Run and level seeds, generation streams, run-wide schedules, loot RNG, identification and saved world changes |
 | [Runs, saving and permadeath](run-lifecycle.md) | Run start, the descent through six realms, saving on floor arrival and exit, death records and the death screen |
@@ -79,7 +79,9 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Realm content pacing](specs/realm-content-pacing-plan.md) | Monster habitat tuning; open decisions on realm merchants and bridging rooms |
 | [World atlas and content placement](specs/world-placement-plan.md) | One description of the world: an atlas of realms and run features, tags, and one placement profile on every room, style, prop, plan, pack, item and trap, with a generated report and an audit |
 | [Floor progression](specs/floor-progression-plan.md) | A fixed realm rhythm with content drawn by probability: rooms by chance, motifs that move, one schedule for special floors (the labyrinth at or above the Minotaur, lake floors, one to four dark floors), the Sanctum's hellish depths and gear met in a different order each run |
-| [Realm transitions](specs/realm-transitions-plan.md) | Descent rooms in the next realm's look, walls and corridors that change with a realm's floors, and rooms borrowed from the neighbouring realm, so a look change spreads over the floors around its border |
+| [Room and realm identity](specs/room-identity-plan.md) | Built, phone check open: common, flavour, landmark and rare rooms, one realm per room type, new rooms for the Sewer, Mines and Sanctum, stairs rooms that hand over at the borders |
+| [Boss rooms](specs/boss-rooms-plan.md) | Proposed: a room for each of the six gatekeepers, laid out around how it fights |
+| [Realm transitions](specs/realm-transitions-plan.md) | Walls and corridors that change with a realm's floors, so a look change spreads over the floors around its border; its rooms in the next realm's look were replaced by the stairs rooms' hand-over |
 | [Props for the new floor plans](specs/floor-plan-props.md) | Missing prayer kneeler, well, garden bed and chasm, lake and lava pieces, with mount, size and the rooms they serve |
 | [Encounter pacing, escorts and lairs](specs/encounter-pacing-plan.md) | Packs that fade after their debut, monsters that bring an escort, and packs that live in their rooms as lairs |
 | [Realm monster roster](specs/realm-monster-roster-plan.md) | Today's casts by role, the monsters still to come realm by realm, elites between brutes and gatekeepers, late-game hordes and the hunter idea |

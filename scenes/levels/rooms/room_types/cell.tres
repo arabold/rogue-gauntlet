@@ -18,8 +18,6 @@
 [ext_resource type="Resource" uid="uid://bq0xm4tjwudka" path="res://scenes/levels/rooms/props/wall/shackles.tres" id="shackles"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 
 [sub_resource type="Resource" id="placement_prison"]
@@ -61,6 +59,7 @@ Walls = [ExtResource("prison"), ExtResource("crypt"), ExtResource("stone")]
 Floors = [ExtResource("flagstones"), ExtResource("bricks"), ExtResource("earth")]
 Steps = [SubResource("AlongWallsStep_bedding"), SubResource("WallDecorStep_shackles"), SubResource("ScatterStep_slop")]
 Id = "cell"
-Weight = 3.0
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
+Weight = 2.0
+Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_prison")]
+MaxPerFloor = 5

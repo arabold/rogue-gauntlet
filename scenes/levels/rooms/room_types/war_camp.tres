@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="prison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="warband"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/plunder_throne.tres" id="plunder_throne"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/fire_pit.tres" id="fire_pit"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/set_war_table.tres" id="set_war_table"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/straw_cart.tres" id="straw_cart"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="keg_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/treasure_scales.tres" id="treasure_scales"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/gold_shelf.tres" id="gold_shelf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bedroll.tres" id="bedroll"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/sandbags.tres" id="sandbags"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/war_drum.tres" id="war_drum"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="weapon_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="crate_stack"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="banner_red"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_brown.tres" id="banner_brown"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/keg.tres" id="keg"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/sack.tres" id="sack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/coin_piles.tres" id="coin_piles"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/prison_walls.tres" id="prison_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_floor.tres" id="dirt_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="earth_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/barracks.tres" id="barracks"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="garrison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/antler_chandelier.tres" id="h_antler_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("prison"), ExtResource("warband")]
+FirstFloor = 3
+LastFloor = 4
+Role = 1
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_throne"]
+script = ExtResource("AlongWallsStep_s")
+Centered = true
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "throne"
+Content = [ExtResource("plunder_throne")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_camp_fire"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "camp_fire"
+Content = [ExtResource("fire_pit"), ExtResource("set_war_table")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_plunder"]
+script = ExtResource("AlongWallsStep_s")
+Spacing = 0.6
+MaximumCount = 2
+Id = "plunder"
+Content = [ExtResource("straw_cart"), ExtResource("keg_rack"), ExtResource("treasure_scales"), ExtResource("gold_shelf")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_bunks"]
+script = ExtResource("AlongWallsStep_s")
+Spacing = 0.8
+MaximumCount = 3
+Id = "bunks"
+Content = [ExtResource("bedroll")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_breastwork"]
+script = ExtResource("AlongWallsStep_s")
+MaximumCount = 1
+Chance = 0.5
+Id = "breastwork"
+Content = [ExtResource("sandbags")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_drum"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.9
+Attempts = 32
+MaximumCount = 1
+Chance = 0.6
+Id = "drum"
+Content = [ExtResource("war_drum")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_arms"]
+script = ExtResource("CornersStep_s")
+MaximumCount = 3
+Id = "arms"
+Content = [ExtResource("weapon_rack"), ExtResource("barrel_stack"), ExtResource("crate_stack")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_banners"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 3.0
+MaximumCount = 3
+Uniform = true
+Id = "banners"
+Content = [ExtResource("banner_red"), ExtResource("banner_brown")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[sub_resource type="Resource" id="step_leavings"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.7
+Density = 0.2
+Id = "leavings"
+Content = [ExtResource("bone_pile"), ExtResource("keg"), ExtResource("sack"), ExtResource("coin_piles")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="hung_chandelier"]
+script = ExtResource("CenterStep_s")
+Id = "chandelier"
+Content = [ExtResource("h_antler_chandelier")]
+MaximumCount = 1
+Chance = 0.65
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0")]
+Walls = [ExtResource("prison_walls"), ExtResource("stone_walls")]
+Floors = [ExtResource("dirt_floor"), ExtResource("earth_floor")]
+Steps = [SubResource("step_throne"), SubResource("hung_chandelier"), SubResource("step_camp_fire"), SubResource("step_plunder"), SubResource("step_bunks"), SubResource("step_breastwork"), SubResource("step_drum"), SubResource("step_arms"), SubResource("step_banners"), SubResource("step_leavings"), ExtResource("step_door_torches")]
+Interior = ExtResource("barracks")
+Id = "war_camp"
+Looks = [ExtResource("garrison")]
+Placements = [SubResource("placement")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

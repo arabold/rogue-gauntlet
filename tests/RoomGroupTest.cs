@@ -166,8 +166,9 @@ public class RoomGroupTest
 	/// The boss room stays open for the bodies that fight in it: in every realm it is built for, most of the floor a walker
 	/// reaches also clears the largest gatekeeper's body. Its type allows no pockets, so none of it is cut off either.
 	/// </summary>
-	[TestCase]
-	public void GatekeeperHallStaysOpenForLargeBodies()
+	[TestCase("gatekeeper_hall")]
+	[TestCase("overlord_throne_room")]
+	public void GatekeeperHallStaysOpenForLargeBodies(string room)
 	{
 		float body = 0;
 		foreach (var realm in TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Realms)
@@ -177,7 +178,7 @@ public class RoomGroupTest
 			body = Mathf.Max(body, gatekeeper.BodyRadius);
 			gatekeeper.Free();
 		}
-		var type = TestFactories.Load<RoomType>("res://scenes/levels/rooms/room_types/gatekeeper_hall.tres");
+		var type = TestFactories.Load<RoomType>($"res://scenes/levels/rooms/room_types/{room}.tres");
 		foreach (var realm in type.Looks)
 		for (ulong seed = 1; seed <= 2; seed++)
 		{

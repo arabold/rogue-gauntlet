@@ -3,8 +3,6 @@
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
 [ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="3_CenterStep"]
-[ext_resource type="Resource" uid="uid://dfu5xeugccdox" path="res://scenes/levels/rooms/prop_groups/guard_table.tres" id="4_guard_table"]
-[ext_resource type="Resource" uid="uid://chfonyl3fxck6" path="res://scenes/levels/rooms/prop_groups/counting_table.tres" id="5_counting_table"]
 [ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="6_AlongWallsStep"]
 [ext_resource type="Resource" uid="uid://dg1akoc4rk05c" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="7_crate_stack"]
 [ext_resource type="Resource" uid="uid://bvsvoae3kwnno" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="8_barrel_stack"]
@@ -19,8 +17,7 @@
 [ext_resource type="Resource" uid="uid://dy82418gyjg11" path="res://scenes/levels/rooms/props/decor/coin_piles.tres" id="17_coin_piles"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="18_WallDecorStep"]
 [ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="19_torch"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="20_slimy_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="21_stone_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="20_waterworks_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="22_bricks_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/channel_flagstones.tres" id="23_channel_flagstones"]
 [ext_resource type="Resource" uid="uid://dwnbxdyskaw5r" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
@@ -28,13 +25,18 @@
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/smugglers_barge.tres" id="n_smugglers_barge"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/market_stall.tres" id="n_market_stall"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/cargo_crane.tres" id="n_cargo_crane"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="n_hammock"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="n_map_board"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_sewer")]
 FirstFloor = 2
 LastFloor = 3
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -50,8 +52,8 @@ metadata/_custom_type_script = ExtResource("l_shape")
 
 [sub_resource type="Resource" id="step_table"]
 script = ExtResource("3_CenterStep")
-Id = "table"
-Content = [ExtResource("4_guard_table"), ExtResource("5_counting_table")]
+Id = "barge"
+Content = [ExtResource("n_smugglers_barge")]
 MinimumCount = 1
 MaximumCount = 1
 metadata/_custom_type_script = ExtResource("3_CenterStep")
@@ -88,14 +90,49 @@ Content = [ExtResource("19_torch")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("18_WallDecorStep")
 
+[sub_resource type="Resource" id="step_counter"]
+script = ExtResource("6_AlongWallsStep")
+Centered = true
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "counter"
+Content = [ExtResource("n_market_stall")]
+metadata/_custom_type_script = ExtResource("6_AlongWallsStep")
+
+[sub_resource type="Resource" id="step_landing"]
+script = ExtResource("15_ScatterStep")
+WallChance = 0.8
+MaximumCount = 1
+Attempts = 48
+Id = "landing"
+Content = [ExtResource("n_cargo_crane")]
+metadata/_custom_type_script = ExtResource("15_ScatterStep")
+
+[sub_resource type="Resource" id="step_bunks"]
+script = ExtResource("15_ScatterStep")
+WallChance = 1.0
+MaximumCount = 2
+Attempts = 48
+Id = "bunks"
+Content = [ExtResource("n_hammock")]
+metadata/_custom_type_script = ExtResource("15_ScatterStep")
+
+[sub_resource type="Resource" id="step_route"]
+script = ExtResource("6_AlongWallsStep")
+MaximumCount = 1
+Id = "route"
+Content = [ExtResource("n_map_board")]
+metadata/_custom_type_script = ExtResource("6_AlongWallsStep")
+
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MaxDoorways = 2
 DoorChance = 0.8
-Walls = [ExtResource("20_slimy_walls"), ExtResource("21_stone_walls")]
+Walls = [ExtResource("20_waterworks_walls")]
 Floors = [ExtResource("22_bricks_floor"), ExtResource("23_channel_flagstones")]
-Steps = [SubResource("step_table"), SubResource("step_contraband"), SubResource("step_stores"), SubResource("step_loose"), SubResource("step_lamps")]
+Steps = [SubResource("step_table"), SubResource("step_counter"), SubResource("step_stores"), SubResource("step_landing"), SubResource("step_contraband"), SubResource("step_bunks"), SubResource("step_route"), SubResource("step_loose"), SubResource("step_lamps")]
 Interior = ExtResource("interior_profile")
 Id = "smugglers_den"
 Looks = [ExtResource("tag_look_sewer")]

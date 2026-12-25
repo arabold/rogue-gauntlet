@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_chest_tomb",
-  "inputs": "71e3f618afa646d0c95a9bdfe3e78e04f05f9b49493fb923061a63f3d123d4a5",
+  "inputs": "84413e3584375ba9452f1337b2d09bb09893b96d8187bcfff89dd1dbece70be4",
   "files": {
-    "grave_chest_tomb.glb": "947e767801ea396d4a5705eb7ee11604980a51374080cc4650254b98386ad4cc",
-    "lineup.png": "298ac8f4a8cbd344a0befd97134b55f3a6766b769fdda8fe1e473144fde57d64"
+    "grave_chest_tomb.glb": "5478d27d40edcddc9881c97fd668b9c43d43fe10cefa7a07951f4249c931f9ac",
+    "lineup.png": "c35de09f8ad49ac1795a26961d5fe17022c153df955f05600cafd87840ff36bc"
   },
   "metadata": {
     "report": {
-      "triangles": 1976,
+      "triangles": 1750,
       "bounds": [
         [
           -0.7292401790618896,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 2.77456589254195
+        "signed_volume": 2.7756926376352253
       },
       "host_fit": null,
       "warnings": [],

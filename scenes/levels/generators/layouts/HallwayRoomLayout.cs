@@ -4,8 +4,8 @@ using Godot;
 
 /// <summary>
 /// A house plan: one hallway runs the length of the floor with the entrance at one end and the goal at the other, side
-/// halls branch off it toward the map edge, and rooms line both sides of every hall. With cell-sized
-/// <see cref="HallRoomLayout.SideRooms"/> it becomes a prison block.
+/// halls branch off it toward the map edge, and rooms line both sides of every hall. In a realm whose
+/// placements bring mostly cells it becomes a prison block.
 /// </summary>
 [Tool]
 [GlobalClass]

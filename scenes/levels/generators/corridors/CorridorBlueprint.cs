@@ -395,12 +395,8 @@ public sealed class CorridorBlueprint
 		for (int index = 0; index < _pieces.Count; index++)
 		{
 			var piece = _pieces[index];
-			var node = RoomBlueprint.CreateNode(piece);
+			var node = RoomBlueprint.CreateNode(piece, index);
 			RoomBlueprint.ConfigureLighting(node, lighting, fixtureLitChance);
-			int dot = piece.Prop.Id.LastIndexOf('.');
-			string baseName = dot >= 0 ? piece.Prop.Id[(dot + 1)..] : piece.Prop.Id;
-			node.Name = $"{baseName}_{index}";
-			node.SetMeta("prop_id", piece.Prop.Id);
 			root.AddChild(node);
 		}
 		return root;

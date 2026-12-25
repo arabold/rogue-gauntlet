@@ -4,13 +4,17 @@
 [ext_resource type="Resource" uid="uid://dgvalpfxp3o7c" path="res://scenes/levels/generators/floor_profiles/lava_islands_boss.tres" id="boss"]
 [ext_resource type="Resource" uid="uid://dovhg0sn5opu3" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
 [ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
-[ext_resource type="Resource" uid="uid://djtuce71qkm72" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
+[ext_resource type="Resource" path="res://scenes/levels/realms/cathedral_corridors.tres" id="corridors"]
 [ext_resource type="Resource" uid="uid://cw05wpmvmkiyr" path="res://scenes/levels/encounters/sanctum_encounters.tres" id="encounters"]
 [ext_resource type="Resource" uid="uid://qogy73urgc2b" path="res://scenes/levels/generators/floor_profiles/lava_islands.tres" id="lava_islands"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
 [ext_resource type="Script" uid="uid://c73r346vgtncn" path="res://scenes/levels/generators/Realm.cs" id="realm"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="tag_realm_sanctum"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/molten.tres" id="tag_motif_molten"]
+[ext_resource type="Script" uid="uid://c4fbjatja6s27" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_up_gothic.tres" id="stairs_up"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_down_sanctum.tres" id="stairs_down"]
 
 [sub_resource type="Resource" id="plan_lava_islands"]
 script = ExtResource("choice")
@@ -23,16 +27,26 @@ script = ExtResource("choice")
 Profile = ExtResource("cathedral")
 LastFloor = 2
 
+[sub_resource type="Resource" id="motif_molten"]
+script = ExtResource("motif_RealmMotif")
+LastFloor = 2
+Tag = ExtResource("tag_motif_molten")
+
 [resource]
 script = ExtResource("realm")
 Id = "sanctum"
 Tag = ExtResource("tag_realm_sanctum")
-Look = ExtResource("tag_look_garrison")
+Look = ExtResource("tag_look_cathedral")
 FloorCount = 2
 Corridors = ExtResource("corridors")
+StairsUp = ExtResource("stairs_up")
+StairsDown = ExtResource("stairs_down")
 Atmosphere = ExtResource("atmosphere")
 Wetness = 0.0
+FillScale = 1.6
+MinimumRoomTypes = 5
 Shops = [ExtResource("quartermaster")]
 Encounters = ExtResource("encounters")
+Motifs = [SubResource("motif_molten")]
 FloorPlans = [SubResource("plan_lava_islands"), SubResource("plan_cathedral")]
 BossProfile = ExtResource("boss")

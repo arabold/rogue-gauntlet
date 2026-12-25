@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Prop" format=3]
+
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" path="res://scenes/props/fountains/lava_fountain_wall.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_Prop")
+Scenes = [ExtResource("2_model")]
+BackToWall = true
+WallReach = 0.02
+FeedsChannel = true
+Id = "lava_fountain_wall"

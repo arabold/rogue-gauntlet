@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/pilgrim_staffs",
+  "inputs": "bc9c2f82c6c19c7ab2071049c2360ddabd412891b1c46deea1a80731defe29e6",
+  "files": {
+    "pilgrim_staffs.glb": "603757cd64f277e56a9daeab65eb08289ab05b0dee3ca370798aa2608372aaf3",
+    "lineup.png": "996fed84f19149cb155ebb2c589df82af3027fb41274cc0ccb914d31d94509f3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1952,
+      "bounds": [
+        [
+          -0.800000011920929,
+          0.0,
+          -0.9245754480361938
+        ],
+        [
+          0.8189443945884705,
+          2.935450553894043,
+          0.8267799615859985
+        ]
+      ],
+      "dimensions": [
+        1.6189444065093994,
+        2.935450553894043,
+        1.7513554096221924
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.3450746219088432
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Pilgrim Staffs",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "pilgrim_staffs"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/borders/pilgrim_staffs.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Realm border furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

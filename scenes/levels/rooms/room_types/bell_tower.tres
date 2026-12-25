@@ -16,22 +16,21 @@
 [ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="14_banner_red"]
 [ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="15_web_corner_small"]
 [ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="16_web_corner_large"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="17_torch"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="18_stone_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="19_arched_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_floor.tres" id="20_planks_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="21_stone_floor"]
 [ext_resource type="Resource" uid="uid://b8fl7i02a6ud5" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="x_gothic_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="f_gothic_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="f_gothic_worn_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral")]
 FirstFloor = 2
 LastFloor = 2
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -77,25 +76,17 @@ Content = [ExtResource("15_web_corner_small"), ExtResource("16_web_corner_large"
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("5_CornersStep")
 
-[sub_resource type="Resource" id="step_door_torches"]
-script = ExtResource("12_WallDecorStep")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("17_torch")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("12_WallDecorStep")
-
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0")]
 MaxDoorways = 2
 DoorChance = 0.5
-Walls = [ExtResource("18_stone_walls"), ExtResource("19_arched_walls")]
-Floors = [ExtResource("20_planks_floor"), ExtResource("21_stone_floor")]
-Steps = [SubResource("step_bell"), SubResource("step_stores"), SubResource("step_benches"), SubResource("step_banners"), SubResource("step_webs"), SubResource("step_door_torches")]
+Walls = [ExtResource("x_gothic_walls")]
+Floors = [ExtResource("f_gothic_floor"), ExtResource("f_gothic_worn_floor")]
+Steps = [SubResource("step_bell"), SubResource("step_stores"), SubResource("step_benches"), SubResource("step_banners"), SubResource("step_webs"), ExtResource("step_door_torches")]
 Interior = ExtResource("interior_profile")
 Id = "bell_tower"
-Looks = [ExtResource("tag_look_garrison")]
+Looks = [ExtResource("tag_look_cathedral")]
 Placements = [SubResource("placement_cathedral")]
 MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_RoomType")

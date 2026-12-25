@@ -10,22 +10,47 @@ Id = "mossy_sewer_corridor_walls"
 Motifs = [ExtResource("tag_motif_moss")]
 Library = ExtResource("3_wallsmeshlibrary")
 Straight = Dictionary[String, float]({
-"wall": 2.5,
-"wall_cracked": 1.0
+"wall_waterworks_A": 1.0,
+"wall_waterworks_B": 2.5,
+"wall_waterworks_C": 1.0,
+"wall_waterworks_D": 0.8
 })
-PlainEnds = false
+Opening = "wall_waterworks_doorway_A"
 Accents = Dictionary[String, float]({
-"wall_arched": 0.6,
-"wall_archedwindow_gated": 0.8,
-"wall_gated": 0.8,
-"wall_mossy_A": 1.0,
-"wall_mossy_B": 1.0,
-"wall_mossy_C": 1.0,
-"wall_mossy_D": 1.0,
-"wall_slimy_A": 0.6,
-"wall_slimy_B": 0.6,
-"wall_slimy_C": 0.6,
-"wall_slimy_D": 0.6
+"wall_waterworks_mossy_A": 1.0,
+"wall_waterworks_mossy_B": 1.0,
+"wall_waterworks_mossy_C": 1.0,
+"wall_waterworks_outfall_A": 0.5,
+"wall_waterworks_outfall_B": 0.5,
+"wall_waterworks_outfall_C": 0.5,
+"wall_waterworks_slimy_A": 0.5,
+"wall_waterworks_slimy_B": 0.5,
+"wall_waterworks_slimy_C": 0.5
 })
-AccentChance = 0.5
+AccentChance = 0.4
+Half = "wall_waterworks_half_A"
+CorridorHalves = Dictionary[String, float]({
+"wall_waterworks_half_A": 3.0,
+"wall_waterworks_half_C": 1.2,
+"wall_waterworks_half_D": 1.0,
+"wall_waterworks_outfall_half_A": 0.5,
+"wall_waterworks_outfall_half_C": 0.4,
+"wall_waterworks_slimy_half_A": 0.4,
+"wall_waterworks_slimy_half_B": 0.4
+})
+Short = "wall_waterworks_junction_short_A"
+Corner = "wall_waterworks_corner_A"
+TSplit = "wall_waterworks_Tsplit_A"
+Crossing = "wall_waterworks_crossing_A"
+Structures = Dictionary[String, String]({
+"arcade_arch": "wall_waterworks_doorway_A",
+"arcade_pier": "wall_waterworks_half_A",
+"half_wall": "wall_waterworks_half_A",
+"partition_wall": "wall_waterworks_B",
+"pillar": "wall_waterworks_pillar_A",
+"pillar_ornate": "wall_waterworks_pillar_A",
+"scaffold_passageway": "wall_waterworks_doorway_A",
+"stone_passageway": "wall_waterworks_doorway_A",
+"structure.wall_Tsplit": "wall_waterworks_Tsplit_A"
+})
 metadata/_custom_type_script = ExtResource("2_wallstyle")

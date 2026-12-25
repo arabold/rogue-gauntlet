@@ -4,12 +4,11 @@
 [ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_WallsMeshLib"]
 [ext_resource type="PackedScene" uid="uid://dbns86sg2gnll" path="res://scenes/props/door.tscn" id="door"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 
 [resource]
 script = ExtResource("1_WallStyle")
 Id = "ruined_walls"
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
+Looks = [ExtResource("tag_look_garrison")]
 Library = ExtResource("2_WallsMeshLib")
 Straight = Dictionary[String, float]({
 "wall": 4.0,

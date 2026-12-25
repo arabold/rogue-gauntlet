@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/key_board",
+  "inputs": "a809eb13b1d3cef052bbda9e3c7f81593874fc24df62d7ca61d0339e5fec8ab8",
+  "files": {
+    "key_board.glb": "68bca9e3f2e7283f6de6654bac0013eb013b6bf145a1fbde89de4b258f6ed8ff",
+    "lineup.png": "d6df84f06ea29913d870b4ea6ca21227b1cd375aeebfba1a138c21f235060520"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3138,
+      "bounds": [
+        [
+          -1.1057461500167847,
+          1.2504571676254272,
+          0.0065106055699288845
+        ],
+        [
+          1.1056506633758545,
+          3.254664659500122,
+          0.34483376145362854
+        ]
+      ],
+      "dimensions": [
+        2.211396813392639,
+        2.004207491874695,
+        0.33832315588369966
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6656039994759445
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Key Board",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "key_board"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3600,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/key_board.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

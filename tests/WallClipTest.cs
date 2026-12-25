@@ -34,7 +34,7 @@ public class WallClipTest
 	[TestCase]
 	public async Task GeneratedWallsAndClosedDoorsBlockWhileRoomsAndOpenPassagesStayClear()
 	{
-		var (runner, level) = await TestFactories.LoadLevel(TestFactories.ProfileWithDoors());
+		var (runner, level) = await TestFactories.LoadLevel(TestFactories.ProfileWithDoors(.5f)); // Doors in some doorways, others open.
 		using var scope = runner;
 		level.Generate();
 		await TestFactories.AwaitPhysicsFrames(runner, 2); // Doors join the mask on the frame after generation.

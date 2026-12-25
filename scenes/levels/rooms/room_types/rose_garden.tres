@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="realms_prison"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/rose_tree.tres" id="rare_rose_tree"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/rose_trellis.tres" id="rare_rose_trellis"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/garden_bench.tres" id="rare_garden_bench"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/rose_arch.tres" id="rare_rose_arch"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/rose_planter.tres" id="rare_rose_planter"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/rose_pot.tres" id="rare_rose_pot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/bush.tres" id="plants_bush"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="plants_fern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="walls_ruined_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="walls_stone_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/overgrown_flagstones.tres" id="floors_overgrown_flagstones"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_with_stone.tres" id="floors_dirt_with_stone"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/rose_garden.tres" id="interior_profiles_rose_garden"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="looks_garrison"]
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_prison")]
+FirstFloor = 1
+Role = 2
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("RectangleShape_s")
+Weight = 0.8
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_tree"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "tree"
+Content = [ExtResource("rare_rose_tree")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_trellis"]
+script = ExtResource("AlongWallsStep_s")
+MinimumCount = 2
+MaximumCount = 4
+Id = "trellis"
+Content = [ExtResource("rare_rose_trellis")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_bench"]
+script = ExtResource("AlongWallsStep_s")
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 2
+Id = "bench"
+Content = [ExtResource("rare_garden_bench")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_arch"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.3
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 1
+Id = "arch"
+Content = [ExtResource("rare_rose_arch")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_beds"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.6
+Attempts = 48
+MinimumCount = 2
+MaximumCount = 4
+Id = "beds"
+Content = [ExtResource("rare_rose_planter")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_pots"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 3
+Id = "pots"
+Content = [ExtResource("rare_rose_pot")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_growth"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.8
+Density = 0.14
+Id = "growth"
+Content = [ExtResource("rare_rose_pot"), ExtResource("plants_bush"), ExtResource("plants_fern")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 2
+DoorChance = 0.4
+Walls = [ExtResource("walls_ruined_walls"), ExtResource("walls_stone_walls")]
+Floors = [ExtResource("floors_overgrown_flagstones"), ExtResource("floors_dirt_with_stone")]
+Steps = [SubResource("step_tree"), SubResource("step_trellis"), SubResource("step_bench"), SubResource("step_arch"), SubResource("step_beds"), SubResource("step_pots"), SubResource("step_growth"), ExtResource("steps_door_torches")]
+Interior = ExtResource("interior_profiles_rose_garden")
+Id = "rose_garden"
+Looks = [ExtResource("looks_garrison")]
+Placements = [SubResource("placement_prison")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

@@ -32,20 +32,19 @@ public partial class MapGenerator
 		if (basinLibrary == null || floorLibrary == null) return;
 
 		var batches = new Dictionary<BasinVisualBatchKey, List<Transform3D>>();
+		// Both bodies join the tree with all their shapes: a body already in the physics space rebuilds for every shape added.
 		var shoreFloors = new StaticBody3D
 		{
 			Name = "BasinShoreFloors",
 			CollisionLayer = 1,
 			CollisionMask = 0,
 		};
-		FloorContent.AddChild(shoreFloors);
 		var barriers = new StaticBody3D
 		{
 			Name = "BasinWalkingBarriers",
 			CollisionLayer = CollisionOutlines.WalkingTerrainLayer,
 			CollisionMask = 0,
 		};
-		FloorContent.AddChild(barriers);
 
 		BoxShape3D basinBlockShape = null;
 		BoxShape3D railHoriz = null;
@@ -184,6 +183,8 @@ public partial class MapGenerator
 			}
 		}
 
+		FloorContent.AddChild(shoreFloors);
+		FloorContent.AddChild(barriers);
 		PlaceBasinAmbience(basin, openSites);
 		if (batches.Count == 0) return;
 
@@ -232,6 +233,91 @@ public partial class MapGenerator
 		}
 	}
 
+	/// <summary>The water tiles docks lie on and the shore tiles beside them, kept free of lurkers and island props.</summary>
+	private readonly HashSet<Vector2I> _dockTiles = [];
+
+	/// <summary>
+	/// Lays the basin's docks: a prop moored on open water two tiles deep, lengthwise along a shore the hero reaches, and
+	/// on the shore tile beside it a prop facing the water. A shore whose prop would cut off passage keeps the moored one
+	/// alone. Runs once walkability is built, on its own stream.
+	/// </summary>
+	private void PlaceDocks()
+	{
+		var basin = CurrentProfile?.Basin;
+		if (basin == null || basin.MooredProps.Length == 0 || basin.MaxDocks <= 0 || FloorContent == null) return;
+
+		var sites = new List<(Vector2I Water, Vector2I Out)>();
+		for (int x = 1; x < Map.Width - 1; x++)
+		for (int z = 1; z < Map.Height - 1; z++)
+		foreach (var outward in MapData.CardinalOffsets)
+		{
+			var water = new Vector2I(x, z);
+			var shore = water - outward;
+			if (!Map.IsWithinBounds(shore.X, shore.Y) || !Map.IsOpenGround(shore.X, shore.Y)
+				|| IsAdjacentToConnector(shore.X, shore.Y) || IsAdjacentToBridge(shore.X, shore.Y)) continue;
+			if (!Floor.IsReachable(Map.TileToWorld(shore)) || Floor.IsInSpawnClearance(Map.TileToWorld(shore))) continue;
+			if (DockWater(water, outward).All(tile => Map.IsWithinBounds(tile.X, tile.Y) && Map.IsBasin(tile.X, tile.Y)
+				&& !Map.IsBridge(tile.X, tile.Y) && !IsAdjacentToBridge(tile.X, tile.Y))) sites.Add((water, outward));
+		}
+
+		using var rng = GenerationRandom.Create(Seed, GenerationRandom.Decoration, $"docks:{GenerationAttempt}");
+		GenerationRandom.Shuffle(sites, rng);
+		var quayProps = basin.QuayProps.ToList();
+		int target = Enumerable.Range(0, basin.MaxDocks).Count(_ => rng.Randf() < basin.DockChance);
+		var root = new Node3D { Name = "Docks" };
+		FloorContent.AddChild(root);
+		int placed = 0;
+		foreach (var (water, outward) in sites)
+		{
+			if (placed >= target) break;
+			var shore = water - outward;
+			if (_dockTiles.Contains(shore) || DockWater(water, outward).Any(_dockTiles.Contains)) continue;
+
+			var toWater = new Vector3(outward.X, 0, outward.Y);
+			var moored = basin.MooredProps[rng.RandiRange(0, basin.MooredProps.Length - 1)];
+			// The shore's dry margin reaches into the first water tile, so the hull floats across the seam to the second.
+			AddDockProp(root, moored, Map.TileToWorld(water) + toWater * MooringOffset, toWater.Cross(Vector3.Up), rng);
+			if (quayProps.Find(prop => AddDockProp(root, prop, Map.TileToWorld(shore) + toWater * QuayOffset, toWater, rng, blocks: true)) is { } quay)
+				quayProps.Remove(quay);
+			_dockTiles.Add(shore);
+			_dockTiles.UnionWith(DockWater(water, outward));
+			placed++;
+		}
+	}
+
+	/// <summary>How far from the first water tile's center a moored prop floats, and from the shore tile's center a quay prop stands, toward the water.</summary>
+	private const float MooringOffset = 2.4f, QuayOffset = .9f;
+
+	/// <summary>The three-by-two block of tiles a moored prop needs, from the shoreline tile <paramref name="water"/> out.</summary>
+	private static IEnumerable<Vector2I> DockWater(Vector2I water, Vector2I outward)
+	{
+		var along = new Vector2I(outward.Y, -outward.X);
+		for (int depth = 0; depth < 2; depth++)
+		for (int side = -1; side <= 1; side++)
+			yield return water + outward * depth + along * side;
+	}
+
+	/// <summary>Stands a dock prop with its front toward <paramref name="front"/>; false when it <paramref name="blocks"/> the way.</summary>
+	private bool AddDockProp(Node3D root, Prop prop, Vector3 point, Vector3 front, RandomNumberGenerator rng, bool blocks = false)
+	{
+		int variant = prop.VariantCount > 1 ? rng.RandiRange(0, prop.VariantCount - 1) : 0;
+		var transform = new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(front.X, front.Z)), blocks ? point + Vector3.Up * GetFloorSurfaceHeight(point) : point);
+		return TryStandProp(root, prop, variant, transform, blocks);
+	}
+
+	/// <summary>Adds a prop under <paramref name="root"/>; false, leaving nothing, when it <paramref name="blocks"/> and would cut off passage.</summary>
+	private bool TryStandProp(Node3D root, Prop prop, int variant, Transform3D transform, bool blocks)
+	{
+		var node = RoomBlueprint.CreateNode(new PlacedPiece(prop, variant, transform, transform * prop.Geometry(variant).Envelope), root.GetChildCount());
+		if (blocks && !TryBlockReachably([.. CollisionOutlines.FromStaticBodies(node, FloorContent.Transform * node.Transform)]))
+		{
+			node.Free();
+			return false;
+		}
+		root.AddChild(node);
+		return true;
+	}
+
 	/// <summary>
 	/// Scatters optional decorative and obstacle props across open volcanic/shore islands after floor walkability
 	/// is built, verifying via <see cref="TryBlockReachably"/> that no bridge approach or island route is sealed.
@@ -248,7 +334,7 @@ public partial class MapGenerator
 		for (int x = 1; x < Map.Width - 1; x++)
 		for (int z = 1; z < Map.Height - 1; z++)
 		{
-			if (!Map.IsOpenGround(x, z) || IsAdjacentToConnector(x, z) || IsAdjacentToBridge(x, z)) continue;
+			if (!Map.IsOpenGround(x, z) || IsAdjacentToConnector(x, z) || IsAdjacentToBridge(x, z) || _dockTiles.Contains(new(x, z))) continue;
 			Vector3 world = Map.TileToWorld(x, z);
 			if (!Floor.IsReachable(world)) continue;
 			if (Floor.StairLandings.Any(landing => world.HorizontalDistanceTo(landing) < 4.5f)) continue;
@@ -281,19 +367,7 @@ public partial class MapGenerator
 			float yaw = rng.RandfRange(0f, Mathf.Tau);
 			float y = GetFloorSurfaceHeight(point);
 			var transform = new Transform3D(new Basis(Vector3.Up, yaw), point + Vector3.Up * y);
-			var envelope = transform * prop.Geometry(variant).Envelope;
-			var node = RoomBlueprint.CreateNode(new PlacedPiece(prop, variant, transform, envelope));
-
-			var solids = CollisionOutlines.FromStaticBodies(node, FloorContent.Transform * node.Transform).ToList();
-			if (solids.Count > 0 && !TryBlockReachably(solids))
-			{
-				node.Free();
-				continue;
-			}
-
-			node.Name = $"{prop.Id.Split('.').Last()}_{placed}";
-			node.SetMeta("prop_id", prop.Id);
-			root.AddChild(node);
+			if (!TryStandProp(root, prop, variant, transform, blocks: true)) continue;
 			placedPoints.Add(point);
 			placed++;
 		}
@@ -326,7 +400,7 @@ public partial class MapGenerator
 		{
 			if (!Map.IsBasin(x, z)) continue;
 			var tile = new Vector2I(x, z);
-			if (hidden.Contains(tile)) continue;
+			if (hidden.Contains(tile) || _dockTiles.Contains(tile)) continue;
 			AddWaterSitesForTile(tile, hidden, (bx, bz) => Map.IsCorridor(bx, bz), sites);
 		}
 		if (sites.Count == 0) yield break;

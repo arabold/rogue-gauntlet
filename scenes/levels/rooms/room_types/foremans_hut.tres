@@ -30,6 +30,9 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/pot_stove.tres" id="g_pot_stove"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="g_map_board"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="g_hammock"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -83,6 +86,32 @@ Content = [ExtResource("25_lantern_wall")]
 MaximumCount = 3
 metadata/_custom_type_script = ExtResource("9_walldecorstep")
 
+[sub_resource type="Resource" id="guest_comforts"]
+script = ExtResource("6_alongwallsstep")
+Id = "comforts"
+Content = [ExtResource("g_pot_stove")]
+MaximumCount = 1
+Chance = 0.5
+metadata/_custom_type_script = ExtResource("6_alongwallsstep")
+
+[sub_resource type="Resource" id="guest_survey"]
+script = ExtResource("6_alongwallsstep")
+Id = "survey"
+Content = [ExtResource("g_map_board")]
+MaximumCount = 1
+Chance = 0.45
+metadata/_custom_type_script = ExtResource("6_alongwallsstep")
+
+[sub_resource type="Resource" id="guest_bunk"]
+script = ExtResource("8_scatterstep")
+WallChance = 0.9
+Attempts = 32
+Id = "bunk"
+Content = [ExtResource("g_hammock")]
+MaximumCount = 1
+Chance = 0.3
+metadata/_custom_type_script = ExtResource("8_scatterstep")
+
 [resource]
 script = ExtResource("1_roomtype")
 Shapes = [SubResource("RectangleShape_1")]
@@ -90,10 +119,11 @@ MaxDoorways = 2
 DoorChance = 0.75
 Walls = [ExtResource("3_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("5_earth_floor")]
-Steps = [SubResource("AlongWallsStep_bench"), SubResource("CornersStep_stores"), SubResource("ScatterStep_gear"), SubResource("WallDecorStep_tools"), SubResource("WallDecorStep_lanterns")]
+Steps = [SubResource("AlongWallsStep_bench"), SubResource("CornersStep_stores"), SubResource("guest_bunk"), SubResource("guest_survey"), SubResource("guest_comforts"), SubResource("ScatterStep_gear"), SubResource("WallDecorStep_tools"), SubResource("WallDecorStep_lanterns")]
 Interior = ExtResource("interior_profile")
 Id = "foremans_hut"
 Weight = 2.8
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
+MaxPerFloor = 2
 metadata/_custom_type_script = ExtResource("1_roomtype")

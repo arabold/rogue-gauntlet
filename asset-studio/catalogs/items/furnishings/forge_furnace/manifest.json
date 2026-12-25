@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/forge_furnace",
+  "inputs": "28c24996b96dd2c2194f6ba0c2a39cdb1fcc144e0583258dee7cf19fb6fbf6ed",
+  "files": {
+    "forge_furnace.glb": "838426bc93f75628bbad60a28dfecb689688a24b451eef14209e7d03c9b87733",
+    "lineup.png": "53b78fea842d0472b3ab23cd8324c203a8bfaf8587675896f4ef26453e90d92f"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4036,
+      "bounds": [
+        [
+          -1.4500000476837158,
+          0.0,
+          -1.149999976158142
+        ],
+        [
+          1.4500000476837158,
+          3.8691024780273438,
+          1.7486673593521118
+        ]
+      ],
+      "dimensions": [
+        2.9000000953674316,
+        3.8691024780273438,
+        2.898667335510254
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 12.536352404772359
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Forge Furnace",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "forge_furnace"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4400,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/forge_furnace.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

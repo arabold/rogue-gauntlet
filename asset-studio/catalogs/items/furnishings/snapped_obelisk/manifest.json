@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/snapped_obelisk",
+  "inputs": "01a32734bf6ac40c5b74c022df739181f3da74684582119e7330ce77eb2c51fc",
+  "files": {
+    "snapped_obelisk.glb": "d37e94ac0ca50f29976f54e0cc0454aeea4d7ef8f3ba1850f5d8a9a6137a0e0e",
+    "lineup.png": "f2e2a61c506c967955bb2a8e7e770979365aeb83cd69e5e05a7f69fd5c81cf43"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 342,
+      "bounds": [
+        [
+          -1.3577080965042114,
+          0.0,
+          -0.6499999761581421
+        ],
+        [
+          1.6409486532211304,
+          2.6256117820739746,
+          1.1624082326889038
+        ]
+      ],
+      "dimensions": [
+        2.998656749725342,
+        2.6256117820739746,
+        1.812408208847046
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.114095448398899
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Snapped Obelisk",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "snapped_obelisk"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/snapped_obelisk.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

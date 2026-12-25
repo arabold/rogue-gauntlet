@@ -1,0 +1,246 @@
+{
+  "key": "furnishings/fern_b",
+  "inputs": "30b528bff23c949aeee939f22fba270033e14ad5d117d1599a05104329ef901f",
+  "files": {
+    "fern_b.glb": "1409be614979b714890738fdb72cd3fe4ac39de258b2c2369cf88beb115add8e",
+    "lineup.png": "58f84771feceb00e2178731f492d1a541d63b1e7be9ca10e4d4f65ba844e9594"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2186,
+      "bounds": [
+        [
+          -1.244590163230896,
+          -0.01250715646892786,
+          -1.2266000509262085
+        ],
+        [
+          1.1691818237304688,
+          0.7584436535835266,
+          1.0957149267196655
+        ]
+      ],
+      "dimensions": [
+        2.4137719869613647,
+        0.7709508100524545,
+        2.322314977645874
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.10157047458079742
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Fern Tall",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "fern",
+        "fronds": 7,
+        "size": 1.3,
+        "curls": 1,
+        "seed": "fern_b"
+      },
+      "color_mode": "character",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "colors": {
+        "moss": [
+          74,
+          112,
+          52
+        ],
+        "moss_dark": [
+          50,
+          82,
+          40
+        ],
+        "moss_light": [
+          98,
+          136,
+          62
+        ],
+        "fern": [
+          70,
+          128,
+          64
+        ],
+        "fern_dark": [
+          48,
+          98,
+          52
+        ],
+        "root": [
+          96,
+          70,
+          50
+        ]
+      },
+      "materials": {
+        "moss": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              85.9,
+              127.0,
+              62.2
+            ],
+            [
+              45.9,
+              69.4,
+              32.2
+            ],
+            [
+              74,
+              112,
+              52
+            ]
+          ]
+        },
+        "moss_dark": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              60.0,
+              94.6,
+              49.2
+            ],
+            [
+              31.0,
+              50.8,
+              24.8
+            ],
+            [
+              50,
+              82,
+              40
+            ]
+          ]
+        },
+        "moss_light": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              111.8,
+              152.9,
+              73.0
+            ],
+            [
+              60.8,
+              84.3,
+              38.4
+            ],
+            [
+              98,
+              136,
+              62
+            ]
+          ]
+        },
+        "fern": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              81.6,
+              144.2,
+              75.1
+            ],
+            [
+              43.4,
+              79.4,
+              39.7
+            ],
+            [
+              70,
+              128,
+              64
+            ]
+          ]
+        },
+        "fern_dark": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              57.8,
+              111.8,
+              62.2
+            ],
+            [
+              29.8,
+              60.8,
+              32.2
+            ],
+            [
+              48,
+              98,
+              52
+            ]
+          ]
+        },
+        "root": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              109.7,
+              81.6,
+              60.0
+            ],
+            [
+              59.5,
+              43.4,
+              31.0
+            ],
+            [
+              96,
+              70,
+              50
+            ]
+          ]
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/jungle/fern_b.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Jungle floor plant at KayKit dungeon scale, standing on y=0. Colors and ramps are the jungle walls' growth (tilesets/dungeon/wall_mossy.json) so floor and wall plants match. No gameplay data."
+      }
+    }
+  }
+}

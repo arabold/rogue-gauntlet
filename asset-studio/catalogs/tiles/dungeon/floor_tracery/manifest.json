@@ -1,0 +1,238 @@
+{
+  "key": "dungeon/floor_tracery",
+  "inputs": "2f425e338140c1f2ef183498cc26b056e7e7687c7a687dface38dceeb4220b6f",
+  "files": {
+    "lineup.png": "0fd33af7966dd97032de09871d4f28b94cd1083491560b860134d19628db2831"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Tracery floor",
+      "concept": "Pale gothic tracery inlaid in polished black slabs, with crimson foils, for naves and chapels.",
+      "kind": "floor",
+      "style": "tracery",
+      "palette": "dungeon",
+      "design": {
+        "layout": "grid",
+        "cell": 1.0,
+        "tones": [
+          "stone",
+          "stone_dark"
+        ],
+        "chips": 0.05,
+        "chip_size": 0.08,
+        "height_jitter": 0.003,
+        "tilt": 0.003,
+        "line": 0.09,
+        "figures": {
+          "A": "plain",
+          "B": "quatrefoil",
+          "C": "rosette"
+        }
+      },
+      "colors": {
+        "stone": [
+          62,
+          68,
+          72
+        ],
+        "stone_light": [
+          72,
+          78,
+          82
+        ],
+        "stone_dark": [
+          34,
+          44,
+          48
+        ],
+        "grout": [
+          16,
+          20,
+          22
+        ],
+        "inlay": [
+          176,
+          164,
+          150
+        ],
+        "inlay_accent": [
+          150,
+          28,
+          46
+        ]
+      },
+      "pieces": {
+        "large": [
+          "A",
+          "B",
+          "C"
+        ],
+        "small": [
+          "A",
+          "B"
+        ]
+      },
+      "budget": {
+        "triangles": 4200
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.65,
+            0.95
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "stone_light": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.4,
+            0.7
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "stone_dark": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.1
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "grout": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.3,
+            0.8
+          ],
+          "kind": "stone"
+        },
+        "inlay": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.3,
+            0.75
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "inlay_accent": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.95,
+            1.0
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_tracery_large_A": {
+          "triangles": 1272,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0551,
+              2.0
+            ]
+          ]
+        },
+        "floor_tracery_large_B": {
+          "triangles": 2286,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0545,
+              2.0
+            ]
+          ]
+        },
+        "floor_tracery_large_C": {
+          "triangles": 3678,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0542,
+              2.0
+            ]
+          ]
+        },
+        "floor_tracery_small_A": {
+          "triangles": 380,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0514,
+              1.0
+            ]
+          ]
+        },
+        "floor_tracery_small_B": {
+          "triangles": 380,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0525,
+              1.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_tracery_large_A.glb": "c2d0219846e5ae3fb2745cd2f0b48c5fe38f2a849a3635855e5c445dbd03db64",
+      "floor_tracery_large_B.glb": "e29b26f8fd325c7174aa1285a896b3f1c286967b79b6c9522e84702e85a4e71e",
+      "floor_tracery_large_C.glb": "c20a2cc251fc68703b2d598c9d20d68d2cf45cf943571e3cc203a10bb2a5814e",
+      "floor_tracery_small_A.glb": "811bf979f228a45dac2379f33a50acd031f8523942150cc82914748651a0721d",
+      "floor_tracery_small_B.glb": "825867a11f63474975dd06b894052184b2e71af4005127bcd7473e3a5e4a4fc6"
+    }
+  }
+}

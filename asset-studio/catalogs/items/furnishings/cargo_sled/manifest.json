@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/cargo_sled",
+  "inputs": "e18fc469b22075b979866b75f896922f0e6303a1d56bda3b0bc02836ac2458fe",
+  "files": {
+    "cargo_sled.glb": "2a624387d66f7340bfcbf64b087edb1d4217dc9e282974dc10308de95f9ff169",
+    "lineup.png": "84cb9f5d766781307821eab191b9467f775950347b709fa7d63b3698f93f61f9"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5814,
+      "bounds": [
+        [
+          -1.012765645980835,
+          -0.002824485069140792,
+          -1.3087079524993896
+        ],
+        [
+          1.012765645980835,
+          2.2639877796173096,
+          1.5720441341400146
+        ]
+      ],
+      "dimensions": [
+        2.02553129196167,
+        2.2668122646864504,
+        2.8807520866394043
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.8603673460682515
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cargo Sled",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cargo_sled"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/cargo_sled.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

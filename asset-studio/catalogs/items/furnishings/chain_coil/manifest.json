@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/chain_coil",
+  "inputs": "16b764b91d95fefbd62aa48888815d1505ea36dd38886d32c9920a2f94d22f95",
+  "files": {
+    "chain_coil.glb": "14653c813f9969bd0f4f55a27ac2e9a13d5cbb583253bfeddc9b8f53515f1f09",
+    "lineup.png": "6575e242ef3655348aaf5a12c7c1879af165d31ff6e7221282997ecd9d2b15fa"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 7722,
+      "bounds": [
+        [
+          -0.9152848720550537,
+          0.0,
+          -0.927986741065979
+        ],
+        [
+          1.3008815050125122,
+          0.9020700454711914,
+          1.372506856918335
+        ]
+      ],
+      "dimensions": [
+        2.216166377067566,
+        0.9020700454711914,
+        2.300493597984314
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.7992878071187114
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Chain Coil",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "chain_coil"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 14000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/chain_coil.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_leaning",
-  "inputs": "c000d9a47691b8ef1648a4e1a16e72c67ae7f05c55da9fbaf2c156e8abb7b8d5",
+  "inputs": "b8936d0ffd96e9a63d1c3865d1ea95652fe7f08f8e7d7d437cc5514b9c3136ee",
   "files": {
-    "grave_leaning.glb": "c1a289b62b0cfb8864f40606cfd21d126f6450a921768b6b6f5e05dc134ab367",
-    "lineup.png": "2f4f47d4acbab78ea215341470164025a659bd2e783c08a5d6693f6cffe122cc"
+    "grave_leaning.glb": "31509eb2c65e874cd4b3ca659bc99cfa40922967ee719b591525c899b5f02b1c",
+    "lineup.png": "12f3194dfe853bb72b9ce57b0392af713d7ce0372e577d9c59e6ecbb9e5f2523"
   },
   "metadata": {
     "report": {
-      "triangles": 2760,
+      "triangles": 2552,
       "bounds": [
         [
           -0.7002275586128235,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.0514956250646432
+        "signed_volume": 1.0526313492484463
       },
       "host_fit": null,
       "warnings": [],

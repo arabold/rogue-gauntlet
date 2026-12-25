@@ -30,7 +30,7 @@ script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
 FirstFloor = 2
 LastFloor = 3
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")

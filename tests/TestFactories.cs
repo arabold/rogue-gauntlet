@@ -13,7 +13,7 @@ using GdUnit4;
 public static partial class TestFactories
 {
 	/// <summary>The looks rooms are built in. Tags compare by ID, so a tag made here equals the authored one.</summary>
-	public static readonly WorldTag[] Looks = [Look("garrison"), Look("sewer"), Look("jungle")];
+	public static readonly WorldTag[] Looks = [Look("garrison"), Look("sewer"), Look("jungle"), Look("cathedral")];
 
 	public static WorldTag Look(string id) => new() { Id = id, Kind = WorldTagKind.Look };
 	public static WorldTag Motif(string id) => new() { Id = id, Kind = WorldTagKind.Motif };

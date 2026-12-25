@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/marble_hand",
+  "inputs": "d0a471af9af23423f4c5bb3147299989e9a2faff12c2d1154827377843b96bae",
+  "files": {
+    "marble_hand.glb": "5b1b4bde28693899a2bc5b27c9dc787dc52b87d1868cd74531485e6258dd9b4b",
+    "lineup.png": "b3d5ab137790ad325901df8be12dc2be40582fb11cfc8d07d373600624949e76"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2180,
+      "bounds": [
+        [
+          -1.4800000190734863,
+          0.010530277155339718,
+          -1.6991727352142334
+        ],
+        [
+          1.4800000190734863,
+          1.2040162086486816,
+          0.899344265460968
+        ]
+      ],
+      "dimensions": [
+        2.9600000381469727,
+        1.193485931493342,
+        2.5985170006752014
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.7044597457547996
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Marble Hand",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "marble_hand"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/marble_hand.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -17,7 +17,7 @@ public class RealmEncounterTest
 		var (catalog, atlas, threat) = World();
 		// Every floor with a cast of its own spends its budget the same way, on its own packs and those returning to it.
 		bool limitReached = false;
-		var definitions = new Dictionary<string, MonsterDefinition>();
+		var definitions = new Dictionary<string, EncounterCatalog.MonsterFacts>();
 		for (uint depth = 1; depth <= atlas.LastDepthOf(atlas.Realms[^1]); depth++)
 		{
 			var place = atlas.Place(depth, 1);
@@ -65,14 +65,14 @@ public class RealmEncounterTest
 	/// <paramref name="definitions"/> caches each member scene's definition across depths, so each scene loads once.
 	/// </summary>
 	private static bool AssertBudgetSpent(EncounterCatalog catalog, FloorPlace place, ThreatProfile threat,
-		Dictionary<string, MonsterDefinition> definitions)
+		Dictionary<string, EncounterCatalog.MonsterFacts> definitions)
 	{
 		uint depth = place.Depth;
 		var pool = PoolAt(catalog, place);
 		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().Where(path => !definitions.ContainsKey(path)))
-			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
+			definitions[path] = EncounterCatalog.MonsterFacts.Of(EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)));
 		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().SelectMany(path => definitions[path].Escort).Distinct().Where(path => !definitions.ContainsKey(path)).ToArray())
-			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
+			definitions[path] = EncounterCatalog.MonsterFacts.Of(EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)));
 		string[] Party(MonsterPack pack) => [.. pack.Members.SelectMany(path => definitions[path].Escort.Prepend(path))];
 		// Without pools to lurk in or lairs to live in, the floor draws no water packs and no residents.
 		var costs = pool.Where(pack => pack.Residence != PackResidence.Resides && !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
@@ -89,7 +89,7 @@ public class RealmEncounterTest
 			var spawned = first.SelectMany(pack => pack).GroupBy(path => definitions[path]).ToDictionary(kind => kind.Key, kind => kind.Count());
 			foreach (var (definition, count) in spawned.Where(pair => pair.Key.MaximumPerFloor > 0))
 			{
-				AssertInt(count).OverrideFailureMessage($"{definition.DisplayName} at depth {depth}, seed {seed}")
+				AssertInt(count).OverrideFailureMessage($"{definition.Id} at depth {depth}, seed {seed}")
 					.IsLessEqual(definition.MaximumPerFloor);
 				limited = true;
 			}

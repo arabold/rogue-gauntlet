@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/geode_small.tres" id="r_geode_small"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_cluster.tres" id="r_crystal_cluster"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_outcrop.tres" id="r_crystal_outcrop"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/gem_crate.tres" id="r_gem_crate"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_geode_small"), ExtResource("r_crystal_cluster"), ExtResource("r_crystal_outcrop")]
+Centerpieces = [ExtResource("r_gem_crate")]
+metadata/_custom_type_script = ExtResource("profile")

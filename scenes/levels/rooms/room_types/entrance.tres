@@ -25,8 +25,8 @@
 [ext_resource type="Resource" uid="uid://jljt4eh5nnfn" path="res://scenes/levels/rooms/props/wall/banner_yellow.tres" id="25_banner_yello"]
 [ext_resource type="Resource" uid="uid://r6m2sg162tbe" path="res://scenes/levels/rooms/props/wall/banner_white.tres" id="26_banner_white"]
 [ext_resource type="Resource" uid="uid://bgf037p7hbjxg" path="res://scenes/levels/rooms/props/wall/banner_brown.tres" id="27_banner_brown"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="28_torch"]
 [ext_resource type="Resource" uid="uid://cqdabhl6s7i0m" path="res://scenes/levels/rooms/interior_profiles/stairs.tres" id="interior_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
 [ext_resource type="Resource" uid="uid://c30l5yq4c8np5" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" uid="uid://7pf2dglht2bq" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Resource" uid="uid://bkhkjnd8qqiyp" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
@@ -37,7 +37,33 @@
 [ext_resource type="Resource" uid="uid://dqcxwunkfg4mm" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="x_earth_floor"]
 [ext_resource type="Resource" uid="uid://cu8efrg4v1pyx" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="x_flagstones_floor"]
 [ext_resource type="Resource" uid="uid://c5ntrwbtx1ybk" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="x_flagstones_ruined_floor"]
-[ext_resource type="Resource" uid="uid://bg86iwtnlkn4i" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="x_slimy_walls"]
+[ext_resource type="Resource" uid="uid://bg86iwtnlkn4i" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="x_waterworks_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_plain_walls.tres" id="x_gothic_plain_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="f_gothic_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="f_gothic_worn_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/torches.tres" id="step_torches"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="realms_garrison"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="s_AlongWallsStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="furniture_weapon_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="decor_armor_stand"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tapestry_blue.tres" id="wall_tapestry_blue"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/heraldic_shield.tres" id="wall_heraldic_shield"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="realms_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/ball_and_chain.tres" id="prison_ball_and_chain"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/shackles.tres" id="wall_shackles"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="realms_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/borders/broken_pipe.tres" id="borders_broken_pipe"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/borders/brick_spill.tres" id="borders_brick_spill"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/borders/leaning_grate.tres" id="borders_leaning_grate"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="realms_mines"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_cluster.tres" id="mining_crystal_cluster"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/borders/pit_prop_stack.tres" id="borders_pit_prop_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/pickaxe_loose.tres" id="mining_pickaxe_loose"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="realms_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/borders/leaning_pinnacle.tres" id="borders_leaning_pinnacle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_pile.tres" id="decor_candle_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_ring.tres" id="decor_candle_ring"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_RectangleSha")
@@ -88,33 +114,129 @@ Content = [ExtResource("22_banner_red"), ExtResource("23_banner_blue"), ExtResou
 MaximumCount = 2
 Chance = 0.5
 Uniform = true
-Looks = [ExtResource("tag_look_garrison")]
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_cathedral")]
 metadata/_custom_type_script = ExtResource("21_WallDecorSte")
 
-[sub_resource type="Resource" id="WallDecorStep_8"]
+[sub_resource type="Resource" id="step_garrison_accent_0"]
+script = ExtResource("s_AlongWallsStep")
+Id = "garrison_accent_0"
+Content = [ExtResource("furniture_weapon_rack"), ExtResource("decor_armor_stand")]
+MaximumCount = 1
+Borders = [ExtResource("realms_garrison")]
+metadata/_custom_type_script = ExtResource("s_AlongWallsStep")
+
+[sub_resource type="Resource" id="step_garrison_accent_1"]
 script = ExtResource("21_WallDecorSte")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("28_torch")]
-MaximumCount = 2
+Id = "garrison_accent_1"
+Content = [ExtResource("wall_tapestry_blue"), ExtResource("wall_heraldic_shield")]
+MaximumCount = 1
+Borders = [ExtResource("realms_garrison")]
 metadata/_custom_type_script = ExtResource("21_WallDecorSte")
 
-[sub_resource type="Resource" id="WallDecorStep_9"]
+[sub_resource type="Resource" id="step_prison_accent_0"]
+script = ExtResource("16_ScatterStep")
+WallChance = 0.8
+Attempts = 40
+Id = "prison_accent_0"
+Content = [ExtResource("prison_ball_and_chain")]
+MaximumCount = 1
+Borders = [ExtResource("realms_prison")]
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
+[sub_resource type="Resource" id="step_prison_accent_1"]
 script = ExtResource("21_WallDecorSte")
-Spacing = 6.0
-Id = "torches"
-Content = [ExtResource("28_torch")]
-MaximumCount = 2
+Id = "prison_accent_1"
+Content = [ExtResource("wall_shackles")]
+MaximumCount = 1
+Borders = [ExtResource("realms_prison")]
 metadata/_custom_type_script = ExtResource("21_WallDecorSte")
+
+[sub_resource type="Resource" id="step_sewer_accent_0"]
+script = ExtResource("16_ScatterStep")
+WallChance = 0.8
+Attempts = 40
+Id = "sewer_accent_0"
+Content = [ExtResource("borders_broken_pipe")]
+MaximumCount = 1
+Borders = [ExtResource("realms_sewer")]
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
+[sub_resource type="Resource" id="step_sewer_accent_1"]
+script = ExtResource("16_ScatterStep")
+WallChance = 0.8
+Attempts = 40
+Id = "sewer_accent_1"
+Content = [ExtResource("borders_brick_spill")]
+MaximumCount = 1
+Borders = [ExtResource("realms_sewer")]
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
+[sub_resource type="Resource" id="step_sewer_accent_2"]
+script = ExtResource("s_AlongWallsStep")
+Id = "sewer_accent_2"
+Content = [ExtResource("borders_leaning_grate")]
+MaximumCount = 1
+Borders = [ExtResource("realms_sewer")]
+metadata/_custom_type_script = ExtResource("s_AlongWallsStep")
+
+[sub_resource type="Resource" id="step_mines_accent_0"]
+script = ExtResource("16_ScatterStep")
+WallChance = 0.8
+Attempts = 40
+Id = "mines_accent_0"
+Content = [ExtResource("mining_crystal_cluster")]
+MaximumCount = 1
+Borders = [ExtResource("realms_mines")]
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
+[sub_resource type="Resource" id="step_mines_accent_1"]
+script = ExtResource("16_ScatterStep")
+WallChance = 0.8
+Attempts = 40
+Id = "mines_accent_1"
+Content = [ExtResource("borders_pit_prop_stack")]
+MaximumCount = 1
+Borders = [ExtResource("realms_mines")]
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
+[sub_resource type="Resource" id="step_mines_accent_2"]
+script = ExtResource("16_ScatterStep")
+WallChance = 0.8
+Attempts = 40
+Id = "mines_accent_2"
+Content = [ExtResource("mining_pickaxe_loose")]
+MaximumCount = 1
+Borders = [ExtResource("realms_mines")]
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
+[sub_resource type="Resource" id="step_cathedral_accent_0"]
+script = ExtResource("16_ScatterStep")
+WallChance = 0.8
+Attempts = 40
+Id = "cathedral_accent_0"
+Content = [ExtResource("borders_leaning_pinnacle")]
+MaximumCount = 1
+Borders = [ExtResource("realms_cathedral")]
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
+[sub_resource type="Resource" id="step_cathedral_accent_1"]
+script = ExtResource("16_ScatterStep")
+WallChance = 0.8
+Attempts = 40
+Id = "cathedral_accent_1"
+Content = [ExtResource("decor_candle_pile"), ExtResource("decor_candle_ring")]
+MaximumCount = 1
+Borders = [ExtResource("realms_cathedral")]
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
 
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("TShape_3"), SubResource("RectangleShape_4")]
 MaxDoorways = 2
-Walls = [ExtResource("5_stone_walls"), ExtResource("6_arched_walls"), ExtResource("7_pillared_wal"), ExtResource("8_ruined_walls"), ExtResource("x_slimy_walls"), ExtResource("x_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
-Floors = [ExtResource("9_stone_floor"), ExtResource("10_cobble_floor"), ExtResource("12_dirt_floor"), ExtResource("x_flagstones_floor"), ExtResource("x_flagstones_ruined_floor"), ExtResource("x_bricks_floor"), ExtResource("x_earth_floor")]
-Steps = [SubResource("StairsStep_5"), SubResource("ScatterStep_6"), SubResource("WallDecorStep_7"), SubResource("WallDecorStep_8"), SubResource("WallDecorStep_9")]
+Walls = [ExtResource("5_stone_walls"), ExtResource("6_arched_walls"), ExtResource("7_pillared_wal"), ExtResource("8_ruined_walls"), ExtResource("x_waterworks_walls"), ExtResource("x_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls"), ExtResource("x_gothic_plain_walls")]
+Floors = [ExtResource("9_stone_floor"), ExtResource("10_cobble_floor"), ExtResource("12_dirt_floor"), ExtResource("x_flagstones_floor"), ExtResource("x_flagstones_ruined_floor"), ExtResource("x_bricks_floor"), ExtResource("x_earth_floor"), ExtResource("f_gothic_floor"), ExtResource("f_gothic_worn_floor")]
+Steps = [SubResource("StairsStep_5"), SubResource("step_garrison_accent_0"), SubResource("step_garrison_accent_1"), SubResource("step_prison_accent_0"), SubResource("step_prison_accent_1"), SubResource("step_sewer_accent_0"), SubResource("step_sewer_accent_1"), SubResource("step_sewer_accent_2"), SubResource("step_mines_accent_0"), SubResource("step_mines_accent_1"), SubResource("step_mines_accent_2"), SubResource("step_cathedral_accent_0"), SubResource("step_cathedral_accent_1"), SubResource("ScatterStep_6"), SubResource("WallDecorStep_7"), ExtResource("step_door_torches"), ExtResource("step_torches")]
 Interior = ExtResource("interior_profile")
 Id = "entrance"
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle"), ExtResource("tag_look_cathedral")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

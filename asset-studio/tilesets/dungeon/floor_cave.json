@@ -76,17 +76,17 @@
   },
   "materials": {
     "pebble": {
-      "swatch": "kaykit_07",
+      "swatch": "kaykit_01",
       "range": [
-        0.15,
-        0.8
+        0.5,
+        0.9
       ]
     },
     "pebble_dark": {
-      "swatch": "kaykit_07",
+      "swatch": "kaykit_01",
       "range": [
-        0.55,
-        0.96
+        0.72,
+        1.0
       ]
     },
     "ground": {

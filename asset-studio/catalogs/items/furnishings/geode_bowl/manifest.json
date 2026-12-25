@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/geode_bowl",
+  "inputs": "16e4d27d562ada7066e98ce24c2fc5ef5cbe1267e88481d79092bb29ac189b09",
+  "files": {
+    "geode_bowl.glb": "368c0906516a8273e6a09db332ba711bc8e36da16e7e4202e792ae4efef2947d",
+    "lineup.png": "382743456146771582ba10270c8ba7eb18e66931e08229a10da2fb665d49e142"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1996,
+      "bounds": [
+        [
+          -1.497672200202942,
+          0.0,
+          -1.2341175079345703
+        ],
+        [
+          1.4330247640609741,
+          1.4845070838928223,
+          1.2365387678146362
+        ]
+      ],
+      "dimensions": [
+        2.930696964263916,
+        1.4845070838928223,
+        2.4706562757492065
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.4434509344928412
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Geode Bowl",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "geode_bowl"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/geode_bowl.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/plinth_knight",
+  "inputs": "2bf0cb5b15976beaebd73c3beeea9a6ad65997733fde6542991930da9543cc6f",
+  "files": {
+    "plinth_knight.glb": "cd09c7cd295143e1c16b0652ae8fa8611441bf4a4a6162f1768724c14824d3c9",
+    "lineup.png": "c52f9b6baa88f002379f130fdd6e5897e905d715b70fb26ca22c05309141a9b0"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 7272,
+      "bounds": [
+        [
+          -1.340000033378601,
+          -0.006387764122337103,
+          -0.8998532295227051
+        ],
+        [
+          0.9700000286102295,
+          4.150000095367432,
+          0.903725266456604
+        ]
+      ],
+      "dimensions": [
+        2.3100000619888306,
+        4.156387859489769,
+        1.803578495979309
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.3589534220796744
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Plinth Knight",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "plinth_knight"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7800,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/plinth_knight.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

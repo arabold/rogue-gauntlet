@@ -27,6 +27,7 @@ public sealed class GeneratedFloor
 	private readonly Dictionary<Vector2I, int> _tileToRoom = new();
 	private readonly List<(Door Door, Vector2I Connector)> _doors = new();
 	private readonly List<ShopComponent> _shops = new();
+	private readonly HashSet<int> _shopRooms = [];
 	private readonly Dictionary<int, string> _lairs = [];
 	private WalkabilityGrid _walkability;
 	private ClearanceGrid _phasingClearance;
@@ -146,10 +147,12 @@ public sealed class GeneratedFloor
 	/// <summary>Records a placed keeper's shop. Its spot becomes a spawn anchor, so no pack spawns beside the counter.</summary>
 	internal void AddLair(int roomId, string packId) => _lairs.Add(roomId, packId);
 
-	internal void AddShop(ShopComponent shop, Vector3 position)
+	/// <summary>Records a shop whose keeper stands at <paramref name="position"/>; <paramref name="ownRoom"/> is the room it has to itself, or -1.</summary>
+	internal void AddShop(ShopComponent shop, Vector3 position, int ownRoom = -1)
 	{
 		RequireLive();
 		_shops.Add(shop);
+		if (ownRoom >= 0) _shopRooms.Add(ownRoom);
 		SpawnAnchors = [.. SpawnAnchors, position];
 	}
 
@@ -313,9 +316,13 @@ public sealed class GeneratedFloor
 	internal bool IsBlockedSpawnPoint(Vector3 point, IReadOnlyList<Vector3> taken) =>
 		IsInSpawnClearance(point) || taken.Any(other => point.HorizontalDistanceTo(other) < SpawnPointSpacing);
 
-	/// <summary>Too close to where the hero arrives, or to a stair or progression anchor, for any monster to spawn.</summary>
+	/// <summary>Whether <paramref name="point"/> lies in a room a shop has to itself, which holds neither monsters nor loot.</summary>
+	internal bool IsInShopRoom(Vector3 point) => _shopRooms.Count > 0 && _shopRooms.Contains(RoomIdAt(point));
+
+	/// <summary>In a shop's room, or too close to where the hero arrives or to a stair or progression anchor, for any monster to spawn.</summary>
 	internal bool IsInSpawnClearance(Vector3 point) =>
-		Arrival != null && point.HorizontalDistanceTo(Arrival.GlobalPosition) < SpawnArrivalClearance
+		IsInShopRoom(point)
+		|| Arrival != null && point.HorizontalDistanceTo(Arrival.GlobalPosition) < SpawnArrivalClearance
 		|| SpawnAnchors.Any(anchor => point.HorizontalDistanceTo(anchor) < SpawnAnchorClearance);
 
 	/// <summary>

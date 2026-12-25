@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="realms_mines"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/giant_geode.tres" id="rare_giant_geode"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/geode_bowl.tres" id="rare_geode_bowl"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/geode_small.tres" id="rare_geode_small"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/lookout_platform.tres" id="mining_lookout_platform"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/gem_crate.tres" id="rare_gem_crate"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_vein.tres" id="mining_crystal_vein"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_outcrop.tres" id="mining_crystal_outcrop"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/pickaxe_loose.tres" id="mining_pickaxe_loose"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="debris_rubble_scatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/crystal_cave_walls.tres" id="walls_crystal_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="walls_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="floors_cave_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/geode.tres" id="interior_profiles_geode"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_mines")]
+FirstFloor = 3
+Role = 2
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("RectangleShape_s")
+Weight = 0.8
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_geode"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "geode"
+Content = [ExtResource("rare_giant_geode")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_bowl"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.3
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 1
+Id = "bowl"
+Content = [ExtResource("rare_geode_bowl")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_eggs"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 2
+MaximumCount = 3
+Id = "eggs"
+Content = [ExtResource("rare_geode_small")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_scaffold"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.7
+Attempts = 32
+Chance = 0.6
+MaximumCount = 1
+Id = "scaffold"
+Content = [ExtResource("mining_lookout_platform")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_harvest"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.6
+Attempts = 32
+MinimumCount = 1
+MaximumCount = 2
+Id = "harvest"
+Content = [ExtResource("rare_gem_crate")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_veins"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 4.0
+MinimumCount = 1
+MaximumCount = 3
+Id = "veins"
+Content = [ExtResource("mining_crystal_vein")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[sub_resource type="Resource" id="step_ground"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.8
+Density = 0.14
+Id = "ground"
+Content = [ExtResource("rare_geode_small"), ExtResource("mining_crystal_outcrop"), ExtResource("mining_pickaxe_loose"), ExtResource("debris_rubble_scatter")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 2
+DoorChance = 0.3
+Walls = [ExtResource("walls_crystal_cave_walls"), ExtResource("walls_cave_walls")]
+Floors = [ExtResource("floors_cave_floor")]
+Steps = [SubResource("step_geode"), SubResource("step_bowl"), SubResource("step_eggs"), SubResource("step_scaffold"), SubResource("step_harvest"), SubResource("step_veins"), SubResource("step_ground"), ExtResource("steps_door_torches")]
+Interior = ExtResource("interior_profiles_geode")
+Id = "giant_geode"
+Looks = [ExtResource("looks_jungle")]
+Placements = [SubResource("placement_mines")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

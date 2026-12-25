@@ -26,14 +26,22 @@ POLISHED = {'gold', 'trim', 'silver', 'steel', 'copper'}
 POLISH = {'metallic': 0.4, 'roughness': 0.35}
 # Studio material slot -> (pack swatch, what it is made of (`core.material_kinds`)[, ramp stretch]), the stretch where a
 # slot needs its own part of the swatch's ramp. The kind is baked into props the game places. Swatches mean several
-# materials (the dark wood swatch is wood, rock, leather and soil), so the slot decides its kind, never its swatch.
+# materials (the dark wood swatch is wood, leather and soil), so the slot decides its kind, never its swatch.
 SLOTS = {
     'wood': ('wood', 'wood'), 'wood_dark': ('wood_dark', 'wood'), 'bark': ('wood_dark', 'wood'),
     'wood_light': ('wood_light', 'wood'), 'endgrain': ('wood_light', 'wood'),
     'stone': ('stone', 'stone'), 'stone_dark': ('stone_dark', 'stone'), 'stone_light': ('stone_light', 'stone'),
+    # Carved grooves, recesses, cracks and chips in light stone: the very same stone. Light and shadow draw them.
+    'stone_cut': ('stone', 'stone'), 'marble_cut': ('stone', 'stone_polished'),
     'marble': ('stone', 'stone_polished'), 'marble_dark': ('stone_dark', 'stone_polished'),
-    'rock': ('wood_dark', 'rock'), 'rock_dark': ('stone_dark', 'rock'),
+    # Rock is the cave walls' slate: the stone swatch's dark stretch.
+    'rock': ('stone', 'rock', (0.5, 0.95)), 'rock_dark': ('stone_dark', 'rock'),
+    # The Cathedral's black stone and its pale ribs, on the stretches its gothic walls use (`tilesets/dungeon/wall_gothic.json`).
+    'gothic_figure': ('stone', 'stone', (.45, .92)),
+    'gothic': (CAST_IRON, 'stone', (.12, .6)), 'gothic_dark': (CAST_IRON, 'stone', (.5, .85)), 'gothic_rib': ('stone_light', 'stone', (.35, .8)),
     'iron': (CAST_IRON, 'iron_cast', (0.2, 0.96)), 'iron_dark': (CAST_IRON, 'iron_cast', (0.45, 0.96)),
+    # The Anchor's chain and its like: the bands' iron on its darker half, so chains stand out from a black floor.
+    'chain': ('stone', 'iron_band', (.22, .9)),
     'band': ('stone', 'iron_band'), 'bolt': (CAST_IRON, 'iron_cast', (0.0, 0.1)),
     'steel': ('silver', 'metal_polished', (0.0, 0.5)), 'pot': (CAST_IRON, 'iron_cast'), 'pot_inner': ('black', 'pitch'),
     'copper': ('wood_light', 'metal_polished', (0.0, 0.5)), 'gold': ('gold', 'gold', (0.05, 0.45)),
@@ -49,13 +57,20 @@ SLOTS = {
     'glaze': ('blue', 'ceramic'), 'glaze_light': ('tan', 'ceramic'),
     # A glowing brew keeps its own material in the game whatever its kind; none says so.
     'liquid': ('teal', 'none'), 'ocean': ('blue', 'paper'), 'land': ('tan', 'paper'),
+    # Blood is drawn by the game's own surface; the swatch is a stand-in.
+    'blood': ('red', 'none'),
     'crust': ('wood_light', 'food'), 'crumb': ('tan', 'food'), 'cheese': ('yellow', 'food'), 'rind': ('gold', 'food'),
+    # The Cathedral's black roses.
+    'thorn': (CAST_IRON, 'plant', (.6, .98)), 'thorn_leaf': (CAST_IRON, 'plant', (.35, .8)), 'rose': ('red', 'plant', (.5, .92)),
     'herb': ('green', 'plant'), 'lavender': ('lavender', 'plant'), 'leaf': ('green', 'plant'),
+    # Moss on old stone: green's deep half. A stuffed crocodile's hide is its darkest stretch.
+    'moss': ('green', 'plant', (.5, .94)), 'hide': ('green', 'leather', (.72, .98)),
     # Sewer fixtures: the slimy wall's drain pipe and slime.
     'pipe': ('wood_dark', 'iron_cast'), 'pipe_bolt': ('wood_dark', 'iron_cast', (0.78, 0.96)),
     'slime': ('green', 'slime'),
     # Mines: pyrite, crystals and the lantern's warm core.
     'ore_gold': ('gold', 'gold'), 'ore_crystal': ('crystal', 'crystal'), 'ore_crystal_blue': ('blue', 'crystal'),
+    'amethyst': ('lavender', 'crystal'),
     'lantern_glow': ('gold', 'flame'),
 }
 EMISSIVE = {'flame', 'liquid', 'lantern_glow'}

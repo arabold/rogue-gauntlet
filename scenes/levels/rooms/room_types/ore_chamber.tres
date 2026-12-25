@@ -38,6 +38,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="tag_room_caverns"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/cargo_crane.tres" id="g_cargo_crane"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -125,6 +126,16 @@ MaximumCount = 2
 Motifs = [ExtResource("tag_motif_crystals")]
 metadata/_custom_type_script = ExtResource("11_walldecorstep")
 
+[sub_resource type="Resource" id="guest_hoist"]
+script = ExtResource("10_scatterstep")
+WallChance = 0.9
+Attempts = 32
+Id = "hoist"
+Content = [ExtResource("g_cargo_crane")]
+MaximumCount = 1
+Chance = 0.3
+metadata/_custom_type_script = ExtResource("10_scatterstep")
+
 [resource]
 script = ExtResource("1_roomtype")
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("CrossShape_2"), SubResource("RectangleShape_3")]
@@ -134,11 +145,12 @@ SecretDoorChance = 0.5
 SecretDetection = ExtResource("secret_detection")
 Walls = [ExtResource("3_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_earth_floor"), ExtResource("7_cave_floor")]
-Steps = [SubResource("AlongWallsStep_spur"), SubResource("AlongWallsStep_workings"), SubResource("CornersStep_stockpile"), SubResource("ScatterStep_debris"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_lanterns"), SubResource("WallDecorStep_crystal_veins")]
+Steps = [SubResource("AlongWallsStep_spur"), SubResource("AlongWallsStep_workings"), SubResource("CornersStep_stockpile"), SubResource("guest_hoist"), SubResource("ScatterStep_debris"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_lanterns"), SubResource("WallDecorStep_crystal_veins")]
 Interior = ExtResource("interior_profile")
 Id = "ore_chamber"
-Weight = 3.6
+Weight = 2.4
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
 Tags = [ExtResource("tag_room_caverns")]
+MaxPerFloor = 3
 metadata/_custom_type_script = ExtResource("1_roomtype")

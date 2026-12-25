@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FloorProfile" format=3]
+
+[ext_resource type="Resource" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
+[ext_resource type="Script" path="res://scenes/levels/generators/connectors/AStarCorridorConnector.cs" id="connector"]
+[ext_resource type="Script" path="res://scenes/levels/generators/layouts/HallwayRoomLayout.cs" id="layout"]
+[ext_resource type="Script" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_groups/overlord_exit.tres" id="overlord_exit"]
+
+[sub_resource type="Resource" id="AStarCorridorConnector"]
+script = ExtResource("connector")
+
+[sub_resource type="Resource" id="HallwayRoomLayout"]
+script = ExtResource("layout")
+Branches = 3
+
+[resource]
+script = ExtResource("profile")
+Layout = SubResource("HallwayRoomLayout")
+Connector = SubResource("AStarCorridorConnector")
+Access = ExtResource("access")
+RoomCount = 12
+MapSize = Vector2i(42, 34)
+AllowSecretDoors = false
+GoalOverride = ExtResource("overlord_exit")

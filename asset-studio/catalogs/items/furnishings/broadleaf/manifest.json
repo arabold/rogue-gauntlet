@@ -1,0 +1,245 @@
+{
+  "key": "furnishings/broadleaf",
+  "inputs": "3d4ddacd9b2eb000a2e22af190f1b63aa1230fdb6d997fb03527dd4932dbadac",
+  "files": {
+    "broadleaf.glb": "121e4457bf6a2b2f993a91e1390c9db8b75f4fe6a406f79f162d4c561e7fcc63",
+    "lineup.png": "269ac94e30296f178c9a2b2dfef8e040bb14eaa893157fc5e614fcd9aef8f890"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2842,
+      "bounds": [
+        [
+          -1.0271737575531006,
+          -0.003188258968293667,
+          -1.0128179788589478
+        ],
+        [
+          1.1102184057235718,
+          1.101209282875061,
+          0.9871964454650879
+        ]
+      ],
+      "dimensions": [
+        2.1373921632766724,
+        1.1043975418433547,
+        2.0000144243240356
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.08991633917687107
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Broadleaf",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "broadleaf",
+        "leaves": 6,
+        "size": 1.0,
+        "seed": "broadleaf"
+      },
+      "color_mode": "character",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "colors": {
+        "moss": [
+          74,
+          112,
+          52
+        ],
+        "moss_dark": [
+          50,
+          82,
+          40
+        ],
+        "moss_light": [
+          98,
+          136,
+          62
+        ],
+        "fern": [
+          70,
+          128,
+          64
+        ],
+        "fern_dark": [
+          48,
+          98,
+          52
+        ],
+        "root": [
+          96,
+          70,
+          50
+        ]
+      },
+      "materials": {
+        "moss": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              85.9,
+              127.0,
+              62.2
+            ],
+            [
+              45.9,
+              69.4,
+              32.2
+            ],
+            [
+              74,
+              112,
+              52
+            ]
+          ]
+        },
+        "moss_dark": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              60.0,
+              94.6,
+              49.2
+            ],
+            [
+              31.0,
+              50.8,
+              24.8
+            ],
+            [
+              50,
+              82,
+              40
+            ]
+          ]
+        },
+        "moss_light": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              111.8,
+              152.9,
+              73.0
+            ],
+            [
+              60.8,
+              84.3,
+              38.4
+            ],
+            [
+              98,
+              136,
+              62
+            ]
+          ]
+        },
+        "fern": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              81.6,
+              144.2,
+              75.1
+            ],
+            [
+              43.4,
+              79.4,
+              39.7
+            ],
+            [
+              70,
+              128,
+              64
+            ]
+          ]
+        },
+        "fern_dark": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              57.8,
+              111.8,
+              62.2
+            ],
+            [
+              29.8,
+              60.8,
+              32.2
+            ],
+            [
+              48,
+              98,
+              52
+            ]
+          ]
+        },
+        "root": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              109.7,
+              81.6,
+              60.0
+            ],
+            [
+              59.5,
+              43.4,
+              31.0
+            ],
+            [
+              96,
+              70,
+              50
+            ]
+          ]
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/jungle/broadleaf.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Jungle floor plant at KayKit dungeon scale, standing on y=0. Colors and ramps are the jungle walls' growth (tilesets/dungeon/wall_mossy.json) so floor and wall plants match. No gameplay data."
+      }
+    }
+  }
+}

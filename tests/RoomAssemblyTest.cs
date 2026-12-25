@@ -255,23 +255,75 @@ public class RoomAssemblyTest
 	private static (string Failure, int Arches) CheckArcades(RoomBlueprint blueprint)
 	{
 		var steps = blueprint.Type.Steps.OfType<ArcadeStep>().ToList();
-		var archProps = steps.SelectMany(step => step.Content).ToHashSet();
-		var piers = steps.Select(step => step.Pier).ToHashSet();
+		// The room's wall family may build them in its own stone, which keeps their IDs.
+		var archProps = steps.SelectMany(step => step.Content).Select(prop => prop.Id).ToHashSet();
+		var piers = steps.Select(step => step.Pier.Id).ToHashSet();
 		int arches = 0;
 		foreach (var piece in blueprint.Pieces)
 		{
 			var at = piece.Transform.Origin;
-			if (archProps.Contains(piece.Prop))
+			if (archProps.Contains(piece.Prop.Id))
 			{
 				arches++;
 				var along = piece.Transform.Basis.X.Normalized();
 				if (!blueprint.Grid.IsStandable(RoomBlueprint.XZ(at))) return ($"arch at {at} is closed", arches);
 				if (new[] { -1.5f, 1.5f }.Any(side => blueprint.Grid.IsStandable(RoomBlueprint.XZ(at + along * side)))) return ($"jamb beside {at} is open", arches);
 			}
-			else if (piers.Contains(piece.Prop) && blueprint.Grid.IsStandable(RoomBlueprint.XZ(piece.Envelope.GetCenter())))
+			else if (piers.Contains(piece.Prop.Id) && blueprint.Grid.IsStandable(RoomBlueprint.XZ(piece.Envelope.GetCenter())))
 				return ($"pier at {piece.Envelope.GetCenter()} is open", arches);
 		}
 		return ("", arches);
+	}
+
+	/// <summary>
+	/// An arch without a door is solid at its jambs and clear between them, whether it frames a room's doorway or spans a
+	/// corridor. A thin scaffold frame leaves the whole gap clear.
+	/// </summary>
+	[TestCase("garrison/hall", false)]
+	[TestCase("sewer/cistern_hall", true)]
+	[TestCase("jungle/cavern", true)]
+	[TestCase("cathedral/nave", true)]
+	public void OpenArchesAreSolidOnlyAtTheirJambs(string name, bool arched)
+	{
+		var type = Load(name);
+		int openings = 0;
+		for (ulong seed = 1; seed <= 6; seed++)
+		{
+			var blueprint = RoomAssembler.Build(type, seed, In(name) with { DoorChance = 0, SecretDoorChance = 0, Furnish = false });
+			try
+			{
+				foreach (var opening in blueprint.Room.FindChildren("Opening*", nameof(MeshInstance3D), false, false).Cast<MeshInstance3D>())
+				{
+					openings++;
+					var solids = CollisionOutlines.FromStaticBodies(opening, Transform3D.Identity).ToList();
+					AssertPassable(solids, $"{name} seed {seed}", arched);
+				}
+			}
+			finally { blueprint.Room.Free(); }
+		}
+		AssertInt(openings).IsGreater(0);
+
+		var look = TestFactories.Look(name.Split('/')[0]);
+		var realms = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Realms.Where(realm => realm.Look.Id == look.Id).ToList();
+		AssertInt(realms.Count).IsGreater(0);
+		foreach (var realm in realms)
+		foreach (var prop in realm.Corridors.Steps.OfType<CorridorPassagewayStep>().SelectMany(step => step.Content))
+		{
+			var own = realm.Corridors.Walls.InStone(prop);
+			for (int variant = 0; variant < own.VariantCount; variant++)
+			{
+				var solids = own.Geometry(variant).Shapes.Select(entry => CollisionOutlines.FromShape(entry.Shape, entry.Transform)).ToList();
+				AssertPassable(solids, $"{name} corridor {own.Id}", own.Id.EndsWith("passageway"));
+			}
+		}
+
+		static void AssertPassable(List<SolidOutline> solids, string label, bool arched)
+		{
+			bool Blocks(float x) => solids.Any(solid => solid.Bottom < 1 && CollisionOutlines.DistanceTo(solid.Polygon, new Vector2(x, 0)) == 0);
+			AssertBool(Blocks(0)).OverrideFailureMessage($"{label}: the way through is shut").IsFalse();
+			foreach (float x in new[] { -1.5f, 1.5f })
+				AssertBool(Blocks(x)).OverrideFailureMessage($"{label}: jamb at {x}").IsEqual(arched);
+		}
 	}
 
 	/// <summary>Surface choices and furnishing are independent axes: a floor style never moves furniture or walls, and an unfurnished room keeps the same walls.</summary>
@@ -370,13 +422,56 @@ public class RoomAssemblyTest
 	}
 
 	/// <summary>
+	/// Channels let into the floor form whole networks: every open side of a tile meets an open side of its neighbour or the
+	/// fountain feeding it at the wall, each tile shows the piece its sides ask for, and no other furniture stands in one.
+	/// </summary>
+	[TestCase("cathedral/nave")]
+	[TestCase("cathedral/gargoyle_fountain")]
+	public void FloorChannelsJoinUpAndStayClearOfFurniture(string name)
+	{
+		var type = Load(name);
+		int channelled = 0;
+		for (ulong seed = 1; seed <= 6; seed++)
+		{
+			var blueprint = RoomAssembler.Build(type, seed * 389, In(name));
+			try
+			{
+				string label = $"{name} seed {seed}";
+				var fountains = blueprint.Pieces.Where(piece => piece.Prop.FeedsChannel).ToArray();
+				if (blueprint.Channels.Count > 0) channelled++;
+				AssertBool(fountains.Length > 0).OverrideFailureMessage($"{label}: a channel without a fountain").IsEqual(blueprint.Channels.Count > 0);
+				var grid = blueprint.Room.FloorGridMap;
+				foreach (var (tile, sides) in blueprint.Channels)
+				{
+					var center = RoomFootprint.TileCenter(tile);
+					string item = grid.MeshLibrary.GetItemName(grid.GetCellItem((Vector3I)center));
+					AssertBool(item.Contains("_channel_")).OverrideFailureMessage($"{label}: {item} at {tile}").IsTrue();
+					AssertBool(item.Contains("_end_")).OverrideFailureMessage($"{label}: {item} at {tile} open to {sides.Count} sides").IsEqual(sides.Count == 1);
+					foreach (var side in sides)
+					{
+						bool joined = blueprint.Channels.TryGetValue(tile + side, out var next) && next.Contains(-side);
+						var edge = RoomBlueprint.XZ(center) + (Vector2)side * (Room.TileSize / 2f);
+						bool fed = fountains.Any(fountain => RoomBlueprint.XZ(fountain.Envelope).Grow(.6f).HasPoint(edge));
+						AssertBool(joined || fed).OverrideFailureMessage($"{label}: the channel at {tile} opens to nothing at {side}").IsTrue();
+					}
+					foreach (var piece in blueprint.Pieces.Where(piece => piece.Prop.Mount == PropMount.Floor && !piece.Prop.FeedsChannel))
+						AssertBool(RoomBlueprint.XZ(piece.Envelope).HasPoint(RoomBlueprint.XZ(center)))
+							.OverrideFailureMessage($"{label}: {piece.Prop.Id} stands in the channel at {tile}").IsFalse();
+				}
+			}
+			finally { blueprint.Room.Free(); }
+		}
+		AssertInt(channelled).OverrideFailureMessage($"{name}: no room got a channel").IsGreater(0);
+	}
+
+	/// <summary>
 	/// Pools sink into the floor: their tiles become pits with floor all round, every quay wall faces that floor and every
-	/// open side faces more of the pool, for the cistern's channels and the sewer storeroom's sluice channel alike.
+	/// open side faces more of the pool, for water and slime, centered and scattered alike.
 	/// </summary>
 	[TestCase]
 	public void PoolsSinkIntoTheFloorWithQuaysFacingIt()
 	{
-		foreach (string name in new[] { "sewer/cistern_hall", "sewer/storage" }) AssertPoolsSink(name);
+		foreach (string name in new[] { "sewer/cistern_hall", "sewer/settling_basin", "sewer/slime_pit" }) AssertPoolsSink(name);
 	}
 
 	private static void AssertPoolsSink(string name)
@@ -401,13 +496,13 @@ public class RoomAssemblyTest
 			try
 			{
 				string label = $"{name} seed {seed}";
-				var pieces = blueprint.Pieces.Where(piece => piece.Prop.Id.StartsWith("pool_"))
+				var pieces = blueprint.Pieces.Where(piece => piece.Prop.Sunken)
 					.ToDictionary(piece => Tile(piece.Transform.Origin), piece => piece);
 				AssertInt(pieces.Count).OverrideFailureMessage($"{label}: no pool").IsGreaterEqual(2);
 				foreach (var (tile, piece) in pieces)
 				{
 					AssertBool(blueprint.IsFloor(tile)).OverrideFailureMessage($"{label}: pool tile {tile} is still floor").IsFalse();
-					var quays = walled[piece.Prop.Id["pool_".Length..]].Select(side => Turned(piece.Transform, side)).ToArray();
+					var quays = walled[piece.Prop.Id[(piece.Prop.Id.IndexOf('_') + 1)..]].Select(side => Turned(piece.Transform, side)).ToArray();
 					foreach (var side in sides)
 					{
 						bool water = pieces.ContainsKey(tile + side);
@@ -428,6 +523,53 @@ public class RoomAssemblyTest
 		{
 			var outward = transform.Basis * new Vector3(side.X, 0, side.Y);
 			return new(Mathf.RoundToInt(outward.X), Mathf.RoundToInt(outward.Z));
+		}
+	}
+
+	/// <summary>A courtyard on a floor carrying both the blood and the lava motif still gets one basin of one of them.</summary>
+	[TestCase]
+	public void ACourtyardHoldsOneLiquidWhereMotifsOverlap()
+	{
+		var type = Load("cathedral/courtyard");
+		for (ulong seed = 1; seed <= 6; seed++)
+		{
+			var blueprint = RoomAssembler.Build(type, seed * 173, In("cathedral/courtyard"));
+			try
+			{
+				var liquids = blueprint.Pieces.Where(piece => piece.Prop.Sunken).Select(piece => piece.Prop.Id.Split('_')[1]).Distinct();
+				AssertArray(liquids.ToArray()).OverrideFailureMessage($"seed {seed}").HasSize(1);
+				AssertBool(blueprint.WaterTiles.Count > 0).OverrideFailureMessage($"seed {seed}: a water monster may lurk in it").IsFalse();
+			}
+			finally { blueprint.Room.Free(); }
+		}
+	}
+
+	/// <summary>
+	/// The throne stands behind a moat that spans the room from wall to wall, broken only by the bridge straight ahead of
+	/// it, and stays within reach of every doorway.
+	/// </summary>
+	[TestCase]
+	public void AMoatBarsTheThroneButForItsBridge()
+	{
+		var type = Load("cathedral/throne_room");
+		for (ulong seed = 1; seed <= 8; seed++)
+		{
+			var blueprint = RoomAssembler.Build(type, seed * 311, In("cathedral/throne_room"));
+			try
+			{
+				string label = $"seed {seed}";
+				var throne = blueprint.Pieces.Single(piece => piece.Prop.Id == "throne");
+				var ahead = throne.Transform.Basis.Z.Round();
+				var moat = blueprint.Pieces.Where(piece => piece.Prop.Id.StartsWith("basin_blood_")).Select(piece => piece.Transform.Origin).ToArray();
+				AssertInt(moat.Length).OverrideFailureMessage($"{label}: no moat").IsGreaterEqual(4);
+				float row = moat[0].Dot(ahead);
+				AssertBool(moat.All(at => Mathf.IsEqualApprox(at.Dot(ahead), row))).OverrideFailureMessage($"{label}: the moat is not one row").IsTrue();
+				AssertBool(row > throne.Transform.Origin.Dot(ahead)).OverrideFailureMessage($"{label}: the moat lies behind the throne").IsTrue();
+				var dry = blueprint.Footprint.Tiles.Where(tile => blueprint.IsFloor(tile) && Mathf.IsEqualApprox(RoomFootprint.TileCenter(tile).Dot(ahead), row)).ToArray();
+				AssertInt(dry.Length).OverrideFailureMessage($"{label}: the moat leaves {dry.Length} ways over").IsEqual(1);
+				AssertBool(blueprint.IsReachable(RoomBlueprint.XZ(RoomFootprint.TileCenter(dry[0]) - ahead * Room.TileSize))).OverrideFailureMessage($"{label}: the throne is cut off").IsTrue();
+			}
+			finally { blueprint.Room.Free(); }
 		}
 	}
 
@@ -538,6 +680,48 @@ public class RoomAssemblyTest
 		for (int z = 0; z < counts.GetLength(1); z++)
 			if (blueprint.IsFloor(new(x / 2, z / 2)) && counts[x, z] != 1) return $"quarter tile ({x}, {z}) covered {counts[x, z]} times";
 		return "";
+	}
+
+	/// <summary>
+	/// The stairs rooms at every realm border hand over to the neighbour with a few of its pieces and only there: the same
+	/// rooms on other floors hold none of them. Both ends of a flight between realms are the lower realm's stairs.
+	/// </summary>
+	[TestCase]
+	public void StairsRoomsHandOverAtRealmBorders()
+	{
+		var atlas = TestFactories.Load<WorldAtlas>("res://scenes/world/world_atlas.tres");
+		var pool = TestFactories.RoomPool();
+		foreach (bool down in new[] { true, false })
+		foreach (var type in (down ? pool.Exits : pool.Entrances).OfType<RoomType>())
+		foreach (var realm in atlas.Realms)
+		{
+			var across = atlas.Neighbour(realm, down ? 1 : -1);
+			if (across == null) continue;
+			var foreign = type.Steps.Where(step => step.Borders.Length > 0).SelectMany(step => step.Content).ToHashSet();
+			string own = (down ? across.StairsDown : realm.StairsUp)?.Id ?? (down ? "stairs_down" : "stairs_up");
+			int most = 0;
+			for (ulong seed = 1; seed <= 6; seed++)
+			foreach (var beyond in new[] { across, null })
+			{
+				string label = $"{type.Id} of {realm.Id}{(beyond == null ? "" : $" at {beyond.Id}")} seed {seed}";
+				var blueprint = RoomAssembler.Build(type, seed * 7919, new RoomAssemblyOptions { Look = realm.Look }.WithStairs(realm, beyond, down));
+				try
+				{
+					AssertStairs(blueprint, down ? StairKind.Down : StairKind.Up, label);
+					AssertString(Overlaps(blueprint)).OverrideFailureMessage($"{label}: props interpenetrate").IsEmpty();
+					int pieces = blueprint.Pieces.Count(piece => foreign.Contains(piece.Prop));
+					if (beyond == null) AssertInt(pieces).OverrideFailureMessage($"{label}: foreign pieces away from a border").IsEqual(0);
+					else
+					{
+						AssertBool(blueprint.Pieces.Any(piece => piece.Prop.Id == own)).OverrideFailureMessage($"{label}: not the {own} stairs").IsTrue();
+						AssertInt(pieces).OverrideFailureMessage($"{label}: foreign pieces crowd the room").IsLessEqual(4);
+						most = Mathf.Max(most, pieces);
+					}
+				}
+				finally { blueprint.Room.Free(); }
+			}
+			AssertInt(most).OverrideFailureMessage($"{type.Id}: {realm.Id} never shows {across.Id}").IsGreater(0);
+		}
 	}
 
 	/// <summary>

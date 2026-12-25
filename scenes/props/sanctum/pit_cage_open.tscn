@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/sanctum/pit_cage_open.glb" id="body"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/prison/ceiling_chain.glb" id="chain"]
+[ext_resource type="Material" path="res://scenes/props/hanging/ceiling_chain.tres" id="chain_material"]
+[ext_resource type="Material" path="res://scenes/props/hanging/hanging_body_fade.tres" id="body_fade"]
+[ext_resource type="Script" path="res://scenes/components/HangingPropComponent.cs" id="hanging"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+
+[node name="PitCageOpen" type="Node3D"]
+
+[node name="Visual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0, 0)
+
+[node name="Body" parent="Visual" instance=ExtResource("body")]
+
+[node name="Chain" parent="Visual" instance=ExtResource("chain")]
+
+[node name="Item" parent="Visual/Chain" index="0"]
+cast_shadow = 0
+material_override = ExtResource("chain_material")
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")
+
+[node name="HangingPropComponent" type="Node" parent="." node_paths=PackedStringArray("Visual", "Body")]
+script = ExtResource("hanging")
+Visual = NodePath("../Visual")
+Body = NodePath("../Visual/Body")
+FadeMaterial = ExtResource("body_fade")
+Radius = 1.2
+Top = 4.0
+
+[editable path="Visual/Chain"]

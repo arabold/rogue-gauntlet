@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cso083ufd37o8" path="res://scenes/props/LightFixture.cs" id="fixture"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/garrison/brew_vat.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="light"]
+[ext_resource type="Resource" path="res://scenes/effects/flicker_profiles/brew.tres" id="flicker"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+[ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="lighting"]
+[ext_resource type="PackedScene" path="res://scenes/effects/brew_bubbles.tscn" id="bubbles"]
+[ext_resource type="PackedScene" path="res://scenes/effects/brew_vapor.tscn" id="vapor"]
+
+[node name="BrewVatLit" type="Node3D" node_paths=PackedStringArray("Flame", "Light", "EnvironmentalLight")]
+script = ExtResource("fixture")
+Flame = NodePath("Flame")
+Light = NodePath("FlickeringLight")
+EnvironmentalLight = NodePath("EnvironmentalLightComponent")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Flame" type="Node3D" parent="."]
+
+[node name="Bubbles" parent="." instance=ExtResource("bubbles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+
+[node name="Vapor" parent="." instance=ExtResource("vapor")]
+transform = Transform3D(1.9, 0, 0, 0, 1.6, 0, 0, 0, 1.9, 0, 1.78, 0)
+
+[node name="FlickeringLight" parent="." instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0.4)
+light_color = Color(0.35, 1, 0.85, 1)
+light_energy = 0.9
+shadow_enabled = false
+omni_range = 6.0
+Profile = ExtResource("flicker")
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")
+
+[node name="EnvironmentalLightComponent" type="Node" parent="." node_paths=PackedStringArray("Light", "Flame")]
+script = ExtResource("lighting")
+Light = NodePath("../FlickeringLight")
+Flame = NodePath("../Flame")

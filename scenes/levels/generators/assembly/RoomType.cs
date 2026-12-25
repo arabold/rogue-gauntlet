@@ -97,6 +97,10 @@ public partial class RoomType : RoomDefinition
 		foreach (var step in Steps.Where(step => step != null))
 		foreach (string wallId in step.WallStyles.Where(id => !Walls.Any(wall => wall != null && wall.Id == id)))
 			errors.Add($"Room type {Id}: step {step.Id} references unknown wall style {wallId}.");
+		foreach (var step in Steps.OfType<PoolStep>().Where(step => step.Edge?.Banks.Length > 0))
+		foreach (var material in Floors.Where(style => style != null && step.Looks.All(look => WorldTag.Allows(style.Looks, look)))
+			.SelectMany(style => style.Materials).Where(material => !step.Edge.Banks.Any(bank => FloorMaterial.Same(bank, material))).Distinct())
+			errors.Add($"Room type {Id}: step {step.Id}'s banks do not match the {material?.Id} floor.");
 		errors.AddRange(ValidatePlacements());
 		return errors.Distinct().ToArray();
 	}

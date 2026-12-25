@@ -1,43 +1,37 @@
 [gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://yn57eq4dfu8a"]
 
 [ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="along"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="arched"]
 [ext_resource type="Resource" uid="uid://dibs2mwsfn7qr" path="res://scenes/levels/rooms/props/furniture/bookcase.tres" id="bookcase"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/book_alcove_walls.tres" id="book_alcove"]
 [ext_resource type="Resource" uid="uid://dh4a6ppiqwdtr" path="res://scenes/levels/rooms/props/furniture/book_stack.tres" id="book_stack"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="bricks_floor"]
 [ext_resource type="Resource" uid="uid://dqjllkpjvxrpi" path="res://scenes/levels/rooms/props/tableware/candle_cluster.tres" id="candle_cluster"]
 [ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="center"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/crypt_walls.tres" id="crypt"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="decor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="flagstones_floor"]
 [ext_resource type="Resource" uid="uid://jcn3eqfvmk0h" path="res://scenes/levels/rooms/props/furniture/globe.tres" id="globe"]
 [ext_resource type="Resource" uid="uid://c55bmn2dwn0bb" path="res://scenes/levels/rooms/interior_profiles/study.tres" id="interior_profile"]
 [ext_resource type="Resource" uid="uid://bwy8m2yoqmual" path="res://scenes/levels/rooms/props/furniture/lectern.tres" id="lectern"]
 [ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_walls.tres" id="mossy"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/parquet_floor.tres" id="parquet_floor"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_floor.tres" id="planks_floor"]
 [ext_resource type="Resource" uid="uid://do4k15mp44yv7" path="res://scenes/levels/rooms/prop_groups/reading_table.tres" id="reading_table"]
 [ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="scatter"]
 [ext_resource type="Resource" uid="uid://cgfqsw6sqw8vy" path="res://scenes/levels/rooms/props/wall/sconce.tres" id="sconce"]
 [ext_resource type="Resource" uid="uid://dno4o7jtw1hje" path="res://scenes/levels/rooms/props/furniture/scroll_rack.tres" id="scroll_rack"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/shelved_walls.tres" id="shelved"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
 [ext_resource type="Resource" uid="uid://dqymvhxw7vynl" path="res://scenes/levels/rooms/props/wall/wall_shelf.tres" id="wall_shelf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_plain_walls.tres" id="x_gothic_plain_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="f_gothic_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_rug.tres" id="f_gothic_rug"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/jar_shelf.tres" id="g_jar_shelf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/chandelier.tres" id="h_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gothic_chandelier.tres" id="h_gothic_chandelier"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral")]
-LastFloor = 3
-RunChance = 0.7
+LastFloor = 1
+
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("rectangle")
@@ -82,15 +76,33 @@ Id = "lights"
 Content = [ExtResource("sconce"), ExtResource("wall_shelf")]
 MaximumCount = 2
 
+[sub_resource type="Resource" id="guest_specimens"]
+script = ExtResource("along")
+Id = "specimens"
+Content = [ExtResource("g_jar_shelf")]
+MaximumCount = 1
+Chance = 0.35
+metadata/_custom_type_script = ExtResource("along")
+
+[sub_resource type="Resource" id="hung_chandelier"]
+script = ExtResource("center")
+Id = "chandelier"
+Content = [ExtResource("h_chandelier"), ExtResource("h_gothic_chandelier")]
+MaximumCount = 1
+Chance = 0.5
+Uniform = true
+metadata/_custom_type_script = ExtResource("center")
+
 [resource]
 script = ExtResource("room_type")
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MaxDoorways = 2
-Walls = [ExtResource("shelved"), ExtResource("book_alcove"), ExtResource("arched"), ExtResource("stone"), ExtResource("crypt"), ExtResource("mossy")]
-Floors = [ExtResource("parquet_floor"), ExtResource("planks_floor"), ExtResource("flagstones_floor"), ExtResource("bricks_floor")]
-Steps = [SubResource("CenterStep_table"), SubResource("AlongWallsStep_lecterns"), SubResource("AlongWallsStep_shelves"), SubResource("ScatterStep_desk_clutter"), SubResource("WallDecorStep_lights")]
+DoorChance = 0.5
+Walls = [ExtResource("x_gothic_plain_walls")]
+Floors = [ExtResource("f_gothic_floor"), ExtResource("f_gothic_rug")]
+Steps = [SubResource("guest_specimens"), SubResource("CenterStep_table"), SubResource("hung_chandelier"), SubResource("AlongWallsStep_lecterns"), SubResource("AlongWallsStep_shelves"), SubResource("ScatterStep_desk_clutter"), SubResource("WallDecorStep_lights")]
 Interior = ExtResource("interior_profile")
 Id = "scriptorium"
 Weight = 2.0
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
+Looks = [ExtResource("tag_look_cathedral")]
 Placements = [SubResource("placement_cathedral")]

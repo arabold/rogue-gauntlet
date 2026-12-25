@@ -47,7 +47,7 @@ public partial class MonsterPack : Resource
 		if (!string.IsNullOrEmpty(AmbushScene) && (Members?.Length is not (2 or 4) || Members.Distinct().Count() != 1))
 			errors.Add($"Monster pack {Id}: an ambush requires two or four identical guards.");
 		if (Placements.Length == 0 || Placements.Any(placement => placement == null)) errors.Add($"Monster pack {Id}: give it placements without empty entries.");
-		if (Placements.Any(placement => placement?.Headline == true)) errors.Add($"Monster pack {Id}: headlines are rooms; clear Headline on its placements.");
+		if (Placements.Any(placement => placement != null && placement.Role != RoomRole.Ordinary)) errors.Add($"Monster pack {Id}: headlines and rare rooms are rooms; make its placements ordinary.");
 		errors.AddRange(Placements.Where(placement => placement != null).SelectMany(placement => placement.Validate($"Monster pack {Id}")));
 		return errors.ToArray();
 	}

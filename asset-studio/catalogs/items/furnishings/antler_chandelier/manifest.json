@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/antler_chandelier",
+  "inputs": "cee24717c3329d4a3ccd2f74073876d1596b344a053b239362776968dbac0f1c",
+  "files": {
+    "antler_chandelier.glb": "89d08adc8c653aee79103ff1c888a8137f4147ca7a9a5fb8eb7bc0627b6a48ae",
+    "lineup.png": "dbeb6732238906b312c2552a2c278cea3ed091aea49ce1504e897548dfecf0f0"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5958,
+      "bounds": [
+        [
+          -1.4045082330703735,
+          3.510812282562256,
+          -1.578960657119751
+        ],
+        [
+          1.674509882926941,
+          5.659999847412109,
+          1.608475685119629
+        ]
+      ],
+      "dimensions": [
+        3.0790181159973145,
+        2.1491875648498535,
+        3.18743634223938
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.9978947389525668
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Antler Chandelier",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "antler_chandelier"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/antler_chandelier.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Hangs from the unseen ceiling at KayKit dungeon scale, modelled at its own height; its eye at 5.5 m holds the ceiling chain, a model of its own that the game fades out above the walls. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

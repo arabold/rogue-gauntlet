@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="prison"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth.tres" id="earth"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/escape_tunnel.tres" id="escape_tunnel"]
+[ext_resource type="Script" uid="uid://coauol81nbrcr" path="res://scenes/levels/generators/assembly/steps/CellsStep.cs" id="CellsStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/cell_gate.tres" id="cell_gate"]
+[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="WallsMeshLibrary"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/cell_bedding.tres" id="cell_bedding"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt.tres" id="dirt"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="rubble_boulders"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/fallen_beam.tres" id="fallen_beam"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar_broken.tres" id="pillar_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bookcase_broken.tres" id="bookcase_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/broken_table.tres" id="broken_table"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/ball_and_chain.tres" id="ball_and_chain"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/stocks.tres" id="stocks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="rubble"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="floor_debris"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="rubble_scatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/shackles.tres" id="shackles"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/hanging_cage.tres" id="hanging_cage"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="web_corner_small"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="web_corner_large"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="web_wall_small"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="ruined_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="flagstones_ruined_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="earth_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/ruins.tres" id="ruins"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/ruins.tres" id="ruins_"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("PlacementProfile")
+Requires = [ExtResource("prison")]
+FirstFloor = 2
+LastFloor = 5
+metadata/_custom_type_script = ExtResource("PlacementProfile")
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape")
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("RectangleShape")
+
+[sub_resource type="Resource" id="step_cells"]
+script = ExtResource("CellsStep")
+WallLibrary = ExtResource("WallsMeshLibrary")
+Gate = ExtResource("cell_gate")
+CellFloors = [ExtResource("earth"), ExtResource("dirt")]
+Id = "cells"
+Content = [ExtResource("cell_bedding"), ExtResource("cell_bedding"), ExtResource("escape_tunnel")]
+MinimumCount = 1
+MaximumCount = 2
+OpposingChance = 0.0
+metadata/_custom_type_script = ExtResource("CellsStep")
+
+[sub_resource type="Resource" id="step_fall"]
+script = ExtResource("ScatterStep")
+WallChance = 0.4
+MinimumCount = 3
+MaximumCount = 5
+Id = "fall"
+Content = [ExtResource("rubble_boulders"), ExtResource("fallen_beam")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[sub_resource type="Resource" id="step_columns"]
+script = ExtResource("ScatterStep")
+WallChance = 0.3
+MaximumCount = 2
+Chance = 0.7
+Id = "columns"
+Content = [ExtResource("pillar_broken")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[sub_resource type="Resource" id="step_wreckage"]
+script = ExtResource("ScatterStep")
+MaximumCount = 2
+Id = "wreckage"
+Content = [ExtResource("bookcase_broken"), ExtResource("broken_table"), ExtResource("ball_and_chain"), ExtResource("stocks")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[sub_resource type="Resource" id="step_rubble"]
+script = ExtResource("CornersStep")
+MaximumCount = 3
+Id = "rubble"
+Content = [ExtResource("rubble")]
+MinimumCount = 1
+metadata/_custom_type_script = ExtResource("CornersStep")
+
+[sub_resource type="Resource" id="step_debris"]
+script = ExtResource("ScatterStep")
+WallChance = 0.2
+Density = 0.28
+Id = "debris"
+Content = [ExtResource("floor_debris"), ExtResource("rubble_scatter"), ExtResource("bone_pile")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[sub_resource type="Resource" id="step_shackles"]
+script = ExtResource("WallDecorStep")
+MaximumCount = 3
+Id = "shackles"
+Content = [ExtResource("shackles"), ExtResource("hanging_cage")]
+metadata/_custom_type_script = ExtResource("WallDecorStep")
+
+[sub_resource type="Resource" id="step_corner_webs"]
+script = ExtResource("CornersStep")
+Clearance = 0.2
+Diagonal = true
+MaximumCount = 3
+Id = "corner_webs"
+Content = [ExtResource("web_corner_small"), ExtResource("web_corner_large"), ExtResource("web_wall_small")]
+metadata/_custom_type_script = ExtResource("CornersStep")
+
+[resource]
+script = ExtResource("RoomType")
+Shapes = [SubResource("shape_0")]
+MinDoorways = 2
+MaxDoorways = 2
+DoorwayPlacement = 1
+Walls = [ExtResource("ruined_walls")]
+Floors = [ExtResource("flagstones_ruined_floor"), ExtResource("earth_floor")]
+Steps = [SubResource("step_cells"), SubResource("step_fall"), SubResource("step_columns"), SubResource("step_wreckage"), SubResource("step_rubble"), SubResource("step_debris"), SubResource("step_shackles"), ExtResource("step_door_torches"), SubResource("step_corner_webs")]
+Interior = ExtResource("ruins")
+Id = "collapsed_cell_block"
+Weight = 1.3
+Looks = [ExtResource("garrison")]
+Placements = [SubResource("placement")]
+Tags = [ExtResource("ruins_")]
+MaxPerFloor = 3
+metadata/_custom_type_script = ExtResource("RoomType")

@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
 [ext_resource type="Resource" uid="uid://bv42xa502rqjo" path="res://scenes/levels/rooms/prop_groups/set_long_table.tres" id="4_set_long_table"]
-[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="5_CornersStep"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="7_WallDecorStep"]
 [ext_resource type="Resource" uid="uid://c8gp6pswktu2c" path="res://scenes/levels/rooms/props/wall/tapestry_red.tres" id="8_tapestry_red"]
 [ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="9_banner_red"]
@@ -11,27 +10,31 @@
 [ext_resource type="Resource" uid="uid://ceefe54tvka1w" path="res://scenes/levels/rooms/props/storage/keg.tres" id="11_keg"]
 [ext_resource type="Resource" uid="uid://3ukdu4twbqal" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="12_barrel"]
 [ext_resource type="Resource" uid="uid://dvng2l1ee22f1" path="res://scenes/levels/rooms/props/furniture/counter.tres" id="13_counter"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="14_torch"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="15_arched_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="16_pillared_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dark_wood_floor.tres" id="17_dark_wood_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rug.tres" id="18_planks_rug"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_bordered.tres" id="19_decorated_bordered"]
 [ext_resource type="Resource" uid="uid://bk4j38siri68c" path="res://scenes/levels/rooms/interior_profiles/dining.tres" id="interior_profile"]
 [ext_resource type="Resource" uid="uid://bfvl1ps5ak5wi" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="light_candelabra"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Script" uid="uid://drsgu0kmq4llb" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
 [ext_resource type="Script" uid="uid://2n0cgsnfrplr" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="x_gothic_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_rug.tres" id="f_gothic_rug"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_bordered_tracery.tres" id="f_gothic_bordered_tracery"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="g_keg_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/crystal_chandelier.tres" id="h_crystal_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gothic_chandelier.tres" id="h_gothic_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/candelabras.tres" id="step_candelabras"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/blood_fountains.tres" id="step_blood_fountains"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_fountains.tres" id="step_lava_fountains"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_cracks.tres" id="step_lava_cracks"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral"), ExtResource("tag_motif_vampire")]
 FirstFloor = 2
-LastFloor = 2
-Headline = true
+LastFloor = 3
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -67,13 +70,6 @@ MinimumCount = 1
 Density = 0.19
 metadata/_custom_type_script = ExtResource("rows_lights")
 
-[sub_resource type="Resource" id="step_candelabras"]
-script = ExtResource("5_CornersStep")
-Id = "candelabras"
-Content = [ExtResource("light_candelabra")]
-MinimumCount = 2
-metadata/_custom_type_script = ExtResource("5_CornersStep")
-
 [sub_resource type="Resource" id="step_hangings"]
 script = ExtResource("7_WallDecorStep")
 Spacing = 2.5
@@ -91,25 +87,36 @@ Content = [ExtResource("11_keg"), ExtResource("12_barrel"), ExtResource("13_coun
 Density = 0.12
 metadata/_custom_type_script = ExtResource("10_AlongWallsStep")
 
-[sub_resource type="Resource" id="step_door_torches"]
-script = ExtResource("7_WallDecorStep")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("14_torch")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("7_WallDecorStep")
+[sub_resource type="Resource" id="guest_kegs"]
+script = ExtResource("10_AlongWallsStep")
+Id = "kegs"
+Content = [ExtResource("g_keg_rack")]
+MaximumCount = 1
+Chance = 0.35
+metadata/_custom_type_script = ExtResource("10_AlongWallsStep")
+
+[sub_resource type="Resource" id="hung_chandeliers"]
+script = ExtResource("rows_lights")
+Columns = 1
+Margin = 1.0
+RowGap = 6.0
+Id = "chandeliers"
+Content = [ExtResource("h_crystal_chandelier"), ExtResource("h_gothic_chandelier")]
+Chance = 0.9
+Uniform = true
+metadata/_custom_type_script = ExtResource("rows_lights")
 
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1")]
 MaxDoorways = 2
 DoorChance = 0.6
-Walls = [ExtResource("15_arched_walls"), ExtResource("16_pillared_walls")]
-Floors = [ExtResource("17_dark_wood_floor"), ExtResource("18_planks_rug"), ExtResource("19_decorated_bordered")]
-Steps = [SubResource("RowsStep_lights"), SubResource("step_tables"), SubResource("step_candelabras"), SubResource("step_hangings"), SubResource("step_cellar"), SubResource("step_door_torches")]
+Walls = [ExtResource("x_gothic_walls")]
+Floors = [ExtResource("f_gothic_rug"), ExtResource("f_gothic_bordered_tracery")]
+Steps = [SubResource("RowsStep_lights"), SubResource("hung_chandeliers"), SubResource("step_tables"), ExtResource("step_blood_fountains"), ExtResource("step_lava_fountains"), ExtResource("step_candelabras"), SubResource("guest_kegs"), SubResource("step_hangings"), SubResource("step_cellar"), ExtResource("step_door_torches"), ExtResource("step_lava_cracks")]
 Interior = ExtResource("interior_profile")
 Id = "banquet_hall"
-Looks = [ExtResource("tag_look_garrison")]
+Looks = [ExtResource("tag_look_cathedral")]
 Placements = [SubResource("placement_cathedral")]
 MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_RoomType")

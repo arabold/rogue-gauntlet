@@ -22,6 +22,8 @@ public partial class RowsStep : FurnishingStep
 	[Export(PropertyHint.Range, "0,8,0.1")] public float CenterAisle { get; set; }
 	/// <summary>Columns per row (per bank when split); zero fits as many as possible.</summary>
 	[Export(PropertyHint.Range, "0,8")] public int Columns { get; set; }
+	/// <summary>How far along the room a blocked place may slide, either way, as chandeliers do to hang between pillars; zero leaves it empty.</summary>
+	[Export(PropertyHint.Range, "0,8,0.1,suffix:m")] public float Slide { get; set; }
 
 	public override int Furnish(RoomBlueprint room, RandomNumberGenerator rng)
 	{
@@ -53,7 +55,8 @@ public partial class RowsStep : FurnishingStep
 			if (count >= limit || plan.IsEmpty) return count;
 			var bounds = turn * plan.Bounds();
 			var center = bounds.GetCenter();
-			if (!TryPlace(room, choice, plan, new Transform3D(turn.Basis, new Vector3(x - center.X, 0, z - center.Z)))) continue;
+			float[] slides = Slide > 0 ? [0, Slide, -Slide] : [0];
+			if (!slides.Any(slide => TryPlace(room, choice, plan, new Transform3D(turn.Basis, new Vector3(x - center.X, 0, z + slide - center.Z))))) continue;
 			count++;
 			plan = Next(room, rng, out choice);
 		}

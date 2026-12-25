@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/chain_coil.tres" id="r_chain_coil"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/iron_cage.tres" id="r_iron_cage"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/broken_link.tres" id="r_broken_link"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="r_rubble"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/chain_block.tres" id="r_chain_block"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_chain_coil"), ExtResource("r_iron_cage"), ExtResource("r_broken_link"), ExtResource("r_rubble_boulders"), ExtResource("r_rubble")]
+Centerpieces = [ExtResource("r_chain_block")]
+metadata/_custom_type_script = ExtResource("profile")

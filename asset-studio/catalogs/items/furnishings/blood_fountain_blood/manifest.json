@@ -1,0 +1,82 @@
+{
+  "key": "furnishings/blood_fountain_blood",
+  "inputs": "2920f2b1c3f9d5bee00035d2ea0c1bbc1a876294d8955cb50a160638100a101c",
+  "files": {
+    "blood_fountain_blood.glb": "61e6f02f65226ddc3c166e82acb3919d0e0499f7538934df7a19785ef4a5fe72",
+    "lineup.png": "2545fa99450de8ed02d4bb98fb30d7344db85014b43c41276ab3e6ba770fddf8"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1218,
+      "bounds": [
+        [
+          -1.600000023841858,
+          0.1899999976158142,
+          -1.600000023841858
+        ],
+        [
+          1.600000023841858,
+          3.1308248043060303,
+          1.600000023841858
+        ]
+      ],
+      "dimensions": [
+        3.200000047683716,
+        2.940824806690216,
+        3.200000047683716
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.4901899863622456
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Blood Fountain Blood",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "blood_fountain",
+        "liquid": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1400,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "blood": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/blood_fountain_blood.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The fountain's blood alone, drawn in game by the flowing blood surface."
+      }
+    }
+  }
+}

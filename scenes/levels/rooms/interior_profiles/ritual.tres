@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/offering_heap.tres" id="r_offering_heap"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/statue_broken.tres" id="r_statue_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/horn_rack.tres" id="r_horn_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/chained_lectern.tres" id="r_chained_lectern"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_offering_heap"), ExtResource("r_statue_broken"), ExtResource("r_horn_rack"), ExtResource("r_rubble_boulders")]
+Centerpieces = [ExtResource("r_chained_lectern")]
+metadata/_custom_type_script = ExtResource("profile")

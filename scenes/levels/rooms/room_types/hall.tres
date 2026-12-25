@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cobble_floor.tres" id="8_cobble_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_bordered.tres" id="10_decorated_bo"]
 [ext_resource type="Script" uid="uid://bl4l61fw2iadr" path="res://scenes/levels/generators/assembly/columns/AisleColumns.cs" id="11_AisleColumns"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/plinth_knight.tres" id="n_plinth_knight"]
 [ext_resource type="Resource" uid="uid://b5xrjuvfyyo1p" path="res://scenes/levels/rooms/props/structure/pillar.tres" id="12_pillar"]
 [ext_resource type="Resource" uid="uid://c1bvuxuwyjhp1" path="res://scenes/levels/rooms/props/structure/pillar_ornate.tres" id="13_pillar_ornat"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="14_WallDecorSte"]
@@ -39,13 +40,19 @@
 [ext_resource type="Resource" uid="uid://bca7ay47eyed6" path="res://scenes/levels/rooms/interior_profiles/hall.tres" id="interior_profile"]
 [ext_resource type="Resource" uid="uid://dfwul7jlin72n" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="light_brazier"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
-[ext_resource type="Script" uid="uid://drsgu0kmq4llb" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Script" uid="uid://2n0cgsnfrplr" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_runner.tres" id="x_checker_runner"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="x_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/parquet_floor.tres" id="x_parquet_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/lord_seat.tres" id="n_lord_seat"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="n_CenterStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/chandelier.tres" id="n_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/antler_chandelier.tres" id="n_antler"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/hearth.tres" id="n_hearth"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="n_keg_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/light_lines.tres" id="step_light_lines"]
 
 [sub_resource type="Resource" id="AisleColumns_2"]
 script = ExtResource("11_AisleColumns")
@@ -57,7 +64,7 @@ metadata/_custom_type_script = ExtResource("11_AisleColumns")
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_garrison")]
 LastFloor = 2
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -81,22 +88,11 @@ MinimumSize = Vector2i(7, 7)
 MaximumSize = Vector2i(7, 9)
 metadata/_custom_type_script = ExtResource("cross_shape")
 
-[sub_resource type="Resource" id="RowsStep_lights"]
-script = ExtResource("rows_lights")
-RowGap = 5.0
-Margin = 2.5
-CenterAisle = 8.0
-Columns = 1
-Id = "light_lines"
-Content = [ExtResource("light_brazier")]
-MaximumCount = 12
-MinimumWidth = 19.5
-
 [sub_resource type="Resource" id="AlongWallsStep_8"]
 script = ExtResource("25_AlongWallsSt")
 Spacing = 1.2
 Id = "statuary"
-Content = [ExtResource("30_statue"), ExtResource("31_bust"), ExtResource("32_armor_stand"), ExtResource("33_vase_pair")]
+Content = [ExtResource("n_plinth_knight"), ExtResource("30_statue"), ExtResource("31_bust"), ExtResource("n_plinth_knight"), ExtResource("32_armor_stand"), ExtResource("33_vase_pair")]
 MinimumCount = 1
 Density = 0.1
 metadata/_custom_type_script = ExtResource("25_AlongWallsSt")
@@ -140,6 +136,31 @@ Content = [ExtResource("26_barrel_stati")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("25_AlongWallsSt")
 
+[sub_resource type="Resource" id="step_high_seat"]
+script = ExtResource("25_AlongWallsSt")
+Centered = true
+MaximumCount = 1
+Id = "high_seat"
+Content = [ExtResource("n_lord_seat")]
+metadata/_custom_type_script = ExtResource("25_AlongWallsSt")
+
+[sub_resource type="Resource" id="step_chandelier"]
+script = ExtResource("n_CenterStep")
+MaximumCount = 1
+Id = "chandelier"
+Content = [ExtResource("n_chandelier"), ExtResource("n_antler")]
+metadata/_custom_type_script = ExtResource("n_CenterStep")
+
+[sub_resource type="Resource" id="step_comforts"]
+script = ExtResource("25_AlongWallsSt")
+Centered = true
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 2
+Id = "comforts"
+Content = [ExtResource("n_hearth"), ExtResource("n_keg_rack")]
+metadata/_custom_type_script = ExtResource("25_AlongWallsSt")
+
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1"), SubResource("CrossShape_2")]
@@ -151,7 +172,7 @@ Walls = [ExtResource("3_pillared_wal"), ExtResource("4_arched_walls"), ExtResour
 Floors = [ExtResource("7_stone_floor"), ExtResource("8_cobble_floor"), ExtResource("10_decorated_bo"), ExtResource("x_checker_runner"), ExtResource("x_parquet_floor"), ExtResource("x_flagstones_floor")]
 Columns = [SubResource("AisleColumns_2")]
 ColumnChance = 1.0
-Steps = [SubResource("RowsStep_lights"), SubResource("AlongWallsStep_8"), SubResource("CornersStep_9"), SubResource("WallDecorStep_3"), SubResource("WallDecorStep_4"), SubResource("WallDecorStep_5"), SubResource("AlongWallsStep_6")]
+Steps = [SubResource("step_high_seat"), SubResource("step_chandelier"), SubResource("step_comforts"), ExtResource("step_light_lines"), SubResource("AlongWallsStep_8"), SubResource("CornersStep_9"), SubResource("WallDecorStep_3"), SubResource("WallDecorStep_4"), SubResource("WallDecorStep_5"), SubResource("AlongWallsStep_6")]
 Interior = ExtResource("interior_profile")
 Id = "hall"
 Looks = [ExtResource("tag_look_garrison")]

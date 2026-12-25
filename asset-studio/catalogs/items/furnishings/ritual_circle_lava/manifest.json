@@ -1,0 +1,82 @@
+{
+  "key": "furnishings/ritual_circle_lava",
+  "inputs": "b921ff3bf5bde5e69b1e9be9c85414a4beaae32aae710fbbc32a41af5dc29031",
+  "files": {
+    "ritual_circle_lava.glb": "07ecf7964347a526261e65991fa854cd6ecc78945ab5b60f76b6490c2aade2c4",
+    "lineup.png": "4446c30ddd000e282c6e453efbef2a28508927859bcaf728714f21d11147af6a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1372,
+      "bounds": [
+        [
+          -2.2879743576049805,
+          0.03999999910593033,
+          -2.2879743576049805
+        ],
+        [
+          2.2879743576049805,
+          0.10499999672174454,
+          2.2879743576049805
+        ]
+      ],
+      "dimensions": [
+        4.575948715209961,
+        0.06499999761581421,
+        4.575948715209961
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.225646045847401
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Ritual Circle Lava",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "ritual_circle",
+        "lava": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "blood": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/ritual_circle_lava.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The piece's lava alone, drawn in game by the realm's lava surface."
+      }
+    }
+  }
+}

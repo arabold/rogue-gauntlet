@@ -1,17 +1,10 @@
 [gd_resource type="Resource" script_class="FloorProfile" format=3 uid="uid://b6jjiawawacef"]
 
 [ext_resource type="Resource" uid="uid://gqn4pv768di3" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/chapel.tres" id="chapel"]
 [ext_resource type="Script" uid="uid://he7ib5c3gsey" path="res://scenes/levels/generators/connectors/AStarCorridorConnector.cs" id="connector"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/courtyard.tres" id="courtyard"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/dining.tres" id="dining"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/kitchen.tres" id="kitchen"]
 [ext_resource type="Script" uid="uid://daj0yli3wvx8v" path="res://scenes/levels/generators/layouts/CourtyardRoomLayout.cs" id="layout"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/library.tres" id="library"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/monk_cell.tres" id="monk_cell"]
 [ext_resource type="Script" uid="uid://bvpmgxmj66rmo" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/scriptorium.tres" id="scriptorium"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/storage.tres" id="storage"]
 
 [sub_resource type="Resource" id="AStarCorridorConnector"]
 script = ExtResource("connector")
@@ -20,7 +13,6 @@ script = ExtResource("connector")
 script = ExtResource("layout")
 Center = ExtResource("courtyard")
 Branches = 4
-SideRooms = [ExtResource("monk_cell"), ExtResource("scriptorium"), ExtResource("dining"), ExtResource("kitchen"), ExtResource("chapel"), ExtResource("library"), ExtResource("storage")]
 
 [resource]
 script = ExtResource("profile")

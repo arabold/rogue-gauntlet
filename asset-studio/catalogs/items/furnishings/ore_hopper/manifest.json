@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/ore_hopper",
+  "inputs": "3557084bba76cf34f93960ed368d0c50592661cbb4eb364b77ce3ea2e551cb69",
+  "files": {
+    "ore_hopper.glb": "2a16a2fd19cdf3ad29734874d8fee013fa88bcbbf6b0fd24722adfa1ac0f35cc",
+    "lineup.png": "5bf55e2c16668dfd5a4ec116bfce0a478884b9d351ffa4351ef7258d272a2dc6"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3556,
+      "bounds": [
+        [
+          -1.3300000429153442,
+          0.0,
+          -1.2029999494552612
+        ],
+        [
+          1.3300000429153442,
+          3.61655855178833,
+          1.2899999618530273
+        ]
+      ],
+      "dimensions": [
+        2.6600000858306885,
+        3.61655855178833,
+        2.4929999113082886
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 6.561206978314569
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Ore Hopper",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "ore_hopper"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/mines/ore_hopper.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Mines furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

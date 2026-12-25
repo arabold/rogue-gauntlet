@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/chain_arch",
+  "inputs": "475e0ad77741c934f52196e8001be1277f63e2ce253a8dbdf24bde637eb4113a",
+  "files": {
+    "chain_arch.glb": "1475ad45ebe87d9c475b5570e435a986f0bfeb7fe5f44c1fc65c308e245b9498",
+    "lineup.png": "6d80521fa87ef5e2d63c5828656667d65d6e27fa04e427610bd6ee707bc9ebcf"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5916,
+      "bounds": [
+        [
+          -3.4422285556793213,
+          0.0,
+          -1.317431926727295
+        ],
+        [
+          3.6885857582092285,
+          2.601011276245117,
+          1.2710741758346558
+        ]
+      ],
+      "dimensions": [
+        7.13081431388855,
+        2.601011276245117,
+        2.5885061025619507
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 6,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.836837056304809
+      },
+      "host_fit": null,
+      "warnings": [
+        "6 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Chain Arch",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "chain_arch"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 14000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/chain_arch.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

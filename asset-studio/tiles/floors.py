@@ -5,14 +5,18 @@ floors (sand, dirt) are seam-safe height fields with analytic normals plus loose
 `tiles.geometry` for the seam contract every builder honors.
 """
 
+import manifold3d as mf
 import numpy as np
 
 from core import kit
 from core.export import corner_normals
+from items.furnishing_kit import floor_plan
 from tiles.geometry import SEAM, block, box, clip, ground_slab, rect, rng, rock, smoothstep, union
 
 SIZES = {"large": 4.0, "small": 2.0}
 TOP, BASE, GROUT, PIT = 0.05, -0.1, 0.0, -0.07
+# Inlaid figures sit in a bed carved this deep, a hairline joint around them.
+INLAY_BED, INLAY_JOINT = 0.02, 0.014
 
 
 def frame(size):
@@ -21,25 +25,38 @@ def frame(size):
     return half, 0.0 if size == "large" else 1.0
 
 
+def carved(section, thickness, y, slot):
+    """A flat figure in floor coordinates as a solid of one slot."""
+    mesh = floor_plan(section, thickness, y).to_mesh()
+    faces = np.asarray(mesh.tri_verts)
+    return kit.Piece(np.asarray(mesh.vert_properties)[:, :3].astype(float), faces, np.array([slot] * len(faces), dtype=object))
+
+
 def class_key(poly, center):
     """A cell's periodic identity: its centroid in pattern space reduced by the seam lattice."""
     c = (np.asarray(poly, float).mean(0) + center) % SEAM
     return tuple(np.round(c, 3) % SEAM)
 
 
-def cell_floor(cells, half, design, pits=(), rubble=(), slot_grout="grout"):
+def cell_floor(cells, half, design, pits=(), rubble=(), slot_grout="grout", inlays=(), plates=(), extra=(), cuts=(), after=()):
     """Union beveled cells onto the grout slab; `cells` yields (polygon, joints, slot, top, tilt, lift).
 
     `pits` are (polygon, joints) of missing cells sunk into the slab, so a lost board or slab reads
     as a hole; `rubble` are loose stones resting in them. Pits stay inside their cell's gap, so
-    a tile edge keeps the family's seam cross-section.
+    a tile edge keeps the family's seam cross-section. `inlays` are (section, slot) figures let into
+    the cells: each gets a carved bed with a hairline joint and sits flush in it.
+    `plates` are single slabs of any outline laid over the cells' joints. `extra` blocks join the floor before `cuts`
+    open it, and `after` blocks stand inside those openings.
     """
     bevel, gap = design.get("bevel", .022), design.get("gap", .014)
     blocks = [block(poly, joints, top, GROUT - .02, slot, bevel=bevel, gap=gap, tilt=tilt, lift=lift)
               for poly, joints, slot, top, tilt, lift in cells]
     holes = [block(poly, joints, .3, PIT, slot_grout, bevel=0.0, gap=gap) for poly, joints in pits]
-    solid = union([box(-half, BASE, -half, half, GROUT, half, slot_grout), *[b for b in blocks if b is not None]],
-                  cuts=[h for h in holes if h is not None])
+    solid = union([box(-half, BASE, -half, half, GROUT, half, slot_grout), *[b for b in blocks if b is not None],
+                   *[carved(section, TOP + .024, -.02, slot) for section, slot in plates], *extra],
+                  cuts=[*[h for h in holes if h is not None],
+                        *[carved(section.offset(INLAY_JOINT, mf.JoinType.Miter), .3, INLAY_BED, slot_grout) for section, _ in inlays], *cuts],
+                  after=[*[carved(section, TOP - INLAY_BED + .01, INLAY_BED - .01, slot) for section, slot in inlays], *after])
     return kit.Piece.merge(solid, *rubble)
 
 
@@ -188,10 +205,11 @@ def chip(r, poly, size):
     return np.vstack([poly[:k], cut, poly[k + 1:]])
 
 
-def flagstones(design, size, variant, family):
+def flagstones(design, size, variant, family, inlays=(), plates=(), **features):
     """Stone slabs and bricks. `layout` is `random` (guillotine split per seam block), `grid` or
     `running` (offset courses). Random and grid seams lie in grooves, so every slab is interior and
-    varies per variant; running-bond bricks cross the seams and are cut with class properties."""
+    varies per variant; running-bond bricks cross the seams and are cut with class properties.
+    `features` pass on to `cell_floor`."""
     half, center = frame(size)
     shades = tones(design, ["stone", "stone_light", "stone_dark"])
     jitter, tilt = design.get("height_jitter", .008), design.get("tilt", .012)
@@ -239,7 +257,119 @@ def flagstones(design, size, variant, family):
             tone = shades[parity * (len(shades) // 2) + r.integers(len(shades) // 2)] if checker else shades[r.integers(len(shades))]
             cells.append((piece, [True] * len(piece), tone, TOP + r.uniform(-jitter, jitter),
                           (r.uniform(-tilt, tilt), r.uniform(-tilt, tilt)), None))
-    return cell_floor(cells, half, design, pits, rubble)
+    return cell_floor(cells, half, design, pits, rubble, inlays=inlays, plates=plates, **features)
+
+
+def ring(points, width):
+    """A closed band of `width` centered on a polygon."""
+    shape = mf.CrossSection([points], mf.FillRule.NonZero)
+    return shape.offset(width / 2, mf.JoinType.Miter) - shape.offset(-width / 2, mf.JoinType.Miter)
+
+
+def foils(count, reach, radius, turn=0.0):
+    """Overlapping circles around the center, the lobes of a gothic foil."""
+    angles = turn + np.arange(count) * 2 * np.pi / count
+    circle = mf.CrossSection.circle(radius, 10)
+    return mf.CrossSection.batch_boolean([circle.translate((reach * np.cos(a), reach * np.sin(a))) for a in angles], mf.OpType.Add)
+
+
+def lines(section, width):
+    """The outline of a section as a band inside its edge."""
+    return section - section.offset(-width, mf.JoinType.Miter)
+
+
+def tracery(design, size, variant, family, clear=None, **features):
+    """Gothic tracery inlaid in polished slabs. A frame with cut corners runs through every tile, and its bars leave
+    across the middle of each 2-unit seam, so tiles of either size and any figure join into one net. `figures`
+    names each large variant's middle: `plain`, `quatrefoil` or `rosette`. The net stays out of the `clear`
+    section, where `features` (`cell_floor`) open the floor."""
+    half, _ = frame(size)
+    width = design.get("line", .09)
+    reach, cut = (1.62, 1.0) if size == "large" else (.62, 0.0)
+    corner = [(cut, reach), (reach, cut)] if cut else [(0.0, reach)]
+    points = [(x * c - z * s, x * s + z * c) for c, s in ((1, 0), (0, -1), (-1, 0), (0, 1)) for x, z in corner]
+    parts = [ring(points[::-1], width)]
+    bar = mf.CrossSection.square((width, half - reach + width)).translate((-width / 2, reach - width / 2))
+    leaf = mf.CrossSection([[(-.13, 0), (.13, 0), (0, .34)]], mf.FillRule.NonZero)
+    for turn in range(4):
+        parts += [bar.translate((side, 0)).rotate(90 * turn) for side in ((-cut, cut) if cut else (0,))]
+        if cut:
+            # A pointed cusp grows inward from the middle of each side.
+            parts.append(leaf.rotate(180).translate((0, reach)).rotate(90 * turn))
+    figure = design.get("figures", {}).get(variant, "plain") if size == "large" else "plain"
+    colored, plates = [], []
+    if figure == "quatrefoil":
+        shape = foils(4, .42, .36, np.pi / 4)
+        parts.append(lines(shape, width * .8))
+        colored.append((foils(4, .17, .15), "inlay_accent"))
+    elif figure == "rosette":
+        parts += [lines(mf.CrossSection.circle(1.1, 20), width), lines(foils(6, .66, .34), width * .7)]
+        colored += [(foils(6, .66, .34).offset(-width * .7 - .03) - mf.CrossSection.circle(.42, 12), "inlay_accent"),
+                    (mf.CrossSection.circle(.2, 8), "inlay_accent")]
+        parts.append(lines(mf.CrossSection.circle(.38, 12), width * .7))
+    elif figure != "plain":
+        raise ValueError(f"Unknown tracery figure {figure}")
+    net = mf.CrossSection.batch_boolean(parts, mf.OpType.Add) ^ mf.CrossSection.square((2 * half, 2 * half), True)
+    if figure == "rosette":
+        # One dark slab holds the medallion, so no joints run between its foils.
+        plates.append((mf.CrossSection.circle(1.05, 20), "stone_dark"))
+    if clear is not None:
+        net = net - clear
+    return flagstones(design, size, variant, family, [(net, "inlay"), *colored], plates, **features)
+
+
+def drained(design, size, variant, family):
+    """Flagstones with a round iron drain let into the middle of the large variants that `drains` names."""
+    if size != "large" or variant not in design.get("drains", []):
+        return flagstones(design, size, variant, family)
+    circle = mf.CrossSection.circle(.56, 16)
+    slots = [mf.CrossSection.square((.09, 1.0)).translate((x - .045, -.5)) for x in np.linspace(-.32, .32, 5)]
+    opened = mf.CrossSection.batch_boolean(slots, mf.OpType.Add) ^ circle.offset(-.13)
+    cover = carved(circle.offset(.06) - opened, .07, TOP - .045, "iron")
+    return flagstones(design, size, variant, family, plates=[(mf.CrossSection.circle(.82, 16), "stone_dark")],
+                      cuts=[carved(circle.offset(.02), .3, -.06, "shaft")], after=[cover])
+
+
+def molten(design, size, variant, family):
+    """Flagstones broken open over lava: one long crack wanders across the tile, forks where the floor has burst into a
+    small jagged pool, and closes before the tile's edge, so a broken tile lies among whole ones in any turn. Cosmetic
+    and walked across."""
+    half, _ = frame(size)
+    r = rng(family, variant, size, "cracks")
+    width, limit = design.get("crack", .2), half - .12
+    parts = []
+
+    def fissure(points, wide, ends=(0.06, 0.06)):
+        """A crack along `points`, `wide` in the middle and closing toward its ends, its edges uneven."""
+        t = np.linspace(0, 1, len(points))
+        w = wide * np.interp(t, [0, .5, 1], [ends[0], 1, ends[1]]) * r.uniform(.75, 1.25, len(points)) / 2 + .008
+        for a, b, wa, wb in zip(points, points[1:], w, w[1:]):
+            parts.append(mf.CrossSection.batch_hull([mf.CrossSection.circle(wa, 5).translate(tuple(a)), mf.CrossSection.circle(wb, 5).translate(tuple(b))]))
+
+    def wander(start, angle, length, count):
+        points = [np.asarray(start, float)]
+        for k in range(count):
+            bent = angle + (-1) ** k * r.uniform(.25, .75)
+            points.append(np.clip(points[-1] + np.array([np.cos(bent), np.sin(bent)]) * length / count, -limit, limit))
+        return points
+
+    angle = r.uniform(-.35, .35)
+    count = 9 if size == "large" else 5
+    spine = wander((-limit, r.uniform(-.4, .4) * half), angle, 2.15 * limit, count)
+    fissure(spine, width)
+    burst = spine[count // 2]
+    fissure(wander(burst, angle + r.choice([-1, 1]) * r.uniform(.9, 1.5), half * 1.15, count // 2), width * .8, (1.0, .05))
+    if size == "large":
+        for k, side in ((1, -1), (2, 1), (5, 1), (6, -1), (7, 1)):
+            fissure(wander(spine[k], angle + side * r.uniform(.8, 1.4), half * r.uniform(.45, .85), 4), width * .5, (1.0, .05))
+    a = np.sort(r.uniform(0, 2 * np.pi, 9))
+    radius = half * .14 * r.uniform(.65, 1.35, (9, 1))
+    parts.append(mf.CrossSection([burst + np.column_stack([np.cos(a) * 1.5, np.sin(a)]) * radius], mf.FillRule.NonZero))
+    cracks = mf.CrossSection.batch_boolean(parts, mf.OpType.Add) ^ mf.CrossSection.square((2 * limit, 2 * limit), True)
+    # Cut into the grout slab under the stones, whose base stays whole.
+    level, depth = design.get("level", -.015), .045
+    floor = flagstones(design, size, variant, family, cuts=[carved(cracks, 1.0, level - depth, "shaft")])
+    return kit.Piece.merge(floor, carved(cracks.offset(.012), depth, level - depth, "liquid"))
 
 
 def ground(design, size, variant, family):
@@ -285,4 +415,4 @@ def ground(design, size, variant, family):
     return kit.Piece.merge(*pieces)
 
 
-STYLES = {"planks": planks, "herringbone": herringbone, "flagstones": flagstones, "ground": ground}
+STYLES = {"planks": planks, "herringbone": herringbone, "flagstones": flagstones, "tracery": tracery, "drained": drained, "molten": molten, "ground": ground}

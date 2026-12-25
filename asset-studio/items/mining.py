@@ -17,16 +17,9 @@ import manifold3d as mf
 from core import kit
 from items.solid import Assembly, lathe, loop
 from items.furnishing_kit import (
-    ball, bend, block, board, disc, facade, framed, grounded, jag,
-    moved, outline, post, random, rect, rivet, ring, rod, solid, square_post, stones, torus, turned,
+    ball, bend, block, board, facade, framed, grounded, jag, outline, part, post, random, rivet, ring,
+    rod, solid, square_post, stones, torus, turned,
 )
-
-
-def _sub(parent):
-    """Child assembly sharing `parent.slots` so `build_solid()` preserves material slot indices."""
-    sub = Assembly()
-    sub.slots = parent.slots
-    return sub
 
 
 def _rock_chunk(center, size, rng, facets=6, tilt_deg=0, tilt_axis=(1, 0, 0), top_scale=0.38, slot='rock'):
@@ -84,7 +77,7 @@ def _crystal_spire(radius, height, tilt=(0, 0, 0), pos=(0, 0, 0)):
 
 def _trim_wall_back(a):
     """Trim every component behind z = 0 cleanly while preserving Assembly material slots."""
-    return _sub(a).join(a.build_solid().trim_by_plane((0, 0, 1), 0.0)).build()
+    return part(a).join(a.build_solid().trim_by_plane((0, 0, 1), 0.0)).build()
 
 
 # ---------------------------------------------------------------------------- tools (shared by rack & loose pickaxe)
@@ -352,7 +345,7 @@ def mine_cart_tipped():
     c_hi = cart_solid.bounding_box()
     mouth_x = float(c_hi[3]) - 0.10
 
-    whole = _sub(a)
+    whole = part(a)
     whole.join(cart_solid)
     spill_items = [
         ((mouth_x - 0.04, 0.14, -0.24), (0.42, 0.28, 0.36), 'rock_dark', 12),
@@ -497,7 +490,7 @@ def rail_track_end():
 # ---------------------------------------------------------------------------- ore veins (wall mounted, flat back on z = 0)
 
 def ore_vein_a():
-    """Diagonal rock outcrop wall vein (~1.5 m wide, ~0.9 to ~3.1 m up) with carved seam and gold ore."""
+    """Rock outcrop wall vein (~1.5 m wide, ~0.9 to ~3.1 m up): gold pooled in a hollow, one big nugget and its crumbs."""
     a, rng = Assembly(), random('ore_vein_a')
     # Layered rock outcrop overlapping behind z = 0 (trimmed cleanly at z = 0)
     rocks = [
@@ -510,18 +503,17 @@ def ore_vein_a():
     for pos, size, slot, tilt in rocks:
         a.add(_rock_chunk(pos, size, rng, facets=6, tilt_deg=tilt, slot=slot), slot)
 
-    # Real carved diagonal seam pocket into the front face of the rock bulge
-    seam = block((0.39, 1.44, 0.255), (0, 0, 0), 0.038).rotate((0, 0, -28)).translate((0.03, 1.99, 0.375))
-    a.cut(seam, 'rock_dark')
+    a.cut(ball((0, 0, 0), (.52, .66, .2), 9).rotate((0, 0, 12)).translate((-.02, 1.92, .44)), 'rock_dark')
 
-    # Angular gold ore chunks seated deep back to z = 0 and protruding crisply inside the seam (z_max <= 0.47)
+    # Seated deep, back to z = 0, and crowding the big nugget unevenly (z_max <= 0.47)
     ores = [
-        ((-0.27, 1.51, 0.195), (0.375, 0.375, 0.45), 16),
-        ((-0.045, 1.855, 0.21), (0.435, 0.405, 0.465), -14),
-        ((0.135, 2.185, 0.195), (0.39, 0.375, 0.45), 22),
-        ((0.33, 2.515, 0.18), (0.345, 0.345, 0.42), -12),
-        ((-0.36, 2.08, 0.165), (0.285, 0.27, 0.39), 18),
-        ((0.27, 1.675, 0.165), (0.285, 0.27, 0.39), -18),
+        ((-0.10, 1.80, 0.20), (0.60, 0.54, 0.48), 16),
+        ((0.27, 2.06, 0.19), (0.38, 0.34, 0.44), -14),
+        ((0.22, 1.60, 0.18), (0.30, 0.28, 0.40), 24),
+        ((-0.20, 2.23, 0.18), (0.32, 0.30, 0.42), -22),
+        ((0.06, 2.36, 0.17), (0.20, 0.19, 0.38), 10),
+        ((-0.55, 1.42, 0.20), (0.22, 0.20, 0.34), -18),
+        ((0.50, 2.62, 0.20), (0.19, 0.18, 0.34), 14),
     ]
     for pos, size, tilt in ores:
         a.add(_rock_chunk(pos, size, rng, facets=5, tilt_deg=tilt, slot='ore_gold'), 'ore_gold')
@@ -529,7 +521,7 @@ def ore_vein_a():
 
 
 def ore_vein_b():
-    """Wide horizontal tiered wall vein (~2.7 m wide) with carved pocket and gold nuggets."""
+    """Wide tiered wall vein (~2.7 m wide): a rich gold pocket on one side, a poor one on the other."""
     a, rng = Assembly(), random('ore_vein_b')
     rocks = [
         ((-0.84, 1.33, 0.075), (1.14, 0.90, 0.66), 'rock_dark', 8),
@@ -543,17 +535,19 @@ def ore_vein_b():
     for pos, size, slot, tilt in rocks:
         a.add(_rock_chunk(pos, size, rng, facets=6, tilt_deg=tilt, slot=slot), slot)
 
-    # Carved horizontal shelf seam across the vein
-    a.cut(block((2.025, 0.36, 0.39), (0, 0, 0), 0.045).rotate((0, 0, 5)).translate((-0.192, 1.50, 0.36)), 'rock_dark')
+    a.cut(ball((0, 0, 0), (.66, .46, .2), 9).rotate((0, 0, -10)).translate((-.42, 1.62, .46)), 'rock_dark')
+    a.cut(ball((0, 0, 0), (.34, .28, .16), 8).rotate((0, 0, 20)).translate((.80, 1.30, .42)), 'rock_dark')
 
     ores = [
-        ((-0.87, 1.42, 0.225), (0.39, 0.33, 0.36), 14),
-        ((-0.48, 1.48, 0.255), (0.42, 0.36, 0.39), -16),
-        ((-0.06, 1.54, 0.27), (0.45, 0.375, 0.39), 12),
-        ((0.39, 1.51, 0.24), (0.39, 0.33, 0.36), -18),
-        ((0.84, 1.45, 0.225), (0.36, 0.315, 0.36), 20),
-        ((-0.27, 1.93, 0.195), (0.30, 0.27, 0.30), -10),
-        ((0.54, 1.12, 0.195), (0.30, 0.255, 0.30), 15),
+        ((-0.52, 1.56, 0.24), (0.60, 0.50, 0.42), 14),
+        ((-0.08, 1.74, 0.24), (0.38, 0.34, 0.40), -16),
+        ((-0.74, 1.90, 0.20), (0.30, 0.27, 0.34), 12),
+        ((-0.16, 1.40, 0.24), (0.27, 0.24, 0.36), -20),
+        ((-0.92, 1.44, 0.20), (0.24, 0.22, 0.34), 20),
+        ((-0.34, 2.08, 0.19), (0.19, 0.17, 0.30), -10),
+        ((0.76, 1.26, 0.21), (0.36, 0.31, 0.36), 15),
+        ((0.96, 1.46, 0.20), (0.21, 0.19, 0.32), -12),
+        ((0.46, 1.96, 0.20), (0.18, 0.16, 0.30), 18),
     ]
     for pos, size, tilt in ores:
         a.add(_rock_chunk(pos, size, rng, facets=5, tilt_deg=tilt, slot='ore_gold'), 'ore_gold')
@@ -598,24 +592,26 @@ def ore_vein_crystal():
 
 
 def ore_vein_crystal_seam():
-    """A narrow split in the wall (~3.1 m wide) lined with blue crystal blades."""
+    """A broken-open hollow in the wall (~3.1 m wide): blue blades bristling from one root and a small tuft beside it."""
     a, rng = Assembly(), random('ore_vein_crystal_seam')
     for pos, size, tilt in [
         ((-1.00, 1.42, 0.06), (1.28, 0.94, 0.80), -12),
-        ((-0.36, 1.74, 0.14), (1.48, 0.96, 0.84), -8),
-        ((0.50, 2.16, 0.04), (1.60, 0.96, 0.86), 14),
-        ((1.12, 2.38, 0.08), (0.98, 0.76, 0.74), 10),
+        ((-0.36, 1.74, 0.14), (1.48, 1.16, 0.84), -8),
+        ((0.50, 2.10, 0.04), (1.60, 1.06, 0.86), 14),
+        ((1.12, 1.62, 0.08), (0.98, 0.86, 0.74), 10),
     ]:
         a.add(_rock_chunk(pos, size, rng, tilt_deg=tilt), 'rock')
-    a.cut(ball((0, 0, 0), (1.38, 0.26, 0.40), 10).rotate((0, 0, 24))
-          .translate((0.00, 1.90, 0.38)), 'rock_dark')
+    a.cut(ball((0, 0, 0), (.74, .50, .26), 10).rotate((0, 0, -14)).translate((-0.30, 1.78, 0.48)), 'rock_dark')
+    a.cut(ball((0, 0, 0), (.30, .26, .16), 8).translate((1.00, 1.66, 0.42)), 'rock_dark')
     for radius, height, tilt, pos, slot in [
-        (0.120, 0.50, (20, 5, -54), (-1.18, 1.42, 0.28), 'ore_crystal'),
-        (0.158, 0.68, (26, -10, -61), (-0.80, 1.58, 0.24), 'ore_crystal_blue'),
-        (0.090, 0.42, (20, 24, 45), (-0.28, 1.80, 0.32), 'ore_crystal'),
-        (0.184, 0.88, (25, 12, -65), (-0.12, 1.76, 0.24), 'ore_crystal_blue'),
-        (0.126, 0.58, (18, -20, -48), (0.54, 2.10, 0.22), 'ore_crystal'),
-        (0.160, 0.62, (24, -8, -69), (0.84, 2.26, 0.20), 'ore_crystal_blue'),
+        (0.190, 0.94, (24, 6, 8), (-0.34, 1.62, 0.16), 'ore_crystal_blue'),
+        (0.150, 0.74, (26, -10, 38), (-0.56, 1.60, 0.16), 'ore_crystal'),
+        (0.160, 0.78, (28, 12, -34), (-0.10, 1.64, 0.16), 'ore_crystal_blue'),
+        (0.110, 0.56, (34, 5, 66), (-0.66, 1.50, 0.18), 'ore_crystal_blue'),
+        (0.120, 0.58, (32, -8, -68), (0.06, 1.54, 0.18), 'ore_crystal'),
+        (0.095, 0.42, (48, 0, -6), (-0.28, 1.46, 0.22), 'ore_crystal'),
+        (0.105, 0.46, (24, 8, -18), (1.02, 1.58, 0.16), 'ore_crystal_blue'),
+        (0.080, 0.34, (28, -6, 34), (0.88, 1.58, 0.18), 'ore_crystal'),
     ]:
         a.add(_crystal_spire(radius, height, tilt, pos), slot)
     return _trim_wall_back(a)
@@ -920,11 +916,11 @@ def timber_frame_cracked():
 
     # Right post vertically cracked & slightly buckled around y ~ 1.85
     board(a, rng, (0.60, 0.18, 0.70), (1.68, 0.09, 0), 'wood_dark', chips=2, wobble=0.2)
-    lower_post = _sub(a)
+    lower_post = part(a)
     square_post(lower_post, rng, 0.52, 0.16, 2.08, 1.68, 0.0, slot='wood')
     lower_post.cut(jag(1.88, 1.2, 1.2, above=True, amplitude=0.09, teeth=4).translate((1.68, 0, 0)), 'endgrain')
     a.join(lower_post.build_solid())
-    upper_post = _sub(a)
+    upper_post = part(a)
     square_post(upper_post, rng, 0.50, -0.10, 1.56, 0.0, 0.0, slot='wood')
     upper_post.cut(jag(0.0, 1.2, 1.2, above=False, amplitude=0.09, teeth=4), 'endgrain')
     upper_post.cut(block((0.065, 1.05, 0.18), (-0.03, 0.75, 0.23), 0.008), 'endgrain')
@@ -932,7 +928,7 @@ def timber_frame_cracked():
     # Askew iron collar rotated around its own center near fracture
     a.add(block((0.58, 0.14, 0.58), (0, 0, 0), 0.02).rotate((0, 0, -11)).translate((1.68, 1.86, 0)), 'iron_dark')
     # Snapped short right knee brace stub extending inward from right post
-    stub = _sub(a)
+    stub = part(a)
     stub.add(mf.Manifold.batch_hull([
         block((0.25, 0.22, 0.34), (1.46, 2.72, 0), 0.025),
         block((0.25, 0.22, 0.34), (1.02, 3.16, 0), 0.025),
@@ -942,12 +938,12 @@ def timber_frame_cracked():
     a.add(block((0.60, 0.30, 0.60), (0, 0, 0), 0.025).rotate((0, 0, 4)).translate((1.66, 3.34, 0)), 'iron_dark')
 
     # Broken lintel: two sagging halves anchored within x in [-1.96, +1.96] meeting in a jagged break at x ~ +0.04
-    l_half = _sub(a)
+    l_half = part(a)
     board(l_half, rng, (2.14, 0.46, 0.60), (1.03, 0.0, 0.0), 'wood', chips=2, wobble=0.1)
     l_half.cut(jag(0.0, 1.4, 1.4, above=False, amplitude=0.08, teeth=4).rotate((0, 0, 90)).translate((2.00, 0, 0)), 'endgrain')
     a.join(l_half.build_solid().rotate((0, 0, -6.0)).translate((-1.92, 3.64, 0)))
 
-    r_half = _sub(a)
+    r_half = part(a)
     board(r_half, rng, (2.10, 0.46, 0.60), (-1.01, 0.0, 0.0), 'wood_dark', chips=2, wobble=0.1)
     r_half.cut(jag(0.0, 1.4, 1.4, above=True, amplitude=0.08, teeth=4).rotate((0, 0, 90)).translate((-1.92, 0, 0)), 'endgrain')
     a.join(r_half.build_solid().rotate((0, 0, 8.0)).translate((1.92, 3.58, 0)))
@@ -1019,7 +1015,7 @@ def furnace():
 
 
 def winch():
-    """Timber A-frame mining winch (~1.54 m W x 1.24 m D x 1.62 m H) with rope drum, crank, and hanging bucket."""
+    """Timber A-frame mining winch (~1.54 m W x 1.24 m D x 1.62 m H) with rope drum, ratchet gear, and hanging bucket."""
     a, rng = Assembly(), random('winch')
     # Heavy timber base skids & cross sills on y = 0
     for sx in (-0.54, 0.54):
@@ -1072,10 +1068,9 @@ def winch():
     a.add(lathe([(0.01, -0.04), (0.08, -0.04), (0.08, 0.04), (0.01, 0.04)], 8)
           .rotate((0, 0, 90)).translate((-0.71, 1.18, 0.0)), 'bolt')
 
-    # Forged S-crank arm & light wood handle on +X end (x = +0.72..0.90)
-    a.add(rod((0.72, 1.18, 0.0), (0.72, 0.90, 0.14), 0.036, 6), 'iron_dark')
-    a.add(rod((0.72, 0.90, 0.14), (0.94, 0.90, 0.14), 0.034, 8), 'wood_light')
-    a.add(ball((0.95, 0.90, 0.14), (0.042, 0.042, 0.042), 6), 'iron')
+    # Iron cap closing the axle's +X end
+    a.add(lathe([(0.01, -0.05), (0.09, -0.05), (0.09, 0.03), (0.05, 0.05), (0.01, 0.05)], 8)
+          .rotate((0, 0, 90)).translate((0.73, 1.18, 0.0)), 'iron_dark')
 
     # Taut vertical rope descending from drum front tangent (0, 1.18, 0.18) to hanging bucket
     a.add(rod((0.0, 1.18, 0.175), (0.0, 0.68, 0.175), 0.026, 7), 'rope')
@@ -1084,7 +1079,7 @@ def winch():
 
     # Hanging wooden bucket suspended above the floor (y = 0.10..0.52)
     bx, bz, by = 0.0, 0.175, 0.10
-    bucket_body = _sub(a)
+    bucket_body = part(a)
     bucket_body.add(lathe([(0.20, by), (0.21, by + 0.04), (0.25, by + 0.40), (0.26, by + 0.44)], 14), 'wood')
     for k in range(10):
         ang = 360 * k / 10 + 18
@@ -1115,7 +1110,7 @@ def winch():
 def _powder_keg(parent, rng, badge_turn=0):
     """One fat powder keg (1.0 m across, 1.04 m tall) like the pack's barrels: grooved staves, sunk heads, thick iron
     hoops and a skull and crossbones carved into its front (+Z), turned `badge_turn` degrees on its face."""
-    a = _sub(parent)
+    a = part(parent)
     a.add(lathe([(.4, 0), (.46, .1), (.5, .52), (.46, .94), (.4, 1.04)], 16), 'wood')
     for k in range(12):
         a.cut(block((.03, 1.2, .08), (0, .52, .5), .006).rotate((0, 360 * k / 12 + 15, 0)), 'wood_dark')

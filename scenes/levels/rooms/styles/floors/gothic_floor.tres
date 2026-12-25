@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UniformFloor" format=3]
+
+[ext_resource type="Script" uid="uid://cl2rogtj5w4v" path="res://scenes/levels/generators/assembly/surfaces/UniformFloor.cs" id="style"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic.tres" id="gothic"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
+
+[resource]
+script = ExtResource("style")
+Material = ExtResource("gothic")
+Id = "gothic_floor"
+Looks = [ExtResource("tag_look_cathedral")]

@@ -112,8 +112,8 @@ public class MonsterSpawnProfileTest
 			foreach (var spawn in undead)
 			{
 				int room = level.Floor.RoomIdAt(spawn.GlobalPosition);
-				AssertBool(room >= 0 && level.Floor.Rooms[room].TypeId is "graveyard" or "crypt")
-					.OverrideFailureMessage($"{spawn.PersistentId} stands outside a graveyard or crypt").IsTrue();
+				AssertBool(room >= 0 && level.Floor.Rooms[room].TypeId is "graveyard" or "crypt" or "ossuary")
+					.OverrideFailureMessage($"{spawn.PersistentId} stands outside a graveyard, crypt or ossuary").IsTrue();
 				AssertBool(level.Floor.Lairs.TryGetValue(room, out string pack) && spawn.PersistentId.StartsWith(pack + ":")).IsTrue();
 			}
 

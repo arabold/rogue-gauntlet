@@ -1,29 +1,29 @@
 {
   "key": "furnishings/armor_stand",
-  "inputs": "33467453f80e4bdb6c7eb3a4ae9cc62ec747053e3972e677f04e5e3fc6286c4d",
+  "inputs": "bfe220ec8b493cc19ebb778dfb7a8b2459e50f5d8c2ae439b5a4863dd1f51f53",
   "files": {
-    "armor_stand.glb": "3ddc18bde03b2000ea9893f56c0b4291d14f6b2542dad69a01ef758a8a2f1f8b",
-    "lineup.png": "18d239a611580ee9a1146777e29a545c4d22a595ba10cf328a2c05267d5764ce"
+    "armor_stand.glb": "dec0f367de5c5862d62e9a07e5197c1705eb631699a818ddd248a8011f9eae5a",
+    "lineup.png": "20f7c7ddc553450d12cd39314754e943658e2e4d594783ca4c33ec3aaab210b1"
   },
   "metadata": {
     "report": {
-      "triangles": 1800,
+      "triangles": 4088,
       "bounds": [
         [
-          -0.7300000190734863,
-          -0.004459762014448643,
-          -0.39894020557403564
+          -0.8799999952316284,
+          -0.004953034687787294,
+          -0.8454365134239197
         ],
         [
-          0.7300000190734863,
-          2.7100000381469727,
-          0.39894020557403564
+          0.8799999952316284,
+          3.1339573860168457,
+          0.6700000166893005
         ]
       ],
       "dimensions": [
-        1.4600000381469727,
-        2.7144598001614213,
-        0.7978804111480713
+        1.7599999904632568,
+        3.138910420704633,
+        1.5154365301132202
       ],
       "materials": 2,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.6661518556077862
+        "signed_volume": 1.7240476916074623
       },
       "host_fit": null,
       "warnings": [],
@@ -59,7 +59,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 2300,
+        "triangles": 4400,
         "materials": 2,
         "texture_size": 1024
       },

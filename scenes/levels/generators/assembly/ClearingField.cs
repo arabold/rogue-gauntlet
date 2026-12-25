@@ -107,7 +107,11 @@ public sealed class ClearingField
 		for (int z = 0; z < height; z++)
 		{
 			bool rim = x == 0 || z == 0 || x == width - 1 || z == height - 1;
-			if (!floor[x, z] || occupied[x, z]) queue.Enqueue(new(x, z));
+			if (Taken(x, z))
+			{
+				// Only taken cells beside a free one shorten anything.
+				if (!Enclosed(x, z)) queue.Enqueue(new(x, z));
+			}
 			// A free cell on the grid's rim borders the outside, half a cell beyond.
 			else if (rim) { distance[x, z] = .5f; queue.Enqueue(new(x, z)); }
 			else distance[x, z] = float.MaxValue;
@@ -131,5 +135,15 @@ public sealed class ClearingField
 		for (int z = 0; z < height; z++)
 			distance[x, z] *= Cell;
 		return distance;
+
+		bool Taken(int x, int z) => !floor[x, z] || occupied[x, z];
+
+		bool Enclosed(int x, int z)
+		{
+			for (int nx = Math.Max(0, x - 1); nx <= Math.Min(width - 1, x + 1); nx++)
+			for (int nz = Math.Max(0, z - 1); nz <= Math.Min(height - 1, z + 1); nz++)
+				if (!Taken(nx, nz)) return false;
+			return true;
+		}
 	}
 }
