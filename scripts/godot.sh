@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Locate the Godot 4 (mono/C#) binary, or use GODOT_BIN, and run it with the given arguments.
+#
+# On macOS a windowed run stays in the background: it renders on the GPU as usual, but its window is invisible and
+# never takes focus, the mouse or the keyboard (see background_window.m), so captures neither interrupt other work nor
+# pick up its keystrokes. The editor always opens normally; set GODOT_FOREGROUND=1 to see or play any other run.
+#
+# Usage:
+#   scripts/godot.sh --headless --path "$PWD" --import
+#   GODOT_FOREGROUND=1 scripts/godot.sh --path "$PWD" res://scenes/main/main.tscn
+set -euo pipefail
+
+binary=""
+for candidate in "${GODOT_BIN:-}" /Applications/Godot_mono.app/Contents/MacOS/Godot godot godot4 \
+	/Applications/Godot.app/Contents/MacOS/Godot; do
+	if [[ -n "$candidate" ]] && binary=$(command -v "$candidate"); then break; fi
+done
+if [[ -z "$binary" ]]; then
+	echo "godot.sh: no Godot binary found; set GODOT_BIN to an installed one." >&2
+	exit 1
+fi
+
+background=true
+[[ $(uname) == Darwin && -z "${GODOT_FOREGROUND:-}" ]] || background=false
+for argument in "$@"; do
+	case "$argument" in
+		--) break ;;
+		--headless | --editor | -e) background=false ;;
+	esac
+done
+
+if $background; then
+	# Built on first use and again whenever its source changes; the move keeps parallel launches from loading half a file.
+	source="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/background_window.m"
+	library="${TMPDIR:-/tmp}/godot_background_window_$(id -u)_$(shasum "$source" | cut -c1-12).dylib"
+	if [[ ! -f "$library" ]]; then
+		build=$(mktemp "$library.XXXXXX")
+		if clang -arch arm64 -arch x86_64 -dynamiclib -fobjc-arc -framework AppKit "$source" -o "$build" >&2; then
+			mv -f "$build" "$library"
+		else
+			rm -f "$build"
+			echo "godot.sh: could not build background_window.m; this run will take focus." >&2
+		fi
+	fi
+	if [[ -f "$library" ]]; then export DYLD_INSERT_LIBRARIES="$library"; fi
+fi
+
+exec "$binary" "$@"
