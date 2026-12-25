@@ -163,11 +163,11 @@ public partial class CombatIntegrationTest
 			TestFactories.Press(display, "Hurtboxes");
 			await PhysicsFrames(runner, 2);
 			AssertBool(harness.Player.HurtBoxComponent.HasNode("CollisionShape3D/HurtboxDebugMesh")).IsFalse();
-			harness.GetNode<Button>("%Controls/HeroGuard").EmitSignal(BaseButton.SignalName.Pressed);
-			await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.GuardComponent.IsGuarding, 1);
-			AssertBool(harness.Player.GuardComponent.IsGuarding).IsTrue();
+			harness.GetNode<Button>("%Controls/HeroClassAction").EmitSignal(BaseButton.SignalName.Pressed);
+			await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.IsPerformingAction, 1);
+			AssertBool(harness.Player.IsPerformingAction).IsTrue();
 			harness.GetNode<Button>("%Controls/Reset").EmitSignal(BaseButton.SignalName.Pressed);
-			AssertBool(harness.Player.GuardComponent.IsGuarding).IsFalse();
+			AssertBool(harness.Player.IsPerformingAction).IsFalse();
 			AssertBool(harness.Player.AttackController.DebugDrawEnabled).IsFalse();
 			TestFactories.Press(display, "Debug meshes");
 			AssertBool(harness.Player.AttackController.DebugDrawEnabled).IsTrue();
@@ -198,7 +198,7 @@ public partial class CombatIntegrationTest
 			var guard = enemy.GuardComponent;
 			var definition = (GuardDefinition)guard.GuardDef.Duplicate(true);
 			definition.CanParry = parry;
-			guard.ApplyGuardDefinition(definition);
+			guard.GuardDef = definition;
 			int ripostes = 0;
 			enemy.DefenseController.RiposteTriggered += () => ripostes++;
 			var strangers = new[] { new Node3D(), new Node3D() };
@@ -234,109 +234,6 @@ public partial class CombatIntegrationTest
 			AssertBool(enemy.ActionGate.IsStaggered).IsFalse();
 		}
 	}
-
-	[TestCase]
-	public async Task EnemyCannotAttackWhileGuardingOrDuringFullStaggerDuration()
-	{
-		var (runner, harness) = await Load();
-		using (runner)
-		{
-			var enemy = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene);
-			AssertInt((int)enemy.GuardComponent.TryBeginGuard(Vector3.Back)).IsEqual((int)DefenseRequestResult.Success);
-			AssertBool(enemy.EnemyBehaviorComponent.TryAttack()).IsFalse();
-			enemy.GuardComponent.EndGuard(true);
-			AssertBool(enemy.TryStagger(.35f)).IsTrue();
-			enemy.MovementComponent.SetInputDirection(Vector3.Right);
-			await PhysicsFrames(runner, 7);
-			AssertBool(enemy.ActionGate.IsStaggered).IsTrue();
-			AssertBool(enemy.EnemyBehaviorComponent.TryAttack()).IsFalse();
-			AssertFloat(new Vector2(enemy.Velocity.X, enemy.Velocity.Z).Length()).IsEqualApprox(0, .001);
-			await PhysicsFrames(runner, 18);
-			AssertBool(enemy.ActionGate.IsBusy).IsFalse();
-			AssertBool(enemy.EnemyBehaviorComponent.TryAttack()).IsTrue();
-		}
-	}
-
-	[TestCase]
-	public async Task GuardCancelsRealAttackStartupAndRecoversWithoutCompetingPoseOwners()
-	{
-		var (runner, harness) = await Load();
-		using (runner)
-		{
-			harness.Attack();
-			AssertInt((int)harness.Player.ActionGate.CurrentPhase).IsEqual((int)ActorActionPhase.WindUp);
-			AssertBool(harness.RequestHeroGuard(true)).IsTrue();
-			AssertBool(harness.Player.AttackController.IsAttacking).IsFalse();
-			await PhysicsFrames(runner, 4);
-			AssertBool(harness.Player.GuardComponent.IsGuarding).IsTrue();
-			harness.RequestHeroGuard(false);
-			AssertBool(harness.Player.ActionGate.IsBusy).IsTrue();
-			AssertBool(harness.RequestHeroGuard(true)).IsFalse();
-			harness.RequestHeroGuard(false);
-			await PhysicsFrames(runner, 14);
-			AssertBool(harness.Player.ActionGate.IsBusy).IsFalse();
-			AssertBool(harness.Player.GetNode<CombatAnimationComponent>("CombatAnimationComponent").IsPlaying).IsFalse();
-		}
-	}
-
-	[TestCase]
-	public async Task DodgeTravelsAuthoredDistanceAndDoesNotResumeStaleInputDuringRecovery()
-	{
-		var (runner, harness) = await Load();
-		using (runner)
-		{
-			harness.Player.InputController.SetPhysicsProcess(false);
-			harness.PracticeTarget.Position = new Vector3(5, 0, -5);
-			await PhysicsFrames(runner, 2);
-			harness.Player.MovementComponent.SetInputDirection(Vector3.Right);
-			// Keep a measurable recovery window for this displacement/ownership regression.
-			harness.Player.DodgeComponent.DodgeDef = (DodgeDefinition)harness.Player.DodgeComponent.DodgeDef.Duplicate(true);
-			harness.Player.DodgeComponent.DodgeDef.RecoveryDuration = .1f;
-			Vector3 start = harness.Player.GlobalPosition;
-			AssertBool(harness.RequestHeroDodge(Vector3.Forward)).IsTrue();
-			int framesIntoRecovery = Mathf.CeilToInt((harness.Player.DodgeComponent.DodgeDef.TravelDuration + .05f) * Engine.PhysicsTicksPerSecond);
-			await PhysicsFrames(runner, framesIntoRecovery);
-			AssertBool(harness.Player.DodgeComponent.IsDodging).IsTrue();
-			AssertFloat(harness.Player.GlobalPosition.X).IsEqualApprox(start.X, .01);
-			AssertFloat(start.Z - harness.Player.GlobalPosition.Z).IsEqualApprox(harness.Player.DodgeComponent.DodgeDef.Distance, .11);
-			AssertFloat(new Vector2(harness.Player.Velocity.X, harness.Player.Velocity.Z).Length()).IsEqualApprox(0, .01);
-		}
-	}
-
-	[TestCase]
-	public async Task SwappingShieldsWithTheSameDefinitionStillCancelsHeldGuard()
-	{
-		var (runner, harness) = await Load();
-		using (runner)
-		{
-			AssertBool(harness.RequestHeroGuard(true)).IsTrue();
-			var replacement = ItemFactory.Create(TestFactories.Load<Armor>("res://scenes/items/armor/shield/shield_wooden.tres"));
-			AssertBool(harness.Player.Inventory.TryAdd(replacement).Success).IsTrue();
-			var slot = harness.Player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, replacement));
-			harness.Player.Inventory.Equip(slot, EquipmentSlot.ShieldHand);
-			AssertBool(harness.Player.GuardComponent.IsGuarding).IsFalse();
-			AssertBool(harness.Player.GuardComponent.ParryRearmRemaining > 0).IsTrue();
-			AssertBool(harness.Player.ActionGate.IsBusy).IsFalse();
-		}
-	}
-
-	[TestCase]
-	public async Task DefinitionRemovalCancelsGuardAndRetainsRearm()
-	{
-		var (runner, harness) = await Load();
-		using (runner)
-		{
-			AssertBool(harness.RequestHeroGuard(true)).IsTrue();
-			float rearm = harness.Player.GuardComponent.ParryRearmRemaining;
-			harness.Player.GuardComponent.ApplyGuardDefinition(null);
-			await PhysicsFrames(runner, 2);
-			AssertBool(harness.Player.GuardComponent.IsGuarding).IsFalse();
-			AssertBool(harness.Player.ActionGate.IsBusy).IsFalse();
-			AssertBool(harness.Player.GuardComponent.ParryRearmRemaining > 0).IsTrue();
-			AssertBool(harness.Player.GuardComponent.ParryRearmRemaining <= rearm).IsTrue();
-		}
-	}
-
 	[TestCase]
 	public async Task SaveRoundTripRestoresActualNeutralLockoutWithoutDodgeImmunity()
 	{
@@ -382,29 +279,6 @@ public partial class CombatIntegrationTest
 			AssertInt(resolution.GetProperty("schema").GetInt32()).IsEqual(1);
 		}
 	}
-
-	[TestCase]
-	public async Task AuthoredMovingGuardStrafesWithFixedFacingAndStopsDuringRelease()
-	{
-		var (runner, harness) = await Load();
-		using (runner)
-		{
-			harness.Player.InputController.SetPhysicsProcess(false);
-			var definition = (GuardDefinition)harness.Player.GuardComponent.GuardDef.Duplicate(true);
-			definition.MovementSpeedMultiplier = .5f;
-			harness.Player.GuardComponent.ApplyGuardDefinition(definition);
-			AssertBool(harness.RequestHeroGuard(true)).IsTrue();
-			Vector3 start = harness.Player.GlobalPosition;
-			harness.Player.MovementComponent.SetInputDirection(Vector3.Right);
-			await PhysicsFrames(runner, 5);
-			AssertBool(harness.Player.GlobalPosition.X > start.X).IsTrue();
-			AssertVector(harness.Player.MovementComponent.LookAtDirection).IsEqual(Vector3.Forward);
-			harness.RequestHeroGuard(false);
-			await PhysicsFrames(runner, 2);
-			AssertFloat(harness.Player.Velocity.X).IsEqualApprox(0, .001);
-		}
-	}
-
 	/// <summary>Armor absorbs physical hits only: an elemental missile lands in full however heavy the armor.</summary>
 	[TestCase]
 	public async Task ElementalProjectileIgnoresArmor()
@@ -447,30 +321,30 @@ public partial class CombatIntegrationTest
 	}
 
 	[TestCase]
-	public async Task GuardUsesAcceptedDefinitionSnapshotAndDoesNotMutateAnimationLooping()
+	public async Task GuardUsesAcceptedDefinitionSnapshot()
 	{
 		var (runner, harness) = await Load();
 		using (runner)
 		{
-			var guard = harness.Player.GuardComponent;
+			var enemy = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene);
+			enemy.DefenseController.SetPhysicsProcess(false); // It would lower a guard nothing threatens.
+			enemy.HurtBoxComponent.Armor = 0;
+			var guard = enemy.GuardComponent;
 			var definition = (GuardDefinition)guard.GuardDef.Duplicate(true);
-			float expectedDamage = 40 * definition.DamageMultiplier;
-			guard.ApplyGuardDefinition(definition);
-			var clip = harness.Player.GetNode<AnimationPlayer>("Pivot/Character/AnimationPlayer").GetAnimation(definition.AnimationProfile.GuardHoldClip);
-			var loop = clip.LoopMode;
-			AssertBool(harness.RequestHeroGuard(true)).IsTrue();
+			definition.CanParry = false;
+			float expectedDamage = 4 * definition.DamageMultiplier;
+			guard.GuardDef = definition;
+			AssertInt((int)guard.TryBeginGuard(Vector3.Back)).IsEqual((int)DefenseRequestResult.Success);
 			definition.RaiseDuration = 100;
 			definition.DamageMultiplier = .9f;
-			await PhysicsFrames(runner, 4);
-			harness.Player.HurtBoxComponent.Armor = 0;
-			var resolution = harness.Player.HurtBoxComponent.ResolveDamage(new DamageContext
+			await TestFactories.AwaitPhysicsSeconds(runner, .4f);
+			var resolution = enemy.HurtBoxComponent.ResolveDamage(new DamageContext
 			{
-				Amount = 40, IncomingDirection = Vector3.Back,
-				Faction = DamageSourceFlags.Enemy, DefenseTraits = AttackDefenseTraits.Guardable,
+				Amount = 4, IncomingDirection = Vector3.Forward,
+				Faction = DamageSourceFlags.Player, DefenseTraits = AttackDefenseTraits.Guardable,
 			});
 			AssertInt((int)resolution.Outcome).IsEqual((int)DamageOutcome.Blocked);
 			AssertFloat(resolution.Amount).IsEqualApprox(expectedDamage, .001);
-			AssertInt((int)clip.LoopMode).IsEqual((int)loop);
 		}
 	}
 

@@ -9,24 +9,19 @@ Players and monsters share one attack executor for melee contact, projectiles an
 - **Off-hand only:** shields and [portable lights](stats-and-itemization.md#portable-light-equipment) (torches, lanterns, lamps, candles, the candelabrum).
 - **Equipping:** in the run menu, what either hand can hold offers **Main Hand** and **Off Hand**; everything else offers **Equip** and goes where it belongs. Auto-equipping uses the main hand, so the off hand is always an explicit choice.
 
-| Main hand | Off hand | J: primary | K: secondary | L: off-hand action |
-| --- | --- | --- | --- | --- |
-| Empty | Empty | Punch | Heavy attack (leap slam) | Shove (kick) |
-| One-handed melee | Empty | Quick attack | Heavy attack (leap slam) | Shove (kick) |
-| One-handed melee | Shield | Quick attack | Heavy attack (leap slam) | Shield guard/parry and bash |
-| One-handed melee | One-handed melee | Paired quick attack | Paired leap slam | Weapon or innate guard |
-| One-handed melee | Wand | Quick attack | Heavy attack (leap slam) | Off-hand wand's spell |
-| One-handed melee | Portable light | Quick attack | Heavy attack (leap slam) | Makeshift guard/parry |
-| Wand A | Wand B | A's free missiles | A's spell | B's spell |
-| Wand | Shield or portable light | Free missiles | Bound spell | Shield or makeshift guard |
-| Wand or one-handed crossbow | Empty | Free missiles or plain bolt | Bound spell or special bolt | Shove (kick) |
-| Two-handed staff | Occupied | Free missiles | Bound spell | Shove (staff sweep) |
-| Two-handed crossbow | Occupied | Plain bolt | Special bolt | Shove (stock jab) |
-| Two-handed melee | Occupied | Primary | Heavy attack (spin) | Weapon or innate guard |
+| Main hand | Off hand | J: primary | K: secondary |
+| --- | --- | --- | --- |
+| Empty | Any | Punch | Heavy attack (leap slam) |
+| One-handed melee | Empty, shield or portable light | Quick attack | Heavy attack (leap slam) |
+| One-handed melee | One-handed melee | Paired quick attack | Paired leap slam |
+| Wand | Empty, shield or portable light | Free missiles | Bound spell |
+| Two-handed staff | Occupied | Free missiles | Bound spell |
+| Two-handed crossbow | Occupied | Plain bolt | Special bolt |
+| Two-handed melee | Occupied | Primary | Heavy attack (spin) |
 
-L follows the off hand; the main hand decides it only when it takes both. A shield, a light or an off-hand wand brings its own action (a shield guards and bashes), an off-hand melee weapon guards, a two-handed melee weapon guards with both hands, and an empty off hand shoves, whatever the main hand holds (`PlayerInventoryController.RefreshEffectiveGuard`). Likewise an empty main hand always punches and slams.
+K belongs to the weapon, L to the class: L is the class's own [move](#class-moves) whatever the hands hold. A shield protects through its armor, a light lights the way and an off-hand weapon adds its damage to J and K; none has an action of its own.
 
-The [HUD](user-interface.md#in-run-screens) shows J/K (A/X) together under the main weapon and L (Y) under the off hand. Touch gives each action its own target. A radial fill behind the model indicates remaining cooldown and a dimmed binding identifies the recharging action. Spell actions show their effect badge without a mana number. A loaded crossbow shows the bolt effect and remaining quantity.
+The [HUD](user-interface.md#in-run-screens) shows J/K (A/X) together under the main weapon and the class move on L (Y) beside them. Touch gives each action its own target. A radial fill behind the model indicates remaining cooldown and a dimmed binding identifies the recharging action. Spell actions show their effect badge without a mana number. A loaded crossbow shows the bolt effect and remaining quantity.
 
 Primary attacks can repeat as soon as their animation finishes. Each kind has its rhythm and each base a speed grade around it (the [balance model](balance-model.md#gear) derives both into `PerformDuration`): a stiletto stabs every 0.31 s, a Stone Maul swings every 0.99 s, and a faster base hits proportionally lighter. Two-handed melee combos grant `BreaksGuard` on their 3rd-step finisher (`AttackComboStep.BreaksGuard`), shattering a guard that stays raised or contesting a riposte with heavier finisher poise (`1.8×`), and polearms carry visually matched reach (`player_spear_thrust.tres` `3.9 m` for spears/tridents; `polearm_chop.tres` `3.6 m` for halberds/scythes). Wand primaries take 0.5 seconds, staff primaries 0.75. A weapon whose [requirements](stats-and-itemization.md#equipment-requirements) the hero misses swings 1.25 times as long, contact window included, and hits 20% softer, and an unmet wand's or staff's spells cost 20% more mana.
 
@@ -38,11 +33,24 @@ A [weapon’s element](stats-and-itemization.md#equipment-quality-affixes-and-en
 
 K with a melee weapon is its heavy attack: a blow on everything around the hero, slower than a swing and on a cooldown, for clearing a crowd. One-handed weapons leap and slam the ground (`slam.tres`, a 2.5 m [radial](#reliable-melee-contact) contact with a shockwave ring, `melee_swoosh_slam.tscn`); two-handed weapons spin (`spin.tres`, 3 m). It deals the weapon's hit times `SecondaryDamageMultiplier` (2.5) to each target, breaks raised guards, holds hyper-armor through most of its motion, deals `SecondaryPoiseScale` times the primary's poise damage and pushes everything it hits `SecondaryPush` (2.5 m) back, flinching or not; a gatekeeper resists the push and loses its poise instead. It lasts as long as two of its weapon kind's swings (`SecondaryPerformDuration`, which the [balance model](balance-model.md#gear) derives), so every kind trades the same single-target damage for it and gains only against packs, and it recharges for `SecondaryCooldownDuration` (4 s) after it ends. Monsters that dodge see it coming and may step out of reach. Bare hands have one too (a `MartialTechniqueAction` without a weapon): the same leap and slam (`unarmed.special`, the hero controller's `SpecialMeleeContact`) with the bare-hand hit, lasting two punches, so K is never empty.
 
-## Shove
-
-L with nothing in the off hand is its shove (`ShoveAction`): a caster or shooter regains its distance, anyone else clears room. A quick blow over a frontal half circle 2.2 m deep (`shove.tres`, with a half ring of force spreading over it, `melee_swoosh_shove.tscn`) pushes every monster it touches `ShovePush` (3 m) back, enough to regain shooting distance; a gatekeeper resists the push and loses its poise instead. It deals `ShoveDamageScale` (half) of the main hand's hit (a punch's when it is empty) as physical damage and a default hit's poise, costs no mana, takes `ShoveDuration` (0.6 s, slower from a weapon the hero cannot handle) and recharges for `ShoveCooldown` (4 s) after it ends. The recharge is the hero's (`PlayerAttackController.ShoveRechargeRemaining`), spent as a shove starts and shared by every kind of shove, so cutting one short (a dodge, a guard) or changing hands or weapons never refunds it. A shield bashes the same way from inside its guard: pressing L raises the guard, with its parry window, and the same shove goes out from behind the shield (`GuardDefinition.BashStyle`, `shield.bash`), while the guard stays up until the bash ends and for as long as L is held. The bash ends with its guard: a dodge or a stagger that breaks the guard stops it at once, and lowering the guard stops it before it lands. Only a fresh press bashes, never one held through the recharge, and a press during the recharge only guards; the parry keeps its own rearm, not the bash's. A staff sweeps (`staff.sweep`), a two-handed crossbow jabs with its stock (`crossbow.bash`) and beside any one-handed weapon or bare hands the hero kicks (`unarmed.kick`): `Weapon.ShoveStyle`. The tunables live in `PlayerAttackController`'s Shove group, which the [balance model](balance-model.md#gear)'s `SHOVE` prices.
-
 The leap slam's clip comes from KayKit's medium-rig combat pack, imported as an animation library: `AttackAnimationProfile.Libraries` names it and `InstallLibraries` moves its bone tracks onto each hero's own skeleton when the hero's combat animation resolves, so hero models need no re-export.
+
+## Class moves
+
+L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scenes/player/classes/actions/`), run by the hero's `ClassActionComponent`. It may cut any attack's recovery short, costs no mana and recharges for `Recharge` seconds after it ends. The recharge is spent as the move starts, so neither cutting it short nor changing gear refunds it, and it is saved with the run.
+
+| Class | Move | What it does | Recharge |
+| --- | --- | --- | --- |
+| Barbarian | **Rage** | 6 s of +25% damage and +25% speed; hits neither interrupt, stagger nor push and drain no poise (`ActorState.Steadfast`). The Scroll of Rage gives any class the same for 15 s; the two share a look, so they never stack | 25 s |
+| Mage | **Protective Burst** | Throws everything within 3 m back 3 m without damage and leaves a ward (`WardEffect`) that takes damage worth 10% of the Mage's health for 3 s | 8 s |
+| Rogue | **Smoke Bomb** | A 4 m wide cloud, as wide as melee monsters stand off, that stays for 3 s: monsters inside stumble about unable to attack or defend and are [Vulnerable](combat-system.md#facing-and-sneak-attacks); a gatekeeper is only Vulnerable | 12 s |
+| Knight | **Shield Charge** | Rushes 5 m where the Knight faces, with or without a shield: everything in the half circle ahead takes half a normal hit once, is thrown 2 m to the side it stands on and is Vulnerable for 2 s | 10 s |
+
+- **As a spell:** rage, the burst and the smoke are spells without a mana price (`SpellClassAction`): `ApplySpellEffect`, `BurstSpellEffect` and `StandingGroundSpellEffect`.
+- **As an attack:** the charge is a travelling melee attack (`ChargeClassAction`) with `ThrowsAside`. Ordinary hits do not stop it. A wall ends it, and so does a gatekeeper in its way, which cannot be thrown and loses poise instead. Neither armor nor a slow weapon shortens it.
+- **Confusion:** a confused monster drops what it does and staggers at half speed in turning directions, off pits and walls (`EnemyBehaviorComponent.IsDisoriented`). Being carried through an uninterruptible attack, staggered or held comes first.
+
+The [balance model](balance-model.md#gear) prices the moves (`MOVES`).
 
 ## Special bolts
 
@@ -66,7 +74,7 @@ A crossbow stays raised while the hero keeps shooting. A shot raises the crossbo
 
 ## Paired melee attacks
 
-Two one-handed melee weapons attack together on J and K as one combined hit. The main weapon supplies the attack definition, reach, contact shape, combo, timing, critical chance and cooldown; the off-hand weapon adds its `OffhandDamageScale` share of its damage. The defender resolves one hit, never a second roll or cooldown. Eligible pairs play paired styles (`dualwield.chop`, `dualwield.slice`, `dualwield.stab`) that animate both arms. A pair guards on L with the main weapon's guard, or the innate one.
+Two one-handed melee weapons attack together on J and K as one combined hit. The main weapon supplies the attack definition, reach, contact shape, combo, timing, critical chance and cooldown; the off-hand weapon adds its `OffhandDamageScale` share of its damage. The defender resolves one hit, never a second roll or cooldown. Eligible pairs play paired styles (`dualwield.chop`, `dualwield.slice`, `dualwield.stab`) that animate both arms. The second weapon has no action of its own.
 
 ## Spell weapons (wands and staves)
 
@@ -76,16 +84,16 @@ Wands and staves are spell weapons. Each holds one spell crystal (`MagicStaff.Cr
 - **Badges.** Each spell has a shape badge (`SpellDefinition.Badge`: aimed, or area for the spells that mark; [`badges/`](../scenes/magic/badges/)), drawn uncolored and tinted by its element (`GamePalette.Element`). A crystal and the weapon holding it show it as their `Item.EffectIcon`, where a bolt shows its effect: the slot's corner, the hand slot, and the item details. An elemental bolt's icon is drawn white and takes its element's tint the same way; the others keep their cream.
 
 - **Missiles (J).** The main-hand spell weapon's free primary is the magic missile of its element, from a shared `MissileSet`: a staggered fan of small homing darts, the caster's dependable jab, always free. Each dart deals a fraction of the weapon's hit (its missile's `ProjectileDamageScale`). A wand fires small volleys quickly and a two-handed staff big ones slowly from a higher hit, making up for the lost off hand: both deal the same missile damage a second for their hit, so a wand's darts refill mana faster and a staff's spells, which scale off its hit, strike harder. At the first release the ranged aim query picks one target (nearest to facing inside the aiming cone, in range and sight); a missile that spreads (`AttackDefinition.SpreadsOverTargets`, every shipped one) adds up to one more hostile per dart from the same query and deals the darts out evenly among them, each dart homing on the one that matches its place in the fan, so a pack takes one dart each and a lone monster takes them all. Without a target, the darts fly straight along the fan. A dart whose target died before it left picks a new one; once in flight it gives the target up for good when it dies or falls more than 90° off its nose, never retargets, and otherwise behaves as an ordinary projectile: walls stop it, it hits the first eligible body it touches, it can be dodged and guarded but not parried, deals light poise damage and no hit-stop, and carries the element, so it passes armor. An off-hand wand never fires missiles. The [magic missile plan](specs/magic-missile-plan.md) holds the unfinished look.
-- **Bound spell (K, or L for an off-hand wand).** `SpellCastAction` rejects an unequipped focus, a missing level or short mana without spending anything (a shortfall raises `ManaComponent.ManaShortfall`, which flashes the HUD's mana bar). Otherwise it captures the wand's own `ResolveAttack` hit as the spell's power (`SpellPower`), starts the cast and then spends the mana; an interruption before release keeps it spent. The cast is an ordinary attack whose prepared snapshot carries the spell, and `AttackController` casts it once at the contact time. Depleted mana never switches K to the missile, and a held K does not repeat a costly cast.
+- **Bound spell (K).** `SpellCastAction` rejects an unequipped focus, a missing level or short mana without spending anything (a shortfall raises `ManaComponent.ManaShortfall`, which flashes the HUD's mana bar). Otherwise it captures the wand's own `ResolveAttack` hit as the spell's power (`SpellPower`), starts the cast and then spends the mana; an interruption before release keeps it spent. The cast is an ordinary attack whose prepared snapshot carries the spell, and `AttackController` casts it once at the contact time. Depleted mana never switches K to the missile, and a held K does not repeat a costly cast.
 - **Spell power.** Spells author damage as scales of that hit, so weapon damage, quality, affixes and crit raise them as they raise the missiles, while the martial secondary's damage multiplier does not apply. Because tier already raises the hit, each level adds only a tenth of the level-1 scale and otherwise grows reach, targets or radius. Later stat changes never alter a released spell.
 - **Mana alone.** Spells have no cooldowns; mana is their only limit.
-- **Two wands.** As soon as one wand's cast releases, the other can take over its recovery (`AttackController.CanHandoffSpell`) without cancelling the first spell's projectiles or effects.
+- **Off-hand wands are switched off** (`Inventory.AllowsOffhandWands`): only the main hand takes a wand. Switched on, an off-hand wand casts on L in place of the class move, and as soon as one wand's cast releases, the other can take over its recovery (`AttackController.CanHandoffSpell`) without cancelling the first spell's projectiles or effects.
 - **Tooltip.** Wands and staves show the bound spell name and icon. Crystals show the detailed spell description, including damage when a compatible focus with known stats is available.
 - **Focus lifetime.** The actor's `SpellCaster` holds each equipped focus's own spell scene. Unequipping releases it, which ends its in-flight projectiles and pending strikes at once; completed damage and world-owned standing ground are not undone, and equipping another weapon with the same spell restores nothing.
 
 ## Loads
 
-Bolts and crystals are one concept, a weapon's **load**: what feeds a hand's special (K, or L for an off-hand wand). A weapon says which loads it takes (`Weapon.Accepts`, named by `Weapon.LoadName`), and one operation fills it (`Inventory.Load`, through `PlayerInventoryController.TryLoad`), into the hand asked for or else the first whose weapon takes it. A worn staff whose crystal changes rebinds its spell itself (`EquipableItem.OnChangedWhileWorn`). Two policies differ by kind, for gameplay reasons:
+Bolts and crystals are one concept, a weapon's **load**: what feeds a weapon's special (K). A weapon says which loads it takes (`Weapon.Accepts`, named by `Weapon.LoadName`), and one operation fills it (`Inventory.Load`, through `PlayerInventoryController.TryLoad`), into the hand asked for or else the first whose weapon takes it. A worn staff whose crystal changes rebinds its spell itself (`EquipableItem.OnChangedWhileWorn`). Two policies differ by kind, for gameplay reasons:
 
 | | Bolts | Crystals |
 | --- | --- | --- |
@@ -95,10 +103,6 @@ Bolts and crystals are one concept, a weapon's **load**: what feeds a hand's spe
 | Survives a weapon swap | Yes | Stays with its weapon |
 
 The [run menu](user-interface.md#in-run-screens) shows each hand's load above it and fills it with **Load** (bolts) or **Socket** (crystals).
-
-## Off-hand defenses
-
-Shields give dedicated directional blocking, a tight opening parry window and a [bash](#shove) on L. A portable light gives a weaker makeshift guard with a parry window, so a torch-bearer can defend without a shield. With a second melee weapon or a two-handed melee weapon, L falls back to the melee weapon's or the player's innate guard; an empty off hand [shoves](#shove) instead. [Guard and parry](combat-system.md#dodge-guard-and-parry) owns the rules.
 
 ## Authoring attacks
 
@@ -173,7 +177,7 @@ Melee uses horizontal reach and one shared vertical contact envelope, so visual 
 
 During the contact window, stationary and moving overlaps resolve to one damage owner and one result per swing, and crossing a whole window in one physics step still counts. Walls and blocking props obstruct damage. Facing commits at contact, or `FacingLockLead` seconds earlier when a melee attack authors a lead; an AI attacker tracks its target until then, no faster than `WindUpTurnRate`. Interruption stops further queries. Forward reach and engagement settings must agree with the visible attack.
 
-Optional swooshes follow `TrailBase`/`TrailTip` markers on the equipped weapon or, for a monster whose weapon is baked into its model, on the node its `AttackController.BakedWeapon` names. A monster can also hold one of the game's weapon or shield scenes on a hand-slot `BoneAttachment3D` through the KayKit grip transform, and a `Muzzle` marker under its `BakedWeapon` is where its projectiles leave (the orc spearman's javelins). Natural attacks can use a generic arc; thrusts can omit effects. A ring (`MeleeSwoosh.Ring`) is a shockwave instead of a trail: it spreads over its contact's footprint, all around for a radial contact (the slam) and across the arc for an arc contact (the shove's half ring). Fading or disabling the visual never extends or removes damage.
+Optional swooshes follow `TrailBase`/`TrailTip` markers on the equipped weapon or, for a monster whose weapon is baked into its model, on the node its `AttackController.BakedWeapon` names. A monster can also hold one of the game's weapon or shield scenes on a hand-slot `BoneAttachment3D` through the KayKit grip transform, and a `Muzzle` marker under its `BakedWeapon` is where its projectiles leave (the orc spearman's javelins). Natural attacks can use a generic arc; thrusts can omit effects. A ring (`MeleeSwoosh.Ring`) is a shockwave instead of a trail: it spreads all around over its contact's footprint (the slam). Fading or disabling the visual never extends or removes damage.
 
 ## Review
 

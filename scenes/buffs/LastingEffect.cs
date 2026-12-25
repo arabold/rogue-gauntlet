@@ -91,6 +91,7 @@ public abstract partial class LastingEffect : Effect
 [JsonDerivedType(typeof(HealthOverTime.SaveData), "health_over_time")]
 [JsonDerivedType(typeof(StatChange.SaveData), "stat_change")]
 [JsonDerivedType(typeof(StateEffect.SaveData), "state")]
+[JsonDerivedType(typeof(WardEffect.SaveData), "ward")]
 [JsonDerivedType(typeof(LookOnlyEffect.SaveData), "look")]
 public abstract record LastingEffectSaveData
 {

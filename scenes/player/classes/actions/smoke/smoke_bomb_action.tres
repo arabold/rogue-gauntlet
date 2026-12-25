@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SpellClassAction" format=3]
+
+[ext_resource type="Script" path="res://scenes/player/classes/actions/SpellClassAction.cs" id="action"]
+[ext_resource type="Resource" path="res://scenes/player/classes/actions/smoke/smoke_bomb_spell.tres" id="spell"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_smoke.png" id="glyph"]
+
+[resource]
+script = ExtResource("action")
+Spell = ExtResource("spell")
+DisplayName = "Smoke Bomb"
+Description = "A cloud of smoke around you: monsters inside stumble about unable to attack, and every hit lands half again as hard."
+Glyph = ExtResource("glyph")
+Recharge = 12.0
+Duration = 0.45

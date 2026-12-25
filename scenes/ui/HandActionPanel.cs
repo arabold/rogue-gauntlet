@@ -2,6 +2,11 @@ using Godot;
 using System;
 using System.Linq;
 
+/// <summary>
+/// A round action slot of the HUD. The main hand's shows its weapon, for the attack (J) and the technique (K). The off
+/// hand's belongs to the class: it shows the class move's glyph on L whatever the hand holds, or the wand that casts there
+/// instead (<see cref="Inventory.AllowsOffhandWands"/>).
+/// </summary>
 [GlobalClass]
 public partial class HandActionPanel : RoundSlot
 {
@@ -19,22 +24,22 @@ public partial class HandActionPanel : RoundSlot
 		}
 	}
 	/// <summary>
-	/// The held item's icon; dimmed while the hand has nothing it can do. A hand holding nothing shows the empty hand, and
-	/// the off hand of a two-handed weapon that weapon, both faded: the slot always shows what is in the hand.
+	/// The held item's icon; dimmed while the hand has nothing it can do. A main hand holding nothing shows the empty hand,
+	/// faded.
 	/// </summary>
 	[Export] public ItemIcon Icon { get; set; }
 	/// <summary>The hero's empty right hand, shown by the main hand while it holds nothing (it still punches and slams).</summary>
 	[Export] public PackedScene EmptyMainHand { get; set; }
-	/// <summary>The hero's empty left hand, shown by the off hand while it holds nothing.</summary>
-	[Export] public PackedScene EmptyOffHand { get; set; }
+	/// <summary>The class move's glyph, in the item icon's place.</summary>
+	[Export] public TextureRect ClassGlyph { get; set; }
 	/// <summary>
 	/// How large the empty hand is framed, as a share of an item's size. Items fill their slot to read at a glance; a hand
 	/// that large crowds the slot it only marks as free.
 	/// </summary>
 	[Export(PropertyHint.Range, "0.3,1,0.01")] public float EmptyHandSize { get; set; } = 0.72f;
 	/// <summary>
-	/// The glyphs of the touch technique button, which has no item to show. The slots need none: the item, or the empty
-	/// hand, says what the hand does.
+	/// The glyphs of the touch technique button, which has no item to show. The main hand's slot needs none: the item, or the
+	/// empty hand, says what the hand does.
 	/// </summary>
 	[Export] public ActionGlyphProfile Glyphs { get; set; }
 	[Export] public KeyBinding FirstActionKey { get; set; }
@@ -45,7 +50,7 @@ public partial class HandActionPanel : RoundSlot
 
 	private RoundSlot _touchSecondary;
 	private TextureRect _touchSecondaryGlyph;
-	/// <summary>Whether the slot shows something this hand does not hold itself; set by <see cref="Refresh"/>.</summary>
+	/// <summary>Whether the slot shows an empty hand; set by <see cref="Refresh"/>.</summary>
 	private bool _showsFaded;
 	/// <summary>The icon's authored framing, which items keep.</summary>
 	private float _itemPadding;
@@ -72,7 +77,7 @@ public partial class HandActionPanel : RoundSlot
 	private Player _player;
 	private Action _unsubscribePlayer = () => { };
 	private int TimedSlot => Hand == EquipmentSlot.WeaponHand
-		? ActionManager.SecondarySlotIndex : ActionManager.OffhandSlotIndex;
+		? ActionManager.SecondarySlotIndex : ActionManager.ClassActionSlotIndex;
 
 	public override void _Ready()
 	{
@@ -107,7 +112,7 @@ public partial class HandActionPanel : RoundSlot
 	{
 		if (FirstActionKey != null)
 		{
-			FirstActionKey.ActionBinding = Hand == EquipmentSlot.WeaponHand ? "primary_action" : "offhand_action";
+			FirstActionKey.ActionBinding = Hand == EquipmentSlot.WeaponHand ? "primary_action" : "class_action";
 		}
 		if (SecondActionKey != null)
 		{
@@ -177,20 +182,22 @@ public partial class HandActionPanel : RoundSlot
 	{
 		if (!IsNodeReady()) return;
 
-		Item displayedItem = DisplayedItem;
-		// What this hand does not hold itself, its empty hand or the other hand's two-handed weapon, is shown faded.
-		_showsFaded = displayedItem == null || (Hand != EquipmentSlot.WeaponHand && displayedItem is Weapon { IsTwoHanded: true });
+		var action = TimedAction;
+		// L is the class's own move unless an off-hand wand casts there.
+		Texture2D glyph = action is ClassActionComponent move ? move.Action?.Glyph : null;
+		if (ClassGlyph != null) ClassGlyph.Texture = glyph;
+		Item displayedItem = Hand == EquipmentSlot.WeaponHand ? _player?.Inventory?.EquippedWeapon
+			: action is SpellCastAction ? _player?.Inventory?.EquippedOffhandWeapon : null;
+		_showsFaded = Hand == EquipmentSlot.WeaponHand && displayedItem == null;
 		if (Icon != null)
 		{
-			PackedScene emptyHand = Hand == EquipmentSlot.WeaponHand ? EmptyMainHand : EmptyOffHand;
 			// Framed before the model changes, so the new model renders once at its size.
-			Icon.Preview.Padding = displayedItem != null ? _itemPadding : _itemPadding / EmptyHandSize;
-			Icon.Preview.Scene = displayedItem != null ? ItemIdentity.ResolveScene(displayedItem) : emptyHand;
+			Icon.Preview.Padding = _showsFaded ? _itemPadding / EmptyHandSize : _itemPadding;
+			Icon.Preview.Scene = _showsFaded ? EmptyMainHand : displayedItem != null ? ItemIdentity.ResolveScene(displayedItem) : null;
 			Icon.Preview.Diagonal = displayedItem is Weapon or Armor;
-			Icon.Filled = Icon.Preview.Scene != null;
+			Icon.Filled = Icon.Preview.Scene != null || glyph != null;
 		}
 
-		var action = TimedAction;
 		var bolts = action is BoltShotAction && Hand == EquipmentSlot.WeaponHand ? _player?.Inventory?.LoadedBolts : null;
 		// Loaded ammunition takes priority over the crossbow's own damage bonus.
 		Overlay.ShowItem(bolts?.Item ?? displayedItem, bolts?.Quantity ?? 0);
@@ -198,25 +205,13 @@ public partial class HandActionPanel : RoundSlot
 		RefreshAvailability(action, bolts);
 	}
 
-	private Item DisplayedItem
-	{
-		get
-		{
-			if (_player?.Inventory is not { } inventory) return null;
-			var weapon = inventory.EquippedWeapon;
-			if (Hand == EquipmentSlot.WeaponHand || weapon?.IsTwoHanded == true) return weapon;
-			return inventory.EquippedItems.TryGetValue(EquipmentSlot.ShieldHand, out var slot) ? slot?.Item : null;
-		}
-	}
-
 	private void RefreshAvailability(IPlayerAction action, InventoryItemSlot bolts)
 	{
 		bool dead = _player?.IsDead == true;
 		bool affordable = CanAfford(action, _player);
-		Color shown = _showsFaded ? FadedColor : Colors.White;
 		if (Hand == EquipmentSlot.WeaponHand)
 		{
-			if (Icon != null) Icon.Modulate = (dead ? DimmedColor : Colors.White) * shown;
+			if (Icon != null) Icon.Modulate = (dead ? DimmedColor : Colors.White) * (_showsFaded ? FadedColor : Colors.White);
 			if (FirstActionKey != null) FirstActionKey.IsDisabled = _player == null || dead;
 			bool disabled = dead || action == null || !affordable || (action is BoltShotAction && bolts == null);
 			if (SecondActionKey != null) SecondActionKey.IsDisabled = disabled;
@@ -224,8 +219,8 @@ public partial class HandActionPanel : RoundSlot
 			return;
 		}
 
-		bool usable = action != null ? affordable : _player?.GuardComponent?.HasGuard == true;
-		if (Icon != null) Icon.Modulate = (usable ? Colors.White : DimmedColor) * shown;
+		bool usable = affordable && action is SpellCastAction or ClassActionComponent { Action: not null };
+		if (Icon != null) Icon.Modulate = usable ? Colors.White : DimmedColor;
 		if (FirstActionKey != null) FirstActionKey.IsDisabled = dead || !usable;
 	}
 }

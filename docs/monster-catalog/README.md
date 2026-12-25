@@ -27,10 +27,10 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Giant Bat](../../scenes/enemies/bat/giant_bat_definition.tres) | Swarmer that flies on the air grid over water, pits and low solids; bites and swoops, darting erratically so it never holds still | Depths 6–10 and 16–20, and bat roosts; favor caverns |
-| [Orc Warrior](../../scenes/enemies/orc/orc_warrior_definition.tres) | Armored melee grunt: chop, diagonal and sweep swings, plus self Bloodlust below 35% health | Depths 6–10 |
+| [Orc Warrior](../../scenes/enemies/orc/orc_warrior_definition.tres) | Armored melee grunt: chop, diagonal and sweep swings, plus self Bloodlust below 35% health (+25% damage and speed for 20 s) | Depths 6–10 |
 | [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Skirmisher and shooter: keeps his distance throwing javelins, stabs up close, and occasionally sidesteps attacks | Sentries from depth 6, guard posts from depth 7, vanguards from depth 8 |
 | [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys; Haste on nearby orcs | In warbands from depth 8 |
-| [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte; rallies nearby orcs with Rage (+25% damage for 30 s) | Guard posts from depth 7, vanguards from depth 8 |
+| [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte; rallies nearby orcs with Rage (+25% damage and speed for 30 s) | Guard posts from depth 7, vanguards from depth 8 |
 | [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through discovered closed doors and walls with walkable floor on both sides. Its chilling touch slows the hero for 3 s | Pairs from depth 7, returning below; favors rooms tagged `graves`, `crypt` and `cells` |
 | [The Minotaur](../../scenes/enemies/minotaur/minotaur_definition.tres) | Gatekeeper: punches, guard-breaking smash and lane-warned charge (`Water +35% · Fire −35%`); below half health adds Bellow (`Rage` + `Haste`) and frenzy charges | Depth 10 |
 

@@ -138,7 +138,7 @@ Weapon, armor and jewelry base tiers are fenced by depth through the world atlas
 
 ## Portable-light equipment
 
-Six `PortableLightItem` definitions provide held illumination in the off hand. Each assigns a `HeldScene` and a `ShieldHandGrip` adapter; the ordinary `Scene` is the unlit pickup and inventory model. Equipping a light replaces a shield, or a two-handed weapon, which needs the off hand; equipping a shield or a two-handed weapon puts the light away. Existing curse checks keep these transfers atomic, and displaced gear stays in the backpack. Saves keep the item and its hand; restoring equipment recreates the held light. A held light also gives a makeshift guard (see [off-hand defenses](weapon-attack-system.md#off-hand-defenses)).
+Six `PortableLightItem` definitions provide held illumination in the off hand. Each assigns a `HeldScene` and a `ShieldHandGrip` adapter; the ordinary `Scene` is the unlit pickup and inventory model. Equipping a light replaces a shield, or a two-handed weapon, which needs the off hand; equipping a shield or a two-handed weapon puts the light away. Existing curse checks keep these transfers atomic, and displaced gear stays in the backpack. Saves keep the item and its hand; restoring equipment recreates the held light.
 
 Holding a light attaches the lit model and enables the forward light on `PlayerLight`, on every floor. On a dark floor without one, the hero sees only a small circle around them (see [screen effects](screen-effects.md) and [lighting and atmosphere](level-design.md#lighting-and-atmosphere)). Lights burn without fuel or manual ignition. They are spawned from the debug menu (**Items → Lamps and torches**) and kept out of normal loot and quality rolls until supply and fuel are designed.
 

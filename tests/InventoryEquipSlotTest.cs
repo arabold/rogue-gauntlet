@@ -154,23 +154,6 @@ public class InventoryEquipSlotTest
 		AssertObject(inventory.EquippedWeapon).IsEqual(swordA);
 		AssertObject(inventory.EquippedOffhandWeapon).IsEqual(swordB);
 	}
-
-	[TestCase]
-	public async Task PortableLightInOffHandGrantsMakeshiftGuard()
-	{
-		using var harnessRunner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(harnessRunner, 3);
-		var player = harness.Player;
-
-		var torch = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/tools/lamp/tool_torch_wooden.tres"));
-		AssertObject(torch.Guard).IsNotNull();
-		AssertBool(player.Inventory.TryAdd(torch).Success).IsTrue();
-		player.Inventory.Equip(player.Inventory.Items.First(entry => entry.Item == torch), EquipmentSlot.ShieldHand);
-
-		// Equipping alone refreshes the guard: the held light's own guard replaces the bare-handed one.
-		AssertObject(player.GuardComponent.EffectiveDefinition).IsSame(torch.Guard);
-	}
-
 	[TestCase]
 	public async Task InventoryTabOffersEachHandOnlyToWhatFitsIt()
 	{
@@ -265,6 +248,7 @@ public class InventoryEquipSlotTest
 			Item wand = TestFactories.Load<Item>("res://scenes/items/weapons/wand.tres");
 			var main = (MagicStaff)Carry(player, wand);
 			var off = (MagicStaff)Carry(player, wand);
+			Inventory.AllowsOffhandWands = true;
 			Wield(main, EquipmentSlot.WeaponHand);
 			Wield(off, EquipmentSlot.ShieldHand);
 			Panel(flashFreeze).FocusSlot();
@@ -275,6 +259,7 @@ public class InventoryEquipSlotTest
 		}
 		finally
 		{
+			Inventory.AllowsOffhandWands = false;
 			menu.Close();
 		}
 	}

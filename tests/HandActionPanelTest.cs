@@ -51,37 +51,17 @@ public class HandActionPanelTest
 		AssertObject(panel.Overlay.EffectIcon.Texture).IsNotNull();
 		AssertBool(panel.Overlay.CornerLabel.Visible).IsFalse();
 
-		// Off hand, empty beside the wand: the hero's empty hand, faded, and L shoves.
+		// L shows the class's own move, whatever the off hand holds, and goes dark while it recharges.
 		panel.Hand = EquipmentSlot.ShieldHand;
+		player.ClassAction.Action = TestFactories.Load<ClassAction>("res://scenes/player/classes/actions/rage/rage_action.tres");
 		player.Inventory.Unequip(EquipmentSlot.ShieldHand);
-		AssertObject(panel.Icon.Preview.Scene).IsSame(panel.EmptyOffHand);
-		AssertFloat(panel.Icon.Modulate.A).IsLess(1f);
+		AssertObject(panel.ClassGlyph.Texture).IsSame(player.ClassAction.Action.Glyph);
+		AssertBool(panel.ClassGlyph.IsVisibleInTree()).IsTrue();
 		AssertBool(panel.FirstActionKey.IsDisabled).IsFalse();
-
-		// Off hand with a melee dagger: it guards, so the key is live.
-		Equip(player, "res://scenes/items/weapons/dagger.tres", EquipmentSlot.ShieldHand);
-		AssertBool(panel.FirstActionKey.IsDisabled).IsFalse();
-		AssertObject(panel.Icon.Preview.Scene).IsNotSame(panel.EmptyOffHand);
-		AssertObject(panel.Icon.Modulate).IsEqual(Colors.White);
-
-		// Off hand with a wand the hero cannot pay for: shown, but the key is off and the preview dimmed.
-		player.Stats.ManaRegenRate = 0;
-		player.ManaComponent.CurrentMana = 0;
-		Equip(player, "res://scenes/items/weapons/wand.tres", EquipmentSlot.ShieldHand);
-		AssertBool(panel.FirstActionKey.IsDisabled).IsTrue();
-		AssertObject(panel.Icon.Preview.Scene).IsNotNull();
-		AssertObject(panel.Icon.Modulate).IsNotEqual(Colors.White);
-
-		// Off hand with a shield: equipping alone makes the guard key live and undims the preview.
 		Equip(player, "res://scenes/items/armor/shield/shield_wooden.tres", EquipmentSlot.ShieldHand);
-		AssertBool(panel.FirstActionKey.IsDisabled).IsFalse();
-		AssertObject(panel.Icon.Preview.Scene).IsNotNull();
-		AssertObject(panel.Icon.Modulate).IsEqual(Colors.White);
-
-		// A two-handed staff: the off hand shows the staff it helps hold, faded, and shoves.
-		Equip(player, "res://scenes/items/weapons/staff.tres", EquipmentSlot.WeaponHand);
-		AssertObject(panel.Icon.Preview.Scene).IsNotSame(panel.EmptyOffHand);
-		AssertFloat(panel.Icon.Modulate.A).IsLess(1f);
-		AssertBool(panel.FirstActionKey.IsDisabled).IsFalse();
+		AssertObject(panel.ClassGlyph.Texture).IsSame(player.ClassAction.Action.Glyph);
+		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(harnessRunner, () => !player.IsPerformingAction, 2);
+		AssertBool(player.ActionManager.ClassActionSlot.IsOnCooldown).IsTrue();
 	}
 }

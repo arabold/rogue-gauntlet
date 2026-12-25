@@ -75,63 +75,20 @@ public partial class PlayerInventoryController : Node
 	{
 		using var _ = SuppressEquipmentBroadcasts();
 		Inventory.EquipAll();
-		RefreshEffectiveGuard();
+		RefreshClassAction();
 	}
 
 	/// <summary>
-	/// Sets the off-hand action (L) by what the off hand holds, so the main hand never decides it unless it takes both
-	/// hands: an off-hand wand casts its spell, a shield or light guards with its own guard (a shield also bashes as it
-	/// rises, see <see cref="GuardDefinition.BashStyle"/>), an off-hand melee weapon guards with its guard, the main
-	/// weapon's or the hero's innate one, and a two-handed melee weapon guards the same way. An empty off hand shoves,
-	/// beside any one-handed weapon, bare hands or a two-handed staff or crossbow.
+	/// Puts the hero's class move on L whatever the hands hold, except that a wand in the off hand casts its spell there
+	/// while such wands are allowed (<see cref="Inventory.AllowsOffhandWands"/>). A move already there keeps running.
 	/// </summary>
-	public void RefreshEffectiveGuard()
+	private void RefreshClassAction()
 	{
-		if (Player?.GuardComponent == null) return;
-
-		GuardDefinition guard = Player.Capabilities?.InnateGuard;
-		ICombatAttackAction offhandAction = null;
-		PackedScene preview = null;
-		if (Inventory?.EquippedItems != null)
-		{
-			Weapon weapon = Inventory.EquippedWeapon;
-			EquipableItem offhandItem = Inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item as EquipableItem;
-			if (offhandItem is MagicStaff wand)
-			{
-				(offhandAction, preview, guard) = (new SpellCastAction(wand, EquipmentSlot.ShieldHand), wand.Scene, null);
-			}
-			else if (offhandItem?.Guard != null)
-			{
-				guard = offhandItem.Guard;
-				if (!guard.BashStyle.IsEmpty) offhandAction = Shove(weapon, guard.BashStyle);
-			}
-			else if (offhandItem is Weapon || weapon is { ShoveStyle: null })
-			{
-				guard = weapon?.Guard ?? guard;
-			}
-			else
-			{
-				guard = null;
-				offhandAction = Shove(weapon, weapon?.ShoveStyle ?? Weapon.KickStyle);
-			}
-		}
-
-		// The guard first: assigning the off-hand slot tells the HUD, which reads the guard to tell whether L does anything.
-		Player.GuardComponent.ApplyGuardDefinition(guard);
-		ActionManager?.AssignOffhand(offhandAction, preview);
-	}
-
-	/// <summary>
-	/// The shove beside <paramref name="weapon"/> in <paramref name="style"/>: the one the slot holds while the main hand is
-	/// unchanged, so equipping anything else, a shield for an empty hand included, keeps a running shove. The recharge is
-	/// the hero's either way (<see cref="PlayerAttackController.ShoveRechargeRemaining"/>).
-	/// </summary>
-	private ShoveAction Shove(Weapon weapon, StringName style)
-	{
-		if (ActionManager?.GetAction(ActionManager.OffhandSlotIndex) is not ShoveAction shove || !ReferenceEquals(shove.Weapon, weapon))
-			return new ShoveAction(weapon, style, Player.AttackController);
-		shove.Style = style;
-		return shove;
+		if (ActionManager == null) return;
+		if (Inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item is MagicStaff wand)
+			ActionManager.AssignClassAction(new SpellCastAction(wand, EquipmentSlot.ShieldHand), wand.Scene);
+		else
+			ActionManager.AssignClassAction(Player.ClassAction, null);
 	}
 
 	public bool IsCommittingItemOperation { get; private set; }
@@ -420,8 +377,6 @@ public partial class PlayerInventoryController : Node
 
 	private void OnItemEquipped(EquipableItem item, EquipmentSlot slot)
 	{
-		if (slot is EquipmentSlot.WeaponHand or EquipmentSlot.ShieldHand)
-			Player.GuardComponent?.Cancel(ActionInterruptReason.EquipChanged);
 		item.OnEquipped(Player);
 		StatsController.SyncStats();
 		// Wearing an item reveals its type, auto-equipped starting gear included.
@@ -440,7 +395,7 @@ public partial class PlayerInventoryController : Node
 			ActionManager.AssignPrimary(weapon, weapon.Scene);
 			ActionManager.AssignSecondary(weapon.CreateSecondaryAction(), weapon.Scene);
 		}
-		RefreshEffectiveGuard();
+		RefreshClassAction();
 	}
 
 	/// <summary>
@@ -456,8 +411,6 @@ public partial class PlayerInventoryController : Node
 
 	private void OnItemUnequipped(EquipableItem item, EquipmentSlot slot)
 	{
-		if (slot is EquipmentSlot.WeaponHand or EquipmentSlot.ShieldHand)
-			Player.GuardComponent?.Cancel(ActionInterruptReason.EquipChanged);
 		item.OnUnequipped(Player);
 		StatsController.SyncStats();
 		if (_suppressBroadcastDepth == 0)
@@ -470,7 +423,7 @@ public partial class PlayerInventoryController : Node
 			ActionManager.AssignPrimary(UnarmedAttackAction.Instance, null);
 			ActionManager.AssignSecondary(new MartialTechniqueAction(null), null);
 		}
-		RefreshEffectiveGuard();
+		RefreshClassAction();
 	}
 
 	private void OnItemDestroyed(Item item, int quantity)

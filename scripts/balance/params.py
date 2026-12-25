@@ -39,7 +39,7 @@ STANDARD = dict(
 # Blows land one at a time: the hero's first `strike` seconds after a monster comes within reach (a swing's contact),
 # a monster's first its archetype's `windup` seconds after it does, then each every attack cycle.
 # `uptime`: the share of its attack cycles, the first included, an ordinary melee monster actually starts while
-# fighting; the hero's footwork, hits and guard keep the rest from starting. Shooters, casters and the gatekeeper attack
+# fighting; the hero's footwork and hits keep the rest from starting. Shooters, casters and the gatekeeper attack
 # on every cycle. Playtests measured 10-43% before monster attacks committed and hits stopped pushing them back, and
 # 46-76% since (61% over three logs, 76% in the one log with the current monster speeds). `playtest` reports it per
 # archetype.
@@ -92,7 +92,7 @@ GEAR = dict(
     # Armor of a Normal medium piece, as a share of the reference sword's mean hit at its tier's depth, so armor numbers
     # stay in the weapons' range: a T1 medium body piece holds about 15, a helmet 5 and a shield 10. Body armor holds about three
     # helmets, as in Diablo II; a shield protects without timing, so all its worth is armor: fitted to the Knight with the
-    # unmeasured 15% block it replaced (held guard and parry are a skill bonus on top).
+    # unmeasured 15% block it replaced.
     slot_armor=dict(body=0.75, helmet=0.25, shield=0.55),
     # Armor weight: `armor` multiplier, `avoid` = the share of landed hits its dodge distance adds or removes, and the
     # body piece's movement `speed` and `dodge` distance factors (helmets keep both). Medium body armor shortens the dodge
@@ -262,13 +262,25 @@ SPELL_LEVELS = {
 # the crossbow's special bolts and a focus's spell take its key.
 HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5, poise=2.5)
 
-# The shove (L) of an empty off hand, priced beside a ranged main hand (ShoveAction.cs; PlayerAttackController's Shove group):
-# a frontal half circle 2.2 m deep that pushes the engaged melee monsters it touches `push` metres back, priced like the
-# heavy's push; gatekeepers resist it and lose its poise (POISE `push` a metre) instead. It reaches the monster the hero
-# faces and each other engaged one on `arc` (unmeasured), deals `scale` of the weapon's hit as physical damage and a
-# default hit's poise (POISE `hit`), takes `seconds`, lands `contact` of the way in and is ready again `cooldown` seconds
-# after it ends. The hero shoves whenever a melee monster is engaged and the shove is ready.
-SHOVE = dict(scale=0.5, seconds=0.6, contact=0.35, cooldown=4.0, push=3.0, arc=0.8)
+# The class moves (L), free and on a recharge, whatever the hands hold (scenes/player/classes/actions/). `seconds` = the
+# move itself and `recharge` = from its end until it is ready again, both kept in step by hand with each action's
+# Duration and Recharge. The simulator uses a move whenever it is ready and has a use:
+# - rage: on the walk up to a pack or a gatekeeper, so its `seconds` cost no swing: `damage` on every hit for `lasts`
+#   seconds from then. Its speed and its freedom from interruptions are not priced;
+# - burst: once a melee monster is engaged: pushes each engaged one `push` metres back, as the heavy does, and the ward
+#   takes `absorbs` of the hero's health in damage for `lasts` seconds;
+# - smoke: once a melee monster is engaged: each engaged one is Vulnerable for `lasts` seconds and loses `held` seconds of
+#   its attacks; a gatekeeper is only Vulnerable. Measured in the arena on packs of three skeletons, orcs and rats: all
+#   stand inside the cloud, wander in it for 3 s and strike 6.3 times in 6 s instead of 10. Shooters stand outside it;
+# - charge: once a melee monster is engaged: `scale` of a hit on each in the lane, thrown `push` metres aside and
+#   Vulnerable for `lasts` seconds; a gatekeeper loses the push's poise instead.
+# Each reaches the monster the hero faces and each other engaged one on `reach` (unmeasured for the burst and the charge).
+MOVES = dict(
+    rage=dict(seconds=0.6, recharge=25.0, damage=1.25, lasts=6.0),
+    burst=dict(seconds=0.5, recharge=8.0, push=3.0, absorbs=0.10, lasts=3.0, reach=1.0),
+    smoke=dict(seconds=0.45, recharge=12.0, held=2.3, lasts=3.0, reach=1.0),
+    charge=dict(seconds=0.75, recharge=10.0, scale=0.5, push=2.0, lasts=2.0, reach=0.8),
+)
 
 # The crossbow's special bolts (K): the hero's loaded stack, one bolt a shot (CrossbowBolt.cs), fired at a pack of two or
 # more or at a gatekeeper while bolts last. A special shot is a plain shot with a better bolt: it takes WEAPONS'
@@ -306,7 +318,7 @@ BOLTS = dict(
 # Classes differ by attributes, kit and defense bonuses only; attributes scale shared curves, so a class's
 # strengths keep their proportion at every depth. `growth` = attribute points gained per level.
 # `offhand` = what its off hand holds, a shield or a spell's wand by its SpellDefinition stem (`model.hero` names
-# other builds). `uses` = the weapon kinds the class's fight plays: the expected hero wields the strongest of them it
+# other builds). `move` = its class move (MOVES); the reference has none. `uses` = the weapon kinds the class's fight plays: the expected hero wields the strongest of them it
 # has found, a weapon it cannot handle (REQUIREMENTS) at the penalty's cost.
 CLASSES = {
     # The yardstick monsters are derived from; tuned to sit at the class mean.
@@ -316,23 +328,23 @@ CLASSES = {
     # Heavy armor and a shield; pays with low Strength and the heavy armor's lost footwork.
     "knight":    dict(attrs=dict(STR=9, DEX=9, VIT=10, INT=6),
                       growth=dict(STR=0.3, DEX=0.25, VIT=0.3, INT=0.15),
-                      weapon="sword_1h", uses=["sword_1h", "axe_1h", "blunt_1h"], armor="heavy", offhand="shield"),
+                      weapon="sword_1h", uses=["sword_1h", "axe_1h", "blunt_1h"], armor="heavy", offhand="shield", move="charge"),
     # Two-handed cleaving damage once found; starts with a one-handed axe. No shield, medium armor.
     "barbarian": dict(attrs=dict(STR=12, DEX=7, VIT=10, INT=5),
                       growth=dict(STR=0.45, DEX=0.1, VIT=0.25, INT=0.15),
                       weapon="axe_2h", starter="axe_1h", uses=["axe_1h", "sword_1h", "blunt_1h", "axe_2h", "sword_2h", "blunt_2h",
                                                                   "spear_2h"],
-                      armor="medium"),
+                      armor="medium", move="rage"),
     # Fast dagger crits after crossbow openers; light armor, quick feet.
     "rogue":     dict(attrs=dict(STR=9, DEX=15, VIT=11, INT=8),
                       growth=dict(STR=0.2, DEX=0.5, VIT=0.25, INT=0.15),
                       weapon="dagger", opener="crossbow", uses=["dagger", "sword_1h", "axe_1h", "blunt_1h"],
-                      armor="light", bolts=8,
+                      armor="light", bolts=8, move="smoke",
                       profile=dict(crit_per_dex=0.02)),
     # Free homing missiles at range plus mana-limited area spells; frailest body.
     "mage":      dict(attrs=dict(STR=6, DEX=10, VIT=10, INT=15),
                       growth=dict(STR=0.1, DEX=0.1, VIT=0.3, INT=0.5),
-                      weapon="wand", spell="fireball", uses=["wand", "staff"], armor="light"),
+                      weapon="wand", spell="fireball", uses=["wand", "staff"], armor="light", move="burst"),
 }
 # Extra damage per tier above the first, before any affix. The supply probe measures both together.
 WEAPON_ELEMENTS = dict(base_per_tier=0.03, bases={
@@ -413,7 +425,7 @@ ARCHETYPES = {
 RADIUS_TOLERANCE = 0.25
 
 # Hit reactions. A monster attack commits at its authored share (usually half) of its wind-up: from there until its
-# contact ends, hits no longer stop it, only a poise break does, so the hero must dodge, parry or block a committed swing. Poise ignores damage and
+# contact ends, hits no longer stop it, only a poise break does, so the hero must dodge a committed swing. Poise ignores damage and
 # armor: each hit removes `hit` times its weapon kind's hit share (WEAPONS' `hit`; a missile its dart's share), `blunt`
 # times more for blunt weapons, and a monster's meter holds `hits` such reference hits by archetype (0: no poise; the
 # hit recovery of the hurtbox instead). Each break leaves the next meter `growth` larger until `memory` seconds pass
@@ -616,7 +628,7 @@ XP = dict(
 )
 
 # --- Player skill, measured in combat-arena playtests (`simulate.py calibrate`) ------------------------
-# avoid = share of a monster's attacks the hero avoids (moving away, dodging, guarding, interrupting), melee against a
+# avoid = share of a monster's attacks the hero avoids (moving away, dodging, interrupting), melee against a
 # monster slow enough for full footwork (ENGAGEMENT); efficiency = share of the hero's attacks that land, swings at
 # nothing included; potion_at = health share that triggers a potion; potion_known = share of found healing potions
 # the hero can identify and use.

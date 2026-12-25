@@ -35,42 +35,6 @@ public partial class PlayerAttackController : AttackController
 	[Export] public bool SecondaryBreaksGuard { get; set; } = true;
 
 	/// <summary>
-	/// The shove of an empty off hand (<see cref="ShoveAction"/> on L): a quick, weak blow over a wide arc that throws every
-	/// monster it touches <see cref="ShovePush"/> metres back, so a caster or shooter regains its distance and anyone else
-	/// clears room. Its motion comes from the main hand (<see cref="Weapon.ShoveStyle"/>, a kick when it is empty too);
-	/// the balance model's SHOVE prices these values.
-	/// </summary>
-	[ExportGroup("Shove")]
-	[Export] public MeleeAttackProfile ShoveContact { get; set; }
-	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float ShovePush { get; set; } = 3f;
-	/// <summary>Its hit as a share of the weapon's, landing as physical damage.</summary>
-	[Export(PropertyHint.Range, "0,2,0.05")] public float ShoveDamageScale { get; set; } = 0.5f;
-	[Export(PropertyHint.Range, "0.1,2,0.01,suffix:s")] public float ShoveDuration { get; set; } = 0.6f;
-	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float ShoveCooldown { get; set; } = 4f;
-
-	/// <summary>
-	/// Seconds until the hero may shove again, kick, sweep, jab and bash alike. A shove spends it as it starts, for its own
-	/// length plus <see cref="ShoveCooldown"/>, and it belongs to the hero rather than to the action slot, so neither cutting
-	/// a shove short nor changing hands or weapons refunds it. Counts game time and stops while paused.
-	/// </summary>
-	public double ShoveRechargeRemaining { get; private set; }
-	/// <summary>The full length of the last recharge spent, for the HUD's sweep.</summary>
-	public double ShoveRechargeTotal { get; private set; }
-
-	/// <summary>Spends the shove's recharge as a shove of <paramref name="duration"/> seconds starts.</summary>
-	public void SpendShove(double duration)
-	{
-		ShoveRechargeTotal = ShoveRechargeRemaining = duration + ShoveCooldown;
-		SetProcess(ShoveRechargeRemaining > 0);
-	}
-
-	public override void _Process(double delta)
-	{
-		ShoveRechargeRemaining = System.Math.Max(0, ShoveRechargeRemaining - delta);
-		if (ShoveRechargeRemaining <= 0) SetProcess(false);
-	}
-
-	/// <summary>
 	/// Target locked in at the start of the current attack for aim-assist facing, so the player turns
 	/// to face the enemy they are swinging at instead of needing to line up manually. Null when no
 	/// target was in range/cone; the input controller then falls back to the movement facing.
@@ -99,10 +63,9 @@ public partial class PlayerAttackController : AttackController
 	public override void _Ready()
 	{
 		base._Ready();
-		SetProcess(ShoveRechargeRemaining > 0);
 		Player ??= GetParent<Player>();
 		AttackFinished += OnAttackFinished;
-		// Any other action (dodge, guard, technique, item, stagger) ends the combo.
+		// Any other action (dodge, technique, class move, item, stagger) ends the combo.
 		if (ActionGate != null) ActionGate.ActionAcquired += (kind, _) => { if ((ActorActionKind)kind != ActorActionKind.PrimaryAttack) ResetCombo(); };
 	}
 
@@ -230,14 +193,18 @@ public partial class PlayerAttackController : AttackController
 
 	protected override float DefaultAimAssistReach => Player?.Inventory?.EquippedWeapon?.MeleeContact?.Reach ?? base.DefaultAimAssistReach;
 
-	/// <summary>Start the accepted snapshot with current actor stats and local aim assistance.</summary>
-	public bool StartPreparedWeaponAttack(PreparedAttack attack, Weapon weapon = null, bool isSpecial = false, ActorActionLease lease = default)
+	/// <summary>
+	/// Start the accepted snapshot with current actor stats and local aim assistance; without <paramref name="aimAssist"/> it
+	/// goes where the hero faces, as a charge does.
+	/// </summary>
+	public bool StartPreparedWeaponAttack(PreparedAttack attack, Weapon weapon = null, bool isSpecial = false, ActorActionLease lease = default,
+		bool aimAssist = true)
 	{
 		if (Player.IsDead || Player.IsHit || IsAttacking) return false;
 		Weapon offhand = Player?.Inventory?.EquippedOffhandWeapon;
 		_activeWeapon = weapon;
 		_activeOffhandWeapon = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
-		_aimAssistTarget = FindMeleeAimAssistTarget(attack?.Definition?.MeleeContact?.Reach ?? 0f);
+		_aimAssistTarget = aimAssist ? FindMeleeAimAssistTarget(attack?.Definition?.MeleeContact?.Reach ?? 0f) : null;
 		float multiplier = (isSpecial ? (weapon?.SecondaryDamageMultiplier ?? 2.5f) : 1.0f) * (attack?.DamageScale ?? 1);
 		if (!StartAttack(attack, Player.Stats.ResolveAttack(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
 		ResetCombo();
@@ -252,32 +219,8 @@ public partial class PlayerAttackController : AttackController
 	}
 
 	/// <summary>
-	/// Prepares the shove beside the main hand's <paramref name="weapon"/> (null when it is empty): <see cref="ShoveContact"/>
-	/// in the given <paramref name="style"/> (<see cref="ShoveAction.Style"/>), pushing <see cref="ShovePush"/> metres,
-	/// slower from a weapon the hero cannot handle. Mutates nothing.
-	/// </summary>
-	public bool TryPrepareShove(Weapon weapon, StringName style, out PreparedAttack attack)
-	{
-		attack = null;
-		if (ShoveContact == null || ShoveRechargeRemaining > 0) return false;
-		var definition = new AttackDefinition
-		{
-			AttackStyle = style,
-			PoiseDamage = UnarmedPoiseDamage,
-			HitStopDuration = PrimaryHitStop,
-			Effects = ShovePush != 0 ? [new PushEffect { Metres = ShovePush }] : [],
-		};
-		double duration = ShoveDuration / (Player?.Stats?.AttackRate(weapon) ?? 1);
-		if (!TryPrepareAttack(definition, definition.AttackStyle, duration, out attack, ShoveContact)) return false;
-		// Started as a plain weapon attack (StartPreparedWeaponAttack), dealing this share of the main hand's hit.
-		attack = attack with { DamageScale = ShoveDamageScale };
-		if (SecondaryFeedbackProfile != null) attack = attack with { Feedback = SecondaryFeedbackProfile.Capture() };
-		return true;
-	}
-
-	/// <summary>
-	/// Start an accepted spell cast. Its focus must stay in the weapon hand until the spell releases, so swapping weapons
-	/// during the wind-up cancels the cast.
+	/// Start an accepted spell cast. Its focus must stay in hand until the spell releases, so swapping weapons during the
+	/// wind-up cancels the cast; a class move's spell has none (<see cref="SpellClassAction"/>).
 	/// </summary>
 	public bool StartPreparedSpellCast(PreparedAttack attack, Weapon focus, ActorActionLease lease = default)
 	{

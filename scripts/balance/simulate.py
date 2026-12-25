@@ -344,7 +344,8 @@ def fight(h, state, members, skill, rng):
     mana = state.setdefault("mana", h.mana)
     t, last, hero_next = 0.0, 0.0, P.ENGAGEMENT["strike"]
     heavy, heavy_ready, heavy_time = P.HEAVY, 0.0, h.heavy
-    shove, shove_ready, shove_time = P.SHOVE, 0.0, h.shove
+    move = P.MOVES[h.move] if h.move else None
+    move_ready, raging, ward, warded = 0.0, 0.0, 0.0, 0.0  # when the move is ready, rage and the ward end; the ward's pool
     melee_cap = P.ENGAGEMENT["melee_cap"]
 
     def vulnerable(u):
@@ -360,6 +361,8 @@ def fight(h, state, members, skill, rng):
         if rng.random() < h.crit:
             dmg *= P.CRIT_MULTIPLIER
         dmg *= vulnerable(u)
+        if t < raging:
+            dmg *= move["damage"]
         u.hp -= M.roll_armor(dmg * u.m.share(element), u.m.armor * armor_scale, rng)
         if bonuses:
             u.hp -= dmg * u.m.bonus(bonuses)
@@ -478,20 +481,28 @@ def fight(h, state, members, skill, rng):
             target = max(reach, key=lambda u: u.dps / max(u.hp, 1e-6))
             if not target.approached:
                 target.approached = True
+                if h.move == "rage" and t >= move_ready and (len(alive) >= 2 or target.m.boss):
+                    raging, move_ready = t + move["seconds"] + move["lasts"], t + move["seconds"] + move["recharge"]
                 hero_next = t + gap / P.ENGAGEMENT["close_speed"] + P.ENGAGEMENT["strike"]
                 continue
-            if shove_time and not opening and t >= shove_ready and engaged_melee:
-                # The shove reaches the engaged monster the hero faces and each other on its `arc` chance, pushing all but
-                # a gatekeeper back, which loses the push's poise instead.
+            if move and t >= move_ready and h.move != "rage" and engaged_melee:
+                hero_next = t + move["seconds"]
+                move_ready = hero_next + move["recharge"]
+                if "absorbs" in move:
+                    ward, warded = hero_next + move["lasts"], move["absorbs"] * h.hp
                 for i, u in enumerate(engaged_melee):
-                    if i and rng.random() >= shove["arc"]:
+                    if i and rng.random() >= move["reach"]:
                         continue
-                    if rng.random() < eff:
-                        hit_unit(u, h.hit * shove["scale"], poise=P.POISE["hit"], bonuses=h.elements)
-                    if u.m.boss or u.hp > 0:
-                        push_back(u, shove["push"], until=t + shove["contact"] * shove_time)
-                hero_next = t + shove_time
-                shove_ready = hero_next + shove["cooldown"]
+                    if "scale" in move:
+                        hit_unit(u, h.hit * move["scale"], poise=P.POISE["hit"], bonuses=h.elements)
+                    if u.hp <= 0:
+                        continue
+                    if h.move != "burst":
+                        u.exposed = max(u.exposed, hero_next + move["lasts"])
+                    if "push" in move:
+                        push_back(u, move["push"], until=hero_next)
+                    elif not u.m.boss:
+                        hold(u, move["held"])
                 continue
             if spell and mana >= spell_mana and (len(alive) >= 2 or target.hp > h.hit):
                 mana -= spell_mana
@@ -638,6 +649,10 @@ def fight(h, state, members, skill, rng):
                 chance, extra = u.m.status
                 if dmg > 0 and rng.random() < chance:
                     dmg += extra * (u.lo + u.hi) / 2
+                if t < ward and warded > 0:
+                    taken = min(dmg, warded)
+                    warded -= taken
+                    dmg -= taken
                 state["hp"] -= dmg
             if state["hp"] <= 0:
                 state["mana"] = mana
@@ -885,7 +900,8 @@ def report_offhand(cls, floors, seed):
     each spell and with a two-handed kind it uses in both hands (the Mage's staff),
     over its cost with its own off hand and over the class mean (the parity band), and the casts a pack. A class of
     two-handed weapons (the Barbarian) holds its one-handed starter for the off hands, so its rows compare the
-    two-hander with a one-hander and a shield.
+    two-hander with a one-hander and a shield. An off-hand wand takes L from the class move; the game has them switched
+    off (`Inventory.AllowsOffhandWands`), so those rows price a build no hero can wear today.
     """
     c = P.CLASSES[cls]
     own = c.get("offhand")

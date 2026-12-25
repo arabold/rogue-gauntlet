@@ -199,11 +199,11 @@ layout_mode = 2
 text = "Attack (J)"
 custom_minimum_size = Vector2(0, 30)
 
-[node name="HeroGuard" type="Button" parent="Instructions/Panel/Scroll/Controls"]
+[node name="HeroClassAction" type="Button" parent="Instructions/Panel/Scroll/Controls"]
 layout_mode = 2
-text = "Guard / parry (L)"
+text = "Class move (L)"
 custom_minimum_size = Vector2(0, 30)
-tooltip_text = "Click to hold or release guard. Keyboard: hold L; parry during the opening guard window."
+tooltip_text = "The hero class's own move, with its recharge."
 
 [node name="HeroDodge" type="Button" parent="Instructions/Panel/Scroll/Controls"]
 layout_mode = 2

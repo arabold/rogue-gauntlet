@@ -50,8 +50,8 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	[Export] public ActorInteractionComponent InteractionComponent { get; protected set; }
 	/// <summary>Optional: without it the player cannot dodge.</summary>
 	[Export] public DodgeComponent DodgeComponent { get; protected set; }
-	/// <summary>Optional: without it the player cannot guard.</summary>
-	[Export] public GuardComponent GuardComponent { get; protected set; }
+	/// <summary>The class's own move on L; without it L does nothing.</summary>
+	[Export] public ClassActionComponent ClassAction { get; protected set; }
 	/// <summary>Turn-taking for monsters attacking the player; unassigned lets every monster strike at once.</summary>
 	[Export] public AttackSlotsComponent AttackSlots { get; protected set; }
 	public bool TryStagger(float duration)
@@ -85,10 +85,12 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	/// <summary>The current character model under <see cref="Pivot"/>; a class swaps it on spawn.</summary>
 	[Export] private Node3D CharacterModelNode { get; set; }
 	/// <summary>
-	/// The class whose model the player wears without a run's class (running <c>main.tscn</c> or a harness directly),
+	/// The class whose model and move the player has without a run's class (running <c>main.tscn</c> or a harness directly),
 	/// keeping the scene's authored stats and gear; unassigned, the authored model stays.
 	/// </summary>
 	[Export] public CharacterClass DefaultClass { get; set; }
+	/// <summary>The hero's class: the run's unless set before the hero enters the tree; null for the scene's authored hero.</summary>
+	public CharacterClass Class { get; set; }
 	[Export] private AnimationTree AnimationTree { get; set; }
 	[Export] private BoneAttachmentManager AttachmentManager { get; set; }
 	private AnimationNodeStateMachinePlayback _animationStateMachine;
@@ -110,19 +112,20 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		// When a run has a character class, it replaces the authored appearance, stats,
 		// and starting gear. Without one (e.g. running main.tscn directly) the player
 		// keeps the scene's authored stats and gear and wears the default class's model.
-		CharacterClass characterClass = GameSession.Instance?.ActiveCharacterClass;
-		if (characterClass != null)
+		Class ??= GameSession.Instance?.ActiveCharacterClass;
+		if (Class != null)
 		{
-			characterClass.ApplyToStats(Stats);
-			Inventory = characterClass.CreateStartingInventory(Inventory.Pack);
+			Class.ApplyToStats(Stats);
+			Inventory = Class.CreateStartingInventory(Inventory.Pack);
 		}
 		else
 		{
 			Inventory = Inventory.CreateRuntimeCopy();
 		}
-		if ((characterClass ?? DefaultClass) is { } appearance)
+		if ((Class ?? DefaultClass) is { } appearance)
 		{
 			ApplyCharacterModel(appearance);
+			if (ClassAction != null) ClassAction.Action = appearance.Action;
 		}
 
 		// The controllers act on this runtime copy, never on the authored inventory, so it is injected rather than wired.
@@ -181,7 +184,6 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 			SignalBus.EmitPlayerDeath(this);
 		};
 		HurtBoxComponent?.RegisterDefenseEvaluator(DodgeComponent);
-		HurtBoxComponent?.RegisterDefenseEvaluator(GuardComponent);
 
 		// A blow interrupts eating, drinking and channeled interactions. A tick of poison or burning sets off no hit
 		// reaction, so it does not: food poisoning would otherwise cancel every bite that overlaps a tick.

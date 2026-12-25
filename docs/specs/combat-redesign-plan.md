@@ -1,14 +1,6 @@
-# Combat redesign: guard walking
+# Combat redesign: playtest risks
 
-**Status:** implemented except for a guarded walk. [Combat actions and defense](../combat-system.md) and [weapon attacks](../weapon-attack-system.md) describe the delivered telegraph → respond → punish combat; issue #41 tracks the guarded walk and #30 the playtest risks below.
-
-## Guard walking
-
-`GuardDefinition.MovementSpeedMultiplier` lets a guarding actor move, but every guard holds still: monsters lower theirs to close in ([monster review](monster-review.md#guards-and-dodges)), and the player's `weapon_guard.tres`, `shield_guard.tres` and `makeshift_guard.tres` stand. The guard pose holds the `Blocking` clip, so a moving guard slides, and the KayKit rigs have no guarded walk. Once a clip exists, for example authored from the upper body of `Blocking` and the lower body of a walk cycle:
-
-- Add an optional guard-walk clip to `DefenseAnimationProfile` and switch the guard pose to it while the actor moves, sampled from the movement clock.
-- Give the player's guards a speed (start at 0.4) only on rigs that have the clip.
-- Verify in the editor that the walk reads as guarded and that facing still covers the guarded sector.
+**Status:** implemented. [Combat actions and defense](../combat-system.md) and [weapon attacks](../weapon-attack-system.md) describe the delivered telegraph → respond → punish combat; issue #30 tracks the playtest risks below. A guarded walk (issue #41) is no longer planned: the hero has no guard, and monsters hold their ground behind theirs ([monster review](monster-review.md#guards-and-dodges)).
 
 ## Open decisions and risks
 

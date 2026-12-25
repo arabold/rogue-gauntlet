@@ -64,7 +64,7 @@ those become authored too is open.
 ## Difficulty targets
 
 Skill is the one input the game cannot know, so the model plays four players (`SKILL`). *Avoid* is the share of
-monster attacks they avoid by dodging, guarding or spacing. *Efficiency* is the share of their own attacks that land.
+monster attacks they avoid by dodging or spacing. *Efficiency* is the share of their own attacks that land.
 They differ in when they drink potions and how many found potions they can identify. `TARGETS` sets the odds of
 arriving at a depth for each, and `survival` simulates them:
 
@@ -234,13 +234,12 @@ through a standard monster's armor, with the crowd a swing strikes).
   kind's swings, which `derive` writes as each weapon's `SecondaryPerformDuration`, and recharges for 4 s spent on
   ordinary swings. It costs every kind the same single-target damage and pays only against packs; the simulator fires
   it whenever it is ready. Ranged weapons have none; the crossbow's special bolts and a focus's spell take the key ([combat roles plan](specs/combat-roles-plan.md)).
-- **Shove** (`SHOVE`): L with an empty off hand ([shove](weapon-attack-system.md#shove)), priced for ranged main hands
-  only: a melee hero answers a pack with its heavy attack, so its shove stays unpriced, as its guard was. It
-  reaches the engaged melee monster the hero faces and each other on `arc` (0.8, unmeasured), deals half the weapon's
-  hit as physical damage and pushes each 3 m back, held like the heavy's push; gatekeepers lose its poise instead. It
-  takes 0.6 s and recharges for 4 s; the simulator shoves whenever a melee monster is engaged and it is ready, before
-  casting. A shield or an off-hand wand takes the key, so `offhand` prices that trade; a shield also bashes the same
-  shove from inside its guard, which the model does not price yet.
+- **Class moves** (`MOVES`): L is free, on a recharge and the same whatever the hands hold ([class
+  moves](weapon-attack-system.md#class-moves)). The simulator uses each whenever it is ready and has a use: rage on the
+  walk up to a pack or a gatekeeper, the others once a melee monster is engaged, on the one the hero faces and each other
+  at `reach` odds (unmeasured). It prices rage's damage but not its speed or freedom from interruptions, and the seconds a
+  monster stays in the smoke as measured in the arena. The reference has no move, so monsters are derived against a
+  hero without one, and every class now fares better than the monsters were sized for.
 - **Special bolts** (`BOLTS`): K with a crossbow fires one bolt of the loaded stack ([special
   bolts](weapon-attack-system.md#special-bolts)). Each kind is priced in crossbow hits: its scale on the target, the
   hits it adds on the rest of a pack and the armor it ignores (the elements). The simulator also plays the frost bolt's
@@ -257,7 +256,7 @@ through a standard monster's armor, with the crowd a swing strikes).
 - **Armor slots** follow the weapon curve, so armor stays in the weapons' range: a Normal medium body piece holds 0.75 of
   the reference sword's mean hit at its tier's depth, a helmet 0.25, a shield 0.55: as in Diablo II, body armor holds
   about three helmets. A shield protects without timing, so its armor carries all its worth, fitted to the Knight
-  against the unmeasured 15% block it replaced; holding guard and the parry are a skill bonus the model leaves out.
+  against the unmeasured 15% block it replaced.
   Light pieces carry 0.65 of the armor, heavy ones 1.7×, so the classes start in bodies of 5 (Mage), 9 (Rogue), 15
   (Barbarian) and 25 (Knight). Body armor sets the hero's movement: light moves 5% faster with the full dodge; medium shortens the
   dodge by a third; heavy halves it and moves 15% slower (`SpeedModifier`, `DodgeDistanceModifier`). The model counts
@@ -314,6 +313,7 @@ through a standard monster's armor, with the crowd a swing strikes).
   Spells use **Tempo** (26%→50% across Tiers 1–5) and **Control** (`damage_band = (0.15, 0.22)`, up to 50% total cost) mana bands against the expected Mage's pool (`MAGIC["bands"]`, `MAGIC["damage_band"]`), with `MAGIC["burn"] = 0.70` and `MAGIC["chill"] = 0.30` (subtracting overlapping freeze seconds so `freeze` and `chill` do not double-count). `derive` builds every spell's levels from one base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: area reach follows `AreaRadiusByLevel` (constant `10 m` on *Flash Freeze* and *Tremor* via fixed reach exceptions); each effect grows from its `start_level` (`2` for T2-unlocked *Flash Freeze* freeze and *Tremor* stagger) and gives way in priority order while bounded by `SPELL_RULES["max_dose"]` caps (`push=5.5`, `freeze=5.0`, `chill=8.0`, `stagger=60.0`); on Control spells, effects grow up to those caps (skipping zero-marginal-worth saturation jumps) to keep damage within the 15–22% ceiling (or damage exceeds the ceiling only once active effects saturate). An extra wave or target comes only where the band ceiling affords it at that size (at most one `count` series per spell). `audit` splits each cast's worth into damage, effect and mark, and verifies gatekeeper fights using the actual element's spell (*Fireball*, *Chain Lightning*, *Flash Freeze*, or *Tremor*).
   - **The off hand** is an item choice of the hero build, not a class flag: `model.hero("knight/shield")` holds a shield and `knight/` nothing. Attack crystals cost what they are worth, like every spell, and an off-hand wand's spell scales off a wand's hit for the hero's tier.
     `simulate.py offhand --cls knight` compares a class's realm cost with a wand, a shield and nothing.
+    The game has off-hand wands switched off for now (`Inventory.AllowsOffhandWands`), as they outdid every other off hand.
 - <a id="vulnerable"></a>**Vulnerable** (`VULNERABLE`): a mark, a freeze, a stagger, a rear hit or an unaware target
   makes every hit land `damage` (1.5×) harder, ticks included, never twice ([combat system](combat-system.md#facing-and-sneak-attacks)).
   Hero area spells author the mark as a Vulnerable entry of 4 s. The simulator makes what its casts' effects reach,
@@ -399,7 +399,7 @@ that lands; the monster's first its archetype's wind-up after, then one per atta
 still alive after each of the hero's blows follows the weapon's roll and crits, so a monster felled by the first blow
 costs nothing, and a slow, heavy weapon is worth what its blows achieve, not its damage per second. The survival
 simulation plays fights with the same timing. An ordinary melee monster starts only a share of those attacks, the first
-included (`ENGAGEMENT["uptime"]`, fitted to playtests): the hero's footwork, hits and guard keep the rest from starting.
+included (`ENGAGEMENT["uptime"]`, fitted to playtests): the hero's footwork and hits keep the rest from starting.
 Shooters, casters and gatekeepers attack on every cycle. Ranged heroes get free shots while melee monsters close the
 gap; melee heroes take extra shots while walking up to shooters. Healers add what they heal, burned through again,
 while an ally keeps attacking.

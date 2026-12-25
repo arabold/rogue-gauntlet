@@ -414,7 +414,7 @@ public partial class MouseSupportTest
 	}
 
 	[TestCase]
-	public async Task CursorAimDrivesSecondaryGuardDodgeAndCameraZoom()
+	public async Task CursorAimDrivesSecondaryClassMoveDodgeAndCameraZoom()
 	{
 		var runner = TestFactories.LoadCombatHarness();
 		using var scope = runner;
@@ -429,15 +429,16 @@ public partial class MouseSupportTest
 		AssertFloat(player.MovementComponent.LookAtDirection.Dot(Vector3.Left)).IsGreater(0.9f);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 3f);
 
-		// Guard raises toward cursor and releases cleanly.
-		player.PointerController.IssueOffhandAt(player.GlobalPosition + Vector3.Back * 6f, held: true);
-		await TestFactories.AwaitPhysicsUntil(runner, () => player.GuardComponent.IsGuarding, 1f);
-		AssertFloat(player.GuardComponent.GetEffectiveGuardFacing().Dot(Vector3.Back)).IsGreater(0.9f);
-		player.PointerController.ReleaseOffhand();
-		await TestFactories.AwaitPhysicsUntil(runner, () => !player.GuardComponent.IsGuarding && !player.GuardComponent.IsGuardRecovering, 2f);
+		// The Knight's charge runs toward the cursor.
+		player.ClassAction.Action = TestFactories.Load<ClassAction>("res://scenes/player/classes/actions/charge/shield_charge_action.tres");
+		Vector3 from = player.GlobalPosition;
+		player.PointerController.IssueClassActionAt(from + Vector3.Back * 6f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.GlobalPosition.Z > from.Z + 3f, 2f);
+		AssertFloat((player.GlobalPosition - from).Normalized().Dot(Vector3.Back)).IsGreater(0.9f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2f);
 
 		// Neutral dodge uses cursor aim when standing still, while WASD still wins.
-		player.InputController.RequireFreshDefenseInput();
+		player.InputController.RequireFreshInput();
 		player.PointerController.SetCursorAimForTest(player.GlobalPosition + Vector3.Right * 6f);
 		AssertFloat(player.InputController.GetDodgeDirection().Dot(Vector3.Right)).IsGreater(0.9f);
 

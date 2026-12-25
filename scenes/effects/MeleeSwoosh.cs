@@ -13,19 +13,14 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	[Export] public float FadeDuration { get; set; } = 0.16f;
 	/// <summary>
 	/// A shockwave instead of a swing: a ring that spreads over the contact's footprint, from where the contact opened to
-	/// the reach, and fades over <see cref="FadeDuration"/>, whatever the weapon. A slam's radial contact rings all around,
-	/// a shove's arc throws a half ring ahead, so either reads as force going out. Swings take the theme's swoosh color and
-	/// rings its slam color (<see cref="GamePalette"/>).
+	/// the reach all around, and fades over <see cref="FadeDuration"/>, whatever the weapon: a slam. Swings take the theme's
+	/// swoosh color and rings its slam color (<see cref="GamePalette"/>).
 	/// </summary>
 	[Export] public bool Ring { get; set; }
-	/// <summary>The share of a partial ring's sweep over which each of its ends fades out, so the wave has no hard edges.</summary>
-	private const float RingEndFade = .2f;
 	private StandardMaterial3D _material;
 	private Color _tint;
 	private ImmediateMesh _mesh;
 	private float _radius;
-	/// <summary>The ring's sweep in radians, centred ahead: the full circle, or the contact's arc.</summary>
-	private float _ringArc = Mathf.Tau;
 	private bool _fading;
 	private float _fade;
 	private Marker3D _bladeBase, _bladeTip;
@@ -58,11 +53,8 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		MaterialOverride = _material;
 	}
 
-	/// <summary>
-	/// Starts the ribbon for a contact of <paramref name="reach"/> at <paramref name="frame"/>; a ring spreads over
-	/// <paramref name="arcDegrees"/> centred ahead (360 for all around).
-	/// </summary>
-	public void Initialize(Transform3D frame, float reach, Node3D weapon = null, float arcDegrees = 360)
+	/// <summary>Starts the ribbon for a contact of <paramref name="reach"/> at <paramref name="frame"/>.</summary>
+	public void Initialize(Transform3D frame, float reach, Node3D weapon = null)
 	{
 		EnsureVisuals();
 		_tint = Ring ? GamePalette.SwooshSlam : GamePalette.Swoosh;
@@ -74,7 +66,6 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		_bladeChanged = false;
 		GlobalTransform = FollowsWeapon ? Transform3D.Identity : frame;
 		_radius = reach * RadiusScale;
-		_ringArc = Mathf.DegToRad(Mathf.Clamp(arcDegrees, 1, 360));
 		// A ring runs on its own clock from the first contact; contact sampling and closing leave it alone.
 		_fading = Ring; _fade = 0;
 		_material.AlbedoColor = Colors.White;
@@ -177,26 +168,24 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		float spread = 1 - (1 - t) * (1 - t);
 		float outer = _radius * Mathf.Lerp(InnerRadiusScale, 1, spread), inner = outer * Mathf.Lerp(.55f, .85f, spread);
 		float alpha = _tint.A * (1 - t * t);
-		DrawBand(Mathf.Max(8, Mathf.CeilToInt(48 * _ringArc / Mathf.Tau)), -_ringArc / 2, _ringArc / 2,
-			inner, outer, innerAlpha: 0, outerAlpha: alpha, endFade: _ringArc < Mathf.Tau ? RingEndFade : 0);
+		DrawBand(48, 0, Mathf.Tau, inner, outer, innerAlpha: 0, outerAlpha: alpha);
 	}
 
 	/// <summary>
 	/// Redraws the mesh as a flat band between two radii, swept from <paramref name="from"/> to <paramref name="to"/> radians
 	/// in <paramref name="segments"/> steps. Each edge has its own opacity, which rises from <paramref name="startShare"/> of it
-	/// at the sweep's start to all of it at its end, and fades out over <paramref name="endFade"/> of the sweep at either end.
+	/// at the sweep's start to all of it at its end.
 	/// A vertical band stands in the wielder's facing plane, as a vertical swing does.
 	/// </summary>
 	private void DrawBand(int segments, float from, float to, float inner, float outer, float innerAlpha, float outerAlpha,
-		float startShare = 1, bool vertical = false, float endFade = 0)
+		float startShare = 1, bool vertical = false)
 	{
 		_mesh.ClearSurfaces();
 		_mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
 		void Vertex(int step, bool isOuter)
 		{
 			float share = (float)step / segments, angle = Mathf.Lerp(from, to, share), radius = isOuter ? outer : inner;
-			float ends = endFade > 0 ? Mathf.Min(1, Mathf.Min(share, 1 - share) / endFade) : 1;
-			_mesh.SurfaceSetColor(new Color(_tint.R, _tint.G, _tint.B, (isOuter ? outerAlpha : innerAlpha) * Mathf.Lerp(startShare, 1, share) * ends));
+			_mesh.SurfaceSetColor(new Color(_tint.R, _tint.G, _tint.B, (isOuter ? outerAlpha : innerAlpha) * Mathf.Lerp(startShare, 1, share)));
 			float side = Mathf.Sin(angle) * radius, ahead = -Mathf.Cos(angle) * radius;
 			_mesh.SurfaceAddVertex(vertical ? new Vector3(0, side, ahead) : new Vector3(side, 0, ahead));
 		}

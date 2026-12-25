@@ -325,12 +325,19 @@ public partial class Inventory : Resource
 	}
 
 	/// <summary>
+	/// Whether a wand may go into the off hand and cast from L in place of the class's move. Off while the class moves are
+	/// played: a wand still goes into any class's weapon hand.
+	/// </summary>
+	public static bool AllowsOffhandWands { get; set; }
+
+	/// <summary>
 	/// <see cref="CanEquip"/>'s rules as a plain answer, for an interface deciding what to offer: it logs nothing.
 	/// </summary>
 	public static bool Fits(EquipableItem item, EquipmentSlot equipSlot) =>
 		((int)item.ValidSlots & (int)equipSlot) != 0
 		&& !(item is PortableLightItem light && (light.HeldScene == null || light.GripFor(equipSlot) == null))
-		&& !(item is Weapon { IsTwoHanded: true } && equipSlot != EquipmentSlot.WeaponHand);
+		&& !(item is Weapon { IsTwoHanded: true } && equipSlot != EquipmentSlot.WeaponHand)
+		&& (AllowsOffhandWands || item is not MagicStaff || equipSlot != EquipmentSlot.ShieldHand);
 
 	/// <summary>
 	/// Whether <paramref name="item"/> can be worn in <paramref name="equipSlot"/> at all: a slot it fits, a hand a light
@@ -354,6 +361,7 @@ public partial class Inventory : Resource
 			GD.PrintErr($"{item.Name} must be equipped in {EquipmentSlot.WeaponHand}");
 			return new(ItemFailure.InvalidTarget);
 		}
+		if (!Fits(item, equipSlot)) return new(ItemFailure.InvalidTarget);
 		return ItemOperationResult.Ok;
 	}
 

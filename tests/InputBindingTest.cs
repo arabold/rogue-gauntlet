@@ -14,7 +14,7 @@ public class InputBindingTest
 	private static readonly string[] GameplayActions =
 	[
 		"move_up", "move_down", "move_left", "move_right",
-		"primary_action", "secondary_action", "offhand_action", "dodge", "interact",
+		"primary_action", "secondary_action", "class_action", "dodge", "interact",
 		"quick_item_1", "quick_item_2", "quick_item_3", "quick_item_4",
 		"inventory", "pause", "map_overlay",
 		"camera_rotate_left", "camera_rotate_right", "camera_zoom_in", "camera_zoom_out",
