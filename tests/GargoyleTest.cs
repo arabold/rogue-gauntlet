@@ -76,7 +76,8 @@ public class GargoyleTest
 			// Each looks at the approach's middle, so their headings add up to its direction.
 			Vector3 approach = -(pair[0].GlobalBasis.Z + pair[1].GlobalBasis.Z).Normalized() * Room.TileSize;
 			AssertBool(map.HasWorldSight(pair[0].GlobalPosition, pair[1].GlobalPosition)).OverrideFailureMessage($"{pair[0].PersistentId}: a wall between them").IsTrue();
-			AssertBool(map.HasWorldSight(middle, middle + approach)).OverrideFailureMessage($"{pair[0].PersistentId}: facing a wall").IsTrue();
+			AssertBool(pair.All(sentry => map.HasWorldSight(sentry.GlobalPosition, middle + approach)))
+				.OverrideFailureMessage($"{pair[0].PersistentId}: a wall blocks its view").IsTrue();
 		}
 	}
 

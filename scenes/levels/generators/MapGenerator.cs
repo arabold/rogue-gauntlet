@@ -761,15 +761,11 @@ public partial class MapGenerator : Node3D
 				if (Row(center) && Clear(center, center + forward) && Row(center + forward)) sites.Add((center, forward, side));
 				return;
 			}
-			// Sentries watch the way the hero comes, never a wall.
-			if (!Map.CanSeeAcross(center, center - forward)) return;
-			if (!alone)
-			{
-				if (Row(center)) sites.Add((center, forward, side));
-				return;
-			}
-			if (Clear(center, center + side)) sites.Add((center, forward, side));
-			if (Clear(center, center - side)) sites.Add((center, forward, -side));
+			// Each sentry sees the way the hero comes, past any corner beside it.
+			bool Watches(Vector2I flank) => Clear(center, center + flank) && Map.HasTileSight(center + flank, center - forward);
+			bool left = Watches(side), right = Watches(-side);
+			if (alone ? left : left && right) sites.Add((center, forward, side));
+			if (alone && right) sites.Add((center, forward, -side));
 		}
 
 		void ConsiderAisles(bool inRooms)
@@ -780,6 +776,9 @@ public partial class MapGenerator : Node3D
 				if ((Floor.RoomIdAt(tile) >= 0) != inRooms) continue;
 				Consider(tile, Vector2I.Right);
 				Consider(tile, Vector2I.Down);
+				if (gallery) continue; // Its two rows face each other, so turning it around changes nothing.
+				Consider(tile, Vector2I.Left);
+				Consider(tile, Vector2I.Up);
 			}
 		}
 
