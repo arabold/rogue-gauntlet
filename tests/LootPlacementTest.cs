@@ -130,6 +130,9 @@ public class LootPlacementTest
 			}
 		}
 
+		// A locked or secret room's reward may stand free where furniture takes the walls; the floor's own chests never do.
+		if (!chest.GetMeta("persistent_id", "").AsString().Contains(":chest:")) return failures;
+
 		// Recover the direction the chest is facing from its rotation. GetChestCandidates
 		// rotates toward the WALL direction (not away from it): chest.tscn's lid/opening
 		// faces the opposite way from the North-facing convention MapData.FacingYaw

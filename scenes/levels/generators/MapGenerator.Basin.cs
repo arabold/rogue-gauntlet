@@ -234,7 +234,7 @@ public partial class MapGenerator
 
 	/// <summary>
 	/// Scatters optional decorative and obstacle props across open volcanic/shore islands after floor walkability
-	/// is built, verifying via <see cref="TryBlockReachably"/> that no bridge approach or island route is sealed.
+	/// is built, verifying via <see cref="TryClaimFootprint"/> that each stands clear and seals no bridge approach or island route.
 	/// </summary>
 	private void PlaceIslandProps()
 	{
@@ -285,7 +285,7 @@ public partial class MapGenerator
 			var node = RoomBlueprint.CreateNode(new PlacedPiece(prop, variant, transform, envelope));
 
 			var solids = CollisionOutlines.FromStaticBodies(node, FloorContent.Transform * node.Transform).ToList();
-			if (solids.Count > 0 && !TryBlockReachably(solids))
+			if (!TryClaimFootprint(CollisionOutlines.FromBox(prop.Geometry(variant).Envelope, transform), solids))
 			{
 				node.Free();
 				continue;

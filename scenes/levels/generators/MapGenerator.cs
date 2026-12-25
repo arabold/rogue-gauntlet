@@ -556,7 +556,7 @@ public partial class MapGenerator : Node3D
 			}
 		}
 
-		blueprint.EmitProps(this, dungeonTiles.FixtureLitChance);
+		blueprint.EmitProps(this, dungeonTiles.FixtureLitChance, _corridorFurnishings);
 		Floor.DoorFrames = Outlines(blueprint.PassagewayFrames);
 	}
 
@@ -708,8 +708,10 @@ public partial class MapGenerator : Node3D
 			if (!special && pack.AmbushScene != null &&
 				TryPlaceGuards(pack, $"depth:{DungeonDepth}:pack:{p}", candidates, spawnPoints)) continue;
 			Vector3 anchor = default;
+			var heading = RandomHeading();
+			bool nest = nests > 0 && (plan.Gatekeeper == null || Floor.GatekeeperSpawn != null);
 			bool preferred = !special && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
-			if (!preferred && !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
+			if (!preferred && !TryPickSpawn(nest ? NestSpots(plan.Nest, heading, candidates) : candidates, point => point, spawnPoints, out anchor))
 			{
 				GD.PrintErr("Could not find a valid enemy spawn point.");
 				continue;
@@ -717,13 +719,12 @@ public partial class MapGenerator : Node3D
 			spawnPoints.Add(anchor);
 
 			string id = $"depth:{DungeonDepth}:pack:{p}";
-			var heading = RandomHeading();
 			if (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null)
 			{
 				Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, new Transform3D(heading, anchor));
 				continue;
 			}
-			if (nests > 0)
+			if (nest)
 			{
 				nests--;
 				AddEnemySpawnPoint(plan.Nest, id + ":nest", new Transform3D(heading, anchor));
@@ -1131,6 +1132,7 @@ public partial class MapGenerator : Node3D
 
 		// Step 3.1: Reachability over the finished geometry; everything placed from here on lands on reachable cells.
 		BuildWalkability();
+		CollectStanding();
 		PlaceIslandProps();
 		await renderFrame();
 
@@ -1253,6 +1255,8 @@ public partial class MapGenerator : Node3D
 		ResetAccess();
 		_cachedStaticOutlines = null;
 		_wallDecor.Clear();
+		_corridorFurnishings.Clear();
+		_standing.Clear();
 		_inlayItems.Clear();
 		_dividerCells.Clear();
 		_framedEdges.Clear();

@@ -40,6 +40,47 @@ public static class CollisionOutlines
 	public static SolidOutline FromBox(Aabb box) =>
 		new(Corners(new Rect2(box.Position.X, box.Position.Z, box.Size.X, box.Size.Z)), box.Position.Y, box.End.Y);
 
+	/// <summary>The outline of <paramref name="box"/> as <paramref name="transform"/> turns and places it.</summary>
+	public static SolidOutline FromBox(Aabb box, Transform3D transform)
+	{
+		var corners = Corners(box).Select(corner => transform * corner).ToArray();
+		return new SolidOutline(Geometry2D.ConvexHull(corners.Select(corner => new Vector2(corner.X, corner.Z)).ToArray()),
+			corners.Min(corner => corner.Y), corners.Max(corner => corner.Y));
+	}
+
+	/// <summary>Whether two convex polygons lie less than <paramref name="gap"/> apart, measured across their edges; at a zero
+	/// gap, whether they overlap. Pure math: placement calls it for every candidate spot.</summary>
+	public static bool Overlap(Vector2[] first, Vector2[] second, float gap = 0)
+	{
+		return !SeparatedBy(first, second) && !SeparatedBy(second, first);
+
+		bool SeparatedBy(Vector2[] edges, Vector2[] other)
+		{
+			for (int index = 0; index < edges.Length; index++)
+			{
+				var edge = edges[(index + 1) % edges.Length] - edges[index];
+				if (edge.LengthSquared() < 1e-8f) continue;
+				var normal = edge.Orthogonal().Normalized();
+				var (minimum, maximum) = Project(edges, normal);
+				var (otherMinimum, otherMaximum) = Project(other, normal);
+				if (otherMinimum - maximum >= gap || minimum - otherMaximum >= gap) return true;
+			}
+			return false;
+		}
+
+		static (float Minimum, float Maximum) Project(Vector2[] polygon, Vector2 axis)
+		{
+			float minimum = float.MaxValue, maximum = float.MinValue;
+			foreach (var point in polygon)
+			{
+				float along = axis.Dot(point);
+				minimum = Mathf.Min(minimum, along);
+				maximum = Mathf.Max(maximum, along);
+			}
+			return (minimum, maximum);
+		}
+	}
+
 	/// <summary>Extrudes a 2D XZ polygon vertically from 0 to <paramref name="height"/> as a convex prism.</summary>
 	public static ConvexPolygonShape3D CreatePrism(Vector2[] polygon, float height)
 	{
