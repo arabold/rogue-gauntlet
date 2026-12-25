@@ -123,14 +123,10 @@
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_corner_A_0.res" id="74_s0gho"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_overgrown_B.res" id="75_jc7sn"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_corner_A_1.res" id="75_jvbwa"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_overgrown_C.res" id="76_7mcek"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_gothic_crossing_A.res" id="76_x632i"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_crossing_A_0.res" id="77_dq2yc"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_overgrown_C.res" id="77_m2blu"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_overgrown_D.res" id="78_dcs5p"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_crossing_A_1.res" id="78_sclel"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_gothic_doorway_A.res" id="79_u5nv8"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_overgrown_D.res" id="79_yejtn"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_doorway_A_0.res" id="80_he5r0"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_overgrown_corner_A.res" id="80_nl150"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_doorway_A_1.res" id="81_v50iu"]
@@ -145,18 +141,14 @@
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_overgrown_half_B.res" id="86_ohsyr"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_overgrown_half_B.res" id="87_u776k"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_junction_short_A.res" id="87_w8lvs"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_corner_A_0.res" id="88_1gdsd"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_prison_A.res" id="88_1pu8a"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_gothic_window_A.res" id="88_8x71w"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_corner_A_1.res" id="89_0cy6u"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_window_A.res" id="89_78oec"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_prison_A.res" id="89_i03ub"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_prison_B.res" id="90_o1e4e"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_gothic_window_B.res" id="90_sk04s"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_gothic_window_B.res" id="91_04fk3"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_prison_B.res" id="91_h38d3"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_corner_B_0.res" id="91_n065i"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_corner_B_1.res" id="92_8w4tq"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_waterworks_A.res" id="92_230j0"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_prison_C.res" id="92_ab2td"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_A.res" id="93_1uor7"]
@@ -183,49 +175,35 @@
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_Tsplit_A_0.res" id="101_v86vv"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_C.res" id="102_0kiic"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_Tsplit_A_1.res" id="102_gs4di"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_slimy_A.res" id="102_icxwj"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_waterworks_corner_A.res" id="103_62onv"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_A.res" id="103_m0olf"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_cave_D.res" id="103_tbgkh"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_corner_A_0.res" id="104_8nxtn"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_D.res" id="104_328et"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_slimy_B.res" id="104_y17ca"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_corner_A_1.res" id="105_05l0y"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_cave_Tsplit_A.res" id="105_iu0io"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_B.res" id="105_twh7w"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_waterworks_crossing_A.res" id="106_ri6no"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_slimy_C.res" id="106_s0gho"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_Tsplit_A_0.res" id="106_xfcq8"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_crossing_A_0.res" id="107_cqre1"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_C.res" id="107_jvbwa"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_Tsplit_A_1.res" id="107_s15gm"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_crossing_A_1.res" id="108_4r1tc"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_cave_corner_A.res" id="108_cp5pi"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_slimy_D.res" id="108_x632i"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_waterworks_doorway_A.res" id="109_52qa5"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_D.res" id="109_dq2yc"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_corner_A_0.res" id="109_es2rx"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_corner_A_1.res" id="110_icdxw"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_doorway_A_0.res" id="110_mwfnm"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_slimy_corner_A.res" id="110_sclel"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_cave_corner_B.res" id="111_g3khy"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_doorway_A_1.res" id="111_ve3tc"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_slimy_corner_B.res" id="112_he5r0"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_corner_B_0.res" id="112_j2ew1"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_waterworks_half_A.res" id="112_ygmjx"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_corner_B_1.res" id="113_sgemi"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_half_A.res" id="113_vknbx"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_waterworks_half_B.res" id="114_b83bh"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_slimy_half_A.res" id="114_fjtfb"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_cave_crossing_A.res" id="114_y3d2g"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_half_B.res" id="115_4on82"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_crossing_A_0.res" id="115_8uko7"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_half_A.res" id="115_q2e8t"]
-[ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_slimy_half_B.res" id="116_b2qo0"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_crossing_A_1.res" id="116_b4845"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_waterworks_junction_short_A.res" id="116_rcwae"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_waterworks_junction_short_A.res" id="117_2u4r4"]
-[ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_slimy_half_B.res" id="117_b3atd"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_cave_doorway_A.res" id="117_e1une"]
 [ext_resource type="Shape3D" path="res://scenes/levels/dungeon/custom_tiles/shapes/wall_cave_doorway_A_0.res" id="118_7ncnp"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_waterworks_mossy_A.res" id="118_f2b2a"]
@@ -2257,12 +2235,6 @@ item/67/shapes = [ExtResource("73_go7dp"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1
 item/68/name = "wall_overgrown_B"
 item/68/mesh = ExtResource("74_dw834")
 item/68/shapes = [ExtResource("75_jc7sn"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
-item/69/name = "wall_overgrown_C"
-item/69/mesh = ExtResource("76_7mcek")
-item/69/shapes = [ExtResource("77_m2blu"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
-item/70/name = "wall_overgrown_D"
-item/70/mesh = ExtResource("78_dcs5p")
-item/70/shapes = [ExtResource("79_yejtn"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
 item/71/name = "wall_overgrown_corner_A"
 item/71/mesh = ExtResource("80_nl150")
 item/71/shapes = [ExtResource("55_bbhsm"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2, 0), ExtResource("56_wmadp"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.75)]
@@ -2296,30 +2268,6 @@ item/80/shapes = [ExtResource("99_ppwlu"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1
 item/81/name = "wall_prison_half_B"
 item/81/mesh = ExtResource("100_dnb3v")
 item/81/shapes = [ExtResource("101_4ypse"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
-item/82/name = "wall_slimy_A"
-item/82/mesh = ExtResource("102_icxwj")
-item/82/shapes = [ExtResource("103_m0olf"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
-item/83/name = "wall_slimy_B"
-item/83/mesh = ExtResource("104_y17ca")
-item/83/shapes = [ExtResource("105_twh7w"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
-item/84/name = "wall_slimy_C"
-item/84/mesh = ExtResource("106_s0gho")
-item/84/shapes = [ExtResource("107_jvbwa"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
-item/85/name = "wall_slimy_D"
-item/85/mesh = ExtResource("108_x632i")
-item/85/shapes = [ExtResource("109_dq2yc"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
-item/86/name = "wall_slimy_corner_A"
-item/86/mesh = ExtResource("110_sclel")
-item/86/shapes = [ExtResource("88_1gdsd"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2, 0), ExtResource("89_0cy6u"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.75)]
-item/87/name = "wall_slimy_corner_B"
-item/87/mesh = ExtResource("112_he5r0")
-item/87/shapes = [ExtResource("91_n065i"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2, 0), ExtResource("92_8w4tq"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.75)]
-item/88/name = "wall_slimy_half_A"
-item/88/mesh = ExtResource("114_fjtfb")
-item/88/shapes = [ExtResource("115_q2e8t"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
-item/89/name = "wall_slimy_half_B"
-item/89/mesh = ExtResource("116_b2qo0")
-item/89/shapes = [ExtResource("117_b3atd"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
 item/90/name = "wall_junction_short"
 item/90/mesh = SubResource("ArrayMesh_d14e0")
 item/90/mesh_transform = Transform3D(0.75, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)

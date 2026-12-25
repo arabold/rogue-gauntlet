@@ -32,7 +32,6 @@ Crossing = "wall_gothic_crossing_A"
 Structures = Dictionary[String, String]({
 "arcade_arch": "wall_gothic_doorway_A",
 "arcade_pier": "wall_gothic_half_B",
-"half_wall": "wall_gothic_half_B",
 "partition_wall": "wall_gothic_C",
 "pillar": "wall_gothic_pillar_A",
 "pillar_ornate": "wall_gothic_pillar_A",

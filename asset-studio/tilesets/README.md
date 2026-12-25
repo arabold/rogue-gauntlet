@@ -71,7 +71,6 @@ A family whose face carries structure that decor must not cover, such as cave po
 | `wall_ashlar` | wall / masonry | The one well-masoned wall, for royal and noble settings. Out of the game: its stones stand out to the trim; rebuild it at KayKit's face depth |
 | `wall_mossy` | wall / dressed | Jungle: KayKit dungeon wall with moss over the cap, hanging roots and leafy vines, ferns and grass |
 | `wall_overgrown` | wall / dressed | Deep jungle: the same wall swallowed by moss mats, curtains of roots and vines, dense ferns (heavy: up to 18k triangles) |
-| `wall_slimy` | wall / dressed | Sewer: KayKit dungeon wall with a drain pipe run through the wall leaking into a puddle, slime runs and algae |
 | `wall_prison` | wall / dressed | KayKit dungeon wall with pairs of iron manacles on chains bolted to the face |
 | `wall_crypt` | wall / dressed | KayKit dungeon wall with a shelved alcove holding a single KayKit skull among candles, coins and a book |
 | `wall_catacomb` | wall / dressed | Catacombs: KayKit dungeon wall dressed to mix with plain stone walls — triple arched skull niches, a two-tier ossuary recess, skulls embedded in stonework pockets, stacked sealed and ajar wall tombs, a grand built-in sepulcher tomb, and a 2x2 crypt niche grid (plus matching half walls) |

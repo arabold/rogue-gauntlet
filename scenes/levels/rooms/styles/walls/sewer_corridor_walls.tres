@@ -40,7 +40,6 @@ Crossing = "wall_waterworks_crossing_A"
 Structures = Dictionary[String, String]({
 "arcade_arch": "wall_waterworks_doorway_A",
 "arcade_pier": "wall_waterworks_half_A",
-"half_wall": "wall_waterworks_half_A",
 "partition_wall": "wall_waterworks_B",
 "pillar": "wall_waterworks_pillar_A",
 "pillar_ornate": "wall_waterworks_pillar_A",
