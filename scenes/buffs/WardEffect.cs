@@ -11,13 +11,17 @@ public partial class WardEffect : LastingEffect
 	/// <summary>The pool, as a share of the target's maximum health.</summary>
 	[Export(PropertyHint.Range, "0.01,2,0.01,or_greater")] public float HealthShare { get; set; } = 0.1f;
 
-	public override bool IsValid => base.IsValid && float.IsFinite(HealthShare) && HealthShare > 0;
+	/// <summary>A saved ward's remaining pool, in place of the share; none for an authored ward.</summary>
+	private float? _savedPool;
+
+	public override bool IsValid => base.IsValid && float.IsFinite(HealthShare) && HealthShare > 0
+		&& (_savedPool is not { } pool || (float.IsFinite(pool) && pool > 0));
 
 	public override bool CanApplyTo(IBuffTarget target) => base.CanApplyTo(target) && target?.HurtBox != null && target.Health != null;
 
 	public override void OnApply(ActiveBuff activation)
 	{
-		var ward = new Pool(activation, activation.Target.Health.MaxHealth * HealthShare);
+		var ward = new Pool(activation, _savedPool ?? activation.Target.Health.MaxHealth * HealthShare);
 		activation.State = ward;
 		activation.Target.HurtBox.InstallShield(ward);
 	}
@@ -29,12 +33,15 @@ public partial class WardEffect : LastingEffect
 	}
 
 	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) =>
-		new SaveData(((Pool)activation.State).Remaining / activation.Target.Health.MaxHealth);
+		new SaveData(((Pool)activation.State).Remaining);
 
-	/// <summary>A save's ward: what is left of its pool as a share of maximum health, so loading refunds no spent protection.</summary>
-	public sealed record SaveData(float HealthShare) : LastingEffectSaveData
+	/// <summary>
+	/// A save's ward: the damage its pool still takes, so loading refunds no spent protection and it does not matter whether
+	/// effects on maximum health are restored before or after it.
+	/// </summary>
+	public sealed record SaveData(float Pool) : LastingEffectSaveData
 	{
-		public override LastingEffect CreateEffect() => new WardEffect { HealthShare = HealthShare };
+		public override LastingEffect CreateEffect() => new WardEffect { _savedPool = Pool };
 	}
 
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) =>
