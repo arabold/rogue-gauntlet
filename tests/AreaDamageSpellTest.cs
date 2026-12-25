@@ -175,6 +175,44 @@ public partial class AreaDamageSpellTest
 	}
 
 	[TestCase]
+	public async Task TremorStopsAtPartitionsARoomPlacesButNotAtItsPillars()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await SettleAtOrigin(runner);
+		var root = runner.Scene();
+		// Both pieces are props to the room assembler, on the same collision layer; only the partition closes a room off.
+		var room = new Room();
+		var type = TestFactories.Load<RoomType>("res://scenes/levels/rooms/room_types/storage.tres");
+		var floor = new bool[5, 5];
+		for (int i = 0; i < floor.Length; i++) floor[i / 5, i % 5] = true;
+		var blueprint = new RoomBlueprint(room, type, new RoomFootprint(floor), [], 1, RoomAssembler.ActorRadius);
+		var plan = new PlacementPlan();
+		plan.Add(TestFactories.Load<Prop>("res://scenes/levels/rooms/props/structure/partition_wall.tres"), 0,
+			new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), new Vector3(5, 0, 8)), optional: false);
+		plan.Add(TestFactories.Load<Prop>("res://scenes/levels/rooms/props/structure/pillar.tres"), 0,
+			new Transform3D(Basis.Identity, new Vector3(11, 0, 8)), optional: false);
+		AssertBool(blueprint.TryPlace(plan, Transform3D.Identity)).IsTrue();
+		blueprint.EmitProps();
+		var props = room.GetNode<Node3D>("Props");
+		room.RemoveChild(props);
+		room.Free();
+		props.Position = new Vector3(-8, 0, -8);
+		root.AddChild(props);
+		var behindPartition = TestFactories.SpawnCombatMonster(root, new Vector3(-5, 0, 0), "BehindPartition");
+		var behindPillar = TestFactories.SpawnCombatMonster(root, new Vector3(5, 0, 0), "BehindPillar");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(behindPartition); TestFactories.PrepareCombatMonster(behindPillar);
+		// The pillar does stand in the way: ordinary sight to the monster behind it is blocked.
+		AssertBool(AreaSpellTargets.IsVisible(behindPillar, harness.Player.GetWorld3D(), Vector3.Zero)).IsFalse();
+		var tremor = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
+
+		AssertBool(TestFactories.CastSpell(harness, tremor.DisplayName, 1)).IsTrue();
+		await AwaitContact(runner, tremor);
+		AssertFloat(behindPillar.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(behindPartition.HealthComponent.CurrentHealth).IsEqual(50);
+	}
+
+	[TestCase]
 	public async Task TremorShakesDustDownTheWallsItsWaveReachesButNotProps()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
