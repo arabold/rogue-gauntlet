@@ -1,6 +1,6 @@
 # Boss rooms
 
-Status: the six rooms and the ranged answers are built; the [doors](#doors) are a task of their own, and a frame-rate check on the phone and playtests are open. [Realm content](../realm-content.md#gatekeepers-rooms) lists the rooms.
+Status: the six rooms and the ranged answers are built; the boss [doors](#doors) lock and stand two storeys tall; a frame-rate check on the phone and playtests are open. [Realm content](../realm-content.md#gatekeepers-rooms) lists the rooms.
 
 Goal: every gatekeeper gets a room that fits who it is and how it fights. The room gives the hero one clear way to turn the boss's strongest attack against it, and one thing to be careful about. Three bosses also gained an attack for heroes who keep their distance ([ranged weapons](#ranged-weapons)); boss stats stay as they were.
 
@@ -28,19 +28,13 @@ A crossbow reaches 22 m, a wand or staff 16 m, and the hero runs at 6 m/s where 
 | The Vampire Overlord | life drain, 11 m; bats; mist step |
 | The Horned Demon | **Hellfire Wave** (new, 6–17 m): three burning bolts in a fan off the greatsword; imps; meteors from half health |
 
-1. **No shooting from outside.** The entrance shuts behind the hero ([doors](#doors)). Until then a hero can still shoot from the hallway.
+1. **No shooting from outside.** The entrance shuts behind the hero, and never stands open while the hero is away from it.
 2. **No spot out of reach.** Every boss sees across its whole room (40 m) and strikes a hero who stands still at the entrance, in the near corners and beside its seat within about nine seconds.
 3. **Cover works both ways.** It breaks long lines of sight, so the hero has to come round it to shoot.
 
 ## Doors
 
-*Not built yet.*
-
-- **The entrance shuts** once the hero is well inside, never on top of them, and opens again when the boss dies, the hero dies or the hero leaves the room some other way (a teleport scroll). Monsters chasing the hero stay outside. No key or lockpick opens it.
-- **The way out** is a second, larger door on the far side, shut from the start and visibly sealed. It swings open by itself as the boss dies. It replaces the invisible lock on the stairs and the label over them.
-- **Seals are not saved.** Both doors follow from whether the boss is dead, so a reload in mid-fight can never lock the hero out or in.
-- **Two-storey doors.** The way out is a double door about 8 m tall in the realm's masonry, on the same 4 m opening, with its frame rising above the wall. Its frame and leaves must come down with the wall cutaway when they hide the hero; today the cutaway takes walls to be 4 m tall and leaves door leaves whole.
-- **Side of the room.** The way out goes on a wall that faces the camera where the room's turn allows it, so the door is seen from inside.
+Built: both doors lock for the fight, and the way out is a two-storey double door in the realm's own style. [Level design](../level-design.md#floor-plans) describes them.
 
 ## Rules
 
@@ -57,6 +51,5 @@ A crossbow reaches 22 m, a wand or staff 16 m, and the hero runs at 6 m/s where 
 
 ## Still open
 
-- The doors.
 - Frame rate on the phone, above all in the Sanctum.
 - Playtests: each room changes how hard its boss is, and so do the three new attacks.

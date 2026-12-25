@@ -141,10 +141,11 @@ public partial class DungeonSurfaceFinish : Node
 			.All(mesh => mesh.Mesh == null || mesh.GlobalPosition.Y > 1f || mesh.Mesh.GetAabb().Position.Y > 0.5f);
 	}
 
-	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use.</summary>
+	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use, unless
+	/// it stands taller than the walls and would hide the hero by itself.</summary>
 	private static SurfaceCut CutOf(MeshInstance3D instance)
 	{
-		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaf == instance ? SurfaceCut.None : SurfaceCut.Wall;
+		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaf == instance && !door.IsTallerThanWalls ? SurfaceCut.None : SurfaceCut.Wall;
 		return IsMounted(instance) ? SurfaceCut.Mounted : SurfaceCut.None;
 	}
 

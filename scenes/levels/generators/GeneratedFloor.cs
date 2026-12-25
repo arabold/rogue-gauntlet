@@ -140,7 +140,12 @@ public sealed class GeneratedFloor
 			if (map.IsConnector(x, z)) region.ConnectorTiles.Add(tile);
 		}
 		foreach (var water in room.WaterTiles) region.WaterTiles.Add(position + water);
-		foreach (var (tile, door) in room.Doors) AddDoor(door, position + tile);
+		foreach (var (tile, door) in room.Doors)
+		{
+			AddDoor(door, position + tile);
+			region.Doors.Add(door);
+			if (tile == room.WayOut) region.WayOut = door;
+		}
 		AddRoom(region);
 	}
 
@@ -460,12 +465,12 @@ public sealed class GeneratedFloor
 		return AccessSolutionValidator.Reachable(Map, Map.WorldToTile(Arrival.GlobalPosition), blocked);
 	}
 
-	/// <summary>Tiles reachable without crossing a locked or undiscovered door; null without an arrival.
+	/// <summary>Tiles reachable without crossing a locked, sealed or undiscovered door; null without an arrival.
 	/// This prevents teleport arrivals from stranding the player behind an undiscovered door.</summary>
 	internal HashSet<Vector2I> FreelyAccessibleTiles()
 	{
 		if (Arrival == null) return null;
-		var blocked = _doors.Where(d => d.Door.Lock?.IsLocked == true || !d.Door.IsDiscovered).Select(d => d.Connector).ToHashSet();
+		var blocked = _doors.Where(d => d.Door.Lock?.IsLocked == true || d.Door.IsSealed || !d.Door.IsDiscovered).Select(d => d.Connector).ToHashSet();
 		return AccessSolutionValidator.Reachable(Map, Map.WorldToTile(Arrival.GlobalPosition), blocked);
 	}
 

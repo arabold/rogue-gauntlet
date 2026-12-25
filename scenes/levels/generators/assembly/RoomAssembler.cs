@@ -61,6 +61,8 @@ public static partial class RoomAssembler
 	private const float ApproachDepth = 3f;
 	/// <summary>The tile row, counted from the far end, an arena's way out opens on: past the landmark there.</summary>
 	private const int ArenaExitRow = 2;
+	/// <summary>An arena's doorways come as its way in, then its way out.</summary>
+	private const int ArenaWayOut = 1;
 	private static readonly Vector2I[] Directions = [Vector2I.Up, Vector2I.Right, Vector2I.Down, Vector2I.Left];
 
 	public static Room Assemble(RoomType type, ulong seed, WorldTag look = null) => Build(type, seed, new RoomAssemblyOptions { Look = look }).Room;
@@ -156,9 +158,8 @@ public static partial class RoomAssembler
 				InteriorFill.Run(blueprint, type.Interior, interiorRng);
 			}
 			blueprint.EmitProps();
-			// An arena's doorways come as its way in, then its way out.
 			room.SetLayout(footprint, blueprint.Pits, blueprint.Doorways.Zip(doors).ToArray(), blueprint.WaterTiles,
-				type.DoorwayPlacement == DoorwayPlacement.Arena ? doorways[1].Tile : null);
+				type.DoorwayPlacement == DoorwayPlacement.Arena ? doorways[ArenaWayOut].Tile : null);
 			failure = "";
 			return blueprint;
 		}
@@ -294,7 +295,7 @@ public static partial class RoomAssembler
 				continue;
 			}
 			ReserveFrame(blueprint.Room, doorway);
-			var node = doors[index] = blueprint.Walls.DoorScene.Instantiate<Door>();
+			var node = doors[index] = (index == ArenaWayOut && blueprint.Type.WayOutDoor is { } wayOut ? wayOut : blueprint.Walls.DoorScene).Instantiate<Door>();
 			node.Name = $"Door{index + 1}";
 			node.Position = doorway.Edge;
 			node.RotationDegrees = new Vector3(0, yaw, 0);

@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="floors_stone_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cobble_floor.tres" id="floors_cobble_floor"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="looks_garrison"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/minotaur_door.tscn" id="way_out_door"]
 
 [sub_resource type="Resource" id="shape_0"]
 script = ExtResource("RectangleShape_s")
@@ -104,6 +105,7 @@ Shapes = [SubResource("shape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 4
+WayOutDoor = ExtResource("way_out_door")
 DoorChance = 1.0
 MaxPocketShare = 0.0
 FixtureLitChance = 1.0

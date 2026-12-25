@@ -1,6 +1,6 @@
 # Dungeon Layout, Access, and Discovery
 
-Intended gameplay rules for a floor's structure, access and secrets. [Level design](level-design.md) and [door access](door-access.md) describe what is implemented, [realm content](realm-content.md) how each realm stages its floors, and the [progression plan](specs/level-progression-prototype-plan.md) the remaining work: guaranteed locations per floor and a visible stair seal. [Realms and monster design](realms-and-monster-design.md) owns world themes and encounter concepts.
+Intended gameplay rules for a floor's structure, access and secrets. [Level design](level-design.md) and [door access](door-access.md) describe what is implemented, [realm content](realm-content.md) how each realm stages its floors, and the [progression plan](specs/level-progression-prototype-plan.md) what was delivered. [Realms and monster design](realms-and-monster-design.md) owns world themes and encounter concepts.
 
 ## Design goals
 

@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="walls_veined_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="floors_cave_floor"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/golem_door.tscn" id="way_out_door"]
 
 [sub_resource type="Resource" id="shape_0"]
 script = ExtResource("RectangleShape_s")
@@ -93,6 +94,7 @@ Shapes = [SubResource("shape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 4
+WayOutDoor = ExtResource("way_out_door")
 DoorChance = 1.0
 MaxPocketShare = 0.0
 FixtureLitChance = 1.0

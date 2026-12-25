@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="walls_overgrown_sewer_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="floors_drained_flagstones"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/cube_door.tscn" id="way_out_door"]
 
 [sub_resource type="Resource" id="shape_0"]
 script = ExtResource("RectangleShape_s")
@@ -87,6 +88,7 @@ Shapes = [SubResource("shape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 4
+WayOutDoor = ExtResource("way_out_door")
 DoorChance = 1.0
 MaxPocketShare = 0.0
 FixtureLitChance = 1.0

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/boss_door.tscn" id="door"]
+[ext_resource type="PackedScene" uid="uid://dv1pwxyq5uks4" path="res://assets/custom-props/bosses/golem_door_frame.glb" id="frame"]
+[ext_resource type="PackedScene" uid="uid://8ya4fy4ces8k" path="res://assets/custom-props/bosses/golem_door_leaf.glb" id="leaf"]
+[ext_resource type="PackedScene" uid="uid://bvrknjqd28t72" path="res://assets/custom-props/bosses/golem_door_seal.glb" id="seal"]
+[ext_resource type="PackedScene" uid="uid://chxo4x1vlffa6" path="res://scenes/effects/combat/impact_sparks.tscn" id="burst"]
+
+[node name="GolemDoor" node_paths=PackedStringArray("Leaf", "SecondLeaf") instance=ExtResource("door")]
+Leaf = NodePath("Visual/LeftLeaf/Item")
+SecondLeaf = NodePath("Visual/RightLeaf/Item")
+
+[node name="Frame" parent="Visual" instance=ExtResource("frame")]
+
+[node name="LeftLeaf" parent="Visual" instance=ExtResource("leaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
+
+[node name="RightLeaf" parent="Visual" instance=ExtResource("leaf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, 0, 0)
+
+[node name="Seal" parent="Visual"]
+Burst = ExtResource("burst")
+
+[node name="Model" parent="Visual/Seal" instance=ExtResource("seal")]

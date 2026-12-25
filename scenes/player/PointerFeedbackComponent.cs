@@ -200,6 +200,8 @@ public partial class PointerFeedbackComponent : Node
 		Node owner = interactiveNode is InteractiveComponent ? interactiveNode.GetParent() : interactiveNode;
 		return owner switch
 		{
+			// A double door as a whole, as neither leaf stands for it.
+			Door { SecondLeaf: not null, DoorVisual: { } whole } => (whole, null),
 			Door door => (door.Leaf ?? door.DoorVisual ?? door, null),
 			Shopkeeper keeper => (keeper.Appearance ?? keeper, null),
 			Fountain fountain => (fountain, fountain.Liquid),

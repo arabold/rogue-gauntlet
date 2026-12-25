@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="walls_gothic_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="floors_gothic_floor"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="looks_cathedral"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/demon_door.tscn" id="way_out_door"]
 
 [sub_resource type="Resource" id="shape_0"]
 script = ExtResource("RectangleShape_s")
@@ -120,6 +121,7 @@ Shapes = [SubResource("shape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 4
+WayOutDoor = ExtResource("way_out_door")
 DoorChance = 1.0
 MaxPocketShare = 0.0
 FixtureLitChance = 1.0

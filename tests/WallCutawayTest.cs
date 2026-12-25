@@ -122,6 +122,31 @@ public class WallCutawayTest
 		AssertFloat(stage.Cutaway.AmountAt(door.GlobalPosition)).IsGreater(.5f);
 	}
 
+	/// <summary>
+	/// A gatekeeper's two-storey door hides ground farther behind it than a wall does. It comes down whole, ornaments and
+	/// open leaves included, for the hero behind it, and stands whole before one in front of it, open or not.
+	/// </summary>
+	[TestCase]
+	public async Task ATallDoorStandsOrSinksAsOnePiece()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		TestFactories.Regenerate(level, 12345, TestFactories.GarrisonGatekeeperDepth);
+		TestFactories.RemoveFloorMonsters(level);
+		var stage = new Stage(level);
+		var door = level.Floor.Rooms.Single(region => region.WayOut != null).WayOut;
+		Vector3 center = door.GlobalPosition, along = door.GlobalBasis.X.Normalized(), room = door.GlobalBasis.Z.Normalized();
+		Vector3[] whole = [center, center - along * 1.6f, center + along * 1.6f, center - along * 2.8f, center + along * 2.8f, center - along - room];
+		door.Unseal();
+		door.Open();
+
+		await stage.StandBehind(runner, center + room * 3, -room, distance: 0);
+		AssertBool(whole.All(point => stage.Cutaway.AmountAt(point) == 0)).OverrideFailureMessage("The door sinks before the hero").IsTrue();
+		// Past what an ordinary wall hides from this camera.
+		await stage.StandBehind(runner, center, -room, distance: 5);
+		AssertBool(whole.All(point => stage.Cutaway.AmountAt(point) > .9f)).OverrideFailureMessage("The door hides the hero").IsTrue();
+	}
+
 	/// <summary>A stand-in hero on a generated floor and a camera of the test's own.</summary>
 	private sealed class Stage
 	{

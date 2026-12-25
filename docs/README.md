@@ -73,7 +73,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 
 | Document | Remaining scope |
 | --- | --- |
-| [Dungeon progression](specs/level-progression-prototype-plan.md) | A visible gatekeeper seal on the descent |
+| [Dungeon progression](specs/level-progression-prototype-plan.md) | Delivered: schedules, floor plans, room groups, locks and the gatekeeper's seal |
 | [Trap hazards and gauntlets](specs/trap-hazards-plan.md) | Corridor gauntlets, realm hazard pacing and the cathedral nave, optional spike strips, vault gauntlets, burning spouts, acid pipes |
 | [Triggers: switches, puzzles and linked doors](specs/triggers-plan.md) | Switches, puzzle conditions, item-weighted plates, saved latches, doors as receivers, then a quest seam |
 | [Realm content pacing](specs/realm-content-pacing-plan.md) | Monster habitat tuning; open decisions on realm merchants and bridging rooms |

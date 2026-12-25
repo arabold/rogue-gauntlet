@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 /// <summary>
@@ -17,10 +18,23 @@ public partial class Door : Node3D
 	[Export] public Node3D DoorVisual { get; set; }
 	/// <summary>The hinged leaf that swings open and carries the x-ray indicator.</summary>
 	[Export] public MeshInstance3D Leaf { get; set; }
-	/// <summary>The leaf's collider, authored in its shut pose.</summary>
+	/// <summary>The other half of a double door, hinged across from <see cref="Leaf"/>; it swings the opposite way.</summary>
+	[Export] public MeshInstance3D SecondLeaf { get; set; }
+	/// <summary>What visibly holds the door while it is sealed.</summary>
+	[Export] public DoorSeal SealVisual { get; set; }
+	/// <summary>How tall the door stands. One taller than the walls hides more ground, so its leaves come down with its
+	/// frame when it hides the hero (<see cref="WallCutaway"/>).</summary>
+	[Export(PropertyHint.Range, "3,10,0.5,suffix:m")] public float Height { get; set; } = WallHeight;
+	[Export(PropertyHint.Range, "0.1,4,0.1,suffix:s")] public float SwingSeconds { get; set; } = .5f;
+	/// <summary>The collider that closes the doorway, over both leaves of a double door, authored in its shut pose.</summary>
 	[Export] public CollisionShape3D Collision { get; set; }
+	public bool IsTallerThanWalls => Height > WallHeight;
 	public string ConnectionId { get; set; } = "";
 	public bool IsDiscovered => Secret?.IsDiscovered ?? true;
+	/// <summary>A sealed door opens for nobody, whatever they carry; whoever sealed it lifts the seal. Never saved.</summary>
+	public bool IsSealed => _sealLabel != null;
+	// What the prompt says while sealed; null when not.
+	private string _sealLabel;
 
 	[Export]
 	public bool IsOpen
@@ -33,11 +47,12 @@ public partial class Door : Node3D
 		}
 	} = false;
 
+	/// <summary>How tall the walls and ordinary doors stand.</summary>
+	public const float WallHeight = 4f;
 	private const float OpenRotationDegrees = 90f;
-	private const float AnimationDuration = 0.5f;
 	private const float InteractionRange = 2.5f;
 
-	private MeshInstance3D _xray;
+	private readonly List<MeshInstance3D> _xrays = [];
 	private bool _indicatorAllowed;
 	private bool _isAnimating;
 	private Tween _activeTween;
@@ -154,15 +169,20 @@ public partial class Door : Node3D
 			RenderPriority = FloorDiscovery.AboveFogRenderPriority,
 		};
 
-		_xray = new MeshInstance3D
+		foreach (var leaf in new[] { Leaf, SecondLeaf })
 		{
-			Mesh = Leaf.Mesh,
-			MaterialOverride = material,
-			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-			Visible = false, // Stays hidden until an adjacent tile is revealed.
-		};
-		VisualHelper.Mark(_xray);
-		Leaf.AddChild(_xray);
+			if (leaf == null) continue;
+			var xray = new MeshInstance3D
+			{
+				Mesh = leaf.Mesh,
+				MaterialOverride = material,
+				CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+				Visible = false, // Stays hidden until an adjacent tile is revealed.
+			};
+			VisualHelper.Mark(xray);
+			leaf.AddChild(xray);
+			_xrays.Add(xray);
+		}
 	}
 
 	/// <summary>
@@ -182,20 +202,43 @@ public partial class Door : Node3D
 	/// </summary>
 	private void RefreshIndicator()
 	{
-		if (_xray != null)
-		{
-			_xray.Visible = IsDiscovered && _indicatorAllowed && !IsOpen && GameDebug.DoorXrayEnabled;
-		}
+		foreach (var xray in _xrays) xray.Visible = IsDiscovered && _indicatorAllowed && !IsOpen && GameDebug.DoorXrayEnabled;
 	}
 
 	private void Update()
 	{
 		if (!HasRequiredParts) return;
-		Leaf.RotationDegrees = new Vector3(0, IsOpen ? OpenRotationDegrees : 0, 0);
+		Turn(IsOpen ? OpenRotationDegrees : 0);
 		// The editor previews the leaf only; moving the collider there would save the open pose into the scene.
 		if (Engine.IsEditorHint()) return;
 		Collision.Transform = DoorSpace(Collision.GetParentNode3D()).AffineInverse() * LeafPose(IsOpen);
 		Collision.Disabled = IsOpen;
+	}
+
+	/// <summary>Shuts the door and keeps it shut; <paramref name="label"/> tells whoever tries it why.</summary>
+	public void Seal(string label)
+	{
+		_sealLabel = label;
+		SealVisual?.Appear();
+		Shut();
+	}
+
+	public void Unseal()
+	{
+		if (IsSealed) SealVisual?.Break();
+		_sealLabel = null;
+	}
+
+	/// <summary>Swings an open door shut without anybody's hand on it.</summary>
+	public void Shut()
+	{
+		if (IsOpen) CloseDoor();
+	}
+
+	/// <summary>Swings a shut door open without anybody's hand on it.</summary>
+	public void Open()
+	{
+		if (!IsOpen) OpenDoor();
 	}
 
 	private void OpenDoor()
@@ -224,7 +267,7 @@ public partial class Door : Node3D
 	{
 		_activeTween?.Kill();
 		_activeTween = CreateTween();
-		_activeTween.TweenProperty(Leaf, "rotation_degrees:y", degrees, AnimationDuration)
+		_activeTween.TweenMethod(Callable.From<float>(Turn), Leaf.RotationDegrees.Y, degrees, SwingSeconds)
 			.SetTrans(Tween.TransitionType.Sine)
 			.SetEase(Tween.EaseType.Out);
 		_activeTween.Finished += () =>
@@ -235,9 +278,17 @@ public partial class Door : Node3D
 		};
 	}
 
+	/// <summary>Turns the leaf by <paramref name="degrees"/> from shut, and a second one the other way.</summary>
+	private void Turn(float degrees)
+	{
+		Leaf.RotationDegrees = new Vector3(0, degrees, 0);
+		if (SecondLeaf != null) SecondLeaf.RotationDegrees = new Vector3(0, -degrees, 0);
+	}
+
 	/// <summary>Reached only while <see cref="Interactive"/> is interactive, i.e. discovered and not swinging.</summary>
 	private InteractionOffer GetDoorOffer(ActorInteractionContext actor)
 	{
+		if (IsSealed) return Offer(DoorOperation.Locked, _sealLabel, 1, blocked: true);
 		if (IsOpen) return Offer(DoorOperation.Close, "Close Door", 1);
 		if (Lock?.IsLocked != true) return Offer(DoorOperation.Open, "Open Door", 0.5f);
 		var method = Lock.SelectMethod(actor);
@@ -260,7 +311,7 @@ public partial class Door : Node3D
 			CloseDoor();
 			return InteractionCommitResult.Success;
 		}
-		if (IsOpen) return InteractionCommitResult.TargetInvalidated;
+		if (IsOpen || IsSealed) return InteractionCommitResult.TargetInvalidated;
 		if (Lock?.IsLocked == true && !Lock.TryUnlock(actor, reservation.OperationId)) return InteractionCommitResult.PrerequisitesFailed;
 		OpenDoor();
 		return InteractionCommitResult.Success;

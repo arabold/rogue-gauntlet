@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/red_hangings.tres" id="shared_red_hangings"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/hall_blood_fountains.tres" id="shared_hall_blood_fountains"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/hall_lava_cracks.tres" id="shared_hall_lava_cracks"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/vampire_door.tscn" id="way_out_door"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -81,6 +82,7 @@ Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 4
+WayOutDoor = ExtResource("way_out_door")
 DoorChance = 1.0
 MaxPocketShare = 0.0
 Walls = [ExtResource("x_gothic_walls")]

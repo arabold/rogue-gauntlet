@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -9,6 +10,7 @@ public partial class RealmEncounterController : Node
 	public bool DescentUnlocked { get; private set; } = true;
 	public string GatekeeperId { get; private set; } = "";
 	private Label3D _objective;
+	private ArenaDoors _doors;
 
 	public void Initialize(Level level, EncounterPlan plan)
 	{
@@ -17,9 +19,11 @@ public partial class RealmEncounterController : Node
 		DescentUnlocked = level.Run.IsCleared(GatekeeperId);
 		var exit = level.Floor.Descent;
 		string name = plan.Definition.GatekeeperName;
-		if (exit != null)
+		if (exit != null) exit.RejectedWalkDirection = Vector3.Forward;
+		var room = level.Floor.Rooms.FirstOrDefault(region => region.WayOut != null);
+		// A sealed way out says it all; only a floor without one needs words over the stairs.
+		if (exit != null && room == null)
 		{
-			exit.RejectedWalkDirection = Vector3.Forward;
 			_objective = new WorldLabel3D { Text = DescentUnlocked ? $"{name} defeated — descent open" : $"Defeat {name} to descend", Position = Vector3.Up * 4,
 				Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
 				NoDepthTest = true, RenderPriority = FloatingLabel.LabelRenderPriority, Layers = VisualHelper.InterfaceRenderLayer,
@@ -41,6 +45,12 @@ public partial class RealmEncounterController : Node
 			GD.PushError("Gatekeeper could not be placed; descent remains locked.");
 			return;
 		}
+		if (room != null && !DescentUnlocked)
+		{
+			_doors = new ArenaDoors { Name = "ArenaDoors" };
+			AddChild(_doors);
+			_doors.Initialize(level.Floor, room, name);
+		}
 		this.SubscribeUntilExit(spawn, s => s.Spawned += OnGatekeeperSpawned, s => s.Spawned -= OnGatekeeperSpawned);
 	}
 
@@ -54,7 +64,9 @@ public partial class RealmEncounterController : Node
 
 	private void Unlock()
 	{
+		if (DescentUnlocked) return;
 		DescentUnlocked = true;
+		_doors?.Release();
 		if (GodotObject.IsInstanceValid(_objective)) _objective.Text = "Descent open";
 	}
 }

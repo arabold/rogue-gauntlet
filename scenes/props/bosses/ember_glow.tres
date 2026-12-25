@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/props/bosses/ember_glow.gdshader" id="shader"]
+
+[resource]
+shader = ExtResource("shader")

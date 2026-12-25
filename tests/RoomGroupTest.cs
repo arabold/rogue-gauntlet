@@ -120,9 +120,10 @@ public class RoomGroupTest
 					AssertString(exit.SlotId).IsEqual("exit");
 					AssertBool(exit.MustTraverse).IsFalse();
 					AssertBool(exit.ReserveAccess).IsTrue();
-					AssertInt(exit.Room.Doors.Count).OverrideFailureMessage($"{label}: exit must have 1 physical door").IsEqual(1);
-					var (_, exitDoor) = exit.Room.Doors.Single();
-					AssertBool(exitDoor.Secret?.IsSecret != true).IsTrue();
+					// The boss room's way out is the only door between them, and the way in has one too.
+					AssertInt(exit.Room.Doors.Count).OverrideFailureMessage($"{label}: a second door behind the way out").IsEqual(0);
+					AssertInt(boss.Room.Doors.Count).OverrideFailureMessage($"{label}: a doorway without a door").IsEqual(2);
+					AssertBool(boss.Room.Doors[boss.Room.WayOut.Value].Secret?.IsSecret != true).IsTrue();
 					AssertInt(exit.Room.Map.Tiles.Length > 0 ? 1 : 0).IsEqual(1);
 
 					// Exactly one 1-tile Corridor bridge with sealed perpendicular walls connects Boss and Exit.

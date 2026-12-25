@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "Vampire Door Leaf",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "boss_door",
+    "boss": "vampire",
+    "piece": "leaf"
+  },
+  "color_mode": "world",
+  "topology": "closed_assembly",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 30000,
+    "materials": 4,
+    "texture_size": 1024
+  },
+  "crease": 35,
+  "materials": {
+    "iron": {
+      "crease": 40
+    },
+    "band": {
+      "crease": 40
+    },
+    "iron_dark": {
+      "crease": 40
+    },
+    "steel": {
+      "crease": 40
+    },
+    "gold": {
+      "crease": 40
+    },
+    "copper": {
+      "crease": 40
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-props/bosses/vampire_door_leaf.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Two-storey way out of a gatekeeper's room: the frame fills a wall tile's 4 m gap, its front toward +Z; the leaf hangs on the Y axis and is alike on both faces; the seal is drawn around the seam's middle. Solid-unioned parts with material color regions. No gameplay data."
+  }
+}

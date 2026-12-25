@@ -11,8 +11,8 @@ public enum DoorwayPlacement
 	SingleEnd,
 	/// <summary>
 	/// A gatekeeper's room: the way in at the middle of the near end, the way out through a side wall near the far one. The
-	/// far end faces the camera on every floor, so its landmark never stands before the fight, and a group's next room
-	/// joins at the way out.
+	/// far end and the wall of the way out face the camera on every floor, so neither landmark nor door hides the fight, and
+	/// a group's next room joins at the way out.
 	/// </summary>
 	Arena,
 }
@@ -33,6 +33,8 @@ public partial class RoomType : RoomDefinition
 	[Export(PropertyHint.Range, "1,4")] public int MinDoorways { get; set; } = 1;
 	[Export(PropertyHint.Range, "1,4")] public int MaxDoorways { get; set; } = 3;
 	[Export] public DoorwayPlacement DoorwayPlacement { get; set; }
+	/// <summary>The door in an <see cref="DoorwayPlacement.Arena"/>'s way out, instead of the wall style's.</summary>
+	[Export] public PackedScene WayOutDoor { get; set; }
 	/// <summary>Chance per non-secret doorway of the wall style's door; the rest get a frame or open walkway.
 	/// Access locks only lock rooms whose doorways all have doors.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float DoorChance { get; set; }

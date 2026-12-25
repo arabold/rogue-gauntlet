@@ -18,7 +18,7 @@ AttachToIndex = 0
 SlotId = "exit"
 AllowExternalDoorways = false
 AllowSecretDoors = false
-DoorChanceOverride = 1.0
+DoorChanceOverride = 0.0
 ReserveAccess = true
 metadata/_custom_type_script = ExtResource("2_RoomGroupMem")
 

@@ -20,6 +20,10 @@ public class RoomRegion
 	/// <summary>Connector tiles where corridors leave the room.</summary>
 	public List<Vector2I> ConnectorTiles { get; } = new();
 
+	/// <summary>The doors in the room's doorways, and the one of its way out (<see cref="Room.WayOut"/>), if it has either.</summary>
+	public List<Door> Doors { get; } = [];
+	public Door WayOut { get; set; }
+
 	/// <summary>Pit tiles that hold water, where water monsters lurk.</summary>
 	public HashSet<Vector2I> WaterTiles { get; } = [];
 

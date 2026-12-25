@@ -473,13 +473,8 @@ public class GeneratedFloorSweepTest
 				if (exitRoom == null || !exitRoom.ReserveAccess)
 					contracts.Fail("generation", $"{fullLabel}: missing ReserveAccess exit room");
 
-				if (exitRoom != null)
-				{
-					var exitConnectors = exitRoom.ConnectorTiles.ToHashSet();
-					var exitDoors = generator.Floor.Doors.Where(d => exitConnectors.Contains(d.Connector)).ToList();
-					if (exitDoors.Count == 0 || exitDoors.Any(d => d.Door.Lock?.IsLocked == true))
-						contracts.Fail("generation", $"{fullLabel}: exit door missing or unexpectedly locked by access generator");
-				}
+				if (bossRoom != null && (bossRoom.WayOut == null || bossRoom.Doors.Count < 2 || bossRoom.Doors.Any(door => door.Lock?.IsLocked == true)))
+					contracts.Fail("generation", $"{fullLabel}: the boss room lacks a door to seal, or the access generator locked one");
 
 				if (bossRoom != null && exitRoom != null && generator.Floor.Arrival != null)
 				{
