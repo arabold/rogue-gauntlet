@@ -28,10 +28,10 @@ public class WardenTest
 				.OverrideFailureMessage($"seed={seed}: something stands in its arena").IsTrue();
 			AssertBool(home >= 0).IsTrue();
 			AssertBool(level.Seed == RunState.GetLevelSeed(seed, TestFactories.GarrisonGatekeeperDepth)).IsTrue();
-			// Its two Skeleton Minions stand guard at the edge of its arena, in its room.
+			// Its three Skeleton Minions stand guard at the edge of its arena, in its room.
 			float arena = level.Floor.Encounter.GatekeeperFit.MinimumClearance;
 			var escort = level.MapGenerator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.StartsWith(level.Encounters.GatekeeperId + ":escort:")).ToArray();
-			AssertInt(escort.Length).OverrideFailureMessage($"seed={seed}").IsEqual(2);
+			AssertInt(escort.Length).OverrideFailureMessage($"seed={seed}").IsEqual(3);
 			foreach (var minion in escort)
 			{
 				AssertString(minion.Scenes[0].ResourcePath).IsEqual(TestFactories.MinionScene);

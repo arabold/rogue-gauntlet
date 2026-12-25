@@ -77,10 +77,10 @@ Summons (`CreateEnemy`) draw with the same weights and ignore residence, as they
 `MonsterDefinition.Escort` lists monster scenes that spawn around the monster wherever generation places it, in a pack or as a gatekeeper. This ports the monster-groups work onto the catalog.
 
 - **In packs:** a pack's members expand to each member followed by its escort, before pricing. Escorts count in the pack's cost, toward `MaximumMonsters` and the draw's free slots, and toward each monster's `MaximumPerFloor`. `EncounterPack.Members` carries the expanded list, so escorts stand around the anchor like members. An escort's own escort is ignored.
-- **Around a gatekeeper:** the escort stands on a ring just outside the gatekeeper's `GatekeeperFit.MinimumClearance`. `GeneratedFloor.TryPlacePackMember` gains an inner radius for this. The escort spawns with IDs `{GatekeeperId}:escort:{n}`. Like the gatekeeper, it is outside the floor's pack budget; the model prices it in `GatekeeperFloorShare`.
+- **Around a gatekeeper:** the escort stands on a ring just outside the gatekeeper's `GatekeeperFit.MinimumClearance`. `GeneratedFloor.TryPlacePackMember` gains an inner radius for this. The escort spawns with IDs `{GatekeeperId}:escort:{n}`. Water monsters lurk in the room's pools and disguised ones flank the way to the gatekeeper. Like the gatekeeper, it is outside the floor's pack budget; the model prices it in `GatekeeperFloorShare`.
 - **Alone:** summons, the summon scroll and the debug tools spawn the monster without its escort.
 - **Validation:** `ValidatePack` checks escort scenes like member scenes. A water monster may not have an escort.
-- **Content:** the Skeleton Mage and the Forsaken Warden each bring two Skeleton Minions. The skeleton warband then costs more, so it debuts on Garrison floor 4 instead of 3 (accepted on 2026-11-14; check it again against today's budgets).
+- **Content:** the Skeleton Mage brings two Skeleton Minions, and every gatekeeper [its own company](../realm-content.md#gatekeepers-rooms). The skeleton warband then costs more, so it debuts on Garrison floor 4 instead of 3 (accepted on 2026-11-14; check it again against today's budgets).
 - **Optional, from the same branch:** `EnemyBehaviorProfile.AlertRadius` (8 m; 0 disables it). A monster that spots the hero wakes the unaware allies it can see within that distance. Woken allies don't pass the alert on.
 
 ### Residence and lairs

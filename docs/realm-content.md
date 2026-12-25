@@ -209,6 +209,17 @@ Each realm ends in a room built around how its gatekeeper fights: solid cover bl
 | the Overlord's throne room | Cathedral | his winged throne under a rose window, coffins, an organ | eight columns cut his life drain and stop his swoop |
 | the Anchor Sanctum | Sanctum | the World-Anchor's chain over the molten shaft, the Demon's horned gate | four ward stones stop bolts and meteors; burning ground closes a way round |
 
+Nothing else of the floor's draw enters these rooms: a gatekeeper has only its own company, and a chest may be a mimic.
+
+| Gatekeeper | Company | Lurking |
+| --- | --- | --- |
+| The Forsaken Warden | three Skeleton Minions | |
+| The Minotaur | two Orc Warriors | |
+| The Gelatinous Cube | two Acid Blobs | two Sewer Tentacles in the basins |
+| The Stone Golem | two Kobolds | |
+| Vampire Overlord | three Giant Bats | a pair of gargoyle statues |
+| Horned Demon | two Imps | a pair of gargoyle statues |
+
 ### Between realms
 
 The stairs rooms at a border keep their own realm's walls and floor. The flight is the lower realm's at both ends, and two or three pieces come from across it:

@@ -650,9 +650,17 @@ public partial class MapGenerator : Node3D
 		var spawnPoints = EnemySpawnPoints.Select(spawn => spawn.GlobalPosition).ToList();
 		if (gatekeeperSite is Transform3D reserved) spawnPoints.Add(reserved.Origin);
 
-		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point))).ToList();
+		// The gatekeeper's room is its own: only its escort, and a chest that turns out to be a mimic, shares it.
+		int home = gatekeeperSite is Transform3D seat ? Floor.RoomIdAt(seat.Origin) : -1;
+		var gatekeeperRoom = home >= 0 ? Floor.Rooms[home] : null;
+		bool IsGatekeepers(Vector3 point) => gatekeeperRoom != null && Map.WorldToTile(point) is var tile
+			&& (gatekeeperRoom.Tiles.Contains(tile) || gatekeeperRoom.WaterTiles.Contains(tile));
+		var gatekeeperPool = pools.SelectMany(pool => pool).Where(site => IsGatekeepers(site.Origin)).ToList();
+		pools.RemoveAll(pool => pool.All(site => IsGatekeepers(site.Origin)));
+
+		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point)) && !IsGatekeepers(point)).ToList();
 		var (roomAnchors, roomSites) = LandRoomSites(candidates, spawnPoints);
-		Floor.Sites = new FloorSites(pools.Count, roomSites.Keys.ToHashSet(), Lairs(roomAnchors, gatekeeperSite));
+		Floor.Sites = new FloorSites(pools.Count, roomSites.Keys.ToHashSet(), Lairs(roomAnchors));
 		var drawn = MobFactory.CreatePacks(CurrentPlace, _level?.ThreatProfile, _random.Encounters, Floor.Sites);
 		GD.Print($"Generating {drawn.Count} packs of {drawn.Sum(pack => pack.Members.Length)} monsters...");
 		// Pack IDs keep each pack's place in the draw, whichever habitat places it.
@@ -725,7 +733,7 @@ public partial class MapGenerator : Node3D
 			}
 			PlacePackMembers(pack, id, new Transform3D(heading, anchor), spawnPoints);
 		}
-		PlaceGatekeeperEscort(plan, spawnPoints);
+		PlaceGatekeeperEscort(plan, gatekeeperPool, spawnPoints);
 		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
 	}
 
@@ -737,8 +745,7 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	private bool TryPlaceGuards(EncounterPack pack, string id, List<Vector3> candidates, List<Vector3> taken)
 	{
-		var open = candidates.Where(point => !Floor.IsInGatekeeperArena(point)
-			&& !Floor.IsBlockedSpawnPoint(point, taken)).Select(point => Map.WorldToTile(point)).ToHashSet();
+		var open = candidates.Where(point => !Floor.IsBlockedSpawnPoint(point, taken)).Select(point => Map.WorldToTile(point)).ToHashSet();
 		// Side is where the first guard of each row stands.
 		var sites = new List<(Vector2I Center, Vector2I Forward, Vector2I Side)>();
 		bool gallery = pack.Members.Length == 4, alone = pack.Members.Length == 1;
@@ -883,27 +890,66 @@ public partial class MapGenerator : Node3D
 	}
 
 	/// <summary>
-	/// Stands the gatekeeper's escort (<see cref="MonsterDefinition.Escort"/>) on a ring just outside the clearance its fit
-	/// keeps for the fight, in its room, so the escort guards the edge of the arena instead of crowding the gatekeeper.
-	/// Like the gatekeeper it is outside the floor's pack budget; an escort without space is dropped.
+	/// Places the gatekeeper's escort (<see cref="MonsterDefinition.Escort"/>) in its room: on a ring just outside the
+	/// clearance its fit keeps for the fight, so they guard the edge of the arena instead of crowding the gatekeeper. Those
+	/// that live in water lurk in the room's pools (<paramref name="pool"/>), and disguised ones flank the way to the
+	/// gatekeeper (<see cref="FlankingPosts"/>). Like the gatekeeper they are outside the floor's pack budget; one without
+	/// space is dropped.
 	/// </summary>
-	private void PlaceGatekeeperEscort(EncounterPlan plan, List<Vector3> spawnPoints)
+	private void PlaceGatekeeperEscort(EncounterPlan plan, List<Transform3D> pool, List<Vector3> spawnPoints)
 	{
 		if (Floor.GatekeeperSpawn is not { } gatekeeper) return;
-		var escort = EncounterCatalog.EscortOf(plan.Gatekeeper);
 		float arena = plan.GatekeeperFit?.MinimumClearance ?? 0;
 		var site = gatekeeper.GlobalTransform;
-		for (int e = 0; e < escort.Length; e++)
+		var posts = new Queue<Transform3D>();
+		var formation = new List<AmbushComponent>();
+		foreach (var (e, scene) in EncounterCatalog.EscortOf(plan.Gatekeeper).Index())
 		{
 			string id = $"{plan.GatekeeperId}:escort:{e}";
-			if (!Floor.TryPlacePackMember(site.Origin, spawnPoints, arena + PackRadius, PackSpacing, _random.Encounters, out var point, arena))
+			bool disguised = scene.RootProperty(EnemyBase.PropertyName.AmbushComponent).VariantType != Variant.Type.Nil;
+			if (disguised && posts.Count == 0) posts = FlankingPosts(site, arena, spawnPoints);
+			bool placed;
+			Transform3D spot;
+			if (EncounterCatalog.DefinitionOf(scene).Habitat == MonsterHabitat.Water)
+				placed = TryPickSpawn(pool, at => at.Origin, spawnPoints, out spot);
+			else if (!disguised || !posts.TryDequeue(out spot))
 			{
-				GD.PushWarning($"{id}: no room beside the gatekeeper; it spawns without this escort.");
+				placed = Floor.TryPlacePackMember(site.Origin, spawnPoints, arena + PackRadius, PackSpacing, _random.Encounters, out var point, arena);
+				spot = new Transform3D(site.Basis, point);
+			}
+			else placed = true;
+			if (!placed)
+			{
+				GD.PushWarning($"{id}: no space for it in the gatekeeper's room; the gatekeeper stands without it.");
 				continue;
 			}
-			spawnPoints.Add(point);
-			AddEnemySpawnPoint(escort[e], id, new Transform3D(site.Basis, point));
+			spawnPoints.Add(spot.Origin);
+			if (disguised) AddAmbushSpawnPoint(scene, id, spot, formation);
+			else AddEnemySpawnPoint(scene, id, spot);
 		}
+	}
+
+	/// <summary>
+	/// Two posts either side of the ground the gatekeeper at <paramref name="site"/> faces, beyond its
+	/// <paramref name="arena"/>, facing the same way and free of <paramref name="taken"/> points: as close together as the
+	/// room allows, so a pit in the middle has one on either side. None where the room has no space for a pair.
+	/// </summary>
+	private Queue<Transform3D> FlankingPosts(Transform3D site, float arena, List<Vector3> taken)
+	{
+		const float farthest = 18f;
+		Vector3 ahead = -site.Basis.Z, side = site.Basis.X;
+		var pairs = new List<(Vector3 Left, Vector3 Right)>();
+		bool IsFree(Vector3 point) => Floor.CanStandInRoomOf(site.Origin, point) && taken.All(other => other.HorizontalDistanceTo(point) >= PackSpacing);
+		for (float width = 4f; width <= 9f && pairs.Count == 0; width += .5f)
+		for (float distance = arena + 1; distance <= farthest; distance += 1)
+		{
+			var middle = site.Origin + ahead * distance;
+			var (left, right) = (middle - side * width, middle + side * width);
+			if (IsFree(left) && IsFree(right)) pairs.Add((left, right));
+		}
+		if (pairs.Count == 0) return new();
+		var pair = pairs[_random.Encounters.RandiRange(0, pairs.Count - 1)];
+		return new([new(site.Basis, pair.Left), new(site.Basis, pair.Right)]);
 	}
 
 	/// <summary>Reachable room anchors with space around them before packs claim the floor, by room and by room tag.</summary>
@@ -915,7 +961,7 @@ public partial class MapGenerator : Node3D
 		foreach (var point in candidates)
 		{
 			int roomId = Floor.RoomIdAt(point);
-			if (roomId < 0 || !Floor.IsReachable(point) || Floor.IsInGatekeeperArena(point) || Floor.IsBlockedSpawnPoint(point, spawnPoints)) continue;
+			if (roomId < 0 || !Floor.IsReachable(point) || Floor.IsBlockedSpawnPoint(point, spawnPoints)) continue;
 			if (!byRoom.TryGetValue(roomId, out var anchors)) byRoom.Add(roomId, anchors = []);
 			anchors.Add(point);
 			foreach (var tag in Floor.Rooms[roomId].Tags)
@@ -929,14 +975,10 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>
 	/// The rooms that may take a resident pack, in room order: tagged rooms with a free anchor (<paramref name="roomAnchors"/>,
-	/// which leave out secret rooms), except the gatekeeper's room.
+	/// which leave out secret rooms and the gatekeeper's).
 	/// </summary>
-	private List<Lair> Lairs(IReadOnlyDictionary<int, List<Vector3>> roomAnchors, Transform3D? gatekeeperSite)
-	{
-		int gatekeeperRoom = gatekeeperSite is Transform3D site ? Floor.RoomIdAt(site.Origin) : -1;
-		return [.. roomAnchors.Keys.Where(room => room != gatekeeperRoom && Floor.Rooms[room].Tags.Count > 0).Order()
-			.Select(room => new Lair(room, Floor.Rooms[room].Tags))];
-	}
+	private List<Lair> Lairs(IReadOnlyDictionary<int, List<Vector3>> roomAnchors) =>
+		[.. roomAnchors.Keys.Where(room => Floor.Rooms[room].Tags.Count > 0).Order().Select(room => new Lair(room, Floor.Rooms[room].Tags))];
 
 	/// <summary>Among open room tags, favor the most members' preferences, using their list order to break ties.</summary>
 	private bool TryPickPreferredSpawn(MonsterSpawnProfile[] profiles, IReadOnlyDictionary<WorldTag, List<Vector3>> roomSites,

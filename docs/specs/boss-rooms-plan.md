@@ -8,7 +8,7 @@ Goal: every gatekeeper gets a room that fits who it is and how it fights. The ro
 
 | Boss | How it fights | The room helps the hero by | The room threatens by |
 | --- | --- | --- | --- |
-| The Forsaken Warden | Slow, guards, breaks guard; two minions; from 65% health drops rocks on a hero in sight within 16 m | four thick pillars: out of sight, no more rocks fall | the minions come round the pillars from both sides |
+| The Forsaken Warden | Slow, guards, breaks guard; three minions; from 65% health drops rocks on a hero in sight within 16 m | four thick pillars: out of sight, no more rocks fall | the minions come round the pillars from both sides |
 | The Minotaur | Charges up to 11.6 m in a line; from half health faster and more often | six stone posts: anything solid it runs into head-on stuns it for 1.4 to 1.8 s | long open lanes: standing between posts is standing in its path |
 | The Gelatinous Cube | Slow and wide; its trail slows, its goo flies over cover; splits twice | a ring with two crossings: always another way round, and shots cross the water | slime fills the ring, so the free path shrinks as the fight goes on |
 | The Stone Golem | Reaches 4 to 5.5 m, shock wave all around; twice the tempo from half health | five cut blocks: one in between stops both its blows and the shock wave | no safe corner: the blocks stand in the open, away from the walls |
@@ -21,7 +21,7 @@ A crossbow reaches 22 m, a wand or staff 16 m, and the hero runs at 6 m/s where 
 
 | Boss | What reaches a hero who keeps away |
 | --- | --- |
-| The Forsaken Warden | **Jailer's Chain** (new, 6–13 m): a thrown chain that drags the hero 6 m toward his sword; rocks from 65% health; two minions |
+| The Forsaken Warden | **Jailer's Chain** (new, 6–13 m): a thrown chain that drags the hero 6 m toward his sword; rocks from 65% health; three minions |
 | The Minotaur | his charge, from 14 m, 16 m from half health |
 | The Gelatinous Cube | goo lobbed over cover, 13 m |
 | The Stone Golem | **Hurl Boulder** (new, 6–18 m): a rock lobbed over cover onto a marked landing ring |

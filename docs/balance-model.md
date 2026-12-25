@@ -441,7 +441,7 @@ Some leaders bring an **escort** (`MonsterDefinition.Escort`): monsters that spa
 them. A model pack lists its escort (`escort` in `params.PACKS`), which counts in its cost, its XP and the floor's
 monster slots like its members (`model.party`). The Skeleton Mage brings two fodder, so the escorted warband costs more
 than a depth-3 floor spends and debuts on depth 4. A realm's gatekeeper may bring one too (`params.GATEKEEPER_ESCORTS`:
-the Forsaken Warden's two fodder), outside the floor's pack budget like the gatekeeper, so the gatekeeper floor's share
+every gatekeeper's company), outside the floor's pack budget like the gatekeeper, so the gatekeeper floor's share
 pays for it and the gatekeeper's fight includes it.
 
 A pack costs `(N + 1) / 2` times its members fought alone (`model.group_factor`): the hero kills them one by one while

@@ -380,9 +380,14 @@ def _party(scenes) -> list[str]:
     return [path for scene in scenes for path in [scene, *_escort(scene)]]
 
 
+def definition_behind(scene: str):
+    """The monster definition the game reads for `scene`: its root's, or the one it inherits, as a disguised variant does."""
+    return next(filter(None, (R.definition_of(R.to_res(file.path)) for file in _inheritance(scene))), None)
+
+
 def _member(scene: str) -> tuple[str, str]:
     """A pack member's name and archetype."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     if found is None:
         return R.load(scene).path.stem, "none"
     df, d = found

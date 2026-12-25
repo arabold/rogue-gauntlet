@@ -553,6 +553,21 @@ public class GeneratedFloorSweepTest
 					contracts.Fail("generation", $"{label}: no boss room or descent room");
 					continue;
 				}
+				// Its whole escort is there, and nobody else but a chest's mimic.
+				var company = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.StartsWith(floor.Encounter.GatekeeperId + ":escort:")).ToArray();
+				int expected = EncounterCatalog.EscortOf(floor.Encounter.Gatekeeper).Length;
+				if (company.Length != expected) contracts.Fail("gatekeeper's company", $"{label}: {company.Length} of its {expected} escorts found space");
+				// Statues guard the way to it from both sides, clear of its arena.
+				var statues = company.Where(spawn => spawn.Scenes[0].ResourcePath.EndsWith("_statue.tscn")).ToArray();
+				if (statues.Any(statue => statue.GlobalPosition.HorizontalDistanceTo(floor.GatekeeperSpawn.GlobalPosition) <= floor.Encounter.GatekeeperFit.MinimumClearance + 1))
+					contracts.Fail("gatekeeper's company", $"{label}: its statues found no posts away from it");
+				foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn != floor.GatekeeperSpawn && !spawn.PersistentId.Contains(":chest:")))
+				{
+					var tile = generator.Map.WorldToTile(spawn.GlobalPosition);
+					bool inside = bossRoom.Tiles.Contains(tile) || bossRoom.WaterTiles.Contains(tile);
+					if (inside != company.Contains(spawn))
+						contracts.Fail("gatekeeper's company", $"{label}: {spawn.PersistentId} stands {(inside ? "in" : "outside")} the gatekeeper's room");
+				}
 				if (floor.GatekeeperSite is not Transform3D site)
 					contracts.Fail("generation", $"{label}: no gatekeeper site");
 				else
@@ -624,7 +639,7 @@ public class GeneratedFloorSweepTest
 			["generation"] = [], ["wall gaps"] = [], ["overlapping wall pieces"] = [], ["doorway frames overlapping walls"] = [],
 			["connectivity"] = [], ["doors outside their doorways"] = [], ["solid corridor props in doorways"] = [],
 			["corridor wall props off their wall"] = [], ["descent stairs"] = [], ["walls outside their motifs"] = [],
-			["lairs"] = [], ["chests outside rooms"] = [],
+			["gatekeeper's company"] = [], ["lairs"] = [], ["chests outside rooms"] = [],
 		};
 
 		public int Doors { get; private set; }

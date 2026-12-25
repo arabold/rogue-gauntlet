@@ -356,7 +356,6 @@ public sealed class GeneratedFloor
 	public bool TryPlacePackMember(Vector3 anchor, IReadOnlyList<Vector3> pack, float radius, float spacing,
 		RandomNumberGenerator rng, out Vector3 point, float inner = 0)
 	{
-		int room = RoomIdAt(anchor);
 		RefreshPropTiles();
 		float start = rng.Randf() * Mathf.Tau;
 		for (float ring = Mathf.Max(spacing, inner); ring <= radius; ring += spacing * .5f)
@@ -366,10 +365,7 @@ public sealed class GeneratedFloor
 			{
 				float angle = start + Mathf.Tau * i / samples;
 				var candidate = new Vector3(anchor.X + Mathf.Cos(angle) * ring, anchor.Y, anchor.Z + Mathf.Sin(angle) * ring);
-				// The grid is built for the largest ordinary body, so a reachable cell has room for any pack member.
-				var tile = Map.WorldToTile(candidate);
-				if (RoomIdAt(candidate) != room || !IsWalkableMapPosition(candidate) || !IsReachable(candidate)
-					|| !Map.HasWorldSight(anchor, candidate) || IsOccupiedNow(tile.X, tile.Y) || IsInSpawnClearance(candidate, anchor)) continue;
+				if (!CanStandInRoomOf(anchor, candidate, refresh: false)) continue;
 				if (pack.Any(other => candidate.HorizontalDistanceTo(other) < spacing)) continue;
 				point = candidate;
 				return true;
@@ -377,6 +373,19 @@ public sealed class GeneratedFloor
 		}
 		point = anchor;
 		return false;
+	}
+
+	/// <summary>
+	/// Whether a monster's body fits at <paramref name="point"/>, in the room (or corridor) of <paramref name="anchor"/> and
+	/// in its sight, off props and decoration and out of the spawn clearances.
+	/// </summary>
+	internal bool CanStandInRoomOf(Vector3 anchor, Vector3 point, bool refresh = true)
+	{
+		if (refresh) RefreshPropTiles();
+		var tile = Map.WorldToTile(point);
+		// The grid is built for the largest ordinary body, so a reachable cell has room for any pack member.
+		return RoomIdAt(point) == RoomIdAt(anchor) && IsWalkableMapPosition(point) && IsReachable(point)
+			&& Map.HasWorldSight(anchor, point) && !IsOccupiedNow(tile.X, tile.Y) && !IsInSpawnClearance(point, anchor);
 	}
 
 	/// <summary>Checks a room-local circular footprint against floor edges, decoration and authored props.</summary>
