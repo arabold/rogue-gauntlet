@@ -43,7 +43,7 @@ L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scene
 | --- | --- | --- | --- |
 | Barbarian | **Rage** | 6 s of +25% damage and +25% speed; hits neither interrupt, stagger nor push and drain no poise (`ActorState.Steadfast`). The Scroll of Rage gives any class the same for 15 s; the two share a look, so they never stack | 25 s |
 | Mage | **Protective Burst** | Throws everything within 3 m back 3 m without damage and leaves a ward (`WardEffect`) that takes damage worth 10% of the Mage's health for 3 s | 8 s |
-| Rogue | **Smoke Bomb** | A 4 m wide cloud, as wide as melee monsters stand off, that stays for 3 s: monsters inside stumble about unable to attack or defend and are [Vulnerable](combat-system.md#facing-and-sneak-attacks); a gatekeeper is only Vulnerable | 12 s |
+| Rogue | **Smoke Bomb** | A blinding flash and a 4 m wide cloud, as wide as melee monsters stand off, that stays for 3 s: monsters inside stumble about unable to attack or defend and are [Vulnerable](combat-system.md#facing-and-sneak-attacks); a gatekeeper is only Vulnerable | 12 s |
 | Knight | **Shield Charge** | Rushes 5 m where the Knight faces, with or without a shield: everything in the half circle ahead takes half a normal hit once, is thrown 2 m to the side it stands on and is Vulnerable for 2 s | 10 s |
 
 - **As a spell:** rage, the burst and the smoke are spells without a mana price (`SpellClassAction`): `ApplySpellEffect`, `BurstSpellEffect` and `StandingGroundSpellEffect`.

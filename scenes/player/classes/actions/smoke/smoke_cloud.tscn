@@ -6,6 +6,40 @@
 [ext_resource type="Texture2D" uid="uid://w58eavv4rsdm" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
 [ext_resource type="Texture2D" uid="uid://b10ruuy38bg8y" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
 
+[ext_resource type="Shader" uid="uid://824etfajneg7" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
+
+[sub_resource type="Gradient" id="flash_gradient"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.72, 0.38, 1, 1, 0.93, 0.78, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="flash_ramp"]
+gradient = SubResource("flash_gradient")
+width = 64
+
+[sub_resource type="ShaderMaterial" id="flash_material"]
+render_priority = 2
+shader = ExtResource("flash_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/color_ramp = SubResource("flash_ramp")
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/brightness = 3.0
+shader_parameter/star_points = 8.0
+shader_parameter/pop_scale = 1.5
+shader_parameter/pop_time = 0.02
+shader_parameter/lifetime = 0.08
+shader_parameter/edge_softness = 0.3
+
+[sub_resource type="QuadMesh" id="flash_mesh"]
+size = Vector2(5, 5)
+
+[sub_resource type="Curve" id="flash_light"]
+_limits = [0.0, 5.0, 0.0, 1.0]
+_data = [Vector2(0, 5), 0.0, 0.0, 1, 1, Vector2(0.03, 4), 0.0, 0.0, 1, 1, Vector2(0.12, 0), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
 [sub_resource type="ParticleProcessMaterial" id="burst_process"]
 emission_shape = 1
 emission_sphere_radius = 0.25
@@ -25,7 +59,7 @@ scale_curve = ExtResource("cloud_scale")
 alpha_curve = ExtResource("cloud_alpha")
 
 [sub_resource type="ParticleProcessMaterial" id="cloud_process"]
-color = Color(1, 1, 1, 0.7)
+color = Color(1, 1, 1, 0.5)
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.6
@@ -53,7 +87,7 @@ Timeline = NodePath("Timeline")
 material_override = ExtResource("smoke")
 cast_shadow = 0
 position = Vector3(0, 0.45, 0)
-amount = 16
+amount = 9
 lifetime = 1.5
 one_shot = true
 explosiveness = 1.0
@@ -65,17 +99,32 @@ draw_pass_1 = SubResource("puff")
 material_override = ExtResource("smoke")
 cast_shadow = 0
 position = Vector3(0, 0.75, 0)
-amount = 30
+amount = 18
 lifetime = 1.5
 visibility_aabb = AABB(-4, -1, -4, 8, 5, 8)
 process_material = SubResource("cloud_process")
 draw_pass_1 = SubResource("puff")
 
-[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Emitters")]
+[node name="Flash" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.6, 0)
+material_override = SubResource("flash_material")
+cast_shadow = 0
+mesh = SubResource("flash_mesh")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.4, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.6
+omni_range = 7.0
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
 script = ExtResource("timeline")
+Surfaces = [NodePath("../Flash")]
+Lights = [NodePath("../Light")]
+LightCurve = SubResource("flash_light")
 Emitters = [NodePath("../Burst"), NodePath("../Cloud")]
 Duration = 3.0
-FadeIn = 0.02
+FadeIn = 0.005
 FadeOutStart = 0.75
 FreeOnCompletion = false
 StopEmittersOnFadeOut = true
