@@ -149,7 +149,7 @@ The Cathedral is the oldest temple of the run ([realm arc](realms-and-monster-de
 | nave (cathedral) | — | *plan* | — |
 | crypt | — | ◆ | ◆ |
 
-Decorative Gargoyle statues can appear alongside knights and mages and always stay stone. From Cathedral floor 2 through the Sanctum, the monster budget also draws roaming Gargoyles and disguised guards. Pairs flank entrances, including on gatekeeper floors. Four can face each other across an aisle on depths 22 and 24, where the full floor budget covers them. Both realms use the same depth-22 Standard stats. When one sees the hero within 5.5 metres or takes a hit, its whole group wakes and gives chase. If no formation fits, the pack roams.
+Decorative Gargoyle statues can appear alongside knights and mages and always stay stone. From Cathedral floor 2 through the Sanctum, the monster budget also draws live Gargoyles, which all start disguised as those statues. A lone one stands beside an entrance and pairs flank it, including on gatekeeper floors. Four can face each other across an aisle on depths 22 and 24, where the full floor budget covers them. Both realms use the same depth-22 Standard stats. When one sees the hero within 5.5 metres or takes a hit, its whole group wakes and gives chase. Where no room holds a formation, as on the lava islands, it lines a path between the rooms.
 
 The cloister lines its walkway mostly with monk cells, the cathedral with side chapels; on other plans those rooms are drawn like any other.
 

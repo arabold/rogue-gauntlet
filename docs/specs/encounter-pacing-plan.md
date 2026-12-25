@@ -231,7 +231,7 @@ Slice 2: escorts
 ~ scripts/balance/{params,model,content,simulate}.py           packs and gatekeepers count their escorts
 ~ scenes/levels/encounters/threat_profile.tres                 budgets and the gatekeeper share re-derived
 ~ scripts/saves/SaveGame.cs
-~ tests/RealmEncounterTest.cs, WardenTest.cs, CombatPositioningTest.cs, GarrisonRoomPoolTest.cs
+~ tests/RealmEncounterTest.cs, WardenTest.cs, CombatPositioningTest.cs, ShippedFloorTest.cs
 
 Slice 3: residence and lairs
 ~ scenes/levels/encounters/{MonsterPack,EncounterCatalog,MobFactory,EncounterPack}.cs

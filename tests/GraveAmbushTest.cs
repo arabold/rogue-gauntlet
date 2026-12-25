@@ -34,7 +34,7 @@ public class GraveAmbushTest
 
 			var hero = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
 			hero.HurtBoxComponent.Invulnerable = true;
-			foreach (var pack in zombies.GroupBy(PackOf))
+			foreach (var pack in zombies.GroupBy(TestFactories.PackOf))
 			{
 				string at = $"seed {seed}: {pack.Key}";
 				foreach (var zombie in pack)
@@ -66,11 +66,5 @@ public class GraveAmbushTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => zombie.AmbushComponent.IsAwake, 1);
 		AssertBool(zombie.HurtBoxComponent.CollisionLayer != 0 && zombie.AmbushComponent.Model.Visible).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < health, 6);
-	}
-
-	private static string PackOf(EnemyBase zombie)
-	{
-		string id = zombie.GetMeta("persistent_id").AsString();
-		return id[..id.LastIndexOf(':')];
 	}
 }
