@@ -6,17 +6,16 @@
 [ext_resource type="Script" uid="uid://bejk5isolnf3u" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hands/hand_right.tscn" id="11_right"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hands/hand_left.tscn" id="12_left"]
 [ext_resource type="Resource" path="res://scenes/ui/action_glyphs.tres" id="13_glyphs"]
 
-[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "Cooldown", "Overlay")]
+[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "ClassGlyph", "FirstActionKey", "SecondActionKey", "Cooldown", "Overlay")]
 custom_minimum_size = Vector2(88, 88)
 mouse_filter = 0
 theme_type_variation = &"RoundSlotPanel"
 script = ExtResource("1_hand")
 Icon = NodePath("Icon")
 EmptyMainHand = ExtResource("11_right")
-EmptyOffHand = ExtResource("12_left")
+ClassGlyph = NodePath("GlyphMargin/ClassGlyph")
 Glyphs = ExtResource("13_glyphs")
 FirstActionKey = NodePath("KeyOverlay/Keys/FirstActionKey")
 SecondActionKey = NodePath("KeyOverlay/Keys/SecondActionKey")
@@ -32,6 +31,20 @@ script = ExtResource("8_radial")
 unique_name_in_owner = true
 layout_mode = 2
 Overhang = 14.0
+
+[node name="GlyphMargin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 18
+
+[node name="ClassGlyph" type="TextureRect" parent="GlyphMargin"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="KeyOverlay" type="Control" parent="."]
 layout_mode = 2

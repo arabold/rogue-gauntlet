@@ -509,8 +509,8 @@ def star(cx, cy, outer, inner):
 def icon_shapes(c):
     """Chunky silhouettes on a 96 px canvas, each with the roughness seed that keeps its outline when the set changes.
 
-    The touch technique button's (K) glyphs: a melee weapon's technique, a crossbow's bolt shot and a spell. Then the other
-    touch buttons: dodge, the floor map, the quick-item pouch and the run menu. Last the interact button's, one per thing
+    The touch technique button's (K) glyphs: a melee weapon's technique, a crossbow's bolt shot and a spell. The class moves (L): rage,
+    protective burst, smoke bomb and shield charge. Then the other touch buttons: dodge, the floor map, the quick-item pouch and the run menu. Last the interact button's, one per thing
     the hero can do there: open a chest, open or close a door, unlock it with a key, pick its lock, drink from a fountain
     and trade with a shopkeeper."""
     union = np.minimum.reduce
@@ -533,6 +533,17 @@ def icon_shapes(c):
                         poly(c, [(29, 67), (13, 63), (17, 55), (37, 59)], 2),
                         poly(c, [(29, 67), (33, 83), (41, 79), (37, 59)], 2)]), 108),
         'cast': (union([poly(c, star(44, 52, 34, 9), 1.5), poly(c, star(74, 22, 13, 4), 1)]), 113),
+        'rage': (cut(poly(c, [(46, 8), (56, 26), (66, 20), (78, 46), (76, 66), (64, 82), (48, 88), (30, 82), (18, 64), (20, 44),
+                              (30, 28), (36, 38)], 1.5),
+                     poly(c, [(48, 46), (58, 62), (56, 74), (48, 79), (39, 74), (37, 62)], 1)), 121),
+        'burst': (union([np.abs(disc(c, 48, 48, 19)) - 4.5, disc(c, 48, 48, 6)]
+                        + [poly(c, [(48 + r * math.cos(a + t), 48 + r * math.sin(a + t)) for r, t in ((44, 0), (31, .34), (31, -.34))], 1)
+                           for a in [k * math.pi / 3 + math.pi / 6 for k in range(6)]]), 122),
+        'smoke': (union([cut(disc(c, 42, 58, 27), capsule(c, (27, 54), (33, 43), 3)), rect(c, 51, 24, 67, 38, 3),
+                         capsule(c, (60, 26), (68, 15), 3), poly(c, star(77, 15, 12, 4), 1)]), 123),
+        'charge': (union([poly(c, [(44, 14), (66, 20), (86, 14), (86, 48), (80, 66), (65, 82), (50, 66), (44, 48)], 1.5),
+                          capsule(c, (12, 30), (32, 30), 4), capsule(c, (6, 48), (32, 48), 4),
+                          capsule(c, (18, 66), (36, 66), 4)]), 124),
         'dodge': (union([poly(c, [(14, 20), (44, 48), (14, 76), (26, 48)], 3),
                          poly(c, [(46, 20), (76, 48), (46, 76), (58, 48)], 3)]), 107),
         'map': (cut(poly(c, [(14, 26), (36, 18), (60, 26), (82, 18), (82, 70), (60, 78), (36, 70), (14, 78)], 3),

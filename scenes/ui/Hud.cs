@@ -83,7 +83,7 @@ public partial class Hud : Control
 	private void UpdateShortcuts()
 	{
 		MainHand.FirstActionKey.UseGamepad = MainHand.SecondActionKey.UseGamepad = KeyBinding.GamepadActive;
-		OffHand.FirstActionKey.UseGamepad = KeyBinding.GamepadActive;
+		ClassMove.FirstActionKey.UseGamepad = KeyBinding.GamepadActive;
 		foreach (var item in QuickItems) item.Shortcut.UseGamepad = KeyBinding.GamepadActive;
 	}
 

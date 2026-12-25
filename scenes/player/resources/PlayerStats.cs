@@ -279,7 +279,8 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	}
 
 	/// <summary>
-	/// Resolves the local min/max damage contributed by a weapon in a single pass without folding in character-wide base attributes or global modifiers.
+	/// Resolves the min/max damage an off-hand weapon adds in a single pass: its own modifiers and every character-wide
+	/// percentage (rage), but no character-wide flat bonus, which the main hand's hit already holds.
 	/// </summary>
 	private void ResolveWeaponDamageContribution(Weapon weapon, out float min, out float max)
 	{
@@ -293,8 +294,8 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		float maxFlat = 0f, maxPercent = 0f;
 		foreach (var entry in _modifiers.Entries)
 		{
-			if (!ReferenceEquals(entry.Source, weapon)) continue;
 			var modifier = entry.Modifier;
+			if (!ReferenceEquals(entry.Source, weapon) && (entry.HandLocal || modifier.Op != ModifierOp.Percent)) continue;
 			if (modifier.Stat == StatType.MinDamage)
 			{
 				if (modifier.Op == ModifierOp.Percent) minPercent += modifier.Value;

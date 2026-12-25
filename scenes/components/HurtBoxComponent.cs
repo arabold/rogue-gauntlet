@@ -291,30 +291,23 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		{
 			if (!unaware && !isDefended && !lethal) Awareness?.NoticeHostileAttack(attacker);
 		}
-		// Capture the guard before absorption: the final hit can deplete it but still reflects.
+		// Captured before absorption: the final hit can drain the ward and remove it.
 		var shield = _shield;
-		float absorbed = shield?.Absorb(finalDamage) ?? 0;
-		finalDamage = Mathf.Max(0, finalDamage - absorbed);
-		DamageResolution Complete(DamageOutcome outcome, float amount = 0)
-		{
-			var resolution = Resolved(outcome, amount);
-			if (absorbed > 0) shield?.Reflect(absorbed, in snapshot);
-			return resolution;
-		}
+		finalDamage = Mathf.Max(0, finalDamage - (shield?.Absorb(finalDamage) ?? 0));
 
 		if (finalDamage <= 0)
 		{
-			if (pushes) MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+			if (pushes) MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush);
 			NoticeHit();
-			if (isDefended) return Complete(defenseEval.Outcome);
+			if (isDefended) return Resolved(defenseEval.Outcome);
 			// An attack without damage of its own lands its effects, unless a ward stands in its way.
 			if (contact.Amount <= 0 && shield == null && Buffs != null && !contact.Payload.IsEmpty)
 			{
 				ApplyEffects(contact, attackerFaction, random, 0);
-				return Complete(DamageOutcome.Affected);
+				return Resolved(DamageOutcome.Affected);
 			}
 			// An element the defender resists outright reads as immunity, not as a ward's absorption.
-			return Complete(resistance >= ResistanceRules.Immune ? DamageOutcome.Invulnerable : DamageOutcome.Absorbed);
+			return Resolved(resistance >= ResistanceRules.Immune ? DamageOutcome.Invulnerable : DamageOutcome.Absorbed);
 		}
 
 		// Death can clear a status during TakeDamage; preserve the contact's reaction rules.
@@ -330,10 +323,10 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (!reactionSuppressed && !statusLocked)
 			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
 		else if (pushes && !lethal)
-			MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+			MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush);
 		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
 
-		return isDefended ? Complete(defenseEval.Outcome, finalDamage) : Complete(DamageOutcome.Damaged, finalDamage);
+		return isDefended ? Resolved(defenseEval.Outcome, finalDamage) : Resolved(DamageOutcome.Damaged, finalDamage);
 	}
 
 	/// <summary>
@@ -380,7 +373,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		}
 		if (reaction != HitReaction.Flinch && contact.Knockback != 0)
 			MovementComponent?.Push(contact.IncomingDirection, contact.Knockback);
-		bool shoved = pushes && MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush) == true;
+		bool shoved = pushes && MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush) == true;
 		if (shoved && reaction == HitReaction.Flinch && gate?.IsStaggered != true)
 		{
 			gate?.CancelCurrent(ActionInterruptReason.HitStun);

@@ -26,7 +26,7 @@ public partial class ActorActionGateComponent : Node
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 	[Export] public DefenseAnimationProfile AnimationProfile { get; set; }
 	/// <summary>
-	/// Lets guard and the next primary attack replace attack recovery. The player enables it; monsters keep
+	/// Lets the next primary attack replace attack recovery. The player enables it; monsters keep
 	/// recovery committed, so it stays the window in which they can be punished.
 	/// </summary>
 	[Export] public bool RecoveryCancels { get; set; }
@@ -71,10 +71,16 @@ public partial class ActorActionGateComponent : Node
 	}
 
 	/// <summary>
-	/// True while the current action reports an armored phase: ordinary hits flinch instead of interrupting
-	/// it. Cleared whenever ownership changes, so a stale executor cannot leave an actor armored.
+	/// True while the current action reports an armored phase, or the actor is <see cref="ActorState.Steadfast"/>: ordinary
+	/// hits flinch instead of interrupting it. The action's own armor clears whenever ownership changes, so a stale executor
+	/// cannot leave an actor armored.
 	/// </summary>
-	public bool IsHyperArmored { get; private set; }
+	public bool IsHyperArmored => _actionArmored || IsSteadfast;
+	/// <summary>True while an effect keeps the actor <see cref="ActorState.Steadfast"/>: hits drain no poise either.</summary>
+	public bool IsSteadfast => Statuses?.HasState(ActorState.Steadfast) == true;
+	private bool _actionArmored;
+	/// <summary>Optional: the effects that may keep the actor steadfast between and during actions.</summary>
+	[Export] public BuffController Statuses { get; set; }
 
 	/// <summary>
 	/// True while the current action's armor is uninterruptible (<see cref="AttackDefinition.Interruptible"/>).
@@ -89,8 +95,8 @@ public partial class ActorActionGateComponent : Node
 	public void ReportHyperArmor(ActorActionLease lease, bool armored, bool unstoppable = false)
 	{
 		unstoppable &= armored;
-		if (!IsLeaseCurrent(lease) || (IsHyperArmored == armored && IsUnstoppable == unstoppable)) return;
-		IsHyperArmored = armored;
+		if (!IsLeaseCurrent(lease) || (_actionArmored == armored && IsUnstoppable == unstoppable)) return;
+		_actionArmored = armored;
 		IsUnstoppable = unstoppable;
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "action.hyper_armor", ("kind", CurrentKind.ToString()), ("armored", armored),
 			("unstoppable", unstoppable), ("lease", lease.LeaseId));
@@ -162,9 +168,9 @@ public partial class ActorActionGateComponent : Node
 	}
 
 	/// <summary>
-	/// Take the actor's action if the current one yields to <paramref name="kind"/>. A <paramref name="refire"/> is the next
-	/// shot of a weapon that holds its aim (<see cref="AttackController.CanRefire"/>): with recovery cancels it may also
-	/// replace the other attack kind's recovery, so a plain shot follows a special one and back.
+	/// Take the actor's action if the current one yields to <paramref name="kind"/>. A <paramref name="refire"/> is the
+	/// next shot of a weapon that holds its aim (<see cref="AttackController.CanRefire"/>) or the hero's class move: with
+	/// recovery cancels it may also replace the other attack kind's recovery, so a plain shot follows a special one and back.
 	/// </summary>
 	public ActorActionRequestResult TryAcquire(
 		ActorActionKind kind,
@@ -218,7 +224,7 @@ public partial class ActorActionGateComponent : Node
 		CurrentLease = ActorActionLease.None;
 		CurrentKind = ActorActionKind.None;
 		CurrentPhase = ActorActionPhase.None;
-		IsHyperArmored = IsUnstoppable = false;
+		_actionArmored = IsUnstoppable = false;
 		_currentOnInterrupted = null;
 
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "action.released", ("kind", oldKind.ToString()));
@@ -234,7 +240,7 @@ public partial class ActorActionGateComponent : Node
 		CurrentLease = ActorActionLease.None;
 		CurrentKind = ActorActionKind.None;
 		CurrentPhase = ActorActionPhase.None;
-		IsHyperArmored = IsUnstoppable = false;
+		_actionArmored = IsUnstoppable = false;
 		_currentOnInterrupted = null;
 
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "action.interrupted", ("kind", oldKind.ToString()), ("reason", reason.ToString()));
@@ -271,16 +277,16 @@ public partial class ActorActionGateComponent : Node
 		if (currentKind == ActorActionKind.ItemUse) return false;
 
 		// Wind-up yields to dodge or guard and recovery to dodge; active contact stays committed. With recovery
-		// cancels, guard may also replace recovery, the next primary step may replace primary recovery, and a refire may
-		// replace either attack kind's recovery.
-		if (currentKind == ActorActionKind.PrimaryAttack || currentKind == ActorActionKind.SecondaryTechnique)
+		// cancels, the next primary step may also replace primary recovery, and a refire may
+		// replace either weapon attack's recovery. A class move always finishes its own.
+		if (currentKind.IsAttack())
 		{
 			return currentPhase switch
 			{
 				ActorActionPhase.WindUp => newKind is ActorActionKind.Dodge or ActorActionKind.Guard,
 				ActorActionPhase.Recovery => newKind == ActorActionKind.Dodge
-					|| (recoveryCancels && (newKind == ActorActionKind.Guard || newKind == currentKind
-						|| (refire && newKind is ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique))),
+					|| (recoveryCancels && currentKind != ActorActionKind.ClassAction
+						&& (newKind == currentKind || (refire && newKind.IsAttack()))),
 				_ => false
 			};
 		}
@@ -297,7 +303,7 @@ public partial class ActorActionGateComponent : Node
 			{
 				ActorActionPhase.WindUp => newKind is ActorActionKind.Dodge or ActorActionKind.Guard,
 				ActorActionPhase.Recovery => newKind == ActorActionKind.Dodge
-					|| (recoveryCancels && (newKind == ActorActionKind.Guard || newKind == ActorActionKind.PrimaryAttack)),
+					|| (recoveryCancels && newKind == ActorActionKind.PrimaryAttack),
 				_ => false
 			};
 		}

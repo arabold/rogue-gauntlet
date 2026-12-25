@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://kgk80xoii6kd" path="res://scenes/items/armor/shield/shield_badge_color.tres" id="6_shield"]
 [ext_resource type="Resource" uid="uid://c31ecruut7mr6" path="res://scenes/items/armor/body/knight_armor.tres" id="kit_body"]
 [ext_resource type="Resource" uid="uid://bihrobg8gx3lo" path="res://scenes/items/armor/helmet/knight_helmet.tres" id="kit_helmet"]
+[ext_resource type="Resource" path="res://scenes/player/classes/actions/charge/shield_charge_action.tres" id="class_action"]
 
 [sub_resource type="Resource" id="Slot_body"]
 script = ExtResource("4_slot")
@@ -39,6 +40,7 @@ StatProfile = ExtResource("3_profile")
 BaseStrength = 9.0
 BaseDexterity = 9.0
 BaseIntelligence = 6.0
+Action = ExtResource("class_action")
 StartingItems = Array[ExtResource("4_slot")]([SubResource("Slot_body"), SubResource("Slot_helmet"), SubResource("Slot_shield"), SubResource("Slot_weapon")])
 StartingWeaponScale = 0.7
 AttachmentNodeNames = Dictionary[int, String]({

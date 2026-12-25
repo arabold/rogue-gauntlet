@@ -31,7 +31,7 @@ Room props follow the [room furnishing workflow](../../../asset-studio/README.md
 - **Review:** render the model side by side with related pack props in [compare models](scripts/compare_models.gd) before export:
 
   ```bash
-  /Applications/Godot_mono.app/Contents/MacOS/Godot --path "$PWD" --script .agents/skills/assets/scripts/compare_models.gd -- <out.png> 30 res://assets/custom-heroes/knight.glb res://assets/kaykit-dungeon-remastered/barrel_large.gltf <your model.glb>
+  .agents/skills/godot-mcp/scripts/godot.sh --path "$PWD" --script .agents/skills/assets/scripts/compare_models.gd -- <out.png> 30 res://assets/custom-heroes/knight.glb res://assets/kaykit-dungeon-remastered/barrel_large.gltf <your model.glb>
   ```
 
   Absolute `.glb` paths load a staged build directly.

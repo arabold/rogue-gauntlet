@@ -56,7 +56,7 @@ WARMUP = 2.0 - 1 / 30
 # Harness commands that cast an effect on every living monster, and those that make the hero act: a segment where the
 # hero acted measures something else (a ward, a mark) and never counts for crowd control.
 EFFECTS = ("push", "stagger", "status")
-HERO_ACTIONS = ("attack", "secondary", "press_primary", "press_secondary", "press_dodge", "dodge", "guard", "move")
+HERO_ACTIONS = ("attack", "secondary", "press_primary", "press_secondary", "press_dodge", "dodge", "press_class_action", "move")
 # Events the readers use; other records are skipped before they are parsed.
 _EVENTS = ("harness.", "item.equipped", "damage.resolved", "attack.started", "attack.spell_released", "actor.died",
            "run.ended")

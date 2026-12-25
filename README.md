@@ -44,7 +44,7 @@ The floor generator places rooms, connects them with corridors, and handles prog
 The game is in active development. All six realms generate and play; balance and pacing are tuned for the first realm.
 
 - **Working title:** *"Rogue Gauntlet"* is an unfinished working title and subject to change as the game's identity evolves.
-- **Currently playable:** Procedural floors across six realms, real-time melee and magic combat (attacks, guard/parry, dodge), monsters with distinct movement and attacks, a gatekeeper ending every realm, traps and gauntlets, inventory, equipment, food/potions/scrolls, item identification, a merchant on the first floor of every later realm, fog of war and a floor map, delta saves on floor arrival and exit, and permadeath.
+- **Currently playable:** Procedural floors across six realms, real-time melee and magic combat (attacks, a move of its own for each class, dodge), monsters with distinct movement and attacks, a gatekeeper ending every realm, traps and gauntlets, inventory, equipment, food/potions/scrolls, item identification, a merchant on the first floor of every later realm, fog of war and a floor map, delta saves on floor arrival and exit, and permadeath.
 - **Still needed:** Balance beyond the first realm, the remaining Mines and Cathedral monsters, a victory at the final depth, audio, and more 3D assets.
 
 The repository is ready to clone, build, and run today.
@@ -151,7 +151,7 @@ The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus, `
 | **Walk** | Hold `Shift` | — | — |
 | **Primary Action** (Basic Attack / Wand Volley) | `J` | `Left Click` / Hold on enemy (melee approaches; ranged fires in place; `Shift + Left Click` in place) | `A` |
 | **Secondary Action** (Heavy Technique / Bound Spell) | `K` | `Right Click` (melee approaches enemy; ranged & spells fire in place toward cursor) | `X` |
-| **Off-hand Action** (Guard & Parry / Off-hand Attack) | `L` or `Q` (hold to guard) | `Middle Click` / `Mouse 4` (hold to guard, aimed toward cursor) | `Y` (hold to guard) |
+| **Class Move** (Rage / Protective Burst / Smoke Bomb / Shield Charge) | `L` or `Q` | `Middle Click` / `Mouse 4` (aimed toward cursor) | `Y` |
 | **Dodge** | `Space` | `Space` (aims toward cursor when standing still) | `B` |
 | **Interact** (Doors, Chests, Fountains) | `E` (hold to interact) | `Left Click` on target (walks over & auto-channels) | `RB` (hold to interact) |
 | **Item Quick Slots 1–4** | `1`, `2`, `3`, `4` | `Left Click` HUD slot | D-pad Up, Right, Down, Left |

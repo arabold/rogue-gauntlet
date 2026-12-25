@@ -63,8 +63,8 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
 
 ## Staging pitfalls
 
-- **One take at a time.** Two windowed recordings at once fight over focus; a take once opened the run menu, paused
-  the game and wrote 2 GB until killed. The recorder now ends on time even if paused, but check sheets for menus.
+- **One take at a time.** A take that caught stray input once opened the run menu, paused the game and wrote 2 GB
+  until killed; `godot.sh` now records in the background, out of reach of the keyboard and mouse. The recorder now ends on time even if paused, but check sheets for menus.
 - **Windowed only.** Headless renders blank. The log's `SHOT_START frame=N` (about 90) is the timeline's first frame;
   every time in shots, sheets and cuts counts from it.
 - **Room harness doors block the hero**: put `doors` at 0. Room ids differ by realm (the Sewer has no `hall`;

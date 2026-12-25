@@ -8,7 +8,7 @@ metadata:
   domain: blender
   role: specialist
   triggers: archetype, elf, dwarf, orc, goblin, vampire, werewolf, zombie, alien, mecha, android, knight, assassin, superhero, villain, witch, wizard, cowboy, soldier
-  related-skills: character-artist, creature-artist, anime-style, realistic-style, materials
+  related-skills: character-artist, creature-artist, realistic-style, materials
 ---
 
 # Character Archetypes

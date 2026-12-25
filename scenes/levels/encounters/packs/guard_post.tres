@@ -18,4 +18,4 @@ Id = "guard_post"
 Members = PackedStringArray("res://scenes/enemies/orc/orc_captain.tscn", "res://scenes/enemies/orc/orc_spearman.tscn")
 Placements = [SubResource("placement_prison")]
 Residence = 1
-ThreatLevel = 14.31
+ThreatLevel = 13.97

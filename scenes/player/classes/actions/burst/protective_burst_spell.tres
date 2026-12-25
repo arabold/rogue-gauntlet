@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/player/classes/actions/burst/protective_burst_effect.tres" id="effect"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+AttackStyle = &"class.burst"
+HitWindowStart = 0.25
+IsRanged = true
+
+[resource]
+script = ExtResource("definition")
+DisplayName = "Protective Burst"
+SpellScene = ExtResource("scene")
+Effect = ExtResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

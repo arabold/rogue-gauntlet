@@ -218,9 +218,9 @@ public partial class ItemDetailsView : VBoxContainer
 	}
 
 	/// <summary>Keep the equipment location above the scrolling item description.</summary>
-	public void ShowEquipped(string location)
+	public void ShowEquipped(string location = null)
 	{
-		AddLine($"Equipped · {location}");
+		AddLine(location == null ? "Equipped" : $"Equipped · {location}");
 		MoveChild(GetChild(-1), 0);
 	}
 

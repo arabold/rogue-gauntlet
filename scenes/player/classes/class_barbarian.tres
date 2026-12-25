@@ -7,6 +7,7 @@
 [ext_resource type="Resource" uid="uid://bc4es25jpb62o" path="res://scenes/items/weapons/axe.tres" id="5_weapon"]
 [ext_resource type="Resource" uid="uid://doac0x7m8ljya" path="res://scenes/items/armor/body/barbarian_harness.tres" id="kit_body"]
 [ext_resource type="Resource" uid="uid://ccnnbgh5xlit5" path="res://scenes/items/armor/helmet/bear_hood.tres" id="kit_helmet"]
+[ext_resource type="Resource" path="res://scenes/player/classes/actions/rage/rage_action.tres" id="class_action"]
 
 [sub_resource type="Resource" id="Slot_body"]
 script = ExtResource("4_slot")
@@ -33,6 +34,7 @@ StatProfile = ExtResource("3_profile")
 BaseStrength = 12.0
 BaseDexterity = 7.0
 BaseIntelligence = 5.0
+Action = ExtResource("class_action")
 StartingItems = Array[ExtResource("4_slot")]([SubResource("Slot_body"), SubResource("Slot_helmet"), SubResource("Slot_weapon")])
 StartingWeaponScale = 0.7
 AttachmentNodeNames = Dictionary[int, String]({

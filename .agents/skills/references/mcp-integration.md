@@ -2,7 +2,7 @@
 
 When Blender MCP is available, **execute operations through MCP** instead of describing manual UI steps.
 
-**Setup:** See repo `docs/BLENDER_MCP_SETUP.md`. Project config: `.cursor/mcp.json` (Cursor) or `.mcp.json` (Claude Code).
+Check the active client for a connected Blender MCP server. This repository does not ship a server configuration.
 
 **Tool catalog:** See `mcp-tools.md` for BlenderMCP capabilities and bpy fallbacks.
 
