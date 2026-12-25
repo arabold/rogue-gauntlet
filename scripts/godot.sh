@@ -31,14 +31,17 @@ done
 
 if $background; then
 	# Built on first use and again whenever its source changes; the move keeps parallel launches from loading half a file.
+	# Godot runs whatever this file holds, so it lives in the user's own cache folder, never in a shared temp folder.
 	source="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/background_window.m"
-	library="${TMPDIR:-/tmp}/godot_background_window_$(id -u)_$(shasum "$source" | cut -c1-12).dylib"
+	cache="$HOME/Library/Caches/rogue-gauntlet"
+	library="$cache/background_window_$(shasum "$source" | cut -c1-12).dylib"
 	if [[ ! -f "$library" ]]; then
-		build=$(mktemp "$library.XXXXXX")
-		if clang -arch arm64 -arch x86_64 -dynamiclib -fobjc-arc -framework AppKit "$source" -o "$build" >&2; then
+		build=""
+		if mkdir -p -m 700 "$cache" && build=$(mktemp "$library.XXXXXX") \
+			&& clang -arch arm64 -arch x86_64 -dynamiclib -fobjc-arc -framework AppKit "$source" -o "$build" >&2; then
 			mv -f "$build" "$library"
 		else
-			rm -f "$build"
+			if [[ -n "$build" ]]; then rm -f "$build"; fi
 			echo "godot.sh: could not build background_window.m; this run will take focus." >&2
 		fi
 	fi
