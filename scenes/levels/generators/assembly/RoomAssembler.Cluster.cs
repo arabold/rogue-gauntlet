@@ -140,6 +140,13 @@ public static partial class RoomAssembler
 					for (int p = pStart; p < pStart + pCount; p++)
 					{
 						var pm = accumMembers[p];
+						if (pm.Room.Type?.DoorwayPlacement == DoorwayPlacement.Arena)
+						{
+							// The next room lies behind the arena's way out, never at its entrance.
+							parentTiles.UnionWith(RoomCluster.GetExternalConnectors(pm.Room.Map)
+								.Where(connector => connector.Direction.X != 0).Select(connector => pm.Offset + connector.Tile));
+							continue;
+						}
 						for (int lx = 0; lx < pm.Room.Map.Width; lx++)
 						{
 							for (int lz = 0; lz < pm.Room.Map.Height; lz++)
@@ -228,6 +235,7 @@ public static partial class RoomAssembler
 				RoomPoolSlot.Entrance => pool.Entrances,
 				RoomPoolSlot.Exit => pool.Exits,
 				RoomPoolSlot.Gauntlet => pool.Gauntlets,
+				RoomPoolSlot.Gatekeeper => pool.Gatekeepers,
 				_ => pool.Rooms,
 			};
 		}

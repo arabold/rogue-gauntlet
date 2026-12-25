@@ -166,7 +166,11 @@ public class RoomGroupTest
 	/// The boss room stays open for the bodies that fight in it: in every realm it is built for, most of the floor a walker
 	/// reaches also clears the largest gatekeeper's body. Its type allows no pockets, so none of it is cut off either.
 	/// </summary>
-	[TestCase("gatekeeper_hall")]
+	[TestCase("wardens_court")]
+	[TestCase("bull_ring")]
+	[TestCase("great_cistern")]
+	[TestCase("golem_quarry")]
+	[TestCase("anchor_sanctum")]
 	[TestCase("overlord_throne_room")]
 	public void GatekeeperHallStaysOpenForLargeBodies(string room)
 	{

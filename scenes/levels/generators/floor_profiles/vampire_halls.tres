@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scenes/levels/generators/connectors/AStarCorridorConnector.cs" id="connector"]
 [ext_resource type="Script" path="res://scenes/levels/generators/layouts/HallwayRoomLayout.cs" id="layout"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_groups/overlord_exit.tres" id="overlord_exit"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_groups/boss_exit.tres" id="boss_exit"]
 
 [sub_resource type="Resource" id="AStarCorridorConnector"]
 script = ExtResource("connector")
@@ -21,4 +21,4 @@ Access = ExtResource("access")
 RoomCount = 12
 MapSize = Vector2i(42, 34)
 AllowSecretDoors = false
-GoalOverride = ExtResource("overlord_exit")
+GoalOverride = ExtResource("boss_exit")

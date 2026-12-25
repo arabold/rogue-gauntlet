@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-public enum PoolLayout { Scattered, Cistern, Walkway, Moat }
+public enum PoolLayout { Scattered, Cistern, Walkway, Moat, Fixed }
 public enum PoolSides { Random, Left, Right, Both }
 
 /// <summary>
 /// Impassable water, blood or lava cut into whole floor tiles: scattered pools, a centered cistern, water reaching the
-/// side walls beside a dry walkway, or a moat before a throne with one tile left as its bridge. Placement keeps doorways connected; optional fences stand on the dry banks. Put water before
+/// side walls beside a dry walkway, a moat before a throne with one tile left as its bridge, or the exact areas an arena names. Placement keeps doorways connected; optional fences stand on the dry banks. Put water before
 /// furniture. Pieces follow the rug convention: borders face local -Z (edge), -Z and -X (corner), both Z sides (runner,
 /// running along X) and both Z sides plus -X (runner end).
 /// </summary>
@@ -42,6 +42,9 @@ public partial class PoolStep : FurnishingStep
 	private const int Distance = 1;
 	/// <summary>Optional side of the bridge, along local X with its back (-Z) to the causeway; it stands in the moat.</summary>
 	[Export] public Prop Parapet { get; set; }
+	[ExportGroup("Fixed")]
+	/// <summary>The pools in tiles from the room's middle tile, all cut or none; for rooms with an odd width and length.</summary>
+	[Export] public Godot.Collections.Array<Rect2I> Areas { get; set; } = [];
 	[ExportGroup("Fencing")]
 	/// <summary>Optional straight railing running along local X; fitted to one tile edge.</summary>
 	[Export] public Prop Fence { get; set; }
@@ -63,8 +66,9 @@ public partial class PoolStep : FurnishingStep
 		if (!float.IsFinite(Density) || Density < 0) errors.Add($"Step {Id}: density must be zero or positive.");
 		else if (Density == 0 && MinimumCount > MaximumCount) errors.Add($"Step {Id}: the minimum exceeds the maximum.");
 		if (Layout == PoolLayout.Moat && Guarded == null) errors.Add($"Step {Id}: a moat needs the prop it guards.");
+		if (Layout == PoolLayout.Fixed && Areas.Count == 0) errors.Add($"Step {Id}: name the fixed pools' areas.");
 		if (Parapet != null) errors.AddRange(Parapet.Validate());
-		if (Layout is not (PoolLayout.Walkway or PoolLayout.Moat) && (MinimumSize.X < 1 || MinimumSize.Y < 1 || MinimumSize.X > MaximumSize.X || MinimumSize.Y > MaximumSize.Y
+		if (Layout is not (PoolLayout.Walkway or PoolLayout.Moat or PoolLayout.Fixed) && (MinimumSize.X < 1 || MinimumSize.Y < 1 || MinimumSize.X > MaximumSize.X || MinimumSize.Y > MaximumSize.Y
 			|| MinimumSize.X * MinimumSize.Y < 2))
 			errors.Add($"Step {Id}: sizes need at least two tiles and minimums within the maximums.");
 		if (Layout == PoolLayout.Walkway && (WalkwayWidth < 1 || EndInset < 1)) errors.Add($"Step {Id}: walkway width and end inset need at least one tile.");
@@ -102,6 +106,12 @@ public partial class PoolStep : FurnishingStep
 	{
 		if (Layout == PoolLayout.Walkway) return PlaceWalkway(room, rng);
 		if (Layout == PoolLayout.Moat) return PlaceMoat(room, rng);
+		if (Layout == PoolLayout.Fixed)
+		{
+			var middle = new Vector2I(room.Footprint.Width / 2, room.Footprint.Length / 2);
+			var fixedAreas = Areas.Select(area => new Rect2I(area.Position + middle, area.Size)).ToList();
+			return fixedAreas.All(area => Fits(room, area, enclosed: false)) && PlaceAreas(room, fixedAreas, rng);
+		}
 		var sizes = new List<Vector2I>();
 		for (int across = MinimumSize.X; across <= MaximumSize.X; across++)
 		for (int along = MinimumSize.Y; along <= MaximumSize.Y; along++)

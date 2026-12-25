@@ -90,7 +90,7 @@ public partial class GarrisonRoomPoolTest
 			int replaced = gatekeeperFloor ? 1 : nestFloor ? MapGenerator.NestsPerFloor : 0;
 			// The gatekeeper brings its escort into the place of the ordinary pack it takes; residents keep theirs.
 			int escort = gatekeeperFloor ? EncounterCatalog.EscortOf(generator.Floor.Encounter.Gatekeeper).Length : 0;
-			AssertInt(generator.EnemySpawnPoints.Count).IsEqual(replaced + escort + packs.Where(pack => pack.LairRoomId >= 0).Sum(pack => pack.Members.Length)
+			AssertInt(generator.EnemySpawnPoints.Count).OverrideFailureMessage($"seed={runSeed} depth={depth}: spawns {string.Join(" ", generator.EnemySpawnPoints.Select(spawn => spawn.PersistentId))}; packs {string.Join(" ", packs.Select(pack => $"{pack.LairRoomId}:{pack.Members.Length}"))}").IsEqual(replaced + escort + packs.Where(pack => pack.LairRoomId >= 0).Sum(pack => pack.Members.Length)
 				+ packs.Where(pack => pack.LairRoomId < 0).Skip(replaced).Sum(pack => pack.Members.Length));
 			var ordinary = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:") && !generator.Floor.IsNest(spawn));
 			foreach (var pack in ordinary.GroupBy(spawn => spawn.PersistentId[..spawn.PersistentId.LastIndexOf(':')]))
@@ -104,7 +104,8 @@ public partial class GarrisonRoomPoolTest
 			foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn != generator.Floor.GatekeeperSpawn && !generator.Floor.IsNest(spawn)))
 			{
 				Vector2I tile = generator.Floor.Map.WorldToTile(spawn.GlobalPosition);
-				AssertBool((!IsBuried(spawn) && generator.Floor.IsOccupied(tile.X, tile.Y)) || generator.Floor.IsInSpawnClearance(spawn.GlobalPosition))
+				AssertBool((!IsBuried(spawn) && generator.Floor.IsOccupied(tile.X, tile.Y)) || generator.Floor.IsInSpawnClearance(spawn.GlobalPosition,
+					spawn.PersistentId.Contains(":escort:") ? generator.Floor.GatekeeperSpawn.GlobalPosition : null))
 					.OverrideFailureMessage($"seed={runSeed} {spawn.PersistentId}").IsFalse();
 			}
 			AssertInt(generator.EnemySpawnPoints.Count(generator.Floor.IsNest)).IsEqual(nestFloor ? MapGenerator.NestsPerFloor : 0);

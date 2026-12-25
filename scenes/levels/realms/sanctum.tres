@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://c4fbjatja6s27" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_up_gothic.tres" id="stairs_up"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_down_sanctum.tres" id="stairs_down"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/anchor_sanctum.tres" id="gatekeeper_room"]
 
 [sub_resource type="Resource" id="plan_lava_islands"]
 script = ExtResource("choice")
@@ -50,3 +51,4 @@ Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_molten")]
 FloorPlans = [SubResource("plan_lava_islands"), SubResource("plan_cathedral")]
 BossProfile = ExtResource("boss")
+GatekeeperRoom = ExtResource("gatekeeper_room")

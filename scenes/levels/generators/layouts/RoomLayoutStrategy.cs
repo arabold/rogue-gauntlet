@@ -198,7 +198,7 @@ public abstract partial class RoomLayoutStrategy : Resource
 	}
 
 	/// <summary>
-	/// Evaluates all 4 quarter-turn orientations on pure <see cref="MapData"/> before rotating the winning cluster once
+	/// Evaluates every quarter turn the cluster allows on pure <see cref="MapData"/> before rotating the winning cluster once
 	/// and choosing randomly among candidates within <paramref name="scoreTolerance"/> of the best score.
 	/// </summary>
 	protected static bool TryFindBestPlacementAcrossRotations(
@@ -217,7 +217,7 @@ public abstract partial class RoomLayoutStrategy : Resource
 		for (int steps = 0; steps < 4; steps++)
 		{
 			var connectors = RoomCluster.GetExternalConnectors(rotatedMap);
-			foreach (var candidate in collectCandidates(rotatedMap))
+			foreach (var candidate in cluster.AllowsTurns(steps) ? collectCandidates(rotatedMap) : [])
 			{
 				if (!FitsWithinPlayableBounds(map, rotatedMap, candidate) || IntersectsDilated(rotatedMap, candidate, dilated))
 				{

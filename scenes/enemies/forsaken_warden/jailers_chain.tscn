@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="base"]
+[ext_resource type="Script" uid="uid://cms5fdndxyt40" path="res://scenes/attacks/UnfurlingProjectile.cs" id="script"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/jailers_chain.glb" id="chain"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/jailers_shackle.glb" id="shackle"]
+[ext_resource type="Shader" path="res://scenes/enemies/forsaken_warden/jailers_chain.gdshader" id="iron"]
+
+[sub_resource type="ShaderMaterial" id="iron_material"]
+shader = ExtResource("iron")
+
+[sub_resource type="SphereShape3D" id="head_shape"]
+radius = 0.45
+
+[node name="JailersChain" node_paths=PackedStringArray("Strands") instance=ExtResource("base")]
+script = ExtResource("script")
+Strands = [NodePath("Pivot/Chain/Item")]
+
+[node name="CollisionShape3D" parent="Pivot/HitBoxComponent" index="0"]
+shape = SubResource("head_shape")
+
+[node name="arrow" parent="Pivot" index="1"]
+visible = false
+
+[node name="Shackle" parent="Pivot" instance=ExtResource("shackle")]
+
+[node name="Chain" parent="Pivot" instance=ExtResource("chain")]
+
+[node name="Item" parent="Pivot/Chain" index="0"]
+cast_shadow = 0
+extra_cull_margin = 2.0
+material_override = SubResource("iron_material")
+
+[editable path="Pivot/Chain"]

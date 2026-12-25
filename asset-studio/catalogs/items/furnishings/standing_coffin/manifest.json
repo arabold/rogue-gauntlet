@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/standing_coffin",
+  "inputs": "76dd4ad72ba5edbb17612576b2961497da8279649b7d116d084ce8ffd2b7075f",
+  "files": {
+    "standing_coffin.glb": "61ef5ab3904b97d5bac246b409b22781fec876795c3fac720e7ffe094040247b",
+    "lineup.png": "2bfdb9b6ced2d9847c2eafc1d79bc35bd07a39d19286959867db3f0d8105ee5d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 540,
+      "bounds": [
+        [
+          -1.0499999523162842,
+          0.0,
+          0.0
+        ],
+        [
+          2.057196617126465,
+          3.450000047683716,
+          1.2000000476837158
+        ]
+      ],
+      "dimensions": [
+        3.107196569442749,
+        3.450000047683716,
+        1.2000000476837158
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.710298967539743
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Standing Coffin",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "standing_coffin"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/standing_coffin.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

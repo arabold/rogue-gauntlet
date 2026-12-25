@@ -174,7 +174,7 @@ Below the temple, where the Anchor has melted the bedrock, lie the lava depths a
 | --- | --- | --- |
 | *Monsters* | Gargoyles, imp flocks, a lone succubus, with the stronger packs of earlier realms returning to fill the rest | + the Horned Demon |
 | *Headline* | shop | the Horned Demon |
-| *Plans* | lava islands, cathedral | lava islands (gatekeeper hall) |
+| *Plans* | lava islands, cathedral | lava islands (the Anchor Sanctum) |
 | *Motifs* | `molten` | `molten` |
 | chain hall, summoning circle, hanging cages, melted chapel, side chapel | ● | ● |
 | nave (cathedral) | *plan* | — |
@@ -195,6 +195,19 @@ A run draws two of these, in two different realms, each beside the headline of a
 | lost caravan | Mines | 1–5 | a covered wagon, spilled handcarts, carpets and luggage, a sun sail and the beast's bones |
 | hall of hours | Cathedral | 1–3 | a great hourglass on a clock face in the floor, tower clocks, a giant gear |
 | trophy hall | Cathedral | 2–3 | the Overlord's prizes on plinths behind ropes: a helm, a lock, a cut of the Gelatinous Cube, a crystal and a rose, one from each realm above |
+
+### Gatekeepers' rooms
+
+Each realm ends in a room built around how its gatekeeper fights: solid cover blunts its strongest attack, and the way out lies in a side wall beside its landmark.
+
+| Room | Realm | Landmark | The fight |
+| --- | --- | --- | --- |
+| the Warden's court | Garrison | his seat with a ring of giant keys, cells, ceiling cages | four chained pillars hide the hero from falling rocks |
+| the bull ring | Prison | a walled-up labyrinth gate with colossal horns, spectators' stands | six stone posts on the sand; a charge into one stuns the Minotaur |
+| the great cistern | Sewer | an iron main welling with slime, half-digested leftovers | a ring and a cross of walkways between four basins, always another way round |
+| the golem quarry | Mines | the hollow it stepped out of, unfinished stone giants, a hoist | five cut blocks stop its blows and shock wave, not its boulders |
+| the Overlord's throne room | Cathedral | his winged throne under a rose window, coffins, an organ | eight columns cut his life drain and stop his swoop |
+| the Anchor Sanctum | Sanctum | the World-Anchor's chain over the molten shaft, the Demon's horned gate | four ward stones stop bolts and meteors; burning ground closes a way round |
 
 ### Between realms
 
@@ -218,12 +231,12 @@ Furnishing steps, wall and floor styles and corridor steps with `Motifs` let one
 | `decay` | Garrison | rubble, webs and broken furniture instead of whole pieces in guardrooms, passages and storerooms |
 | `warband` | Prison | orc quarters, and weapon racks, war maps and training dummies in guardrooms |
 | `flooded` | Sewer | pools in junctions and vaults |
-| `moss` | Sewer | mossy waterworks walls in drain tunnels, junctions, cisterns, outfalls, warrens, shrines, colonnades and the gatekeeper hall; mossy corridors; mushrooms, ferns and broadleaf by the walls and in corridor dead ends |
+| `moss` | Sewer | mossy waterworks walls in drain tunnels, junctions, cisterns, outfalls, warrens, shrines, colonnades and the great cistern; mossy corridors; mushrooms, ferns and broadleaf by the walls and in corridor dead ends |
 | `roots` | Sewer | overgrown waterworks walls and corridors; roots through the floors of the same rooms and in corridor dead ends |
 | `worked` | Mines | timbered mine walls in the mining rooms, entrances, exits and gauntlets, and in the corridors |
 | `crystals` | Mines | crystal clusters and veins in caverns and ore chambers; veined cave walls in rooms and corridors; crystal veins along hallways |
 | `crystal_depths` | Mines | heavy crystal walls in caverns and corridors; crystal clusters in corridor dead ends |
-| `vampire` | Cathedral | red hangings and carpets, coffins, goblets and candelabras in chapels, side chapels and crypts; gargoyle fountains of blood and their floor channels in the nave, chapels, crypts, banquet and blood halls, both throne rooms and the gatekeeper hall; a pool of blood in the courtyard and a moat of it before the throne |
+| `vampire` | Cathedral | red hangings and carpets, coffins, goblets and candelabras in chapels, side chapels and crypts; gargoyle fountains of blood and their floor channels in the nave, chapels, crypts, banquet and blood halls and both throne rooms; a pool of blood in the courtyard and a moat of it before the throne |
 | `molten` | Cathedral, Sanctum | lava breaking through the corners of chapels, crypts, halls and the gatekeeper's room; in the Sanctum also gargoyle fountains and channels of lava, and a lava pool in the courtyard |
 
 The plain `cave_walls` carry no crystals, so the first crystal walls show where the motif lands, and the Mines' first floor reads as a worked mine with more rooms (the large cluster plan leads there three to one).

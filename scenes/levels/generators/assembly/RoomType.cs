@@ -3,7 +3,19 @@ using System.Linq;
 using Godot;
 
 /// <summary>Where a room type puts its entrances.</summary>
-public enum DoorwayPlacement { Any, LongAxisEnds, LongSides, SingleEnd }
+public enum DoorwayPlacement
+{
+	Any,
+	LongAxisEnds,
+	LongSides,
+	SingleEnd,
+	/// <summary>
+	/// A gatekeeper's room: the way in at the middle of the near end, the way out through a side wall near the far one. The
+	/// far end faces the camera on every floor, so its landmark never stands before the fight, and a group's next room
+	/// joins at the way out.
+	/// </summary>
+	Arena,
+}
 
 /// <summary>What floor area a room type keeps clear of furniture before furnishing.</summary>
 public enum CirculationMode { DoorwayApproaches, DoorToDoorSpine, None }
@@ -78,6 +90,8 @@ public partial class RoomType : RoomDefinition
 		if (MinDoorways > MaxDoorways) errors.Add($"Room type {Id}: the doorway minimum exceeds the maximum.");
 		if (DoorwayPlacement == DoorwayPlacement.LongAxisEnds && MinDoorways < 2)
 			errors.Add($"Room type {Id}: long-axis ends need at least two doorways.");
+		if (DoorwayPlacement == DoorwayPlacement.Arena && (MinDoorways != 2 || MaxDoorways != 2))
+			errors.Add($"Room type {Id}: an arena has exactly two doorways.");
 		if (!float.IsFinite(SecretDoorChance) || SecretDoorChance < 0 || SecretDoorChance > 1)
 			errors.Add($"Room type {Id}: secret door chance must be between zero and one.");
 		if (SecretDoorChance > 0 && SecretDetection == null) errors.Add($"Room type {Id}: assign secret detection when secret doors are enabled.");

@@ -1,6 +1,6 @@
 # Item catalogs
 
-Current catalog: **515 items**, using the shared character shading pipeline.
+Current catalog: **548 items**, using the shared character shading pipeline.
 
 [Complete visual overview](overview.png) · [Current validation and export status](status.json)
 
@@ -11,7 +11,7 @@ Current catalog: **515 items**, using the shared character shading pipeline.
 | Crystals | 5 | [View crystals](crystals.png) |
 | Food | 13 | [View food](food.png) |
 | Fountains | 8 | [View fountains](fountains.png) |
-| Furnishings | 335 | [View furnishings](furnishings.png) |
+| Furnishings | 368 | [View furnishings](furnishings.png) |
 | Jewelry | 24 | [View jewelry](jewelry.png) |
 | Keys | 6 | [View keys](keys.png) |
 | Potions | 36 | [View potions](potions.png) |
@@ -22,7 +22,7 @@ Current catalog: **515 items**, using the shared character shading pipeline.
 
 Each published item has a final GLB, fingerprint manifest and `lineup.png` in its category/name folder: front, three-quarter, side and gameplay-scale views.
 
-Godot-verified current exports: **0/515**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
+Godot-verified current exports: **0/548**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
 
 Regenerate these catalogs from published outputs with `./.venv/bin/python asset-studio/studio.py item catalog`. Use `item lineup` to render candidates in OS temporary storage, inspect them, then `item publish` to finalize. Rendering never updates this catalog. Changed sources set `source_current: false` until reviewed again.
 
@@ -79,6 +79,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [anchor_chain](furnishings/anchor_chain/lineup.png)
 - [anchor_chain_lava](furnishings/anchor_chain_lava/lineup.png)
 - [anchor_chain_top](furnishings/anchor_chain_top/lineup.png)
+- [anchor_stays](furnishings/anchor_stays/lineup.png)
 - [ancient_column](furnishings/ancient_column/lineup.png)
 - [ancient_column_broken](furnishings/ancient_column_broken/lineup.png)
 - [antler_chandelier](furnishings/antler_chandelier/lineup.png)
@@ -111,6 +112,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [broken_link](furnishings/broken_link/lineup.png)
 - [broken_pipe](furnishings/broken_pipe/lineup.png)
 - [bucket](furnishings/bucket/lineup.png)
+- [bull_sand](furnishings/bull_sand/lineup.png)
 - [bunk_bed](furnishings/bunk_bed/lineup.png)
 - [bush](furnishings/bush/lineup.png)
 - [bust_pedestal](furnishings/bust_pedestal/lineup.png)
@@ -137,6 +139,8 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [ceiling_cage](furnishings/ceiling_cage/lineup.png)
 - [ceiling_chain](furnishings/ceiling_chain/lineup.png)
 - [ceiling_crocodile](furnishings/ceiling_crocodile/lineup.png)
+- [cell_mouth](furnishings/cell_mouth/lineup.png)
+- [cell_mouth_bones](furnishings/cell_mouth_bones/lineup.png)
 - [chain_arch](furnishings/chain_arch/lineup.png)
 - [chain_arch_lava](furnishings/chain_arch_lava/lineup.png)
 - [chain_block](furnishings/chain_block/lineup.png)
@@ -162,10 +166,12 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [crystal_cluster_huge](furnishings/crystal_cluster_huge/lineup.png)
 - [crystal_cluster_tall](furnishings/crystal_cluster_tall/lineup.png)
 - [dart_slit](furnishings/dart_slit/lineup.png)
+- [demon_gate](furnishings/demon_gate/lineup.png)
 - [desk](furnishings/desk/lineup.png)
 - [drawer_cabinet](furnishings/drawer_cabinet/lineup.png)
 - [dredge_heap](furnishings/dredge_heap/lineup.png)
 - [dredge_rack](furnishings/dredge_rack/lineup.png)
+- [drowned_spire](furnishings/drowned_spire/lineup.png)
 - [drying_line](furnishings/drying_line/lineup.png)
 - [escape_tunnel](furnishings/escape_tunnel/lineup.png)
 - [fallen_beam](furnishings/fallen_beam/lineup.png)
@@ -195,11 +201,14 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [glow_caps](furnishings/glow_caps/lineup.png)
 - [gold_shelf](furnishings/gold_shelf/lineup.png)
 - [golden_knight](furnishings/golden_knight/lineup.png)
+- [golem_cradle](furnishings/golem_cradle/lineup.png)
 - [goo_barrel](furnishings/goo_barrel/lineup.png)
 - [goo_puddle_large](furnishings/goo_puddle_large/lineup.png)
 - [goo_puddle_long](furnishings/goo_puddle_long/lineup.png)
 - [goo_puddle_small](furnishings/goo_puddle_small/lineup.png)
 - [gothic_chandelier](furnishings/gothic_chandelier/lineup.png)
+- [gothic_column](furnishings/gothic_column/lineup.png)
+- [gothic_column_flames](furnishings/gothic_column_flames/lineup.png)
 - [gothic_stairs_down](furnishings/gothic_stairs_down/lineup.png)
 - [gothic_stairs_up](furnishings/gothic_stairs_up/lineup.png)
 - [grave_chest_tomb](furnishings/grave_chest_tomb/lineup.png)
@@ -218,6 +227,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [graveyard_fence_corner](furnishings/graveyard_fence_corner/lineup.png)
 - [graveyard_fence_half](furnishings/graveyard_fence_half/lineup.png)
 - [graveyard_gate](furnishings/graveyard_gate/lineup.png)
+- [great_drain](furnishings/great_drain/lineup.png)
 - [great_gear](furnishings/great_gear/lineup.png)
 - [great_hourglass](furnishings/great_hourglass/lineup.png)
 - [great_pump](furnishings/great_pump/lineup.png)
@@ -238,14 +248,21 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [hour_plinth](furnishings/hour_plinth/lineup.png)
 - [hour_ring](furnishings/hour_ring/lineup.png)
 - [hourglass](furnishings/hourglass/lineup.png)
+- [hurled_boulder](furnishings/hurled_boulder/lineup.png)
 - [iron_cage](furnishings/iron_cage/lineup.png)
 - [iron_maiden](furnishings/iron_maiden/lineup.png)
 - [iron_maiden_open](furnishings/iron_maiden_open/lineup.png)
+- [jailers_chain](furnishings/jailers_chain/lineup.png)
+- [jailers_shackle](furnishings/jailers_shackle/lineup.png)
 - [jar_shelf](furnishings/jar_shelf/lineup.png)
+- [jelly_shield](furnishings/jelly_shield/lineup.png)
+- [jelly_skull](furnishings/jelly_skull/lineup.png)
+- [jelly_sword](furnishings/jelly_sword/lineup.png)
 - [keg_rack](furnishings/keg_rack/lineup.png)
 - [key_board](furnishings/key_board/lineup.png)
 - [king_tomb](furnishings/king_tomb/lineup.png)
 - [kobold_hoard](furnishings/kobold_hoard/lineup.png)
+- [labyrinth_gate](furnishings/labyrinth_gate/lineup.png)
 - [leaning_grate](furnishings/leaning_grate/lineup.png)
 - [leaning_pinnacle](furnishings/leaning_pinnacle/lineup.png)
 - [lectern](furnishings/lectern/lineup.png)
@@ -276,6 +293,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [mushrooms_red](furnishings/mushrooms_red/lineup.png)
 - [mushrooms_tan](furnishings/mushrooms_tan/lineup.png)
 - [mushrooms_violet](furnishings/mushrooms_violet/lineup.png)
+- [night_organ](furnishings/night_organ/lineup.png)
 - [offering_heap](furnishings/offering_heap/lineup.png)
 - [ore_hopper](furnishings/ore_hopper/lineup.png)
 - [ore_pile_crystal](furnishings/ore_pile_crystal/lineup.png)
@@ -286,6 +304,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [ore_vein_crystal](furnishings/ore_vein_crystal/lineup.png)
 - [ore_vein_crystal_seam](furnishings/ore_vein_crystal_seam/lineup.png)
 - [oubliette](furnishings/oubliette/lineup.png)
+- [overlord_throne](furnishings/overlord_throne/lineup.png)
 - [pendulum_blade](furnishings/pendulum_blade/lineup.png)
 - [pendulum_frame](furnishings/pendulum_frame/lineup.png)
 - [pendulum_rod](furnishings/pendulum_rod/lineup.png)
@@ -306,6 +325,9 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [pressure_plate](furnishings/pressure_plate/lineup.png)
 - [pressure_plate_frame](furnishings/pressure_plate_frame/lineup.png)
 - [puffballs](furnishings/puffballs/lineup.png)
+- [quarry_block](furnishings/quarry_block/lineup.png)
+- [quarry_block_cracked](furnishings/quarry_block_cracked/lineup.png)
+- [quarry_hoist](furnishings/quarry_hoist/lineup.png)
 - [rail_stack](furnishings/rail_stack/lineup.png)
 - [rail_track_curve](furnishings/rail_track_curve/lineup.png)
 - [rail_track_end](furnishings/rail_track_end/lineup.png)
@@ -315,6 +337,8 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [rat_king_heap](furnishings/rat_king_heap/lineup.png)
 - [rat_throne](furnishings/rat_throne/lineup.png)
 - [reliquary](furnishings/reliquary/lineup.png)
+- [ring_post](furnishings/ring_post/lineup.png)
+- [ring_post_horned](furnishings/ring_post_horned/lineup.png)
 - [ritual_circle](furnishings/ritual_circle/lineup.png)
 - [ritual_circle_lava](furnishings/ritual_circle_lava/lineup.png)
 - [root_breach](furnishings/root_breach/lineup.png)
@@ -346,6 +370,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [scroll_rack](furnishings/scroll_rack/lineup.png)
 - [sewer_stairs_down](furnishings/sewer_stairs_down/lineup.png)
 - [sewer_stairs_up](furnishings/sewer_stairs_up/lineup.png)
+- [shackle_pillar](furnishings/shackle_pillar/lineup.png)
 - [shackles](furnishings/shackles/lineup.png)
 - [shelf_fungus](furnishings/shelf_fungus/lineup.png)
 - [shield_bend](furnishings/shield_bend/lineup.png)
@@ -363,11 +388,14 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [spiked_chair](furnishings/spiked_chair/lineup.png)
 - [spilled_handcart](furnishings/spilled_handcart/lineup.png)
 - [spilled_hours](furnishings/spilled_hours/lineup.png)
+- [standing_coffin](furnishings/standing_coffin/lineup.png)
 - [statue_broken](furnishings/statue_broken/lineup.png)
 - [statue_gargoyle](furnishings/statue_gargoyle/lineup.png)
 - [statue_knight](furnishings/statue_knight/lineup.png)
 - [statue_mage](furnishings/statue_mage/lineup.png)
 - [stocks](furnishings/stocks/lineup.png)
+- [stone_fist](furnishings/stone_fist/lineup.png)
+- [stone_foot](furnishings/stone_foot/lineup.png)
 - [strapped_table](furnishings/strapped_table/lineup.png)
 - [straw_cart](furnishings/straw_cart/lineup.png)
 - [straw_nest](furnishings/straw_nest/lineup.png)
@@ -404,12 +432,17 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [vase_tall](furnishings/vase_tall/lineup.png)
 - [war_drum](furnishings/war_drum/lineup.png)
 - [war_map](furnishings/war_map/lineup.png)
+- [ward_stone](furnishings/ward_stone/lineup.png)
+- [warden_seat](furnishings/warden_seat/lineup.png)
 - [weapon_rack](furnishings/weapon_rack/lineup.png)
 - [web_corner_large](furnishings/web_corner_large/lineup.png)
 - [web_corner_small](furnishings/web_corner_small/lineup.png)
 - [web_wall_large](furnishings/web_wall_large/lineup.png)
 - [web_wall_small](furnishings/web_wall_small/lineup.png)
 - [winch](furnishings/winch/lineup.png)
+- [world_anchor](furnishings/world_anchor/lineup.png)
+- [world_anchor_glow](furnishings/world_anchor_glow/lineup.png)
+- [world_anchor_top](furnishings/world_anchor_top/lineup.png)
 
 ### Jewelry
 

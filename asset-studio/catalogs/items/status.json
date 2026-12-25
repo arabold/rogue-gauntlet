@@ -1,5 +1,5 @@
 {
-  "items": 515,
+  "items": 548,
   "godot_verified_exports": 0,
   "authored_surface_exceptions": [
     "food/drink_beer_stein",
@@ -946,6 +946,28 @@
       "lineup": "furnishings/anchor_chain_top/lineup.png"
     },
     {
+      "key": "furnishings/anchor_stays",
+      "source_current": true,
+      "inputs": "e001002d3b9f5114e73d08a59c10deea23118ce27115cbe54db1a8a687f0025e",
+      "triangles": 18664,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 125.45677137093054
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/anchor_stays.glb",
+      "export_verified": false,
+      "lineup": "furnishings/anchor_stays/lineup.png"
+    },
+    {
       "key": "furnishings/ancient_column",
       "source_current": false,
       "inputs": "062330f19401ce541d5d130f6378ce356247ba289bffcb5b935c7dccd235d827",
@@ -1147,7 +1169,7 @@
     },
     {
       "key": "furnishings/beast_bones",
-      "source_current": true,
+      "source_current": false,
       "inputs": "9c962556cd2e7b863359fde9539f1cc80f6d2a083f8960d8ac65a369c329cc37",
       "triangles": 6178,
       "materials": 1,
@@ -1171,7 +1193,7 @@
     },
     {
       "key": "furnishings/beast_trophy",
-      "source_current": true,
+      "source_current": false,
       "inputs": "2858e76a8ce59111633fb9c0eb3cc848c93e4bf37e3257007568e320cf4eabc5",
       "triangles": 4034,
       "materials": 2,
@@ -1662,6 +1684,28 @@
       "lineup": "furnishings/bucket/lineup.png"
     },
     {
+      "key": "furnishings/bull_sand",
+      "source_current": true,
+      "inputs": "326eb5cff921229b79345c2bdf25cab31d4ebdb4dfcc52b569d7904e5697a6f4",
+      "triangles": 1244,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 26.073631805434072
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/bull_sand.glb",
+      "export_verified": false,
+      "lineup": "furnishings/bull_sand/lineup.png"
+    },
+    {
       "key": "furnishings/bunk_bed",
       "source_current": false,
       "inputs": "3f7f0016278c02d820a28214bcf07d7f30de77b7ab1aa961bc12633407dc95e6",
@@ -2051,7 +2095,7 @@
     },
     {
       "key": "furnishings/captured_banners",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e2e80d766a114eaa77929624b33f1a69967650dbf60f3690f1f39e0bc7429c23",
       "triangles": 1846,
       "materials": 2,
@@ -2073,7 +2117,7 @@
     },
     {
       "key": "furnishings/carboy_rack",
-      "source_current": true,
+      "source_current": false,
       "inputs": "24194e27818f85d69beb1c0a106e3487af76c6e57e77f0d45e34aa5d8eaf301b",
       "triangles": 4718,
       "materials": 2,
@@ -2095,7 +2139,7 @@
     },
     {
       "key": "furnishings/cargo_crane",
-      "source_current": true,
+      "source_current": false,
       "inputs": "f58de4bcb5b9ea1c18b3e582692613770a4eeaa0555b30fdfa12536fc40f30e5",
       "triangles": 7100,
       "materials": 1,
@@ -2139,7 +2183,7 @@
     },
     {
       "key": "furnishings/carpet_rolls",
-      "source_current": true,
+      "source_current": false,
       "inputs": "253c5f44e4eb1983da4f7f5813687e0b47856df996e0569182a6d25767f4fb3a",
       "triangles": 3210,
       "materials": 2,
@@ -2248,6 +2292,52 @@
       "export": "res://assets/custom-props/garrison/ceiling_crocodile.glb",
       "export_verified": false,
       "lineup": "furnishings/ceiling_crocodile/lineup.png"
+    },
+    {
+      "key": "furnishings/cell_mouth",
+      "source_current": true,
+      "inputs": "fd96ab3a0c6292cfedf92e7bdb47bce97c173a46da04e94b3b8dabe4af0879f6",
+      "triangles": 2916,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.476442230384634
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/cell_mouth.glb",
+      "export_verified": false,
+      "lineup": "furnishings/cell_mouth/lineup.png"
+    },
+    {
+      "key": "furnishings/cell_mouth_bones",
+      "source_current": true,
+      "inputs": "9913e26cef3dd438de7a7b75d5c730fac436a6cf8fcd8b7ab5bed2c00ea55946",
+      "triangles": 3564,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.544841948649211
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/cell_mouth_bones.glb",
+      "export_verified": false,
+      "lineup": "furnishings/cell_mouth_bones/lineup.png"
     },
     {
       "key": "furnishings/chain_arch",
@@ -2589,7 +2679,7 @@
     },
     {
       "key": "furnishings/column_still",
-      "source_current": true,
+      "source_current": false,
       "inputs": "28003e22ff6431f6619eea94238a4e6c6e3d8e9b9991550a0ed6efeb73c8b12c",
       "triangles": 4166,
       "materials": 3,
@@ -2611,7 +2701,7 @@
     },
     {
       "key": "furnishings/copper_still",
-      "source_current": true,
+      "source_current": false,
       "inputs": "69634b3a6ce1793a2d725eb69e58abc0d1487eff4dc0c680c5084fadedf3a529",
       "triangles": 6138,
       "materials": 3,
@@ -2635,7 +2725,7 @@
     },
     {
       "key": "furnishings/covered_wagon",
-      "source_current": true,
+      "source_current": false,
       "inputs": "45d31492f1a1dce8b06ab51d86506c86281b342b360ce1104ab5df28c7e3d664",
       "triangles": 13246,
       "materials": 1,
@@ -2681,7 +2771,7 @@
     },
     {
       "key": "furnishings/crossed_swords",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e7253d23cc4518390da7cfac9da25eb65f7436973367a1c9ce726660ec08a0dd",
       "triangles": 1558,
       "materials": 2,
@@ -2703,7 +2793,7 @@
     },
     {
       "key": "furnishings/crown_pedestal",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d1a929c5b637810dda285a8c49f5337e19d3d7c88d8ac39f9f153cc67eeff728",
       "triangles": 2568,
       "materials": 2,
@@ -2812,6 +2902,30 @@
       "lineup": "furnishings/dart_slit/lineup.png"
     },
     {
+      "key": "furnishings/demon_gate",
+      "source_current": true,
+      "inputs": "e8305a19591a9cf728571f38b0f17e15302246a6ffcc456b6329cbec87c3b00d",
+      "triangles": 3688,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 50.7790959767897
+      },
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/demon_gate.glb",
+      "export_verified": false,
+      "lineup": "furnishings/demon_gate/lineup.png"
+    },
+    {
       "key": "furnishings/desk",
       "source_current": false,
       "inputs": "279adec9e191d85ca1b3a04b117a0a07d204bc0100c8f4ac09e6f692c1e9df06",
@@ -2900,6 +3014,28 @@
       "lineup": "furnishings/dredge_rack/lineup.png"
     },
     {
+      "key": "furnishings/drowned_spire",
+      "source_current": true,
+      "inputs": "6bf65e5d9350dae86e360347800b7a78fdd98e26dcd886744a7827d3cc89019a",
+      "triangles": 490,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 12.303242607877053
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/drowned_spire.glb",
+      "export_verified": false,
+      "lineup": "furnishings/drowned_spire/lineup.png"
+    },
+    {
       "key": "furnishings/drying_line",
       "source_current": false,
       "inputs": "a26b29af71dbf3bf92f06b66a1b9e3f896fcb75fd9ed00440aa24af49eefa350",
@@ -2969,7 +3105,7 @@
     },
     {
       "key": "furnishings/fallen_pediment",
-      "source_current": true,
+      "source_current": false,
       "inputs": "b6e131a5071f73ca882e4f8c12ca6f101bf48e3ad9940d0ce6b2dc443234c482",
       "triangles": 790,
       "materials": 1,
@@ -3079,7 +3215,7 @@
     },
     {
       "key": "furnishings/fish_idol",
-      "source_current": true,
+      "source_current": false,
       "inputs": "a5b416c7724d930176f58509ac8701da95305dbd7fe79f54c5123224a116121b",
       "triangles": 12972,
       "materials": 2,
@@ -3123,7 +3259,7 @@
     },
     {
       "key": "furnishings/frog_statue",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ac2c32f958b7a0d3e34c313a30523f0694a6448af384d96e0184b582e42e4be7",
       "triangles": 6424,
       "materials": 2,
@@ -3211,7 +3347,7 @@
     },
     {
       "key": "furnishings/garden_bench",
-      "source_current": true,
+      "source_current": false,
       "inputs": "74c54904264c184425066b0b49e90373fb1f5e7f943ecdd8daadc2febc8e87cb",
       "triangles": 3202,
       "materials": 1,
@@ -3299,7 +3435,7 @@
     },
     {
       "key": "furnishings/gem_crate",
-      "source_current": true,
+      "source_current": false,
       "inputs": "6c003fb906059c682d8a414082f87ff0d80399d938b304bb2d8e39468f94e88e",
       "triangles": 2668,
       "materials": 1,
@@ -3323,7 +3459,7 @@
     },
     {
       "key": "furnishings/geode_bowl",
-      "source_current": true,
+      "source_current": false,
       "inputs": "16e4d27d562ada7066e98ce24c2fc5ef5cbe1267e88481d79092bb29ac189b09",
       "triangles": 1996,
       "materials": 1,
@@ -3345,7 +3481,7 @@
     },
     {
       "key": "furnishings/geode_small",
-      "source_current": true,
+      "source_current": false,
       "inputs": "b205a687212de8a77ccc2ba9ff6dff535d415e9946821fb182f91c26430735b8",
       "triangles": 2380,
       "materials": 1,
@@ -3391,7 +3527,7 @@
     },
     {
       "key": "furnishings/giant_geode",
-      "source_current": true,
+      "source_current": false,
       "inputs": "a09251e42560d429546ce1c69995a3ed810302728489942bd46fc0a0be134bc8",
       "triangles": 3168,
       "materials": 1,
@@ -3546,6 +3682,30 @@
       "lineup": "furnishings/golden_knight/lineup.png"
     },
     {
+      "key": "furnishings/golem_cradle",
+      "source_current": true,
+      "inputs": "f52e6ff219f669b01ef44b7323ce625708d953732a6dfee748ddf8bcd67c8028",
+      "triangles": 2530,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 97.42572658437217
+      },
+      "warnings": [
+        "8 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/golem_cradle.glb",
+      "export_verified": false,
+      "lineup": "furnishings/golem_cradle/lineup.png"
+    },
+    {
       "key": "furnishings/goo_barrel",
       "source_current": false,
       "inputs": "e6db3c231eaa71b2e04dd84dc28fac009d0355249ed0cc14ebefc66eebd03a0e",
@@ -3654,6 +3814,52 @@
       "export": "res://assets/custom-props/prison/gothic_chandelier.glb",
       "export_verified": false,
       "lineup": "furnishings/gothic_chandelier/lineup.png"
+    },
+    {
+      "key": "furnishings/gothic_column",
+      "source_current": true,
+      "inputs": "4c4bdef11b8303111071ead3411d5ba2d76f056d9c463b995efc0ca7a079cdc6",
+      "triangles": 2396,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.328425101741713
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/gothic_column.glb",
+      "export_verified": false,
+      "lineup": "furnishings/gothic_column/lineup.png"
+    },
+    {
+      "key": "furnishings/gothic_column_flames",
+      "source_current": true,
+      "inputs": "4cfd123456457cb47de03892cf4fc3fb1683919df37ef1f048f33ab4c4e7922e",
+      "triangles": 512,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.012466385224806137
+      },
+      "warnings": [
+        "8 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/gothic_column_flames.glb",
+      "export_verified": false,
+      "lineup": "furnishings/gothic_column_flames/lineup.png"
     },
     {
       "key": "furnishings/gothic_stairs_down",
@@ -4052,8 +4258,30 @@
       "lineup": "furnishings/graveyard_gate/lineup.png"
     },
     {
-      "key": "furnishings/great_gear",
+      "key": "furnishings/great_drain",
       "source_current": true,
+      "inputs": "ef54b8ee77d398fbe7e67f0db20d5d56168f06f79bd8dbfe4fcb1cb9c91260dc",
+      "triangles": 6096,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 65.67093697870389
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/great_drain.glb",
+      "export_verified": false,
+      "lineup": "furnishings/great_drain/lineup.png"
+    },
+    {
+      "key": "furnishings/great_gear",
+      "source_current": false,
       "inputs": "8a4959be2e78c1a9941a8251d09e969b4a78cfe5c5eaff9f272b150b769b45de",
       "triangles": 1340,
       "materials": 2,
@@ -4075,7 +4303,7 @@
     },
     {
       "key": "furnishings/great_hourglass",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e60baa9104cd4430180d0e88a0d9ecc9ffb204e5e6e4e10876f955c3ba89c084",
       "triangles": 6672,
       "materials": 2,
@@ -4187,7 +4415,7 @@
     },
     {
       "key": "furnishings/hammock",
-      "source_current": true,
+      "source_current": false,
       "inputs": "44e27d4cf1b232180e3c20e0db7724ee2eadb0c2b44531edf49b8fc924f1426f",
       "triangles": 3530,
       "materials": 1,
@@ -4429,7 +4657,7 @@
     },
     {
       "key": "furnishings/hour_plinth",
-      "source_current": true,
+      "source_current": false,
       "inputs": "1ef4bfff695733fcfeaa8986da467ad345341c5554c824548cd445451440f46d",
       "triangles": 726,
       "materials": 2,
@@ -4451,7 +4679,7 @@
     },
     {
       "key": "furnishings/hour_ring",
-      "source_current": true,
+      "source_current": false,
       "inputs": "990409a7e66f681a664e919df91ea9294973e921d98f01f394d1c929f2cc669b",
       "triangles": 1150,
       "materials": 2,
@@ -4492,6 +4720,28 @@
       "export": "res://assets/custom-props/prison/hourglass.glb",
       "export_verified": false,
       "lineup": "furnishings/hourglass/lineup.png"
+    },
+    {
+      "key": "furnishings/hurled_boulder",
+      "source_current": true,
+      "inputs": "a956ae5cc3f8ec496e203d54f1c056c6ec320dd6d9abf011fdfdebca25b5378d",
+      "triangles": 318,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.6265686899441807
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/hurled_boulder.glb",
+      "export_verified": false,
+      "lineup": "furnishings/hurled_boulder/lineup.png"
     },
     {
       "key": "furnishings/iron_cage",
@@ -4560,6 +4810,50 @@
       "lineup": "furnishings/iron_maiden_open/lineup.png"
     },
     {
+      "key": "furnishings/jailers_chain",
+      "source_current": true,
+      "inputs": "800a3698c1c0c939a098ae21a746ef33cceb846b76c9e54361f928a0bc98481f",
+      "triangles": 8504,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.7689287558791227
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/jailers_chain.glb",
+      "export_verified": false,
+      "lineup": "furnishings/jailers_chain/lineup.png"
+    },
+    {
+      "key": "furnishings/jailers_shackle",
+      "source_current": true,
+      "inputs": "2d22f24f2306c1551674c43789fd0f075d251286ea3ae562a7a73e86bedf419c",
+      "triangles": 234,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1671324970539619
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/jailers_shackle.glb",
+      "export_verified": false,
+      "lineup": "furnishings/jailers_shackle/lineup.png"
+    },
+    {
       "key": "furnishings/jar_shelf",
       "source_current": false,
       "inputs": "c1e2d1d0538f31b2b06192155930c3af3ff50f81bce0b4c852ad0956ce0ebb99",
@@ -4580,6 +4874,76 @@
       "export": "res://assets/custom-props/garrison/jar_shelf.glb",
       "export_verified": false,
       "lineup": "furnishings/jar_shelf/lineup.png"
+    },
+    {
+      "key": "furnishings/jelly_shield",
+      "source_current": true,
+      "inputs": "ef7249bba8695d1868d2ac7a8f9763eefb7c3285ee123931631c33d97e9feb06",
+      "triangles": 1176,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.222324635096496
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/jelly_shield.glb",
+      "export_verified": false,
+      "lineup": "furnishings/jelly_shield/lineup.png"
+    },
+    {
+      "key": "furnishings/jelly_skull",
+      "source_current": true,
+      "inputs": "59a6f6c0e5942e7686aa287725010d6443439f05c7632f45fbee9b1c01aa5044",
+      "triangles": 1364,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.30937711169782
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/jelly_skull.glb",
+      "export_verified": false,
+      "lineup": "furnishings/jelly_skull/lineup.png"
+    },
+    {
+      "key": "furnishings/jelly_sword",
+      "source_current": true,
+      "inputs": "3c6c96b8ef7b335f1a07995797bd17b19e83ce38f96670dc1e42ad2f2a737dd2",
+      "triangles": 1162,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.877720742170265
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/jelly_sword.glb",
+      "export_verified": false,
+      "lineup": "furnishings/jelly_sword/lineup.png"
     },
     {
       "key": "furnishings/keg_rack",
@@ -4627,7 +4991,7 @@
     },
     {
       "key": "furnishings/king_tomb",
-      "source_current": true,
+      "source_current": false,
       "inputs": "4d970737e7fee77ac9d9ff59ab9b62fa24d45697c5875075c81ececc66c70f4e",
       "triangles": 14082,
       "materials": 2,
@@ -4668,6 +5032,28 @@
       "export": "res://assets/custom-props/mines/kobold_hoard.glb",
       "export_verified": false,
       "lineup": "furnishings/kobold_hoard/lineup.png"
+    },
+    {
+      "key": "furnishings/labyrinth_gate",
+      "source_current": true,
+      "inputs": "fbdfd6e5866c175689384edb78b9358f21d71e657fb7f4be21b64b5cd0e54a6c",
+      "triangles": 3082,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 54.97682996619136
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/labyrinth_gate.glb",
+      "export_verified": false,
+      "lineup": "furnishings/labyrinth_gate/lineup.png"
     },
     {
       "key": "furnishings/leaning_grate",
@@ -4785,7 +5171,7 @@
     },
     {
       "key": "furnishings/luggage_stack",
-      "source_current": true,
+      "source_current": false,
       "inputs": "928b25b014306ce76c4ff4c4fc78f1d8f8679fe8c8bf05edaf3a2f93ce8901ea",
       "triangles": 2878,
       "materials": 2,
@@ -4807,7 +5193,7 @@
     },
     {
       "key": "furnishings/map_board",
-      "source_current": true,
+      "source_current": false,
       "inputs": "3e73cd504820de3f2d29f41c1046bd03ae950fa56ee61a7328b3c011f697f4dc",
       "triangles": 4864,
       "materials": 2,
@@ -4829,7 +5215,7 @@
     },
     {
       "key": "furnishings/marble_colonnade",
-      "source_current": true,
+      "source_current": false,
       "inputs": "2261c75bf1d47fe4fb1c6c8f39dde1d4a1c636a638b28f952ca809a2b8e63b8e",
       "triangles": 3608,
       "materials": 1,
@@ -4851,7 +5237,7 @@
     },
     {
       "key": "furnishings/marble_colossus",
-      "source_current": true,
+      "source_current": false,
       "inputs": "c9aa5b2cd66804e8b1a2689c97d314a2b61c6bed4f124b7010691d26d4db25a4",
       "triangles": 3164,
       "materials": 1,
@@ -4873,7 +5259,7 @@
     },
     {
       "key": "furnishings/marble_hand",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d0a471af9af23423f4c5bb3147299989e9a2faff12c2d1154827377843b96bae",
       "triangles": 2180,
       "materials": 1,
@@ -4895,7 +5281,7 @@
     },
     {
       "key": "furnishings/market_stall",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e0ce7d0da9f74e27d41ed5c77135a44e78bbcb9653f67b9d3ec89e595bd791b6",
       "triangles": 8698,
       "materials": 3,
@@ -5336,6 +5722,28 @@
       "lineup": "furnishings/mushrooms_violet/lineup.png"
     },
     {
+      "key": "furnishings/night_organ",
+      "source_current": true,
+      "inputs": "d04f9f32c465dfdaf958c9a40ee8d3d2403a2ea618cd1dd991dbd858cadd49aa",
+      "triangles": 1940,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 15.250984868245062
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/night_organ.glb",
+      "export_verified": false,
+      "lineup": "furnishings/night_organ/lineup.png"
+    },
+    {
       "key": "furnishings/offering_heap",
       "source_current": false,
       "inputs": "007d8efbad95ba6f3891ba49a34c20f4844b85d571dd9d234cf976e0384afcf8",
@@ -5560,6 +5968,28 @@
       "export": "res://assets/custom-props/prison/oubliette.glb",
       "export_verified": false,
       "lineup": "furnishings/oubliette/lineup.png"
+    },
+    {
+      "key": "furnishings/overlord_throne",
+      "source_current": true,
+      "inputs": "58416f460baa3fea616b17b791bc5c563306166e00772cdaf6dde97eeb97429c",
+      "triangles": 6022,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 74.07881711472378
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/overlord_throne.glb",
+      "export_verified": false,
+      "lineup": "furnishings/overlord_throne/lineup.png"
     },
     {
       "key": "furnishings/pendulum_blade",
@@ -6004,6 +6434,76 @@
       "lineup": "furnishings/puffballs/lineup.png"
     },
     {
+      "key": "furnishings/quarry_block",
+      "source_current": true,
+      "inputs": "1c78a7a03081c443dcf1192c61dffa1ccb2ca0c9ea663e04ad6e2c66409548e6",
+      "triangles": 1472,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 19.31801847151066
+      },
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/quarry_block.glb",
+      "export_verified": false,
+      "lineup": "furnishings/quarry_block/lineup.png"
+    },
+    {
+      "key": "furnishings/quarry_block_cracked",
+      "source_current": true,
+      "inputs": "cf9c29ab489694ccb504b8ac948e5f6997c186fbbd9c91ba9fc4f8786bacce13",
+      "triangles": 1742,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 4,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 19.49403057037949
+      },
+      "warnings": [
+        "4 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/quarry_block_cracked.glb",
+      "export_verified": false,
+      "lineup": "furnishings/quarry_block_cracked/lineup.png"
+    },
+    {
+      "key": "furnishings/quarry_hoist",
+      "source_current": true,
+      "inputs": "046751aeb90b09b4f4562b55cf53c171409120e9be1ce3681f17f7f9e679d8a2",
+      "triangles": 2014,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 7.531998608933978
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/quarry_hoist.glb",
+      "export_verified": false,
+      "lineup": "furnishings/quarry_hoist/lineup.png"
+    },
+    {
       "key": "furnishings/rail_stack",
       "source_current": false,
       "inputs": "be9555bbe8add1f48f8884d80842578ee48f228dfc6a1cd58b41f6e20bb640dd",
@@ -6115,7 +6615,7 @@
     },
     {
       "key": "furnishings/rat_door",
-      "source_current": true,
+      "source_current": false,
       "inputs": "448d9963d1a8ed28952837096182e9d46bb693d026053601daa9cf43bcda0f03",
       "triangles": 2268,
       "materials": 3,
@@ -6159,7 +6659,7 @@
     },
     {
       "key": "furnishings/rat_throne",
-      "source_current": true,
+      "source_current": false,
       "inputs": "6662560a82cb6a2419f7f1aebde3505259bf8ba4c03c344edb7f004a40694d8d",
       "triangles": 13462,
       "materials": 2,
@@ -6200,6 +6700,50 @@
       "export": "res://assets/custom-props/cathedral/reliquary.glb",
       "export_verified": false,
       "lineup": "furnishings/reliquary/lineup.png"
+    },
+    {
+      "key": "furnishings/ring_post",
+      "source_current": true,
+      "inputs": "69e11362f00925d86a2a9ef58d0f274ce91e9997ad0f13f3873701f843c73906",
+      "triangles": 1408,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.037750784050836
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/ring_post.glb",
+      "export_verified": false,
+      "lineup": "furnishings/ring_post/lineup.png"
+    },
+    {
+      "key": "furnishings/ring_post_horned",
+      "source_current": true,
+      "inputs": "0142474920944a089669723b9894ab3dcfcf73e85e55faf68a1597f8f91f8bce",
+      "triangles": 1540,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.038781337591038
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/ring_post_horned.glb",
+      "export_verified": false,
+      "lineup": "furnishings/ring_post_horned/lineup.png"
     },
     {
       "key": "furnishings/ritual_circle",
@@ -6363,7 +6907,7 @@
     },
     {
       "key": "furnishings/rope_barrier",
-      "source_current": true,
+      "source_current": false,
       "inputs": "b0d1c91b52f2c625081853252fbb9860bb553dc5716fd73ac7f04c895e34202a",
       "triangles": 1308,
       "materials": 2,
@@ -6385,7 +6929,7 @@
     },
     {
       "key": "furnishings/rose_arch",
-      "source_current": true,
+      "source_current": false,
       "inputs": "92a23e6b3ad4c43e7d5f98ea74cfc1020f4bba25683c6c320aa2ad7c655f6049",
       "triangles": 13780,
       "materials": 1,
@@ -6451,7 +6995,7 @@
     },
     {
       "key": "furnishings/rose_planter",
-      "source_current": true,
+      "source_current": false,
       "inputs": "9c8868bfc7ab02ae8bbcec53a2148e054011c365c0645a7b5e7a8e98c22f86df",
       "triangles": 4852,
       "materials": 1,
@@ -6475,7 +7019,7 @@
     },
     {
       "key": "furnishings/rose_pot",
-      "source_current": true,
+      "source_current": false,
       "inputs": "acd579f4570829bfd33aac7a3e630e88ce6d707da54cd4afbf39cd8e8f34bec5",
       "triangles": 850,
       "materials": 1,
@@ -6497,7 +7041,7 @@
     },
     {
       "key": "furnishings/rose_tree",
-      "source_current": true,
+      "source_current": false,
       "inputs": "da4a4783ea676246c4e177c55a566fdf262d4fd19040904e09503a059c40105f",
       "triangles": 10880,
       "materials": 1,
@@ -6521,7 +7065,7 @@
     },
     {
       "key": "furnishings/rose_trellis",
-      "source_current": true,
+      "source_current": false,
       "inputs": "a67f77d75d770a18604bdafd53b1f0268ea1ff202d47f37621f9cb12df3b8573",
       "triangles": 8728,
       "materials": 1,
@@ -6545,7 +7089,7 @@
     },
     {
       "key": "furnishings/royal_banner",
-      "source_current": true,
+      "source_current": false,
       "inputs": "059054084b65bcb2755dc09cbc11833091b48e2c4b7df2fc4836bcd586916845",
       "triangles": 602,
       "materials": 2,
@@ -6910,6 +7454,28 @@
       "lineup": "furnishings/sewer_stairs_up/lineup.png"
     },
     {
+      "key": "furnishings/shackle_pillar",
+      "source_current": true,
+      "inputs": "4e57aa70e33f061cccb30950de16e1d5a0100ea1e2e9f7178954f93cb88550b4",
+      "triangles": 11844,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 14.944099753974212
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/shackle_pillar.glb",
+      "export_verified": false,
+      "lineup": "furnishings/shackle_pillar/lineup.png"
+    },
+    {
       "key": "furnishings/shackles",
       "source_current": false,
       "inputs": "b19f33ab6c8ddf6f8ac93aad622d38473e844b7dbe85246be6f99e1c978518eb",
@@ -6999,7 +7565,7 @@
     },
     {
       "key": "furnishings/shield_niche",
-      "source_current": true,
+      "source_current": false,
       "inputs": "3e6d216988bd6661fe31995c8ed3c61144b1a7755b882ec2d73e781c49cb7f8b",
       "triangles": 1794,
       "materials": 2,
@@ -7131,7 +7697,7 @@
     },
     {
       "key": "furnishings/smugglers_barge",
-      "source_current": true,
+      "source_current": false,
       "inputs": "5d9ff0e32d8d5d5437a528b423dff2b104b36563f66464b8f4153950cc0f3fee",
       "triangles": 11610,
       "materials": 2,
@@ -7153,7 +7719,7 @@
     },
     {
       "key": "furnishings/snapped_obelisk",
-      "source_current": true,
+      "source_current": false,
       "inputs": "01a32734bf6ac40c5b74c022df739181f3da74684582119e7330ce77eb2c51fc",
       "triangles": 342,
       "materials": 1,
@@ -7243,7 +7809,7 @@
     },
     {
       "key": "furnishings/spilled_handcart",
-      "source_current": true,
+      "source_current": false,
       "inputs": "07d2471bd3f15c0ea846c938e43c2a46914b5d879d2ea7a34870e4ca72197b07",
       "triangles": 3904,
       "materials": 2,
@@ -7265,7 +7831,7 @@
     },
     {
       "key": "furnishings/spilled_hours",
-      "source_current": true,
+      "source_current": false,
       "inputs": "af4160ef4587aee58c70541d8fa4d563267c80ae69a0cdfbee32ee7a3ddb8077",
       "triangles": 826,
       "materials": 2,
@@ -7286,6 +7852,28 @@
       "export": "res://assets/custom-props/rare/spilled_hours.glb",
       "export_verified": false,
       "lineup": "furnishings/spilled_hours/lineup.png"
+    },
+    {
+      "key": "furnishings/standing_coffin",
+      "source_current": true,
+      "inputs": "76dd4ad72ba5edbb17612576b2961497da8279649b7d116d084ce8ffd2b7075f",
+      "triangles": 540,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.710298967539743
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/standing_coffin.glb",
+      "export_verified": false,
+      "lineup": "furnishings/standing_coffin/lineup.png"
     },
     {
       "key": "furnishings/statue_broken",
@@ -7400,6 +7988,52 @@
       "lineup": "furnishings/stocks/lineup.png"
     },
     {
+      "key": "furnishings/stone_fist",
+      "source_current": true,
+      "inputs": "498a1194f95cd10f334c31d473be262c7c771acc164235c5c9ebc4dd9a31a836",
+      "triangles": 690,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 21.159440102187123
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/stone_fist.glb",
+      "export_verified": false,
+      "lineup": "furnishings/stone_fist/lineup.png"
+    },
+    {
+      "key": "furnishings/stone_foot",
+      "source_current": true,
+      "inputs": "d832c9a15038d612c640c405511cb3e64070aa763f02185ed092977a3461366f",
+      "triangles": 1230,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 20.885061632042504
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/stone_foot.glb",
+      "export_verified": false,
+      "lineup": "furnishings/stone_foot/lineup.png"
+    },
+    {
       "key": "furnishings/strapped_table",
       "source_current": false,
       "inputs": "40df6d27c6be2e30249a19875b5c7c285ffc26fb7ceff72557cba35e143116e8",
@@ -7489,7 +8123,7 @@
     },
     {
       "key": "furnishings/sun_sail",
-      "source_current": true,
+      "source_current": false,
       "inputs": "64e7a68c7b86bf47ce51891df2bbdd93e58a9f18e75c9f9d41cf4bffcd25f1e6",
       "triangles": 2780,
       "materials": 1,
@@ -7847,7 +8481,7 @@
     },
     {
       "key": "furnishings/tower_clock",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ff2c0a1ba9711388b3a462abc63b5f294196c5cf14fa629fc4b88bc309059bb9",
       "triangles": 1996,
       "materials": 2,
@@ -7959,7 +8593,7 @@
     },
     {
       "key": "furnishings/trophy_crystal",
-      "source_current": true,
+      "source_current": false,
       "inputs": "1bca71757f1ef7f3d2e3681be86726b5728e30b315e572eb4f04533b13e49afe",
       "triangles": 1558,
       "materials": 2,
@@ -7981,7 +8615,7 @@
     },
     {
       "key": "furnishings/trophy_helm",
-      "source_current": true,
+      "source_current": false,
       "inputs": "c1b95d4128d944985856b3121e645ecf3767442fea1bfb128219d990926dd45e",
       "triangles": 3932,
       "materials": 2,
@@ -8003,7 +8637,7 @@
     },
     {
       "key": "furnishings/trophy_jelly",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ac29c3aeacacde0e5b55c874eb72aa56a8a7f8fba0b811bb5475288c0595dc5c",
       "triangles": 1648,
       "materials": 2,
@@ -8025,7 +8659,7 @@
     },
     {
       "key": "furnishings/trophy_lock",
-      "source_current": true,
+      "source_current": false,
       "inputs": "c655d6366498c26b3c22e68608185159d17c72fbc550bfff3ce5513028651466",
       "triangles": 1792,
       "materials": 2,
@@ -8047,7 +8681,7 @@
     },
     {
       "key": "furnishings/trophy_rose",
-      "source_current": true,
+      "source_current": false,
       "inputs": "9438e248c1a3305736e7edf6516fa4ac47ddfa99ec18d7e69aedfcc6b9dfc9a9",
       "triangles": 1842,
       "materials": 2,
@@ -8202,6 +8836,52 @@
       "lineup": "furnishings/war_map/lineup.png"
     },
     {
+      "key": "furnishings/ward_stone",
+      "source_current": true,
+      "inputs": "499db5234d99b32944ecf07d6401665b3cf09eb71ea58e7017dcd587b65a4816",
+      "triangles": 748,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.296695004693579
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/ward_stone.glb",
+      "export_verified": false,
+      "lineup": "furnishings/ward_stone/lineup.png"
+    },
+    {
+      "key": "furnishings/warden_seat",
+      "source_current": true,
+      "inputs": "f8e5fb729becce077ad559a7dc45cdef997c4e8aa917e7746a3fb13d89863ee5",
+      "triangles": 3438,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 27.88689719611699
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/warden_seat.glb",
+      "export_verified": false,
+      "lineup": "furnishings/warden_seat/lineup.png"
+    },
+    {
       "key": "furnishings/weapon_rack",
       "source_current": false,
       "inputs": "94731cb3f7e685e18eee3536f9084a2b4fa7116faac55ffa1d9bc1af4d08d616",
@@ -8332,6 +9012,72 @@
       "export": "res://assets/custom-props/mines/winch.glb",
       "export_verified": false,
       "lineup": "furnishings/winch/lineup.png"
+    },
+    {
+      "key": "furnishings/world_anchor",
+      "source_current": true,
+      "inputs": "c81726b6c52a99956d7f573edb78343f3b06f24a43831d02fe55baa4957338af",
+      "triangles": 1248,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 19.57276679550763
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/world_anchor.glb",
+      "export_verified": false,
+      "lineup": "furnishings/world_anchor/lineup.png"
+    },
+    {
+      "key": "furnishings/world_anchor_glow",
+      "source_current": true,
+      "inputs": "d677cefcd55fd665587c37d69dc9171c9f77611976f2b698204f74598c9c31b1",
+      "triangles": 458,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.418580393909734
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/world_anchor_glow.glb",
+      "export_verified": false,
+      "lineup": "furnishings/world_anchor_glow/lineup.png"
+    },
+    {
+      "key": "furnishings/world_anchor_top",
+      "source_current": true,
+      "inputs": "829abdc8f848e63579156349fb60bd3e4bf7fa8c5ee1773d73253aac4dd00be3",
+      "triangles": 1248,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 18.88443946600231
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bosses/world_anchor_top.glb",
+      "export_verified": false,
+      "lineup": "furnishings/world_anchor_top/lineup.png"
     },
     {
       "key": "jewelry/amulet_gold_emerald",

@@ -1,0 +1,99 @@
+{
+  "key": "furnishings/gothic_column_flames",
+  "inputs": "4cfd123456457cb47de03892cf4fc3fb1683919df37ef1f048f33ab4c4e7922e",
+  "files": {
+    "gothic_column_flames.glb": "184f4bfa21d0c24fb773b1e67e3297e8865532d96ed772f63c37ef1f0441a1ba",
+    "lineup.png": "f4f588f8118d1bd30e7906a7f8e640c2dab9400c39f188c2948760189e96967b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 512,
+      "bounds": [
+        [
+          -0.7359344959259033,
+          1.8949999809265137,
+          -0.7359344959259033
+        ],
+        [
+          0.7359344959259033,
+          2.4049999713897705,
+          0.7359344959259033
+        ]
+      ],
+      "dimensions": [
+        1.4718689918518066,
+        0.5099999904632568,
+        1.4718689918518066
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.012466385224806137
+      },
+      "host_fit": null,
+      "warnings": [
+        "8 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gothic Column Flames",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gothic_column",
+        "flames": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/gothic_column_flames.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/golem_cradle.tres" id="bosses_golem_cradle"]
+[ext_resource type="Script" uid="uid://dy2o4bc1l3plq" path="res://scenes/levels/generators/assembly/steps/SpotsStep.cs" id="SpotsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/quarry_block.tres" id="bosses_quarry_block"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/stone_fist.tres" id="bosses_stone_fist"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/stone_foot.tres" id="bosses_stone_foot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/quarry_hoist.tres" id="bosses_quarry_hoist"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/mine_lantern_post.tres" id="decor_mine_lantern_post"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_cluster.tres" id="mining_crystal_cluster"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/mine_cart.tres" id="mining_mine_cart"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/ore_pile.tres" id="mining_ore_pile"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="walls_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="walls_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="floors_cave_floor"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+OddWidth = true
+MinimumSize = Vector2i(7, 7)
+MaximumSize = Vector2i(7, 8)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_cradle"]
+script = ExtResource("AlongWallsStep_s")
+Sides = 2
+AvoidDoorwayWalls = true
+Centered = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "cradle"
+Content = [ExtResource("bosses_golem_cradle")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_blocks"]
+script = ExtResource("SpotsStep_s")
+Spots = PackedVector2Array(-1.75, -0.85, 1.5, -1.05, -0.8, 0.6, 1.8, 1.35, -1.7, 2.05)
+Shift = 0.2
+MinimumCount = 5
+MaximumCount = 5
+Id = "blocks"
+Content = [ExtResource("bosses_quarry_block")]
+metadata/_custom_type_script = ExtResource("SpotsStep_s")
+
+[sub_resource type="Resource" id="step_giants"]
+script = ExtResource("AlongWallsStep_s")
+Sides = 1
+Spacing = 3.0
+EndClearance = 1.4
+MinimumCount = 1
+MaximumCount = 2
+Id = "giants"
+Content = [ExtResource("bosses_stone_fist"), ExtResource("bosses_stone_foot")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_hoist"]
+script = ExtResource("AlongWallsStep_s")
+Sides = 1
+EndClearance = 1.4
+MinimumCount = 1
+MaximumCount = 1
+Id = "hoist"
+Content = [ExtResource("bosses_quarry_hoist")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_light"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 2
+Id = "light"
+Content = [ExtResource("decor_mine_lantern_post"), ExtResource("mining_crystal_cluster")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_works"]
+script = ExtResource("ScatterStep_s")
+WallChance = 1.0
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 4
+Id = "works"
+Content = [ExtResource("mining_mine_cart"), ExtResource("mining_crystal_cluster"), ExtResource("mining_ore_pile")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0")]
+MinDoorways = 2
+MaxDoorways = 2
+DoorwayPlacement = 4
+DoorChance = 1.0
+MaxPocketShare = 0.0
+FixtureLitChance = 1.0
+Walls = [ExtResource("walls_cave_walls"), ExtResource("walls_veined_cave_walls")]
+Floors = [ExtResource("floors_cave_floor")]
+Steps = [SubResource("step_cradle"), SubResource("step_blocks"), SubResource("step_giants"), SubResource("step_hoist"), SubResource("step_light"), SubResource("step_works")]
+Id = "golem_quarry"
+Looks = [ExtResource("looks_jungle")]
+metadata/_custom_type_script = ExtResource("RoomType_s")

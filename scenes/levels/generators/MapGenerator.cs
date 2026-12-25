@@ -1242,7 +1242,7 @@ public partial class MapGenerator : Node3D
 			: RealmFloor.Create(CurrentPlace, Rooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)),
 				RareRooms().GetValueOrDefault(DungeonDepth));
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
-		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
+		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet, realm?.GatekeeperRoom);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
 		if (realm != null && SurfaceFinish != null)
 			SurfaceFinish.Wetness = CurrentProfile?.Basin?.DriesFloor == true ? 0f : realm.Wetness;

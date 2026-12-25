@@ -118,6 +118,7 @@ public sealed class WorldAudit
 		if (plans.Count == 0) Gap(at, "no floor plan is open");
 		foreach (var plan in plans)
 		foreach (var definition in Reachable(plan)) Use(definition, look, motifs);
+		if (boss && realm.GatekeeperRoom != null) Use(realm.GatekeeperRoom, look, motifs);
 
 		foreach (var shop in _atlas.ShopsAt(depth).Where(shop => shop.Room != null)) Use(shop.Room, look, motifs);
 		var placed = (_rooms?.Rooms ?? []).Where(room => room != null)

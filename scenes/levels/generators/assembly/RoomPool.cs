@@ -25,18 +25,24 @@ public partial class RoomPool : Resource
 	/// </summary>
 	[Export] public RoomDefinition[] Gauntlets { get; set; } = [];
 
+	/// <summary>
+	/// The gatekeepers' rooms, which only a group's gatekeeper slot draws (<see cref="RoomPoolSlot.Gatekeeper"/>); a floor's
+	/// view holds the one of its realm (<see cref="Realm.GatekeeperRoom"/>).
+	/// </summary>
+	[Export] public RoomDefinition[] Gatekeepers { get; set; } = [];
+
 	/// <summary>The look this view assembles for; null on the authored pool.</summary>
 	public WorldTag Look { get; private init; }
 	/// <summary>The floor whose realm schedule this view follows; null on views that offer every definition.</summary>
 	public RealmFloor Floor { get; private init; }
 
-	/// <summary>Every definition the pool assembles: ordinary rooms, then entrances, exits and gauntlets.</summary>
-	public RoomDefinition[] AllDefinitions => [.. Rooms, .. Entrances, .. Exits, .. Gauntlets];
+	/// <summary>Every definition the pool assembles: ordinary rooms, then entrances, exits, gauntlets and gatekeepers' rooms.</summary>
+	public RoomDefinition[] AllDefinitions => [.. Rooms, .. Entrances, .. Exits, .. Gauntlets, .. Gatekeepers];
 
 	public RoomPool ForLook(WorldTag look) => new()
 	{
 		Look = look, Entrances = In(Entrances, look), Exits = In(Exits, look), Rooms = In(Rooms, look),
-		Gauntlets = In(Gauntlets, look),
+		Gauntlets = In(Gauntlets, look), Gatekeepers = In(Gatekeepers, look),
 	};
 
 	private static RoomDefinition[] In(RoomDefinition[] definitions, WorldTag look) =>
@@ -45,13 +51,14 @@ public partial class RoomPool : Resource
 	/// <summary>
 	/// This view for one floor: the ordinary rooms its realm schedules there (all of this view's when the realm schedules
 	/// none), the floor's say over which rooms a layout or room group may draw (<see cref="RealmFloor.Offers"/>) and the
-	/// one <paramref name="gauntlet"/> the run schedules there (none without).
+	/// one <paramref name="gauntlet"/> the run schedules there (none without). <paramref name="gatekeeper"/> is the realm's
+	/// gatekeeper room; without one the view keeps all of its look.
 	/// </summary>
-	public RoomPool ForFloor(RealmFloor floor, RoomDefinition gauntlet = null) => new()
+	public RoomPool ForFloor(RealmFloor floor, RoomDefinition gauntlet = null, RoomDefinition gatekeeper = null) => new()
 	{
 		Look = Look, Floor = floor, Entrances = Entrances, Exits = Exits,
 		Rooms = floor?.IsScheduled == true ? [.. floor.Rooms] : Rooms,
-		Gauntlets = gauntlet == null ? [] : [gauntlet],
+		Gauntlets = gauntlet == null ? [] : [gauntlet], Gatekeepers = gatekeeper == null ? Gatekeepers : [gatekeeper],
 	};
 
 	/// <summary>

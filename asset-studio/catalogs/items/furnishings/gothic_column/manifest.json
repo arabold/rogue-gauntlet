@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/gothic_column",
+  "inputs": "4c4bdef11b8303111071ead3411d5ba2d76f056d9c463b995efc0ca7a079cdc6",
+  "files": {
+    "gothic_column.glb": "f69385ac1a6309b36ffdf4f40a6cad54f574f431f91bc4417a2b686427d29098",
+    "lineup.png": "543f5ceac43ef953046d65c194024a02c9e2d5701e8a59ef46646000d92d05da"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2396,
+      "bounds": [
+        [
+          -0.9793123006820679,
+          0.0,
+          -0.9793123006820679
+        ],
+        [
+          0.9793123006820679,
+          5.550000190734863,
+          0.9793123006820679
+        ]
+      ],
+      "dimensions": [
+        1.9586246013641357,
+        5.550000190734863,
+        1.9586246013641357
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.328425101741713
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gothic Column",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gothic_column"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/gothic_column.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

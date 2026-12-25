@@ -23,23 +23,6 @@ public class RoomAssemblyTest
 	private static IEnumerable<RoomType> RoomTypes() =>
 		DebugCatalog.Resources<RoomType>($"{Levels}rooms/room_types").Select(entry => entry.Resource);
 
-	/// <summary>With the same wall accents every attempt, this seed left too few mounts for the two torches.</summary>
-	[TestCase]
-	public void SewerGatekeeperHallFitsRequiredLightsWithEitherDoorCount()
-	{
-		var hall = Load("gatekeeper_hall");
-		foreach (int count in new[] { 1, 2 })
-		{
-			var room = RoomAssembler.Build(hall, 39595, In("sewer/gatekeeper_hall") with { MinDoorways = count, MaxDoorways = count });
-			try
-			{
-				AssertInt(room.Doorways.Count).IsEqual(count);
-				AssertBool(room.IsAcceptable).IsTrue();
-			}
-			finally { room.Room.Free(); }
-		}
-	}
-
 	[TestCase]
 	public void AFailedFitRedrawsOnlyTheRandomSlot()
 	{

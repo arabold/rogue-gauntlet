@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>One placed room inside a <see cref="RoomCluster"/>, with its cluster-local tile offset and role metadata.</summary>
@@ -27,6 +28,12 @@ public sealed class RoomCluster
 	public IReadOnlyList<ClusterMember> Members => _members;
 	public RoomDefinition Definition { get; }
 	public Room PrimaryRoom => _members.Count > 0 ? _members[0].Room : null;
+
+	/// <summary>
+	/// Whether a layout may turn the cluster by <paramref name="turns"/> quarter turns: an arena
+	/// (<see cref="DoorwayPlacement.Arena"/>) keeps its far end away from the camera, which looks from +X and +Z.
+	/// </summary>
+	public bool AllowsTurns(int turns) => turns < 2 || _members.All(member => member.Room.Type?.DoorwayPlacement != DoorwayPlacement.Arena);
 
 	/// <summary>
 	/// Turns every member room, its cluster-local tile offset, and <see cref="Map"/> clockwise by <paramref name="turns"/>

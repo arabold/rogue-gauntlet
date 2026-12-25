@@ -55,6 +55,8 @@ public partial class Realm : Resource
 	[Export] public FloorPlanChoice[] FloorPlans { get; set; } = [];
 	/// <summary>The plan a gatekeeper floor builds from: a boss room sized for the gatekeeper that the descent lies behind.</summary>
 	[Export] public FloorProfile BossProfile { get; set; }
+	/// <summary>The room the realm's gatekeeper guards, built around how it fights; the boss plan's gatekeeper slot takes it.</summary>
+	[Export] public RoomDefinition GatekeeperRoom { get; set; }
 
 	/// <summary>
 	/// One of the <see cref="FloorPlans"/> open on realm floor <paramref name="floor"/>, by weight, drawing once from
@@ -102,6 +104,7 @@ public partial class Realm : Resource
 			if (!FloorPlans.Any(plan => plan?.Profile != null && plan.Spans(floor))) errors.Add($"Realm {Id}: floor {floor} has no floor plan.");
 		errors.AddRange(ValidateMotifs());
 		if (BossProfile != null) errors.AddRange(BossProfile.Validate());
+		if (Encounters?.GatekeeperScene != null && GatekeeperRoom == null) errors.Add($"Realm {Id}: give its gatekeeper a room.");
 		var shopIds = new HashSet<string>();
 		foreach (ShopPlacementProfile shop in Shops)
 		{

@@ -59,6 +59,8 @@ public static partial class RoomAssembler
 	public const float ActorRadius = .6f;
 	private const float CirculationWidth = 2.4f;
 	private const float ApproachDepth = 3f;
+	/// <summary>The tile row, counted from the far end, an arena's way out opens on: past the landmark there.</summary>
+	private const int ArenaExitRow = 2;
 	private static readonly Vector2I[] Directions = [Vector2I.Up, Vector2I.Right, Vector2I.Down, Vector2I.Left];
 
 	public static Room Assemble(RoomType type, ulong seed, WorldTag look = null) => Build(type, seed, new RoomAssemblyOptions { Look = look }).Room;
@@ -214,6 +216,14 @@ public static partial class RoomAssembler
 					chosen.Add(end);
 				}
 				Spread(candidates.Where(candidate => candidate.Direction.X != 0).ToList(), chosen, Mathf.Max(0, count - chosen.Count), footprint, rng);
+				break;
+			case DoorwayPlacement.Arena:
+				var entrance = candidates.Where(candidate => candidate.Direction == Vector2I.Down)
+					.MinBy(candidate => Mathf.Abs(candidate.Tile.X - (footprint.Width - 1) / 2f));
+				var side = rng.Randf() < .5f ? Vector2I.Left : Vector2I.Right;
+				var exit = candidates.FirstOrDefault(candidate => candidate.Direction == side && candidate.Tile.Y == ArenaExitRow);
+				if (entrance == default || exit == default) return [];
+				chosen.AddRange([entrance, exit]);
 				break;
 			case DoorwayPlacement.LongSides:
 				Spread(candidates.Where(candidate => candidate.Direction.X != 0).ToList(), chosen, count, footprint, rng);

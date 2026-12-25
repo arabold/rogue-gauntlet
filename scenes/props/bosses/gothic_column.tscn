@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/gothic_column.glb" id="gothic_column"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/gothic_column_flames.glb" id="gothic_column_flames"]
+[ext_resource type="Script" uid="uid://cso083ufd37o8" path="res://scenes/props/LightFixture.cs" id="fixture"]
+
+[node name="GothicColumn" type="Node3D" node_paths=PackedStringArray("Flame")]
+script = ExtResource("fixture")
+Flame = NodePath("Flame")
+
+[node name="Model" parent="." instance=ExtResource("gothic_column")]
+
+[node name="Flame" parent="." instance=ExtResource("gothic_column_flames")]

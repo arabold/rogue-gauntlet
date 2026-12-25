@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_up_sewer.tres" id="stairs_up"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_down_sewer.tres" id="stairs_down"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/great_cistern.tres" id="gatekeeper_room"]
 
 [sub_resource type="Resource" id="plan_cluster_large"]
 script = ExtResource("choice")
@@ -77,3 +78,4 @@ Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_flooded_0"), SubResource("motif_moss_0"), SubResource("motif_moss_1"), SubResource("motif_roots_0"), SubResource("motif_roots_1")]
 FloorPlans = [SubResource("plan_cluster_large"), SubResource("plan_cluster")]
 BossProfile = ExtResource("boss")
+GatekeeperRoom = ExtResource("gatekeeper_room")

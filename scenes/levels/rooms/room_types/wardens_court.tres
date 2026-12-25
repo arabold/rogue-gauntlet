@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/warden_seat.tres" id="bosses_warden_seat"]
+[ext_resource type="Script" uid="uid://dy2o4bc1l3plq" path="res://scenes/levels/generators/assembly/steps/SpotsStep.cs" id="SpotsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/shackle_pillar.tres" id="bosses_shackle_pillar"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/court_cage.tres" id="bosses_court_cage"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="decor_brazier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/cell_mouth.tres" id="bosses_cell_mouth"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/shackles.tres" id="wall_shackles"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tapestry_blue.tres" id="wall_tapestry_blue"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_blue.tres" id="wall_banner_blue"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="debris_rubble_scatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="debris_bone_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="debris_rubble"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/torches.tres" id="steps_torches"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="walls_pillared_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="walls_arched_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="floors_stone_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cobble_floor.tres" id="floors_cobble_floor"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="looks_garrison"]
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+OddWidth = true
+MinimumSize = Vector2i(7, 7)
+MaximumSize = Vector2i(7, 8)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_seat"]
+script = ExtResource("AlongWallsStep_s")
+Sides = 2
+AvoidDoorwayWalls = true
+Centered = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "seat"
+Content = [ExtResource("bosses_warden_seat")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_pillars"]
+script = ExtResource("SpotsStep_s")
+Spots = PackedVector2Array(-1.45, -0.7, 1.45, -0.7, -1.45, 1.45, 1.45, 1.45)
+Shift = 0.15
+MinimumCount = 4
+MaximumCount = 4
+Id = "pillars"
+Content = [ExtResource("bosses_shackle_pillar")]
+metadata/_custom_type_script = ExtResource("SpotsStep_s")
+
+[sub_resource type="Resource" id="step_cages"]
+script = ExtResource("SpotsStep_s")
+Spots = PackedVector2Array(-2.55, 2.6, 2.55, -2.5)
+MinimumCount = 2
+MaximumCount = 2
+Id = "cages"
+Content = [ExtResource("bosses_court_cage")]
+metadata/_custom_type_script = ExtResource("SpotsStep_s")
+
+[sub_resource type="Resource" id="step_braziers"]
+script = ExtResource("SpotsStep_s")
+Spots = PackedVector2Array(-1.55, -2.65, 1.55, -2.65)
+MinimumCount = 2
+MaximumCount = 2
+Id = "braziers"
+Content = [ExtResource("decor_brazier")]
+metadata/_custom_type_script = ExtResource("SpotsStep_s")
+
+[sub_resource type="Resource" id="step_cells"]
+script = ExtResource("AlongWallsStep_s")
+Sides = 1
+Spacing = 2.2
+EndClearance = 1.0
+MinimumCount = 3
+MaximumCount = 6
+Id = "cells"
+Content = [ExtResource("bosses_cell_mouth")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_hangings"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 3.0
+MinimumCount = 2
+MaximumCount = 6
+Id = "hangings"
+Content = [ExtResource("wall_shackles"), ExtResource("wall_tapestry_blue"), ExtResource("wall_banner_blue")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[sub_resource type="Resource" id="step_rubble"]
+script = ExtResource("ScatterStep_s")
+WallChance = 1.0
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 4
+Id = "rubble"
+Content = [ExtResource("debris_rubble_scatter"), ExtResource("debris_bone_pile"), ExtResource("debris_rubble")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0")]
+MinDoorways = 2
+MaxDoorways = 2
+DoorwayPlacement = 4
+DoorChance = 1.0
+MaxPocketShare = 0.0
+FixtureLitChance = 1.0
+Walls = [ExtResource("walls_pillared_walls"), ExtResource("walls_arched_walls")]
+Floors = [ExtResource("floors_stone_floor"), ExtResource("floors_cobble_floor")]
+Steps = [SubResource("step_seat"), SubResource("step_pillars"), SubResource("step_cages"), SubResource("step_braziers"), SubResource("step_cells"), SubResource("step_hangings"), SubResource("step_rubble"), ExtResource("steps_torches")]
+Id = "wardens_court"
+Looks = [ExtResource("looks_garrison")]
+metadata/_custom_type_script = ExtResource("RoomType_s")

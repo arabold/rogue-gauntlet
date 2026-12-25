@@ -224,7 +224,7 @@ public sealed class GeneratedFloor
 	}
 
 	/// <summary>Reachable and clear of solid geometry within <paramref name="radius"/>, for actors larger than the grid's.</summary>
-	private bool IsReachableArea(Vector3 point, float radius)
+	internal bool IsReachableArea(Vector3 point, float radius)
 	{
 		if (_walkability == null) return true;
 		float extra = radius - _walkability.ActorRadius;
@@ -333,11 +333,13 @@ public sealed class GeneratedFloor
 	/// <summary>Whether <paramref name="point"/> lies in a room a shop has to itself, which holds neither monsters nor loot.</summary>
 	internal bool IsInShopRoom(Vector3 point) => _shopRooms.Count > 0 && _shopRooms.Contains(RoomIdAt(point));
 
-	/// <summary>In a shop's room, or too close to where the hero arrives or to a stair or progression anchor, for any monster to spawn.</summary>
-	internal bool IsInSpawnClearance(Vector3 point) =>
+	/// <summary>In a shop's room, or too close to where the hero arrives or to a stair or progression anchor, for any
+	/// monster to spawn. The anchor at <paramref name="own"/>, a gatekeeper's own marker, does not keep its escort away.</summary>
+	internal bool IsInSpawnClearance(Vector3 point, Vector3? own = null) =>
 		IsInShopRoom(point)
 		|| Arrival != null && point.HorizontalDistanceTo(Arrival.GlobalPosition) < SpawnArrivalClearance
-		|| SpawnAnchors.Any(anchor => point.HorizontalDistanceTo(anchor) < SpawnAnchorClearance);
+		|| SpawnAnchors.Any(anchor => point.HorizontalDistanceTo(anchor) < SpawnAnchorClearance
+			&& (own is not Vector3 leader || leader.HorizontalDistanceTo(anchor) > .5f));
 
 	/// <summary>
 	/// A spot for one more pack member near <paramref name="anchor"/>: walkable for a monster's body, in the anchor's room
@@ -362,7 +364,7 @@ public sealed class GeneratedFloor
 				// The grid is built for the largest ordinary body, so a reachable cell has room for any pack member.
 				var tile = Map.WorldToTile(candidate);
 				if (RoomIdAt(candidate) != room || !IsWalkableMapPosition(candidate) || !IsReachable(candidate)
-					|| !Map.HasWorldSight(anchor, candidate) || IsOccupiedNow(tile.X, tile.Y) || IsInSpawnClearance(candidate)) continue;
+					|| !Map.HasWorldSight(anchor, candidate) || IsOccupiedNow(tile.X, tile.Y) || IsInSpawnClearance(candidate, anchor)) continue;
 				if (pack.Any(other => candidate.HorizontalDistanceTo(other) < spacing)) continue;
 				point = candidate;
 				return true;

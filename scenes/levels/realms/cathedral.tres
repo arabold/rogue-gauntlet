@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/molten.tres" id="tag_motif_molten"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_up_gothic.tres" id="stairs_up"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_down_gothic.tres" id="stairs_down"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/overlord_throne_room.tres" id="gatekeeper_room"]
 
 [sub_resource type="Resource" id="plan_cathedral"]
 script = ExtResource("choice")
@@ -65,3 +66,4 @@ Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_vampire"), SubResource("motif_molten")]
 FloorPlans = [SubResource("plan_cathedral"), SubResource("plan_cloister"), SubResource("plan_cluster")]
 BossProfile = ExtResource("boss")
+GatekeeperRoom = ExtResource("gatekeeper_room")

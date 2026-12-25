@@ -1,0 +1,97 @@
+{
+  "key": "furnishings/world_anchor_top",
+  "inputs": "829abdc8f848e63579156349fb60bd3e4bf7fa8c5ee1773d73253aac4dd00be3",
+  "files": {
+    "world_anchor_top.glb": "94e552df29024f51421876fd34358d92be8688697072707e9bc0ac733fd3489d",
+    "lineup.png": "d06a42114d726f1faa988cd0678ad25661008e86670c0b9b3629b7690dd7dd7e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1248,
+      "bounds": [
+        [
+          -1.91075599193573,
+          8.0,
+          -1.91075599193573
+        ],
+        [
+          1.91075599193573,
+          15.0,
+          1.91075599193573
+        ]
+      ],
+      "dimensions": [
+        3.82151198387146,
+        7.0,
+        3.82151198387146
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 18.88443946600231
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "World Anchor Top",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "world_anchor",
+        "part_name": "top"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/world_anchor_top.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

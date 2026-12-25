@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
 Combat = ExtResource("combat")
-DetectionRange = 24.0
+DetectionRange = 40.0
 DetectionAngle = 120.0
 StayInHomeRoom = true
 RoamRadius = 2.0
@@ -22,7 +22,7 @@ Id = "gelatinous_cube"
 DisplayName = "The Gelatinous Cube"
 Archetype = 7
 BalanceDepth = 15.0
-ThreatLevel = 23.72
+ThreatLevel = 23.86
 MaxHealth = 1015.0
 MoveSpeed = 2.4
 Armor = 12.5

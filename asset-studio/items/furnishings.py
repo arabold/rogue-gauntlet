@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import manifold3d as mf
 from core import kit
-from items import blood_fountains, borders, cathedral, foliage, garrison, graveyard, mine_camp, mining, prison, rarities, sanctum, sewer, stairs, torture, waterworks, webs
+from items import blood_fountains, borders, bosses, cathedral, foliage, garrison, graveyard, mine_camp, mining, prison, rarities, sanctum, sewer, stairs, torture, waterworks, webs
 from items.solid import Assembly, lathe, loop, welded
 from items.furnishing_kit import (block, cushion, post, rod, ball, bend, framed, board, planks, square_post, stones, rivet,
                                   candle, lit, outline, rect, star, disc, facade, floor_plan, jag, painted, bands, strut,
@@ -1661,7 +1661,7 @@ KINDS = {
     'pressure_plate': pressure_plate, 'dart_slit': dart_slit, 'gargoyle_head': gargoyle_head,
     'pendulum_blade': pendulum_blade, **foliage.KINDS,
     **blood_fountains.KINDS, **cathedral.KINDS, **garrison.KINDS, **graveyard.KINDS, **mine_camp.KINDS, **mining.KINDS, **prison.KINDS,
-    **borders.KINDS, **rarities.KINDS, **sanctum.KINDS, **sewer.KINDS, **stairs.KINDS, **torture.KINDS, **waterworks.KINDS, **webs.KINDS,
+    **borders.KINDS, **bosses.KINDS, **rarities.KINDS, **sanctum.KINDS, **sewer.KINDS, **stairs.KINDS, **torture.KINDS, **waterworks.KINDS, **webs.KINDS,
 }
 
 

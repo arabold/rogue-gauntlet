@@ -1,8 +1,8 @@
 # Boss rooms
 
-Status: proposed. Today five of the six gatekeepers stand in the same `gatekeeper_hall`, an empty hall in the realm's walls; only the Vampire Overlord has a room of his own ([realm content](../realm-content.md)).
+Status: the six rooms and the ranged answers are built; the [doors](#doors) are a task of their own, and a frame-rate check on the phone and playtests are open. [Realm content](../realm-content.md#gatekeepers-rooms) lists the rooms.
 
-Goal: every gatekeeper gets a room that fits who it is and how it fights. The room gives the hero one clear way to turn the boss's strongest attack against it, and one thing to be careful about. Boss stats and attacks stay as they are.
+Goal: every gatekeeper gets a room that fits who it is and how it fights. The room gives the hero one clear way to turn the boss's strongest attack against it, and one thing to be careful about. Three bosses also gained an attack for heroes who keep their distance ([ranged weapons](#ranged-weapons)); boss stats stay as they were.
 
 ## What each boss asks of its room
 
@@ -15,46 +15,48 @@ Goal: every gatekeeper gets a room that fits who it is and how it fights. The ro
 | The Vampire Overlord | Drains along an 11 m beam; calls bats; winged, he swoops and steps through mist | two rows of columns: they cut the beam and stop the swoop | the carpet is the open lane, and the mist puts him behind the next column |
 | The Horned Demon | Long burning cleave, imps, six meteors in a row that leave fire for 6 s | four obelisks: out of sight ends the meteors | a ring around the molten shaft: burning ground closes one way round |
 
-## The rooms
+## Ranged weapons
 
-**The Warden's court** (Garrison 5). The last hall of the keep and the gate to the prison below: an iron-bound judge's seat with giant keys on a stepped dais before a portcullis, pillars hung with chains and shackles, open cells along the walls, ceiling cages. His minions start in the cells.
+A crossbow reaches 22 m, a wand or staff 16 m, and the hero runs at 6 m/s where most bosses walk at 3.5 m/s. An arena without an answer to that is a shooting range.
 
-**The bull ring** (Prison 10). Pale sand scored by hoofs, stands with orc banners and a war drum, posts with horn tips stuck in them, and at the far end a labyrinth gate crowned with two horns taller than the walls.
+| Boss | What reaches a hero who keeps away |
+| --- | --- |
+| The Forsaken Warden | **Jailer's Chain** (new, 6–13 m): a thrown chain that drags the hero 6 m toward his sword; rocks from 65% health; two minions |
+| The Minotaur | his charge, from 14 m, 16 m from half health |
+| The Gelatinous Cube | goo lobbed over cover, 13 m |
+| The Stone Golem | **Hurl Boulder** (new, 6–18 m): a rock lobbed over cover onto a marked landing ring |
+| The Vampire Overlord | life drain, 11 m; bats; mist step |
+| The Horned Demon | **Hellfire Wave** (new, 6–17 m): three burning bolts in a fan off the greatsword; imps; meteors from half health |
 
-**The great cistern** (Sewer 15). A basin crossed by two broad bridges, a colossal drain column where they meet, slime pouring from the outfalls, and half-digested things in lumps of jelly along the walls.
+1. **No shooting from outside.** The entrance shuts behind the hero ([doors](#doors)). Until then a hero can still shoot from the hallway.
+2. **No spot out of reach.** Every boss sees across its whole room (40 m) and strikes a hero who stands still at the entrance, in the near corners and beside its seat within about nine seconds.
+3. **Cover works both ways.** It breaks long lines of sight, so the hero has to come round it to shoot.
 
-**The golem quarry** (Mines 20). The hollow in the cliff the golem stepped out of, edged with glowing crystal, between unfinished stone giants, scaffolds and hoists.
+## Doors
 
-**The Overlord's throne room** (Cathedral 23). The room he has, rebuilt: a wide dais, a throne with folded stone wings under three crimson windows, blood channels, open coffins, an organ. He waits on the throne.
+*Not built yet.*
 
-**The Anchor Sanctum** (Sanctum 25). A round island in a lava lake. The Anchor's chain rises out of the molten shaft in its middle, links three times the hero's height, out of sight above. Lava falls, chains to the walls, sunken spires, and two horns arching over the way out.
+- **The entrance shuts** once the hero is well inside, never on top of them, and opens again when the boss dies, the hero dies or the hero leaves the room some other way (a teleport scroll). Monsters chasing the hero stay outside. No key or lockpick opens it.
+- **The way out** is a second, larger door on the far side, shut from the start and visibly sealed. It swings open by itself as the boss dies. It replaces the invisible lock on the stairs and the label over them.
+- **Seals are not saved.** Both doors follow from whether the boss is dead, so a reload in mid-fight can never lock the hero out or in.
+- **Two-storey doors.** The way out is a double door about 8 m tall in the realm's masonry, on the same 4 m opening, with its frame rising above the wall. Its frame and leaves must come down with the wall cutaway when they hide the hero; today the cutaway takes walls to be 4 m tall and leaves door leaves whole.
+- **Side of the room.** The way out goes on a wall that faces the camera where the room's turn allows it, so the door is seen from inside.
 
 ## Rules
 
-- The boss stands at its own place (seat, cradle, throne) facing the entrance, and the way out lies behind it.
-- Cover stands free with at least two tiles between pieces and to every wall. The widest boss needs 2.6 m to pass, so nothing can trap it or the hero.
+- The entrance and the way out lie on opposite sides. The boss stands at its own place (seat, cradle, throne) facing the entrance, beside or before the way out, so its throne never blocks the door.
+- Cover stands free, far enough from everything else for the widest boss (2.6 m) to pass, so nothing can trap it or the hero.
 - Cover is solid and never breaks. Decoration stays on the walls or beyond the fighting floor.
 - Basins and lava stop the hero and the boss without hurting either.
 - No levers, faces or real lights beyond a few; the chain, chandeliers and cages fade when they hide the hero.
-- The fight's layout is fixed. Size, dressing and the cover's exact spots vary from run to run.
+- The fight's layout is fixed; dressing, the side of the way out and the cover's exact spots vary from run to run.
 
-## Technical changes
+## How it is built
 
-- **A boss room per realm.** `Realm` names its gatekeeper's room, and the boss slot of the `boss_exit` group takes it. Prison and Garrison share a look, so the realm decides, not the look. `overlord_exit` and `gatekeeper_hall` go once all six rooms exist.
-- **The boss's place.** The seat, cradle or gate prop carries the existing `GatekeeperSpawnMarker`. The Warden's escort needs marked places in the cells as well.
-- **Pools.** `PoolStep` gains a crossed basin (cistern) and an island ring (Sanctum), built from the existing pool tiles; the round edge is a new kerb.
-- **Space.** The boss plans' maps grow where a 7×9 room does not fit; the Sanctum's room needs about 9×9.
+[Level design](../level-design.md#floor-plans) describes the parts: a realm's `GatekeeperRoom`, the `Arena` doorway placement (way in at the near end, way out through a side wall, far end always away from the camera), `SpotsStep` for cover at named spots, fixed `PoolStep` areas, and the `GatekeeperSpawnMarker` in each landmark's scene.
 
-## Checks
+## Still open
 
-- Each room assembles for 150 seeds, and every boss floor generates with its descent sealed behind the boss.
-- In the harness: the Minotaur stuns itself on a post, the pillars and obelisks stop the rocks and meteors, the columns cut the beam, and every boss can reach the hero from anywhere in its room.
-- Frame rate on the phone, above all in the Sanctum. The boss fights are then played, since a room changes how hard its boss is.
-
-## Order of work
-
-Each step is playable and bumps the save version.
-
-1. The boss room per realm, the boss's place, the Warden's court and the bull ring.
-2. The great cistern and the golem quarry.
-3. The Overlord's throne room and the Anchor Sanctum.
+- The doors.
+- Frame rate on the phone, above all in the Sanctum.
+- Playtests: each room changes how hard its boss is, and so do the three new attacks.

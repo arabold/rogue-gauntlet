@@ -16,6 +16,7 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/demon/hellfire_wave.tscn" id="wave"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -81,10 +82,48 @@ MaximumRange = 12.0
 UsesAttackSlot = false
 Conditions = Array[ExtResource("7_20rbw")]([SubResource("phase_two")])
 
+[sub_resource type="Resource" id="wave_burn"]
+script = ExtResource("fx_2")
+HitShare = 0.25
+Element = 1
+Ticks = 2.0
+Seconds = 1.5
+Look = ExtResource("fx_1")
+
+[sub_resource type="Resource" id="wave_swing"]
+script = ExtResource("attack_definition")
+WindUpIcon = ExtResource("fire_icon")
+Element = 1
+DefenseTraits = 3
+Effects = [SubResource("wave_burn")]
+IsRanged = true
+ProjectileScene = ExtResource("wave")
+ProjectileSpeed = 13.0
+ProjectilePattern = 1
+ProjectileCount = 3
+SpreadAngle = 36.0
+ProjectileAimLockDuration = 0.3
+Range = 18.0
+PoiseDamage = 12.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="hellfire_wave"]
+resource_name = "Hellfire Wave"
+script = ExtResource("attack_action")
+Attack = SubResource("wave_swing")
+Style = &"wave"
+Duration = 1.7
+MinDamage = 67.5
+MaxDamage = 140.5
+Cooldown = 5.0
+MinimumRange = 6.0
+MaximumRange = 17.0
+UsesAttackSlot = false
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_g8dlh")]([SubResource("cleave"), SubResource("call_imps"), SubResource("hellfire_rain")])
+Actions = Array[ExtResource("1_g8dlh")]([SubResource("cleave"), SubResource("call_imps"), SubResource("hellfire_rain"), SubResource("hellfire_wave")])
 TurnRateByPhase = PackedFloat32Array(1, 1.4)
 CooldownByPhase = PackedFloat32Array(1, 0.65)
