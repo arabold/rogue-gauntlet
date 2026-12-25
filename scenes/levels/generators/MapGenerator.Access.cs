@@ -45,7 +45,7 @@ public partial class MapGenerator
 		if (lockBudget == 0 || accessProfile.Locks.Length == 0) return;
 
 		var entry = Map.WorldToTile(Floor.Arrival.GlobalPosition);
-		var initialBlocked = Floor.Doors.Where(d => d.Door.Lock?.IsLocked == true || !d.Door.IsDiscovered)
+		var initialBlocked = Floor.Doors.Where(d => d.Door.IsBarred)
 			.Select(d => d.Connector).ToHashSet();
 		var initiallyReachable = AccessSolutionValidator.Reachable(Map, entry, initialBlocked);
 

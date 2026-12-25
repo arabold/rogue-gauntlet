@@ -310,7 +310,7 @@ public static partial class TestFactories
 	}
 
 	/// <summary>Waits out the one-second lock after a stair arrival, until the hero may take the stairs down.</summary>
-	public static Task AwaitDescentUnlocked(ISceneRunner runner) =>
+	public static Task AwaitStairsUnlocked(ISceneRunner runner) =>
 		AwaitPhysicsUntil(runner, () => GameSession.Instance.CanUseTransition(GameSession.LevelTravelDirection.Down), 1.5f);
 
 	/// <summary>Stands <paramref name="body"/> at <paramref name="point"/>'s spot on the ground, keeping its own height.</summary>

@@ -14,7 +14,7 @@ Layout, access, and discovery are independent:
 | Access | What permits passage or use? | Opening a door, picking a lock, presenting a key, defeating a boss |
 | Discovery | Does the player know a connection exists? | An ordinary doorway or a concealed passage revealed nearby |
 
-A concealed passage may also be locked. Discovering it does not unlock or open it. Unlocking an ordinary door does not open it. A visible staircase can remain inaccessible behind an encounter seal.
+A concealed passage may also be locked. Discovering it does not unlock or open it. Unlocking an ordinary door does not open it. The stairs down can remain inaccessible behind a gatekeeper's sealed door.
 
 ## Realm room pools and floor recipes
 
@@ -38,7 +38,7 @@ The intended process is to plan locations and connections, place their geometry,
 
 Access belongs to a connection between spaces, or to an action such as descending. A door is one physical presentation of that connection. A room with two entrances is not secured by locking only one of them: either protect every relevant entrance or deliberately allow a bypass.
 
-Doors use composition. Opening and closing, an optional lock and optional secret discovery are separate capabilities. Stairs can use an encounter access condition without pretending to be a door. A visible barrier presents a restriction; an authoritative access check enforces it even if the player can approach or move around the visual effect.
+Doors use composition. Opening and closing, an optional lock and optional secret discovery are separate capabilities. A visible barrier presents a restriction; an authoritative access check enforces it even if the player can approach or move around the visual effect.
 
 Room types decide which doorways get doors. Lock eligibility is permission, not an instruction to lock every door: main routes stay protected from arbitrary lock assignment, so rooms holding stairs or the gatekeeper, must-traverse rooms and rooms that reserve their access never take a generated lock.
 
@@ -52,7 +52,7 @@ Small flags such as pickability are appropriate within a capability. Avoid a sin
 | --- | --- | --- |
 | Pickable mechanical lock | Prison cells, storage, optional treasure | Conventional lock; communicates that tools apply |
 | Matching key | A guard's cells, quarters, treasury | Key/lock identity; color coding is optional |
-| Encounter seal | Boss-gated descent | Readable magical barrier tied to the encounter |
+| Encounter seal | Boss-gated descent | A great door, visibly sealed until the gatekeeper dies |
 
 A mechanical lock declares its matching key and the methods that may open it (matching key, lockpick). One lockpick bypasses any pickable lock regardless of its key; an unpickable lock requires its key; generated locks accept both. Encounter seals are separate conditions that no key or pick bypasses.
 
@@ -64,11 +64,11 @@ Mechanical locks protect optional content: a floor may have none, and every lock
 
 Any later required mechanical lock needs a guaranteed solution reachable before that lock. If a mandatory solution is an item, acquisition, inventory capacity, dropping, consumption and persistence must all be unable to strand the run. Ordinary optional keys obey normal inventory capacity.
 
-## Gatekeepers and sealed stairs
+## Gatekeepers and sealed doors
 
-A gatekeeper's condition is encounter completion, presented on the downward staircase. The stairs may stay visible and the player may find them before the boss. Approaching them explains the requirement; defeating the gatekeeper permits descent permanently for that run. Today the requirement reads as a label over the stairs and is enforced by every travel path; the readable magical barrier is still to come.
+A gatekeeper's condition is encounter completion, presented on the door that leads out of its room to the stairs down. The door shows its seal, and trying it names who must fall. Defeating the gatekeeper permits descent permanently for that run, and the door opens as the hero comes near.
 
-This rule allows flexible routes and prevents running around the boss from satisfying progression. A boss room and a sealed stairway do not require arena lockdown; portcullises or temporary combat boundaries are separate encounter choices. The current boss floors also route the descent through the boss room.
+Every route to the descent leads through the gatekeeper's room, so running around the boss cannot satisfy progression. The way in shuts behind the hero until the gatekeeper is dead: there is no leaving the fight.
 
 A guaranteed boss key is a possible later alternative, with the same solvability and acquisition guarantees as other required keys. The seal lifts automatically; boss loot stays reward content, never the only progression solution.
 

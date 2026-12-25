@@ -51,7 +51,7 @@ The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://g
 
 ## Dungeon progression
 
-[Dungeon design](dungeon-exploration-design.md) owns realm pools, required routes, composed access and secrets. Realm schedules, floor plans, must-traverse room groups, gatekeeper-sealed descents (a sealed way out of the boss room, enforced on every travel path), theme-tagged rooms and room-owned doorways are delivered. The [progression plan](specs/level-progression-prototype-plan.md) is delivered; taller boss doors are planned with the [boss rooms](specs/boss-rooms-plan.md#doors) ([#32](https://github.com/arabold/rogue-gauntlet/issues/32)).
+[Dungeon design](dungeon-exploration-design.md) owns realm pools, required routes, composed access and secrets. Realm schedules, floor plans, must-traverse room groups, gatekeeper-sealed descents (the sealed two-storey door out of the boss room), theme-tagged rooms and room-owned doorways are delivered. The [progression plan](specs/level-progression-prototype-plan.md) and the [boss rooms](specs/boss-rooms-plan.md) with their doors are delivered ([#32](https://github.com/arabold/rogue-gauntlet/issues/32)).
 
 Acceptance must validate actual geometry and access solutions, including loops, locked/closed states, discovery and save/load. Required rooms and routes cannot disappear when optional content does not fit.
 

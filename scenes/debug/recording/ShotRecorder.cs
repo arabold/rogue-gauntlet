@@ -224,7 +224,7 @@ public partial class ShotRecorder : Node
 			case "goto": PlanRoute(player, step); break;
 			// Opens every discovered, unlocked and unsealed door, so a goto walk can pass; the hero would open them by interacting.
 			case "doors":
-				foreach (Door door in _world.FindChildren("*", "", true, false).OfType<Door>().Where(door => door.IsDiscovered && door.Lock?.IsLocked != true && !door.IsSealed))
+				foreach (Door door in _world.FindChildren("*", "", true, false).OfType<Door>().Where(door => !door.IsBarred))
 					door.IsOpen = true;
 				break;
 			case "stop": _route.Clear(); _walk = null; break;

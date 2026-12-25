@@ -94,6 +94,8 @@ public partial class RoomType : RoomDefinition
 			errors.Add($"Room type {Id}: long-axis ends need at least two doorways.");
 		if (DoorwayPlacement == DoorwayPlacement.Arena && (MinDoorways != 2 || MaxDoorways != 2))
 			errors.Add($"Room type {Id}: an arena has exactly two doorways.");
+		if (WayOutDoor != null && DoorwayPlacement != DoorwayPlacement.Arena)
+			errors.Add($"Room type {Id}: only an arena has a way out.");
 		if (!float.IsFinite(SecretDoorChance) || SecretDoorChance < 0 || SecretDoorChance > 1)
 			errors.Add($"Room type {Id}: secret door chance must be between zero and one.");
 		if (SecretDoorChance > 0 && SecretDetection == null) errors.Add($"Room type {Id}: assign secret detection when secret doors are enabled.");

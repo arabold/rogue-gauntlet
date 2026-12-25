@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -20,6 +21,10 @@ public partial class Door : Node3D
 	[Export] public MeshInstance3D Leaf { get; set; }
 	/// <summary>The other half of a double door, hinged across from <see cref="Leaf"/>; it swings the opposite way.</summary>
 	[Export] public MeshInstance3D SecondLeaf { get; set; }
+	/// <summary>Its one leaf, or both of a double door.</summary>
+	public IEnumerable<MeshInstance3D> Leaves => new[] { Leaf, SecondLeaf }.Where(leaf => leaf != null);
+	/// <summary>What stands for the door when it is pointed at: its leaf, or all of a double door, as neither leaf does.</summary>
+	public Node3D HighlightRoot => (SecondLeaf != null ? DoorVisual : Leaf ?? DoorVisual) ?? this;
 	/// <summary>What visibly holds the door while it is sealed.</summary>
 	[Export] public DoorSeal SealVisual { get; set; }
 	/// <summary>How tall the door stands. One taller than the walls hides more ground, so its leaves come down with its
@@ -33,6 +38,8 @@ public partial class Door : Node3D
 	public bool IsDiscovered => Secret?.IsDiscovered ?? true;
 	/// <summary>A sealed door opens for nobody, whatever they carry; whoever sealed it lifts the seal. Never saved.</summary>
 	public bool IsSealed => _sealLabel != null;
+	/// <summary>Whether it keeps out a hero without its key, or one who has not found it.</summary>
+	public bool IsBarred => IsSealed || Lock?.IsLocked == true || !IsDiscovered;
 	// What the prompt says while sealed; null when not.
 	private string _sealLabel;
 
@@ -51,6 +58,8 @@ public partial class Door : Node3D
 	public const float WallHeight = 4f;
 	private const float OpenRotationDegrees = 90f;
 	private const float InteractionRange = 2.5f;
+	/// <summary>How fast a door that is being sealed slams.</summary>
+	private const float SlamSeconds = .2f;
 
 	private readonly List<MeshInstance3D> _xrays = [];
 	private bool _indicatorAllowed;
@@ -169,9 +178,8 @@ public partial class Door : Node3D
 			RenderPriority = FloorDiscovery.AboveFogRenderPriority,
 		};
 
-		foreach (var leaf in new[] { Leaf, SecondLeaf })
+		foreach (var leaf in Leaves)
 		{
-			if (leaf == null) continue;
 			var xray = new MeshInstance3D
 			{
 				Mesh = leaf.Mesh,
@@ -210,17 +218,24 @@ public partial class Door : Node3D
 		if (!HasRequiredParts) return;
 		Turn(IsOpen ? OpenRotationDegrees : 0);
 		// The editor previews the leaf only; moving the collider there would save the open pose into the scene.
-		if (Engine.IsEditorHint()) return;
+		if (!Engine.IsEditorHint()) PlaceCollider();
+	}
+
+	private void PlaceCollider()
+	{
 		Collision.Transform = DoorSpace(Collision.GetParentNode3D()).AffineInverse() * LeafPose(IsOpen);
 		Collision.Disabled = IsOpen;
 	}
 
-	/// <summary>Shuts the door and keeps it shut; <paramref name="label"/> tells whoever tries it why.</summary>
+	/// <summary>Slams the door and keeps it shut; <paramref name="label"/> tells whoever tries it why. It bars the doorway at
+	/// once, not only when the leaf has swung shut, so nobody slips through behind it.</summary>
 	public void Seal(string label)
 	{
 		_sealLabel = label;
 		SealVisual?.Appear();
-		Shut();
+		if (!IsOpen && !_isAnimating) return;
+		CloseDoor(SlamSeconds);
+		PlaceCollider();
 	}
 
 	public void Unseal()
@@ -232,7 +247,7 @@ public partial class Door : Node3D
 	/// <summary>Swings an open door shut without anybody's hand on it.</summary>
 	public void Shut()
 	{
-		if (IsOpen) CloseDoor();
+		if (IsOpen) CloseDoor(SwingSeconds);
 	}
 
 	/// <summary>Swings a shut door open without anybody's hand on it.</summary>
@@ -249,10 +264,10 @@ public partial class Door : Node3D
 		IsOpen = true;
 		RefreshAccessPresentation(); // Blocks interaction and hides the indicator while the leaf swings.
 		SignalBus.EmitDoorOpened(this);
-		Swing(OpenRotationDegrees);
+		Swing(OpenRotationDegrees, SwingSeconds);
 	}
 
-	private void CloseDoor()
+	private void CloseDoor(float seconds)
 	{
 		GD.Print("Closing door");
 		_isAnimating = true;
@@ -260,14 +275,14 @@ public partial class Door : Node3D
 		IsOpen = false;
 		RefreshAccessPresentation(); // The shader decides when the indicator actually appears.
 		SignalBus.EmitDoorClosed(this);
-		Swing(0);
+		Swing(0, seconds);
 	}
 
-	private void Swing(float degrees)
+	private void Swing(float degrees, float seconds)
 	{
 		_activeTween?.Kill();
 		_activeTween = CreateTween();
-		_activeTween.TweenMethod(Callable.From<float>(Turn), Leaf.RotationDegrees.Y, degrees, SwingSeconds)
+		_activeTween.TweenMethod(Callable.From<float>(Turn), Leaf.RotationDegrees.Y, degrees, seconds)
 			.SetTrans(Tween.TransitionType.Sine)
 			.SetEase(Tween.EaseType.Out);
 		_activeTween.Finished += () =>
@@ -308,7 +323,7 @@ public partial class Door : Node3D
 		if (reservation.OperationId == DoorOperation.Close)
 		{
 			if (!IsOpen) return InteractionCommitResult.TargetInvalidated;
-			CloseDoor();
+			CloseDoor(SwingSeconds);
 			return InteractionCommitResult.Success;
 		}
 		if (IsOpen || IsSealed) return InteractionCommitResult.TargetInvalidated;

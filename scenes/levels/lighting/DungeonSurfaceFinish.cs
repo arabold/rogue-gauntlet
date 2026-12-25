@@ -145,7 +145,7 @@ public partial class DungeonSurfaceFinish : Node
 	/// it stands taller than the walls and would hide the hero by itself.</summary>
 	private static SurfaceCut CutOf(MeshInstance3D instance)
 	{
-		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaf == instance && !door.IsTallerThanWalls ? SurfaceCut.None : SurfaceCut.Wall;
+		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaves.Contains(instance) && !door.IsTallerThanWalls ? SurfaceCut.None : SurfaceCut.Wall;
 		return IsMounted(instance) ? SurfaceCut.Mounted : SurfaceCut.None;
 	}
 

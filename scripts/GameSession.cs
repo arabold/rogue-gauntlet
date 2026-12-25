@@ -339,12 +339,6 @@ public partial class GameSession : Node
 
 	public bool CanUseTransition(LevelTravelDirection direction)
 	{
-		Node scene = GetTree().CurrentScene;
-		if (direction == LevelTravelDirection.Down && (scene is Level currentLevel && !currentLevel.CanDescend
-			|| scene?.FindChildren("*", "", true, false).OfType<Level>().Any(level => !level.CanDescend) == true))
-		{
-			return false;
-		}
 		if (direction == LevelTravelDirection.Up && ActiveDungeonDepth == 1)
 		{
 			return false;

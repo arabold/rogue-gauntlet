@@ -14,7 +14,7 @@ public partial class RealmEncounterProfile : Resource
 	[Export] public PackedScene NestScene { get; set; }
 	/// <summary>
 	/// Whether the realm ends on a gatekeeper. A realm without one builds its last floor like any other; one with a
-	/// gatekeeper whose scene is missing keeps that floor's descent sealed instead of opening it.
+	/// gatekeeper whose scene is missing reports it and leaves the gatekeeper's room open.
 	/// </summary>
 	[Export] public bool HasGatekeeper { get; set; } = true;
 	[Export] public PackedScene GatekeeperScene { get; set; }

@@ -109,7 +109,7 @@ public partial class GarrisonRoomPoolTest
 					.OverrideFailureMessage($"seed={runSeed} {spawn.PersistentId}").IsFalse();
 			}
 			AssertInt(generator.EnemySpawnPoints.Count(generator.Floor.IsNest)).IsEqual(nestFloor ? MapGenerator.NestsPerFloor : 0);
-			AssertBool(level.CanDescend).IsEqual(!gatekeeperFloor);
+			AssertBool(level.Floor.Rooms.Any(room => room.WayOut?.IsSealed == true)).IsEqual(gatekeeperFloor);
 			if (gatekeeperFloor) AssertInt(generator.EnemySpawnPoints.Count(spawn => spawn.PersistentId == level.Encounters.GatekeeperId)).IsEqual(1);
 			AssertBool(generator.EnemySpawnPoints.All(spawn => generator.Floor.IsReachable(spawn.GlobalPosition))).IsTrue();
 			AssertString(UnreachableLoot(generator)).OverrideFailureMessage($"seed={runSeed} depth={depth}").IsEmpty();

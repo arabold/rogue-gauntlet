@@ -470,17 +470,21 @@ public sealed class GeneratedFloor
 	internal HashSet<Vector2I> FreelyAccessibleTiles()
 	{
 		if (Arrival == null) return null;
-		var blocked = _doors.Where(d => d.Door.Lock?.IsLocked == true || d.Door.IsSealed || !d.Door.IsDiscovered).Select(d => d.Connector).ToHashSet();
+		var blocked = _doors.Where(d => d.Door.IsBarred).Select(d => d.Connector).ToHashSet();
 		return AccessSolutionValidator.Reachable(Map, Map.WorldToTile(Arrival.GlobalPosition), blocked);
 	}
 
 	/// <summary>
 	/// Picks a uniformly random free floor/corridor tile anywhere on the map using <paramref name="rng"/>, for effects
-	/// like a teleport scroll that relocate the player rather than spawn near a point.
+	/// like a teleport scroll that relocate the player rather than spawn near a point. A player at <paramref name="from"/>
+	/// whom sealed doors hold in a room stays in it.
 	/// </summary>
-	public bool TryPickRandomFreePosition(RandomNumberGenerator rng, out Vector3 position)
+	public bool TryPickRandomFreePosition(Vector3 from, RandomNumberGenerator rng, out Vector3 position)
 	{
 		var accessible = FreelyAccessibleTiles();
+		var tile = Map.WorldToTile(from);
+		if (Rooms.FirstOrDefault(room => room.Tiles.Contains(tile)) is { Doors.Count: > 0 } held && held.Doors.All(door => door.IsSealed))
+			accessible = [.. held.Tiles];
 		List<Vector3> candidates = OpenTileCandidates()
 			.Where(p => accessible == null || accessible.Contains(Map.WorldToTile(p))).ToList();
 		if (candidates.Count == 0)

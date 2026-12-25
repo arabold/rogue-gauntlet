@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
@@ -220,14 +221,20 @@ public partial class WallCutaway : Node
 
 	private (Door, int[], int[]) TallSamples(Door door)
 	{
+		Vector3 origin = door.GlobalPosition;
 		var toDoor = door.GlobalTransform.AffineInverse();
-		int[] all = [.. Enumerable.Range(0, _walls.Data.Length).Where(index =>
+		Vector2I center = _walls.SampleAt(origin.Xz());
+		int reach = Mathf.CeilToInt(new Vector2(TallSide, TallBack).Length() / WallMask.SampleSize) + 1;
+		List<int> all = [];
+		for (int z = center.Y - reach; z <= center.Y + reach; z++)
+		for (int x = center.X - reach; x <= center.X + reach; x++)
 		{
+			if (!_walls.TryIndex(new Vector2I(x, z), out int index)) continue;
 			Vector2 at = CenterOf(index);
-			Vector3 local = toDoor * new Vector3(at.X, door.GlobalPosition.Y, at.Y);
-			return Math.Abs(local.X) < TallSide && local.Z > -TallBack && local.Z < TallFront;
-		})];
-		return (door, [.. all.Where(index => _frames.Data[index] != 0)], all);
+			Vector3 local = toDoor * new Vector3(at.X, origin.Y, at.Y);
+			if (Math.Abs(local.X) < TallSide && local.Z > -TallBack && local.Z < TallFront) all.Add(index);
+		}
+		return (door, [.. all.Where(index => _frames.Data[index] != 0)], [.. all]);
 	}
 
 	private Vector2 CenterOf(int index) => _walls.CenterOf(index % _walls.Width, index / _walls.Width);

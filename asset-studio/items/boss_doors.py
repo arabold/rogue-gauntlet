@@ -9,7 +9,7 @@ back on z = 0, so that it can burst from there.
 import numpy as np
 import manifold3d as mf
 from core import kit
-from items.furnishing_kit import (arched, ball, bend, block, cushion, disc, facade, framed, floored, horn, lancet, outline,
+from items.furnishing_kit import (arched, ball, bend, block, cushion, facade, framed, floored, horn, lancet, outline,
                                   part, planks, post, random, rect, ring, rivet, rod, sweep, torus)
 from items.mining import _crystal_spire, _rock_chunk
 from items.sanctum import RUNES, _chain_along, _face_strokes
@@ -198,10 +198,8 @@ def _demon_frame():
     """A black arch with two horns of the same stone growing from its shoulders, molten cracks running up them."""
     a = Assembly()
     opening = lancet(2 * LEAF, HEIGHT - 1.3, 1.3)
-    b = part(a)
-    b.add(facade(outline([(-1.98, 0), (1.98, 0), (1.98, 4.9), (1.2, 6.2), (0, 6.75), (-1.2, 6.2), (-1.98, 4.9)]), DEPTH, -FACE), 'gothic')
-    b.cut(facade(opening, 4, -2), 'gothic_dark')
-    a.join(b.build_solid())
+    _slab(outline([(-1.98, 0), (1.98, 0), (1.98, 4.9), (1.2, 6.2), (0, 6.75), (-1.2, 6.2), (-1.98, 4.9)]), opening, a, 'gothic',
+          'gothic_dark')
 
     def front(b):
         edge = part(b)

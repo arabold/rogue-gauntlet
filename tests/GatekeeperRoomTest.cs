@@ -14,22 +14,19 @@ using static GdUnit4.Assertions;
 public class GatekeeperRoomTest
 {
 	/// <summary>
-	/// The way in lets the hero enter, falls shut behind them and stays shut while they fight, but never holds a hero who got
-	/// out another way. The way out stays sealed, and no teleport lands behind it, until the gatekeeper dies.
+	/// The way in slams shut on the hero's heels, a monster in the doorway or not, and neither walking nor a teleport gets them
+	/// out until the gatekeeper dies; then it is an ordinary door. The way out stays sealed until the hero comes to it after that.
 	/// </summary>
 	[TestCase]
 	public async Task DoorsHoldTheHeroUntilTheGatekeeperDies()
 	{
-		using var runner = TestFactories.LoadScene("res://scenes/main/main.tscn");
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		var level = runner.Scene().GetNode<Level>("Level");
-		var run = new RunState(12345);
-		level.ConfigureGeneration(run, TestFactories.GarrisonGatekeeperDepth, null, null);
-		level.Generate();
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		TestFactories.Regenerate(level, 12345, TestFactories.GarrisonGatekeeperDepth);
 		// A run saved in mid-fight, its way in standing open, starts over with the same rules.
 		level.Floor.Rooms.Single(region => region.WayOut != null).Doors.ForEach(door => door.Open());
 		var saved = level.CaptureFloorDeltas();
-		level.ConfigureGeneration(run, TestFactories.GarrisonGatekeeperDepth, saved.Items, saved.Exploration);
+		level.ConfigureGeneration(level.Run, TestFactories.GarrisonGatekeeperDepth, saved.Items, saved.Exploration);
 		level.Generate();
 		var enemies = level.FindChildren("*", "", true, false).OfType<EnemyBase>().ToList();
 		foreach (var enemy in enemies) enemy.EnemyBehaviorComponent.AIEnabled = false;
@@ -41,44 +38,55 @@ public class GatekeeperRoomTest
 		var exitRoom = level.Floor.Rooms.Single(region => region.SlotId == "exit");
 		bool ExitAccessible() => exitRoom.Tiles.Any(level.Floor.FreelyAccessibleTiles().Contains);
 		var hallway = level.Floor.Arrival.GlobalPosition;
-		// From the doorway toward the middle of the room.
-		var inward = (boss.GlobalPosition - wayIn.GlobalPosition) with { Y = 0 };
 
 		AssertBool(wayOut.IsSealed && !wayOut.IsOpen).IsTrue();
 		AssertBool(wayOut.SealVisual.Visible).OverrideFailureMessage("nothing shows what holds the way out").IsTrue();
 		AssertBool(wayIn.IsSealed).OverrideFailureMessage("a reload locked the hero out").IsFalse();
 		AssertBool(ExitAccessible()).OverrideFailureMessage("a teleport could land behind the sealed way out").IsFalse();
 
-		// The hero opens the way in and stands in it: it waits for them.
-		TestFactories.PlaceAt(hero, wayIn.GlobalPosition + inward.Normalized() * 2.5f);
+		// Open for a hero outside who stays near, shut once they walk away.
+		TestFactories.PlaceAt(hero, wayIn.GlobalPosition - wayIn.GlobalBasis.Z.Normalized() * 2);
 		wayIn.Open();
 		await TestFactories.AwaitPhysicsSeconds(runner, 1);
-		AssertBool(wayIn.IsOpen && !wayIn.IsSealed).OverrideFailureMessage("the door must not shut on the hero").IsTrue();
-
-		TestFactories.PlaceAt(hero, wayIn.GlobalPosition + inward.Normalized() * 6);
-		await TestFactories.AwaitPhysicsUntil(runner, () => wayIn.IsSealed && !wayIn.IsOpen, 1);
-
-		// Out by teleport: no longer sealed, so the hero may come back, but shut, so nobody shoots in from afar.
+		AssertBool(wayIn.IsOpen && !wayIn.IsSealed).OverrideFailureMessage("the door must wait for the hero").IsTrue();
 		TestFactories.PlaceAt(hero, hallway);
-		await TestFactories.AwaitPhysicsUntil(runner, () => !wayIn.IsSealed, 1);
-		wayIn.Open();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !wayIn.IsOpen, 1);
 		AssertBool(wayIn.IsSealed).IsFalse();
 
-		TestFactories.PlaceAt(hero, wayIn.GlobalPosition + inward.Normalized() * 6);
-		await TestFactories.AwaitPhysicsUntil(runner, () => wayIn.IsSealed, 1);
+		// One step inside: sealed at once, though a minion stands in the doorway, and nothing gets the hero back out.
+		var minion = enemies.First(enemy => enemy != boss);
+		wayIn.Open();
+		TestFactories.PlaceAt(minion, wayIn.GlobalPosition);
+		TestFactories.PlaceAt(hero, wayIn.GlobalPosition + wayIn.GlobalBasis.Z.Normalized() * 1.2f);
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		AssertBool(wayIn.IsSealed && !wayIn.IsOpen && !wayIn.Collision.Disabled).OverrideFailureMessage("the way in does not bar the hero at once").IsTrue();
+		using var rng = new RandomNumberGenerator { Seed = 7 };
+		for (int i = 0; i < 10; i++)
+		{
+			AssertBool(level.Floor.TryPickRandomFreePosition(hero.GlobalPosition, rng, out var landing)).IsTrue();
+			AssertBool(room.Tiles.Contains(level.Floor.Map.WorldToTile(landing))).OverrideFailureMessage("a teleport leaves the fight").IsTrue();
+		}
+		await TestFactories.AwaitPhysicsSeconds(runner, 1);
+		AssertBool(wayIn.IsSealed && !wayIn.IsOpen).IsTrue();
+		AssertFloat(Mathf.Abs(wayIn.ToLocal(minion.GlobalPosition).Z)).OverrideFailureMessage("the minion is stuck in the door").IsGreater(.5f);
+
+		// The gatekeeper falls far from the way out: it waits, sealed, for the hero to come and see it open.
+		TestFactories.PlaceAt(hero, wayOut.GlobalPosition + wayOut.GlobalBasis.Z.Normalized() * 8);
 		boss.HealthComponent.TakeDamage(100000);
-		await TestFactories.AwaitPhysicsUntil(runner, () => wayOut.IsOpen, 5);
-		AssertBool(wayIn.IsSealed || wayOut.IsSealed).IsFalse();
+		await TestFactories.AwaitPhysicsSeconds(runner, 2);
+		AssertBool(wayOut.SealVisual.Visible && !wayOut.IsOpen).OverrideFailureMessage("the way out opened unseen").IsTrue();
+		AssertBool(wayIn.IsSealed).IsFalse();
+		wayIn.Open();
+		await TestFactories.AwaitPhysicsSeconds(runner, 1);
+		AssertBool(wayIn.IsOpen).OverrideFailureMessage("the way in is no ordinary door after the fight").IsTrue();
+
+		TestFactories.PlaceAt(hero, wayOut.GlobalPosition + wayOut.GlobalBasis.Z.Normalized() * 4);
+		await TestFactories.AwaitPhysicsUntil(runner, () => wayOut.IsOpen, 2);
 		await TestFactories.AwaitPhysicsSeconds(runner, wayOut.SwingSeconds + .2f);
 		AssertBool(wayOut.SealVisual.Visible).OverrideFailureMessage("the seal never broke").IsFalse();
 		foreach (var leaf in new[] { wayOut.Leaf, wayOut.SecondLeaf })
 			AssertFloat(wayOut.ToLocal(leaf.ToGlobal(Vector3.Right)).Z).OverrideFailureMessage($"{leaf.GetParent().Name} opens into the fight").IsLess(-.9f);
 		AssertBool(ExitAccessible()).OverrideFailureMessage("the way out leads nowhere").IsTrue();
-
-		// The same floor on a later visit, its gatekeeper dead: nothing is sealed.
-		level.Generate();
-		AssertBool(level.Floor.Rooms.SelectMany(region => region.Doors).Any(door => door.IsSealed)).IsFalse();
 	}
 
 	/// <summary>A hero who stays out of the gatekeeper's reach is struck all the same; the Warden's chain also drags them in.</summary>

@@ -456,7 +456,7 @@ public class RealmEncounterTest
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 			var placed = level.FindChildren("*", "", true, false).OfType<DestructibleNest>().ToList();
 			AssertBool(placed.Count == nests && placed.All(n => cast.Contains(n.MinionScene.ResourcePath))).OverrideFailureMessage($"depth={depth}").IsTrue();
-			AssertBool(level.CanDescend).OverrideFailureMessage($"depth={depth}").IsEqual(!sealedByGatekeeper);
+			AssertBool(level.Floor.Rooms.Any(room => room.WayOut?.IsSealed == true)).OverrideFailureMessage($"depth={depth}").IsEqual(sealedByGatekeeper);
 			if (sealedByGatekeeper)
 				AssertInt(spawns.Count(spawn => spawn.PersistentId == level.Encounters.GatekeeperId && spawn.Scenes[0].ResourcePath == gatekeeper))
 					.OverrideFailureMessage($"depth={depth}").IsEqual(1);
@@ -469,12 +469,11 @@ public class RealmEncounterTest
 	private static string Fingerprint(string[][] packs) => string.Join("|", packs.Select(pack => string.Join(",", pack)));
 
 	[TestCase]
-	public async Task RealmFloorsHaveFiniteNestsAndPersistentGatekeeperUnlock()
+	public async Task RealmFloorsHaveFiniteNestsAndGatekeepersWhoStayDead()
 	{
 		using var runner = TestFactories.LoadScene("res://scenes/main/main.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var level = runner.Scene().GetNode<Level>("Level");
-		AssertBool(level.CanDescend).IsTrue();
 		// Depth 1 draws from the realm's own packs, not the fallback.
 		var catalog = (EncounterCatalog)level.MapGenerator.MobFactory;
 		var realmMembers = catalog.PacksAtHome(level.MapGenerator.CurrentPlace).SelectMany(pack => pack.Members).ToHashSet();
@@ -525,39 +524,29 @@ public class RealmEncounterTest
 
 		level.ConfigureGeneration(new RunState(12345), TestFactories.GarrisonGatekeeperDepth, null, null);
 		level.Generate();
-		AssertBool(level.CanDescend).IsFalse();
+		AssertBool(level.Floor.Rooms.Any(room => room.WayOut?.IsSealed == true)).IsTrue();
 		var boss = level.FindChildren("*", "", true, false).OfType<EnemyBase>()
 			.Single(e => e.GetMeta("persistent_id", "").AsString() == level.Encounters.GatekeeperId);
 		AssertFloat(boss.HealthComponent.CurrentHealth).IsEqual(boss.Definition.MaxHealth);
 		AssertString(boss.SceneFilePath).IsEqual("res://scenes/enemies/forsaken_warden/forsaken_warden.tscn");
-		var tree = level.GetTree();
-		Node previousScene = tree.CurrentScene;
-		tree.CurrentScene = runner.Scene();
-		try
-		{
-			AssertBool(GameSession.Instance.ChangeDungeonDepth(GameSession.LevelTravelDirection.Down)).IsFalse();
-			var player = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
-			int xp = player.Stats.Xp;
-			boss.HealthComponent.TakeDamage(1000);
-			// Its threat level and the gatekeeper bonus pay more than any ordinary monster of the realm.
-			string realm = level.MapGenerator.CurrentRealm.Id;
-			int OrdinaryXp(string path) => level.ThreatProfile.Xp(EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)));
-			int ordinaryBest = catalog.Packs.Where(pack => PlacedIn(pack, realm)).SelectMany(pack => pack.Members).Distinct().Max(OrdinaryXp);
-			AssertInt(player.Stats.Xp - xp).IsGreater(ordinaryBest);
-			await TestFactories.AwaitDescentUnlocked(runner);
-		}
-		finally { tree.CurrentScene = previousScene; }
-		AssertBool(level.CanDescend).IsTrue();
+		var player = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
+		int xp = player.Stats.Xp;
+		boss.HealthComponent.TakeDamage(1000);
+		// Its threat level and the gatekeeper bonus pay more than any ordinary monster of the realm.
+		string realm = level.MapGenerator.CurrentRealm.Id;
+		int OrdinaryXp(string path) => level.ThreatProfile.Xp(EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)));
+		int ordinaryBest = catalog.Packs.Where(pack => PlacedIn(pack, realm)).SelectMany(pack => pack.Members).Distinct().Max(OrdinaryXp);
+		AssertInt(player.Stats.Xp - xp).IsGreater(ordinaryBest);
 		AssertBool(level.Run.IsCleared(level.Encounters.GatekeeperId)).IsTrue();
 		level.Generate();
-		AssertBool(level.CanDescend).IsTrue();
+		AssertBool(level.Floor.Rooms.SelectMany(room => room.Doors).Any(door => door.IsSealed)).OverrideFailureMessage("a door is sealed for a dead gatekeeper").IsFalse();
 		AssertBool(level.FindChildren("*", "", true, false).OfType<EnemyBase>()
 			.Any(e => e.GetMeta("persistent_id", "").AsString() == level.Encounters.GatekeeperId)).IsFalse();
 		AssertInt(level.MapGenerator.EnemySpawnPoints.Count(p => p.PersistentId == level.Encounters.GatekeeperId)).IsEqual(1);
 	}
 
 	[TestCase]
-	public async Task GatekeeperFloorWithoutAGatekeeperSceneKeepsItsDescentSealed()
+	public async Task GatekeeperFloorWithoutAGatekeeperSceneTrapsNobody()
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
@@ -566,7 +555,7 @@ public class RealmEncounterTest
 		level.Generate();
 		AssertObject(level.Floor).IsNotNull();
 		AssertObject(level.Floor.GatekeeperSpawn).IsNull();
-		AssertBool(level.CanDescend).IsFalse();
+		AssertBool(level.Floor.Rooms.Any(room => room.WayOut?.IsSealed == true)).IsFalse();
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 	}
 
