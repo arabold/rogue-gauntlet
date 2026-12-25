@@ -56,7 +56,7 @@ public partial class ActionSlot : Node
 	{
 		bool wasPerforming = IsPerformingAction;
 		_generation++;
-		if (_actor != null && _actor.AttackController.IsAttacking)
+		if (_actor != null && RunsAttack(_actor))
 		{
 			_actor.AttackController.CancelAttack();
 		}
@@ -176,7 +176,7 @@ public partial class ActionSlot : Node
 		else
 		{
 			// The executor owns recovery and cancellation; no independent weapon perform timer.
-			while (IsCurrent(generation) && player.AttackController.IsAttacking)
+			while (IsCurrent(generation) && RunsAttack(player))
 			{
 				await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 			}
@@ -198,6 +198,13 @@ public partial class ActionSlot : Node
 		}
 		Reset();
 	}
+
+	/// <summary>
+	/// Whether the attack in progress is this slot's own, by its lease. Another slot's can start in the physics tick this
+	/// one's ends, before this slot hears of it on the next drawn frame. An interrupted lease ends its attack by itself.
+	/// </summary>
+	private bool RunsAttack(Player player) => player.AttackController.IsAttacking
+		&& (player.ActionGate == null || player.ActionGate.IsLeaseCurrent(_activeLease));
 
 	private void ReleaseGateLease()
 	{

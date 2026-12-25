@@ -78,6 +78,29 @@ public class ClassActionTest
 		AssertBool(actions.TryPerformClassAction()).IsTrue();
 	}
 
+	/// <summary>Changing gear never cuts a class move short, not even one started the moment a swing ended.</summary>
+	[TestCase(Rage)]
+	[TestCase(Burst)]
+	[TestCase(Smoke)]
+	[TestCase(Charge)]
+	public async Task ChangingGearLeavesTheMoveRunning(string action)
+	{
+		var (runner, player) = await Load(action);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
+		// In the physics tick the swing ends, before the next drawn frame: at a low frame rate a held press lands there.
+		bool? started = null;
+		player.ActionGate.ActionReleased += _ => Callable.From(() => started ??= player.ActionManager.TryPerformClassAction()).CallDeferred();
+		await TestFactories.AwaitPhysicsUntil(runner, () => started != null, 3);
+		AssertBool(started == true).IsTrue();
+		TestFactories.Equip(player, TestFactories.Load<Item>(Axe), EquipmentSlot.WeaponHand);
+		TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(player.AttackController.IsAttacking).OverrideFailureMessage("Changing gear cut the move short").IsTrue();
+		AssertBool(player.ActionManager.ClassActionSlot.IsPerformingAction).IsTrue();
+	}
+
 	/// <summary>A press on L during a swing's recovery starts the move at once, but never cuts the strike itself short. An unspent shield fades with its seconds.</summary>
 	[TestCase]
 	public async Task TheMoveCutsAnAttacksRecoveryButNotItsStrike()
