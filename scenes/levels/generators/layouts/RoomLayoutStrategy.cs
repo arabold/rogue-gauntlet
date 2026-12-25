@@ -75,18 +75,15 @@ public abstract partial class RoomLayoutStrategy : Resource
 	{
 		if (context.Special?.FirstOrDefault() is not { NearArrival: true } special) return false;
 		var room = CreateBalancedRoom(context, uses, options);
-		if (room.Definition == special.Definition || room.PrimaryRoom?.Type == special.Definition)
+		if (room.Source == special.Definition && TryFindBestPlacementAcrossRotations(map, room, rm => AllPlayableOrigins(map, rm),
+			(pos, rm, connectors) => AllExternalConnectorsPlayable(map, pos, connectors)
+				? -RectCenter(pos, rm).DistanceTo(entranceCenter) - (penalty?.Invoke(pos, rm) ?? 0f)
+				: float.NegativeInfinity,
+			scoreTolerance: 1.5f, buffer: gap, context.Rng, out var placement))
 		{
-			if (TryFindBestPlacementAcrossRotations(map, room, rm => AllPlayableOrigins(map, rm),
-				(pos, rm, connectors) => AllExternalConnectorsPlayable(map, pos, connectors)
-					? -RectCenter(pos, rm).DistanceTo(entranceCenter) - (penalty?.Invoke(pos, rm) ?? 0f)
-					: float.NegativeInfinity,
-				scoreTolerance: 1.5f, buffer: gap, context.Rng, out var placement))
-			{
-				AddPlacement(map, plan, room, placement);
-				RecordRoomUse(uses, room);
-				return true;
-			}
+			AddPlacement(map, plan, room, placement);
+			RecordRoomUse(uses, room);
+			return true;
 		}
 		room.Free();
 		return false;
@@ -95,8 +92,7 @@ public abstract partial class RoomLayoutStrategy : Resource
 	/// <summary>Records a placed cluster's definition in <paramref name="uses"/> for balanced room selection.</summary>
 	protected static void RecordRoomUse(Dictionary<RoomDefinition, int> uses, RoomCluster cluster)
 	{
-		var def = cluster?.Definition ?? cluster?.PrimaryRoom?.Type;
-		if (def != null)
+		if (cluster?.Source is { } def)
 		{
 			uses[def] = uses.GetValueOrDefault(def) + 1;
 		}

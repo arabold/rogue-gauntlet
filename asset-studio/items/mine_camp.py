@@ -6,8 +6,8 @@ are built for someone half the hero's height, from what the mine left lying abou
 
 import numpy as np
 import manifold3d as mf
-from items.furnishing_kit import (around, ball, block, board, coin, coin_heap, cushion, framed, keg, lantern, part, planks, post,
-                                  random, ring, rivet, rod, square_post, strut, sweep, torus)
+from items.furnishing_kit import (around, ball, block, board, coin, coin_heap, cushion, framed, keg, part, planks, post, random,
+                                  ring, rivet, rod, square_post, strut, sweep, torus)
 from items.mining import _RAIL_PROFILE, _crystal_spire, _rock_chunk
 from items.solid import Assembly, lathe, loop
 
@@ -23,7 +23,7 @@ def _sheet(points, thickness=.07):
 
 def hide_tent():
     """A kobold's tent (1.9 m tall, 2.6 m deep): patched hides sagging over crooked mine timbers, its flap thrown open."""
-    a, rng = Assembly(), random('hide_tent')
+    a = Assembly()
     front, back, top = 1.2, -1.2, 1.62
     for z, lean in ((front, .06), (back, -.05)):
         for s in (-1, 1):

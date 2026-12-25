@@ -1,17 +1,17 @@
 {
   "key": "furnishings/chain_swag",
-  "inputs": "4e0ace084b1038ac9815647937f440af0da2558fda923448194e2793cf44ee47",
+  "inputs": "e436a09839154161337c7aecd76f1d19fc5804a5625c5328b72f3767579efff3",
   "files": {
-    "chain_swag.glb": "88d79b0e726c6ca216d234781c6e3b3917c82ba93c455782744c432d5ceb1378",
-    "lineup.png": "e0541f97028cb130161af5c1600ef4b124ab74772abe5e8bcbfff057acfab116"
+    "chain_swag.glb": "ba6b18f343cfb2ebb576203421c5a8b10ae7365fa1ffc7985cfc5380294a56a3",
+    "lineup.png": "e331607216bf04e8b2a300c461a9d1f2323945bbac237f01153c256e37e41d2b"
   },
   "metadata": {
     "report": {
-      "triangles": 5156,
+      "triangles": 3096,
       "bounds": [
         [
           -1.6299999952316284,
-          1.8057096004486084,
+          1.8024158477783203,
           0.0
         ],
         [
@@ -22,7 +22,7 @@
       ],
       "dimensions": [
         3.259999990463257,
-        1.4442903995513916,
+        1.4475841522216797,
         0.49000000953674316
       ],
       "materials": 1,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.25040230449150247
+        "signed_volume": 0.23207573974430754
       },
       "host_fit": null,
       "warnings": [],

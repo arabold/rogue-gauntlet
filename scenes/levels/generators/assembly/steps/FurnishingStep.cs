@@ -88,9 +88,10 @@ public abstract partial class FurnishingStep : Resource
 		return choice?.Compose(room, rng) ?? new PlacementPlan();
 	}
 
-	protected static bool TryPlace(RoomBlueprint room, Placeable choice, PlacementPlan plan, Transform3D at, Rect2? landing = null)
+	protected static bool TryPlace(RoomBlueprint room, Placeable choice, PlacementPlan plan, Transform3D at, Rect2? landing = null,
+		bool overPools = false)
 	{
-		if (!room.TryPlace(plan, at, landing)) return false;
+		if (!room.TryPlace(plan, at, landing, allowPitOverhang: overPools)) return false;
 		room.RecordUse(choice);
 		return true;
 	}

@@ -156,7 +156,9 @@ public static partial class RoomAssembler
 				InteriorFill.Run(blueprint, type.Interior, interiorRng);
 			}
 			blueprint.EmitProps();
-			room.SetLayout(footprint, blueprint.Pits, blueprint.Doorways.Zip(doors).ToArray(), blueprint.WaterTiles);
+			// An arena's doorways come as its way in, then its way out.
+			room.SetLayout(footprint, blueprint.Pits, blueprint.Doorways.Zip(doors).ToArray(), blueprint.WaterTiles,
+				type.DoorwayPlacement == DoorwayPlacement.Arena ? doorways[1].Tile : null);
 			failure = "";
 			return blueprint;
 		}

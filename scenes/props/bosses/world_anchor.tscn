@@ -14,6 +14,9 @@
 
 [node name="Glow" parent="." instance=ExtResource("world_anchor_glow")]
 
+[node name="Item" parent="Glow" index="0"]
+cast_shadow = 0
+
 [node name="Top" type="Node3D" parent="."]
 
 [node name="Model" parent="Top" instance=ExtResource("world_anchor_top")]
@@ -46,5 +49,6 @@ Top = 14.0
 layers = 256
 cast_shadow = 0
 
+[editable path="Glow"]
 [editable path="Top/Model"]
 [editable path="Stays"]

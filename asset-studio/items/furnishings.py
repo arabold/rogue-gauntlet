@@ -24,16 +24,6 @@ from items.furnishing_kit import (block, cushion, post, rod, ball, bend, framed,
                                   candle, lit, outline, rect, star, disc, facade, floor_plan, jag, painted, bands, strut,
                                   turned, moved, grounded, ring, chain, torus, log, random, bone, skull, around, part)
 
-# Colors come from the dungeon texture (`world_surface.SLOTS`); slots only choose how hard their edges shade:
-# boards, stone and metal keep crisp facets, cast pots, bowls and soft goods shade smooth.
-CREASE = {
-    **{slot: 35 for slot in ('wood', 'wood_dark', 'wood_light', 'endgrain', 'bark', 'stone', 'stone_dark', 'stone_cut', 'marble',
-                             'marble_dark', 'rock', 'rock_dark', 'ore_gold', 'ore_crystal', 'amethyst', 'gothic', 'gothic_figure', 'gothic_dark', 'gothic_rib', 'thorn_leaf')},
-    **{slot: 40 for slot in ('iron', 'iron_dark', 'band', 'bolt', 'pipe_bolt', 'steel', 'gold', 'silver', 'trim', 'web')},
-    **{slot: 75 for slot in ('pot', 'pot_inner', 'stone_light')},
-    **{slot: 60 for slot in ('flame', 'liquid', 'lantern_glow', 'blood', 'rose', 'thorn')},
-}
-
 
 # ---------------------------------------------------------------------------- chapel
 

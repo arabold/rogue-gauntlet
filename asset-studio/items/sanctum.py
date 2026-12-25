@@ -10,8 +10,8 @@ import numpy as np
 import manifold3d as mf
 from scipy.spatial import Voronoi
 from core import kit
-from items.furnishing_kit import (around, ball, bend, block, board, bone, chisel, coin_heap, facade, framed, horn, jag, on_top,
-                                  outline, padlock, part, post, random, ring, rod, skull, star, sweep)
+from items.furnishing_kit import (around, ball, bend, block, board, bone, chisel, coin_heap, facade, floored, framed, horn, jag,
+                                  on_top, outline, padlock, part, post, random, ring, rod, skull, star, sweep)
 from items.solid import Assembly, lathe
 
 LAVA = 'blood'  # the liquid stand-in every flowing surface is built from
@@ -41,15 +41,15 @@ def _pitch(width, straight, thick):
     return straight + 2 * width - 2 * thick + .04
 
 
-def _chain_along(a, path, size, slot='chain', roll=0.0, sizes=(.5, .5, .19)):
-    """Links laid along a polyline in space, every other one turned a quarter about the chain."""
+def _chain_along(a, path, size, slot='chain', roll=0.0, sizes=(.5, .5, .19), coarse=False):
+    """Links laid along a polyline in space, every other one turned a quarter about the chain. `coarse` halves their
+    triangles, for chains of many links that a room repeats or that are seen from afar."""
     width, straight, thick = (size * v for v in sizes)
     points = np.asarray(path, float)
     steps = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
     pitch = _pitch(width, straight, thick)
     count = int(steps[-1] / pitch) + 1
-    # Small links are seen from far off: fewer sides.
-    link = _link(width, straight, thick, *((8, 14) if size > .5 else (5, 8)))
+    link = _link(width, straight, thick, *((4, 6) if coarse else (8, 14) if size > .5 else (5, 8)))
     for k in range(count):
         s = k * pitch + (steps[-1] - (count - 1) * pitch) / 2
         at = np.array([np.interp(s, steps, points[:, i]) for i in range(3)])
@@ -111,10 +111,6 @@ def _crater(a, lava, name, radius, at=(0, 0), rise=.3):
     lava.add(post(radius + .06, 0, .13, x, z, 18), LAVA)
 
 
-def _trimmed(a):
-    a.cut(block((40, 4, 40), (0, -2.0, 0), 0), 'gothic_dark')
-
-
 # ---------------------------------------------------------------------------- the chain hall
 
 def anchor_chain(lava=False):
@@ -124,23 +120,25 @@ def anchor_chain(lava=False):
     _crater(a, glow, 'anchor_chain', 1.4)
     if lava:
         return glow.build()
-    _anchor_links(a, 0, CHAIN_CUT)
+    _hanging_links(a, 0, CHAIN_CUT, *ANCHOR)
     return a.build(loose=True)
 
 
 def anchor_chain_top():
     a = Assembly()
-    _anchor_links(a, CHAIN_CUT, 10.4)
+    _hanging_links(a, CHAIN_CUT, 10.4, *ANCHOR)
     return a.build(loose=True)
 
 
-def _anchor_links(a, low, high):
-    width, straight, thick = .72, .8, .27
-    pitch = _pitch(width, straight, thick)
-    b = part(a)
-    for k in range(8):
-        b.add(_link(width, straight, thick).rotate((0, 90 * (k % 2) + 22, 0)).translate((0, .25 + pitch * k, 0)), 'chain')
-    a.join(b.build_solid() ^ block((6, high - low, 6), (0, (high + low) / 2, 0), 0))
+ANCHOR = (.72, .8, .27), .25, range(8)  # its links' size, the height of the first and how many
+
+
+def _hanging_links(a, low, high, size, foot, links, turns=20, slot='chain'):
+    """A chain hanging straight down, cut to the stretch from `low` to `high`: `size` as in `_link`, link 0's middle at `foot`."""
+    pitch, b = _pitch(*size), part(a)
+    for k in links:
+        b.add(_link(*size, turns=turns).rotate((0, 90 * (k % 2) + 22, 0)).translate((0, foot + pitch * k, 0)), slot)
+    a.join(b.build_solid() ^ block((10, high - low, 10), (0, (high + low) / 2, 0), 0))
 
 
 def chain_arch(lava=False):
@@ -153,8 +151,7 @@ def chain_arch(lava=False):
     t = np.linspace(0, np.pi, 40)
     path = np.column_stack([-np.cos(t) * 2.35, np.sin(t) * 2.3 - .25, np.sin(2 * t) * .12])
     _chain_along(a, path, .84, roll=20)
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 def broken_link():
@@ -168,14 +165,13 @@ def broken_link():
     a.add(shard.rotate((90, 0, 0)).rotate((0, 70, 0)).translate((-.1, .2, 2.1)), 'chain')
     for x, z, s in ((1.15, -.3, .2), (.92, -.62, .14), (-.95, .85, .18)):
         a.add(block((s, s * .7, s * .9), (x, s * .3, z), .04).rotate((0, rng.uniform(-20, 20), 0)), 'gothic')
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 def chain_block():
     """The block a chain was made fast to (1.8 m wide): a squat battered stone under an iron saddle, a fat ring in its
     top and the slack of a chain running off across the floor."""
-    a, rng = Assembly(), random('chain_block')
+    a = Assembly()
     a.add(block((1.9, .3, 1.6), (0, .15, 0), .06), 'gothic_dark')
     a.add(mf.Manifold.batch_hull([block((1.62, .1, 1.32), (0, .3, 0), .02), block((1.16, .1, .96), (0, 1.26, 0), .02)]), 'gothic')
     a.add(block((1.3, .2, 1.1), (0, 1.36, 0), .05), 'gothic_rib')
@@ -186,8 +182,7 @@ def chain_block():
     a.add(_link(.36, .1, .13).rotate((0, 90, 0)).translate((0, 1.66, 0)), 'chain')
     path = [(0, 1.72, .1), (0, 1.74, .5), (.06, 1.2, .88), (.14, .5, 1.02), (.3, .16, 1.34), (.75, .15, 1.72), (1.4, .15, 1.62), (1.75, .15, 1.2)]
     _chain_along(a, _smooth(path), .42, 'chain', 30)
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 def chain_swag():
@@ -202,7 +197,7 @@ def chain_swag():
     for x0, x1, y0, y1, drop in ((-1.4, 0, 2.93, 2.81, .93), (0, 1.4, 2.81, 2.93, .71)):
         u = np.linspace(0, 1, 30)
         path = np.column_stack([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - drop * (1 - (2 * u - 1) ** 2), np.full(30, .27)])
-        _chain_along(a, path, .3, 'chain', 27, (.5, .45, .19))
+        _chain_along(a, path, .3, 'chain', 27, (.5, .45, .19), coarse=True)
     return a.build(loose=True)
 
 
@@ -215,8 +210,7 @@ def chain_coil():
         _chain_along(a, path, .42, 'chain', 35)
     _chain_along(a, _smooth([(.7, .15, .2), (1.0, .15, .55), (1.0, .15, 1.0), (.55, .15, 1.2)]), .42, 'chain', 35)
     a.add(post(.62, 0, .3, sides=12), 'iron_dark')
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 # ---------------------------------------------------------------------------- the summoning circle
@@ -348,13 +342,12 @@ def offering_heap():
     bone(a, (.35, .09, .86), (1.0, .09, .42), .075)
     horn(a, _smooth([(.5, .12, -.5), (.86, .2, -.42), (1.04, .5, -.36), (.9, .82, -.34)], 12), .17, 'gothic_rib')
     a.add(lathe([(.2, 0), (.26, .16), (.24, .4), (.09, .58), (.09, .74), (.13, .8)], 10).translate((-.14, .02, -.68)), 'clay')
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 def horned_altar():
     """A black altar (2.8 m wide) on two squat blocks, great horns curling up from either end of its cracked slab."""
-    a, rng = Assembly(), random('horned_altar')
+    a = Assembly()
     a.add(block((2.5, .24, 1.5), (0, .12, 0), .06), 'gothic_dark')
     for s in (-1, 1):
         a.add(mf.Manifold.batch_hull([block((.72, .06, 1.08), (s * .72, .24, 0), .02), block((.54, .06, .9), (s * .68, .9, 0), .02)]), 'gothic')
@@ -428,7 +421,7 @@ def pit_cage(open_door=False, prisoner=False):
 def gantry_arm():
     """The iron arm that swung the cages out (4 m tall, 4.4 m long): a beam on a stone pier, a counterweight at its tail
     and a hook on a chain at its head."""
-    a, rng = Assembly(), random('gantry_arm')
+    a = Assembly()
     a.add(block((1.6, .3, 1.6), (0, .15, 0), .06), 'gothic_dark')
     a.add(block((1.26, .3, 1.26), (0, .43, 0), .06), 'gothic_rib')
     a.add(mf.Manifold.batch_hull([block((.98, .06, .98), (0, .56, 0), .02), block((.7, .06, .7), (0, 2.7, 0), .02)]), 'gothic')
@@ -473,7 +466,7 @@ def iron_cage():
 
 def cage_wreck():
     """A cage that fell (2.6 m long): crushed on its side, its ribs sprung and its lid torn off beside it."""
-    a, rng = Assembly(), random('cage_wreck')
+    a = Assembly()
     b = part(a)
     r = .8
     for x, radius in ((-.85, 1.0), (0, .92), (.8, .86)):
@@ -495,8 +488,7 @@ def cage_wreck():
     a.join(c.build_solid().rotate((26, 0, -18)).translate((1.05, .3, .75)))
     a.add(sweep([(-.6, .08, 1.15), (-.1, .08, 1.3), (.3, .08, 1.12)], [.07], 8, 6), 'iron')
     a.add(sweep([(.9, .08, -.7), (1.3, .08, -.45), (1.5, .08, 0)], [.07], 8, 6), 'iron')
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 # ---------------------------------------------------------------------------- the melted chapel
@@ -532,8 +524,7 @@ def sunken_altar(lava=False):
     b.add(facade(outline([(-.43, 1.16), (-.43, .62), (-.24, .42), (-.1, .66), (.08, .36), (.26, .6), (.43, .5), (.43, 1.16)]), .06, .72), 'cloth_red')
     b.cut(block((.8, .5, .6), (1.2, 1.2, .72), .05).rotate((0, 24, 8)), 'gothic_rib')
     a.join(b.build_solid().rotate((9, 0, -13)).rotate((0, 12, 0)).translate((0, .42, 0)))
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 def melted_column(stub=False):
@@ -562,8 +553,7 @@ def melted_column(stub=False):
     for k, d in enumerate(around(7, .5)):
         s = rng.uniform(.26, .42)
         a.add(ball(tuple(d * rng.uniform(.66, .84) + (0, .2, 0)), (s * 1.15, s * .5, s * 1.15), 11), 'gothic_rib')
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 def sunken_pew():
@@ -579,8 +569,7 @@ def sunken_pew():
     rng2 = random('sunken_pew_crust')
     for x, z, s in ((-1.25, .42, .62), (-1.35, -.35, .58), (-.75, .1, .5), (-.6, -.42, .36), (-.7, .55, .34)):
         a.add(block((s, .24, s * .85), (0, 0, 0), .06).rotate((rng2.uniform(-10, 10), rng2.uniform(0, 80), rng2.uniform(-10, 10))).translate((x, .09, z)), 'gothic_dark')
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 def broken_arch():
@@ -604,8 +593,7 @@ def broken_arch():
         a.add(stone.translate(tuple(center)), 'gothic_rib' if k % 2 else 'gothic_figure')
     for x, z, s, turn in ((1.0, .75, .52, 20), (.35, 1.0, .46, -35), (.75, -.72, .5, 50), (1.75, .95, .4, 10), (.1, -.6, .34, 70)):
         a.add(block((s * 1.15, s, s), (0, 0, 0), .055).rotate((rng.uniform(-12, 12), turn, rng.uniform(-12, 12))).translate((x, s * .42, z)), 'gothic_figure')
-    _trimmed(a)
-    return a.build(loose=True)
+    return floored(a, 'gothic_dark')
 
 
 def giant_candle():

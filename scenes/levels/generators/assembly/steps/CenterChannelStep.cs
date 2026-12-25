@@ -22,7 +22,7 @@ public partial class CenterChannelStep : ChannelStep
 		var middle = new Vector2I(footprint.Width / 2, footprint.Length / 2);
 		var plan = Next(room, rng, out var choice);
 		if (!IsOpen(room, middle) || !TryPlace(room, choice, plan, new Transform3D(Basis.Identity, RoomFootprint.TileCenter(middle)))) return 0;
-		foreach (var direction in new Vector2I[] { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) })
+		foreach (var direction in MapData.CardinalOffsets)
 		{
 			var last = middle;
 			while (IsOpen(room, last + direction)) last += direction;

@@ -47,12 +47,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="x_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/parquet_floor.tres" id="x_parquet_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/lord_seat.tres" id="n_lord_seat"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="n_CenterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/chandelier.tres" id="n_chandelier"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/antler_chandelier.tres" id="n_antler"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/hearth.tres" id="n_hearth"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="n_keg_rack"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/light_lines.tres" id="step_light_lines"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/chandelier.tres" id="shared_chandelier"]
 
 [sub_resource type="Resource" id="AisleColumns_2"]
 script = ExtResource("11_AisleColumns")
@@ -144,13 +142,6 @@ Id = "high_seat"
 Content = [ExtResource("n_lord_seat")]
 metadata/_custom_type_script = ExtResource("25_AlongWallsSt")
 
-[sub_resource type="Resource" id="step_chandelier"]
-script = ExtResource("n_CenterStep")
-MaximumCount = 1
-Id = "chandelier"
-Content = [ExtResource("n_chandelier"), ExtResource("n_antler")]
-metadata/_custom_type_script = ExtResource("n_CenterStep")
-
 [sub_resource type="Resource" id="step_comforts"]
 script = ExtResource("25_AlongWallsSt")
 Centered = true
@@ -172,7 +163,7 @@ Walls = [ExtResource("3_pillared_wal"), ExtResource("4_arched_walls"), ExtResour
 Floors = [ExtResource("7_stone_floor"), ExtResource("8_cobble_floor"), ExtResource("10_decorated_bo"), ExtResource("x_checker_runner"), ExtResource("x_parquet_floor"), ExtResource("x_flagstones_floor")]
 Columns = [SubResource("AisleColumns_2")]
 ColumnChance = 1.0
-Steps = [SubResource("step_high_seat"), SubResource("step_chandelier"), SubResource("step_comforts"), ExtResource("step_light_lines"), SubResource("AlongWallsStep_8"), SubResource("CornersStep_9"), SubResource("WallDecorStep_3"), SubResource("WallDecorStep_4"), SubResource("WallDecorStep_5"), SubResource("AlongWallsStep_6")]
+Steps = [SubResource("step_high_seat"), ExtResource("shared_chandelier"), SubResource("step_comforts"), ExtResource("step_light_lines"), SubResource("AlongWallsStep_8"), SubResource("CornersStep_9"), SubResource("WallDecorStep_3"), SubResource("WallDecorStep_4"), SubResource("WallDecorStep_5"), SubResource("AlongWallsStep_6")]
 Interior = ExtResource("interior_profile")
 Id = "hall"
 Looks = [ExtResource("tag_look_garrison")]

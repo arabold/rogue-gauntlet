@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/warden_seat.tres" id="bosses_warden_seat"]
 [ext_resource type="Script" uid="uid://dy2o4bc1l3plq" path="res://scenes/levels/generators/assembly/steps/SpotsStep.cs" id="SpotsStep_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/shackle_pillar.tres" id="bosses_shackle_pillar"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/court_cage.tres" id="bosses_court_cage"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/ceiling_cage.tres" id="ceiling_cage"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="decor_brazier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/cell_mouth.tres" id="bosses_cell_mouth"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
@@ -58,7 +58,7 @@ Spots = PackedVector2Array(-2.55, 2.6, 2.55, -2.5)
 MinimumCount = 2
 MaximumCount = 2
 Id = "cages"
-Content = [ExtResource("bosses_court_cage")]
+Content = [ExtResource("ceiling_cage")]
 metadata/_custom_type_script = ExtResource("SpotsStep_s")
 
 [sub_resource type="Resource" id="step_braziers"]

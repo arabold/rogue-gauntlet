@@ -9,6 +9,6 @@ Scenes = [ExtResource("2_scene")]
 Mount = 2
 Blocking = false
 Gap = 0.0
-MaxPerRoom = 1
+MaxPerRoom = 2
 Id = "ceiling_cage"
 metadata/_custom_type_script = ExtResource("1_Prop")

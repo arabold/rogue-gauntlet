@@ -27,11 +27,11 @@ public class RealmScheduleTest
 	{
 		var mobs = TestFactories.Load<MobFactory>(TestFactories.EncounterCatalogPath);
 		var atlas = Atlas();
+		var catalog = Catalog();
 		foreach (var realm in atlas.Realms)
 		{
 			var reserved = Enumerable.Range(0, realm.FloorCount + 1).Select(floor => floor > 0 && !atlas.IsOrdinaryFloor(atlas.DepthOf(realm, floor), mobs, 1)).ToArray();
 			bool Reserved(int floor) => reserved[floor];
-			var catalog = Catalog();
 			var candidates = PlacedIn(realm, catalog).Where(entry => entry.Placement.Role == RoomRole.Headline).ToDictionary(entry => entry.Room, entry => entry.Placement);
 			for (int floor = 1; floor <= realm.FloorCount; floor++)
 				if (!Reserved(floor))
@@ -71,11 +71,11 @@ public class RealmScheduleTest
 	public void FloorsOfferTheirPlacedRoomsOnly()
 	{
 		var atlas = Atlas();
+		var catalog = Catalog();
 		// The shipped world validates: every realm, the one-off floors and the gauntlets.
 		AssertArray(atlas.Validate()).IsEmpty();
 		foreach (var realm in atlas.Realms)
 		{
-			var catalog = Catalog();
 			var placed = PlacedIn(realm, catalog).ToList();
 			var candidates = placed.Where(entry => entry.Placement.Role == RoomRole.Headline).Select(entry => entry.Room).ToHashSet();
 			for (int floor = 1; floor <= realm.FloorCount; floor++)
@@ -100,9 +100,9 @@ public class RealmScheduleTest
 	public void MotifsBringTheirRoomsAlong()
 	{
 		var atlas = Atlas();
+		var catalog = Catalog();
 		foreach (var realm in atlas.Realms)
 		{
-			var catalog = Catalog();
 			var bound = PlacedIn(realm, catalog).Select(entry => (entry.Room, Motif: entry.Placement.Requires.FirstOrDefault(tag => tag.Kind == WorldTagKind.Motif)))
 				.Where(entry => entry.Motif != null).ToList();
 			var undeadFloors = new HashSet<string>();
@@ -239,9 +239,10 @@ public class RealmScheduleTest
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
 		var map = level.MapGenerator;
-		var pending = Catalog().Where(room => room.Placements.Any(placement => placement?.Role == RoomRole.Rare)).ToHashSet();
+		var catalog = Catalog();
+		var pending = catalog.Where(room => room.Placements.Any(placement => placement?.Role == RoomRole.Rare)).ToHashSet();
 		for (ulong run = 1; run <= Runs && pending.Count > 0; run++)
-			foreach (var (depth, room) in RareRooms(map.Atlas, Catalog(), map.MobFactory, run))
+			foreach (var (depth, room) in RareRooms(map.Atlas, catalog, map.MobFactory, run))
 			{
 				if (!pending.Remove(room)) continue;
 				TestFactories.Regenerate(level, run, depth);

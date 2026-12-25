@@ -21,7 +21,6 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="x_gothic_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_rug.tres" id="f_gothic_rug"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_bordered_tracery.tres" id="f_gothic_bordered_tracery"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="g_keg_rack"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/crystal_chandelier.tres" id="h_crystal_chandelier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gothic_chandelier.tres" id="h_gothic_chandelier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
@@ -29,6 +28,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/blood_fountains.tres" id="step_blood_fountains"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_fountains.tres" id="step_lava_fountains"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_cracks.tres" id="step_lava_cracks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/guest_kegs.tres" id="shared_guest_kegs"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -87,14 +87,6 @@ Content = [ExtResource("11_keg"), ExtResource("12_barrel"), ExtResource("13_coun
 Density = 0.12
 metadata/_custom_type_script = ExtResource("10_AlongWallsStep")
 
-[sub_resource type="Resource" id="guest_kegs"]
-script = ExtResource("10_AlongWallsStep")
-Id = "kegs"
-Content = [ExtResource("g_keg_rack")]
-MaximumCount = 1
-Chance = 0.35
-metadata/_custom_type_script = ExtResource("10_AlongWallsStep")
-
 [sub_resource type="Resource" id="hung_chandeliers"]
 script = ExtResource("rows_lights")
 Columns = 1
@@ -113,7 +105,7 @@ MaxDoorways = 2
 DoorChance = 0.6
 Walls = [ExtResource("x_gothic_walls")]
 Floors = [ExtResource("f_gothic_rug"), ExtResource("f_gothic_bordered_tracery")]
-Steps = [SubResource("RowsStep_lights"), SubResource("hung_chandeliers"), SubResource("step_tables"), ExtResource("step_blood_fountains"), ExtResource("step_lava_fountains"), ExtResource("step_candelabras"), SubResource("guest_kegs"), SubResource("step_hangings"), SubResource("step_cellar"), ExtResource("step_door_torches"), ExtResource("step_lava_cracks")]
+Steps = [SubResource("RowsStep_lights"), SubResource("hung_chandeliers"), SubResource("step_tables"), ExtResource("step_blood_fountains"), ExtResource("step_lava_fountains"), ExtResource("step_candelabras"), ExtResource("shared_guest_kegs"), SubResource("step_hangings"), SubResource("step_cellar"), ExtResource("step_door_torches"), ExtResource("step_lava_cracks")]
 Interior = ExtResource("interior_profile")
 Id = "banquet_hall"
 Looks = [ExtResource("tag_look_cathedral")]

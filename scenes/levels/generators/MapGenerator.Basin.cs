@@ -249,6 +249,7 @@ public partial class MapGenerator
 		var sites = new List<(Vector2I Water, Vector2I Out)>();
 		for (int x = 1; x < Map.Width - 1; x++)
 		for (int z = 1; z < Map.Height - 1; z++)
+		if (Map.IsBasin(x, z))
 		foreach (var outward in MapData.CardinalOffsets)
 		{
 			var water = new Vector2I(x, z);

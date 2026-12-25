@@ -4,11 +4,6 @@
 [ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
 [ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="3_AlongWallsStep"]
 [ext_resource type="Resource" uid="uid://gwsjex5bfxh2" path="res://scenes/levels/rooms/props/cathedral/throne.tres" id="4_throne"]
-[ext_resource type="Resource" uid="uid://bqai80i43pj4f" path="res://scenes/levels/rooms/props/decor/statue.tres" id="5_statue"]
-[ext_resource type="Resource" uid="uid://j835le088k1v" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="6_armor_stand"]
-[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="9_WallDecorStep"]
-[ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="10_banner_red"]
-[ext_resource type="Resource" uid="uid://c8gp6pswktu2c" path="res://scenes/levels/rooms/props/wall/tapestry_red.tres" id="11_tapestry_red"]
 [ext_resource type="Script" uid="uid://ci356wec6pb5t" path="res://scenes/levels/generators/assembly/steps/ArcadeStep.cs" id="arcade"]
 [ext_resource type="Resource" uid="uid://6rm08l80b726" path="res://scenes/levels/rooms/props/structure/arcade_arch.tres" id="arcade_arch"]
 [ext_resource type="Resource" uid="uid://c4jlodic2m6qj" path="res://scenes/levels/rooms/props/structure/arcade_pier.tres" id="arcade_pier"]
@@ -40,6 +35,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gothic_chandelier.tres" id="h_gothic_chandelier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/candelabras.tres" id="step_candelabras"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/red_hangings.tres" id="shared_red_hangings"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/statue_walls.tres" id="shared_statue_walls"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -93,14 +90,6 @@ MinimumCount = 1
 MaximumCount = 1
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
-[sub_resource type="Resource" id="step_statues"]
-script = ExtResource("3_AlongWallsStep")
-Spacing = 2.0
-Id = "statues"
-Content = [ExtResource("5_statue"), ExtResource("6_armor_stand")]
-Density = 0.11
-metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
-
 [sub_resource type="Resource" id="step_braziers"]
 script = ExtResource("3_AlongWallsStep")
 Spacing = 3.0
@@ -108,15 +97,6 @@ Id = "braziers"
 Content = [ExtResource("light_brazier")]
 Density = 0.07
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
-
-[sub_resource type="Resource" id="step_hangings"]
-script = ExtResource("9_WallDecorStep")
-Spacing = 2.5
-Id = "hangings"
-Content = [ExtResource("10_banner_red"), ExtResource("11_tapestry_red")]
-Density = 0.11
-Uniform = true
-metadata/_custom_type_script = ExtResource("9_WallDecorStep")
 
 [sub_resource type="Resource" id="PoolStep_moat"]
 script = ExtResource("pool")
@@ -170,7 +150,7 @@ DoorwayPlacement = 3
 DoorChance = 0.7
 Walls = [ExtResource("x_gothic_walls")]
 Floors = [ExtResource("f_tracery_runner"), ExtResource("f_gothic_rug"), ExtResource("f_gothic_bordered_tracery")]
-Steps = [SubResource("step_throne"), SubResource("PoolStep_moat"), SubResource("WallChannelStep_blood"), SubResource("ArcadeStep_aisles"), SubResource("RowsStep_lights"), SubResource("hung_chandeliers"), SubResource("step_statues"), ExtResource("step_candelabras"), SubResource("guest_knights"), SubResource("step_braziers"), SubResource("step_hangings"), ExtResource("step_door_torches")]
+Steps = [SubResource("step_throne"), SubResource("PoolStep_moat"), SubResource("WallChannelStep_blood"), SubResource("ArcadeStep_aisles"), SubResource("RowsStep_lights"), SubResource("hung_chandeliers"), ExtResource("shared_statue_walls"), ExtResource("step_candelabras"), SubResource("guest_knights"), SubResource("step_braziers"), ExtResource("shared_red_hangings"), ExtResource("step_door_torches")]
 Interior = ExtResource("interior_profile")
 Id = "throne_room"
 Looks = [ExtResource("tag_look_cathedral")]

@@ -21,7 +21,6 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="walls_mossy_sewer_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="walls_overgrown_sewer_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="floors_drained_flagstones"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planked_stone.tres" id="floors_planked_stone"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
 
 [sub_resource type="Resource" id="shape_0"]
@@ -92,7 +91,7 @@ DoorChance = 1.0
 MaxPocketShare = 0.0
 FixtureLitChance = 1.0
 Walls = [ExtResource("walls_waterworks_walls"), ExtResource("walls_mossy_sewer_walls"), ExtResource("walls_overgrown_sewer_walls")]
-Floors = [ExtResource("floors_drained_flagstones"), ExtResource("floors_planked_stone")]
+Floors = [ExtResource("floors_drained_flagstones")]
 Steps = [SubResource("step_basins"), SubResource("step_drain"), SubResource("step_meals"), SubResource("step_leftovers"), SubResource("step_pipes"), ExtResource("steps_torches"), ExtResource("steps_moss_growth")]
 Id = "great_cistern"
 Looks = [ExtResource("looks_sewer")]

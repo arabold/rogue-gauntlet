@@ -35,8 +35,8 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="tag_room_stores"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="g_keg_rack"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/guest_kegs.tres" id="shared_guest_kegs"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
@@ -107,21 +107,13 @@ Content = [ExtResource("23_wall_shelvin"), ExtResource("24_wall_shelf"), ExtReso
 Density = 0.21
 metadata/_custom_type_script = ExtResource("22_WallDecorSte")
 
-[sub_resource type="Resource" id="guest_kegs"]
-script = ExtResource("10_AlongWallsSt")
-Id = "kegs"
-Content = [ExtResource("g_keg_rack")]
-MaximumCount = 1
-Chance = 0.35
-metadata/_custom_type_script = ExtResource("10_AlongWallsSt")
-
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("RectangleShape_2")]
 MaxDoorways = 2
 Walls = [ExtResource("4_stone_walls"), ExtResource("5_scaffold_wal")]
 Floors = [ExtResource("6_stone_floor"), ExtResource("7_dirt_floor"), ExtResource("9_drained_ston"), ExtResource("x_bricks_floor")]
-Steps = [SubResource("AlongWallsStep_9"), SubResource("AlongWallsStep_3"), SubResource("guest_kegs"), SubResource("AlongWallsStep_4"), SubResource("CenterStep_5"), SubResource("ScatterStep_6"), SubResource("WallDecorStep_7"), ExtResource("step_door_torches")]
+Steps = [SubResource("AlongWallsStep_9"), SubResource("AlongWallsStep_3"), ExtResource("shared_guest_kegs"), SubResource("AlongWallsStep_4"), SubResource("CenterStep_5"), SubResource("ScatterStep_6"), SubResource("WallDecorStep_7"), ExtResource("step_door_torches")]
 Interior = ExtResource("interior_profile")
 Id = "kitchen"
 Weight = 0.7

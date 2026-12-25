@@ -56,13 +56,16 @@ public partial class Room : Node3D
 	/// </summary>
 	public const int TileSize = 4;
 
+	/// <summary>The doorway tile of an arena's way out (<see cref="DoorwayPlacement.Arena"/>), the only one a group's next room may join; null for other rooms.</summary>
+	public Vector2I? WayOut { get; private set; }
+
 	/// <summary>
 	/// Sets the room's tile map from its assembly: every footprint tile is floor, except pits cut out of it (chasms that
 	/// reveal with the room but are not walkable), of which <paramref name="water"/> hold water, and doorways
 	/// (connectors toward their outward direction). Footprint tile (0, 0) is centered on the local origin.
 	/// </summary>
 	public void SetLayout(RoomFootprint footprint, IEnumerable<Vector2I> pits, IReadOnlyCollection<(RoomDoorway Doorway, Door Door)> doorways,
-		IEnumerable<Vector2I> water)
+		IEnumerable<Vector2I> water, Vector2I? wayOut = null)
 	{
 		// Corridors only ever reach a room through a doorway.
 		if (doorways.Count == 0) throw new InvalidOperationException($"{Name}: a room needs at least one doorway.");
@@ -79,6 +82,7 @@ public partial class Room : Node3D
 		Origin = Vector3I.Zero;
 		_doors = doors;
 		_water = water.ToHashSet();
+		WayOut = wayOut;
 	}
 
 	/// <summary>
@@ -120,6 +124,7 @@ public partial class Room : Node3D
 			Origin = RotateCell(Origin, 1) + new Vector3I(0, 0, -(Map.Width - 1) * TileSize);
 			_doors = _doors.ToDictionary(pair => MapData.TurnTile(pair.Key, Map.Width), pair => pair.Value);
 			_water = _water.Select(tile => MapData.TurnTile(tile, Map.Width)).ToHashSet();
+			if (WayOut is { } wayOut) WayOut = MapData.TurnTile(wayOut, Map.Width);
 			Map = Map.Turned();
 		}
 	}

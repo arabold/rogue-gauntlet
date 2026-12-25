@@ -194,7 +194,7 @@ public partial class MapGenerator : Node3D
 		}
 		finally { _realmRooms.ClusterCreated -= created.Add; }
 		foreach (var owed in special.Select(room => room.Definition))
-			if (!plan.Placements.Any(placed => (placed.Cluster.Definition ?? placed.Cluster.PrimaryRoom?.Type) == owed))
+			if (!plan.Placements.Any(placed => placed.Cluster.Source == owed))
 				GD.Print($"No room for the special room {owed.Id} on this layout attempt.");
 		if (CurrentGauntlet != null && goal == null) GD.Print($"No room for the gauntlet {CurrentGauntlet.Id}; this attempt goes without it.");
 		PlaceClusters(plan.Placements);
@@ -1209,7 +1209,7 @@ public partial class MapGenerator : Node3D
 	private FloorProfile FloorPlanFor(EncounterPlan encounter)
 	{
 		if (encounter?.GatekeeperId != null && CurrentRealm?.BossProfile != null) return CurrentRealm.BossProfile;
-		if (UniqueFloorPlan.At(Atlas?.UniqueFloorPlans ?? [], RunSeed, DungeonDepth, IsOrdinaryFloor) is { } unique) return unique;
+		if (OneOffFloors().GetValueOrDefault(DungeonDepth) is { } unique) return unique;
 		using var rng = GenerationRandom.Create(Seed, GenerationRandom.Layout, "floor-plan");
 		return CurrentRealm?.PickFloorPlan(rng, CurrentPlace.Floor, gauntlet: CurrentGauntlet != null);
 	}
@@ -1217,11 +1217,14 @@ public partial class MapGenerator : Node3D
 	/// <summary>A floor of this run with neither a gatekeeper nor a shop (<see cref="WorldAtlas.IsOrdinaryFloor"/>).</summary>
 	private bool IsOrdinaryFloor(uint depth) => Atlas?.IsOrdinaryFloor(depth, MobFactory, RunSeed) ?? true;
 
-	/// <summary>The run's rare rooms by depth, on ordinary floors no one-off plan takes.</summary>
-	private Dictionary<uint, RoomDefinition> RareRooms()
+	/// <summary>The floors the run gives over to one-off plans.</summary>
+	private Dictionary<uint, FloorProfile> OneOffFloors() => UniqueFloorPlan.Schedule(Atlas?.UniqueFloorPlans ?? [], RunSeed, IsOrdinaryFloor);
+
+	/// <summary>Tells whether the run's schedules may use a floor: an ordinary one that no one-off plan takes.</summary>
+	private Func<uint, bool> OpenFloors()
 	{
-		var oneOff = UniqueFloorPlan.Schedule(Atlas.UniqueFloorPlans, RunSeed, IsOrdinaryFloor);
-		return RareRoomSchedule.Draw(Atlas, Rooms?.Rooms ?? [], RunSeed, depth => !oneOff.ContainsKey(depth) && IsOrdinaryFloor(depth));
+		var oneOff = OneOffFloors();
+		return depth => IsOrdinaryFloor(depth) && !oneOff.ContainsKey(depth);
 	}
 
 	/// <summary>
@@ -1236,13 +1239,13 @@ public partial class MapGenerator : Node3D
 		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed, StartingGear);
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
-		var lookRooms = Rooms?.ForLook(realm?.Look);
+		var lookRooms = Rooms?.ForRealm(realm);
 		// Shop and gatekeeper floors are headlined by their shop's room or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null
 			: RealmFloor.Create(CurrentPlace, Rooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)),
-				RareRooms().GetValueOrDefault(DungeonDepth));
+				RareRoomSchedule.Draw(Atlas, Rooms?.Rooms ?? [], RunSeed, OpenFloors()).GetValueOrDefault(DungeonDepth));
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
-		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet, realm?.GatekeeperRoom);
+		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
 		if (realm != null && SurfaceFinish != null)
 			SurfaceFinish.Wetness = CurrentProfile?.Basin?.DriesFloor == true ? 0f : realm.Wetness;

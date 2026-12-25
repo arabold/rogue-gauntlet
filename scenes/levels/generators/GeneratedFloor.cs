@@ -375,13 +375,6 @@ public sealed class GeneratedFloor
 	}
 
 	/// <summary>Checks a room-local circular footprint against floor edges, decoration and authored props.</summary>
-	public bool IsFootprintClear(Vector3 point, float radius, int roomId)
-	{
-		if (roomId < 0 || radius <= 0) return false;
-		RefreshPropTiles();
-		return IsFootprintClearNow(point, radius, roomId);
-	}
-
 	private bool IsFootprintClearNow(Vector3 point, float radius, int roomId)
 	{
 		var center = Map.WorldToTile(point);

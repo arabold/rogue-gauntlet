@@ -16,10 +16,8 @@ import numpy as np
 import manifold3d as mf
 from core import kit
 from items.solid import Assembly, lathe, loop
-from items.furnishing_kit import (
-    ball, bend, block, board, facade, framed, grounded, jag, outline, part, post, random, rivet, ring,
-    rod, solid, square_post, stones, torus, turned,
-)
+from items.furnishing_kit import (ball, bend, block, board, facade, framed, grounded, jag, outline, part, post, random, ring,
+                                  rivet, rod, solid, square_post, stones, torus, turned, wall_backed)
 
 
 def _rock_chunk(center, size, rng, facets=6, tilt_deg=0, tilt_axis=(1, 0, 0), top_scale=0.38, slot='rock'):
@@ -73,11 +71,6 @@ def _crystal_spire(radius, height, tilt=(0, 0, 0), pos=(0, 0, 0)):
         (0.02, height),
     ], sides=6)
     return spire.rotate(tuple(tilt)).translate(tuple(pos))
-
-
-def _trim_wall_back(a):
-    """Trim every component behind z = 0 cleanly while preserving Assembly material slots."""
-    return part(a).join(a.build_solid().trim_by_plane((0, 0, 1), 0.0)).build()
 
 
 # ---------------------------------------------------------------------------- tools (shared by rack & loose pickaxe)
@@ -193,7 +186,7 @@ def tool_rack():
         elif kind == 'shovel':
             frame = [((0, 0, tilt), (0, 0, 0)), ((0, 0, 0), (x, 1.384, 0.272))]
             _add_shovel(a, frame=frame)
-    return _trim_wall_back(a)
+    return wall_backed(a)
 
 
 # ---------------------------------------------------------------------------- mine carts
@@ -517,7 +510,7 @@ def ore_vein_a():
     ]
     for pos, size, tilt in ores:
         a.add(_rock_chunk(pos, size, rng, facets=5, tilt_deg=tilt, slot='ore_gold'), 'ore_gold')
-    return _trim_wall_back(a)
+    return wall_backed(a)
 
 
 def ore_vein_b():
@@ -551,7 +544,7 @@ def ore_vein_b():
     ]
     for pos, size, tilt in ores:
         a.add(_rock_chunk(pos, size, rng, facets=5, tilt_deg=tilt, slot='ore_gold'), 'ore_gold')
-    return _trim_wall_back(a)
+    return wall_backed(a)
 
 
 def ore_vein_crystal():
@@ -588,7 +581,7 @@ def ore_vein_crystal():
         ((0.92, 1.66, 0.26), (0.34, 0.30, 0.36), -14),
     ]:
         a.add(_rock_chunk(pos, size, rng, facets=5, tilt_deg=tilt, slot='ore_gold'), 'ore_gold')
-    return _trim_wall_back(a)
+    return wall_backed(a)
 
 
 def ore_vein_crystal_seam():
@@ -614,7 +607,7 @@ def ore_vein_crystal_seam():
         (0.080, 0.34, (28, -6, 34), (0.88, 1.58, 0.18), 'ore_crystal'),
     ]:
         a.add(_crystal_spire(radius, height, tilt, pos), slot)
-    return _trim_wall_back(a)
+    return wall_backed(a)
 
 
 # ---------------------------------------------------------------------------- ore piles (floor, 1.5 - 2.1 m across)
@@ -826,7 +819,7 @@ def mine_lantern_wall(glow=False):
     # Forged hook stem & eye solidly connecting arm (3.20) into top of lantern bail ring (3.05)
     a.add(rod((0.0, 3.16, 0.72), (0.0, 3.02, 0.72), 0.044, 6), 'iron_dark')
     a.add(loop((0, 0, 0), (0.072, 0.09), 0.036, 10).rotate((0, 90, 0)).translate((0.0, 3.06, 0.72)), 'iron')
-    return _trim_wall_back(a)
+    return wall_backed(a)
 
 
 def mine_lantern_post(glow=False):

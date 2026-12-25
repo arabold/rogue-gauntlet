@@ -10,8 +10,8 @@ import numpy as np
 import manifold3d as mf
 from core import kit
 from items.foliage import lump
-from items.furnishing_kit import (FACING, around, ball, bend, block, board, bone, crate, cushion, framed, jag, keg, part, planks,
-                                  post, random, ring, rivet, rod, square_post, stones, strut, sweep, tied_sack, torus)
+from items.furnishing_kit import (around, ball, bend, block, board, bone, crate, cushion, framed, jag, keg, part, planks, post,
+                                  random, ring, rod, square_post, strut, sweep, tied_sack, torus)
 from items.sewer import _tooth_wheel
 from items.solid import Assembly, lathe
 

@@ -10,31 +10,13 @@ import numpy as np
 import manifold3d as mf
 from core import kit
 from items.foliage import lump, rose
-from items.furnishing_kit import (around, ball, bend, block, board, bone, coin_heap, crate, cushion, disc, facade, framed, hoop,
-                                  horn, jag, keg, lantern, outline, padlock, part, planks, post, random, rect, ring, rod, skull,
+from items.furnishing_kit import (arched, around, ball, bend, block, board, bone, crate, cushion, disc, facade, floored, framed,
+                                  hoop, horn, jag, keg, lancet, outline, padlock, part, planks, post, random, rect, ring, rod,
                                   square_post, star, stones, strut, sweep, tied_sack, torus, wheel)
 from items.garrison import _knight, great_helm
 from items.mining import _crystal_spire, _rock_chunk
 from items.solid import Assembly, lathe, loop
 from items.torture import _gear
-
-
-def _grounded(a, slot):
-    """Everything stands on, or grows out of, the floor plane."""
-    a.cut(block((40, 4, 40), (0, -2, 0), 0), slot)
-    return a.build(loose=True)
-
-
-def _arch(width, spring, lift=0.0, count=9):
-    """A round arch's outline standing on y = `lift`."""
-    t = np.linspace(0, np.pi, count)
-    return outline([(-width / 2, lift), (width / 2, lift), *zip(np.cos(t) * width / 2, spring + np.sin(t) * width / 2)])
-
-
-def _pointed(width, spring, rise, lift=0.0):
-    """A pointed arch's outline: straight to `spring`, then two arcs meeting `rise` higher."""
-    right = [(width / 2 * (1 - s ** 1.7), spring + rise * s) for s in np.linspace(0, 1, 6)]
-    return outline([(-width / 2, lift), (width / 2, lift)] + right + [(-x, y) for x, y in right[-2::-1]])
 
 
 def _crown(a, at, radius, frame=None, slot='gold', gem='cloth_red', points=6):
@@ -72,10 +54,10 @@ def king_tomb():
     a.add(block((3.1, 1.0, 1.6), (0, 1.1, 0), .04), 'stone')
     for s in (0, 180):
         for x in (-1.12, -.37, .37, 1.12):
-            a.cut(facade(_pointed(.52, .95, .32, .74), .3, .72).translate((x, 0, 0)).rotate((0, s, 0)), 'stone_cut')
+            a.cut(facade(lancet(.52, .95, .32, .74), .3, .72).translate((x, 0, 0)).rotate((0, s, 0)), 'stone_cut')
     for s in (90, -90):
         for x in (-.37, .37):
-            a.cut(facade(_pointed(.52, .95, .32, .74), .3, 1.47).translate((x, 0, 0)).rotate((0, s, 0)), 'stone_cut')
+            a.cut(facade(lancet(.52, .95, .32, .74), .3, 1.47).translate((x, 0, 0)).rotate((0, s, 0)), 'stone_cut')
     a.add(block((3.5, .22, 2.0), (0, 1.66, 0), .06), 'stone_light')
     king = _Carved()
     king.slots = a.slots
@@ -88,7 +70,7 @@ def king_tomb():
             a.add(block((.46, .8, .46), (x, .66, z), .05), 'stone')
             a.add(block((.62, .16, .62), (x, 1.12, z), .04), 'stone_light')
             _crown(a, (x, 1.2, z), .28, slot='stone_light', gem=None, points=5)
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def crown_pedestal():
@@ -102,7 +84,7 @@ def crown_pedestal():
             a.add(ball((x * .55, 1.34, z * .55), (.13, .12, .13), 8), 'trim')
             a.add(lathe([(.05, 0), (.11, -.3), (.08, -.32)][::-1], 7).translate((x * .6, 1.28, z * .6)), 'trim')
     _crown(a, (0, 1.44, 0), .5, ((6, 12, 0), (0, 0, 0)))
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def crossed_swords():
@@ -121,7 +103,7 @@ def crossed_swords():
         b.add(ball((0, 2.5, 0), (.16, .16, .12), 10), 'gold')
         b.add(ball((0, 2.5, .1), (.07, .07, .05), 8), 'cloth_red')
         a.join(b.build_solid().translate((0, -1.0, 0)).rotate((0, 0, s * 27)).translate((0, 1.36, .17 + s * .07)))
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def shield_niche():
@@ -136,7 +118,7 @@ def shield_niche():
         t = np.radians(180 * (k + .5) / 7)
         v = block((.68, .56, .66), (0, 0, 0), .05).rotate((0, 0, np.degrees(t) - 90)).translate((np.cos(t) * 1.1, 2.18 + np.sin(t) * 1.1, .33))
         a.add(v, 'stone_light' if k == 3 else 'stone')
-    a.add(facade(_arch(1.9, 2.18), .14, 0), 'stone_dark')
+    a.add(facade(arched(1.9, 2.18, sides=8), .14, 0), 'stone_dark')
     shape = outline([(-.72, .72), (-.4, .82), (0, .76), (.4, .82), (.72, .72), (.72, -.05), (.5, -.62), (0, -1.02), (-.5, -.62), (-.72, -.05)])
     b = part(a)
     b.add(facade(shape, .16, 0), 'gold')
@@ -146,7 +128,7 @@ def shield_niche():
     a.join(b.build_solid().rotate((-4, 0, 0)).translate((0, 1.72, .3)))
     a.add(block((.9, .3, .5), (0, .64, .3), .06), 'stone')
     a.add(block((1.5, .5, .56), (0, .25, .3), .06), 'stone_dark')
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def royal_banner():
@@ -163,7 +145,7 @@ def royal_banner():
     a.add(facade(cloth.offset(-.1), .14, .11), 'cloth_blue')
     a.add(facade(star(5, .36, .16, (0, 2.4)), .06, .22), 'trim')
     a.add(facade(disc(.14, (0, 1.68), 12), .06, .22), 'trim')
-    return _grounded(a, 'stone')
+    return floored(a, 'stone')
 
 
 # ---------------------------------------------------------------------------- the walled rose garden
@@ -209,7 +191,7 @@ def rose_tree():
         rose(a, np.array([0, 2.58, 0]) + d * (1.2, 1.36, 1.2), d + (0, .3, 0), rng.uniform(.27, .34))
     for x, z in ((1.0, .5), (-.8, .8), (.3, 1.1)):
         rose(a, np.array([x, .43, z]), (.2, 1, .3), .2)
-    return _grounded(a, 'soil')
+    return floored(a, 'soil')
 
 
 def rose_arch():
@@ -230,7 +212,7 @@ def rose_arch():
     for s, z in ((-1, .5), (1, .5), (-1, -.5)):
         path = [(s * 1.5, 0, z * 1.1), (s * 1.24, .7, z * 1.1), (s * 1.34, 1.5, z), (s * 1.3, 2.3, z * 1.1), (s * .95, 3.1, z), (s * .3, 3.36, z * .8)]
         _vine(a, rng, path, .09, 12, 5, .25, (s * .5, .4, np.sign(z)))
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 def rose_trellis():
@@ -243,7 +225,7 @@ def rose_trellis():
     _vine(a, rng, [(-1.2, 0, .5), (-.9, .7, .38), (-.4, 1.2, .36), (-.7, 1.9, .36), (-.2, 2.5, .36), (.4, 2.9, .34)], .1, 14, 4, .27, (0, .25, 1))
     _vine(a, rng, [(1.15, 0, .5), (.8, .6, .38), (1.05, 1.3, .36), (.5, 1.8, .36), (.8, 2.4, .36)], .09, 12, 4, .27, (0, .25, 1))
     _vine(a, rng, [(.1, 0, .52), (.25, .6, .4), (-.1, 1.1, .38)], .08, 6, 2, .24, (0, .25, 1))
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 def rose_planter():
@@ -258,7 +240,7 @@ def rose_planter():
         a.add(lump(rng, (x, .62, rng.uniform(-.06, .06)), (.46, .62, .44), 'x', 18), 'leaf' if k % 2 else 'moss')
         for s in (-1, 1):
             rose(a, np.array([x + s * .17, .98 + .07 * (k % 2) + .04 * s, s * .16]), (s * .3, 1, s * .4 + .2), rng.uniform(.2, .26))
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def garden_bench():
@@ -272,12 +254,12 @@ def garden_bench():
     for at, r in (((-.95, .72, .72), .26), ((.3, .72, .24), .2), ((-.5, 1.4, .15), .2)):
         a.add(lump(rng, at, (r * 1.5, r * .5, r), 'moss'), 'moss')
     _vine(a, rng, [(1.5, 0, .9), (1.25, .5, .85), (.95, .86, .6), (1.1, 1.3, .36), (.6, 1.62, .3), (.15, 1.76, .24)], .09, 12, 4, .25, (.2, .6, .7))
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def rose_pot():
     """One giant rose in a clay pot (2 m tall)."""
-    a, rng = Assembly(), random('rose_pot')
+    a = Assembly()
     a.add(lathe([(.3, 0), (.44, .3), (.5, .55), (.58, .56), (.58, .74), (.46, .75)], 14), 'clay')
     a.add(post(.45, .5, .72, sides=14), 'soil')
     a.add(bend(kit.spline([(0, .6, 0), (.1, 1.0, .03), (-.04, 1.4, .04), (.02, 1.66, .08)], 9), np.linspace(.09, .06, 10), 7), 'moss')
@@ -286,7 +268,7 @@ def rose_pot():
         p, side = np.array([.02, y, .03]), np.cross(d, (0, 1, 0))
         a.add(kit.hull(np.array([p, p + d * .56, p + d * .3 + side * .2, p + d * .3 - side * .2, p + d * .3 - (0, .05, 0)]), 'leaf'), 'leaf')
     rose(a, np.array([.02, 1.7, .1]), (.05, 1, .5), .42)
-    return _grounded(a, 'clay')
+    return floored(a, 'clay')
 
 
 # ---------------------------------------------------------------------------- the hidden distillery
@@ -302,7 +284,7 @@ def copper_still():
             if row < 2 and (k in (0, 13) or (k == 1 and not row % 2)):
                 continue
             a.add(block((.48, .24, .2), (0, .34 + row * .26, 1.14), .04).rotate((0, t, 0)).translate((x0, 0, 0)), 'clay_dark' if (k + row) % 3 else 'stone')
-    a.cut(facade(_arch(.86, .5, .2), .9, .7).translate((x0, 0, 0)), 'coal')
+    a.cut(facade(arched(.86, .5, .2, 8), .9, .7).translate((x0, 0, 0)), 'coal')
     for x, y in ((-.22, .3), (.08, .34), (.28, .28), (-.05, .26)):
         a.add(ball((x0 + x, y, .82), (.18, .14, .16), 8), 'lantern_glow')
     for x in (-.28, 0, .28):
@@ -328,7 +310,7 @@ def copper_still():
     a.join(b.build_solid().translate((x1, .28, 0)))
     a.add(sweep([(x1 + .1, .75, .86), (x1 + .1, .75, 1.2), (x1 + .1, .62, 1.32)], [.1, .1, .11], 7, 8), 'copper')
     a.add(lathe([(.26, 0), (.32, .12), (.28, .3), (.11, .44), (.11, .54), (.16, .56)], 14).translate((x1 + .1, 0, 1.36)), 'liquid')
-    return _grounded(a, 'clay_dark')
+    return floored(a, 'clay_dark')
 
 
 def column_still():
@@ -349,7 +331,7 @@ def column_still():
         a.add(rod((.5, y, 0), (.95, y, 0), .07, 7), 'iron')
         a.add(torus(.15, .05, y, 12, 6).translate((.92, 0, 0)), 'band')
     a.add(lathe([(.34, 0), (.4, .14), (.34, .36), (.2, .42)], 12).translate((.92, 0, 0)), 'copper')
-    return _grounded(a, 'iron_dark')
+    return floored(a, 'iron_dark')
 
 
 def carboy_rack():
@@ -368,7 +350,7 @@ def carboy_rack():
         for y, r in ((.78, .42), (.9, .47)):
             a.add(torus(r, .07, y, 16, 6).translate((x, 0, 0)), 'rope')
         a.add(torus(.15, .045, 1.8, 12, 6).translate((x, 0, 0)), 'rope')
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 # ---------------------------------------------------------------------------- the drowned forum
@@ -419,7 +401,7 @@ def marble_colossus():
     robe.cut(jag(top + 2.2, 3.0, 3.0, True, .16, 4).rotate((0, 23, 6)), 'marble_cut')
     a.join(robe.build_solid())
     _mossy(a, rng, [((-1.2, 1.24, 1.0), (.4, .14, .34)), ((1.1, .34, 1.36), (.5, .16, .22)), ((.6, 1.24, -1.1), (.44, .14, .3))])
-    return _grounded(a, 'marble')
+    return floored(a, 'marble')
 
 
 def marble_hand():
@@ -435,7 +417,7 @@ def marble_hand():
         a.add(sweep([(x, .8, -.2), (x, 1.02 - .03 * k, .2), (x, .82, .62), (x, .44, .74), (x, .22, .6)], [.19, .19, .18, .16, .13], 12, 9), 'stone_light')
     a.add(sweep([(.62, .6, -.6), (.86, .66, -.1), (.7, .8, .3)], [.22, .2, .15], 9, 9), 'stone_light')
     _mossy(a, rng, [((-.1, .94, -.7), (.4, .14, .3)), ((-1.0, .7, .2), (.34, .12, .22))])
-    return _grounded(a, 'marble')
+    return floored(a, 'marble')
 
 
 def marble_colonnade():
@@ -455,7 +437,7 @@ def marble_colonnade():
     a.join(b.build_solid())
     _mossy(a, rng, [((-1.6, 4.06, .1), (.8, .16, .5)), ((.5, 4.06, .2), (.5, .14, .4)), ((-2.0, .26, .5), (.5, .14, .24))])
     a.add(lump(rng, (-2.0, 3.7, .52), (.26, .62, .14), 'moss'), 'moss')
-    return _grounded(a, 'marble')
+    return floored(a, 'marble')
 
 
 def fallen_pediment():
@@ -475,7 +457,7 @@ def fallen_pediment():
     a.add(_rock_chunk((1.95, .24, .95), (.8, .56, .7), rng, slot='x'), 'marble')
     a.add(block((.5, .34, .46), (1.2, .17, 1.4), .06).rotate((0, 25, 0)), 'stone_light')
     _mossy(a, rng, [((-1.7, .3, .98), (.5, .24, .3)), ((.5, 1.7, .4), (.4, .16, .2))])
-    return _grounded(a, 'marble')
+    return floored(a, 'marble')
 
 
 def snapped_obelisk():
@@ -493,7 +475,7 @@ def snapped_obelisk():
     b.cut(jag(2.0, 2, 2, False, .14, 3), 'marble_cut')
     a.join(b.build_solid().translate((0, -2.0, 0)).rotate((0, 0, -90)).rotate((0, -35, 0)).translate((.42, .27, .3)))
     _mossy(a, rng, [((-1.0, .3, .5), (.36, .16, .24)), ((-.5, .62, .46), (.3, .12, .12))])
-    return _grounded(a, 'marble')
+    return floored(a, 'marble')
 
 
 # ---------------------------------------------------------------------------- the giant geode
@@ -542,7 +524,7 @@ def giant_geode():
     _seat(a, rng, [((-1.3, .3, .6), (1.3, .8, 1.0)), ((1.35, .3, .5), (1.3, .76, 1.0)), ((0, .24, -1.2), (1.8, .7, 1.0)), ((-1.5, .24, -.7), (.9, .6, .9)), ((1.5, .22, -.8), (.9, .56, .8))])
     for x, z, h, lean, slot in ((1.0, 1.15, .95, (18, 0, -14), 'amethyst'), (1.35, 1.0, .6, (26, 0, -24), 'ore_crystal'), (-1.1, .85, .85, (22, 0, 20), 'amethyst'), (-.75, 1.05, .5, (30, 0, 8), 'ore_crystal')):
         a.add(_crystal_spire(h * .25, h, lean, (x, .1, z)), slot)
-    return _grounded(a, 'rock_dark')
+    return floored(a, 'rock_dark')
 
 
 def geode_bowl():
@@ -550,7 +532,7 @@ def geode_bowl():
     a, rng = Assembly(), random('geode_bowl')
     _geode(a, rng, (1.5, 1.3, 1.1), .17, 24, .2, ((-78, 0, 8), (0, .98, 0)))
     _seat(a, rng, [((-.9, .2, .5), (.9, .5, .7)), ((.8, .2, -.6), (.9, .5, .7))])
-    return _grounded(a, 'rock_dark')
+    return floored(a, 'rock_dark')
 
 
 def geode_small():
@@ -559,7 +541,7 @@ def geode_small():
     _geode(a, rng, (.82, 1.05, .8), .12, 16, .25, ((-14, 14, 4), (-.42, .96, 0)))
     _geode(a, rng, (.56, .62, .55), .1, 10, .18, ((-26, -24, -6), (.84, .5, .34)))
     _seat(a, rng, [((-1.0, .16, .36), (.7, .4, .6)), ((.2, .16, -.4), (.9, .46, .7))])
-    return _grounded(a, 'rock_dark')
+    return floored(a, 'rock_dark')
 
 
 def gem_crate():
@@ -580,7 +562,7 @@ def gem_crate():
         h = rng.uniform(.5, .95)
         a.add(_crystal_spire(h * .27, h, (rng.uniform(-40, 40), 0, rng.uniform(-40, 40)), (rng.uniform(-.52, .52), .66, rng.uniform(-.38, .38))), ('amethyst', 'ore_crystal', 'ore_crystal_blue')[k % 3])
     a.add(_crystal_spire(.15, .6, (86, 30, 0), (.4, .14, .9)), 'amethyst')
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 # ---------------------------------------------------------------------------- the lost caravan
@@ -625,7 +607,7 @@ def covered_wagon():
         strut(a, rng, (1.9, .95, z), (3.3, .12, z * 1.1), .2, 'wood')
     board(a, rng, (.22, .2, 1.6), (3.1, .24, 0), 'wood_dark')
     a.add(block((.5, .44, .5), (1.25, .22, .8), .08), 'rock')
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 def spilled_handcart():
@@ -651,7 +633,7 @@ def spilled_handcart():
     for z, y, slot in ((.1, .2, 'cloth_red'), (-.05, .52, 'cloth_blue')):
         a.add(framed(post(.2, -.7, .7, sides=10), ((90, 34, 0), (1.55 - y * .3, y, .75 + z))), slot)
         a.add(framed(ring(.05, .215, -.66, -.56, 10), ((90, 34, 0), (1.55 - y * .3, y, .75 + z))), 'trim')
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 def carpet_rolls():
@@ -673,12 +655,12 @@ def carpet_rolls():
     a.add(block((1.86, .12, 1.0), (.1, .055, 1.55), .02), 'cloth_red')
     for x in (-.5, .1, .7):
         a.add(framed(facade(star(4, .22, .1), .05), ((-90, 0, 0), (x, .09, 1.68))), 'linen')
-    return _grounded(a, 'cloth_red')
+    return floored(a, 'cloth_red')
 
 
 def beast_bones():
     """The pack beast that did not make it (4.2 m long): a horned skull, a fat spine and a cage of ribs."""
-    a, rng = Assembly(), random('beast_bones')
+    a = Assembly()
     spine = kit.spline([(-1.9, .2, 0), (-1.3, .8, .05), (-.5, 1.15, 0), (.4, 1.0, -.05), (1.0, .5, .05)], 9)
     for k, p in enumerate(spine):
         a.add(ball(tuple(p), (.19, .2, .2), 9), 'bone')
@@ -700,7 +682,7 @@ def beast_bones():
     a.join(b.build_solid().rotate((0, 16, 0)).translate((1.35, .04, .15)))
     for start, end in (((-1.7, .1, .7), (-.9, .1, 1.05)), ((-.3, .1, -1.0), (.5, .1, -1.15)), ((-2.1, .1, -.5), (-1.5, .1, -.9))):
         bone(a, start, end, .1)
-    return _grounded(a, 'bone')
+    return floored(a, 'bone')
 
 
 def sun_sail():
@@ -724,12 +706,12 @@ def sun_sail():
     a.add(cushion((.8, .3, .62), (-.55, .24, .8), .6), 'cloth_red')
     a.add(cushion((.7, .28, .6), (.35, .22, 1.2), .6), 'cloth_green')
     keg(a, (.85, .42, .5), .34, .8)
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 def luggage_stack():
     """The travellers' trunks roped into a tower (1.9 m wide, 2.5 m tall)."""
-    a, rng = Assembly(), random('luggage_stack')
+    a = Assembly()
     def trunk(at, size, turn, slot):
         w, h, d = size
         b = part(a)
@@ -747,7 +729,7 @@ def luggage_stack():
     for x in (-.2, .3):
         a.add(sweep([(x, .1, .66), (x, .95, .66), (x, 1.6, .56), (x, 2.25, .36), (x, 2.27, -.36), (x, 1.6, -.56), (x, .95, -.66), (x, .1, -.66)], [.06], 26, 6), 'rope')
     a.add(framed(post(.2, -.6, .6, sides=10), ((0, 10, 90), (0, 2.4, -.05))), 'cloth_red')
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 # ---------------------------------------------------------------------------- the hall of hours
@@ -784,7 +766,7 @@ def great_hourglass():
     b.add(ball((0, high, 0), (sand,) * 3, 18).trim_by_plane((0, -1, 0), -(high + .08)), 'cloth_red')
     b.cut(lathe([(.02, high - .3), (sand * 1.05, high + .1), (sand * 1.05, high + .3)], 18), 'cloth_red')
     a.join(b.build_solid())
-    return _grounded(a, 'gothic')
+    return floored(a, 'gothic')
 
 
 def hour_ring():
@@ -799,7 +781,7 @@ def hour_ring():
         big = k % 3 == 0
         mark = outline([(0, 2.24), (.17 if big else .09, 2.54), (0, 2.84), (-.17 if big else -.09, 2.54)])
         a.add(mf.Manifold.extrude(mark, top + .02).rotate((-90, 0, 0)).rotate((0, 30 * k, 0)), 'trim' if big else 'copper')
-    return _grounded(a, 'gothic')
+    return floored(a, 'gothic')
 
 
 def tower_clock():
@@ -807,7 +789,7 @@ def tower_clock():
     a = Assembly()
     a.add(block((1.8, .36, 1.3), (0, .18, .65), .06), 'gothic_dark')
     a.add(block((1.5, 2.2, 1.0), (0, 1.4, .6), .04), 'gothic')
-    a.cut(facade(_pointed(.86, 1.6, .5, .62), .5, .82), 'gothic_dark')
+    a.cut(facade(lancet(.86, 1.6, .5, .62), .5, .82), 'gothic_dark')
     a.add(rod((0, 2.12, .86), (0, 1.12, .86), .06, 7), 'trim')
     a.add(ball((0, 1.02, .88), (.27, .27, .1), 14), 'gold')
     a.add(block((1.76, .22, 1.24), (0, 2.56, .62), .05), 'gothic_rib')
@@ -827,12 +809,12 @@ def tower_clock():
         for z in (.12, 1.1):
             a.add(block((.26, 4.0, .26), (x, 2.0, z), .04), 'gothic_dark')
             a.add(lathe([(.21, 3.98), (.21, 4.1), (.02, 4.62)], 4).rotate((0, 45, 0)).translate((x, 0, z)), 'gothic_rib')
-    return _grounded(a, 'gothic_dark')
+    return floored(a, 'gothic_dark')
 
 
 def spilled_hours():
     """A shattered hourglass in a drift of its own crimson sand (2.8 m wide)."""
-    a, rng = Assembly(), random('spilled_hours')
+    a = Assembly()
     drift = [ball((0, 0, 0), (1.15, .34, .85), 16), ball((.75, 0, .3), (.7, .22, .6), 14), ball((-.7, 0, -.3), (.62, .2, .5), 14)]
     for k, shape in enumerate(drift):
         a.add(shape, 'cloth_red')
@@ -849,7 +831,7 @@ def spilled_hours():
     a.join(b.build_solid().rotate((0, 0, -72)).rotate((0, 24, 0)).translate((-.7, .44, .1)))
     for x, z, s in ((.9, .7, .2), (1.15, .1, .15), (.4, .9, .16)):
         a.add(kit.hull(np.array([(0, 0, 0), (s, .05, 0), (.4 * s, .1, s * 1.2), (.5 * s, s * 1.1, .3 * s)]) + (x, .0, z), 'x'), 'stone_light')
-    return _grounded(a, 'cloth_red')
+    return floored(a, 'cloth_red')
 
 
 def great_gear():
@@ -866,7 +848,7 @@ def great_gear():
         b.add(ball(tuple(d * .98 + (0, .16, 0)), (.07, .05, .07), 7), 'bolt')
     a.join(b.build_solid().rotate((90, 0, 0)).rotate((0, 0, 9)).rotate((-15, 0, 0)).translate((0, 1.3, .56)))
     a.join(part(a).add(_gear(.5, .2, 9), 'gold').build_solid().rotate((0, 14, 0)).translate((1.05, .1, 1.1)))
-    return _grounded(a, 'copper')
+    return floored(a, 'copper')
 
 
 def hour_plinth():
@@ -884,7 +866,7 @@ def hour_plinth():
     a.add(lathe([(.3, y0 + .56), (.07, y0 + .92), (.18, y0 + 1.1)], 14), 'stone_light')
     a.add(lathe([(.18, y0 + 1.1), (.32, y0 + 1.26)], 14), 'sand')
     a.add(lathe([(.32, y0 + 1.26), (.38, y0 + 1.5), (.3, y0 + 1.7)], 14), 'stone_light')
-    return _grounded(a, 'gothic_dark')
+    return floored(a, 'gothic_dark')
 
 
 # ---------------------------------------------------------------------------- the trophy hall
@@ -919,7 +901,7 @@ def beast_trophy():
         b.add(torus(.24, .06, 0, 12, 6).rotate((0, 0, 82)).translate((s * .62, .52, .01)), 'gold')
         b.add(lathe([(.02, -.4), (.09, 0)], 7).translate((s * .2, -.72, .52)), 'wax')
     a.join(b.build_solid().translate((0, y - .02, -.02)))
-    return _grounded(a, 'gothic')
+    return floored(a, 'gothic')
 
 
 def _prize_helm(a, y):
@@ -978,14 +960,14 @@ def trophy_plinth(prize):
     a.add(block((1.5, .26, 1.5), (0, .13, 0), .05), 'gothic_dark')
     a.add(block((1.1, 1.0, 1.1), (0, .74, 0), .04), 'gothic')
     for turn in (0, 90, 180, 270):
-        a.cut(facade(_pointed(.62, .72, .34, .4), .3, .5).rotate((0, turn, 0)), 'gothic_dark')
+        a.cut(facade(lancet(.62, .72, .34, .4), .3, .5).rotate((0, turn, 0)), 'gothic_dark')
     a.add(block((1.44, .2, 1.44), (0, 1.32, 0), .05), 'gothic_rib')
     a.add(cushion((1.34, .34, 1.34), (0, 1.56, 0), .55), 'cloth_red')
     for x in (-1, 1):
         for z in (-1, 1):
             a.add(ball((x * .56, 1.52, z * .56), (.13, .12, .13), 8), 'trim')
     PRIZES[prize](a, PRIZE_FOOT)
-    return _grounded(a, 'gothic_dark')
+    return floored(a, 'gothic_dark')
 
 
 def captured_banners():
@@ -1008,7 +990,7 @@ def captured_banners():
         cloth.add(facade(star(4 + k % 2, .17, .08, (0, 2.3)), .05, .15), 'trim')
         b.join(cloth.build_solid())
         a.join(b.build_solid().rotate((-3, 0, rng.uniform(-4, 4))).translate((x, 0, .6)))
-    return _grounded(a, 'gothic_dark')
+    return floored(a, 'gothic_dark')
 
 
 def rope_barrier():
@@ -1019,7 +1001,7 @@ def rope_barrier():
         a.add(ball((x, 1.24, 0), (.18, .18, .18), 12), 'trim')
         a.add(torus(.12, .05, .98, 12, 6).translate((x, 0, 0)), 'trim')
     a.add(sweep([(-.9, .98, 0), (-.5, .66, 0), (0, .54, 0), (.5, .66, 0), (.9, .98, 0)], [.1], 18, 8), 'cloth_red')
-    return _grounded(a, 'gold')
+    return floored(a, 'gold')
 
 
 KINDS = {f.__name__: f for f in (

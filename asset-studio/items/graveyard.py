@@ -16,9 +16,8 @@ entrance, its leaves standing open toward -Z, into the fenced plot.
 import numpy as np
 import manifold3d as mf
 from items.solid import Assembly, lathe, loop
-from items.furnishing_kit import (ball, bend, block, board, bone, candle, chisel, crack, crack_path, cushion, facade,
-                                  floor_plan, framed, lit, on_top, outline, part, random, rivet, rod, skull, stones,
-                                  torus)
+from items.furnishing_kit import (arched, ball, bend, block, board, bone, candle, chisel, crack, crack_path, cushion, facade,
+                                  floor_plan, framed, lit, on_top, outline, part, random, rivet, rod, skull, stones, torus)
 
 
 def _chamfered(section, thickness, z=0.0, bevel=.05):
@@ -69,13 +68,6 @@ def _courses(rng, total, count):
     """`count` course heights summing to `total`, each a little different."""
     heights = rng.uniform(.8, 1.2, count)
     return heights / heights.sum() * total
-
-
-def _arch(width, shoulder, y0=0.0, sides=10):
-    """A round-topped section: straight sides up to `shoulder`, then a half circle."""
-    r = width / 2
-    top = [(np.cos(t) * r, shoulder + np.sin(t) * r) for t in np.linspace(0, np.pi, sides + 1)]
-    return outline([(-r, y0), (r, y0)] + top)
 
 
 # ---------------------------------------------------------------------------- graves
@@ -132,8 +124,8 @@ def _base(a, rng):
 def _round_stone(a, rng):
     """A round-topped headstone with a skull carved in its arched panel, cracked and chipped about its rim."""
     front = HEAD + .15
-    a.add(_chamfered(_arch(1.0, 1.08, .2), .3, HEAD - .15), 'stone')
-    a.cut(facade(_arch(.66, 1.08, .5, 8), .2, front - .05), 'stone_cut')
+    a.add(_chamfered(arched(1.0, 1.08, .2), .3, HEAD - .15), 'stone')
+    a.cut(facade(arched(.66, 1.08, .5, 8), .2, front - .05), 'stone_cut')
     skull(a, 0, front - .12, 0, .7, 'stone', 'stone_dark', size=.72)
     a.cut(chisel((-.3, .36), (.3, .36), .08, front), 'stone_cut')
     for t in rng.uniform(.3, 2.8, 2):
@@ -218,7 +210,7 @@ def grave_pedestal(candles=False, flames=False):
     board(a, rng, (1.12, .24, 1.1), (0, .12, 0), 'stone_dark', chips=3, wobble=.8, chip_slot='stone_dark')
     board(a, rng, (.92, .16, .9), (0, .32, 0), 'stone', chips=2, wobble=.8, chip_slot='stone_cut')
     _stack(a, rng, 0, 0, .39, (.56, .44), .7)
-    a.cut(facade(_arch(.4, .74, .5, 8), .2, .27), 'stone_cut')
+    a.cut(facade(arched(.4, .74, .5, 8), .2, .27), 'stone_cut')
     skull(a, 0, .2, 0, .58, 'stone', 'stone_dark', size=.46)
     _crack(a, rng, (.35, 1.2), rng.uniform(190, 210), .45, 0, ((0, 90, 0), (0, 0, 0)), bends=3)
     _crack(a, rng, (-.2, 1.38), rng.uniform(-110, -95), .4, .35, bends=3)
@@ -492,8 +484,8 @@ def grave_crypt(roof='gabled'):
 
 def _gabled_crypt(a, rng, width, back, front, wall):
     """An arched doorway barred by an iron gate, the coffin's end dark inside, under a tiled gable with a cross."""
-    a.add(_chamfered(_arch(1.12, 1.0, .18), .14, front - .04), 'stone')
-    a.cut(facade(_arch(.76, 1.0, .2, 10), 1.0, front - .9), 'socket')
+    a.add(_chamfered(arched(1.12, 1.0, .18), .14, front - .04), 'stone')
+    a.cut(facade(arched(.76, 1.0, .2, 10), 1.0, front - .9), 'socket')
     board(a, rng, (.62, .36, .5), (0, .39, front - .7), 'wood_dark', chips=1, wobble=0)
     board(a, rng, (.7, .08, .54), (0, .6, front - .7), 'wood_dark', chips=1, wobble=0)
     for x in (-.27, -.135, 0, .135, .27):

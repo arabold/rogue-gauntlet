@@ -8,9 +8,9 @@ manner beside the 2.2 m hero. Floor props stand on y = 0 facing +Z; back-to-wall
 import numpy as np
 import manifold3d as mf
 from items.solid import Assembly, lathe
-from items.furnishing_kit import (ball, block, board, candle, cushion, facade, outline, part, planks, random, rivet, rod, skull,
-                                  square_post, strut, torus)
-from items.graveyard import _arch, _chamfered, _chip, _crack
+from items.furnishing_kit import (arched, ball, block, board, candle, cushion, facade, outline, part, planks, random, rivet, rod,
+                                  skull, square_post, strut, torus)
+from items.graveyard import _chamfered, _chip, _crack
 
 
 def church_bell():
@@ -55,7 +55,7 @@ def reliquary():
     board(a, rng, (1.8, .24, depth + .1), (0, .12, -(depth + .1) / 2), 'stone_dark', chips=2, wobble=0, chip_slot='stone_dark')
     a.add(_chamfered(outline([(-.85, .2), (.85, .2), (.85, 2.05), (0, 2.5), (-.85, 2.05)]), depth, -depth), 'stone')
     for x in (-.55, 0, .55):
-        a.cut(facade(_arch(.44, 1.05, .45, 8), depth - .14, -depth + .14).translate((x, 0, 0)), 'socket')
+        a.cut(facade(arched(.44, 1.05, .45, 8), depth - .14, -depth + .14).translate((x, 0, 0)), 'socket')
     board(a, rng, (1.86, .14, depth + .12), (0, 2.02, -(depth + .12) / 2), 'stone', chips=2, wobble=0, chip_slot='stone_cut')
     a.add(block((.1, .44, .08), (0, 2.42, .01), .02), 'gold')
     a.add(block((.3, .09, .08), (0, 2.5, .01), .02), 'gold')

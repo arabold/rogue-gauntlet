@@ -26,13 +26,12 @@
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/chandelier.tres" id="n_chandelier"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/antler_chandelier.tres" id="n_antler"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/strongbox.tres" id="n_strongbox"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/drawer_cabinet.tres" id="n_drawer_cabinet"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/key_board.tres" id="n_key_board"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/hearth.tres" id="n_hearth"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/chandelier.tres" id="shared_chandelier"]
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
@@ -86,13 +85,6 @@ Content = [ExtResource("19_book_stack"), ExtResource("20_coin_piles")]
 Density = 0.3
 metadata/_custom_type_script = ExtResource("18_ScatterStep")
 
-[sub_resource type="Resource" id="step_chandelier"]
-script = ExtResource("3_CenterStep")
-MaximumCount = 1
-Id = "chandelier"
-Content = [ExtResource("n_chandelier"), ExtResource("n_antler")]
-metadata/_custom_type_script = ExtResource("3_CenterStep")
-
 [sub_resource type="Resource" id="step_strongbox"]
 script = ExtResource("5_AlongWallsStep")
 AvoidDoorwayWalls = true
@@ -124,7 +116,7 @@ MaxDoorways = 2
 DoorChance = 0.7
 Walls = [ExtResource("22_prison_walls"), ExtResource("23_stone_walls")]
 Floors = [ExtResource("24_dark_wood_floor"), ExtResource("25_planked_stone")]
-Steps = [SubResource("step_desk"), SubResource("step_chandelier"), SubResource("step_strongbox"), SubResource("step_cabinet"), SubResource("step_keys"), SubResource("step_records"), SubResource("step_regalia"), SubResource("step_trophies"), SubResource("step_papers"), ExtResource("step_door_torches")]
+Steps = [SubResource("step_desk"), ExtResource("shared_chandelier"), SubResource("step_strongbox"), SubResource("step_cabinet"), SubResource("step_keys"), SubResource("step_records"), SubResource("step_regalia"), SubResource("step_trophies"), SubResource("step_papers"), ExtResource("step_door_torches")]
 Interior = ExtResource("interior_profile")
 Id = "warden_office"
 Looks = [ExtResource("tag_look_garrison")]

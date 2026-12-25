@@ -11,3 +11,8 @@ Flame = NodePath("Flame")
 [node name="Model" parent="." instance=ExtResource("gothic_column")]
 
 [node name="Flame" parent="." instance=ExtResource("gothic_column_flames")]
+
+[node name="Item" parent="Flame" index="0"]
+cast_shadow = 0
+
+[editable path="Flame"]

@@ -93,26 +93,27 @@ public class RoomGroupTest
 	}
 
 	[TestCase]
-	public void BossExitGroupAssemblesAtomicLockedExitClusterAcrossAllThreeRealms()
+	public void BossExitGroupAssemblesAtomicLockedExitClusterInEveryRealm()
 	{
 		var pool = TestFactories.RoomPool();
 		var bossExit = TestFactories.Load<RoomGroup>("res://scenes/levels/rooms/room_groups/boss_exit.tres");
 
-		foreach (var realm in TestFactories.Looks)
+		foreach (var realm in TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Realms)
 		{
-			var realmPool = pool.ForLook(realm);
+			var realmPool = pool.ForRealm(realm);
 			for (ulong seed = 1; seed <= 2; seed++)
 			{
 				using var rng = new RandomNumberGenerator { Seed = seed * 1009 };
-				var cluster = realmPool.CreateFrom(bossExit, rng, new RoomAssemblyOptions { Look = realm });
+				var cluster = realmPool.CreateFrom(bossExit, rng);
 				try
 				{
-					string label = $"{realm} seed {seed}";
+					string label = $"{realm.Id} seed {seed}";
 					AssertInt(cluster.Members.Count).OverrideFailureMessage(label).IsEqual(2);
 
 					var boss = cluster.Members[0];
 					var exit = cluster.Members[1];
 					AssertString(boss.SlotId).IsEqual("boss");
+					AssertObject(boss.Room.Type).OverrideFailureMessage(label).IsSame(realm.GatekeeperRoom);
 					AssertBool(boss.MustTraverse).IsTrue();
 					AssertBool(boss.ReserveAccess).IsFalse();
 
@@ -163,37 +164,31 @@ public class RoomGroupTest
 	}
 
 	/// <summary>
-	/// The boss room stays open for the bodies that fight in it: in every realm it is built for, most of the floor a walker
+	/// Every gatekeeper's room stays open for the bodies that fight in it: most of the floor a walker
 	/// reaches also clears the largest gatekeeper's body. Its type allows no pockets, so none of it is cut off either.
 	/// </summary>
-	[TestCase("wardens_court")]
-	[TestCase("bull_ring")]
-	[TestCase("great_cistern")]
-	[TestCase("golem_quarry")]
-	[TestCase("anchor_sanctum")]
-	[TestCase("overlord_throne_room")]
-	public void GatekeeperHallStaysOpenForLargeBodies(string room)
+	[TestCase]
+	public void GatekeepersRoomsStayOpenForLargeBodies()
 	{
 		float body = 0;
-		foreach (var realm in TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Realms)
+		var realms = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Realms.Where(realm => realm.Encounters?.GatekeeperScene != null).ToList();
+		foreach (var realm in realms)
 		{
-			if (realm.Encounters?.GatekeeperScene == null) continue;
 			var gatekeeper = realm.Encounters.GatekeeperScene.Instantiate<EnemyBase>();
 			body = Mathf.Max(body, gatekeeper.BodyRadius);
 			gatekeeper.Free();
 		}
-		var type = TestFactories.Load<RoomType>($"res://scenes/levels/rooms/room_types/{room}.tres");
-		foreach (var realm in type.Looks)
+		foreach (var realm in realms)
 		for (ulong seed = 1; seed <= 2; seed++)
 		{
-			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Look = realm });
+			var blueprint = RoomAssembler.Build((RoomType)realm.GatekeeperRoom, seed, new RoomAssemblyOptions { Look = realm.Look });
 			try
 			{
 				var reached = blueprint.ReachableFromDoorways();
 				var measured = MeasureClearance(blueprint, body);
 				int reachable = reached.Count(cell => cell);
 				int roomy = Enumerable.Range(0, reached.Length).Count(index => reached[index] && measured.ClearanceAt(measured.CellOf(index)) >= body);
-				AssertFloat(roomy / (float)reachable).OverrideFailureMessage($"{realm} seed {seed}: {roomy}/{reachable} cells clear a {body:0.##} body").IsGreaterEqual(.6f);
+				AssertFloat(roomy / (float)reachable).OverrideFailureMessage($"{realm.GatekeeperRoom.Id} seed {seed}: {roomy}/{reachable} cells clear a {body:0.##} body").IsGreaterEqual(.6f);
 			}
 			finally { blueprint.Room.Free(); }
 		}

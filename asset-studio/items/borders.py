@@ -6,20 +6,10 @@ flat back on z = 0.
 """
 
 import numpy as np
-from items.furnishing_kit import (around, ball, bend, block, board, cushion, facade, framed, jag, lathe, outline, part, post,
-                                  random, ring, rod, strut, sweep)
+from items.furnishing_kit import (arched, around, ball, bend, block, board, cushion, facade, floor_cut, floored, framed, jag,
+                                  lancet, lathe, part, post, random, ring, rod, strut, sweep, wall_backed)
 from items.mining import _rock_chunk
 from items.solid import Assembly
-
-
-def _floor(a, slot):
-    """Everything stands on, or grows out of, the floor plane."""
-    a.cut(block((40, 4, 40), (0, -2, 0), 0), slot)
-
-
-def _back(a):
-    """The assembly cut off flat at the wall, z = 0."""
-    return part(a).join(a.build_solid().trim_by_plane((0, 0, 1), 0.0)).build(loose=True)
 
 
 def _boulders(a, rng, rows):
@@ -27,13 +17,6 @@ def _boulders(a, rng, rows):
     for k, (at, size) in enumerate(rows):
         slot = 'rock_dark' if k % 3 == 1 else 'rock'
         a.add(_rock_chunk(at, size, rng, tilt_deg=rng.uniform(-14, 14), slot=slot), slot)
-
-
-def _pointed(width, spring, rise, lift=0.0):
-    """A pointed arch's outline standing on y = `lift`: straight to `spring`, then two arcs meeting `rise` higher."""
-    u = np.linspace(0, 1, 7)
-    right = [(width / 2 * (1 - s ** 1.7), spring + rise * s) for s in u]
-    return outline([(-width / 2, lift), (width / 2, lift)] + right + [(-x, y) for x, y in right[-2::-1]])
 
 
 def timber_shoring():
@@ -47,8 +30,8 @@ def timber_shoring():
         a.add(ball((x, 2.95, .42), (.11, .11, .07), 8), 'bolt')
     board(a, rng, (3.4, .46, .34), (0, 2.95, .26), 'wood_dark', [((0, 0, 1.5), (0, 0, 0))])
     board(a, rng, (3.0, .3, .3), (0, 1.35, .24), 'wood_dark', [((0, 0, -2), (0, 0, 0))])
-    _floor(a, 'wood_dark')
-    return _back(a)
+    floor_cut(a, 'wood_dark')
+    return wall_backed(a, loose=True)
 
 
 def pit_prop_stack():
@@ -68,8 +51,7 @@ def pit_prop_stack():
     for x in (-1.05, 1.1):
         for s in (-1, 1):
             a.add(block((.2, 1.1, .2), (x, .5, s * 1.08), .04).rotate((s * 5, 0, 0)), 'wood_dark')
-    _floor(a, 'wood_dark')
-    return a.build(loose=True)
+    return floored(a, 'wood_dark')
 
 
 def brick_spill():
@@ -80,8 +62,7 @@ def brick_spill():
                              (-1.0, .2, .35, .42, -20), (.2, .24, .95, .46, 35), (-.3, .2, -.95, .42, -60)):
         a.add(block((s * 1.55, s * .85, s), (0, 0, 0), .06).rotate((rng.uniform(-24, 24), turn, rng.uniform(-24, 24))).translate((x, y, z)),
               'stone' if rng.random() < .65 else 'stone_dark')
-    _floor(a, 'rock_dark')
-    return a.build(loose=True)
+    return floored(a, 'rock_dark')
 
 
 def broken_pipe():
@@ -100,18 +81,14 @@ def broken_pipe():
     length((1.4, .4, .35), (0, -28, 97), 1.05)
     for x in (-1.0, -.1):
         a.add(block((.34, .5, .95), (x, .22, 0), .06), 'stone_dark')
-    _floor(a, 'stone_dark')
-    return a.build(loose=True)
+    return floored(a, 'stone_dark')
 
 
 def leaning_grate():
     """A drain's great iron grate, torn out and leaned on the wall (2.3 m wide, 2.7 m tall), two bars bent."""
     a = Assembly()
     b = part(a)
-    u = np.linspace(0, np.pi, 11)
-    outer = outline([(-1.15, 0), (1.15, 0)] + [(np.cos(t) * 1.15, 1.5 + np.sin(t) * 1.15) for t in u])
-    inner = outline([(-.9, .25), (.9, .25)] + [(np.cos(t) * .9, 1.5 + np.sin(t) * .9) for t in u])
-    b.add(facade(outer - inner, .24, -.12), 'band')
+    b.add(facade(arched(2.3, 1.5) - arched(1.8, 1.5, .25), .24, -.12), 'band')
     for x in (-.55, .55):
         b.add(rod((x, .15, 0), (x, 2.3, 0), .085, 6), 'iron')
     b.add(sweep([(0, .15, 0), (.02, .9, .1), (.2, 1.5, .34), (.04, 2.5, 0)], [.085], 12, 6), 'iron')
@@ -122,8 +99,8 @@ def leaning_grate():
     a.join(b.build_solid().rotate((-13, 0, 0)).translate((0, .02, .78)))
     a.add(block((.5, .3, .4), (-.95, .14, 1.0), .05).rotate((0, 20, 0)), 'stone')
     a.add(block((.44, .3, .36), (.98, .14, 1.02), .05).rotate((0, -30, 0)), 'stone_dark')
-    _floor(a, 'iron')
-    return _back(a)
+    floor_cut(a, 'iron')
+    return wall_backed(a, loose=True)
 
 
 def _pinnacle(a, x, z, y, size, slot='gothic_rib'):
@@ -174,8 +151,7 @@ def traveller_packs():
         a.add(framed(ring(.2, .32, -.06, .06, 10), [((0, 0, 90), (x, 0, 0)), ((0, 12, 0), (.05, .26, .72))]), 'rope')
     a.add(lathe([(.14, 0), (.27, .1), (.28, .26), (.12, .42), (.16, .54), (.08, .66), (.05, .74)], 10).translate((1.05, 0, .62)), 'wood_light')
     a.add(post(.07, .7, .82, 1.05, .62, 7), 'wood_dark')
-    _floor(a, 'leather')
-    return a.build(loose=True)
+    return floored(a, 'leather')
 
 
 def leaning_pinnacle():
@@ -184,16 +160,15 @@ def leaning_pinnacle():
     b = part(a)
     b.add(block((1.15, 2.2, 1.15), (0, .7, 0), .07), 'gothic')
     for turn in range(4):
-        b.add(facade(_pointed(.7, 1.0, .5, .2), .14, .5).rotate((0, 90 * turn, 0)), 'gothic_rib')
-        b.cut(facade(_pointed(.44, 1.0, .34, .32), .2, .58).rotate((0, 90 * turn, 0)), 'gothic')
+        b.add(facade(lancet(.7, 1.0, .5, .2, 7), .14, .5).rotate((0, 90 * turn, 0)), 'gothic_rib')
+        b.cut(facade(lancet(.44, 1.0, .34, .32, 7), .2, .58).rotate((0, 90 * turn, 0)), 'gothic')
     _pinnacle(b, 0, 0, 1.75, .72)
     a.join(b.build_solid().rotate((7, 20, -12)))
     for k, d in enumerate(around(7, .2)):
         s = rng.uniform(.7, 1.05)
         slot = 'rock_dark' if k % 2 else 'rock'
         a.add(_rock_chunk(tuple(d * rng.uniform(.85, 1.05) + (0, .18, 0)), (s, s * .75, s * .9), rng, tilt_deg=rng.uniform(-20, 20), slot=slot), slot)
-    _floor(a, 'rock_dark')
-    return a.build(loose=True)
+    return floored(a, 'rock_dark')
 
 
 KINDS = {f.__name__: f for f in (

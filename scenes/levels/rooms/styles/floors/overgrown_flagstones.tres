@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://d2hec4q0hs2pv" path="res://scenes/levels/generators/assembly/surfaces/SplitFloor.cs" id="2_splitfloor"]
 [ext_resource type="Resource" uid="uid://d1sy6cbvxfxgq" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined.tres" id="3_flagstones_ruine"]
 [ext_resource type="Resource" uid="uid://d3chgsxvjdk7i" path="res://scenes/levels/rooms/styles/floors/earth.tres" id="4_earth"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 
 [resource]

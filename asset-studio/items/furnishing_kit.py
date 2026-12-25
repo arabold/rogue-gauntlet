@@ -253,6 +253,18 @@ def outline(points):
     return mf.CrossSection([pts])
 
 
+def arched(width, spring, lift=0.0, sides=10):
+    """A round arch's outline standing on y = `lift`: straight to `spring`, then a half circle."""
+    r = width / 2
+    return outline([(-r, lift), (r, lift)] + [(np.cos(t) * r, spring + np.sin(t) * r) for t in np.linspace(0, np.pi, sides + 1)])
+
+
+def lancet(width, spring, rise, lift=0.0, count=6):
+    """A pointed arch's outline standing on y = `lift`: straight to `spring`, then two arcs meeting `rise` higher."""
+    right = [(width / 2 * (1 - s ** 1.7), spring + rise * s) for s in np.linspace(0, 1, count)]
+    return outline([(-width / 2, lift), (width / 2, lift)] + right + [(-x, y) for x, y in right[-2::-1]])
+
+
 def rect(width, height, center=(0, 0)):
     w, h = width / 2, height / 2
     return outline([(center[0] - w, center[1] - h), (center[0] + w, center[1] - h),
@@ -550,3 +562,19 @@ def horn(a, path, radius, slot='bone'):
     """A horn or tusk along `path`, tapering to its tip."""
     count = len(path)
     a.add(bend(path, [radius * (1 - .92 * k / (count - 1)) for k in range(count)], 8), slot)
+
+
+def floor_cut(a, slot):
+    """Cut an assembly off at the floor plane, so everything stands on it or grows out of it."""
+    a.cut(block((40, 4, 40), (0, -2, 0), 0), slot)
+
+
+def floored(a, slot):
+    """The finished assembly, cut off at the floor plane."""
+    floor_cut(a, slot)
+    return a.build(loose=True)
+
+
+def wall_backed(a, loose=False):
+    """The finished assembly, cut off flat at the wall, z = 0."""
+    return part(a).join(a.build_solid().trim_by_plane((0, 0, 1), 0.0)).build(loose=loose)

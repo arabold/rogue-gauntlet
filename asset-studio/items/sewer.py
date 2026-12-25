@@ -195,7 +195,7 @@ def market_stall():
 def hammock():
     """A smuggler's hammock (3.7 m long) slung on fans of rope between two mooring posts, a pillow at its head and a red
     blanket spilling over its side."""
-    a, rng = Assembly(), random('hammock')
+    a = Assembly()
     span = 1.0
 
     def cloth(u, v):
@@ -367,7 +367,7 @@ RAT_LANTERN = (.66, 1.12, .3)
 def rat_door():
     """A rats' front door at the foot of a wall (1.6 m tall): a round-topped plank door with a brass knob in a brick arch, a
     doorstep, a tiny barred window and a lantern on a bracket beside it."""
-    a, rng = Assembly(), random('rat_door')
+    a = Assembly()
     arch = kit.spline([(.44, .72), (.32, 1.02), (0, 1.16), (-.32, 1.02), (-.44, .72)], 10)
     b = part(a)
     b.add(facade(outline([(-.44, 0), (.44, 0), *arch]), .16, 0), 'wood')

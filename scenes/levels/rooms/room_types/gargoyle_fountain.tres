@@ -2,13 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
-[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="5_CornersStep"]
-[ext_resource type="Resource" uid="uid://bqai80i43pj4f" path="res://scenes/levels/rooms/props/decor/statue.tres" id="6_statue"]
-[ext_resource type="Resource" uid="uid://bfvl1ps5ak5wi" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="7_candelabra"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="10_WallDecorStep"]
-[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="13_ScatterStep"]
-[ext_resource type="Resource" uid="uid://d3h654tsudlg" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="14_candle_stubs"]
-[ext_resource type="Resource" uid="uid://cxfbquuedneq8" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="15_candle_plate"]
 [ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 [ext_resource type="Resource" uid="uid://b8fl7i02a6ud5" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
@@ -31,6 +25,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/lava_fountain_wall.tres" id="lava_fountain_wall"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/molten.tres" id="tag_motif_molten"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/lava_fountain.tres" id="lava_fountain"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/saints.tres" id="shared_saints"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/scattered_candles.tres" id="shared_scattered_candles"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -77,13 +73,6 @@ Content = [ExtResource("lava_fountain")]
 MinimumCount = 1
 Motifs = [ExtResource("tag_motif_molten")]
 
-[sub_resource type="Resource" id="step_saints"]
-script = ExtResource("5_CornersStep")
-Id = "saints"
-Content = [ExtResource("6_statue"), ExtResource("7_candelabra")]
-MinimumCount = 2
-metadata/_custom_type_script = ExtResource("5_CornersStep")
-
 [sub_resource type="Resource" id="step_hangings"]
 script = ExtResource("10_WallDecorStep")
 Spacing = 3.0
@@ -93,14 +82,6 @@ MaximumCount = 3
 Uniform = true
 metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 
-[sub_resource type="Resource" id="step_candles"]
-script = ExtResource("13_ScatterStep")
-WallChance = 0.8
-Id = "candles"
-Content = [ExtResource("14_candle_stubs"), ExtResource("15_candle_plate")]
-Density = 0.26
-metadata/_custom_type_script = ExtResource("13_ScatterStep")
-
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_square"), SubResource("RectangleShape_long"), SubResource("CrossShape_wide")]
@@ -108,7 +89,7 @@ MaxDoorways = 2
 DoorChance = 0.6
 Walls = [ExtResource("x_gothic_walls")]
 Floors = [ExtResource("f_tracery_floor"), ExtResource("f_gothic_bordered_tracery"), ExtResource("f_gothic_floor")]
-Steps = [SubResource("step_blood"), SubResource("step_lava"), SubResource("step_saints"), SubResource("step_hangings"), SubResource("step_candles"), ExtResource("step_door_torches")]
+Steps = [SubResource("step_blood"), SubResource("step_lava"), ExtResource("shared_saints"), SubResource("step_hangings"), ExtResource("shared_scattered_candles"), ExtResource("step_door_torches")]
 Interior = ExtResource("interior_profile")
 Id = "gargoyle_fountain"
 Looks = [ExtResource("tag_look_cathedral")]

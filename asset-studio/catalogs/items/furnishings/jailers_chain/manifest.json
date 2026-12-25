@@ -1,29 +1,29 @@
 {
   "key": "furnishings/jailers_chain",
-  "inputs": "800a3698c1c0c939a098ae21a746ef33cceb846b76c9e54361f928a0bc98481f",
+  "inputs": "3d4ac2250b5a6388b910957291df487a80e38107ce236946c41b66b4156b677a",
   "files": {
-    "jailers_chain.glb": "176a6a3b6b1f9dd577a7b58e10b041dc858916ecb8f6c4567eab83bc5be06257",
-    "lineup.png": "a016c7fd3a1adcdf170b16f102e7dda224079cafc3b9eaa1f63b5aeddc65ac75"
+    "jailers_chain.glb": "d05c3cfb17fa4d6d5e64fc343d5ff337bab38eb959503187bce7b5313bc11910",
+    "lineup.png": "dd19ce13c6df24eae7e13b4014f525e50b73e281e154c8711c3d46b9e8f3f025"
   },
   "metadata": {
     "report": {
-      "triangles": 8504,
+      "triangles": 4408,
       "bounds": [
         [
-          -0.303600013256073,
-          -0.303600013256073,
-          -14.207633972167969
+          -0.27911412715911865,
+          -0.27911412715911865,
+          -14.199113845825195
         ],
         [
-          0.2876338064670563,
-          0.2876338064670563,
-          -0.09236618131399155
+          0.27911412715911865,
+          0.27911412715911865,
+          -0.10088587552309036
         ]
       ],
       "dimensions": [
-        0.5912338197231293,
-        0.5912338197231293,
-        14.115267790853977
+        0.5582282543182373,
+        0.5582282543182373,
+        14.098227970302105
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.7689287558791227
+        "signed_volume": 0.6373944091127978
       },
       "host_fit": null,
       "warnings": [],

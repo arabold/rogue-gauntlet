@@ -6,14 +6,11 @@
 [ext_resource type="Resource" uid="uid://bw4u7x0043de" path="res://scenes/levels/rooms/props/cathedral/coffin.tres" id="4_coffin"]
 [ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="5_AlongWallsStep"]
 [ext_resource type="Resource" uid="uid://d3hq381clhk5h" path="res://scenes/levels/rooms/props/decor/sarcophagus.tres" id="6_sarcophagus"]
-[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="7_CornersStep"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="9_WallDecorStep"]
 [ext_resource type="Resource" uid="uid://c8gp6pswktu2c" path="res://scenes/levels/rooms/props/wall/tapestry_red.tres" id="10_tapestry_red"]
 [ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="11_banner_red"]
 [ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="12_ScatterStep"]
 [ext_resource type="Resource" uid="uid://d3h654tsudlg" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="13_candle_stubs"]
-[ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="14_web_corner_small"]
-[ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="15_web_corner_large"]
 [ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 [ext_resource type="Resource" uid="uid://byj6mrlf3amdv" path="res://scenes/levels/rooms/interior_profiles/crypt.tres" id="interior_profile"]
 [ext_resource type="Resource" uid="uid://bfvl1ps5ak5wi" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="light_candelabra"]
@@ -31,6 +28,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/blood_fountains.tres" id="step_blood_fountains"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_fountains.tres" id="step_lava_fountains"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_cracks.tres" id="step_lava_cracks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/paired_corner_webs.tres" id="shared_paired_corner_webs"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -93,15 +91,6 @@ Content = [ExtResource("13_candle_stubs")]
 Density = 0.13
 metadata/_custom_type_script = ExtResource("12_ScatterStep")
 
-[sub_resource type="Resource" id="step_webs"]
-script = ExtResource("7_CornersStep")
-Clearance = 0.2
-Diagonal = true
-Id = "webs"
-Content = [ExtResource("14_web_corner_small"), ExtResource("15_web_corner_large")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("7_CornersStep")
-
 [sub_resource type="Resource" id="hung_chandelier"]
 script = ExtResource("3_CenterStep")
 Id = "chandelier"
@@ -117,7 +106,7 @@ MaxDoorways = 1
 DoorChance = 0.9
 Walls = [ExtResource("x_gothic_walls")]
 Floors = [ExtResource("f_gothic_worn_floor"), ExtResource("f_tracery_floor")]
-Steps = [SubResource("step_coffin"), ExtResource("step_blood_fountains"), ExtResource("step_lava_fountains"), SubResource("RowsStep_lights"), SubResource("hung_chandelier"), SubResource("step_coffins"), ExtResource("step_candelabras"), SubResource("step_hangings"), SubResource("step_candles"), SubResource("step_webs"), ExtResource("step_door_torches"), ExtResource("step_lava_cracks")]
+Steps = [SubResource("step_coffin"), ExtResource("step_blood_fountains"), ExtResource("step_lava_fountains"), SubResource("RowsStep_lights"), SubResource("hung_chandelier"), SubResource("step_coffins"), ExtResource("step_candelabras"), SubResource("step_hangings"), SubResource("step_candles"), ExtResource("shared_paired_corner_webs"), ExtResource("step_door_torches"), ExtResource("step_lava_cracks")]
 Interior = ExtResource("interior_profile")
 Id = "vampire_crypt"
 Looks = [ExtResource("tag_look_cathedral")]

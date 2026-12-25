@@ -948,21 +948,23 @@
     {
       "key": "furnishings/anchor_stays",
       "source_current": true,
-      "inputs": "e001002d3b9f5114e73d08a59c10deea23118ce27115cbe54db1a8a687f0025e",
-      "triangles": 18664,
+      "inputs": "7631532c721bf8ae3c550055687b2de33cae1ee6a49afbc9a72b490f99e6db91",
+      "triangles": 11088,
       "materials": 1,
       "source": null,
       "surface": null,
       "topology_policy": "closed_assembly",
       "topology": {
-        "components": 1,
+        "components": 24,
         "boundary_edges": 0,
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 125.45677137093054
+        "signed_volume": 118.85302872987829
       },
-      "warnings": [],
+      "warnings": [
+        "24 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
       "export": "res://assets/custom-props/bosses/anchor_stays.glb",
       "export_verified": false,
       "lineup": "furnishings/anchor_stays/lineup.png"
@@ -1685,7 +1687,7 @@
     },
     {
       "key": "furnishings/bull_sand",
-      "source_current": true,
+      "source_current": false,
       "inputs": "326eb5cff921229b79345c2bdf25cab31d4ebdb4dfcc52b569d7904e5697a6f4",
       "triangles": 1244,
       "materials": 1,
@@ -2295,7 +2297,7 @@
     },
     {
       "key": "furnishings/cell_mouth",
-      "source_current": true,
+      "source_current": false,
       "inputs": "fd96ab3a0c6292cfedf92e7bdb47bce97c173a46da04e94b3b8dabe4af0879f6",
       "triangles": 2916,
       "materials": 1,
@@ -2317,7 +2319,7 @@
     },
     {
       "key": "furnishings/cell_mouth_bones",
-      "source_current": true,
+      "source_current": false,
       "inputs": "9913e26cef3dd438de7a7b75d5c730fac436a6cf8fcd8b7ab5bed2c00ea55946",
       "triangles": 3564,
       "materials": 1,
@@ -2433,9 +2435,9 @@
     },
     {
       "key": "furnishings/chain_swag",
-      "source_current": false,
-      "inputs": "4e0ace084b1038ac9815647937f440af0da2558fda923448194e2793cf44ee47",
-      "triangles": 5156,
+      "source_current": true,
+      "inputs": "e436a09839154161337c7aecd76f1d19fc5804a5625c5328b72f3767579efff3",
+      "triangles": 3096,
       "materials": 1,
       "source": null,
       "surface": null,
@@ -2446,7 +2448,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.25040230449150247
+        "signed_volume": 0.23207573974430754
       },
       "warnings": [],
       "export": "res://assets/custom-props/sanctum/chain_swag.glb",
@@ -2903,7 +2905,7 @@
     },
     {
       "key": "furnishings/demon_gate",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e8305a19591a9cf728571f38b0f17e15302246a6ffcc456b6329cbec87c3b00d",
       "triangles": 3688,
       "materials": 2,
@@ -3015,7 +3017,7 @@
     },
     {
       "key": "furnishings/drowned_spire",
-      "source_current": true,
+      "source_current": false,
       "inputs": "6bf65e5d9350dae86e360347800b7a78fdd98e26dcd886744a7827d3cc89019a",
       "triangles": 490,
       "materials": 2,
@@ -3683,7 +3685,7 @@
     },
     {
       "key": "furnishings/golem_cradle",
-      "source_current": true,
+      "source_current": false,
       "inputs": "f52e6ff219f669b01ef44b7323ce625708d953732a6dfee748ddf8bcd67c8028",
       "triangles": 2530,
       "materials": 1,
@@ -3817,7 +3819,7 @@
     },
     {
       "key": "furnishings/gothic_column",
-      "source_current": true,
+      "source_current": false,
       "inputs": "4c4bdef11b8303111071ead3411d5ba2d76f056d9c463b995efc0ca7a079cdc6",
       "triangles": 2396,
       "materials": 1,
@@ -3839,7 +3841,7 @@
     },
     {
       "key": "furnishings/gothic_column_flames",
-      "source_current": true,
+      "source_current": false,
       "inputs": "4cfd123456457cb47de03892cf4fc3fb1683919df37ef1f048f33ab4c4e7922e",
       "triangles": 512,
       "materials": 1,
@@ -4259,7 +4261,7 @@
     },
     {
       "key": "furnishings/great_drain",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ef54b8ee77d398fbe7e67f0db20d5d56168f06f79bd8dbfe4fcb1cb9c91260dc",
       "triangles": 6096,
       "materials": 1,
@@ -4723,7 +4725,7 @@
     },
     {
       "key": "furnishings/hurled_boulder",
-      "source_current": true,
+      "source_current": false,
       "inputs": "a956ae5cc3f8ec496e203d54f1c056c6ec320dd6d9abf011fdfdebca25b5378d",
       "triangles": 318,
       "materials": 1,
@@ -4812,8 +4814,8 @@
     {
       "key": "furnishings/jailers_chain",
       "source_current": true,
-      "inputs": "800a3698c1c0c939a098ae21a746ef33cceb846b76c9e54361f928a0bc98481f",
-      "triangles": 8504,
+      "inputs": "3d4ac2250b5a6388b910957291df487a80e38107ce236946c41b66b4156b677a",
+      "triangles": 4408,
       "materials": 1,
       "source": null,
       "surface": null,
@@ -4824,7 +4826,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.7689287558791227
+        "signed_volume": 0.6373944091127978
       },
       "warnings": [],
       "export": "res://assets/custom-props/bosses/jailers_chain.glb",
@@ -4833,7 +4835,7 @@
     },
     {
       "key": "furnishings/jailers_shackle",
-      "source_current": true,
+      "source_current": false,
       "inputs": "2d22f24f2306c1551674c43789fd0f075d251286ea3ae562a7a73e86bedf419c",
       "triangles": 234,
       "materials": 2,
@@ -4877,7 +4879,7 @@
     },
     {
       "key": "furnishings/jelly_shield",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ef7249bba8695d1868d2ac7a8f9763eefb7c3285ee123931631c33d97e9feb06",
       "triangles": 1176,
       "materials": 1,
@@ -4901,7 +4903,7 @@
     },
     {
       "key": "furnishings/jelly_skull",
-      "source_current": true,
+      "source_current": false,
       "inputs": "59a6f6c0e5942e7686aa287725010d6443439f05c7632f45fbee9b1c01aa5044",
       "triangles": 1364,
       "materials": 1,
@@ -4925,7 +4927,7 @@
     },
     {
       "key": "furnishings/jelly_sword",
-      "source_current": true,
+      "source_current": false,
       "inputs": "3c6c96b8ef7b335f1a07995797bd17b19e83ce38f96670dc1e42ad2f2a737dd2",
       "triangles": 1162,
       "materials": 2,
@@ -5035,7 +5037,7 @@
     },
     {
       "key": "furnishings/labyrinth_gate",
-      "source_current": true,
+      "source_current": false,
       "inputs": "fbdfd6e5866c175689384edb78b9358f21d71e657fb7f4be21b64b5cd0e54a6c",
       "triangles": 3082,
       "materials": 1,
@@ -5723,7 +5725,7 @@
     },
     {
       "key": "furnishings/night_organ",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d04f9f32c465dfdaf958c9a40ee8d3d2403a2ea618cd1dd991dbd858cadd49aa",
       "triangles": 1940,
       "materials": 2,
@@ -5971,7 +5973,7 @@
     },
     {
       "key": "furnishings/overlord_throne",
-      "source_current": true,
+      "source_current": false,
       "inputs": "58416f460baa3fea616b17b791bc5c563306166e00772cdaf6dde97eeb97429c",
       "triangles": 6022,
       "materials": 2,
@@ -6435,7 +6437,7 @@
     },
     {
       "key": "furnishings/quarry_block",
-      "source_current": true,
+      "source_current": false,
       "inputs": "1c78a7a03081c443dcf1192c61dffa1ccb2ca0c9ea663e04ad6e2c66409548e6",
       "triangles": 1472,
       "materials": 1,
@@ -6459,7 +6461,7 @@
     },
     {
       "key": "furnishings/quarry_block_cracked",
-      "source_current": true,
+      "source_current": false,
       "inputs": "cf9c29ab489694ccb504b8ac948e5f6997c186fbbd9c91ba9fc4f8786bacce13",
       "triangles": 1742,
       "materials": 1,
@@ -6483,7 +6485,7 @@
     },
     {
       "key": "furnishings/quarry_hoist",
-      "source_current": true,
+      "source_current": false,
       "inputs": "046751aeb90b09b4f4562b55cf53c171409120e9be1ce3681f17f7f9e679d8a2",
       "triangles": 2014,
       "materials": 1,
@@ -6703,7 +6705,7 @@
     },
     {
       "key": "furnishings/ring_post",
-      "source_current": true,
+      "source_current": false,
       "inputs": "69e11362f00925d86a2a9ef58d0f274ce91e9997ad0f13f3873701f843c73906",
       "triangles": 1408,
       "materials": 1,
@@ -6725,7 +6727,7 @@
     },
     {
       "key": "furnishings/ring_post_horned",
-      "source_current": true,
+      "source_current": false,
       "inputs": "0142474920944a089669723b9894ab3dcfcf73e85e55faf68a1597f8f91f8bce",
       "triangles": 1540,
       "materials": 1,
@@ -7456,8 +7458,8 @@
     {
       "key": "furnishings/shackle_pillar",
       "source_current": true,
-      "inputs": "4e57aa70e33f061cccb30950de16e1d5a0100ea1e2e9f7178954f93cb88550b4",
-      "triangles": 11844,
+      "inputs": "c2f64379db5153038c7131a239fc8dadd9d8dc3a984968f6626a19029aa1f66c",
+      "triangles": 6864,
       "materials": 1,
       "source": null,
       "surface": null,
@@ -7468,7 +7470,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 14.944099753974212
+        "signed_volume": 14.84142260633606
       },
       "warnings": [],
       "export": "res://assets/custom-props/bosses/shackle_pillar.glb",
@@ -7855,7 +7857,7 @@
     },
     {
       "key": "furnishings/standing_coffin",
-      "source_current": true,
+      "source_current": false,
       "inputs": "76dd4ad72ba5edbb17612576b2961497da8279649b7d116d084ce8ffd2b7075f",
       "triangles": 540,
       "materials": 2,
@@ -7989,7 +7991,7 @@
     },
     {
       "key": "furnishings/stone_fist",
-      "source_current": true,
+      "source_current": false,
       "inputs": "498a1194f95cd10f334c31d473be262c7c771acc164235c5c9ebc4dd9a31a836",
       "triangles": 690,
       "materials": 1,
@@ -8013,7 +8015,7 @@
     },
     {
       "key": "furnishings/stone_foot",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d832c9a15038d612c640c405511cb3e64070aa763f02185ed092977a3461366f",
       "triangles": 1230,
       "materials": 1,
@@ -8837,7 +8839,7 @@
     },
     {
       "key": "furnishings/ward_stone",
-      "source_current": true,
+      "source_current": false,
       "inputs": "499db5234d99b32944ecf07d6401665b3cf09eb71ea58e7017dcd587b65a4816",
       "triangles": 748,
       "materials": 2,
@@ -8859,7 +8861,7 @@
     },
     {
       "key": "furnishings/warden_seat",
-      "source_current": true,
+      "source_current": false,
       "inputs": "f8e5fb729becce077ad559a7dc45cdef997c4e8aa917e7746a3fb13d89863ee5",
       "triangles": 3438,
       "materials": 2,
@@ -9015,7 +9017,7 @@
     },
     {
       "key": "furnishings/world_anchor",
-      "source_current": true,
+      "source_current": false,
       "inputs": "c81726b6c52a99956d7f573edb78343f3b06f24a43831d02fe55baa4957338af",
       "triangles": 1248,
       "materials": 1,
@@ -9037,7 +9039,7 @@
     },
     {
       "key": "furnishings/world_anchor_glow",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d677cefcd55fd665587c37d69dc9171c9f77611976f2b698204f74598c9c31b1",
       "triangles": 458,
       "materials": 1,
@@ -9059,7 +9061,7 @@
     },
     {
       "key": "furnishings/world_anchor_top",
-      "source_current": true,
+      "source_current": false,
       "inputs": "829abdc8f848e63579156349fb60bd3e4bf7fa8c5ee1773d73253aac4dd00be3",
       "triangles": 1248,
       "materials": 1,

@@ -9,21 +9,21 @@ on y = 0 facing +Z; pieces for a wall keep their back near z = 0.
 import numpy as np
 import manifold3d as mf
 from core import kit
-from items.furnishing_kit import (around, ball, bend, block, board, bone, candle, chain, cushion, disc, facade, framed, horn, jag, lit,
-                                  outline, part, planks, post, random, rect, ring, rivet, rod, skull, strut, sweep, tied_sack, torus)
+from items.furnishing_kit import (arched, around, ball, bend, block, bone, candle, cushion, disc, facade, floored, framed, horn,
+                                  jag, lancet, lit, outline, part, planks, post, random, rect, ring, rivet, rod, skull, star,
+                                  strut, sweep, torus)
 from items.mining import _crystal_spire, _rock_chunk
-from items.rarities import _grounded, _pointed
-from items.sanctum import RUNES, _chain_along, _face_strokes, _link, _pitch
+from items.sanctum import RUNES, _chain_along, _face_strokes, _hanging_links
 from items.solid import Assembly, lathe, loop
 
 ANCHOR_CUT = 8.0  # where the Anchor's chain meets its upper stretch, which the game fades out toward the unseen ceiling
 
 
-def _steps(a, widths, depth, height, slots, z=0.0):
+def _steps(a, widths, depth, height, slots):
     """A dais of steps against the wall, each narrower and shallower than the one below. Returns its top."""
     for k, width in enumerate(widths):
         d = depth - k * .62
-        a.add(block((width, height + .02, d), (0, height * (k + .5), z + d / 2), .05), slots[k % len(slots)])
+        a.add(block((width, height + .02, d), (0, height * (k + .5), d / 2), .05), slots[k % len(slots)])
     return height * len(widths)
 
 
@@ -66,14 +66,14 @@ def warden_seat():
     a.add(loop((0, 0, 0), (.52, .52), .12, 16).translate((1.78, top + 2.4, 1.18)), 'iron')
     for k, tilt in enumerate((-22, 0, 24)):
         _giant_key(a, (1.78 + (k - 1) * .3, top + 1.86, 1.22 + .15 * (k % 2)), .95, tilt)
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def _shackle(a, start, end, turn):
     """A slack chain from a pillar to the open shackle lying at its end."""
     start, end = np.asarray(start, float), np.asarray(end, float)
     mid = (start + end) / 2 + (0, -.35 * start[1], 0)
-    _chain_along(a, kit.spline([tuple(start), tuple(mid), tuple(end)], 24), .42, 'iron')
+    _chain_along(a, kit.spline([tuple(start), tuple(mid), tuple(end)], 24), .42, 'iron', coarse=True)
     b = part(a)
     b.add(ring(.26, .42, -.12, .12, 12), 'iron')
     b.cut(block((.34, .5, .5), (0, 0, .4), 0), 'iron')
@@ -92,24 +92,24 @@ def shackle_pillar():
     for y, tilt in ((2.2, 5), (2.62, -6)):
         path = [(d[0] * r, y + d[0] * np.tan(np.radians(tilt)), d[2] * r) for d, r in
                 ((d, .87 / max(abs(d[0]), abs(d[2]))) for d in around(12))]
-        _chain_along(a, kit.spline(path + path[:1], 60), .4, 'iron')
+        _chain_along(a, kit.spline(path + path[:1], 60), .4, 'iron', coarse=True)
     _shackle(a, (.8, 2.0, .8), (1.0, .16, 1.24), 30)
     _shackle(a, (-.8, 2.0, .8), (-1.22, .16, 1.0), -60)
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def cell_mouth(bones=False):
     """The mouth of a cell (3.4 m wide, 3.5 m tall) in a heavy stone arch, its barred door hanging open over spilled straw."""
     a, rng = Assembly(), random(f'cell_mouth{bones}')
     b = part(a)
-    b.add(facade(_round(3.3, 1.95), .62), 'stone')
-    b.cut(facade(_round(2.1, 1.75, -.1), 1, -.2), 'stone_cut')
+    b.add(facade(arched(3.3, 1.95), .62), 'stone')
+    b.cut(facade(arched(2.1, 1.75, -.1), 1, -.2), 'stone_cut')
     a.join(b.build_solid())
     for s in (-1, 1):
         a.add(block((.72, .46, .84), (s * 1.36, .23, .42), .06), 'stone_dark')
         a.add(block((.66, .3, .76), (s * 1.36, 1.9, .38), .05), 'stone_dark')
     a.add(block((.6, .74, .8), (0, 3.3, .4), .07), 'stone_dark')
-    a.add(facade(_round(2.12, 1.76), .08), 'rock_dark')
+    a.add(facade(arched(2.12, 1.76), .08), 'rock_dark')
     # The door, swung out on its left hinge.
     d = part(a)
     for x in np.linspace(.1, 1.76, 5):
@@ -125,12 +125,7 @@ def cell_mouth(bones=False):
     if bones:
         skull(a, .72, .95, 24, .02, size=1.1)
         bone(a, (-.1, .14, 1.15), (.5, .14, 1.4), .075)
-    return _grounded(a, 'stone_dark')
-
-
-def _round(width, spring, lift=0.0):
-    t = np.linspace(0, np.pi, 11)
-    return outline([(-width / 2, lift), (width / 2, lift), *zip(np.cos(t) * width / 2, spring + np.sin(t) * width / 2)])
+    return floored(a, 'stone_dark')
 
 
 # ---------------------------------------------------------------------------- the bull ring
@@ -157,7 +152,7 @@ def ring_post(horned=False):
         c = part(a)
         c.add(facade(outline([(-.2, 0), (.2, 0), (.24, -.8), (.1, -.66), (0, -1.0), (-.12, -.7), (-.22, -.86)]), .09, .82), 'cloth_red')
         a.join(c.build_solid().rotate((0, turn, 0)).translate((0, 2.5, 0)))
-    return _grounded(a, 'stone')
+    return floored(a, 'stone')
 
 
 def _maze(size, bar):
@@ -195,7 +190,7 @@ def labyrinth_gate():
         strut(a, rng, start, end, .34, 'wood')
     for s, turn in ((-1, 20), (1, -30)):
         skull(a, s * 2.6, 1.6, turn, .58, size=1.5)
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def bull_sand():
@@ -212,8 +207,7 @@ def bull_sand():
         for side in (-.2, .2):
             b.cut(ball((0, 0, 0), (.13, .055, rng.uniform(1.2, 2.2)), 10).rotate((0, turn, 0)).translate((x + side, .12, z)), 'sand')
     a.join(b.build_solid())
-    a.cut(block((40, 4, 40), (0, -2, 0), 0), 'sand')
-    return a.build(loose=True)
+    return floored(a, 'sand')
 
 
 # ---------------------------------------------------------------------------- the great cistern
@@ -221,7 +215,7 @@ def bull_sand():
 def great_drain():
     """The old waterworks' main (4.6 m wide, 8.6 m tall): a riveted iron column fat as a tower, slime welling over its
     flanges and out of the mouth at its foot."""
-    a, rng = Assembly(), random('great_drain')
+    a = Assembly()
     z = 1.9
     a.add(block((4.6, .5, 3.9), (0, .25, 1.95), .08), 'stone_dark')
     b = part(a)
@@ -248,7 +242,7 @@ def great_drain():
         a.add(sweep([(s * 1.2, 6.6, z), (s * 2.0, 6.7, z - .1), (s * 2.3, 6.2, z - .2), (s * 2.3, .3, z - .2)], [.36] * 4, 16, 10), 'pipe')
         for y in (1.2, 4.4):
             a.add(ring(.3, .52, y - .13, y + .13, 10).translate((s * 2.3, 0, z - .2)), 'pipe_bolt')
-    return _grounded(a, 'stone_dark')
+    return floored(a, 'stone_dark')
 
 
 def jelly_lump(meal='sword'):
@@ -276,7 +270,7 @@ def jelly_lump(meal='sword'):
         t = 2 * np.pi * k / 7 + rng.uniform(-.2, .2)
         r = rng.uniform(1.15, 1.4)
         a.add(ball((np.cos(t) * r, .04, np.sin(t) * r * .9), (rng.uniform(.2, .36), .12, rng.uniform(.18, .3)), 8), 'slime')
-    return _grounded(a, 'slime')
+    return floored(a, 'slime')
 
 
 # ---------------------------------------------------------------------------- the golem quarry
@@ -311,7 +305,7 @@ def golem_cradle():
         x = rng.uniform(-2.6, 2.6)
         s = rng.uniform(.3, .6)
         a.add(_rock_chunk((x, s * .3, rng.uniform(2.4, 3.3)), (s * 1.3, s, s * 1.2), rng), 'rock')
-    return _grounded(a, 'rock_dark')
+    return floored(a, 'rock_dark')
 
 
 def quarry_block(cracked=False):
@@ -336,7 +330,7 @@ def quarry_block(cracked=False):
     for k in range(5):
         t, s = rng.uniform(0, 2 * np.pi), rng.uniform(.25, .5)
         a.add(_rock_chunk((np.cos(t) * 1.75, s * .25, np.sin(t) * 1.75), (s * 1.3, s, s), rng, slot='stone'), 'stone')
-    return _grounded(a, 'stone')
+    return floored(a, 'stone')
 
 
 def stone_fist():
@@ -350,13 +344,13 @@ def stone_fist():
         x = -.86 + k * .575
         a.add(block((.54, 1.2, .8), (x, 4.12, 2.35), .16), 'stone')
         a.add(block((.54, .7, 1.1), (x, 4.86, 1.75), .16), 'stone')
-    a.add(block((1.5, .56, .6), (.3, 3.4, 2.68), .18).rotate((0, 0, 0)), 'stone')
-    return _grounded(a, 'rock')
+    a.add(block((1.5, .56, .6), (.3, 3.4, 2.68), .18), 'stone')
+    return floored(a, 'rock')
 
 
 def stone_foot():
     """An unfinished giant's foot (2.8 m wide, 4.4 m tall), broken off above the ankle on its plinth."""
-    a, rng = Assembly(), random('stone_foot')
+    a = Assembly()
     a.add(block((3.0, .8, 4.0), (0, .4, 2.0), .1), 'rock')
     b = part(a)
     b.add(mf.Manifold.batch_hull([block((1.7, .5, 1.6), (0, 1.0, 1.1), .1), block((2.3, .5, 1.0), (0, 1.0, 3.1), .1), block((1.3, .5, 1.2), (0, 2.2, 1.0), .1)]), 'stone')
@@ -366,7 +360,7 @@ def stone_foot():
     for k, (w, d) in enumerate(((.62, .8), (.46, .68), (.42, .6), (.38, .52), (.34, .44))):
         x = -.86 + (0, .56, .99, 1.38, 1.73)[k]
         a.add(cushion((w, .5 + w * .4, d), (x, 1.02 + w * .1, 3.62 + d * .12), .5), 'stone')
-    return _grounded(a, 'rock')
+    return floored(a, 'rock')
 
 
 def quarry_hoist():
@@ -383,11 +377,11 @@ def quarry_hoist():
     for x in (-.14, 0, .14):
         a.add(torus(.34, .085, 0, 12, 6).rotate((0, 0, 90)).translate((x, 5.16, 1.42)), 'rope')
     a.add(ball((0, 3.1, 1.42), (.24, .2, .28), 9), 'rope')
-    a.add(block((1.7, 1.3, 1.5), (0, 2.1, 1.42), .12).rotate((0, 0, 0)), 'stone')
+    a.add(block((1.7, 1.3, 1.5), (0, 2.1, 1.42), .12), 'stone')
     for x in (-.45, .45):
         a.add(block((.17, 1.44, 1.64), (x, 2.1, 1.42), .04), 'rope')
         a.add(rod((x, 2.78, 1.42), (0, 3.12, 1.42), .08, 7), 'rope')
-    return _grounded(a, 'wood_dark')
+    return floored(a, 'wood_dark')
 
 
 # ---------------------------------------------------------------------------- the Overlord's throne room
@@ -425,20 +419,19 @@ def overlord_throne():
             a.add(block((.9, .26, 1.0), (s * x, h, .5), .05), 'gothic_rib')
             a.add(lathe([(.42, 0), (.3, .5), (.02, 1.9)], 4).rotate((0, 45, 0)).translate((s * x, h + .1, .45)), 'gothic')
         c = part(a)
-        c.add(facade(_pointed(1.0, 3.9, .9, .9), .34), 'gothic')
-        c.cut(facade(_pointed(.74, 3.9, .7, 1.1), 1, .16), 'cloth_red')
+        c.add(facade(lancet(1.0, 3.9, .9, .9), .34), 'gothic')
+        c.cut(facade(lancet(.74, 3.9, .7, 1.1), 1, .16), 'cloth_red')
         a.join(c.build_solid().translate((s * 3.25, 0, .1)))
-        strip = rod((s * 3.25, 1.0, .32), (s * 3.25, 4.6, .32), .07, 6)
-        a.add(strip, 'gothic_rib')
-        _wing_at = part(a)
-        _wing(_wing_at, s)
-        a.join(_wing_at.build_solid().scale((.74, .74, 1)).translate((s * .55, top - .35, 1.0)))
+        a.add(rod((s * 3.25, 1.0, .32), (s * 3.25, 4.6, .32), .07, 6), 'gothic_rib')
+        wing = part(a)
+        _wing(wing, s)
+        a.join(wing.build_solid().scale((.74, .74, 1)).translate((s * .55, top - .35, 1.0)))
     a.add(lathe([(.2, 0), (.3, .22), (.16, .4), (.02, 1.0)], 8).translate((0, 8.6, .4)), 'gold')
     # The seat itself.
     a.add(block((2.1, .95, 1.6), (0, top + .47, 2.0), .07), 'gothic_dark')
     d = part(a)
-    d.add(facade(_pointed(2.1, 2.9, 1.2, 0), .5), 'gothic_dark')
-    d.cut(facade(_pointed(1.5, 2.75, .9, .8), 1, .34), 'cloth_red')
+    d.add(facade(lancet(2.1, 2.9, 1.2, 0), .5), 'gothic_dark')
+    d.cut(facade(lancet(1.5, 2.75, .9, .8), 1, .34), 'cloth_red')
     a.join(d.build_solid().translate((0, top, 1.05)))
     for y in (1.5, 2.2, 2.9):
         for x in (-.4, 0, .4):
@@ -449,16 +442,16 @@ def overlord_throne():
         a.add(block((.34, .7, .34), (s * 1.0, top + 1.05, 2.7), .05), 'gothic')
         a.add(ball((s * 1.0, top + 1.56, 2.96), (.26, .26, .22), 10), 'gold')
         a.add(lathe([(.14, 0), (.2, .16), (.02, .7)], 6).translate((s * 1.05, top + 2.9, 1.3)), 'gold')
-    for z0, z1, y0, y1 in ((4.83, 4.21, .3, .3), (4.21, 3.59, .6, .6), (3.59, 2.7, .9, .9)):
+    for z0, z1, y0 in ((4.83, 4.21, .3), (4.21, 3.59, .6), (3.59, 2.7, .9)):
         a.add(block((1.7, .05, z0 - z1 + .02), (0, y0 + .015, (z0 + z1) / 2), .01), 'cloth_red')
         a.add(block((1.7, .32, .05), (0, y0 - .14, z0 - .01), .01), 'cloth_red')
-    return _grounded(a, 'gothic_dark')
+    return floored(a, 'gothic_dark')
 
 
 def gothic_column(flames=False):
     """A clustered black column (2 m across, 5.6 m tall) on a spiked star foot, a crown of candles round its waist."""
     a, tips = Assembly(), []
-    a.add(mf.Manifold.extrude(_star8(1.06, .8), .3).rotate((-90, 0, 0)), 'gothic_dark')
+    a.add(mf.Manifold.extrude(star(8, 1.06, .8, turn=np.pi / 8), .3).rotate((-90, 0, 0)), 'gothic_dark')
     a.add(post(.86, .28, .56, sides=8), 'gothic_rib')
     a.add(block((.92, 4.4, .92), (0, 2.7, 0), .08), 'gothic')
     for d in around(4):
@@ -470,12 +463,6 @@ def gothic_column(flames=False):
     a.add(block((1.6, .34, 1.6), (0, 5.1, 0), .06), 'gothic_dark')
     a.add(block((1.3, .3, 1.3), (0, 5.4, 0), .06), 'gothic')
     return lit(a, tips, flames)
-
-
-def _star8(outer, inner):
-    t = np.arange(16) * np.pi / 8 + np.pi / 8
-    r = np.where(np.arange(16) % 2, inner, outer)
-    return outline(np.column_stack([np.cos(t) * r, np.sin(t) * r]))
 
 
 def standing_coffin():
@@ -498,7 +485,7 @@ def standing_coffin():
     lid.add(facade(outline([(-.13, 1.0), (.13, 1.0), (.13, 2.9), (0, 3.1), (-.13, 2.9)]), .1, .24), 'gold')
     lid.add(facade(rect(.8, .24, (0, 2.4)), .1, .24), 'gold')
     a.join(lid.build_solid().rotate((-12, 0, 0)).rotate((0, 0, 7)).translate((1.45, -.24, .72)))
-    return _grounded(a, 'gothic_dark')
+    return floored(a, 'gothic_dark')
 
 
 def night_organ():
@@ -519,37 +506,17 @@ def night_organ():
     for s in (-1, 1):
         a.add(block((.36, 4.6, .8), (s * 1.9, 2.4, .5), .06), 'gothic_dark')
         a.add(lathe([(.28, 0), (.02, 1.1)], 4).rotate((0, 45, 0)).translate((s * 1.9, 4.68, .5)), 'gothic_rib')
-    return _grounded(a, 'gothic_dark')
+    return floored(a, 'gothic_dark')
 
 
 # ---------------------------------------------------------------------------- the Anchor Sanctum
-
-def _world_links(a, low, high):
-    width, straight, thick = 1.5, 1.7, .52
-    pitch = _pitch(width, straight, thick)
-    b = part(a)
-    for k in range(-1, 6):
-        b.add(_link(width, straight, thick, 8, 14).rotate((0, 90 * (k % 2) + 22, 0)).translate((0, 1.0 + pitch * k, 0)), 'chain')
-    a.join(b.build_solid() ^ block((10, high - low, 10), (0, (high + low) / 2, 0), 0))
-
 
 def world_anchor(part_name='low'):
     """The World-Anchor's own chain where it plunges into the molten shaft: links nearly three times the hero's height.
     `glow` is the white-hot stretch at the lava, `top` the upper one the game fades out toward the unseen ceiling."""
     a = Assembly()
-    if part_name == 'top':
-        _world_links(a, ANCHOR_CUT, 15.0)
-    elif part_name == 'glow':
-        b = part(a)
-        _world_links(b, -.9, .55)
-        shape = b.build_solid()
-        for solid, _ in [(shape, 0)]:
-            a.join(solid)
-        piece = a.build(loose=True)
-        piece.slots[:] = 'flame'
-        return piece
-    else:
-        _world_links(a, .55, ANCHOR_CUT)
+    low, high, slot = {'low': (.55, ANCHOR_CUT, 'chain'), 'glow': (-.9, .55, 'flame'), 'top': (ANCHOR_CUT, 15.0, 'chain')}[part_name]
+    _hanging_links(a, low, high, (1.5, 1.7, .52), 1.0, range(-1, 6), 14, slot)
     return a.build(loose=True)
 
 
@@ -558,11 +525,7 @@ def anchor_stays():
     a = Assembly()
     for turn in (45, 135, 225, 315):
         b = part(a)
-        # Laid at a third of the size, where the chain builds coarse links: these are only seen from afar.
-        path = kit.spline([(0, 2.4, .4), (0, 1.8, 2.0), (0, 1.57, 3.83), (0, 1.67, 5.87)], 40)
-        links = part(b)
-        _chain_along(links, path, .46, 'chain', 20)
-        b.join(links.build_solid().scale((3, 3, 3)))
+        _chain_along(b, kit.spline([(0, 7.2, 1.2), (0, 5.4, 6.0), (0, 4.71, 11.49), (0, 5.01, 17.61)], 40), 1.38, 'chain', 20, coarse=True)
         b.add(mf.Manifold.batch_hull([block((2.4, .3, 2.4), (0, -.4, 18.6), .05), block((1.5, .3, 1.5), (0, 4.0, 18.9), .05)]), 'gothic')
         b.add(block((2.0, .5, 2.0), (0, 4.2, 18.9), .08), 'iron')
         for s in (-1, 0, 1):
@@ -597,10 +560,10 @@ def demon_gate():
         s = rng.uniform(.4, .9)
         a.add(_rock_chunk((rng.uniform(-2.2, 2.2), s * .3, rng.uniform(.8, 2.1)), (s * 1.3, s, s), rng, slot='rock_dark'), 'rock_dark')
     skull(a, 3.3, 2.7, -22, 0, size=1.7)
-    return _grounded(a, 'gothic_dark')
+    return floored(a, 'gothic_dark')
 
 
-def ward_stone(lava=False):
+def ward_stone():
     """A ward stone of the Anchor (2 m wide, 4.8 m tall): a black obelisk broad enough to stop a falling star, its runes
     alight."""
     a = Assembly()
@@ -625,7 +588,7 @@ def drowned_spire():
     b = part(a)
     b.add(block((2.1, 2.4, 2.1), (0, .6, 0), .08), 'gothic')
     for turn in (0, 90, 180, 270):
-        b.cut(facade(_pointed(.9, 1.0, .5, .1), .5, .82).rotate((0, turn, 0)), 'gothic_dark')
+        b.cut(facade(lancet(.9, 1.0, .5, .1), .5, .82).rotate((0, turn, 0)), 'gothic_dark')
     b.add(block((2.5, .3, 2.5), (0, 1.85, 0), .06), 'gothic_rib')
     b.add(mf.Manifold.batch_hull([block((2.1, .08, 2.1), (0, 1.98, 0), .02), block((.12, .08, .12), (0, 5.2, 0), .02)]), 'gothic_dark')
     b.add(lathe([(.09, 5.1), (.2, 5.25), (.02, 5.8)], 6), 'gold')
@@ -643,7 +606,7 @@ def jailers_chain():
     """The Warden's thrown chain (14 m), laid along -Z behind the shackle at the origin; the game shows as much of it as
     has flown."""
     a = Assembly()
-    _chain_along(a, [(0, 0, -14), (0, 0, -.3)], .44, 'iron')
+    _chain_along(a, [(0, 0, -14), (0, 0, -.3)], .44, 'iron', coarse=True)
     return a.build(loose=True)
 
 

@@ -28,9 +28,7 @@ public partial class SpotsStep : FurnishingStep
 			var plan = Next(room, rng, out var choice);
 			if (plan.IsEmpty) break;
 			var at = middle + (spot + new Vector2(rng.RandfRange(-Shift, Shift), rng.RandfRange(-Shift, Shift))) * Room.TileSize;
-			if (!room.TryPlace(plan, new Transform3D(turn, new Vector3(at.X, 0, at.Y)), allowPitOverhang: OverPools)) continue;
-			room.RecordUse(choice);
-			placed++;
+			if (TryPlace(room, choice, plan, new Transform3D(turn, new Vector3(at.X, 0, at.Y)), overPools: OverPools)) placed++;
 		}
 		return placed;
 	}

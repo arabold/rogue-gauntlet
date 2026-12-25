@@ -220,7 +220,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 	{
 		SelectedRealm = index;
 		Arena.Depth = Atlas.FirstDepthOf(Realm);
-		Pool = Rooms.ForLook(Realm.Look);
+		Pool = Rooms.ForRealm(Realm);
 		_recipes.Clear();
 		// The rooms placed in the realm first, then the pool's other rooms of its look, entrances, exits and gauntlets.
 		_recipes.AddRange(Pool.Rooms.Where(room => room != null && room.Placements.Any(placement => placement?.Requires.Contains(Realm.Tag) == true)));

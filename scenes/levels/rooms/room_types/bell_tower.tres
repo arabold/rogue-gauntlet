@@ -14,8 +14,6 @@
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="12_WallDecorStep"]
 [ext_resource type="Resource" uid="uid://r6m2sg162tbe" path="res://scenes/levels/rooms/props/wall/banner_white.tres" id="13_banner_white"]
 [ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="14_banner_red"]
-[ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="15_web_corner_small"]
-[ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="16_web_corner_large"]
 [ext_resource type="Resource" uid="uid://b8fl7i02a6ud5" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
@@ -24,6 +22,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="f_gothic_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="f_gothic_worn_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/paired_corner_webs.tres" id="shared_paired_corner_webs"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -67,15 +66,6 @@ MaximumCount = 2
 Uniform = true
 metadata/_custom_type_script = ExtResource("12_WallDecorStep")
 
-[sub_resource type="Resource" id="step_webs"]
-script = ExtResource("5_CornersStep")
-Clearance = 0.2
-Diagonal = true
-Id = "webs"
-Content = [ExtResource("15_web_corner_small"), ExtResource("16_web_corner_large")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("5_CornersStep")
-
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0")]
@@ -83,7 +73,7 @@ MaxDoorways = 2
 DoorChance = 0.5
 Walls = [ExtResource("x_gothic_walls")]
 Floors = [ExtResource("f_gothic_floor"), ExtResource("f_gothic_worn_floor")]
-Steps = [SubResource("step_bell"), SubResource("step_stores"), SubResource("step_benches"), SubResource("step_banners"), SubResource("step_webs"), ExtResource("step_door_torches")]
+Steps = [SubResource("step_bell"), SubResource("step_stores"), SubResource("step_benches"), SubResource("step_banners"), ExtResource("shared_paired_corner_webs"), ExtResource("step_door_torches")]
 Interior = ExtResource("interior_profile")
 Id = "bell_tower"
 Looks = [ExtResource("tag_look_cathedral")]

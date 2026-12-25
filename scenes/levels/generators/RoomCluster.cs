@@ -28,6 +28,8 @@ public sealed class RoomCluster
 	public IReadOnlyList<ClusterMember> Members => _members;
 	public RoomDefinition Definition { get; }
 	public Room PrimaryRoom => _members.Count > 0 ? _members[0].Room : null;
+	/// <summary>What the cluster was drawn as: its group, or its one room's type.</summary>
+	public RoomDefinition Source => Definition ?? PrimaryRoom?.Type;
 
 	/// <summary>
 	/// Whether a layout may turn the cluster by <paramref name="turns"/> quarter turns: an arena

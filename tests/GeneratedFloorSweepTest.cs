@@ -514,10 +514,10 @@ public class GeneratedFloorSweepTest
 	}
 
 	/// <summary>
-	/// The shipped level's last floor of every realm with a realm below, on two seeds each, from its realm's own plans. A
-	/// gatekeeper floor builds from its boss profile: the gatekeeper finds room in the boss room or the descent's room
-	/// behind it, and the descent cannot be reached without passing through the boss room. The stairs down are
-	/// the ones the realm below comes up by, so both ends of the flight match.
+	/// The shipped level's last floor of every realm, on two seeds each, from its realm's own plans. A gatekeeper floor
+	/// builds from its boss profile: the gatekeeper waits in its realm's own room with its back to the far end, which the
+	/// camera always sees, and the descent cannot be reached without passing through that room. The stairs down are the ones
+	/// the realm below comes up by, so both ends of the flight match.
 	/// </summary>
 	[TestCase]
 	public async Task ShippedLastFloorsGuardTheirDescentAndOpenIntoTheNextRealm()
@@ -528,7 +528,7 @@ public class GeneratedFloorSweepTest
 			var generator = level.MapGenerator;
 			var contracts = new FloorContracts();
 			var atlas = generator.Atlas;
-			var lastDepths = atlas.Realms[..^1].Select(atlas.LastDepthOf).ToArray();
+			var lastDepths = atlas.Realms.Select(atlas.LastDepthOf).ToArray();
 			int gatekeeperFloors = 0;
 			var floors = lastDepths.SelectMany(depth => new[] { (Seed: 1UL, Depth: depth), (Seed: 2UL, Depth: depth) }).ToArray();
 			for (int index = 0; index < floors.Length; index++)
@@ -546,7 +546,7 @@ public class GeneratedFloorSweepTest
 
 				var floor = generator.Floor;
 				string down = atlas.RealmAt(depth + 1).StairsDown?.Scenes[0].ResourcePath ?? "res://scenes/levels/stairs/stairs_down.tscn";
-				if (floor.Descent?.SceneFilePath != down && floor.Descent?.GetParent()?.SceneFilePath != down)
+				if (atlas.RealmAt(depth + 1) != generator.CurrentRealm && floor.Descent?.SceneFilePath != down && floor.Descent?.GetParent()?.SceneFilePath != down)
 					contracts.Fail("descent stairs", $"{label}: the stairs down are not the realm below's ({down})");
 				if (floor.Encounter?.GatekeeperId == null) continue;
 				gatekeeperFloors++;
@@ -560,8 +560,13 @@ public class GeneratedFloorSweepTest
 				}
 				if (floor.GatekeeperSite is not Transform3D site)
 					contracts.Fail("generation", $"{label}: no gatekeeper site");
-				else if (floor.RoomIdAt(site.Origin) is int siteRoom && siteRoom != bossRoom.Id && siteRoom != descentRoom)
-					contracts.Fail("generation", $"{label}: gatekeeper stands in room {siteRoom}, outside the boss and descent rooms");
+				else
+				{
+					if (floor.RoomIdAt(site.Origin) != bossRoom.Id || bossRoom.TypeId != generator.CurrentRealm.GatekeeperRoom.Id)
+						contracts.Fail("generation", $"{label}: the gatekeeper waits outside its realm's room (boss room {bossRoom.TypeId})");
+					if ((-site.Basis.Z).Dot(new Vector3(1, 0, 1).Normalized()) <= .5f)
+						contracts.Fail("generation", $"{label}: the gatekeeper's back is to the camera");
+				}
 
 				var blocked = bossRoom.Tiles.Concat(bossRoom.ConnectorTiles).ToHashSet();
 				var reached = AccessSolutionValidator.Reachable(generator.Map, generator.Map.WorldToTile(floor.Arrival.GlobalPosition), blocked);

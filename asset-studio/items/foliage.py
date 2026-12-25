@@ -13,7 +13,7 @@ import numpy as np
 import manifold3d as mf
 from core import kit
 from items.solid import Assembly, lathe
-from items.furnishing_kit import ball, bend, block, outline, painted, part
+from items.furnishing_kit import ball, bend, block, outline, painted, part, wall_backed
 
 
 def random(name):
@@ -206,7 +206,7 @@ def shelf_fungus(shelves=((-.62, 1.1, .5), (.1, 1.5, .62), (.6, 1.14, .4), (-.36
     a.add(lump(r, (0, 1.75, 0), (.62, 1.2, .1), 'moss_dark', 24))
     for at, radii, slot in (((.55, 1.4, 0), (.6, .75, .1), 'moss'), ((-.55, 1.35, 0), (.6, .75, .1), 'moss_dark'), ((0, 2.5, 0), (.42, .6, .1), 'moss')):
         a.add(lump(r, at, radii, slot, 20))
-    return part(a).join(a.build_solid().trim_by_plane((0, 0, 1), 0)).build()
+    return wall_backed(a)
 
 
 def puffballs(seed='puffballs'):

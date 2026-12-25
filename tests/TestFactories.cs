@@ -115,6 +115,33 @@ public static partial class TestFactories
 		return actor.Definition.Behavior.Combat;
 	}
 
+	/// <summary>
+	/// The monster of <paramref name="scenePath"/> alone with the standing hero in the combat harness, <paramref name="distance"/>
+	/// away and facing it, AI off, with a private combat profile holding only the action named <paramref name="action"/>, so
+	/// an attack request can only start that one.
+	/// </summary>
+	public static async Task<(CombatHarness Harness, EnemyBase Monster)> StageMonsterWithAction(ISceneRunner runner, string scenePath, string action, float distance)
+	{
+		var harness = await SettleCombatHarness(runner);
+		MovePracticeTargetAway(harness);
+		var hero = harness.Player;
+		hero.InputController.SetPhysicsProcess(false);
+		var monster = Load<PackedScene>(scenePath).Instantiate<EnemyBase>();
+		var combat = UsePrivateCombatProfile(monster);
+		combat.Actions = [.. combat.Actions.Where(candidate => candidate.ResourceName == action)];
+		monster.Definition.Behavior.InitialAction = EnemyAction.None;
+		monster.EnemyBehaviorComponent.AIEnabled = false;
+		monster.Position = hero.Position + Vector3.Back * distance;
+		runner.Scene().AddChild(monster);
+		monster.DeathComponent.RewardsEnabled = false;
+		// Snap the facing: a large actor would take two seconds to turn round.
+		monster.MovementComponent.SetLookAtDirection(hero.GlobalPosition - monster.GlobalPosition);
+		monster.EnemyBehaviorComponent.SetTarget(hero);
+		await AwaitPhysicsFrames(runner, 2);
+		Assertions.AssertBool(monster.DefinitionValid).OverrideFailureMessage($"{scenePath} must pass monster validation").IsTrue();
+		return (harness, monster);
+	}
+
 	/// <summary>Load the combat harness scene; tests opt out of its interactive Invulnerable/UnlimitedMana defaults unless <paramref name="keepHeroDebugDefaults"/> is true.</summary>
 	public static ISceneRunner LoadCombatHarness(bool keepHeroDebugDefaults = false)
 	{

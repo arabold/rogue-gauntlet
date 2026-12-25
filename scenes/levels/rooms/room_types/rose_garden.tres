@@ -19,7 +19,6 @@
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="walls_ruined_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="walls_stone_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/overgrown_flagstones.tres" id="floors_overgrown_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_with_stone.tres" id="floors_dirt_with_stone"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/rose_garden.tres" id="interior_profiles_rose_garden"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="looks_garrison"]
@@ -110,7 +109,7 @@ Shapes = [SubResource("shape_0"), SubResource("shape_1")]
 MaxDoorways = 2
 DoorChance = 0.4
 Walls = [ExtResource("walls_ruined_walls"), ExtResource("walls_stone_walls")]
-Floors = [ExtResource("floors_overgrown_flagstones"), ExtResource("floors_dirt_with_stone")]
+Floors = [ExtResource("floors_dirt_with_stone")]
 Steps = [SubResource("step_tree"), SubResource("step_trellis"), SubResource("step_bench"), SubResource("step_arch"), SubResource("step_beds"), SubResource("step_pots"), SubResource("step_growth"), ExtResource("steps_door_torches")]
 Interior = ExtResource("interior_profiles_rose_garden")
 Id = "rose_garden"

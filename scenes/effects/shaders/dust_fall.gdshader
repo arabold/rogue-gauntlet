@@ -50,22 +50,26 @@ void fragment() {
 	if (drop < 0.0) discard;
 	// Falling dust gathers speed over its first metre, then drifts at a steady pace.
 	float left = age - (drop / fall_speed + gather * (1.0 - exp(-drop * 1.6)));
+	float veil_left = age - drop / (fall_speed * 0.42) - 0.12;
+	if (max(left, veil_left) <= 0.0) discard;
 	float spread = mix(0.35, 1.05, strength);
 	float amount = mix(2.6, float(STREAMS), strength);
 	float grit = 0.0;
 	float veil = 0.0;
-	float veil_left = age - drop / (fall_speed * 0.42) - 0.12;
 	for (int i = 0; i < STREAMS; i++) {
 		float n = float(i) + 1.0;
 		float share = clamp(amount - float(i), 0.0, 1.0);
 		if (share <= 0.0) break;
 		float start = i == 0 ? 0.0 : hash(n) * mix(0.9, 0.55, strength);
 		float lasts = mix(0.35, 1.15, hash(n * 3.1)) * mix(0.8, 1.25, strength);
+		float t = left - start;
+		float v = veil_left - start;
+		// Not yet broken loose, or already past: nothing of this stream shows here.
+		if ((t <= 0.0 || t >= lasts + 0.35) && (v <= 0.0 || v >= lasts + 1.0)) continue;
 		float centre = (hash(n * 5.7) * 2.0 - 1.0) * spread;
 		// It bounces off the rock on its way, so a stream never hangs dead straight.
 		centre += (texture(noise_texture, vec2(n * 0.31 + seed, drop * 0.09 - age * 0.02)).r - 0.5) * 0.34 * smoothstep(0.0, 1.5, drop);
 		float across = local.x - centre;
-		float t = left - start;
 		float width = mix(0.05, 0.13, hash(n * 7.3)) * (0.5 + 0.6 * drop);
 		float body = exp(-across * across / (width * width));
 		if (body > 0.004 && t > 0.0) {
@@ -80,7 +84,6 @@ void fragment() {
 			grit += share * (powder + loose * 0.5);
 		}
 		float soft = 0.2 + 0.16 * drop;
-		float v = veil_left - start;
 		if (v > 0.0) veil += share * exp(-across * across / (soft * soft)) * smoothstep(0.0, 0.35, v) * (1.0 - smoothstep(lasts * 0.5, lasts + 1.0, v));
 	}
 	float curl = texture(noise_texture, vec2(local.x * 0.33 + seed, local.y * 0.24 + age * 0.21)).r * 0.6
