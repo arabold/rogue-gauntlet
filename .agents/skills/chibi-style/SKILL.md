@@ -8,7 +8,7 @@ metadata:
   domain: blender
   role: specialist
   triggers: chibi, SD, super deformed, cute proportions, chibi character
-  related-skills: anime-style, cartoon-style, character-artist, stylized-style
+  related-skills: cartoon-style, character-artist, stylized-style
 ---
 
 # Chibi Style

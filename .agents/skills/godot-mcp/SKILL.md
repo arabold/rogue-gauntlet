@@ -1,12 +1,6 @@
 ---
 name: godot-mcp
-description: >
-  Use when working on this Godot 4.8 C# project's scenes, GridMaps, mesh libraries, or
-  `.tres`/`.tscn` resources — including hand-authoring or validating resources, fixing
-  UID/import issues, and editor or headless game smoke checks. Covers this machine's Godot
-  and dotnet binary paths, the build->import->validate workflow, and a headless GDScript
-  validation harness. Not needed for pure C# logic changes where `dotnet build` alone
-  verifies the work.
+description: Use for Rogue Gauntlet Godot scenes, GridMaps, mesh libraries, .tres and .tscn authoring, UID and import issues, or editor and headless smoke tests. Covers MCP, local Godot CLI setup and resource validation. Skip pure C# changes verified by dotnet build.
 ---
 
 # Godot (MCP + headless) for Rogue Gauntlet
