@@ -19,6 +19,20 @@ public abstract partial class RoomLayoutStrategy : Resource
 	/// <summary>Whether half the floors swap the map's width and depth, for a layout that follows the map's long side.</summary>
 	public virtual bool TurnsMap => false;
 
+	/// <summary>
+	/// Runs one build of a plan. A build that fails or throws has its rooms freed and yields an empty plan, which sends
+	/// the generator to its next attempt.
+	/// </summary>
+	protected static bool TryBuild(Func<FloorPlan, bool> build, out FloorPlan plan)
+	{
+		plan = new FloorPlan();
+		bool built = false;
+		try { built = build(plan); }
+		finally { if (!built) plan.FreeUnplaced(); }
+		if (!built) plan = new FloorPlan();
+		return built;
+	}
+
 	/// <summary>Keeps <paramref name="cluster"/> at <paramref name="placement"/>, stamps it, and marks internal bridges protected.</summary>
 	protected static void AddPlacement(MapData map, FloorPlan plan, RoomCluster cluster, Vector2I placement)
 	{
@@ -52,7 +66,7 @@ public abstract partial class RoomLayoutStrategy : Resource
 	/// </summary>
 	protected static RoomCluster CreateBalancedRoom(FloorBuildContext context, Dictionary<RoomDefinition, int> uses, RoomAssemblyOptions options = null)
 	{
-		options ??= context.Profile?.CreateRoomOptions();
+		options ??= CreateRoomOptions(context);
 		if (context.TakeSpecial(uses) is { } special && special.SupportsDoorways(options?.MinDoorways))
 		{
 			try
@@ -161,6 +175,15 @@ public abstract partial class RoomLayoutStrategy : Resource
 			map.Stamp(cluster.Map, position);
 			RecordProtectedCorridors(plan, cluster.Map, position);
 		}
+	}
+
+	/// <summary>Takes back the newest placement: frees its rooms and re-stamps the map without it.</summary>
+	protected static void RemoveLastPlacement(MapData map, FloorPlan plan)
+	{
+		var cluster = plan.Placements[^1].Cluster;
+		plan.Placements.RemoveAt(plan.Placements.Count - 1);
+		cluster.Free();
+		RestampAll(map, plan);
 	}
 
 	protected static Vector2 PlacementCenter((RoomCluster Cluster, Vector2I Position) placement) =>

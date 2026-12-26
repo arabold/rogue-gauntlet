@@ -423,7 +423,7 @@ public class GeneratedFloorSweepTest
 				var descent = map.WorldToTile(generator.Floor.Descent.GlobalPosition);
 				var walk = descent - arrival;
 				directions.Add(System.Math.Abs(walk.X) > System.Math.Abs(walk.Y) ? new(System.Math.Sign(walk.X), 0) : new(0, System.Math.Sign(walk.Y)));
-				int span = System.Math.Max(System.Math.Abs(arrival.X - descent.X), System.Math.Abs(arrival.Y - descent.Y));
+				int span = System.Math.Max(System.Math.Abs(walk.X), System.Math.Abs(walk.Y));
 				if (span < System.Math.Max(map.Width, map.Height) / 2)
 					contracts.Fail("generation", $"{fullLabel}: entrance and exit only {span} tiles apart");
 

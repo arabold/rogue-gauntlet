@@ -48,8 +48,8 @@ public partial class PackedRoomLayout : RoomLayoutStrategy
 		var plan = new FloorPlan();
 		var rng = context.Rng;
 		var pool = context.Pool;
-		var progressionOptions = context.Profile?.CreateRoomOptions(isProgressionRoom: true);
-		var roomOptions = context.Profile?.CreateRoomOptions();
+		var progressionOptions = CreateRoomOptions(context, isProgressionRoom: true);
+		var roomOptions = CreateRoomOptions(context);
 
 		// The entrance stands anywhere that leaves a corridor tile between its doorways and the border.
 		const int margin = 2;
@@ -58,8 +58,7 @@ public partial class PackedRoomLayout : RoomLayoutStrategy
 		var entrancePlacement = new Vector2I(
 			rng.RandiRange(margin, map.Width - entranceRoom.Map.Width - margin),
 			rng.RandiRange(margin, map.Height - entranceRoom.Map.Height - margin));
-		if (!FitsWithinPlayableBounds(map, entranceRoom.Map, entrancePlacement)
-			|| map.Intersects(entranceRoom.Map, entrancePlacement))
+		if (!FitsWithinPlayableBounds(map, entranceRoom.Map, entrancePlacement, margin))
 		{
 			GD.PrintErr("PackedRoomLayout: map is too small for the entrance room.");
 			entranceRoom.Free();
@@ -114,11 +113,8 @@ public partial class PackedRoomLayout : RoomLayoutStrategy
 
 			// Free up space: drop the most recently placed standard (filler) room and
 			// rebuild the map.
-			var removed = plan.Placements[^1];
-			plan.Placements.RemoveAt(plan.Placements.Count - 1);
-			removed.Cluster.Free();
-			GD.Print($"PackedRoomLayout: removed a room at {removed.Position} to make space for the exit.");
-			RestampAll(map, plan);
+			GD.Print($"PackedRoomLayout: removing the room at {plan.Placements[^1].Position} to make space for the exit.");
+			RemoveLastPlacement(map, plan);
 		}
 	}
 
@@ -132,7 +128,7 @@ public partial class PackedRoomLayout : RoomLayoutStrategy
 			if (TryFindBestPlacementAcrossRotations(
 				map,
 				cluster,
-				roomMap => CollectCandidates(map, plan.Placements, roomMap),
+				roomMap => CollectCandidates(plan.Placements, roomMap),
 				score,
 				ScoreTolerance,
 				RoomGap,
@@ -156,7 +152,7 @@ public partial class PackedRoomLayout : RoomLayoutStrategy
 	/// <see cref="RoomGap"/> tiles away from an already-placed room, sliding along all
 	/// four sides. Deduplicated but insertion-ordered, to keep generation deterministic.
 	/// </summary>
-	private List<Vector2I> CollectCandidates(MapData map, List<(RoomCluster Cluster, Vector2I Position)> rooms, MapData roomMap)
+	private List<Vector2I> CollectCandidates(List<(RoomCluster Cluster, Vector2I Position)> rooms, MapData roomMap)
 	{
 		var seen = new HashSet<Vector2I>();
 		var candidates = new List<Vector2I>();
@@ -164,10 +160,6 @@ public partial class PackedRoomLayout : RoomLayoutStrategy
 		void Add(int x, int z)
 		{
 			var candidate = new Vector2I(x, z);
-			if (!FitsWithinPlayableBounds(map, roomMap, candidate))
-			{
-				return;
-			}
 			if (seen.Add(candidate))
 			{
 				candidates.Add(candidate);

@@ -16,28 +16,20 @@ public partial class HallwayRoomLayout : HallRoomLayout
 	protected override List<BranchPoint> LayCore(MapData map, FloorPlan plan, FloorBuildContext context, Dictionary<Vector2I, int> halls)
 	{
 		var rng = context.Rng;
-		bool horizontal = map.Width != map.Height ? map.Width > map.Height : rng.Randf() < .5f;
+		bool horizontal = RunsHorizontally(map, rng);
 		int length = horizontal ? map.Width : map.Height;
 		int across = horizontal ? map.Height : map.Width;
 		int line = across / 2 + rng.RandiRange(-across / 8, across / 8);
 		// Walking order counts from the entrance's end, which is either end of the hallway.
 		bool reversed = rng.Randf() < .5f;
-		Vector2I OnHall(int order, int offset = 0) => At(horizontal, reversed ? length - 1 - order : order, line + offset);
+		Vector2I OnHall(int order, int offset = 0)
+		{
+			int along = reversed ? length - 1 - order : order;
+			return horizontal ? new(along, line + offset) : new(line + offset, along);
+		}
 		for (int order = 1; order < length - 1; order++) halls[OnHall(order)] = order;
 
-		var progressionOptions = CreateRoomOptions(context, isProgressionRoom: true);
-		var entrance = context.Pool.CreateEntrance(rng, progressionOptions);
-		if (!Attach(map, plan, entrance, halls, (order, _) => -order, rng, out int start))
-		{
-			entrance.Free();
-			return null;
-		}
-		var goal = CreateGoal(context, progressionOptions);
-		if (!Attach(map, plan, goal, halls, (order, _) => order, rng, out int end) || end <= start + MinimumHallLength)
-		{
-			goal.Free();
-			return null;
-		}
+		if (!AttachStairs(map, plan, context, halls, MinimumHallLength, out int start, out int end)) return null;
 
 		// The main hallway runs from the entrance's doorway to the goal's, so the walk between them passes every room.
 		foreach (var tile in halls.Where(pair => pair.Value < start || pair.Value > end).Select(pair => pair.Key).ToList())
@@ -54,6 +46,4 @@ public partial class HallwayRoomLayout : HallRoomLayout
 		}
 		return points;
 	}
-
-	private static Vector2I At(bool horizontal, int along, int across) => horizontal ? new(along, across) : new(across, along);
 }

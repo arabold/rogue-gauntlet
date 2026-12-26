@@ -69,13 +69,11 @@ public class WallCutawayTest
 		using var pool = (RoomPool)TestFactories.RoomPool().Duplicate();
 		pool.Rooms = [.. new[] { "partitioned_depot", "chapel" }.Select(id => TestFactories.Load<RoomType>($"res://scenes/levels/rooms/room_types/{id}.tres"))];
 		var profile = TestFactories.CreateFloorProfile();
+		// Room enough that the floor holds both room types.
+		profile.MapSize = new(32, 32);
 		var (runner, level) = await TestFactories.LoadLevel(profile, pool);
 		using var scope = runner;
-		// A small floor may draw chapels only, so take the first seed whose floor has both a partition and a sconce.
-		ulong seed = 0;
-		do TestFactories.Regenerate(level, ++seed, 1, profile);
-		while (seed < 10 && (level.Floor.Partitions.Count == 0
-			|| !level.Floor.LightFixtures.Any(fixture => fixture.SceneFilePath.EndsWith("sconce_lit.tscn"))));
+		level.Generate();
 		TestFactories.RemoveFloorMonsters(level);
 		var stage = new Stage(level);
 
