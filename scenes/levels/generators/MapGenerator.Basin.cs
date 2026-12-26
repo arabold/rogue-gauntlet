@@ -281,11 +281,14 @@ public partial class MapGenerator
 			float yaw = rng.RandfRange(0f, Mathf.Tau);
 			float y = GetFloorSurfaceHeight(point);
 			var transform = new Transform3D(new Basis(Vector3.Up, yaw), point + Vector3.Up * y);
-			var envelope = transform * prop.Geometry(variant).Envelope;
+			var measured = prop.Geometry(variant).Envelope;
+			var footprint = CollisionOutlines.FromBox(measured, transform);
+			if (!IsFootprintFree(footprint)) continue;
+			var envelope = transform * measured;
 			var node = RoomBlueprint.CreateNode(new PlacedPiece(prop, variant, transform, envelope));
 
 			var solids = CollisionOutlines.FromStaticBodies(node, FloorContent.Transform * node.Transform).ToList();
-			if (!TryClaimFootprint(CollisionOutlines.FromBox(prop.Geometry(variant).Envelope, transform), solids))
+			if (!TryClaimFootprint(footprint, solids))
 			{
 				node.Free();
 				continue;

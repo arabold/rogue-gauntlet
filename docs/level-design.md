@@ -109,7 +109,7 @@ A realm's `Shops` stand keepers on the realm floors their placements name, as so
 
 ## Loot
 
-Most of a floor's loot lies waiting to be explored, as in Rogue and Shattered Pixel Dungeon, rather than dropping from kills. `MapGenerator.Loot.cs` places it after the keys, keepers and fountains, every spot spaced from the others and clear of the arrival and the stair landings. Every solid prop placed after the rooms (chests, fountains, keepers, nests, island props) claims its measured footprint, clear of walls, doors, furnishings and earlier claims (`MapGenerator.Footprints.cs`); only flat litter may lie under one:
+Most of a floor's loot lies waiting to be explored, as in Rogue and Shattered Pixel Dungeon, rather than dropping from kills. `MapGenerator.Loot.cs` places it after the keys, keepers and fountains, every spot spaced from the others and clear of the arrival and the stair landings. Every solid prop placed after the rooms (chests, fountains, keepers, island props) claims its measured footprint, clear of walls, doors, furnishings and earlier claims, and nests spawn only where theirs is clear (`MapGenerator.Footprints.cs`); only flat litter may lie under one:
 
 - **Reward chests.** Every room behind a generated lock (except a locked exit) holds a gold chest ([chest_gold.tscn](../scenes/props/chest_gold.tscn)), and every room reached only through secret doors a secret chest ([chest_secret.tscn](../scenes/props/chest_secret.tscn)), each on a better table. Neither is ever a mimic. A room too furnished for a chest gets the chest's loot on its floor instead.
 - **Chests:** a few per floor, backed against room walls, never in corridors however roomy; from the Prison on, each may be a mimic.

@@ -898,9 +898,9 @@ public class GeneratedFloorSweepTest
 				if (mesh.Mesh == null || !mesh.IsVisibleInTree() || (mesh.Layers & ~VisualHelper.EffectsRenderLayer) == 0) continue;
 				if (!_meshPoints.TryGetValue(mesh.Mesh.GetRid().Id, out var points))
 					_meshPoints[mesh.Mesh.GetRid().Id] = points = [.. mesh.Mesh.GetFaces().Distinct()];
-				var world = points.Select(point => mesh.GlobalTransform * point).ToArray();
-				var hull = world.Length == 0 ? [] : Geometry2D.ConvexHull([.. world.Select(point => point.Xz())]);
-				if (hull.Length >= 3) outlines.Add(new SolidOutline(hull, world.Min(point => point.Y), world.Max(point => point.Y)));
+				if (points.Length == 0) continue;
+				var outline = CollisionOutlines.FromPoints(points, mesh.GlobalTransform);
+				if (outline.Polygon.Length >= 3) outlines.Add(outline);
 			}
 			return outlines;
 		}

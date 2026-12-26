@@ -556,7 +556,8 @@ public partial class MapGenerator : Node3D
 			}
 		}
 
-		blueprint.EmitProps(this, dungeonTiles.FixtureLitChance, _corridorFurnishings);
+		blueprint.EmitProps(this, dungeonTiles.FixtureLitChance);
+		foreach (var outline in blueprint.Furnishings) AddStanding(outline);
 		Floor.DoorFrames = Outlines(blueprint.PassagewayFrames);
 	}
 
@@ -704,12 +705,13 @@ public partial class MapGenerator : Node3D
 		for (int slot = first; slot < packs.Count; slot++)
 		{
 			var (pack, p) = packs[slot];
-			bool special = nests > 0 || (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null);
+			bool gatekeeper = plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null;
+			bool nest = !gatekeeper && nests > 0;
+			bool special = gatekeeper || nest;
 			if (!special && pack.AmbushScene != null &&
 				TryPlaceGuards(pack, $"depth:{DungeonDepth}:pack:{p}", candidates, spawnPoints)) continue;
 			Vector3 anchor = default;
 			var heading = RandomHeading();
-			bool nest = nests > 0 && (plan.Gatekeeper == null || Floor.GatekeeperSpawn != null);
 			bool preferred = !special && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
 			if (!preferred && !TryPickSpawn(nest ? NestSpots(plan.Nest, heading, candidates) : candidates, point => point, spawnPoints, out anchor))
 			{
@@ -719,7 +721,7 @@ public partial class MapGenerator : Node3D
 			spawnPoints.Add(anchor);
 
 			string id = $"depth:{DungeonDepth}:pack:{p}";
-			if (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null)
+			if (gatekeeper)
 			{
 				Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, new Transform3D(heading, anchor));
 				continue;
@@ -1255,7 +1257,6 @@ public partial class MapGenerator : Node3D
 		ResetAccess();
 		_cachedStaticOutlines = null;
 		_wallDecor.Clear();
-		_corridorFurnishings.Clear();
 		_standing.Clear();
 		_inlayItems.Clear();
 		_dividerCells.Clear();

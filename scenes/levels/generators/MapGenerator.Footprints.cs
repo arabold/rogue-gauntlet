@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -12,47 +13,49 @@ public partial class MapGenerator
 	/// <summary>Free margin a generated prop keeps to furnishings and other props; it may stand flush against walls.</summary>
 	private const float FootprintGap = .1f;
 
-	private readonly record struct Standing(SolidOutline Outline, Rect2 Reach);
+	/// <summary>Something standing on the floor, the gap props keep to it, and its bounds grown by that gap.</summary>
+	private readonly record struct Standing(SolidOutline Outline, float Gap, Rect2 Reach);
 
 	/// <summary>Walls, furnishings and generated props standing on the floor, in generator space.</summary>
 	private readonly List<Standing> _standing = [];
-	private readonly List<(Node3D Node, Aabb Envelope)> _corridorFurnishings = [];
 
-	/// <summary>Records the walls, doors and furnishings once rooms and corridors are final, before anything else is placed.</summary>
+	/// <summary>Records the walls, doors and room furnishings once rooms and corridors are final, before anything else is
+	/// placed. The corridors' own furnishings are recorded as they are built.</summary>
 	private void CollectStanding()
 	{
 		foreach (var outline in StaticOutlines()) AddStanding(outline);
 		var toLocal = GlobalTransform.AffineInverse();
-		var furnishings = FloorContent.GetChildren().OfType<Room>().SelectMany(room => room.Furnishings).Concat(_corridorFurnishings);
-		foreach (var (node, envelope) in furnishings)
+		foreach (var (node, envelope) in FloorContent.GetChildren().OfType<Room>().SelectMany(room => room.Furnishings))
 			// Wall props the corridors displaced are gone.
 			if (IsInstanceValid(node)) AddStanding(CollisionOutlines.FromBox(envelope, toLocal * node.GlobalTransform));
 		foreach (var (door, _) in Floor.Doors)
-			AddStanding(CollisionOutlines.FromBox(EnvelopeOf(door), toLocal * door.GlobalTransform));
+			AddStanding(CollisionOutlines.FromBox(GeometryOf(door).Envelope, toLocal * door.GlobalTransform));
 	}
 
 	/// <summary>Leaves out what lies flat enough to walk over, such as rugs: a prop may stand on it.</summary>
 	private void AddStanding(SolidOutline outline)
 	{
 		if (outline.Top <= ClearanceGrid.MinimumBlockingHeight) return;
-		_standing.Add(new(outline, CollisionOutlines.Bounds(outline.Polygon).Grow(outline.IsWall ? 0 : FootprintGap)));
+		float gap = outline.IsWall ? 0 : FootprintGap;
+		_standing.Add(new(outline, gap, CollisionOutlines.Bounds(outline.Polygon).Grow(gap)));
 	}
 
 	/// <summary>Whether nothing standing on the floor reaches into <paramref name="footprint"/>.</summary>
 	private bool IsFootprintFree(SolidOutline footprint)
 	{
 		var area = CollisionOutlines.Bounds(footprint.Polygon);
-		foreach (var (outline, reach) in _standing)
+		foreach (var (outline, gap, reach) in _standing)
 		{
 			if (reach.Intersects(area) && outline.Bottom < footprint.Top && outline.Top > footprint.Bottom
-				&& CollisionOutlines.Overlap(outline.Polygon, footprint.Polygon, outline.IsWall ? 0 : FootprintGap)) return false;
+				&& CollisionOutlines.Overlap(outline.Polygon, footprint.Polygon, gap)) return false;
 		}
 		return true;
 	}
 
 	/// <summary>
 	/// Takes <paramref name="footprint"/> for a prop with collision <paramref name="solids"/> when it is free and the
-	/// collision cuts nothing off (<see cref="TryBlockReachably"/>). Leaves the floor unchanged on false.
+	/// collision cuts nothing off (<see cref="TryBlockReachably"/>). Leaves the floor unchanged on false. Collecting the
+	/// solids is the costly part, so callers trying many spots ask <see cref="IsFootprintFree"/> first.
 	/// </summary>
 	private bool TryClaimFootprint(SolidOutline footprint, IReadOnlyList<SolidOutline> solids)
 	{
@@ -66,7 +69,7 @@ public partial class MapGenerator
 	/// through: at rest they are drawn below the floor.
 	/// </summary>
 	private bool IsPlateFree(PackedScene scene, Vector3 point) =>
-		IsFootprintFree(CollisionOutlines.FromBox(EnvelopeOf(scene), new Transform3D(Basis.Identity, point)) with
+		IsFootprintFree(CollisionOutlines.FromBox(GeometryOf(scene).Envelope, new Transform3D(Basis.Identity, point)) with
 		{
 			Bottom = 0, Top = ClearanceGrid.MaximumBlockingHeight,
 		});
@@ -77,24 +80,22 @@ public partial class MapGenerator
 	/// </summary>
 	private List<Vector3> NestSpots(PackedScene nest, Basis heading, IEnumerable<Vector3> candidates)
 	{
-		var body = PropGeometry.FromScene(nest, Basis.Identity, blocking: true).Solids.Aggregate((box, other) => box.Merge(other));
+		var body = GeometryOf(nest).Solids.Aggregate((box, other) => box.Merge(other));
 		return [.. candidates.Where(point => IsFootprintFree(CollisionOutlines.FromBox(body, new Transform3D(heading, point))))];
 	}
 
-	private readonly Dictionary<string, Aabb> _envelopes = [];
+	private readonly Dictionary<string, PropGeometry> _geometries = [];
 
-	/// <summary>A prop's measured envelope in its own frame, remembered per scene: placement tries one prop on many spots.</summary>
-	private Aabb EnvelopeOf(Node3D prop)
-	{
-		if (!_envelopes.TryGetValue(prop.SceneFilePath, out var envelope))
-			_envelopes[prop.SceneFilePath] = envelope = PropGeometry.FromNode(prop, Basis.Identity, blocking: true).Envelope;
-		return envelope;
-	}
+	private PropGeometry GeometryOf(Node3D prop) =>
+		GeometryOf(prop.SceneFilePath, () => PropGeometry.FromNode(prop, Basis.Identity, blocking: true));
 
-	private Aabb EnvelopeOf(PackedScene scene)
+	private PropGeometry GeometryOf(PackedScene scene) =>
+		GeometryOf(scene.ResourcePath, () => PropGeometry.FromScene(scene, Basis.Identity, blocking: true));
+
+	/// <summary>A scene's measurements in its own frame, remembered by path: placement tries one prop on many spots.</summary>
+	private PropGeometry GeometryOf(string path, Func<PropGeometry> measure)
 	{
-		if (!_envelopes.TryGetValue(scene.ResourcePath, out var envelope))
-			_envelopes[scene.ResourcePath] = envelope = PropGeometry.FromScene(scene, Basis.Identity, blocking: true).Envelope;
-		return envelope;
+		if (!_geometries.TryGetValue(path, out var geometry)) _geometries[path] = geometry = measure();
+		return geometry;
 	}
 }

@@ -386,11 +386,12 @@ public sealed class CorridorBlueprint
 	/// <summary>World bounds of the passageways built from wall tiles, which break and cut like a doorway's frame.</summary>
 	internal IEnumerable<Aabb> PassagewayFrames => _passagewayFrames.Select(frame => frame with { Position = frame.Position + Map.TileToWorld(0, 0) });
 
-	/// <summary>
-	/// Instantiates all accepted corridor props under a CorridorProps node on <paramref name="parent"/>, and adds each to
-	/// <paramref name="furnishings"/> with its measured envelope in the node's own frame.
-	/// </summary>
-	public Node3D EmitProps(Node3D parent, float fixtureLitChance, List<(Node3D Node, Aabb Envelope)> furnishings = null)
+	/// <summary>World outlines of the accepted props' measured envelopes, so what the floor places afterwards keeps clear of them.</summary>
+	internal IEnumerable<SolidOutline> Furnishings => _pieces.Select(piece => CollisionOutlines.FromBox(
+		piece.Prop.Geometry(piece.Variant).Envelope, new Transform3D(Basis.Identity, Map.TileToWorld(0, 0)) * piece.Transform));
+
+	/// <summary>Instantiates all accepted corridor props under a CorridorProps node on <paramref name="parent"/>.</summary>
+	public Node3D EmitProps(Node3D parent, float fixtureLitChance)
 	{
 		if (_pieces.Count == 0) return null;
 		var root = new Node3D
@@ -410,7 +411,6 @@ public sealed class CorridorBlueprint
 			node.Name = $"{baseName}_{index}";
 			node.SetMeta("prop_id", piece.Prop.Id);
 			root.AddChild(node);
-			furnishings?.Add((node, piece.EnvelopeIn(node)));
 		}
 		return root;
 	}

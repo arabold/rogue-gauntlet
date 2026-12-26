@@ -117,14 +117,15 @@ public partial class MapGenerator
 		var tiles = room.Tiles.ToHashSet();
 		var middle = room.Tiles.Aggregate(Vector3.Zero, (sum, tile) => sum + Map.TileToWorld(tile.X, tile.Y)) / room.Tiles.Count;
 		var (primary, corners) = ChestSpots();
-		var spots = primary.Concat(corners).Where(spot => tiles.Contains(spot.Tile)).Select(spot => (spot.Point, spot.RotationDegrees)).ToList();
-		spots.AddRange(GetSolidPropTiles().Where(spot => tiles.Contains(spot.Tile)).Select(spot => spot.Point)
-			.Concat(ClearSpots(room).Where(point => Map.WorldToTile(point) is var tile && Map.IsRoom(tile.X, tile.Y) && !IsAdjacentToConnector(tile.X, tile.Y)))
-			.Select(point => (point, FacingYaw(point, middle))));
+		// Lazy: the free-standing spots cost physics queries and are rarely reached.
+		var spots = primary.Concat(corners).Where(spot => tiles.Contains(spot.Tile)).Select(spot => (spot.Point, spot.RotationDegrees))
+			.Concat(GetSolidPropTiles().Where(spot => tiles.Contains(spot.Tile)).Select(spot => spot.Point)
+				.Concat(ClearSpots(room.Tiles.Where(tile => HoldsSolidProps(tile.X, tile.Y))))
+				.Select(point => (point, FacingYaw(point, middle))));
 		foreach (var (point, rotation) in spots)
 		{
 			// The room's door already keeps the arrival out, so its reward may stand anywhere inside.
-			if (!TryFitChest(chest, point, rotation, placedLootPoints, RewardSpacing, arrivalClearance: 0f, doorClearances, out var spot)) continue;
+			if (TryFitChest(chest, point, rotation, placedLootPoints, RewardSpacing, arrivalClearance: 0f, doorClearances) is not { } spot) continue;
 			StandProp(chest, spot, rotation, persistentId);
 			placedLootPoints.Add(spot);
 			return true;
@@ -140,7 +141,7 @@ public partial class MapGenerator
 	{
 		if (LooseItemScene == null || profile?.Table == null) return false;
 		var tiles = room.Tiles.ToHashSet();
-		foreach (var point in Floor.OpenTileCandidates().Where(point => tiles.Contains(Map.WorldToTile(point))).Concat(ClearSpots(room)))
+		foreach (var point in Floor.OpenTileCandidates().Where(point => tiles.Contains(Map.WorldToTile(point))).Concat(ClearSpots(room.Tiles)))
 		{
 			if (IsBlockedLootPoint(point, placedLootPoints, RewardSpacing, arrivalClearance: 0f)) continue;
 			using var rng = CreateSourceLootRng(sourceId);
@@ -160,11 +161,11 @@ public partial class MapGenerator
 		return false;
 	}
 
-	/// <summary>The middle and quarter points of <paramref name="room"/>'s tiles where the hero can stand clear of furniture.</summary>
-	private IEnumerable<Vector3> ClearSpots(RoomRegion room)
+	/// <summary>The middle and quarter points of <paramref name="tiles"/> where the hero can stand clear of furniture.</summary>
+	private IEnumerable<Vector3> ClearSpots(IEnumerable<Vector2I> tiles)
 	{
 		const float quarter = Room.TileSize * .25f;
-		return room.Tiles
+		return tiles
 			.SelectMany(tile => new[] { Vector3.Zero, new(quarter, 0, quarter), new(-quarter, 0, quarter), new(quarter, 0, -quarter), new(-quarter, 0, -quarter) }
 				.Select(offset => Map.TileToWorld(tile.X, tile.Y) + offset))
 			.Where(point => Floor.IsReachable(point) && !Floor.IsColumnObstructed(point));
@@ -177,14 +178,16 @@ public partial class MapGenerator
 	/// <summary>A solid prop (chest, fountain, keeper) must sit on reachable space, keep door swings clear, stand clear of
 	/// everything already there and create no inaccessible pocket. On success it claims its footprint and its collision
 	/// joins the floor's walkability.</summary>
-	private bool PreservesRoomPassage(Node3D prop, Vector3 point, float rotation, IReadOnlyList<Aabb> doorClearances)
+	private bool TryClaimSpot(Node3D prop, Vector3 point, float rotation, IReadOnlyList<Aabb> doorClearances)
 	{
 		if (!Floor.IsReachable(point)) return false;
 		var proposed = GlobalTransform.AffineInverse() * new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(rotation)),
 			point + Vector3.Up * GetFloorSurfaceHeight(point));
+		var footprint = CollisionOutlines.FromBox(GeometryOf(prop).Envelope, proposed);
+		if (!IsFootprintFree(footprint)) return false;
 		var solids = CollisionOutlines.FromStaticBodies(prop, proposed).ToList();
 		return !solids.Any(solid => doorClearances.Any(clearance => clearance.Intersects(solid.Bounds)))
-			&& TryClaimFootprint(CollisionOutlines.FromBox(EnvelopeOf(prop), proposed), solids);
+			&& TryClaimFootprint(footprint, solids);
 	}
 
 	/// <summary>
@@ -193,7 +196,7 @@ public partial class MapGenerator
 	/// </summary>
 	private bool TryPlaceSolidProp(Node3D prop, Vector3 point, float rotation, string persistentId, IReadOnlyList<Aabb> doorClearances)
 	{
-		if (!PreservesRoomPassage(prop, point, rotation, doorClearances))
+		if (!TryClaimSpot(prop, point, rotation, doorClearances))
 		{
 			return false;
 		}
@@ -213,8 +216,8 @@ public partial class MapGenerator
 		prop.RotationDegrees = new Vector3(0, rotation, 0);
 	}
 
-	/// <summary>Where a chest may stand from its tile's middle to clear the furniture around it, as steps to its side (X)
-	/// and toward its front (Z), nearest first: a crowded wall often has room beside or behind the middle.</summary>
+	/// <summary>Where a chest may stand around a spot to clear the furniture around it, as steps to its side (X)
+	/// and toward its front (Z), nearest first: a crowded wall often has room beside or behind it.</summary>
 	private static readonly Vector3[] ChestShifts =
 	[
 		Vector3.Zero, new(.5f, 0, 0), new(-.5f, 0, 0), new(1, 0, 0), new(-1, 0, 0),
@@ -222,28 +225,27 @@ public partial class MapGenerator
 	];
 
 	/// <summary>
-	/// Claims the first spot for <paramref name="chest"/> in the middle of its tile at <paramref name="point"/> or a step
-	/// from it within the tile (<see cref="ChestShifts"/>): clear of other loot and furniture, with room in front to open it.
+	/// Claims the first spot for <paramref name="chest"/> at <paramref name="point"/> or a step from it within the same tile
+	/// (<see cref="ChestShifts"/>): clear of other loot and furniture, with room in front to open it. Null when none fits.
 	/// </summary>
-	private bool TryFitChest(Node3D chest, Vector3 point, float rotation, List<Vector3> placedLootPoints, float spacing,
-		float arrivalClearance, IReadOnlyList<Aabb> doorClearances, out Vector3 spot)
+	private Vector3? TryFitChest(Node3D chest, Vector3 point, float rotation, List<Vector3> placedLootPoints, float spacing,
+		float arrivalClearance, IReadOnlyList<Aabb> doorClearances)
 	{
 		const float EdgeClearance = .45f;
 		Vector3 middle = Map.TileToWorld(Map.WorldToTile(point));
 		var facing = new Basis(Vector3.Up, Mathf.DegToRad(rotation));
 		foreach (var shift in ChestShifts)
 		{
-			spot = point + facing * shift;
+			var spot = point + facing * shift;
 			// Clear of the tile's edge: a chest on the line stands half in the next tile, perhaps a corridor.
 			var offset = spot - middle;
 			if (Mathf.Max(Mathf.Abs(offset.X), Mathf.Abs(offset.Z)) > Room.TileSize * .5f - EdgeClearance) continue;
 			if (IsBlockedLootPoint(spot, placedLootPoints, spacing, arrivalClearance)) continue;
 			Vector3 front = spot + facing.Z * 1.5f;
 			if (!Floor.IsReachable(front) || Floor.IsColumnObstructed(front)) continue;
-			if (PreservesRoomPassage(chest, spot, rotation, doorClearances)) return true;
+			if (TryClaimSpot(chest, spot, rotation, doorClearances)) return spot;
 		}
-		spot = point;
-		return false;
+		return null;
 	}
 
 	private void PlaceChests(List<Vector3> placedLootPoints, IReadOnlyList<Aabb> doorClearances)
@@ -279,8 +281,8 @@ public partial class MapGenerator
 				var candidate = remaining[index];
 				remaining.RemoveAt(index);
 				probe ??= ChestScene.Instantiate<Node3D>();
-				if (!TryFitChest(probe, candidate.Point, candidate.RotationDegrees, placedLootPoints, LootSpawnSpacing,
-					LootSpawnPlayerClearance, doorClearances, out var spot)) continue;
+				if (TryFitChest(probe, candidate.Point, candidate.RotationDegrees, placedLootPoints, LootSpawnSpacing,
+					LootSpawnPlayerClearance, doorClearances) is not { } spot) continue;
 
 				string id = $"depth:{DungeonDepth}:chest:{placed}";
 				if (IsMimic(id))
@@ -511,8 +513,7 @@ public partial class MapGenerator
 		{
 			for (int z = 0; z < Map.Height; z++)
 			{
-				bool eligible = Map.IsRoom(x, z) || (includeCorridors && Map.IsCorridor(x, z));
-				if (!eligible || Floor.IsOccupiedNow(x, z) || IsAdjacentToConnector(x, z))
+				if (!HoldsSolidProps(x, z, includeCorridors) || Floor.IsOccupiedNow(x, z))
 				{
 					continue;
 				}
@@ -646,6 +647,10 @@ public partial class MapGenerator
 
 		return height;
 	}
+
+	/// <summary>Whether solid props may stand on a tile at all: on room floor (or corridor, where asked), never before a doorway.</summary>
+	private bool HoldsSolidProps(int x, int z, bool includeCorridors = false) =>
+		(Map.IsRoom(x, z) || (includeCorridors && Map.IsCorridor(x, z))) && !IsAdjacentToConnector(x, z);
 
 	private bool IsAdjacentToConnector(int x, int z) =>
 		HasCardinalNeighbor(x, z, (nx, nz) => Map.IsConnector(nx, nz));
