@@ -19,6 +19,9 @@ public partial class MaterialKindProfile : Resource
 	/// Each finished material is a copy that takes its source's color and this profile's tables.
 	/// </summary>
 	[Export] public ShaderMaterial Surface { get; set; }
+	/// <summary>The goo that <see cref="MaterialKind.Slime"/> faces of the environment are drawn as, the same material its
+	/// pools wear: the surface shader animates it from these values.</summary>
+	[Export] public ShaderMaterial Goo { get; set; }
 	/// <summary>The surfaces monsters and items are drawn with by the same kinds (<see cref="ActorSurfaceFinish"/>): the usual one,
 	/// one for sources that show both sides of a face, one that stops at walls, and one that blends for fades.</summary>
 	[ExportGroup("Actors")]

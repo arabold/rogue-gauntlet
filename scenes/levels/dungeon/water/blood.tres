@@ -5,3 +5,4 @@
 [resource]
 render_priority = 0
 shader = ExtResource("shader")
+shader_parameter/bubble_density = 0.0

@@ -11,3 +11,4 @@ shader_parameter/glow = 1.1
 shader_parameter/fold_speed = 0.12
 shader_parameter/fall_speed = 0.7
 shader_parameter/surface_roughness = 0.8
+shader_parameter/bubble_density = 0.0
