@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cso083ufd37o8" path="res://scenes/props/LightFixture.cs" id="1_fixture"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/mines/camp_cookfire.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="2_light"]
+[ext_resource type="PackedScene" uid="uid://c6v2eaw5m8p1a" path="res://scenes/effects/brazier_fire.tscn" id="3_fire"]
+[ext_resource type="Resource" uid="uid://bithpkdcvodbw" path="res://scenes/effects/flicker_profiles/torch.tres" id="4_flicker"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="5_gate"]
+[ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="6_lighting"]
+[ext_resource type="PackedScene" uid="uid://cn6cwxkx3rca1" path="res://scenes/effects/surface_marks/soot_mark.tscn" id="soot"]
+[ext_resource type="PackedScene" path="res://scenes/effects/brazier_smolder.tscn" id="smolder"]
+
+[node name="CampCookfireLit" type="Node3D" node_paths=PackedStringArray("Flame", "Light", "EnvironmentalLight")]
+script = ExtResource("1_fixture")
+Flame = NodePath("Flame")
+Light = NodePath("FlickeringLight")
+EnvironmentalLight = NodePath("EnvironmentalLightComponent")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Flame" parent="." instance=ExtResource("3_fire")]
+transform = Transform3D(0.75, 0, 0, 0, 0.7, 0, 0, 0, 0.75, 0, 0.3, 0)
+
+[node name="FlickeringLight" parent="." instance=ExtResource("2_light")]
+transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0, 1.1, 1.1)
+light_energy = 1.1
+shadow_enabled = false
+omni_range = 9.0
+Profile = ExtResource("4_flicker")
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("5_gate")
+Target = NodePath("..")
+
+[node name="Smolder" parent="." instance=ExtResource("smolder")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+visible = false
+
+[node name="EnvironmentalLightComponent" type="Node" parent="." node_paths=PackedStringArray("Light", "Flame", "Smolder")]
+script = ExtResource("6_lighting")
+Light = NodePath("../FlickeringLight")
+Flame = NodePath("../Flame")
+Smolder = NodePath("../Smolder")
+
+[node name="Soot" parent="." instance=ExtResource("soot")]
+position = Vector3(0, 0.05, 0)
+rotation = Vector3(0, 0, 0)
+size = Vector3(2.8, 0.45, 2.8)

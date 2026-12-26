@@ -8,7 +8,7 @@ metadata:
   domain: blender
   role: specialist
   triggers: cartoon, toon, rubber hose, Saturday morning, bold cartoon, graphic cartoon
-  related-skills: stylized-style, anime-style, materials, rendering, character-artist
+  related-skills: stylized-style, materials, rendering, character-artist
 ---
 
 # Cartoon Style

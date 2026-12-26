@@ -1,0 +1,82 @@
+{
+  "key": "furnishings/sunken_altar_lava",
+  "inputs": "8e78e6654e3eae9c0ca22f4a0e2eb3463ebf2dff6d641cac928320a4d39086cf",
+  "files": {
+    "sunken_altar_lava.glb": "e58ba56a6e8cca28c0952652628f075cbe599e70ee191074c00aa7f6009993a4",
+    "lineup.png": "888d08b3f62b6e89ebc2da972e9209c536886bb7f89cba4f7a411a4c8196a480"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 616,
+      "bounds": [
+        [
+          -2.169776678085327,
+          0.0,
+          -1.4896557331085205
+        ],
+        [
+          2.008753776550293,
+          0.287200003862381,
+          1.4706778526306152
+        ]
+      ],
+      "dimensions": [
+        4.17853045463562,
+        0.287200003862381,
+        2.9603335857391357
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.5849849892452301
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sunken Altar Lava",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "sunken_altar",
+        "lava": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1500,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "blood": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/sunken_altar_lava.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The piece's lava alone, drawn in game by the realm's lava surface."
+      }
+    }
+  }
+}

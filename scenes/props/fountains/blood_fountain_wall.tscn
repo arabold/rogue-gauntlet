@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/chapel/blood_fountain_wall.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/chapel/blood_fountain_wall_blood.glb" id="blood"]
+[ext_resource type="Material" path="res://scenes/levels/dungeon/water/blood.tres" id="surface"]
+
+[sub_resource type="BoxShape3D" id="Shape0"]
+size = Vector3(1.96, 0.68, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(1.1, 0.68, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape2"]
+size = Vector3(1.3, 2.4, 0.55)
+
+[node name="BloodFountainWall" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Liquid" parent="." instance=ExtResource("blood")]
+
+[node name="Item" parent="Liquid"]
+cast_shadow = 0
+surface_material_override/0 = ExtResource("surface")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="CollisionShape0" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.4)
+shape = SubResource("Shape0")
+
+[node name="CollisionShape1" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.92)
+shape = SubResource("Shape1")
+
+[node name="CollisionShape2" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.28)
+shape = SubResource("Shape2")
+
+[editable path="Liquid"]

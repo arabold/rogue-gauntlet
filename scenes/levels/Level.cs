@@ -37,7 +37,6 @@ public partial class Level : Node, IDebugWorld
 	private readonly Dictionary<NavigationLayer, FloorNavigation> _navigation = [];
 	private Node _runtimeWorldRoot;
 	public RealmEncounterController Encounters { get; private set; }
-	public bool CanDescend => Encounters?.DescentUnlocked != false;
 
 	public event System.Action NavigationRebuilt;
 

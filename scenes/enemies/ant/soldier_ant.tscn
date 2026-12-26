@@ -116,10 +116,6 @@ shape = SubResource("body_shape")
 [node name="Nameplate" parent="."]
 position = Vector3(0, 1.62, 0)
 
-[node name="AttackCue" parent="."]
-position = Vector3(0, 3, 0)
-pixel_size = 0.013
-
 [node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("combat_animation")
 

@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_cross",
-  "inputs": "bfdd796fbf97996f900a43c848b362efca819e8cf83a08bbf57d894ed9d7694a",
+  "inputs": "c129ac404bdba40043f177062a43c3154e638e52095523a93b92aa1aae69a17b",
   "files": {
-    "grave_cross.glb": "d0eb22f43efad0b7d2a5aff14e39d51f9428977a7ac1bc679a8522fca9eb8de7",
-    "lineup.png": "5b5727996e4e5233c1f077a8e94b12f5639cdd3c22633576a50ca2a9b1680785"
+    "grave_cross.glb": "78d089e47396ee719ea9129a72750cb1f64104870e60125d054dbb0bc82dafa8",
+    "lineup.png": "f50fde4527ffaba4145960921a78970dea446c72c44576630b40794716a84e21"
   },
   "metadata": {
     "report": {
-      "triangles": 2570,
+      "triangles": 2268,
       "bounds": [
         [
           -0.7069124579429626,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.9568890474796247
+        "signed_volume": 0.952275593330432
       },
       "host_fit": null,
       "warnings": [],

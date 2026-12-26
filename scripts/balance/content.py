@@ -371,7 +371,7 @@ def _placements():
 
 def _escort(scene: str) -> list[str]:
     """The monster scenes that spawn around the monster in `scene` (its definition's `Escort`)."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     return list(found[0].get(found[1], "Escort", []) or []) if found else []
 
 
@@ -380,9 +380,14 @@ def _party(scenes) -> list[str]:
     return [path for scene in scenes for path in [scene, *_escort(scene)]]
 
 
+def definition_behind(scene: str):
+    """The monster definition the game reads for `scene`: its root's, or the one it inherits, as a disguised variant does."""
+    return next(filter(None, (R.definition_of(file.path) for file in _inheritance(scene))), None)
+
+
 def _member(scene: str) -> tuple[str, str]:
     """A pack member's name and archetype."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     if found is None:
         return R.load(scene).path.stem, "none"
     df, d = found
@@ -391,7 +396,7 @@ def _member(scene: str) -> tuple[str, str]:
 
 def _authored_for(realm: str, scene: str, depth: float) -> str | None:
     """A note when the monster in `scene` is not authored (`BalanceDepth`) for the depth the model plans for it."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     if found is None:
         return None
     df, d = found
@@ -882,6 +887,10 @@ def classes(match=None) -> Group:
             g.note(f"{name}: starts with gear it cannot handle: {', '.join(misses)}")
         if gaps := _own_gear_gaps(f.get(s, "Id"), cls):
             g.note(f"{name}: arrives at a tier without a ring of its attribute and handles none of its own: {', '.join(gaps)}")
+        mf, move = f.follow(f.get(s, "Action"))
+        for key, param in (("Recharge", "recharge"), ("Duration", "seconds")):
+            if mf.get(move, key) != P.MOVES[cls["move"]][param]:
+                g.note(f"{name}: its class move's {key} is {mf.get(move, key)}, the model's {P.MOVES[cls['move']][param]}")
         kinds = _kit_kinds(f, s)
         expected = {cls.get("starter", cls["weapon"])} | ({cls["opener"]} if "opener" in cls else set())
         if not expected <= kinds:

@@ -105,15 +105,13 @@ public partial class ActorActionGateTest
 		AssertInt((int)gate.CurrentKind).IsEqual((int)ActorActionKind.ItemUse);
 	}
 
-	/// <summary>Guard and the next primary step replace attack recovery only on gates that opt in (the player).</summary>
+	/// <summary>The next primary step replaces attack recovery only on gates that opt in (the player).</summary>
 	[TestCase]
 	public void RecoveryCancelsAreOptIn()
 	{
 		const ActorActionKind primary = ActorActionKind.PrimaryAttack, secondary = ActorActionKind.SecondaryTechnique;
 		foreach (bool cancels in new[] { false, true })
 		{
-			AssertBool(ActorActionGateComponent.CanTransition(primary, ActorActionPhase.Recovery, ActorActionKind.Guard, cancels)).IsEqual(cancels);
-			AssertBool(ActorActionGateComponent.CanTransition(secondary, ActorActionPhase.Recovery, ActorActionKind.Guard, cancels)).IsEqual(cancels);
 			AssertBool(ActorActionGateComponent.CanTransition(primary, ActorActionPhase.Recovery, primary, cancels)).IsEqual(cancels);
 			AssertBool(ActorActionGateComponent.CanTransition(secondary, ActorActionPhase.Recovery, secondary, cancels)).IsEqual(cancels);
 			// Only a primary step chains, and only out of primary recovery.

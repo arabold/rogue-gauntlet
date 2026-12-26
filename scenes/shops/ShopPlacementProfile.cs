@@ -16,7 +16,11 @@ public partial class ShopPlacementProfile : Resource
 	/// </summary>
 	[Export(PropertyHint.Range, "1,10,1,or_greater")] public int Floor { get; set; } = 1;
 	[Export] public PackedScene KeeperScene { get; set; }
-	/// <summary>The keeper prefers a spot this far ahead of the arrival, in the direction the hero walks off the stairs.</summary>
+	/// <summary>The room the shop trades in, placed as its floor's headline; without one, or when it does not fit, the keeper stands near the arrival.</summary>
+	[Export] public RoomDefinition Room { get; set; }
+	/// <summary>The prop in <see cref="Room"/> the keeper stands beside.</summary>
+	[Export] public Prop Stall { get; set; }
+	/// <summary>Outside a shop room, the keeper prefers a spot this far ahead of the arrival, in the direction the hero walks off the stairs.</summary>
 	[Export(PropertyHint.Range, "0,30,0.1,or_greater,suffix:m")] public float DistanceFromArrival { get; set; } = 7f;
 	[Export(PropertyHint.Range, "0,30,0.1,or_greater,suffix:m")] public float MinimumDistanceFromArrival { get; set; } = 3f;
 }

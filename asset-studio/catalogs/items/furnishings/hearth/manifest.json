@@ -1,13 +1,13 @@
 {
   "key": "furnishings/hearth",
-  "inputs": "cb074ffd023e6dd4201ca6896b64bc2419167e5052c374138a2067a0e097e1c4",
+  "inputs": "f1b20bf5fc38a446a9b18fc9ae6cc44f089723ce46bf9b22bf2ed9aa3ace67a7",
   "files": {
-    "hearth.glb": "f4a249640930dd1bbf0f29e0c4f6e7432a2f9d31d9ce33a8d3bde2627fd7ccb5",
-    "lineup.png": "a57b4e315cb3ef1ee215addc0e6c76e8c98f1ca09f9cc46f26616e1c14641a2b"
+    "hearth.glb": "c6c2cb40b8a58bddad9e8444a87ba0416affd3c8bde8c239ed969f239771b635",
+    "lineup.png": "2a28f3ecbd0c653e877626faae362bc54ba244719d6fd54f84d466ed5a409814"
   },
   "metadata": {
     "report": {
-      "triangles": 11280,
+      "triangles": 10870,
       "bounds": [
         [
           -1.7605280876159668,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 10.384433454743869
+        "signed_volume": 10.386045693255577
       },
       "host_fit": null,
       "warnings": [],

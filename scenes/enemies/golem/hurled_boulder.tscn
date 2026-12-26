@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_crater.tscn" id="2_patch"]
+[ext_resource type="NoiseTexture3D" uid="uid://c2jq0tp77loa7" path="res://scenes/combat/attack_indicator_noise.tres" id="landing_noise"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/hurled_boulder.glb" id="boulder"]
+[ext_resource type="Shader" uid="uid://c4c5vwmt44lcm" path="res://scenes/combat/attack_indicator.gdshader" id="landing_plasma"]
+
+[sub_resource type="PlaneMesh" id="ring_mesh"]
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+render_priority = 0
+shader = ExtResource("landing_plasma")
+shader_parameter/color = Color(1, 0.42, 0.12, 0.72)
+shader_parameter/fill_progress = 1.0
+shader_parameter/stage = 1
+shader_parameter/shape_mode = 4
+shader_parameter/lane_width = 0.28
+shader_parameter/lane_far_width = 0.28
+shader_parameter/lane_length = 1.0
+shader_parameter/threat_level = 0.0
+shader_parameter/plasma_noise = ExtResource("landing_noise")
+
+[node name="HurledBoulder" node_paths=PackedStringArray("LandingMarker") instance=ExtResource("1_base")]
+ImpactEffectScene = ExtResource("2_patch")
+SpawnImpactEffectOnExpire = false
+ImpactRadius = 2.0
+GroundReach = 0.0
+LandingMarker = NodePath("LandingMarker")
+
+[node name="arrow" parent="Pivot" index="1"]
+visible = false
+
+[node name="Boulder" parent="Pivot" instance=ExtResource("boulder")]
+
+[node name="LandingMarker" type="MeshInstance3D" parent="." index="1"]
+visible = false
+layers = 64
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+surface_material_override/0 = SubResource("ring_material")

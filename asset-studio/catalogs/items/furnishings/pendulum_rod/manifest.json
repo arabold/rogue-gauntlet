@@ -1,6 +1,6 @@
 {
   "key": "furnishings/pendulum_rod",
-  "inputs": "088496c6e7d0bc40cbf18d9b295534c55919ee56b75d4ba765e40b786e49874e",
+  "inputs": "9441bbdfd5fba9f00009792554ecd75b7957435027023b52a6d798fb9c8ecae4",
   "files": {
     "pendulum_rod.glb": "95adeb69eba1f464994b73a04bbe2b52e39563e34142e7bb69fbd4b7c28fdea9",
     "lineup.png": "29647e228b7b825618f76d7abdda1c380c2c5426ef5c397cab44658f649f29c3"
@@ -87,7 +87,7 @@
       ],
       "provenance": {
         "kind": "studio_original",
-        "quality_notes": "Pendulum shaft at rest, 0.8 to 10.6 m above the floor, a square iron bar with two bands, shaded on the blade's ramp (height_range). The game fades it out toward the pivot with pendulum_rod.gdshader. No gameplay data."
+        "quality_notes": "Pendulum shaft at rest, 0.8 to 10.6 m above the floor, a square iron bar with two bands, shaded on the blade's ramp (height_range). The game fades it out toward the pivot with hanging_fade.gdshader. No gameplay data."
       }
     }
   }

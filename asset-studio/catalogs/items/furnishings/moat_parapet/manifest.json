@@ -1,0 +1,87 @@
+{
+  "key": "furnishings/moat_parapet",
+  "inputs": "d902c5765ab3cb94e979bf5baa6784d886c187361dcff6574857e9844c4e2ba8",
+  "files": {
+    "moat_parapet.glb": "271bd594c4182aaf883560a48fafb9c495f0bdee2b79fb28f0cf530d3a3a94f4",
+    "lineup.png": "17d774150dd1b79daab1392dc194998bf51c7c79a2b14345d7c3587704ff05d3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 526,
+      "bounds": [
+        [
+          -2.0,
+          -0.42000001668930054,
+          -0.029999999329447746
+        ],
+        [
+          2.0,
+          1.3600000143051147,
+          0.5899999737739563
+        ]
+      ],
+      "dimensions": [
+        4.0,
+        1.7800000309944153,
+        0.619999973103404
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.167498189555454
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Moat Parapet",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "moat_parapet"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "gothic": {
+          "crease": 35
+        },
+        "gothic_dark": {
+          "crease": 35
+        },
+        "gothic_rib": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/moat_parapet.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "One side of the bridge over the Cathedral's moat, matching its walls. Decoration without gameplay data."
+      }
+    }
+  }
+}

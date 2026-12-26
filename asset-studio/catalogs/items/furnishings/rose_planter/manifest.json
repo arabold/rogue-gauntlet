@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/rose_planter",
+  "inputs": "9c8868bfc7ab02ae8bbcec53a2148e054011c365c0645a7b5e7a8e98c22f86df",
+  "files": {
+    "rose_planter.glb": "c22ab17da7a5df9ef8d0a01244da48e6667cab056781e2253341222817901e24",
+    "lineup.png": "fe8795e94701c156fe2581673d3be900e6a4ce40bd4b8db23bad59098042da81"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4852,
+      "bounds": [
+        [
+          -1.4700000286102295,
+          0.0,
+          -0.5748887062072754
+        ],
+        [
+          1.4700000286102295,
+          1.3423992395401,
+          0.5789635181427002
+        ]
+      ],
+      "dimensions": [
+        2.940000057220459,
+        1.3423992395401,
+        1.1538522243499756
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 6,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.270259891472107
+      },
+      "host_fit": null,
+      "warnings": [
+        "6 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rose Planter",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rose_planter"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/rose_planter.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

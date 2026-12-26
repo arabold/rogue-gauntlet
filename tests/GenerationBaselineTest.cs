@@ -14,7 +14,7 @@ using static GdUnit4.Assertions;
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
-public class GenerationBaselineTest
+public partial class GenerationBaselineTest
 {
 	/// <summary>A missing corridor floor or wall style must reach Level.GenerationFailed instead of aborting startup with a null reference.</summary>
 	[TestCase]
@@ -56,6 +56,33 @@ public class GenerationBaselineTest
 			AssertString(message).Contains("required stairs");
 			AssertBool(generator.Floor.IsFrozen).IsFalse();
 		}
+	}
+
+	/// <summary>Force a spatial failure after an entrance has already been allocated.</summary>
+	private sealed partial class CrowdedFirstLayout : PackedRoomLayout
+	{
+		public Room RejectedEntrance { get; private set; }
+
+		public override FloorPlan GenerateLayout(MapData map, FloorBuildContext context)
+		{
+			if (RejectedEntrance is null)
+			{
+				RejectedEntrance = context.Pool.CreateEntrance(context.Rng).PrimaryRoom;
+				throw new RoomFitException("No space for the next room.");
+			}
+			return base.GenerateLayout(map, context);
+		}
+	}
+
+	[TestCase]
+	public async Task AnExhaustedRoomReleasesThePartialLayoutAndRetriesTheFloor()
+	{
+		var layout = new CrowdedFirstLayout();
+		var (runner, generator) = await TestFactories.LoadGenerator(layout);
+		using var cleanup = runner;
+		generator.GenerateMap();
+		AssertBool(GodotObject.IsInstanceValid(layout.RejectedEntrance)).IsFalse();
+		AssertBool(generator.Floor.Arrival != null && generator.Floor.Descent != null).IsTrue();
 	}
 
 	[TestCase]

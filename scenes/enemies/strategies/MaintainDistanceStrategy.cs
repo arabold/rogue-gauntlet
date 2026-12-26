@@ -12,9 +12,9 @@ public partial class MaintainDistanceStrategy : EnemyMovementStrategy
 	public override EnemyMovementIntent Evaluate(EnemyContext context)
 	{
 		if (context.HorizontalTargetDistance < (context.TacticalSelector?.IsRetreating == true ? PreferredDistance : MinimumDistance)) return new(EnemyMovementGoal.Retreat, false, PreferredDistance);
-		// Closing in may still shoot when in sight; each action's own range and sight decide whether it can.
-		if (!context.HasLineOfSightToTarget()) return new(EnemyMovementGoal.Approach, false);
-		if (context.HorizontalTargetDistance > MaximumDistance) return new(EnemyMovementGoal.Approach, true);
+		// Closing in may still attack; each action's own range and sight decide whether it can.
+		if (!context.HasLineOfSightToTarget()) return new(EnemyMovementGoal.Approach, true);
+		if (context.HorizontalTargetDistance > MaximumDistance) return new(EnemyMovementGoal.Approach, true, MaximumDistance);
 		return new(EnemyMovementGoal.Hold, true);
 	}
 

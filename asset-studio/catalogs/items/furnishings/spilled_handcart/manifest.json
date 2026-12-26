@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/spilled_handcart",
+  "inputs": "07d2471bd3f15c0ea846c938e43c2a46914b5d879d2ea7a34870e4ca72197b07",
+  "files": {
+    "spilled_handcart.glb": "56f290131d6f4e01dea003d889a587f9d904820c7ca3cd71a33d4f1c15320d80",
+    "lineup.png": "bd90e37d5392b51365e5fc4f95452436c3bead53d3c321c67d3eaeb2e49bf9ec"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3904,
+      "bounds": [
+        [
+          -2.0947558879852295,
+          0.0,
+          -1.0635074377059937
+        ],
+        [
+          2.0472426414489746,
+          2.0185158252716064,
+          1.542164921760559
+        ]
+      ],
+      "dimensions": [
+        4.141998529434204,
+        2.0185158252716064,
+        2.6056723594665527
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.0024130846477974
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Spilled Handcart",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "spilled_handcart"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/spilled_handcart.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

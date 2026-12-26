@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="realms_mines"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="LShape_s"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="CrossShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/camp_cookfire.tres" id="mining_camp_cookfire"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/hide_tent.tres" id="mining_hide_tent"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/kobold_hoard.tres" id="mining_kobold_hoard"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/lookout_platform.tres" id="mining_lookout_platform"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/drying_line.tres" id="mining_drying_line"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/straw_nest.tres" id="mining_straw_nest"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="debris_bone_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="storage_crate"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/sack.tres" id="storage_sack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/pickaxe_loose.tres" id="mining_pickaxe_loose"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/keg.tres" id="storage_keg"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="walls_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="walls_mine_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="walls_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="floors_earth_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="floors_cave_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/mine.tres" id="interior_profiles_mine"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_mines")]
+LastFloor = 5
+RunChance = 0.85
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("LShape_s")
+Weight = 0.6
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("LShape_s")
+
+[sub_resource type="Resource" id="shape_2"]
+script = ExtResource("CrossShape_s")
+ArmWidth = 3
+Weight = 0.4
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("CrossShape_s")
+
+[sub_resource type="Resource" id="step_cookfire"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "cookfire"
+Content = [ExtResource("mining_camp_cookfire")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_tents"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.8
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 3
+Id = "tents"
+Content = [ExtResource("mining_hide_tent")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_hoard"]
+script = ExtResource("CornersStep_s")
+MaximumCount = 1
+Id = "hoard"
+Content = [ExtResource("mining_kobold_hoard")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_lookout"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.9
+Attempts = 32
+Chance = 0.7
+MaximumCount = 1
+Id = "lookout"
+Content = [ExtResource("mining_lookout_platform")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_washing"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.4
+Attempts = 32
+Chance = 0.8
+MaximumCount = 1
+Id = "washing"
+Content = [ExtResource("mining_drying_line")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_nests"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.6
+Attempts = 32
+MinimumCount = 1
+MaximumCount = 3
+Id = "nests"
+Content = [ExtResource("mining_straw_nest")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_leavings"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.7
+Density = 0.18
+Id = "leavings"
+Content = [ExtResource("debris_bone_pile"), ExtResource("storage_crate"), ExtResource("storage_sack"), ExtResource("mining_pickaxe_loose"), ExtResource("storage_keg")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1"), SubResource("shape_2")]
+DoorChance = 0.3
+Walls = [ExtResource("walls_cave_walls"), ExtResource("walls_mine_walls"), ExtResource("walls_veined_cave_walls")]
+Floors = [ExtResource("floors_earth_floor"), ExtResource("floors_cave_floor")]
+Steps = [SubResource("step_cookfire"), SubResource("step_tents"), SubResource("step_hoard"), SubResource("step_lookout"), SubResource("step_washing"), SubResource("step_nests"), SubResource("step_leavings")]
+Interior = ExtResource("interior_profiles_mine")
+Id = "kobold_camp"
+Weight = 2.2
+Looks = [ExtResource("looks_jungle")]
+Placements = [SubResource("placement_mines")]
+MaxPerFloor = 2
+metadata/_custom_type_script = ExtResource("RoomType_s")

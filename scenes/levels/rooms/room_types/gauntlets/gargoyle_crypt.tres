@@ -19,7 +19,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="t_drained_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/silted_bricks.tres" id="t_silted_bricks"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="t_slimy_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="t_waterworks_walls"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="wall_decor"]
 [ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="web_corner_large"]
 [ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="web_corner_small"]
@@ -81,7 +81,7 @@ MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1
 Circulation = 1
-Walls = [ExtResource("w_crypt_walls"), ExtResource("t_slimy_walls")]
+Walls = [ExtResource("w_crypt_walls"), ExtResource("t_waterworks_walls")]
 Floors = [ExtResource("f_flagstones_floor"), ExtResource("f_flagstones_ruined_floor"), ExtResource("f_stone_floor"), ExtResource("t_silted_bricks"), ExtResource("t_drained_flagstones")]
 Steps = [SubResource("fire_rows"), SubResource("sconces"), SubResource("candles"), SubResource("bones"), SubResource("corner_webs")]
 Id = "gargoyle_crypt"

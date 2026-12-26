@@ -1,0 +1,350 @@
+{
+  "key": "furnishings/shelf_fungus",
+  "inputs": "3582bc467a5744c88e7ce9b22d3968a63c17517437135accbab152850a55a416",
+  "files": {
+    "shelf_fungus.glb": "5e6bbb73b5c363568d13e1b6cd6da6071535f321177772e84ed9d1d16559f1b0",
+    "lineup.png": "3ce3ce6de706c22f2025f829d69d3eb66383f1996b508edbaaf99c4efe359f8c"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1136,
+      "bounds": [
+        [
+          -1.2172499895095825,
+          0.9092473387718201,
+          0.0
+        ],
+        [
+          1.0978947877883911,
+          2.9189393520355225,
+          0.6630145907402039
+        ]
+      ],
+      "dimensions": [
+        2.3151447772979736,
+        2.0096920132637024,
+        0.6630145907402039
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6470730674797023
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Shelf Fungus",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "shelf_fungus"
+      },
+      "color_mode": "character",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "colors": {
+        "moss": [
+          74,
+          112,
+          52
+        ],
+        "moss_dark": [
+          50,
+          82,
+          40
+        ],
+        "moss_light": [
+          98,
+          136,
+          62
+        ],
+        "fern": [
+          70,
+          128,
+          64
+        ],
+        "fern_dark": [
+          48,
+          98,
+          52
+        ],
+        "root": [
+          96,
+          70,
+          50
+        ],
+        "cap": [
+          196,
+          122,
+          66
+        ],
+        "gill": [
+          150,
+          112,
+          88
+        ],
+        "spot": [
+          232,
+          220,
+          196
+        ],
+        "stem": [
+          218,
+          204,
+          176
+        ]
+      },
+      "materials": {
+        "moss": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              85.9,
+              127.0,
+              62.2
+            ],
+            [
+              45.9,
+              69.4,
+              32.2
+            ],
+            [
+              74,
+              112,
+              52
+            ]
+          ]
+        },
+        "moss_dark": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              60.0,
+              94.6,
+              49.2
+            ],
+            [
+              31.0,
+              50.8,
+              24.8
+            ],
+            [
+              50,
+              82,
+              40
+            ]
+          ]
+        },
+        "moss_light": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              111.8,
+              152.9,
+              73.0
+            ],
+            [
+              60.8,
+              84.3,
+              38.4
+            ],
+            [
+              98,
+              136,
+              62
+            ]
+          ]
+        },
+        "fern": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              81.6,
+              144.2,
+              75.1
+            ],
+            [
+              43.4,
+              79.4,
+              39.7
+            ],
+            [
+              70,
+              128,
+              64
+            ]
+          ]
+        },
+        "fern_dark": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              57.8,
+              111.8,
+              62.2
+            ],
+            [
+              29.8,
+              60.8,
+              32.2
+            ],
+            [
+              48,
+              98,
+              52
+            ]
+          ]
+        },
+        "root": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              109.7,
+              81.6,
+              60.0
+            ],
+            [
+              59.5,
+              43.4,
+              31.0
+            ],
+            [
+              96,
+              70,
+              50
+            ]
+          ]
+        },
+        "cap": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 60,
+          "ramp": [
+            [
+              223.4,
+              139.1,
+              85.2
+            ],
+            [
+              121.5,
+              75.6,
+              40.9
+            ],
+            [
+              196,
+              122,
+              66
+            ]
+          ]
+        },
+        "gill": {
+          "metallic": 0,
+          "roughness": 0.6,
+          "crease": 40,
+          "ramp": [
+            [
+              171.0,
+              127.7,
+              110.3
+            ],
+            [
+              93.0,
+              69.4,
+              54.6
+            ],
+            [
+              150,
+              112,
+              88
+            ]
+          ]
+        },
+        "spot": {
+          "metallic": 0,
+          "roughness": 0.6,
+          "crease": 60,
+          "ramp": [
+            [
+              255.0,
+              243.6,
+              217.7
+            ],
+            [
+              143.8,
+              136.4,
+              121.5
+            ],
+            [
+              232,
+              220,
+              196
+            ]
+          ]
+        },
+        "stem": {
+          "metallic": 0,
+          "roughness": 0.6,
+          "crease": 60,
+          "ramp": [
+            [
+              241.4,
+              226.3,
+              196.1
+            ],
+            [
+              135.2,
+              126.5,
+              109.1
+            ],
+            [
+              218,
+              204,
+              176
+            ]
+          ]
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/mines/shelf_fungus.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Mine fungus at KayKit dungeon scale, standing on y=0 (shelf fungi hang with a flat back on z=0). Growth colors match the jungle floor plants. No gameplay data."
+      }
+    }
+  }
+}

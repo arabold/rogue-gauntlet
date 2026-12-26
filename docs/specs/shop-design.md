@@ -1,12 +1,10 @@
 # Shop rooms and future merchants
 
-Status: not started. The [shop system](../shops.md) covers the playable Quartermaster: its realm placement, the trade tabs, prices, stock and saved purchases. This proposal covers what remains: a dedicated shop room, a deeper shelf, and later merchants.
+Status: the shop room is built; the rest is not started. The [shop system](../shops.md) covers the playable Quartermaster: its realm placement, room and stall, the trade tabs, prices, stock and saved purchases. This proposal covers what remains: a ward for the shop room, a deeper shelf, and later merchants.
 
-## The Quartermaster's room
+## A ward for the shop room
 
-Today the keeper stands on a free tile near the arrival of each realm's first floor after the Garrison, and the shop is that floor's [headline](../level-design.md#current-generation). The realm's shop placement could ask for a shop room as that headline instead: an optional branch near the arrival with one unlocked entrance and a clear approach to the counter. A warm lamp, shelves of supplies and a sign should set it apart from ordinary storage at the gameplay camera distance. Generation keeps the current retry rule: a layout without room for the shop is re-rolled.
-
-A visible ward at the threshold keeps monsters and combat effects outside and blocks attacks through the entrance in either direction. Pursuit ends at the threshold; enemies resume their normal behavior outside and keep their health and state. The ward covers ordinary pathing, forced movement, dashes, projectiles and area effects. Inside, mana regeneration and status timers run on their normal clocks. The room excludes generated monsters, nests, loot, chests, traps, fountains and progression pickups, and must keep an accessible route to the descent.
+Nothing spawns in the [shop room](../shops.md#placement), but monsters can still chase the hero into it. A visible ward at the threshold keeps monsters and combat effects outside and blocks attacks through the entrance in either direction. Pursuit ends at the threshold; enemies resume their normal behavior outside and keep their health and state. The ward covers ordinary pathing, forced movement, dashes, projectiles and area effects. Inside, mana regeneration and status timers run on their normal clocks. The room excludes generated monsters, nests, loot, chests, traps, fountains and progression pickups, and must keep an accessible route to the descent.
 
 ## A shelf for every depth
 

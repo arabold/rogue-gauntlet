@@ -31,7 +31,6 @@ public partial class PlayerPointerController : Node
 	public Vector3 CursorGroundPoint { get; private set; }
 	public bool PointerActiveRecently { get; private set; }
 	public bool IsPrimaryHeld => _lmbStandStillHeld || (_lmbAttackHeld && _isInAttackRange);
-	public bool IsOffhandHeld => _mouseOffhandHeld;
 	public bool IsAutoChanneling { get; private set; }
 	public Node3D HoveredEnemy { get; private set; }
 	public IInteractionTarget HoveredInteractive { get; private set; }
@@ -67,13 +66,12 @@ public partial class PlayerPointerController : Node
 	private bool _lmbMoveHeld;
 	private bool _lmbAttackHeld;
 	private bool _lmbStandStillHeld;
-	private bool _mouseOffhandHeld;
 
 	private bool _pendingLeftClick;
 	private bool _pendingLeftShift;
 	private bool _pendingRightClick;
 	private bool _pendingRightShift;
-	private bool _pendingOffhandPress;
+	private bool _pendingClassActionPress;
 	private bool _hasTestCursorOverride;
 	private Vector3 _pendingAimDirection;
 
@@ -174,12 +172,11 @@ public partial class PlayerPointerController : Node
 			_lmbMoveHeld = false;
 			_lmbAttackHeld = false;
 			_lmbStandStillHeld = false;
-			_mouseOffhandHeld = false;
 			_pendingLeftClick = false;
 			_pendingLeftShift = false;
 			_pendingRightClick = false;
 			_pendingRightShift = false;
-			_pendingOffhandPress = false;
+			_pendingClassActionPress = false;
 		}
 	}
 
@@ -285,10 +282,8 @@ public partial class PlayerPointerController : Node
 	public void IssueSecondaryAt(Vector3 worldPoint) =>
 		IssueAimedIntentAt(worldPoint, PlayerIntent.Secondary);
 
-	public void IssueOffhandAt(Vector3 worldPoint, bool held = true) =>
-		IssueAimedIntentAt(worldPoint, PlayerIntent.Offhand, offhandHold: held);
-
-	public void ReleaseOffhand() => _mouseOffhandHeld = false;
+	public void IssueClassActionAt(Vector3 worldPoint) =>
+		IssueAimedIntentAt(worldPoint, PlayerIntent.ClassAction);
 
 	public IInteractionTarget PickInteractiveRayForTest(Vector3 rayOrigin, Vector3 rayDir)
 	{
@@ -310,10 +305,6 @@ public partial class PlayerPointerController : Node
 				_lmbMoveHeld = false;
 				_lmbAttackHeld = false;
 				_lmbStandStillHeld = false;
-			}
-			else if (mbRelease.ButtonIndex is MouseButton.Middle or MouseButton.Xbutton1)
-			{
-				_mouseOffhandHeld = false;
 			}
 		}
 	}
@@ -351,8 +342,7 @@ public partial class PlayerPointerController : Node
 			}
 			else if (mb.ButtonIndex is MouseButton.Middle or MouseButton.Xbutton1)
 			{
-				_mouseOffhandHeld = true;
-				_pendingOffhandPress = true;
+				_pendingClassActionPress = true;
 				PointerActiveRecently = true;
 				GetViewport()?.SetInputAsHandled();
 			}
@@ -444,12 +434,11 @@ public partial class PlayerPointerController : Node
 		SetPendingAim(dir);
 	}
 
-	private void IssueAimedIntentAt(Vector3 worldPoint, PlayerIntent intent, bool standStillHold = false, bool? offhandHold = null)
+	private void IssueAimedIntentAt(Vector3 worldPoint, PlayerIntent intent, bool standStillHold = false)
 	{
 		if (Player == null || Player.IsDead) return;
 		BeginOrder(PointerOrderKind.None);
 		_lmbStandStillHeld = standStillHold;
-		if (offhandHold.HasValue) _mouseOffhandHeld = offhandHold.Value;
 		AimAtPoint(worldPoint);
 		PointerActiveRecently = true;
 		InputController?.PushIntent(intent);
@@ -505,10 +494,10 @@ public partial class PlayerPointerController : Node
 			}
 		}
 
-		if (_pendingOffhandPress)
+		if (_pendingClassActionPress)
 		{
-			_pendingOffhandPress = false;
-			IssueOffhandAt(ResolveClickAimTarget(), held: _mouseOffhandHeld);
+			_pendingClassActionPress = false;
+			IssueClassActionAt(ResolveClickAimTarget());
 		}
 	}
 
@@ -917,8 +906,6 @@ public partial class PlayerPointerController : Node
 
 	private bool CanAdvanceLocomotion() =>
 		!Player.IsPerformingAction
-		&& Player.GuardComponent?.IsGuarding != true
-		&& Player.GuardComponent?.IsGuardRecovering != true
 		&& Player.DodgeComponent?.IsDodging != true
 		&& Player.InteractionComponent?.IsActive != true;
 

@@ -56,7 +56,8 @@ public partial class MonsterDefinition : Resource
 	/// Monster scenes that spawn around this monster wherever a floor places it, in a pack or as a gatekeeper: fixed company
 	/// that follows a leader everywhere, one entry per monster. In a pack they count in its threat level, its slots and each
 	/// monster's <see cref="MaximumPerFloor"/>; summons and the debug tools spawn the monster alone, and an escort's own
-	/// escort is ignored. A water monster lurks alone and takes none.
+	/// escort is ignored. Around a gatekeeper, water monsters lurk in the pools of its room and disguised ones flank the way
+	/// to it. A water monster lurks alone and takes none.
 	/// </summary>
 	[Export(PropertyHint.TypeString, "4/13:*.tscn")] public string[] Escort { get; set; } = [];
 

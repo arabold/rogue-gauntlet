@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/gantry_arm",
+  "inputs": "8ec951c07d1639718cdc1b309174fbb40595bfcfd493319b2d3f23d2d063ce54",
+  "files": {
+    "gantry_arm.glb": "413bcfb9a847f8731bb1356d43c059f7fbebcb973134ecfdb353c533c60ad9f9",
+    "lineup.png": "6b3f26361ec38bd0f1d7f8191ea1a9e63c674e23c726d359ca1af61a72950398"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2916,
+      "bounds": [
+        [
+          -0.800000011920929,
+          0.0,
+          -1.7402726411819458
+        ],
+        [
+          0.800000011920929,
+          3.8543803691864014,
+          3.189532995223999
+        ]
+      ],
+      "dimensions": [
+        1.600000023841858,
+        3.8543803691864014,
+        4.929805636405945
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.388649648159551
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gantry Arm",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gantry_arm"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/gantry_arm.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

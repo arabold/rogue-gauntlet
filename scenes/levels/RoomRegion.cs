@@ -14,11 +14,16 @@ public class RoomRegion
 	/// <summary>The room tags of its type (<see cref="RoomDefinition.Tags"/>).</summary>
 	public IReadOnlyList<WorldTag> Tags { get; init; } = [];
 
-	/// <summary>All tiles that reveal with the room: floor, connectors and chasm pits.</summary>
+	/// <summary>All tiles that reveal with the room: floor, connectors and chasm pits. Unlike <see cref="GeneratedFloor.RoomIdAt(Vector2I)"/>,
+	/// they count its doorways.</summary>
 	public List<Vector2I> Tiles { get; } = new();
 
 	/// <summary>Connector tiles where corridors leave the room.</summary>
 	public List<Vector2I> ConnectorTiles { get; } = new();
+
+	/// <summary>The doors in the room's doorways, and the one of its way out (<see cref="Room.WayOut"/>), if it has either.</summary>
+	public List<Door> Doors { get; } = [];
+	public Door WayOut { get; set; }
 
 	/// <summary>Pit tiles that hold water, where water monsters lurk.</summary>
 	public HashSet<Vector2I> WaterTiles { get; } = [];

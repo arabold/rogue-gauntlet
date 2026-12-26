@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/dredge_rack",
+  "inputs": "0c7e9bb6156c4ede7c7bfb9239547e27025385baa6c49f91d9c8d7407fbbaaa2",
+  "files": {
+    "dredge_rack.glb": "2b57e663fa7fbd3c683bb09b57193d3494b71e7e303ce946355924072957e031",
+    "lineup.png": "a14706e8f206efe78d8d60ab10bbd99a93b5d7b85d3ab73a06b51cdfd1319229"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2896,
+      "bounds": [
+        [
+          -1.3364511728286743,
+          -0.036592621356248856,
+          -0.5000027418136597
+        ],
+        [
+          1.3364511728286743,
+          2.973416328430176,
+          0.7073495388031006
+        ]
+      ],
+      "dimensions": [
+        2.6729023456573486,
+        3.0100089497864246,
+        1.2073522806167603
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.9507980395014802
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Dredge Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "dredge_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/dredge_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

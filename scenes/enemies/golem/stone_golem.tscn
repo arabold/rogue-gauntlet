@@ -70,6 +70,7 @@ Poise = NodePath("../../PoiseComponent")
 HealthPhases = NodePath("../../HealthPhaseComponent")
 
 [node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]
@@ -97,9 +98,6 @@ Health = NodePath("../HealthComponent")
 HurtBox = NodePath("../HurtBoxComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
 Animation = NodePath("../CombatAnimationComponent")
-
-[node name="AttackCue" parent="."]
-position = Vector3(0, 5.1, -1.3)
 
 [node name="HealthPhaseComponent" type="Node" parent="." node_paths=PackedStringArray("Health")]
 script = ExtResource("phase_script")

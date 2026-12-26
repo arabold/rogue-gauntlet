@@ -81,9 +81,6 @@ public class ItemCatalogTest
 				if (definition is not FoodItem) { AssertInt(definition.MaxStackSize).IsEqual(20); }
 			}
 			if (ExcludedFromLoot(definition) && definition is not PortableLightItem) { AssertBool(definition is EquipableItem).IsFalse(); }
-			// What only the off hand holds, a shield or a light, guards: without a guard it would shove like an empty hand.
-			if (definition is EquipableItem { ValidSlots: ValidSlots.ShieldHand } offhand)
-				AssertObject(offhand.Guard).OverrideFailureMessage($"{definition.ResourcePath} has no guard").IsNotNull();
 		}
 	}
 

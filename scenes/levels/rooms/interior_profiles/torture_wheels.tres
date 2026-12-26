@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/ball_and_chain.tres" id="r_ball_and_chain"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/spike_barrel.tres" id="r_spike_barrel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/stocks.tres" id="r_stocks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/chopping_block.tres" id="r_chopping_block"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_ball_and_chain"), ExtResource("r_spike_barrel"), ExtResource("r_stocks"), ExtResource("r_chopping_block")]
+CenterpieceCount = 0
+metadata/_custom_type_script = ExtResource("profile")

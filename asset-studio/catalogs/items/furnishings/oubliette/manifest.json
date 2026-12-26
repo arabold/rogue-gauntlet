@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/oubliette",
+  "inputs": "f8aa49d9886aded90787e4e22d5d45bd12cbc4810c7e2b482234f6f75d90df1e",
+  "files": {
+    "oubliette.glb": "d54dbc62841ea5d787d1a737f61a3a81788d5f8145a4f3b92078cea2e4ec2733",
+    "lineup.png": "33ff6390d1d95f1f018f19be2c13043751f8882d938fde01234adb913dfb2e16"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3708,
+      "bounds": [
+        [
+          -1.4098093509674072,
+          -0.009925300255417824,
+          -1.9500000476837158
+        ],
+        [
+          1.419508457183838,
+          1.309999942779541,
+          1.373276948928833
+        ]
+      ],
+      "dimensions": [
+        2.829317808151245,
+        1.3199252430349588,
+        3.323276996612549
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.5922182250700323
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Oubliette",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "oubliette"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/oubliette.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

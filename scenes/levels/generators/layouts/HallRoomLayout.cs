@@ -17,8 +17,6 @@ public abstract partial class HallRoomLayout : RoomLayoutStrategy
 	[Export(PropertyHint.Range, "0,4")] public int Branches { get; set; } = 2;
 	/// <summary>Most doorways a side room gets. With 1 every room opens only onto a hall; more let some rooms add a back corridor.</summary>
 	[Export(PropertyHint.Range, "1,4")] public int MaxSideDoorways { get; set; } = 2;
-	/// <summary>Weighted rooms that line the halls, in place of the realm's ordinary rooms; each still needs to suit the realm.</summary>
-	[Export] public RoomDefinition[] SideRooms { get; set; } = [];
 	/// <summary>Rooms that may fail to fit in a row before the layout stops adding rooms.</summary>
 	[Export(PropertyHint.Range, "1,16")] public int Retries { get; set; } = 8;
 	/// <summary>Spots within this score of the best one are picked at random, trading a little tightness for variety.</summary>
@@ -41,25 +39,46 @@ public abstract partial class HallRoomLayout : RoomLayoutStrategy
 
 	public override FloorPlan GenerateLayout(MapData map, FloorBuildContext context)
 	{
-		var plan = new FloorPlan();
-		bool keepPlan = false;
-		try
+		TryBuild(attempt => LayFloor(map, attempt, context), out var plan);
+		return plan;
+	}
+
+	private bool LayFloor(MapData map, FloorPlan plan, FloorBuildContext context)
+	{
+		var halls = new Dictionary<Vector2I, int>();
+		var branchPoints = LayCore(map, plan, context, halls);
+		if (branchPoints == null) return false;
+		var branches = branchPoints.Take(Branches).Select(point => AddBranch(map, halls, point)).Where(branch => branch != null).ToList();
+		AddSideRooms(map, plan, context, halls);
+		TrimBranches(plan, halls, branches);
+		foreach (var tile in halls.Keys)
+			if (map.IsEmpty(tile.X, tile.Y)) map.SetTile(tile.X, tile.Y, MapTile.Corridor);
+		return true;
+	}
+
+	/// <summary>Whether the floor runs along the map's width: its long side, or either on a square map.</summary>
+	protected static bool RunsHorizontally(MapData map, RandomNumberGenerator rng) =>
+		map.Width != map.Height ? map.Width > map.Height : rng.Randf() < .5f;
+
+	/// <summary>
+	/// Opens the entrance onto the halls' earliest tile that fits it and the goal onto their latest. False when either does
+	/// not fit or they stand no more than <paramref name="minimumWalk"/> tiles apart in walking order.
+	/// </summary>
+	protected bool AttachStairs(MapData map, FloorPlan plan, FloorBuildContext context, Dictionary<Vector2I, int> halls,
+		int minimumWalk, out int start, out int end)
+	{
+		end = -1;
+		var options = CreateRoomOptions(context, isProgressionRoom: true);
+		var entrance = context.Pool.CreateEntrance(context.Rng, options);
+		if (!Attach(map, plan, entrance, halls, (order, _) => -order, context.Rng, out start))
 		{
-			var halls = new Dictionary<Vector2I, int>();
-			var branchPoints = LayCore(map, plan, context, halls);
-			if (branchPoints == null) return new FloorPlan();
-			var branches = branchPoints.Take(Branches).Select(point => AddBranch(map, halls, point)).Where(branch => branch != null).ToList();
-			AddSideRooms(map, plan, context, halls);
-			TrimBranches(plan, halls, branches);
-			foreach (var tile in halls.Keys)
-				if (map.IsEmpty(tile.X, tile.Y)) map.SetTile(tile.X, tile.Y, MapTile.Corridor);
-			keepPlan = true;
-			return plan;
+			entrance.Free();
+			return false;
 		}
-		finally
-		{
-			if (!keepPlan) plan.FreeUnplaced();
-		}
+		var goal = CreateGoal(context, options);
+		if (Attach(map, plan, goal, halls, (order, _) => order, context.Rng, out end) && end > start + minimumWalk) return true;
+		goal.Free();
+		return false;
 	}
 
 	/// <summary>Lines the halls with rooms until the room budget is spent or <see cref="Retries"/> rooms in a row do not fit.</summary>
@@ -68,22 +87,19 @@ public abstract partial class HallRoomLayout : RoomLayoutStrategy
 		var rng = context.Rng;
 		var uses = new Dictionary<RoomDefinition, int>();
 		var options = CreateRoomOptions(context, maxDoorways: MaxSideDoorways);
-		var candidates = (SideRooms.Length > 0 ? SideRooms : context.Pool.Rooms)
+		var candidates = context.Pool.Rooms
 			.Where(def => def is not RoomType type || type.MinDoorways <= MaxSideDoorways)
 			.ToList();
-		// An authoring error must surface, not read as a room that did not fit.
-		if (SideRooms.SelectMany(def => def?.Validate() ?? []).ToArray() is { Length: > 0 } errors)
-			throw new InvalidOperationException(string.Join("\n", errors));
 		for (int placed = 0, failures = 0; placed < context.MaxRooms && failures < Retries;)
 		{
-			// The floor's headline comes first; then its realm schedule and per-floor limits decide which rooms are on offer.
-			var headline = context.Headline?.Take(uses);
+			// The rooms the floor owes come first; then its realm schedule and per-floor limits decide which rooms are on offer.
+			var special = context.TakeSpecial(uses);
 			var available = context.Pool.Available(candidates, def => uses.GetValueOrDefault(def));
-			if (headline == null && available.Count == 0) break;
+			if (special == null && available.Count == 0) break;
 			RoomCluster room;
 			try
 			{
-				room = context.Pool.CreateFrom(headline ?? Weighted.PickBalanced(available, context.Pool.WeightOf, def => uses.GetValueOrDefault(def), rng), rng, options);
+				room = context.Pool.CreateFrom(special ?? Weighted.PickBalanced(available, context.Pool.WeightOf, def => uses.GetValueOrDefault(def), rng), rng, options);
 			}
 			catch (RoomFitException)
 			{

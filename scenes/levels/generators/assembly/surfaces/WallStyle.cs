@@ -25,7 +25,7 @@ public partial class WallStyle : Resource
 	/// families that dress those pieces (chains, slime, moss).</summary>
 	[Export] public bool PlainEnds { get; set; } = true;
 	/// <summary>Full-width frame set into doorways without a door, so an opening reads as a passage and the wall ends
-	/// beside it are finished. Its posts have collision while the central opening stays clear. Empty leaves openings bare.</summary>
+	/// beside it are finished. An arch's jambs are solid; the way between them stays clear. Empty leaves openings bare.</summary>
 	[Export] public string Opening { get; set; } = "wall_open_scaffold";
 	/// <summary>The door set into doorways that get one (see <see cref="RoomType.DoorChance"/>), with its own frame in
 	/// this family's look. Every style a room type with doors draws from needs one.</summary>
@@ -40,10 +40,22 @@ public partial class WallStyle : Resource
 	[Export] public string[] ExteriorOnly { get; set; } = [];
 	[ExportGroup("Structural Pieces")]
 	[Export] public string Half { get; set; } = "wall_half";
+	/// <summary>Half pieces by weight, dressed ones included, for the short runs between a floor's corridors; empty lays
+	/// <see cref="Half"/> everywhere. Pieces here must be the same on both faces, and decorations hang on none but
+	/// <see cref="Half"/> itself.</summary>
+	[Export] public Godot.Collections.Dictionary<string, float> CorridorHalves { get; set; } = [];
 	[Export] public string Short { get; set; } = "wall_junction_short";
 	[Export] public string Corner { get; set; } = "wall_corner";
 	[Export] public string TSplit { get; set; } = "wall_Tsplit";
 	[Export] public string Crossing { get; set; } = "wall_crossing";
+	/// <summary>
+	/// The family's own piece for structural props that stand free of the walls (arcades, partitions, archways, columns),
+	/// by <see cref="Placeable.Id"/>, so whatever divides a room is built of the same stone as its walls. A prop not
+	/// listed keeps its own model. See <see cref="InStone"/>.
+	/// </summary>
+	[Export] public Godot.Collections.Dictionary<string, string> Structures { get; set; } = [];
+
+	private readonly Dictionary<string, Prop> _structures = [];
 
 	/// <summary>
 	/// Primary opaque straight piece used for structural fallbacks, secret doors, and partition walls: the heaviest
@@ -63,12 +75,26 @@ public partial class WallStyle : Resource
 	/// <summary>Structural piece set passed to <see cref="BoundaryWallBuilder.Build"/> for this family.</summary>
 	public BoundaryWallBuilder.WallPieces Pieces => new(FallbackStraight, Half, Short, Corner, TSplit, Crossing);
 
-	/// <summary>Every library piece the family may lay: its straights, accents, structural pieces, pillar and opening.</summary>
+	/// <summary><paramref name="prop"/> as this family builds it (<see cref="Structures"/>), or the prop itself. The
+	/// family's version keeps the prop's ID and placement rules, and is shared like any other definition.</summary>
+	public Prop InStone(Prop prop)
+	{
+		if (prop == null || !Structures.TryGetValue(prop.Id, out string item)) return prop;
+		if (_structures.TryGetValue(prop.Id, out var own)) return own;
+		own = (Prop)prop.Duplicate();
+		own.Scenes = [];
+		own.Library = Library;
+		own.Items = [item];
+		own.QuarterTurns = 0;
+		return _structures[prop.Id] = own;
+	}
+
+	/// <summary>Every library piece the family may lay: its straights, accents, structural pieces, structures, pillar and opening.</summary>
 	public IEnumerable<string> PieceNames
 	{
 		get
 		{
-			var names = Straight.Keys.Concat(Accents.Keys).Concat([Half, Short, Corner, TSplit, Crossing]).Concat(ExteriorOnly ?? []);
+			var names = Straight.Keys.Concat(Accents.Keys).Concat(CorridorHalves.Keys).Concat([Half, Short, Corner, TSplit, Crossing]).Concat(ExteriorOnly ?? []).Concat(Structures.Values);
 			if (PillarEvery > 0) names = names.Append(Pillar);
 			return string.IsNullOrEmpty(Opening) ? names : names.Append(Opening);
 		}

@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/decay.tres" id="tag_motif_decay"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/wardens_court.tres" id="gatekeeper_room"]
 
 [sub_resource type="Resource" id="plan_cluster"]
 script = ExtResource("choice")
@@ -57,3 +58,4 @@ Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_undead_0"), SubResource("motif_undead_1"), SubResource("motif_decay_2")]
 FloorPlans = [SubResource("plan_cluster"), SubResource("plan_hallway")]
 BossProfile = ExtResource("boss")
+GatekeeperRoom = ExtResource("gatekeeper_room")

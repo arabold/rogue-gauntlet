@@ -16,6 +16,9 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/worked.tres" id="tag_motif_worked"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" uid="uid://btuv4ql0um0i0" path="res://scenes/levels/generators/floor_profiles/underground_lake.tres" id="underground_lake"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_up_mine.tres" id="stairs_up"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_down_mine.tres" id="stairs_down"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/golem_quarry.tres" id="gatekeeper_room"]
 
 [sub_resource type="Resource" id="plan_mines_first"]
 script = ExtResource("choice")
@@ -83,7 +86,10 @@ script = ExtResource("realm")
 Id = "mines"
 Tag = ExtResource("tag_realm_mines")
 Look = ExtResource("tag_look_jungle")
+MinimumRoomTypes = 6
 Corridors = ExtResource("corridors")
+StairsUp = ExtResource("stairs_up")
+StairsDown = ExtResource("stairs_down")
 Atmosphere = ExtResource("atmosphere")
 Wetness = 0.45
 FillScale = 1.3
@@ -93,3 +99,4 @@ Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_crystals_0"), SubResource("motif_crystals_1"), SubResource("motif_worked_0"), SubResource("motif_worked_1"), SubResource("motif_crystal_depths_0")]
 FloorPlans = [SubResource("plan_mines_first"), SubResource("plan_mines"), SubResource("plan_cluster_large_first"), SubResource("plan_cluster_large"), SubResource("plan_underground_lake")]
 BossProfile = ExtResource("boss")
+GatekeeperRoom = ExtResource("gatekeeper_room")

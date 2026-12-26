@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/bale_stack",
+  "inputs": "682fea1aeb9738db3869bcfd9096447970fed3ea8a93d07fc6a780ce71e3eebe",
+  "files": {
+    "bale_stack.glb": "d59dd9aa2f337e95d192cf5a29538a409a0533676467a9b33ff6235e954afb12",
+    "lineup.png": "7136e90b7e1addb929d25813a11b14305a489f65a7e196b78c4b7d1a26581445"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3344,
+      "bounds": [
+        [
+          -1.2187820672988892,
+          -0.05000000447034836,
+          -0.6817387342453003
+        ],
+        [
+          1.774999976158142,
+          1.659999966621399,
+          0.701738715171814
+        ]
+      ],
+      "dimensions": [
+        2.9937820434570312,
+        1.7099999710917473,
+        1.3834774494171143
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.464975314291979
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bale Stack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bale_stack"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/bale_stack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

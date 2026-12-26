@@ -8,7 +8,8 @@ using Godot;
 /// as an enclosed pit.
 /// Either way the landing in front of the walk-on end (the up-stairs' foot, the down-stairs' top) is claimed for the
 /// rest of the assembly: no floor prop may cover it and every doorway keeps reaching it. Content follows the prop
-/// convention, walk-on end toward +Z; sunken content is centered on its origin.
+/// convention, walk-on end toward +Z; sunken content is centered on its origin. The realm's own staircase
+/// (<see cref="Realm.StairsUp"/>, <see cref="Realm.StairsDown"/>) takes the content's place.
 /// </summary>
 [Tool, GlobalClass]
 public partial class StairsStep : FurnishingStep
@@ -25,7 +26,8 @@ public partial class StairsStep : FurnishingStep
 
 	public override int Furnish(RoomBlueprint room, RandomNumberGenerator rng)
 	{
-		var plan = Next(room, rng, out var choice);
+		var choice = room.Stairs ?? Choose(room, rng);
+		var plan = choice?.Compose(room, rng) ?? new PlacementPlan();
 		if (plan.IsEmpty) return 0;
 		var candidates = (plan.Pieces[0].Prop.Sunken ? Stairwells(room) : AgainstWalls(room, plan)).ToList();
 		Shuffle(candidates, rng);

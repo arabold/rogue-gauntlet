@@ -188,4 +188,5 @@ Weight = 2.0
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
 Tags = [ExtResource("tag_room_caverns")]
+MaxPerFloor = 3
 metadata/_custom_type_script = ExtResource("2_roomtype")

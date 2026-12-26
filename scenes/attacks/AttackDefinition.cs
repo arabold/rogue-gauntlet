@@ -45,9 +45,6 @@ public partial class AttackDefinition : Resource
 
 	public AttackImpact Impact => new(PoiseDamage, Knockback);
 
-	/// <summary>Optional actor cue for the wind-up. A spell can provide a default icon.</summary>
-	[Export] public Texture2D WindUpIcon { get; set; }
-
 	public ProjectileFlight Flight => new(HomingTurnRate, HomingDelay, LaunchSpeedScale, LaunchRampDuration, ProjectileArcHeight);
 
 	/// <summary>
@@ -233,6 +230,11 @@ public partial class AttackDefinition : Resource
 	/// </summary>
 	[ExportGroup("Travel")]
 	[Export(PropertyHint.Range, "0,30,0.1,suffix:m")] public float TravelDistance { get; set; }
+	/// <summary>
+	/// The run throws what it hits to the side it stands on, clearing its lane, instead of straight away; it ends at
+	/// whatever stands in its way and cannot be thrown (<see cref="MovementComponent.ResistsKnockback"/>), as at a wall.
+	/// </summary>
+	[Export] public bool ThrowsAside { get; set; }
 	/// <summary>Hides the floor warning on normal-threat travelling attacks such as fast animal lunges.</summary>
 	[Export] public bool SuppressWarning { get; set; }
 	/// <summary>A run that meets a wall or solid prop head-on ends there; it staggers the attacker this long.</summary>

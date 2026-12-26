@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://csjllv1u5sig1"]
 
 [ext_resource type="Script" uid="uid://c284tmb1ho6vg" path="res://scenes/props/traps/PendulumBlade.cs" id="1_pendulum"]
-[ext_resource type="Shader" uid="uid://biikwrvpsajay" path="res://scenes/props/traps/pendulum_rod.gdshader" id="2_rod_shader"]
+[ext_resource type="Shader" uid="uid://biikwrvpsajay" path="res://scenes/props/hanging/hanging_fade.gdshader" id="2_rod_shader"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="3_gate"]
 [ext_resource type="PackedScene" uid="uid://k2pu02n5xaqk" path="res://assets/custom-props/traps/pendulum_rod.glb" id="4_rod"]
 [ext_resource type="PackedScene" uid="uid://b8jie4n1gn2d7" path="res://assets/custom-props/traps/pendulum_blade.glb" id="5_blade"]

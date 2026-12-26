@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/kobold_hoard",
+  "inputs": "b7c1a85825c744b14d7c9b5a31a1315a4b30f0c0062b5c42ccc8936da050407d",
+  "files": {
+    "kobold_hoard.glb": "37f08639ee8a29889f4970143bdb24328379d2755edb3dbcaf5a001adac55415",
+    "lineup.png": "1af89d3a6b202d03b67b390e333637009b1b2e2232aa5752bd3e733d41c53af4"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2860,
+      "bounds": [
+        [
+          -1.3259562253952026,
+          0.0,
+          -0.7769148349761963
+        ],
+        [
+          1.1052712202072144,
+          1.1458786725997925,
+          1.1283351182937622
+        ]
+      ],
+      "dimensions": [
+        2.431227445602417,
+        1.1458786725997925,
+        1.9052499532699585
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.0807270686317787
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Kobold Hoard",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "kobold_hoard"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/mines/kobold_hoard.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Mines furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

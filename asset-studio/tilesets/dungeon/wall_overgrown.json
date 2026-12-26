@@ -59,9 +59,7 @@
   "pieces": {
     "wall": [
       "A",
-      "B",
-      "C",
-      "D"
+      "B"
     ],
     "wall_half": [
       "A",

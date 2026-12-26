@@ -17,7 +17,6 @@
 [ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="15_ScatterStep"]
 [ext_resource type="Resource" uid="uid://cbd0immwhvstm" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="16_bone_pile"]
 [ext_resource type="Resource" uid="uid://cj1i51l853vy8" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="17_bucket"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="18_torch"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/prison_walls.tres" id="19_prison_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="20_stone_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_floor.tres" id="21_dirt_floor"]
@@ -28,13 +27,20 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/chief_throne.tres" id="n_chief_throne"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/plunder_throne.tres" id="n_plunder_throne"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/spectator_stand.tres" id="n_spectator_stand"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/war_drum.tres" id="n_war_drum"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/betting_table.tres" id="n_betting_table"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/antler_chandelier.tres" id="h_antler_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_prison"), ExtResource("tag_motif_warband")]
 FirstFloor = 3
 LastFloor = 4
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -62,8 +68,7 @@ script = ExtResource("5_AlongWallsStep")
 Spacing = 1.0
 Id = "spectators"
 Content = [ExtResource("6_bench"), ExtResource("7_barrel"), ExtResource("8_keg")]
-MinimumCount = 2
-Density = 0.37
+Density = 0.2
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_arms"]
@@ -89,13 +94,41 @@ Content = [ExtResource("16_bone_pile"), ExtResource("17_bucket")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("15_ScatterStep")
 
-[sub_resource type="Resource" id="step_door_torches"]
-script = ExtResource("12_WallDecorStep")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("18_torch")]
+[sub_resource type="Resource" id="step_throne"]
+script = ExtResource("5_AlongWallsStep")
+Centered = true
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "throne"
+Content = [ExtResource("n_chief_throne"), ExtResource("n_plunder_throne")]
+metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
+
+[sub_resource type="Resource" id="step_stands"]
+script = ExtResource("5_AlongWallsStep")
+Centered = true
 MaximumCount = 2
-metadata/_custom_type_script = ExtResource("12_WallDecorStep")
+Id = "stands"
+Content = [ExtResource("n_spectator_stand")]
+metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
+
+[sub_resource type="Resource" id="step_wagers"]
+script = ExtResource("15_ScatterStep")
+WallChance = 1.0
+MinimumCount = 1
+MaximumCount = 2
+Attempts = 48
+Id = "wagers"
+Content = [ExtResource("n_war_drum"), ExtResource("n_betting_table")]
+metadata/_custom_type_script = ExtResource("15_ScatterStep")
+
+[sub_resource type="Resource" id="hung_chandelier"]
+script = ExtResource("3_CenterStep")
+Id = "chandelier"
+Content = [ExtResource("h_antler_chandelier")]
+MaximumCount = 1
+Chance = 0.5
+metadata/_custom_type_script = ExtResource("3_CenterStep")
 
 [resource]
 script = ExtResource("1_RoomType")
@@ -104,7 +137,7 @@ MaxDoorways = 2
 DoorChance = 0.4
 Walls = [ExtResource("19_prison_walls"), ExtResource("20_stone_walls")]
 Floors = [ExtResource("21_dirt_floor"), ExtResource("22_earth_floor"), ExtResource("23_stone_floor")]
-Steps = [SubResource("step_ring"), SubResource("step_spectators"), SubResource("step_arms"), SubResource("step_banners"), SubResource("step_spoils"), SubResource("step_door_torches")]
+Steps = [SubResource("step_ring"), SubResource("step_throne"), SubResource("hung_chandelier"), SubResource("step_stands"), SubResource("step_wagers"), SubResource("step_spectators"), SubResource("step_arms"), SubResource("step_banners"), SubResource("step_spoils"), ExtResource("step_door_torches")]
 Id = "fighting_pit"
 Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_prison")]

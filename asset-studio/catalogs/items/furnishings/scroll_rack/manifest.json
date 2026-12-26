@@ -1,0 +1,87 @@
+{
+  "key": "furnishings/scroll_rack",
+  "inputs": "1006483b59b2077516fcf59f25b262ddc5ea420d4d9a72b9684fa5f1217fdd00",
+  "files": {
+    "scroll_rack.glb": "1f6cdb38dc61cf97a3e69d5893374e4da41e772ef86cbed3bf30357d21a1aba2",
+    "lineup.png": "f75d4974ad6d7ca606b182939c4cfad166b1183de44100e2deb9bf9bd064409d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6892,
+      "bounds": [
+        [
+          -1.0967904329299927,
+          -0.010176769457757473,
+          -0.3654632568359375
+        ],
+        [
+          1.0967904329299927,
+          2.404555320739746,
+          0.3654632568359375
+        ]
+      ],
+      "dimensions": [
+        2.1935808658599854,
+        2.4147320901975036,
+        0.730926513671875
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.104391558320578
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Scroll Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "scroll_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 8800,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/library/scroll_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

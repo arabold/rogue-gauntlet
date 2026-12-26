@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/root_trunk.glb" id="trunk"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/root_trunk_top.glb" id="top"]
+[ext_resource type="Material" path="res://scenes/props/hanging/root_trunk_fade.tres" id="top_material"]
+[ext_resource type="Script" path="res://scenes/components/HangingPropComponent.cs" id="hanging"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+
+[node name="RootTrunk" type="Node3D"]
+
+[node name="Trunk" parent="." instance=ExtResource("trunk")]
+
+[node name="Top" type="Node3D" parent="."]
+
+[node name="Model" parent="Top" instance=ExtResource("top")]
+
+[node name="Item" parent="Top/Model" index="0"]
+cast_shadow = 0
+material_override = ExtResource("top_material")
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")
+
+[node name="HangingPropComponent" type="Node" parent="." node_paths=PackedStringArray("Visual")]
+script = ExtResource("hanging")
+Visual = NodePath("../Top")
+Radius = 1.0
+Top = 8.0
+
+[editable path="Top/Model"]

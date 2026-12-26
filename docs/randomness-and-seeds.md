@@ -12,7 +12,7 @@ A new run chooses one random 32-bit seed (short enough to read and retype); save
 
 | Domain | Purpose |
 | --- | --- |
-| Run schedules | From the run seed alone, so every floor of a run agrees: each realm's headlines and motifs, the floors of unique plans (the labyrinth), trap gauntlets and fountains |
+| Run schedules | From the run seed alone, so every floor of a run agrees: each realm's headlines and motifs, the run's rare rooms, the floors of unique plans (the labyrinth), trap gauntlets and fountains |
 | Layout | Floor plan choice, room selection and assembly (including secret doorways), placement and corridors |
 | Encounters | Initial monsters, packs, facing and chest mimics |
 | Item placement | Chests, traps, plate traps and loose finds |

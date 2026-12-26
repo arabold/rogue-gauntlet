@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/map_board",
+  "inputs": "3e73cd504820de3f2d29f41c1046bd03ae950fa56ee61a7328b3c011f697f4dc",
+  "files": {
+    "map_board.glb": "2c6986ac7e20a8c98522fb1ee55e71d47f966f83d849514288df188086ce8419",
+    "lineup.png": "be7be6540f04dd927d0f661753be94793393c63bbdd4d8162f3de5e5fae76dad"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4864,
+      "bounds": [
+        [
+          -1.4790608882904053,
+          -0.049888353794813156,
+          -0.6279058456420898
+        ],
+        [
+          1.4747180938720703,
+          3.2645773887634277,
+          0.7099999785423279
+        ]
+      ],
+      "dimensions": [
+        2.9537789821624756,
+        3.314465742558241,
+        1.3379058241844177
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.1389434892797135
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Map Board",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "map_board"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7800,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/map_board.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

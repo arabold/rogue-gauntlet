@@ -22,14 +22,11 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 
 	public override FloorPlan GenerateLayout(MapData map, FloorBuildContext context)
 	{
-		var plan = new FloorPlan();
-		if (TryBuildPlan(map, context, plan)) return plan;
-		// An empty plan sends the generator to its next attempt, as for every layout whose stairs do not fit.
-		plan.FreeUnplaced();
-		return new FloorPlan();
+		TryBuild(attempt => BuildPlan(map, context, attempt), out var plan);
+		return plan;
 	}
 
-	private bool TryBuildPlan(MapData map, FloorBuildContext context, FloorPlan plan)
+	private bool BuildPlan(MapData map, FloorBuildContext context, FloorPlan plan)
 	{
 		var rng = context.Rng;
 		var uses = new Dictionary<RoomDefinition, int>();
@@ -80,6 +77,9 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 		{
 			lakeRoomPlacements.Add((goal, goalPos));
 		}
+
+		TryPlaceNearArrival(map, plan, context, uses, CreateRoomOptions(context), entranceCenter, RoomBuffer,
+			(pos, rm) => CountLakeOverlap(rm, pos, lakeMask) * 28f);
 
 		// 3. Place 1-3 rooms perched inside the lake (first slot draws the floor's headline when scheduled).
 		int lakeTarget = rng.RandiRange(MinLakeRooms, Mathf.Max(MinLakeRooms, MaxLakeRooms));

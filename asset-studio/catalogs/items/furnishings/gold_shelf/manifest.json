@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/gold_shelf",
+  "inputs": "8d298346dbde9632d8dabe87ccf2d1df6c6a2b24f60d5fc8bd0fc1ca1c9d09ac",
+  "files": {
+    "gold_shelf.glb": "e952cca4b4c62613c787a77810128fcbe2b6effb40c9bd82c997de79d9b8e8e3",
+    "lineup.png": "ccdf41de887acedd5de7bbd21396a5f087774154567002c50ee6cc8ab852c391"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 8804,
+      "bounds": [
+        [
+          -1.3899999856948853,
+          -0.04511236771941185,
+          -0.5874999761581421
+        ],
+        [
+          1.3899999856948853,
+          2.596587896347046,
+          0.7553970813751221
+        ]
+      ],
+      "dimensions": [
+        2.7799999713897705,
+        2.6417002640664577,
+        1.3428970575332642
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.4328084636969987
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gold Shelf",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gold_shelf"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/gold_shelf.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

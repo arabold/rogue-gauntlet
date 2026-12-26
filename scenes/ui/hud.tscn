@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://beeaqj8y6cm1d" path="res://scenes/ui/widgets/RoundSlot.cs" id="10_slot"]
 [ext_resource type="Resource" path="res://scenes/ui/interaction_glyphs.tres" id="11_interaction_glyphs"]
 
-[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "OffHand", "QuickItems") groups=["interface"]]
+[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "ClassMove", "QuickItems") groups=["interface"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,7 +35,7 @@ Vitals = NodePath("Vitals")
 RunReadouts = NodePath("Run")
 DesktopActions = NodePath("Actions")
 MainHand = NodePath("Actions/MainHandActionPanel")
-OffHand = NodePath("Actions/OffHandActionPanel")
+ClassMove = NodePath("Actions/ClassActionPanel")
 InteractionGlyphs = ExtResource("11_interaction_glyphs")
 QuickItems = [NodePath("Actions/ActionContainer1"), NodePath("Actions/ActionContainer2"), NodePath("Actions/ActionContainer3"), NodePath("Actions/ActionContainer4")]
 
@@ -234,7 +234,7 @@ layout_mode = 2
 size_flags_vertical = 8
 Hand = 256
 
-[node name="OffHandActionPanel" parent="Actions" instance=ExtResource("4_hand_panel")]
+[node name="ClassActionPanel" parent="Actions" instance=ExtResource("4_hand_panel")]
 layout_mode = 2
 size_flags_vertical = 8
 Hand = 512

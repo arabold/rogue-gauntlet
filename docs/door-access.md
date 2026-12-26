@@ -1,6 +1,6 @@
 # Doors, keys and secret rooms
 
-Implemented doors, locks, keys and secret doors. [Dungeon design](dungeon-exploration-design.md) owns the intended access and discovery rules; this document describes current behavior and authoring. The [progression plan](specs/level-progression-prototype-plan.md) keeps the visible encounter seal.
+Implemented doors, locks, keys and secret doors. [Dungeon design](dungeon-exploration-design.md) owns the intended access and discovery rules; this document describes current behavior and authoring. A gatekeeper's doors are sealed rather than locked: no key or pick opens a sealed door ([level design](level-design.md)).
 
 ## Runtime responsibilities
 

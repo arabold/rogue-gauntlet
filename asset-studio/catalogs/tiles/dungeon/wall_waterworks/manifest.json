@@ -1,0 +1,532 @@
+{
+  "key": "dungeon/wall_waterworks",
+  "inputs": "23e027cc868d814ecbf05ab92a7602e395ee04d90a29d87af932cfe4358144f9",
+  "files": {
+    "lineup.png": "9d0140b3fff8457d2162cbf5b716d6c01c90b28266156ffd1f5bea64bae5cc94"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Sewer waterworks wall",
+      "concept": "An old engineered waterworks in the dungeon's own slate: low round arches, flat masonry and barred culverts, iron straps over the cap, a round portal, hooded where it holds a warm plank door bound in light iron, and square piers.",
+      "reference": "wall_waterworks.reference.png",
+      "palette": "dungeon",
+      "kind": "wall",
+      "style": "waterworks",
+      "design": {},
+      "pieces": {
+        "wall": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "wall_half": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "wall_junction_short": [
+          "A"
+        ],
+        "wall_corner": [
+          "A"
+        ],
+        "wall_Tsplit": [
+          "A"
+        ],
+        "wall_crossing": [
+          "A"
+        ],
+        "wall_doorway": [
+          "A",
+          "B"
+        ],
+        "wall_half_endcap": [
+          "A"
+        ],
+        "gate_leaf": [
+          "A"
+        ],
+        "pillar": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 4000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone_panel": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.5,
+            0.75
+          ]
+        },
+        "stone": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.4,
+            0.66
+          ]
+        },
+        "stone_brick": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.3,
+            0.55
+          ]
+        },
+        "stone_rib": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.12,
+            0.42
+          ]
+        },
+        "stone_cap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0,
+            0.5
+          ]
+        },
+        "stone_plinth": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.15,
+            0.6
+          ]
+        },
+        "iron": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.4
+          ]
+        },
+        "wood": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.0,
+            0.3
+          ]
+        },
+        "wood_dark": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.12,
+            0.45
+          ]
+        },
+        "iron_strap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.7,
+            1.0
+          ],
+          "kind": "iron_band"
+        },
+        "dark": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.6,
+            1.0
+          ],
+          "kind": "iron_cast"
+        },
+        "iron_band": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.0,
+            0.25
+          ],
+          "kind": "iron_band"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_waterworks_A": {
+          "triangles": 1066,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_B": {
+          "triangles": 670,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_C": {
+          "triangles": 1114,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_D": {
+          "triangles": 1588,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_half_A": {
+          "triangles": 268,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_half_B": {
+          "triangles": 268,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_half_C": {
+          "triangles": 720,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_half_D": {
+          "triangles": 1186,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_junction_short_A": {
+          "triangles": 266,
+          "components": 1,
+          "bounds": [
+            [
+              -0.5,
+              0.0,
+              -0.5
+            ],
+            [
+              1.0,
+              4.0,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_corner_A": {
+          "triangles": 622,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              0.5,
+              4.1,
+              2.0
+            ]
+          ]
+        },
+        "wall_waterworks_Tsplit_A": {
+          "triangles": 904,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.1,
+              2.0
+            ]
+          ]
+        },
+        "wall_waterworks_crossing_A": {
+          "triangles": 1188,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -2.0
+            ],
+            [
+              2.0,
+              4.1,
+              2.0
+            ]
+          ]
+        },
+        "wall_waterworks_doorway_A": {
+          "triangles": 838,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_doorway_B": {
+          "triangles": 958,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.45,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_half_endcap_A": {
+          "triangles": 268,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              0.0,
+              4.0,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_gate_leaf_A": {
+          "triangles": 2392,
+          "components": 1,
+          "bounds": [
+            [
+              -0.16,
+              0.05,
+              -0.1178
+            ],
+            [
+              1.8,
+              2.72,
+              0.1178
+            ]
+          ]
+        },
+        "wall_waterworks_pillar_A": {
+          "triangles": 116,
+          "components": 1,
+          "bounds": [
+            [
+              -0.75,
+              0.0,
+              -0.75
+            ],
+            [
+              0.75,
+              4.0,
+              0.75
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_waterworks_A:front": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_A:back": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_B:front": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_B:back": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_C:front": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_C:back": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_D:front": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_D:back": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_half_A:front": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_half_A:back": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_half_B:front": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_half_B:back": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_half_C:front": [
+            0.325,
+            0.33
+          ],
+          "wall_waterworks_half_C:back": [
+            0.325,
+            0.33
+          ],
+          "wall_waterworks_half_D:front": [
+            0.293,
+            0.33
+          ],
+          "wall_waterworks_half_D:back": [
+            0.285,
+            0.33
+          ],
+          "wall_waterworks_junction_short_A:front": [
+            0.315,
+            0.33
+          ],
+          "wall_waterworks_junction_short_A:back": [
+            0.315,
+            0.33
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_waterworks_A.glb": "466dc16fd80da771dfc5c7f295bc37cc7d3d53a6b43ce0e0064658e07ed65d0d",
+      "wall_waterworks_B.glb": "005da1e5950aacc04143ffd42ebbf50ae783fc049905fc560ba4c0b0dcc4f724",
+      "wall_waterworks_C.glb": "3aa5c3e407ec3e7f79fe8178d2c66ad3438497a68b65d22e07e333e99d1405a0",
+      "wall_waterworks_D.glb": "ad34f10324d2babe43036bc6b7306d1ef28f01bb361f8287d2321a84358fd08f",
+      "wall_waterworks_Tsplit_A.glb": "abac0c224576113b9d23747715bc63f17f74b0a198fe9025a334a2d1d3443ebf",
+      "wall_waterworks_corner_A.glb": "8b534b9a9f5351256583ef63c06fc0628260eeef88b3e342d1952f1782c1e938",
+      "wall_waterworks_crossing_A.glb": "ae09d2d7b0fef27e33b5f78c86ea9e119f76ed748759962aa0eab005f2059e8f",
+      "wall_waterworks_doorway_A.glb": "629f057b65b46466a7f73bf23bb6f93d5f52a098060150ebfc3821942224a0af",
+      "wall_waterworks_doorway_B.glb": "8dc5ae7f15039f7a5259a6a2dfe26f1ac478444640b60715215aa81a73bc4d87",
+      "wall_waterworks_gate_leaf_A.glb": "6eaf3b1c722ece73d800782edd58675ac13f2c4241041b1b8916a78ce30bba18",
+      "wall_waterworks_half_A.glb": "6b78b1f5f1b3b7ad7938ea82504448ef0d90a591c0f41839952ce99d43327f15",
+      "wall_waterworks_half_B.glb": "b6b22858c637c9b8a931ebbe25699265f0b5d330ee9c267fb31347df495baa51",
+      "wall_waterworks_half_C.glb": "fd12617701ffcf8883e799012f96f9eec45ab036e1874313b80f67c04350e66e",
+      "wall_waterworks_half_D.glb": "07b08f0fc54367550472fa136e4d1d91796f80428a9bf2b3ae44c2dd2f4e98b8",
+      "wall_waterworks_half_endcap_A.glb": "e592d1a65a53b00f067e0a720c2aacc941dde83a1402513c921d8a54b8f57fa8",
+      "wall_waterworks_junction_short_A.glb": "64520e0df8649f9a50929c386ad91d17e43d1e65f960f8cf8df52e3c4c0b2ebe",
+      "wall_waterworks_pillar_A.glb": "302a1e6f019f70ddb25de56f6d30a740067ff9514151a3795504723039fc6a40"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RowsStep" format=3]
+
+[ext_resource type="Resource" uid="uid://dfwul7jlin72n" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="light_brazier"]
+[ext_resource type="Script" uid="uid://drsgu0kmq4llb" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
+
+[resource]
+script = ExtResource("rows_lights")
+RowGap = 5.0
+Margin = 2.5
+CenterAisle = 8.0
+Columns = 1
+Id = "light_lines"
+Content = [ExtResource("light_brazier")]
+MaximumCount = 12
+MinimumWidth = 19.5

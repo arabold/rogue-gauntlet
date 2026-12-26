@@ -24,7 +24,7 @@ Verify partial and full deflection, diagonals, release to rest and desktop movem
 | --- | --- | --- |
 | Main hand at thumb rest | primary_action | Preserve press and hold |
 | Secondary action to the left | secondary_action | One secondary press |
-| Off hand above-left | offhand_action | Preserve offhand press, hold and release |
+| Class move above-left | class_action | One class move per press |
 | Chevrons immediately above-right | dodge | One dodge per press |
 | Gold hand higher in the cluster | interact | Show for an actionable focused offer and through its active interaction. Release cancels a channel |
 | Four slots revealed by the pouch | quick_item_1 through quick_item_4 | Match the assigned item, count and cooldown |
@@ -38,7 +38,7 @@ Use the existing slot treatment with a circular theme variation for the round co
 
 Expose actionable focus from `PlayerInteractionController.SetFocusedNode` as a read-only boolean. Refresh it when the offer changes on the same target as well as when focus moves. The HUD reads it from the current player. The focused offer drives hand availability. Keep blocked-reason feedback and the existing interaction progress display. Suppress the keyboard interaction glyph in touch mode.
 
-Compare both layouts with the same equipped crossbow, offhand spell and depleted quick-item stack. Check the item previews, counts, costs, availability and cooldowns after changing equipment. Test simultaneous steering and attack, held guard while steering, attack-to-dodge, quick-slot consumption and cooldown, and releasing either finger first. Test a blocked door becoming actionable while focused and an interrupted hold interaction.
+Compare both layouts with the same equipped crossbow, class move and depleted quick-item stack. Check the item previews, counts, costs, availability and cooldowns after changing equipment. Test simultaneous steering and attack, class move while steering, attack-to-dodge, quick-slot consumption and cooldown, and releasing either finger first. Test a blocked door becoming actionable while focused and an interrupted hold interaction.
 
 ## 3. Menu, quick items and map
 

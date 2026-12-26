@@ -1,0 +1,230 @@
+{
+  "key": "dungeon/carpet_cathedral",
+  "inputs": "ce00b9e5b61a847407b29109750d45dbf0d8b3e635c116b182e08b0c779c57c0",
+  "files": {
+    "lineup.png": "25e149b781644e6de5e747621f433a9483bea7d5c86b94bf67e81a7130ef428d"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Cathedral rug",
+      "concept": "A plain deep crimson field in a dark red band between thin gold stripes, for the Cathedral's aisles.",
+      "kind": "overlay",
+      "style": "carpet",
+      "palette": "dungeon",
+      "design": {
+        "motif": 0,
+        "band": 0.36,
+        "stripe": 0.045
+      },
+      "colors": {
+        "carpet": [
+          128,
+          36,
+          40
+        ],
+        "band": [
+          52,
+          34,
+          44
+        ],
+        "band_motif": [
+          176,
+          128,
+          60
+        ],
+        "stripe": [
+          196,
+          150,
+          70
+        ],
+        "carpet_edge": [
+          86,
+          30,
+          34
+        ],
+        "fringe": [
+          196,
+          170,
+          120
+        ]
+      },
+      "pieces": {
+        "center": [
+          "A"
+        ],
+        "edge": [
+          "A"
+        ],
+        "corner": [
+          "A"
+        ],
+        "runner": [
+          "A"
+        ],
+        "runner_end": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 2600
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "carpet": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.95,
+            1.0
+          ],
+          "roughness": 1.0
+        },
+        "band": {
+          "swatch": "kaykit_14",
+          "range": [
+            0.9,
+            1.0
+          ],
+          "roughness": 1.0,
+          "kind": "cloth"
+        },
+        "band_motif": {
+          "swatch": "kaykit_31",
+          "range": [
+            0.6,
+            1.0
+          ],
+          "roughness": 1.0,
+          "kind": "cloth"
+        },
+        "stripe": {
+          "swatch": "kaykit_31",
+          "range": [
+            0.6,
+            1.0
+          ],
+          "roughness": 1.0,
+          "kind": "cloth"
+        },
+        "carpet_edge": {
+          "swatch": "kaykit_14",
+          "range": [
+            0.9,
+            1.0
+          ],
+          "roughness": 1.0
+        },
+        "fringe": {
+          "swatch": "kaykit_11",
+          "range": [
+            0.6,
+            1.0
+          ],
+          "roughness": 1.0,
+          "kind": "cloth"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "carpet_cathedral_center_A": {
+          "triangles": 12,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.04,
+              -2.0
+            ],
+            [
+              2.0,
+              0.075,
+              2.0
+            ]
+          ]
+        },
+        "carpet_cathedral_edge_A": {
+          "triangles": 156,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.04,
+              -1.85
+            ],
+            [
+              2.0,
+              0.075,
+              2.0
+            ]
+          ]
+        },
+        "carpet_cathedral_corner_A": {
+          "triangles": 422,
+          "components": 1,
+          "bounds": [
+            [
+              -1.85,
+              0.04,
+              -1.85
+            ],
+            [
+              2.0,
+              0.075,
+              2.0
+            ]
+          ]
+        },
+        "carpet_cathedral_runner_A": {
+          "triangles": 300,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.04,
+              -1.85
+            ],
+            [
+              2.0,
+              0.075,
+              1.85
+            ]
+          ]
+        },
+        "carpet_cathedral_runner_end_A": {
+          "triangles": 1178,
+          "components": 42,
+          "bounds": [
+            [
+              -1.995,
+              0.04,
+              -1.85
+            ],
+            [
+              2.0,
+              0.075,
+              1.85
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "carpet_cathedral_center_A.glb": "b8853be5b84dd29614112bf737acf3e989f276426be83fc7544a2cde3c73ce16",
+      "carpet_cathedral_corner_A.glb": "a9b64f927fa07127cb3995639c0db063bebb581aa4c9c3368f9373add7025a18",
+      "carpet_cathedral_edge_A.glb": "65893a908145e9c7d5e20a14b5bbfc4538187d9b43161b5bf4638a40d4c8ae08",
+      "carpet_cathedral_runner_A.glb": "0d49f9e836df709577861ac6fcb89414f3d2d78a4a2db6cce714fe8ec36bd2c5",
+      "carpet_cathedral_runner_end_A.glb": "fcdc0c74005fae108975c61b0ffcd47506da28de1b77d90ce98ba0bb6c061d7d"
+    }
+  }
+}

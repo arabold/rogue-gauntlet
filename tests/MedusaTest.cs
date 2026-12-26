@@ -85,17 +85,9 @@ public partial class MedusaTest
 
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => medusa.AttackController.Indicator.Visible);
-		var cue = medusa.AttackController.Cue;
-		AssertBool(cue.IsVisibleInTree()).IsTrue();
-		AssertBool(cue.Texture.ResourcePath.EndsWith("/gaze.svg")).IsTrue();
-		medusa.Invisible = true;
-		AssertBool(cue.IsVisibleInTree()).IsFalse();
-		medusa.Invisibility.SetInvisible(false, immediate: true);
-		AssertBool(cue.IsVisibleInTree()).IsTrue();
 		hero.MovementComponent.SetLookAtDirection(Vector3.Back);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !medusa.AttackController.IsAttacking);
 		AssertBool(hero.BuffController.HasCondition(petrified)).IsFalse();
-		AssertBool(cue.IsVisibleInTree()).IsFalse();
 
 		hero.MovementComponent.SetLookAtDirection(Vector3.Forward);
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.ExecuteCommand("monster_attack"), 8);
@@ -108,7 +100,9 @@ public partial class MedusaTest
 		AssertInt(Snakes(harness).Length).IsEqual(2);
 		wall.QueueFree();
 		await TestFactories.AwaitPhysicsSeconds(runner, .25f);
-		AssertBool(harness.ExecuteCommand("monster_attack")).IsFalse();
+		// Cover cost her only the time of that gaze.
+		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
+		medusa.AttackController.CancelAttack();
 
 		var snakes = Snakes(harness);
 		int xp = hero.Stats.Xp;

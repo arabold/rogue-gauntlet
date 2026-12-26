@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/ceiling_cage",
+  "inputs": "c4a2d73db9b003faf9d281c95a798b40f98f5683086e782f51572f2e556b9ea7",
+  "files": {
+    "ceiling_cage.glb": "f78862e10a155ec0477e05c6a141f74970a6032707b2a01c367edff6b6ccd929",
+    "lineup.png": "f37d779ac0ffa3d77ce988cba64ac767f6ae1494dd38558a850e3d2921ca3b9a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3332,
+      "bounds": [
+        [
+          -1.1200000047683716,
+          0.4969642162322998,
+          -1.1200000047683716
+        ],
+        [
+          1.1200000047683716,
+          5.659999847412109,
+          1.309999942779541
+        ]
+      ],
+      "dimensions": [
+        2.240000009536743,
+        5.16303563117981,
+        2.4299999475479126
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.679518366251075
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Ceiling Cage",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "ceiling_cage"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/ceiling_cage.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Hangs from the unseen ceiling at KayKit dungeon scale, modelled at its own height; its eye at 5.5 m holds the ceiling chain, a model of its own that the game fades out above the walls. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

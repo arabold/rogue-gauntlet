@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/drowned_spire",
+  "inputs": "6bf65e5d9350dae86e360347800b7a78fdd98e26dcd886744a7827d3cc89019a",
+  "files": {
+    "drowned_spire.glb": "bccf8bfe4510517b34656f5afed991193555bd40603bbb4dd0137684b2e51985",
+    "lineup.png": "3a1a68abcb75a3baa13a630b90e667a1e36525a44f4a966513a64fe6e50c1b49"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 490,
+      "bounds": [
+        [
+          -1.3234469890594482,
+          -0.6000000238418579,
+          -1.304242730140686
+        ],
+        [
+          2.038693904876709,
+          4.658700942993164,
+          1.9431345462799072
+        ]
+      ],
+      "dimensions": [
+        3.3621408939361572,
+        5.258700966835022,
+        3.2473772764205933
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 12.303242607877053
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Drowned Spire",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "drowned_spire"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/drowned_spire.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

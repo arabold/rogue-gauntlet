@@ -344,8 +344,17 @@ def fight(h, state, members, skill, rng):
     mana = state.setdefault("mana", h.mana)
     t, last, hero_next = 0.0, 0.0, P.ENGAGEMENT["strike"]
     heavy, heavy_ready, heavy_time = P.HEAVY, 0.0, h.heavy
-    shove, shove_ready, shove_time = P.SHOVE, 0.0, h.shove
+    move = P.MOVES[h.move] if h.move else None
+    move_ready, raging, ward, warded = 0.0, 0.0, 0.0, 0.0  # when the move is ready, rage and the ward end; the ward's pool
     melee_cap = P.ENGAGEMENT["melee_cap"]
+
+    def rage(start):
+        """Works up a rage from `start`, if the move is ready then and a pack or a gatekeeper is worth it; whether it did."""
+        nonlocal raging, move_ready
+        if h.move != "rage" or start < move_ready or not (len(alive) >= 2 or any(u.m.boss for u in alive)):
+            return False
+        raging, move_ready = start + move["seconds"] + move["lasts"], start + move["seconds"] + move["recharge"]
+        return True
 
     def vulnerable(u):
         """VULNERABLE `damage` while a mark, a freeze or a stagger keeps `u` Vulnerable, else 1."""
@@ -360,6 +369,8 @@ def fight(h, state, members, skill, rng):
         if rng.random() < h.crit:
             dmg *= P.CRIT_MULTIPLIER
         dmg *= vulnerable(u)
+        if t < raging:
+            dmg *= move["damage"]
         u.hp -= M.roll_armor(dmg * u.m.share(element), u.m.armor * armor_scale, rng)
         if bonuses:
             u.hp -= dmg * u.m.bonus(bonuses)
@@ -474,24 +485,37 @@ def fight(h, state, members, skill, rng):
             reach = alive if ranged or opening else [u for u in alive if u.m.kind != "melee" or t >= u.engage]
             if not reach:
                 hero_next = min(u.engage for u in alive) + P.ENGAGEMENT["strike"]
+                if move:
+                    rage(max(t, hero_next - move["seconds"]))  # worked up while they close in
                 continue
             target = max(reach, key=lambda u: u.dps / max(u.hp, 1e-6))
             if not target.approached:
                 target.approached = True
+                rage(t)
                 hero_next = t + gap / P.ENGAGEMENT["close_speed"] + P.ENGAGEMENT["strike"]
                 continue
-            if shove_time and not opening and t >= shove_ready and engaged_melee:
-                # The shove reaches the engaged monster the hero faces and each other on its `arc` chance, pushing all but
-                # a gatekeeper back, which loses the push's poise instead.
-                for i, u in enumerate(engaged_melee):
-                    if i and rng.random() >= shove["arc"]:
+            if rage(t):
+                hero_next = t + move["seconds"]
+                continue
+            if move and t >= move_ready and h.move != "rage" and engaged_melee:
+                hero_next = t + move["seconds"]
+                move_ready = hero_next + move["recharge"]
+                if "absorbs" in move:
+                    ward, warded = hero_next + move["lasts"], move["absorbs"] * h.hp
+                # The burst and the smoke surround the hero; the charge is aimed, and all it does rides on its contact.
+                for i, u in enumerate(engaged_melee if rng.random() < move.get("lands", 1.0) else []):
+                    if i and rng.random() >= move["reach"]:
                         continue
-                    if rng.random() < eff:
-                        hit_unit(u, h.hit * shove["scale"], poise=P.POISE["hit"], bonuses=h.elements)
-                    if u.m.boss or u.hp > 0:
-                        push_back(u, shove["push"], until=t + shove["contact"] * shove_time)
-                hero_next = t + shove_time
-                shove_ready = hero_next + shove["cooldown"]
+                    if "scale" in move:
+                        hit_unit(u, h.hit * move["scale"], poise=P.POISE["hit"], bonuses=h.elements)
+                    if u.hp <= 0:
+                        continue
+                    if h.move != "burst":
+                        u.exposed = max(u.exposed, hero_next + move["lasts"])
+                    if "push" in move:
+                        push_back(u, move["push"], until=hero_next)
+                    elif not u.m.boss:
+                        hold(u, move["held"])
                 continue
             if spell and mana >= spell_mana and (len(alive) >= 2 or target.hp > h.hit):
                 mana -= spell_mana
@@ -638,6 +662,10 @@ def fight(h, state, members, skill, rng):
                 chance, extra = u.m.status
                 if dmg > 0 and rng.random() < chance:
                     dmg += extra * (u.lo + u.hi) / 2
+                if t < ward and warded > 0:
+                    taken = min(dmg, warded)
+                    warded -= taken
+                    dmg -= taken
                 state["hp"] -= dmg
             if state["hp"] <= 0:
                 state["mana"] = mana
@@ -885,7 +913,8 @@ def report_offhand(cls, floors, seed):
     each spell and with a two-handed kind it uses in both hands (the Mage's staff),
     over its cost with its own off hand and over the class mean (the parity band), and the casts a pack. A class of
     two-handed weapons (the Barbarian) holds its one-handed starter for the off hands, so its rows compare the
-    two-hander with a one-hander and a shield.
+    two-hander with a one-hander and a shield. An off-hand wand takes L from the class move; the game has them switched
+    off (`Inventory.AllowsOffhandWands`), so those rows price a build no hero can wear today.
     """
     c = P.CLASSES[cls]
     own = c.get("offhand")
@@ -1226,6 +1255,22 @@ def weapon_supply(report: dict) -> dict:
         supply[depth] = [[kind, mean, round(count, 4), tier, base, element, bonus]
                          for (kind, mean, tier, base, element, bonus), count in sorted(merged.items())]
     return supply
+
+
+def report_bot_classes(match, seeds, mana):
+    """Every class kit against every encounter, played by the hero bot, and what the class move is worth to it."""
+    fights = B.classes(match, seeds, mana)
+    for title, boss, floors in [("Ordinary packs", False, None), *[(f"Ordinary packs, floors {a}-{b}", False, (a, b)) for a, b in ((1, 5), (6, 15), (16, 25))],
+                                ("Gatekeepers", True, None)]:
+        chosen = [f for f in fights if f["boss"] == boss and (not floors or floors[0] <= f["depth"] <= floors[1])]
+        if not chosen:
+            continue
+        print(f"\n{title} ({len({f['party'] for f in chosen})}): health lost per fight, without the class move and with it")
+        table(["class", "with", "no L", "with L", "saved", "margin", "deaths", "with L", "seconds", "with L"],
+              [[row["kit"][0], row["kit"][1], f"{row['plain']:.0%}", f"{row['moved']:.0%}", f"{row['saved']:.0%}", f"{row['margin']:.0%}",
+                f"{row['died']:.0%}", f"{row['moved_died']:.0%}", f"{row['seconds']:.1f}", f"{row['moved_seconds']:.1f}"] for row in B.worth(chosen)])
+    print("\nLosses over a full bar are deaths. `saved` is health a fight, `margin` its 95% margin over the fights. The bot is not validated"
+          " against people: trust the move's worth to a kit more than one kit against another.")
 
 
 def report_bot(logs, seeds):
@@ -1656,7 +1701,10 @@ def main():
     me.add_argument("--seeds", type=int, default=X.SEEDS, help="runs per phase and per fight speed")
     bt = sub.add_parser("bot", help="let the hero bot fight every party and save what it avoids, or check it against playtests")
     bt.add_argument("--check", nargs="+", metavar="LOG", help="compare it with these playtest logs instead")
-    bt.add_argument("--seeds", type=int, default=6, help="fights per party")
+    bt.add_argument("--seeds", type=int, help="fights per party: 6, or 2 of each class setup")
+    bt.add_argument("--mana", type=float, default=1.0, help="with --classes, the share of mana an ordinary fight starts with")
+    bt.add_argument("--classes", nargs="*", metavar="ENCOUNTER",
+                    help="play every class's kits, with and without the class move, against the encounters matching these texts (all by default)")
     sub.add_parser("threat", help="the measured monsters and packs, and what each is worth")
     for name in ("audit", "derive"):
         c = sub.add_parser(name)
@@ -1699,7 +1747,10 @@ def main():
         case "measure":
             print(f"Measured {len(X.measure(args.match, args.all, args.seeds))} parties into {X.PATH.name}; `derive --only threat` writes what they are worth.")
         case "bot":
-            report_bot(args.check, args.seeds)
+            if args.classes is not None:
+                report_bot_classes(args.classes, args.seeds or 2, args.mana)
+            else:
+                report_bot(args.check, args.seeds or 6)
         case "threat":
             report_threat()
         case "audit" | "derive":

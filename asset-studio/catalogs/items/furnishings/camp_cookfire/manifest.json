@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/camp_cookfire",
+  "inputs": "0b2c40257ffe24fff1fe2430f701c02f3c6f8a3d9a621a79f663ab01b298118a",
+  "files": {
+    "camp_cookfire.glb": "402aad1c1faed522cd267f75286956462a5e8d84f7b0510ff31d7f95d2ade49a",
+    "lineup.png": "8e83aa5e0c53c8753e245d4ed6e7b25f6389b8fe5eb86f3bfbd87b927dff5e6d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2840,
+      "bounds": [
+        [
+          -1.2359461784362793,
+          -0.06541050225496292,
+          -1.3590620756149292
+        ],
+        [
+          1.296984076499939,
+          2.6633460521698,
+          1.1706385612487793
+        ]
+      ],
+      "dimensions": [
+        2.5329302549362183,
+        2.7287565544247627,
+        2.5297006368637085
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.4782982206505315
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Camp Cookfire",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "camp_cookfire"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/mines/camp_cookfire.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Mines furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

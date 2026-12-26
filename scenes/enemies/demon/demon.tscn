@@ -78,6 +78,7 @@ Poise = NodePath("../../PoiseComponent")
 HealthPhases = NodePath("../../HealthPhaseComponent")
 
 [node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]
@@ -98,9 +99,6 @@ NaturalLocomotionSpeed = 4.35
 
 [node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
-
-[node name="AttackCue" parent="."]
-position = Vector3(0, 5.7, -1.5)
 
 [node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
 Target = NodePath("../Pivot")

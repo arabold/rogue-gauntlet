@@ -88,7 +88,7 @@ public partial class SpellCaster : Node
 		Vector3? flareOrigin = null)
 	{
 		if (!release.Spell.Cast(in context, random)) return false;
-		if (showFlare) PlayCastFlare(in context, release.Definition, flareOrigin);
+		if (showFlare && release.Definition.ShowsCastFlare) PlayCastFlare(in context, release.Definition, flareOrigin);
 		return true;
 	}
 

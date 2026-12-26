@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/demon_gate",
+  "inputs": "e8305a19591a9cf728571f38b0f17e15302246a6ffcc456b6329cbec87c3b00d",
+  "files": {
+    "demon_gate.glb": "c884592ca8364728cbc8efc718968c42b4f2e908fc6c0bdf05c30898c57f0af9",
+    "lineup.png": "9c427d491fc7e17b53c1d60aba397f489896adb2ab0ad450a9ee5e098d15a294"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3688,
+      "bounds": [
+        [
+          -4.916604518890381,
+          0.0,
+          0.0
+        ],
+        [
+          4.916604518890381,
+          9.977322578430176,
+          3.116328716278076
+        ]
+      ],
+      "dimensions": [
+        9.833209037780762,
+        9.977322578430176,
+        3.116328716278076
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 50.7790959767897
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Demon Gate",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "demon_gate"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/demon_gate.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

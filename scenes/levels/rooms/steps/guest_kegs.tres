@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AlongWallsStep" format=3]
+
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="10_AlongWallsStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="g_keg_rack"]
+
+[resource]
+script = ExtResource("10_AlongWallsStep")
+Id = "kegs"
+Content = [ExtResource("g_keg_rack")]
+MaximumCount = 1
+Chance = 0.35
+metadata/_custom_type_script = ExtResource("10_AlongWallsStep")

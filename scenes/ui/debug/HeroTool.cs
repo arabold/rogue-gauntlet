@@ -131,7 +131,7 @@ public partial class HeroTool : DebugTool
 	public bool UpgradeToMatchFloor()
 	{
 		Player player = Menu?.Player;
-		CharacterClass heroClass = GameSession.Instance?.ActiveCharacterClass ?? CharacterCatalog.LoadDefault()?.DefaultClass;
+		CharacterClass heroClass = player?.Class ?? CharacterCatalog.LoadDefault()?.DefaultClass;
 		if (player?.Inventory == null || Menu.DebugWorld?.Place is not { } place || ExpectedHero == null
 			|| CreationPolicy == null || heroClass == null)
 		{
@@ -313,7 +313,7 @@ public partial class HeroTool : DebugTool
 		player.Stats.Health = player.HealthComponent.CurrentHealth;
 		player.Stats.Mana = player.ManaComponent.CurrentMana;
 		player.HurtBoxComponent.Poise?.Restore();
-		player.InputController.RequireFreshDefenseInput();
+		player.InputController.RequireFreshInput();
 		if (player.GetNode<AnimationTree>("AnimationTree").Get("parameters/playback").AsGodotObject() is AnimationNodeStateMachinePlayback playback)
 		{
 			playback.Start("Idle");

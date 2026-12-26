@@ -232,7 +232,7 @@ public class DungeonAtmosphereTest
 		for (int burst = 0; burst < 12; burst++)
 		{
 			settling._Process(settling.MaxInterval);
-			foreach (var dust in settling.GetChildren().OfType<WallDust>().Where(dust => dust.Emitting))
+			foreach (var dust in settling.GetChildren().OfType<WallDust>().Where(dust => dust.IsFalling))
 			{
 				Vector2 offset = (dust.GlobalPosition - room).Xz();
 				AssertThat(floor.Map.WorldToTile(dust.GlobalPosition)).IsEqual(new Vector2I(1, 1));
@@ -252,8 +252,8 @@ public class DungeonAtmosphereTest
 		for (int round = 0; round < 2; round++)
 		{
 			var dust = ScenePool.Spawn<WallDust>(scene, world);
-			dust.Play(Vector3.Zero, Vector3.Right);
-			await TestFactories.AwaitPhysicsUntil(world, () => !dust.IsInsideTree() || dust.GetParent() != world, 2 * (float)dust.Lifetime + 1);
+			dust.Play(Vector3.Zero, Vector3.Right, 1);
+			await TestFactories.AwaitPhysicsUntil(world, () => !dust.IsInsideTree() || dust.GetParent() != world, dust.Duration + 1);
 		}
 	}
 
