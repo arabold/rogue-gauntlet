@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="action_base"]
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
-[ext_resource type="Texture2D" uid="uid://cnacoulolnn3l" path="res://scenes/combat/cue_icons/charge.svg" id="charge_icon"]
 [ext_resource type="Script" uid="uid://ciwi18ereq3i3" path="res://scenes/attacks/MeleeAttackProfile.cs" id="contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/flank_rear.tres" id="flank"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
@@ -51,7 +50,6 @@ EngagementMargin = 0.2
 
 [sub_resource type="Resource" id="charge_attack"]
 script = ExtResource("attack_definition")
-WindUpIcon = ExtResource("charge_icon")
 MeleeContact = SubResource("charge_contact")
 PoiseDamage = 14.0
 Knockback = 1.8

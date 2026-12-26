@@ -22,7 +22,7 @@ Kinds are a design vocabulary for authoring and review; the code carries no kind
 | **Shot** | A straight projectile | Aim cone narrowing to a lane | Crossbow bolt, javelin, web |
 | **Lob** | An arced projectile over cover that lands where the hero stood | Landing marker | Spitting slime, cube goo |
 | **Volley** | Three homing darts | Aim cone | Orc shaman |
-| **Cast** | A spell (`ICombatSpell`): fireball, frost nova, tremor, gaze, summon | The spell's own warning and wind-up icon | Medusa, the Vampire Overlord |
+| **Cast** | A spell (`ICombatSpell`): fireball, frost nova, tremor, gaze, summon | The spell's own warning | Medusa, the Vampire Overlord |
 | **Shove** | A shooter's or caster's close defense | Small footprint | Today only the captain's shield bash knocks back |
 
 The shove is one shared `AttackDefinition` on a shared melee contact, with its knockback set there, as the acid blobs share `acid_blob_slam.tres`; each monster's action names it with its own clip. `MonsterSceneValidator` requires a close-range action of every shooter and caster.

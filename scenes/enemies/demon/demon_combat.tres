@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" uid="uid://dor7vcv4ri0p" path="res://scenes/enemies/demon/demon_call_imps_spell.tres" id="call_imps_spell"]
 [ext_resource type="Resource" uid="uid://gafpt4077qm7" path="res://scenes/enemies/demon/demon_cleave_contact.tres" id="cleave_contact"]
-[ext_resource type="Texture2D" uid="uid://b8txhabbi1hna" path="res://scenes/combat/cue_icons/fireball.svg" id="fire_icon"]
 [ext_resource type="Resource" uid="uid://dxvqnllsicabi" path="res://scenes/buffs/conditions/burning.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_hellfire_rain_spell.tres" id="hellfire_spell"]
@@ -28,7 +27,6 @@ Look = ExtResource("fx_1")
 
 [sub_resource type="Resource" id="cleave_swing"]
 script = ExtResource("attack_definition")
-WindUpIcon = ExtResource("fire_icon")
 Element = 1
 MeleeContact = ExtResource("cleave_contact")
 Effects = [SubResource("effect_3")]
@@ -92,7 +90,6 @@ Look = ExtResource("fx_1")
 
 [sub_resource type="Resource" id="wave_swing"]
 script = ExtResource("attack_definition")
-WindUpIcon = ExtResource("fire_icon")
 Element = 1
 DefenseTraits = 3
 Effects = [SubResource("wave_burn")]

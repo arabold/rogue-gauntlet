@@ -28,7 +28,6 @@ public partial class AttackController : Node, IParryInterruptible
 	public bool IsTravelling => _travelling;
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 	[Export] public AttackIndicatorComponent Indicator { get; set; }
-	[Export] public AttackCueComponent Cue { get; set; }
 	[Export] public CombatVisualMotionComponent VisualMotion { get; set; }
 	public bool IsAttacking => _execution.IsRunning;
 	public double PerformDuration => _preparedAttack?.Duration ?? 0;
@@ -287,7 +286,6 @@ public partial class AttackController : Node, IParryInterruptible
 			("traits", def.DefenseTraits.ToString()), ("min_damage", hit.MinDamage), ("max_damage", hit.MaxDamage),
 			("poise_damage", def.PoiseDamage), ("facing_lock_lead", def.FacingLockLead), ("hyper_armor", $"{def.HyperArmorStart}-{def.HyperArmorEnd}"));
 		if (attack.Playback != null) AnimationComponent.Begin(attack.Playback);
-		if (Phase == ActorActionPhase.WindUp) Cue?.Begin(def.WindUpIcon ?? attack.Spell?.Definition.WindUpIcon);
 		UpdateIndicator(AttackIndicatorStage.Aiming);
 		SetPhysicsProcess(true);
 		return true;
@@ -347,7 +345,6 @@ public partial class AttackController : Node, IParryInterruptible
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.ended", ("execution", _executionSequence), ("interrupted", interrupted), ("contacts", ContactCount), ("result", LastResult));
 		FinishedBeforeContact = _elapsedTime < _currentAttack.HitWindowStart;
 		_execution.Finish();
-		Cue?.Clear();
 		Indicator?.End(identity, interrupted);
 		_projectileAimTarget = null;
 		ResetRelease();
@@ -381,7 +378,6 @@ public partial class AttackController : Node, IParryInterruptible
 			return;
 		}
 		float previous = step.PreviousTime;
-		if (previous < _currentAttack.HitWindowStart && step.Phase != ActorActionPhase.WindUp) Cue?.Clear();
 		// A finished execution reports nothing more, so an uninterruptible window that lasts to the end finishes the attack
 		// instead of handing it to a waiting status lock; one that closes earlier ends the attack there.
 		if (!step.Completed)

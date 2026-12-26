@@ -57,7 +57,7 @@ Two colors, like most action games, by whether a block holds. The most common wa
 | Yellow (`warning_blockable`) | Normal | block, parry or dodge | `ffe14d` |
 | Red (`warning_unblockable`) | Heavy, Unblockable | do not block: parry where the attack allows it, or dodge | `ff3b2e` |
 
-Heavy and Unblockable differ only in the parry, which the player learns per monster rather than from a third color. A gaze (Medusa) is Unblockable too: turning away or breaking the eye line escapes it, and its eye glyph already tells it from a strike, so it takes the same red. The code keeps the three tiers for wind-up minimums and monster AI.
+Heavy and Unblockable differ only in the parry, which the player learns per monster rather than from a third color. A gaze (Medusa) is Unblockable too: turning away or breaking the eye line escapes it. It takes the same red, and the player learns the answer from the monster. The code keeps the three tiers for wind-up minimums and monster AI.
 
 ### Elements and materials
 
@@ -240,7 +240,7 @@ Every color found carrying meaning, with its source. Values are hex; *→* marks
 | C32 | The ice crystal's shadow `245ca8` (and the shader's default `2e6bb2`) is mana's royal blue `2f6fd6` on an item that spends mana | **Done, slice 3:** Water's ramp shade `335285` |
 | C33 | Bolt icons bake their colors: fire and blast share one pale orange though only fire is fire, shock's is gold though shock is air, frost's is its own pale blue, while crystal badges take the element's tint | **Done, slice 3:** Bolt icons drawn uncolored; elemental bolts take their element's tint through `EffectIconTint`, the rest stay cream |
 | C34 | Eight bursts (healing, mana, strength, level-up, blessed, arcane, iron and stone skin) open with a colored ring flat on the floor at the hero's feet, where only warnings draw: healing's red is the red warning's, level-up's gold nears the Normal yellow | Colors only here: each ring takes its burst's family. Its shape belongs to the effects rework, which may move it off the floor (a halo around the body would also end the fixed 0.035 lift floor markers must not use); until then healing's ring stays the one overlap with the red warning |
-| C35 | Medusa's gaze warning, which asks a fourth answer (turn away), is amber `ffad33`, between the new Normal yellow and the Vulnerable orange | **Done, slice 2:** the Unblockable warning (red since 2026-12-07): a gaze is never blocked, and its eye glyph already tells it apart; `warning_gaze` and `UnblockableIsGaze` go |
+| C35 | Medusa's gaze warning, which asks a fourth answer (turn away), is amber `ffad33`, between the new Normal yellow and the Vulnerable orange | **Done, slice 2:** the Unblockable warning (red since 2026-12-07): a gaze is never blocked; `warning_gaze` and `UnblockableIsGaze` go |
 
 ## One source of values
 
@@ -269,6 +269,6 @@ Settled on 2026-12-06:
 - **Strength** takes Vulnerable orange in the potion's burst only; no bar or HUD shows it.
 - **Badges, bolt icons and fletchings, and crystals** take their family's key; crystals are reworked where they stray.
 - **Vulnerable numbers:** every hit with the Vulnerable bonus (from behind, unaware, marked, stunned, staggered) shows orange, as Weak contacts already do; plain hits stay neutral.
-- **Gaze warnings** (C35) take the red warning, the eye glyph telling them apart.
+- **Gaze warnings** (C35) take the red warning.
 - **Flashes** (2026-12-06, after the shader merge): a spell's hit flash and cast flare take its element, arcane without one; a weapon's hit flash stays the harm hit flash, gold (`hit_flash_emphasis`) when critical or Vulnerable. Guard sparks are steel; weapon hit bursts and parry sparks stay gold, parry's in its own scene.
 - **Colors only.** The slices change colors, not the shape of any effect; the burst rings (C34) keep their shape and take their family's color, and their shape is left to the effects rework.
