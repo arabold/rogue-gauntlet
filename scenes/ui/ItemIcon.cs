@@ -34,7 +34,11 @@ public partial class ItemIcon : Control
 		set
 		{
 			field = value;
-			View.Material = value ? Halo : null;
+			if (View != null)
+			{
+				View.Material = value ? Halo : null;
+				View.Visible = value;
+			}
 		}
 	} = true;
 
@@ -44,15 +48,8 @@ public partial class ItemIcon : Control
 	public override void _Ready()
 	{
 		Resized += Fit;
-		View.VisibilityChanged += OnViewVisibilityChanged;
 		Fit();
-	}
-
-	private void OnViewVisibilityChanged()
-	{
-		// The native container sets visible viewports to Always after its visibility notification.
-		// Reapply the preview's idle/animation policy once that notification has finished.
-		if (View.IsVisibleInTree()) Preview.CallDeferred(global::Preview.MethodName.RefreshRendering);
+		View.Visible = Filled;
 	}
 
 	private void Fit()

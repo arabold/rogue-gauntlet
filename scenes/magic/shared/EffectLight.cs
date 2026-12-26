@@ -10,6 +10,12 @@ public static class EffectLight
 	/// </summary>
 	public static void Apply(OmniLight3D light, float energy, float curve, bool flash, FlickerProfile profile, float time)
 	{
+		if (!GameDebug.SpellLightsEnabled)
+		{
+			light.LightEnergy = 0f;
+			light.Visible = false;
+			return;
+		}
 		float value = energy * (flash ? curve : Mathf.Min(curve, 1f));
 		if (value > .001f && profile != null) value *= profile.Sample(time);
 		light.LightEnergy = value;

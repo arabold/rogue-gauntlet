@@ -25,10 +25,18 @@ public partial class SceneDebugBootstrap : Node
 	private bool _isOrbiting;
 	private bool _isPanning;
 
+	private const string PerfBenchmarkScenePath = "res://scenes/debug/perf/perf_benchmark.tscn";
+
 	public override void _Ready()
 	{
 		if (!OS.IsDebugBuild())
 		{
+			return;
+		}
+
+		if (FileAccess.FileExists(PerfBenchmarkRunner.ConfigPath) && GetTree().CurrentScene?.SceneFilePath != PerfBenchmarkScenePath)
+		{
+			GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, PerfBenchmarkScenePath);
 			return;
 		}
 

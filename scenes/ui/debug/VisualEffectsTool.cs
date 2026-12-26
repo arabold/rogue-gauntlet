@@ -96,8 +96,8 @@ public partial class VisualEffectsTool : DebugTool
 		AddEffectToggle(menu, "Atmospheric fog", EnvironmentalEffect.Fog);
 		_ssaoId = AddToggle(menu, "Ambient occlusion", () => Menu?.DebugWorld?.Lighting?.Environment?.SsaoEnabled == true,
 			value => { if (Menu?.DebugWorld?.Lighting?.Environment is { } environment) environment.SsaoEnabled = value; });
-		_blurId = AddToggle(menu, "Focus blur", () => Menu?.FocusBlur?.Visible == true,
-			value => { if (Menu?.FocusBlur is { } blur) blur.Visible = value; });
+		_blurId = AddToggle(menu, "Focus blur", () => Menu?.FocusBlur is { Visible: true, Intensity: > 0f },
+			value => { if (Menu?.FocusBlur is { } blur) blur.Intensity = value ? 0.5f : 0f; });
 		menu.AddSeparator();
 		AddEffectToggle(menu, "Surface detail (grain, damp, metal)", EnvironmentalEffect.SurfaceDetail);
 		AddEffectToggle(menu, "Surface marks", EnvironmentalEffect.SurfaceMarks);
@@ -140,6 +140,13 @@ public partial class VisualEffectsTool : DebugTool
 		SetDisabled(Popup, _ssaoId, Menu?.DebugWorld?.Lighting?.Environment == null);
 		SetDisabled(Popup, _blurId, Menu?.FocusBlur == null);
 	}
+
+	internal static void SetAllXrays(bool enabled) => SetXray(() =>
+	{
+		GameDebug.DoorXrayEnabled = enabled;
+		GameDebug.MonsterXrayEnabled = enabled;
+		GameDebug.LootXrayEnabled = enabled;
+	});
 
 	private static void SetXray(Action change)
 	{

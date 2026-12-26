@@ -1,4 +1,5 @@
 using Godot;
+using RogueGauntlet;
 using System.Linq;
 
 /// <summary>
@@ -42,7 +43,8 @@ public partial class Main : Node
 
 		var level = GetNode<Level>("Level");
 		GameSession.Instance?.ConfigureLevel(level);
-		if (LoadingScreen.Instance?.IsCovering == true)
+		bool hasLoadingScreen = LoadingScreen.Instance?.IsCovering == true;
+		if (hasLoadingScreen)
 		{
 			// Do not simulate a partially generated floor between loading frames.
 			SceneTree tree = GetTree();
@@ -50,6 +52,11 @@ public partial class Main : Node
 			tree.Paused = true;
 			try
 			{
+				await ShaderPrewarmer.PrewarmAsync(this, GetViewport().GetCamera3D());
+				if (!IsInstanceValid(level) || !level.IsInsideTree())
+				{
+					return;
+				}
 				await level.GenerateAsync(async () =>
 				{
 					await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -59,12 +66,20 @@ public partial class Main : Node
 			catch (System.OperationCanceledException) { return; }
 			finally { if (IsInstanceValid(tree)) tree.Paused = wasPaused; }
 		}
-		else level.Generate();
+		else
+		{
+			level.Generate();
+		}
 
 		var player = GetTree().GetNodesInGroup("player").OfType<Player>().FirstOrDefault();
 		if (player != null)
 		{
 			OnPlayerSpawned(player);
+		}
+
+		if (!hasLoadingScreen)
+		{
+			await ShaderPrewarmer.PrewarmAsync(this, GetViewport().GetCamera3D());
 		}
 	}
 
