@@ -12,7 +12,7 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class WornClothTest
 {
-	private const string Robe = "res://scenes/items/armor/body/astral_vestments.tres";
+	private const string Robe = "res://scenes/items/armor/body/regal_vestments.tres";
 	private const string Coat = "res://scenes/items/armor/body/mage_coat.tres";
 
 	[TestCase]

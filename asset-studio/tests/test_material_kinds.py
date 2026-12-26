@@ -206,7 +206,7 @@ class ItemKindTest(unittest.TestCase):
 
     def test_shipped_items_match_their_table(self):
         with tempfile.TemporaryDirectory() as folder:
-            # Side by side as shipped, since a recolored tier reads the model it recolors.
+            # Side by side as shipped, with the textures they read.
             for path in item_kinds.shipped():
                 with self.subTest(item=path.stem):
                     copy = Path(folder) / path.relative_to(item_kinds.REPO)

@@ -8,4 +8,4 @@ The editable [Blender source](dragon_scale_mail.blend) contains the named armor 
 ./.venv/bin/python asset-studio/costumes/dragon_scale_mail/export.py /tmp/dragon-scale-mail
 ```
 
-After review, use `--install` to write the game models. Godot imports the named scale material using [the authored clearcoat material](../../../assets/custom-items/armor/body/dragon_scale_nacre.tres). Both variants are separate Tier 3 items in the armor loot pool.
+The game's Dragonscale Mail wears the dragon hide suit of [suits.py](../suits.py); this source lends its bone spurs to other suits.

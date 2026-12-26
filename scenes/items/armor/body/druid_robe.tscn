@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/druid_robe.glb" id="model"]
+
+[node name="DruidRobe" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]

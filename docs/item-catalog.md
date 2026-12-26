@@ -38,7 +38,7 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | --- | --- | ---: | --- |
 | Weapons | [weapons/](../scenes/items/weapons/) | 93 | Tiers 1–5; one subfolder per kind for the newer models. A tier variant (`stiletto_t4.tres`) reuses its base's model, name and grade at another tier; wands and staves may too. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
 | Shields | [armor/shield/](../scenes/items/armor/shield/) | 28 | Tiers 1–5; pictured in the [visual catalog](item-catalog/README.md#shields) |
-| Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 69 | Listed below |
+| Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 64 | Listed below |
 | Unique sets | in the weapon, body and helmet folders | 12 | Four sets of three, one a run; [listed below](#unique-sets-12), not counted above |
 | Jewelry | [jewelry/ring/](../scenes/items/jewelry/ring/), [jewelry/amulet/](../scenes/items/jewelry/amulet/) | 68 | 16 types; listed below |
 | Food and drink | [food/food/](../scenes/items/food/food/), [food/drink/](../scenes/items/food/drink/) | 13 | Listed below |
@@ -51,80 +51,75 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | Portable lights | [tools/lamp/](../scenes/items/tools/lamp/) | 6 | Debug only; see [portable lights](#portable-lights) |
 | Deferred tools | [tools/tool/](../scenes/items/tools/tool/) | 5 | See [deferred definitions](#deferred-definitions) |
 
-### Body armor and helmets (69)
+### Body armor and helmets (64)
 
-Body armor replaces the hero's arms and legs and is skinned to the hero's skeleton. The [inventory and floor models](item-catalog/armor/inventory.png) show the garment with neck and arm openings and any attached shoulder armor. Helmets mount to the head bone and hide the hair or ears they cover. Each class starts in its own pair. The [body armor gallery](item-catalog/armor.md) shows every weight at tiers 1–5. Color variants reuse fitted rigs. [Matching armor and headgear](item-catalog/armor.md#matching-pairs) share a name and tier and drop independently. The Tier 5 suits for all four classes were authored on the shared hero rig in Blender.
+Body armor replaces the hero's arms and legs and is skinned to the hero's skeleton. The [inventory and floor models](item-catalog/armor/inventory.png) show the garment with neck and arm openings and any attached shoulder armor. Helmets mount to the head bone and hide the hair or ears they cover. Each class starts in its own pair. Every other piece has a look of its own: either its own model, or a model shared between tiers that is worn and patched at tier 2 and richly trimmed by tier 5. The [body armor](item-catalog/armor.md) and [helmet](item-catalog/helmets.md) galleries show them all; [matching pieces](item-catalog/armor.md#matching-pairs) drop independently.
 
 | Definition | Slot | Weight | Tier |
 | --- | --- | --- | --- |
-| [Mage Coat](../scenes/items/armor/body/mage_coat.tres) | Body | Light | 1 |
-| [Foxfire Coat](../scenes/items/armor/body/foxfire_coat.tres) | Body | Light | 2 |
 | [Hedgewitch Coat](../scenes/items/armor/body/hedgewitch_coat.tres) | Body | Light | 1 |
-| [Pyromancer Coat](../scenes/items/armor/body/pyromancer_coat.tres) | Body | Light | 3 |
+| [Mage Coat](../scenes/items/armor/body/mage_coat.tres) | Body | Light | 1 |
 | [Ranger Coat](../scenes/items/armor/body/ranger_coat.tres) | Body | Light | 1 |
-| [Tideveil Coat](../scenes/items/armor/body/tideveil_coat.tres) | Body | Light | 3 |
+| [Druid Robe](../scenes/items/armor/body/druid_robe.tres) | Body | Light | 2 |
 | [Emberfall Coat](../scenes/items/armor/body/emberfall_coat.tres) | Body | Light | 2 |
-| [Studded Leather](../scenes/items/armor/body/studded_leather.tres) | Body | Light | 3 |
-| [Studded Leather](../scenes/items/armor/body/studded_leather_t2.tres) | Body | Light | 2 |
-| [Astral Vestments](../scenes/items/armor/body/astral_vestments.tres) | Body | Light | 5 |
-| [Astral Vestments](../scenes/items/armor/body/astral_vestments_t4.tres) | Body | Light | 4 |
-| [Astral Vestments](../scenes/items/armor/body/astral_vestments_t2.tres) | Body | Light | 2 |
+| [Hermit Robe](../scenes/items/armor/body/hermit_robe.tres) | Body | Light | 2 |
+| [Studded Leather](../scenes/items/armor/body/studded_leather.tres) | Body | Light | 2 |
+| [Pyromancer Coat](../scenes/items/armor/body/pyromancer_coat.tres) | Body | Light | 3 |
+| [Studded Brigandine](../scenes/items/armor/body/studded_brigandine.tres) | Body | Light | 3 |
+| [Tidescribe Robe](../scenes/items/armor/body/tidescribe_robe.tres) | Body | Light | 3 |
+| [Astrologer Robe](../scenes/items/armor/body/astrologer_robe.tres) | Body | Light | 4 |
+| [Shadow Garb](../scenes/items/armor/body/shadow_garb.tres) | Body | Light | 4 |
 | [Nightweave Armor](../scenes/items/armor/body/nightweave_armor.tres) | Body | Light | 5 |
-| [Nightweave Armor](../scenes/items/armor/body/nightweave_armor_t4.tres) | Body | Light | 4 |
+| [Regal Vestments](../scenes/items/armor/body/regal_vestments.tres) | Body | Light | 5 |
 | [Barbarian Harness](../scenes/items/armor/body/barbarian_harness.tres) | Body | Medium | 1 |
-| [Scale Mail](../scenes/items/armor/body/scale_mail.tres) | Body | Medium | 3 |
-| [Scale Mail](../scenes/items/armor/body/scale_mail_t2.tres) | Body | Medium | 2 |
+| [Marauder Mail](../scenes/items/armor/body/marauder_mail.tres) | Body | Medium | 2 |
 | [Dragonscale Mail](../scenes/items/armor/body/dragon_scale_mail.tres) | Body | Medium | 3 |
-| [Mithril Hauberk](../scenes/items/armor/body/mithril_hauberk.tres) | Body | Medium | 5 |
+| [War Mail](../scenes/items/armor/body/war_mail.tres) | Body | Medium | 3 |
 | [Mithril Hauberk](../scenes/items/armor/body/mithril_hauberk_t4.tres) | Body | Medium | 4 |
+| [Mithril Hauberk](../scenes/items/armor/body/mithril_hauberk.tres) | Body | Medium | 5 |
 | [Oathbreaker Harness](../scenes/items/armor/body/oathbreaker_harness.tres) | Body | Medium | 5 |
 | [Knight Armor](../scenes/items/armor/body/knight_armor.tres) | Body | Heavy | 1 |
-| [Steel Plate](../scenes/items/armor/body/steel_plate.tres) | Body | Heavy | 3 |
-| [Steel Plate](../scenes/items/armor/body/steel_plate_t4.tres) | Body | Heavy | 4 |
-| [Steel Plate](../scenes/items/armor/body/steel_plate_t2.tres) | Body | Heavy | 2 |
-| [Gilded Full Plate](../scenes/items/armor/body/gilded_full_plate.tres) | Body | Heavy | 5 |
-| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate.tres) | Body | Heavy | 5 |
 | [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t2.tres) | Body | Heavy | 2 |
-| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t3.tres) | Body | Heavy | 3 |
+| [Scavenged Plate](../scenes/items/armor/body/scavenged_plate.tres) | Body | Heavy | 2 |
+| [Captain's Plate](../scenes/items/armor/body/captain_plate.tres) | Body | Heavy | 3 |
+| [Reaver Plate](../scenes/items/armor/body/reaver_plate.tres) | Body | Heavy | 3 |
 | [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t4.tres) | Body | Heavy | 4 |
+| [Steel Plate](../scenes/items/armor/body/steel_plate.tres) | Body | Heavy | 4 |
 | [Blacksteel Full Plate](../scenes/items/armor/body/blacksteel_full_plate.tres) | Body | Heavy | 5 |
-| [Rogue Hood](../scenes/items/armor/helmet/rogue_hood.tres) | Helmet | Light | 1 |
+| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate.tres) | Body | Heavy | 5 |
+| [Gilded Full Plate](../scenes/items/armor/body/gilded_full_plate.tres) | Body | Heavy | 5 |
 | [Ashpath Hood](../scenes/items/armor/helmet/ashpath_hood.tres) | Helmet | Light | 1 |
 | [Briarwood Cowl](../scenes/items/armor/helmet/briarwood_cowl.tres) | Helmet | Light | 1 |
+| [Hedgewitch Hat](../scenes/items/armor/helmet/hedgewitch_hat.tres) | Helmet | Light | 1 |
+| [Rogue Hood](../scenes/items/armor/helmet/rogue_hood.tres) | Helmet | Light | 1 |
+| [Wizard Hat](../scenes/items/armor/helmet/wizard_hat.tres) | Helmet | Light | 1 |
+| [Briar Sage Hat](../scenes/items/armor/helmet/briar_sage_hat.tres) | Helmet | Light | 2 |
 | [Emberfall Hood](../scenes/items/armor/helmet/emberfall_hood.tres) | Helmet | Light | 2 |
+| [Foxfire Hat](../scenes/items/armor/helmet/fox_fire_hat.tres) | Helmet | Light | 2 |
 | [Mossrunner Hood](../scenes/items/armor/helmet/mossrunner_hood.tres) | Helmet | Light | 2 |
 | [Cinderfox Cowl](../scenes/items/armor/helmet/cinderfox_cowl.tres) | Helmet | Light | 3 |
-| [Tideveil Hood](../scenes/items/armor/helmet/tideveil_hood.tres) | Helmet | Light | 3 |
-| [Starfall Veil](../scenes/items/armor/helmet/starfall_veil.tres) | Helmet | Light | 4 |
-| [Bloodrose Cowl](../scenes/items/armor/helmet/bloodrose_cowl.tres) | Helmet | Light | 4 |
-| [Veil of the Eclipse](../scenes/items/armor/helmet/veil_of_the_eclipse.tres) | Helmet | Light | 5 |
-| [Amethyst Veil](../scenes/items/armor/helmet/amethyst_veil.tres) | Helmet | Light | 5 |
-| [Hedgewitch Hat](../scenes/items/armor/helmet/hedgewitch_hat.tres) | Helmet | Light | 1 |
-| [Briar Sage Hat](../scenes/items/armor/helmet/briar_sage_hat.tres) | Helmet | Light | 2 |
-| [Foxfire Hat](../scenes/items/armor/helmet/fox_fire_hat.tres) | Helmet | Light | 2 |
-| [Pyromancer Hat](../scenes/items/armor/helmet/pyromancer_hat.tres) | Helmet | Light | 3 |
+| [Pyromancer Turban](../scenes/items/armor/helmet/pyromancer_turban.tres) | Helmet | Light | 3 |
+| [Serpentveil Hood](../scenes/items/armor/helmet/serpentveil_hood.tres) | Helmet | Light | 3 |
+| [Bloodthorn Cowl](../scenes/items/armor/helmet/bloodthorn_cowl.tres) | Helmet | Light | 4 |
 | [Glacier Hat](../scenes/items/armor/helmet/glacier_hat.tres) | Helmet | Light | 4 |
+| [Windstag Hood](../scenes/items/armor/helmet/windstag_hood.tres) | Helmet | Light | 4 |
 | [Midnight Hat](../scenes/items/armor/helmet/midnight_hat.tres) | Helmet | Light | 5 |
+| [Veil of the Eclipse](../scenes/items/armor/helmet/veil_of_the_eclipse.tres) | Helmet | Light | 5 |
+| [Bear Hood](../scenes/items/armor/helmet/bear_hood.tres) | Helmet | Medium | 1 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood.tres) | Helmet | Medium | 2 |
+| [Boar Hood](../scenes/items/armor/helmet/boar_hood.tres) | Helmet | Medium | 2 |
+| [Scarred Bear Hood](../scenes/items/armor/helmet/scarred_bear_hood.tres) | Helmet | Medium | 3 |
+| [Winter Wolf Hood](../scenes/items/armor/helmet/winter_wolf_hood.tres) | Helmet | Medium | 3 |
+| [Frosthorn Skull](../scenes/items/armor/helmet/frosthorn_skull.tres) | Helmet | Medium | 4 |
+| [Kettle Helm](../scenes/items/armor/helmet/kettle_helm.tres) | Helmet | Heavy | 1 |
+| [Knight Helmet](../scenes/items/armor/helmet/knight_helmet.tres) | Helmet | Heavy | 1 |
+| [Horned Helm](../scenes/items/armor/helmet/horned_helm.tres) | Helmet | Heavy | 2 |
+| [Cathedral Helm](../scenes/items/armor/helmet/cathedral_helm.tres) | Helmet | Heavy | 3 |
+| [Visored Bascinet](../scenes/items/armor/helmet/visored_bascinet.tres) | Helmet | Heavy | 3 |
+| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t4.tres) | Helmet | Heavy | 4 |
+| [Winged Helm](../scenes/items/armor/helmet/winged_helm.tres) | Helmet | Heavy | 4 |
 | [Blacksteel Cathedral Helm](../scenes/items/armor/helmet/blacksteel_cathedral_helm.tres) | Helmet | Heavy | 5 |
 | [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm.tres) | Helmet | Heavy | 5 |
-| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t2.tres) | Helmet | Heavy | 2 |
-| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t3.tres) | Helmet | Heavy | 3 |
-| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t4.tres) | Helmet | Heavy | 4 |
-| [Wizard Hat](../scenes/items/armor/helmet/wizard_hat.tres) | Helmet | Light | 1 |
-| [Bear Hood](../scenes/items/armor/helmet/bear_hood.tres) | Helmet | Medium | 1 |
-| [Bear Hood](../scenes/items/armor/helmet/bear_hood_t2.tres) | Helmet | Medium | 2 |
-| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood.tres) | Helmet | Medium | 2 |
-| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t3.tres) | Helmet | Medium | 3 |
-| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t4.tres) | Helmet | Medium | 4 |
-| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t5.tres) | Helmet | Medium | 5 |
-| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood.tres) | Helmet | Medium | 3 |
-| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood_t4.tres) | Helmet | Medium | 4 |
-| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood_t5.tres) | Helmet | Medium | 5 |
-| [Knight Helmet](../scenes/items/armor/helmet/knight_helmet.tres) | Helmet | Heavy | 1 |
-| [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t4.tres) | Helmet | Heavy | 4 |
-| [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t3.tres) | Helmet | Heavy | 3 |
-| [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t2.tres) | Helmet | Heavy | 2 |
-| [Ironward Kettle Helm](../scenes/items/armor/helmet/ironward_kettle.tres) | Helmet | Heavy | 1 |
 | [Ironward Cathedral Helm](../scenes/items/armor/helmet/ironward_cathedral_helm.tres) | Helmet | Heavy | 5 |
 
 ### Unique sets (12)

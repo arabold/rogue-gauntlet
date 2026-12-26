@@ -85,7 +85,7 @@ public class ItemCurseTest
 	[TestCase]
 	public void ArmorShowsItsSpeedAndDodgePenalties()
 	{
-		var plate = (Armor)Create("res://scenes/items/armor/body/steel_plate.tres");
+		var plate = (Armor)Create("res://scenes/items/armor/body/captain_plate.tres");
 		plate.AttributesKnown = true;
 		AssertArray(TooltipLines(plate).Skip(1).Take(3).ToArray()).ContainsExactly($"{plate.ScaledArmorPoints} Armor",
 			StatModifier.FormatValue(plate.SpeedModifier - 1, true) + " Speed",

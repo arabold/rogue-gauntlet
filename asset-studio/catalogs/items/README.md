@@ -1,6 +1,6 @@
 # Item catalogs
 
-Current catalog: **272 items**, using the shared character shading pipeline.
+Current catalog: **271 items**, using the shared character shading pipeline.
 
 [Complete visual overview](overview.png) · [Current validation and export status](status.json)
 
@@ -16,7 +16,7 @@ Current catalog: **272 items**, using the shared character shading pipeline.
 | Keys | 6 | [View keys](keys.png) |
 | Potions | 36 | [View potions](potions.png) |
 | Scrolls | 12 | [View scrolls](scrolls.png) |
-| Shields | 13 | [View shields](shields.png) |
+| Shields | 12 | [View shields](shields.png) |
 | Tools | 12 | [View tools](tools.png) |
 | Weapons | 47 | [View weapons](weapons.png) |
 
@@ -262,7 +262,6 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 
 - [shield_aegis_gold](shields/shield_aegis_gold/lineup.png)
 - [shield_buckler_spiked](shields/shield_buckler_spiked/lineup.png)
-- [shield_dragon_scale](shields/shield_dragon_scale/lineup.png)
 - [shield_heater_iron](shields/shield_heater_iron/lineup.png)
 - [shield_heroic_quarters](shields/shield_heroic_quarters/lineup.png)
 - [shield_heroic_sun](shields/shield_heroic_sun/lineup.png)

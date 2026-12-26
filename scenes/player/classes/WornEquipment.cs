@@ -53,22 +53,24 @@ public static class WornEquipment
 	/// <summary>
 	/// Hides the hero model parts <paramref name="hidden"/> names (by node-name suffix: <c>_Hair</c>, <c>_Ears</c>, the
 	/// <c>_Arms</c> and <c>_Legs</c> a body armor suit replaces with its own) and shows again those an earlier call hid
-	/// that nothing covers now; the scalp shows exactly while the hair is hidden.
+	/// that nothing covers now; the scalp shows exactly while the hair is hidden. A full node name (<c>Knight_Hair</c>)
+	/// hides the part on that hero alone.
 	/// </summary>
 	public static void ShowModelParts(Node model, IEnumerable<string> hidden)
 	{
 		var covered = hidden.ToHashSet();
+		bool Covers(string hero, string part) => covered.Contains(part) || covered.Contains($"{hero}_{part}");
 		foreach (MeshInstance3D mesh in model.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
 		{
 			string name = mesh.Name;
 			int split = name.LastIndexOf('_');
 			if (split < 0) continue;
-			string part = name[(split + 1)..];
+			string hero = name[..split], part = name[(split + 1)..];
 			if (part == Scalp)
 			{
-				mesh.Visible = covered.Contains("Hair");
+				mesh.Visible = Covers(hero, "Hair");
 			}
-			else if (covered.Contains(part))
+			else if (Covers(hero, part))
 			{
 				mesh.Visible = false;
 				mesh.SetMeta(CoveredMeta, true);

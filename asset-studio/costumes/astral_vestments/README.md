@@ -10,4 +10,4 @@ Stage the saved source with the pinned Asset Studio Blender runner.
 ./.venv/bin/python asset-studio/costumes/astral_vestments/export.py /tmp/astral-vestments
 ```
 
-The staging folder gets the skinned suit, a torso-only display, a head-mounted circlet, and a grounded circlet display. The `--install` option publishes only the suit and torso display. The headgear stays in Studio for fit review. The combat harness pairs the suit with the Midnight Hat.
+The staging folder gets the skinned suit, a torso-only display, a head-mounted circlet, and a grounded circlet display. The game wears [restyled looks](../README.md#looks-of-the-ordinary-armor), so the export only stages.

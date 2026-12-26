@@ -109,8 +109,9 @@ class Wearable:
     def bands(self, name, zone, rings, slots, skin=None, crease=42, sockets=None):
         """Close a series of equal-vertex rings with crease-aware normals. A row's slot can be a list with a color for
         every side, so one surface changes color along its length. `sockets` sinks a side into a hollow of its own
-        color, such as a skull's eyes: `{(row, side): (slot, depth)}`. `skin` has the weights of each ring, or finds
-        those of a point (`hang`)."""
+        color, such as a skull's eyes: `{(row, side): (slot, depth)}`. A third entry keeps that share of the
+        side's own color around it, for a slit or a hole. `skin` has the weights of each ring, or finds those of a point
+        (`hang`)."""
         stride = len(rings[0])
         vertices = [point for row in rings for point in row]
         sides = [[row] * stride if isinstance(row, str) else row for row in slots]
@@ -128,14 +129,22 @@ class Wearable:
             weights = [skin(vertex) for vertex in vertices]
         else:
             weights = [weight for weight in skin for _ in range(stride)] if skin else None
-        for (row, side), (slot, depth) in (sockets or {}).items():
+        for (row, side), (slot, depth, *margin) in (sockets or {}).items():
             index = 1 + row * stride + side
             rim = faces[index]
             corners = [Vector(vertices[i]) for i in rim]
             center = sum(corners, Vector()) / 4
             inward = sum((Vector(p) for ring in rings[row:row + 2] for p in ring), Vector()) / (2 * stride) - center
+            if margin:
+                border = tuple(range(len(vertices), len(vertices) + 4))
+                vertices.extend(tuple(corner.lerp(center, margin[0])) for corner in corners)
+                if weights:
+                    weights.extend(weights[i] for i in rim)
+                faces.extend((rim[i], rim[(i + 1) % 4], border[(i + 1) % 4], border[i]) for i in range(4))
+                colors.extend([colors[index]] * 4)
+                rim = border
             floor = tuple(range(len(vertices), len(vertices) + 4))
-            vertices.extend(tuple(corner.lerp(center, .3) + inward.normalized() * depth) for corner in corners)
+            vertices.extend(tuple(corner.lerp(center, margin[0] if margin else .3) + inward.normalized() * depth) for corner in corners)
             if weights:
                 weights.extend(weights[i] for i in rim)
             faces[index], colors[index] = floor, slot
@@ -221,13 +230,14 @@ class Wearable:
         self.mesh(name, zone, outer + inner, faces, slots, weights, crease=38)
 
 
-def export_display(torso, limbs, target, name):
-    """Show the complete shoulder silhouette without sleeves or the underlying hero."""
+def export_display(torso, limbs, target, name, layers=None):
+    """Show the complete shoulder silhouette without sleeves or the underlying hero. `layers` names the closed shells to
+    open at the neck and arms, if not `armor_display`'s own."""
     plates = [obj for obj in limbs if "Shoulder" in obj.name or "Pauldron" in obj.name]
-    export(torso + plates, target, name, ground=True, torso_count=len(torso))
+    export(torso + plates, target, name, ground=True, torso_count=len(torso), layers=layers)
 
 
-def export(objects, target, name, rig=None, ground=False, torso_count=0):
+def export(objects, target, name, rig=None, ground=False, torso_count=0, layers=None):
     """Keep separate parts in the source and merge them into one draw surface for the game."""
     bpy.ops.object.select_all(action="DESELECT")
     matrix = Matrix.Identity(4)
@@ -247,8 +257,8 @@ def export(objects, target, name, rig=None, ground=False, torso_count=0):
         obj.select_set(True)
         copies.append(obj)
     if torso_count:
-        from blender.armor_display import hollow
-        hollow(copies[:torso_count])
+        from blender.armor_display import LAYERS, hollow
+        hollow(copies[:torso_count], layers or LAYERS)
     if ground:
         for obj in copies:
             obj.matrix_world = matrix @ obj.matrix_world

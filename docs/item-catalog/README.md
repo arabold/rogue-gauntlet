@@ -176,7 +176,7 @@ Pictures of every weapon and shield definition, by tier, beside the [monster cat
 
 | | Shield |
 |---|---|
-| [lineup](../../asset-studio/catalogs/items/shields/shield_dragon_scale/lineup.png) | [Dragonscale Shield](../../scenes/items/armor/shield/shield_dragon_scale.tres) |
+| ![Dragonscale Shield](./shield_dragon_scale.png) | [Dragonscale Shield](../../scenes/items/armor/shield/shield_dragon_scale.tres) |
 | [lineup](../../asset-studio/catalogs/items/shields/shield_aegis_gold/lineup.png) | [Gilded Aegis Bulwark](../../scenes/items/armor/shield/shield_aegis_gold.tres) |
 
 ## Potions, scrolls and jewelry

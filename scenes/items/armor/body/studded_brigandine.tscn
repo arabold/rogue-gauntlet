@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dpnj68q38iham"]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/studded_brigandine.glb" id="model"]
+
+[node name="StuddedBrigandine" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]

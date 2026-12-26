@@ -122,7 +122,7 @@ def main():
     weapons = [
         ("Flame Sword", "asset-studio/catalogs/items/weapons/sword_flame/lineup.png"),
         ("Frost Sword", "asset-studio/catalogs/items/weapons/sword_frost/lineup.png"),
-        ("Dragon Shield", "asset-studio/catalogs/items/shields/shield_dragon_scale/lineup.png"),
+        ("Dragon Shield", "docs/item-catalog/shield_dragon_scale.png"),
         ("Gilded Battleaxe", "asset-studio/catalogs/items/weapons/battleaxe_gilded/lineup.png"),
         ("Emerald Staff", "asset-studio/catalogs/items/weapons/staff_emerald/lineup.png"),
         ("Golden Aegis", "asset-studio/catalogs/items/shields/shield_aegis_gold/lineup.png"),

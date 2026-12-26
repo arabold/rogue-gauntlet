@@ -13,11 +13,18 @@ The [Paladin plate costume](knight_plate/README.md) set the construction, propor
 
 This is a shared quality and construction pattern, not a requirement to repeat the Paladin's colors, sunburst emblem or plate material on every armor family. Adapt the forms and material details for mail, leather, bone and other designs while preserving fit, readability and coherent shading.
 
-## Tier colors
+## Looks of the ordinary armor
 
-Run `python3 asset-studio/costumes/armor_colors.py /tmp/armor-colors` from the project root to stage body variants. Add `--install` to update both the skinned suit and the torso pickup. Each entry in [armor_colors.py](armor_colors.py) remaps selected gradient cells on the original fitted Blender source. Blacksteel and Bloodiron Full Plate use the Gilded Full Plate source and the [Cathedral Helm finishes](../blender/metal_finish.py). Rebuild after changing the source fit or UVs. Knight Helmet colors use the original helmet prefab in [headgear](../objects/headgear/).
+Every body armor and helmet beyond the starters and Uniques has a look of its own, from four sources listed per item in [looks.py](looks.py):
 
-Keep the base display name across tiers unless matching a named hat or hood. Rebuild the paired travel coats with `python3 asset-studio/studio.py armor equip costume_pyromancer_coat costume_hedgewitch_coat costume_foxfire_coat costume_emberfall_coat costume_tideveil_coat`. Their costume recipes reuse the arcanist and ranger shapes with tinted limb swatches. Check the [suits](../../docs/item-catalog/armor.md) and [helmets](../../docs/item-catalog/helmets.md) on heroes from both angles.
+- **[suits.py](suits.py):** suits modeled on the measured hero body, their capes and long skirts on [cloth bones](#loose-cloth).
+- **[headgear.py](headgear.py):** hoods, pelts, hats and helmets that follow the measured head. A hood carries its own shoulder cape; no crowns on hoods.
+- **[shields.py](shields.py):** shields in the shapes and colors of a suit, so far the Dragonscale Shield for the Dragonscale Mail.
+- **[armor_grades.py](armor_grades.py):** a finished model restyled for a tier by [grade_styles.py](grade_styles.py): colors, missing or borrowed parts, and art cut into the mesh. Tier 2 is worn and patched, tier 5 regal.
+
+Run `python3 asset-studio/costumes/looks.py /tmp/looks [item ...]` from the project root to stage the worn and pickup models, and add `--install` to update the game. Colors come from the shared `SWATCHES`, all on the dungeon texture, each naming its [material kind](../items/item_kinds.py). A new suit's closed shells belong in `suits.SHELLS`, so its pickup is hollow.
+
+The Blender sources these restyle (Astral Vestments, Steel Plate, Gilded Full Plate and the others marked `studio_only` in their `wearable.json`) are no longer items themselves, so their exports only stage. Name items without condition words; the quality adds "rusty" or "worn". Rebuild the plain travel coats with `python3 asset-studio/studio.py armor equip costume_pyromancer_coat costume_hedgewitch_coat`. Check the [suits](../../docs/item-catalog/armor.md) and [helmets](../../docs/item-catalog/helmets.md) on heroes from both angles, every pointed hat on the knight too: his hair stands up, so hats hide `Knight_Hair`.
 
 ## Plate family
 
@@ -59,7 +66,7 @@ For segmented plate and brigandine, fit the underlap against their actual lower 
 
 Mail uses broad staggered wire-ring relief fused into continuous dark backing, with actual hollow ring geometry before attachment. The backing provides readable shadow through the ring centers; this is a game-ready relief treatment, not a loose physically simulated chain fabric. Crusader shares that foundation, omits rings covered by its cloth tabard and paints its cross into the cloth surface. Its belt fits the completed tabard/mail stack.
 
-Scale armor reuses `prefabs/details/heraldry.scale_plate`, the actual pointed ridge greeble used by the dragon scale shield, with restrained silver tones and the steel plate material response. Torso scale relief is fused into dark backing and clipped at its borders. Skirt and hip panels are plain metal without scales. A fitted steel gorget is included as a trial; the shield remains green. Continuous torso backings follow the body's skin weights; the belt, skirt and supported hip laps follow the hips. Keep relief clear of the belt overlap.
+Scale armor reuses `prefabs/details/heraldry.scale_plate`, a pointed ridge greeble, with restrained silver tones and the steel plate material response. Torso scale relief is fused into dark backing and clipped at its borders. Skirt and hip panels are plain metal without scales. A fitted steel gorget is included as a trial. Continuous torso backings follow the body's skin weights; the belt, skirt and supported hip laps follow the hips. Keep relief clear of the belt overlap.
 
 ## Traveling clothes and reusable capes
 
@@ -108,14 +115,14 @@ Use a full body to author and fit clothing, but retain only visible skin in the 
 
 ## Body armor suits for the class heroes
 
-[Steel Plate](steel_plate/README.md), [Studded Leather](studded_leather/README.md), and [Scale Mail](scale_mail/README.md) use the Blender workflow for their worn and display exports. The segmented plate, brigandine, and silver scale costumes remain construction studies.
+Most suits come from [looks.py](#looks-of-the-ordinary-armor). The segmented plate, brigandine, and silver scale costumes remain construction studies.
 
 A costume with an `item` (`{"glb": "res://assets/custom-items/armor/body/<id>.glb"}`) is a body armor suit the game's class heroes can wear: its torso plus a KayKit class's own arms and legs. `armor equip <costume>` fits it over the shared hero body and its underclothes (`heroes/hero_base`) and writes two files:
 
 - **`assets/custom-heroes/armor/<id>.glb`:** what the hero wears. One skinned node on the hero rig, weighted from the hero body under it, carrying the heroes' shoulder hinges, with no props or clips. The game moves its mesh onto any class hero's skeleton.
 - **`<id>.glb`** at the item path: the static display model for floors and inventory icons, the garment with its shoulder armor and no limbs. The Blender exporter cuts lined openings in copies of the closed torso layers before grounding. Register new foundation and collar names in [armor_display.py](../blender/armor_display.py). Check the [inventory sheet](../../docs/item-catalog/armor/inventory.png) for blocked collars, cut fabric and detached plates.
 
-A costume's `limbs` names the KayKit class whose own arms, legs and hips (sleeves, bracers, gauntlets; pants, greaves, boots) the suit brings, in KayKit's colors and gradients. The item then hides the hero's plain limbs while worn (`HiddenModelParts: Arms, Legs`). The [item catalog](../../docs/item-catalog.md#body-armor-and-helmets-55) gives each suit's weight and tier, and which class's limbs each weight takes.
+A costume's `limbs` names the KayKit class whose own arms, legs and hips (sleeves, bracers, gauntlets; pants, greaves, boots) the suit brings, in KayKit's colors and gradients. The item then hides the hero's plain limbs while worn (`HiddenModelParts: Arms, Legs`). The [item catalog](../../docs/item-catalog.md#body-armor-and-helmets-64) gives each suit's weight and tier, and which class's limbs each weight takes.
 
 The item recolors the suit without changing the costume: its `colors` give the suit's own slots an RGB, and its `limb_colors` dress a KayKit swatch of the limbs in a suit slot's color (`{"knight_03": "armor"}`), keeping KayKit's shading. A swatch has one slot whichever limb it colors. The class suits keep KayKit's own limb colors; the other suits dress their limbs in their own leather, cloth and plate.
 
