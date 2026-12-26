@@ -52,10 +52,9 @@ public partial class MonsterPursuitAction : MonsterAction
 		// Measured while the chase on foot lasts, so the first flight need not wait for it.
 		if (Flies) context.Navigation.Prepare(NavigationLayer.Air);
 		float patience = context.PursuitPatience;
-		bool due = context.SecondsWithoutSight >= LostSightDelay * patience
-			? context.SecondsWithoutSight > 0
-			: StartDistance > 0 && context.HorizontalTargetDistance >= StartDistance && context.SecondsPursuing >= ChaseDelay * patience;
-		return due && (!Flies || context.Navigation.CanReachOn(NavigationLayer.Air, target));
+		bool lost = context.SecondsWithoutSight > 0 && context.SecondsWithoutSight >= LostSightDelay * patience;
+		bool far = StartDistance > 0 && context.HorizontalTargetDistance >= StartDistance && context.SecondsPursuing >= ChaseDelay * patience;
+		return (lost || far) && (!Flies || context.Navigation.CanReachOn(NavigationLayer.Air, target));
 	}
 
 	public override ActorActionRequestResult TryStart(EnemyContext context, Node3D target, out MonsterActionRun run)

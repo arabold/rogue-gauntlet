@@ -115,7 +115,10 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		if (!_stopCooldown.IsReady) _stopCooldown.Tick(delta);
 		Vector3 position = Actor.GlobalPosition;
 		Vector3 startPosition = position - Actor.GetPositionDelta();
-		if (startPosition.DistanceTo(_previousPosition) > 0.05f)
+		Vector3 relocation = startPosition - _previousPosition;
+		// A flying pursuit rises and drops outside the movement component; that is no relocation.
+		if (_travelling) relocation.Y = 0;
+		if (relocation.Length() > 0.05f)
 		{
 			ResetFeedback();
 			return;

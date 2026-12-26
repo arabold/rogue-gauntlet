@@ -154,7 +154,7 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 		bool stranded = actor.MovementComponent.IsRooted || (delta > 0 && IsBlocked(actor.MovementComponent, delta));
 		if (to.Length() <= LandingReach || Navigation.CanLandAt(actor.GlobalPosition) || stranded)
 		{
-			if (stranded) SnapToFooting();
+			SnapToFooting();
 			actor.MovementComponent.HaltLocomotion();
 			TouchDown();
 			_stage = Stage.Dropping;

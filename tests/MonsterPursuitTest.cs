@@ -44,10 +44,12 @@ public class MonsterPursuitTest
 		var (runner, harness, vampire) = await Stage(Vampire, new Vector3(0, 0, 6), new Vector3(24, .9f, 1.5f), CollisionOutlines.PropsLayer);
 		using var scope = runner;
 		var brain = vampire.EnemyBehaviorComponent;
+		vampire.MovementEffects.ScreenVisibility = null; // Headless, nothing is on screen.
 		float mask = vampire.CollisionMask, gravity = vampire.MovementComponent.Gravity, floor = vampire.GlobalPosition.Y;
 		await TestFactories.AwaitPhysicsUntil(runner, () => brain.RunningAction is MonsterPursuitRun, 8);
 		await TestFactories.AwaitPhysicsUntil(runner, () => Mathf.Abs(vampire.GlobalPosition.Z) < .8f, 3);
 		AssertBool(vampire.IsFlying).IsTrue();
+		AssertBool(vampire.MovementEffects.Streak.Emitting).OverrideFailureMessage("The flight leaves no smear.").IsTrue();
 		AssertBool(vampire.ActionGate.TryStagger(1)).IsFalse();
 		await TestFactories.AwaitPhysicsUntil(runner, () => brain.RunningAction is not MonsterPursuitRun, 4);
 		await TestFactories.AwaitPhysicsFrames(runner, 30);
@@ -78,6 +80,18 @@ public class MonsterPursuitTest
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 		}
 		AssertInt(frames).IsGreater(60 * 5);
+	}
+
+	/// <summary>A flight that loses its hero over an obstacle comes down only where the vampire's whole body fits.</summary>
+	[TestCase]
+	public async Task AFlightThatEndsOverAnObstacleTouchesDownBesideIt()
+	{
+		var (runner, harness, vampire) = await Stage(Vampire, new Vector3(0, 0, 6), new Vector3(24, .9f, 1.5f), CollisionOutlines.PropsLayer);
+		using var scope = runner;
+		await TestFactories.AwaitPhysicsUntil(runner, () => vampire.IsFlying && Mathf.Abs(vampire.GlobalPosition.Z) < .3f, 10);
+		harness.Player.Invisible = true;
+		await TestFactories.AwaitPhysicsUntil(runner, () => !vampire.IsFlying, 4);
+		AssertBool(vampire.EnemyBehaviorComponent.Navigation.CanLandAt(vampire.GlobalPosition)).IsTrue();
 	}
 
 	/// <summary>Reaching half health over an obstacle starts the transformation on open floor, not inside the obstacle.</summary>
