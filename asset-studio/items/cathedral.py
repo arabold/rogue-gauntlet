@@ -8,9 +8,9 @@ manner beside the 2.2 m hero. Floor props stand on y = 0 facing +Z; back-to-wall
 import numpy as np
 import manifold3d as mf
 from items.solid import Assembly, lathe
-from items.furnishing_kit import (ball, bend, block, board, candle, cushion, facade, outline, planks, random, rivet, rod,
+from items.furnishing_kit import (arched, ball, block, board, candle, cushion, facade, outline, part, planks, random, rivet, rod,
                                   skull, square_post, strut, torus)
-from items.graveyard import _arch, _chamfered, _chip, _crack, _stack, _sub
+from items.graveyard import _chamfered, _chip, _crack
 
 
 def church_bell():
@@ -20,7 +20,7 @@ def church_bell():
     a, rng = Assembly(), random('church_bell')
     span, foot, top = 1.5, .45, 3.9
     for x in (-span, span):
-        board(a, rng, (.9, foot, 2.0), (x, foot / 2, 0), 'stone', chips=2, wobble=0, chip_slot='stone_dark')
+        board(a, rng, (.9, foot, 2.0), (x, foot / 2, 0), 'stone', chips=2, wobble=0, chip_slot='stone_cut')
         square_post(a, rng, .42, foot, top, x, 0)
         for z in (-1, 1):
             strut(a, rng, (x, foot + .02, z * .85), (x, 2.3, z * .18), .24)
@@ -55,8 +55,8 @@ def reliquary():
     board(a, rng, (1.8, .24, depth + .1), (0, .12, -(depth + .1) / 2), 'stone_dark', chips=2, wobble=0, chip_slot='stone_dark')
     a.add(_chamfered(outline([(-.85, .2), (.85, .2), (.85, 2.05), (0, 2.5), (-.85, 2.05)]), depth, -depth), 'stone')
     for x in (-.55, 0, .55):
-        a.cut(facade(_arch(.44, 1.05, .45, 8), depth - .14, -depth + .14).translate((x, 0, 0)), 'socket')
-    board(a, rng, (1.86, .14, depth + .12), (0, 2.02, -(depth + .12) / 2), 'stone', chips=2, wobble=0, chip_slot='stone_dark')
+        a.cut(facade(arched(.44, 1.05, .45, 8), depth - .14, -depth + .14).translate((x, 0, 0)), 'socket')
+    board(a, rng, (1.86, .14, depth + .12), (0, 2.02, -(depth + .12) / 2), 'stone', chips=2, wobble=0, chip_slot='stone_cut')
     a.add(block((.1, .44, .08), (0, 2.42, .01), .02), 'gold')
     a.add(block((.3, .09, .08), (0, 2.5, .01), .02), 'gold')
     # The casket in the middle niche, skulls either side, candles before them.
@@ -69,7 +69,7 @@ def reliquary():
         a.add(block((.4, .05, depth - .2), (x, y + .03, -(depth - .2) / 2 - .1), .01), 'stone_dark')
     _chip(a, rng, (.85, 1.6, 0), .14)
     _crack(a, rng, (-.85, 1.4), -10, .5, 0, bends=3)
-    a.cut(block((4, 4, 1), (0, 1, -depth - .5), 0), 'stone_dark')
+    a.cut(block((4, 4, 1), (0, 1, -depth - .5), 0), 'stone_cut')
     return a.build()
 
 
@@ -78,7 +78,7 @@ def throne():
     arch with a gilt finial, deep armrests, a red cushion and gilt trim."""
     a, rng = Assembly(), random('throne')
     board(a, rng, (2.4, .18, 1.9), (0, .09, -.95), 'stone_dark', chips=2, wobble=0, chip_slot='stone_dark')
-    board(a, rng, (2.0, .16, 1.5), (0, .25, -.85), 'stone', chips=2, wobble=0, chip_slot='stone_dark')
+    board(a, rng, (2.0, .16, 1.5), (0, .25, -.85), 'stone', chips=2, wobble=0, chip_slot='stone_cut')
     seat, back = .9, -1.45
     board(a, rng, (1.5, seat - .3, .95), (0, .3 + (seat - .3) / 2, -.85), 'wood_dark', chips=1, wobble=0)
     a.add(_chamfered(outline([(-.8, .3), (.8, .3), (.8, 2.5), (0, 3.05), (-.8, 2.5)]), .3, back - .15), 'wood_dark')
@@ -92,7 +92,7 @@ def throne():
     a.add(cushion((1.3, .16, .85), (0, seat + .06, -.8), .5), 'cloth_red')
     a.add(block((1.62, .07, .06), (0, 2.5, back + .16), .02), 'gold')
     a.add(ball((0, 3.08, back), (.12, .12, .12), 8), 'gold')
-    a.cut(block((4, 5, 1), (0, 1.5, -1.9 - .5), 0), 'stone_dark')
+    a.cut(block((4, 5, 1), (0, 1.5, -1.9 - .5), 0), 'stone_cut')
     return a.build()
 
 
@@ -106,7 +106,7 @@ def _prism(section, y0, height):
 
 def _coffin_lid(a, rng, shape):
     """The lid, lying on y = 0: an overhanging slab, a raised panel of three long planks and a big blocky iron cross."""
-    lid = _sub(a)
+    lid = part(a)
     lid.add(_prism(shape.offset(.05, mf.JoinType.Miter), 0, .16), 'wood')
     lid.add(_prism(shape.offset(-.16, mf.JoinType.Miter), .14, .14), 'wood')
     for x in (-.22, .22):

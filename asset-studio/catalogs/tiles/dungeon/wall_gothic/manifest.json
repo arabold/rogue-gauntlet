@@ -1,0 +1,482 @@
+{
+  "key": "dungeon/wall_gothic",
+  "inputs": "ad60a6a759e4b635b7ac11aab8bcae6f34de67d5185c88d5ec4c53616d3f51ea",
+  "files": {
+    "lineup.png": "f1c45bf3408393b9ca67cba5584b8865c44a03a243d77b4a3ca946295652fd6a"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Gothic cathedral wall",
+      "concept": "The vampire's black cathedral: blind pointed arcades, single broad arches and flat ashlar in charcoal stone under an iron-crested cap, pinnacles over every junction, a pointed portal, gabled where it holds a blood-red door, and compound piers. The body is as thick as KayKit's.",
+      "reference": "wall_gothic.reference.png",
+      "palette": "dungeon",
+      "kind": "wall",
+      "style": "gothic",
+      "design": {},
+      "pieces": {
+        "wall": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "wall_half": [
+          "A",
+          "B"
+        ],
+        "wall_junction_short": [
+          "A"
+        ],
+        "wall_corner": [
+          "A"
+        ],
+        "wall_Tsplit": [
+          "A"
+        ],
+        "wall_crossing": [
+          "A"
+        ],
+        "wall_doorway": [
+          "A",
+          "B"
+        ],
+        "wall_half_endcap": [
+          "A"
+        ],
+        "gate_leaf": [
+          "A"
+        ],
+        "pillar": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 4000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone_panel": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.45,
+            0.85
+          ]
+        },
+        "stone": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.15,
+            0.55
+          ]
+        },
+        "stone_accent": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.1,
+            0.5
+          ]
+        },
+        "stone_rib": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.35,
+            0.8
+          ]
+        },
+        "stone_cap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.0,
+            0.4
+          ]
+        },
+        "stone_plinth": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.1,
+            0.5
+          ]
+        },
+        "iron": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.0,
+            0.5
+          ]
+        },
+        "wood": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.8,
+            0.97
+          ]
+        },
+        "wood_dark": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.9,
+            1.0
+          ]
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_gothic_A": {
+          "triangles": 1440,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_B": {
+          "triangles": 1930,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_C": {
+          "triangles": 718,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_D": {
+          "triangles": 1198,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_E": {
+          "triangles": 1028,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_half_A": {
+          "triangles": 446,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_half_B": {
+          "triangles": 444,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_junction_short_A": {
+          "triangles": 390,
+          "components": 1,
+          "bounds": [
+            [
+              -0.5,
+              0.0,
+              -0.5
+            ],
+            [
+              1.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_corner_A": {
+          "triangles": 852,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              0.5,
+              5.3,
+              2.0
+            ]
+          ]
+        },
+        "wall_gothic_Tsplit_A": {
+          "triangles": 1256,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              5.3,
+              2.0
+            ]
+          ]
+        },
+        "wall_gothic_crossing_A": {
+          "triangles": 1582,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -2.0
+            ],
+            [
+              2.0,
+              5.3,
+              2.0
+            ]
+          ]
+        },
+        "wall_gothic_doorway_A": {
+          "triangles": 894,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_doorway_B": {
+          "triangles": 956,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              5.38,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_half_endcap_A": {
+          "triangles": 396,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              0.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_gate_leaf_A": {
+          "triangles": 404,
+          "components": 1,
+          "bounds": [
+            [
+              -0.16,
+              0.05,
+              -0.075
+            ],
+            [
+              1.8,
+              2.72,
+              0.075
+            ]
+          ]
+        },
+        "wall_gothic_pillar_A": {
+          "triangles": 428,
+          "components": 1,
+          "bounds": [
+            [
+              -0.75,
+              0.0,
+              -0.75
+            ],
+            [
+              0.75,
+              4.0,
+              0.75
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_gothic_A:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_A:back": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_B:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_B:back": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_C:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_C:back": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_D:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_D:back": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_E:front": [
+            0.25,
+            0.33
+          ],
+          "wall_gothic_E:back": [
+            0.25,
+            0.33
+          ],
+          "wall_gothic_half_A:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_half_A:back": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_half_B:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_half_B:back": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_junction_short_A:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_junction_short_A:back": [
+            0.285,
+            0.33
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_gothic_A.glb": "29a03641e2d147c0500f5ccc7c78c4b859c390666343f06e2ca8c377f0369cec",
+      "wall_gothic_B.glb": "b5a85b47d869b226d6035058379334474bb58ea90d4d3f6966237f68180703f5",
+      "wall_gothic_C.glb": "caaef3f7d14dc2b848a0ac21c8390775224b9358c3b1aec3360c4aca7e70acf4",
+      "wall_gothic_D.glb": "c19b195fbf0b896e346b6e30c19af2496a6f4e84ebb9182893cfcb07bd6eb953",
+      "wall_gothic_E.glb": "26f9da26f5fbb95551f4989952545918f5fe8290252bd40ae597154e687edb46",
+      "wall_gothic_Tsplit_A.glb": "336cb1b55b53d620bf58e46e5ad915f34c82c75da7cfe2020b33cc5f7968dc5e",
+      "wall_gothic_corner_A.glb": "c57a039c2f69de94f6853000cf9bddb639aca67d98d74b46a69107dbae167a39",
+      "wall_gothic_crossing_A.glb": "d394f9bf09c46966ff9074a23808e71e272ce992ef05c591f81edc536a340c2f",
+      "wall_gothic_doorway_A.glb": "959b7ca2e879f7480efe713fd8562479cfbe77ee6c99df147da4d21d80414c52",
+      "wall_gothic_doorway_B.glb": "be588fef07cc46fbec8748911219feaf6c1b8e0bbc6c7e9c220fdd9a29c42e7d",
+      "wall_gothic_gate_leaf_A.glb": "70700592ff6fcdf660b8ab40c04d1dc3ad2b9ca902b23d37a863fe46a12b2793",
+      "wall_gothic_half_A.glb": "94b44cac114ae92b73947101539fcf8c7cff7068633f8c2b27726a978a33083c",
+      "wall_gothic_half_B.glb": "8bb798718182a2115b5a80350cd6d88c06f3a3566338c95faad52d05089616e0",
+      "wall_gothic_half_endcap_A.glb": "9b15517835a562af02ff5819f78a79411a3b8c6a094f6eac12a7406920b89053",
+      "wall_gothic_junction_short_A.glb": "a6b78298eea0028f51a900c4e4ce30f85f347fed291c206bbef6f2e040653155",
+      "wall_gothic_pillar_A.glb": "0ec3120d6393a018c840352834fe9317188ffc632122790fcb25a6f3b1f6a6e4"
+    }
+  }
+}

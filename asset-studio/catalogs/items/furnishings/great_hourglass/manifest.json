@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/great_hourglass",
+  "inputs": "e60baa9104cd4430180d0e88a0d9ecc9ffb204e5e6e4e10876f955c3ba89c084",
+  "files": {
+    "great_hourglass.glb": "6c45715981ae5c22e8b2395d90481342525eb7e207bc8d04d2657d7d49c3ff60",
+    "lineup.png": "f2bdf708ec14d0e56616ef54d44d269ccbbee3517c663db48735a6b3f8a20388"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6672,
+      "bounds": [
+        [
+          -1.2749537229537964,
+          0.0,
+          -1.2749537229537964
+        ],
+        [
+          1.2749537229537964,
+          5.5,
+          1.2749537229537964
+        ]
+      ],
+      "dimensions": [
+        2.5499074459075928,
+        5.5,
+        2.5499074459075928
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.953356160526535
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Great Hourglass",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "great_hourglass"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/great_hourglass.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

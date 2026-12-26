@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/jailers_chain",
+  "inputs": "3d4ac2250b5a6388b910957291df487a80e38107ce236946c41b66b4156b677a",
+  "files": {
+    "jailers_chain.glb": "d05c3cfb17fa4d6d5e64fc343d5ff337bab38eb959503187bce7b5313bc11910",
+    "lineup.png": "dd19ce13c6df24eae7e13b4014f525e50b73e281e154c8711c3d46b9e8f3f025"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4408,
+      "bounds": [
+        [
+          -0.27911412715911865,
+          -0.27911412715911865,
+          -14.199113845825195
+        ],
+        [
+          0.27911412715911865,
+          0.27911412715911865,
+          -0.10088587552309036
+        ]
+      ],
+      "dimensions": [
+        0.5582282543182373,
+        0.5582282543182373,
+        14.098227970302105
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6373944091127978
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Jailers Chain",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "jailers_chain"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/jailers_chain.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

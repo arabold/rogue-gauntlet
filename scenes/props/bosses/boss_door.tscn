@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bbavd8jl8n263" path="res://scenes/props/Door.cs" id="door"]
+[ext_resource type="Script" path="res://scenes/props/DoorSeal.cs" id="seal"]
+[ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="interactive"]
+
+[sub_resource type="BoxShape3D" id="JambShape"]
+size = Vector3(0.8, 7, 1)
+
+[sub_resource type="BoxShape3D" id="LintelShape"]
+size = Vector3(2.4, 1.6, 1)
+
+[sub_resource type="BoxShape3D" id="LeavesShape"]
+size = Vector3(2.4, 5.4, 0.4)
+
+[node name="BossDoor" type="Node3D" node_paths=PackedStringArray("Interactive", "DoorVisual", "SealVisual", "Collision") groups=["door", "prop"]]
+script = ExtResource("door")
+Interactive = NodePath("InteractiveComponent")
+DoorVisual = NodePath("Visual")
+SealVisual = NodePath("Visual/Seal")
+Height = 7.0
+SwingSeconds = 1.4
+Collision = NodePath("LeafBody/Collision")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Seal" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0.14)
+script = ExtResource("seal")
+BurstPoints = PackedVector3Array(0, 0, 0.6, -0.8, 0.8, 0.5, 0.8, -0.7, 0.5)
+
+[node name="Frame" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="LeftJamb" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 3.5, 0)
+shape = SubResource("JambShape")
+
+[node name="RightJamb" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.5, 0)
+shape = SubResource("JambShape")
+
+[node name="Lintel" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0)
+shape = SubResource("LintelShape")
+
+[node name="LeafBody" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="LeafBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+shape = SubResource("LeavesShape")
+
+[node name="InteractiveComponent" parent="." instance=ExtResource("interactive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)

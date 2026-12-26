@@ -25,6 +25,7 @@ public class BasinFloorTest
 		var lavaProfile = TestFactories.Load<FloorProfile>(LavaIslandsProfilePath);
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var _ = runner;
+		int moored = 0;
 
 		for (uint i = 0; i < 12; i++)
 		{
@@ -32,7 +33,16 @@ public class BasinFloorTest
 			ulong seed = 4100u + i;
 			TestFactories.Regenerate(level, seed, depth, lakeProfile);
 			AssertBasinFloorContracts(level, BasinKind.Lake, $"underground_lake seed={seed} depth={depth}");
+			foreach (var prop in level.FindChildren("Docks", "", true, false).SelectMany(docks => docks.GetChildren()).OfType<Node3D>())
+			{
+				// Boats float on the lake; what serves them stands on the shore, where the hero can walk up to it.
+				var tile = level.MapGenerator.Map.WorldToTile(prop.GlobalPosition);
+				bool boat = lakeProfile.Basin.MooredProps.Any(entry => entry.Id == prop.GetMeta("prop_id").AsString());
+				AssertBool(level.MapGenerator.Map.IsBasin(tile.X, tile.Y)).OverrideFailureMessage($"{prop.Name} seed={seed}").IsEqual(boat);
+				if (boat) moored++;
+			}
 		}
+		AssertInt(moored).IsGreater(0);
 
 		for (uint i = 0; i < 12; i++)
 		{
@@ -40,6 +50,8 @@ public class BasinFloorTest
 			ulong seed = 5200u + i;
 			TestFactories.Regenerate(level, seed, depth, depth == 25 ? null : lavaProfile);
 			AssertBasinFloorContracts(level, BasinKind.Lava, $"lava_islands seed={seed} depth={depth}");
+			// The entrance, the exit and enough rooms on the islands between them to be worth exploring.
+			AssertInt(level.Floor.Rooms.Count).OverrideFailureMessage($"lava_islands seed={seed} depth={depth}: {level.Floor.Rooms.Count} rooms").IsGreaterEqual(5);
 		}
 	}
 

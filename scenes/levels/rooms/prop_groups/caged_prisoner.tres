@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PropGroup" format=3]
+
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="2_PropGroupMember"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/cage_dais.tres" id="3_cage_dais"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/ceiling_cage.tres" id="4_ceiling_cage"]
+
+[sub_resource type="Resource" id="member_0"]
+script = ExtResource("2_PropGroupMember")
+Options = [ExtResource("4_ceiling_cage")]
+Required = true
+metadata/_custom_type_script = ExtResource("2_PropGroupMember")
+
+[resource]
+script = ExtResource("1_PropGroup")
+Anchor = [ExtResource("3_cage_dais")]
+Members = [SubResource("member_0")]
+Id = "caged_prisoner"
+metadata/_custom_type_script = ExtResource("1_PropGroup")

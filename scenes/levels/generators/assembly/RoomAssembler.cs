@@ -20,9 +20,11 @@ public sealed record RoomAssemblyOptions
 	public bool Furnish { get; init; } = true;
 	/// <summary>The look whose wall styles, floor styles and steps apply; null takes them all. Style indices count within it.</summary>
 	public WorldTag Look { get; init; }
-	/// <summary>The look of the floor a room built in another look stands on: its wall and floor styles then prefer those
-	/// that look does not use, so it reads in its own. Null draws from every style of <see cref="Look"/>.</summary>
-	public WorldTag Contrast { get; init; }
+	/// <summary>In a stairs room at a realm border, the tag of the realm its stairs lead to, whose
+	/// <see cref="FurnishingStep.Borders"/> steps apply; null everywhere else.</summary>
+	public WorldTag Across { get; init; }
+	/// <summary>The staircase a <see cref="StairsStep"/> builds in place of its own content; null keeps the content.</summary>
+	public Prop Stairs { get; init; }
 	/// <summary>The motifs of the floor the room stands on, which decide its motif styles and steps; null takes them all
 	/// (previews). Style indices count among the styles they leave.</summary>
 	public IReadOnlySet<WorldTag> Motifs { get; init; }
@@ -33,6 +35,13 @@ public sealed record RoomAssemblyOptions
 	public SecretDetectionProfile SecretDetection { get; init; }
 	public int? MinDoorways { get; init; }
 	public int? MaxDoorways { get; init; }
+
+	/// <summary>
+	/// These options for the stairs room of a floor of <paramref name="realm"/>, with <paramref name="across"/> the realm
+	/// the stairs lead to when that is another one. The stairs down are the lower realm's, so both ends of a flight match.
+	/// </summary>
+	public RoomAssemblyOptions WithStairs(Realm realm, Realm across, bool down) =>
+		this with { Across = across?.Tag, Stairs = down ? (across ?? realm).StairsDown : realm.StairsUp };
 }
 
 /// <summary>
@@ -50,6 +59,10 @@ public static partial class RoomAssembler
 	public const float ActorRadius = .6f;
 	private const float CirculationWidth = 2.4f;
 	private const float ApproachDepth = 3f;
+	/// <summary>The tile row, counted from the far end, an arena's way out opens on: past the landmark there.</summary>
+	private const int ArenaExitRow = 2;
+	/// <summary>An arena's doorways come as its way in, then its way out.</summary>
+	private const int ArenaWayOut = 1;
 	private static readonly Vector2I[] Directions = [Vector2I.Up, Vector2I.Right, Vector2I.Down, Vector2I.Left];
 
 	public static Room Assemble(RoomType type, ulong seed, WorldTag look = null) => Build(type, seed, new RoomAssemblyOptions { Look = look }).Room;
@@ -91,16 +104,15 @@ public static partial class RoomAssembler
 		using var doorRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:doors");
 		using var secretRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:secret-doors");
 		using var columnRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:columns");
-		var wallStyles = Distinct(type.WallsIn(options.Look, options.Motifs), type.WallsIn(options.Contrast), options.Contrast);
-		var floorStyles = Distinct(type.FloorsIn(options.Look, options.Motifs), type.FloorsIn(options.Contrast), options.Contrast);
+		var wallStyles = type.WallsIn(options.Look, options.Motifs);
+		var floorStyles = type.FloorsIn(options.Look, options.Motifs);
 		var walls = options.Walls >= 0 ? wallStyles[options.Walls] : Weighted.Pick(wallStyles, entry => entry.Weight, wallRng);
 		var floor = options.Floor >= 0 ? floorStyles[options.Floor] : Weighted.Pick(floorStyles, entry => entry.Weight, floorRng);
 		var room = CreateRoom(type, floor.Library, walls.Library);
-		room.Look = options.Look;
 		room.Walls = walls;
 		try
 		{
-			var blueprint = new RoomBlueprint(room, type, footprint, doorways, seed, ActorRadius) { Shape = shape, Walls = walls, Floor = floor };
+			var blueprint = new RoomBlueprint(room, type, footprint, doorways, seed, ActorRadius) { Shape = shape, Walls = walls, Floor = floor, Stairs = options.Stairs };
 			var doors = AddDoorways(blueprint, options, doorRng, secretRng);
 			if (!walls.Build(blueprint, wallRng))
 			{
@@ -125,6 +137,7 @@ public static partial class RoomAssembler
 					var step = steps[index];
 					if (step.WallStyles.Length > 0 && !step.WallStyles.Contains(walls.Id)) continue;
 					if (!WorldTag.Suits(step.Motifs, options.Motifs)) continue;
+					if (step.Borders.Length > 0 && !step.Borders.Contains(options.Across)) continue;
 					if (Mathf.Min(blueprint.Interior.Size.X, blueprint.Interior.Size.Y) < step.MinimumWidth) continue;
 					using var chanceRng = blueprint.Random($"step:{index}:{step.Id}:chance");
 					if (chanceRng.Randf() >= step.Chance) continue;
@@ -145,7 +158,8 @@ public static partial class RoomAssembler
 				InteriorFill.Run(blueprint, type.Interior, interiorRng);
 			}
 			blueprint.EmitProps();
-			room.SetLayout(footprint, blueprint.Pits, blueprint.Doorways.Zip(doors).ToArray(), blueprint.WaterTiles);
+			room.SetLayout(footprint, blueprint.Pits, blueprint.Doorways.Zip(doors).ToArray(), blueprint.WaterTiles,
+				type.DoorwayPlacement == DoorwayPlacement.Arena ? doorways[ArenaWayOut].Tile : null);
 			failure = "";
 			return blueprint;
 		}
@@ -154,18 +168,6 @@ public static partial class RoomAssembler
 			room.Free();
 			throw;
 		}
-	}
-
-	/// <summary>
-	/// The styles of <paramref name="own"/> that a floor of the <paramref name="contrast"/> look does not use, so a room
-	/// built in another look stands out from its floor; all of <paramref name="own"/> without a contrast or when every
-	/// style is shared.
-	/// </summary>
-	private static T[] Distinct<T>(T[] own, T[] floor, WorldTag contrast)
-	{
-		if (contrast == null) return own;
-		var distinct = own.Except(floor).ToArray();
-		return distinct.Length > 0 ? distinct : own;
 	}
 
 	private static Room CreateRoom(RoomType type, MeshLibrary floorLibrary, MeshLibrary wallLibrary)
@@ -217,6 +219,14 @@ public static partial class RoomAssembler
 					chosen.Add(end);
 				}
 				Spread(candidates.Where(candidate => candidate.Direction.X != 0).ToList(), chosen, Mathf.Max(0, count - chosen.Count), footprint, rng);
+				break;
+			case DoorwayPlacement.Arena:
+				var entrance = candidates.Where(candidate => candidate.Direction == Vector2I.Down)
+					.MinBy(candidate => Mathf.Abs(candidate.Tile.X - (footprint.Width - 1) / 2f));
+				var side = rng.Randf() < .5f ? Vector2I.Left : Vector2I.Right;
+				var exit = candidates.FirstOrDefault(candidate => candidate.Direction == side && candidate.Tile.Y == ArenaExitRow);
+				if (entrance == default || exit == default) return [];
+				chosen.AddRange([entrance, exit]);
 				break;
 			case DoorwayPlacement.LongSides:
 				Spread(candidates.Where(candidate => candidate.Direction.X != 0).ToList(), chosen, count, footprint, rng);
@@ -285,7 +295,7 @@ public static partial class RoomAssembler
 				continue;
 			}
 			ReserveFrame(blueprint.Room, doorway);
-			var node = doors[index] = blueprint.Walls.DoorScene.Instantiate<Door>();
+			var node = doors[index] = (index == ArenaWayOut && blueprint.Type.WayOutDoor is { } wayOut ? wayOut : blueprint.Walls.DoorScene).Instantiate<Door>();
 			node.Name = $"Door{index + 1}";
 			node.Position = doorway.Edge;
 			node.RotationDegrees = new Vector3(0, yaw, 0);
@@ -303,7 +313,7 @@ public static partial class RoomAssembler
 
 	/// <summary>
 	/// Sets the wall style's opening frame into a doorless doorway's wall gap, turned like a door would be. Its posts
-	/// cover the wall ends on both sides while keeping the full opening passable.
+	/// cover the wall ends on both sides. An arched opening's jambs are solid; a scaffold frame leaves the whole gap passable.
 	/// </summary>
 	private static void AddOpening(RoomBlueprint blueprint, RoomDoorway doorway, float yaw, int index)
 	{
@@ -311,12 +321,27 @@ public static partial class RoomAssembler
 		int item = library.FindItemByName(blueprint.Walls.Opening);
 		if (item < 0) return;
 		ReserveFrame(blueprint.Room, doorway);
-		blueprint.Room.AddChild(new MeshInstance3D
+		var frame = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(yaw)), doorway.Edge);
+		var opening = new MeshInstance3D
 		{
 			Name = $"Opening{index + 1}",
 			Mesh = library.GetItemMesh(item),
-			Transform = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(yaw)), doorway.Edge) * library.GetItemMeshTransform(item),
-		});
+			Transform = frame * library.GetItemMeshTransform(item),
+		};
+		blueprint.Room.AddChild(opening);
+		// Solid like a door's frame and on the same layer. A shape over the middle is a scaffold's whole hull, whose thin
+		// posts stand at the wall ends: it would shut the walkway.
+		var body = new StaticBody3D { Name = "Frame", CollisionLayer = CollisionOutlines.PropsLayer, CollisionMask = 0 };
+		var shapes = library.GetItemShapes(item);
+		for (int shape = 0; shape + 1 < shapes.Count; shape += 2)
+		{
+			var solid = shapes[shape].As<Shape3D>();
+			var at = shapes[shape + 1].AsTransform3D();
+			if ((at * solid.GetDebugMesh().GetAabb()).HasPoint(Vector3.Up)) continue;
+			body.AddChild(new CollisionShape3D { Shape = solid, Transform = library.GetItemMeshTransform(item).AffineInverse() * at });
+		}
+		if (body.GetChildCount() > 0) opening.AddChild(body);
+		else body.Free();
 	}
 
 	/// <summary>Reserves the frame's full visual footprint for wall fitting without narrowing actor clearance.</summary>

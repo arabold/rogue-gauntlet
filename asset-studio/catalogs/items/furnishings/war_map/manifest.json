@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/war_map",
+  "inputs": "048a3c3e70559bc3da62429506da21a24f194cbec506d04c9cb8a2e9a5b80d22",
+  "files": {
+    "war_map.glb": "d6ab9931e5c848a547d638e77664116075c5cb86a6321e046d2bc48a771e648c",
+    "lineup.png": "844c60d3f13cc03763cebf176ee7a32005b57cb6dbb6f72096daa24146ff71ca"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6294,
+      "bounds": [
+        [
+          -0.6471174359321594,
+          -0.007999081164598465,
+          -0.46000000834465027
+        ],
+        [
+          0.6471174359321594,
+          0.29418331384658813,
+          0.46000000834465027
+        ]
+      ],
+      "dimensions": [
+        1.2942348718643188,
+        0.3021823950111866,
+        0.9200000166893005
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.07964596605664358
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "War Map",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "war_map"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7900,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/barracks/war_map.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

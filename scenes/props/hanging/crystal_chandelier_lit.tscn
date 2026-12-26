@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/prison/crystal_chandelier.glb" id="body"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/prison/ceiling_chain.glb" id="chain"]
+[ext_resource type="Material" path="res://scenes/props/hanging/ceiling_chain.tres" id="chain_material"]
+[ext_resource type="Material" path="res://scenes/props/hanging/hanging_body_fade.tres" id="body_fade"]
+[ext_resource type="Script" path="res://scenes/components/HangingPropComponent.cs" id="hanging"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+[ext_resource type="Script" uid="uid://cso083ufd37o8" path="res://scenes/props/LightFixture.cs" id="fixture"]
+[ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="light"]
+[ext_resource type="PackedScene" uid="uid://b8t4yql2cnk50" path="res://scenes/effects/candle_flame.tscn" id="flame"]
+[ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="lighting"]
+
+[node name="CrystalChandelierLit" type="Node3D" node_paths=PackedStringArray("Flame", "Light", "EnvironmentalLight")]
+script = ExtResource("fixture")
+IsLit = true
+Flame = NodePath("Visual/Flames/Flame")
+Light = NodePath("FlickeringLight")
+EnvironmentalLight = NodePath("EnvironmentalLightComponent")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" parent="Visual" instance=ExtResource("body")]
+
+[node name="Chain" parent="Visual" instance=ExtResource("chain")]
+
+[node name="Item" parent="Visual/Chain" index="0"]
+cast_shadow = 0
+material_override = ExtResource("chain_material")
+
+[node name="Flames" type="Node3D" parent="Visual"]
+
+[node name="Flame" type="Node3D" parent="Visual/Flames"]
+
+[node name="Flame0" parent="Visual/Flames/Flame" instance=ExtResource("flame")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0.000, 4.620, 1.200)
+
+[node name="Flame1" parent="Visual/Flames/Flame" instance=ExtResource("flame")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, -1.039, 4.700, 0.600)
+
+[node name="Flame2" parent="Visual/Flames/Flame" instance=ExtResource("flame")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, -1.039, 4.780, -0.600)
+
+[node name="Flame3" parent="Visual/Flames/Flame" instance=ExtResource("flame")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, -0.000, 4.620, -1.200)
+
+[node name="Flame4" parent="Visual/Flames/Flame" instance=ExtResource("flame")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 1.039, 4.700, -0.600)
+
+[node name="Flame5" parent="Visual/Flames/Flame" instance=ExtResource("flame")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 1.039, 4.780, 0.600)
+
+[node name="FlickeringLight" parent="." instance=ExtResource("light")]
+transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0, 4.7, 0)
+light_energy = 1.4
+shadow_enabled = false
+omni_range = 9.0
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")
+
+[node name="HangingPropComponent" type="Node" parent="." node_paths=PackedStringArray("Visual", "Body", "Flames")]
+script = ExtResource("hanging")
+Visual = NodePath("../Visual")
+Body = NodePath("../Visual/Body")
+Flames = NodePath("../Visual/Flames")
+FadeMaterial = ExtResource("body_fade")
+Radius = 1.8
+Top = 5.0
+
+[node name="EnvironmentalLightComponent" type="Node" parent="." node_paths=PackedStringArray("Light", "Flame")]
+script = ExtResource("lighting")
+Light = NodePath("../FlickeringLight")
+Flame = NodePath("../Visual/Flames/Flame")
+
+[editable path="Visual/Chain"]

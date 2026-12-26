@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/night_organ",
+  "inputs": "d04f9f32c465dfdaf958c9a40ee8d3d2403a2ea618cd1dd991dbd858cadd49aa",
+  "files": {
+    "night_organ.glb": "edaf1d95075e0e3f5e0c5d1dfe7b713dfded9dce28143c1008ad581299c51ab4",
+    "lineup.png": "4e5ad198229c68b571d13d276e4fa74280e59cf24a48502c6d696157893a0bea"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1940,
+      "bounds": [
+        [
+          -2.097989797592163,
+          0.0,
+          0.0
+        ],
+        [
+          2.097989797592163,
+          5.78000020980835,
+          1.899999976158142
+        ]
+      ],
+      "dimensions": [
+        4.195979595184326,
+        5.78000020980835,
+        1.899999976158142
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 15.250984868245062
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Night Organ",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "night_organ"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/night_organ.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

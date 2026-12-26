@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorBreakStep" format=3]
+
+[ext_resource type="Script" uid="uid://wc4p2m5dra1i" path="res://scenes/levels/generators/assembly/steps/FloorBreakStep.cs" id="floor_break"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/molten.tres" id="molten"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/molten.tres" id="tag_motif_molten"]
+
+[resource]
+script = ExtResource("floor_break")
+Material = ExtResource("molten")
+Id = "lava_cracks"
+MaximumCount = 3
+Looks = [ExtResource("tag_look_cathedral")]
+Motifs = [ExtResource("tag_motif_molten")]

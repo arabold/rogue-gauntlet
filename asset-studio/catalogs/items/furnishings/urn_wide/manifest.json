@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/urn_wide",
+  "inputs": "fb66214e6b7b7eec7cecbee9600bf65f88393fdc60355aece1075282fcbe6415",
+  "files": {
+    "urn_wide.glb": "7e8a539ad786814c40f3b885aedde66f1fac0d98bb6d1ca4f4d16f896511ad7f",
+    "lineup.png": "3fcd239e60a7633fd50825af3cb2a42dadd36909d9c22811a26b99dd3e410f78"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 720,
+      "bounds": [
+        [
+          -0.6499999761581421,
+          0.0,
+          -0.604455292224884
+        ],
+        [
+          0.6499999761581421,
+          1.4199999570846558,
+          0.604455292224884
+        ]
+      ],
+      "dimensions": [
+        1.2999999523162842,
+        1.4199999570846558,
+        1.208910584449768
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.9854964815841196
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Urn Wide",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "urn_wide"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 900,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/hall/urn_wide.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

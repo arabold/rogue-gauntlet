@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WallDecorStep" format=3]
+
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="9_WallDecorStep"]
+[ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="10_banner_red"]
+[ext_resource type="Resource" uid="uid://c8gp6pswktu2c" path="res://scenes/levels/rooms/props/wall/tapestry_red.tres" id="11_tapestry_red"]
+
+[resource]
+script = ExtResource("9_WallDecorStep")
+Spacing = 2.5
+Id = "hangings"
+Content = [ExtResource("10_banner_red"), ExtResource("11_tapestry_red")]
+Density = 0.11
+Uniform = true
+metadata/_custom_type_script = ExtResource("9_WallDecorStep")

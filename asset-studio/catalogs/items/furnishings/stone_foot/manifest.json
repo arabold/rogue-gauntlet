@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/stone_foot",
+  "inputs": "d832c9a15038d612c640c405511cb3e64070aa763f02185ed092977a3461366f",
+  "files": {
+    "stone_foot.glb": "4103f2057dfc37073a7870cbdd7e9a7905d45ed533a3295c6a32e0209e1ec64d",
+    "lineup.png": "92d5aef02564a7ac1d15b728643cc5ffe4261b838fe67b29fb2f89555e6e7029"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1230,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          0.0
+        ],
+        [
+          1.5,
+          4.215611457824707,
+          4.1109538078308105
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        4.215611457824707,
+        4.1109538078308105
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 20.885061632042504
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Stone Foot",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "stone_foot"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/stone_foot.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

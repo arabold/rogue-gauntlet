@@ -1,0 +1,12 @@
+The FIRST image is an in-game screenshot of a room (the sewer vault, two halls joined by an arcade) in the Sewer realm of our isometric dungeon crawler. The SECOND image shows the Mines, the realm the player enters right after the Sewer: brown boulder walls between red timber posts. Repaint the FIRST image as environment concept art with redesigned WALLS: an old engineered waterworks.
+
+The Sewer must stay a close relative of the ordinary dungeon walls it has today: the SAME dark slate blue-grey stone colour, the same wall height and thickness, a flat stone cap along the top and a low plinth at the foot. But it must be recognisably its own place at a glance, and hint at the mines below.
+
+KEEP EXACTLY: the isometric orthographic camera angle and framing, the room's footprint, doorways and short corridors, the pools, the floor tiles, the open top (no ceiling, black void outside), and the hero at the same size and place. The near walls stay as low and unobstructive as in the screenshot.
+KEEP THE ART STYLE: the same chunky, friendly low-poly 3D game look: big bevelled shapes, few large facets, flat clean colours with soft vertical gradients, matte stone. No photorealism, no painterly texture, no tiny ornament, no fine noise.
+BUILDABLE AS MODULAR KIT: walls are repeating straight pieces, corners and doorways on a square grid (each wall piece is as wide as it is tall). Repeat the same few pieces visibly: a plain bay (most common), and two or three feature bays. Relief on the walls stays shallow, so objects can stand flush against them.
+CHANGE ONLY the walls, their caps, corners and doorways, and what is built into them.
+
+DESIGN: Slate brick bays framed by broad, low round arches in relief, like the vaults of a cistern, resting on stout square piers at every seam. The lower third of every wall is darker, wet stone up to a clear horizontal tide line with a thin teal-green algae edge. Feature bays: a big round outfall pipe mouth with a chunky iron rim and a trickle of water; an arched drain with thick iron bars; a riveted dark-iron pipe running horizontally through the bay. Caps are flat slabs with an iron strap at each pier. Corridors use the same arches.
+
+Bright enough to read the walls clearly, with soft neutral light and a little teal from the water. No text, labels, UI or border.

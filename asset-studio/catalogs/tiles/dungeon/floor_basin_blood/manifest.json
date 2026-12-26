@@ -1,0 +1,226 @@
+{
+  "key": "dungeon/floor_basin_blood",
+  "inputs": "c4352db057e9dcef45f0e3de850391f65b73be46f68ab6b77b889a40d60b8b04",
+  "files": {
+    "lineup.png": "6c7e88d43c03953d498aafd17038df9317782a81488309b8a1d2c32e1553bc3c"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Blood basin",
+      "concept": "The Cathedral's courtyard pool and throne moat: thick blood in a square-cut basin behind a raised black kerb with spiked corner posts.",
+      "kind": "pool",
+      "style": "basin",
+      "palette": "dungeon",
+      "design": {
+        "standing": true,
+        "drop": 0.3,
+        "depth": 0.8,
+        "kerb": 0.46,
+        "kerb_top": 0.2
+      },
+      "pieces": {
+        "center": [
+          "A"
+        ],
+        "edge": [
+          "A",
+          "B"
+        ],
+        "corner": [
+          "A"
+        ],
+        "runner": [
+          "A",
+          "B"
+        ],
+        "runner_end": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 3000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "kerb": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.3,
+            0.7
+          ],
+          "kind": "stone"
+        },
+        "rib": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.35,
+            0.8
+          ],
+          "kind": "stone"
+        },
+        "shaft": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.6,
+            0.95
+          ],
+          "kind": "stone"
+        },
+        "bed": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.4,
+            0.9
+          ],
+          "kind": "stone"
+        },
+        "liquid": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.6,
+            0.9
+          ],
+          "alpha": 0.9,
+          "roughness": 0.2,
+          "kind": "none"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_basin_blood_center_A": {
+          "triangles": 24,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              -0.25,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_blood_edge_A": {
+          "triangles": 116,
+          "components": 7,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1944,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_blood_edge_B": {
+          "triangles": 116,
+          "components": 7,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1968,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_blood_corner_A": {
+          "triangles": 250,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.72,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_blood_runner_A": {
+          "triangles": 208,
+          "components": 12,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1995,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_blood_runner_B": {
+          "triangles": 208,
+          "components": 12,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1999,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_blood_runner_end_A": {
+          "triangles": 382,
+          "components": 19,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.72,
+              2.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.003700839593460009,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_basin_blood_center_A.glb": "c289a5ed3b6edee436c7ec8a5ab499967bc8ad1f2446f7a05efd1957fb4a6c71",
+      "floor_basin_blood_corner_A.glb": "8da13b89fc2f77c6f10b8d987c97fa46d0183ec098ffd0bda73478c648ba8c2e",
+      "floor_basin_blood_edge_A.glb": "a944541bed9a81a4a186f5e450e65a0a347dee66f5183738a0a54bebd23fc67c",
+      "floor_basin_blood_edge_B.glb": "d1610aabd0be02e72bf94613aa721f6592b3d6d26cf6b74f94a2e6b4d496822d",
+      "floor_basin_blood_runner_A.glb": "c38ee52aaac17e2362e4807cea5b35e3128ad77bbda91fb3e453af95b85ea10d",
+      "floor_basin_blood_runner_B.glb": "707f1e558132411c3f370899d917fc4f5a130f6546482b2c0b893e6742672a75",
+      "floor_basin_blood_runner_end_A.glb": "9bf9304227c1f6aea6532fd8c71e8b468945ed8c86938e4c4fa031f22229f6e3"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CornersStep" format=3]
+
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="5_CornersStep"]
+[ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="15_web_corner_small"]
+[ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="16_web_corner_large"]
+
+[resource]
+script = ExtResource("5_CornersStep")
+Clearance = 0.2
+Diagonal = true
+Id = "webs"
+Content = [ExtResource("15_web_corner_small"), ExtResource("16_web_corner_large")]
+MaximumCount = 2
+metadata/_custom_type_script = ExtResource("5_CornersStep")

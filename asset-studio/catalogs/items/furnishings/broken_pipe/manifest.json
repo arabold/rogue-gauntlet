@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/broken_pipe",
+  "inputs": "364a715a2ef99c80b1dfeec60710fed1367960b8fe5f20381060c4a3588f4f63",
+  "files": {
+    "broken_pipe.glb": "bc7ec79366fccf5bdb4549931b66c40145b7d1b943c3dfd1849aa59fa3ffdd5d",
+    "lineup.png": "17f806704b7edb24f1fd4b76e3d2f2ef68b0451e11348fd49b78432679764c26"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1106,
+      "bounds": [
+        [
+          -1.4500000476837158,
+          0.0,
+          -0.6139662265777588
+        ],
+        [
+          1.4491138458251953,
+          1.3339662551879883,
+          0.9696223139762878
+        ]
+      ],
+      "dimensions": [
+        2.899113893508911,
+        1.3339662551879883,
+        1.5835885405540466
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.1695886866829444
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Broken Pipe",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "broken_pipe"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/borders/broken_pipe.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Realm border furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

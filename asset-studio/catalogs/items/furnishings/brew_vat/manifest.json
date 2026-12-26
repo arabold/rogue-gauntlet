@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/brew_vat",
+  "inputs": "fc773ed9a72ab77f8a8a669cba42cea6cc95a235d3863bd6d394f8c78a428ec3",
+  "files": {
+    "brew_vat.glb": "2758a11a06a34b5b2faa67276eb7ef9083df44de9e04d8b30ece0dcd57c51820",
+    "lineup.png": "fd36ac4ccd664719cf7457b0fda8022ec2b80f4956c2aa883d2eafe0540036de"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3480,
+      "bounds": [
+        [
+          -1.2000000476837158,
+          0.0,
+          -1.2000000476837158
+        ],
+        [
+          1.2000000476837158,
+          2.8414151668548584,
+          1.2932732105255127
+        ]
+      ],
+      "dimensions": [
+        2.4000000953674316,
+        2.8414151668548584,
+        2.4932732582092285
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 6.119079152103358
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Brew Vat",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "brew_vat"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7800,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/brew_vat.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

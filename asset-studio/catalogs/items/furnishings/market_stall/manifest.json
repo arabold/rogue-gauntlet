@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/market_stall",
+  "inputs": "e0ce7d0da9f74e27d41ed5c77135a44e78bbcb9653f67b9d3ec89e595bd791b6",
+  "files": {
+    "market_stall.glb": "111aab9e48985bc74a17e3980a5512438b4055a4bc27949ccbc7469e5267be8f",
+    "lineup.png": "4b9e140432ecbd3e73ff4c5da02d39e81bb35a1b100891f1b54c6ee713e0dd4b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 8698,
+      "bounds": [
+        [
+          -1.8559999465942383,
+          -0.04371784254908562,
+          -0.949999988079071
+        ],
+        [
+          1.8559999465942383,
+          3.575000047683716,
+          1.2599999904632568
+        ]
+      ],
+      "dimensions": [
+        3.7119998931884766,
+        3.6187178902328014,
+        2.209999978542328
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.068317428021876
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Market Stall",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "market_stall"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 10000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/market_stall.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

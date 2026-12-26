@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/hourglass",
+  "inputs": "e8e017e58f27669a8d0c09e960decda6c527da696c643da92db72f26c4b25f0e",
+  "files": {
+    "hourglass.glb": "80ff4a83514f6961c638d729b6fa3c4ba0f4049986aa31ec090ba60d1bfc6616",
+    "lineup.png": "18f7e04b88634deda949f8743ea805fd414a3d48b94b67d57b0b41431eb42059"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1746,
+      "bounds": [
+        [
+          -0.6703052520751953,
+          -0.007654937915503979,
+          -0.6753599643707275
+        ],
+        [
+          0.6699181199073792,
+          2.9100000858306885,
+          0.6753599643707275
+        ]
+      ],
+      "dimensions": [
+        1.3402233719825745,
+        2.9176550237461925,
+        1.350719928741455
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.6264297654697866
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Giant Hourglass",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "hourglass"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/hourglass.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "key": "furnishings/herb_rack",
+  "inputs": "f6ab4a3f2e8c554851e5eda1091b60d20ef165606e7eaaa30be9b35e5ddd8b5c",
+  "files": {
+    "herb_rack.glb": "76c66ff2f3d3965293a078cdc9ec977cb48e94971d83bb30f7f1f6e158fe00ea",
+    "lineup.png": "3ebe326e434b3590c11938a45cecdae567095804737091781614adedd2a8b63a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1032,
+      "bounds": [
+        [
+          -0.9544896483421326,
+          1.7100000381469727,
+          -0.002210642909631133
+        ],
+        [
+          0.9544896483421326,
+          2.6326770782470703,
+          0.4699999988079071
+        ]
+      ],
+      "dimensions": [
+        1.9089792966842651,
+        0.9226770401000977,
+        0.47221064171753824
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.23352005221282038
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Herb Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "herb_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1300,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/library/herb_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -3,7 +3,19 @@ using System.Linq;
 using Godot;
 
 /// <summary>Where a room type puts its entrances.</summary>
-public enum DoorwayPlacement { Any, LongAxisEnds, LongSides, SingleEnd }
+public enum DoorwayPlacement
+{
+	Any,
+	LongAxisEnds,
+	LongSides,
+	SingleEnd,
+	/// <summary>
+	/// A gatekeeper's room: the way in at the middle of the near end, the way out through a side wall near the far one. The
+	/// far end and the wall of the way out face the camera on every floor, so neither landmark nor door hides the fight, and
+	/// a group's next room joins at the way out.
+	/// </summary>
+	Arena,
+}
 
 /// <summary>What floor area a room type keeps clear of furniture before furnishing.</summary>
 public enum CirculationMode { DoorwayApproaches, DoorToDoorSpine, None }
@@ -21,6 +33,8 @@ public partial class RoomType : RoomDefinition
 	[Export(PropertyHint.Range, "1,4")] public int MinDoorways { get; set; } = 1;
 	[Export(PropertyHint.Range, "1,4")] public int MaxDoorways { get; set; } = 3;
 	[Export] public DoorwayPlacement DoorwayPlacement { get; set; }
+	/// <summary>The door in an <see cref="DoorwayPlacement.Arena"/>'s way out, instead of the wall style's.</summary>
+	[Export] public PackedScene WayOutDoor { get; set; }
 	/// <summary>Chance per non-secret doorway of the wall style's door; the rest get a frame or open walkway.
 	/// Access locks only lock rooms whose doorways all have doors.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float DoorChance { get; set; }
@@ -78,6 +92,10 @@ public partial class RoomType : RoomDefinition
 		if (MinDoorways > MaxDoorways) errors.Add($"Room type {Id}: the doorway minimum exceeds the maximum.");
 		if (DoorwayPlacement == DoorwayPlacement.LongAxisEnds && MinDoorways < 2)
 			errors.Add($"Room type {Id}: long-axis ends need at least two doorways.");
+		if (DoorwayPlacement == DoorwayPlacement.Arena && (MinDoorways != 2 || MaxDoorways != 2))
+			errors.Add($"Room type {Id}: an arena has exactly two doorways.");
+		if (WayOutDoor != null && DoorwayPlacement != DoorwayPlacement.Arena)
+			errors.Add($"Room type {Id}: only an arena has a way out.");
 		if (!float.IsFinite(SecretDoorChance) || SecretDoorChance < 0 || SecretDoorChance > 1)
 			errors.Add($"Room type {Id}: secret door chance must be between zero and one.");
 		if (SecretDoorChance > 0 && SecretDetection == null) errors.Add($"Room type {Id}: assign secret detection when secret doors are enabled.");
@@ -97,6 +115,10 @@ public partial class RoomType : RoomDefinition
 		foreach (var step in Steps.Where(step => step != null))
 		foreach (string wallId in step.WallStyles.Where(id => !Walls.Any(wall => wall != null && wall.Id == id)))
 			errors.Add($"Room type {Id}: step {step.Id} references unknown wall style {wallId}.");
+		foreach (var step in Steps.OfType<PoolStep>().Where(step => step.Edge?.Banks.Length > 0))
+		foreach (var material in Floors.Where(style => style != null && step.Looks.All(look => WorldTag.Allows(style.Looks, look)))
+			.SelectMany(style => style.Materials).Where(material => !step.Edge.Banks.Any(bank => FloorMaterial.Same(bank, material))).Distinct())
+			errors.Add($"Room type {Id}: step {step.Id}'s banks do not match the {material?.Id} floor.");
 		errors.AddRange(ValidatePlacements());
 		return errors.Distinct().ToArray();
 	}

@@ -1,0 +1,264 @@
+{
+  "key": "dungeon/wall_waterworks_slimy",
+  "inputs": "0f6d7ecffae83e2cb81e1099f514d9254d3b920c696cbd70cf5757fe2776a6f9",
+  "files": {
+    "lineup.png": "b2536e261569ddc33e49e07a1a7cdf7a520ea95900c4345614e8dbc26e33267a"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Slimy waterworks wall",
+      "concept": "Thick bright slime pouring from a pipe mouth, from under the cap and through a barred drain, slumping into puddles over the plinth.",
+      "reference": "wall_waterworks.reference.png",
+      "palette": "dungeon",
+      "kind": "wall",
+      "style": "waterworks",
+      "design": {
+        "feature": [
+          "outfall",
+          null,
+          "drain"
+        ],
+        "goo": true,
+        "face_relief": 0.2
+      },
+      "pieces": {
+        "wall": [
+          "A",
+          "B",
+          "C"
+        ],
+        "wall_half": [
+          "A",
+          "B"
+        ]
+      },
+      "budget": {
+        "triangles": 12000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "slime": {
+          "swatch": "kaykit_16",
+          "range": [
+            0.15,
+            0.6
+          ],
+          "roughness": 0.25,
+          "metallic": 0.1,
+          "crease": 70
+        },
+        "stone_panel": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.5,
+            0.75
+          ]
+        },
+        "stone": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.4,
+            0.66
+          ]
+        },
+        "stone_brick": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.3,
+            0.55
+          ]
+        },
+        "stone_rib": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.12,
+            0.42
+          ]
+        },
+        "stone_cap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0,
+            0.5
+          ]
+        },
+        "stone_plinth": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.15,
+            0.6
+          ]
+        },
+        "iron": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.4
+          ]
+        },
+        "iron_strap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.7,
+            1.0
+          ],
+          "kind": "iron_band"
+        },
+        "dark": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.6,
+            1.0
+          ],
+          "kind": "iron_cast"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_waterworks_slimy_A": {
+          "triangles": 3256,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_slimy_B": {
+          "triangles": 2328,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_slimy_C": {
+          "triangles": 3270,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_slimy_half_A": {
+          "triangles": 2536,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        },
+        "wall_waterworks_slimy_half_B": {
+          "triangles": 1728,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.09,
+              0.5
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_waterworks_slimy_A:front": [
+            0.3,
+            0.5
+          ],
+          "wall_waterworks_slimy_A:back": [
+            0.3,
+            0.5
+          ],
+          "wall_waterworks_slimy_B:front": [
+            0.285,
+            0.448
+          ],
+          "wall_waterworks_slimy_B:back": [
+            0.293,
+            0.447
+          ],
+          "wall_waterworks_slimy_C:front": [
+            0.3,
+            0.469
+          ],
+          "wall_waterworks_slimy_C:back": [
+            0.3,
+            0.469
+          ],
+          "wall_waterworks_slimy_half_A:front": [
+            0.33,
+            0.5
+          ],
+          "wall_waterworks_slimy_half_A:back": [
+            0.33,
+            0.5
+          ],
+          "wall_waterworks_slimy_half_B:front": [
+            0.33,
+            0.448
+          ],
+          "wall_waterworks_slimy_half_B:back": [
+            0.33,
+            0.448
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_waterworks_slimy_A.glb": "184d546e450e0652a53da3abaa25f01b4589b788f21e9ec643e4f48303744f86",
+      "wall_waterworks_slimy_B.glb": "67560a47419b3153a7bb61b7b3bc73daa222b253729857f417dcccdbbe0fb31e",
+      "wall_waterworks_slimy_C.glb": "c8e194c4ef61ad9a230f24b425cf8353971685126e9b0e3f6e30c63a11bd2aa2",
+      "wall_waterworks_slimy_half_A.glb": "cc806469ee9428f45b88cd586687299a3f4553886dbb38b0169998572f9af16d",
+      "wall_waterworks_slimy_half_B.glb": "38e859838e8339421c615d3fd1c0a8dc775badd0b9bea225dc9acb0bf3bc96a3"
+    }
+  }
+}

@@ -28,6 +28,30 @@ public class WorldAuditTest
 	}
 
 	/// <summary>
+	/// A room whose definition is broken is a gap even before a floor draws it, and floors without any room that can hide
+	/// behind a secret door are a coverage finding.
+	/// </summary>
+	[TestCase]
+	public void BrokenRoomsAreGapsAndFloorsWithoutSecretsShow()
+	{
+		var room = (RoomType)TestFactories.Load<RoomType>("res://scenes/levels/rooms/room_types/storage.tres").Duplicate();
+		var realm = TestFactories.Realm("first", floors: 1);
+		realm.Look = TestFactories.Look("garrison");
+		realm.FloorPlans = [new FloorPlanChoice { Profile = TestFactories.Load<FloorProfile>("res://scenes/levels/generators/floor_profiles/cluster.tres") }];
+		room.Placements = [new PlacementProfile()];
+		var pool = (RoomPool)TestFactories.RoomPool().Duplicate();
+		pool.Rooms = [room];
+		bool HidesNothing() => new WorldAudit(new WorldAtlas { Realms = [realm] }, pool, null, null, [], [room]).Findings
+			.Any(finding => finding.Kind == WorldFindingKind.Coverage && finding.Message.Contains("secret door"));
+		AssertBool(HidesNothing()).IsFalse();
+		room.SecretDoorChance = 0;
+		AssertBool(HidesNothing()).IsTrue();
+		room.Shapes = [];
+		AssertBool(new WorldAudit(new WorldAtlas { Realms = [realm] }, pool, null, null, [], [room]).Gaps
+			.Any(finding => finding.Subject == room.Id && finding.Message.Contains("assign shapes"))).IsTrue();
+	}
+
+	/// <summary>
 	/// A gear slot some depths cannot fill is a coverage finding: here helmets exist only at tier 1, so the second realm
 	/// drops none.
 	/// </summary>
@@ -81,7 +105,7 @@ public class WorldAuditTest
 		AssertBool(audit.Gaps.Any(finding => finding.Message.Contains("garrison look"))).OverrideFailureMessage(report).IsFalse();
 		AssertBool(audit.Findings.Any(finding => finding.Kind == WorldFindingKind.Dead && finding.Subject == storage.Id
 			&& finding.Message.Contains("sewer look"))).OverrideFailureMessage(report).IsTrue();
-		AssertBool(audit.Findings.Any(finding => finding.Kind == WorldFindingKind.Dead && finding.Subject == "slimy_walls"))
+		AssertBool(audit.Findings.Any(finding => finding.Kind == WorldFindingKind.Dead && finding.Subject == "waterworks_walls"))
 			.OverrideFailureMessage(report).IsTrue();
 	}
 }

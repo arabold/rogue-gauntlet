@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="realms_mines"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/covered_wagon.tres" id="rare_covered_wagon"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/mine_lantern_post.tres" id="decor_mine_lantern_post"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/sun_sail.tres" id="rare_sun_sail"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/spilled_handcart.tres" id="rare_spilled_handcart"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/beast_bones.tres" id="rare_beast_bones"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/luggage_stack.tres" id="rare_luggage_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/carpet_rolls.tres" id="rare_carpet_rolls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="storage_crate"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="storage_barrel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/sack.tres" id="storage_sack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk.tres" id="storage_trunk"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/vase.tres" id="decor_vase"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/corner_webs.tres" id="steps_corner_webs"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="walls_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="walls_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="floors_cave_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="floors_earth_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/caravan.tres" id="interior_profiles_caravan"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_mines")]
+FirstFloor = 1
+Role = 2
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("RectangleShape_s")
+Weight = 0.8
+MinimumSize = Vector2i(4, 6)
+MaximumSize = Vector2i(5, 7)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_wagon"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "wagon"
+Content = [ExtResource("rare_covered_wagon")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_light"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "light"
+Content = [ExtResource("decor_mine_lantern_post")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_sail"]
+script = ExtResource("AlongWallsStep_s")
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "sail"
+Content = [ExtResource("rare_sun_sail")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_cart"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.5
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 1
+Id = "cart"
+Content = [ExtResource("rare_spilled_handcart")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_beast"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.4
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 1
+Id = "beast"
+Content = [ExtResource("rare_beast_bones")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_luggage"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 2
+Id = "luggage"
+Content = [ExtResource("rare_luggage_stack"), ExtResource("rare_carpet_rolls")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_goods"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.7
+Density = 0.16
+Id = "goods"
+Content = [ExtResource("rare_luggage_stack"), ExtResource("rare_carpet_rolls"), ExtResource("storage_crate"), ExtResource("storage_barrel"), ExtResource("storage_sack"), ExtResource("storage_trunk"), ExtResource("decor_vase")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 2
+DoorChance = 0.2
+Walls = [ExtResource("walls_cave_walls"), ExtResource("walls_veined_cave_walls")]
+Floors = [ExtResource("floors_cave_floor"), ExtResource("floors_earth_floor")]
+Steps = [SubResource("step_wagon"), SubResource("step_light"), SubResource("step_sail"), SubResource("step_cart"), SubResource("step_beast"), SubResource("step_luggage"), SubResource("step_goods"), ExtResource("steps_door_torches"), ExtResource("steps_corner_webs")]
+Interior = ExtResource("interior_profiles_caravan")
+Id = "lost_caravan"
+Looks = [ExtResource("looks_jungle")]
+Placements = [SubResource("placement_mines")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/gem_crate",
+  "inputs": "6c003fb906059c682d8a414082f87ff0d80399d938b304bb2d8e39468f94e88e",
+  "files": {
+    "gem_crate.glb": "63d229a8773227d5437e60ea718cfb4c5467f3a2fee1e2dc4cc8f935fab04934",
+    "lineup.png": "3e5adc6dc43dc34de08777ad7b66e78f2e4969d22bea574d8d00e581f35c5ebc"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2668,
+      "bounds": [
+        [
+          -0.9427881240844727,
+          0.0,
+          -0.7142162322998047
+        ],
+        [
+          0.8522818684577942,
+          1.3632892370224,
+          1.428349494934082
+        ]
+      ],
+      "dimensions": [
+        1.7950699925422668,
+        1.3632892370224,
+        2.1425657272338867
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.2364936754253724
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gem Crate",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gem_crate"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/gem_crate.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

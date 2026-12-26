@@ -1,13 +1,13 @@
 {
   "key": "furnishings/throne",
-  "inputs": "71b82c113f016b2806276934c6b942fbde3616e346f5165059bd63f0e17839d3",
+  "inputs": "ff55862c8850c3831c8107b80d0ea3d5e6299cf26bb41f7df4599ae3b214bf30",
   "files": {
-    "throne.glb": "db1b826e5081acc6e1dd92a5892710c089c14224a75e971794f4431ec734bb8b",
-    "lineup.png": "862d19df3243d208dd874d693bbcfd929966702e94c90b79dcf717d5e6191837"
+    "throne.glb": "84ae6f7173a91c16d20461b7b96d06c48b1294aa219995d6bd3a5faffbfbb5e4",
+    "lineup.png": "a882800ef79ca4e45a607600c921c2f82c1126d49ae80ea61bd800ba7926362e"
   },
   "metadata": {
     "report": {
-      "triangles": 1480,
+      "triangles": 1436,
       "bounds": [
         [
           -1.191579818725586,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 3.5191737401590557
+        "signed_volume": 3.519279994079381
       },
       "host_fit": null,
       "warnings": [],

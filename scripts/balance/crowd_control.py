@@ -199,7 +199,7 @@ def prevented(paths) -> dict[tuple, dict]:
 
 def break_seconds(scene: str) -> float:
     """The BreakStaggerDuration of a monster scene's poise definition; NaN for a monster without poise."""
-    definition = C._definition_of(scene)
+    definition = C.definition_behind(scene)
     poise = C._poise_definitions(definition[0]) if definition else []
     return poise[0].get(poise[0].main, "BreakStaggerDuration") if poise else math.nan
 

@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/candle_cluster",
+  "inputs": "8a3185a46d4dd765145ba96bdda7f76c848ebcd39aee102f0d4f9a62f31dff37",
+  "files": {
+    "candle_cluster.glb": "4f4a805a2b027a86dc7eeaad7539c63d944dd9bde3a548891ed1cf19891bd0e9",
+    "lineup.png": "6fa77714b9587d68578e06f2867ae115eba4240fb178be8d55625536e3de86c7"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 792,
+      "bounds": [
+        [
+          -0.2856000065803528,
+          0.0,
+          -0.2365160882472992
+        ],
+        [
+          0.3208000063896179,
+          0.699999988079071,
+          0.3323870599269867
+        ]
+      ],
+      "dimensions": [
+        0.6064000129699707,
+        0.699999988079071,
+        0.5689031481742859
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.0842544156062675
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Candle Cluster",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "candle_cluster"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/chapel/candle_cluster.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -20,6 +20,8 @@ public partial class WorldAtlas : Resource
 	[Export] public GauntletProfile Gauntlets { get; set; }
 	/// <summary>The run's fountains; none without.</summary>
 	[Export] public FountainProfile Fountains { get; set; }
+	/// <summary>How many rare rooms a run holds (<see cref="RoomRole.Rare"/>), each in another realm.</summary>
+	[Export(PropertyHint.Range, "0,6")] public int RareRooms { get; set; } = 2;
 	/// <summary>
 	/// The equipment tiers, one introduced by each realm from the surface down. The last keeps dropping to the bottom of
 	/// the run, through any realm past it (the Sanctum) and below (<see cref="GearBand"/>).
@@ -60,7 +62,7 @@ public partial class WorldAtlas : Resource
 
 	/// <summary>
 	/// Where <paramref name="depth"/> lies in the run of <paramref name="runSeed"/>: its realm, realm floor, look and
-	/// motifs, and on a realm's last floor the look of the realm below and its first floor's motifs when the look differs.
+	/// motifs, and the realm its stairs lead to where that is another one.
 	/// Drawn from the run seed alone, so every floor and every layout attempt of a run agree on it; null without realms.
 	/// <paramref name="startingGear"/> names the hero's starting equipment, which the floor's loot skips.
 	/// </summary>
@@ -79,11 +81,11 @@ public partial class WorldAtlas : Resource
 	private FloorPlace Place(uint depth, Realm realm, int floor, HashSet<WorldTag>[] motifs, ulong runSeed,
 		IReadOnlySet<string> startingGear = null)
 	{
-		var below = depth == LastDepthOf(realm) ? RealmAt(depth + 1) : null;
-		bool descends = below?.Look != null && !below.Look.Equals(realm.Look);
-		return new FloorPlace(this, depth, floor, realm, motifs[floor],
-			descends ? below.Look : null, descends ? below.MotifsByFloor(runSeed)[1] : null, runSeed, startingGear);
+		return new FloorPlace(this, depth, floor, realm, motifs[floor], runSeed, startingGear);
 	}
+
+	/// <summary>The realm above (-1) or below (1) <paramref name="realm"/>; null past either end of the run.</summary>
+	public Realm Neighbour(Realm realm, int step) => Realms.ElementAtOrDefault(Array.IndexOf(Realms, realm) + step);
 
 	/// <summary>
 	/// The depths equipment of <paramref name="tier"/> drops at: the floors of the realm at that position in the descent
@@ -135,7 +137,7 @@ public partial class WorldAtlas : Resource
 
 	/// <summary>
 	/// Whether <paramref name="depth"/> is an ordinary floor of the run: neither a gatekeeper (as <paramref name="encounters"/>
-	/// plans it) nor a shop holds it, so a one-off plan, a gauntlet or a headline room may take it.
+	/// plans it) nor a shop holds it, so a one-off plan, a gauntlet, a headline room or a rare room may take it.
 	/// </summary>
 	public bool IsOrdinaryFloor(uint depth, MobFactory encounters, ulong runSeed) =>
 		encounters?.PlanEncounters(Place(depth, runSeed))?.GatekeeperId == null && !ShopsAt(depth).Any();

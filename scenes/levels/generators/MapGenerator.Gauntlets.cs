@@ -21,9 +21,9 @@ public partial class MapGenerator
 	public List<(uint Depth, RoomDefinition Room)> GauntletSchedule()
 	{
 		if (Atlas?.Gauntlets == null || Profile != null || Rooms == null) return [];
-		var unique = UniqueFloorPlan.Schedule(Atlas.UniqueFloorPlans, RunSeed, IsOrdinaryFloor);
+		var open = OpenFloors();
 		return Atlas.Gauntlets.Schedule(RunSeed, Rooms.Gauntlets, depth =>
-			IsOrdinaryFloor(depth) && !unique.ContainsKey(depth) && Atlas.RealmAt(depth) is { } realm && realm.HoldsGauntletOn(Atlas.FloorOf(depth))
+			open(depth) && Atlas.RealmAt(depth) is { } realm && realm.HoldsGauntletOn(Atlas.FloorOf(depth))
 				? realm.Look : null);
 	}
 

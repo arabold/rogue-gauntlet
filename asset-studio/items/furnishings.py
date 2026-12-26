@@ -18,26 +18,11 @@ from pathlib import Path
 import numpy as np
 import manifold3d as mf
 from core import kit
-from items import cathedral, foliage, graveyard, mining, webs
+from items import blood_fountains, borders, boss_doors, bosses, cathedral, foliage, garrison, graveyard, mine_camp, mining, prison, rarities, sanctum, sewer, stairs, torture, waterworks, webs
 from items.solid import Assembly, lathe, loop, welded
-from items.furnishing_kit import (block, cushion, post, rod, ball, bend, framed, board, planks, square_post, stones,
-                                  rivet, candle, lit, outline, rect, star, disc, facade, floor_plan, jag, painted, bands, strut,
-                                  turned, moved, grounded, ring, chain, torus, log, random, bone, skull)
-
-# Colors come from the dungeon texture (`world_surface.SLOTS`); slots only choose how hard their edges shade:
-# boards, stone and metal keep crisp facets, cast pots, bowls and soft goods shade smooth.
-CREASE = {
-    **{slot: 35 for slot in ('wood', 'wood_dark', 'wood_light', 'endgrain', 'bark', 'stone', 'stone_dark', 'marble',
-                             'marble_dark', 'rock', 'rock_dark', 'ore_gold', 'ore_crystal')},
-    **{slot: 40 for slot in ('iron', 'iron_dark', 'band', 'bolt', 'pipe_bolt', 'steel', 'gold', 'silver', 'trim', 'web')},
-    **{slot: 75 for slot in ('pot', 'pot_inner', 'stone_light')},
-    **{slot: 60 for slot in ('flame', 'liquid', 'lantern_glow')},
-}
-
-
-def around(count, phase=np.pi / 2):
-    """Unit directions spread around the Y axis, the first toward +Z."""
-    return [np.array([np.cos(phase + k * 2 * np.pi / count), 0, np.sin(phase + k * 2 * np.pi / count)]) for k in range(count)]
+from items.furnishing_kit import (block, cushion, post, rod, ball, bend, framed, board, planks, square_post, stones, rivet,
+                                  candle, lit, outline, rect, star, disc, facade, floor_plan, jag, painted, bands, strut,
+                                  turned, moved, grounded, ring, chain, torus, log, random, bone, skull, around, part)
 
 
 # ---------------------------------------------------------------------------- chapel
@@ -47,12 +32,12 @@ def altar():
     stones(a, rng, -1.46, 1.46, 0, .2, 1.56, 0, 1, 'stone_dark', span=(.7, 1.1))
     stones(a, rng, -1.2, 1.2, .2, 1.04, 1.2, 0, 2, 'stone', span=(.55, .9))
     for x in (-.74, .74):
-        board(a, rng, (1.49, .24, 1.62), (x, 1.15, 0), 'stone', chips=2, wobble=0, chip_slot='stone_dark')
-    a.cut(block((1.36, .52, .3), (0, .62, .68), .03), 'stone_dark')
+        board(a, rng, (1.49, .24, 1.62), (x, 1.15, 0), 'stone', chips=2, wobble=0, chip_slot='stone_cut')
+    a.cut(block((1.36, .52, .3), (0, .62, .68), .03), 'stone_cut')
     a.add(facade(star(8, .27, .15, (0, .62)), .09, .5), 'gold')
     a.add(facade(disc(.12, (0, .62), 12), .12, .5), 'gold')
     # The runner lies in a shallow channel, flush with the top, so candles on the slab stand level with it.
-    a.cut(block((.96, .1, 1.8), (0, 1.27, 0), .01), 'stone_dark')
+    a.cut(block((.96, .1, 1.8), (0, 1.27, 0), .01), 'stone_cut')
     a.add(block((.92, .07, 1.7), (0, 1.235, 0), .02), 'cloth_red')
     a.add(block((.92, .78, .07), (0, .88, .84), .025), 'cloth_red')
     a.add(block((.98, .12, .1), (0, .5, .84), .03), 'trim')
@@ -176,7 +161,7 @@ def plinth(a, rng):
     stones(a, rng, -.78, .78, 0, .2, 1.56, 0, 1, 'stone_dark', span=(.7, 1.0))
     stones(a, rng, -.62, .62, .2, .7, 1.24, 0, 1, 'stone', span=(.55, .7))
     for x in (-.36, .36):
-        board(a, rng, (.74, .18, 1.46), (x, .78, 0), 'stone', chips=2, chip_slot='stone_dark')
+        board(a, rng, (.74, .18, 1.46), (x, .78, 0), 'stone', chips=2, chip_slot='stone_cut')
 
 
 # Capture idle poses with items/pose_kaykit.py. The Gargoyle also needs items/cast_gargoyle.py to seal its joints.
@@ -212,10 +197,10 @@ def statue_broken():
     stump = Assembly()
     plinth(stump, random('plinth'))
     stump.add(standing('knight'), 'stone')
-    stump.cut(jag(break_at, 1.6, 1.6, above=True).rotate((0, 30, 0)), 'stone_dark')
+    stump.cut(jag(break_at, 1.6, 1.6, above=True).rotate((0, 30, 0)), 'stone_cut')
     upper = Assembly()
     upper.add(standing('knight'), 'stone')
-    upper.cut(jag(break_at, 1.6, 1.6, above=False).rotate((0, 30, 0)), 'stone_dark')
+    upper.cut(jag(break_at, 1.6, 1.6, above=False).rotate((0, 30, 0)), 'stone_cut')
     fallen = turned(turned(upper.build(loose=True), -86, 'z'), -12, 'y')
     fallen = moved(fallen, (.86 - fallen.verts[:, 0].min(), -fallen.verts[:, 1].min(), .1 - fallen.verts[:, 2].mean()))
     return kit.Piece.merge(stump.build(loose=True), fallen)
@@ -301,7 +286,7 @@ def bust():
     a, rng = Assembly(), random('bust')
     stones(a, rng, -.5, .5, 0, .18, 1.0, 0, 1, 'stone_dark', span=(.5, .6))
     square_post(a, rng, .56, .18, 1.25, slot='stone')
-    board(a, rng, (.86, .16, .86), (0, 1.3, 0), 'stone', chips=2, chip_slot='stone_dark')
+    board(a, rng, (.86, .16, .86), (0, 1.3, 0), 'stone', chips=2, chip_slot='stone_cut')
     a.add(cushion((1.0, .44, .58), (0, 1.56, 0), .5), 'marble')
     a.add(post(.15, 1.7, 1.86, sides=10), 'marble')
     a.add(ball((0, 2.08, .02), (.32, .34, .32), 12), 'marble')
@@ -314,23 +299,9 @@ def bust():
 
 
 def armor_stand():
-    a, rng = Assembly(), random('armor_stand')
-    board(a, rng, (1.1, .16, .3), (0, .08, 0), 'wood_dark', chips=2)
-    board(a, rng, (.3, .16, .8), (0, .09, 0), 'wood_dark', chips=2)
-    square_post(a, rng, .18, .16, 2.05)
-    board(a, rng, (1.0, .14, .16), (0, 1.82, 0))
-    a.add(lathe([(.36, 1.12), (.42, 1.3), (.45, 1.55), (.47, 1.76), (.38, 1.9), (.18, 1.97)], 12).scale((1, 1, .74)), 'steel')
-    a.add(ring(.3, .44, 1.13, 1.25, 12).scale((1, 1, .78)), 'leather')
-    a.add(block((.18, .15, .06), (0, 1.19, .34), .02), 'gold')
-    for y0 in (.92, 1.02):
-        a.add(ring(.28, .44, y0, y0 + .12, 12).scale((1, 1, .78)), 'steel')
-    for s in (-1, 1):
-        a.add(ball((s * .48, 1.86, 0), (.25, .17, .25), 10), 'steel')
-        for k in (-1, 0, 1):
-            a.add(ball((s * (.48 + .1 * k * s * 0), 2.02, k * .12), (.04, .04, .04), 6), 'iron_dark')
-    a.add(lathe([(.24, 2.0), (.27, 2.14), (.26, 2.34), (.18, 2.46), (.02, 2.5)], 12), 'steel')
-    a.cut(block((.34, .05, .2), (0, 2.24, .25), .015), 'iron_dark')
-    a.add(cushion((.12, .3, .5), (0, 2.56, -.04), .4), 'cloth_red')
+    """A cuirass and a hero-sized great helm on a wooden cross."""
+    a = Assembly()
+    garrison.armor_on_stand(a)
     return a.build()
 
 
@@ -380,8 +351,8 @@ def mortar():
     a = Assembly()
     a.add(lathe([(.26, 0), (.31, .04), (.39, .18), (.4, .3), (.37, .34), (.01, .34)], 18), 'stone_light')
     a.add(torus(.37, .045, .34, 20, 8), 'stone_light')
-    a.cut(lathe([(.31, .6), (.3, .32), (.2, .16), (.01, .14)], 18), 'stone_dark')
-    a.cut(block((.14, .14, .2), (0, .38, .38), .03), 'stone_dark')
+    a.cut(lathe([(.31, .6), (.3, .32), (.2, .16), (.01, .14)], 18), 'stone_cut')
+    a.cut(block((.14, .14, .2), (0, .38, .38), .03), 'stone_cut')
     pestle = lathe([(.06, 0), (.11, .06), (.1, .16), (.075, .36), (.06, .5), (.07, .56), (.01, .58)], 10)
     a.add(pestle.rotate((0, 0, -38)).translate((-.06, .16, -.04)), 'stone_light')
     a.add(ball((-.06, .2, -.04), (.11, .1, .11), 10), 'stone_light')
@@ -666,8 +637,7 @@ def shackles():
 
 def _hay_bale(a, rng, turn=0.0, origin=(0, 0, 0)):
     """One bale as the pack draws it: a soft-edged block of straw with lumpy ends, bound by two inset bands of twine."""
-    bale = Assembly()
-    bale.slots = a.slots
+    bale = part(a)
     length, height, depth = 1.3, .66, .8
     bale.add(cushion((length, height, depth), (0, height / 2, 0), .25), 'hay')
     for s in (-1, 1):
@@ -729,90 +699,6 @@ def bone_pile():
     return a.build(loose=True)
 
 
-def torture_rack():
-    """A stretching rack (~3 m long, ~1.4 m deep, ~1.5 m to the windlass top): a heavy timber bed on four capped legs, a
-    roller between the legs at each end, the head one turned by a spoked windlass, the foot one held by a ratchet, and
-    ropes from both rollers running out along the bed to wrist and ankle cuffs."""
-    a, rng = Assembly(), random('torture_rack')
-    top, roll = .9, 1.12  # bed top and roller axle height
-    for x in (-1.32, 1.32):
-        for z in (-.56, .56):
-            square_post(a, rng, .26, 0, roll + .2, x, z, cap=.06)
-        # A low stretcher ties each pair of legs, the roller turns between them above the bed.
-        board(a, rng, (.2, .18, 1.2), (x, .24, 0), 'wood_dark', chips=1)
-    for z in (-.56, .56):
-        board(a, rng, (3.0, .3, .2), (0, top - .12, z), 'wood_dark', chips=2)
-        board(a, rng, (2.5, .16, .16), (0, .3, z), 'wood_dark', chips=1)
-    planks(a, rng, 1.0, 2.3, .1, ((0, 90, 0), (0, 0, 0)), count=6, y=top - .04)
-    for x in (-1.32, 1.32):
-        # Iron straps bind each rail to its leg.
-        for z in (-.56, .56):
-            a.add(block((.34, .36, .05), (x, top - .12, z + np.sign(z) * .13), .015), 'iron_dark')
-            a.add(rivet((x, top - .06, z + np.sign(z) * .16), .05, (0, 0, np.sign(z))), 'bolt')
-        # Roller: a turned drum with iron bands, its axle through both legs and out the front.
-        a.add(rod((x, roll, -.46), (x, roll, .46), .16, 10), 'wood_light')
-        a.add(rod((x, roll, -.74), (x, roll, .84), .06, 8), 'iron')
-        for z in (-.38, .38):
-            a.add(ring(.14, .19, -.04, .04, 10).rotate((90, 0, 0)).translate((x, roll, z)), 'band')
-        # Rope wound on the roller, each strand running out to a cuff on the bed.
-        inward = -np.sign(x)
-        for z in (-.22, .22):
-            a.add(ring(.15, .21, -.07, .07, 10).rotate((90, 0, 0)).translate((x, roll, z)), 'rope')
-            cuff_x = x + inward * (.62 if x < 0 else .82)
-            a.add(rod((x + inward * .1, roll - .12, z), (cuff_x, top + .09, z * 1.1), .065, 6), 'rope')
-            a.add(loop((0, 0, 0), (.14, .14), .055, 10, .07).rotate((90, 0, 0)).translate((cuff_x + inward * .12, top + .06, z * 1.1)), 'iron')
-    # Head windlass: four spokes through a hub on the front axle end, each tipped with an iron knob.
-    hub = (-1.32, roll, .84)
-    a.add(rod((hub[0], hub[1], hub[2] - .1), (hub[0], hub[1], hub[2] + .1), .12, 8), 'iron_dark')
-    for turn in (22.5, 67.5, 112.5, 157.5):
-        t = np.radians(turn)
-        d = np.array([np.cos(t), np.sin(t), 0]) * .5
-        a.add(rod(tuple(np.add(hub, -d)), tuple(np.add(hub, d)), .05, 6), 'wood_dark')
-        for s in (-1, 1):
-            a.add(ball(tuple(np.add(hub, s * d)), (.075, .075, .075), 6), 'iron')
-    # Foot ratchet: a toothed iron wheel on the axle and a pawl pinned to the leg below it, its tip in the teeth.
-    teeth = 10
-    angles = np.arange(teeth * 2) * np.pi / teeth
-    wheel = outline(np.column_stack([np.cos(angles), np.sin(angles)]) * np.where(np.arange(teeth * 2) % 2, .24, .31)[:, None])
-    a.add(facade(wheel, .08, .72).translate((1.32, roll, 0)), 'iron_dark')
-    a.add(block((.3, .08, .08), (0, 0, 0), .015).rotate((0, 0, 52)).translate((1.37, roll - .36, .72)), 'iron')
-    a.add(rivet((1.32, roll - .42, .76), .05), 'bolt')
-    return a.build()
-
-
-def stocks():
-    """A pillory (~2.5 m tall, ~1.9 m wide) on a low plank platform: two capped posts holding a split yoke with a head
-    hole and two wrist holes, an iron hinge on one end and a hasp with an oversized padlock on the other."""
-    a, rng = Assembly(), random('stocks')
-    for x in (-.78, .78):
-        board(a, rng, (.2, .12, 1.4), (x, .06, 0), 'wood_dark', chips=1)
-    planks(a, rng, 1.9, 1.4, .14, ((0, 0, 0), (0, 0, 0)), count=5, slot='wood_dark', y=.17)
-    seam, post_x = 1.52, .74
-    for x in (-post_x, post_x):
-        square_post(a, rng, .24, .24, 2.32, x, 0, cap=.07)
-        # Knee braces from the platform to each post.
-        for z in (-1, 1):
-            a.add(mf.Manifold.batch_hull([block((.14, .1, .14), (x, .28, z * .5), .02),
-                                          block((.14, .1, .12), (x, .92, z * .14), .02)]), 'wood')
-    board(a, rng, (1.84, .22, .3), (0, 2.38, 0), chips=2)
-    # Yoke: two thick boards meeting at the seam, holes cut through both.
-    board(a, rng, (1.3, .28, .18), (0, seam - .14, 0), 'wood', chips=1, wobble=0)
-    board(a, rng, (1.3, .28, .18), (0, seam + .14, 0), 'wood', chips=1, wobble=0)
-    for x, radius in ((0, .17), (-.4, .09), (.4, .09)):
-        a.cut(rod((x, seam, -.2), (x, seam, .2), radius, 12), 'wood_light')
-    # Iron hinge straps across the seam on the left and a hasp with a padlock on the right.
-    for y in (seam - .14, seam + .14):
-        a.add(block((.2, .1, .04), (-.56, y, .1), .012), 'iron_dark')
-    a.add(rod((-.66, seam - .2, .12), (-.66, seam + .2, .12), .035, 8), 'iron')
-    a.add(block((.12, .34, .04), (.56, seam + .04, .1), .012), 'iron_dark')
-    a.add(loop((0, 0, 0), (.07, .08), .03, 10).rotate((0, 90, 0)).translate((.56, seam - .12, .17)), 'iron')
-    a.add(block((.2, .2, .09), (.56, seam - .28, .17), .03), 'iron_dark')
-    a.cut(block((.04, .07, .06), (.56, seam - .3, .22), .01), 'socket')
-    for x in (-.5, .5):
-        a.add(rivet((x, 2.38, .15), .05), 'bolt')
-    return a.build()
-
-
 def hanging_cage(bones=False):
     """An iron gibbet cage (~1.6 m across, ~2.4 m tall, big enough for the hero) hanging on a chain from a forged wall
     bracket, its floor ~0.4 m up: banded bars, a strapped dome and a padlocked door on the front. `bones` leaves a
@@ -861,102 +747,6 @@ def hanging_cage(bones=False):
     return a.build()
 
 
-# The iron maiden's front silhouette, right half from the foot up: a narrow foot, broad shoulders and a rounded head.
-MAIDEN_HALF = [(.46, .14), (.58, .9), (.64, 1.58), (.6, 1.84), (.42, 2.0), (.41, 2.3), (.35, 2.56), (.2, 2.76), (0, 2.84)]
-# Both convex halves of it: the torso up to the neck, and the head from there.
-MAIDEN_PARTS = (MAIDEN_HALF[:5], MAIDEN_HALF[4:])
-
-
-def _mirrored(half):
-    return outline(half + [(-x, y) for x, y in reversed(half) if x > 0])
-
-
-def _maiden_outline():
-    return _mirrored(MAIDEN_HALF)
-
-
-def _maiden_body(depth, bevel, parts=MAIDEN_PARTS, grow=0.0):
-    """The iron maiden's convex parts as blocks `depth` deep with chamfered edges, grown by `grow` all round. The torso's
-    and head's chamfers meet in a groove at the neck."""
-    front = depth / 2 + grow
-    blocks = []
-    for half in parts:
-        section = _mirrored(half).offset(grow, mf.JoinType.Miter)
-        blocks.append(mf.Manifold.batch_hull([facade(section, 2 * (front - bevel), bevel - front),
-                                              facade(section.offset(-bevel, mf.JoinType.Miter), 2 * front, -front)]))
-    return mf.Manifold.batch_boolean(blocks, mf.OpType.Add)
-
-
-def _maiden_edge(y):
-    """Half-width of the iron maiden's body at height y, along its torso."""
-    return float(np.interp(y, [y for _, y in MAIDEN_HALF[:4]], [x for x, _ in MAIDEN_HALF[:4]]))
-
-
-def iron_maiden(open=False):
-    """An iron maiden (~2.9 m tall, ~1.3 m across the shoulders, a head taller than the hero) on a low plinth, its back
-    to the wall: a cast-iron body with rounded edges and lighter raised bands, an eye slit and a mouth slit in the head,
-    and two doors down its front, each hung on two hinges. With `open` the right door stands wide, showing the spikes
-    inside it and in the hollow body."""
-    a = Assembly()
-    depth, seam, door_top = .8, .08, 2.0  # body depth, door plane (z) and door height
-    front = depth / 2
-    axis, hinges = .68, (.82, 1.45)  # hinge axis distance from the middle and hinge heights, between the bands
-    bevel, bands = .08, (.5, 1.15, 1.76)
-    a.add(block((1.6, .16, 1.2), (0, .08, -.02), .04), 'stone_dark')
-    # The body: a chamfered torso and head, then raised lighter bands around the torso.
-    body = a.label(_maiden_body(depth, bevel), 'iron_dark')
-    for y in bands:
-        body = body + a.label(_maiden_body(depth, bevel, MAIDEN_PARTS[:1], grow=.03) ^ block((4, .14, 4), (0, y, 0), 0), 'band')
-
-    def leaf(side, y, door):
-        """One hinge leaf from the body's edge out to the hinge axis: behind the door plane on the body, in front on the door."""
-        edge = _maiden_edge(y) - .06
-        z = seam + .03 if door else seam - .03
-        return a.label(block((axis - edge, .16, .06), (side * (edge + axis) / 2, y, z), .012), 'band')
-    for side in (-1, 1):
-        for y in hinges:
-            body = body + leaf(side, y, door=False)
-            a.add(rod((side * axis, y - .13, seam), (side * axis, y + .13, seam), .06, 8), 'band')
-    door = None
-    if open:
-        # Hollow the torso behind the doors (dark inside) and cut the right door free.
-        cavity = facade(_maiden_outline().offset(-.14, mf.JoinType.Round), seam + .38, -.34) ^ block((4, door_top - .3, 4), (0, (door_top + .3) / 2, 0), 0)
-        door_box = a.label(block((1.6, door_top - .2, depth), (.8, (door_top + .2) / 2, seam + depth / 2), 0), 'iron_dark')
-        door = body ^ door_box
-        body = body - a.label(cavity, 'socket') - door_box
-    for y in hinges:
-        body = body + leaf(-1, y, door=True)
-        if door is None:
-            body = body + leaf(1, y, door=True)
-        else:
-            door = door + leaf(1, y, door=True)
-    a.join(body)
-    if open:
-        for x in (-.3, -.1, .1, .3):
-            for y in (.62, 1.02, 1.42, 1.82):
-                a.add(lathe([(.06, 0), (.006, .24)], 6).rotate((90, 0, 0)).translate((x, y, -.36)), 'steel')
-        spikes = [lathe([(.06, 0), (.006, .22)], 6).rotate((-90, 0, 0)).translate((x, y, seam + .02))
-                  for x in (.16, .34, .5) for y in (.62, 1.02, 1.42, 1.82)]
-        door = mf.Manifold.batch_boolean([door, *[a.label(spike, 'steel') for spike in spikes]], mf.OpType.Add)
-        # The right door swings wide on its hinges' axis, turning its spiked inside toward the room.
-        a.join(door.translate((-axis, 0, -seam)).rotate((0, 150, 0)).translate((axis, 0, seam)))
-    else:
-        a.cut(block((.045, door_top - .3, .1), (0, (door_top + .3) / 2, front), .01), 'socket')
-        # A hasp and padlock across the seam.
-        a.add(block((.3, .1, .05), (0, 1.0, front + .02), .015), 'band')
-        a.add(loop((0, 0, 0), (.08, .09), .035, 10).rotate((0, 90, 0)).translate((0, .88, front + .06)), 'iron')
-        a.add(block((.24, .24, .1), (0, .76, front + .08), .035), 'iron_dark')
-        a.cut(block((.045, .08, .06), (0, .73, front + .13), .01), 'socket')
-    # Rivets along the bands' front, and only slits in the head: a long one for the eyes, a short one for the mouth.
-    for y in bands:
-        for x in (-.4, .4):
-            if not (open and x > 0):
-                a.add(rivet((x, y, front + .03), .05), 'bolt')
-    a.cut(block((.5, .09, .32), (0, 2.42, front), .025), 'socket')
-    a.cut(block((.2, .065, .32), (0, 2.17, front), .02), 'socket')
-    return a.build()
-
-
 def desk():
     """A chunky warden's writing desk (2.5 x 1.3 m, 1.1 m high): a thick plank top overhanging two plank pedestals with
     drawers and iron ring pulls around a kneehole, an open ledger, rolled and loose papers, an inkwell and quill, a
@@ -1001,7 +791,7 @@ def desk():
 def gallows():
     """An execution scaffold towering over the walls (3.4 m deck, 6.6 m tall): a head-high plank deck on thick braced
     legs with iron corner plates, chunky steps up its front, a massive upright braced at its foot and under its crossbeam,
-    and a fat noose wound round the beam end over a strapped trapdoor, with the drop lever beside it."""
+    and a fat noose wound round the beam end over a strapped trapdoor."""
     a, rng = Assembly(), random('gallows')
     half, deck, leg = 1.7, 1.8, .44
     corner = half - leg / 2
@@ -1077,12 +867,6 @@ def gallows():
         a.add(rod((trap[0] + dx - .12, deck + .06, trap[2] - .62), (trap[0] + dx + .12, deck + .06, trap[2] - .62), .06, 8), 'iron_dark')
         for dz in (-.55, -.2, .15):
             a.add(rivet((trap[0] + dx, deck + .05, trap[2] + dz), .04, (0, 1, 0)), 'iron_dark')
-    # The drop lever on its plate.
-    lever = np.array([1.05, deck, 1.2])
-    a.add(block((.5, .07, .32), tuple(lever), .02), 'iron')
-    a.add(block((.16, .2, .2), tuple(lever + (0, .12, 0)), .03), 'iron_dark')
-    a.add(rod(tuple(lever + (0, .15, 0)), tuple(lever + (-.18, 1.0, -.2)), .055, 6), 'iron')
-    a.add(rod(tuple(lever + (-.17, .9, -.19)), tuple(lever + (-.21, 1.2, -.23)), .085, 6), 'wood_dark')
     return a.build()
 
 
@@ -1159,8 +943,7 @@ def archery_target():
     board(a, rng, (1.6, .14, .2), (0, .62, .2), 'wood_dark', chips=1)
     strut(a, rng, (0, .45, -.86), (0, .6, .2), .12)
     # The butt, built face up along +Y, then stood on edge facing +Z and leant back.
-    butt = Assembly()
-    butt.slots = a.slots
+    butt = part(a)
     r, d = .86, .44
     butt.add(lathe([(.001, -d / 2), (r - .12, -d / 2), (r, -d / 2 + .1), (r, d / 2 - .1), (r - .12, d / 2), (.001, d / 2)], 18), 'hay')
     for y in (-.11, .11):
@@ -1194,7 +977,7 @@ def fallen_beam():
     beam = moved(beam, (0, -beam.verts[:, 1].min(), 0))
     rubble = Assembly()
     for x, y, z, size in [(1.35, .2, .02, (.7, .4, .6)), (1.82, .16, -.3, (.5, .32, .44)), (1.0, .14, .42, (.46, .28, .4))]:
-        board(rubble, rng, size, (x, y, z), 'stone', chips=2, wobble=12, chip_slot='stone_dark')
+        board(rubble, rng, size, (x, y, z), 'stone', chips=2, wobble=12, chip_slot='stone_cut')
     return kit.Piece.merge(beam, grounded(rubble.build(loose=True)))
 
 
@@ -1387,24 +1170,24 @@ def sarcophagus_chest(a, rng, hollow=False):
     length, width, top = CHEST['length'], CHEST['width'], CHEST['top']
     board(a, rng, (length + .36, .2, width + .36), (0, .1, 0), 'stone_dark', chips=3, wobble=0, chip_slot='stone_dark')
     # The chest sinks into the plinth so the two stay one solid when it is hollowed out.
-    board(a, rng, (length, top - .26, width), (0, (top + .06) / 2, 0), 'stone', chips=2, wobble=0, chip_slot='stone_dark')
-    board(a, rng, (length + .14, .14, width + .14), (0, top - .07, 0), 'stone', chips=2, wobble=0, chip_slot='stone_dark')
+    board(a, rng, (length, top - .26, width), (0, (top + .06) / 2, 0), 'stone', chips=2, wobble=0, chip_slot='stone_cut')
+    board(a, rng, (length + .14, .14, width + .14), (0, top - .07, 0), 'stone', chips=2, wobble=0, chip_slot='stone_cut')
     panel = (top - .12 + .2) / 2
     for z in (-1, 1):
         for x in (-length / 3, 0, length / 3):
-            a.cut(block((length / 3 - .24, top - .54, .14), (x, panel, z * width / 2), .03), 'stone_dark')
+            a.cut(block((length / 3 - .24, top - .54, .14), (x, panel, z * width / 2), .03), 'stone_cut')
     for x in (-1, 1):
-        a.cut(block((.14, top - .54, width - .3), (x * length / 2, panel, 0), .03), 'stone_dark')
+        a.cut(block((.14, top - .54, width - .3), (x * length / 2, panel, 0), .03), 'stone_cut')
     skull(a, 0, width / 2 - .17, 0, panel - .14, 'marble', 'stone_dark', size=.58)
     if hollow:
-        a.cut(block((length - .36, 2, width - .36), (0, 1.32, 0), .04), 'stone_dark')
+        a.cut(block((length - .36, 2, width - .36), (0, 1.32, 0), .04), 'stone_cut')
 
 
 def sarcophagus_lid(a, rng, y):
     """The heavy two-step lid seated at height y; its top is at y + .34."""
     length, width = CHEST['length'], CHEST['width']
-    board(a, rng, (length + .3, .2, width + .3), (0, y + .1, 0), 'stone', chips=3, wobble=0, chip_slot='stone_dark')
-    board(a, rng, (length + .02, .16, width - .08), (0, y + .26, 0), 'stone', chips=2, wobble=0, chip_slot='stone_dark')
+    board(a, rng, (length + .3, .2, width + .3), (0, y + .1, 0), 'stone', chips=3, wobble=0, chip_slot='stone_cut')
+    board(a, rng, (length + .02, .16, width - .08), (0, y + .26, 0), 'stone', chips=2, wobble=0, chip_slot='stone_cut')
 
 
 FIGURES = Path(__file__).resolve().parent / 'meshes'
@@ -1457,13 +1240,13 @@ def sarcophagus_open():
     corner = np.array([CHEST['length'] / 2 + .15, 0, CHEST['width'] / 2 + .15])
     out = np.array([1, 0, 1]) / np.sqrt(2)
     crack = jag(0, 4, 1, amplitude=.06, teeth=7).rotate((90, 0, 0)).rotate((0, 45, 0)).translate(tuple(corner - out * .62 + (0, .17, 0)))
-    cover.cut(crack, 'stone_dark')
+    cover.cut(crack, 'stone_cut')
     lid = moved(turned(cover.build(), 20, 'y'), (1.05, CHEST['top'] + .005, .3))
     # The broken-off corner is the lid's own corner beyond the crack, fallen flat beside the chest.
     chunk, rng = Assembly(), random('sarcophagus_lid')
     sarcophagus_lid(chunk, rng, 0)
     chunk.cut(jag(0, 8, 1, above=False, amplitude=.06, teeth=7).rotate((90, 0, 0)).rotate((0, 45, 0))
-              .translate(tuple(corner - out * .62 + (0, .17, 0))), 'stone_dark')
+              .translate(tuple(corner - out * .62 + (0, .17, 0))), 'stone_cut')
     broken = chunk.build()
     broken = moved(broken, -broken.verts.mean(0))
     broken = moved(grounded(turned(turned(broken, 160, 'y'), 8, 'z')), (2.3, 0, 1.25))
@@ -1505,20 +1288,9 @@ def elbow(a, start, corner, end, radius=PIPE, steps=7):
     a.add(bend(path, [radius] * len(path), 12), 'pipe')
 
 
-def wheel(a, center, radius=.42, spokes=5, flat=False):
-    """A cast hand wheel facing +Z (or lying `flat`, facing up): rolled rim, spokes, a fat hub nut."""
-    center = np.asarray(center, float)
-    turn = (0, 0, 0) if flat else (90, 0, 0)
-    a.add(torus(radius, .065, 0, 18, 8).rotate(turn).translate(tuple(center)), 'iron')
-    for k in range(spokes):
-        angle = 2 * np.pi * k / spokes + np.pi / 2
-        spoke = (np.cos(angle) * radius, 0, np.sin(angle) * radius) if flat else (np.cos(angle) * radius, np.sin(angle) * radius, 0)
-        a.add(rod(tuple(center), tuple(center + spoke), .045, 6), 'iron')
-    a.add(lathe([(.13, -.08), (.14, .04), (.08, .1)], 6).rotate(turn).translate(tuple(center)), 'iron_dark')
-
-
 def valve():
-    """A valve on a pipe rising out of the floor and bending back into the wall, its hand wheel to the front."""
+    """A valve on a pipe rising out of the floor and bending back into the wall, a bolted blank
+    flange closing the branch at its front."""
     a, rng = Assembly(), random('valve')
     z = .1
     flange(a, (0, .04, z), (0, 1, 0), PIPE + .14, .08, 8)
@@ -1528,9 +1300,9 @@ def valve():
     a.add(lathe([(.44, .5), (.52, .58), (.54, .8), (.44, .9)], 12).translate((0, 0, z)), 'pipe')
     for y in (.5, .92):
         flange(a, (0, y, z), (0, 1, 0))
-    a.add(block((.3, .28, .3), (0, .72, z + .5), .05), 'pipe')
-    a.add(rod((0, .72, z + .5), (0, .72, z + .78), .07, 8), 'iron')
-    wheel(a, (0, .72, z + .78))
+    a.add(rod((0, .72, z + .3), (0, .72, z + .66), .24, 12), 'pipe')
+    flange(a, (0, .72, z + .64), (0, 0, 1), .36, .1, 6)
+    a.add(ball((0, .72, z + .69), (.2, .2, .08), 12), 'pipe')
     return a.build()
 
 
@@ -1573,11 +1345,11 @@ def pipe_run():
 
 def sluice_gate():
     """A culvert sluice against the wall: stone jambs and lintel, a plank gate raised a little in iron runners
-    over the dark culvert, its lifting stem rising through the lintel to a hand wheel lying on a housing on top."""
+    over the dark culvert, its lifting stem rising through the lintel into a riveted housing on top."""
     a, rng = Assembly(), random('sluice_gate')
     for s in (-1, 1):
         stones(a, rng, s * 1.12 - .28, s * 1.12 + .28, 0, 2.4, .72, -.04, 4, 'stone', span=(.56, .56))
-    board(a, rng, (2.9, .36, .82), (0, 2.56, -.04), 'stone', chips=3, wobble=0, chip_slot='stone_dark')
+    board(a, rng, (2.9, .36, .82), (0, 2.56, -.04), 'stone', chips=3, wobble=0, chip_slot='stone_cut')
     a.add(block((1.72, 2.4, .12), (0, 1.2, -.36), .02), 'socket')
     for s in (-1, 1):
         a.add(block((.12, 2.4, .22), (s * .86, 1.2, -.12), .03), 'iron_dark')
@@ -1592,8 +1364,8 @@ def sluice_gate():
     a.add(block((.62, .3, .62), (0, 2.86, -.04), .05), 'iron_dark')
     for x in (-.22, .22):
         a.add(rivet((x, 2.86, .27), .045), 'bolt')
-    a.add(rod((0, 2.9, -.04), (0, 3.3, -.04), .07, 8), 'iron')
-    wheel(a, (0, 3.24, -.04), .46, 6, flat=True)
+    a.add(post(.24, 2.98, 3.14, 0, -.04, 10), 'iron_dark')
+    a.add(ball((0, 3.14, -.04), (.17, .12, .17), 10), 'iron')
     return a.build()
 
 
@@ -1868,7 +1640,7 @@ KINDS = {
     'hearth': hearth, 'chopping_block': chopping_block, 'mortar': mortar, 'pot_rack': pot_rack, 'cheese_wheel': cheese_wheel,
     'ham': ham, 'bread': bread, 'weapon_rack': weapon_rack, 'training_dummy': training_dummy, 'bunk_bed': bunk_bed,
     'war_map': war_map, 'shackles': shackles, 'hay_bale': hay_bale, 'hay_bales': hay_bales, 'bucket': bucket, 'bone_pile': bone_pile,
-    'torture_rack': torture_rack, 'stocks': stocks, 'hanging_cage': hanging_cage, 'iron_maiden': iron_maiden,
+    'hanging_cage': hanging_cage,
     'desk': desk, 'gallows': gallows, 'fighting_ring': fighting_ring, 'rat_king_heap': rat_king_heap,
     'archery_target': archery_target,
     'fallen_beam': fallen_beam, 'tapestry': tapestry, 'heraldic_shield': heraldic_shield, 'sconce': sconce,
@@ -1878,7 +1650,8 @@ KINDS = {
     'pipe_run': pipe_run, 'sluice_gate': sluice_gate, 'goo_barrel': goo_barrel, 'goo_puddle': goo_puddle,
     'pressure_plate': pressure_plate, 'dart_slit': dart_slit, 'gargoyle_head': gargoyle_head,
     'pendulum_blade': pendulum_blade, **foliage.KINDS,
-    **cathedral.KINDS, **graveyard.KINDS, **mining.KINDS, **webs.KINDS,
+    **blood_fountains.KINDS, **cathedral.KINDS, **garrison.KINDS, **graveyard.KINDS, **mine_camp.KINDS, **mining.KINDS, **prison.KINDS,
+    **borders.KINDS, **boss_doors.KINDS, **bosses.KINDS, **rarities.KINDS, **sanctum.KINDS, **sewer.KINDS, **stairs.KINDS, **torture.KINDS, **waterworks.KINDS, **webs.KINDS,
 }
 
 

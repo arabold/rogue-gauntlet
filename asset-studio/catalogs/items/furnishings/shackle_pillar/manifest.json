@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/shackle_pillar",
+  "inputs": "c2f64379db5153038c7131a239fc8dadd9d8dc3a984968f6626a19029aa1f66c",
+  "files": {
+    "shackle_pillar.glb": "cf6effc3296a6c17a6cfb889672b6f957533053030f7769bb820955ee128d8b2",
+    "lineup.png": "15f97ed6bf05e672708b46d1666e5de0103f1c7c1bdad22603c1017941983384"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6864,
+      "bounds": [
+        [
+          -1.6399999856948853,
+          0.0,
+          -1.1553903818130493
+        ],
+        [
+          1.4199999570846558,
+          5.400000095367432,
+          1.659999966621399
+        ]
+      ],
+      "dimensions": [
+        3.059999942779541,
+        5.400000095367432,
+        2.8153903484344482
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 14.84142260633606
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Shackle Pillar",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "shackle_pillar"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/shackle_pillar.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

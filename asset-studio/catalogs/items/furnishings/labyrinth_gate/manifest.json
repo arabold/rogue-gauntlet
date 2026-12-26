@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/labyrinth_gate",
+  "inputs": "fbdfd6e5866c175689384edb78b9358f21d71e657fb7f4be21b64b5cd0e54a6c",
+  "files": {
+    "labyrinth_gate.glb": "681d34d17b89b7506c160393940de1f1495039b714ecc97d28e73145c87cf7d1",
+    "lineup.png": "243868132782a25919ccbb1a71afb2e6090b093d001124020a99156db2b2c6ab"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3082,
+      "bounds": [
+        [
+          -4.652507305145264,
+          0.0,
+          -0.17000000178813934
+        ],
+        [
+          4.652507305145264,
+          9.041645050048828,
+          2.0
+        ]
+      ],
+      "dimensions": [
+        9.305014610290527,
+        9.041645050048828,
+        2.1700000017881393
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 54.97682996619136
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Labyrinth Gate",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "labyrinth_gate"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/labyrinth_gate.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

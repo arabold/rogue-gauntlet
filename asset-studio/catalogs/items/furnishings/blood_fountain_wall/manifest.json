@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/blood_fountain_wall",
+  "inputs": "57a0ddd94e25f631796a95b50cdf2e93709f7627bfb53a5a9b40ffbb3f068042",
+  "files": {
+    "blood_fountain_wall.glb": "297fa7075c9a2cbce8e52f776a053e6bb33b37edf3e65d46e591e7d38ae22428",
+    "lineup.png": "77381aea05ffb16cf46e11a3e971db28116a6ed43ab218ab16085c8ab0bb8867"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5144,
+      "bounds": [
+        [
+          -1.0,
+          0.0,
+          -0.009999999776482582
+        ],
+        [
+          1.0,
+          3.200000047683716,
+          1.059999942779541
+        ]
+      ],
+      "dimensions": [
+        2.0,
+        3.200000047683716,
+        1.0699999425560236
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.5075466191486582
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Blood Fountain Wall",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "blood_fountain_wall"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 8000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "gothic": {
+          "crease": 35
+        },
+        "gothic_figure": {
+          "crease": 35
+        },
+        "gothic_dark": {
+          "crease": 35
+        },
+        "gothic_rib": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/blood_fountain_wall.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Black gothic stone fountain with the Studio Gargoyle, matching the Cathedral walls; its blood is a model of its own. Decoration without gameplay data."
+      }
+    }
+  }
+}

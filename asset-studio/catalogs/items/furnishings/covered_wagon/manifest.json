@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/covered_wagon",
+  "inputs": "45d31492f1a1dce8b06ab51d86506c86281b342b360ce1104ab5df28c7e3d664",
+  "files": {
+    "covered_wagon.glb": "abbdc059cea524d435ff9e9d0a3f39c6cdf4b959da519d778d9247f991d8947d",
+    "lineup.png": "504d351921b91c0ad171860ad09f91ac41442f8c02a5f98faf20abbbf8fa1b13"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 13246,
+      "bounds": [
+        [
+          -2.1252739429473877,
+          0.0,
+          -1.6400600671768188
+        ],
+        [
+          3.339240074157715,
+          3.9894607067108154,
+          2.045931577682495
+        ]
+      ],
+      "dimensions": [
+        5.4645140171051025,
+        3.9894607067108154,
+        3.685991644859314
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 9.490280919917643
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Covered Wagon",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "covered_wagon"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/covered_wagon.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

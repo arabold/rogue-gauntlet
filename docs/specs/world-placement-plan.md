@@ -205,7 +205,7 @@ MapGenerator.PrepareFloor(depth)
 ├─ place = run.PlaceAt(depth)                      // tags, role, plan override, lighting
 ├─ plan = place.PlanOverride ?? weighted(realm plans by Placement.WeightAt(place))
 ├─ rooms = catalog narrowed once per floor by WeightAt(place) > 0     // RoomPool.ForFloor
-│    └─ each room's build look: Placement.BuildLook ?? place.Look      // borrowed and descent rooms
+│    └─ each room's build look: Placement.BuildLook ?? place.Look      // withdrawn: every room builds in its floor's look
 ├─ assembly: styles, steps and props filtered and weighted by WeightAt(place)
 ├─ encounters: packs weighted by WeightAt(place); in-floor placement by room tags
 └─ loot: entries weighted by WeightAt(place)
@@ -236,7 +236,7 @@ Slice 1: the atlas, tags and the floor's place (behavior-neutral; implemented)
 + scenes/world/WorldTag.cs                            looks and motifs, equal by ID
 + scenes/world/tags/{looks,motifs}/*.tres             garrison, sewer, jungle; undead, decay, warband, flooded, crystals, vampire
 + scenes/world/WorldAtlas.cs, world_atlas.tres        the realms in order with the labyrinth, gauntlets and fountains; depths computed
-+ scenes/world/FloorPlace.cs                          depth, realm floor, motifs and the descent room's look and motifs
++ scenes/world/FloorPlace.cs                          depth, realm floor, motifs and the realms its stairs lead to
 ~ scenes/levels/generators/Realm.cs                   FloorCount and Look; motif draws per floor (MotifsByFloor)
 ~ scenes/levels/generators/MapGenerator*.cs           Atlas replaces Realms, UniqueFloorPlans, Gauntlets and Fountains; CurrentPlace
 ~ scenes/levels/generators/RealmFloor.cs              built from the floor's place
@@ -265,7 +265,6 @@ Slice 3: placements on rooms, then motif-gated styles (implemented)
 ~ scenes/levels/rooms/room_types/*.tres               placements, run chances for flavour rooms
 ~ WallStyle, FloorStyle, CorridorStep                 Motifs, one rule (WorldTag.Suits); rooms keep a motif-free style per look
 ~ DungeonTileFactory                                  MotifWalls: the first family the floor's motifs pick replaces Walls
-~ FloorPlace                                          DescentMotifs: the descent room builds with the floor below's motifs
 ~ scenes/levels/realms/{sewer,mines}*.tres            moss, roots, worked, crystal_depths; motif corridors, crystal and growth steps
 Styles, steps and plans keep their looks, motifs and windows as their placement: a full PlacementProfile on them would
 add no capability yet. Room tags come with slice 4.

@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/spectator_stand",
+  "inputs": "bdd2a200873e3c3db595a9cdb4a4f4924aa64e764e081c8c74d7e9dee0ee2813",
+  "files": {
+    "spectator_stand.glb": "351b423525a2b0bd62f12a4994b13b1167496e5262e2a05e3bbd5b1aa30bb36b",
+    "lineup.png": "9259b41f043c18b6ce7d1cd4d9b2a9adf04afafa640785338861b5dfa4ea030d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4098,
+      "bounds": [
+        [
+          -1.7142529487609863,
+          -0.0278315506875515,
+          -1.1680938005447388
+        ],
+        [
+          1.689046025276184,
+          2.957705020904541,
+          1.0941513776779175
+        ]
+      ],
+      "dimensions": [
+        3.4032989740371704,
+        2.9855365715920925,
+        2.2622451782226562
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.6504687276332684
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Spectator Stand",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "spectator_stand"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4500,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/spectator_stand.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

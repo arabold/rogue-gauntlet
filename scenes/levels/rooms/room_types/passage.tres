@@ -103,4 +103,5 @@ Id = "passage"
 Weight = 0.8
 Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_garrison")]
+MaxPerFloor = 5
 metadata/_custom_type_script = ExtResource("1_RoomType")

@@ -1,0 +1,97 @@
+{
+  "key": "furnishings/world_anchor_glow",
+  "inputs": "d677cefcd55fd665587c37d69dc9171c9f77611976f2b698204f74598c9c31b1",
+  "files": {
+    "world_anchor_glow.glb": "9d6615b8fbf54cb3c37fd669f6b21a7bc09f65e91ce7fb63322be925193f52e7",
+    "lineup.png": "ad06d046ff4b6bd41149f92d3efbe3c5d0e225f0390fb72d58335c26eb60694a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 458,
+      "bounds": [
+        [
+          -1.91075599193573,
+          -0.8999999761581421,
+          -1.676056146621704
+        ],
+        [
+          1.91075599193573,
+          0.550000011920929,
+          1.676056146621704
+        ]
+      ],
+      "dimensions": [
+        3.82151198387146,
+        1.449999988079071,
+        3.352112293243408
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.418580393909734
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "World Anchor Glow",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "world_anchor",
+        "part_name": "glow"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/world_anchor_glow.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

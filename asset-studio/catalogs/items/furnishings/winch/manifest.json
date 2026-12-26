@@ -1,13 +1,13 @@
 {
   "key": "furnishings/winch",
-  "inputs": "3b4feba5e434f969f6cf700fddc1555fd018f7d5258ae3ab2776c907f57289cb",
+  "inputs": "b9b85fed8f7b68cd709d2c559e17a7bf5ef6bbf94d893ed7acbf04eb907731c0",
   "files": {
-    "winch.glb": "d43a784b880982b6d14eed91613b2c5d597c9c344786dcf22252455cb1cbb717",
-    "lineup.png": "55d39462b5d8fd7cab98e91059d99e0de713bcf5f6fc2f2c971bdb4a2fb532ca"
+    "winch.glb": "0c12e9c14cb41ffb70a8353f141bafea1bde6cc96d915de038f8ac9e98722766",
+    "lineup.png": "18cfb5c3b33250d698d4101291438da792873102b77a9b7ccc3efbedec694d2f"
   },
   "metadata": {
     "report": {
-      "triangles": 8502,
+      "triangles": 8450,
       "bounds": [
         [
           -0.75,
@@ -15,13 +15,13 @@
           -0.6316898465156555
         ],
         [
-          0.9919999837875366,
+          0.7799999713897705,
           1.625210165977478,
           0.6316898465156555
         ]
       ],
       "dimensions": [
-        1.7419999837875366,
+        1.5299999713897705,
         1.625210165977478,
         1.263379693031311
       ],
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.4298345679662132
+        "signed_volume": 0.42968916713417443
       },
       "host_fit": null,
       "warnings": [],

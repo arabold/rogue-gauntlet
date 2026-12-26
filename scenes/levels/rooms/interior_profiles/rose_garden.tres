@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/rose_planter.tres" id="r_rose_planter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/rose_pot.tres" id="r_rose_pot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/garden_bench.tres" id="r_garden_bench"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_rose_planter"), ExtResource("r_rose_pot"), ExtResource("r_garden_bench")]
+Centerpieces = [ExtResource("r_rose_pot")]
+metadata/_custom_type_script = ExtResource("profile")

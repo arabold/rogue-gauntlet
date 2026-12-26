@@ -61,7 +61,7 @@ public partial class SparseRoomLayout : RoomLayoutStrategy
 			int targetDedicated = rng.RandiRange(minExtra, maxTarget);
 
 			var uses = new Dictionary<RoomDefinition, int>();
-			int placedCount = 0;
+			int placedCount = TryPlaceNearArrival(map, plan, context, uses, stdOptions, entranceCenter, Math.Max(1, MinRoomGap)) ? 1 : 0;
 			int maxFailures = targetDedicated + 4;
 			int failures = 0;
 			while (placedCount < targetDedicated && failures < maxFailures)

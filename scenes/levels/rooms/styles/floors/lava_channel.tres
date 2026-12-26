@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FloorChannel" format=3]
+
+[ext_resource type="Script" uid="uid://sj5p3ew4yvlf" path="res://scenes/levels/generators/assembly/surfaces/FloorChannel.cs" id="channel"]
+[ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="library"]
+
+[resource]
+script = ExtResource("channel")
+Library = ExtResource("library")
+Straight = ["floor_magma_channel_straight_A", "floor_magma_channel_straight_B"]
+Crossing = "floor_magma_channel_crossing_A"
+End = "floor_magma_channel_end_A"
+Corner = "floor_magma_channel_corner_A"
+Tee = "floor_magma_channel_tee_A"

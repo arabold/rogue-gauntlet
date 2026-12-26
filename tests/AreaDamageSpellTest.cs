@@ -232,11 +232,11 @@ public partial class AreaDamageSpellTest
 		{
 			// In front of the wall's face (x = 2.9), facing away from it, never at the crate.
 			AssertFloat(dust.GlobalPosition.X).IsBetween(2.3f, 2.9f);
-			AssertFloat(dust.GlobalBasis.X.X).IsEqualApprox(-1, .01f);
+			AssertFloat(dust.GlobalBasis.Z.X).IsEqualApprox(-1, .01f);
 		}
 
-		static WallDust[] Falling(Node root) => root.FindChildren("*", "GPUParticles3D", true, false)
-			.OfType<WallDust>().Where(dust => dust.Emitting && dust.IsVisibleInTree()).ToArray();
+		static WallDust[] Falling(Node root) => root.FindChildren("*", nameof(Node3D), true, false)
+			.OfType<WallDust>().Where(dust => dust.IsFalling && dust.IsVisibleInTree()).ToArray();
 	}
 
 	[TestCase]

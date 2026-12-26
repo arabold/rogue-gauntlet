@@ -1,0 +1,81 @@
+{
+  "key": "furnishings/web_corner_large",
+  "inputs": "0b35b81c7ac875dc1bd6957f9dcf30bb81a3466eac1f52f907fe9e2742f48626",
+  "files": {
+    "web_corner_large.glb": "faf7df6681ce3d66af149383e4d89e53797abc2c60fa92b11a9748b6f7eaa33d",
+    "lineup.png": "059b964fe4ed61aae15b9f732bb83b515b069364a40a6dc42fad6d213d58db29"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6360,
+      "bounds": [
+        [
+          -1.2693368196487427,
+          2.660399913787842,
+          -0.03959999978542328
+        ],
+        [
+          1.2693368196487427,
+          3.3819000720977783,
+          1.7603546380996704
+        ]
+      ],
+      "dimensions": [
+        2.5386736392974854,
+        0.7215001583099365,
+        1.7999546378850937
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.027729540193964255
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Web Corner Large",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "web_corner_large"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 1,
+        "texture_size": 1024
+      },
+      "crease": 40,
+      "materials": {
+        "web": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/wall/web_corner_large.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Large triangular corner spiderweb at KayKit dungeon scale. Stylized 3D polygonal strands with catenary arcs and nodes. Non-blocking decorative prop."
+      }
+    }
+  }
+}

@@ -1,14 +1,14 @@
 {
   "key": "dungeon/wall_cave_ore",
-  "inputs": "6accc216bff42d8387f985983d370040c632e8c3d8049d341bd9661d20e21258",
+  "inputs": "e95c36c089fc2f253542ca250269b67bcba475be33f487f589bc4e7b5d44b834",
   "files": {
-    "lineup.png": "69d0a47e73c96e38760207a7ebddbe9be48ca852b1a766816c82740b3c29c435"
+    "lineup.png": "90e0556090b8a5c4d9f3e553dd0d2f1e7b8acf7920b998004a6362592dab3674"
   },
   "metadata": {
     "recipe": {
       "version": 1,
       "name": "Ore-vein cave wall",
-      "concept": "Mine rock walls sharing wall_cave's timber seam posts, inlaid with glinting gold-pyrite ore seams, dark fractured pockets, iron mining wedges and a leaning shore prop.",
+      "concept": "Mine rock walls sharing wall_cave's timber seam posts, with glinting gold-pyrite nuggets pooled in dark fractured pockets, iron mining wedges and a leaning shore prop.",
       "reference": "wall_cave.reference.png",
       "palette": "dungeon",
       "kind": "wall",
@@ -18,7 +18,7 @@
         "core": 0.24,
         "face_relief": 0.22,
         "ore": [
-          "diagonal",
+          "mother",
           "pocket"
         ]
       },
@@ -81,26 +81,26 @@
       },
       "materials": {
         "rock": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.2,
-            0.8
+            0.55,
+            0.95
           ],
           "crease": 18
         },
         "rock_light": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.05,
-            0.55
+            0.42,
+            0.8
           ],
           "crease": 18
         },
         "rock_dark": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.55,
-            0.96
+            0.75,
+            1.0
           ],
           "crease": 18
         },
@@ -154,7 +154,7 @@
     "report": {
       "tiles": {
         "wall_cave_ore_A": {
-          "triangles": 5862,
+          "triangles": 5486,
           "components": 1,
           "bounds": [
             [
@@ -165,12 +165,12 @@
             [
               2.0,
               4.0,
-              0.4868
+              0.4756
             ]
           ]
         },
         "wall_cave_ore_B": {
-          "triangles": 6284,
+          "triangles": 5980,
           "components": 1,
           "bounds": [
             [
@@ -181,12 +181,12 @@
             [
               2.0,
               4.0,
-              0.4952
+              0.4893
             ]
           ]
         },
         "wall_cave_ore_half_A": {
-          "triangles": 3070,
+          "triangles": 3112,
           "components": 1,
           "bounds": [
             [
@@ -197,7 +197,7 @@
             [
               2.0,
               4.0,
-              0.4656
+              0.4503
             ]
           ]
         }
@@ -211,28 +211,28 @@
         "kaykit_panel": 0.25,
         "faces": {
           "wall_cave_ore_A:front": [
-            0.252,
-            0.469
+            0.25,
+            0.464
           ],
           "wall_cave_ore_A:back": [
             0.243,
-            0.426
+            0.408
           ],
           "wall_cave_ore_B:front": [
-            0.249,
-            0.482
+            0.248,
+            0.458
           ],
           "wall_cave_ore_B:back": [
-            0.246,
-            0.456
+            0.247,
+            0.475
           ],
           "wall_cave_ore_half_A:front": [
-            0.252,
-            0.442
+            0.251,
+            0.438
           ],
           "wall_cave_ore_half_A:back": [
-            0.246,
-            0.394
+            0.247,
+            0.385
           ]
         },
         "errors": []
@@ -240,9 +240,9 @@
       "errors": []
     },
     "models": {
-      "wall_cave_ore_A.glb": "0dd17d20e51508933a439c3baeb87166d021fcf286d70942ef0182938c767e69",
-      "wall_cave_ore_B.glb": "543016d072f9848411240c6acaddf9e846ef79ab3184adb434435288de3d4743",
-      "wall_cave_ore_half_A.glb": "52c24378c5636cd88418e1f0e7e96ebedafa7a9c4734f03554200ef37e69935a"
+      "wall_cave_ore_A.glb": "4ac0b01871032e735b155a5c251ca04a50ecd91eb22323f4b37a509fd897cd0d",
+      "wall_cave_ore_B.glb": "0eda93ccb50ec228ba60b7847ac3e8c14ae0dee4d5193efd870d90255e522e9c",
+      "wall_cave_ore_half_A.glb": "35b3e78495ee66b2987708faddf7ccc73e199162cbda8f1ecf3748e56aed9162"
     }
   }
 }

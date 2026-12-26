@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/boss_door.tscn" id="door"]
+[ext_resource type="PackedScene" uid="uid://cwwgpxgcie6e1" path="res://assets/custom-props/bosses/demon_door_frame.glb" id="frame"]
+[ext_resource type="PackedScene" uid="uid://be5rrgf2axali" path="res://assets/custom-props/bosses/demon_door_leaf.glb" id="leaf"]
+[ext_resource type="PackedScene" uid="uid://cmoucukohmscl" path="res://assets/custom-props/bosses/demon_door_seal.glb" id="seal"]
+[ext_resource type="PackedScene" uid="uid://chxo4x1vlffa6" path="res://scenes/effects/combat/impact_sparks.tscn" id="burst"]
+[ext_resource type="Material" path="res://scenes/props/bosses/ember_glow.tres" id="ember"]
+
+[node name="DemonDoor" node_paths=PackedStringArray("Leaf", "SecondLeaf") instance=ExtResource("door")]
+Leaf = NodePath("Visual/LeftLeaf/Item")
+SecondLeaf = NodePath("Visual/RightLeaf/Item")
+
+[node name="Frame" parent="Visual" instance=ExtResource("frame")]
+
+[node name="Item" parent="Visual/Frame" index="0"]
+surface_material_override/1 = ExtResource("ember")
+
+[node name="LeftLeaf" parent="Visual" instance=ExtResource("leaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
+
+[node name="Item" parent="Visual/LeftLeaf" index="0"]
+surface_material_override/1 = ExtResource("ember")
+
+[node name="RightLeaf" parent="Visual" instance=ExtResource("leaf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, 0, 0)
+
+[node name="Item" parent="Visual/RightLeaf" index="0"]
+surface_material_override/1 = ExtResource("ember")
+
+[node name="Seal" parent="Visual"]
+Burst = ExtResource("burst")
+
+[node name="Model" parent="Visual/Seal" instance=ExtResource("seal")]
+
+[node name="Item" parent="Visual/Seal/Model" index="0"]
+surface_material_override/0 = ExtResource("ember")
+
+[editable path="Visual/Frame"]
+[editable path="Visual/LeftLeaf"]
+[editable path="Visual/RightLeaf"]
+[editable path="Visual/Seal/Model"]

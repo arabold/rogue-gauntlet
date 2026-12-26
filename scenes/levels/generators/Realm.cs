@@ -21,7 +21,17 @@ public partial class Realm : Resource
 	[Export] public WorldTag Look { get; set; }
 	/// <summary>The realm's floors; its depths follow from its place in the <see cref="WorldAtlas"/>.</summary>
 	[Export(PropertyHint.Range, "1,100")] public int FloorCount { get; set; } = 5;
+	/// <summary>
+	/// Fewest kinds of ordinary room a floor offers, as far as enough are placed on it: when a run's chances
+	/// (<see cref="PlacementProfile.RunChance"/>) leave out more, the ones it came closest to having return, so no floor
+	/// repeats a few rooms over and over. 0 leaves the draw alone.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,12")] public int MinimumRoomTypes { get; set; }
 	[Export] public DungeonTileFactory Corridors { get; set; }
+	/// <summary>The stairs up from the realm's floors; none keeps the entrance room's own.</summary>
+	[Export] public Prop StairsUp { get; set; }
+	/// <summary>The stairs down to the realm's floors, from the last floor of the realm above too; none keeps the exit room's own.</summary>
+	[Export] public Prop StairsDown { get; set; }
 	/// <summary>Optional scene-composed floor atmosphere; presentation only, independent of generation streams.</summary>
 	[Export] public AtmosphereProfile Atmosphere { get; set; }
 	/// <summary>Multiplies the shared fill (overhead and ambient light) on the realm's floors, so a realm built from
@@ -45,6 +55,8 @@ public partial class Realm : Resource
 	[Export] public FloorPlanChoice[] FloorPlans { get; set; } = [];
 	/// <summary>The plan a gatekeeper floor builds from: a boss room sized for the gatekeeper that the descent lies behind.</summary>
 	[Export] public FloorProfile BossProfile { get; set; }
+	/// <summary>The room the realm's gatekeeper guards, built around how it fights; the boss plan's gatekeeper slot takes it.</summary>
+	[Export] public RoomDefinition GatekeeperRoom { get; set; }
 
 	/// <summary>
 	/// One of the <see cref="FloorPlans"/> open on realm floor <paramref name="floor"/>, by weight, drawing once from
@@ -92,6 +104,8 @@ public partial class Realm : Resource
 			if (!FloorPlans.Any(plan => plan?.Profile != null && plan.Spans(floor))) errors.Add($"Realm {Id}: floor {floor} has no floor plan.");
 		errors.AddRange(ValidateMotifs());
 		if (BossProfile != null) errors.AddRange(BossProfile.Validate());
+		if (Encounters?.GatekeeperScene != null && GatekeeperRoom == null) errors.Add($"Realm {Id}: give its gatekeeper a room.");
+		if (Encounters?.GatekeeperScene != null && Encounters.GatekeeperFit == null) errors.Add($"Realm {Id}: give its gatekeeper a fit profile.");
 		var shopIds = new HashSet<string>();
 		foreach (ShopPlacementProfile shop in Shops)
 		{

@@ -24,4 +24,4 @@ Id = "lone_leprechaun"
 Members = PackedStringArray("res://scenes/enemies/kobold/leprechaun.tscn")
 Placements = [SubResource("placement_mines"), SubResource("placement_prison")]
 AlwaysReturns = true
-ThreatLevel = 1.02
+ThreatLevel = 0.95

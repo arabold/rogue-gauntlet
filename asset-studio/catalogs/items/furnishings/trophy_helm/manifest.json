@@ -1,0 +1,97 @@
+{
+  "key": "furnishings/trophy_helm",
+  "inputs": "c1b95d4128d944985856b3121e645ecf3767442fea1bfb128219d990926dd45e",
+  "files": {
+    "trophy_helm.glb": "38c3c6ce649e168401ba9f338063282ef0a6393fd83e7c61611b062a56303c65",
+    "lineup.png": "7bcbc969efb638f10a495350bd49da7bf86792291235edf8f32d2db7a1ae0353"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3932,
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          3.1983530521392822,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        1.5,
+        3.1983530521392822,
+        1.5
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.406492146101735
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Trophy Helm",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "trophy_plinth",
+        "prize": "helm"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/trophy_helm.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

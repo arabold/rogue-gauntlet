@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_pedestal",
-  "inputs": "442f80c940c50912a4dc5f53e10a3a657344922675b60d73d8b21abca3e116db",
+  "inputs": "a8d8af0fdcd7dd7b1f949bc78fb367829381289187751ee574a63de9f0eb7993",
   "files": {
-    "grave_pedestal.glb": "2d35adced30a1fe714d3153834b0c3b74ce62d8536d5a4f61a748def272e26d6",
-    "lineup.png": "de81f531018b202800f5730eb2fc4e9a5bb0164d54e53759a56d53651fcdd714"
+    "grave_pedestal.glb": "c09472e19223e1acbc56dc9e6b091f400267449a11d9e1e4482c5b1a1ef4f7db",
+    "lineup.png": "444a7645ecec65091352e83fcf954e5128ce2cc74b301070864cd13fbc8e9266"
   },
   "metadata": {
     "report": {
-      "triangles": 1528,
+      "triangles": 1452,
       "bounds": [
         [
           -0.565092146396637,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.126826524397663
+        "signed_volume": 1.1264870440791979
       },
       "host_fit": null,
       "warnings": [],

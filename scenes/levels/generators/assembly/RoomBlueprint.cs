@@ -144,6 +144,7 @@ public sealed class RoomBlueprint
 	private readonly List<PlacedPiece> _pieces = [];
 	private readonly List<FloorPatch> _floorPatches = [];
 	private readonly List<FloorFeature> _floorFeatures = [];
+	private readonly Dictionary<Vector2I, HashSet<Vector2I>> _channels = [];
 	private readonly List<Rect2> _reserved = [];
 	private readonly List<Vector2I> _pits = [];
 	private readonly List<(Shape3D Shape, Vector3 Position)> _walkingBarriers = [];
@@ -175,6 +176,8 @@ public sealed class RoomBlueprint
 	public RoomShape Shape { get; init; }
 	public WallStyle Walls { get; init; }
 	public FloorStyle Floor { get; init; }
+	/// <summary>The staircase the floor's realm builds here (<see cref="RoomAssemblyOptions.Stairs"/>); null keeps the stairs step's own.</summary>
+	public Prop Stairs { get; init; }
 	public ColumnPattern Columns { get; internal set; }
 	public RoomFootprint Footprint { get; }
 	public IReadOnlyList<RoomDoorway> Doorways { get; }
@@ -221,6 +224,29 @@ public sealed class RoomBlueprint
 	/// <summary>Records a floor feature; floor props placed later keep off one that does not hold furniture.</summary>
 	public void AddFloorFeature(Rect2 area, bool holdsFurniture) => _floorFeatures.Add(new(area, holdsFurniture));
 
+	/// <summary>Tiles a <see cref="Channel"/> runs through, each with the sides it is open to.</summary>
+	public IReadOnlyDictionary<Vector2I, HashSet<Vector2I>> Channels => _channels;
+	/// <summary>The channel let into this room's floor, if any; one kind per room.</summary>
+	public FloorChannel Channel { get; private set; }
+
+	/// <summary>Opens a tile's channel toward one of its sides and keeps later furniture off that strip.</summary>
+	public void OpenChannel(FloorChannel channel, Vector2I tile, Vector2I side)
+	{
+		Channel = channel;
+		if (!_channels.TryGetValue(tile, out var sides)) _channels[tile] = sides = [];
+		if (sides.Add(side)) AddFloorFeature(ChannelStrip(tile, side), holdsFurniture: false);
+	}
+
+	/// <summary>The strip of floor a tile's channel takes with its kerbs, from past the tile's middle to <paramref name="side"/>.</summary>
+	private static Rect2 ChannelStrip(Vector2I tile, Vector2I side)
+	{
+		var center = XZ(RoomFootprint.TileCenter(tile));
+		return new Rect2(center, Vector2.Zero).Expand(center + (Vector2)side * (Room.TileSize / 2f - FloorChannel.HalfWidth)).Grow(FloorChannel.HalfWidth);
+	}
+
+	/// <summary>Whether a path kept clear of furniture leads over a tile's channel, which then lies under a grate.</summary>
+	public bool IsChannelCrossed(Vector2I tile) => _reserved.Any(area => area.Grow(-.05f).HasPoint(XZ(RoomFootprint.TileCenter(tile))));
+
 	/// <summary>Records the wall on an edge.</summary>
 	public void SetWall(Vector2I tile, Vector2I outward, WallFace wall) => _walls[(tile, outward)] = wall;
 
@@ -250,6 +276,13 @@ public sealed class RoomBlueprint
 		// its convex collision hull only fills space no actor reaches anyway.
 		_wallBoxes.AddRange(WallFootprints.Collect(Room.WallGridMap));
 	}
+
+	/// <summary><paramref name="prop"/> as the room's walls build it (<see cref="WallStyle.InStone"/>).</summary>
+	public Prop InStone(Prop prop) => Walls.InStone(prop);
+
+	/// <summary>Whether any floor prop, apart from those <paramref name="except"/> names, reaches into <paramref name="area"/>.</summary>
+	public bool HasFurniture(Rect2 area, Func<Prop, bool> except = null) => _pieces.Exists(piece =>
+		piece.Prop.Mount == PropMount.Floor && XZ(piece.Envelope).Intersects(area) && except?.Invoke(piece.Prop) != true);
 
 	/// <summary>Straight wall runs, split at doorways and wherever the room continues past the wall line.</summary>
 	public IReadOnlyList<WallRun> WallRuns => _wallRuns ??= WallRun.Find(Footprint.Tiles,
@@ -507,7 +540,12 @@ public sealed class RoomBlueprint
 			if (!piece.Prop.Sunken && _wallBoxes.Any(wall => XZ(wall).Grow(-Tolerance).Intersects(area))) return Reject(piece, "overlaps a wall");
 			if (piece.Prop.Blocking && _reserved.Any(reserved => reserved.Intersects(area))) return Reject(piece, "blocks reserved circulation");
 			if (_landings.Any(landing => landing.Intersects(area))) return Reject(piece, "covers a stair landing");
-			if (_floorFeatures.Any(feature => !feature.HoldsFurniture && feature.Area.Intersects(area))) return Reject(piece, "stands on a grate or drain");
+			if (!piece.Prop.FeedsChannel && _floorFeatures.Any(feature => !feature.HoldsFurniture && feature.Area.Intersects(area))) return Reject(piece, "stands on a grate or drain");
+		}
+		else if (piece.Prop.Mount == PropMount.Ceiling)
+		{
+			// It takes no floor, so walkways, landings and grates below it stay in use.
+			if (!HasTileSupport(area, Footprint.IsFloor) || _wallBoxes.Any(wall => XZ(wall).Intersects(area))) return Reject(piece, "hangs into a wall");
 		}
 		else if (!Interior.Grow(1).Encloses(area))
 		{
@@ -598,10 +636,8 @@ public sealed class RoomBlueprint
 		for (int index = 0; index < _pieces.Count; index++)
 		{
 			var piece = _pieces[index];
-			var node = CreateNode(piece);
+			var node = CreateNode(piece, index);
 			ConfigureLighting(node, lighting, Type.FixtureLitChance);
-			node.Name = $"{piece.Prop.Id.Split('.').Last()}_{index}";
-			node.SetMeta("prop_id", piece.Prop.Id);
 			if (node is Door { Interior: not null } door) door.Interior.Id = $"{piece.Prop.Id}:{index}";
 			if (piece.Beat is { } beat)
 			{
@@ -642,6 +678,12 @@ public sealed class RoomBlueprint
 		}
 	}
 
+	private static readonly StringName PropIdMeta = "prop_id";
+
+	/// <summary>Every node under <paramref name="root"/> that stands for the prop <paramref name="id"/>.</summary>
+	internal static IEnumerable<Node3D> PropsById(Node root, string id) => root.FindChildren("*", nameof(Node3D), true, false)
+		.OfType<Node3D>().Where(node => node.GetMeta(PropIdMeta, "").AsString() == id);
+
 	/// <summary>Assigns fixture state before entering the tree, on a cosmetic RNG stream independent of placement.</summary>
 	internal static void ConfigureLighting(Node node, RandomNumberGenerator rng, float litChance)
 	{
@@ -665,9 +707,12 @@ public sealed class RoomBlueprint
 		return new CollisionShape3D { Shape = new ConvexPolygonShape3D { Points = column }, Transform = placement.AffineInverse() };
 	}
 
-	internal static Node3D CreateNode(PlacedPiece piece)
+	/// <summary>A placed piece's node, named by its prop and <paramref name="index"/> and tagged so <see cref="PropsById"/> finds it.</summary>
+	internal static Node3D CreateNode(PlacedPiece piece, int index = 0)
 	{
 		var node = CreateVisual(piece);
+		node.Name = $"{piece.Prop.Id.Split('.').Last()}_{index}";
+		node.SetMeta(PropIdMeta, piece.Prop.Id);
 		if (piece.Prop.Motion == null) return node;
 		var effect = piece.Prop.Motion.Instantiate();
 		if (effect is not AmbientMotionComponent motion)

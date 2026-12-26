@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "name": "Overgrown waterworks wall",
+  "concept": "The waterworks swallowed by moss mats, curtains of roots and dense ferns.",
+  "reference": "wall_waterworks.reference.png",
+  "palette": "dungeon",
+  "kind": "wall",
+  "style": "waterworks",
+  "design": {
+    "growth": {
+      "patches": 3.2,
+      "grass": 3.0,
+      "vines": 2.6,
+      "cap_moss": 3.6,
+      "roots": 2.4,
+      "ferns": 3.2
+    },
+    "face_relief": 0.2
+  },
+  "pieces": {
+    "wall": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "budget": {
+    "triangles": 20000
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "moss": {
+      "swatch": "kaykit_21",
+      "range": [
+        0.55,
+        0.92
+      ],
+      "roughness": 1.0,
+      "crease": 55
+    },
+    "moss_dark": {
+      "swatch": "kaykit_34",
+      "range": [
+        0.65,
+        0.96
+      ],
+      "roughness": 1.0,
+      "crease": 55
+    },
+    "moss_light": {
+      "swatch": "kaykit_21",
+      "range": [
+        0.3,
+        0.65
+      ],
+      "roughness": 1.0,
+      "crease": 55
+    },
+    "grass": {
+      "swatch": "kaykit_21",
+      "range": [
+        0.55,
+        0.92
+      ],
+      "roughness": 0.9,
+      "crease": 40
+    },
+    "grass_dark": {
+      "swatch": "kaykit_34",
+      "range": [
+        0.65,
+        0.96
+      ],
+      "roughness": 0.9,
+      "crease": 40
+    },
+    "root": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.55,
+        0.95
+      ],
+      "kind": "wood"
+    },
+    "fern": {
+      "swatch": "kaykit_20",
+      "range": [
+        0.4,
+        0.85
+      ]
+    },
+    "fern_dark": {
+      "swatch": "kaykit_34",
+      "range": [
+        0.55,
+        0.92
+      ]
+    },
+    "stone_panel": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.5,
+        0.75
+      ]
+    },
+    "stone": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.4,
+        0.66
+      ]
+    },
+    "stone_brick": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.3,
+        0.55
+      ]
+    },
+    "stone_rib": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.12,
+        0.42
+      ]
+    },
+    "stone_cap": {
+      "swatch": "kaykit_00",
+      "range": [
+        0,
+        0.5
+      ]
+    },
+    "stone_plinth": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.15,
+        0.6
+      ]
+    },
+    "iron": {
+      "swatch": "kaykit_03",
+      "range": [
+        0,
+        0.4
+      ]
+    },
+    "iron_strap": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.7,
+        1.0
+      ],
+      "kind": "iron_band"
+    }
+  }
+}

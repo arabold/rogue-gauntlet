@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/chain_block",
+  "inputs": "f817863508a6ef5361db5bc35a1e5f0e34a7c62a1d304d0079eb57e9690c48c8",
+  "files": {
+    "chain_block.glb": "6ada4ce5610f0e0d962537f8beda15da8eef2042085e6cf84298cc4935044e65",
+    "lineup.png": "11089846d869e04c058a214d2022c682cb9bd04eee1e083f83ff11d26779cc67"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4056,
+      "bounds": [
+        [
+          -0.949999988079071,
+          0.0,
+          -0.800000011920929
+        ],
+        [
+          2.0246615409851074,
+          2.1901042461395264,
+          1.9255462884902954
+        ]
+      ],
+      "dimensions": [
+        2.9746615290641785,
+        2.1901042461395264,
+        2.7255463004112244
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.05633015898735
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Chain Block",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "chain_block"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/chain_block.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

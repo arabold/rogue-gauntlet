@@ -16,7 +16,10 @@ public class RoomStyleSamplesTest
 	[TestCase]
 	public void DepotFitsBothDividersOnThePreviouslyFailingSeed()
 	{
-		var type = TestFactories.Load<RoomType>($"{RoomTypes}partitioned_depot.tres");
+		using var type = (RoomType)TestFactories.Load<RoomType>($"{RoomTypes}partitioned_depot.tres").Duplicate();
+		// Only the walled styles have dividers; the ruined one fences a bay instead.
+		type.Walls = [.. type.Walls.Where(style => style.Id != "ruined_walls")];
+		type.Steps = [.. type.Steps.Where(step => step.Id != "fenced_bay")];
 		var blueprint = RoomAssembler.Build(type, 10279837605183285783UL);
 		try
 		{

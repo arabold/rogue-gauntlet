@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/crimson_candles",
+  "inputs": "2bbed34e37dcdad1997d68090e6d24429e3d744bdb49cd5bebf3146f88a0dc81",
+  "files": {
+    "crimson_candles.glb": "9c0f1ae5fbb3e700f33d7171af317b10a9449a4386fc661cbfff1f5cb457f100",
+    "lineup.png": "ce0d3338da0016e2713226182f952fe477edf517f65d89f2d16004c47a353fc2"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1996,
+      "bounds": [
+        [
+          -0.6200000047683716,
+          0.0,
+          -0.5400000214576721
+        ],
+        [
+          0.6200000047683716,
+          1.2200000286102295,
+          0.5400000214576721
+        ]
+      ],
+      "dimensions": [
+        1.2400000095367432,
+        1.2200000286102295,
+        1.0800000429153442
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.4646942365671442
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Crimson Candles",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "crimson_candles"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 60,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/crimson_candles.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

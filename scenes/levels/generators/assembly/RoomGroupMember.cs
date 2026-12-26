@@ -7,6 +7,8 @@ public enum RoomPoolSlot
 	Exit,
 	/// <summary>The trap gauntlet the run schedules on the floor (<see cref="RoomPool.Gauntlets"/>).</summary>
 	Gauntlet,
+	/// <summary>The room the floor's gatekeeper guards (<see cref="Realm.GatekeeperRoom"/>).</summary>
+	Gatekeeper,
 }
 
 /// <summary>

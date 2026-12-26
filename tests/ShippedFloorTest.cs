@@ -112,7 +112,9 @@ public class ShippedFloorTest
 			if (spawn == floor.GatekeeperSpawn || floor.IsNest(spawn)) continue;
 			Vector2I tile = floor.Map.WorldToTile(spawn.GlobalPosition);
 			if (!IsBuried(spawn) && floor.IsOccupied(tile.X, tile.Y)) yield return $"{spawn.PersistentId}: on a prop";
-			if (floor.IsInSpawnClearance(spawn.GlobalPosition)) yield return $"{spawn.PersistentId}: too close to the arrival or stairs";
+			// An escort may stand near the gatekeeper it guards.
+			Vector3? gatekeeper = spawn.PersistentId.Contains(":escort:") ? floor.GatekeeperSpawn.GlobalPosition : null;
+			if (floor.IsInSpawnClearance(spawn.GlobalPosition, gatekeeper)) yield return $"{spawn.PersistentId}: too close to the arrival or stairs";
 		}
 	}
 

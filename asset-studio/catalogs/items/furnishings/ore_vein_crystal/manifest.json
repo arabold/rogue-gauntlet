@@ -1,9 +1,9 @@
 {
   "key": "furnishings/ore_vein_crystal",
-  "inputs": "fc1036f06b0f9e343e64db9b416aff5f422bdbbb138e4c8ed5f5e36fcce3fa6c",
+  "inputs": "d5d469dd39cdd23732a305545acbb57354678dc741c976f12deec670bc5e7061",
   "files": {
-    "ore_vein_crystal.glb": "3df4cf3ccbafa6f2b15b0006dd88bf81207a6a1c1d9b8df601ea5d844418ee50",
-    "lineup.png": "229ea3b3b0ed867ff6dcebfef6729beadab7cf37b8517054f730943404867f96"
+    "ore_vein_crystal.glb": "565ca801ef8466a3b7cd2c29e43fd6e90fecf54abe893ee785fbc3700f22af80",
+    "lineup.png": "b4ebe1fc20336a145d9090f7c611bff497f8167133a020ebddfa9c7dfac40548"
   },
   "metadata": {
     "report": {

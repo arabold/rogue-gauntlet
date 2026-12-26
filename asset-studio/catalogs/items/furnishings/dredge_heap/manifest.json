@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/dredge_heap",
+  "inputs": "a5e3cc0d9d7835092f088e05170f46aeabc4c14c9d395d0c0ad000372f5431cd",
+  "files": {
+    "dredge_heap.glb": "c0131c3f1dfedeeb5ecbcf15721adf20126ef4250e959fa5c065053d30235e81",
+    "lineup.png": "c65630633d66908f63c665b3e5eff994cdf4265766aba831ff7c91b2de0f4569"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3616,
+      "bounds": [
+        [
+          -1.659999966621399,
+          0.0,
+          -0.9485888481140137
+        ],
+        [
+          1.4478261470794678,
+          1.600000023841858,
+          1.0066100358963013
+        ]
+      ],
+      "dimensions": [
+        3.1078261137008667,
+        1.600000023841858,
+        1.955198884010315
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.395244121665557
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Dredge Heap",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "dredge_heap"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/dredge_heap.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

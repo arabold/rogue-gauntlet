@@ -1,13 +1,13 @@
 {
   "key": "furnishings/fallen_beam",
-  "inputs": "10dcc90772953b0fde64881a01f94a9bbd3d2fafb5971eebdfe917171d50b73e",
+  "inputs": "0d4bf50b5155916d10ede573c541444d177a02427481a6c71c0c4a2f48512eab",
   "files": {
-    "fallen_beam.glb": "e0f7f6384559b178bf26e3f458f11cb882ded1857acb985b85f8d9f34c9c045c",
-    "lineup.png": "e62a8f20ae7075958955e3c396548ec5361e25d33c416c8365ec6ea7289a0b07"
+    "fallen_beam.glb": "2448c0e6119690a169ffd56ad3bbc09c0a50ce4f1cef63d26cb374888c448952",
+    "lineup.png": "795a2b34e0e670321141d96e19db8cd27ccf08c7fcbb02d8a04236ce7cee7f84"
   },
   "metadata": {
     "report": {
-      "triangles": 904,
+      "triangles": 864,
       "bounds": [
         [
           -2.030207633972168,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.838486971697862
+        "signed_volume": 1.8385727177816265
       },
       "host_fit": null,
       "warnings": [

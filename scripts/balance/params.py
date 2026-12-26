@@ -505,7 +505,14 @@ BURIED_SHARE = 0.3
 # Gatekeeper escorts by realm (1 = the Garrison): archetypes that spawn around a realm's gatekeeper
 # (MonsterDefinition.Escort), authored for the realm's ordinary monsters, and fight beside it. Like the gatekeeper they
 # are outside the floor's pack budget, so its gatekeeper share pays for them.
-GATEKEEPER_ESCORTS = {1: ["fodder", "fodder"]}
+GATEKEEPER_ESCORTS = {
+    1: ["fodder"] * 3,
+    2: ["standard"] * 2,
+    3: ["shooter"] * 2 + ["standard"] * 2,
+    4: ["standard"] * 2,
+    5: ["swarmer"] * 3 + ["standard"] * 2,
+    6: ["swarmer"] * 2 + ["standard"] * 2,
+}
 # The spell crystals a hero carries into a gatekeeper fight, each of a different element drawn from the four; its spells
 # and missiles take the one most effective against the gatekeeper. `power_scale` mirrors `SpellCrystal.cs`.
 CRYSTALS = dict(carried=2, power_scale=dict(Normal=1.00, Magic=1.15, Rare=1.30))

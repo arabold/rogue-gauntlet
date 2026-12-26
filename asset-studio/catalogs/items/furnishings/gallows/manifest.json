@@ -1,13 +1,13 @@
 {
   "key": "furnishings/gallows",
-  "inputs": "bdafeec52dad857062d73698bb0cd724e2cecda0496ccb46563ca644af28e311",
+  "inputs": "9e16b49c49197d6da995d2554827406c01fdf99fa23718d79bfb3169d618ac44",
   "files": {
-    "gallows.glb": "3198436f0967ea37bd289d9b541e1993127805e98a29fda6ec3fd16af296988c",
-    "lineup.png": "d3fcf62e536fd09352a2c3a36e9a928c2740abe8284c9cb6702b46d0b44ec850"
+    "gallows.glb": "61b9885af95e4676309bae09666ba77ac9c4b9bc73ebd7b72a82c277af8371bf",
+    "lineup.png": "02aa899072c48759ef598e37b527887be20774396ac08d88af2bd67c770fe7cb"
   },
   "metadata": {
     "report": {
-      "triangles": 10912,
+      "triangles": 10720,
       "bounds": [
         [
           -1.974259614944458,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 8.050565143839508
+        "signed_volume": 8.02837828382142
       },
       "host_fit": null,
       "warnings": [],

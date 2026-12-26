@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "name": "Blood channels",
+  "concept": "Narrow channels of thick blood let into the Cathedral's tracery floor between low black kerbs, running from the gargoyle fountains into round iron drains, with grates where paths cross them.",
+  "kind": "channel",
+  "style": "channel",
+  "palette": "dungeon",
+  "design": {
+    "layout": "grid",
+    "cell": 1.0,
+    "tones": [
+      "stone",
+      "stone_dark"
+    ],
+    "chips": 0.05,
+    "chip_size": 0.08,
+    "height_jitter": 0.003,
+    "tilt": 0.003,
+    "line": 0.09,
+    "half": 0.4,
+    "kerb": 0.2,
+    "level": -0.06,
+    "depth": 0.22,
+    "standing": {
+      "below": -0.005
+    }
+  },
+  "colors": {
+    "stone": [
+      62,
+      68,
+      72
+    ],
+    "stone_light": [
+      72,
+      78,
+      82
+    ],
+    "stone_dark": [
+      34,
+      44,
+      48
+    ],
+    "grout": [
+      16,
+      20,
+      22
+    ],
+    "inlay": [
+      176,
+      164,
+      150
+    ],
+    "kerb": [
+      60,
+      66,
+      70
+    ],
+    "shaft": [
+      24,
+      20,
+      24
+    ],
+    "iron": [
+      70,
+      74,
+      80
+    ],
+    "liquid": [
+      140,
+      12,
+      24
+    ]
+  },
+  "pieces": {
+    "straight": [
+      "A",
+      "B"
+    ],
+    "crossing": [
+      "A"
+    ],
+    "end": [
+      "A"
+    ],
+    "corner": [
+      "A"
+    ],
+    "tee": [
+      "A"
+    ]
+  },
+  "budget": {
+    "triangles": 4200
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "stone": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.65,
+        0.95
+      ],
+      "roughness": 0.6,
+      "kind": "stone_polished"
+    },
+    "stone_light": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.4,
+        0.7
+      ],
+      "roughness": 0.6,
+      "kind": "stone_polished"
+    },
+    "stone_dark": {
+      "swatch": "kaykit_03",
+      "range": [
+        0,
+        0.1
+      ],
+      "roughness": 0.6,
+      "kind": "stone_polished"
+    },
+    "grout": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.3,
+        0.8
+      ],
+      "kind": "stone"
+    },
+    "inlay": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.3,
+        0.75
+      ],
+      "roughness": 0.6,
+      "kind": "stone_polished"
+    },
+    "kerb": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.45,
+        0.75
+      ],
+      "kind": "stone"
+    },
+    "shaft": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.5,
+        0.9
+      ],
+      "kind": "stone"
+    },
+    "iron": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.55,
+        0.9
+      ],
+      "kind": "iron_cast"
+    },
+    "liquid": {
+      "swatch": "kaykit_23",
+      "range": [
+        0.6,
+        0.9
+      ],
+      "alpha": 0.9,
+      "roughness": 0.2,
+      "kind": "none"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "key": "furnishings/jelly_sword",
+  "inputs": "3c6c96b8ef7b335f1a07995797bd17b19e83ce38f96670dc1e42ad2f2a737dd2",
+  "files": {
+    "jelly_sword.glb": "934a81d2d3ecdd144b2bcab32fedc7402563498786fc9d5a96be433402bc8293",
+    "lineup.png": "9270bac96c7f821c75ca91b328e8d99ae8fa88b8f16e110022cee7af42da4ae4"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1162,
+      "bounds": [
+        [
+          -1.525282621383667,
+          0.0,
+          -1.3877631425857544
+        ],
+        [
+          1.6690022945404053,
+          3.104863405227661,
+          1.3939542770385742
+        ]
+      ],
+      "dimensions": [
+        3.1942849159240723,
+        3.104863405227661,
+        2.7817174196243286
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.877720742170265
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Jelly Sword",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "jelly_lump",
+        "meal": "sword"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/jelly_sword.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

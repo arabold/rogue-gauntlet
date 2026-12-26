@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/rose_tree",
+  "inputs": "da4a4783ea676246c4e177c55a566fdf262d4fd19040904e09503a059c40105f",
+  "files": {
+    "rose_tree.glb": "bfc6a3afeb1fa89eb58b7543d113627e891b76cf2f08d748143e20cbfc11f228",
+    "lineup.png": "8140df273bceff9aaf5e75f610954fae772547c8300e55cbd4d7ce3b1ec7d757"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 10880,
+      "bounds": [
+        [
+          -1.781867504119873,
+          0.0,
+          -1.750320553779602
+        ],
+        [
+          1.7888681888580322,
+          4.241529941558838,
+          1.764657974243164
+        ]
+      ],
+      "dimensions": [
+        3.5707356929779053,
+        4.241529941558838,
+        3.514978528022766
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 4,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 10.000645372446549
+      },
+      "host_fit": null,
+      "warnings": [
+        "4 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rose Tree",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rose_tree"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/rose_tree.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -171,9 +171,13 @@ public partial class MapGenerator : Node3D
 	{
 		GD.Print("Generating rooms...");
 
-		var headline = CurrentRealmFloor?.Headline;
+		// The shop's room or the headline first, then the rare room the run may have put here.
+		var special = new List<SpecialRoom>();
+		if (CurrentRealmFloor?.Headline is { } headline) special.Add(new(headline));
+		else if (ShopRoom() is { } shop) special.Add(new(shop, nearArrival: true));
+		if (CurrentRealmFloor?.Rare is { } rare) special.Add(new(rare));
 		var goal = AttemptGoal();
-		var context = new FloorBuildContext(_realmRooms, CurrentProfile, Floor.Encounter, RoomBudget, _random.Layout, new HeadlineSlot(headline), goal);
+		var context = new FloorBuildContext(_realmRooms, CurrentProfile, Floor.Encounter, RoomBudget, _random.Layout, [.. special], goal);
 		// Until a plan is returned, the layout owns unparented rooms, including any it
 		// has already placed. Free is idempotent for clusters the layout rejected itself.
 		var created = new List<RoomCluster>();
@@ -189,8 +193,9 @@ public partial class MapGenerator : Node3D
 			throw;
 		}
 		finally { _realmRooms.ClusterCreated -= created.Add; }
-		if (headline != null && !plan.Placements.Any(placed => (placed.Cluster.Definition ?? placed.Cluster.PrimaryRoom?.Type) == headline))
-			GD.Print($"No room for the headline {headline.Id} on this layout attempt.");
+		foreach (var owed in special.Select(room => room.Definition))
+			if (!plan.Placements.Any(placed => placed.Cluster.Source == owed))
+				GD.Print($"No room for the special room {owed.Id} on this layout attempt.");
 		if (CurrentGauntlet != null && goal == null) GD.Print($"No room for the gauntlet {CurrentGauntlet.Id}; this attempt goes without it.");
 		PlaceClusters(plan.Placements);
 		return plan;
@@ -471,41 +476,30 @@ public partial class MapGenerator : Node3D
 		using var rng = GenerationRandom.Create(Seed, GenerationRandom.Decoration, $"corridor-walls:{GenerationAttempt}");
 		var library = WallGridMap.MeshLibrary;
 		var itemIds = new System.Collections.Generic.Dictionary<string, int>();
-		var borrowed = BorrowedWallFamilies();
 		var walls = CorridorWalls;
-		return BoundaryWallBuilder.Build(WallGridMap, tiles, (tile, dx, dz) => Map.HasWallToward(tile.X, tile.Y, new Vector2I(dx, dz)),
-			(_, isPartition) =>
-			{
-				string name = walls.DrawEdge(rng, isPartition);
-				if (!itemIds.TryGetValue(name, out int id))
-				{
-					id = library.FindItemByName(name);
-					itemIds[name] = id;
-				}
-				return id;
-			},
-			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: walls.Pieces,
-			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null,
-			heldEdges: HazardWallEdges());
-	}
-
-	/// <summary>
-	/// The wall family of every tile of a room built in another realm's look, such as a descent room on a realm border.
-	/// The floor's wall pass keeps that family's junction pieces wherever only the room needs a wall, so its corners
-	/// read in its own look rather than the corridors'. Rooms in the floor's own look share the corridors' junctions.
-	/// </summary>
-	private System.Collections.Generic.Dictionary<Vector2I, BoundaryWallBuilder.WallPieces> BorrowedWallFamilies()
-	{
-		var families = new System.Collections.Generic.Dictionary<Vector2I, BoundaryWallBuilder.WallPieces>();
-		var look = CurrentRealm?.Look;
-		if (look == null || FloorContent == null) return families;
-		foreach (var room in FloorContent.GetChildren().OfType<Room>())
+		int ItemOf(string name)
 		{
-			if (room.IsQueuedForDeletion() || room.Walls == null || room.RegionId < 0 || room.Look == null || room.Look.Equals(look))
-				continue;
-			foreach (var tile in Floor.Rooms[room.RegionId].Tiles) families[tile] = room.Walls.Pieces;
+			if (!itemIds.TryGetValue(name, out int id)) itemIds[name] = id = library.FindItemByName(name);
+			return id;
 		}
-		return families;
+		// Its own stream, so dressing the halves leaves the whole pieces as drawn. Only between corridors: a room chose
+		// where its decor hangs by its own plain halves.
+		using var halfRng = GenerationRandom.Create(Seed, GenerationRandom.Decoration, $"corridor-halves:{GenerationAttempt}");
+		int PickHalf(Vector3I center, bool horizontal)
+		{
+			var side = horizontal ? Vector3I.Back : Vector3I.Right;
+			bool room = false;
+			foreach (var at in new[] { center + side * (Room.TileSize / 2), center - side * (Room.TileSize / 2) })
+			{
+				var tile = Map.WorldToTile(at);
+				room |= Map.IsWithinBounds(tile.X, tile.Y) && Map.IsRoom(tile.X, tile.Y);
+			}
+			return room ? -1 : ItemOf(Weighted.Pick(walls.CorridorHalves, halfRng));
+		}
+		return BoundaryWallBuilder.Build(WallGridMap, tiles, (tile, dx, dz) => Map.HasWallToward(tile.X, tile.Y, new Vector2I(dx, dz)),
+			(_, isPartition) => ItemOf(walls.DrawEdge(rng, isPartition)),
+			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: walls.Pieces,
+			heldEdges: HazardWallEdges(), pickHalf: walls.CorridorHalves.Count > 0 ? PickHalf : null);
 	}
 
 	/// <summary>
@@ -610,7 +604,7 @@ public partial class MapGenerator : Node3D
 	/// <summary>
 	/// Decides the floor's special encounters once, before access and loot placement, so locks protect the gatekeeper's
 	/// room and loot keeps clear of it. An authored marker anchored anywhere in the level wins; otherwise the roomiest
-	/// fit nearest the descent. False when a gatekeeper needs a fit and no room has one, so the attempt is retried.
+	/// fit nearest the descent. False when no room fits, so the attempt is retried.
 	/// </summary>
 	private bool ResolveEncounters()
 	{
@@ -623,7 +617,6 @@ public partial class MapGenerator : Node3D
 			Floor.GatekeeperSite = new Transform3D(marker.GlobalBasis, marker.GlobalPosition);
 			return true;
 		}
-		if (plan.GatekeeperFit == null) return true;
 		if (!Floor.TryFindLargeEncounterPosition(Floor.Descent?.GlobalPosition ?? Vector3.Zero,
 			plan.GatekeeperFit.MinimumClearance, plan.GatekeeperFit.PreferredClearance, out var position)) return false;
 		Floor.GatekeeperSite = new Transform3D(Basis.Identity, position);
@@ -651,25 +644,29 @@ public partial class MapGenerator : Node3D
 		var hidden = TilesBehindSecrets();
 		var pools = WaterSites(hidden);
 		var plan = Floor.Encounter;
-		var gatekeeperSite = plan?.Gatekeeper != null ? Floor.GatekeeperSite : null;
 		// Chest mimics and the reserved gatekeeper site keep packs at a distance like any other pack.
 		var spawnPoints = EnemySpawnPoints.Select(spawn => spawn.GlobalPosition).ToList();
-		if (gatekeeperSite is Transform3D reserved) spawnPoints.Add(reserved.Origin);
+		if (Floor.GatekeeperSite is Transform3D reserved) spawnPoints.Add(reserved.Origin);
 
-		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point))).ToList();
+		// The gatekeeper's room is its own: only its escort, and a chest that turns out to be a mimic, shares it.
+		var home = Floor.GatekeeperRoom;
+		var gatekeeperPool = pools.Find(pool => home?.Tiles.Contains(Map.WorldToTile(pool[0].Origin)) == true) ?? [];
+		pools.Remove(gatekeeperPool);
+
+		var candidates = Floor.OpenTileCandidates()
+			.Where(point => !hidden.Contains(Map.WorldToTile(point)) && (home == null || Floor.RoomIdAt(point) != home.Id)).ToList();
 		var (roomAnchors, roomSites) = LandRoomSites(candidates, spawnPoints);
-		Floor.Sites = new FloorSites(pools.Count, roomSites.Keys.ToHashSet(), Lairs(roomAnchors, gatekeeperSite));
+		Floor.Sites = new FloorSites(pools.Count, roomSites.Keys.ToHashSet(), Lairs(roomAnchors));
 		var drawn = MobFactory.CreatePacks(CurrentPlace, _level?.ThreatProfile, _random.Encounters, Floor.Sites);
 		GD.Print($"Generating {drawn.Count} packs of {drawn.Sum(pack => pack.Members.Length)} monsters...");
 		// Pack IDs keep each pack's place in the draw, whichever habitat places it.
 		var byHabitat = drawn.Select((pack, index) => (Pack: pack, Index: index)).ToLookup(entry => entry.Pack.InWater);
 		var packs = byHabitat[false].Where(entry => entry.Pack.LairRoomId < 0).ToList();
 
-		int first = 0;
-		if (gatekeeperSite is Transform3D site)
+		if (Floor.GatekeeperSite is Transform3D site)
 		{
 			Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, site);
-			first = 1;
+			packs = packs.Skip(1).ToList(); // It takes the first pack's place.
 		}
 
 		if (candidates.Count == 0)
@@ -701,14 +698,12 @@ public partial class MapGenerator : Node3D
 		}
 
 		int nests = plan?.Nest == null ? 0 : NestsPerFloor;
-		for (int slot = first; slot < packs.Count; slot++)
+		foreach (var (pack, p) in packs)
 		{
-			var (pack, p) = packs[slot];
-			bool special = nests > 0 || (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null);
-			if (!special && pack.AmbushScene != null &&
+			if (nests == 0 && pack.AmbushScene != null &&
 				TryPlaceGuards(pack, $"depth:{DungeonDepth}:pack:{p}", candidates, spawnPoints)) continue;
 			Vector3 anchor = default;
-			bool preferred = !special && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
+			bool preferred = nests == 0 && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
 			if (!preferred && !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
 			{
 				GD.PrintErr("Could not find a valid enemy spawn point.");
@@ -718,11 +713,6 @@ public partial class MapGenerator : Node3D
 
 			string id = $"depth:{DungeonDepth}:pack:{p}";
 			var heading = RandomHeading();
-			if (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null)
-			{
-				Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, new Transform3D(heading, anchor));
-				continue;
-			}
 			if (nests > 0)
 			{
 				nests--;
@@ -731,7 +721,7 @@ public partial class MapGenerator : Node3D
 			}
 			PlacePackMembers(pack, id, new Transform3D(heading, anchor), spawnPoints);
 		}
-		PlaceGatekeeperEscort(plan, spawnPoints);
+		PlaceGatekeeperEscort(plan, gatekeeperPool, spawnPoints);
 		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
 	}
 
@@ -743,8 +733,7 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	private bool TryPlaceGuards(EncounterPack pack, string id, List<Vector3> candidates, List<Vector3> taken)
 	{
-		var open = candidates.Where(point => !Floor.IsInGatekeeperArena(point)
-			&& !Floor.IsBlockedSpawnPoint(point, taken)).Select(point => Map.WorldToTile(point)).ToHashSet();
+		var open = candidates.Where(point => !Floor.IsBlockedSpawnPoint(point, taken)).Select(point => Map.WorldToTile(point)).ToHashSet();
 		// Side is where the first guard of each row stands.
 		var sites = new List<(Vector2I Center, Vector2I Forward, Vector2I Side)>();
 		bool gallery = pack.Members.Length == 4, alone = pack.Members.Length == 1;
@@ -889,27 +878,62 @@ public partial class MapGenerator : Node3D
 	}
 
 	/// <summary>
-	/// Stands the gatekeeper's escort (<see cref="MonsterDefinition.Escort"/>) on a ring just outside the clearance its fit
-	/// keeps for the fight, in its room, so the escort guards the edge of the arena instead of crowding the gatekeeper.
-	/// Like the gatekeeper it is outside the floor's pack budget; an escort without space is dropped.
+	/// Places the gatekeeper's escort (<see cref="MonsterDefinition.Escort"/>) in its room: on a ring just outside the
+	/// clearance its fit keeps for the fight, so they guard the edge of the arena instead of crowding the gatekeeper. Those
+	/// that live in water lurk in the room's pools (<paramref name="pool"/>), and disguised ones flank the way to the
+	/// gatekeeper (<see cref="FlankingPosts"/>). Like the gatekeeper they are outside the floor's pack budget; one without
+	/// space is dropped.
 	/// </summary>
-	private void PlaceGatekeeperEscort(EncounterPlan plan, List<Vector3> spawnPoints)
+	private void PlaceGatekeeperEscort(EncounterPlan plan, List<Transform3D> pool, List<Vector3> spawnPoints)
 	{
 		if (Floor.GatekeeperSpawn is not { } gatekeeper) return;
-		var escort = EncounterCatalog.EscortOf(plan.Gatekeeper);
-		float arena = plan.GatekeeperFit?.MinimumClearance ?? 0;
+		float arena = plan.GatekeeperFit.MinimumClearance;
 		var site = gatekeeper.GlobalTransform;
-		for (int e = 0; e < escort.Length; e++)
+		Queue<Transform3D> posts = null;
+		var formation = new List<AmbushComponent>();
+		foreach (var (e, scene) in EncounterCatalog.EscortOf(plan.Gatekeeper).Index())
 		{
 			string id = $"{plan.GatekeeperId}:escort:{e}";
-			if (!Floor.TryPlacePackMember(site.Origin, spawnPoints, arena + PackRadius, PackSpacing, _random.Encounters, out var point, arena))
+			bool lurks = EncounterCatalog.DefinitionOf(scene).Habitat == MonsterHabitat.Water;
+			bool disguised = !lurks && scene.RootProperty(EnemyBase.PropertyName.AmbushComponent).VariantType != Variant.Type.Nil;
+			if ((lurks ? InPool() : disguised ? AtPost() ?? OnRing() : OnRing()) is not { } spot)
 			{
-				GD.PushWarning($"{id}: no room beside the gatekeeper; it spawns without this escort.");
+				GD.PushWarning($"{id}: no space for it in the gatekeeper's room; the gatekeeper stands without it.");
 				continue;
 			}
-			spawnPoints.Add(point);
-			AddEnemySpawnPoint(escort[e], id, new Transform3D(site.Basis, point));
+			spawnPoints.Add(spot.Origin);
+			if (disguised) AddAmbushSpawnPoint(scene, id, spot, formation);
+			else AddEnemySpawnPoint(scene, id, spot);
 		}
+
+		Transform3D? InPool() => TryPickSpawn(pool, bank => bank.Origin, spawnPoints, out var bank) ? bank : null;
+		Transform3D? AtPost() => (posts ??= FlankingPosts(site, arena, spawnPoints)).TryDequeue(out var post) ? post : null;
+		Transform3D? OnRing() => Floor.TryPlacePackMember(site.Origin, spawnPoints, arena + PackRadius, PackSpacing,
+			_random.Encounters, out var point, arena) ? new Transform3D(site.Basis, point) : null;
+	}
+
+	/// <summary>
+	/// Two posts either side of the ground the gatekeeper at <paramref name="site"/> faces, beyond its
+	/// <paramref name="arena"/>, facing the same way and free of <paramref name="taken"/> points: as close together as the
+	/// room allows, so a pit in the middle has one on either side. None where the room has no space for a pair.
+	/// </summary>
+	private Queue<Transform3D> FlankingPosts(Transform3D site, float arena, List<Vector3> taken)
+	{
+		const float farthest = 18f;
+		Floor.RefreshPropTiles();
+		Vector3 ahead = -site.Basis.Z, side = site.Basis.X;
+		var pairs = new List<(Vector3 Left, Vector3 Right)>();
+		bool IsFree(Vector3 point) => Floor.CanStandInRoomOfNow(site.Origin, point) && taken.All(other => other.HorizontalDistanceTo(point) >= PackSpacing);
+		for (float width = 4f; width <= 9f && pairs.Count == 0; width += .5f)
+		for (float distance = arena + 1; distance <= farthest; distance += 1)
+		{
+			var middle = site.Origin + ahead * distance;
+			var (left, right) = (middle - side * width, middle + side * width);
+			if (IsFree(left) && IsFree(right)) pairs.Add((left, right));
+		}
+		if (pairs.Count == 0) return new();
+		var pair = pairs[_random.Encounters.RandiRange(0, pairs.Count - 1)];
+		return new([new(site.Basis, pair.Left), new(site.Basis, pair.Right)]);
 	}
 
 	/// <summary>Reachable room anchors with space around them before packs claim the floor, by room and by room tag.</summary>
@@ -921,7 +945,7 @@ public partial class MapGenerator : Node3D
 		foreach (var point in candidates)
 		{
 			int roomId = Floor.RoomIdAt(point);
-			if (roomId < 0 || !Floor.IsReachable(point) || Floor.IsInGatekeeperArena(point) || Floor.IsBlockedSpawnPoint(point, spawnPoints)) continue;
+			if (roomId < 0 || !Floor.IsReachable(point) || Floor.IsBlockedSpawnPoint(point, spawnPoints)) continue;
 			if (!byRoom.TryGetValue(roomId, out var anchors)) byRoom.Add(roomId, anchors = []);
 			anchors.Add(point);
 			foreach (var tag in Floor.Rooms[roomId].Tags)
@@ -935,14 +959,10 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>
 	/// The rooms that may take a resident pack, in room order: tagged rooms with a free anchor (<paramref name="roomAnchors"/>,
-	/// which leave out secret rooms), except the gatekeeper's room.
+	/// which leave out secret rooms and the gatekeeper's).
 	/// </summary>
-	private List<Lair> Lairs(IReadOnlyDictionary<int, List<Vector3>> roomAnchors, Transform3D? gatekeeperSite)
-	{
-		int gatekeeperRoom = gatekeeperSite is Transform3D site ? Floor.RoomIdAt(site.Origin) : -1;
-		return [.. roomAnchors.Keys.Where(room => room != gatekeeperRoom && Floor.Rooms[room].Tags.Count > 0).Order()
-			.Select(room => new Lair(room, Floor.Rooms[room].Tags))];
-	}
+	private List<Lair> Lairs(IReadOnlyDictionary<int, List<Vector3>> roomAnchors) =>
+		[.. roomAnchors.Keys.Where(room => Floor.Rooms[room].Tags.Count > 0).Order().Select(room => new Lair(room, Floor.Rooms[room].Tags))];
 
 	/// <summary>Among open room tags, favor the most members' preferences, using their list order to break ties.</summary>
 	private bool TryPickPreferredSpawn(MonsterSpawnProfile[] profiles, IReadOnlyDictionary<WorldTag, List<Vector3>> roomSites,
@@ -1157,6 +1177,7 @@ public partial class MapGenerator : Node3D
 
 		// Step 3.1: Reachability over the finished geometry; everything placed from here on lands on reachable cells.
 		BuildWalkability();
+		PlaceDocks();
 		PlaceIslandProps();
 		await renderFrame();
 
@@ -1240,13 +1261,23 @@ public partial class MapGenerator : Node3D
 	private FloorProfile FloorPlanFor(EncounterPlan encounter)
 	{
 		if (encounter?.GatekeeperId != null && CurrentRealm?.BossProfile != null) return CurrentRealm.BossProfile;
-		if (UniqueFloorPlan.At(Atlas?.UniqueFloorPlans ?? [], RunSeed, DungeonDepth, IsOrdinaryFloor) is { } unique) return unique;
+		if (OneOffFloors().GetValueOrDefault(DungeonDepth) is { } unique) return unique;
 		using var rng = GenerationRandom.Create(Seed, GenerationRandom.Layout, "floor-plan");
 		return CurrentRealm?.PickFloorPlan(rng, CurrentPlace.Floor, gauntlet: CurrentGauntlet != null);
 	}
 
 	/// <summary>A floor of this run with neither a gatekeeper nor a shop (<see cref="WorldAtlas.IsOrdinaryFloor"/>).</summary>
 	private bool IsOrdinaryFloor(uint depth) => Atlas?.IsOrdinaryFloor(depth, MobFactory, RunSeed) ?? true;
+
+	/// <summary>The floors the run gives over to one-off plans.</summary>
+	private Dictionary<uint, FloorProfile> OneOffFloors() => UniqueFloorPlan.Schedule(Atlas?.UniqueFloorPlans ?? [], RunSeed, IsOrdinaryFloor);
+
+	/// <summary>Tells whether the run's schedules may use a floor: an ordinary one that no one-off plan takes.</summary>
+	private Func<uint, bool> OpenFloors()
+	{
+		var oneOff = OneOffFloors();
+		return depth => IsOrdinaryFloor(depth) && !oneOff.ContainsKey(depth);
+	}
 
 	/// <summary>
 	/// Floor-wide choices every layout attempt shares: the realm, the special encounters (planned before anything else,
@@ -1260,10 +1291,11 @@ public partial class MapGenerator : Node3D
 		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed, StartingGear);
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
-		var lookRooms = Rooms?.ForLook(realm?.Look);
-		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
+		var lookRooms = Rooms?.ForRealm(realm);
+		// Shop and gatekeeper floors are headlined by their shop's room or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null
-			: RealmFloor.Create(CurrentPlace, lookRooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)));
+			: RealmFloor.Create(CurrentPlace, Rooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)),
+				RareRoomSchedule.Draw(Atlas, Rooms?.Rooms ?? [], RunSeed, OpenFloors()).GetValueOrDefault(DungeonDepth));
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
@@ -1282,6 +1314,7 @@ public partial class MapGenerator : Node3D
 		_inlayItems.Clear();
 		_dividerCells.Clear();
 		_framedEdges.Clear();
+		_dockTiles.Clear();
 
 		// Initialize the map with empty tiles and a walled border
 		Map = new MapData(FloorSize.X, FloorSize.Y);

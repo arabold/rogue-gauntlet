@@ -1,0 +1,84 @@
+{
+  "key": "furnishings/mortar",
+  "inputs": "b32c96f5c25c205802896b77b9cd562cd851cde2e96999e880e3fd72793ec9df",
+  "files": {
+    "mortar.glb": "7ea73799e304a89a4434dd7771a28c0195b245729a8d9a472c0ebf82a26687ff",
+    "lineup.png": "11b7f354fb9600e502f5c740613788eaffcc93db997d7ee0fee9a70b4ba52382"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 876,
+      "bounds": [
+        [
+          -0.41499999165534973,
+          0.0,
+          -0.41499999165534973
+        ],
+        [
+          0.41499999165534973,
+          0.6443822979927063,
+          0.40391308069229126
+        ]
+      ],
+      "dimensions": [
+        0.8299999833106995,
+        0.6443822979927063,
+        0.818913072347641
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.12238550568229202
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Mortar",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "mortar"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1100,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "stone_dark": {
+          "crease": 35
+        },
+        "stone_light": {
+          "crease": 75
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/library/mortar.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

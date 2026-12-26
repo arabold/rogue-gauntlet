@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/pit_cage",
+  "inputs": "6a61929616a6c0cf5d76a0a8fe5ad8c2e0f47d89fbf4282ae2d22e5e1b6571ab",
+  "files": {
+    "pit_cage.glb": "b56b9ae47bdcba4f3c5d7cf9a7a27689d995076a9fef7448d568cfad0df9a6f6",
+    "lineup.png": "bab3d43b52549dd8b38a0601ad4c276514dd87fa72de67abd0874c003467d2a2"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2670,
+      "bounds": [
+        [
+          -0.8999999761581421,
+          1.399999976158142,
+          -0.8999999761581421
+        ],
+        [
+          0.8999999761581421,
+          5.61391019821167,
+          1.0199999809265137
+        ]
+      ],
+      "dimensions": [
+        1.7999999523162842,
+        4.213910222053528,
+        1.9199999570846558
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.5082679515058537
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Pit Cage",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "pit_cage"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/pit_cage.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

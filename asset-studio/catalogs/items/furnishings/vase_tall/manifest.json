@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/vase_tall",
+  "inputs": "38038bfe0f224dc9e25fb04205e19e313d4737d9a690e39d3af83eac34d39a49",
+  "files": {
+    "vase_tall.glb": "a23f0b2aa024d549c8927d2e1c990fc0db2dceda786ef3091b345024788b3a71",
+    "lineup.png": "d39e8d8c5a56895651e212a11c0cbcde9d11749d967da59463839326ebf1af38"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 576,
+      "bounds": [
+        [
+          -0.6023126244544983,
+          0.0,
+          -0.4699999988079071
+        ],
+        [
+          0.6023126244544983,
+          1.4199999570846558,
+          0.4699999988079071
+        ]
+      ],
+      "dimensions": [
+        1.2046252489089966,
+        1.4199999570846558,
+        0.9399999976158142
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.57955613676324
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Vase Tall",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "vase_tall"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 800,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/hall/vase_tall.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

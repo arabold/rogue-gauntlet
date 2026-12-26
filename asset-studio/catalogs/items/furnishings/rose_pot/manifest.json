@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/rose_pot",
+  "inputs": "acd579f4570829bfd33aac7a3e630e88ce6d707da54cd4afbf39cd8e8f34bec5",
+  "files": {
+    "rose_pot.glb": "de87aefe67ed43dfbea3261842780c36a467d01ef3057dc92a9a356982141601",
+    "lineup.png": "2505930497348c8b69f436975ebcf5e39dec7e3897cc19f05de9af215af09463"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 850,
+      "bounds": [
+        [
+          -0.5799999833106995,
+          0.0,
+          -0.5654581785202026
+        ],
+        [
+          0.5799999833106995,
+          2.1039485931396484,
+          0.5654581785202026
+        ]
+      ],
+      "dimensions": [
+        1.159999966621399,
+        2.1039485931396484,
+        1.1309163570404053
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6058676555171495
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rose Pot",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rose_pot"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/rose_pot.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "key": "furnishings/candelabra_flames",
+  "inputs": "c2ac3067ed149f56c5b04d3d11affb64a4592c866a594ca382ea85e4aa632bea",
+  "files": {
+    "candelabra_flames.glb": "c6fb17855c858443db352940599f70fd9a95208394da7fddfa63816b80bd2723",
+    "lineup.png": "c649943b6ce13776d3fc5f7ac3de9a0c49b631c75b18a12c5c33cd5e1b6d5518"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 192,
+      "bounds": [
+        [
+          -0.6179999709129333,
+          2.075000047683716,
+          -0.09799999743700027
+        ],
+        [
+          0.6179999709129333,
+          2.617000102996826,
+          0.09799999743700027
+        ]
+      ],
+      "dimensions": [
+        1.2359999418258667,
+        0.5420000553131104,
+        0.19599999487400055
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.012827907129272583
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Candelabra Flames",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "candelabra",
+        "flames": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 300,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "flame": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/candelabra_flames.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

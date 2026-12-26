@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-public enum PoolLayout { Scattered, Cistern, Walkway }
+public enum PoolLayout { Scattered, Cistern, Walkway, Moat, Fixed }
 public enum PoolSides { Random, Left, Right, Both }
 
 /// <summary>
-/// Impassable water cut into whole floor tiles: scattered pools, a centered cistern, or water reaching the side walls
-/// beside a dry walkway. Placement keeps doorways connected; optional fences stand on the dry banks. Put water before
+/// Impassable water, blood or lava cut into whole floor tiles: scattered pools, a centered cistern, water reaching the
+/// side walls beside a dry walkway, a moat before a throne with one tile left as its bridge, or the exact areas an arena names. Placement keeps doorways connected; optional fences stand on the dry banks. Put water before
 /// furniture. Pieces follow the rug convention: borders face local -Z (edge), -Z and -X (corner), both Z sides (runner,
 /// running along X) and both Z sides plus -X (runner end).
 /// </summary>
@@ -34,12 +34,26 @@ public partial class PoolStep : FurnishingStep
 	[Export(PropertyHint.Range, "1,4,1")] public int WalkwayWidth { get; set; } = 1;
 	/// <summary>Dry crosswalks at both ends preserve the entrances and access to either bank.</summary>
 	[Export(PropertyHint.Range, "1,4,1")] public int EndInset { get; set; } = 1;
+	[ExportGroup("Moat")]
+	/// <summary>The prop the moat lies before, wall to wall across its front; no such prop in the room, no moat.</summary>
+	[Export] public Prop Guarded { get; set; }
+	/// <summary>Fewest dry tiles between the guarded prop's own tile and the moat, which lies a row or two farther out where
+	/// columns stand in its way.</summary>
+	private const int Distance = 1;
+	/// <summary>Optional side of the bridge, along local X with its back (-Z) to the causeway; it stands in the moat.</summary>
+	[Export] public Prop Parapet { get; set; }
+	[ExportGroup("Fixed")]
+	/// <summary>The pools in tiles from the room's middle tile, all cut or none; for rooms with an odd width and length.</summary>
+	[Export] public Godot.Collections.Array<Rect2I> Areas { get; set; } = [];
 	[ExportGroup("Fencing")]
 	/// <summary>Optional straight railing running along local X; fitted to one tile edge.</summary>
 	[Export] public Prop Fence { get; set; }
 	/// <summary>L-shaped railing with legs along -X and +Z, joining exposed bank corners.</summary>
 	[Export] public Prop FenceCorner { get; set; }
 	[Export(PropertyHint.Range, "0,1,0.05")] public float FenceChance { get; set; } = .5f;
+
+	/// <summary>Whether water monsters may lurk in it; off for blood and lava.</summary>
+	[Export] public bool IsWater { get; set; } = true;
 
 	private Prop[] Pieces => [Center, Edge, Corner, Runner, RunnerEnd];
 
@@ -51,7 +65,10 @@ public partial class PoolStep : FurnishingStep
 		else if (Pieces.Any(piece => !piece.Sunken)) errors.Add($"Step {Id}: pool pieces must be sunken to cut their water.");
 		if (!float.IsFinite(Density) || Density < 0) errors.Add($"Step {Id}: density must be zero or positive.");
 		else if (Density == 0 && MinimumCount > MaximumCount) errors.Add($"Step {Id}: the minimum exceeds the maximum.");
-		if (Layout != PoolLayout.Walkway && (MinimumSize.X < 1 || MinimumSize.Y < 1 || MinimumSize.X > MaximumSize.X || MinimumSize.Y > MaximumSize.Y
+		if (Layout == PoolLayout.Moat && Guarded == null) errors.Add($"Step {Id}: a moat needs the prop it guards.");
+		if (Layout == PoolLayout.Fixed && Areas.Count == 0) errors.Add($"Step {Id}: name the fixed pools' areas.");
+		if (Parapet != null) errors.AddRange(Parapet.Validate());
+		if (Layout is not (PoolLayout.Walkway or PoolLayout.Moat or PoolLayout.Fixed) && (MinimumSize.X < 1 || MinimumSize.Y < 1 || MinimumSize.X > MaximumSize.X || MinimumSize.Y > MaximumSize.Y
 			|| MinimumSize.X * MinimumSize.Y < 2))
 			errors.Add($"Step {Id}: sizes need at least two tiles and minimums within the maximums.");
 		if (Layout == PoolLayout.Walkway && (WalkwayWidth < 1 || EndInset < 1)) errors.Add($"Step {Id}: walkway width and end inset need at least one tile.");
@@ -69,10 +86,12 @@ public partial class PoolStep : FurnishingStep
 
 	public override int Furnish(RoomBlueprint room, RandomNumberGenerator rng)
 	{
+		// Another liquid already fills the middle, which settles a required cistern too.
+		if (Layout == PoolLayout.Cistern && !room.IsFloor(new(room.Footprint.Width / 2, room.Footprint.Length / 2))) return MinimumCount;
 		int firstPit = room.Pits.Count;
 		int count = rng.RandiRange(MinimumCount, Limit(room)), placed = 0;
 		while (placed < count && PlaceOne(room, rng)) placed++;
-		room.MarkWater(room.Pits.Skip(firstPit));
+		if (IsWater) room.MarkWater(room.Pits.Skip(firstPit));
 		if (Fence != null && placed > 0)
 		{
 			// An independent stream keeps fencing changes from rerolling water.
@@ -86,6 +105,13 @@ public partial class PoolStep : FurnishingStep
 	private bool PlaceOne(RoomBlueprint room, RandomNumberGenerator rng)
 	{
 		if (Layout == PoolLayout.Walkway) return PlaceWalkway(room, rng);
+		if (Layout == PoolLayout.Moat) return PlaceMoat(room, rng);
+		if (Layout == PoolLayout.Fixed)
+		{
+			var middle = new Vector2I(room.Footprint.Width / 2, room.Footprint.Length / 2);
+			var fixedAreas = Areas.Select(area => new Rect2I(area.Position + middle, area.Size)).ToList();
+			return fixedAreas.All(area => Fits(room, area, enclosed: false)) && PlaceAreas(room, fixedAreas, rng);
+		}
 		var sizes = new List<Vector2I>();
 		for (int across = MinimumSize.X; across <= MaximumSize.X; across++)
 		for (int along = MinimumSize.Y; along <= MaximumSize.Y; along++)
@@ -131,6 +157,43 @@ public partial class PoolStep : FurnishingStep
 		if ((sides & 1) != 0) areas.Add(new(0, EndInset, left, length));
 		if ((sides & 2) != 0) areas.Add(new(right, EndInset, room.Footprint.Width - right, length));
 		return areas.All(area => Fits(room, area, enclosed: false)) && PlaceAreas(room, areas, rng);
+	}
+
+	private bool PlaceMoat(RoomBlueprint room, RandomNumberGenerator rng)
+	{
+		var guarded = room.Pieces.FirstOrDefault(piece => piece.Prop.Id == Guarded.Id);
+		if (guarded.Prop == null) return false;
+		var facing = guarded.Transform.Basis.Z;
+		var ahead = new Vector2I(Mathf.RoundToInt(facing.X), Mathf.RoundToInt(facing.Z));
+		var center = RoomBlueprint.XZ(guarded.Envelope).GetCenter();
+		var seat = room.Footprint.Tiles.MinBy(tile => RoomBlueprint.XZ(RoomFootprint.TileCenter(tile)).DistanceSquaredTo(center));
+		return Enumerable.Range(Distance + 1, 3).Any(distance => PlaceMoat(room, seat + ahead * distance, ahead, rng));
+	}
+
+	/// <summary>A row of water from wall to wall across <paramref name="ahead"/>, broken by the bridge's tile.</summary>
+	private bool PlaceMoat(RoomBlueprint room, Vector2I bridge, Vector2I ahead, RandomNumberGenerator rng)
+	{
+		if (!room.IsFloor(bridge) || !room.IsFloor(bridge + ahead)) return false;
+		var arms = new List<Rect2I>();
+		foreach (var side in new[] { new Vector2I(ahead.Y, ahead.X), new Vector2I(-ahead.Y, -ahead.X) })
+		{
+			int length = 0;
+			while (room.IsFloor(bridge + side * (length + 1))) length++;
+			// The bank keeps a post at each end, so an arm needs two tiles.
+			if (length < 2) return false;
+			var far = bridge + side * length;
+			arms.Add(new Rect2I(bridge + side, Vector2I.One).Merge(new Rect2I(far, Vector2I.One)));
+		}
+		if (!arms.All(arm => Fits(room, arm, enclosed: false)) || !PlaceAreas(room, arms, rng)) return false;
+		if (Parapet == null) return true;
+		foreach (var side in new[] { new Vector3(ahead.Y, 0, ahead.X), new Vector3(-ahead.Y, 0, -ahead.X) })
+		{
+			var plan = new PlacementPlan();
+			plan.Add(Parapet, room.PickVariant(Parapet, rng), Transform3D.Identity, optional: false);
+			var at = RoomFootprint.TileCenter(bridge) + side * (Room.TileSize / 2f);
+			room.TryPlace(plan, new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(side.X, side.Z)), at), allowPitOverhang: true);
+		}
+		return true;
 	}
 
 	private bool PlaceAreas(RoomBlueprint room, IReadOnlyList<Rect2I> areas, RandomNumberGenerator rng)

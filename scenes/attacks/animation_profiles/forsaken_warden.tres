@@ -31,6 +31,13 @@ DustRadius = 2.1
 ContactStart = 0.54
 ContactEnd = 0.6
 
+[sub_resource type="Resource" id="chain"]
+script = ExtResource("binding")
+Style = &"chain"
+Clip = &"Melee_1H_Slash"
+ContactStart = 0.36
+ContactEnd = 0.5
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("slash"), SubResource("overhead"), SubResource("stomp")]
+Bindings = [SubResource("slash"), SubResource("overhead"), SubResource("stomp"), SubResource("chain")]

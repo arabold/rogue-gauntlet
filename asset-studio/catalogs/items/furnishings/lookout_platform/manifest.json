@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/lookout_platform",
+  "inputs": "0d0d344b7666547bac3ae318ef7929ba58d2057b0bd474c2a1c142cd482dd85d",
+  "files": {
+    "lookout_platform.glb": "38a198c51da210dc274024e6c73d2fe820a0125607de323e0989b0788d1d0d91",
+    "lineup.png": "bd31b8ca492ecfe24a6897a8c97ba6c5f4cdfce641f33b74f65c296f8c767733"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4346,
+      "bounds": [
+        [
+          -1.104403018951416,
+          -0.03659229725599289,
+          -0.9749865531921387
+        ],
+        [
+          1.0932095050811768,
+          3.0032546520233154,
+          1.5459492206573486
+        ]
+      ],
+      "dimensions": [
+        2.1976125240325928,
+        3.0398469492793083,
+        2.5209357738494873
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.2243031416881913
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Lookout Platform",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "lookout_platform"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/mines/lookout_platform.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Mines furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

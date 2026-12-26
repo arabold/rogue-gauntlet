@@ -22,8 +22,9 @@ public class GargoyleTest
 		using var cleanup = runner;
 		int lone = 0;
 		bool wokeInRoom = false, wokeOutside = false;
+		// Most pairs flank an entrance from inside its room, so floors are drawn until one waits out in a corridor too.
+		for (ulong seed = 1; seed <= 12 && !(lone > 0 && wokeInRoom && wokeOutside); seed++)
 		foreach (uint depth in new uint[] { 22, 23, 24, 25 })
-		for (ulong seed = 1; seed <= 3; seed++)
 		{
 			TestFactories.Regenerate(level, seed, depth);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);

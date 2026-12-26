@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/boss_door.tscn" id="door"]
+[ext_resource type="PackedScene" uid="uid://b71jl0i1nf0ju" path="res://assets/custom-props/bosses/minotaur_door_frame.glb" id="frame"]
+[ext_resource type="PackedScene" uid="uid://bx53f76fe2np3" path="res://assets/custom-props/bosses/minotaur_door_leaf.glb" id="leaf"]
+[ext_resource type="PackedScene" uid="uid://bvu52xi7vb2fj" path="res://assets/custom-props/bosses/minotaur_door_seal.glb" id="seal"]
+[ext_resource type="PackedScene" uid="uid://chxo4x1vlffa6" path="res://scenes/effects/combat/impact_sparks.tscn" id="burst"]
+[ext_resource type="Material" path="res://scenes/props/bosses/ember_glow.tres" id="ember"]
+
+[node name="MinotaurDoor" node_paths=PackedStringArray("Leaf", "SecondLeaf") instance=ExtResource("door")]
+Leaf = NodePath("Visual/LeftLeaf/Item")
+SecondLeaf = NodePath("Visual/RightLeaf/Item")
+
+[node name="Frame" parent="Visual" instance=ExtResource("frame")]
+
+[node name="LeftLeaf" parent="Visual" instance=ExtResource("leaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
+
+[node name="RightLeaf" parent="Visual" instance=ExtResource("leaf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, 0, 0)
+
+[node name="Seal" parent="Visual"]
+Burst = ExtResource("burst")
+
+[node name="Model" parent="Visual/Seal" instance=ExtResource("seal")]
+
+[node name="Item" parent="Visual/Seal/Model" index="0"]
+surface_material_override/1 = ExtResource("ember")
+
+[editable path="Visual/Seal/Model"]
