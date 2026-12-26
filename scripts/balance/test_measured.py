@@ -40,7 +40,7 @@ class MeasuredTest(unittest.TestCase):
     def test_every_catalog_pack_is_a_party_with_its_escorts(self):
         names = {name for party in X.parties().values() for name in party["names"]}
         self.assertIn("skeleton_warband", names)
-        self.assertGreater(len(X.parties()["forsaken_warden+skeleton_minion+skeleton_minion"]["scenes"]), 1)
+        self.assertGreater(len(X.parties()["forsaken_warden+skeleton_minion+skeleton_minion+skeleton_minion"]["scenes"]), 1)
 
     def test_a_party_is_priced_against_the_typical_standard_fight(self):
         parties = {key: dict(scenes=[key], names=[key]) for key in ("standard", "double", "harmless")}

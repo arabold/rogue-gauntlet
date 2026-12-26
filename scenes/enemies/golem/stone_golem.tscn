@@ -70,6 +70,7 @@ Poise = NodePath("../../PoiseComponent")
 HealthPhases = NodePath("../../HealthPhaseComponent")
 
 [node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]

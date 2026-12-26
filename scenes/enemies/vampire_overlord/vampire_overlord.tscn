@@ -6,6 +6,9 @@
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_definition.tres" id="definition"]
 [ext_resource type="PackedScene" uid="uid://c3sjnl38ajose" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord.glb" id="human"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Script" uid="uid://dc7e60caigqvk" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/transformation/vampire_shedding.tres" id="shedding"]
@@ -147,7 +150,8 @@ Movement = NodePath("../MovementComponent")
 MaxTurnRate = 135.0
 ResistsKnockback = true
 
-[node name="HurtBoxComponent" parent="."]
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 1.71, 0)
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
@@ -155,6 +159,19 @@ shape = SubResource("hurt")
 
 [node name="Nameplate" parent="."]
 position = Vector3(0, 3.93, 0)
+
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise", "HealthPhases")]
+Poise = NodePath("../../PoiseComponent")
+HealthPhases = NodePath("../../HealthPhaseComponent")
+
+[node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
+AnimationProfile = ExtResource("defense_animation")
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
 
 [node name="CombatAnimationComponent" parent="."]
 Profile = SubResource("animation_profile")

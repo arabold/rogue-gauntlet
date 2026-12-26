@@ -59,7 +59,7 @@ script = ExtResource("held_profile")
 Condition = ExtResource("petrified_condition")
 Appearance = ExtResource("stone_appearance")
 
-[node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ActionGate", "BodyShape", "BuffController", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "WorldEffects", "Invisibility", "AttackController", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
+[node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ActionGate", "BodyShape", "BuffController", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "WorldEffects", "Invisibility", "AttackController", "MovementEffects", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
 Nameplate = NodePath("Nameplate")
 ActionGate = NodePath("ActorActionGateComponent")
 BodyShape = NodePath("CollisionShape3D")
@@ -78,6 +78,7 @@ platform_floor_layers = 4294901761
 platform_wall_layers = 2
 script = ExtResource("1_j62no")
 AttackController = NodePath("AttackController")
+MovementEffects = NodePath("MovementEffectsComponent")
 SpellCaster = NodePath("SpellCaster")
 EnemyBehaviorComponent = NodePath("EnemyBehaviorComponent")
 MovementComponent = NodePath("MovementComponent")
@@ -109,7 +110,8 @@ root_node = NodePath("../../Pivot/Model")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../../Pivot/Model/AnimationPlayer")
 
-[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("ActionGate", "AnimationComponent", "MeleeDetector", "Indicator", "VisualMotion")]
+[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("Movement", "ActionGate", "AnimationComponent", "MeleeDetector", "Indicator", "VisualMotion")]
+Movement = NodePath("../MovementComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
 script = ExtResource("11_attack")
 AnimationComponent = NodePath("../CombatAnimationComponent")

@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/demon/hellfire_wave.tscn" id="wave"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -116,10 +117,20 @@ MinimumRange = 6.0
 MaximumRange = 17.0
 UsesAttackSlot = false
 
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 9.0
+StartDistance = 0.0
+StopDistance = 3.6
+MaximumDistance = 10.0
+Priority = 1
+Cooldown = 6.0
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_g8dlh")]([SubResource("cleave"), SubResource("call_imps"), SubResource("hellfire_rain"), SubResource("hellfire_wave")])
+Actions = Array[ExtResource("1_g8dlh")]([SubResource("cleave"), SubResource("call_imps"), SubResource("hellfire_rain"), SubResource("hellfire_wave"), SubResource("pursuit")])
 TurnRateByPhase = PackedFloat32Array(1, 1.4)
 CooldownByPhase = PackedFloat32Array(1, 0.65)

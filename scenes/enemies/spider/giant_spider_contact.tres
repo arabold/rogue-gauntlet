@@ -1,10 +1,14 @@
 [gd_resource type="Resource" script_class="MeleeAttackProfile" format=3 uid="uid://c6q857t6qky63"]
 
 [ext_resource type="Script" uid="uid://ciwi18ereq3i3" path="res://scenes/attacks/MeleeAttackProfile.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/pincer_snap.tscn" id="pincer_snap"]
 
 [resource]
 script = ExtResource("script")
 Reach = 2.0
 Width = 1.0
+CenterHeight = 0.9
 ArcDegrees = 90.0
 EngagementMargin = 0.15
+ReleaseBurstScene = ExtResource("pincer_snap")
+ReleaseBurstScale = 1.25

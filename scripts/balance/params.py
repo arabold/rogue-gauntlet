@@ -445,7 +445,7 @@ RADIUS_TOLERANCE = 0.25
 POISE = dict(
     hit=10.0,
     blunt=1.3,
-    hits=dict(fodder=2, swarmer=0, standard=3, brute=4, shooter=2, caster=2, boss=8),
+    hits=dict(fodder=2, swarmer=0, standard=3, brute=4, shooter=2, caster=2, boss=20),
     growth=0.5,
     memory=10.0,
     knockback=dict(blunt_2h=1.1),

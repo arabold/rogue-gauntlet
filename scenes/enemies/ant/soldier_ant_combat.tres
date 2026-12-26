@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/pincer_snap.tscn" id="pincer_snap"]
 
 [sub_resource type="Resource" id="bite_contact"]
 script = ExtResource("contact")
@@ -18,6 +19,8 @@ Width = 0.85
 CenterHeight = 0.72
 ArcDegrees = 75.0
 EngagementMargin = 0.12
+ReleaseBurstScene = ExtResource("pincer_snap")
+ReleaseBurstScale = 0.9
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")

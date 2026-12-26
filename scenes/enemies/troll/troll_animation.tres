@@ -17,6 +17,13 @@ Clip = &"Idle_A"
 ContactStart = 0.82
 ContactEnd = 0.9
 
+[sub_resource type="Resource" id="step"]
+script = ExtResource("binding")
+Style = &"club.step"
+Clip = &"Melee_1H_Slash"
+ContactStart = 0.32
+ContactEnd = 0.46
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("club"), SubResource("regenerate")]
+Bindings = [SubResource("club"), SubResource("regenerate"), SubResource("step")]
