@@ -326,11 +326,10 @@ public partial class CombatAccessibilityTest
 	}
 
 	/// <summary>
-	/// A monster's ranged projectile attack warns with an aim cone that narrows to the shot's release lane, while a
-	/// wind-up cue icon hides whenever the attacker is invisible.
+	/// A monster's ranged projectile attack warns with an aim cone that narrows to the shot's release lane.
 	/// </summary>
 	[TestCase]
-	public async Task AMonsterRangedAttackWarnsWithAnAimConeThatNarrowsToItsFlightAndCloaksCueIcons()
+	public async Task AMonsterRangedAttackWarnsWithAnAimConeThatNarrowsToItsFlight()
 	{
 		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 6, ai: false);
 		using var _ = runner;
@@ -354,21 +353,5 @@ public partial class CombatAccessibilityTest
 		var flight = mage.GetTree().GetNodesInGroup("projectile").OfType<Projectile>().Single(projectile => projectile.Attacker == mage);
 		AssertFloat(flight.Direction.Horizontal().Normalized().Dot(lane)).IsGreater(.98f);
 		AssertBool(warning.Visible).IsFalse();
-		mage.QueueFree();
-		await TestFactories.AwaitPhysicsFrames(runner, 1);
-
-		var ant = TestFactories.SpawnHarnessMonster(harness, "res://scenes/enemies/ant/black_ant.tscn", 3.5f);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		ant.MovementComponent.SetLookAtDirection(Vector3.Back);
-		var charge = ant.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().Single(action => action.ResourceName == "Charge");
-		AssertBool(ant.AttackController.TryPrepareAttack(charge.Attack, charge.Style, charge.Duration, out var prepared)
-			&& ant.AttackController.StartAttack(prepared, new AttackStats(10, 10, 0), 4)).IsTrue();
-		var cue = ant.AttackController.Cue;
-		AssertBool(cue.IsVisibleInTree()).IsTrue();
-		AssertBool(cue.Texture.ResourcePath.EndsWith("/charge.svg")).IsTrue();
-		ant.Invisible = true;
-		AssertBool(cue.IsVisibleInTree()).IsFalse();
-		ant.Invisibility.SetInvisible(false, immediate: true);
-		AssertBool(cue.IsVisibleInTree()).IsTrue();
 	}
 }

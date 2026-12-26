@@ -134,7 +134,4 @@ NaturalLocomotionSpeed = 3.3
 [node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
 
-[node name="AttackCue" parent="."]
-position = Vector3(0, 2.2, -0.6)
-
 [editable path="Pivot/Model"]

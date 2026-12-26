@@ -19,7 +19,6 @@
 [ext_resource type="Script" uid="uid://bh83jdlbm1ga7" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate_script"]
 [ext_resource type="Script" uid="uid://c3ldotnmdpwcb" path="res://scenes/enemies/ActorStatsComponent.cs" id="actor_stats_script"]
 [ext_resource type="Script" uid="uid://8apc7iyxodol" path="res://scenes/attacks/CombatAnimationComponent.cs" id="attack_animation_script"]
-[ext_resource type="PackedScene" uid="uid://bgkqegy3subgi" path="res://scenes/combat/attack_cue.tscn" id="attack_cue"]
 [ext_resource type="PackedScene" uid="uid://c38iyelwbnjt8" path="res://scenes/combat/attack_indicator.tscn" id="attack_indicator"]
 [ext_resource type="Resource" uid="uid://c5y4rtn7glkug" path="res://scenes/combat/attack_indicator_profiles/default.tres" id="attack_indicator_profile"]
 [ext_resource type="PackedScene" uid="uid://db02m6espgg16" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
@@ -110,8 +109,7 @@ root_node = NodePath("../../Pivot/Model")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../../Pivot/Model/AnimationPlayer")
 
-[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("Cue", "ActionGate", "AnimationComponent", "MeleeDetector", "Indicator", "VisualMotion")]
-Cue = NodePath("../AttackCue")
+[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("ActionGate", "AnimationComponent", "MeleeDetector", "Indicator", "VisualMotion")]
 ActionGate = NodePath("../ActorActionGateComponent")
 script = ExtResource("11_attack")
 AnimationComponent = NodePath("../CombatAnimationComponent")
@@ -278,9 +276,6 @@ Movement = NodePath("../MovementComponent")
 Effects = NodePath("../WorldEffects")
 Profile = ExtResource("movement_profile")
 Attack = NodePath("../AttackController")
-
-[node name="AttackCue" parent="." node_paths=PackedStringArray("Host") instance=ExtResource("attack_cue")]
-Host = NodePath("../WorldEffects")
 
 [node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
 script = ExtResource("action_gate_script")
