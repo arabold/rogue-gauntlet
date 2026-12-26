@@ -87,7 +87,4 @@ Profile = ExtResource("movement_profile")
 [node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
 Target = NodePath("../Pivot")
 
-[node name="AttackCue" parent="."]
-position = Vector3(0, 3.3, -0.7)
-
 [editable path="Pivot/Model"]

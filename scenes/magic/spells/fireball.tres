@@ -2,7 +2,6 @@
 
 [ext_resource type="Texture2D" uid="uid://dyeeo5kk4tvy1" path="res://scenes/magic/badges/aimed.svg" id="badge"]
 [ext_resource type="Resource" path="res://scenes/magic/spells/spell_cast.tres" id="cast"]
-[ext_resource type="Texture2D" uid="uid://b8txhabbi1hna" path="res://scenes/combat/cue_icons/fireball.svg" id="icon"]
 [ext_resource type="PackedScene" uid="uid://celay1ncan4vr" path="res://scenes/magic/fire/fireball_spell.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="script"]
 
@@ -12,7 +11,6 @@ DisplayName = "Fireball"
 ItemTitle = "of Fireball"
 Element = 1
 SpellScene = ExtResource("scene")
-WindUpIcon = ExtResource("icon")
 ManaCostByLevel = PackedFloat32Array(25, 40, 52, 65, 82)
 Badge = ExtResource("badge")
 Cast = ExtResource("cast")
