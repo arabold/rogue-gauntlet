@@ -227,7 +227,8 @@ public partial class ActorActionGateComponent : Node
 			return ActorActionRequestResult.InvalidDefinition;
 		}
 
-		if (IsUnstoppable || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels, refire))
+		bool finishesFirst = StaggersAfterAction && CurrentPhase == ActorActionPhase.WindUp && kind is ActorActionKind.Guard or ActorActionKind.Dodge;
+		if (IsUnstoppable || finishesFirst || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels, refire))
 		{
 			return ActorActionRequestResult.Busy;
 		}

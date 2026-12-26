@@ -503,6 +503,7 @@ public class PoiseTest
 		int staggers = 0;
 		gate.StaggerStarted += _ => staggers++;
 		AssertInt((int)gate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out var attack)).IsEqual((int)ActorActionRequestResult.Success);
+		AssertInt((int)gate.TryAcquire(ActorActionKind.Guard, ActorActionPhase.WindUp, null, out _)).IsEqual((int)ActorActionRequestResult.Busy);
 		AssertBool(poise.Apply(50)).IsFalse();
 		await TestFactories.AwaitPhysicsFrames(actor, 10);
 		AssertBool(gate.IsLeaseCurrent(attack) && gate.IsStaggerPending && poise.IsBroken && staggers == 0).IsTrue();

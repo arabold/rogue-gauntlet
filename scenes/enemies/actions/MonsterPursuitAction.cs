@@ -29,7 +29,7 @@ public partial class MonsterPursuitAction : MonsterAction
 	/// range, so a dash flows into a pounce or a blow. Keep it within the reach of the ordinary attack.
 	/// </summary>
 	[Export(PropertyHint.Range, "0.5,10,0.1,suffix:m")] public float StopDistance { get; set; } = 3;
-	/// <summary>Longest way it covers in sight of the target; the way round corners is free. 0 goes on until it arrives.</summary>
+	/// <summary>Longest way it covers in sight of the target; the way round corners is free. 0 goes on while it gets nearer, until it arrives.</summary>
 	[Export(PropertyHint.Range, "0,40,0.5,suffix:m")] public float MaximumDistance { get; set; } = 8;
 	/// <summary>Travel through the air, over low solids, water and pits a walker has to go round. No hit stops a flight.</summary>
 	[Export] public bool Flies { get; set; }

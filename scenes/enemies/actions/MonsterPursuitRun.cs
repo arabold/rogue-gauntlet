@@ -7,7 +7,10 @@ using Godot;
 /// </summary>
 public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target, EnemyBase actor) : MonsterActionRun(action, target, null)
 {
-	/// <summary>Safety stop for a pursuit whose target keeps running and never comes into sight.</summary>
+	/// <summary>
+	/// Safety stop for a pursuit whose target keeps running and never comes into sight. One without a distance limit goes on
+	/// for as long as it keeps getting nearer, and stops after this long without.
+	/// </summary>
 	private const float MaximumSeconds = 4;
 	private const float BlockedSeconds = .4f;
 	/// <summary>A pursuit slower than this share of its speed is held up by something.</summary>
@@ -26,7 +29,8 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 	private Stage _stage;
 	private bool _ended;
 	private int _readySteps;
-	private float _elapsed, _travelled, _inSight, _blocked;
+	private float _elapsed, _travelled, _inSight, _blocked, _sinceNearer;
+	private float _nearest = float.PositiveInfinity;
 	private float _restHeight, _gravity;
 	private Vector3 _lastPosition, _lastFooting, _landing;
 
@@ -98,7 +102,11 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 		if (context.HorizontalTargetDistance <= action.StopDistance && sees && lands) { Arrive("reached"); return; }
 		// A target round the corner is what a pursuit is for: only the way covered in sight of it counts against the limit.
 		_inSight = sees ? _inSight + step : 0;
-		if (_elapsed >= MaximumSeconds || (action.MaximumDistance > 0 && _inSight >= action.MaximumDistance)) { Arrive("spent"); return; }
+		bool nearer = context.HorizontalTargetDistance < _nearest;
+		_nearest = Mathf.Min(_nearest, context.HorizontalTargetDistance);
+		_sinceNearer = nearer ? 0 : _sinceNearer + delta;
+		bool spent = action.MaximumDistance > 0 ? _elapsed >= MaximumSeconds || _inSight >= action.MaximumDistance : _sinceNearer >= MaximumSeconds;
+		if (spent) { Arrive("spent"); return; }
 		if (!Navigation.TryChaseHeading(context.Target, out var heading) || IsBlocked(context.Movement, delta)) { Arrive("blocked"); return; }
 		Turn(sees ? context.Target.GlobalPosition - actor.GlobalPosition : heading, delta);
 		Drive(heading);

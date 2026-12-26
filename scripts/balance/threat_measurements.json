@@ -1069,16 +1069,16 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1330.3,
-     "error": 0.019,
-     "seconds": 47.2,
+     "taken": 1390.58,
+     "error": 0.018,
+     "seconds": 49.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 675.18,
-     "error": 0.041,
-     "seconds": 24.8,
+     "taken": 692.97,
+     "error": 0.025,
+     "seconds": 25.2,
      "finished": 1.0
     },
     {
@@ -1107,12 +1107,12 @@
       }
      },
      "closing": {
-      "dps": 77.171,
-      "error": 0.034,
+      "dps": 78.148,
+      "error": 0.035,
       "kinds": {
        "DirectMelee": {
         "hits": 1.8,
-        "dps": 76.312
+        "dps": 77.289
        },
        "Projectile": {
         "hits": 0.033,
@@ -1132,12 +1132,12 @@
       }
      },
      "closing": {
-      "dps": 77.171,
-      "error": 0.034,
+      "dps": 78.148,
+      "error": 0.035,
       "kinds": {
        "DirectMelee": {
         "hits": 1.8,
-        "dps": 76.312
+        "dps": 77.289
        },
        "Projectile": {
         "hits": 0.033,
@@ -1157,12 +1157,12 @@
       }
      },
      "closing": {
-      "dps": 78.703,
-      "error": 0.028,
+      "dps": 79.411,
+      "error": 0.03,
       "kinds": {
        "DirectMelee": {
         "hits": 1.825,
-        "dps": 78.114
+        "dps": 78.822
        },
        "Projectile": {
         "hits": 0.025,
@@ -1175,22 +1175,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2816.3,
-     "error": 0.028,
-     "seconds": 66.0,
+     "taken": 2805.93,
+     "error": 0.037,
+     "seconds": 65.6,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1527.16,
-     "error": 0.032,
-     "seconds": 34.0,
+     "taken": 1485.37,
+     "error": 0.029,
+     "seconds": 32.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 871.77,
-     "error": 0.033,
+     "taken": 856.23,
+     "error": 0.04,
      "seconds": 16.6,
      "finished": 1.0
     }
@@ -5404,23 +5404,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 22727.02,
-     "error": 0.004,
+     "taken": 22887.31,
+     "error": 0.009,
      "seconds": 150.0,
      "finished": 0.0
     },
     {
      "speed": 1.0,
-     "taken": 8594.29,
-     "error": 0.026,
-     "seconds": 57.3,
+     "taken": 8313.96,
+     "error": 0.014,
+     "seconds": 56.1,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 3451.69,
-     "error": 0.015,
-     "seconds": 24.5,
+     "taken": 3371.96,
+     "error": 0.017,
+     "seconds": 24.2,
      "finished": 1.0
     }
    ]
@@ -5493,23 +5493,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 24576.7,
-     "error": 0.007,
+     "taken": 24638.66,
+     "error": 0.009,
      "seconds": 150.0,
      "finished": 0.0
     },
     {
      "speed": 1.0,
-     "taken": 11437.16,
-     "error": 0.031,
-     "seconds": 69.3,
+     "taken": 11269.85,
+     "error": 0.026,
+     "seconds": 68.4,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 5031.38,
-     "error": 0.022,
-     "seconds": 30.8,
+     "taken": 5054.41,
+     "error": 0.019,
+     "seconds": 30.9,
      "finished": 1.0
     }
    ]

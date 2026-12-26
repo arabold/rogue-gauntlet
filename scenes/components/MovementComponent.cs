@@ -101,6 +101,11 @@ public partial class MovementComponent : Node
 	private bool _forcePushWhileLocked;
 	/// <summary>Metres left of a pull, which keeps its speed; 0 for a push, which slows down.</summary>
 	private float _pullRemaining;
+	/// <summary>How long something has held up a pull.</summary>
+	private float _pullBlocked;
+	private const float PullBlockedDuration = .2f;
+	/// <summary>A pull that gains less than this share of its step is held up; one in the air gains half.</summary>
+	private const float PullBlockedShare = .25f;
 	private bool _pushCoveredByStagger;
 	private Vector3 _lungeDirection;
 	private float _lungeSpeed;
@@ -253,6 +258,7 @@ public partial class MovementComponent : Node
 		if (!(distance > 0) || !(speed > 0) || !SetPush(direction, distance, true)) return false;
 		_pushStrength = speed;
 		_pullRemaining = distance;
+		_pullBlocked = 0;
 		return true;
 	}
 
@@ -404,6 +410,7 @@ public partial class MovementComponent : Node
 			Actor.LookAt(Actor.GlobalPosition + LookAtDirection, Vector3.Up);
 		}
 		Actor.Velocity = Velocity;
+		Vector3 before = Actor.GlobalPosition;
 		uint ignoredLayers = CollisionLayersToIgnore?.Invoke(Velocity.Horizontal() * (float)delta) ?? 0;
 		if (ignoredLayers != 0)
 		{
@@ -413,6 +420,7 @@ public partial class MovementComponent : Node
 			finally { Actor.CollisionMask = mask; }
 		}
 		else Actor.MoveAndSlide();
+		if (LastMotionKind == MovementMotionKind.Push && _pullRemaining > 0) AdvancePull((Actor.GlobalPosition - before).Dot(_pushDirection), (float)delta);
 		Vector3 realVelocity = Actor.GetRealVelocity();
 		GroundSpeed = new Vector2(realVelocity.X, realVelocity.Z).Length();
 
@@ -441,6 +449,17 @@ public partial class MovementComponent : Node
 		}
 	}
 
+	/// <summary>Counts only the ground a pull really gained, so a fall or a slide does not leave it short; a blocked one gives up.</summary>
+	private void AdvancePull(float gained, float delta)
+	{
+		float step = Mathf.Min(_pullRemaining, _pushStrength * delta);
+		_pullBlocked = gained < step * PullBlockedShare ? _pullBlocked + delta : 0;
+		_pullRemaining -= Mathf.Max(gained, 0);
+		if (_pullRemaining > 0.01f && _pullBlocked < PullBlockedDuration) return;
+		_pushStrength = _pullRemaining = 0;
+		_forcePushWhileLocked = false;
+	}
+
 	private void UpdateVelocity(double delta)
 	{
 		LastMotionKind = MovementMotionKind.None;
@@ -464,8 +483,6 @@ public partial class MovementComponent : Node
 				// The last tick covers only what is left, so the body stops where the pull meant it to.
 				float step = Mathf.Min(_pullRemaining, _pushStrength * (float)delta);
 				velocity = _pushDirection * (step / (float)delta);
-				_pullRemaining -= step;
-				if (_pullRemaining <= 0.001f) _pushStrength = _pullRemaining = 0;
 			}
 			else _pushStrength -= PushDeceleration * (float)delta;
 			if (_pushStrength <= 0.1f) _forcePushWhileLocked = false;

@@ -199,13 +199,14 @@ public class WardenTest
 
 	/// <summary>
 	/// The chain ends the same from any throw: the hero stands beside the Warden and is held there for a moment, then free
-	/// again before its next blow can land. A ward that swallows the damage does not keep the chain off.
+	/// again before its next blow can land. Neither a ward that swallows the damage nor a fall on the way cuts it short.
 	/// </summary>
-	[TestCase(6.5f, false)]
-	[TestCase(9f, false)]
-	[TestCase(12.5f, false)]
-	[TestCase(9f, true)]
-	public async Task TheChainDragsTheHeroToTheWardenAndHoldsThem(float distance, bool warded)
+	[TestCase(6.5f, false, 0f)]
+	[TestCase(9f, false, 1.5f)]
+	[TestCase(9f, false, 0f)]
+	[TestCase(12.5f, false, 0f)]
+	[TestCase(9f, true, 0f)]
+	public async Task TheChainDragsTheHeroToTheWardenAndHoldsThem(float distance, bool warded, float dropHeight)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var (harness, warden) = await TestFactories.StageMonsterWithAction(runner, TestFactories.WardenScene, "Jailer's Chain", distance);
@@ -216,6 +217,7 @@ public class WardenTest
 		AssertBool(warden.EnemyBehaviorComponent.TryAttack()).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.BuffController.HasState(ActorState.Stunned), 3);
 		AssertBool(hero.HealthComponent.CurrentHealth < health).IsEqual(!warded);
+		hero.GlobalPosition += Vector3.Up * dropHeight;
 		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.MovementComponent.IsPushed, 1);
 		AssertBool(hero.BuffController.HasState(ActorState.Stunned)).IsTrue();
 		AssertFloat(hero.GlobalPosition.HorizontalDistanceTo(warden.GlobalPosition)).IsLess(2.2f);

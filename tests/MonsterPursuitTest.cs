@@ -58,6 +58,28 @@ public class MonsterPursuitTest
 		AssertFloat(vampire.GlobalPosition.HorizontalDistanceTo(harness.Player.GlobalPosition)).IsLess(6);
 	}
 
+	/// <summary>A flight without a distance limit follows a hero who keeps running for as long as it gains on them.</summary>
+	[TestCase]
+	public async Task TheVampireKeepsFlyingWhileItGainsOnTheHero()
+	{
+		var (runner, harness, vampire) = await Stage(Vampire, new Vector3(0, 0, 6), new Vector3(24, .9f, 1.5f), CollisionOutlines.PropsLayer);
+		using var scope = runner;
+		var brain = vampire.EnemyBehaviorComponent;
+		await TestFactories.AwaitPhysicsUntil(runner, () => vampire.IsFlying, 8);
+		int frames = 0;
+		for (; frames < 60 * 6 && brain.RunningAction is MonsterPursuitRun; frames++)
+		{
+			// Round the arena's edge, a little nearer every frame but never in reach of an attack.
+			const float Radius = 18;
+			var at = vampire.GlobalPosition.Horizontal();
+			float gap = 14 - frames / 60f * .3f, inner = Mathf.Max(at.Length(), 4.1f);
+			float lead = Mathf.Acos(Mathf.Clamp((inner * inner + Radius * Radius - gap * gap) / (2 * inner * Radius), -1, 1));
+			harness.Player.GlobalPosition = at.Normalized().Rotated(Vector3.Up, lead) * Radius;
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+		}
+		AssertInt(frames).IsGreater(60 * 5);
+	}
+
 	/// <summary>Reaching half health over an obstacle starts the transformation on open floor, not inside the obstacle.</summary>
 	[TestCase]
 	public async Task ATransformationInMidFlightSetsTheVampireDownBesideTheObstacle()
