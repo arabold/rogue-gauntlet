@@ -431,7 +431,6 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		_running = null;
 		run.Cancel();
 		run.ReleaseSlots(Actor);
-		if (run is MonsterPursuitRun) _context.ResetPursuit();
 	}
 
 	public void OnDie()

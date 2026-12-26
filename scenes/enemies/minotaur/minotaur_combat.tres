@@ -17,13 +17,8 @@
 [ext_resource type="Script" uid="uid://bobjwjhxmjxim" path="res://scenes/enemies/actions/SelfTargetSelector.cs" id="self_target"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
-[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="Script" uid="uid://totupc3q04xx" path="res://scenes/enemies/actions/TargetDistanceCondition.cs" id="target_distance"]
-
-[sub_resource type="Resource" id="unseen_target"]
-script = ExtResource("hostile_target")
-RequireLineOfSight = false
 
 [sub_resource type="Resource" id="punch_swing"]
 script = ExtResource("attack_definition")
@@ -192,8 +187,6 @@ StopDistance = 2.8
 MaximumDistance = 10.0
 Priority = 1
 Cooldown = 6.0
-MaximumRange = 60.0
-Target = SubResource("unseen_target")
 
 [resource]
 script = ExtResource("profile")

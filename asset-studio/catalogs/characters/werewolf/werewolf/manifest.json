@@ -1,11 +1,11 @@
 {
   "key": "werewolf/werewolf",
-  "inputs": "c6b7f64103d9b53247f1baa32966426e877e65b92065d68787c32a94f025dbee",
+  "inputs": "7df333857af30f0ca65f2ba569e3c96d5e2e86f755c2e3540ad577df2db9fae4",
   "files": {
-    "model.glb": "91fd1eab11d10aa7c2d0ba0133c3789d6b1afbe52e8140f98c85747cd6c20446",
-    "lineup.png": "c84325cc07f116af116164d8ff8becaacbe03b0c798266fb0dc0add25bd4e3f5",
-    "lineup.gif": "c45a396de1ce7dc369dad2126d5ec96d18e146c4faf1f8838f7b5055a1aa7f5e",
-    "asset.json": "88b341905e66fb6d2dab3f317f8e08a944d24959c72859bd6c96b81faeb2caf8"
+    "model.glb": "da704ecd6a1f98d89c3734c0d32feaa7d4c76df8c97f89877e9d8927122390ef",
+    "lineup.png": "1acab0252e9c00df8e384eaea14f6eb0b2017ee77e97d497a82e2dca6459972f",
+    "lineup.gif": "8b5488a9db6875b17b55a8b03536a2b27a4a7119d69dc9e29bf4b12366c48c9a",
+    "asset.json": "f8f9d2d155120c6ce34185ea2352ffb37c8296820cf1bb506daa7c0de329d87e"
   },
   "metadata": {
     "engine_import_verified": true

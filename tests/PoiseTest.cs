@@ -500,18 +500,18 @@ public class PoiseTest
 		actor.AddChild(gate);
 		actor.AddChild(poise);
 		TestFactories.AddToSceneTree(actor);
-		int broken = 0;
-		poise.PoiseBroken += () => broken++;
+		int staggers = 0;
+		gate.StaggerStarted += _ => staggers++;
 		AssertInt((int)gate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out var attack)).IsEqual((int)ActorActionRequestResult.Success);
 		AssertBool(poise.Apply(50)).IsFalse();
 		await TestFactories.AwaitPhysicsFrames(actor, 10);
-		AssertBool(gate.IsLeaseCurrent(attack) && gate.IsStaggerPending && poise.IsBroken && broken == 0).IsTrue();
+		AssertBool(gate.IsLeaseCurrent(attack) && gate.IsStaggerPending && poise.IsBroken && staggers == 0).IsTrue();
 		gate.Release(attack);
 		await TestFactories.AwaitPhysicsFrames(actor, 4);
-		AssertBool(gate.IsStaggered && !gate.IsStaggerPending && broken == 1).IsTrue();
+		AssertBool(gate.IsStaggered && !gate.IsStaggerPending && staggers == 1).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(actor, 40);
 		AssertBool(gate.IsStaggered || poise.IsBroken).IsFalse();
-		AssertInt(broken).IsEqual(1);
+		AssertInt(staggers).IsEqual(1);
 		// Between its actions it staggers at once, and death drops a stagger still owed.
 		gate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out _);
 		AssertBool(gate.TryStagger(1)).IsTrue();

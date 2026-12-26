@@ -113,18 +113,20 @@ public partial class NavigationComponent : Node
 		_movement = movement;
 		BodyRadius = Mathf.Max(.05f, bodyRadius);
 		_stayInHomeRoom = stayInHomeRoom;
-		if (Layer == NavigationLayer.Phasing) _movement.CollisionLayersToIgnore = CollisionLayersToIgnore;
+		_movement.CollisionLayersToIgnore = CollisionLayersToIgnore;
 		ResetStuckTracking();
 	}
 
 	/// <summary>
-	/// Ignore the wall layer wherever the phasing grid admits the step. That grid keeps every wall a ghost must not
+	/// A body that took off passes over walking terrain. A phasing one ignores the wall layer wherever its grid admits the step. That grid keeps every wall a ghost must not
 	/// cross (beside pits and the void) as an obstacle and leaves out the ones it may, hidden secret doors among them,
 	/// whose disguise stands in an open doorway that only a gate closes. Reserve room for collision sliding as well as
 	/// the intended heading, so contact with another body cannot slide a ghost into unsupported terrain.
 	/// </summary>
 	private uint CollisionLayersToIgnore(Vector3 motion)
 	{
+		if (IsAirborne) return CollisionOutlines.WalkingTerrainLayer;
+		if (Layer != NavigationLayer.Phasing) return 0;
 		var phasing = Navigation;
 		if (phasing == null) return 0;
 		var position = Position;
@@ -148,7 +150,7 @@ public partial class NavigationComponent : Node
 	{
 		get
 		{
-			var navigation = _actor != null && IsInsideTree() ? _navigationOverride ?? _world?.NavigationFor(ActiveLayer) : null;
+			var navigation = _actor != null && IsInsideTree() ? GridOf(ActiveLayer) : null;
 			if (navigation == _navigation) return navigation;
 			// Taking off and landing swap grids over the same floor; a boundary crossed in the air is no new home.
 			bool swapsLayer = _navigation != null && _registeredLayer != ActiveLayer;
@@ -177,6 +179,9 @@ public partial class NavigationComponent : Node
 	/// <summary>Whether this body could reach <paramref name="target"/> on another grid; false while that grid's field is being built.</summary>
 	public bool CanReachOn(NavigationLayer layer, Node3D target) =>
 		GodotObject.IsInstanceValid(target) && GridOf(layer)?.CanReach(target, BodyRadius, Position, whenUnknown: false) == true;
+
+	/// <summary>Start measuring another grid for this body before its first field there is needed.</summary>
+	public void Prepare(NavigationLayer layer) => GridOf(layer)?.Prepare(BodyRadius);
 
 	private FloorNavigation GridOf(NavigationLayer layer) => _navigationOverride ?? _world?.NavigationFor(layer);
 

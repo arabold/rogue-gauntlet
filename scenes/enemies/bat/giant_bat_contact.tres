@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="MeleeAttackProfile" format=3 uid="uid://fuuj3yifseci"]
 
 [ext_resource type="Script" uid="uid://ciwi18ereq3i3" path="res://scenes/attacks/MeleeAttackProfile.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/bite_snap.tscn" id="bite_snap"]
 
 [resource]
 script = ExtResource("script")
@@ -8,3 +9,5 @@ Reach = 1.7
 CenterHeight = 0.9
 ArcDegrees = 100.0
 EngagementMargin = 0.2
+ReleaseBurstScene = ExtResource("bite_snap")
+ReleaseBurstScale = 0.7

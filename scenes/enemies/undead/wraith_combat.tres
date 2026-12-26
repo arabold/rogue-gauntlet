@@ -10,12 +10,7 @@
 [ext_resource type="Resource" uid="uid://8vvum78bybqf" path="res://scenes/enemies/strategies/engagement_ring.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
-[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
-
-[sub_resource type="Resource" id="unseen_target"]
-script = ExtResource("hostile_target")
-RequireLineOfSight = false
 
 [sub_resource type="Resource" id="sweep_drain"]
 script = ExtResource("health_effect")
@@ -53,8 +48,6 @@ StopDistance = 2.2
 MaximumDistance = 8.0
 Priority = 1
 Cooldown = 6.0
-MaximumRange = 60.0
-Target = SubResource("unseen_target")
 
 [resource]
 script = ExtResource("profile")

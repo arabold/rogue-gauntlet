@@ -14,6 +14,7 @@
     ]
   ],
   "clips": [
+    "Bite",
     "Death_A",
     "Death_A_Pose",
     "Hit_A",
@@ -28,6 +29,7 @@
   "key": "werewolf/werewolf",
   "rig": "large",
   "roles": {
+    "Bite": "Bite",
     "Idle": "Idle_A",
     "Walk": "Running_A",
     "Slash": "Melee_1H_Slash",
@@ -40,7 +42,7 @@
     "Running_A"
   ],
   "scale": 0.9,
-  "source_inputs": "c6b7f64103d9b53247f1baa32966426e877e65b92065d68787c32a94f025dbee",
+  "source_inputs": "7df333857af30f0ca65f2ba569e3c96d5e2e86f755c2e3540ad577df2db9fae4",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

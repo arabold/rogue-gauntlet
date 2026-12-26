@@ -9,12 +9,8 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
-[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
-
-[sub_resource type="Resource" id="unseen_target"]
-script = ExtResource("hostile_target")
-RequireLineOfSight = false
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/pincer_snap.tscn" id="pincer_snap"]
 
 [sub_resource type="Resource" id="bite_contact"]
 script = ExtResource("contact")
@@ -23,6 +19,8 @@ Width = 1.0
 CenterHeight = 0.86
 ArcDegrees = 75.0
 EngagementMargin = 0.14
+ReleaseBurstScene = ExtResource("pincer_snap")
+ReleaseBurstScale = 1.1
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
@@ -84,8 +82,6 @@ StopDistance = 1.1
 MaximumDistance = 7.0
 Priority = 1
 Cooldown = 6.0
-MaximumRange = 60.0
-Target = SubResource("unseen_target")
 
 [resource]
 script = ExtResource("profile")

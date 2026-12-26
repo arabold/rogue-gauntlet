@@ -41,12 +41,16 @@ public partial class MonsterPursuitAction : MonsterAction
 
 	public override bool IsOffensive => false;
 
+	/// <summary>A target out of sight is what a pursuit is for.</summary>
+	protected override MonsterTargetSelector CreateDefaultTarget() => new HostileTargetSelector { RequireLineOfSight = false };
+
 	public override bool IsAvailable(EnemyContext context) => context.IsPursuing && context.Actor.ActionGate != null
 		&& context.Navigation?.IsAvailable == true && !context.Movement.IsRooted && context.Actor.BuffController?.PreventsDash != true;
 
 	public override bool IsUsefulOn(EnemyContext context, Node3D target)
 	{
-		if (target is Player { Invisibility.IsInvisible: true }) return false;
+		// Measured while the chase on foot lasts, so the first flight need not wait for it.
+		if (Flies) context.Navigation.Prepare(NavigationLayer.Air);
 		float patience = context.PursuitPatience;
 		bool due = context.SecondsWithoutSight >= LostSightDelay * patience
 			? context.SecondsWithoutSight > 0
@@ -68,7 +72,7 @@ public partial class MonsterPursuitAction : MonsterAction
 	public override void Validate(MonsterValidationContext context)
 	{
 		base.Validate(context);
-		context.Check(Target is HostileTargetSelector { RequireLineOfSight: false }, "a pursuit needs a HostileTargetSelector without RequireLineOfSight.");
+		context.Check(EffectiveTarget is HostileTargetSelector { RequireLineOfSight: false }, "a pursuit needs a HostileTargetSelector without RequireLineOfSight.");
 		context.Check(MonsterValidationContext.IsPositive(Speed) && MonsterValidationContext.IsPositive(StopDistance)
 			&& MonsterValidationContext.IsNonnegative(StartDistance) && MonsterValidationContext.IsNonnegative(MaximumDistance)
 			&& (StartDistance == 0 || StartDistance > StopDistance), "a pursuit needs a positive Speed and StopDistance < StartDistance.");

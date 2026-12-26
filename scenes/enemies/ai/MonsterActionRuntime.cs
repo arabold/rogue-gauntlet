@@ -310,12 +310,7 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 	/// </summary>
 	public void RefundAttack()
 	{
-		if (_lastAccepted is MonsterAttackAction)
-		{
-			_cooldowns.Remove(_lastAccepted);
-			if (_lastAccepted.MaxUses > 0 && _uses.TryGetValue(_lastAccepted, out int used) && used > 0)
-				_uses[_lastAccepted] = used - 1;
-		}
+		if (_lastAccepted is MonsterAttackAction) Refund(_lastAccepted);
 	}
 
 	/// <summary>Wait a short while before the next attempt instead of retrying every frame.</summary>

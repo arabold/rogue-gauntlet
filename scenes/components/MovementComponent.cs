@@ -241,9 +241,7 @@ public partial class MovementComponent : Node
 			CombatTrace.Write(this, "effect.knockback_resisted", ("distance", distance), ("hyper_armor", true));
 			return false;
 		}
-		if (!SetPush(direction, distance, true)) return false;
-		_forcePushWhileLocked = true;
-		return true;
+		return SetPush(direction, distance, true);
 	}
 
 	/// <summary>
@@ -255,7 +253,6 @@ public partial class MovementComponent : Node
 		if (!(distance > 0) || !(speed > 0) || !SetPush(direction, distance, true)) return false;
 		_pushStrength = speed;
 		_pullRemaining = distance;
-		_forcePushWhileLocked = true;
 		return true;
 	}
 
@@ -273,7 +270,7 @@ public partial class MovementComponent : Node
 		_pushStrength = Mathf.Sqrt(2 * PushDeceleration * Mathf.Max(distance, 0));
 		_pullRemaining = 0;
 		_pushCoveredByStagger = ActionGate?.IsStaggered == true;
-		_forcePushWhileLocked = false;
+		_forcePushWhileLocked = bypassStatusLock;
 		_hasOverrideVelocity = false;
 		CombatTrace.Write(this, "effect.knockback", ("direction", CombatTrace.Vector(_pushDirection)),
 			("distance", distance), ("bypass_status_lock", bypassStatusLock));

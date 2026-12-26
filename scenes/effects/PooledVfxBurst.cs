@@ -18,6 +18,11 @@ public partial class PooledVfxBurst : TimedEffect
 	[Export] public Color SecondaryColor { get; set; } = Colors.White;
 	[Export] public Color LightColor { get; set; } = Colors.White;
 	[Export] public float LightPeakEnergy { get; set; } = 0f;
+	/// <summary>
+	/// Turns about the blow's direction, in degrees, from which a melee contact draws one per burst and never the same twice
+	/// in a row, so claws rake from changing sides. Empty shows the burst always as authored.
+	/// </summary>
+	[Export] public float[] Rolls { get; set; } = [];
 
 	private readonly List<ShaderMaterial> _materials = [];
 	private readonly List<(OmniLight3D Light, float BaseEnergy)> _lights = [];

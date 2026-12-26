@@ -5,6 +5,7 @@
   "scale": 0.9,
   "triangle_budget": 12000,
   "roles": {
+    "Bite": "Bite",
     "Idle": "Idle_A",
     "Walk": "Running_A",
     "Slash": "Melee_1H_Slash",
@@ -13,6 +14,7 @@
     "Pounce": "Pounce"
   },
   "clips": [
+    "Bite",
     "Idle_A",
     "Running_A",
     "Melee_1H_Slash",

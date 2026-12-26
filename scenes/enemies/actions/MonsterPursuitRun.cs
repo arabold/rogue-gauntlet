@@ -26,9 +26,8 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 	private Stage _stage;
 	private bool _ended;
 	private int _readySteps;
-	private float _elapsed, _travelled, _step, _inSight, _blocked;
+	private float _elapsed, _travelled, _inSight, _blocked;
 	private float _restHeight, _gravity;
-	private uint _collisionMask;
 	private Vector3 _lastPosition, _lastFooting, _landing;
 
 	private NavigationComponent Navigation => actor.EnemyBehaviorComponent.Navigation;
@@ -38,9 +37,10 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 	public void Begin(ActorActionLease lease, EnemyContext context)
 	{
 		_lease = lease;
-		_lastPosition = _lastFooting = _landing = actor.GlobalPosition;
+		_lastPosition = _lastFooting = actor.GlobalPosition;
 		_stage = action.Flies ? Stage.Rising : Stage.Travelling;
 		if (action.Flies) TakeOff();
+		context.ResetPursuit();
 		if (actor.AttackController?.AnimationComponent is { } animation && animation.BeginPose(this, action.Clip, .1)) animation.SamplePose(this, action.ClipTime);
 		actor.MovementEffects?.BeginTravel(context.Target.GlobalPosition - actor.GlobalPosition);
 		if (CombatTrace.Enabled) CombatTrace.Write(actor, "pursuit.started", ("distance", context.HorizontalTargetDistance), ("flies", action.Flies));
@@ -50,14 +50,14 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 	{
 		if (IsFinished) return;
 		_elapsed += (float)delta;
-		_step = actor.GlobalPosition.HorizontalDistanceTo(_lastPosition);
-		_travelled += _step;
+		float step = actor.GlobalPosition.HorizontalDistanceTo(_lastPosition);
+		_travelled += step;
 		_lastPosition = actor.GlobalPosition;
 		if (action.Flies && Navigation.CanLandAt(actor.GlobalPosition)) _lastFooting = actor.GlobalPosition;
 		switch (_stage)
 		{
 			case Stage.Rising: Rise(context, (float)delta); break;
-			case Stage.Travelling: Travel(context, (float)delta); break;
+			case Stage.Travelling: Travel(context, step, (float)delta); break;
 			case Stage.Landing: Approach((float)delta); break;
 			case Stage.Dropping: Descend((float)delta); break;
 		}
@@ -82,10 +82,10 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 			actor.GlobalPosition = position with { Y = Mathf.MoveToward(position.Y, _restHeight, DropSpeed * delta) };
 			return;
 		}
-		Finish("arrived");
+		Finish();
 	}
 
-	private void Travel(EnemyContext context, float delta)
+	private void Travel(EnemyContext context, float step, float delta)
 	{
 		if (!context.IsTargetStillHostile() || context.Target is Player { Invisibility.IsInvisible: true }) { Arrive("target_lost"); return; }
 		if (context.Movement.IsRooted) { Arrive("rooted"); return; }
@@ -97,7 +97,7 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 		if (_readySteps >= ReadySteps) { Arrive("attack_ready"); return; }
 		if (context.HorizontalTargetDistance <= action.StopDistance && sees && lands) { Arrive("reached"); return; }
 		// A target round the corner is what a pursuit is for: only the way covered in sight of it counts against the limit.
-		_inSight = sees ? _inSight + _step : 0;
+		_inSight = sees ? _inSight + step : 0;
 		if (_elapsed >= MaximumSeconds || (action.MaximumDistance > 0 && _inSight >= action.MaximumDistance)) { Arrive("spent"); return; }
 		if (!Navigation.TryChaseHeading(context.Target, out var heading) || IsBlocked(context.Movement, delta)) { Arrive("blocked"); return; }
 		Turn(sees ? context.Target.GlobalPosition - actor.GlobalPosition : heading, delta);
@@ -133,7 +133,7 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 	private void Arrive(string reason)
 	{
 		if (CombatTrace.Enabled) CombatTrace.Write(actor, "pursuit.ended", ("reason", reason), ("travelled", _travelled), ("seconds", _elapsed));
-		if (!action.Flies) { Finish(reason); return; }
+		if (!action.Flies) { Finish(); return; }
 		_landing = LandingSpot();
 		_blocked = 0;
 		_stage = Stage.Landing;
@@ -161,9 +161,7 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 	{
 		_restHeight = actor.GlobalPosition.Y;
 		_gravity = actor.MovementComponent.Gravity;
-		_collisionMask = actor.CollisionMask;
 		actor.MovementComponent.Gravity = 0;
-		actor.CollisionMask &= ~CollisionOutlines.WalkingTerrainLayer;
 		Navigation.IsAirborne = true;
 		actor.ActionGate.ReportHyperArmor(_lease, true, unstoppable: true);
 	}
@@ -171,9 +169,8 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 	/// <summary>Back to walking; its own weight brings the body down. Safe to call twice.</summary>
 	private void TouchDown()
 	{
-		if (!action.Flies || Navigation?.IsAirborne != true) return;
+		if (Navigation?.IsAirborne != true) return;
 		actor.MovementComponent.Gravity = _gravity;
-		actor.CollisionMask = _collisionMask;
 		Navigation.IsAirborne = false;
 	}
 
@@ -185,7 +182,7 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 		actor.ResetPhysicsInterpolation();
 	}
 
-	private void Finish(string reason)
+	private void Finish()
 	{
 		if (IsFinished) return;
 		CleanUp();
@@ -197,7 +194,7 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 	{
 		if (_ended || !GodotObject.IsInstanceValid(actor)) return;
 		if (CombatTrace.Enabled) CombatTrace.Write(actor, "pursuit.interrupted", ("reason", reason.ToString()));
-		if (action.Flies && Navigation?.IsAirborne == true && actor.IsInsideTree()) SnapToFooting();
+		if (Navigation?.IsAirborne == true && actor.IsInsideTree()) SnapToFooting();
 		CleanUp();
 	}
 

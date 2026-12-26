@@ -4,6 +4,7 @@
   "rig": "skeleton",
   "triangle_budget": 6500,
   "roles": {
+    "Bite": "Bite",
     "Idle": "Unarmed_Idle",
     "Walk": "Walking_D_Skeletons",
     "Attack": "1H_Melee_Attack_Slice_Diagonal",
@@ -11,6 +12,7 @@
   },
   "animation_fps": 60,
   "clips": [
+    "Bite",
     "1H_Melee_Attack_Slice_Diagonal",
     "Unarmed_Idle",
     "Walking_D_Skeletons",

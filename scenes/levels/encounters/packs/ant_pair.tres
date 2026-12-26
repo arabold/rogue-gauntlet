@@ -14,4 +14,4 @@ script = ExtResource("pack")
 Id = "ant_pair"
 Members = PackedStringArray("res://scenes/enemies/ant/soldier_ant.tscn", "res://scenes/enemies/ant/soldier_ant.tscn")
 Placements = [SubResource("placement_mines")]
-ThreatLevel = 16.9
+ThreatLevel = 15.7

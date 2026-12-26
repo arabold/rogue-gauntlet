@@ -12,4 +12,3 @@ CenterHeight = 1.6
 EngagementMargin = 0.55
 ReleaseBurstScene = ExtResource("claw_slash")
 ReleaseBurstScale = 1.7
-ReleaseBurstRolls = PackedFloat32Array(-90, -45, 45, 90)

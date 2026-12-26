@@ -16,12 +16,7 @@
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/demon/hellfire_wave.tscn" id="wave"]
-[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
-
-[sub_resource type="Resource" id="unseen_target"]
-script = ExtResource("hostile_target")
-RequireLineOfSight = false
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -134,8 +129,6 @@ StopDistance = 3.6
 MaximumDistance = 10.0
 Priority = 1
 Cooldown = 6.0
-MaximumRange = 60.0
-Target = SubResource("unseen_target")
 
 [resource]
 script = ExtResource("profile")

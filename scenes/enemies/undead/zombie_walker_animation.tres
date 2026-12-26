@@ -10,6 +10,13 @@ Clip = &"1H_Melee_Attack_Slice_Diagonal"
 ContactStart = 0.35
 ContactEnd = 0.47
 
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("binding")
+Style = &"unarmed.bite"
+Clip = &"Bite"
+ContactStart = 0.44
+ContactEnd = 0.56
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("body_blow")]
+Bindings = [SubResource("body_blow"), SubResource("bite")]

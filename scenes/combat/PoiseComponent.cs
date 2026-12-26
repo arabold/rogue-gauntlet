@@ -13,7 +13,6 @@ public partial class PoiseComponent : Node
 {
 	/// <summary>Fires on damage, breaks and restores, and on each visible step (1% of max) while refilling.</summary>
 	[Signal] public delegate void PoiseChangedEventHandler(float current, float maximum);
-	[Signal] public delegate void PoiseBrokenEventHandler();
 
 	[Export] public PoiseDefinition Definition { get; set; }
 	[Export] public ActorActionGateComponent ActionGate { get; set; }
@@ -32,7 +31,6 @@ public partial class PoiseComponent : Node
 	private double _sinceBreak;
 	private int _recentBreaks;
 	private float _emitted;
-	private bool _breakPending;
 
 	public override void _Ready()
 	{
@@ -60,17 +58,13 @@ public partial class PoiseComponent : Node
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "poise.broken", ("stagger", Definition.BreakStaggerDuration), ("next", Maximum));
 		ActionGate.TryStagger(Definition.BreakStaggerDuration);
 		// A boss finishes its action first: the contact only flinches it, and the meter stays empty until the stagger is over.
-		_breakPending = ActionGate.IsStaggerPending;
-		if (_breakPending) return false;
-		EmitSignalPoiseBroken();
-		return true;
+		return !ActionGate.IsStaggerPending;
 	}
 
-	/// <summary>Refill immediately and clear a pending break; recent breaks keep the meter grown.</summary>
+	/// <summary>Refill immediately; recent breaks keep the meter grown.</summary>
 	public void Restore()
 	{
 		_sinceDamage = 0;
-		_breakPending = false;
 		Current = Maximum;
 		SetPhysicsProcess(_recentBreaks > 0);
 		EmitChanged();
@@ -81,11 +75,6 @@ public partial class PoiseComponent : Node
 		if (!IsAvailable) { SetPhysicsProcess(false); return; }
 		if (IsBroken)
 		{
-			if (_breakPending && ActionGate.IsStaggered)
-			{
-				_breakPending = false;
-				EmitSignalPoiseBroken();
-			}
 			if (!ActionGate.IsStaggered && !ActionGate.IsStaggerPending) Restore();
 			return;
 		}

@@ -12,15 +12,10 @@
 [ext_resource type="Resource" uid="uid://b4jjvlwwvyqmt" path="res://scenes/attacks/melee_profiles/forsaken_warden.tres" id="swing_contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/forsaken_warden/jailers_chain.tscn" id="chain"]
-[ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="Script" uid="uid://cv7flbela5v2w" path="res://scenes/buffs/PullEffect.cs" id="pull_effect"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 [ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="stunned"]
-
-[sub_resource type="Resource" id="unseen_target"]
-script = ExtResource("hostile_target")
-RequireLineOfSight = false
 
 [sub_resource type="Resource" id="swing"]
 script = ExtResource("attack_definition")
@@ -146,8 +141,6 @@ StopDistance = 2.4
 MaximumDistance = 7.0
 Priority = 1
 Cooldown = 7.0
-MaximumRange = 60.0
-Target = SubResource("unseen_target")
 
 [resource]
 script = ExtResource("profile")

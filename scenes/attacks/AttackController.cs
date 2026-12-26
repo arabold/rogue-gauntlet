@@ -140,7 +140,8 @@ public partial class AttackController : Node, IParryInterruptible
 	private readonly RandomNumberGenerator _random = new();
 	/// <summary>Cosmetic only: picks the roll of each release burst.</summary>
 	private readonly RandomNumberGenerator _burstRandom = new();
-	private int _lastBurstRoll = -1;
+	private int _lastBurstRoll;
+	private bool _burstPending;
 
 	public override void _Ready()
 	{
@@ -472,9 +473,11 @@ public partial class AttackController : Node, IParryInterruptible
 			var frame = new Transform3D(_contactBasis, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight);
 			var execution = _preparedAttack;
 			if (!_contactEvaluated && CombatTrace.Enabled && _actor is Player) TraceCrowd(profile.Reach);
+			Node3D touched = null;
 			foreach (var target in MeleeDetector.Sample(frame).OrderBy(node =>
 				(node is HurtBoxComponent ? node.GetParent() : node).GetInstanceId()))
 			{
+				touched ??= target as Node3D;
 				ApplyMeleeContact(target);
 				if (!ReferenceEquals(execution, _preparedAttack)) return;
 			}
@@ -484,10 +487,17 @@ public partial class AttackController : Node, IParryInterruptible
 				bool swooshTriggered = false;
 				bool followsWeapon = false;
 				string swooshReason = "";
-				if (EffectsEnabled && firstContact && profile.ReleaseBurstScene != null)
+				if (firstContact) _burstPending = EffectsEnabled && profile.ReleaseBurstScene != null;
+				// A leap shows its marks where it lands on someone, or where it ends, not where it left the ground.
+				if (_burstPending && (!_currentAttack.Travels || touched != null || _elapsedTime >= _currentAttack.HitWindowEnd))
 				{
+					_burstPending = false;
 					if (!(-_contactBasis.Z).TryNormalizeHorizontal(out Vector3 forward)) forward = Vector3.Forward;
-					PlayReleaseBurst(profile, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight + forward * (profile.Reach * 0.55f), forward);
+					// On the near side of whoever was struck, or in the middle of an empty swing.
+					float ahead = GodotObject.IsInstanceValid(touched)
+						? Mathf.Clamp((touched.GlobalPosition - _actor.GlobalPosition).Dot(forward) - .25f, profile.Reach * .3f, profile.Reach)
+						: profile.Reach * .55f;
+					PlayReleaseBurst(profile, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight + forward * ahead, forward);
 				}
 				if (EffectsEnabled && profile.SwooshScene != null)
 			{
@@ -621,22 +631,23 @@ public partial class AttackController : Node, IParryInterruptible
 		area.SetAreaVisibility(AreaVisibility.Capture(_actor.GetWorld3D(), center, radius, AreaVisibility.SmallPatchSamples));
 	}
 
-	/// <summary>Show the contact's burst, turned by one of its rolls from a stream of its own, so no combat draw shifts.</summary>
+	/// <summary>Show the contact's bursts, each turned by a roll of its own from a separate stream, so no combat draw shifts.</summary>
 	private void PlayReleaseBurst(MeleeAttackProfile profile, Vector3 position, Vector3 forward)
 	{
-		if (ScenePool.SpawnAt<Node3D>(profile.ReleaseBurstScene, _actor, position, forward) is not { } burst) return;
-		float roll = 0;
-		if (profile.ReleaseBurstRolls is { Length: > 0 } rolls)
+		for (int i = 0; i < profile.ReleaseBurstCount; i++)
 		{
-			int next = _burstRandom.RandiRange(0, rolls.Length - 1);
-			if (rolls.Length > 1 && next == _lastBurstRoll) next = (next + _burstRandom.RandiRange(1, rolls.Length - 1)) % rolls.Length;
-			_lastBurstRoll = next;
-			roll = rolls[next];
+			if (ScenePool.SpawnAt<Node3D>(profile.ReleaseBurstScene, _actor, position) is not { } burst) return;
+			float roll = 0;
+			if (burst is PooledVfxBurst { Rolls: { Length: > 0 } rolls })
+			{
+				_lastBurstRoll = (_lastBurstRoll + _burstRandom.RandiRange(Mathf.Min(1, rolls.Length - 1), rolls.Length - 1)) % rolls.Length;
+				roll = rolls[_lastBurstRoll];
+			}
+			// Set whole, never turned further: the pool hands the same burst out again with its last pose.
+			burst.GlobalBasis = Basis.LookingAt(forward, Vector3.Up) * new Basis(Vector3.Back, Mathf.DegToRad(roll))
+				* Basis.FromScale(Vector3.One * profile.ReleaseBurstScale);
+			burst.ResetPhysicsInterpolation();
 		}
-		// Set whole, never turned further: the pool hands the same burst out again with its last pose.
-		burst.GlobalBasis = Basis.LookingAt(forward, Vector3.Up) * new Basis(Vector3.Back, Mathf.DegToRad(roll))
-			* Basis.FromScale(Vector3.One * profile.ReleaseBurstScale);
-		burst.ResetPhysicsInterpolation();
 	}
 
 	private void StopTravel()

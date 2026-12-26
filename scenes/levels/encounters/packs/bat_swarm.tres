@@ -24,4 +24,4 @@ script = ExtResource("pack")
 Id = "bat_swarm"
 Members = PackedStringArray("res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn")
 Placements = [SubResource("placement_prison"), SubResource("placement_mines")]
-ThreatLevel = 12.22
+ThreatLevel = 11.6

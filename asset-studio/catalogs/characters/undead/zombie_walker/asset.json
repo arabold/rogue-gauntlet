@@ -3,18 +3,19 @@
   "joints": 41,
   "bounds": [
     [
-      -0.9469238665483691,
+      -0.9733414420982613,
       -0.10797381744817452,
       -1.9838718861325537
     ],
     [
       0.9304746262529432,
       2.1773802293441284,
-      0.8204822740966483
+      0.9468692261870562
     ]
   ],
   "clips": [
     "1H_Melee_Attack_Slice_Diagonal",
+    "Bite",
     "Death_A",
     "Death_A_Pose",
     "Hit_A",
@@ -24,6 +25,7 @@
   "key": "undead/zombie_walker",
   "rig": "skeleton",
   "roles": {
+    "Bite": "Bite",
     "Idle": "Unarmed_Idle",
     "Walk": "Walking_D_Skeletons",
     "Attack": "1H_Melee_Attack_Slice_Diagonal",
@@ -34,7 +36,7 @@
     "Walking_D_Skeletons"
   ],
   "scale": 1,
-  "source_inputs": "a988c3437c68e96c974536d35286e9b1c3007bf31652153b1cd0f749472d367f",
+  "source_inputs": "82b03c86c7f9e5681e2a8d9bd658eb963aa0c2ed5217d49807d386d3581c1df7",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

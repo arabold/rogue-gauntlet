@@ -88,7 +88,9 @@ Each capability is a reusable component, action, strategy or attack field, autho
 | Blink | `MonsterBlinkAction` | Nymph, imp, leprechaun |
 | Pursuit dash | `MonsterPursuitAction`, with `Flies` for a flight over low obstacles | Most walkers that fight in melee, casters of the later realms, Warden, Minotaur, demon; Vampire Overlord flies |
 | Lunge | A short `TravelDistance` with a `MinimumRange` just beyond the ordinary blow and `SuppressWarning` | Orc warrior, zealot, kobold, skeleton warrior, gargoyle, ghoul |
-| Claw marks | `MeleeAttackProfile.ReleaseBurstScene` with `ReleaseBurstRolls` and `ReleaseBurstScale` | Ghoul, gargoyle, imp, werewolf |
+| Claw marks | `MeleeAttackProfile.ReleaseBurstScene` `claw_slash.tscn` with `ReleaseBurstScale`; the mark scene's `Rolls` vary its angle, and `claw_rake.tscn` with `ReleaseBurstCount` 2 crosses the marks of both hands | Ghoul, gargoyle, imp, werewolf |
+| Bite marks | The same fields with `bite_snap.tscn`: short streaks snap together from both sides and interlock like teeth on whoever is struck | Rats, snakes, bat, mimic, zombie, werewolf, Vampire Overlord |
+| Pincer marks | The same fields with `pincer_snap.tscn`: two curved pincers swing shut on whoever is struck, pointing along the attack, so they take no `Rolls`. All three marks match the melee swoosh: near white, a bright leading edge that thins into its trail, then one even fade | Ants, spiders |
 | Flight | `NavigationComponent.Layer` `Air`, `ErraticFlightStrategy` | Giant bat, Vigil Eye, wraith |
 | Revive | `ReviveComponent` (an `IDeathGuard`) | Stone golem |
 | Leaving and death effects | `DeathComponent.Leave`, `DeathEffect` | Nymph, chest mimic |
