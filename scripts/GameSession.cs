@@ -237,6 +237,12 @@ public partial class GameSession : Node
 	}
 
 	/// <summary>
+	/// Debug: the next hero to spawn wears the class named <paramref name="characterClassId"/>, its model, stats and starting
+	/// gear, without a run being started, as a shot of the shot recorder asks.
+	/// </summary>
+	internal void UseCharacterClass(string characterClassId) => ResolveCharacterClass(characterClassId);
+
+	/// <summary>
 	/// Debug: launches the production gameplay scene (<c>main.tscn</c>) as an unsaved run on the selected
 	/// <paramref name="depth"/>, <paramref name="runSeed"/>, and optional <paramref name="profileOverride"/>.
 	/// </summary>

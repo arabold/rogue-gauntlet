@@ -1,5 +1,6 @@
 {
  "world": "room",
+ "class": "knight",
  "realm": "cathedral",
  "room": "vampire_crypt",
  "seed": 3,

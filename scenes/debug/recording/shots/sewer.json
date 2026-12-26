@@ -1,5 +1,6 @@
 {
  "world": "floor",
+ "class": "barbarian",
  "seed": 11,
  "depth": 12,
  "length": 8,

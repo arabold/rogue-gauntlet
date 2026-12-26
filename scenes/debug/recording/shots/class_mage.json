@@ -1,0 +1,85 @@
+{
+ "world": "arena",
+ "class": "mage",
+ "length": 4.5,
+ "xray": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "mana"
+  },
+  {
+   "at": 0,
+   "do": "give",
+   "path": "res://scenes/items/weapons/wand.tres",
+   "crystal": "res://scenes/items/crystals/crystal_chain_lightning.tres"
+  },
+  {
+   "at": 0,
+   "do": "face",
+   "vector": [
+    1,
+    1
+   ]
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 5.5,
+   "yaw": 110,
+   "pitch": 26,
+   "lift": 0.9,
+   "seconds": 0
+  },
+  {
+   "at": 0.1,
+   "do": "spawn",
+   "path": "res://scenes/enemies/skeleton/skeleton_minion.tscn",
+   "count": 2,
+   "distance": 5
+  },
+  {
+   "at": 0.15,
+   "do": "camera",
+   "focus": "between",
+   "size": 5.5,
+   "yaw": 110,
+   "pitch": 26,
+   "lift": 0.9,
+   "seconds": 0
+  },
+  {
+   "at": 0,
+   "do": "ai",
+   "on": true
+  },
+  {
+   "at": 0.5,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 1.5,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 2.5,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 3.5,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  }
+ ]
+}

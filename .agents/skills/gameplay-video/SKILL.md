@@ -47,7 +47,8 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
 ## Editing style (agreed with the user)
 
 - **Fast hard cuts**, 0.5–1.6 s each, for a ~20 s gameplay hook, then a short "how it's made" act and the card.
-  The teaser runs 39 s: hook, pull-back over a generated floor, floor flips, two monster grids, card.
+  The teaser runs about 43 s: hook, pull-back over a generated floor, floor flips, the class grid, two monster
+  grids, card.
 - **Transitions are post effects**: zoom-blur punch in (`enter: zoom`), white flash on impacts (`flash`, with
   `shake`), fade through black for a change of mood (`black`), zoom-blur rush out at the end of an act
   (`exit: zoom`).
@@ -58,6 +59,8 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
 - **Generated floors punch in** (`pulse`) close and off-centre on each flip, even cutting parts off; the map harness
   frames them small.
 - **Monster roster** as 3×2 grids of six monsters each fighting an unseen hero, tiles popping in one by one.
+- **Every class shows**: the hook's shots are spread over the four classes (spells on the Mage), and a 2×2 grid
+  shows each class fighting, three-quarters from the front.
 - **No debug-overlay act**: the user cut "under the hood" (navigation grid, hit volumes); it did not fit.
 - **End card**: the main menu's title logo and the theme fonts, tagline and repo link, over the last take blurred.
 
@@ -71,6 +74,23 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
   `cistern_hall` is its big room); pick from the room harness's picker.
 - **`spawn` lands ahead of the hero**, along its facing: `teleport` and `face` first, or monsters spawn into walls and
   props and the camera sees their backs. In `vampire_crypt`, `teleport [-3,-3]` + `face [-1,-1]` gives front views.
+- **Dress the hero**: a shot without `class` shows the Barbarian's model without its gear, the player scene's own.
+  A `give` equips over the class's kit: the Rogue holds its dagger until given a crossbow.
+- **Give gear the hero can carry**: gear far above the class's attributes roots the hero, so it attacks but never walks
+  (`double_axe_royal` needs 30 Strength, the Barbarian starts with 12). In a shot that walks, pick an item within them,
+  such as `battleaxe_starter`.
+- **Turn the camera, not the fight**: the camera never changes what happens, so when a monster steps in front of the
+  hero, change the `yaw` and record again. The class tiles face `[1, 1]` with `yaw` 110 for a three-quarter front
+  view; the Knight's orc walks round to that side, so its camera keeps the game's 45.
+- **Spawned monsters pop in**, with no arrival effect: spawn them before the clip's in-point and outside the frame,
+  and let them walk in. The opening horde spawns at 0 s, 9–11 m out, beyond the size-7 close-up's corners (about
+  8.6 m), and the camera pulls back only once they are in view. Spawned monsters start standing; `"animate": true` on
+  the `spawn` step films their entrance, such as a skeleton rising out of the ground.
+- **A floor's own monsters join in**: a spitting slime's poison pool once tinted the whole cathedral take with the
+  poison overlay. `kill_all` at 0, before the shot's own `spawn`, clears them (the hero may level up from it,
+  well before the in-point).
+- **The lava realm is the Sanctum** (depth 24 and up): rooms stand on islands, joined by bridges over the lava, so
+  `goto` the `exit` from the `entrance` and stop on a bridge (`shots/lava.json`, seed 7).
 - **Camera `focus: enemy` follows the nearest monster**: a summoner (Medusa's snakes, the Demon's imps) drags the
   frame onto its summons. Use a monster that summons nothing, `between`, or a `target` step naming the monster's scene (a boss among its escorts: `{"do": "target", "path": "stone_golem"}`).
 - **The arena turns monster AI off**: add `ai` to make them fight. For a roster tile also `hide_hero` (the model

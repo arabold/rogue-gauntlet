@@ -1,5 +1,6 @@
 {
  "world": "room",
+ "class": "knight",
  "realm": "mines",
  "room": "crystal_cavern",
  "seed": 5,

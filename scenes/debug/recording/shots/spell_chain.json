@@ -1,5 +1,6 @@
 {
  "world": "room",
+ "class": "mage",
  "realm": "sewer",
  "room": "cistern_hall",
  "seed": 3,

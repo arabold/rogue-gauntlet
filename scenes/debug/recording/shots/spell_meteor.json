@@ -1,5 +1,6 @@
 {
  "world": "room",
+ "class": "mage",
  "realm": "sanctum",
  "room": "hall",
  "seed": 3,

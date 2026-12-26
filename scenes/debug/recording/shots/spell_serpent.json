@@ -1,5 +1,6 @@
 {
  "world": "room",
+ "class": "mage",
  "realm": "garrison",
  "room": "training_yard",
  "seed": 3,
