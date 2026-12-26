@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/branding_rack",
+  "inputs": "0890be171e010ba268dd0efe38841f22843a0b7fda708a50bf839c3ce91570a6",
+  "files": {
+    "branding_rack.glb": "3b7609c4c03f7f3afdf42da6c5e2b88d3551c53ea8c2bffd4efcddb607cc7615",
+    "lineup.png": "98947b724201f02ae7c78d891f9da915dbd32a05e8ab48556d7c3b70c2d4fec3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2618,
+      "bounds": [
+        [
+          -1.553396224975586,
+          -0.00382591993547976,
+          -0.5488057136535645
+        ],
+        [
+          1.5508003234863281,
+          2.380000114440918,
+          0.5487961173057556
+        ]
+      ],
+      "dimensions": [
+        3.104196548461914,
+        2.3838260343763977,
+        1.09760183095932
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.079281238161793
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Branding Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "branding_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/branding_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

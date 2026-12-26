@@ -1,0 +1,88 @@
+{
+  "key": "furnishings/lectern",
+  "inputs": "644ac6f0959ac6da4feb2ca262b1c0de68a326eb53ddea6eeca01a7d50257670",
+  "files": {
+    "lectern.glb": "44491537d4da987bd1e7f24014200129061fc79400901e6c8610a9d682d846ee",
+    "lineup.png": "286f65c86e05608ab2e1d9da23121a14f399d1a9ca9a7b730523ea02861dbf73"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3106,
+      "bounds": [
+        [
+          -0.7927116751670837,
+          0.0005407106946222484,
+          -0.789217472076416
+        ],
+        [
+          0.7925786972045898,
+          2.2407455444335938,
+          0.7920682430267334
+        ]
+      ],
+      "dimensions": [
+        1.5852903723716736,
+        2.2402048337389715,
+        1.5812857151031494
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.9427190430396927
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Lectern",
+      "reference": "res://asset-studio/objects/furnishings/lectern/reference.png",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "lectern"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/lectern.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

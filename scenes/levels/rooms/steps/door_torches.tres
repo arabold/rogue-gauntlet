@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WallDecorStep" format=3]
+
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="17_WallDecorSte"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="18_torch"]
+
+[resource]
+script = ExtResource("17_WallDecorSte")
+BesideDoorways = true
+Id = "door_torches"
+Content = [ExtResource("18_torch")]
+MaximumCount = 2
+metadata/_custom_type_script = ExtResource("17_WallDecorSte")

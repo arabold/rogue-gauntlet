@@ -1,0 +1,12 @@
+The first image is an in-game screenshot of our isometric dungeon crawler, showing this realm's walls, floor and materials. The second image shows the game's own prop kit beside a hero: use it as the exact guide for proportions, shapes and colours. Paint a concept sheet of ONE new asset: the monumental boss door of this realm, the way out that opens only when the Gelatinous Cube is defeated.
+
+LAYOUT OF THE SHEET: two views side by side on a plain dark grey background, both from the same high isometric game camera. Left: the door SHUT and sealed. Right: the same door OPEN, its two leaves swung inward, darkness behind. In both views the door stands in a short straight piece of this realm's wall, with plain wall on either side of it, on a strip of this realm's floor, and one small hero with an oversized head stands in front for scale.
+
+SIZE, THE MOST IMPORTANT RULE: the door is TWO storeys tall. The plain wall on both sides is one storey, about twice the hero's height; the door frame is exactly twice as tall as that wall, so its upper half rises free above the wall top. The frame is only as wide as one wall segment, about as wide as the wall is high, so the whole door is a tall narrow gate, twice as tall as wide. The frame is a simple flat slab standing in the wall, barely thicker than the wall. Two tall narrow leaves meet in the middle.
+SEAL: A big thick lump of glowing bright green jelly sticks across the seam of both leaves and drips down. The seal must be readable at a glance from far away and sits across the seam of both leaves; in the open view it is gone or broken in two halves.
+PROPORTIONS: exaggerated, toy-like, chunky; iron bands and rivets two or three times thicker than in reality; few, oversized details.
+STYLE: chunky low-poly 3D game asset look, big bevelled shapes, few large facets, flat clean colours with soft vertical gradients. No photorealism, no painterly texture, no thin spindly parts.
+
+THE DOOR: A sluice gate of the old waterworks: frame of grey sewer stone with two fat riveted cast-iron pipes running up its sides and joining over the round-arched top; two tall round-topped leaves of dark cast iron plates with fat rivets, stained green at the bottom.
+
+NEVER SHOW: levers, cranks, hand wheels, valves, taps, keyholes or handles; carved faces, masks or skull faces; black filled grooves. No text, labels, UI or border.

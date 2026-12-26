@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AlongWallsStep" format=3]
+
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="3_AlongWallsStep"]
+[ext_resource type="Resource" uid="uid://bqai80i43pj4f" path="res://scenes/levels/rooms/props/decor/statue.tres" id="5_statue"]
+[ext_resource type="Resource" uid="uid://j835le088k1v" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="6_armor_stand"]
+
+[resource]
+script = ExtResource("3_AlongWallsStep")
+Spacing = 2.0
+Id = "statues"
+Content = [ExtResource("5_statue"), ExtResource("6_armor_stand")]
+Density = 0.11
+metadata/_custom_type_script = ExtResource("3_AlongWallsStep")

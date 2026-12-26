@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/great_drain",
+  "inputs": "ef54b8ee77d398fbe7e67f0db20d5d56168f06f79bd8dbfe4fcb1cb9c91260dc",
+  "files": {
+    "great_drain.glb": "d3ec83de4793a282233d02d71075473e4a0714eec7a67fb9b843168a2bf8691a",
+    "lineup.png": "ec52571b6b73db1a00d5e412af675cfbbee9fb25673974b7f0edcfe70e1a794d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6096,
+      "bounds": [
+        [
+          -2.819999933242798,
+          0.0,
+          0.0
+        ],
+        [
+          2.819999933242798,
+          8.666413307189941,
+          4.751365661621094
+        ]
+      ],
+      "dimensions": [
+        5.639999866485596,
+        8.666413307189941,
+        4.751365661621094
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 65.67093697870389
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Great Drain",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "great_drain"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/great_drain.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

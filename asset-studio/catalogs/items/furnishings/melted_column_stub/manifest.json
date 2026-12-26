@@ -1,0 +1,97 @@
+{
+  "key": "furnishings/melted_column_stub",
+  "inputs": "4f102caabef38530eb1e8d10fd649acaf8246c15cce29297791ba5a2925b3844",
+  "files": {
+    "melted_column_stub.glb": "7a68f3492e45e72f0794cd75ecd63df71f7b70cdb81ca6bf2feb6f12cea0bac9",
+    "lineup.png": "ce4c8f958958bee136dc9b72d9ae5818c97c652848deb2b67c9a9129c64f9a82"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3010,
+      "bounds": [
+        [
+          -1.1817224025726318,
+          0.0,
+          -1.1251647472381592
+        ],
+        [
+          1.1657508611679077,
+          2.2799999713897705,
+          1.201120138168335
+        ]
+      ],
+      "dimensions": [
+        2.3474732637405396,
+        2.2799999713897705,
+        2.326284885406494
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.8372731737580423
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Melted Column Stub",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "melted_column",
+        "stub": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 8000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 60,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/melted_column_stub.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

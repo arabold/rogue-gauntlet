@@ -137,7 +137,7 @@ def phase_shares(scene: str) -> list[float]:
 
 def balance_depth(scenes: list[str]) -> float:
     """The depth the deepest monster of a party is authored for."""
-    return max(float(f.get(s, "BalanceDepth", 1.0)) for f, s in map(R.definition_of, scenes))
+    return max(float(f.get(s, "BalanceDepth", 1.0)) for f, s in map(C.definition_behind, scenes))
 
 
 def stand_in(depth: float) -> tuple[float, float, float]:

@@ -1,0 +1,87 @@
+{
+  "key": "furnishings/training_dummy",
+  "inputs": "0eeebe753631b9ea54d88ee80fad7a6e443a4aee1a87683245269c0585376ce1",
+  "files": {
+    "training_dummy.glb": "8ab138a54351ab8802302e404950ea2be9d1deaa7d750f297dd23ba86abc4c69",
+    "lineup.png": "d59ef166a287553ebfc0e9f8c5e527e34d6541f42ee9c41addc1d85780751ddb"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1388,
+      "bounds": [
+        [
+          -0.7596179842948914,
+          -0.0028409971855580807,
+          -0.5574041604995728
+        ],
+        [
+          0.7596179842948914,
+          2.440000057220459,
+          0.5574041604995728
+        ]
+      ],
+      "dimensions": [
+        1.5192359685897827,
+        2.442841054406017,
+        1.1148083209991455
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6684747533457251
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Training Dummy",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "training_dummy"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1800,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/barracks/training_dummy.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

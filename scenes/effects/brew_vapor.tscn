@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/goo_vapor.tscn" id="1_vapor"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/goo_vapor.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="Vapor"]
+shader = ExtResource("2_shader")
+shader_parameter/tint = Color(0.35, 0.95, 0.8, 1)
+shader_parameter/strength = 0.16
+shader_parameter/layers = 10.0
+shader_parameter/wisps = 2.4
+shader_parameter/climb = 1.8
+shader_parameter/drift = 0.45
+
+[node name="BrewVapor" instance=ExtResource("1_vapor")]
+
+[node name="Layers" parent="." index="0"]
+material_override = SubResource("Vapor")

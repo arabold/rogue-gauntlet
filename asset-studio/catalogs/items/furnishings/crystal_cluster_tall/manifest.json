@@ -1,9 +1,9 @@
 {
   "key": "furnishings/crystal_cluster_tall",
-  "inputs": "d161e385819c4108a13933f416fc6675d0a79c627112874ef7d84c7b9eb12bdb",
+  "inputs": "cc7c90b68c07e1b0ea0951e1e81de9dbf4f60f450529a0a44c81018dbbae2843",
   "files": {
-    "crystal_cluster_tall.glb": "d13f5cde321421dcf1a701a683d73752346f6b9a760821dcd996e92b49e58dc6",
-    "lineup.png": "f32a7a281d572ed45f72dede26351a1c8de7aa2ce3a2bf31f21a07c4bed2fe90"
+    "crystal_cluster_tall.glb": "431e40cfaa639314263ad6f80fc8bc7d8cac9755a0a38d2219c0970b50432875",
+    "lineup.png": "870360ba34e3685774bb21f52d72602e54c8a5bef868599396d35ac47a22e83c"
   },
   "metadata": {
     "report": {

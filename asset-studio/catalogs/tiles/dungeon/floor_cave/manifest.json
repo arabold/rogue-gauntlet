@@ -1,0 +1,341 @@
+{
+  "key": "dungeon/floor_cave",
+  "inputs": "69a88247ec023009eaa8273c65ff4b287d30ce81cfd53463f688a246640d7d6d",
+  "files": {
+    "lineup.png": "24fdffac991a54e936d5c129ea5c04672f1ae0550da9fdf9c2371a140f1da313"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Cave floor",
+      "concept": "Warm gray-brown cave ground strewn with stones in KayKit's rubble color. Stone uses KayKit's floor swatch so it sits beside KayKit floors.",
+      "kind": "floor",
+      "style": "ground",
+      "palette": "dungeon",
+      "design": {
+        "amplitude": 0.05,
+        "bumps": 10,
+        "stones": 8,
+        "stone_size": [
+          0.06,
+          0.18
+        ],
+        "clods": 4,
+        "clod_size": [
+          0.1,
+          0.22
+        ],
+        "stone_tones": [
+          "pebble",
+          "pebble_dark"
+        ]
+      },
+      "colors": {
+        "ground": [
+          139,
+          132,
+          123
+        ],
+        "ground_light": [
+          146,
+          139,
+          130
+        ],
+        "ground_dark": [
+          130,
+          123,
+          115
+        ],
+        "pebble": [
+          107,
+          92,
+          83
+        ],
+        "pebble_dark": [
+          92,
+          79,
+          72
+        ]
+      },
+      "pieces": {
+        "large": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "small": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ]
+      },
+      "budget": {
+        "triangles": 1800
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "pebble": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.5,
+            0.9
+          ]
+        },
+        "pebble_dark": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.72,
+            1.0
+          ]
+        },
+        "ground": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.55,
+            0.74
+          ]
+        },
+        "ground_light": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.44,
+            0.58
+          ]
+        },
+        "ground_dark": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.68,
+            0.86
+          ]
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_cave_large_A": {
+          "triangles": 1236,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1679,
+              2.0
+            ]
+          ]
+        },
+        "floor_cave_large_B": {
+          "triangles": 1242,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1658,
+              2.0
+            ]
+          ]
+        },
+        "floor_cave_large_C": {
+          "triangles": 1250,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1475,
+              2.0
+            ]
+          ]
+        },
+        "floor_cave_large_D": {
+          "triangles": 1248,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1599,
+              2.0
+            ]
+          ]
+        },
+        "floor_cave_large_E": {
+          "triangles": 1252,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1485,
+              2.0
+            ]
+          ]
+        },
+        "floor_cave_large_F": {
+          "triangles": 1248,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.172,
+              2.0
+            ]
+          ]
+        },
+        "floor_cave_small_A": {
+          "triangles": 376,
+          "components": 4,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.1191,
+              1.0
+            ]
+          ]
+        },
+        "floor_cave_small_B": {
+          "triangles": 374,
+          "components": 4,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.1789,
+              1.0
+            ]
+          ]
+        },
+        "floor_cave_small_C": {
+          "triangles": 370,
+          "components": 4,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.1761,
+              1.0
+            ]
+          ]
+        },
+        "floor_cave_small_D": {
+          "triangles": 370,
+          "components": 4,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.1328,
+              1.0
+            ]
+          ]
+        },
+        "floor_cave_small_E": {
+          "triangles": 370,
+          "components": 4,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.1572,
+              1.0
+            ]
+          ]
+        },
+        "floor_cave_small_F": {
+          "triangles": 372,
+          "components": 4,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.1416,
+              1.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_cave_large_A.glb": "1033d61bb2873ad414fba080410df09aef67b49af811efac5699011c49db6c53",
+      "floor_cave_large_B.glb": "f303b0d7fa2468fe405760f60c9e69a2703d322615b9266ae24ea0ce391dc87d",
+      "floor_cave_large_C.glb": "1a2fbce1e379ad4a6b24c7db7a28d43ee9cb56c03c66f507679e38077560db13",
+      "floor_cave_large_D.glb": "5b57de5c4af7a6edefe0a2906510fa7d37fce5ef9e25ccc9c224ba5b9627ab8e",
+      "floor_cave_large_E.glb": "1a3bcf3c381a6d63720b88c591f1cfb729be1db48661d0e7c9b89871fdda89a5",
+      "floor_cave_large_F.glb": "f7c3b362a2101978257e6a19fb26b3719c5129b84dcdd94f168d3754e2f5b9ad",
+      "floor_cave_small_A.glb": "67f623f79013651c51d1ded44db05f589635f8e294cbcc400c2cd43416f7c627",
+      "floor_cave_small_B.glb": "a0c4e1eabd762cbc47ab67247dfed5ab921120f6ad39c305dc2c321534ba2385",
+      "floor_cave_small_C.glb": "c112b7ff86d20dbc82dd0046c7ca7e09e8e3a19ee9de4ff885393db052becfcc",
+      "floor_cave_small_D.glb": "c131310a0ad2224fe4164e3bc496f6c33cceffb62c4622f9fa7c3c24bb1b308f",
+      "floor_cave_small_E.glb": "e7b06749fd38216b2f0ee746e33e83e5063207d6e9d141fb054d55cb98e6ef79",
+      "floor_cave_small_F.glb": "ae828346c8968a1832f82c1d52bbef6936be49bf38d4956ef2dcf5ee248e195e"
+    }
+  }
+}

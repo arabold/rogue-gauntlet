@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/column_still",
+  "inputs": "28003e22ff6431f6619eea94238a4e6c6e3d8e9b9991550a0ed6efeb73c8b12c",
+  "files": {
+    "column_still.glb": "a684880353046dee6fd9cfb60456b2f6d8f7a0bd07dc6588fc867e2fe7052fb1",
+    "lineup.png": "31dd7c8289103ba8e856e4252bbc08f10696c5aa28a3625d49c0f4bf8065ce95"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4166,
+      "bounds": [
+        [
+          -0.800000011920929,
+          0.0,
+          -0.800000011920929
+        ],
+        [
+          1.3200000524520874,
+          4.061403274536133,
+          0.800000011920929
+        ]
+      ],
+      "dimensions": [
+        2.1200000643730164,
+        4.061403274536133,
+        1.600000023841858
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.890167870259301
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Column Still",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "column_still"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/column_still.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="21_scatterstep"]
+[ext_resource type="Resource" uid="uid://cvvu5jf2ympp5" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
+[ext_resource type="Resource" uid="uid://bs0b1iqbpq2d1" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
+
+[resource]
+script = ExtResource("21_scatterstep")
+WallChance = 0.6
+Id = "root_growth"
+Content = [ExtResource("g_roots_surface"), ExtResource("g_roots_knot")]
+Density = 0.04
+Chance = 0.9
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_roots")]
+metadata/_custom_type_script = ExtResource("21_scatterstep")

@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/straw_cart",
+  "inputs": "035fee5a154c3228adda0d8d0a6216360e578c02abe5bbbd9e82b76f157c87ae",
+  "files": {
+    "straw_cart.glb": "c855e701908170889fa4c43e3531e4cbdcf230ace13ecc0d094c6349ae166142",
+    "lineup.png": "6e43fe573d2d3e7c891f2e9a5dbcae8b24b92f059ff792e8e41623f085c6bf65"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5692,
+      "bounds": [
+        [
+          -1.3264000415802002,
+          -1.7881393032936899e-09,
+          -1.10963773727417
+        ],
+        [
+          1.2688000202178955,
+          2.237938404083252,
+          2.333498001098633
+        ]
+      ],
+      "dimensions": [
+        2.5952000617980957,
+        2.2379384058713914,
+        3.4431357383728027
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.156422412298768
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Straw Cart",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "straw_cart"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/straw_cart.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

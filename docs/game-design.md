@@ -92,7 +92,7 @@ Traps come in two kinds. Hidden plates are the surprise: stepping on one raises 
 
 Health and mana fountains are rare landmarks rather than a supply source. A run holds two or three of each, spread across its depths, so food and potions keep their value. Drinking refills the matching pool completely, once; the fountain then stands empty for the rest of the run. Drinking at a full pool is refused instead of wasting the fountain.
 
-A realm's gatekeeper seals the descent until it is defeated; reaching or running around it does not satisfy completion. Today the seal is a label over the stairs; a visible magical seal that lifts on defeat is planned. Arena lockdown and guaranteed boss-key alternatives remain separate encounter choices. Required access solutions must be reachable and cannot depend on random loot, shop stock, or an inventory-capacity failure.
+A realm's gatekeeper seals the descent until it is defeated; reaching or running around it does not satisfy completion. The seal is the way out of the gatekeeper's room: a great door that opens for the hero once the gatekeeper is dead. The way in shuts behind them until then. Guaranteed boss-key alternatives remain a separate encounter choice. Required access solutions must be reachable and cannot depend on random loot, shop stock, or an inventory-capacity failure.
 
 Seeded generation recreates initial room choices, encounters, connections, access assignments, secrets, and source loot. Separate RNG streams isolate unrelated generation, gameplay and cosmetics. Save player-caused differences rather than full floor copies. Reproduction applies to the same build/content; historical seed compatibility is excluded during development. See [Randomness and Seeds](randomness-and-seeds.md) for current guarantees and limits, including supported actor reset behavior.
 
@@ -178,7 +178,7 @@ Depth drives world progression; player level should not silently rescale existin
 
 ## Shops and economy
 
-Shops give the hero a chance to recover, address a weakness or buy an interesting alternative before a dangerous stretch. A realm stands its merchants on its own floors: a keeper greets the hero near the arrival on the first floor of each realm after the Garrison. Every realm after the Garrison stands the [Quartermaster](shops.md) until realm-specific merchants exist; who they are and whether a realm gets more than one remain open.
+Shops give the hero a chance to recover, address a weakness or buy an interesting alternative before a dangerous stretch. A realm stands its merchants on its own floors: a keeper trades from a stall in a shop room near the arrival on the first floor of each realm after the Garrison. Every realm after the Garrison stands the [Quartermaster](shops.md) until realm-specific merchants exist; who they are and whether a realm gets more than one remain open.
 
 Stock is a dependable core of basic supplies, a few equipment options from the local depth band across builds, and a small utility selection. It should offer useful choices without guaranteeing the ideal upgrade. Each shelf is rolled once from the run's seed and depletes for the rest of the run; reopening the trade, revisiting the floor or loading a save keeps what was bought. There is no restocking.
 

@@ -1,29 +1,29 @@
 {
   "key": "furnishings/iron_maiden_open",
-  "inputs": "a1615ceedb79089ff3d2743a6e5e6d9cf77227192779471f502d94740e661a9e",
+  "inputs": "84316a9d62249d82b8ce21874a78eb90bd4e65dd9961028f6df65b52e8ffbe33",
   "files": {
-    "iron_maiden_open.glb": "a62c36f661e1968b4ac56f3de7529c5712d477441507ff813905688481135b54",
-    "lineup.png": "7375a0772b5080a6d63bf2f209bf4825d8facf6e73208c71f4629bdf9bbb929f"
+    "iron_maiden_open.glb": "39286531206c166ec1318ed1a3cd3f7915701ef5da791fff1a3012d9fe7b537b",
+    "lineup.png": "a28d78b4edd1f8eca72f59bd8aa0b6e4e375586bf1b637ac50be139cdbc4b386"
   },
   "metadata": {
     "report": {
-      "triangles": 2088,
+      "triangles": 5738,
       "bounds": [
         [
-          -0.800000011920929,
+          -1.667000412940979,
           0.0,
-          -0.6200000047683716
+          -1.1200000047683716
         ],
         [
-          1.4438972473144531,
-          2.8399999141693115,
-          0.5799999833106995
+          1.667000412940979,
+          3.8824000358581543,
+          1.261376976966858
         ]
       ],
       "dimensions": [
-        2.243897259235382,
-        2.8399999141693115,
-        1.199999988079071
+        3.334000825881958,
+        3.8824000358581543,
+        2.3813769817352295
       ],
       "materials": 2,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.8099883718826195
+        "signed_volume": 4.940143071741427
       },
       "host_fit": null,
       "warnings": [],
@@ -60,7 +60,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 3000,
+        "triangles": 6800,
         "materials": 2,
         "texture_size": 1024
       },

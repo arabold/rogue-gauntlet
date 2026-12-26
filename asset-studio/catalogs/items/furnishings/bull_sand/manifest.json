@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/bull_sand",
+  "inputs": "326eb5cff921229b79345c2bdf25cab31d4ebdb4dfcc52b569d7904e5697a6f4",
+  "files": {
+    "bull_sand.glb": "a50b3ce9c1cf48633c4f02cdcfea9e1bf46ba0d438691915f8cb8ba09b957a78",
+    "lineup.png": "62a45974c30c24249d413c30b9621b463c4a85d2ae4bb6cf960b3b200366de88"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1244,
+      "bounds": [
+        [
+          -7.404973983764648,
+          0.0,
+          -9.967116355895996
+        ],
+        [
+          7.463165760040283,
+          0.11999999731779099,
+          9.640366554260254
+        ]
+      ],
+      "dimensions": [
+        14.868139743804932,
+        0.11999999731779099,
+        19.60748291015625
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 26.073631805434072
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bull Sand",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bull_sand"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/bull_sand.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

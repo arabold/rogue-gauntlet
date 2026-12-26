@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/strapped_table.tres" id="r_strapped_table"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/anvil_block.tres" id="r_anvil_block"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/bellows.tres" id="r_bellows"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/spike_barrel.tres" id="r_spike_barrel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="r_barrel"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_strapped_table"), ExtResource("r_anvil_block"), ExtResource("r_bellows"), ExtResource("r_spike_barrel"), ExtResource("r_barrel")]
+CenterpieceCount = 0
+metadata/_custom_type_script = ExtResource("profile")

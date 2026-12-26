@@ -104,7 +104,7 @@ A gatekeeper is the realm's exam, so its kit grows with depth: an attack for eac
 
 | Gatekeeper | Depth | Today | Kit | Build |
 | --- | --- | --- | --- | --- |
-| The Forsaken Warden | 5 | Slash, guard-breaking overhead, Tremor from phase 2 | Slash, overhead; **Jailer's Chain** from phase 2 instead of Tremor: a chain thrown at a hero beyond its reach drags them to its sword. A jailer chains; the troll stomps | Data: a pulling bolt, as the succubus's kiss; look: the chain |
+| The Forsaken Warden | 5 | Slash, guard-breaking overhead, Tremor from phase 2 | Slash, overhead; **Jailer's Chain** (built, from phase 1): a chain thrown at a hero beyond its reach drags them to its sword. A jailer chains; the troll stomps | Data: a pulling bolt, as the succubus's kiss; look: the chain |
 | The Minotaur | 10 | Punch, smash, charge, frenzied charge | Punch, smash, charge; **Bellow** at half health: Rage and Haste on itself, the labyrinth ringing | Data |
 | The Gelatinous Cube | 15 | Plain engulf, goo lob that holds and digests, slowing trail | **Swallow:** the engulf draws the hero inside, holds and digests; **the lob slows**, as its trail does; **Divide** at half health: two acid blobs bud off | Data |
 | The Troll | 20 | Guard-breaking club, Rockfall | Club; Rockfall, its slam bringing the ceiling down; **Stomp** at whatever stands at its heels, so getting behind the slow turner is no free win; **Regenerate** at half health, which a stagger interrupts like any cast | Data |

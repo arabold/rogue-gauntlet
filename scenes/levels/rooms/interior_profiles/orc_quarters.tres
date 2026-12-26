@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="InteriorProfile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="weapon_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/betting_table.tres" id="betting_table"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/sack_pile.tres" id="sack_pile"]
+
+[resource]
+script = ExtResource("InteriorProfile")
+Content = [ExtResource("weapon_rack"), ExtResource("barrel_stack"), ExtResource("crate_stack")]
+Centerpieces = [ExtResource("betting_table"), ExtResource("sack_pile")]
+metadata/_custom_type_script = ExtResource("InteriorProfile")

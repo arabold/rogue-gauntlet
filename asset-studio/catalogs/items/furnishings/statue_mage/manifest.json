@@ -1,0 +1,85 @@
+{
+  "key": "furnishings/statue_mage",
+  "inputs": "46b7208fb2f7f4c98738d2701c4b9c38624ece71baf639f64b967f169985351d",
+  "files": {
+    "statue_mage.glb": "f906d8617fcb17b6806e240faeec721a8c23609fa86d308669db9ef45c10a9e1",
+    "lineup.png": "9e1c2c615b4f623fe18e9cbeb4c79e01fd637a1690c9801fdecca661ca50473d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6506,
+      "bounds": [
+        [
+          -1.0513050556182861,
+          -0.010513516142964363,
+          -1.0261311531066895
+        ],
+        [
+          1.0513050556182861,
+          3.5529823303222656,
+          1.0261311531066895
+        ]
+      ],
+      "dimensions": [
+        2.1026101112365723,
+        3.56349584646523,
+        2.052262306213379
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.026356443297518
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Statue Mage",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "statue",
+        "character": "mage"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/statue_mage.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Statue: the KayKit Adventurers mage (CC0), posed in Blender (items/pose_kaykit.py) and carved in the plinth stone. No gameplay data."
+      }
+    }
+  }
+}

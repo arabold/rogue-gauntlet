@@ -76,4 +76,5 @@ Id = "root_passage"
 Weight = 0.8
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
+MaxPerFloor = 3
 metadata/_custom_type_script = ExtResource("2_roomtype")

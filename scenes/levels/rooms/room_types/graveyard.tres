@@ -16,7 +16,6 @@
 [ext_resource type="Resource" uid="uid://cchpfwur5oav2" path="res://scenes/levels/rooms/props/graveyard/grave_tomb.tres" id="grave_tomb"]
 [ext_resource type="Resource" uid="uid://d0kfxp8ijhr7j" path="res://scenes/levels/rooms/interior_profiles/graveyard.tres" id="interior_profile"]
 [ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_walls.tres" id="mossy_walls"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
@@ -29,12 +28,18 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/graves.tres" id="tag_room_graves"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="torch"]
 [ext_resource type="Resource" uid="uid://blqorvjuupp1f" path="res://scenes/levels/rooms/props/debris/vase_broken.tres" id="vase_broken"]
-[ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="web_corner_large"]
-[ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="web_corner_small"]
 [ext_resource type="Resource" uid="uid://c00pew3xyycju" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="web_wall_large"]
 [ext_resource type="Resource" uid="uid://b6etr2etltunx" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="web_wall_small"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/mausoleum.tres" id="mausoleum"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/graveyard_fence.tres" id="graveyard_fence"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/graveyard_fence_broken.tres" id="graveyard_fence_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/graveyard_fence_half.tres" id="graveyard_fence_half"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/graveyard_fence_corner.tres" id="graveyard_fence_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/graveyard_gate.tres" id="graveyard_gate"]
+[ext_resource type="Script" uid="uid://c2nv7oxbaoexf" path="res://scenes/levels/generators/assembly/steps/FencedAreaStep.cs" id="FencedAreaStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/corner_webs.tres" id="step_corner_webs"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
@@ -42,7 +47,7 @@ Requires = [ExtResource("tag_realm_garrison"), ExtResource("tag_motif_undead")]
 FirstFloor = 3
 LastFloor = 4
 Weight = 3.0
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("rectangle")
@@ -105,23 +110,6 @@ Content = [ExtResource("bone_pile"), ExtResource("candle_stubs"), ExtResource("r
 Density = 0.14
 metadata/_custom_type_script = ExtResource("scatter")
 
-[sub_resource type="Resource" id="WallDecorStep_torches"]
-script = ExtResource("decor")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("torch")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("decor")
-
-[sub_resource type="Resource" id="CornersStep_webs"]
-script = ExtResource("corners")
-Clearance = 0.2
-Diagonal = true
-Id = "corner_webs"
-Content = [ExtResource("web_corner_small"), ExtResource("web_corner_large"), ExtResource("web_wall_small"), ExtResource("web_wall_large")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("corners")
-
 [sub_resource type="Resource" id="WallDecorStep_webs"]
 script = ExtResource("decor")
 Spacing = 2.5
@@ -131,14 +119,37 @@ MaximumCount = 2
 Chance = 0.6
 metadata/_custom_type_script = ExtResource("decor")
 
+[sub_resource type="Resource" id="step_mausoleum"]
+script = ExtResource("along")
+Centered = true
+AvoidDoorwayWalls = true
+MaximumCount = 1
+Chance = 0.6
+Id = "mausoleum"
+Content = [ExtResource("mausoleum")]
+metadata/_custom_type_script = ExtResource("along")
+
+[sub_resource type="Resource" id="step_plot"]
+script = ExtResource("FencedAreaStep")
+RequireFence = false
+Segments = [ExtResource("graveyard_fence"), ExtResource("graveyard_fence_broken")]
+Half = ExtResource("graveyard_fence_half")
+Corner = ExtResource("graveyard_fence_corner")
+Gate = ExtResource("graveyard_gate")
+Id = "plot"
+Content = [ExtResource("grave"), ExtResource("grave_tomb")]
+MaximumCount = 3
+Chance = 0.75
+metadata/_custom_type_script = ExtResource("FencedAreaStep")
+
 [resource]
 script = ExtResource("room_type")
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MaxDoorways = 2
 DoorChance = 0.4
-Walls = [ExtResource("crypt_walls"), ExtResource("mossy_walls"), ExtResource("ruined_walls")]
+Walls = [ExtResource("crypt_walls"), ExtResource("ruined_walls")]
 Floors = [ExtResource("earth_floor"), ExtResource("dirt_floor"), ExtResource("flagstones_ruined_floor")]
-Steps = [SubResource("AlongWallsStep_crypts"), SubResource("RowsStep_graves"), SubResource("CornersStep_pedestals"), SubResource("AlongWallsStep_graves"), SubResource("ScatterStep_remains"), SubResource("WallDecorStep_torches"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs")]
+Steps = [SubResource("step_mausoleum"), SubResource("step_plot"), SubResource("AlongWallsStep_crypts"), SubResource("RowsStep_graves"), SubResource("CornersStep_pedestals"), SubResource("AlongWallsStep_graves"), SubResource("ScatterStep_remains"), ExtResource("step_door_torches"), ExtResource("step_corner_webs"), SubResource("WallDecorStep_webs")]
 Interior = ExtResource("interior_profile")
 Id = "graveyard"
 Weight = 0.5

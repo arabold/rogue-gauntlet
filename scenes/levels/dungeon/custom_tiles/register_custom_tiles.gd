@@ -16,7 +16,7 @@ extends SceneTree
 ## the edge while missiles fly over; lake and lava pieces other than centers collide by their exported basin outline
 ## instead (`_shore_shapes`), which `MapGenerator.Basin` splits into floor and actor-only barrier. Raised
 ## foundations keep their own collision. Every translucent surface (water, lava) is drawn with its liquid shader.
-## Doorway B and gate leaf parts only get their meshes saved for door scenes; gated walls, endcaps and pillars have no
+## Doorway B and gate leaf parts only get their meshes saved for door scenes; gated walls, endcaps and cave pillars have no
 ## generator use yet, so they stay out of the libraries.
 
 const SOURCE := "res://assets/custom-tiles/dungeon"
@@ -24,14 +24,20 @@ const OUTPUT := "res://scenes/levels/dungeon/custom_tiles"
 const FLOORS := "res://scenes/levels/dungeon/FloorMeshLibrary.tres"
 const WALLS := "res://scenes/levels/dungeon/WallsMeshLibrary.tres"
 const DECORATION := "res://scenes/levels/dungeon/DecorationMeshLibrary.tres"
-const SKIPPED := ["_gated_", "_half_endcap_", "_pillar_"]
+const SKIPPED := ["_gated_", "_half_endcap_", "_cave_pillar_"]
 const DOOR_PARTS := ["_doorway_B", "_gate_leaf_"]
 ## Target of pieces that only get their mesh saved.
 const DOOR_PART := "door part"
 const WATER := "res://scenes/levels/dungeon/water/water.tres"
 const LAKE := "res://scenes/levels/dungeon/water/lake.tres"
 const LAVA := "res://scenes/levels/dungeon/water/lava.tres"
-const POOL_SHADERS := {"floor_pool_": WATER, "floor_lake_": LAKE, "floor_lava_": LAVA}
+const POOL_SHADERS := {"floor_pool_": WATER, "floor_lake_": LAKE, "floor_lava_": LAVA, "floor_basin_blood_": BLOOD, "floor_basin_lava_": LAVA,
+	"floor_slime_": SLIME}
+## Liquids let into walkable floor tiles, which keep the flat floor's collision; any other one is water.
+const BLOOD := "res://scenes/levels/dungeon/water/blood.tres"
+const SLIME := "res://scenes/levels/dungeon/water/slime.tres"
+const LAVA_FLOW := "res://scenes/levels/dungeon/water/lava_flow.tres"
+const CHANNEL_SHADERS := {"floor_blood_": BLOOD, "floor_magma_": LAVA_FLOW, "floor_molten_": LAVA_FLOW}
 ## Pool collision: the whole tile, from below the bed to this height above the floor.
 const POOL_CURB := 0.35
 ## Bottom of pool and shore curbs, below every bed.
@@ -320,6 +326,9 @@ func _is_pool(name: String) -> bool:
 ## carry in both generated floors and harnesses.
 func _draw_water(name: String, mesh: Mesh) -> void:
 	var shader_path := _pool_shader_for(name)
+	for prefix in CHANNEL_SHADERS:
+		if name.begins_with(prefix):
+			shader_path = CHANNEL_SHADERS[prefix]
 	if shader_path.is_empty():
 		shader_path = WATER
 	var liquid: Material = null

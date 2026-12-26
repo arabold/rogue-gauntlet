@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/geode_small",
+  "inputs": "b205a687212de8a77ccc2ba9ff6dff535d415e9946821fb182f91c26430735b8",
+  "files": {
+    "geode_small.glb": "01cc9f5056ce2c93b574ed200bb392c3c802220fd402b81d36c3f8aa2550b63f",
+    "lineup.png": "fe2efcb7b9d2bc54ca456e8ec3df834d3a56e283497c35a6060cbed44c233a00"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2380,
+      "bounds": [
+        [
+          -1.2954412698745728,
+          0.0,
+          -0.8238481283187866
+        ],
+        [
+          1.3852826356887817,
+          1.9623689651489258,
+          0.8026453852653503
+        ]
+      ],
+      "dimensions": [
+        2.6807239055633545,
+        1.9623689651489258,
+        1.626493513584137
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.6682043886299944
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Geode Small",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "geode_small"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/geode_small.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

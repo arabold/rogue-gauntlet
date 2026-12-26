@@ -81,6 +81,9 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 			lakeRoomPlacements.Add((goal, goalPos));
 		}
 
+		TryPlaceNearArrival(map, plan, context, uses, CreateRoomOptions(context), entranceCenter, RoomBuffer,
+			(pos, rm) => CountLakeOverlap(rm, pos, lakeMask) * 28f);
+
 		// 3. Place 1-3 rooms perched inside the lake (first slot draws the floor's headline when scheduled).
 		int lakeTarget = rng.RandiRange(MinLakeRooms, Mathf.Max(MinLakeRooms, MaxLakeRooms));
 		var lakeCenter = EstimateMaskCenter(lakeMask, map);

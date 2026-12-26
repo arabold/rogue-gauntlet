@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave_timbered",
-  "inputs": "30761c027d9f37a130b9f38183b7c0c3bd526bc61704445f556a0d8b6091d6d4",
+  "inputs": "3bc2ef9e6f5c58fd4b7fe604d42a278c6e0c5b09127a0ff2096e192a486ea27f",
   "files": {
-    "lineup.png": "f375aef9ace5bc4d83463b4374cfee71c870af2cfe1c116bd7877023e660c7a5"
+    "lineup.png": "3e74bf2c0f12c4c09fe120b3e125c622c09d0e9f40007313662e19b096fa85f9"
   },
   "metadata": {
     "recipe": {
@@ -80,26 +80,26 @@
       },
       "materials": {
         "rock": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.2,
-            0.8
+            0.55,
+            0.95
           ],
           "crease": 18
         },
         "rock_light": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.05,
-            0.55
+            0.42,
+            0.8
           ],
           "crease": 18
         },
         "rock_dark": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.55,
-            0.96
+            0.75,
+            1.0
           ],
           "crease": 18
         },
@@ -276,11 +276,11 @@
       "errors": []
     },
     "models": {
-      "wall_cave_timbered_A.glb": "29a5be7c53eee5ba38be498c42c1e88bffae3f3bb4b926cf5252b4d704193f37",
-      "wall_cave_timbered_B.glb": "7913ffb4f9a4013f1154f88695a1cb29fa41e298a1b6f84f7ec58b7f2f5a1959",
-      "wall_cave_timbered_C.glb": "4d21e8876412df552f5ab88b6b7e4ddca5ed0b5adc82308ffba3dd9d2d51e7ac",
-      "wall_cave_timbered_D.glb": "46b915b99ebb4fe15496989f42ddc4026147dd0da9a906f052c6f766917316e7",
-      "wall_cave_timbered_half_A.glb": "c1de17af167382aa6a6a475d75c31238de583a585b50805474fa3ae86f4878db"
+      "wall_cave_timbered_A.glb": "137737e09f99361493f329ed4a099a2c7faa9ffcbecc6c6e96474704e3af0ad4",
+      "wall_cave_timbered_B.glb": "ab6d7768efc5ca8cc0d30ffb1e0b551eeb5496fe33901be77e4c81bb69faec37",
+      "wall_cave_timbered_C.glb": "e22c80df1ed31dfbfbddf8f5dcfef8065c0736c4a3370987656004abaaf51083",
+      "wall_cave_timbered_D.glb": "ea5e44d6d3e2fc09b51531e6c35afe7c82a871948c66eb7c30de1bc8761f51f8",
+      "wall_cave_timbered_half_A.glb": "c6ad255ec89b593e92a2a51d6f8a26be526103e941b11312b3eafa57b0b01016"
     }
   }
 }

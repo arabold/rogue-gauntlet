@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/headsman_block",
+  "inputs": "33d5eeaf1e9c36b242e904e7518b059f88ebb7bdbda34fb20b6234c38b0fd27b",
+  "files": {
+    "headsman_block.glb": "1d193d75d1e7f66709bbf24d1338174e8894e9a6c790c41db79805f111df71ec",
+    "lineup.png": "b45c75828594ab034fe9692bb347254a0a526a9504b0b97e53f002587042cbb7"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2140,
+      "bounds": [
+        [
+          -1.2709310054779053,
+          -0.023320483043789864,
+          -1.1188570261001587
+        ],
+        [
+          1.2902880907058716,
+          3.023833751678467,
+          1.1179683208465576
+        ]
+      ],
+      "dimensions": [
+        2.561219096183777,
+        3.0471542347222567,
+        2.2368253469467163
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.5220647438343504
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Headsman's Block",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "headsman_block"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2600,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/headsman_block.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

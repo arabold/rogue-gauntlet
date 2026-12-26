@@ -13,7 +13,7 @@ using GdUnit4;
 public static partial class TestFactories
 {
 	/// <summary>The looks rooms are built in. Tags compare by ID, so a tag made here equals the authored one.</summary>
-	public static readonly WorldTag[] Looks = [Look("garrison"), Look("sewer"), Look("jungle")];
+	public static readonly WorldTag[] Looks = [Look("garrison"), Look("sewer"), Look("jungle"), Look("cathedral")];
 
 	public static WorldTag Look(string id) => new() { Id = id, Kind = WorldTagKind.Look };
 	public static WorldTag Motif(string id) => new() { Id = id, Kind = WorldTagKind.Motif };
@@ -113,6 +113,33 @@ public static partial class TestFactories
 		actor.Definition.Behavior = (EnemyBehaviorProfile)actor.Definition.Behavior.Duplicate();
 		actor.Definition.Behavior.Combat = (EnemyCombatProfile)actor.Definition.Behavior.Combat.Duplicate();
 		return actor.Definition.Behavior.Combat;
+	}
+
+	/// <summary>
+	/// The monster of <paramref name="scenePath"/> alone with the standing hero in the combat harness, <paramref name="distance"/>
+	/// away and facing it, AI off, with a private combat profile holding only the action named <paramref name="action"/>, so
+	/// an attack request can only start that one.
+	/// </summary>
+	public static async Task<(CombatHarness Harness, EnemyBase Monster)> StageMonsterWithAction(ISceneRunner runner, string scenePath, string action, float distance)
+	{
+		var harness = await SettleCombatHarness(runner);
+		MovePracticeTargetAway(harness);
+		var hero = harness.Player;
+		hero.InputController.SetPhysicsProcess(false);
+		var monster = Load<PackedScene>(scenePath).Instantiate<EnemyBase>();
+		var combat = UsePrivateCombatProfile(monster);
+		combat.Actions = [.. combat.Actions.Where(candidate => candidate.ResourceName == action)];
+		monster.Definition.Behavior.InitialAction = EnemyAction.None;
+		monster.EnemyBehaviorComponent.AIEnabled = false;
+		monster.Position = hero.Position + Vector3.Back * distance;
+		runner.Scene().AddChild(monster);
+		monster.DeathComponent.RewardsEnabled = false;
+		// Snap the facing: a large actor would take two seconds to turn round.
+		monster.MovementComponent.SetLookAtDirection(hero.GlobalPosition - monster.GlobalPosition);
+		monster.EnemyBehaviorComponent.SetTarget(hero);
+		await AwaitPhysicsFrames(runner, 2);
+		Assertions.AssertBool(monster.DefinitionValid).OverrideFailureMessage($"{scenePath} must pass monster validation").IsTrue();
+		return (harness, monster);
 	}
 
 	/// <summary>Load the combat harness scene; tests opt out of its interactive Invulnerable/UnlimitedMana defaults unless <paramref name="keepHeroDebugDefaults"/> is true.</summary>
@@ -283,7 +310,7 @@ public static partial class TestFactories
 	}
 
 	/// <summary>Waits out the one-second lock after a stair arrival, until the hero may take the stairs down.</summary>
-	public static Task AwaitDescentUnlocked(ISceneRunner runner) =>
+	public static Task AwaitStairsUnlocked(ISceneRunner runner) =>
 		AwaitPhysicsUntil(runner, () => GameSession.Instance.CanUseTransition(GameSession.LevelTravelDirection.Down), 1.5f);
 
 	/// <summary>The ID of the pack a floor spawned <paramref name="monster"/> with.</summary>
@@ -291,6 +318,10 @@ public static partial class TestFactories
 
 	/// <summary>The ID of the pack <paramref name="spawn"/> places a member of.</summary>
 	public static string PackOf(SpawnPoint spawn) => PackOf(spawn.PersistentId);
+
+	/// <summary>The spawn points of the escort around <paramref name="generator"/>'s gatekeeper.</summary>
+	public static SpawnPoint[] GatekeeperEscort(MapGenerator generator) =>
+		[.. generator.EnemySpawnPoints.Where(spawn => PackOf(spawn) == generator.Floor.Encounter.GatekeeperId + ":escort")];
 
 	private static string PackOf(string memberId) => memberId[..memberId.LastIndexOf(':')];
 

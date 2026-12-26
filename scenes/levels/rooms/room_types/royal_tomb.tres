@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="realms_garrison"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="CrossShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/royal_tomb.tres" id="prop_groups_royal_tomb"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/shield_niche.tres" id="rare_shield_niche"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/crown_pedestal.tres" id="rare_crown_pedestal"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/crossed_swords.tres" id="rare_crossed_swords"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/royal_banner.tres" id="rare_royal_banner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/plinth_knight.tres" id="garrison_plinth_knight"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/statue.tres" id="decor_statue"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_blue.tres" id="wall_banner_blue"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tapestry_blue.tres" id="wall_tapestry_blue"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="decor_candle_stubs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/coin_piles.tres" id="decor_coin_piles"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/vase.tres" id="decor_vase"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/crypt_walls.tres" id="walls_crypt_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="walls_pillared_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_bordered.tres" id="floors_decorated_bordered"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_floor.tres" id="floors_decorated_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/royal_tomb.tres" id="interior_profiles_royal_tomb"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="looks_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/crypt.tres" id="rooms_crypt"]
+
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_garrison")]
+FirstFloor = 2
+Role = 2
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("CrossShape_s")
+ArmWidth = 3
+Weight = 0.5
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("CrossShape_s")
+
+[sub_resource type="Resource" id="step_tomb"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "tomb"
+Content = [ExtResource("prop_groups_royal_tomb")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_arms"]
+script = ExtResource("AlongWallsStep_s")
+AvoidDoorwayWalls = true
+Centered = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "arms"
+Content = [ExtResource("rare_shield_niche")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_crown"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "crown"
+Content = [ExtResource("rare_crown_pedestal")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_swords"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.9
+Attempts = 40
+MinimumCount = 1
+MaximumCount = 2
+Id = "swords"
+Content = [ExtResource("rare_crossed_swords")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_standards"]
+script = ExtResource("ScatterStep_s")
+WallChance = 1.0
+Attempts = 48
+MinimumCount = 2
+MaximumCount = 4
+Id = "standards"
+Content = [ExtResource("rare_royal_banner")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_guard"]
+script = ExtResource("CornersStep_s")
+MaximumCount = 2
+Id = "guard"
+Content = [ExtResource("garrison_plinth_knight"), ExtResource("decor_statue")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_hangings"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 3.0
+MinimumCount = 2
+MaximumCount = 5
+Id = "hangings"
+Content = [ExtResource("wall_banner_blue"), ExtResource("wall_tapestry_blue")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[sub_resource type="Resource" id="step_offerings"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.9
+Density = 0.1
+Id = "offerings"
+Content = [ExtResource("decor_candle_stubs"), ExtResource("decor_coin_piles"), ExtResource("decor_vase")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 2
+DoorChance = 0.6
+Walls = [ExtResource("walls_crypt_walls"), ExtResource("walls_pillared_walls")]
+Floors = [ExtResource("floors_decorated_bordered"), ExtResource("floors_decorated_floor")]
+Steps = [SubResource("step_tomb"), SubResource("step_arms"), SubResource("step_crown"), SubResource("step_swords"), SubResource("step_standards"), SubResource("step_guard"), SubResource("step_hangings"), SubResource("step_offerings"), ExtResource("steps_door_torches")]
+Interior = ExtResource("interior_profiles_royal_tomb")
+Id = "royal_tomb"
+Looks = [ExtResource("looks_garrison")]
+Placements = [SubResource("placement_garrison")]
+Tags = [ExtResource("rooms_crypt")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

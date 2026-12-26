@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/sunken_pew.tres" id="r_sunken_pew"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/melted_column.tres" id="r_melted_column"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/statue_broken.tres" id="r_statue_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/broken_arch.tres" id="r_broken_arch"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_sunken_pew"), ExtResource("r_melted_column"), ExtResource("r_rubble_boulders"), ExtResource("r_statue_broken")]
+Centerpieces = [ExtResource("r_broken_arch")]
+metadata/_custom_type_script = ExtResource("profile")

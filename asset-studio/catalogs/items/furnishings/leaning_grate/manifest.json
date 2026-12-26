@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/leaning_grate",
+  "inputs": "0f10a07053877a8b5a0dda14c4951abcb44fb980294e18dcca589249ed79302c",
+  "files": {
+    "leaning_grate.glb": "198b2c805471a286d651173a748e1c91beee6be41addd2d6925b4f7b69169d71",
+    "lineup.png": "0ee90ab7c5c2942b1b0fb75347f26f957500b608f93f179349663b676cca05a4"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 954,
+      "bounds": [
+        [
+          -1.149999976158142,
+          0.0,
+          0.06695529818534851
+        ],
+        [
+          1.149999976158142,
+          2.629074811935425,
+          1.6142305135726929
+        ]
+      ],
+      "dimensions": [
+        2.299999952316284,
+        2.629074811935425,
+        1.5472752153873444
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.744549949335989
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Leaning Grate",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "leaning_grate"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/borders/leaning_grate.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Realm border furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

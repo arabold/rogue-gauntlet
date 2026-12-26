@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FloorMaterial" format=3]
+
+[ext_resource type="Script" uid="uid://c81640bow6b1c" path="res://scenes/levels/generators/assembly/surfaces/FloorMaterial.cs" id="style"]
+[ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="library"]
+
+[resource]
+script = ExtResource("style")
+Id = "gothic_worn"
+Library = ExtResource("library")
+Large = Dictionary[String, float]({
+"floor_gothic_worn_large_A": 1.0,
+"floor_gothic_worn_large_B": 1.0,
+"floor_gothic_worn_large_C": 1.0,
+"floor_gothic_worn_large_D": 1.0
+})
+Small = Dictionary[String, float]({
+"floor_gothic_worn_small_A": 1.0,
+"floor_gothic_worn_small_B": 1.0,
+"floor_gothic_worn_small_C": 1.0,
+"floor_gothic_worn_small_D": 1.0
+})
+RoomWideOrientation = true

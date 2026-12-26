@@ -257,14 +257,26 @@ public sealed class ClearanceGrid
 	public void AddObstacle(Vector2[] polygon)
 	{
 		RequireLive();
-		if (polygon.Length == 0 || !NearbySamples(CollisionOutlines.Bounds(polygon), out int left, out int right, out int top, out int bottom)) return;
+		if (polygon.Length == 0) return;
+		var bounds = CollisionOutlines.Bounds(polygon);
+		if (!NearbySamples(bounds, out int left, out int right, out int top, out int bottom)) return;
 		for (int z = top; z <= bottom; z++)
-		for (int x = left; x <= right; x++)
 		{
-			int index = z * _samples.X + x;
-			if (_sample[index] <= 0) continue;
-			float distance = CollisionOutlines.DistanceTo(polygon, SamplePoint(x, z));
-			if (distance < _sample[index]) _sample[index] = distance;
+			float pz = SamplePoint(0, z).Y;
+			float dz = Math.Max(0, Math.Max(bounds.Position.Y - pz, pz - bounds.End.Y));
+			for (int x = left; x <= right; x++)
+			{
+				int index = z * _samples.X + x;
+				float current = _sample[index];
+				if (current <= 0) continue;
+				// The outline is never nearer than its bounds, and most samples already lie closer to another solid.
+				var point = SamplePoint(x, z);
+				float dx = Math.Max(0, Math.Max(bounds.Position.X - point.X, point.X - bounds.End.X));
+				float reach = current + Epsilon;
+				if (dx * dx + dz * dz >= reach * reach) continue;
+				float distance = CollisionOutlines.DistanceTo(polygon, point);
+				if (distance < current) _sample[index] = distance;
+			}
 		}
 		MarkSamplesStale(left, right, top, bottom);
 	}

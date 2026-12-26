@@ -1,46 +1,33 @@
 using Godot;
 
 /// <summary>
-/// A realm floor's descent objective: on a gatekeeper floor the exit stays sealed until the gatekeeper dies. Generation
-/// already placed every encounter from the floor's <see cref="EncounterPlan"/>; this only reads it. Cleared IDs own persistence.
+/// The fight a gatekeeper floor is built around: <see cref="ArenaDoors"/> hold the doors of the gatekeeper's room until it
+/// dies. Generation already placed every encounter from the floor's <see cref="EncounterPlan"/>; this only reads it.
+/// Cleared IDs own persistence.
 /// </summary>
 public partial class RealmEncounterController : Node
 {
-	public bool DescentUnlocked { get; private set; } = true;
 	public string GatekeeperId { get; private set; } = "";
-	private Label3D _objective;
+	private ArenaDoors _doors;
 
 	public void Initialize(Level level, EncounterPlan plan)
 	{
 		if (plan.GatekeeperId == null) return;
 		GatekeeperId = plan.GatekeeperId;
-		DescentUnlocked = level.Run.IsCleared(GatekeeperId);
-		var exit = level.Floor.Descent;
-		string name = plan.Definition.GatekeeperName;
-		if (exit != null)
-		{
-			exit.RejectedWalkDirection = Vector3.Forward;
-			_objective = new WorldLabel3D { Text = DescentUnlocked ? $"{name} defeated — descent open" : $"Defeat {name} to descend", Position = Vector3.Up * 4,
-				Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-				NoDepthTest = true, RenderPriority = FloatingLabel.LabelRenderPriority, Layers = VisualHelper.InterfaceRenderLayer,
-				Modulate = new Color(1, .72f, .25f) };
-			_objective.AddChild(new ConstantScreenSize3D { Target = _objective });
-			exit.AddChild(_objective);
-		}
-		var bossErrors = MonsterSceneValidator.ValidateScene(plan.Gatekeeper, out _);
-		if (bossErrors.Length > 0)
-		{
-			DescentUnlocked = false;
-			if (_objective != null) _objective.Text = "Invalid gatekeeper configuration — descent locked";
-			GD.PushError("Invalid gatekeeper scene: " + string.Join("; ", bossErrors));
-			return;
-		}
+		if (level.Run.IsCleared(GatekeeperId)) return;
+		var errors = MonsterSceneValidator.ValidateScene(plan.Gatekeeper, out _);
 		var spawn = level.Floor.GatekeeperSpawn;
-		if (spawn == null)
+		if (errors.Length > 0 || spawn == null)
 		{
-			GD.PushError("Gatekeeper could not be placed; descent remains locked.");
+			// Sealing its room would trap the hero with nothing to kill.
+			GD.PushError("The gatekeeper could not be placed, so its room stays open. " + string.Join("; ", errors));
 			return;
 		}
+		// Only a debug floor profile builds a gatekeeper's floor without its room.
+		if (level.Floor.GatekeeperRoom is not { WayOut: not null } room) return;
+		_doors = new ArenaDoors { Name = "ArenaDoors" };
+		AddChild(_doors);
+		_doors.Initialize(level.Floor, room, plan.Definition.GatekeeperName);
 		this.SubscribeUntilExit(spawn, s => s.Spawned += OnGatekeeperSpawned, s => s.Spawned -= OnGatekeeperSpawned);
 	}
 
@@ -48,13 +35,7 @@ public partial class RealmEncounterController : Node
 	{
 		if (node is EnemyBase enemy)
 		{
-			this.SubscribeUntilExit(enemy.HealthComponent, h => h.Died += Unlock, h => h.Died -= Unlock);
+			this.SubscribeUntilExit(enemy.HealthComponent, h => h.Died += _doors.Release, h => h.Died -= _doors.Release);
 		}
-	}
-
-	private void Unlock()
-	{
-		DescentUnlocked = true;
-		if (GodotObject.IsInstanceValid(_objective)) _objective.Text = "Descent open";
 	}
 }

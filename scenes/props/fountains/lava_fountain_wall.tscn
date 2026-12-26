@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/fountains/blood_fountain_wall.tscn" id="fountain"]
+[ext_resource type="Material" path="res://scenes/levels/dungeon/water/lava_flow.tres" id="surface"]
+
+[node name="LavaFountainWall" instance=ExtResource("fountain")]
+
+[node name="Item" parent="Liquid" index="0"]
+surface_material_override/0 = ExtResource("surface")
+
+[editable path="Liquid"]

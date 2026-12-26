@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="realms_sanctum"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://wu6qa22csew" path="res://scenes/levels/generators/assembly/steps/PoolStep.cs" id="PoolStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_center.tres" id="pool_basin_lava_center"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_edge.tres" id="pool_basin_lava_edge"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_corner.tres" id="pool_basin_lava_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_runner.tres" id="pool_basin_lava_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_runner_end.tres" id="pool_basin_lava_runner_end"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/cages_over_lava.tres" id="prop_groups_cages_over_lava"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/gantry_arm.tres" id="sanctum_gantry_arm"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/iron_cage.tres" id="sanctum_iron_cage"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/cage_wreck.tres" id="sanctum_cage_wreck"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/chain_swag.tres" id="sanctum_chain_swag"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/shackles.tres" id="wall_shackles"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/chain_coil.tres" id="sanctum_chain_coil"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="debris_bone_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="walls_gothic_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_plain_walls.tres" id="walls_gothic_plain_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="floors_gothic_worn_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="floors_gothic_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/sanctum.tres" id="interior_profiles_sanctum"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="looks_cathedral"]
+
+[sub_resource type="Resource" id="placement_sanctum"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_sanctum")]
+RunChance = 0.85
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("RectangleShape_s")
+Weight = 0.8
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_pit"]
+script = ExtResource("PoolStep_s")
+Layout = 1
+MinimumSize = Vector2i(2, 2)
+MaximumSize = Vector2i(3, 3)
+IsWater = false
+MinimumCount = 1
+MaximumCount = 1
+Id = "pit"
+Center = ExtResource("pool_basin_lava_center")
+Edge = ExtResource("pool_basin_lava_edge")
+Corner = ExtResource("pool_basin_lava_corner")
+Runner = ExtResource("pool_basin_lava_runner")
+RunnerEnd = ExtResource("pool_basin_lava_runner_end")
+metadata/_custom_type_script = ExtResource("PoolStep_s")
+
+[sub_resource type="Resource" id="step_cages"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "cages"
+Content = [ExtResource("prop_groups_cages_over_lava")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_gantry"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.6
+Attempts = 40
+MaximumCount = 1
+Id = "gantry"
+Content = [ExtResource("sanctum_gantry_arm")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_stock"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 3
+Id = "stock"
+Content = [ExtResource("sanctum_iron_cage"), ExtResource("sanctum_cage_wreck")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_chains"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 3.0
+MinimumCount = 1
+MaximumCount = 4
+Id = "chains"
+Content = [ExtResource("sanctum_chain_swag"), ExtResource("wall_shackles")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[sub_resource type="Resource" id="step_leavings"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.9
+Density = 0.12
+Id = "leavings"
+Content = [ExtResource("sanctum_iron_cage"), ExtResource("sanctum_cage_wreck"), ExtResource("sanctum_chain_coil"), ExtResource("debris_bone_pile")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 2
+DoorChance = 0.4
+Walls = [ExtResource("walls_gothic_walls"), ExtResource("walls_gothic_plain_walls")]
+Floors = [ExtResource("floors_gothic_worn_floor"), ExtResource("floors_gothic_floor")]
+Steps = [SubResource("step_pit"), SubResource("step_cages"), SubResource("step_gantry"), SubResource("step_stock"), SubResource("step_chains"), SubResource("step_leavings"), ExtResource("steps_door_torches")]
+Interior = ExtResource("interior_profiles_sanctum")
+Id = "hanging_cages"
+Weight = 1.4
+Looks = [ExtResource("looks_cathedral")]
+Placements = [SubResource("placement_sanctum")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

@@ -48,6 +48,10 @@ public abstract partial class FurnishingStep : Resource
 	/// <summary>Floor motifs (<see cref="Realm.Motifs"/>) this step needs, any one of them; none means every floor.</summary>
 	[Export] public WorldTag[] Motifs { get; set; } = [];
 
+	/// <summary>Realm tags: the step runs only in a stairs room whose stairs lead into one of these realms from another,
+	/// such as a broken drain on the jail's way down to the sewer; none means every room.</summary>
+	[Export] public WorldTag[] Borders { get; set; } = [];
+
 	/// <summary>Places content and returns how many were placed; never throws on misfit.</summary>
 	public abstract int Furnish(RoomBlueprint room, RandomNumberGenerator rng);
 
@@ -58,6 +62,7 @@ public abstract partial class FurnishingStep : Resource
 		if (Content.Length == 0 || Content.Any(entry => entry == null)) errors.Add($"Step {Id}: assign content.");
 		if (!float.IsFinite(Density) || Density < 0) errors.Add($"Step {Id}: density must be zero or positive.");
 		else if (Density == 0 && MinimumCount > MaximumCount) errors.Add($"Step {Id}: the minimum exceeds the maximum.");
+		if (Borders.Any(tag => tag?.Kind != WorldTagKind.Realm)) errors.Add($"Step {Id}: borders name realm tags.");
 		errors.AddRange(Content.Where(entry => entry != null).SelectMany(entry => entry.Validate()));
 		return errors.ToArray();
 	}
@@ -83,9 +88,10 @@ public abstract partial class FurnishingStep : Resource
 		return choice?.Compose(room, rng) ?? new PlacementPlan();
 	}
 
-	protected static bool TryPlace(RoomBlueprint room, Placeable choice, PlacementPlan plan, Transform3D at, Rect2? landing = null)
+	protected static bool TryPlace(RoomBlueprint room, Placeable choice, PlacementPlan plan, Transform3D at, Rect2? landing = null,
+		bool overPools = false)
 	{
-		if (!room.TryPlace(plan, at, landing)) return false;
+		if (!room.TryPlace(plan, at, landing, allowPitOverhang: overPools)) return false;
 		room.RecordUse(choice);
 		return true;
 	}

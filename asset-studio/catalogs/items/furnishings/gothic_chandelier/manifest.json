@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/gothic_chandelier",
+  "inputs": "9477e739c4bb97f7b4b13b7428108b476bf8e58fe23c092030715026b95a8e33",
+  "files": {
+    "gothic_chandelier.glb": "d4a4a91fd140fbaa8875adb0be402c207d73582010ed92a00dd59ead743acf4e",
+    "lineup.png": "3fe5e65053012e02690d8930c2039c471be6bb1f6a90eb9319b4d09547fe82a6"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 8380,
+      "bounds": [
+        [
+          -1.4700000286102295,
+          2.9800000190734863,
+          -1.4700000286102295
+        ],
+        [
+          1.4700000286102295,
+          5.659999847412109,
+          1.4700000286102295
+        ]
+      ],
+      "dimensions": [
+        2.940000057220459,
+        2.679999828338623,
+        2.940000057220459
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.6008003818971737
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gothic Chandelier",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gothic_chandelier"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/gothic_chandelier.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Hangs from the unseen ceiling at KayKit dungeon scale, modelled at its own height; its eye at 5.5 m holds the ceiling chain, a model of its own that the game fades out above the walls. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

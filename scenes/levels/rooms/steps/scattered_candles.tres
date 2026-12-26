@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="13_ScatterStep"]
+[ext_resource type="Resource" uid="uid://d3h654tsudlg" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="14_candle_stubs"]
+[ext_resource type="Resource" uid="uid://cxfbquuedneq8" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="15_candle_plate"]
+
+[resource]
+script = ExtResource("13_ScatterStep")
+WallChance = 0.8
+Id = "candles"
+Content = [ExtResource("14_candle_stubs"), ExtResource("15_candle_plate")]
+Density = 0.26
+metadata/_custom_type_script = ExtResource("13_ScatterStep")

@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/anchor_stays",
+  "inputs": "7631532c721bf8ae3c550055687b2de33cae1ee6a49afbc9a72b490f99e6db91",
+  "files": {
+    "anchor_stays.glb": "0b3b457c5aae2078c29e7d5c999650aa67554b41afdf0e64fcac17b672793f56",
+    "lineup.png": "276e418ed5ea7cfa782ff16487784990a31dc466bca6147f1450bf1093597ac8"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 11088,
+      "bounds": [
+        [
+          -14.813886642456055,
+          -0.550000011920929,
+          -14.813886642456055
+        ],
+        [
+          14.813886642456055,
+          8.040160179138184,
+          14.813886642456055
+        ]
+      ],
+      "dimensions": [
+        29.62777328491211,
+        8.590160191059113,
+        29.62777328491211
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 24,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 118.85302872987829
+      },
+      "host_fit": null,
+      "warnings": [
+        "24 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Anchor Stays",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "anchor_stays"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/anchor_stays.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

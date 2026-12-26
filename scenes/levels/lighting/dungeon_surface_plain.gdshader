@@ -21,11 +21,19 @@ uniform float plain_roughness : hint_range(0.0, 1.0) = 0.9;
 uniform float plain_metallic : hint_range(0.0, 1.0) = 0.0;
 uniform float plain_specular : hint_range(0.0, 1.0) = 0.3;
 
+/// The goo's colors (`thick_liquid.gdshaderinc`): slime faces show their middle, still, as one flat goo.
+uniform vec3 deep_color : source_color = vec3(0.0);
+uniform vec3 bright_color : source_color = vec3(0.0);
+/// `MaterialKind.Slime`.
+const int SLIME = 19;
+
+varying flat float goo;
 #ifdef CUTAWAY_WALL
 varying vec3 world_position;
 #endif
 
 void vertex() {
+	goo = int(round(UV2.x * 255.0)) == SLIME ? 1.0 : 0.0;
 #ifdef CUTAWAY_WALL
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 #endif
@@ -39,7 +47,7 @@ void fragment() {
 	float above_cut = IN_SHADOW_PASS ? -1.0 : wall_cutaway_above(world_position);
 	if (above_cut > 0.0 && !wall_cutaway_core(world_position, above_cut, -INV_VIEW_MATRIX[2].xyz)) discard;
 #endif
-	ALBEDO = texture(albedo_texture, UV).rgb * albedo.rgb;
+	ALBEDO = mix(texture(albedo_texture, UV).rgb * albedo.rgb, mix(deep_color, bright_color, 0.6), goo);
 	ROUGHNESS = plain_roughness;
 	METALLIC = plain_metallic;
 	SPECULAR = plain_specular;

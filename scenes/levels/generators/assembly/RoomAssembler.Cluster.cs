@@ -101,10 +101,8 @@ public static partial class RoomAssembler
 					var selected = Weighted.Pick(unfailed, def => def.Weight, pickRng);
 					var memberOptions = new RoomAssemblyOptions
 					{
-						// Each member builds in the look and motifs its floor's pool resolves, such as an exit in the next realm's.
-						Look = pool?.LookOf(selected) ?? options.Look,
-						Contrast = pool != null ? pool.ContrastOf(selected) : options.Contrast,
-						Motifs = pool?.MotifsOf(selected) ?? options.Motifs,
+						Look = options.Look,
+						Motifs = options.Motifs,
 						Furnish = options.Furnish,
 						AllowSecretDoors = member.AllowSecretDoors ? options.AllowSecretDoors : false,
 						DoorChance = member.DoorChanceOverride >= 0f ? member.DoorChanceOverride : options.DoorChance,
@@ -118,7 +116,7 @@ public static partial class RoomAssembler
 					try
 					{
 						ulong memberSeed = GenerationRandom.DeriveSeed(seed, $"{group.Id}:member:{attempt}", i.ToString());
-						child = AssembleCluster(selected, memberSeed, memberOptions, pool);
+						child = AssembleCluster(selected, memberSeed, pool?.Resolve(selected, memberOptions) ?? memberOptions, pool);
 					}
 					catch (RoomFitException ex)
 					{
@@ -142,6 +140,11 @@ public static partial class RoomAssembler
 					for (int p = pStart; p < pStart + pCount; p++)
 					{
 						var pm = accumMembers[p];
+						if (pm.Room.WayOut is { } wayOut)
+						{
+							parentTiles.Add(pm.Offset + wayOut);
+							continue;
+						}
 						for (int lx = 0; lx < pm.Room.Map.Width; lx++)
 						{
 							for (int lz = 0; lz < pm.Room.Map.Height; lz++)
@@ -230,6 +233,7 @@ public static partial class RoomAssembler
 				RoomPoolSlot.Entrance => pool.Entrances,
 				RoomPoolSlot.Exit => pool.Exits,
 				RoomPoolSlot.Gauntlet => pool.Gauntlets,
+				RoomPoolSlot.Gatekeeper => pool.Gatekeeper == null ? [] : [pool.Gatekeeper],
 				_ => pool.Rooms,
 			};
 		}
@@ -238,7 +242,7 @@ public static partial class RoomAssembler
 			raw = [];
 		}
 
-		return raw.Where(def => def != null && def.SupportsLook(pool?.LookOf(def) ?? look)
+		return raw.Where(def => def != null && def.SupportsLook(look)
 			&& def.SupportsDoorways(minDoorways, maxDoorways)).ToList();
 	}
 

@@ -41,6 +41,6 @@
   ],
   "provenance": {
     "kind": "studio_original",
-    "quality_notes": "Pendulum shaft at rest, 0.8 to 10.6 m above the floor, a square iron bar with two bands, shaded on the blade's ramp (height_range). The game fades it out toward the pivot with pendulum_rod.gdshader. No gameplay data."
+    "quality_notes": "Pendulum shaft at rest, 0.8 to 10.6 m above the floor, a square iron bar with two bands, shaded on the blade's ramp (height_range). The game fades it out toward the pivot with hanging_fade.gdshader. No gameplay data."
   }
 }

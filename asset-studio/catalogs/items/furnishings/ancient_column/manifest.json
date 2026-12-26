@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/ancient_column",
+  "inputs": "062330f19401ce541d5d130f6378ce356247ba289bffcb5b935c7dccd235d827",
+  "files": {
+    "ancient_column.glb": "cc54cbc289d19d59d97f6f61574971745b1a3e6c07a01aba771154449ea44eb0",
+    "lineup.png": "608224dfc828cbb0b251c4ec56f1f6c2cf07b9ba6957889f46de66baae72be8d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1200,
+      "bounds": [
+        [
+          -0.8682185411453247,
+          0.0,
+          -0.8600000143051147
+        ],
+        [
+          0.9163707494735718,
+          4.860000133514404,
+          0.8600000143051147
+        ]
+      ],
+      "dimensions": [
+        1.7845892906188965,
+        4.860000133514404,
+        1.7200000286102295
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 5.889776712960232
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Ancient Column",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "ancient_column"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/ancient_column.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

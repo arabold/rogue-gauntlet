@@ -81,7 +81,7 @@ public class MonsterChaseTest
 	[TestCase]
 	public async Task AFleeingMonsterGetsAwayAndAClosedDoorStopsAWalkerButNotAGhost()
 	{
-		var (runner, level) = await TestFactories.GenerateLevel(24, 1);
+		var (runner, level) = await TestFactories.GenerateLevel(22, 1);
 		using var scope = runner;
 		foreach (var door in level.Floor.NavigationGates) door.IsOpen = true;
 		foreach (var p in level.GetTree().GetNodesInGroup("player").OfType<Player>()) p.RemoveFromGroup("player");
@@ -198,7 +198,10 @@ public class MonsterChaseTest
 		var walker = Instantiate(TestFactories.Load<PackedScene>(WalkerScene));
 		var behavior = walker.EnemyBehaviorComponent;
 		behavior.AIEnabled = false;
-		walker.Position = target.Position - across * 2.25f;
+		// Behind the target along the corridor, whichever way it runs from the door.
+		var along = new Vector3(across.Z, 0, -across.X);
+		walker.Position = new[] { -across, along, -along }.Select(way => target.Position + way * 2.25f)
+			.First(spot => ground.HasClearLine(target.Position, spot, walker.BodyRadius));
 		level.AddWorldNode(walker);
 		await Settle(runner);
 		behavior.SetTarget(target);

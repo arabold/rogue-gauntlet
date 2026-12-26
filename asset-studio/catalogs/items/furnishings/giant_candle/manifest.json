@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/giant_candle",
+  "inputs": "44d0784b4fb847ad6adf04351974edaed3ef09b05f2eedf87e6e67c4b31a56fa",
+  "files": {
+    "giant_candle.glb": "7dbfa3722306f1432f49aa40942448ba048abfa20eaf68822819cb0a2046a562",
+    "lineup.png": "1c15ce527dd43af278939545d287ad5f4f8b88be97cee43a4acadece17d98228"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2266,
+      "bounds": [
+        [
+          -0.9028056859970093,
+          0.0,
+          -0.9235285520553589
+        ],
+        [
+          0.9395747184753418,
+          2.4600000381469727,
+          0.9190227389335632
+        ]
+      ],
+      "dimensions": [
+        1.842380404472351,
+        2.4600000381469727,
+        1.8425512909889221
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.544319101851562
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Giant Candle",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "giant_candle"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 60,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/giant_candle.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

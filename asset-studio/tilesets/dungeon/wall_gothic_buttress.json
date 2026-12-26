@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Gothic buttress",
+  "concept": "The gothic wall behind a stepped pier with a pinnacle, for the rhythm of long walls.",
+  "reference": "wall_gothic.reference.png",
+  "palette": "dungeon",
+  "kind": "wall",
+  "style": "gothic",
+  "design": {
+    "feature": [
+      "buttress"
+    ],
+    "face_relief": 0.2
+  },
+  "pieces": {
+    "wall": [
+      "A"
+    ]
+  },
+  "budget": {
+    "triangles": 4000
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "stone_panel": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.45,
+        0.85
+      ]
+    },
+    "stone": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.15,
+        0.55
+      ]
+    },
+    "stone_accent": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.1,
+        0.5
+      ]
+    },
+    "stone_rib": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.35,
+        0.8
+      ]
+    },
+    "stone_cap": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.0,
+        0.4
+      ]
+    },
+    "stone_plinth": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.1,
+        0.5
+      ]
+    },
+    "iron": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.0,
+        0.5
+      ]
+    }
+  }
+}

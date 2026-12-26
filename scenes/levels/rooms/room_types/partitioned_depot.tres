@@ -20,7 +20,6 @@
 [ext_resource type="Resource" uid="uid://da5kckjlmib5k" path="res://scenes/levels/rooms/prop_groups/supply_corner.tres" id="supplies"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
-[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="tag_room_stores"]
 [ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="torch"]
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="type"]
@@ -28,17 +27,21 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/divider_walls_both.tres" id="walls_both"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/divider_walls_one.tres" id="walls_one"]
 [ext_resource type="Resource" uid="uid://duoa7br6b1juc" path="res://scenes/levels/rooms/prop_groups/work_station.tres" id="work"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="ruined_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence.tres" id="fence"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_panel.tres" id="fence_panel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_half.tres" id="fence_half"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_corner.tres" id="fence_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="barrel_stack"]
+[ext_resource type="Script" uid="uid://c2nv7oxbaoexf" path="res://scenes/levels/generators/assembly/steps/FencedAreaStep.cs" id="FencedAreaStep"]
+[ext_resource type="Script" uid="uid://c1inxdlv8hpso" path="res://scenes/levels/generators/assembly/steps/ChoiceStep.cs" id="ChoiceStep"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_garrison")]
 LastFloor = 3
 RunChance = 0.7
-
-[sub_resource type="Resource" id="placement_prison"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_prison")]
-LastFloor = 4
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("shape")
@@ -107,18 +110,46 @@ Content = [ExtResource("debris")]
 MaximumCount = 3
 metadata/_custom_type_script = ExtResource("scatter")
 
+[sub_resource type="Resource" id="corner_bay"]
+script = ExtResource("FencedAreaStep")
+Mode = 1
+Segments = [ExtResource("fence"), ExtResource("fence_panel")]
+Half = ExtResource("fence_half")
+Corner = ExtResource("fence_corner")
+Id = "corner_bay"
+Content = [ExtResource("barrels"), ExtResource("crate_stack"), ExtResource("barrel_stack")]
+MaximumCount = 3
+metadata/_custom_type_script = ExtResource("FencedAreaStep")
+
+[sub_resource type="Resource" id="wall_bay"]
+script = ExtResource("FencedAreaStep")
+Segments = [ExtResource("fence"), ExtResource("fence_panel")]
+Half = ExtResource("fence_half")
+Corner = ExtResource("fence_corner")
+Id = "wall_bay"
+Content = [ExtResource("barrels"), ExtResource("crate_stack"), ExtResource("barrel_stack")]
+MaximumCount = 3
+metadata/_custom_type_script = ExtResource("FencedAreaStep")
+
+[sub_resource type="Resource" id="fenced_bay"]
+script = ExtResource("ChoiceStep")
+Options = [SubResource("corner_bay"), SubResource("wall_bay")]
+Id = "fenced_bay"
+WallStyles = PackedStringArray("ruined_walls")
+metadata/_custom_type_script = ExtResource("ChoiceStep")
+
 [resource]
 script = ExtResource("type")
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1
-Walls = [ExtResource("walls"), ExtResource("walls_one"), ExtResource("walls_both")]
+Walls = [ExtResource("walls"), ExtResource("walls_one"), ExtResource("walls_both"), ExtResource("ruined_walls")]
 Floors = [ExtResource("stone"), ExtResource("earth")]
-Steps = [SubResource("partition"), SubResource("supplies"), SubResource("stations"), SubResource("lighting"), SubResource("sconces"), SubResource("shelves"), SubResource("debris")]
+Steps = [SubResource("partition"), SubResource("fenced_bay"), SubResource("supplies"), SubResource("stations"), SubResource("lighting"), SubResource("sconces"), SubResource("shelves"), SubResource("debris")]
 Interior = ExtResource("interior_profile")
 Id = "partitioned_depot"
 Looks = [ExtResource("tag_look_garrison")]
-Placements = [SubResource("placement_garrison"), SubResource("placement_prison")]
+Placements = [SubResource("placement_garrison")]
 Tags = [ExtResource("tag_room_stores")]
 metadata/_custom_type_script = ExtResource("type")

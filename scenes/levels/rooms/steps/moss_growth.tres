@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="21_scatterstep"]
+[ext_resource type="Resource" uid="uid://cyeatlt1uvnjb" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
+[ext_resource type="Resource" uid="uid://dv4oxiantcyqi" path="res://scenes/levels/rooms/props/plants/fern.tres" id="g_fern"]
+[ext_resource type="Resource" uid="uid://d3q1qnvkixx8u" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="g_mushrooms"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
+
+[resource]
+script = ExtResource("21_scatterstep")
+WallChance = 0.85
+Id = "moss_growth"
+Content = [ExtResource("g_mushrooms"), ExtResource("g_fern"), ExtResource("g_broadleaf")]
+Density = 0.04
+Chance = 0.8
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_moss")]
+metadata/_custom_type_script = ExtResource("21_scatterstep")

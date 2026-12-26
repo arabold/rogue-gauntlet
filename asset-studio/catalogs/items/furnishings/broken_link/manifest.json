@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/broken_link",
+  "inputs": "530273ff6bcf9f807bf1266baa8176b9dc8d3d0d406c229c96802319f707fd37",
+  "files": {
+    "broken_link.glb": "6657a6e77f8f7f0e8e72632d930f7f495b3e310bb86ed491153493e397a77683",
+    "lineup.png": "e3f874631821064efc63c3ae3e837350e7998be8aece2112b19ebab7ede5433b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 922,
+      "bounds": [
+        [
+          -1.0092897415161133,
+          0.0,
+          -1.0270450115203857
+        ],
+        [
+          1.272780418395996,
+          0.44666212797164917,
+          1.8794910907745361
+        ]
+      ],
+      "dimensions": [
+        2.2820701599121094,
+        0.44666212797164917,
+        2.906536102294922
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 5,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.5863744478067168
+      },
+      "host_fit": null,
+      "warnings": [
+        "5 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Broken Link",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "broken_link"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2500,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/broken_link.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

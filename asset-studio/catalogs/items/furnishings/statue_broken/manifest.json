@@ -1,0 +1,86 @@
+{
+  "key": "furnishings/statue_broken",
+  "inputs": "b8eacb8abe704c6499a91ac7c871ffaa40704ed697999228dce6885f6b836150",
+  "files": {
+    "statue_broken.glb": "6025b8e7298507425f3b4904e6497704082b9f85e9369bb1d8cbe60c32f03259",
+    "lineup.png": "531e7ba9a40d8d1a779a3210049102546a536c3e1e98bbfbfcd0c5614671433a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6628,
+      "bounds": [
+        [
+          -0.7799187302589417,
+          -0.010513516142964363,
+          -0.7798857688903809
+        ],
+        [
+          2.7744410037994385,
+          1.5852481126785278,
+          0.8354571461677551
+        ]
+      ],
+      "dimensions": [
+        3.55435973405838,
+        1.5957616288214922,
+        1.615342915058136
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 5,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.878706215437037
+      },
+      "host_fit": null,
+      "warnings": [
+        "5 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Statue Broken",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "statue_broken"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/ruins/statue_broken.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

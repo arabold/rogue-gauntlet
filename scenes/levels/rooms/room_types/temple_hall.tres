@@ -41,7 +41,6 @@
 [ext_resource type="Resource" uid="uid://dj84pqrhjhxh3" path="res://scenes/levels/rooms/props/pool/pool_edge.tres" id="p_pool_edge"]
 [ext_resource type="Resource" uid="uid://bd1mxdxxv1a5e" path="res://scenes/levels/rooms/props/pool/pool_runner.tres" id="p_pool_runner"]
 [ext_resource type="Resource" uid="uid://cvuqs03ui4scm" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="p_pool_runner_en"]
-[ext_resource type="Script" uid="uid://drsgu0kmq4llb" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
 [ext_resource type="Resource" uid="uid://vx02ko38u8mc" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
 [ext_resource type="Resource" uid="uid://cc57alc703upe" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="r_rubble_scatter"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
@@ -49,6 +48,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/ruins.tres" id="tag_room_ruins"]
 [ext_resource type="Script" uid="uid://2n0cgsnfrplr" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/light_lines.tres" id="step_light_lines"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
 
 [sub_resource type="Resource" id="AisleColumns_2"]
@@ -62,7 +62,7 @@ script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
 FirstFloor = 4
 LastFloor = 5
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -97,17 +97,6 @@ Id = "reflecting_pool"
 MaximumCount = 1
 Chance = 0.5
 metadata/_custom_type_script = ExtResource("p_PoolStep")
-
-[sub_resource type="Resource" id="RowsStep_lights"]
-script = ExtResource("rows_lights")
-RowGap = 5.0
-Margin = 2.5
-CenterAisle = 8.0
-Columns = 1
-Id = "light_lines"
-Content = [ExtResource("light_brazier")]
-MaximumCount = 12
-MinimumWidth = 19.5
 
 [sub_resource type="Resource" id="AlongWallsStep_3"]
 script = ExtResource("16_alongwallsstep")
@@ -158,7 +147,7 @@ Walls = [ExtResource("4_cave_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_flagstones_ruine"), ExtResource("8_flagstones_floor")]
 Columns = [SubResource("AisleColumns_2")]
 ColumnChance = 0.8
-Steps = [SubResource("PoolStep_reflecting"), SubResource("RowsStep_lights"), SubResource("AlongWallsStep_3"), SubResource("CornersStep_4"), SubResource("ScatterStep_5"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_6")]
+Steps = [SubResource("PoolStep_reflecting"), ExtResource("step_light_lines"), SubResource("AlongWallsStep_3"), SubResource("CornersStep_4"), SubResource("ScatterStep_5"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_6")]
 Interior = ExtResource("interior_profile")
 Id = "temple_hall"
 Weight = 0.5

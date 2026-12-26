@@ -15,7 +15,7 @@ import zlib
 import numpy as np
 import manifold3d as mf
 from core import kit
-from items.solid import Assembly, box, lathe, tube, welded
+from items.solid import Assembly, box, lathe, loop, tube, welded
 
 
 def random(name):
@@ -70,13 +70,12 @@ def framed(shape, frame):
     return shape
 
 
-CRACKS = {'wood': 'wood_dark', 'wood_dark': 'wood_dark', 'bark': 'wood_dark', 'stone': 'stone_dark', 'stone_dark': 'stone_dark',
-          'marble': 'marble_dark'}
+CRACKS = {'wood': 'wood_dark', 'wood_dark': 'wood_dark', 'bark': 'wood_dark'}
 
 
 def board(a, rng, size, center, slot='wood', frame=None, chips=1, wobble=.7, chip_slot='wood_light', wear=True):
     """One board, beam or stone: chamfered and a little uneven, aged with chipped corners, small notches bitten out of
-    its long edges and now and then a crack grooved along its face. Wear shows fresh material (`chip_slot`) in the
+    its long edges and now and then, in wood, a crack grooved along its face. Wear shows fresh material (`chip_slot`) in the
     notches and a dark line in the cracks."""
     size = np.asarray(size, float) * (1 + rng.uniform(-.02, .02, 3))
     shape = a.label(block(size), slot)
@@ -115,7 +114,9 @@ def board(a, rng, size, center, slot='wood', frame=None, chips=1, wobble=.7, chi
             point[along] = rng.uniform(-.5, .5) * (size[along] - length)
             point[face] = size[face] / 2
             point[across] = rng.uniform(-.3, .3) * size[across]
-            shape = shape - a.label(block(tuple(groove), tuple(point), .004), CRACKS.get(slot, chip_slot))
+            # Wood splits along its grain; on stone the same slit would read as a drawn line.
+            if not slot.startswith(('stone', 'marble', 'rock')):
+                shape = shape - a.label(block(tuple(groove), tuple(point), .004), CRACKS.get(slot, chip_slot))
     shape = shape.rotate(tuple(rng.uniform(-wobble, wobble, 3))).translate(tuple(center))
     a.join(framed(shape, frame))
 
@@ -178,15 +179,33 @@ def crack_path(rng, start, heading, length, bends=4, wander=30.0):
     return points
 
 
-def crack(points, z=0.0, width=.045, depth=.08):
-    """A groove along a polyline drawn on a face at z (x across, y up), narrowing toward its end, to `cut` from stone.
-    Turn the result onto other faces like any part."""
+def chisel(start, end, width, z=0.0, depth=None):
+    """A V-shaped groove between two points on a face at z (x across, y up), to `cut`: its two slopes take the light
+    differently, so a carved line reads without a dark color. Shallow, since steep slopes under the game's overhead light
+    go as dark as paint. Turn it onto other faces like any part."""
+    start, end = np.asarray(start, float), np.asarray(end, float)
+    along = (end - start) / np.hypot(*(end - start))
+    across = np.array([-along[1], along[0]])
+    depth = depth or width * .42
+    over = .03
+    half = width / 2 * (1 + over / depth)
+    points = [(*(p + along * s * half + across * t * half), z + over) for p, s in ((start, -1), (end, 1)) for t in (-1, 1)]
+    points += [(*start, z - depth), (*end, z - depth)]
+    return mf.Manifold.hull_points(np.asarray(points, np.float64))
+
+
+def on_top(shape):
+    """A cut drawn on a face (x across, y up, z out) laid onto a top: x stays, up runs toward -Z and out becomes up."""
+    return shape.rotate((-90, 0, 0))
+
+
+def crack(points, z=0.0, width=.08, depth=.034):
+    """A chiseled groove along a polyline drawn on a face at z (x across, y up), narrowing toward its end, to `cut`
+    from stone. Turn the result onto other faces like any part."""
     grooves = []
     for i, (p, q) in enumerate(zip(points[:-1], points[1:])):
-        d = q - p
-        w = width * (1 - .5 * i / max(1, len(points) - 2))
-        groove = block((float(np.hypot(*d)) + w, w, depth), (0, 0, 0), 0).rotate((0, 0, float(np.degrees(np.arctan2(d[1], d[0])))))
-        grooves.append(groove.translate((float(p[0] + q[0]) / 2, float(p[1] + q[1]) / 2, z)))
+        taper = 1 - .5 * i / max(1, len(points) - 2)
+        grooves.append(chisel(p, q, width * taper, z, depth * taper))
     return mf.Manifold.batch_boolean(grooves, mf.OpType.Add)
 
 
@@ -232,6 +251,18 @@ def outline(points):
     if np.sum(pts[:, 0] * np.roll(pts[:, 1], -1) - pts[:, 1] * np.roll(pts[:, 0], -1)) < 0:
         pts = pts[::-1]
     return mf.CrossSection([pts])
+
+
+def arched(width, spring, lift=0.0, sides=10):
+    """A round arch's outline standing on y = `lift`: straight to `spring`, then a half circle."""
+    r = width / 2
+    return outline([(-r, lift), (r, lift)] + [(np.cos(t) * r, spring + np.sin(t) * r) for t in np.linspace(0, np.pi, sides + 1)])
+
+
+def lancet(width, spring, rise, lift=0.0, count=6):
+    """A pointed arch's outline standing on y = `lift`: straight to `spring`, then two arcs meeting `rise` higher."""
+    right = [(width / 2 * (1 - s ** 1.7), spring + rise * s) for s in np.linspace(0, 1, count)]
+    return outline([(-width / 2, lift), (width / 2, lift)] + right + [(-x, y) for x, y in right[-2::-1]])
 
 
 def rect(width, height, center=(0, 0)):
@@ -314,7 +345,6 @@ def ring(inner, outer, y0, y1, sides=12):
 
 def chain(a, x, top, links, z=.14, size=1.0):
     """Hanging chain links in alternating planes, overlapping so the solid stays one piece. Returns the last link's center."""
-    from items.solid import loop
     step = .15 * size
     for i in range(links):
         link = loop((0, 0, 0), (.065 * size, .105 * size), .034 * size, 10)
@@ -371,11 +401,180 @@ def bone(a, start, end, radius=.07):
 
 def skull(a, x, z, turn, y=0.0, slot='bone', socket='socket', tilt=0.0, size=1.0):
     """A chunky skull with real eye sockets, added to `a` as one solid; `slot` carves it in stone instead."""
-    head = Assembly()
-    head.slots = a.slots
+    head = part(a)
     head.add(ball((0, .24, 0), (.24, .21, .26), 10), slot)
     head.add(block((.28, .12, .16), (0, .1, .14), .04), slot)
     for s in (-1, 1):
         head.cut(ball((s * .09, .24, .22), (.065, .07, .07), 7), socket)
     head.cut(block((.06, .06, .08), (0, .16, .25), .015), socket)
     a.join(head.build_solid().scale((size,) * 3).rotate((tilt, turn, 0)).translate((x, y, z)))
+
+
+# ---------------------------------------------------------------------------- goods and fittings shared by set pieces
+
+def sweep(points, radii, count=16, sides=10):
+    """A round bar along a smoothed path, its thickness eased through `radii`."""
+    radii = np.interp(np.linspace(0, 1, count), np.linspace(0, 1, len(radii)), radii)
+    return bend(kit.spline(points, count - 1), list(radii), sides)
+
+
+def hoop(a, radius, y, height, count=8, slot='band', sides=10, thickness=.07, x=0, z=0, frame=None):
+    """An iron hoop around an upright of `radius`, studded with `count` rivets."""
+    a.add(framed(ring(radius - .06, radius + thickness, y - height / 2, y + height / 2, sides).translate((x, 0, z)), frame), slot)
+    for k in range(count):
+        # Rivets sit on the middle of a facet, where the hoop is thinnest.
+        t = 2 * np.pi * (np.floor((k + .5) * sides / count) + .5) / sides
+        flat = (radius + thickness) * np.cos(np.pi / sides)
+        a.add(framed(ball((x + np.cos(t) * flat, y, z + np.sin(t) * flat), (.055,) * 3, 6), frame), 'bolt')
+
+
+def part(a):
+    """A part assembled apart from `a` but sharing its slots, so its cuts stay its own; `a.join` its `build_solid`."""
+    own = Assembly()
+    own.slots = a.slots
+    return own
+
+
+def keg(a, at, radius, length, frame=None, slot='wood', open_end=False):
+    """A fat faceted barrel, standing on Y before `frame`, then moved to `at`: ten staves, studded hoops, a planked and
+    bunged head, or an empty mouth."""
+    b, h = part(a), length / 2
+    b.add(lathe([(radius * .8, -h), (radius * .95, -h * .45), (radius, 0), (radius * .95, h * .45), (radius * .8, h)], 10), slot)
+    for y, r in ((-h * .78, .86), (-h * .34, .965), (h * .34, .965), (h * .78, .86)):
+        hoop(b, radius * r, y, length * .1, 5 if y > h * .5 else 0, thickness=radius * .1)
+    if open_end:
+        b.cut(post(radius * .68, -h * .7, h + .1, sides=10), 'wood_dark')
+    else:
+        b.cut(post(radius * .66, h - .06, h + .1, sides=10), 'wood_light')
+        for x in (-.22, .22):
+            b.cut(block((.035, .08, radius * 1.3), (x * radius, h - .06, 0), .004), 'wood_dark')
+        b.add(post(radius * .15, h - .1, h + .06, x=0, z=radius * .3, sides=8), 'wood_dark')
+    a.join(framed(b.build_solid(), [frame or ((0, 0, 0), (0, 0, 0)), ((0, 0, 0), at)]))
+
+
+def crate(a, at, size, turn=0, tilt=0):
+    """A plank crate in a heavy frame with iron corners, standing at `at`."""
+    b, s = part(a), size
+    b.add(block((s * .9, s * .9, s * .9), (0, s / 2, 0), .02), 'wood')
+    for x in (-1, 1):
+        b.cut(block((.03, s * 2, s * 2), (x * s * .15, s / 2, 0), .004), 'wood_dark')
+    w = s * .17
+    for u in (-1, 1):
+        for v in (-1, 1):
+            e = s / 2 - w * .4
+            b.add(block((w, s, w), (u * e, s / 2, v * e), .025), 'wood_dark')
+            b.add(block((s, w, w), (0, s / 2 + u * e, v * e), .025), 'wood_dark')
+            b.add(block((w, w, s), (u * e, s / 2 + v * e, 0), .025), 'wood_dark')
+            for y in (.1, .9):
+                b.add(block((w * 1.35, w * 1.35, w * 1.35), (u * (e + .01), s * y, v * (e + .01)), .03), 'band')
+    a.join(b.build_solid().rotate((tilt, 0, 0)).rotate((0, turn, 0)).translate(at))
+
+
+def tied_sack(a, at, size=1.0, slot='linen', tilt=0, turn=0):
+    """A plump sack slumped on its foot, its neck tied with rope and its mouth flaring."""
+    b = part(a)
+    b.add(lathe([(.3, 0), (.43, .1), (.46, .28), (.36, .5), (.15, .64), (.12, .7), (.22, .84), (.17, .88)], 12)
+          .scale((1.06, 1, .94)), slot)
+    b.add(torus(.14, .05, .67, 10, 6), 'rope')
+    b.add(sweep([(.13, .66, .08), (.2, .56, .2), (.17, .42, .34)], [.035, .035, .045], 6, 6), 'rope')
+    a.join(b.build_solid().scale((size,) * 3).rotate((tilt, 0, 0)).rotate((0, turn, 0)).translate(at))
+
+
+def coin(at, radius=.15, tilt=(0, 0, 0)):
+    """One fat coin with a raised rim."""
+    face = lathe([(radius, -.03), (radius, .03), (radius * .8, .03), (radius * .74, .012)], 10)
+    return face.rotate(tilt).translate(at)
+
+
+def coin_heap(a, rng, at, radius, height, count=14):
+    """A domed heap of coins: loose fat coins half sunk in a mound."""
+    x, y, z = at
+    a.add(ball((x, y, z), (radius, height, radius), 14).trim_by_plane((0, 1, 0), y - .04), 'gold')
+    for k in range(count):
+        t, r = k * 2.4 + rng.uniform(-.3, .3), radius * np.sqrt((k + .5) / count) * .95
+        lift = height * np.sqrt(max(0, 1 - (r / radius) ** 2))
+        lean = np.degrees(np.arctan2(height * r / radius, radius * max(.35, np.sqrt(max(0, 1 - (r / radius) ** 2)))))
+        a.add(coin((0, 0, 0), .15).rotate((0, 0, -lean * .8 + rng.uniform(-14, 14))).rotate((0, -np.degrees(t), 0))
+              .translate((x + np.cos(t) * r, y + lift + .012, z + np.sin(t) * r)), 'trim')
+
+
+def coin_stack(a, rng, x, y, z, count):
+    """A leaning stack of coins."""
+    for k in range(count):
+        a.add(coin((x + rng.uniform(-.02, .02), y + .03 + k * .056, z + rng.uniform(-.02, .02))), 'trim' if k % 2 else 'gold')
+
+
+def lantern(a, at, size=1.0):
+    """A chunky iron lantern with a glowing core, standing at `at`; the game hangs its light at the core's height, .32 up."""
+    b = part(a)
+    b.add(lathe([(.24, 0), (.26, .06), (.2, .12)], 8), 'iron')
+    b.add(post(.15, .1, .54, sides=8), 'lantern_glow')
+    for k in range(4):
+        t = np.pi / 4 + k * np.pi / 2
+        b.add(rod((np.cos(t) * .2, .08, np.sin(t) * .2), (np.cos(t) * .2, .56, np.sin(t) * .2), .035, 6), 'iron')
+    b.add(lathe([(.28, .52), (.26, .6), (.1, .74), (.06, .8)], 8), 'iron')
+    b.add(loop((0, .86, 0), (.1, .1), .035, 10), 'iron')
+    a.join(b.build_solid().scale((size,) * 3).translate(at))
+
+
+# ---------------------------------------------------------------------------- shared by the realms' set pieces
+
+FACING = ((90, 0, 0), (0, 0, 0))  # turns a part built around Y to face +Z
+CHAIN_FOOT = 5.5  # where every ceiling piece's eye and its chain meet
+
+
+def around(count, phase=np.pi / 2):
+    """Unit directions spread around the Y axis, the first toward +Z."""
+    t = phase + np.arange(count) * 2 * np.pi / count
+    return np.column_stack([np.cos(t), np.zeros(count), np.sin(t)])
+
+
+def spike(base, tip, radius, slot, a):
+    """A fat four-sided spike from `base` to `tip`."""
+    a.add(bend([tuple(base), tuple(tip)], [radius, radius * .08], 4), slot)
+
+
+def wheel(a, radius, width, frame, spokes=6, tire='band', hub=.2, sides=16):
+    """A heavy spoked wheel around local Y: a thick wooden rim in an iron tire, blocky spokes and a bossed hub."""
+    a.add(framed(ring(radius - .2, radius, -width / 2, width / 2, sides), frame), 'wood')
+    for k in range(spokes // 2):
+        a.add(framed(block((radius * 2 - .14, width * .62, .17), (0, 0, 0), .03).rotate((0, 180 * k / (spokes // 2) + 15, 0)), frame), 'wood')
+    if tire:
+        a.add(framed(ring(radius - .04, radius + .06, -width * .36, width * .36, sides), frame), tire)
+    a.add(framed(lathe([(hub, -width * .62), (hub * 1.15, -width * .5), (hub * 1.15, width * .5), (hub, width * .62)], 8), frame), 'band')
+    a.add(framed(lathe([(hub * .55, 0), (hub * .55, width * .78), (hub * .35, width * .86)], 6), frame), 'bolt')
+
+
+def padlock(a, x, y, z, size=1.0, slot='gold'):
+    """An oversized padlock hanging at (x, y, z), its shackle's top there."""
+    a.add(loop((0, 0, 0), (.17 * size, .2 * size), .06 * size, 12, .08 * size).translate((x, y - .16 * size, z)), 'iron')
+    a.add(block((.5 * size, .44 * size, .2 * size), (x, y - .46 * size, z), .06 * size), slot)
+    a.cut(rod((x, y - .42 * size, z + .05), (x, y - .42 * size, z + .2), .06 * size, 8), 'socket')
+    a.cut(block((.06 * size, .16 * size, .15), (x, y - .52 * size, z + .12 * size), .01), 'socket')
+
+
+def eye(a, y):
+    """The ring a hanging piece's chain hooks into."""
+    a.add(loop((0, 0, 0), (.24, .26), .09, 12).rotate((0, 90, 0)).translate((0, y, 0)), 'iron')
+
+
+def horn(a, path, radius, slot='bone'):
+    """A horn or tusk along `path`, tapering to its tip."""
+    count = len(path)
+    a.add(bend(path, [radius * (1 - .92 * k / (count - 1)) for k in range(count)], 8), slot)
+
+
+def floor_cut(a, slot):
+    """Cut an assembly off at the floor plane, so everything stands on it or grows out of it."""
+    a.cut(block((40, 4, 40), (0, -2, 0), 0), slot)
+
+
+def floored(a, slot):
+    """The finished assembly, cut off at the floor plane."""
+    floor_cut(a, slot)
+    return a.build(loose=True)
+
+
+def wall_backed(a, loose=False):
+    """The finished assembly, cut off flat at the wall, z = 0."""
+    return part(a).join(a.build_solid().trim_by_plane((0, 0, 1), 0.0)).build(loose=loose)

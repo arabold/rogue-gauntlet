@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>
 /// Inputs provided to a <see cref="RoomLayoutStrategy"/> for a single floor generation attempt. <see cref="Goal"/> is
 /// what the descent builds from instead of a plain exit: the plan's own goal or the approach through the floor's trap
-/// gauntlet; null for a plain exit.
+/// gauntlet; null for a plain exit. <see cref="Special"/> are the rooms the floor owes, in the order layouts place them.
 /// </summary>
 public sealed record FloorBuildContext(
 	RoomPool Pool,
@@ -12,29 +13,37 @@ public sealed record FloorBuildContext(
 	EncounterPlan Encounter,
 	uint MaxRooms,
 	RandomNumberGenerator Rng,
-	HeadlineSlot Headline = null,
-	RoomDefinition Goal = null);
+	SpecialRoom[] Special = null,
+	RoomDefinition Goal = null)
+{
+	/// <summary>The first room the floor still owes (<see cref="SpecialRoom.Take"/>); null once none is, and ordinary rooms follow.</summary>
+	public RoomDefinition TakeSpecial(IReadOnlyDictionary<RoomDefinition, int> uses) =>
+		Special?.Select(room => room.Take(uses)).FirstOrDefault(room => room != null);
+}
 
 /// <summary>
-/// The floor's headline room (<see cref="RealmFloor.Headline"/>) for one layout attempt: layouts draw it before their
-/// other rooms, a few times at most, until it is placed. A headline that never fits leaves the floor without one rather
-/// than failing the floor.
+/// A room the floor owes for one layout attempt, its headline (<see cref="RealmFloor.Headline"/>) or its rare room
+/// (<see cref="RealmFloor.Rare"/>): layouts draw it before their other rooms, a few times at most, until it is placed. One
+/// that never fits leaves the floor without it rather than failing the floor.
 /// </summary>
-public sealed class HeadlineSlot(RoomDefinition definition)
+public sealed class SpecialRoom(RoomDefinition definition, bool nearArrival = false)
 {
-	/// <summary>How often an attempt tries the headline before its other rooms take over.</summary>
+	/// <summary>How often an attempt tries the room before its other rooms take over.</summary>
 	public const int Tries = 4;
 	private int _tries;
 
 	public RoomDefinition Definition { get; } = definition;
 
+	/// <summary>Whether layouts that spread their rooms far apart place it close to the entrance, as for a shop that greets the hero.</summary>
+	public bool NearArrival { get; } = nearArrival;
+
 	/// <summary>
-	/// The headline while it is unplaced (not yet recorded in <paramref name="uses"/>) and has tries left; each call
+	/// The room while it is unplaced (not yet recorded in <paramref name="uses"/>) and has tries left; each call
 	/// spends a try.
 	/// </summary>
 	public RoomDefinition Take(IReadOnlyDictionary<RoomDefinition, int> uses)
 	{
-		if (Definition == null || uses.GetValueOrDefault(Definition) > 0 || _tries >= Tries) return null;
+		if (uses.GetValueOrDefault(Definition) > 0 || _tries >= Tries) return null;
 		_tries++;
 		return Definition;
 	}

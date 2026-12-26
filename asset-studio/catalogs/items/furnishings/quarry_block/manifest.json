@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/quarry_block",
+  "inputs": "1c78a7a03081c443dcf1192c61dffa1ccb2ca0c9ea663e04ad6e2c66409548e6",
+  "files": {
+    "quarry_block.glb": "621c3dbf139ddf08b1ee208f742a3ce56a7b0f20902dbefb029918ba3fb7d7c7",
+    "lineup.png": "c2bffbfb46118e07f141ecf8d376cf9cff3e5e84ba9f44e0d3a3c7e5b085c5eb"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1472,
+      "bounds": [
+        [
+          -2.0180537700653076,
+          0.0,
+          -1.5373142957687378
+        ],
+        [
+          1.7997666597366333,
+          2.700000047683716,
+          1.9100260734558105
+        ]
+      ],
+      "dimensions": [
+        3.817820429801941,
+        2.700000047683716,
+        3.4473403692245483
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 19.31801847151066
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Quarry Block",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "quarry_block"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/quarry_block.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

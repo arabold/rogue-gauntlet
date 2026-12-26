@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/beast_bones",
+  "inputs": "9c962556cd2e7b863359fde9539f1cc80f6d2a083f8960d8ac65a369c329cc37",
+  "files": {
+    "beast_bones.glb": "3f0079578be85c1d4dd11908183dc085660b32d9eee5874c79dc0a0e82d28bc0",
+    "lineup.png": "0cbc9711e95bf7f88f12bbc875b60c31ab8f45fb112ea87e3601d7a10e8c4e18"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6178,
+      "bounds": [
+        [
+          -2.2849230766296387,
+          0.0,
+          -1.3734585046768188
+        ],
+        [
+          2.3700196743011475,
+          1.5369958877563477,
+          1.2674541473388672
+        ]
+      ],
+      "dimensions": [
+        4.654942750930786,
+        1.5369958877563477,
+        2.640912652015686
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 4,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.4430547154090274
+      },
+      "host_fit": null,
+      "warnings": [
+        "4 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Beast Bones",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "beast_bones"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/beast_bones.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

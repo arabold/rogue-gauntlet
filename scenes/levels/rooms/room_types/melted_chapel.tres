@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="realms_sanctum"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/sunken_altar.tres" id="sanctum_sunken_altar"]
+[ext_resource type="Script" uid="uid://drsgu0kmq4llb" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="RowsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/melted_column.tres" id="sanctum_melted_column"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/broken_arch.tres" id="sanctum_broken_arch"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/giant_candle.tres" id="sanctum_giant_candle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/sunken_pew.tres" id="sanctum_sunken_pew"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="debris_rubble_boulders"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="debris_rubble_scatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/statue_broken.tres" id="debris_statue_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="decor_candle_stubs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_cracks.tres" id="steps_lava_cracks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="walls_gothic_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_bordered_tracery.tres" id="floors_gothic_bordered_tracery"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/tracery_floor.tres" id="floors_tracery_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="floors_gothic_worn_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/melted.tres" id="interior_profiles_melted"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="looks_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
+
+[sub_resource type="Resource" id="placement_sanctum"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_sanctum")]
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 7)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("RectangleShape_s")
+Weight = 0.8
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_altar"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "altar"
+Content = [ExtResource("sanctum_sunken_altar")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_columns"]
+script = ExtResource("RowsStep_s")
+RowGap = 3.6
+ColumnGap = 4.0
+Margin = 1.4
+CenterAisle = 5.0
+Columns = 1
+MinimumCount = 2
+MaximumCount = 6
+Id = "columns"
+Content = [ExtResource("sanctum_melted_column")]
+metadata/_custom_type_script = ExtResource("RowsStep_s")
+
+[sub_resource type="Resource" id="step_arch"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.4
+Attempts = 40
+Chance = 0.7
+MaximumCount = 1
+Id = "arch"
+Content = [ExtResource("sanctum_broken_arch")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_candle"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 2
+Id = "candle"
+Content = [ExtResource("sanctum_giant_candle")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_pews"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.4
+Attempts = 48
+MinimumCount = 2
+MaximumCount = 5
+Id = "pews"
+Content = [ExtResource("sanctum_sunken_pew")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_ruin"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.8
+Density = 0.12
+Id = "ruin"
+Content = [ExtResource("debris_rubble_boulders"), ExtResource("debris_rubble_scatter"), ExtResource("debris_statue_broken"), ExtResource("decor_candle_stubs")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 2
+DoorChance = 0.4
+Walls = [ExtResource("walls_gothic_walls")]
+Floors = [ExtResource("floors_gothic_bordered_tracery"), ExtResource("floors_tracery_floor"), ExtResource("floors_gothic_worn_floor")]
+Steps = [SubResource("step_altar"), SubResource("step_columns"), SubResource("step_arch"), SubResource("step_candle"), SubResource("step_pews"), SubResource("step_ruin"), ExtResource("steps_lava_cracks"), ExtResource("steps_door_torches")]
+Interior = ExtResource("interior_profiles_melted")
+Id = "melted_chapel"
+Tags = [ExtResource("tag_room_shrine")]
+Weight = 1.4
+Looks = [ExtResource("looks_cathedral")]
+Placements = [SubResource("placement_sanctum")]
+MaxPerFloor = 2
+metadata/_custom_type_script = ExtResource("RoomType_s")

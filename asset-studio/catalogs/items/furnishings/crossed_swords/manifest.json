@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/crossed_swords",
+  "inputs": "e7253d23cc4518390da7cfac9da25eb65f7436973367a1c9ce726660ec08a0dd",
+  "files": {
+    "crossed_swords.glb": "1de1d662532800644bed30186486fb0a90632003ab70709d7332e10ec2ca2198",
+    "lineup.png": "77b66913ea6cb554f11d86816370a123b589cfb7fe1fec94bf6f2eed11ebb0c0"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1558,
+      "bounds": [
+        [
+          -1.1553757190704346,
+          0.0,
+          -0.5227096676826477
+        ],
+        [
+          1.3683698177337646,
+          2.856290578842163,
+          0.5127015709877014
+        ]
+      ],
+      "dimensions": [
+        2.523745536804199,
+        2.856290578842163,
+        1.0354112386703491
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.5962748545284289
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Crossed Swords",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "crossed_swords"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/crossed_swords.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

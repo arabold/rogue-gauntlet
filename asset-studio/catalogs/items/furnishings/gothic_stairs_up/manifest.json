@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/gothic_stairs_up",
+  "inputs": "abdcd53cf299282e9530b2bcd3569c73bd3a8defeca1b9b1c73822dfa460729c",
+  "files": {
+    "gothic_stairs_up.glb": "456f9b6a1cd3c754120a357899d966b9cadad31aefb64b92a5dc17e8e4825713",
+    "lineup.png": "3b1d3b72a9ae7ad3da707fae5be626f439a3f44d7c07c6bfa8874d6c64fc227f"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4812,
+      "bounds": [
+        [
+          -2.490000009536743,
+          0.0,
+          -4.0
+        ],
+        [
+          2.490000009536743,
+          5.475599765777588,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        4.980000019073486,
+        5.475599765777588,
+        8.0
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 90.55863656177122
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gothic Stairs Up",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gothic_stairs_up"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 14000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/stairs/gothic_stairs_up.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Realm stairs on the KayKit long stairs' measure: eight 0.5 m steps over 8 m, the origin at the middle of the footprint on the floor. The game keeps its own colliders. No gameplay data."
+      }
+    }
+  }
+}

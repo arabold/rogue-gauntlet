@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/rare/great_hourglass.glb" id="model"]
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+transparency = 1
+albedo_color = Color(0.75, 0.95, 1, 0.13)
+metallic_specular = 0.9
+roughness = 0.08
+rim_enabled = true
+rim = 1.0
+rim_tint = 0.2
+
+[sub_resource type="SphereMesh" id="bulb"]
+material = SubResource("glass")
+radius = 0.84
+height = 1.8
+radial_segments = 24
+rings = 12
+
+[node name="GreatHourglass" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="LowerGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+layers = 256
+cast_shadow = 0
+mesh = SubResource("bulb")
+
+[node name="UpperGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.38, 0)
+layers = 256
+cast_shadow = 0
+mesh = SubResource("bulb")

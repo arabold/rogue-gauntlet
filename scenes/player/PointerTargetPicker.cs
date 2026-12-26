@@ -250,7 +250,7 @@ internal sealed class PointerTargetPicker
 			IReadOnlyList<Door> gates = _level.Floor.NavigationGates;
 			for (int i = 0; i < gates.Count; i++)
 			{
-				EvaluateDoorLeaf(gates[i], rayOrigin, rayDir, ref best, ref bestDist);
+				EvaluateDoor(gates[i], rayOrigin, rayDir, ref best, ref bestDist);
 			}
 			return best;
 		}
@@ -261,25 +261,31 @@ internal sealed class PointerTargetPicker
 		{
 			if (node is Door door)
 			{
-				EvaluateDoorLeaf(door, rayOrigin, rayDir, ref best, ref bestDist);
+				EvaluateDoor(door, rayOrigin, rayDir, ref best, ref bestDist);
 			}
 		}
 		return best;
 	}
 
-	private void EvaluateDoorLeaf(Door door, Vector3 rayOrigin, Vector3 rayDir, ref IInteractionTarget best, ref float bestDist)
+	private void EvaluateDoor(Door door, Vector3 rayOrigin, Vector3 rayDir, ref IInteractionTarget best, ref float bestDist)
 	{
-		if (door == null || !GodotObject.IsInstanceValid(door) || door.Interactive == null) return;
-		if (door.Leaf is not VisualInstance3D visualLeaf || !visualLeaf.IsVisibleInTree()) return;
+		if (!GodotObject.IsInstanceValid(door) || door.Interactive == null) return;
 		if ((door.GlobalPosition - rayOrigin).Cross(rayDir).LengthSquared() > 25f) return;
+		EvaluateDoorLeaf(door, door.Leaf, rayOrigin, rayDir, ref best, ref bestDist);
+		EvaluateDoorLeaf(door, door.SecondLeaf, rayOrigin, rayDir, ref best, ref bestDist);
+	}
 
-		Transform3D inv = visualLeaf.GlobalTransform.AffineInverse();
+	private void EvaluateDoorLeaf(Door door, MeshInstance3D leaf, Vector3 rayOrigin, Vector3 rayDir, ref IInteractionTarget best, ref float bestDist)
+	{
+		if (leaf?.IsVisibleInTree() != true) return;
+
+		Transform3D inv = leaf.GlobalTransform.AffineInverse();
 		Vector3 localOrigin = inv * rayOrigin;
 		Vector3 localDir = inv.Basis * rayDir;
-		Aabb aabb = visualLeaf.GetAabb().Grow(0.15f);
+		Aabb aabb = leaf.GetAabb().Grow(0.15f);
 		if (!TryIntersectAabbRay(aabb, localOrigin, localDir, out Vector3 localHit)) return;
 
-		float worldDist = rayOrigin.DistanceTo(visualLeaf.GlobalTransform * localHit);
+		float worldDist = rayOrigin.DistanceTo(leaf.GlobalTransform * localHit);
 		if (worldDist <= bestDist && IsPickableInteractive(door.Interactive))
 		{
 			best = door.Interactive;

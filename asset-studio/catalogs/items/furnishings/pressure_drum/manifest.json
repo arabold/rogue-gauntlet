@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/pressure_drum",
+  "inputs": "b10826d79b4664fffaeb808237feb1a4d7df2707faeaa5787b4e5a6686c4fdd1",
+  "files": {
+    "pressure_drum.glb": "6c143c5efc0548c20330634cc84b6b3a6cd8eacca4a14dc44cf7ddfef5075f87",
+    "lineup.png": "ebe7ee49d51ce5f6dc14f5316dfe1f67adf2cca21d2237d7e8a249fb9800f724"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2480,
+      "bounds": [
+        [
+          -0.8978572487831116,
+          -0.02236759290099144,
+          -1.4600000381469727
+        ],
+        [
+          0.8978572487831116,
+          2.299999952316284,
+          0.8978572487831116
+        ]
+      ],
+      "dimensions": [
+        1.7957144975662231,
+        2.3223675452172756,
+        2.3578572869300842
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.513021270083998
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Pressure Drum",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "pressure_drum"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/pressure_drum.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

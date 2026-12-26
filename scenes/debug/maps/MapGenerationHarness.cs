@@ -187,8 +187,9 @@ public partial class MapGenerationHarness : Node3D
 			Generator.GenerateMap(false);
 			FrameFloor();
 			string profileName = Generator.CurrentProfile?.ResourcePath.GetFile().GetBaseName() ?? "custom";
-			string descent = Generator.CurrentPlace?.DescentLook is { } look ? $" · descends into the {look} look" : "";
-			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Run seed {Seed} · {Generator.Floor.Rooms.Count} rooms{descent}";
+			string rare = Generator.CurrentRealmFloor?.Rare is { } room ? $" · rare room {room.Id.Replace('_', ' ')}" : "";
+			string descent = Generator.CurrentPlace?.Below is { } below ? $" · leads down to the {below.Id}" : "";
+			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Run seed {Seed} · {Generator.Floor.Rooms.Count} rooms{rare}{descent}";
 			Airflow?.Bind(Generator);
 		}
 		catch (InvalidOperationException error)

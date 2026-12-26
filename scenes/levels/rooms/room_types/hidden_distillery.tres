@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="realms_sewer"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/copper_still.tres" id="rare_copper_still"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/column_still.tres" id="rare_column_still"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/carboy_rack.tres" id="rare_carboy_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="garrison_keg_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/brew_vat.tres" id="garrison_brew_vat"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/jar_shelf.tres" id="garrison_jar_shelf"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="storage_barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/bottle_crate.tres" id="sewer_bottle_crate"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/sack_pile.tres" id="prop_groups_sack_pile"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="storage_barrel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="storage_bucket"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="plants_mushrooms"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/herb_rack.tres" id="wall_herb_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/wall_shelving.tres" id="wall_wall_shelving"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/moss_growth.tres" id="steps_moss_growth"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="walls_waterworks_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="walls_mossy_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="walls_overgrown_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="floors_drained_flagstones"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/distillery.tres" id="interior_profiles_distillery"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_sewer")]
+FirstFloor = 2
+Role = 2
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("RectangleShape_s")
+Weight = 0.8
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_still"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "still"
+Content = [ExtResource("rare_copper_still")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_columns"]
+script = ExtResource("AlongWallsStep_s")
+MinimumCount = 1
+MaximumCount = 2
+Id = "columns"
+Content = [ExtResource("rare_column_still")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_carboys"]
+script = ExtResource("AlongWallsStep_s")
+MinimumCount = 1
+MaximumCount = 2
+Id = "carboys"
+Content = [ExtResource("rare_carboy_rack")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_casks"]
+script = ExtResource("AlongWallsStep_s")
+MinimumCount = 1
+MaximumCount = 2
+Id = "casks"
+Content = [ExtResource("garrison_keg_rack"), ExtResource("garrison_brew_vat")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_jars"]
+script = ExtResource("AlongWallsStep_s")
+MaximumCount = 1
+Id = "jars"
+Content = [ExtResource("garrison_jar_shelf")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_supplies"]
+script = ExtResource("CornersStep_s")
+MaximumCount = 3
+Id = "supplies"
+Content = [ExtResource("storage_barrel_stack"), ExtResource("sewer_bottle_crate"), ExtResource("prop_groups_sack_pile")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_mash"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.7
+Density = 0.14
+Id = "mash"
+Content = [ExtResource("sewer_bottle_crate"), ExtResource("storage_barrel"), ExtResource("storage_bucket"), ExtResource("plants_mushrooms")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_shelves"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 3.0
+MinimumCount = 1
+MaximumCount = 4
+Id = "shelves"
+Content = [ExtResource("wall_herb_rack"), ExtResource("wall_wall_shelving")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 1
+DoorChance = 0.8
+Walls = [ExtResource("walls_waterworks_walls"), ExtResource("walls_mossy_sewer_walls"), ExtResource("walls_overgrown_sewer_walls")]
+Floors = [ExtResource("floors_drained_flagstones")]
+Steps = [SubResource("step_still"), SubResource("step_columns"), SubResource("step_carboys"), SubResource("step_casks"), SubResource("step_jars"), SubResource("step_supplies"), SubResource("step_mash"), SubResource("step_shelves"), ExtResource("steps_door_torches"), ExtResource("steps_moss_growth")]
+Interior = ExtResource("interior_profiles_distillery")
+Id = "hidden_distillery"
+Looks = [ExtResource("looks_sewer")]
+Placements = [SubResource("placement_sewer")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

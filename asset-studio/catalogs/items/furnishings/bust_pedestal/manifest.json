@@ -1,13 +1,13 @@
 {
   "key": "furnishings/bust_pedestal",
-  "inputs": "00a754fa350c2a33896e7cbd3e37fee8a9a0d9f8a678ad5e3a891410f0ccb64a",
+  "inputs": "1287cd0ab0cec2e023372536c827763bf078b233fd8cd724915df8309a60b88d",
   "files": {
-    "bust_pedestal.glb": "1cb8613e5480a424bda306e2955c0ac63326c86afdc11ce48e04f0f49a71e3d4",
-    "lineup.png": "8948b47c1ca89005ad6e88e969612393a9c39fc3d470b0320ba926a7ed651c16"
+    "bust_pedestal.glb": "d60a041134a9ba12a455a6aa1f9f6aaec0d0b28784c8b1b23f2c021162ba4fc9",
+    "lineup.png": "c7de0a3739b5124d9f9537fa60266554ff1c38bd831aceba2a240b1154c9ef88"
   },
   "metadata": {
     "report": {
-      "triangles": 1386,
+      "triangles": 1302,
       "bounds": [
         [
           -0.5086551904678345,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.9416139841074456
+        "signed_volume": 0.941919524041956
       },
       "host_fit": null,
       "warnings": [],

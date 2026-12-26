@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/slime_outfall",
+  "inputs": "45b4adc1fa7ed33aae4f3dda4091bf1508848ec225cb49bf3820397d639629eb",
+  "files": {
+    "slime_outfall.glb": "b3070e44ef6f91e79f1310921e08e76c771bb6aaf1f6afc30bacb351a24b1c6f",
+    "lineup.png": "2bcdb1d1ad7a70079671bf36fdb07d3a702737b0de95d5922efa725419e43f83"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3230,
+      "bounds": [
+        [
+          -1.168878197669983,
+          0.0,
+          -0.8999999761581421
+        ],
+        [
+          1.1482223272323608,
+          2.5799999237060547,
+          1.3580957651138306
+        ]
+      ],
+      "dimensions": [
+        2.3171005249023438,
+        2.5799999237060547,
+        2.2580957412719727
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.4941424982579845
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Slime Outfall",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "slime_outfall"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/slime_outfall.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

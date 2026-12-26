@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/ball_and_chain",
+  "inputs": "6e377871d7697e7bcb9ba99f2911e6493b81092c6e6c5a36c1f2ac07059a0d34",
+  "files": {
+    "ball_and_chain.glb": "faf3ce844788b0f56d97dce4b842a76a81db3faa669192be309de3271021f71a",
+    "lineup.png": "fbf32a0d2d795a83fd5ddf6727971fa116bd73c9d12fc516f6fc3644a40582ed"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2704,
+      "bounds": [
+        [
+          -0.9174656271934509,
+          -0.029999999329447746,
+          -0.6497085094451904
+        ],
+        [
+          1.2200000286102295,
+          1.0541267395019531,
+          1.1699999570846558
+        ]
+      ],
+      "dimensions": [
+        2.1374656558036804,
+        1.0841267388314009,
+        1.8197084665298462
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.8676622478507977
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Ball and Chain",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "ball_and_chain"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/ball_and_chain.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

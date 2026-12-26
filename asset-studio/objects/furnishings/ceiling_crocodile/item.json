@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "name": "Ceiling Crocodile",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "ceiling_crocodile"
+  },
+  "color_mode": "world",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 7800,
+    "materials": 3,
+    "texture_size": 1024
+  },
+  "crease": 35,
+  "materials": {
+    "iron": {
+      "crease": 40
+    },
+    "band": {
+      "crease": 40
+    },
+    "iron_dark": {
+      "crease": 40
+    },
+    "steel": {
+      "crease": 40
+    },
+    "gold": {
+      "crease": 40
+    },
+    "copper": {
+      "crease": 40
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-props/garrison/ceiling_crocodile.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Hangs from the unseen ceiling at its own height on the shared ceiling chain. Solid-unioned parts with material color regions. No gameplay data."
+  }
+}

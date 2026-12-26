@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/overlord_throne",
+  "inputs": "58416f460baa3fea616b17b791bc5c563306166e00772cdaf6dde97eeb97429c",
+  "files": {
+    "overlord_throne.glb": "07f14c62c40980853fa32f4d4693571ab9db22fc6a971949ca69d0de5063ecc4",
+    "lineup.png": "9dbcfc2c8b4f72cfc2848ce9b785c35694c0561965b04e55bd509ac9cb9f5f83"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6022,
+      "bounds": [
+        [
+          -4.5,
+          0.0,
+          0.0
+        ],
+        [
+          4.5,
+          9.600000381469727,
+          4.84499979019165
+        ]
+      ],
+      "dimensions": [
+        9.0,
+        9.600000381469727,
+        4.84499979019165
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 74.07881711472378
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Overlord Throne",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "overlord_throne"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/overlord_throne.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

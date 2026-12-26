@@ -5,7 +5,7 @@ using Godot;
 /// <summary>
 /// Diablo-inspired open molten lava sea filled with spaced organic volcanic islands joined by straight bridges.
 /// Two far-apart anchor islands host the arrival and descent stair shrines opening onto open-air terraces,
-/// 1–3 larger interior islands optionally carry perched cathedral rooms, and the remaining islands form open-air
+/// the larger interior islands carry perched cathedral rooms, and the remaining islands form open-air
 /// combat arenas.
 /// </summary>
 [Tool]
@@ -17,9 +17,12 @@ public partial class LavaIslandsLayout : RoomLayoutStrategy
 	[Export(PropertyHint.Range, "4,12")] public int MinIslands { get; set; } = 6;
 	[Export(PropertyHint.Range, "4,14")] public int MaxIslands { get; set; } = 9;
 	[Export(PropertyHint.Range, "2,5")] public int MinIslandChannel { get; set; } = 2;
-	[Export(PropertyHint.Range, "0,4")] public int MinPerchedRooms { get; set; } = 1;
-	[Export(PropertyHint.Range, "0,4")] public int MaxPerchedRooms { get; set; } = 3;
+	[Export(PropertyHint.Range, "0,8")] public int MinPerchedRooms { get; set; } = 1;
+	[Export(PropertyHint.Range, "0,8")] public int MaxPerchedRooms { get; set; } = 3;
 	[Export(PropertyHint.Range, "1,4")] public int RoomBuffer { get; set; } = 2;
+
+	/// <summary>Rooms tried on one island before it stays open ground.</summary>
+	private const int RoomTries = 4;
 
 	private sealed record IslandSpec(int Id, Vector2 Center, List<Vector2I> Tiles);
 
@@ -65,7 +68,7 @@ public partial class LavaIslandsLayout : RoomLayoutStrategy
 		AddPlacement(map, plan, goal, goalPos);
 		ExpandAnchorTerrace(map, goal.Map, goalPos, goalIsland, owner, MinIslandChannel);
 
-		// 4. Optionally perch 1-3 compact rooms on the largest remaining islands (first slot draws headline if present).
+		// 4. Perch rooms on the largest remaining islands (first slot draws headline if present).
 		var candidateIslands = new List<IslandSpec>();
 		foreach (var isl in islands)
 		{
@@ -79,17 +82,21 @@ public partial class LavaIslandsLayout : RoomLayoutStrategy
 		for (int i = 0; i < candidateIslands.Count && perchedPlaced < perchedTarget; i++)
 		{
 			var targetIsland = candidateIslands[i];
-			var options = CreateRoomOptions(context, maxDoorways: 2);
-			var cluster = CreateBalancedRoom(context, uses, options);
-			if (!TryPlaceRoomOnIsland(map, cluster, targetIsland, owner, rng, out var pos))
+			// A room too large for this island may leave it to a smaller one.
+			for (int fit = 0; fit < RoomTries; fit++)
 			{
-				cluster.Free();
-				continue;
+				var cluster = CreateBalancedRoom(context, uses, CreateRoomOptions(context, maxDoorways: 2));
+				if (!TryPlaceRoomOnIsland(map, cluster, targetIsland, owner, rng, out var pos))
+				{
+					cluster.Free();
+					continue;
+				}
+				AddPlacement(map, plan, cluster, pos);
+				RecordRoomUse(uses, cluster);
+				ExpandAnchorTerrace(map, cluster.Map, pos, targetIsland, owner, MinIslandChannel);
+				perchedPlaced++;
+				break;
 			}
-			AddPlacement(map, plan, cluster, pos);
-			RecordRoomUse(uses, cluster);
-			ExpandAnchorTerrace(map, cluster.Map, pos, targetIsland, owner, MinIslandChannel);
-			perchedPlaced++;
 		}
 
 		// 5. Realize OpenGround volcanic islands and fill every remaining interior tile with MapTile.Basin (lava sea).

@@ -1,0 +1,358 @@
+{
+  "key": "furnishings/mushrooms_brown",
+  "inputs": "b81bb1e64a1cb5f4d7e8a43633305bfaf62ba796f060f44ef821eb7dd69a4fd9",
+  "files": {
+    "mushrooms_brown.glb": "b524573ed67b58677398f6e09795a3c2895e793a24e5a6f353d6643101cc75ff",
+    "lineup.png": "41cf97d81aec1271c9b61667adef100256435106564711a59f920226b02200a1"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1386,
+      "bounds": [
+        [
+          -0.7165564298629761,
+          -0.034853529185056686,
+          -0.5105874538421631
+        ],
+        [
+          0.7331448197364807,
+          0.4291999936103821,
+          0.6222742199897766
+        ]
+      ],
+      "dimensions": [
+        1.4497012495994568,
+        0.46405352279543877,
+        1.1328616738319397
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.17155099428671386
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Brown Mushrooms",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "mushrooms",
+        "spec": [
+          [
+            0,
+            0,
+            0.3,
+            0.38
+          ],
+          [
+            0.4,
+            -0.2,
+            0.22,
+            0.3
+          ],
+          [
+            -0.38,
+            -0.14,
+            0.26,
+            0.3
+          ],
+          [
+            0.14,
+            0.38,
+            0.16,
+            0.22
+          ],
+          [
+            -0.22,
+            0.34,
+            0.12,
+            0.18
+          ]
+        ],
+        "spots": 0,
+        "seed": "mushrooms_brown",
+        "shape": "flat"
+      },
+      "color_mode": "character",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "colors": {
+        "moss": [
+          74,
+          112,
+          52
+        ],
+        "moss_dark": [
+          50,
+          82,
+          40
+        ],
+        "moss_light": [
+          98,
+          136,
+          62
+        ],
+        "fern": [
+          70,
+          128,
+          64
+        ],
+        "fern_dark": [
+          48,
+          98,
+          52
+        ],
+        "root": [
+          96,
+          70,
+          50
+        ],
+        "cap": [
+          132,
+          88,
+          58
+        ],
+        "gill": [
+          204,
+          180,
+          148
+        ],
+        "stem": [
+          220,
+          204,
+          176
+        ]
+      },
+      "materials": {
+        "moss": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              85.9,
+              127.0,
+              62.2
+            ],
+            [
+              45.9,
+              69.4,
+              32.2
+            ],
+            [
+              74,
+              112,
+              52
+            ]
+          ]
+        },
+        "moss_dark": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              60.0,
+              94.6,
+              49.2
+            ],
+            [
+              31.0,
+              50.8,
+              24.8
+            ],
+            [
+              50,
+              82,
+              40
+            ]
+          ]
+        },
+        "moss_light": {
+          "metallic": 0,
+          "roughness": 1.0,
+          "crease": 55,
+          "ramp": [
+            [
+              111.8,
+              152.9,
+              73.0
+            ],
+            [
+              60.8,
+              84.3,
+              38.4
+            ],
+            [
+              98,
+              136,
+              62
+            ]
+          ]
+        },
+        "fern": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              81.6,
+              144.2,
+              75.1
+            ],
+            [
+              43.4,
+              79.4,
+              39.7
+            ],
+            [
+              70,
+              128,
+              64
+            ]
+          ]
+        },
+        "fern_dark": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              57.8,
+              111.8,
+              62.2
+            ],
+            [
+              29.8,
+              60.8,
+              32.2
+            ],
+            [
+              48,
+              98,
+              52
+            ]
+          ]
+        },
+        "root": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 30,
+          "ramp": [
+            [
+              109.7,
+              81.6,
+              60.0
+            ],
+            [
+              59.5,
+              43.4,
+              31.0
+            ],
+            [
+              96,
+              70,
+              50
+            ]
+          ]
+        },
+        "cap": {
+          "metallic": 0,
+          "roughness": 0.85,
+          "crease": 60,
+          "ramp": [
+            [
+              148.6,
+              101.0,
+              68.6
+            ],
+            [
+              81.8,
+              54.6,
+              36.0
+            ],
+            [
+              132,
+              88,
+              58
+            ]
+          ]
+        },
+        "gill": {
+          "metallic": 0,
+          "roughness": 0.6,
+          "crease": 40,
+          "ramp": [
+            [
+              226.3,
+              200.4,
+              165.8
+            ],
+            [
+              126.5,
+              111.6,
+              91.8
+            ],
+            [
+              204,
+              180,
+              148
+            ]
+          ]
+        },
+        "stem": {
+          "metallic": 0,
+          "roughness": 0.6,
+          "crease": 60,
+          "ramp": [
+            [
+              243.6,
+              226.3,
+              196.1
+            ],
+            [
+              136.4,
+              126.5,
+              109.1
+            ],
+            [
+              220,
+              204,
+              176
+            ]
+          ]
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/jungle/mushrooms_brown.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Jungle floor plant at KayKit dungeon scale, standing on y=0. Colors and ramps are the jungle walls' growth (tilesets/dungeon/wall_mossy.json) so floor and wall plants match. No gameplay data."
+      }
+    }
+  }
+}

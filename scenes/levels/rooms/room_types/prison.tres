@@ -12,8 +12,6 @@
 [ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="12_AlongWallsSt"]
 [ext_resource type="Resource" uid="uid://dfu5xeugccdox" path="res://scenes/levels/rooms/prop_groups/guard_table.tres" id="13_guard_table"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="14_WallDecorSte"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="15_torch"]
-[ext_resource type="Resource" uid="uid://cinrp8h1c563y" path="res://scenes/levels/rooms/props/wall/keyring.tres" id="17_keyring"]
 [ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="18_ScatterStep"]
 [ext_resource type="Resource" uid="uid://b88xlql0dy7e0" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="19_small_box"]
 [ext_resource type="Resource" uid="uid://bvsvoae3kwnno" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="20_barrel_stack"]
@@ -34,14 +32,18 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="x_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/prison_walls.tres" id="x_prison_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/escape_tunnel.tres" id="n_escape_tunnel"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="n_CenterStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/caged_prisoner.tres" id="n_caged_prisoner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/key_board.tres" id="n_key_board"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_garrison")]
-FirstFloor = 4
+FirstFloor = 5
 LastFloor = 5
-RunChance = 0.8
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
@@ -66,7 +68,7 @@ WallLibrary = ExtResource("10_WallsMeshLib")
 Gate = ExtResource("11_cell_gate")
 CellFloors = [ExtResource("cell_earth"), ExtResource("cell_dirt")]
 Id = "cells"
-Content = [ExtResource("9_cell_bedding")]
+Content = [ExtResource("9_cell_bedding"), ExtResource("9_cell_bedding"), ExtResource("n_escape_tunnel")]
 MinimumCount = 1
 MaximumCount = 6
 metadata/_custom_type_script = ExtResource("8_CellsStep")
@@ -95,20 +97,12 @@ Content = [ExtResource("23_shackles")]
 MaximumCount = 3
 metadata/_custom_type_script = ExtResource("14_WallDecorSte")
 
-[sub_resource type="Resource" id="WallDecorStep_4"]
-script = ExtResource("14_WallDecorSte")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("15_torch")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("14_WallDecorSte")
-
 [sub_resource type="Resource" id="WallDecorStep_5"]
 script = ExtResource("14_WallDecorSte")
 Id = "keys"
-Content = [ExtResource("17_keyring")]
+Content = [ExtResource("n_key_board")]
 MaximumCount = 1
-Chance = 0.6
+Chance = 0.8
 metadata/_custom_type_script = ExtResource("14_WallDecorSte")
 
 [sub_resource type="Resource" id="ScatterStep_6"]
@@ -118,6 +112,14 @@ Content = [ExtResource("19_small_box"), ExtResource("20_barrel_stack"), ExtResou
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("18_ScatterStep")
 
+[sub_resource type="Resource" id="step_caged_prisoner"]
+script = ExtResource("n_CenterStep")
+MaximumCount = 1
+Chance = 0.6
+Id = "caged_prisoner"
+Content = [ExtResource("n_caged_prisoner")]
+metadata/_custom_type_script = ExtResource("n_CenterStep")
+
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0")]
@@ -126,10 +128,11 @@ MaxDoorways = 2
 DoorwayPlacement = 1
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_ruined_walls"), ExtResource("x_prison_walls")]
 Floors = [ExtResource("5_stone_floor"), ExtResource("x_flagstones_floor"), ExtResource("x_bricks_floor")]
-Steps = [SubResource("CellsStep_2"), SubResource("AlongWallsStep_3"), SubResource("WallDecorStep_cage"), SubResource("WallDecorStep_7"), SubResource("WallDecorStep_4"), SubResource("WallDecorStep_5"), SubResource("ScatterStep_6")]
+Steps = [SubResource("CellsStep_2"), SubResource("step_caged_prisoner"), SubResource("AlongWallsStep_3"), SubResource("WallDecorStep_cage"), SubResource("WallDecorStep_7"), ExtResource("step_door_torches"), SubResource("WallDecorStep_5"), SubResource("ScatterStep_6")]
 Id = "prison"
+Tags = [ExtResource("tag_room_cells")]
 Weight = 0.7
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
 Placements = [SubResource("placement_garrison"), SubResource("placement_prison"), SubResource("placement_sewer")]
+MaxPerFloor = 5
 metadata/_custom_type_script = ExtResource("1_RoomType")
-Tags = [ExtResource("tag_room_cells")]

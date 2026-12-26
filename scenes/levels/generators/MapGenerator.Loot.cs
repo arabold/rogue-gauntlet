@@ -616,6 +616,7 @@ public partial class MapGenerator
 	private bool IsBlockedLootPoint(Vector3 point, List<Vector3> placedLootPoints, float spacing,
 		float arrivalClearance = LootSpawnPlayerClearance)
 	{
+		if (Floor.IsInShopRoom(point)) return true;
 		if (Floor.Arrival != null && point.HorizontalDistanceTo(Floor.Arrival.GlobalPosition) < arrivalClearance)
 		{
 			return true;
