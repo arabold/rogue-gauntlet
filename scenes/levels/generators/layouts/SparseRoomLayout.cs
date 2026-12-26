@@ -21,7 +21,7 @@ public partial class SparseRoomLayout : RoomLayoutStrategy
 		int attempts = Math.Max(1, Retries);
 		for (int attempt = 0; attempt < attempts; attempt++)
 		{
-			if (TryBuildPlan(map, context, out var plan))
+			if (TryBuild(build => BuildPlan(map, context, build), out var plan))
 			{
 				return plan;
 			}
@@ -29,67 +29,54 @@ public partial class SparseRoomLayout : RoomLayoutStrategy
 		return new FloorPlan();
 	}
 
-	private bool TryBuildPlan(MapData map, FloorBuildContext context, out FloorPlan plan)
+	private bool BuildPlan(MapData map, FloorBuildContext context, FloorPlan plan)
 	{
 		map.ResetToBorderedEmpty();
-		plan = new FloorPlan();
-		bool keepPlan = false;
-		try
+		var rng = context.Rng;
+		var progOptions = CreateRoomOptions(context, isProgressionRoom: true);
+		var stdOptions = CreateRoomOptions(context);
+
+		var entrance = context.Pool.CreateEntrance(rng, progOptions);
+		if (!TryPlaceEntrance(map, plan, entrance, rng, out var entrancePos))
 		{
-			var rng = context.Rng;
-			var progOptions = CreateRoomOptions(context, isProgressionRoom: true);
-			var stdOptions = CreateRoomOptions(context);
-
-			var entrance = context.Pool.CreateEntrance(rng, progOptions);
-			if (!TryPlaceEntrance(map, plan, entrance, rng, out var entrancePos))
-			{
-				entrance.Free();
-				return false;
-			}
-			var entranceCenter = RectCenter(entrancePos, entrance.Map);
-
-			var goal = CreateGoal(context, progOptions);
-			if (!TryPlaceGoal(map, plan, goal, entranceCenter, rng))
-			{
-				goal.Free();
-				return false;
-			}
-
-			int maxExtra = Math.Max(0, (int)context.MaxRooms - plan.Placements.Count);
-			int minExtra = Math.Clamp(MinDedicatedRooms, 0, maxExtra);
-			int maxTarget = Math.Clamp(Math.Max(MinDedicatedRooms, MaxDedicatedRooms), minExtra, maxExtra);
-			int targetDedicated = rng.RandiRange(minExtra, maxTarget);
-
-			var uses = new Dictionary<RoomDefinition, int>();
-			int placedCount = TryPlaceNearArrival(map, plan, context, uses, stdOptions, entranceCenter, Math.Max(1, MinRoomGap)) ? 1 : 0;
-			int maxFailures = targetDedicated + 4;
-			int failures = 0;
-			while (placedCount < targetDedicated && failures < maxFailures)
-			{
-				var room = CreateBalancedRoom(context, uses, stdOptions);
-
-				if (TryPlaceDedicated(map, plan, room, rng))
-				{
-					RecordRoomUse(uses, room);
-					placedCount++;
-				}
-				else
-				{
-					room.Free();
-					failures++;
-				}
-			}
-
-			keepPlan = true;
-			return true;
+			entrance.Free();
+			return false;
 		}
-		finally
+		var entranceCenter = RectCenter(entrancePos, entrance.Map);
+
+		var goal = CreateGoal(context, progOptions);
+		if (!TryPlaceGoal(map, plan, goal, entranceCenter, rng))
 		{
-			if (!keepPlan)
+			goal.Free();
+			return false;
+		}
+
+		int maxExtra = Math.Max(0, (int)context.MaxRooms - plan.Placements.Count);
+		int minExtra = Math.Clamp(MinDedicatedRooms, 0, maxExtra);
+		int maxTarget = Math.Clamp(Math.Max(MinDedicatedRooms, MaxDedicatedRooms), minExtra, maxExtra);
+		int targetDedicated = rng.RandiRange(minExtra, maxTarget);
+
+		var uses = new Dictionary<RoomDefinition, int>();
+		int placedCount = TryPlaceNearArrival(map, plan, context, uses, stdOptions, entranceCenter, Math.Max(1, MinRoomGap)) ? 1 : 0;
+		int maxFailures = targetDedicated + 4;
+		int failures = 0;
+		while (placedCount < targetDedicated && failures < maxFailures)
+		{
+			var room = CreateBalancedRoom(context, uses, stdOptions);
+
+			if (TryPlaceDedicated(map, plan, room, rng))
 			{
-				plan.FreeUnplaced();
+				RecordRoomUse(uses, room);
+				placedCount++;
+			}
+			else
+			{
+				room.Free();
+				failures++;
 			}
 		}
+
+		return true;
 	}
 
 	private bool TryPlaceEntrance(MapData map, FloorPlan plan, RoomCluster entrance, RandomNumberGenerator rng, out Vector2I placement)
@@ -153,18 +140,15 @@ public partial class SparseRoomLayout : RoomLayoutStrategy
 		int fallbackGap = -1,
 		int? overrideMaxMargin = null)
 	{
-		for (int pass = 0; pass < 2; pass++)
+		foreach (int gap in new[] { primaryGap, fallbackGap })
 		{
-			int gap = pass == 0 ? primaryGap : fallbackGap;
 			if (gap <= 0) break;
-			int highMargin = Math.Max(1, overrideMaxMargin ?? Math.Min(gap, 2));
-			for (int margin = highMargin; margin >= 1; margin = margin > 1 ? 1 : 0)
+			for (int margin = overrideMaxMargin ?? Math.Min(gap, 2); margin >= 1; margin--)
 			{
-				int m = margin;
 				if (TryFindBestPlacementAcrossRotations(
 					map,
 					room,
-					rm => AllPlayableOrigins(map, rm, m),
+					rm => AllPlayableOrigins(map, rm, margin),
 					score,
 					scoreTolerance,
 					buffer: gap,
@@ -175,7 +159,6 @@ public partial class SparseRoomLayout : RoomLayoutStrategy
 					return true;
 				}
 			}
-			if (fallbackGap == primaryGap) break;
 		}
 
 		placement = default;

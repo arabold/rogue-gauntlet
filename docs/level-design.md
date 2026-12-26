@@ -37,8 +37,8 @@ A `FloorProfile` ([floor_profiles/](../scenes/levels/generators/floor_profiles/)
 
 | Plan | Layout and corridors | Shape |
 | --- | --- | --- |
-| cluster, cluster_large | `PackedRoomLayout`, `AStarCorridorConnector` | Rooms packed and rotated around the entrance, with a geometrically distant exit; the large one is a bigger map with more rooms |
-| hallway | `HallwayRoomLayout` | One hallway the length of the floor, the entrance at one end and the exit at the other, side halls branching off it, and rooms lining every hall; in the Prison the realm's placements line it mostly with one-door cells |
+| cluster, cluster_large | `PackedRoomLayout`, `AStarCorridorConnector` | Rooms packed and rotated around an entrance anywhere on the map, with a geometrically distant exit; the large one is a bigger map with more rooms |
+| hallway | `HallwayRoomLayout` | One hallway the length of the floor, running in any of the four directions, the entrance at one end and the exit at the other, side halls branching off it, and rooms lining every hall; in the Prison the realm's placements line it mostly with one-door cells |
 | cathedral, cloister | `CourtyardRoomLayout` | A center room (the aisled nave, or an open courtyard with a pool) ringed by a one-tile walkway; entrance and exit open onto it at opposite ends, side halls leave the middle of each side, and side chapels or monk cells line them |
 | mines | `SparseRoomLayout`, `MineCorridorConnector` | A few rooms far apart, joined by tunnels that wander over a seeded rock field and sprout dead-end shafts; the winding tunnels stand in for caves |
 | underground_lake | `UndergroundLakeLayout`, `BasinCorridorConnector` | Brogue-inspired hybrid cavern: mine rooms and dead-end rock tunnels wrap around a large organic subterranean lake with 1–3 rooms perched on rocky islets/piers joined by plank bridges and scenic shore ledges; up to two docks along the shore moor a cargo barge beside a crane or stacked cargo (`BasinProfile.MooredProps`, `QuayProps`) |
