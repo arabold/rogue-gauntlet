@@ -18,7 +18,7 @@ public partial class PullEffect : Effect
 	protected override bool IsValidAmount(float amount) => float.IsFinite(amount) && amount > 0 && float.IsFinite(Gap) && Gap > 0;
 
 	public override DamageContext Carry(in DamageContext contact, int level, float powerScale = 1f) =>
-		contact with { Pull = new ContactPull(Gap, Speed) };
+		contact with { Pull = new ContactPull(Gap, ScaledAmountAt(level, powerScale)) };
 
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => "Drags the target in";
 }

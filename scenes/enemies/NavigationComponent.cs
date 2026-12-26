@@ -176,9 +176,9 @@ public partial class NavigationComponent : Node
 		return navigation.CanReach(target, BodyRadius, Position, whenUnknown);
 	}
 
-	/// <summary>Whether this body could reach <paramref name="target"/> on another grid; false while that grid's field is being built.</summary>
-	public bool CanReachOn(NavigationLayer layer, Node3D target) =>
-		GodotObject.IsInstanceValid(target) && GridOf(layer)?.CanReach(target, BodyRadius, Position, whenUnknown: false) == true;
+	/// <summary>Whether this body could reach <paramref name="target"/> on another grid; <paramref name="whenUnknown"/> while that grid's field is being built.</summary>
+	public bool CanReachOn(NavigationLayer layer, Node3D target, bool whenUnknown = false) =>
+		GodotObject.IsInstanceValid(target) && GridOf(layer)?.CanReach(target, BodyRadius, Position, whenUnknown) == true;
 
 	/// <summary>Start measuring another grid for this body before its first field there is needed.</summary>
 	public void Prepare(NavigationLayer layer) => GridOf(layer)?.Prepare(BodyRadius);

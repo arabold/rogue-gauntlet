@@ -101,7 +101,7 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 		if (_readySteps >= ReadySteps) { Arrive("attack_ready"); return; }
 		if (context.HorizontalTargetDistance <= action.StopDistance && sees && lands) { Arrive("reached"); return; }
 		// A target round the corner is what a pursuit is for: only the way covered in sight of it counts against the limit.
-		_inSight = sees ? _inSight + step : 0;
+		if (sees) _inSight += step;
 		bool nearer = context.HorizontalTargetDistance < _nearest;
 		_nearest = Mathf.Min(_nearest, context.HorizontalTargetDistance);
 		_sinceNearer = nearer ? 0 : _sinceNearer + delta;

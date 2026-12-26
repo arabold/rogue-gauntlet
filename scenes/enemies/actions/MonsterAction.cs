@@ -69,6 +69,12 @@ public abstract partial class MonsterAction : Resource
 	/// <summary>Whether the actor has what the action needs right now, such as its components.</summary>
 	public virtual bool IsAvailable(EnemyContext context) => true;
 
+	/// <summary>
+	/// Whether this action gets the actor to a <paramref name="target"/> it cannot walk to, which keeps it in the chase;
+	/// <paramref name="whenUnknown"/> while the route is still being worked out.
+	/// </summary>
+	public virtual bool Reaches(EnemyContext context, Node3D target, bool whenUnknown) => false;
+
 	/// <summary>Whether starting against <paramref name="target"/> would change anything, e.g. a heal on a hurt ally.</summary>
 	public virtual bool IsUsefulOn(EnemyContext context, Node3D target) => true;
 

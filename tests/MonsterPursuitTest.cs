@@ -60,6 +60,47 @@ public class MonsterPursuitTest
 		AssertFloat(vampire.GlobalPosition.HorizontalDistanceTo(harness.Player.GlobalPosition)).IsLess(6);
 	}
 
+	/// <summary>A hero behind an obstacle with no way round it on foot is no safer from a monster that flies.</summary>
+	[TestCase]
+	public async Task TheVampireFliesToAHeroItCannotReachOnFoot()
+	{
+		var (runner, harness, vampire) = await Stage(Vampire, new Vector3(0, 0, 6), new Vector3(40, .9f, 1.5f), CollisionOutlines.PropsLayer);
+		using var scope = runner;
+		await TestFactories.AwaitPhysicsUntil(runner, () => vampire.IsFlying, 8);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !vampire.IsFlying && vampire.GlobalPosition.Z > 0, 6);
+		AssertBool(vampire.EnemyBehaviorComponent.Navigation.CanLandAt(vampire.GlobalPosition)).IsTrue();
+	}
+
+	/// <summary>Slipping behind something for a moment does not give a dash its whole length again.</summary>
+	[TestCase]
+	public async Task AMomentOutOfSightDoesNotRenewADash()
+	{
+		var (runner, harness, orc) = await Stage(Orc, new Vector3(0, 0, -4), new Vector3(.1f, .1f, .1f), CollisionOutlines.PropsLayer);
+		using var scope = runner;
+		var brain = orc.EnemyBehaviorComponent;
+		await TestFactories.AwaitPhysicsUntil(runner, () =>
+		{
+			harness.Player.GlobalPosition = orc.GlobalPosition + Vector3.Back * 8;
+			return brain.RunningAction is MonsterPursuitRun;
+		}, 4);
+		float limit = ((MonsterPursuitAction)brain.RunningAction.Action).MaximumDistance;
+		var screen = TestFactories.Box(Vector3.Down * 20, new Vector3(3, 6, .2f), CollisionOutlines.WallLayer);
+		harness.Arena.AddChild(screen);
+		float seen = 0;
+		var last = orc.GlobalPosition;
+		for (int frame = 0; frame < 60 * 4 && brain.RunningAction is MonsterPursuitRun; frame++)
+		{
+			// The hero stays out of reach, behind a screen for a sixth of every half second.
+			bool hidden = frame % 30 >= 25;
+			harness.Player.GlobalPosition = orc.GlobalPosition + Vector3.Back * 8;
+			screen.GlobalPosition = hidden ? orc.GlobalPosition + Vector3.Back * 4 : Vector3.Down * 20;
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+			if (!hidden) seen += orc.GlobalPosition.HorizontalDistanceTo(last);
+			last = orc.GlobalPosition;
+		}
+		AssertFloat(seen).IsBetween(limit - 1.5f, limit + 1.5f);
+	}
+
 	/// <summary>A flight without a distance limit follows a hero who keeps running for as long as it gains on them.</summary>
 	[TestCase]
 	public async Task TheVampireKeepsFlyingWhileItGainsOnTheHero()

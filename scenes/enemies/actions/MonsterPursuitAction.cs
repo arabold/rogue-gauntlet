@@ -57,6 +57,9 @@ public partial class MonsterPursuitAction : MonsterAction
 		return (lost || far) && (!Flies || context.Navigation.CanReachOn(NavigationLayer.Air, target));
 	}
 
+	public override bool Reaches(EnemyContext context, Node3D target, bool whenUnknown) =>
+		Flies && context.Navigation.CanReachOn(NavigationLayer.Air, target, whenUnknown);
+
 	public override ActorActionRequestResult TryStart(EnemyContext context, Node3D target, out MonsterActionRun run)
 	{
 		run = null;

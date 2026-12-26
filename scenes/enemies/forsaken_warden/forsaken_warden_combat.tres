@@ -103,7 +103,7 @@ Gap = 1.8
 [sub_resource type="Resource" id="chain_stun"]
 script = ExtResource("state_effect")
 State = 1
-Seconds = 1.0
+Seconds = 0.8
 Look = ExtResource("stunned")
 
 [sub_resource type="Resource" id="chain_throw"]

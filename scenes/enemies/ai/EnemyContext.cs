@@ -313,10 +313,20 @@ public sealed class EnemyContext
 
 	/// <summary>
 	/// Whether this body can get at <paramref name="target"/>, as its movement strategy judges (see
-	/// <see cref="EnemyMovementStrategy.CanReach"/>); <paramref name="whenUnknown"/> while its chase field is still being built.
+	/// <see cref="EnemyMovementStrategy.CanReach"/>) or by an action that crosses what it cannot walk around
+	/// (<see cref="MonsterAction.Reaches"/>); <paramref name="whenUnknown"/> while its chase field is still being built.
 	/// </summary>
 	public bool CanReachTarget(Node3D target, bool whenUnknown) =>
-		target != null && (CombatProfile?.MovementStrategy?.CanReach(this, target, whenUnknown) ?? Navigation.CanReach(target, whenUnknown));
+		target != null && ((CombatProfile?.MovementStrategy?.CanReach(this, target, whenUnknown) ?? Navigation.CanReach(target, whenUnknown))
+			|| HasActionReaching(target, whenUnknown));
+
+	private bool HasActionReaching(Node3D target, bool whenUnknown)
+	{
+		if (CombatProfile == null) return false;
+		foreach (var action in CombatProfile.Actions)
+			if (action?.Reaches(this, target, whenUnknown) == true) return true;
+		return false;
+	}
 
 	/// <summary>
 	/// Throttled reachability check for the current <see cref="Target"/>, caching the last answer so

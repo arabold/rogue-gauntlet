@@ -208,8 +208,9 @@ public class WardenTest
 	[TestCase(9f, true, 0f)]
 	public async Task TheChainDragsTheHeroToTheWardenAndHoldsThem(float distance, bool warded, float dropHeight)
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, warden) = await TestFactories.StageMonsterWithAction(runner, TestFactories.WardenScene, "Jailer's Chain", distance);
+		// With its whole kit, so a sword blow could follow the chain.
+		var (runner, harness, warden) = await TestFactories.StageHarnessMonster(TestFactories.WardenScene, distance, ai: false);
+		using var scope = runner;
 		var hero = harness.Player;
 		var body = hero.HurtBoxComponent;
 		if (warded) body.InstallShield(new Ward());
