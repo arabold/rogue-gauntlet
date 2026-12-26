@@ -38,7 +38,7 @@ public partial class WaterLurkerComponent : Node
 		var hero = ambush.ClosestPlayer();
 		if (ambush.State == AmbushState.Waiting)
 		{
-			if (!ambush.IsTravelling) Follow(hero, (float)delta);
+			if (!ambush.IsTravelling && !ambush.HoldsSite) Follow(hero, (float)delta);
 		}
 		else if (ambush.State == AmbushState.Hunting) DiveWhenAlone(ambush, hero, (float)delta);
 	}

@@ -65,6 +65,8 @@ public partial class AmbushComponent : Node
 	public IReadOnlyList<Transform3D> LurkSites { get; set; } = [];
 	/// <summary>On its unseen way to another site; it stays where it vanished until it gets there.</summary>
 	public bool IsTravelling => !_travel.IsReady;
+	/// <summary>Hides from the hero at its site until woken, so nothing may move it closer to them.</summary>
+	public bool HoldsSite { get; private set; }
 	/// <summary>Seconds since its own behavior took over; 0 while dormant.</summary>
 	public double HuntingSeconds => IsDormant ? 0 : FrameClock.Seconds - _huntingSince;
 
@@ -127,13 +129,14 @@ public partial class AmbushComponent : Node
 	/// Sends an awake monster back into hiding at <paramref name="site"/>. For <paramref name="travel"/> seconds it is on
 	/// its way: nothing wakes it, no <see cref="Tell"/> shows, and it stays where it vanished. Once there its tell gives it
 	/// away, but for <paramref name="patience"/> more seconds only a hit wakes it, so it does not strike the moment it
-	/// arrives.
+	/// arrives. With <paramref name="holdsSite"/> it stays there until woken, whatever the hero does.
 	/// </summary>
-	public void Hide(Transform3D site, float travel, float patience)
+	public void Hide(Transform3D site, float travel, float patience, bool holdsSite = false)
 	{
 		if (State != AmbushState.Hunting || Actor.IsDead) return;
 		WaitAgain(patience);
 		_site = site;
+		HoldsSite = holdsSite;
 		_travel.Start(Mathf.Max(travel, HideFade));
 		Rest();
 		if (CombatTrace.Enabled) CombatTrace.Write(Actor, "ambush.hid", ("site", CombatTrace.Vector(site.Origin)), ("travel", travel), ("patience", patience));
@@ -293,6 +296,7 @@ public partial class AmbushComponent : Node
 	private void WaitAgain(float patience)
 	{
 		State = AmbushState.Waiting;
+		HoldsSite = false;
 		_near = 0;
 		_scan = default;
 		_patience.Start(patience);

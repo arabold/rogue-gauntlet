@@ -9,8 +9,8 @@ using static GdUnit4.Assertions;
 /// <summary>
 /// The sewer tentacle lies hidden in its pool, given away only by faint bubbles, until the hero comes to the bank; then
 /// it erupts straight into a slam like a trap, aimed where the hero is heading, and keeps striking while the hero stays in
-/// reach, over a railing too. After a while it dives to another spot of its water, and once the hero leaves it dives and
-/// follows along the bank, never leaving the water.
+/// reach, over a railing too. After a while it dives to another spot of its water, badly hurt to a far one, and once the
+/// hero leaves it dives and follows along the bank, never leaving the water.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -139,6 +139,35 @@ public class SewerTentacleTest
 		AssertBool(tentacle.IsConcealed).IsFalse();
 	}
 
+	/// <summary>Badly hurt, it breaks off at once and hides far from the hero, then ambushes them again when they come near.</summary>
+	[TestCase]
+	public async Task BadlyHurtTentacleFleesAndAmbushesAgain()
+	{
+		var (runner, harness, tentacle) = await TestFactories.StageHarnessMonster(Tentacle, 7);
+		using var _ = runner;
+		var player = harness.Player;
+		player.HealthComponent.SetHealth(1000, 1000);
+		var ambush = tentacle.AmbushComponent;
+		Vector3 root = tentacle.GlobalPosition;
+		var home = new Transform3D(Basis.LookingAt(BankDirection(player, root), Vector3.Up), root);
+		ambush.LurkSites = [.. new[] { 0, 1.1f, 6, 7, 8 }.Select(along => home.TranslatedLocal(Vector3.Right * along))];
+		StandAt(player, root, 2.2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => ambush.State == AmbushState.Hunting, 2);
+		tentacle.HealthComponent.SetHealth(tentacle.HealthComponent.MaxHealth * .3f, tentacle.HealthComponent.MaxHealth);
+
+		// Sooner than an unhurt one would dive, whose fight in the open lasts at least four seconds.
+		await TestFactories.AwaitPhysicsUntil(runner, () => ambush.IsDormant, 3.5f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => ambush.Tell.Visible, 4);
+		AssertFloat(tentacle.GlobalPosition.HorizontalDistanceTo(root)).IsGreater(5);
+		await TestFactories.AwaitPhysicsSeconds(runner, 3);
+		AssertBool(ambush.IsDormant).IsTrue();
+
+		float health = player.HealthComponent.CurrentHealth;
+		StandAt(player, tentacle.GlobalPosition, 2.2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.HealthComponent.CurrentHealth < health, 3);
+		AssertBool(tentacle.IsConcealed).IsFalse();
+	}
+
 	/// <summary>On a real sewer floor it follows the hero along the bank under water, strikes there, then dives again.</summary>
 	[TestCase]
 	public async Task TentacleFollowsTheHeroThroughItsPool()
@@ -173,6 +202,17 @@ public class SewerTentacleTest
 			AssertFloat(tentacle.GlobalPosition.HorizontalDistanceTo(home)).IsGreater(1.5f);
 			TestFactories.PlaceAt(hero, floor.Arrival.LandingPosition);
 			await TestFactories.AwaitPhysicsUntil(runner, () => tentacle.IsConcealed && tentacle.AmbushComponent.Tell.Visible, 5);
+
+			// Badly hurt it gets away from the hero and stays there, instead of following them again.
+			TestFactories.PlaceAt(hero, goal);
+			await TestFactories.AwaitPhysicsUntil(runner, () => tentacle.AmbushComponent.State == AmbushState.Hunting, 8);
+			tentacle.HealthComponent.SetHealth(tentacle.HealthComponent.MaxHealth * .3f, tentacle.HealthComponent.MaxHealth);
+			await TestFactories.AwaitPhysicsUntil(runner, () => tentacle.IsConcealed && tentacle.AmbushComponent.Tell.Visible, 8);
+			Vector3 refuge = tentacle.GlobalPosition;
+			AssertBool(InWater()).IsTrue();
+			AssertFloat(refuge.HorizontalDistanceTo(hero.GlobalPosition)).IsGreater(tentacle.AmbushComponent.WakeRadius);
+			await TestFactories.AwaitPhysicsSeconds(runner, 2);
+			AssertFloat(tentacle.GlobalPosition.HorizontalDistanceTo(refuge)).IsLess(.05f);
 			return;
 		}
 		AssertBool(false).OverrideFailureMessage("no sewer floor had a tentacle that could follow the hero").IsTrue();

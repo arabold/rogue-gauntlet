@@ -32,7 +32,7 @@ public sealed class MonsterDiveRun(MonsterDiveAction action, Node3D target, Enem
 		actor.ActionGate.Release(_lease);
 		var site = action.PickSite(context);
 		actor.AmbushComponent.Hide(site, actor.GlobalPosition.HorizontalDistanceTo(site.Origin) / action.TravelSpeed,
-			context.RandomRange(action.MinimumPatience, action.MaximumPatience));
+			context.RandomRange(action.MinimumPatience, action.MaximumPatience), action.Flees);
 	}
 
 	/// <summary>The gate took the actor back before it was gone.</summary>
