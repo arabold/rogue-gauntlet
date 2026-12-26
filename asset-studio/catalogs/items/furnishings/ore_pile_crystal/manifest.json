@@ -1,9 +1,9 @@
 {
   "key": "furnishings/ore_pile_crystal",
-  "inputs": "001ef81305b17e3da8b10efd13121823a99ced202de0d3d696804d8c372c1faf",
+  "inputs": "f8da140159f23e261b96e9fb9a1b52b4a8f7acf55e971750fa3a8a526e2e6dcb",
   "files": {
-    "ore_pile_crystal.glb": "1ccdc8143ffb0f6dcdbbbbfe1f66b905c4ad6f1c14673f653911f9711ec04227",
-    "lineup.png": "57b71e78051b7b3e4c8e6139cb7ed0914471ffbfe31f30a74fddebeb9c8f59ca"
+    "ore_pile_crystal.glb": "d2ff2870592cc2cef9c8650130bb7275f38ef26d56454b5745423e515d8389e1",
+    "lineup.png": "32c9f3241723367e407a71af150c731a38496b750925bc9d202a65f3e1fd20f0"
   },
   "metadata": {
     "report": {

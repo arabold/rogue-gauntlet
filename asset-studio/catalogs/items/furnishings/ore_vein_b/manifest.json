@@ -1,13 +1,13 @@
 {
   "key": "furnishings/ore_vein_b",
-  "inputs": "696e7af2e3f8c1c331d6e36e079d595cece13cb67b06699393cae3293b9d4300",
+  "inputs": "3ef92f1a1873575453991fafe6757265dc8a360de4898a3bf28374657680e5b3",
   "files": {
-    "ore_vein_b.glb": "0e39053369451036772336277d24752b5f922fdda1ecbbe3fb59f5f97c89f1de",
-    "lineup.png": "d0c72ba3df601c8f418fa88ddfe5a9c557970dfb9b501c118f573685340fed44"
+    "ore_vein_b.glb": "df123a919aafca6429c8dc1ae78755afe94e5c18470c15b5247fa000926ddb0d",
+    "lineup.png": "093c1e2b9111ea6483c7e72b255b591666225033e08241b937f03b49794bae68"
   },
   "metadata": {
     "report": {
-      "triangles": 732,
+      "triangles": 730,
       "bounds": [
         [
           -1.3333845138549805,
@@ -17,13 +17,13 @@
         [
           1.3453346490859985,
           2.330503225326538,
-          0.44338861107826233
+          0.42400819063186646
         ]
       ],
       "dimensions": [
         2.678719162940979,
         1.6149510741233826,
-        0.44338861107826233
+        0.42400819063186646
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.6038787901742463
+        "signed_volume": 0.6660165783518054
       },
       "host_fit": null,
       "warnings": [],

@@ -1,0 +1,171 @@
+{
+  "key": "dungeon/wall_gothic_candles",
+  "inputs": "38b4756d1975691aa5360e3e103b286ed16893bc8d370f5d11dee965a7e5808f",
+  "files": {
+    "lineup.png": "1b5814851cfc5d2bd7b2d4039fadbf7591150a7eeced8ca2535a24df35ee0aa2"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Gothic candle niches",
+      "concept": "Lit candles on shelves in the gothic wall's front arches.",
+      "reference": "wall_gothic.reference.png",
+      "palette": "dungeon",
+      "kind": "wall",
+      "style": "gothic",
+      "design": {
+        "feature": [
+          "candles"
+        ]
+      },
+      "pieces": {
+        "wall": [
+          "A",
+          "B"
+        ]
+      },
+      "budget": {
+        "triangles": 4000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone_panel": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.45,
+            0.85
+          ]
+        },
+        "stone": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.15,
+            0.55
+          ]
+        },
+        "stone_accent": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.1,
+            0.5
+          ]
+        },
+        "stone_rib": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.35,
+            0.8
+          ]
+        },
+        "stone_cap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.0,
+            0.4
+          ]
+        },
+        "stone_plinth": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.1,
+            0.5
+          ]
+        },
+        "iron": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.0,
+            0.5
+          ]
+        },
+        "wax": {
+          "swatch": "kaykit_30",
+          "range": [
+            0.1,
+            0.6
+          ],
+          "kind": "wax"
+        },
+        "flame": {
+          "swatch": "kaykit_27",
+          "range": [
+            0.0,
+            0.5
+          ],
+          "kind": "flame",
+          "emissive": true
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_gothic_candles_A": {
+          "triangles": 1870,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_candles_B": {
+          "triangles": 1870,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_gothic_candles_A:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_candles_A:back": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_candles_B:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_candles_B:back": [
+            0.285,
+            0.33
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_gothic_candles_A.glb": "5e4496696afa099b806bfcc2eaaffb4a507e04e6fd34fb24dd9ae2ece647850c",
+      "wall_gothic_candles_B.glb": "8776dce9aa4be0bef5b4cfe8ce811f8057d6b75a209bb9c539f428adfb4c9303"
+    }
+  }
+}

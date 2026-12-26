@@ -16,6 +16,23 @@ public abstract partial class RoomLayoutStrategy : Resource
 	/// (<see cref="GauntletProfile"/>).</summary>
 	public virtual bool HoldsGauntlets => true;
 
+	/// <summary>Whether half the floors swap the map's width and depth, for a layout that follows the map's long side.</summary>
+	public virtual bool TurnsMap => false;
+
+	/// <summary>
+	/// Runs one build of a plan. A build that returns false has its rooms freed and yields an empty plan, which sends the
+	/// generator to its next attempt. An exception, such as an authoring error, frees the rooms too and passes on to the caller.
+	/// </summary>
+	protected static bool TryBuild(Func<FloorPlan, bool> build, out FloorPlan plan)
+	{
+		plan = new FloorPlan();
+		bool built = false;
+		try { built = build(plan); }
+		finally { if (!built) plan.FreeUnplaced(); }
+		if (!built) plan = new FloorPlan();
+		return built;
+	}
+
 	/// <summary>Keeps <paramref name="cluster"/> at <paramref name="placement"/>, stamps it, and marks internal bridges protected.</summary>
 	protected static void AddPlacement(MapData map, FloorPlan plan, RoomCluster cluster, Vector2I placement)
 	{
@@ -44,31 +61,55 @@ public abstract partial class RoomLayoutStrategy : Resource
 			: context.Pool.CreateExit(context.Rng, options);
 
 	/// <summary>
-	/// Creates the floor's headline while it is owed (<see cref="FloorBuildContext.Headline"/>), otherwise a standard
+	/// Creates a special room while the floor owes one (<see cref="FloorBuildContext.Special"/>), otherwise a standard
 	/// room or group biased against repeating definitions already recorded in <paramref name="uses"/>.
 	/// </summary>
 	protected static RoomCluster CreateBalancedRoom(FloorBuildContext context, Dictionary<RoomDefinition, int> uses, RoomAssemblyOptions options = null)
 	{
-		options ??= context.Profile?.CreateRoomOptions();
-		if (context.Headline?.Take(uses) is { } headline && headline.SupportsDoorways(options?.MinDoorways))
+		options ??= CreateRoomOptions(context);
+		if (context.TakeSpecial(uses) is { } special && special.SupportsDoorways(options?.MinDoorways))
 		{
 			try
 			{
-				return context.Pool.CreateFrom(headline, context.Rng, options);
+				return context.Pool.CreateFrom(special, context.Rng, options);
 			}
 			catch (RoomFitException)
 			{
-				// A headline that cannot be assembled with these options gives way to an ordinary room.
+				// A special room that cannot be assembled with these options gives way to an ordinary room.
 			}
 		}
 		return context.Pool.CreateStandardRoom(context.Rng, def => uses.GetValueOrDefault(def), options);
 	}
 
+	/// <summary>
+	/// Places a special room that belongs near the arrival (<see cref="SpecialRoom.NearArrival"/>) as close to the entrance as
+	/// <paramref name="gap"/> allows; false when the floor owes none or it does not fit. <paramref name="penalty"/> steers
+	/// it off ground it should not take.
+	/// </summary>
+	protected static bool TryPlaceNearArrival(MapData map, FloorPlan plan, FloorBuildContext context,
+		Dictionary<RoomDefinition, int> uses, RoomAssemblyOptions options, Vector2 entranceCenter, int gap,
+		Func<Vector2I, MapData, float> penalty = null)
+	{
+		if (context.Special?.FirstOrDefault() is not { NearArrival: true } special) return false;
+		var room = CreateBalancedRoom(context, uses, options);
+		if (room.Source == special.Definition && TryFindBestPlacementAcrossRotations(map, room, rm => AllPlayableOrigins(map, rm),
+			(pos, rm, connectors) => AllExternalConnectorsPlayable(map, pos, connectors)
+				? -RectCenter(pos, rm).DistanceTo(entranceCenter) - (penalty?.Invoke(pos, rm) ?? 0f)
+				: float.NegativeInfinity,
+			scoreTolerance: 1.5f, buffer: gap, context.Rng, out var placement))
+		{
+			AddPlacement(map, plan, room, placement);
+			RecordRoomUse(uses, room);
+			return true;
+		}
+		room.Free();
+		return false;
+	}
+
 	/// <summary>Records a placed cluster's definition in <paramref name="uses"/> for balanced room selection.</summary>
 	protected static void RecordRoomUse(Dictionary<RoomDefinition, int> uses, RoomCluster cluster)
 	{
-		var def = cluster?.Definition ?? cluster?.PrimaryRoom?.Type;
-		if (def != null)
+		if (cluster?.Source is { } def)
 		{
 			uses[def] = uses.GetValueOrDefault(def) + 1;
 		}
@@ -136,6 +177,15 @@ public abstract partial class RoomLayoutStrategy : Resource
 		}
 	}
 
+	/// <summary>Takes back the newest placement: frees its rooms and re-stamps the map without it.</summary>
+	protected static void RemoveLastPlacement(MapData map, FloorPlan plan)
+	{
+		var cluster = plan.Placements[^1].Cluster;
+		plan.Placements.RemoveAt(plan.Placements.Count - 1);
+		cluster.Free();
+		RestampAll(map, plan);
+	}
+
 	protected static Vector2 PlacementCenter((RoomCluster Cluster, Vector2I Position) placement) =>
 		RectCenter(placement.Position, placement.Cluster.Map);
 
@@ -170,7 +220,7 @@ public abstract partial class RoomLayoutStrategy : Resource
 	}
 
 	/// <summary>
-	/// Evaluates all 4 quarter-turn orientations on pure <see cref="MapData"/> before rotating the winning cluster once
+	/// Evaluates every quarter turn the cluster allows on pure <see cref="MapData"/> before rotating the winning cluster once
 	/// and choosing randomly among candidates within <paramref name="scoreTolerance"/> of the best score.
 	/// </summary>
 	protected static bool TryFindBestPlacementAcrossRotations(
@@ -189,7 +239,7 @@ public abstract partial class RoomLayoutStrategy : Resource
 		for (int steps = 0; steps < 4; steps++)
 		{
 			var connectors = RoomCluster.GetExternalConnectors(rotatedMap);
-			foreach (var candidate in collectCandidates(rotatedMap))
+			foreach (var candidate in cluster.AllowsTurns(steps) ? collectCandidates(rotatedMap) : [])
 			{
 				if (!FitsWithinPlayableBounds(map, rotatedMap, candidate) || IntersectsDilated(rotatedMap, candidate, dilated))
 				{

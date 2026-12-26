@@ -22,7 +22,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="t_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="t_drained_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/silted_bricks.tres" id="t_silted_bricks"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="t_slimy_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="t_waterworks_walls"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="wall_decor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/prison_walls.tres" id="w_prison_walls"]
@@ -77,7 +77,7 @@ MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1
 Circulation = 1
-Walls = [ExtResource("w_stone_walls"), ExtResource("w_prison_walls"), ExtResource("t_slimy_walls"), ExtResource("t_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
+Walls = [ExtResource("w_stone_walls"), ExtResource("w_prison_walls"), ExtResource("t_waterworks_walls"), ExtResource("t_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("f_stone_floor"), ExtResource("f_flagstones_floor"), ExtResource("f_bricks_floor"), ExtResource("t_silted_bricks"), ExtResource("t_drained_flagstones"), ExtResource("t_cave_floor")]
 Steps = [SubResource("blade_rows"), SubResource("torches"), SubResource("undead_remains"), SubResource("decay")]
 Id = "pendulum_hall"

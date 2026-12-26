@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/giant_mortar",
+  "inputs": "ec3ef2f2c549a6f30abd21c9f7713e3f8d782795d9729735799fc13c546df0c1",
+  "files": {
+    "giant_mortar.glb": "3e433dc75ad03afe65092393de6f08da26e0042613a858aec729e091e3002039",
+    "lineup.png": "8fe3572d3f906a6526d599ee38cd5b4e352cc88b1ebc96fda5d5b295421b0d0b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2188,
+      "bounds": [
+        [
+          -1.1299999952316284,
+          0.0,
+          -1.1299999952316284
+        ],
+        [
+          1.1299999952316284,
+          2.7100000381469727,
+          1.340000033378601
+        ]
+      ],
+      "dimensions": [
+        2.259999990463257,
+        2.7100000381469727,
+        2.4700000286102295
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.4650005468988794
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Giant Mortar",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "giant_mortar"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2600,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/giant_mortar.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

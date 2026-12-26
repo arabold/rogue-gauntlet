@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/slime_eggs",
+  "inputs": "4f1b6946a5662b3e44468215ff9252fa2f193575b3ec66c21dbc253e269972e9",
+  "files": {
+    "slime_eggs.glb": "1ee3dda71af8cde66216e64b4c8b303cfc794d04a01e600ac5f9bf59ec5c1cb4",
+    "lineup.png": "3720a81371dfad2d61dbff6fdc56213f4b5e4c83b419fc5a4fe58a113cf400e3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3826,
+      "bounds": [
+        [
+          -1.1024999618530273,
+          -0.10279999673366547,
+          -0.7995104789733887
+        ],
+        [
+          1.1014931201934814,
+          0.9861999750137329,
+          0.800000011920929
+        ]
+      ],
+      "dimensions": [
+        2.203993082046509,
+        1.0889999717473984,
+        1.5995104908943176
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.0161493466155844
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Slime Eggs",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "slime_eggs"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/slime_eggs.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

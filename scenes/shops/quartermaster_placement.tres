@@ -2,8 +2,12 @@
 
 [ext_resource type="PackedScene" uid="uid://dsusikbtv5je7" path="res://scenes/shops/quartermaster.tscn" id="keeper"]
 [ext_resource type="Script" uid="uid://1l8icb40nv2p" path="res://scenes/shops/ShopPlacementProfile.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/merchant_shop.tres" id="room"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/merchant_stall.tres" id="stall"]
 
 [resource]
 script = ExtResource("script")
 Id = "quartermaster"
 KeeperScene = ExtResource("keeper")
+Room = ExtResource("room")
+Stall = ExtResource("stall")

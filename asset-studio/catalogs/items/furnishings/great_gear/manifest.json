@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/great_gear",
+  "inputs": "8a4959be2e78c1a9941a8251d09e969b4a78cfe5c5eaff9f272b150b769b45de",
+  "files": {
+    "great_gear.glb": "116a0df28b3185d0027e3ba687a75e35ca27261d1faae1cba6ed8ec70ccdef67",
+    "lineup.png": "f226919a0bd00788fe1d037c10bbcaf55fd5f360eca44aa12dd45a841d97c0ed"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1340,
+      "bounds": [
+        [
+          -1.360797643661499,
+          0.0,
+          0.06397922337055206
+        ],
+        [
+          1.5629949569702148,
+          2.6492650508880615,
+          1.610916256904602
+        ]
+      ],
+      "dimensions": [
+        2.923792600631714,
+        2.6492650508880615,
+        1.54693703353405
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.3221495023206735
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Great Gear",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "great_gear"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/great_gear.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

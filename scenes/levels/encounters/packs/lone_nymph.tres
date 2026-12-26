@@ -25,4 +25,4 @@ Id = "lone_nymph"
 Members = PackedStringArray("res://scenes/enemies/nymph/nymph.tscn")
 Placements = [SubResource("placement_sewer"), SubResource("placement_mines")]
 AlwaysReturns = true
-ThreatLevel = 1.78
+ThreatLevel = 0.99

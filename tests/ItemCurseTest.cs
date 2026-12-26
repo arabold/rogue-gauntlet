@@ -148,6 +148,23 @@ public class ItemCurseTest
 		AssertBool(ShowsPenalty(revealed)).IsTrue();
 	}
 
+	/// <summary>A curse holds a weapon in its hand: it neither changes hands nor keeps the other weapon from coming off.</summary>
+	[TestCase]
+	public void ACursedOffhandWeaponStaysInItsHand()
+	{
+		var inventory = new Inventory { BaseCapacity = 10 };
+		InventoryItemSlot sword = Add(inventory, Create("res://scenes/items/weapons/longsword.tres"));
+		InventoryItemSlot axe = Add(inventory, Cursed("res://scenes/items/weapons/axe.tres"));
+		AssertBool(inventory.Equip(sword, EquipmentSlot.WeaponHand).Success).IsTrue();
+		AssertBool(inventory.Equip(axe, EquipmentSlot.ShieldHand).Success).IsTrue();
+
+		AssertInt((int)inventory.SwapHands().Failure).IsEqual((int)ItemFailure.Cursed);
+		AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]).IsEqual(sword);
+		AssertBool(inventory.Unequip(sword).Success).IsTrue();
+		AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]).IsNull();
+		AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]).IsEqual(axe);
+	}
+
 	[TestCase]
 	public void AWornCursedItemCannotBeRemovedDisplacedOrDestroyed()
 	{

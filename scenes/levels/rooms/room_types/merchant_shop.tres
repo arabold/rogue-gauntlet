@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/merchant_stall.tres" id="merchant_stall"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="keg_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/jar_shelf.tres" id="jar_shelf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="map_board"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bookcase.tres" id="bookcase"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="hammock"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/sack_pile.tres" id="sack_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk_large.tres" id="trunk_large"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/cargo_crane.tres" id="cargo_crane"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="jungle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="armor_stand"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="weapon_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/sack.tres" id="sack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="small_box"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="crate"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/keg.tres" id="keg"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="torch"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="garrison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/mine_lantern_wall.tres" id="mine_lantern_wall"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/sconce.tres" id="sconce"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="cathedral"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="waterworks_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="mine_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_plain_walls.tres" id="gothic_plain_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rug.tres" id="planks_rug"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="bricks_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="earth_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_rug.tres" id="gothic_rug"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="store"]
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(4, 4)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_stall"]
+script = ExtResource("AlongWallsStep_s")
+Centered = true
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "stall"
+Content = [ExtResource("merchant_stall")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_wares"]
+script = ExtResource("AlongWallsStep_s")
+Spacing = 0.5
+MaximumCount = 2
+Id = "wares"
+Content = [ExtResource("keg_rack"), ExtResource("jar_shelf"), ExtResource("map_board"), ExtResource("bookcase")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_camp"]
+script = ExtResource("ScatterStep_s")
+WallChance = 1.0
+Attempts = 48
+MaximumCount = 1
+Chance = 0.6
+Id = "camp"
+Content = [ExtResource("hammock")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_stores"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 3
+Id = "stores"
+Content = [ExtResource("crate_stack"), ExtResource("barrel_stack"), ExtResource("sack_pile"), ExtResource("trunk_large")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_hoist"]
+script = ExtResource("ScatterStep_s")
+WallChance = 1.0
+MaximumCount = 1
+Chance = 0.3
+Id = "hoist"
+Content = [ExtResource("cargo_crane")]
+Looks = [ExtResource("sewer"), ExtResource("jungle")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_suits"]
+script = ExtResource("AlongWallsStep_s")
+MaximumCount = 1
+Chance = 0.5
+Id = "suits"
+Content = [ExtResource("armor_stand"), ExtResource("weapon_rack")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_goods"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.85
+Density = 0.25
+Id = "goods"
+Content = [ExtResource("sack"), ExtResource("small_box"), ExtResource("crate"), ExtResource("keg")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_lamps"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 4.0
+MaximumCount = 2
+Id = "lamps"
+Content = [ExtResource("torch")]
+Looks = [ExtResource("garrison"), ExtResource("sewer")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[sub_resource type="Resource" id="step_mine_lamps"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 4.0
+MaximumCount = 2
+Id = "mine_lamps"
+Content = [ExtResource("mine_lantern_wall")]
+Looks = [ExtResource("jungle")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[sub_resource type="Resource" id="step_sconces"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 4.0
+MaximumCount = 2
+Id = "sconces"
+Content = [ExtResource("sconce")]
+Looks = [ExtResource("cathedral")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0")]
+Walls = [ExtResource("stone_walls"), ExtResource("waterworks_walls"), ExtResource("cave_walls"), ExtResource("mine_walls"), ExtResource("gothic_plain_walls")]
+Floors = [ExtResource("planks_rug"), ExtResource("bricks_floor"), ExtResource("earth_floor"), ExtResource("gothic_rug")]
+Steps = [SubResource("step_stall"), SubResource("step_wares"), SubResource("step_camp"), SubResource("step_stores"), SubResource("step_hoist"), SubResource("step_suits"), SubResource("step_goods"), SubResource("step_lamps"), SubResource("step_mine_lamps"), SubResource("step_sconces")]
+MaxDoorways = 2
+FrameChance = 1.0
+Interior = ExtResource("store")
+Id = "merchant_shop"
+Looks = [ExtResource("garrison"), ExtResource("sewer"), ExtResource("jungle"), ExtResource("cathedral")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

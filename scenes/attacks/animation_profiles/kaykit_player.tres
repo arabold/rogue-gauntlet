@@ -193,13 +193,6 @@ Clip = &"2H_Ranged_Shoot"
 ContactStart = 0.45
 ContactEnd = 0.45
 
-[sub_resource type="Resource" id="binding_23"]
-script = ExtResource("binding")
-Style = &"unarmed.kick"
-Clip = &"Unarmed_Melee_Attack_Kick"
-ContactStart = 0.28
-ContactEnd = 0.42
-
 [sub_resource type="Resource" id="binding_24"]
 script = ExtResource("binding")
 Style = &"sword.1h.combo2"
@@ -352,20 +345,6 @@ DustRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 
-[sub_resource type="Resource" id="binding_44"]
-script = ExtResource("binding")
-Style = &"staff.sweep"
-Clip = &"2H_Melee_Attack_Slice"
-ContactStart = 0.3
-ContactEnd = 0.45
-
-[sub_resource type="Resource" id="binding_45"]
-script = ExtResource("binding")
-Style = &"crossbow.bash"
-Clip = &"2H_Melee_Attack_Stab"
-ContactStart = 0.2
-ContactEnd = 0.34
-
 [sub_resource type="Resource" id="binding_46"]
 script = ExtResource("binding")
 Style = &"unarmed.special"
@@ -377,16 +356,37 @@ DustRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 
-[sub_resource type="Resource" id="binding_47"]
+[sub_resource type="Resource" id="class_rage"]
 script = ExtResource("binding")
-Style = &"shield.bash"
-Clip = &"Block_Attack"
-ContactStart = 0.32
-ContactEnd = 0.46
+Style = &"class.rage"
+Clip = &"Cheer"
+ContactStart = 0.4
+ContactEnd = 0.4
+
+[sub_resource type="Resource" id="class_burst"]
+script = ExtResource("binding")
+Style = &"class.burst"
+Clip = &"Spellcast_Raise"
+ContactStart = 0.45
+ContactEnd = 0.45
+
+[sub_resource type="Resource" id="class_smoke"]
+script = ExtResource("binding")
+Style = &"class.smoke"
+Clip = &"Throw"
+ContactStart = 0.45
+ContactEnd = 0.45
+
+[sub_resource type="Resource" id="class_charge"]
+script = ExtResource("binding")
+Style = &"class.charge"
+Clip = &"Blocking"
+ContactStart = 0.2
+ContactEnd = 0.85
 
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_23"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26"), SubResource("binding_27"), SubResource("binding_28"), SubResource("binding_29"), SubResource("binding_30"), SubResource("binding_31"), SubResource("binding_32"), SubResource("binding_33"), SubResource("binding_34"), SubResource("binding_35"), SubResource("binding_36"), SubResource("binding_37"), SubResource("binding_38"), SubResource("binding_39"), SubResource("binding_40"), SubResource("binding_41"), SubResource("binding_42"), SubResource("binding_43"), SubResource("binding_44"), SubResource("binding_45"), SubResource("binding_46"), SubResource("binding_47")]
+Bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26"), SubResource("binding_27"), SubResource("binding_28"), SubResource("binding_29"), SubResource("binding_30"), SubResource("binding_31"), SubResource("binding_32"), SubResource("binding_33"), SubResource("binding_34"), SubResource("binding_35"), SubResource("binding_36"), SubResource("binding_37"), SubResource("binding_38"), SubResource("binding_39"), SubResource("binding_40"), SubResource("binding_41"), SubResource("binding_42"), SubResource("binding_43"), SubResource("binding_46"), SubResource("class_rage"), SubResource("class_burst"), SubResource("class_smoke"), SubResource("class_charge")]
 Libraries = Dictionary[StringName, AnimationLibrary]({
 &"rig_medium": ExtResource("rig_medium_melee")
 })

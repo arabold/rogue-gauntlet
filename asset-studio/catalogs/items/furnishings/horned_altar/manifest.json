@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/horned_altar",
+  "inputs": "68cb3a018d9250ac482f053fb40995529624e0435a2f96caf3c7c107fb3448f4",
+  "files": {
+    "horned_altar.glb": "e3e4ca4685688c9821d76ba6d3f99d3f356ff2c901accbfca1c3c8652dbf0276",
+    "lineup.png": "c1df6a677388d9f4fa7db110478c75f9a9c57ca9f7ce654d63ba47d59e7e96ec"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 970,
+      "bounds": [
+        [
+          -1.7657917737960815,
+          0.0,
+          -0.75
+        ],
+        [
+          1.7657917737960815,
+          2.2208268642425537,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        3.531583547592163,
+        2.2208268642425537,
+        1.5
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.9778483207888686
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Horned Altar",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "horned_altar"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/horned_altar.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

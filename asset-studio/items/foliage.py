@@ -1,6 +1,7 @@
-"""Jungle floor plants: ferns, leafy and broadleaf bushes, root tangles and mushroom clusters.
+"""Floor plants: the jungle's ferns, leafy and broadleaf bushes, root tangles and mushroom clusters, and the
+Cathedral's black roses.
 
-They are the growth on the jungle walls (`tiles/dressing.py`) come down to the floor: the recipes take the
+The jungle's are the growth on its walls (`tiles/dressing.py`) come down to the floor: the recipes take the
 walls' moss, fern and root colors with the tiles' gentle ramp, so a fern in a room matches the ferns at a
 wall's foot. Built chunky like the rest of the set: few broad fronds and leaves with a folded midrib,
 faceted moss cushions, thick tapered roots, fat mushrooms. Plants stand on y = 0 around the origin.
@@ -12,7 +13,7 @@ import numpy as np
 import manifold3d as mf
 from core import kit
 from items.solid import Assembly, lathe
-from items.furnishing_kit import ball, bend, block, outline, painted
+from items.furnishing_kit import ball, bend, block, outline, painted, part, wall_backed
 
 
 def random(name):
@@ -169,8 +170,7 @@ CAPS = {'dome': [(.3, 0), (.98, .08), (1, .2), (.8, .5), (.42, .7), (.01, .76)],
 
 def mushroom(a, r, x, z, height, cap, spots=0, lean=0.0, turn=0.0, shape='dome'):
     """One chunky mushroom: a swollen stem under a fat cap with dark gills beneath and raised warts on top."""
-    m = Assembly()
-    m.slots = a.slots
+    m = part(a)
     stem = cap * .4
     m.add(lathe([(stem * 1.25, 0), (stem * 1.15, height * .25), (stem, height * .7), (stem * .9, height + cap * .1)], 10), 'stem')
     dome = lathe([(cap * radius, height + cap * rise) for radius, rise in CAPS[shape]], 14)
@@ -195,4 +195,85 @@ def mushrooms(spec, spots=0, seed='mushrooms', shape='dome'):
     return a.build()
 
 
-KINDS = {'fern': fern, 'bush': bush, 'broadleaf': broadleaf, 'roots': roots, 'mushrooms': mushrooms}
+def shelf_fungus(shelves=((-.62, 1.1, .5), (.1, 1.5, .62), (.6, 1.14, .4), (-.36, 2.0, .46), (.5, 2.24, .5), (-.02, 2.72, .32)), seed='shelf_fungus'):
+    """Bracket fungi growing up a wall like steps, flat against z = 0: `shelves` lists (x, y, reach) per bracket."""
+    a, r = Assembly(), random(seed)
+    for x, y, reach in shelves:
+        bracket = lathe([(.3 * reach, -.34 * reach), (.98 * reach, -.06), (reach * 1.04, .02), (reach * .9, .1), (.01, .2)], 16)
+        bracket = painted(bracket, 'cap', lambda c, n: [(n[:, 1] < -.3, 'gill'), ((n[:, 1] > .3) & (np.hypot(c[:, 0], c[:, 2]) > reach * .88), 'stem')])
+        a.join(a.label(bracket, None).scale((1.15, 1, 1)).rotate((r.uniform(4, 9), 0, r.uniform(-5, 5))).translate((x, y, .02)))
+        a.add(lump(r, (x, y - .1, .02), (reach * .6, .2, .12), 'moss_dark'))
+    a.add(lump(r, (0, 1.75, 0), (.62, 1.2, .1), 'moss_dark', 24))
+    for at, radii, slot in (((.55, 1.4, 0), (.6, .75, .1), 'moss'), ((-.55, 1.35, 0), (.6, .75, .1), 'moss_dark'), ((0, 2.5, 0), (.42, .6, .1), 'moss')):
+        a.add(lump(r, at, radii, slot, 20))
+    return wall_backed(a)
+
+
+def puffballs(seed='puffballs'):
+    """A cluster of round puffballs, the largest as big as the hero's head and shoulders, on a cushion of moss."""
+    a, r = Assembly(), random(seed)
+    a.add(lump(r, (0, 0, 0), (.95, .16, .8), 'moss_dark', 18))
+    for x, z, size in ((-.2, -.1, .52), (.46, .1, .36), (-.12, .52, .26), (.3, -.46, .24), (-.72, .24, .22), (.66, .52, .16)):
+        a.add(ball((x, size * .74, z), (size, size * .86, size), 16), 'stem')
+        a.add(ball((x, size * 1.54, z), (size * .24, size * .1, size * .24), 10), 'gill')
+        for k in range(5):
+            t = 2 * np.pi * k / 5 + r.uniform(-.3, .3)
+            a.add(ball((x + np.cos(t) * size * .68, size * 1.24, z + np.sin(t) * size * .68), (size * .1, size * .07, size * .1), 6), 'spot')
+    a.cut(block((6, 2, 6), (0, -1.0, 0), 0), 'moss_dark')
+    return a.build()
+
+
+def rose(a, center, facing, size):
+    """An open rose: two rings of cupped petals around a bud, turned toward `facing`."""
+    flower = [(ball((0, .3, 0), (.4, .5, .4), 6))]
+    for count, reach, lift, lean, turn in ((5, .62, .12, 38, 0), (4, .4, .3, 18, 40)):
+        for k in range(count):
+            petal = mf.Manifold.hull_points(np.array([(-.2, -.45, 0), (.2, -.45, 0), (-.48, .1, 0), (.48, .1, 0), (-.26, .5, .06), (.26, .5, .06),
+                                                      (0, -.1, .2), (0, -.3, -.55)], np.float32)).rotate((lean, 0, 0)).translate((0, lift, reach))
+            flower.append(petal.rotate((0, 360 * k / count + turn, 0)))
+    up = np.asarray(facing, float) / np.linalg.norm(facing)
+    tilt = np.degrees(np.arccos(np.clip(up[1], -1, 1)))
+    yaw = np.degrees(np.arctan2(up[0], up[2]))
+    for petal in flower:
+        a.add(petal.scale((size,) * 3).rotate((tilt, 0, 0)).rotate((0, yaw, 0)).translate(tuple(center)), 'rose')
+
+
+def rose_bush(canes=9, roses=6, size=1.0, seed='rose_bush'):
+    """A black rose bush: arching canes with stout thorns over a low heap of near-black leaves, red roses at their tips."""
+    a, r = Assembly(), random(seed)
+    for k in range(4):
+        angle = 2 * np.pi * k / 4 + r.uniform(-.3, .3)
+        a.add(lump(r, (np.cos(angle) * .24 * size, .08 * size, np.sin(angle) * .24 * size), (.3 * size, .3 * size, .3 * size), 'thorn_leaf', 16))
+    for k in range(canes):
+        yaw = 2 * np.pi * k / canes + r.uniform(-.25, .25)
+        out, height = r.uniform(.42, .72) * size, r.uniform(.62, 1.02) * size
+        heading = np.array([np.cos(yaw), 0, np.sin(yaw)])
+        t = np.linspace(0, 1, 6)[:, None]
+        path = heading * out * t ** 1.5 + np.array([0, 1, 0]) * height * np.sin(t * np.pi * .6) / np.sin(np.pi * .5)
+        side = np.cross(heading, (0, 1, 0))
+        path += side * np.sin(t * 5 + r.uniform(0, 6)) * .035 * size
+        path[0, 1] = 0
+        a.add(bend(path, np.linspace(.055, .025, 6) * size, 5), 'thorn')
+        for i in range(1, 5):
+            around = r.uniform(0, 2 * np.pi)
+            tangent = path[i + 1] - path[i - 1]
+            tangent /= np.linalg.norm(tangent)
+            away = np.cos(around) * side + np.sin(around) * np.cross(tangent, side)
+            foot = [path[i] + v * .035 * size for v in (tangent, -tangent, np.cross(away, tangent), -np.cross(away, tangent))]
+            a.add(kit.hull(np.array([*foot, path[i] + (away * .15 + tangent * .03) * size]), 'thorn'), 'thorn')
+        for i in (2, 4):
+            blade_yaw = yaw + r.choice([-1, 1]) * r.uniform(.6, 1.4)
+            along = np.array([np.cos(blade_yaw), .25, np.sin(blade_yaw)]) * .28 * size
+            across = np.array([-np.sin(blade_yaw), 0, np.cos(blade_yaw)]) * .1 * size
+            lift = np.array([0, .035, 0]) * size
+            a.add(kit.hull(np.array([path[i], path[i] + along, path[i] + along * .5 + across + lift, path[i] + along * .5 - across + lift,
+                                     path[i] + along * .5 - lift]), 'thorn_leaf'), 'thorn_leaf')
+        if k < roses:
+            tip = path[-1] - path[-2]
+            rose(a, path[-1], tip / np.linalg.norm(tip) + (0, 1.1, 0), r.uniform(.15, .19) * size)
+    a.cut(block((4, 1, 4), (0, -.5, 0), 0), 'thorn')
+    return a.build()
+
+
+KINDS = {'rose_bush': rose_bush, 'fern': fern, 'bush': bush, 'broadleaf': broadleaf, 'roots': roots, 'mushrooms': mushrooms,
+         'shelf_fungus': shelf_fungus, 'puffballs': puffballs}

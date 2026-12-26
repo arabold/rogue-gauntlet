@@ -15,6 +15,9 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_up_sewer.tres" id="stairs_up"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_down_sewer.tres" id="stairs_down"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/great_cistern.tres" id="gatekeeper_room"]
 
 [sub_resource type="Resource" id="plan_cluster_large"]
 script = ExtResource("choice")
@@ -63,11 +66,16 @@ script = ExtResource("realm")
 Id = "sewer"
 Tag = ExtResource("tag_realm_sewer")
 Look = ExtResource("tag_look_sewer")
+MinimumRoomTypes = 7
 Corridors = ExtResource("corridors")
+StairsUp = ExtResource("stairs_up")
+StairsDown = ExtResource("stairs_down")
 Atmosphere = ExtResource("atmosphere")
 Wetness = 1.0
+FillScale = 1.6
 Shops = [ExtResource("quartermaster")]
 Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_flooded_0"), SubResource("motif_moss_0"), SubResource("motif_moss_1"), SubResource("motif_roots_0"), SubResource("motif_roots_1")]
 FloorPlans = [SubResource("plan_cluster_large"), SubResource("plan_cluster")]
 BossProfile = ExtResource("boss")
+GatekeeperRoom = ExtResource("gatekeeper_room")

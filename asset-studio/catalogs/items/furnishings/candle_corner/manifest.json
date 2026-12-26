@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/candle_corner",
+  "inputs": "9e45e06ef2207023d96a7fb252f17c972e0ef2c5500cc8f80b9a76b43dabaf2a",
+  "files": {
+    "candle_corner.glb": "8469bc5844c3f148318dd7ff8c9f4df71842a83e3868b030866207f5816ae987",
+    "lineup.png": "d6df4818aa9b3e419fd4345b82f6b26b234ab1f1871b460cc15b6532473115bf"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1554,
+      "bounds": [
+        [
+          -0.3571999967098236,
+          -0.01600000075995922,
+          -0.34754833579063416
+        ],
+        [
+          0.5591999888420105,
+          0.8999999761581421,
+          0.5523870587348938
+        ]
+      ],
+      "dimensions": [
+        0.9163999855518341,
+        0.9159999769181013,
+        0.899935394525528
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.16921142324212615
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Candle Corner",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "candle_corner"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2500,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/chapel/candle_corner.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/luggage_stack.tres" id="r_luggage_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk_large.tres" id="r_trunk_large"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="r_barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="r_crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/carpet_rolls.tres" id="r_carpet_rolls"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_luggage_stack"), ExtResource("r_trunk_large"), ExtResource("r_barrel_stack"), ExtResource("r_crate_stack")]
+Centerpieces = [ExtResource("r_carpet_rolls")]
+metadata/_custom_type_script = ExtResource("profile")

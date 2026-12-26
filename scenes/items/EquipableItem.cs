@@ -38,7 +38,6 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// <summary>
 	/// Type of this item
 	/// </summary>
-	[Export] public GuardDefinition Guard { get; set => SetValue(ref field, value); }
 	[Export] public ValidSlots ValidSlots { get; set => SetValue(ref field, value); } = 0;
 
 	/// <summary>Words and affixes this kind of equipment can roll at creation (authored).</summary>

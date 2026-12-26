@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://dfny560mlok7k" path="res://scenes/buffs/StaggerEffect.cs" id="stagger_effect"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/golem/hurled_boulder.tscn" id="boulder"]
 
 [sub_resource type="Resource" id="punch_swing"]
 script = ExtResource("attack_definition")
@@ -99,11 +100,37 @@ Cooldown = 6.5
 MaximumRange = 5.5
 UsesAttackSlot = false
 
+[sub_resource type="Resource" id="boulder_throw"]
+script = ExtResource("attack_definition")
+DefenseTraits = 3
+IsRanged = true
+ProjectileScene = ExtResource("boulder")
+ProjectileSpeed = 11.0
+ProjectileAimLockDuration = 0.25
+Range = 19.0
+ProjectileArcHeight = 4.5
+PoiseDamage = 30.0
+HyperArmorEnd = 0.5
+Commit = 0.5
+
+[sub_resource type="Resource" id="hurl_boulder"]
+resource_name = "Hurl Boulder"
+script = ExtResource("attack_action")
+Attack = SubResource("boulder_throw")
+Style = &"hurl"
+Duration = 2.0
+MinDamage = 76.5
+MaxDamage = 127.0
+Cooldown = 5.5
+MinimumRange = 6.0
+MaximumRange = 18.0
+UsesAttackSlot = false
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_x0ejk")]([SubResource("punch"), SubResource("smash"), SubResource("seismic_slam")])
+Actions = Array[ExtResource("1_x0ejk")]([SubResource("punch"), SubResource("smash"), SubResource("seismic_slam"), SubResource("hurl_boulder")])
 RepeatWeightMultiplier = 0.4
 TurnRateByPhase = PackedFloat32Array(1, 1.4)
 CooldownByPhase = PackedFloat32Array(1, 0.65)

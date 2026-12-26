@@ -162,7 +162,7 @@ public partial class PlaytestRecorder : Node
 		var stats = _hero.Stats;
 		var inventory = _hero.Inventory;
 		var attack = stats.ResolveAttack(inventory?.EquippedWeapon, inventory?.EquippedOffhandWeapon);
-		CombatTrace.Write(_hero, "hero.snapshot", ("reason", reason), ("class", GameSession.Instance?.ActiveCharacterClass?.Id),
+		CombatTrace.Write(_hero, "hero.snapshot", ("reason", reason), ("class", _hero.Class?.Id),
 			("level", stats.XpLevel), ("xp", stats.Xp), ("health", _hero.HealthComponent?.CurrentHealth), ("max_health", stats.MaxHealth),
 			("mana", stats.Mana), ("max_mana", stats.MaxMana), ("armor", stats.Armor), ("speed", stats.Speed),
 			("strength", stats.Strength), ("dexterity", stats.Dexterity), ("vitality", stats.Vitality), ("intelligence", stats.Intelligence),

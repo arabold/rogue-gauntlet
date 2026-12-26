@@ -69,30 +69,30 @@ public partial class FencedAreaStep : FurnishingStep
 			bool leftWall = Mode == FencedAreaMode.CornerBay && x <= -run.LengthUnits / 2 + .51f;
 			bool rightWall = Mode == FencedAreaMode.CornerBay && !leftWall;
 			var plan = new PlacementPlan();
-			if (!BayPlan(plan, x, leftWall, rightWall, rng) || !room.TryPlace(plan, frame)) continue;
+			if (!BayPlan(room, plan, x, leftWall, rightWall, rng) || !room.TryPlace(plan, frame)) continue;
 			return FillBay(room, run, frame, x, rng);
 		}
 		return -1;
 	}
 
 	/// <summary>Fence outline of a bay in the run frame: free sides, front corners and a centered entrance.</summary>
-	private bool BayPlan(PlacementPlan plan, float x0, bool leftWall, bool rightWall, RandomNumberGenerator rng)
+	private bool BayPlan(RoomBlueprint room, PlacementPlan plan, float x0, bool leftWall, bool rightWall, RandomNumberGenerator rng)
 	{
 		float x1 = x0 + BaySize.X, depth = BaySize.Y, leg = 2;
 		float entranceLeft = x0 + (BaySize.X - EntranceWidth) / 2, entranceRight = entranceLeft + EntranceWidth;
 		if (!leftWall)
 		{
-			if (!AddRun(plan, new(x0, 0, 0), new(x0, 0, depth - leg), rng)) return false;
+			if (!AddRun(room, plan, new(x0, 0, 0), new(x0, 0, depth - leg), rng)) return false;
 			plan.Add(Corner, 0, new Transform3D(new Basis(Vector3.Up, Mathf.Pi), new Vector3(x0, 0, depth)), optional: false);
 		}
 		if (!rightWall)
 		{
-			if (!AddRun(plan, new(x1, 0, 0), new(x1, 0, depth - leg), rng)) return false;
+			if (!AddRun(room, plan, new(x1, 0, 0), new(x1, 0, depth - leg), rng)) return false;
 			plan.Add(Corner, 0, new Transform3D(new Basis(Vector3.Up, -Mathf.Pi / 2), new Vector3(x1, 0, depth)), optional: false);
 		}
 		if (Gate != null) plan.Add(Gate, 0, new Transform3D(Basis.Identity, new Vector3((entranceLeft + entranceRight) / 2, 0, depth)), optional: false);
-		return AddRun(plan, new(leftWall ? x0 : x0 + leg, 0, depth), new(entranceLeft, 0, depth), rng)
-			&& AddRun(plan, new(entranceRight, 0, depth), new(rightWall ? x1 : x1 - leg, 0, depth), rng);
+		return AddRun(room, plan, new(leftWall ? x0 : x0 + leg, 0, depth), new(entranceLeft, 0, depth), rng)
+			&& AddRun(room, plan, new(entranceRight, 0, depth), new(rightWall ? x1 : x1 - leg, 0, depth), rng);
 	}
 
 	private int FillBay(RoomBlueprint room, WallRun run, Transform3D frame, float x0, RandomNumberGenerator rng)
@@ -134,7 +134,7 @@ public partial class FencedAreaStep : FurnishingStep
 		{
 			if ((sides & side) == 0) continue;
 			float x = center + (side == 1 ? -1 : 1) * WalkwayWidth / 2;
-			if (!AddRun(plan, new(x, 0, z0), new(x, 0, z1), rng, allowShort: true)) return false;
+			if (!AddRun(room, plan, new(x, 0, z0), new(x, 0, z1), rng, allowShort: true)) return false;
 		}
 		return room.TryPlace(plan, Transform3D.Identity);
 	}
@@ -144,14 +144,14 @@ public partial class FencedAreaStep : FurnishingStep
 		foreach (var run in room.WallRuns.OrderByDescending(run => run.Length).ThenBy(_ => rng.Randi()))
 		{
 			var plan = new PlacementPlan();
-			if (AddRun(plan, Vector3.Zero, new Vector3(0, 0, DividerLength), rng, allowShort: true) && room.TryPlace(plan, room.RunFrame(run))) return true;
+			if (AddRun(room, plan, Vector3.Zero, new Vector3(0, 0, DividerLength), rng, allowShort: true) && room.TryPlace(plan, room.RunFrame(run))) return true;
 		}
 		return false;
 	}
 
 	/// <summary>Axis-aligned run of segments, closed with a half piece. A run that does not fit the modules fails, or with
 	/// <paramref name="allowShort"/> (open-ended walkways and dividers) simply stops short.</summary>
-	private bool AddRun(PlacementPlan plan, Vector3 start, Vector3 end, RandomNumberGenerator rng, bool allowShort = false)
+	private bool AddRun(RoomBlueprint room, PlacementPlan plan, Vector3 start, Vector3 end, RandomNumberGenerator rng, bool allowShort = false)
 	{
 		var delta = end - start;
 		float length = delta.Length();
@@ -160,8 +160,8 @@ public partial class FencedAreaStep : FurnishingStep
 		var basis = new Basis(Vector3.Up, Mathf.Atan2(-direction.Z, direction.X));
 		for (float offset = 0; offset < length - .01f;)
 		{
-			var segment = Weighted.Pick(Segments, entry => entry.Weight, rng);
-			if (segment.Geometry(0).Envelope.Size.X > length - offset + .01f) segment = Half;
+			var segment = room.InStone(Weighted.Pick(Segments, entry => entry.Weight, rng));
+			if (segment.Geometry(0).Envelope.Size.X > length - offset + .01f) segment = room.InStone(Half);
 			if (segment == null || segment.Geometry(0).Envelope.Size.X > length - offset + .01f) return allowShort && offset > 0;
 			// Pieces need not be centered on their origin: start each where its measured extent begins.
 			var extent = segment.Geometry(0).Envelope;

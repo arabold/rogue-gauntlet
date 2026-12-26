@@ -27,16 +27,23 @@ public partial class RoomPool : Resource
 
 	/// <summary>The look this view assembles for; null on the authored pool.</summary>
 	public WorldTag Look { get; private init; }
+	/// <summary>The room of the view's realm that a group's gatekeeper slot draws (<see cref="Realm.GatekeeperRoom"/>); null on the authored pool.</summary>
+	public RoomDefinition Gatekeeper { get; private init; }
 	/// <summary>The floor whose realm schedule this view follows; null on views that offer every definition.</summary>
 	public RealmFloor Floor { get; private init; }
 
-	/// <summary>Every definition the pool assembles: ordinary rooms, then entrances, exits and gauntlets.</summary>
-	public RoomDefinition[] AllDefinitions => [.. Rooms, .. Entrances, .. Exits, .. Gauntlets];
+	/// <summary>Every definition the pool assembles: ordinary rooms, then entrances, exits, gauntlets and the realm's gatekeeper room.</summary>
+	public RoomDefinition[] AllDefinitions => [.. Rooms, .. Entrances, .. Exits, .. Gauntlets, .. Gatekeeper == null ? [] : new[] { Gatekeeper }];
 
-	public RoomPool ForLook(WorldTag look) => new()
+	/// <summary>The view of <paramref name="realm"/>'s look that knows its gatekeeper's room.</summary>
+	public RoomPool ForRealm(Realm realm) => ForLook(realm?.Look, realm?.GatekeeperRoom);
+
+	public RoomPool ForLook(WorldTag look) => ForLook(look, null);
+
+	private RoomPool ForLook(WorldTag look, RoomDefinition gatekeeper) => new()
 	{
 		Look = look, Entrances = In(Entrances, look), Exits = In(Exits, look), Rooms = In(Rooms, look),
-		Gauntlets = In(Gauntlets, look),
+		Gauntlets = In(Gauntlets, look), Gatekeeper = gatekeeper,
 	};
 
 	private static RoomDefinition[] In(RoomDefinition[] definitions, WorldTag look) =>
@@ -44,45 +51,31 @@ public partial class RoomPool : Resource
 
 	/// <summary>
 	/// This view for one floor: the ordinary rooms its realm schedules there (all of this view's when the realm schedules
-	/// none), the floor's say over which rooms a layout or room group may draw (<see cref="RealmFloor.Offers"/>), the
-	/// one <paramref name="gauntlet"/> the run schedules there (none without), and on a floor that descends into another
-	/// look (<see cref="FloorPlace.DescentLook"/>) only the exits built in it. Throws when no exit is: a descent never
-	/// quietly keeps the floor's own look.
+	/// none), the floor's say over which rooms a layout or room group may draw (<see cref="RealmFloor.Offers"/>) and the
+	/// one <paramref name="gauntlet"/> the run schedules there (none without).
 	/// </summary>
-	public RoomPool ForFloor(RealmFloor floor, RoomDefinition gauntlet = null)
+	public RoomPool ForFloor(RealmFloor floor, RoomDefinition gauntlet = null) => new()
 	{
-		var descent = floor?.Place.DescentLook;
-		var exits = descent == null ? Exits : In(Exits, descent);
-		if (descent != null && Exits.Any(def => def != null) && !exits.Any(def => def != null))
-			throw new InvalidOperationException($"Room pool: no exit room is built in the {descent} look, which realm {floor.Place.Realm.Id}'s last floor descends into.");
-		return new()
-		{
-			Look = Look, Floor = floor, Entrances = Entrances, Exits = exits,
-			Rooms = floor?.IsScheduled == true ? [.. floor.Rooms] : Rooms,
-			Gauntlets = gauntlet == null ? [] : [gauntlet],
-		};
-	}
+		Look = Look, Floor = floor, Entrances = Entrances, Exits = Exits,
+		Rooms = floor?.IsScheduled == true ? [.. floor.Rooms] : Rooms,
+		Gauntlets = gauntlet == null ? [] : [gauntlet], Gatekeeper = Gatekeeper,
+	};
 
 	/// <summary>
-	/// The look <paramref name="definition"/> is built in on this view: an exit on a floor that descends into another
-	/// look takes that look, anything else this view's look (null on the authored pool, which takes every style).
-	/// Layouts never name it, so every room of a floor builds in the look its pool resolves.
+	/// <paramref name="options"/> with what this view knows of <paramref name="definition"/>: the look and motifs of its
+	/// floor unless the caller names its own, and for an entrance or exit the realm its stairs lead to.
 	/// </summary>
-	public WorldTag LookOf(RoomDefinition definition) => Descends(definition) ? Floor.Place.DescentLook : Look;
+	public RoomAssemblyOptions Resolve(RoomDefinition definition, RoomAssemblyOptions options)
+	{
+		var resolved = options with { Look = options.Look ?? Look, Motifs = options.Motifs ?? Floor?.Place.Motifs };
+		if (Floor?.Place is not { } place) return resolved;
+		if (Entrances.Contains(definition)) return resolved.WithStairs(place.Realm, place.Above, down: false);
+		return Exits.Contains(definition) ? resolved.WithStairs(place.Realm, place.Below, down: true) : resolved;
+	}
 
-	/// <summary>The motifs <paramref name="definition"/> builds with: the descent room takes the floor below's with its
-	/// look (<see cref="FloorPlace.DescentMotifs"/>), anything else this floor's; null without a floor (previews).</summary>
-	public IReadOnlySet<WorldTag> MotifsOf(RoomDefinition definition) => Descends(definition) ? Floor.Place.DescentMotifs : Floor?.Place.Motifs;
-
-	private bool Descends(RoomDefinition definition) => Floor?.Place.DescentLook != null && Exits.Contains(definition);
-
-	/// <summary>This view's look when <paramref name="definition"/> is built in another, so it prefers the styles this
-	/// floor does not use (<see cref="RoomAssemblyOptions.Contrast"/>); null when it builds in the floor's own.</summary>
-	public WorldTag ContrastOf(RoomDefinition definition) => Equals(LookOf(definition), Look) ? null : Look;
-
-	/// <summary>Whether this view offers <paramref name="definition"/>: it suits the look it is built in and its floor offers it.</summary>
+	/// <summary>Whether this view offers <paramref name="definition"/>: it suits the view's look and its floor offers it.</summary>
 	public bool Offers(RoomDefinition definition) =>
-		definition != null && definition.SupportsLook(LookOf(definition)) && Floor?.Offers(definition) != false;
+		definition != null && definition.SupportsLook(Look) && Floor?.Offers(definition) != false;
 
 	/// <summary>The draw weight of <paramref name="definition"/> here: its own, scaled by the floor's realm schedule.</summary>
 	public float WeightOf(RoomDefinition definition) => definition.Weight * (Floor?.WeightOf(definition) ?? 1f);
@@ -92,7 +85,7 @@ public partial class RoomPool : Resource
 	/// uses with <paramref name="getUses"/> (no limit without it).
 	/// </summary>
 	public List<T> Available<T>(IEnumerable<T> definitions, Func<RoomDefinition, int> getUses = null) where T : RoomDefinition =>
-		definitions.Where(def => Offers(def) && (def.MaxPerFloor <= 0 || getUses == null || getUses(def) < def.MaxPerFloor)).ToList();
+		definitions.Where(def => Offers(def) && (getUses == null || def.MaxPerFloor <= 0 || getUses(def) < def.MaxPerFloor)).ToList();
 
 	public RoomCluster CreateEntrance(RandomNumberGenerator rng, RoomAssemblyOptions options = null) =>
 		Assemble(Entrances, "entrance", rng, options: options);
@@ -111,11 +104,7 @@ public partial class RoomPool : Resource
 	{
 		ArgumentNullException.ThrowIfNull(definition);
 		ulong seed = ((ulong)rng.Randi() << 32) | rng.Randi();
-		var resolved = options ?? new RoomAssemblyOptions();
-		// The look and motifs the pool resolves for the definition apply unless the caller names its own.
-		if (resolved.Look == null) resolved = resolved with { Look = LookOf(definition), Contrast = ContrastOf(definition) };
-		if (resolved.Motifs == null) resolved = resolved with { Motifs = MotifsOf(definition) };
-		var cluster = RoomAssembler.AssembleCluster(definition, seed, resolved, this);
+		var cluster = RoomAssembler.AssembleCluster(definition, seed, Resolve(definition, options ?? new RoomAssemblyOptions()), this);
 		ClusterCreated?.Invoke(cluster);
 		return cluster;
 	}
@@ -137,6 +126,8 @@ public partial class RoomPool : Resource
 			? definitions.Where(def => def.SupportsDoorways(minimum))
 			: definitions;
 		var offered = Available(candidates, getUses);
+		// A floor of many rooms uses every limit up. Rooms made to stand once still do while another can take their place.
+		if (offered.Count == 0) offered = [.. candidates.Where(def => def.MaxPerFloor != 1)];
 		if (offered.Count == 0) offered = [.. candidates];
 		if (offered.Count == 0) throw new RoomFitException($"No {slot} supports {minimum} required doorways.");
 		while (true)

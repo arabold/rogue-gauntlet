@@ -1,31 +1,31 @@
 {
   "key": "furnishings/stocks",
-  "inputs": "0bd5bbae22821c1ac41058b3f77cff55f8e2a455dcd44803a7db36e505362bd2",
+  "inputs": "833b7defbc02177723d600a2d2f2864c5b045f9a5e9bb13d0e56a981d380176c",
   "files": {
-    "stocks.glb": "30c15b75fd2c3733b87b02fce2d6602bb4b61585dbc4445ae0925008966b05a8",
-    "lineup.png": "48bc3020c6885accfc6dd1ab397803d85a194311adde8330069abfb2ef23cbf1"
+    "stocks.glb": "a75e0b19a0d3d4b623b296eb84f55c3eced676a6f63656e917af5a42d7155633",
+    "lineup.png": "019b5562544be3f70d3b8920ed20d0d759b65e0b6101e07b63677f5f06321caf"
   },
   "metadata": {
     "report": {
-      "triangles": 3228,
+      "triangles": 2306,
       "bounds": [
         [
-          -0.9457983374595642,
-          -0.005392351187765598,
-          -0.7050537467002869
+          -1.280819296836853,
+          -0.0039977808482944965,
+          -0.7902032732963562
         ],
         [
-          0.9492547512054443,
-          2.4951605796813965,
-          0.7015380859375
+          1.2803175449371338,
+          2.5210301876068115,
+          0.7902032732963562
         ]
       ],
       "dimensions": [
-        1.8950530886650085,
-        2.500552930869162,
-        1.4065918326377869
+        2.561136841773987,
+        2.525027968455106,
+        1.5804065465927124
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.8798442202956425
+        "signed_volume": 1.4654297377133227
       },
       "host_fit": null,
       "warnings": [],
@@ -59,7 +59,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 4000,
+        "triangles": 2800,
         "materials": 2,
         "texture_size": 1024
       },

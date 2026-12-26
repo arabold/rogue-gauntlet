@@ -12,18 +12,15 @@
 [ext_resource type="Resource" uid="uid://dibs2mwsfn7qr" path="res://scenes/levels/rooms/props/furniture/bookcase.tres" id="10_bookcase"]
 [ext_resource type="Resource" uid="uid://1l4bl5443oe5" path="res://scenes/levels/rooms/prop_groups/bed_cluster.tres" id="11_bed_cluster"]
 [ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="12_CenterStep"]
-[ext_resource type="Resource" uid="uid://do4k15mp44yv7" path="res://scenes/levels/rooms/prop_groups/reading_table.tres" id="13_reading_tabl"]
 [ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="14_ScatterStep"]
 [ext_resource type="Resource" uid="uid://b88xlql0dy7e0" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="15_small_box"]
 [ext_resource type="Resource" uid="uid://bvsvoae3kwnno" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="16_barrel_stack"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="17_WallDecorSte"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="18_torch"]
 [ext_resource type="Resource" uid="uid://dqymvhxw7vynl" path="res://scenes/levels/rooms/props/wall/wall_shelf.tres" id="20_wall_shelf"]
 [ext_resource type="Resource" uid="uid://bhopw4i5n6gcs" path="res://scenes/levels/rooms/props/furniture/cauldron.tres" id="21_cauldron"]
 [ext_resource type="Resource" uid="uid://cj1i51l853vy8" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="22_bucket"]
 [ext_resource type="Resource" uid="uid://jcn3eqfvmk0h" path="res://scenes/levels/rooms/props/furniture/globe.tres" id="23_globe"]
 [ext_resource type="Resource" uid="uid://cnah1ca5hwnty" path="res://scenes/levels/rooms/props/wall/herb_rack.tres" id="24_herb_rack"]
-[ext_resource type="Resource" uid="uid://bbygep8ttmnba" path="res://scenes/levels/rooms/prop_groups/brewing_table.tres" id="25_brewing_tabl"]
 [ext_resource type="Resource" uid="uid://pw26catec8gl" path="res://scenes/levels/rooms/props/decor/candle_pile.tres" id="c_candle_pile"]
 [ext_resource type="Resource" uid="uid://cxfbquuedneq8" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="c_candle_plate"]
 [ext_resource type="Resource" uid="uid://d3h654tsudlg" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="c_candle_stubs"]
@@ -35,13 +32,19 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/book_alcove_walls.tres" id="x_book_alcove_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="x_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_dark_floor.tres" id="x_planks_dark_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/great_still.tres" id="n_great_still"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/jar_shelf.tres" id="n_jar_shelf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/giant_mortar.tres" id="n_giant_mortar"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/brew_vat.tres" id="n_brew_vat"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/ceiling_crocodile.tres" id="n_ceiling_crocodile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_garrison")]
 FirstFloor = 2
 LastFloor = 3
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -80,7 +83,7 @@ metadata/_custom_type_script = ExtResource("8_AlongWallsSt")
 [sub_resource type="Resource" id="CenterStep_5"]
 script = ExtResource("12_CenterStep")
 Id = "reading"
-Content = [ExtResource("13_reading_tabl"), ExtResource("25_brewing_tabl")]
+Content = [ExtResource("n_great_still")]
 MaximumCount = 1
 metadata/_custom_type_script = ExtResource("12_CenterStep")
 
@@ -99,14 +102,6 @@ Content = [ExtResource("15_small_box"), ExtResource("16_barrel_stack"), ExtResou
 Density = 0.3
 metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
-[sub_resource type="Resource" id="WallDecorStep_7"]
-script = ExtResource("17_WallDecorSte")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("18_torch")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("17_WallDecorSte")
-
 [sub_resource type="Resource" id="WallDecorStep_8"]
 script = ExtResource("17_WallDecorSte")
 Id = "candles"
@@ -121,6 +116,33 @@ Content = [ExtResource("24_herb_rack")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("17_WallDecorSte")
 
+[sub_resource type="Resource" id="step_specimens"]
+script = ExtResource("8_AlongWallsSt")
+MinimumCount = 1
+MaximumCount = 1
+Id = "specimens"
+Content = [ExtResource("n_jar_shelf")]
+metadata/_custom_type_script = ExtResource("8_AlongWallsSt")
+
+[sub_resource type="Resource" id="step_apparatus"]
+script = ExtResource("14_ScatterStep")
+WallChance = 0.8
+MinimumCount = 1
+MaximumCount = 2
+Attempts = 48
+Id = "apparatus"
+Content = [ExtResource("n_giant_mortar"), ExtResource("n_brew_vat")]
+metadata/_custom_type_script = ExtResource("14_ScatterStep")
+
+[sub_resource type="Resource" id="step_crocodile"]
+script = ExtResource("14_ScatterStep")
+WallChance = 0.0
+MaximumCount = 1
+Attempts = 48
+Id = "crocodile"
+Content = [ExtResource("n_ceiling_crocodile")]
+metadata/_custom_type_script = ExtResource("14_ScatterStep")
+
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
@@ -128,7 +150,7 @@ MaxDoorways = 2
 DoorChance = 0.6
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_shelved_wall"), ExtResource("x_book_alcove_walls")]
 Floors = [ExtResource("5_stone_floor"), ExtResource("6_dark_wood_fl"), ExtResource("7_cobble_floor"), ExtResource("x_planks_dark_floor"), ExtResource("x_flagstones_floor")]
-Steps = [SubResource("AlongWallsStep_2"), SubResource("AlongWallsStep_3"), SubResource("AlongWallsStep_4"), SubResource("CenterStep_5"), SubResource("ScatterStep_9"), SubResource("ScatterStep_6"), SubResource("WallDecorStep_7"), SubResource("WallDecorStep_8"), SubResource("WallDecorStep_10")]
+Steps = [SubResource("AlongWallsStep_2"), SubResource("step_specimens"), SubResource("AlongWallsStep_3"), SubResource("AlongWallsStep_4"), SubResource("CenterStep_5"), SubResource("step_apparatus"), SubResource("step_crocodile"), SubResource("ScatterStep_9"), SubResource("ScatterStep_6"), ExtResource("step_door_torches"), SubResource("WallDecorStep_8"), SubResource("WallDecorStep_10")]
 Interior = ExtResource("interior_profile")
 Id = "alchemist"
 Weight = 0.8

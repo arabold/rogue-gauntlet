@@ -24,14 +24,14 @@ public class WardenTest
 			level.Generate();
 			var boss = Boss(level);
 			int home = HomeRoom(level, boss);
-			AssertBool(level.Floor.IsFootprintClear(boss.GlobalPosition,
-				level.Floor.Encounter.GatekeeperFit.MinimumClearance, home)).IsTrue();
+			AssertBool(level.Floor.IsReachableArea(boss.GlobalPosition, level.Floor.Encounter.GatekeeperFit.MinimumClearance))
+				.OverrideFailureMessage($"seed={seed}: something stands in its arena").IsTrue();
 			AssertBool(home >= 0).IsTrue();
 			AssertBool(level.Seed == RunState.GetLevelSeed(seed, TestFactories.GarrisonGatekeeperDepth)).IsTrue();
-			// Its two Skeleton Minions stand guard at the edge of its arena, in its room.
+			// Its three Skeleton Minions stand guard at the edge of its arena, in its room.
 			float arena = level.Floor.Encounter.GatekeeperFit.MinimumClearance;
-			var escort = level.MapGenerator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.StartsWith(level.Encounters.GatekeeperId + ":escort:")).ToArray();
-			AssertInt(escort.Length).OverrideFailureMessage($"seed={seed}").IsEqual(2);
+			var escort = TestFactories.GatekeeperEscort(level.MapGenerator);
+			AssertInt(escort.Length).OverrideFailureMessage($"seed={seed}").IsEqual(3);
 			foreach (var minion in escort)
 			{
 				AssertString(minion.Scenes[0].ResourcePath).IsEqual(TestFactories.MinionScene);
@@ -50,11 +50,11 @@ public class WardenTest
 	}
 
 	/// <summary>
-	/// Under fog the tall Warden and its nameplate stay hidden until its room is revealed; an authored marker then places
+	/// Under fog the tall Warden and its nameplate stay hidden until its room is revealed; the marker at its seat then places
 	/// it, with the marker's facing, on every regeneration.
 	/// </summary>
 	[TestCase]
-	public async Task WardenHidesUnderFogAndAnAuthoredMarkerPlacesItOnEveryGeneration()
+	public async Task WardenHidesUnderFogAndItsSeatsMarkerPlacesItOnEveryGeneration()
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
@@ -75,13 +75,10 @@ public class WardenTest
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 		AssertBool(boss.Visible).IsTrue();
 
-		var marker = new GatekeeperSpawnMarker { Name = "WardenAnchor", Position = boss.GlobalPosition,
-			Rotation = new Vector3(0, .7f, 0) };
-		level.AddChild(marker);
 		for (int i = 0; i < 2; i++)
 		{
 			level.Generate();
-			AssertInt(level.MapGenerator.GenerationAttempt).IsEqual(0);
+			var marker = level.FindChildren("*", "", true, false).OfType<GatekeeperSpawnMarker>().Single();
 			AssertVector(Boss(level).GlobalPosition).IsEqual(marker.GlobalPosition);
 			AssertBool(Boss(level).GlobalBasis.IsEqualApprox(marker.GlobalBasis)).IsTrue();
 			await TestFactories.AwaitPhysicsFrames(runner, 1);

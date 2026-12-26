@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave_crystal",
-  "inputs": "98197c44270f21a3b9aa1f11f3bb7acd32e38d9fdc13430ac429740621c53022",
+  "inputs": "6754e7354ead60c912be93a103f5bb5a8464fd42a5fd8d6c7b0f38b522bdd40f",
   "files": {
-    "lineup.png": "067b4a6a7627e4fdf5ebff21e1d95280c7f81d83d6a1fb60774f796229745517"
+    "lineup.png": "4860c9e0c407805d4e05d96b2c2b8ef1e3c900c148e91f526feaeefda4015ae2"
   },
   "metadata": {
     "recipe": {
@@ -18,7 +18,7 @@
         "core": 0.24,
         "face_relief": 0.22,
         "crystals": [
-          "seam",
+          "geode",
           "crest",
           "pockets",
           "vein"
@@ -90,26 +90,26 @@
       },
       "materials": {
         "rock": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.2,
-            0.8
+            0.55,
+            0.95
           ],
           "crease": 18
         },
         "rock_light": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.05,
-            0.55
+            0.42,
+            0.8
           ],
           "crease": 18
         },
         "rock_dark": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.55,
-            0.96
+            0.75,
+            1.0
           ],
           "crease": 18
         },
@@ -170,23 +170,23 @@
     "report": {
       "tiles": {
         "wall_cave_crystal_A": {
-          "triangles": 5952,
+          "triangles": 5748,
           "components": 1,
           "bounds": [
             [
               -2.0,
               0.0,
-              -0.476
+              -0.475
             ],
             [
               2.0,
               4.0,
-              0.4962
+              0.4778
             ]
           ]
         },
         "wall_cave_crystal_B": {
-          "triangles": 5478,
+          "triangles": 5486,
           "components": 1,
           "bounds": [
             [
@@ -197,28 +197,28 @@
             [
               2.0,
               4.0,
-              0.5
+              0.4875
             ]
           ]
         },
         "wall_cave_crystal_C": {
-          "triangles": 5716,
+          "triangles": 5770,
           "components": 1,
           "bounds": [
             [
               -2.0,
               0.0,
-              -0.4865
+              -0.475
             ],
             [
               2.0,
               4.0,
-              0.4929
+              0.475
             ]
           ]
         },
         "wall_cave_crystal_D": {
-          "triangles": 5872,
+          "triangles": 5860,
           "components": 1,
           "bounds": [
             [
@@ -229,12 +229,12 @@
             [
               2.0,
               4.0,
-              0.5
+              0.479
             ]
           ]
         },
         "wall_cave_crystal_half_A": {
-          "triangles": 2638,
+          "triangles": 2636,
           "components": 1,
           "bounds": [
             [
@@ -245,7 +245,7 @@
             [
               2.0,
               4.0,
-              0.4846
+              0.475
             ]
           ]
         }
@@ -259,16 +259,16 @@
         "kaykit_panel": 0.25,
         "faces": {
           "wall_cave_crystal_A:front": [
-            0.25,
-            0.485
+            0.247,
+            0.469
           ],
           "wall_cave_crystal_A:back": [
-            0.245,
-            0.463
+            0.244,
+            0.468
           ],
           "wall_cave_crystal_B:front": [
             0.246,
-            0.499
+            0.471
           ],
           "wall_cave_crystal_B:back": [
             0.245,
@@ -276,15 +276,15 @@
           ],
           "wall_cave_crystal_C:front": [
             0.25,
-            0.488
+            0.467
           ],
           "wall_cave_crystal_C:back": [
             0.248,
-            0.474
+            0.468
           ],
           "wall_cave_crystal_D:front": [
             0.25,
-            0.5
+            0.458
           ],
           "wall_cave_crystal_D:back": [
             0.247,
@@ -292,7 +292,7 @@
           ],
           "wall_cave_crystal_half_A:front": [
             0.254,
-            0.48
+            0.469
           ],
           "wall_cave_crystal_half_A:back": [
             0.253,
@@ -304,11 +304,11 @@
       "errors": []
     },
     "models": {
-      "wall_cave_crystal_A.glb": "90081b493cad812d94030f52d531432e045ff24ac93a639142b38672272715c2",
-      "wall_cave_crystal_B.glb": "d2d45fa8cefc16300833e2d88d8b640aa3143700aae9afa4ff30591852d708da",
-      "wall_cave_crystal_C.glb": "cfded482d943dee45087fc7f881e037a3462ab0940a166b5276c754224568a29",
-      "wall_cave_crystal_D.glb": "25a1b6555d39e8a86b029b48ddf040b4980ebdf82bab2c4faf9638ccbff33bd0",
-      "wall_cave_crystal_half_A.glb": "78439d215929faa6531b2e42444c6b881a96821e978eee7f910cdf708d47c0de"
+      "wall_cave_crystal_A.glb": "87541d1d66d1de808ca07bb427c49cbf4c195f28c4291cb752d4c69e36cdb274",
+      "wall_cave_crystal_B.glb": "0e1183b13733baebc78af3ce14323225b38dc94ea4f59fba0d8dc0dc55ab7025",
+      "wall_cave_crystal_C.glb": "fea33e8c33e8442321495a136e6d1b27dd2006258ad0b808e4a2cbac784d6f5f",
+      "wall_cave_crystal_D.glb": "4b1ed65c52f9c272a76dab14600951973301be885157f901fc9542a8071887c5",
+      "wall_cave_crystal_half_A.glb": "085198470553b2696fa756ca7f0103a55f010b1e760e6aa99ed25ffdc6fdd1f5"
     }
   }
 }

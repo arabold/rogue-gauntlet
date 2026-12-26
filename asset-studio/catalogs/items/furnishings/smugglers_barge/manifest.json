@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/smugglers_barge",
+  "inputs": "5d9ff0e32d8d5d5437a528b423dff2b104b36563f66464b8f4153950cc0f3fee",
+  "files": {
+    "smugglers_barge.glb": "bfac98bd928e24ec93ce5063a4b21c563a48a48c802a47aff0d06c906b93fb11",
+    "lineup.png": "49cbc2bf8eb59faeced574a4e84236ceeeb735cf4aa908876a51d0d0f9ec0aea"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 11610,
+      "bounds": [
+        [
+          -1.5199999809265137,
+          0.00978869665414095,
+          -2.6679999828338623
+        ],
+        [
+          1.5199999809265137,
+          2.8906161785125732,
+          2.690000057220459
+        ]
+      ],
+      "dimensions": [
+        3.0399999618530273,
+        2.8808274818584323,
+        5.358000040054321
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 9.451312385547146
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Smugglers' Barge",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "smugglers_barge"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 12500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/smugglers_barge.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

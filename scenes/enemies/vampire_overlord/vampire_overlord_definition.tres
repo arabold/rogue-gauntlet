@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
 Combat = ExtResource("combat")
-DetectionRange = 16.0
+DetectionRange = 40.0
 DetectionAngle = 75.0
 StayInHomeRoom = true
 
@@ -18,7 +18,8 @@ Id = "vampire_overlord"
 DisplayName = "Vampire Overlord"
 Archetype = 7
 BalanceDepth = 23.0
-ThreatLevel = 37.78
+ThreatLevel = 37.58
+Escort = PackedStringArray("res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/gargoyle/gargoyle_statue.tscn", "res://scenes/enemies/gargoyle/gargoyle_statue.tscn")
 MaxHealth = 2400.0
 MoveSpeed = 3.5
 Armor = 30.0

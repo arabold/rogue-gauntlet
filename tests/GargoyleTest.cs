@@ -11,26 +11,75 @@ public class GargoyleTest
 {
 	private const string Statue = "res://scenes/enemies/gargoyle/gargoyle_statue.tscn";
 
+	/// <summary>
+	/// One sweep over the gargoyles' floors: each starts disguised, alone or in a formation, and approaching one guard wakes
+	/// its whole formation, both in a room and on the open ground that island floors mostly consist of.
+	/// </summary>
 	[TestCase]
-	public async Task ApproachingOneGuardWakesTheWholeFormation()
+	public async Task EveryGargoyleStartsAsAStatueAndFormationsWakeTogether()
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var cleanup = runner;
-		// The first Cathedral floor with a formation, whichever seed the encounter prices put one on.
-		EnemyBase[] guards = [];
-		for (ulong seed = 1; guards.Length < 2 && seed <= 40; seed++)
+		int lone = 0;
+		bool wokeInRoom = false, wokeOutside = false;
+		// Most pairs flank an entrance from inside its room, so floors are drawn until one waits out in a corridor too.
+		for (ulong seed = 1; seed <= 12 && !(lone > 0 && wokeInRoom && wokeOutside); seed++)
+		foreach (uint depth in new uint[] { 22, 23, 24, 25 })
 		{
-			TestFactories.Regenerate(level, seed, 22);
+			TestFactories.Regenerate(level, seed, depth);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
-			guards = [.. level.FindChildren("*", "", true, false).OfType<EnemyBase>().Where(enemy => enemy.SceneFilePath == Statue)];
+			var hero = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
+			var gargoyles = level.FindChildren("*", "", true, false).OfType<EnemyBase>()
+				.Where(enemy => enemy.Definition.Id == "gargoyle").ToArray();
+			AssertBool(gargoyles.All(gargoyle => gargoyle.IsConcealed))
+				.OverrideFailureMessage($"seed {seed} depth {depth}: a gargoyle is not disguised").IsTrue();
+			foreach (var pack in gargoyles.GroupBy(TestFactories.PackOf))
+			{
+				EnemyBase[] guards = [.. pack];
+				if (guards.Length == 1)
+				{
+					lone++;
+					continue;
+				}
+				bool inRoom = level.Floor.RoomIdAt(guards[0].GlobalPosition) >= 0;
+				if (inRoom ? wokeInRoom : wokeOutside) continue;
+				TestFactories.PlaceAt(hero, guards[0].GlobalPosition.MoveToward(guards[1].GlobalPosition, 1.5f));
+				// The hero wakes one guard; another stands out of its own wake radius.
+				AssertBool(guards.Any(guard => guard.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition) > guard.AmbushComponent.WakeRadius)).IsTrue();
+				await TestFactories.AwaitPhysicsUntil(runner, () => guards.All(guard => !guard.IsConcealed), 1);
+				if (inRoom) wokeInRoom = true;
+				else wokeOutside = true;
+			}
 		}
-		AssertInt(guards.Length).IsGreaterEqual(2);
-		AssertBool(guards.All(guard => guard.IsConcealed)).IsTrue();
-		var hero = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
-		hero.GlobalPosition = guards[0].GlobalPosition.MoveToward(guards[1].GlobalPosition, 1.5f);
-		hero.ResetPhysicsInterpolation();
-		AssertBool(guards.Any(guard => guard.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition) > 5.5f)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => guards.All(guard => !guard.IsConcealed), 1);
+		AssertInt(lone).IsGreater(0);
+		AssertBool(wokeInRoom).IsTrue();
+		AssertBool(wokeOutside).IsTrue();
+	}
+
+	/// <summary>
+	/// A pair stands either side of open floor and watches an open approach. The seed once lined two up along a narrow
+	/// corridor, facing its wall.
+	/// </summary>
+	[TestCase]
+	public async Task PairedSentriesWatchAnOpenApproach()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var cleanup = runner;
+		TestFactories.Regenerate(level, 2, 24);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var map = level.Floor.Map;
+		var pairs = level.MapGenerator.EnemySpawnPoints.Where(spawn => spawn.Scenes[0].ResourcePath == Statue)
+			.GroupBy(TestFactories.PackOf).Select(pack => pack.ToArray()).Where(pack => pack.Length == 2).ToArray();
+		AssertArray(pairs).IsNotEmpty();
+		foreach (var pair in pairs)
+		{
+			Vector3 middle = (pair[0].GlobalPosition + pair[1].GlobalPosition) / 2;
+			// Each looks at the approach's middle, so their headings add up to its direction.
+			Vector3 approach = -(pair[0].GlobalBasis.Z + pair[1].GlobalBasis.Z).Normalized() * Room.TileSize;
+			AssertBool(map.HasWorldSight(pair[0].GlobalPosition, pair[1].GlobalPosition)).OverrideFailureMessage($"{pair[0].PersistentId}: a wall between them").IsTrue();
+			AssertBool(pair.All(sentry => map.HasWorldSight(sentry.GlobalPosition, middle + approach)))
+				.OverrideFailureMessage($"{pair[0].PersistentId}: a wall blocks its view").IsTrue();
+		}
 	}
 
 	[TestCase]

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/sanctum/sunken_altar.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/sanctum/sunken_altar_lava.glb" id="lava"]
+[ext_resource type="Material" path="res://scenes/levels/dungeon/water/lava.tres" id="surface"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+
+[node name="SunkenAltar" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Lava" parent="." instance=ExtResource("lava")]
+
+[node name="Item" parent="Lava" index="0"]
+cast_shadow = 0
+surface_material_override/0 = ExtResource("surface")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 1.5
+light_specular = 0.2
+omni_range = 7.5
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")
+
+[editable path="Lava"]

@@ -28,7 +28,6 @@ public partial class AttackController : Node, IParryInterruptible
 	public bool IsTravelling => _travelling;
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 	[Export] public AttackIndicatorComponent Indicator { get; set; }
-	[Export] public AttackCueComponent Cue { get; set; }
 	[Export] public CombatVisualMotionComponent VisualMotion { get; set; }
 	public bool IsAttacking => _execution.IsRunning;
 	public double PerformDuration => _preparedAttack?.Duration ?? 0;
@@ -45,17 +44,17 @@ public partial class AttackController : Node, IParryInterruptible
 	/// <summary>The travel warning's length snaps to this step, so the lane is rebuilt only when it changes visibly.</summary>
 	private const float LaneStep = .25f;
 	private bool _travelling;
+	// A body this run hit but cannot throw aside; the run ends once it is up against it.
+	private EnemyBase _runBlocker;
+	/// <summary>How squarely ahead, as a cosine, such a body stands to stop the run; one beside the lane is only hit.</summary>
+	private const float RunBlockShare = .6f;
+	/// <summary>Metres from the runner's centre to such a body's edge at which the run ends: the runner's own radius and a hand's width.</summary>
+	private const float RunBlockerGap = .7f;
 	private Vector2[] _lane;
 	private float _laneLength;
 	/// <summary>The actor's action gate. Unassigned runs attacks without action ownership, phases or hyper-armor.</summary>
 	[Export] public ActorActionGateComponent ActionGate { get; set; }
 	private ActorActionLease _actionLease;
-	/// <summary>
-	/// The action this attack runs inside (a guard throwing its shield bash). The attack ends with it: at once when the host
-	/// is interrupted, so whatever replaces it (a dodge, a stagger) takes the pose, and on its next tick once the host
-	/// releases or lowers into recovery.
-	/// </summary>
-	private ActorActionLease _hostLease;
 	public float RecoveryRemaining => IsAttacking ? Mathf.Max(0, (float)_preparedAttack.Duration - _elapsedTime) : 0;
 	/// <summary>
 	/// True once a shot that holds its aim has reached its clip's <see cref="AttackPlayback.RefireStart"/>: the next shot,
@@ -231,17 +230,9 @@ public partial class AttackController : Node, IParryInterruptible
 		if (_execution.IsRunning) return false;
 		if (ActionGate != null)
 		{
-			if (lease.IsValid && lease.Kind == ActorActionKind.Guard)
+			if (lease.IsValid)
 			{
-				// Runs inside the guard: it reports no phase or armor and releases nothing, and ends when the guard does.
-				var host = lease;
-				if (!ActionGate.Adopt(host, _ => CancelHosted(host))) return false;
-				_hostLease = host;
-				lease = ActorActionLease.None;
-			}
-			else if (lease.IsValid)
-			{
-				if (lease.Kind is not (ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique)
+				if (!lease.Kind.IsAttack()
 					|| !ActionGate.Adopt(lease, _ => CancelAttack())) return false;
 			}
 			else if (ActionGate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp,
@@ -250,7 +241,6 @@ public partial class AttackController : Node, IParryInterruptible
 		if (!_execution.TryStart((float)attack.Duration, def.HitWindowStart, def.HitWindowEnd))
 		{
 			ActionGate?.Release(lease);
-			_hostLease = ActorActionLease.None;
 			return false;
 		}
 		_actionLease = lease;
@@ -281,6 +271,7 @@ public partial class AttackController : Node, IParryInterruptible
 			UpdateProjectileAim();
 		}
 		_hitTargets.Clear();
+		_runBlocker = null;
 
 		GameDebug.Combat($"{_actor.Name} starting attack: {CurrentStyle} (Ranged: {def.IsRanged})");
 
@@ -291,7 +282,6 @@ public partial class AttackController : Node, IParryInterruptible
 			("traits", def.DefenseTraits.ToString()), ("min_damage", hit.MinDamage), ("max_damage", hit.MaxDamage),
 			("poise_damage", def.PoiseDamage), ("facing_lock_lead", def.FacingLockLead), ("hyper_armor", $"{def.HyperArmorStart}-{def.HyperArmorEnd}"));
 		if (attack.Playback != null) AnimationComponent.Begin(attack.Playback);
-		if (Phase == ActorActionPhase.WindUp) Cue?.Begin(def.WindUpIcon ?? attack.Spell?.Definition.WindUpIcon);
 		UpdateIndicator(AttackIndicatorStage.Aiming);
 		SetPhysicsProcess(true);
 		return true;
@@ -313,12 +303,6 @@ public partial class AttackController : Node, IParryInterruptible
 	/// Cancels any active attack and cleans up active hitboxes.
 	/// </summary>
 	public void CancelAttack() => FinishAttack(true);
-
-	/// <summary>Ends the attack running inside <paramref name="host"/>; one that already ended, or a later one, is left alone.</summary>
-	private void CancelHosted(ActorActionLease host)
-	{
-		if (_hostLease.IsValid && _hostLease.LeaseId == host.LeaseId) CancelAttack();
-	}
 
 	/// <summary>
 	/// End the parried execution and stagger its attacker. An uninterruptible window refuses: the parry still stopped the
@@ -355,12 +339,11 @@ public partial class AttackController : Node, IParryInterruptible
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.ended", ("execution", _executionSequence), ("interrupted", interrupted), ("contacts", ContactCount), ("result", LastResult));
 		FinishedBeforeContact = _elapsedTime < _currentAttack.HitWindowStart;
 		_execution.Finish();
-		Cue?.Clear();
 		Indicator?.End(identity, interrupted);
 		_projectileAimTarget = null;
 		ResetRelease();
 		ActionGate?.Release(_actionLease);
-		_actionLease = _hostLease = ActorActionLease.None;
+		_actionLease = ActorActionLease.None;
 		_currentAttack = null;
 		_preparedAttack = null;
 		AnimationComponent?.End();
@@ -375,9 +358,7 @@ public partial class AttackController : Node, IParryInterruptible
 		// Death ends any attack; a hit or a push only one outside an uninterruptible window.
 		bool knocked = ActionGate?.IsUnstoppable != true
 			&& (_actor is Player { IsHit: true } || _actor is EnemyBase { MovementComponent.IsPushed: true });
-		bool hostEnded = _hostLease.IsValid
-			&& (ActionGate?.IsLeaseCurrent(_hostLease) != true || ActionGate.CurrentPhase == ActorActionPhase.Recovery);
-		if (_actor is Player { IsDead: true } || _actor is EnemyBase { IsDead: true } || knocked || hostEnded)
+		if (_actor is Player { IsDead: true } || _actor is EnemyBase { IsDead: true } || knocked)
 		{
 			CancelAttack();
 			return;
@@ -391,7 +372,6 @@ public partial class AttackController : Node, IParryInterruptible
 			return;
 		}
 		float previous = step.PreviousTime;
-		if (previous < _currentAttack.HitWindowStart && step.Phase != ActorActionPhase.WindUp) Cue?.Clear();
 		// A finished execution reports nothing more, so an uninterruptible window that lasts to the end finishes the attack
 		// instead of handing it to a waiting status lock; one that closes earlier ends the attack there.
 		if (!step.Completed)
@@ -490,7 +470,7 @@ public partial class AttackController : Node, IParryInterruptible
 				if (_swoosh == null)
 				{
 					_swoosh = ScenePool.Spawn<MeleeSwoosh>(profile.SwooshScene, GetTree().CurrentScene ?? _actor.GetParent());
-					_swoosh.Initialize(frame, profile.Reach, FindWeaponInstance(), profile.Volume == MeleeVolume.Radial ? 360 : profile.ArcDegrees);
+					_swoosh.Initialize(frame, profile.Reach, FindWeaponInstance());
 				}
 				SampleSwoosh(frame, previous);
 					swooshTriggered = GodotObject.IsInstanceValid(_swoosh);
@@ -557,13 +537,13 @@ public partial class AttackController : Node, IParryInterruptible
 
 	/// <summary>
 	/// Carry a travelling attack along its committed facing while its contact window is open, so its contact moves with
-	/// the attacker; outside the window it holds still. False when the run met a wall head-on: that ends the attack and
+	/// the attacker; outside the window it holds still. False when the run met a wall head-on, or a body it cannot throw aside: that ends the attack and
 	/// staggers the attacker for the definition's <see cref="AttackDefinition.WallImpactStagger"/>.
 	/// </summary>
 	private bool Travel()
 	{
 		var attack = _currentAttack;
-		if (_travelling && MetWallHeadOn())
+		if (_travelling && (MetWallHeadOn() || MetBlocker()))
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.wall_impact", ("execution", _executionSequence));
 			attack.WallImpactShake?.EmitAt(_actor.GlobalPosition);
@@ -635,6 +615,15 @@ public partial class AttackController : Node, IParryInterruptible
 			if (collision.GetCollider() is not CharacterBody3D && collision.GetNormal().Dot(-CommittedFacing) > WallHeadOnShare) return true;
 		}
 		return false;
+	}
+
+	/// <summary>Whether the run is up against the body ahead that it could not throw aside.</summary>
+	private bool MetBlocker()
+	{
+		if (!GodotObject.IsInstanceValid(_runBlocker)) return false;
+		Vector3 toBlocker = _runBlocker.GlobalPosition - _actor.GlobalPosition;
+		return toBlocker.TryNormalizeHorizontal(out var direction) && direction.Dot(CommittedFacing) > RunBlockShare
+			&& _runBlocker.GlobalPosition.HorizontalDistanceTo(_actor.GlobalPosition) < _runBlocker.BodyRadius + RunBlockerGap;
 	}
 
 	/// <summary>
@@ -794,10 +783,13 @@ public partial class AttackController : Node, IParryInterruptible
 			Element = _currentAttack.Element,
 			Bonuses = bonuses,
 			Impact = _currentAttack.Impact,
+			PushDirection = _currentAttack.ThrowsAside ? ThrowAside(incomingDir) : null,
 			Critical = critical,
 			Feedback = _preparedAttack.Feedback
 		};
 		context = new ContactPayload(_preparedAttack.Effects).Carry(context);
+
+		if (_currentAttack.ThrowsAside && owner is EnemyBase { MovementComponent.ResistsKnockback: true } blocker) _runBlocker = blocker;
 
 		if (target is ICombatDamageable combatDamageable)
 		{
@@ -812,6 +804,13 @@ public partial class AttackController : Node, IParryInterruptible
 			damageable.TakeDamage(damage, incomingDir, _actor);
 			ReportFeedback("Contact", damage);
 		}
+	}
+
+	/// <summary>Sideways off the run, toward the side <paramref name="toTarget"/> lies on; dead ahead goes right.</summary>
+	private Vector3 ThrowAside(Vector3 toTarget)
+	{
+		Vector3 right = CommittedFacing.Cross(Vector3.Up);
+		return toTarget.Dot(right) >= 0 ? right : -right;
 	}
 
 	/// <summary>

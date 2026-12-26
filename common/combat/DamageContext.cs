@@ -99,6 +99,11 @@ public readonly record struct DamageContext
 	/// knockback takes it as poise instead (<see cref="PoiseDefinition.ResistedPushPoise"/>).
 	/// </summary>
 	public float ForcedPush { get; init; }
+	/// <summary>Where <see cref="ForcedPush"/> throws the defender, for a contact that throws aside instead of back; null follows
+	/// <see cref="IncomingDirection"/>.</summary>
+	public Vector3? PushDirection { get; init; }
+	/// <summary>Where <see cref="ForcedPush"/> throws the defender.</summary>
+	public Vector3 ForcedPushDirection => PushDirection ?? IncomingDirection;
 	/// <summary>Reflection cannot trigger another guard reflection.</summary>
 	public bool IsReflected { get; init; }
 	/// <summary>Periodic status damage can bypass armor and avoid interrupting actions.</summary>

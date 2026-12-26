@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/tarp_cargo",
+  "inputs": "47327f4f2d34475850acb5496672b9f4a92fd2e39661ac10d080be52bccdf23a",
+  "files": {
+    "tarp_cargo.glb": "5cac31352813d71a9ac9d9a99400881bb059f1b56e15dc47d7db80b2301fa163",
+    "lineup.png": "433782a627e70336b51959ffbc52d027e913158f3ecf0e5466e288ffa060a217"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6464,
+      "bounds": [
+        [
+          -1.8581010103225708,
+          -0.015431897714734077,
+          -1.4117239713668823
+        ],
+        [
+          1.7957075834274292,
+          2.119999885559082,
+          1.551743507385254
+        ]
+      ],
+      "dimensions": [
+        3.65380859375,
+        2.135431783273816,
+        2.9634674787521362
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.884614031718241
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Tarp Cargo",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "tarp_cargo"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/tarp_cargo.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

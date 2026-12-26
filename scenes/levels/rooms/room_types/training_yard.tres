@@ -17,7 +17,6 @@
 [ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="15_banner_red"]
 [ext_resource type="Resource" uid="uid://ddjig7wlk1t7b" path="res://scenes/levels/rooms/props/wall/banner_blue.tres" id="16_banner_blue"]
 [ext_resource type="Resource" uid="uid://5cs1xxb66yeo" path="res://scenes/levels/rooms/props/wall/heraldic_shield.tres" id="17_heraldic_shield"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="18_torch"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="19_stone_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="20_pillared_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_floor.tres" id="21_dirt_floor"]
@@ -27,12 +26,13 @@
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_garrison")]
 LastFloor = 2
-Headline = true
+Role = 1
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -82,14 +82,6 @@ MaximumCount = 3
 Uniform = true
 metadata/_custom_type_script = ExtResource("14_WallDecorStep")
 
-[sub_resource type="Resource" id="step_door_torches"]
-script = ExtResource("14_WallDecorStep")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("18_torch")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("14_WallDecorStep")
-
 [resource]
 script = ExtResource("1_RoomType")
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
@@ -97,7 +89,7 @@ MaxDoorways = 2
 DoorChance = 0.4
 Walls = [ExtResource("19_stone_walls"), ExtResource("20_pillared_walls")]
 Floors = [ExtResource("21_dirt_floor"), ExtResource("22_earth_floor"), ExtResource("23_stone_floor")]
-Steps = [SubResource("step_dummies"), SubResource("step_racks"), SubResource("step_stores"), SubResource("step_banners"), SubResource("step_door_torches")]
+Steps = [SubResource("step_dummies"), SubResource("step_racks"), SubResource("step_stores"), SubResource("step_banners"), ExtResource("step_door_torches")]
 Id = "training_yard"
 Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_garrison")]

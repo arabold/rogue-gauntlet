@@ -125,7 +125,7 @@ public class InventoryEquipSlotTest
 			menu.Open(player, RunMenuPage.Notes);
 			menu.Open(player, RunMenuPage.Inventory);
 			WeaponPanel().FocusSlot();
-			AssertBool(gear.Inspector.Details.GetChildren().OfType<Label>().Any(l => l.Text.Contains("Both Hands"))).IsTrue();
+			AssertBool(gear.Inspector.Details.GetChildren().OfType<Label>().Any(l => l.Text == "Equipped")).IsTrue();
 			gear.Invoke("ui_accept");
 			AssertBool(WeaponPanel().IsEquipped).IsFalse();
 		}
@@ -154,25 +154,12 @@ public class InventoryEquipSlotTest
 		AssertObject(inventory.EquippedWeapon).IsEqual(swordA);
 		AssertObject(inventory.EquippedOffhandWeapon).IsEqual(swordB);
 	}
-
+	/// <summary>
+	/// The inventory asks about a side only where there is a choice: a second weapon beside the one in hand, which of two
+	/// held weapons to replace, and the two trading hands.
+	/// </summary>
 	[TestCase]
-	public async Task PortableLightInOffHandGrantsMakeshiftGuard()
-	{
-		using var harnessRunner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(harnessRunner, 3);
-		var player = harness.Player;
-
-		var torch = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/tools/lamp/tool_torch_wooden.tres"));
-		AssertObject(torch.Guard).IsNotNull();
-		AssertBool(player.Inventory.TryAdd(torch).Success).IsTrue();
-		player.Inventory.Equip(player.Inventory.Items.First(entry => entry.Item == torch), EquipmentSlot.ShieldHand);
-
-		// Equipping alone refreshes the guard: the held light's own guard replaces the bare-handed one.
-		AssertObject(player.GuardComponent.EffectiveDefinition).IsSame(torch.Guard);
-	}
-
-	[TestCase]
-	public async Task InventoryTabOffersEachHandOnlyToWhatFitsIt()
+	public async Task InventoryTabAsksForAHandOnlyWhenDualWielding()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		(RunMenu menu, InventoryTab gear, Player player) = await OpenInventory(runner);
@@ -184,6 +171,9 @@ public class InventoryEquipSlotTest
 				inventory.Unequip(worn);
 			}
 			Item sword = Carry(player, "res://scenes/items/weapons/longsword.tres");
+			Item axe = Carry(player, "res://scenes/items/weapons/axe.tres");
+			Item dagger = Carry(player, "res://scenes/items/weapons/dagger.tres");
+			Item wand = Carry(player, "res://scenes/items/weapons/wand.tres");
 			Item twoHanded = Carry(player, "res://scenes/items/weapons/greatsword/claymore_iron.tres");
 			Item shield = Carry(player, "res://scenes/items/armor/shield/shield_wooden.tres");
 			Item torch = Carry(player, "res://scenes/items/tools/lamp/tool_torch_wooden.tres");
@@ -194,30 +184,54 @@ public class InventoryEquipSlotTest
 				gear.List.Panels.First(panel => panel.Slot.Item == item).FocusSlot();
 				return [.. gear.Prompts.Select(prompt => prompt.Label)];
 			}
+			void Choose(Item item, string label)
+			{
+				Offers(item);
+				gear.Invoke(gear.Prompts.Single(prompt => prompt.Label == label).Actions[0]);
+			}
+			void Holds(Item main, Item off)
+			{
+				AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]?.Item).IsEqual(main);
+				AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item).IsEqual(off);
+			}
+			bool Says(string text) => gear.Inspector.Details.GetChildren().OfType<Label>().Any(l => l.Text == text);
 
-			// A one-handed sword goes in either hand; a two-handed one only in the main hand.
-			AssertArray(Offers(sword)).ContainsExactly("Main Hand", "Off Hand", "Drop");
-			AssertArray(Offers(twoHanded)).ContainsExactly("Equip", "Drop");
+			// With empty hands everything just goes where it belongs.
+			foreach (Item item in new[] { sword, wand, twoHanded, shield, torch })
+				AssertArray(Offers(item)).ContainsExactly("Equip", "Drop");
+			Choose(shield, "Equip");
+			Choose(sword, "Equip");
+			Holds(sword, shield);
+			AssertArray(Offers(sword)).ContainsExactly("Unequip");
+			AssertBool(Says("Equipped")).IsTrue();
 
-			// A shield and a torch have one hand to go to, so choosing them puts them there.
-			AssertArray(Offers(shield)).ContainsExactly("Equip", "Drop");
-			gear.Invoke("ui_accept");
-			AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item).IsEqual(shield);
-			AssertArray(Offers(torch)).ContainsExactly("Equip", "Drop");
-			gear.Invoke("ui_accept");
-			AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item).IsEqual(torch);
+			// A second melee weapon replaces the first or joins it, in the shield's place; a wand only replaces it.
+			AssertArray(Offers(wand)).ContainsExactly("Equip", "Drop");
+			AssertArray(Offers(axe)).ContainsExactly("Equip", "Dual Wield", "Drop");
+			Choose(axe, "Dual Wield");
+			Holds(sword, axe);
 
-			// Worn, the sword can come off or change to the other hand, and cannot be dropped.
-			Offers(sword);
-			gear.Invoke("ui_accept");
-			AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]?.Item).IsEqual(sword);
-			AssertArray(Offers(sword)).ContainsExactly("Unequip", "Off Hand");
-			gear.Invoke("menu_alternate");
-			AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item).IsEqual(sword);
-			AssertArray(Offers(sword)).ContainsExactly("Unequip", "Main Hand");
-			gear.Invoke("menu_alternate");
-			AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]?.Item).IsEqual(sword);
-			AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]).IsNull();
+			// Two held weapons trade hands, and a third replaces either.
+			AssertArray(Offers(axe)).ContainsExactly("Unequip", "Swap");
+			AssertBool(Says("Equipped · Left Hand")).IsTrue();
+			AssertArray(Offers(sword)).ContainsExactly("Unequip", "Swap");
+			Choose(sword, "Swap");
+			Holds(axe, sword);
+			AssertObject(player.ActionManager.PrimaryAttackSlot.AssignedAction).IsSame(axe);
+			AssertArray(Offers(dagger)).ContainsExactly("Replace (L)", "Replace (R)", "Drop");
+			Choose(dagger, "Replace (L)");
+			Holds(axe, dagger);
+			Choose(sword, "Replace (R)");
+			Holds(sword, dagger);
+
+			// Without the main weapon the other one takes over, and nothing that cannot pair is left in the off hand.
+			Choose(sword, "Unequip");
+			Holds(dagger, null);
+			AssertObject(player.ActionManager.PrimaryAttackSlot.AssignedAction).IsSame(dagger);
+			Choose(axe, "Dual Wield");
+			Choose(wand, "Equip");
+			Holds(wand, null);
+			AssertArray(Offers(axe)).ContainsExactly("Equip", "Drop");
 		}
 		finally
 		{
@@ -265,16 +279,18 @@ public class InventoryEquipSlotTest
 			Item wand = TestFactories.Load<Item>("res://scenes/items/weapons/wand.tres");
 			var main = (MagicStaff)Carry(player, wand);
 			var off = (MagicStaff)Carry(player, wand);
+			Inventory.AllowsOffhandWands = true;
 			Wield(main, EquipmentSlot.WeaponHand);
 			Wield(off, EquipmentSlot.ShieldHand);
 			Panel(flashFreeze).FocusSlot();
-			AssertArray(Offers()).ContainsExactly("Main Hand", "Off Hand", "Drop");
-			gear.Invoke("menu_alternate");
+			AssertArray(Offers()).ContainsExactly("Socket (L)", "Socket (R)", "Drop");
+			gear.Invoke("ui_accept");
 			AssertString(off.BoundSpell.DisplayName).IsEqual("Flash Freeze");
 			AssertString(main.BoundSpell.DisplayName).IsEqual("Fireball");
 		}
 		finally
 		{
+			Inventory.AllowsOffhandWands = false;
 			menu.Close();
 		}
 	}
@@ -297,15 +313,24 @@ public class InventoryEquipSlotTest
 			Item ring = Carry(player, "res://scenes/items/jewelry/ring/ring_health_2.tres");
 			Inspect(ring);
 			AssertBool(menu.ActionMenu.Visible).IsFalse();
-			AssertObject(player.Inventory.EquippedItems[EquipmentSlot.RightRing]).IsNull();
-			tab.Inspector.Actions.GetChildren().OfType<Button>().Single(b => b.Visible && b.Text == "Right Ring").EmitSignal(Button.SignalName.Pressed);
-			AssertObject(player.Inventory.EquippedItems[EquipmentSlot.RightRing].Item).IsSame(ring);
-			AssertObject(player.Inventory.EquippedItems[EquipmentSlot.LeftRing]).IsNull();
-			// Worn, a ring offers the other finger, as a hand item offers the other hand.
-			AssertArray(tab.Prompts.Select(prompt => prompt.Label).ToArray()).ContainsExactly("Unequip", "Left Ring");
-			tab.Invoke("menu_alternate");
-			AssertObject(player.Inventory.EquippedItems[EquipmentSlot.LeftRing].Item).IsSame(ring);
-			AssertObject(player.Inventory.EquippedItems[EquipmentSlot.RightRing]).IsNull();
+			void Press(string label) => tab.Inspector.Actions.GetChildren().OfType<Button>().Single(b => b.Visible && b.Text == label)
+				.EmitSignal(Button.SignalName.Pressed);
+			Item Worn(EquipmentSlot finger) => player.Inventory.EquippedItems[finger]?.Item;
+			string[] Offers() => [.. tab.Prompts.Select(prompt => prompt.Label)];
+			// A ring goes on a free finger by itself; with both taken, the player picks which one it replaces.
+			Press("Equip");
+			AssertObject(Worn(EquipmentSlot.LeftRing)).IsSame(ring);
+			AssertArray(Offers()).ContainsExactly("Unequip");
+			Item second = Carry(player, "res://scenes/items/jewelry/ring/ring_health_2.tres");
+			Inspect(second);
+			Press("Equip");
+			AssertObject(Worn(EquipmentSlot.RightRing)).IsSame(second);
+			Item third = Carry(player, "res://scenes/items/jewelry/ring/ring_health_2.tres");
+			Inspect(third);
+			AssertArray(Offers()).ContainsExactly("Replace (L)", "Replace (R)", "Drop");
+			Press("Replace (R)");
+			AssertObject(Worn(EquipmentSlot.LeftRing)).IsSame(ring);
+			AssertObject(Worn(EquipmentSlot.RightRing)).IsSame(third);
 
 			Item potion = Carry(player, "res://scenes/items/potions/potion_healing_small.tres");
 			Inspect(potion);
@@ -369,7 +394,7 @@ public class InventoryEquipSlotTest
 			Accept();
 			AssertObject(player.Inventory.EquippedWeapon).IsNotSame(sword);
 			niche.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, niche);
-			AssertArray(Offers()).ContainsExactly("Main Hand", "Off Hand", "Drop");
+			AssertString(Offers()[0]).IsEqual("Equip");
 			Accept();
 			AssertObject(player.Inventory.EquippedWeapon).IsSame(sword);
 
@@ -378,7 +403,7 @@ public class InventoryEquipSlotTest
 			AssertObject(tab.List.Panel(index + 1).Slot.Item).IsSame(last);
 			UseUp(last);
 			AssertBool(Focused(niche)).IsTrue();
-			AssertArray(Offers()).ContainsExactly("Unequip", "Off Hand");
+			AssertArray(Offers()).ContainsExactly("Unequip");
 		}
 		finally
 		{

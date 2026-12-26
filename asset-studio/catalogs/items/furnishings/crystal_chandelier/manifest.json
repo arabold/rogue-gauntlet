@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/crystal_chandelier",
+  "inputs": "d1f6e23824a956d755fa372156a4d098a52f48c41bd22c0f324d8711eaa3a466",
+  "files": {
+    "crystal_chandelier.glb": "57b73e1a41c601a781f4e9fd4a6654f7c2731212f81b552c1e0d18a35553a679",
+    "lineup.png": "1f083bdb7f2648b81705c157031436ab5dc3a75f116ed8c0ca623f3c50800a91"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 7648,
+      "bounds": [
+        [
+          -1.3192304372787476,
+          2.7200000286102295,
+          -1.466295838356018
+        ],
+        [
+          1.3192304372787476,
+          5.659999847412109,
+          1.466295838356018
+        ]
+      ],
+      "dimensions": [
+        2.638460874557495,
+        2.93999981880188,
+        2.932591676712036
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.9023382758656225
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Crystal Chandelier",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "crystal_chandelier"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/crystal_chandelier.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Hangs from the unseen ceiling at KayKit dungeon scale, modelled at its own height; its eye at 5.5 m holds the ceiling chain, a model of its own that the game fades out above the walls. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

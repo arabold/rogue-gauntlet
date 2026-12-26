@@ -1,0 +1,85 @@
+{
+  "key": "furnishings/statue_gargoyle",
+  "inputs": "489fd2fdeb978d1e0c1db4f9ecd2734a65f7a0af8e6bf5b7b3bade99c1d92f98",
+  "files": {
+    "statue_gargoyle.glb": "324eaa5b81e1393c13f7dc22a0b7bfee48dfcdd31d500708491b8d0fa7e96516",
+    "lineup.png": "e32c4821b56326928a28e2e3382d36a7316a0eb404c5e2b5afe9f5167f405870"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6760,
+      "bounds": [
+        [
+          -1.3286247253417969,
+          -0.010513516142964363,
+          -1.0105189085006714
+        ],
+        [
+          1.3286247253417969,
+          3.3217520713806152,
+          1.0105189085006714
+        ]
+      ],
+      "dimensions": [
+        2.6572494506835938,
+        3.3322655875235796,
+        2.0210378170013428
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.2130656532050033
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Statue Gargoyle",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "statue",
+        "character": "gargoyle"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/statue_gargoyle.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The Studio Gargoyle in its Idle pose, cast in the same stone as the chapel plinth."
+      }
+    }
+  }
+}

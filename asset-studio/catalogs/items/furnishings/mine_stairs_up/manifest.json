@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/mine_stairs_up",
+  "inputs": "cf00f30730d5927be218c6d5158ac5ee6d6f49c3348a609647304cb621bebbf4",
+  "files": {
+    "mine_stairs_up.glb": "1f384d3912042bbbe1e0bab212d500bcb016284d1b2d0ae1a65424e5558dcc63",
+    "lineup.png": "165759a495df7c3a452277f7e8030faa71d33d79c7dcc10dc4adc0d0e530e167"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 7496,
+      "bounds": [
+        [
+          -2.5,
+          -0.009999999776482582,
+          -4.0
+        ],
+        [
+          2.5,
+          5.050000190734863,
+          4.010186195373535
+        ]
+      ],
+      "dimensions": [
+        5.0,
+        5.060000190511346,
+        8.010186195373535
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 95.16647490184228
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Mine Stairs Up",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "mine_stairs_up"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 14000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/stairs/mine_stairs_up.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Realm stairs on the KayKit long stairs' measure: eight 0.5 m steps over 8 m, the origin at the middle of the footprint on the floor. The game keeps its own colliders. No gameplay data."
+      }
+    }
+  }
+}

@@ -136,5 +136,5 @@ Use photographic reference for albedo; never guess saturated colors.
 | Scan cleanup | `references/scan-cleanup.md` | Photogrammetry |
 
 ## Related
-- Photoreal path stays here; for era crunch use `visual-console-eras` or `lowpoly-style`.
+- Photoreal path stays here; for era crunch use `lowpoly-style`.
 

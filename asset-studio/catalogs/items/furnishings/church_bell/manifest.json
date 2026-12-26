@@ -1,13 +1,13 @@
 {
   "key": "furnishings/church_bell",
-  "inputs": "e3933ece242d180acb96cfc580b0041d147b5ca412943a4a19227c03bd0df39f",
+  "inputs": "5780d1045e662b6220f5f0408e30c053cdb2b8ecd88e40ad1747e1ebc31c16c7",
   "files": {
-    "church_bell.glb": "67e490d8cc6a5dce1886b62409c111574daaf37b3e2122eb63dc8f303b70f078",
-    "lineup.png": "157ef61dcc851026dd24b438d94d020a4c8fe9f849faa716688a09e913103cc0"
+    "church_bell.glb": "7f773f97f49c7e226dfe0271e68a4abd3ec619ca2fe8a324c91e10b8e0652b37",
+    "lineup.png": "b4b6729e1705bf1a872a25b4f65f3ee52b42da81049d876479229e47d23c82d7"
   },
   "metadata": {
     "report": {
-      "triangles": 4072,
+      "triangles": 3992,
       "bounds": [
         [
           -1.9496901035308838,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 7.802239620097303
+        "signed_volume": 7.802826906786666
       },
       "host_fit": null,
       "warnings": [],

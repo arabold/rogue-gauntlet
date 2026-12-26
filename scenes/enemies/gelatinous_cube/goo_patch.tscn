@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bt8yphf2k8401" path="res://scenes/magic/shared/LingeringAreaField.cs" id="1_patch"]
 [ext_resource type="PackedScene" uid="uid://c4dufat3edvc" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="3_puddle"]
+[ext_resource type="Material" path="res://scenes/levels/dungeon/water/slime.tres" id="4_goo"]
 [ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 
@@ -19,3 +20,8 @@ HoldVisual = NodePath("Puddle")
 
 [node name="Puddle" parent="." instance=ExtResource("3_puddle")]
 transform = Transform3D(1.8, 0, 0, 0, 1, 0, 0, 0, 2.2, 0, 0, 0)
+
+[node name="Item" parent="Puddle" index="0"]
+surface_material_override/0 = ExtResource("4_goo")
+
+[editable path="Puddle"]

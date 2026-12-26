@@ -14,6 +14,8 @@
 [ext_resource type="Resource" uid="uid://b4jjvlwwvyqmt" path="res://scenes/attacks/melee_profiles/forsaken_warden.tres" id="swing_contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_falling_rock_spell.tres" id="falling_rock_spell"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/forsaken_warden/jailers_chain.tscn" id="chain"]
 
 [sub_resource type="Resource" id="swing"]
 script = ExtResource("attack_definition")
@@ -128,11 +130,41 @@ UsesAttackSlot = false
 Conditions = Array[ExtResource("4_ufpog")]([SubResource("phase_two_on")])
 WeightModifiers = Array[ExtResource("modifier")]([SubResource("tremor_mid")])
 
+[sub_resource type="Resource" id="chain_pull"]
+script = ExtResource("push_effect")
+Metres = -6.0
+
+[sub_resource type="Resource" id="chain_throw"]
+script = ExtResource("attack_definition")
+DefenseTraits = 3
+Effects = [SubResource("chain_pull")]
+IsRanged = true
+ProjectileScene = ExtResource("chain")
+ProjectileSpeed = 17.0
+ProjectileAimLockDuration = 0.3
+Range = 14.0
+PoiseDamage = 6.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="jailers_chain"]
+resource_name = "Jailer's Chain"
+script = ExtResource("attack_action")
+Attack = SubResource("chain_throw")
+Style = &"chain"
+Duration = 1.6
+MinDamage = 17.0
+MaxDamage = 35.0
+Cooldown = 6.5
+MinimumRange = 6.0
+MaximumRange = 13.0
+MaximumStartAngle = 45.0
+UsesAttackSlot = false
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
 DefenseStrategy = ExtResource("defense")
-Actions = Array[ExtResource("1_8al58")]([SubResource("slash"), SubResource("overhead"), SubResource("falling_rock")])
+Actions = Array[ExtResource("1_8al58")]([SubResource("slash"), SubResource("overhead"), SubResource("falling_rock"), SubResource("jailers_chain")])
 RepeatWeightMultiplier = 0.35
 TurnRateByPhase = PackedFloat32Array(1, 1.6, 2.2)

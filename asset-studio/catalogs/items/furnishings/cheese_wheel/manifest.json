@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/cheese_wheel",
+  "inputs": "0c80296ff69438f689d56efe49b32dc4e1c462c8f575342e3651137f726a7336",
+  "files": {
+    "cheese_wheel.glb": "2d47da75f97e64bb72255fd78b8e04e0e822711ef3cec2b2e43dbcc9c5bc66ca",
+    "lineup.png": "c76eb520f0daea2e1da320c20ed8a2befaf7c9c36cdde176c269727770ee3c28"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 220,
+      "bounds": [
+        [
+          -0.44999998807907104,
+          0.0,
+          -0.44999998807907104
+        ],
+        [
+          0.40810272097587585,
+          0.3100000023841858,
+          0.44999998807907104
+        ]
+      ],
+      "dimensions": [
+        0.8581027090549469,
+        0.3100000023841858,
+        0.8999999761581421
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.15961841633252172
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cheese Wheel",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cheese_wheel"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 300,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/kitchen/cheese_wheel.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

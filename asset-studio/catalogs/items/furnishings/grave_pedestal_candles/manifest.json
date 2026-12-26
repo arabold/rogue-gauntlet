@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_pedestal_candles",
-  "inputs": "7a956c6216e9200c91748476f8901792641ceb0da142c6346054fd0af9517531",
+  "inputs": "0494c0e260a6157f1d76193ad43d6d85e5ad532ffc49144c85f16a0a58637359",
   "files": {
-    "grave_pedestal_candles.glb": "90e5a69949207a2c5ab9822334b4d869cb1c69ad2560e5e39f8ad47d55f1d6b6",
-    "lineup.png": "e331a6e5b2151df26a1d5eb3956c4a9efefb4e9a345a907fb405aa23617f6eaf"
+    "grave_pedestal_candles.glb": "5ab6269b46c715b10d2c68db192dd2b01bc2e8054b50afbdd3acc34370ffbf7b",
+    "lineup.png": "26e40c9c8cdd47428036d4a04e848e29ce08fa572c4df7f91496dadcb9b3ddde"
   },
   "metadata": {
     "report": {
-      "triangles": 2552,
+      "triangles": 2448,
       "bounds": [
         [
           -0.565092146396637,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.0480666818893203
+        "signed_volume": 1.0476370321336879
       },
       "host_fit": null,
       "warnings": [],

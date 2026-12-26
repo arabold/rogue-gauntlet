@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_slab",
-  "inputs": "f9c6180ddc6488d71a7f813e2d4f7fef9318471bef9aae6ba1ee7759198c142b",
+  "inputs": "add252b91327a0feb7f63e590de14794eaeba263bd4b258de055eb1528d287a8",
   "files": {
-    "grave_slab.glb": "15988a80fd265ecdb047bcb8300229b5ec78ac107316d41c0319e278d1275a8f",
-    "lineup.png": "fd52f77f3bcd819884f771375c29de79285408faa299a9228a4b392ba06ada0b"
+    "grave_slab.glb": "9d54d9d154f567a7e0bd621c8ca9a03e64ad57ee062601c91fcfb8a2832970c9",
+    "lineup.png": "4b33b5321b0fcf3d98b8bab23251d5c9356883b0515a26943abbe7d463960cb7"
   },
   "metadata": {
     "report": {
-      "triangles": 2996,
+      "triangles": 2716,
       "bounds": [
         [
           -0.6988667845726013,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.1159217296499822
+        "signed_volume": 1.1173136234947902
       },
       "host_fit": null,
       "warnings": [],

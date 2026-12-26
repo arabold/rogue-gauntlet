@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="r_barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/brew_vat.tres" id="r_brew_vat"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/sack_pile.tres" id="r_sack_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/jar_shelf.tres" id="r_jar_shelf"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_barrel_stack"), ExtResource("r_brew_vat"), ExtResource("r_sack_pile"), ExtResource("r_jar_shelf")]
+CenterpieceCount = 0
+metadata/_custom_type_script = ExtResource("profile")

@@ -35,7 +35,8 @@ def edge_rect(side, a, b, lo, hi, half):
 
 
 def carpet(design, piece, variant, family):
-    """One rug piece: a thin slab whose top is cut into field, band, stripe and motif regions."""
+    """One rug piece: a thin slab whose top is cut into field, band, stripe and motif regions.
+    A `motif` of 0 leaves the field plain."""
     half = 2.0
     inset, band, stripe = design.get("inset", .15), design.get("band", .6), design.get("stripe", .06)
     thick, motif = design.get("thickness", .025), design.get("motif", .3)
@@ -55,8 +56,9 @@ def carpet(design, piece, variant, family):
     # Field: diamonds on even lattice points and dots on odd ones, symmetric under quarter turns.
     lattice = [(i, j) for i in range(-2, 3) for j in range(-2, 3)]
     top = paint(top, [outline], "carpet", ["carpet_edge"])
-    top = paint(top, [diamond(i, j, motif) for i, j in lattice if (i + j) % 2 == 0], "carpet_motif", ["carpet"])
-    top = paint(top, [diamond(i, j, motif * .35) for i, j in lattice if (i + j) % 2], "carpet_dot", ["carpet"])
+    if motif:
+        top = paint(top, [diamond(i, j, motif) for i, j in lattice if (i + j) % 2 == 0], "carpet_motif", ["carpet"])
+        top = paint(top, [diamond(i, j, motif * .35) for i, j in lattice if (i + j) % 2], "carpet_dot", ["carpet"])
     if sides:
         inner = band + inset
         bands = [edge_rect(s, inset, inner, -half, half, half) for s in sides]

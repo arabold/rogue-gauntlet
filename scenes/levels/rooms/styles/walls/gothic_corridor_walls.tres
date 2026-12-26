@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="WallStyle" format=3]
+
+[ext_resource type="Script" uid="uid://bgwmy1any6avy" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_wallstyle"]
+[ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_wallsmeshlibrary"]
+[ext_resource type="PackedScene" path="res://scenes/props/gothic_door.tscn" id="3_gothic_door"]
+
+[resource]
+script = ExtResource("1_wallstyle")
+Id = "gothic_corridor_walls"
+Library = ExtResource("2_wallsmeshlibrary")
+Straight = Dictionary[String, float]({
+"wall_gothic_A": 1.0,
+"wall_gothic_B": 0.4,
+"wall_gothic_C": 3.0,
+"wall_gothic_D": 0.6,
+"wall_gothic_E": 1.2
+})
+Opening = "wall_gothic_doorway_A"
+DoorScene = ExtResource("3_gothic_door")
+Accents = Dictionary[String, float]({
+"wall_gothic_candles_A": 1.0,
+"wall_gothic_candles_B": 1.0,
+"wall_gothic_buttress_A": 1.5
+})
+AccentChance = 0.25
+Half = "wall_gothic_half_A"
+Short = "wall_gothic_junction_short_A"
+Corner = "wall_gothic_corner_A"
+TSplit = "wall_gothic_Tsplit_A"
+Crossing = "wall_gothic_crossing_A"
+Structures = Dictionary[String, String]({
+"arcade_arch": "wall_gothic_doorway_A",
+"arcade_pier": "wall_gothic_half_B",
+"partition_wall": "wall_gothic_C",
+"pillar": "wall_gothic_pillar_A",
+"pillar_ornate": "wall_gothic_pillar_A",
+"scaffold_passageway": "wall_gothic_doorway_A",
+"stone_passageway": "wall_gothic_doorway_A",
+"structure.wall_Tsplit": "wall_gothic_Tsplit_A"
+})
+metadata/_custom_type_script = ExtResource("1_wallstyle")

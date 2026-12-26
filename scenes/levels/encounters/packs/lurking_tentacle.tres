@@ -16,4 +16,4 @@ script = ExtResource("pack")
 Id = "lurking_tentacle"
 Members = PackedStringArray("res://scenes/enemies/tentacle/sewer_tentacle.tscn")
 Placements = [SubResource("placement_sewer")]
-ThreatLevel = 13.91
+ThreatLevel = 13.89

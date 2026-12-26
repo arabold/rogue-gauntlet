@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/escape_tunnel",
+  "inputs": "7d4aa3f8731cea10a9e2792085c0776d8064264c9ee22234265db0eed505a6f1",
+  "files": {
+    "escape_tunnel.glb": "32e7f3099f2524cbecbdaed44ee029aefadc62c8db3e77c49f997e9f2af5877a",
+    "lineup.png": "fdb0800f15b28e356bac0c6bd72702504c5d64073b59f3de832b1661b653dbd4"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1522,
+      "bounds": [
+        [
+          -1.3241978883743286,
+          -0.02837219648063183,
+          -0.05566675215959549
+        ],
+        [
+          1.3224152326583862,
+          1.9787474870681763,
+          1.6003928184509277
+        ]
+      ],
+      "dimensions": [
+        2.646613121032715,
+        2.007119683548808,
+        1.6560595706105232
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.35714880371612
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Escape Tunnel",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "escape_tunnel"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/escape_tunnel.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

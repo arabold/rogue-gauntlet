@@ -4,13 +4,11 @@
 [ext_resource type="PackedScene" uid="uid://dkx1op3y3twg4" path="res://scenes/items/armor/shield/shield_round_blue.tscn" id="1_qi5fm"]
 [ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="2_2pge5"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
-[ext_resource type="Resource" uid="uid://bceqight3yi5n" path="res://scenes/combat/definitions/shield_guard.tres" id="guard_shield"]
 
 [resource]
 script = ExtResource("2_2pge5")
 RequiredStrength = 6
 ArmorPoints = 11
-Guard = ExtResource("guard_shield")
 ValidSlots = 512
 RollTable = ExtResource("roll_table")
 Name = "Round Shield"

@@ -19,16 +19,10 @@ public sealed class FloorPlace
 	public IReadOnlySet<WorldTag> Motifs { get; }
 	/// <summary>Every tag the floor carries: its realm, its look and its motifs. Placements ask for these.</summary>
 	public IReadOnlySet<WorldTag> Tags { get; }
-	/// <summary>
-	/// The look this floor's descent room is built in when it differs from the realm's: on a realm's last floor, the look
-	/// of the realm below, so the stairs open into the next realm and both ends of them match. Null otherwise.
-	/// </summary>
-	public WorldTag DescentLook { get; }
-	/// <summary>
-	/// The motifs the descent room carries with <see cref="DescentLook"/>: those of the realm below's first floor in this
-	/// run, so it builds as that floor does. Null without a descent look.
-	/// </summary>
-	public IReadOnlySet<WorldTag> DescentMotifs { get; }
+	/// <summary>The realm the stairs up lead to when that is another one, on a realm's first floor; null otherwise.</summary>
+	public Realm Above => Floor == 1 ? Atlas.Neighbour(Realm, -1) : null;
+	/// <summary>The realm the stairs down lead to when that is another one, on a realm's last floor; null otherwise.</summary>
+	public Realm Below => Depth == Atlas.LastDepthOf(Realm) ? Atlas.Neighbour(Realm, 1) : null;
 	public ulong RunSeed { get; }
 	/// <summary>
 	/// Definition paths of the equipment this run's hero started with (<see cref="RunState.StartingGear"/>), which no loot
@@ -53,8 +47,8 @@ public sealed class FloorPlace
 		return built;
 	}
 
-	internal FloorPlace(WorldAtlas atlas, uint depth, int floor, Realm realm, IReadOnlySet<WorldTag> motifs, WorldTag descentLook,
-		IReadOnlySet<WorldTag> descentMotifs, ulong runSeed, IReadOnlySet<string> startingGear = null)
+	internal FloorPlace(WorldAtlas atlas, uint depth, int floor, Realm realm, IReadOnlySet<WorldTag> motifs,
+		ulong runSeed, IReadOnlySet<string> startingGear = null)
 	{
 		StartingGear = startingGear ?? new HashSet<string>();
 		Atlas = atlas;
@@ -63,8 +57,6 @@ public sealed class FloorPlace
 		Realm = realm;
 		Motifs = motifs;
 		Tags = new HashSet<WorldTag>(motifs.Append(realm.Look).Append(realm.Tag).Where(tag => tag != null));
-		DescentLook = descentLook;
-		DescentMotifs = descentMotifs;
 		RunSeed = runSeed;
 	}
 }

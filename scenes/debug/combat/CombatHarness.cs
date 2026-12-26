@@ -37,7 +37,6 @@ public partial class CombatHarness : CanvasLayer
 	private readonly System.Text.StringBuilder _actionText = new();
 	private ulong _actionPanelFrame;
 	private Label _feedback;
-	private Button _heroGuardButton;
 	private readonly Queue<string> _history = new();
 
 	/// <summary>The target the arena's monster tool spawned first: the practice dummy or a monster; null when none lives.</summary>
@@ -91,8 +90,7 @@ public partial class CombatHarness : CanvasLayer
 		_monsterActions = GetNode<Label>("%Controls/MonsterActions");
 		_feedback = GetNode<Label>("%Controls/Feedback");
 		GetNode<Button>("%Controls/Attack").Pressed += () => ExecuteCommand("attack");
-		_heroGuardButton = GetNode<Button>("%Controls/HeroGuard");
-		_heroGuardButton.Pressed += () => ExecuteCommand(_heroGuardHeld ? "release_guard" : "press_offhand");
+		GetNode<Button>("%Controls/HeroClassAction").Pressed += () => ExecuteCommand("press_class_action");
 		GetNode<Button>("%Controls/HeroDodge").Pressed += () => ExecuteCommand("dodge");
 		GetNode<Button>("%Controls/Reset").Pressed += () => ExecuteCommand("reset");
 		Recorder.Start(Arena, Seed, TracePath);
@@ -102,11 +100,6 @@ public partial class CombatHarness : CanvasLayer
 		if (Player.DodgeComponent != null)
 		{
 			Player.DodgeComponent.DodgeStarted += dir => Feedback("Hero", "Dodge", 0);
-		}
-		if (Player.GuardComponent != null)
-		{
-			Player.GuardComponent.ParrySuccessful += () => Feedback("Hero", "Parry!", 0);
-			Player.GuardComponent.BlockSuccessful += chip => Feedback("Hero", $"Block (-{chip:0})", chip);
 		}
 		// Targets spawned from the debug menu get the same readouts as the harness's own.
 		Monsters.TargetSpawned += OnTargetSpawned;
@@ -168,29 +161,6 @@ public partial class CombatHarness : CanvasLayer
 	private static SpellCrystal CrystalOf(MagicStaff staff, SpellDefinition spell) =>
 		SpellCrystal.Carrying(staff.Crystals, spell.ResourcePath) ?? new SpellCrystal { Spell = spell };
 
-	private bool _heroGuardHeld;
-
-	/// <summary>
-	/// Raises the hero's guard at once, or lowers it: the bare guard for staging parries and blocks, never a bash. A bash
-	/// thrown from a held L (<see cref="PressHeroOffhand"/>) lowers the guard itself as it ends.
-	/// </summary>
-	public bool RequestHeroGuard(bool held)
-	{
-		_heroGuardHeld = held;
-		Player.InputController.SetGuardIntent(held);
-		if (held) return Player.GuardComponent?.TryBeginGuard(Player.MovementComponent.LookAtDirection) == DefenseRequestResult.Success;
-		if (Player.AttackController?.IsAttacking != true) Player.GuardComponent?.EndGuard();
-		return true;
-	}
-
-	/// <summary>Presses and holds L through the input controller, as the keyboard does: a shield guards and bashes, an empty off hand shoves.</summary>
-	public void PressHeroOffhand()
-	{
-		_heroGuardHeld = true;
-		Player.InputController.SetGuardIntent(true);
-		Player.InputController.PushIntent(PlayerIntent.Offhand);
-	}
-
 	public bool RequestHeroDodge(Vector3 direction)
 	{
 		if (direction.IsZeroApprox()) direction = Player.InputController.GetDodgeDirection();
@@ -242,7 +212,6 @@ public partial class CombatHarness : CanvasLayer
 	public void ResetHealth()
 	{
 		Hero.Reset();
-		_heroGuardHeld = false;
 		Node3D target = PracticeTarget;
 		if (MonsterTool.HurtBoxOf(target)?.HealthComponent is { } targetHealth) targetHealth.SetHealth(targetHealth.MaxHealth, targetHealth.MaxHealth);
 		if (target is CombatPracticeTarget dummy)
@@ -289,7 +258,6 @@ public partial class CombatHarness : CanvasLayer
 	public override void _ExitTree()
 	{
 		Recorder?.Stop();
-		Player.InputController.SetGuardIntent(false);
 	}
 
 	public override void _Process(double delta)
@@ -300,7 +268,6 @@ public partial class CombatHarness : CanvasLayer
 			: target == null ? "Monster: Not spawned" : "Dummy";
 		float? targetHealth = MonsterTool.HurtBoxOf(target)?.HealthComponent?.CurrentHealth;
 		_status.Text = $"Hero: {DescribeAction(Player.ActionGate, Player.IsDead)} · HP {Player.HealthComponent.CurrentHealth:0}\n{monster} · HP {targetHealth:0}";
-		_heroGuardButton.Text = _heroGuardHeld ? "Release guard (L)" : "Guard / parry (L)";
 	}
 
 	/// <summary>Refresh the action tuning panel; it evaluates actions, so it runs in the physics step like the AI.</summary>
@@ -349,7 +316,7 @@ public partial class CombatHarness : CanvasLayer
 			(_, ActorActionPhase.Recovery) => "Recovering",
 			(ActorActionKind.Dodge, _) => "Dodging",
 			(_, ActorActionPhase.WindUp) => "Preparing",
-			(ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique, _) => "Attacking",
+			(ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique or ActorActionKind.ClassAction, _) => "Attacking",
 			_ => "Busy"
 		};
 	}
@@ -384,14 +351,12 @@ public partial class CombatHarness : CanvasLayer
 				Player.ActionManager.TryPerformSecondary();
 				accepted = Player.ActionGate.CurrentGeneration != beforeSecondary && Player.ActionGate.CurrentKind == ActorActionKind.SecondaryTechnique;
 				break;
-			case "guard": accepted = RequestHeroGuard(true); break;
-			case "release_guard": accepted = RequestHeroGuard(false); break;
 			case "dodge": accepted = RequestHeroDodge(direction); break;
 			// Buffered presses go through the input controller like a device press; acceptance means buffered.
 			case "press_primary": Player.InputController.PushIntent(PlayerIntent.Primary); accepted = true; break;
 			case "press_secondary": Player.InputController.PushIntent(PlayerIntent.Secondary); accepted = true; break;
 			case "press_dodge": Player.InputController.PushIntent(PlayerIntent.Dodge); accepted = true; break;
-			case "press_offhand": PressHeroOffhand(); accepted = true; break;
+			case "press_class_action": Player.InputController.PushIntent(PlayerIntent.ClassAction); accepted = true; break;
 			case "move": Player.InputComponent.InputDirection = direction.Normalized(); Player.MovementComponent.SetInputDirection(direction); accepted = true; break;
 			case "monster_attack": accepted = monsterAlive
 				&& monster.EnemyBehaviorComponent.TryRequestAction(MonsterActionFilter.AttacksAndSpells) == ActorActionRequestResult.Success; break;

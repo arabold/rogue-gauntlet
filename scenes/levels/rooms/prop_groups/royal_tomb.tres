@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PropGroup" format=3]
+
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="2_PropGroupMem"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/king_tomb.tres" id="king_tomb"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="candelabra"]
+
+[sub_resource type="Resource" id="member_0"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("candelabra")]
+Offset = Vector3(-3.400, 0, -2.000)
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("candelabra")]
+Offset = Vector3(-3.400, 0, 2.000)
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[sub_resource type="Resource" id="member_2"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("candelabra")]
+Offset = Vector3(3.400, 0, -2.000)
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[sub_resource type="Resource" id="member_3"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("candelabra")]
+Offset = Vector3(3.400, 0, 2.000)
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[resource]
+script = ExtResource("1_PropGroup")
+Anchor = [ExtResource("king_tomb")]
+Members = [SubResource("member_0"), SubResource("member_1"), SubResource("member_2"), SubResource("member_3")]
+Id = "royal_tomb"
+metadata/_custom_type_script = ExtResource("1_PropGroup")

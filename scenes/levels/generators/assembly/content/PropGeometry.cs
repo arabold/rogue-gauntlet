@@ -70,7 +70,7 @@ public sealed class PropGeometry
 			return new PropGeometry { Envelope = bounds, Solids = blocking ? solids : [] };
 
 			// Static visuals and collision only: light ranges, particles and meshes drawn on the effects layer alone, such
-			// as a smolder wisp, never reserve floor.
+			// as a smolder wisp or chains stretched overhead, never reserve floor.
 			void Collect(Node node, Transform3D transform)
 			{
 				if (node is MeshInstance3D { Mesh: not null } mesh && (mesh.Layers & ~VisualHelper.EffectsRenderLayer) != 0)

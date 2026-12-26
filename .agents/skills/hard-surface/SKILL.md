@@ -8,7 +8,7 @@ metadata:
   domain: blender
   role: specialist
   triggers: hard surface, sci-fi, industrial, military, vehicle, spaceship, weapon, robot, machinery, boolean, bevel, panel line, greeble, mechanical
-  related-skills: blender-modeler, materials, uv-workflow, asset-optimization, vehicle-artist, prop-artist
+  related-skills: blender-modeler, materials, uv-workflow, asset-optimization, prop-artist
 ---
 
 # Hard Surface Artist
@@ -112,7 +112,7 @@ Weighted Normal modifier: Keep Sharp enabled
 
 ## Vehicle / Spaceship Specifics
 
-> Prefer **vehicle-artist** for cars, ships, aircraft, and mechs. Use this skill when the vehicle is primarily hard-surface sci-fi detailing under a broader HS brief.
+> For vehicles and mechs, use this skill for rigid panels and mechanical details.
 
 - Establish centerline symmetry early (Mirror modifier)
 - Flow lines follow aerodynamic/structural logic

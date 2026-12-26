@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/sewer_stairs_down",
+  "inputs": "9f1d89387060159f860abd57c1ec10d06c7b1aee762ce9209aca85b68a30caee",
+  "files": {
+    "sewer_stairs_down.glb": "de65ef889ea8070b2520dfad72029b8c165e13eae450b910d27eac9ae665912d",
+    "lineup.png": "9cb3e10d074f6b54ea9cff30f6dfc79e5f7bc58c0bc3ee7d58b62ceb8dec3247"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 12188,
+      "bounds": [
+        [
+          -2.616835832595825,
+          -4.079999923706055,
+          -4.472105503082275
+        ],
+        [
+          2.5506410598754883,
+          1.2027583122253418,
+          4.099999904632568
+        ]
+      ],
+      "dimensions": [
+        5.1674768924713135,
+        5.2827582359313965,
+        8.572105407714844
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 101.51175655670777
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sewer Stairs Down",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "sewer_stairs_down"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 14000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/stairs/sewer_stairs_down.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Realm stairs on the KayKit long stairs' measure: eight 0.5 m steps over 8 m, the origin at the middle of the footprint on the floor. The game keeps its own colliders. No gameplay data."
+      }
+    }
+  }
+}

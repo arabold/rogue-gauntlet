@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/chandelier",
+  "inputs": "0b2dac3524aba5299d05c86cb2fe4acb9ffb5fd966d03319c3fd8e379bcbf362",
+  "files": {
+    "chandelier.glb": "0e8fa016be169a7d4c9468664ffcdc84f39974a143857db2c8d46534a1de6b31",
+    "lineup.png": "72caf2661d15d5953a06787926eb1ab10175cfb84fb1a91c11e26dc958092dbf"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3016,
+      "bounds": [
+        [
+          -1.2999999523162842,
+          3.2300000190734863,
+          -1.405316948890686
+        ],
+        [
+          1.2999999523162842,
+          5.659999847412109,
+          1.405316948890686
+        ]
+      ],
+      "dimensions": [
+        2.5999999046325684,
+        2.429999828338623,
+        2.810633897781372
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.0545921197513513
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Chandelier",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "chandelier"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/chandelier.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Hangs from the unseen ceiling at KayKit dungeon scale, modelled at its own height; its eye at 5.5 m holds the ceiling chain, a model of its own that the game fades out above the walls. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

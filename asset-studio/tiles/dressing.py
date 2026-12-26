@@ -824,18 +824,8 @@ def furnish(r, kind, cx, shape, bricks, slots, x_hi):
     return parts
 
 
-def dressed(design, piece, variant, family):
-    """A KayKit wall with its realm dressing: a furnished alcove or pipe bores, then fixtures and growth.
-
-    Growth is deliberately chunky, like the rest of the KayKit set: a few large cushions read at
-    the game camera, a scatter of small chips does not.
-    """
-    mesh, _ = kaykit.load(design.get("source", {}).get(piece, piece))
-    r = rng(family, variant, piece, "overgrowth")
-    # Recess walls take KayKit's own wall swatch, a little down its gradient so the opening reads deep.
-    slots = {"wall": (PANEL_SLOT, .62), "back": (PANEL_SLOT, .78), "pipe": "pipe", "trickle": "slime", "iron": "iron",
-             **design.get("slots", {})}
-    mesh, extras = carved(design, piece, variant, r, mesh, slots)
+def overgrowth(r, design, segments, mesh, slots):
+    """Growth, slime and chains on the faces and cap of `mesh` along its `segments`, as separate closed pieces."""
     moss = list(design.get("moss_tones", ["moss", "moss_dark", "moss_light"]))
     grass = list(design.get("grass_tones", ["grass", "grass_dark"]))
     growth = []
@@ -848,7 +838,7 @@ def dressed(design, piece, variant, family):
         for point, normal in zip(*surfaces(segment, side, s, y, mesh)):
             growth.append(blob(r, point, normal, r.uniform(*size), r.uniform(*depth), moss[r.integers(len(moss))]))
 
-    for segment in PIECES[piece]:
+    for segment in segments:
         length = segment[2]
         lo, hi = END_MARGIN, length - END_MARGIN
         if hi <= lo:
@@ -933,6 +923,22 @@ def dressed(design, piece, variant, family):
                 points, normals = surfaces(segment, side, np.array([r.uniform(lo + .4, hi - .4)]), np.array([.4]), mesh)
                 for point, normal in zip(points, normals):
                     growth.append(blob(r, point, normal, r.uniform(.2, .3), .04, "slime_dark", sides=9, stretch=(1.8, .45)))
+    return growth
+
+
+def dressed(design, piece, variant, family):
+    """A KayKit wall with its realm dressing: a furnished alcove or pipe bores, then fixtures and growth.
+
+    Growth is deliberately chunky, like the rest of the KayKit set: a few large cushions read at
+    the game camera, a scatter of small chips does not.
+    """
+    mesh, _ = kaykit.load(design.get("source", {}).get(piece, piece))
+    r = rng(family, variant, piece, "overgrowth")
+    # Recess walls take KayKit's own wall swatch, a little down its gradient so the opening reads deep.
+    slots = {"wall": (PANEL_SLOT, .62), "back": (PANEL_SLOT, .78), "pipe": "pipe", "trickle": "slime", "iron": "iron",
+             **design.get("slots", {})}
+    mesh, extras = carved(design, piece, variant, r, mesh, slots)
+    growth = overgrowth(r, design, PIECES[piece], mesh, slots)
     piece = kit.Piece.merge(mesh, *growth, *extras)
     # Placed KayKit decor keeps its authored topology; validation allows exactly those exceptions.
     piece.authored = {}

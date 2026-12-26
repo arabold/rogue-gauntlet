@@ -1,6 +1,6 @@
 # Realm transitions
 
-Status: slices 1 (descent rooms in the next realm's look) and 2 (floor gradients for the Sewer → Mines border) implemented, as [level design](../level-design.md#current-generation) and [realm content](../realm-content.md#motif-driven-set-dressing) describe. Slice 2 landed on the [world atlas](world-placement-plan.md): motifs are world tags, the rule is `WorldTag.Suits`, and the descent room's motifs come from `FloorPlace.DescentMotifs` rather than a `RealmFloor.MotifsOf`. Slice 3 (borrowed rooms) is next; it becomes placements of rooms built in a neighbour's look. Before slice 1, three of the four realm borders changed the whole look at once, on the stairs. This plan spreads each change over the floors around the border: a realm's look builds up over its floors instead of arriving whole, and rooms built in a neighbouring realm's look mark the hand-off. The Sewer → Mines border comes first. The borders follow the [realm arc](../realms-and-monster-design.md#the-realm-arc), and [floor progression](floor-progression-plan.md) places each floor's debuts around them. Slices 2 and 3 are built on the [world atlas and content placement](world-placement-plan.md) model: motif-gated surfaces are placements that require a motif tag, and borrowed rooms are placements with a build look. [Level design](../level-design.md#current-generation) describes themes, realm schedules, motifs and floor preparation; [realm content](../realm-content.md) lists each realm's floors. This plan resolves open decision 2 (bridging rooms) of the [realm content pacing plan](realm-content-pacing-plan.md#open-decisions).
+Status: slice 2 (floor gradients for the Sewer → Mines border) is implemented on the [world atlas](world-placement-plan.md), as [realm content](../realm-content.md#motif-driven-set-dressing) describes: motifs are world tags and the rule is `WorldTag.Suits`. Slices 1 (descent rooms in the next realm's look) and 3 (borrowed rooms) were built and then **withdrawn**: rooms in another look read as random away from the stairs and as too much of a switch at them. The stairs rooms now hand over with the staircase and a few of the neighbour's pieces ([realm borders](../level-design.md#current-generation)), so the parts below about build themes, descent rooms and borrowed rooms are a record, not the current design. Open decisions 2 to 4 remain. Before this plan, three of the four realm borders changed the whole look at once, on the stairs. This plan spreads each change over the floors around the border: a realm's look builds up over its floors instead of arriving whole, and rooms built in a neighbouring realm's look mark the hand-off. The Sewer → Mines border comes first. The borders follow the [realm arc](../realms-and-monster-design.md#the-realm-arc), and [floor progression](floor-progression-plan.md) places each floor's debuts around them. Slices 2 and 3 are built on the [world atlas and content placement](world-placement-plan.md) model: motif-gated surfaces are placements that require a motif tag, and borrowed rooms are placements with a build look. [Level design](../level-design.md#current-generation) describes themes, realm schedules, motifs and floor preparation; [realm content](../realm-content.md) lists each realm's floors. This plan resolves open decision 2 (bridging rooms) of the [realm content pacing plan](realm-content-pacing-plan.md#open-decisions).
 
 ## Today
 
@@ -189,7 +189,6 @@ Wall styles behind it:
 - `veined_cave_walls` (new, `crystals`): today's `cave_walls`, crystal accents included. A heavier corridor variant takes `crystal_depths`.
 - `mossy_sewer_walls` and the mossy corridor style (new, `moss`): the sewer's straights with mossy accents beside the slimy ones. The mossy and overgrown wall meshes share the dressed-stone family's structural pieces with the sewer walls, so corridor joins stay seamless.
 - `overgrown_sewer_walls` (new, `roots`): the overgrown accents over the sewer's straights.
-- The jungle-tagged `mossy_walls` and `overgrown_walls` that Cathedral rooms list stay as they are. Styles and steps are shared, and a motif gates them in every theme that lists them, so the Sewer gets its own sewer-tagged styles and steps instead of retagging the jungle ones.
 
 The corridor factory's crystal veins move from `hallway_decor` into a step of their own with the `crystals` motif. The growth reuses the Mines' plant props in new sewer-tagged steps gated by `moss` and `roots`. The sewer rooms that take it are drain tunnel, junction, cistern hall, outfall chamber, rat warren, sunken shrine, ruins and gatekeeper hall; the vault and storage rooms stay dry stone.
 
@@ -206,7 +205,7 @@ Borrowed rooms take a run chance below one (`RealmRoom.RunChance`, [floor progre
 ## Affected files
 
 ```text
-Slice 1: build theme per room, descent rooms (implemented)
+Slice 1: build theme per room, descent rooms (withdrawn)
 ~ scenes/levels/generators/RealmFloor.cs              DescentTheme
 ~ scenes/levels/generators/MapGenerator.cs            PrepareFloor passes the next realm's theme on a realm's last depth; the wall pass passes borrowed rooms' families
 ~ scenes/levels/generators/assembly/RoomPool.cs       ThemeOf, ContrastOf; Offers, CreateFrom and ForFloor resolve per definition
@@ -255,9 +254,9 @@ Slice 3: borrowed rooms
 
 ## Slices
 
-1. **Build theme per room and descent rooms (implemented).** New wall-family joins and the theme plumbing through layouts and groups. Its only visible effect is the descent room on depths 10, 15 and 20.
+1. **Build theme per room and descent rooms (withdrawn).** New wall-family joins and the theme plumbing through layouts and groups. Its only visible effect is the descent room on depths 10, 15 and 20.
 2. **Floor gradients.** Motif-gated walls, floors, corridor walls and corridor steps, with the Sewer → Mines content above. When it lands, the Sewer grows over toward its last floor, the Mines open as a worked mine with more rooms, and crystals start on floor 2 or 3 and thicken below.
-3. **Borrowed rooms.** The `RealmRoom.Theme` field, harness support and the forward and leftover rooms. When it lands, every changing border has its forward and leftover rooms.
+3. **Borrowed rooms (withdrawn).** The `RealmRoom.Theme` field, harness support and the forward and leftover rooms. When it lands, every changing border has its forward and leftover rooms.
 4. **Seam rooms (optional, after playing 1–3).** One authored room type per changing border that shows both grounds through a split floor while built in one theme, so no code is needed. Example: a collapsed culvert in the Mines (cave walls, silted bricks giving way to cave floor). Collapsed rooms are where split floors are allowed. Each needs its borrowed ground tagged for the room's theme.
 
 ## Verification
@@ -270,7 +269,7 @@ Slice 3: borrowed rooms
 
 ## Open decisions
 
-1. **Which side of the stairs changes.** Recommended: the descent room takes the new look, so the gatekeeper guards the way into the next realm and the stairs join two matching rooms. The alternative is an arrival room in the old look: a softer landing, but no preview. Doing both makes the look flip twice across one staircase.
+1. **Which side of the stairs changes.** Settled: neither room does. The staircase is the lower realm's at both ends, and each stairs room holds a few of the other realm's pieces.
 2. **How far the worked mine reaches.** Recommended: `worked` on Mines floor 1, and on floor 2 in about half the runs, so the switch to caves moves between runs and sometimes overlaps the first crystals. Stopping it at floor 1 in every run makes floor 2 a fixed switch.
 3. **A realm title on the loading card** ("Depth 11 · The Sewer") on each realm's first floor. It frames the change rather than smoothing it. `GameSession` covers the screen before the level loads and holds no realm list, so this needs `Realm.Title` and a way to reach the realms before loading, or a title shown by the level after arrival.
 4. **Monster taper** (for the monster sessions, which own when monsters appear). The realm just left could return at more than a third of its weight on the new realm's first floor. Returning packs landed on 2026-11-29 and the balance model does not simulate them, so play them first.

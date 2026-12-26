@@ -315,7 +315,8 @@ def monster_definitions() -> list[Path]:
 
 
 def definition_of(scene: str):
-    """The monster definition a scene's root saves, which is what the game reads: (file, section), or None."""
+    """The monster definition a scene's own root saves, (file, section), or None; `content.definition_behind` also
+    follows the scenes it inherits from, as the game does."""
     f = load(scene)
     ref = f.get(f.root, "Definition")
     return f.follow(ref) if isinstance(ref, Ref) else None

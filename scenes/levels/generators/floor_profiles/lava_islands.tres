@@ -16,6 +16,10 @@ DeadEndCount = 0
 
 [sub_resource type="Resource" id="LavaIslandsLayout"]
 script = ExtResource("layout")
+MinIslands = 9
+MaxIslands = 12
+MinPerchedRooms = 4
+MaxPerchedRooms = 6
 
 [resource]
 script = ExtResource("profile")
@@ -23,5 +27,5 @@ Layout = SubResource("LavaIslandsLayout")
 Connector = SubResource("BasinCorridorConnector")
 Access = ExtResource("access")
 Basin = ExtResource("basin")
-RoomCount = 5
-MapSize = Vector2i(42, 42)
+RoomCount = 8
+MapSize = Vector2i(46, 46)

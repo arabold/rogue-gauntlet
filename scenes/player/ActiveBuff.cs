@@ -25,6 +25,9 @@ public partial class ActiveBuff : Node
 	public bool IsPermanent => _isPermanent;
 	public bool IsExpired => !IsPermanent && RemainingDuration <= 0;
 
+	/// <summary>What the effect keeps for this one activation, such as a ward's remaining pool; entries themselves are shared.</summary>
+	public object State { get; set; }
+
 	private double _tickAccumulator = 0;
 	private const double TickTolerance = 1e-6;
 	private bool _removed;
@@ -55,6 +58,13 @@ public partial class ActiveBuff : Node
 		_isPermanent = duration <= 0;
 		RemainingDuration = duration;
 		if (IsInsideTree()) UpdateProcessing();
+	}
+
+	/// <summary>Spends the effect early, as a ward broken by hits: its controller removes it on its next tick.</summary>
+	public void Expire()
+	{
+		_isPermanent = false;
+		RemainingDuration = 0;
 	}
 
 	/// <summary>

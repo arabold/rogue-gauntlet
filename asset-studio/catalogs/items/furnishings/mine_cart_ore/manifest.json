@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mine_cart_ore",
-  "inputs": "d1ba073f6078ddb5056f9cd968e28a640bb4f9f08a33e8b34a5b2f3294815d78",
+  "inputs": "fd85c5737b136a649ff17cea72bfbb3a4c3b174c443f5851974a0d5e033acb92",
   "files": {
-    "mine_cart_ore.glb": "b31212244da4338bfd4107740c5568be181a84076e0cafd3e860ee902b02fc50",
-    "lineup.png": "233241a4614f73f78859c16cfb9356cd7f291d9792d1e07932a37d9b280b217e"
+    "mine_cart_ore.glb": "cf43030671a7de041371ac3a195687a6e2a5d17d1bbf5689ebc951da2082cd31",
+    "lineup.png": "2c4e848f2d58e16a98c118082b4e7b097b85ef6aefdcd3121c08d88e2fe84f05"
   },
   "metadata": {
     "report": {

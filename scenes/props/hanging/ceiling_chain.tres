@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://biikwrvpsajay" path="res://scenes/props/hanging/hanging_fade.gdshader" id="1_fade"]
+[ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_texture"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_fade")
+shader_parameter/albedo_texture = ExtResource("2_texture")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/metallic = 0.4
+shader_parameter/roughness = 0.5
+shader_parameter/fade_start = 6.0
+shader_parameter/fade_end = 10.5

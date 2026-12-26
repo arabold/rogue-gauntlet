@@ -17,4 +17,4 @@ script = ExtResource("pack")
 Id = "sewer_rat_horde"
 Members = PackedStringArray("res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn")
 Placements = [SubResource("placement_sewer")]
-ThreatLevel = 20.12
+ThreatLevel = 19.72

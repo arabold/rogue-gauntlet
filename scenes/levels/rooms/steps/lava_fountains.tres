@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WallChannelStep" format=3]
+
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
+[ext_resource type="Script" uid="uid://bqwpx4wc2ymbx" path="res://scenes/levels/generators/assembly/steps/WallChannelStep.cs" id="wall_channel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/lava_channel.tres" id="lava_channel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/lava_fountain_wall.tres" id="lava_fountain_wall"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/molten.tres" id="tag_motif_molten"]
+
+[resource]
+script = ExtResource("wall_channel")
+Channel = ExtResource("lava_channel")
+Id = "lava_fountains"
+Content = [ExtResource("lava_fountain_wall")]
+MaximumCount = 2
+Looks = [ExtResource("tag_look_cathedral")]
+Motifs = [ExtResource("tag_motif_molten")]

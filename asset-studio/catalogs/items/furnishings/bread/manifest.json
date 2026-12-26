@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/bread",
+  "inputs": "add34700489bbefa22301237ea69b66ae22828df2ef424535007a7c248d7979d",
+  "files": {
+    "bread.glb": "35f57cada50b822001eacc37b28c5bac5bb81ed73d28d88242420bb842d76339",
+    "lineup.png": "5a03757d606dc45f74a10af18938f08e38670731026505d0cbd329037e4fb48b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 378,
+      "bounds": [
+        [
+          -0.5,
+          0.0,
+          -0.25999999046325684
+        ],
+        [
+          0.5199999809265137,
+          0.3400000035762787,
+          0.41999998688697815
+        ]
+      ],
+      "dimensions": [
+        1.0199999809265137,
+        0.3400000035762787,
+        0.679999977350235
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.08594891234982475
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bread",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bread"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 500,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/kitchen/bread.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

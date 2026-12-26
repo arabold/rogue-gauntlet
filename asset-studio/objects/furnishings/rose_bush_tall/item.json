@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Rose Bush Tall",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "rose_bush",
+    "seed": "rose_bush_b",
+    "canes": 11,
+    "roses": 5,
+    "size": 1.25
+  },
+  "color_mode": "world",
+  "topology": "closed_assembly",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 7000,
+    "materials": 2,
+    "texture_size": 1024
+  },
+  "crease": 45,
+  "materials": {
+    "thorn": {
+      "crease": 60
+    },
+    "thorn_leaf": {
+      "crease": 35
+    },
+    "rose": {
+      "crease": 60
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-props/chapel/rose_bush_tall.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "The Cathedral's black roses, a standing floor plant. No gameplay data."
+  }
+}

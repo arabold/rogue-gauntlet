@@ -1,0 +1,182 @@
+{
+  "key": "dungeon/wall_gothic_window",
+  "inputs": "77bdb3fcd35f3e49a051d93bebef5e4cfa321d8e38f2adea2203e346cd73a506",
+  "files": {
+    "lineup.png": "149d65a2157e489a503b31d348ff23ea27ba9b58d07c343c37ba62233ea67e20"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Gothic stained-glass wall",
+      "concept": "Glowing blood-red windows cut through the gothic wall: paired lancets and a rose.",
+      "reference": "wall_gothic.reference.png",
+      "palette": "dungeon",
+      "kind": "wall",
+      "style": "gothic",
+      "design": {
+        "feature": [
+          "lancets",
+          "rose"
+        ]
+      },
+      "pieces": {
+        "wall": [
+          "A",
+          "B"
+        ]
+      },
+      "budget": {
+        "triangles": 4000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone_panel": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.45,
+            0.85
+          ]
+        },
+        "stone": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.15,
+            0.55
+          ]
+        },
+        "stone_accent": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.1,
+            0.5
+          ]
+        },
+        "stone_rib": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.35,
+            0.8
+          ]
+        },
+        "stone_cap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.0,
+            0.4
+          ]
+        },
+        "stone_plinth": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.1,
+            0.5
+          ]
+        },
+        "iron": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.0,
+            0.5
+          ]
+        },
+        "glass": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.5,
+            0.75
+          ],
+          "kind": "glass",
+          "emissive": true
+        },
+        "glass_deep": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.8,
+            1.0
+          ],
+          "kind": "glass",
+          "emissive": true
+        },
+        "glass_hot": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.25,
+            0.45
+          ],
+          "kind": "glass",
+          "emissive": true
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_gothic_window_A": {
+          "triangles": 3120,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        },
+        "wall_gothic_window_B": {
+          "triangles": 2174,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.42,
+              0.5
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_gothic_window_A:front": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_window_A:back": [
+            0.285,
+            0.33
+          ],
+          "wall_gothic_window_B:front": [
+            0.25,
+            0.33
+          ],
+          "wall_gothic_window_B:back": [
+            0.25,
+            0.33
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_gothic_window_A.glb": "a1578cb74889c66bb98c22b0b38e2fe0b6ba8c791a32c4fa1902080da19b3141",
+      "wall_gothic_window_B.glb": "84776e849ad316d80baa9f355adfd5b8d4336928a4f094079f60b4efb92f1dfd"
+    }
+  }
+}

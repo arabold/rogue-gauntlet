@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/gear_crate",
+  "inputs": "5356710e38922f62326bb424546822cbc09f4ab50d3f29787f75210ff6eff7b9",
+  "files": {
+    "gear_crate.glb": "333d58dd9ca651405a11396bdc687c2487b30fe7f35913bb343ac597d7b8a57c",
+    "lineup.png": "1a6a80e5168adf2d4f3fb126a266b3d08654a1966bbf2c44b3dd7aa443b48a61"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3344,
+      "bounds": [
+        [
+          -0.7819996476173401,
+          -0.027000153437256813,
+          -0.7026636600494385
+        ],
+        [
+          0.7822198867797852,
+          1.6038126945495605,
+          0.7010273337364197
+        ]
+      ],
+      "dimensions": [
+        1.5642195343971252,
+        1.6308128479868174,
+        1.4036909937858582
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.798680852123326
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gear Crate",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gear_crate"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/gear_crate.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

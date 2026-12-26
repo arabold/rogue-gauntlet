@@ -26,11 +26,6 @@ public partial class RangedWeapon : Weapon
 
     public override ICombatAttackAction CreateSecondaryAction() => new BoltShotAction(this);
 
-    private static readonly StringName StockJabStyle = "crossbow.bash";
-
-    /// <summary>A two-handed crossbow jabs with its stock.</summary>
-    public override StringName ShoveStyle => IsTwoHanded ? StockJabStyle : KickStyle;
-
     public override bool Accepts(Item load) => load is CrossbowBolt;
 
     public override string LoadName => "Bolts";

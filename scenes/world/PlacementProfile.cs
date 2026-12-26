@@ -2,6 +2,18 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
+/// <summary>How a floor comes by a room placed on it.</summary>
+public enum RoomRole
+{
+	/// <summary>Drawn by weight among the floor's ordinary rooms, as often as its limits allow.</summary>
+	Ordinary,
+	/// <summary>A headline candidate: the special room of at most one floor per run, never drawn as an ordinary room.</summary>
+	Headline,
+	/// <summary>One of the few rooms a run draws for itself across all realms (<see cref="WorldAtlas.RareRooms"/>), beside
+	/// its floor's headline.</summary>
+	Rare,
+}
+
 /// <summary>
 /// Where one piece of content belongs and how often: the tags a floor must carry (a realm, a motif), the floors of the
 /// realm it spans, its weight, the chance a run includes it at all and, for content that keeps turning up after it was
@@ -20,12 +32,12 @@ public partial class PlacementProfile : Resource
 	[Export(PropertyHint.Range, "1,10")] public int FirstFloor { get; set; } = 1;
 	/// <summary>The last floor of the realm it can appear on; 0 for the realm's last.</summary>
 	[Export(PropertyHint.Range, "0,10")] public int LastFloor { get; set; }
-	/// <summary>Ordinary rooms: multiplies the room's own weight. Headlines: the draw weight among a floor's candidates.</summary>
+	/// <summary>Ordinary rooms: multiplies the room's own weight. Headlines and rare rooms: the draw weight among the candidates.</summary>
 	[Export(PropertyHint.Range, "0.01,10,0.01")] public float Weight { get; set; } = 1f;
 	/// <summary>The chance a run includes this placement at all, drawn once per run; 1 includes it in every run.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float RunChance { get; set; } = 1f;
-	/// <summary>A headline candidate: the special room of at most one floor per run, never drawn as an ordinary room.</summary>
-	[Export] public bool Headline { get; set; }
+	/// <summary>How a floor comes by the room; other content stays ordinary.</summary>
+	[Export] public RoomRole Role { get; set; }
 	/// <summary>
 	/// Share of <see cref="Weight"/> the content keeps on every floor deeper than its window, in later realms too, such as
 	/// a realm's monsters returning below it; 0 ends it with its window. Needs exactly one realm among <see cref="Requires"/>,
@@ -122,12 +134,18 @@ public partial class PlacementProfile : Resource
 	public bool InOwnRealm(FloorPlace place) => place?.Realm?.Tag != null && Requires.Contains(place.Realm.Tag);
 
 	/// <summary>Whether the run of <paramref name="runSeed"/> includes this placement; always with a run chance of 1.</summary>
-	private bool InRun(ulong runSeed, string key)
+	private bool InRun(ulong runSeed, string key) => RunChance > 0f && Rarity(runSeed, key) < 1f;
+
+	/// <summary>
+	/// How far the run's draw misses including this placement: below 1 the run has it, and above 1 the lower of two is the
+	/// one the run came closer to having. Always 0 with a run chance of 1.
+	/// </summary>
+	public float Rarity(ulong runSeed, string key)
 	{
-		if (RunChance >= 1f) return true;
-		if (RunChance <= 0f) return false;
+		if (RunChance >= 1f) return 0;
+		if (RunChance <= 0f) return float.PositiveInfinity;
 		using var rng = GenerationRandom.Create(runSeed, GenerationRandom.RealmContent, $"placement:{key}");
-		return rng.Randf() < RunChance;
+		return rng.Randf() / RunChance;
 	}
 
 	public string[] Validate(string owner)
