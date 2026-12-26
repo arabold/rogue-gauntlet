@@ -9,7 +9,7 @@ import numpy as np
 import manifold3d as mf
 from core import kit
 from prefabs.details import hilts
-from items.forge import Haft, Blade, collar, loft, pyramid, tube, dispatch
+from items.forge import Haft, Blade, collar, gem, loft, plate, pyramid, tube, dispatch
 from items.blades import straight, curved
 from items.solid import Assembly
 
@@ -180,6 +180,67 @@ def coral_trident():
     return a.build()
 
 
+def hunting_spear():
+    """Tier-one hunting spear: a plain chipped leaf lashed into the split shaft with rope, no socket and no cap."""
+    a = Assembly()
+    haft = Haft(a, SHAFT, 'wood')
+    haft.wraps(-.12, .12, 'leather', swell=.014)
+    haft.knob(hilts.flared_knob, slot='wood')
+    haft.wraps(1.20, 1.44)
+    head = straight(a, [(1.34, .06), (1.58, .115)], (0, 1.94), .08, .06, .016, 'iron', 'steel')
+    head.chip(.25, .035, .05, .2)
+    head.chip(.72, .03, .045, -.2)
+    head.finish()
+    return a.build()
+
+
+def winged_spear():
+    """Tier-three winged spear: a long broad blade over two lugs that stop a charging boar, on a banded shaft."""
+    a = Assembly()
+    haft = polearm_shaft(a)
+    haft.band(1.22, .07, 'leather')
+    a.add(collar((0, 1.46, 0), (0, 1, 0), .10, .28, 'iron'))
+    for m in (1, -1):
+        plate(a, np.array([(.04, 1.40), (.04, 1.54), (.30, 1.66), (.36, 1.58), (.24, 1.44)])*(m, 1), .052, 'iron')
+    head = straight(a, [(1.56, .075), (1.80, .165), (2.02, .135)], (0, 2.44), .085, .08, .016)
+    head.chip(.3, .03, .045, .2)
+    head.finish()
+    return a.build()
+
+
+def partisan():
+    """Tier-four partisan: a tall ox-tongue blade rising from two flaring side wings, a gold socket and red tuft."""
+    a = Assembly()
+    haft = Haft(a, SHAFT, 'ebony')
+    for lo, hi in ((-.12, .12), (.36, .60)):
+        haft.wraps(lo, hi)
+    haft.knob(hilts.spiked_cap)
+    a.add(collar((0, 1.44, 0), (0, 1, 0), .105, .26, 'gold'))
+    haft.fit(hilts.feather_tuft, 1.26)
+    for m in (1, -1):
+        wing = [(m*x, y) for x, y in ((.02, 1.52), (.20, 1.54), (.42, 1.86), (.20, 1.76), (.02, 1.78))]
+        Blade(a, wing, wing[1:4], .08, .05).finish()
+    straight(a, [(1.52, .11), (1.80, .13), (2.10, .10)], (0, 2.52), .085, .07, .016).finish()
+    gem(a, (0, 1.44), .05, .10)
+    return a.build()
+
+
+def storm_fork():
+    """Tier-four storm trident: steel side prongs hold one bolt of lightning between them."""
+    a = Assembly()
+    haft = polearm_shaft(a)
+    a.add(collar((0, 1.48, 0), (0, 1, 0), .10, .24, 'iron'))
+    haft.fit(hilts.feather_tuft, 1.32)
+    for m in (1, -1):
+        a.add(tube([(0, 1.54, 0), (m*.20, 1.58, 0), (m*.32, 1.74, 0), (m*.32, 2.02, 0), (m*.26, 2.32, 0)],
+                   [.075, .072, .066, .055, .006], 'steel'))
+    points, radii = BOLTS[0]
+    bolt(a, [(x, 1.54+(y-1.56)*.80) for x, y in points], radii)
+    return a.build()
+
+
 KINDS = {'spear': spear, 'halberd': halberd, 'war_scythe': war_scythe, 'wraith_scythe': wraith_scythe,
-         'storm_trident': storm_trident, 'moon_glaive': moon_glaive, 'coral_trident': coral_trident}
+         'storm_trident': storm_trident, 'moon_glaive': moon_glaive, 'coral_trident': coral_trident,
+         'hunting_spear': hunting_spear, 'winged_spear': winged_spear, 'partisan': partisan,
+         'storm_fork': storm_fork}
 polearm = dispatch(KINDS, 'polearm')

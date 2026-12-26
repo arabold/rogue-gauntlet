@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://drr03k3uhrwbk" path="res://scenes/effects/world/textures/ember.svg" id="ember_tex"]
+[ext_resource type="Texture2D" uid="uid://c8nnpux2gtihn" path="res://scenes/effects/assets/FireMask.png" id="fire_mask"]
+[ext_resource type="Shader" uid="uid://b7i3u0l0gwbmu" path="res://scenes/effects/shaders/stylized_fire.gdshader" id="fire_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="fire_noise"]
+
+[sub_resource type="Gradient" id="fire_grad"]
+offsets = PackedFloat32Array(0, 0.2, 0.65, 1)
+colors = PackedColorArray(1, 0.85, 0.25, 0, 1, 0.65, 0.12, 0.9, 1, 0.22, 0.02, 0.65, 0.35, 0.04, 0.01, 0)
+
+[sub_resource type="GradientTexture1D" id="fire_ramp"]
+gradient = SubResource("fire_grad")
+
+[sub_resource type="ShaderMaterial" id="flame_mat"]
+render_priority = 0
+shader = ExtResource("fire_shader")
+shader_parameter/noise_texture = ExtResource("fire_noise")
+shader_parameter/texture_mask = ExtResource("fire_mask")
+shader_parameter/emission_intensity = 1.05
+shader_parameter/time_scale = 3.0
+shader_parameter/texture_scale = Vector2(1, 1)
+shader_parameter/edge_softness = 0.1
+
+[sub_resource type="Gradient" id="flame_grad"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.5, 0.13, 0.8, 1, 0.25, 0.03, 0.52, 0.65, 0.07, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="flame_ramp"]
+gradient = SubResource("flame_grad")
+width = 128
+
+[sub_resource type="Curve" id="flame_curve"]
+_data = [Vector2(0, 0.012), 0.0, 2.8912, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="flame_growth"]
+width = 128
+curve = SubResource("flame_curve")
+
+[sub_resource type="ParticleProcessMaterial" id="flame_proc"]
+lifetime_randomness = 0.6
+emission_shape = 3
+emission_box_extents = Vector3(0.12, 0.82, 0.05)
+direction = Vector3(0.6, 1, 0)
+spread = 25.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.8
+gravity = Vector3(0, 0, 0)
+scale_min = 1.0
+scale_max = 1.7
+scale_curve = SubResource("flame_growth")
+color_ramp = SubResource("flame_ramp")
+
+[sub_resource type="QuadMesh" id="flame_quad"]
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="ParticleProcessMaterial" id="ember_proc"]
+emission_shape = 3
+emission_box_extents = Vector3(0.16, 0.78, 0.08)
+direction = Vector3(0, 1, 0)
+spread = 32.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.4
+gravity = Vector3(0, 0.8, 0)
+scale_min = 0.5
+scale_max = 1.15
+color_ramp = SubResource("fire_ramp")
+
+[sub_resource type="StandardMaterial3D" id="ember_mat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_tex")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="ember_quad"]
+material = SubResource("ember_mat")
+size = Vector2(0.06, 0.09)
+
+[node name="BladeFlames" type="Node3D"]
+
+[node name="Flames" type="GPUParticles3D" parent="."]
+position = Vector3(0.12, 0, 0)
+material_override = SubResource("flame_mat")
+cast_shadow = 0
+amount = 64
+lifetime = 0.6
+randomness = 0.6
+local_coords = true
+draw_order = 1
+process_material = SubResource("flame_proc")
+draw_pass_1 = SubResource("flame_quad")
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.03, 0)
+cast_shadow = 0
+emitting = true
+amount = 24
+lifetime = 0.85
+local_coords = false
+process_material = SubResource("ember_proc")
+draw_pass_1 = SubResource("ember_quad")

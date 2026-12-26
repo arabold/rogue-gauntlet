@@ -1,0 +1,75 @@
+{
+  "key": "weapons/mace_crystal",
+  "inputs": "4e3889a23fa51f0af5c29cdf55e94dcdbc33c50eb280ca4856c5e07cc64ca590",
+  "files": {
+    "mace_crystal.glb": "73fa5b336fba80405aa09c11eca8e97c98fd4e1fe1b213c79187f5ba89c57d77",
+    "lineup.png": "398ac4f61c7ed8f38ec27a34fc405d0e45aa14bbcab7bca9c9a5c9361394a1d5"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1408,
+      "bounds": [
+        [
+          -0.3301984667778015,
+          -0.4000000059604645,
+          -0.3349352478981018
+        ],
+        [
+          0.3058620095252991,
+          1.486641526222229,
+          0.32342541217803955
+        ]
+      ],
+      "dimensions": [
+        0.6360604763031006,
+        1.8866415321826935,
+        0.6583606600761414
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06555858113799708
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Mace Crystal",
+      "backend": "procedural",
+      "builder": "blunt",
+      "design": {
+        "kind": "crystal_mace"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/mace/mace_crystal.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Silhouette weapon per objects/weapons/README.md, built from items/forge.py and judged with silhouettes.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

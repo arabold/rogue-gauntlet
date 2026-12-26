@@ -36,7 +36,7 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 
 | Category | Folder | Definitions | Notes |
 | --- | --- | ---: | --- |
-| Weapons | [weapons/](../scenes/items/weapons/) | 93 | Tiers 1–5; one subfolder per kind for the newer models. A tier variant (`stiletto_t4.tres`) reuses its base's model, name and grade at another tier; wands and staves may too. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
+| Weapons | [weapons/](../scenes/items/weapons/) | 105 | Tiers 1–5; one subfolder per kind for the newer models. A tier variant (`stiletto_t4.tres`) keeps its base's grade at another tier, with the base's model and name or its own. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
 | Shields | [armor/shield/](../scenes/items/armor/shield/) | 28 | Tiers 1–5; pictured in the [visual catalog](item-catalog/README.md#shields) |
 | Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 64 | Listed below |
 | Unique sets | in the weapon, body and helmet folders | 12 | Four sets of three, one a run; [listed below](#unique-sets-12), not counted above |

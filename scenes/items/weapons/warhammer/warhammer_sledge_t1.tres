@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Weapon" format=3]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_2bem1"]
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/warhammer/warhammer_sledge.tscn" id="1_scene"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/warhammer/warhammer_rough.tscn" id="1_scene"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_script"]
 [ext_resource type="Resource" uid="uid://f6lscc33nex1" path="res://scenes/attacks/melee_profiles/chop_2h.tres" id="melee_contact"]
 [ext_resource type="Resource" uid="uid://c18wtwqbmrgks" path="res://scenes/attacks/combos/blunt_2h.tres" id="primary_combo"]
@@ -24,7 +24,7 @@ SecondaryPerformDuration = 1.58
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
 Tier = 1
-Name = "Heavy Sledge"
+Name = "Iron Sledge"
 Scene = ExtResource("1_scene")
 Value = 200
 RequiredStrength = 12

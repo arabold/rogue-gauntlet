@@ -180,6 +180,11 @@ GRADES = {
     "double_axe": dict(speed=0.9), "double_axe_royal": dict(speed=0.9), "battleaxe_gilded": dict(power=1.1),
     "great_axe": dict(speed=0.9), "warhammer_stone": dict(speed=0.85, power=0.9), "spear_steel": dict(speed=1.1),
     "trident_storm": dict(power=0.85),
+    # variety models beside those bases
+    "sword_sickle": dict(speed=1.1, power=0.9), "axe_cleaver": dict(speed=1.1, power=0.9), "axe_war_pick": dict(speed=0.9),
+    "club_jawbone": dict(speed=1.1, power=0.9), "sword_falchion": dict(speed=0.9), "dagger_sai": dict(speed=1.1),
+    "trident_coral": dict(speed=1.1), "warhammer_anvil": dict(speed=0.85), "greatsword_flamberge": dict(speed=0.9),
+    "glaive_moon": dict(speed=1.1),
     # crossbows (0.56 s a held shot)
     "crossbow_2handed": dict(speed=0.9, power=0.9), "crossbow_heavy": dict(speed=0.85, power=1.1),
     "arbalest": dict(speed=0.9), "crossbow_gilded": dict(speed=0.9),

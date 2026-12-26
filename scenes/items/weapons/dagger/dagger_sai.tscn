@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/dagger/dagger_sai.glb" id="1_glb"]
+
+[node name="DaggerSai" type="Node3D"]
+
+[node name="dagger_sai" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0, 0.25, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(0, 1, 0)

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/axe/hatchet_iron.glb" id="1_glb"]
+
+[node name="HatchetIron" type="Node3D"]
+
+[node name="hatchet_iron" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.58, 0.45, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.58, 1.02, 0)

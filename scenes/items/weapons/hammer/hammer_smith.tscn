@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://5rnkiftwqeyi"]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/hammer/hammer_smith.glb" id="1_glb"]
+
+[node name="HammerSmith" type="Node3D"]
+
+[node name="hammer_smith" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.32, 0.76, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.32, 1.04, 0)

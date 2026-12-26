@@ -211,8 +211,8 @@ through a standard monster's armor, with the crowd a swing strikes).
 - **Speed grades** (`GRADES`): a weapon base's `speed` scales its kind's attacks a second (0.85 to 1.15, by its name:
   a stiletto is quick, an executioner's axe slow) and divides its hit, poise and knockback alike, so every grade deals
   its tier's damage a second: quick bases' small hits lose more to armor, slow bases' big ones cut through and stagger
-  sooner. A base keeps its grade at every tier it drops at; tier variants (`stiletto_t4.tres`) reuse its model and
-  name. `power` sets a base's damage a second, or an armor base's armor, over its tier's curve: 0.85 to 1.1 by name,
+  sooner. A base keeps its grade at every tier it drops at; tier variants (`stiletto_t4.tres`) share it whether they
+  reuse its model or have their own. `power` sets a base's damage a second, or an armor base's armor, over its tier's curve: 0.85 to 1.1 by name,
   and half for the cloth coat the Mage starts in
   (a short or crooked base below, a royal or gilded one above), only where its family has another base at the tier,
   and a base above asks more [requirement](#gear-requirements) points, one below fewer. Magic robes, the caster-looking

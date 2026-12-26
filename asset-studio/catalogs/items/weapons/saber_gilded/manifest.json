@@ -1,0 +1,75 @@
+{
+  "key": "weapons/saber_gilded",
+  "inputs": "785263fdb62ef8f3d212e0ad2ae019b5461670be884e0f11483d4c8ca89e363f",
+  "files": {
+    "saber_gilded.glb": "9710da915781a50fb7bf24ccb9e216c2528d596213f08397aedcf1f46b2a179e",
+    "lineup.png": "c770054480c86791ac32eb561ee9afc41a41f2b98397f63ea7b301e119cf0c37"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 772,
+      "bounds": [
+        [
+          -0.250768780708313,
+          -0.322062611579895,
+          -0.06656274199485779
+        ],
+        [
+          0.3100000023841858,
+          1.5399999618530273,
+          0.06656274199485779
+        ]
+      ],
+      "dimensions": [
+        0.5607687830924988,
+        1.8620625734329224,
+        0.13312548398971558
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.022860251991729825
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Saber Gilded",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "officer_saber"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/sword/saber_gilded.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

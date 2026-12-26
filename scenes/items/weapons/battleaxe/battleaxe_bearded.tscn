@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bjllix3y6fgsj"]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/battleaxe/battleaxe_bearded.glb" id="1_glb"]
+
+[node name="BattleaxeBearded" type="Node3D"]
+
+[node name="battleaxe_bearded" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.86, 0.72, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.76, 1.68, 0)

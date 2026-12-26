@@ -1,6 +1,6 @@
 # Item catalogs
 
-Current catalog: **271 items**, using the shared character shading pipeline.
+Current catalog: **300 items**, using the shared character shading pipeline.
 
 [Complete visual overview](overview.png) · [Current validation and export status](status.json)
 
@@ -18,11 +18,11 @@ Current catalog: **271 items**, using the shared character shading pipeline.
 | Scrolls | 12 | [View scrolls](scrolls.png) |
 | Shields | 12 | [View shields](shields.png) |
 | Tools | 12 | [View tools](tools.png) |
-| Weapons | 47 | [View weapons](weapons.png) |
+| Weapons | 76 | [View weapons](weapons.png) |
 
 Each published item has a final GLB, fingerprint manifest and `lineup.png` in its category/name folder: front, three-quarter, side and gameplay-scale views.
 
-Godot-verified current exports: **0/272**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
+Godot-verified current exports: **0/300**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
 
 Regenerate these catalogs from published outputs with `./.venv/bin/python asset-studio/studio.py item catalog`. Use `item lineup` to render candidates in OS temporary storage, inspect them, then `item publish` to finalize. Rendering never updates this catalog. Changed sources set `source_current: false` until reviewed again.
 
@@ -291,31 +291,51 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 ### Weapons
 
 - [axe_bearded](weapons/axe_bearded/lineup.png)
+- [axe_cleaver](weapons/axe_cleaver/lineup.png)
 - [axe_executioner](weapons/axe_executioner/lineup.png)
+- [axe_war_pick](weapons/axe_war_pick/lineup.png)
+- [battleaxe_bearded](weapons/battleaxe_bearded/lineup.png)
+- [battleaxe_crescent](weapons/battleaxe_crescent/lineup.png)
 - [battleaxe_gilded](weapons/battleaxe_gilded/lineup.png)
 - [battleaxe_iron](weapons/battleaxe_iron/lineup.png)
 - [broadsword_steel](weapons/broadsword_steel/lineup.png)
 - [claymore_iron](weapons/claymore_iron/lineup.png)
+- [club_jawbone](weapons/club_jawbone/lineup.png)
+- [club_spiked](weapons/club_spiked/lineup.png)
 - [club_steel](weapons/club_steel/lineup.png)
 - [club_wood_old](weapons/club_wood_old/lineup.png)
 - [crossbow_gilded](weapons/crossbow_gilded/lineup.png)
 - [dagger_dirk](weapons/dagger_dirk/lineup.png)
 - [dagger_fang](weapons/dagger_fang/lineup.png)
+- [dagger_sai](weapons/dagger_sai/lineup.png)
 - [dagger_short](weapons/dagger_short/lineup.png)
+- [dirk_gilded](weapons/dirk_gilded/lineup.png)
+- [glaive_moon](weapons/glaive_moon/lineup.png)
 - [greatblade_curved](weapons/greatblade_curved/lineup.png)
+- [greatblade_gilded](weapons/greatblade_gilded/lineup.png)
+- [greatsword_flamberge](weapons/greatsword_flamberge/lineup.png)
 - [greatsword_hellfire](weapons/greatsword_hellfire/lineup.png)
 - [greatsword_steel](weapons/greatsword_steel/lineup.png)
 - [greatsword_winged](weapons/greatsword_winged/lineup.png)
 - [greatsword_wooden](weapons/greatsword_wooden/lineup.png)
 - [halberd_steel](weapons/halberd_steel/lineup.png)
+- [hammer_battle](weapons/hammer_battle/lineup.png)
 - [hammer_mallet](weapons/hammer_mallet/lineup.png)
+- [hammer_royal](weapons/hammer_royal/lineup.png)
+- [hammer_smith](weapons/hammer_smith/lineup.png)
+- [hatchet_iron](weapons/hatchet_iron/lineup.png)
 - [longblade_crescent](weapons/longblade_crescent/lineup.png)
+- [mace_crystal](weapons/mace_crystal/lineup.png)
 - [mace_gilded](weapons/mace_gilded/lineup.png)
 - [morning_star_iron](weapons/morning_star_iron/lineup.png)
+- [partisan_gilded](weapons/partisan_gilded/lineup.png)
 - [rapier_steel](weapons/rapier_steel/lineup.png)
+- [saber_gilded](weapons/saber_gilded/lineup.png)
 - [saber_steel](weapons/saber_steel/lineup.png)
 - [scythe_iron](weapons/scythe_iron/lineup.png)
+- [spear_hunting](weapons/spear_hunting/lineup.png)
 - [spear_steel](weapons/spear_steel/lineup.png)
+- [spear_winged](weapons/spear_winged/lineup.png)
 - [staff_archmage](weapons/staff_archmage/lineup.png)
 - [staff_bone](weapons/staff_bone/lineup.png)
 - [staff_crooked](weapons/staff_crooked/lineup.png)
@@ -323,10 +343,15 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [staff_horned](weapons/staff_horned/lineup.png)
 - [staff_iron](weapons/staff_iron/lineup.png)
 - [staff_kobold](weapons/staff_kobold/lineup.png)
+- [stiletto_silver](weapons/stiletto_silver/lineup.png)
+- [sword_falchion](weapons/sword_falchion/lineup.png)
 - [sword_flame](weapons/sword_flame/lineup.png)
 - [sword_frost](weapons/sword_frost/lineup.png)
+- [sword_gladius](weapons/sword_gladius/lineup.png)
 - [sword_knight](weapons/sword_knight/lineup.png)
+- [sword_sickle](weapons/sword_sickle/lineup.png)
 - [sword_sunblade](weapons/sword_sunblade/lineup.png)
+- [trident_sparking](weapons/trident_sparking/lineup.png)
 - [trident_storm](weapons/trident_storm/lineup.png)
 - [wand_bone](weapons/wand_bone/lineup.png)
 - [wand_carved](weapons/wand_carved/lineup.png)
@@ -334,6 +359,10 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [wand_crooked](weapons/wand_crooked/lineup.png)
 - [wand_iron](weapons/wand_iron/lineup.png)
 - [wand_ruby](weapons/wand_ruby/lineup.png)
+- [warhammer_anvil](weapons/warhammer_anvil/lineup.png)
+- [warhammer_gilded](weapons/warhammer_gilded/lineup.png)
+- [warhammer_rough](weapons/warhammer_rough/lineup.png)
 - [warhammer_sledge](weapons/warhammer_sledge/lineup.png)
 - [warhammer_spiked](weapons/warhammer_spiked/lineup.png)
+- [warhammer_steel](weapons/warhammer_steel/lineup.png)
 - [warhammer_stone](weapons/warhammer_stone/lineup.png)

@@ -1,0 +1,75 @@
+{
+  "key": "weapons/greatsword_flamberge",
+  "inputs": "e9523333bb74f4f65752c37d74d278afed2353314dde88cbea45da4b46745745",
+  "files": {
+    "greatsword_flamberge.glb": "318fd226c363a25c6bf281233e98bffe2397da8586042b7a3e0cdc3ea4791b81",
+    "lineup.png": "9f833e98bbb906a371956dc8e3c65611c89889cbedae37579dda77df544f9759"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1088,
+      "bounds": [
+        [
+          -0.4024222791194916,
+          -0.5523879528045654,
+          -0.08380000293254852
+        ],
+        [
+          0.4024222791194916,
+          2.059999942779541,
+          0.08380000293254852
+        ]
+      ],
+      "dimensions": [
+        0.8048445582389832,
+        2.6123878955841064,
+        0.16760000586509705
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.013886613852323306
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Greatsword Flamberge",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "flamberge"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/greatsword/greatsword_flamberge.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

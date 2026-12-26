@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/axe/axe_war_pick.glb" id="1_glb"]
+
+[node name="AxeWarPick" type="Node3D"]
+
+[node name="axe_war_pick" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.35, 0.85, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.62, 0.6, 0)

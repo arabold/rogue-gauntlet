@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Weapon" format=3]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_juaqk"]
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/polearm/trident_storm.tscn" id="1_scene"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/polearm/trident_sparking.tscn" id="1_scene"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_script"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/player_spear_thrust.tres" id="melee_contact"]
 [ext_resource type="Resource" uid="uid://cermlgw6k4v8s" path="res://scenes/attacks/combos/spear_2h.tres" id="primary_combo"]
@@ -24,7 +24,7 @@ SecondaryPerformDuration = 1.3
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
 Tier = 4
-Name = "Storm Trident"
+Name = "Sparking Trident"
 Scene = ExtResource("1_scene")
 Value = 800
 RequiredStrength = 22
