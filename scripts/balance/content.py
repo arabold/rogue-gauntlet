@@ -371,7 +371,7 @@ def _placements():
 
 def _escort(scene: str) -> list[str]:
     """The monster scenes that spawn around the monster in `scene` (its definition's `Escort`)."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     return list(found[0].get(found[1], "Escort", []) or []) if found else []
 
 
@@ -382,7 +382,7 @@ def _party(scenes) -> list[str]:
 
 def definition_behind(scene: str):
     """The monster definition the game reads for `scene`: its root's, or the one it inherits, as a disguised variant does."""
-    return next(filter(None, (R.definition_of(R.to_res(file.path)) for file in _inheritance(scene))), None)
+    return next(filter(None, (R.definition_of(file.path) for file in _inheritance(scene))), None)
 
 
 def _member(scene: str) -> tuple[str, str]:
@@ -396,7 +396,7 @@ def _member(scene: str) -> tuple[str, str]:
 
 def _authored_for(realm: str, scene: str, depth: float) -> str | None:
     """A note when the monster in `scene` is not authored (`BalanceDepth`) for the depth the model plans for it."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     if found is None:
         return None
     df, d = found

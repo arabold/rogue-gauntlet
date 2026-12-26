@@ -604,7 +604,7 @@ public partial class MapGenerator : Node3D
 	/// <summary>
 	/// Decides the floor's special encounters once, before access and loot placement, so locks protect the gatekeeper's
 	/// room and loot keeps clear of it. An authored marker anchored anywhere in the level wins; otherwise the roomiest
-	/// fit nearest the descent. False when a gatekeeper needs a fit and no room has one, so the attempt is retried.
+	/// fit nearest the descent. False when no room fits, so the attempt is retried.
 	/// </summary>
 	private bool ResolveEncounters()
 	{
@@ -617,7 +617,6 @@ public partial class MapGenerator : Node3D
 			Floor.GatekeeperSite = new Transform3D(marker.GlobalBasis, marker.GlobalPosition);
 			return true;
 		}
-		if (plan.GatekeeperFit == null) return true;
 		if (!Floor.TryFindLargeEncounterPosition(Floor.Descent?.GlobalPosition ?? Vector3.Zero,
 			plan.GatekeeperFit.MinimumClearance, plan.GatekeeperFit.PreferredClearance, out var position)) return false;
 		Floor.GatekeeperSite = new Transform3D(Basis.Identity, position);
@@ -645,20 +644,17 @@ public partial class MapGenerator : Node3D
 		var hidden = TilesBehindSecrets();
 		var pools = WaterSites(hidden);
 		var plan = Floor.Encounter;
-		var gatekeeperSite = plan?.Gatekeeper != null ? Floor.GatekeeperSite : null;
 		// Chest mimics and the reserved gatekeeper site keep packs at a distance like any other pack.
 		var spawnPoints = EnemySpawnPoints.Select(spawn => spawn.GlobalPosition).ToList();
-		if (gatekeeperSite is Transform3D reserved) spawnPoints.Add(reserved.Origin);
+		if (Floor.GatekeeperSite is Transform3D reserved) spawnPoints.Add(reserved.Origin);
 
 		// The gatekeeper's room is its own: only its escort, and a chest that turns out to be a mimic, shares it.
-		int home = gatekeeperSite is Transform3D seat ? Floor.RoomIdAt(seat.Origin) : -1;
-		var gatekeeperRoom = home >= 0 ? Floor.Rooms[home] : null;
-		bool IsGatekeepers(Vector3 point) => gatekeeperRoom != null && Map.WorldToTile(point) is var tile
-			&& (gatekeeperRoom.Tiles.Contains(tile) || gatekeeperRoom.WaterTiles.Contains(tile));
-		var gatekeeperPool = pools.SelectMany(pool => pool).Where(site => IsGatekeepers(site.Origin)).ToList();
-		pools.RemoveAll(pool => pool.All(site => IsGatekeepers(site.Origin)));
+		var home = Floor.GatekeeperRoom;
+		var gatekeeperPool = pools.Find(pool => home?.Tiles.Contains(Map.WorldToTile(pool[0].Origin)) == true) ?? [];
+		pools.Remove(gatekeeperPool);
 
-		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point)) && !IsGatekeepers(point)).ToList();
+		var candidates = Floor.OpenTileCandidates()
+			.Where(point => !hidden.Contains(Map.WorldToTile(point)) && (home == null || Floor.RoomIdAt(point) != home.Id)).ToList();
 		var (roomAnchors, roomSites) = LandRoomSites(candidates, spawnPoints);
 		Floor.Sites = new FloorSites(pools.Count, roomSites.Keys.ToHashSet(), Lairs(roomAnchors));
 		var drawn = MobFactory.CreatePacks(CurrentPlace, _level?.ThreatProfile, _random.Encounters, Floor.Sites);
@@ -667,11 +663,10 @@ public partial class MapGenerator : Node3D
 		var byHabitat = drawn.Select((pack, index) => (Pack: pack, Index: index)).ToLookup(entry => entry.Pack.InWater);
 		var packs = byHabitat[false].Where(entry => entry.Pack.LairRoomId < 0).ToList();
 
-		int first = 0;
-		if (gatekeeperSite is Transform3D site)
+		if (Floor.GatekeeperSite is Transform3D site)
 		{
 			Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, site);
-			first = 1;
+			packs = packs.Skip(1).ToList(); // It takes the first pack's place.
 		}
 
 		if (candidates.Count == 0)
@@ -703,14 +698,12 @@ public partial class MapGenerator : Node3D
 		}
 
 		int nests = plan?.Nest == null ? 0 : NestsPerFloor;
-		for (int slot = first; slot < packs.Count; slot++)
+		foreach (var (pack, p) in packs)
 		{
-			var (pack, p) = packs[slot];
-			bool special = nests > 0 || (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null);
-			if (!special && pack.AmbushScene != null &&
+			if (nests == 0 && pack.AmbushScene != null &&
 				TryPlaceGuards(pack, $"depth:{DungeonDepth}:pack:{p}", candidates, spawnPoints)) continue;
 			Vector3 anchor = default;
-			bool preferred = !special && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
+			bool preferred = nests == 0 && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
 			if (!preferred && !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
 			{
 				GD.PrintErr("Could not find a valid enemy spawn point.");
@@ -720,11 +713,6 @@ public partial class MapGenerator : Node3D
 
 			string id = $"depth:{DungeonDepth}:pack:{p}";
 			var heading = RandomHeading();
-			if (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null)
-			{
-				Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, new Transform3D(heading, anchor));
-				continue;
-			}
 			if (nests > 0)
 			{
 				nests--;
@@ -899,26 +887,16 @@ public partial class MapGenerator : Node3D
 	private void PlaceGatekeeperEscort(EncounterPlan plan, List<Transform3D> pool, List<Vector3> spawnPoints)
 	{
 		if (Floor.GatekeeperSpawn is not { } gatekeeper) return;
-		float arena = plan.GatekeeperFit?.MinimumClearance ?? 0;
+		float arena = plan.GatekeeperFit.MinimumClearance;
 		var site = gatekeeper.GlobalTransform;
-		var posts = new Queue<Transform3D>();
+		Queue<Transform3D> posts = null;
 		var formation = new List<AmbushComponent>();
 		foreach (var (e, scene) in EncounterCatalog.EscortOf(plan.Gatekeeper).Index())
 		{
 			string id = $"{plan.GatekeeperId}:escort:{e}";
-			bool disguised = scene.RootProperty(EnemyBase.PropertyName.AmbushComponent).VariantType != Variant.Type.Nil;
-			if (disguised && posts.Count == 0) posts = FlankingPosts(site, arena, spawnPoints);
-			bool placed;
-			Transform3D spot;
-			if (EncounterCatalog.DefinitionOf(scene).Habitat == MonsterHabitat.Water)
-				placed = TryPickSpawn(pool, at => at.Origin, spawnPoints, out spot);
-			else if (!disguised || !posts.TryDequeue(out spot))
-			{
-				placed = Floor.TryPlacePackMember(site.Origin, spawnPoints, arena + PackRadius, PackSpacing, _random.Encounters, out var point, arena);
-				spot = new Transform3D(site.Basis, point);
-			}
-			else placed = true;
-			if (!placed)
+			bool lurks = EncounterCatalog.DefinitionOf(scene).Habitat == MonsterHabitat.Water;
+			bool disguised = !lurks && scene.RootProperty(EnemyBase.PropertyName.AmbushComponent).VariantType != Variant.Type.Nil;
+			if ((lurks ? InPool() : disguised ? AtPost() ?? OnRing() : OnRing()) is not { } spot)
 			{
 				GD.PushWarning($"{id}: no space for it in the gatekeeper's room; the gatekeeper stands without it.");
 				continue;
@@ -927,6 +905,11 @@ public partial class MapGenerator : Node3D
 			if (disguised) AddAmbushSpawnPoint(scene, id, spot, formation);
 			else AddEnemySpawnPoint(scene, id, spot);
 		}
+
+		Transform3D? InPool() => TryPickSpawn(pool, bank => bank.Origin, spawnPoints, out var bank) ? bank : null;
+		Transform3D? AtPost() => (posts ??= FlankingPosts(site, arena, spawnPoints)).TryDequeue(out var post) ? post : null;
+		Transform3D? OnRing() => Floor.TryPlacePackMember(site.Origin, spawnPoints, arena + PackRadius, PackSpacing,
+			_random.Encounters, out var point, arena) ? new Transform3D(site.Basis, point) : null;
 	}
 
 	/// <summary>
@@ -937,9 +920,10 @@ public partial class MapGenerator : Node3D
 	private Queue<Transform3D> FlankingPosts(Transform3D site, float arena, List<Vector3> taken)
 	{
 		const float farthest = 18f;
+		Floor.RefreshPropTiles();
 		Vector3 ahead = -site.Basis.Z, side = site.Basis.X;
 		var pairs = new List<(Vector3 Left, Vector3 Right)>();
-		bool IsFree(Vector3 point) => Floor.CanStandInRoomOf(site.Origin, point) && taken.All(other => other.HorizontalDistanceTo(point) >= PackSpacing);
+		bool IsFree(Vector3 point) => Floor.CanStandInRoomOfNow(site.Origin, point) && taken.All(other => other.HorizontalDistanceTo(point) >= PackSpacing);
 		for (float width = 4f; width <= 9f && pairs.Count == 0; width += .5f)
 		for (float distance = arena + 1; distance <= farthest; distance += 1)
 		{

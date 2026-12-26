@@ -78,8 +78,7 @@ public partial class EncounterCatalog : MobFactory
 		if (realm == null) return Fallback?.PlanEncounters(place);
 		bool gatekeeper = realm.IsGatekeeperFloor(place);
 		return new EncounterPlan(realm, place.Floor == RealmEncounterProfile.NestFloor ? realm.NestScene : null,
-			gatekeeper ? realm.GatekeeperScene : null, gatekeeper ? realm.GatekeeperFit : null,
-			gatekeeper ? $"depth:{place.Depth}:gatekeeper" : null);
+			gatekeeper ? realm.GatekeeperScene : null, gatekeeper ? $"depth:{place.Depth}:gatekeeper" : null);
 	}
 
 	/// <summary>Whether some pack is at home on <paramref name="place"/>, so the floor draws from the catalog rather than the fallback.</summary>

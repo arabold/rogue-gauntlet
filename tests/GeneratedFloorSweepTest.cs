@@ -553,21 +553,7 @@ public class GeneratedFloorSweepTest
 					contracts.Fail("generation", $"{label}: no boss room or descent room");
 					continue;
 				}
-				// Its whole escort is there, and nobody else but a chest's mimic.
-				var company = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.StartsWith(floor.Encounter.GatekeeperId + ":escort:")).ToArray();
-				int expected = EncounterCatalog.EscortOf(floor.Encounter.Gatekeeper).Length;
-				if (company.Length != expected) contracts.Fail("gatekeeper's company", $"{label}: {company.Length} of its {expected} escorts found space");
-				// Statues guard the way to it from both sides, clear of its arena.
-				var statues = company.Where(spawn => spawn.Scenes[0].ResourcePath.EndsWith("_statue.tscn")).ToArray();
-				if (statues.Any(statue => statue.GlobalPosition.HorizontalDistanceTo(floor.GatekeeperSpawn.GlobalPosition) <= floor.Encounter.GatekeeperFit.MinimumClearance + 1))
-					contracts.Fail("gatekeeper's company", $"{label}: its statues found no posts away from it");
-				foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn != floor.GatekeeperSpawn && !spawn.PersistentId.Contains(":chest:")))
-				{
-					var tile = generator.Map.WorldToTile(spawn.GlobalPosition);
-					bool inside = bossRoom.Tiles.Contains(tile) || bossRoom.WaterTiles.Contains(tile);
-					if (inside != company.Contains(spawn))
-						contracts.Fail("gatekeeper's company", $"{label}: {spawn.PersistentId} stands {(inside ? "in" : "outside")} the gatekeeper's room");
-				}
+				contracts.CheckGatekeepersCompany(generator, bossRoom, label);
 				if (floor.GatekeeperSite is not Transform3D site)
 					contracts.Fail("generation", $"{label}: no gatekeeper site");
 				else
@@ -719,6 +705,29 @@ public class GeneratedFloorSweepTest
 					_failures["lairs"].Add($"{label}: {id} stands in room {room}, the lair of {resident}");
 				else if (pack == null && residentOnly.Contains(spawn.Scenes[0].ResourcePath))
 					_failures["lairs"].Add($"{label}: {id} only resides, but stands outside a lair");
+			}
+		}
+
+		/// <summary>
+		/// The gatekeeper's whole escort is in its room and nobody else but a chest's mimic, and its statues guard the way to
+		/// it from both sides, clear of its arena.
+		/// </summary>
+		public void CheckGatekeepersCompany(MapGenerator generator, RoomRegion bossRoom, string label)
+		{
+			const string contract = "gatekeeper's company";
+			var floor = generator.Floor;
+			var company = TestFactories.GatekeeperEscort(generator);
+			int expected = EncounterCatalog.EscortOf(floor.Encounter.Gatekeeper).Length;
+			if (company.Length != expected) Fail(contract, $"{label}: {company.Length} of its {expected} escorts found space");
+			float arena = floor.Encounter.GatekeeperFit.MinimumClearance;
+			if (company.Any(spawn => spawn.Scenes[0].ResourcePath.EndsWith("_statue.tscn")
+				&& spawn.GlobalPosition.HorizontalDistanceTo(floor.GatekeeperSpawn.GlobalPosition) <= arena + 1))
+				Fail(contract, $"{label}: its statues found no posts away from it");
+			foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn != floor.GatekeeperSpawn && !spawn.PersistentId.Contains(":chest:")))
+			{
+				bool inside = bossRoom.Tiles.Contains(generator.Map.WorldToTile(spawn.GlobalPosition));
+				if (inside != company.Contains(spawn))
+					Fail(contract, $"{label}: {spawn.PersistentId} stands {(inside ? "in" : "outside")} the gatekeeper's room");
 			}
 		}
 

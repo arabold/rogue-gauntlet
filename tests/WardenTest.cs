@@ -30,7 +30,7 @@ public class WardenTest
 			AssertBool(level.Seed == RunState.GetLevelSeed(seed, TestFactories.GarrisonGatekeeperDepth)).IsTrue();
 			// Its three Skeleton Minions stand guard at the edge of its arena, in its room.
 			float arena = level.Floor.Encounter.GatekeeperFit.MinimumClearance;
-			var escort = level.MapGenerator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.StartsWith(level.Encounters.GatekeeperId + ":escort:")).ToArray();
+			var escort = TestFactories.GatekeeperEscort(level.MapGenerator);
 			AssertInt(escort.Length).OverrideFailureMessage($"seed={seed}").IsEqual(3);
 			foreach (var minion in escort)
 			{

@@ -1,4 +1,3 @@
-using System.Linq;
 using Godot;
 
 /// <summary>
@@ -25,8 +24,7 @@ public partial class RealmEncounterController : Node
 			return;
 		}
 		// Only a debug floor profile builds a gatekeeper's floor without its room.
-		var room = level.Floor.Rooms.FirstOrDefault(region => region.WayOut != null);
-		if (room == null) return;
+		if (level.Floor.GatekeeperRoom is not { WayOut: not null } room) return;
 		_doors = new ArenaDoors { Name = "ArenaDoors" };
 		AddChild(_doors);
 		_doors.Initialize(level.Floor, room, plan.Definition.GatekeeperName);
