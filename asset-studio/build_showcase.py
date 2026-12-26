@@ -31,7 +31,11 @@ FONT_CARD_TAG = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf
 
 
 def get_item_thumb(path):
+    """The gameplay-scale column of a Studio lineup, or a square transparent catalog icon on the canvas color."""
     with Image.open(path) as im:
+        if im.width == im.height:
+            icon = im.convert("RGBA")
+            return Image.alpha_composite(Image.new("RGBA", icon.size, (*BG_COLOR, 255)), icon).convert("RGB")
         index = im.width // 360 - 4 + 1
         return im.convert("RGB").crop((index * 360, 40, (index + 1) * 360, 400))
 
@@ -115,8 +119,8 @@ def main():
     # =========================================================================
     sec2_y = 524
     draw.rectangle([40, sec2_y + 3, 46, sec2_y + 11], fill=ACCENT_BLUE)
-    draw.text((54, sec2_y), "PROCEDURAL WEAPONS & SHIELDS (45 WEAPONS · 13 SHIELDS)", font=FONT_SECTION, fill=ACCENT_BLUE)
-    s2_bbox = FONT_SECTION.getbbox("PROCEDURAL WEAPONS & SHIELDS (45 WEAPONS · 13 SHIELDS)")
+    draw.text((54, sec2_y), "PROCEDURAL WEAPONS & SHIELDS (76 WEAPONS · 12 SHIELDS)", font=FONT_SECTION, fill=ACCENT_BLUE)
+    s2_bbox = FONT_SECTION.getbbox("PROCEDURAL WEAPONS & SHIELDS (76 WEAPONS · 12 SHIELDS)")
     draw.line([(58 + s2_bbox[2], sec2_y + 7), (WIDTH - 40, sec2_y + 7)], fill=(34, 42, 58), width=1)
 
     weapons = [
