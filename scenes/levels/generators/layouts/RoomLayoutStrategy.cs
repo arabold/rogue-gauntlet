@@ -20,8 +20,8 @@ public abstract partial class RoomLayoutStrategy : Resource
 	public virtual bool TurnsMap => false;
 
 	/// <summary>
-	/// Runs one build of a plan. A build that fails or throws has its rooms freed and yields an empty plan, which sends
-	/// the generator to its next attempt.
+	/// Runs one build of a plan. A build that returns false has its rooms freed and yields an empty plan, which sends the
+	/// generator to its next attempt. An exception, such as an authoring error, frees the rooms too and passes on to the caller.
 	/// </summary>
 	protected static bool TryBuild(Func<FloorPlan, bool> build, out FloorPlan plan)
 	{

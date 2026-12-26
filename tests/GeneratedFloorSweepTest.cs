@@ -22,7 +22,8 @@ public class GeneratedFloorSweepTest
 {
 	private const int TileSize = Room.TileSize;
 
-	/// <summary>The shipped generator across all three realms. Seed 27 is a doorway-sealing regression.</summary>
+	/// <summary>The shipped generator across all three realms, arriving anywhere on the map: in its middle, along each side
+	/// and in corners. Seed 27 is a doorway-sealing regression.</summary>
 	[TestCase]
 	public async Task ProductionFloorsAreSealedAndConnected()
 	{
@@ -33,6 +34,11 @@ public class GeneratedFloorSweepTest
 			var contracts = new FloorContracts();
 			await Sweep(generator, contracts, 60, TestFactories.RealmDepth);
 			contracts.AssertHeld();
+			var arrivals = contracts.ArrivalRegions;
+			AssertBool(arrivals.Contains(new(1, 1))).OverrideFailureMessage("No floor starts in the middle.").IsTrue();
+			AssertInt(arrivals.Select(region => region.X).Distinct().Count()).IsEqual(3);
+			AssertInt(arrivals.Select(region => region.Y).Distinct().Count()).IsEqual(3);
+			AssertBool(arrivals.Any(region => region.X != 1 && region.Y != 1)).OverrideFailureMessage("No floor starts in a corner.").IsTrue();
 		}
 	}
 
@@ -635,6 +641,8 @@ public class GeneratedFloorSweepTest
 		public int Doors { get; private set; }
 		public int Frames { get; private set; }
 		public int Secrets { get; private set; }
+		/// <summary>The ninths of the map, three across and three deep, that some floor's arrival lay in.</summary>
+		public HashSet<Vector2I> ArrivalRegions { get; } = [];
 
 		public void Check(MapGenerator generator, string label)
 		{
@@ -644,6 +652,8 @@ public class GeneratedFloorSweepTest
 				.SelectMany(room => room.FramedEdges.Select(edge => ((Vector3I)grid.ToLocal(room.ToGlobal(edge.Center)), edge.Horizontal)))
 				.ToList();
 			Frames += frames.Count;
+			var arrival = generator.Map.WorldToTile(generator.Floor.Arrival.GlobalPosition);
+			ArrivalRegions.Add(new(arrival.X * 3 / generator.Map.Width, arrival.Y * 3 / generator.Map.Height));
 			Secrets += generator.Floor.Doors.Count(pair => pair.Door.Secret?.IsSecret == true);
 
 			foreach (string gap in WallGaps(generator, frames, frameItem)) _failures["wall gaps"].Add($"{label}: {gap}");
