@@ -18,4 +18,4 @@ Id = "giant_spider_brood"
 Members = PackedStringArray("res://scenes/enemies/spider/giant_spider.tscn", "res://scenes/enemies/spider/spiderling.tscn", "res://scenes/enemies/spider/spiderling.tscn", "res://scenes/enemies/spider/spiderling.tscn")
 Placements = [SubResource("placement_garrison")]
 Residence = 2
-ThreatLevel = 10.24
+ThreatLevel = 10.32

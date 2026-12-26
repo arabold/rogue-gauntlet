@@ -68,7 +68,10 @@ public class WallCutawayTest
 	{
 		using var pool = (RoomPool)TestFactories.RoomPool().Duplicate();
 		pool.Rooms = [.. new[] { "partitioned_depot", "chapel" }.Select(id => TestFactories.Load<RoomType>($"res://scenes/levels/rooms/room_types/{id}.tres"))];
-		var (runner, level) = await TestFactories.LoadLevel(TestFactories.CreateFloorProfile(), pool);
+		var profile = TestFactories.CreateFloorProfile();
+		// Room enough that the floor holds both room types.
+		profile.MapSize = new(32, 32);
+		var (runner, level) = await TestFactories.LoadLevel(profile, pool);
 		using var scope = runner;
 		level.Generate();
 		TestFactories.RemoveFloorMonsters(level);

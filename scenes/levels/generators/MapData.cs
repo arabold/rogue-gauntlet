@@ -70,39 +70,6 @@ public class MapData
 
     private static byte RotateMaskLeft(byte mask) => (byte)(((mask >> 1) | ((mask & 1) << 3)) & 0xF);
 
-    /// <summary>
-    /// Checks if rooms on the given map intersect with rooms on the current map (with a
-    /// <paramref name="buffer"/>-tile margin on every side, so placed rooms keep their minimum spacing).
-    /// </summary>
-    public bool Intersects(MapData roomMap, Vector2I placement, int buffer = 1)
-    {
-        for (var x = 0; x < roomMap.Width; x++)
-        {
-            for (var y = 0; y < roomMap.Height; y++)
-            {
-                if (roomMap.IsEmpty(x, y))
-                    continue; // Empty cells are fine
-
-                var mapX = placement.X + x;
-                var mapZ = placement.Y + y;
-                if (!IsWithinBounds(mapX, mapZ))
-                    return true;
-
-                for (int dx = -buffer; dx <= buffer; dx++)
-                {
-                    for (int dz = -buffer; dz <= buffer; dz++)
-                    {
-                        if (IsWithinBounds(mapX + dx, mapZ + dz) && !IsEmpty(mapX + dx, mapZ + dz))
-                        {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-        return false;
-    }
-
     public void SetTile(int x, int y, MapTile tile)
     {
         var previous = Tiles[x, y];

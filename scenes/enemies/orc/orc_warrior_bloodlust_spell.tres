@@ -27,9 +27,15 @@ Stat = 8
 Op = 1
 Value = 0.25
 
+[sub_resource type="Resource" id="modifier_speed"]
+script = ExtResource("modifier")
+Stat = 5
+Op = 1
+Value = 0.25
+
 [sub_resource type="Resource" id="buff"]
 script = ExtResource("fx_3")
-Modifiers = [SubResource("modifier_1"), SubResource("modifier_2")]
+Modifiers = [SubResource("modifier_1"), SubResource("modifier_2"), SubResource("modifier_speed")]
 Seconds = 20.0
 Name = "Rage"
 Look = ExtResource("look")

@@ -24,6 +24,8 @@ public partial class SpellDefinition : Resource
 	[Export] public PackedScene SpellScene { get; set; }
 	/// <summary>Optional bespoke burst at the casting socket in place of the generic elemental flare.</summary>
 	[Export] public PackedScene CastFlare { get; set; }
+	/// <summary>Whether a cast flashes at all; off for what is no magic, such as a smoke bomb or a rage.</summary>
+	[Export] public bool ShowsCastFlare { get; set; } = true;
 	/// <summary>Optional shared effect strategy assigned to the common effect spell scene.</summary>
 	[Export] public SpellEffect Effect { get; set; }
 	/// <summary>Default cue for a timed cast, including a monster cast that supplies its own attack timing.</summary>

@@ -22,7 +22,8 @@ public class GeneratedFloorSweepTest
 {
 	private const int TileSize = Room.TileSize;
 
-	/// <summary>The shipped generator across all three realms. Seed 27 is a doorway-sealing regression.</summary>
+	/// <summary>The shipped generator across all three realms, arriving anywhere on the map: in its middle, along each side
+	/// and in corners. Seed 27 is a doorway-sealing regression.</summary>
 	[TestCase]
 	public async Task ProductionFloorsAreSealedAndConnected()
 	{
@@ -33,6 +34,11 @@ public class GeneratedFloorSweepTest
 			var contracts = new FloorContracts();
 			await Sweep(generator, contracts, 60, TestFactories.RealmDepth);
 			contracts.AssertHeld();
+			var arrivals = contracts.ArrivalRegions;
+			AssertBool(arrivals.Contains(new(1, 1))).OverrideFailureMessage("No floor starts in the middle.").IsTrue();
+			AssertInt(arrivals.Select(region => region.X).Distinct().Count()).IsEqual(3);
+			AssertInt(arrivals.Select(region => region.Y).Distinct().Count()).IsEqual(3);
+			AssertBool(arrivals.Any(region => region.X != 1 && region.Y != 1)).OverrideFailureMessage("No floor starts in a corner.").IsTrue();
 		}
 	}
 
@@ -387,7 +393,7 @@ public class GeneratedFloorSweepTest
 
 	/// <summary>
 	/// Hallway floors keep every contract across the realms, and their entrance and exit sit at opposite ends of the
-	/// main hallway, so the walk between them spans the floor.
+	/// main hallway, so the walk between them spans the floor. Between them the floors run in all four directions.
 	/// </summary>
 	[TestCase]
 	public async Task HallwayProfileAcrossRealmsHoldsContractsAndSpansTheFloor()
@@ -400,8 +406,9 @@ public class GeneratedFloorSweepTest
 			TestFactories.WireLootScenes(generator);
 			var contracts = new FloorContracts();
 			var realmDepths = TestFactories.ThemeDepths;
+			var directions = new HashSet<Vector2I>();
 
-			for (ulong seed = 1; seed <= 6; seed++)
+			for (ulong seed = 1; seed <= 12; seed++)
 			{
 				generator.Seed = seed;
 				generator.DungeonDepth = realmDepths[(seed - 1) % 3];
@@ -420,7 +427,9 @@ public class GeneratedFloorSweepTest
 				var map = generator.Map;
 				var arrival = map.WorldToTile(generator.Floor.Arrival.GlobalPosition);
 				var descent = map.WorldToTile(generator.Floor.Descent.GlobalPosition);
-				int span = System.Math.Max(System.Math.Abs(arrival.X - descent.X), System.Math.Abs(arrival.Y - descent.Y));
+				var walk = descent - arrival;
+				directions.Add(System.Math.Abs(walk.X) > System.Math.Abs(walk.Y) ? new(System.Math.Sign(walk.X), 0) : new(0, System.Math.Sign(walk.Y)));
+				int span = System.Math.Max(System.Math.Abs(walk.X), System.Math.Abs(walk.Y));
 				if (span < System.Math.Max(map.Width, map.Height) / 2)
 					contracts.Fail("generation", $"{fullLabel}: entrance and exit only {span} tiles apart");
 
@@ -428,6 +437,7 @@ public class GeneratedFloorSweepTest
 			}
 
 			contracts.AssertHeld();
+			AssertInt(directions.Count).IsEqual(4);
 		}
 	}
 
@@ -553,6 +563,7 @@ public class GeneratedFloorSweepTest
 					contracts.Fail("generation", $"{label}: no boss room or descent room");
 					continue;
 				}
+				contracts.CheckGatekeepersCompany(generator, bossRoom, label);
 				if (floor.GatekeeperSite is not Transform3D site)
 					contracts.Fail("generation", $"{label}: no gatekeeper site");
 				else
@@ -624,12 +635,14 @@ public class GeneratedFloorSweepTest
 			["generation"] = [], ["wall gaps"] = [], ["overlapping wall pieces"] = [], ["doorway frames overlapping walls"] = [],
 			["connectivity"] = [], ["doors outside their doorways"] = [], ["solid corridor props in doorways"] = [],
 			["corridor wall props off their wall"] = [], ["descent stairs"] = [], ["walls outside their motifs"] = [],
-			["lairs"] = [], ["chests outside rooms"] = [],
+			["gatekeeper's company"] = [], ["lairs"] = [], ["chests outside rooms"] = [],
 		};
 
 		public int Doors { get; private set; }
 		public int Frames { get; private set; }
 		public int Secrets { get; private set; }
+		/// <summary>The ninths of the map, three across and three deep, that some floor's arrival lay in.</summary>
+		public HashSet<Vector2I> ArrivalRegions { get; } = [];
 
 		public void Check(MapGenerator generator, string label)
 		{
@@ -639,6 +652,8 @@ public class GeneratedFloorSweepTest
 				.SelectMany(room => room.FramedEdges.Select(edge => ((Vector3I)grid.ToLocal(room.ToGlobal(edge.Center)), edge.Horizontal)))
 				.ToList();
 			Frames += frames.Count;
+			var arrival = generator.Map.WorldToTile(generator.Floor.Arrival.GlobalPosition);
+			ArrivalRegions.Add(new(arrival.X * 3 / generator.Map.Width, arrival.Y * 3 / generator.Map.Height));
 			Secrets += generator.Floor.Doors.Count(pair => pair.Door.Secret?.IsSecret == true);
 
 			foreach (string gap in WallGaps(generator, frames, frameItem)) _failures["wall gaps"].Add($"{label}: {gap}");
@@ -704,6 +719,29 @@ public class GeneratedFloorSweepTest
 					_failures["lairs"].Add($"{label}: {id} stands in room {room}, the lair of {resident}");
 				else if (pack == null && residentOnly.Contains(spawn.Scenes[0].ResourcePath))
 					_failures["lairs"].Add($"{label}: {id} only resides, but stands outside a lair");
+			}
+		}
+
+		/// <summary>
+		/// The gatekeeper's whole escort is in its room and nobody else but a chest's mimic, and its statues guard the way to
+		/// it from both sides, clear of its arena.
+		/// </summary>
+		public void CheckGatekeepersCompany(MapGenerator generator, RoomRegion bossRoom, string label)
+		{
+			const string contract = "gatekeeper's company";
+			var floor = generator.Floor;
+			var company = TestFactories.GatekeeperEscort(generator);
+			int expected = EncounterCatalog.EscortOf(floor.Encounter.Gatekeeper).Length;
+			if (company.Length != expected) Fail(contract, $"{label}: {company.Length} of its {expected} escorts found space");
+			float arena = floor.Encounter.GatekeeperFit.MinimumClearance;
+			if (company.Any(spawn => spawn.Scenes[0].ResourcePath.EndsWith("_statue.tscn")
+				&& spawn.GlobalPosition.HorizontalDistanceTo(floor.GatekeeperSpawn.GlobalPosition) <= arena + 1))
+				Fail(contract, $"{label}: its statues found no posts away from it");
+			foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn != floor.GatekeeperSpawn && !spawn.PersistentId.Contains(":chest:")))
+			{
+				bool inside = bossRoom.Tiles.Contains(generator.Map.WorldToTile(spawn.GlobalPosition));
+				if (inside != company.Contains(spawn))
+					Fail(contract, $"{label}: {spawn.PersistentId} stands {(inside ? "in" : "outside")} the gatekeeper's room");
 			}
 		}
 

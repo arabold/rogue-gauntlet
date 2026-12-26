@@ -4,8 +4,6 @@ using Godot;
 [GlobalClass]
 public partial class CombatAnimationComponent : Node
 {
-	/// <summary>An attack let its pose go; a guard that hosted it (a shield's bash) takes its own pose back.</summary>
-	[Signal] public delegate void AttackPoseReleasedEventHandler();
 	[Export] public NodePath AnimationPlayerPath { get; set; }
 	[Export] public NodePath AnimationTreePath { get; set; }
 	[Export] public AttackAnimationProfile Profile { get; set; }
@@ -62,19 +60,6 @@ public partial class CombatAnimationComponent : Node
 		if (owner == null || (_owner != null && !ReferenceEquals(owner, _owner)) || !HasClip(clip)) return false;
 		if (_owner == null) _treeWasActive = _tree.Active;
 		Play(owner, clip, blend, loop);
-		return true;
-	}
-
-	/// <summary>
-	/// Takes the pose from the attack holding it for <paramref name="owner"/>'s clip: a guard's parry or block reaction over
-	/// the bash it hosts. The attack runs on by its own clock, which alone times its contact; its samples and its end no
-	/// longer touch the pose.
-	/// </summary>
-	public bool TakePoseFromAttack(object owner, StringName clip, double blend = 0)
-	{
-		if (owner == null || !ReferenceEquals(_owner, this) || !HasClip(clip)) return false;
-		CurrentStyle = "";
-		Play(owner, clip, blend, false);
 		return true;
 	}
 
@@ -135,7 +120,6 @@ public partial class CombatAnimationComponent : Node
 	{
 		if (!ReferenceEquals(_owner, this)) return;
 		EndPose(this);
-		EmitSignalAttackPoseReleased();
 	}
 	public override void _ExitTree() { if (_owner != null) EndPose(_owner); }
 }

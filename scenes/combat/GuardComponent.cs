@@ -32,7 +32,6 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 
 	private GuardDefinition _activeDefinition;
 	public GuardDefinition EffectiveDefinition => _activeDefinition ?? GuardDef;
-	public bool HasGuard => EffectiveDefinition != null;
 
 	public bool IsGuarding { get; private set; }
 	public float ElapsedTime => _guardElapsed;
@@ -70,8 +69,6 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	{
 		ProcessPhysicsPriority = CombatPhysics.Defense;
 		SetPhysicsProcess(false);
-		// A sibling on the same actor: both leave the tree together.
-		if (AnimationComponent != null) AnimationComponent.AttackPoseReleased += OnAttackPoseReleased;
 	}
 
 	public DefenseRequestResult TryBeginGuard(Vector3 facing)
@@ -109,7 +106,7 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 			return DefenseRequestResult.Disabled;
 		}
 
-		if (Actor is Player { IsDead: true } || Actor is EnemyBase { IsDead: true } || MovementComponent?.IsPushed == true)
+		if (Actor is EnemyBase { IsDead: true } || MovementComponent?.IsPushed == true)
 			return DefenseRequestResult.Disabled;
 		if (!float.IsFinite(GuardDef.RaiseDuration) || GuardDef.RaiseDuration < 0 || !float.IsFinite(GuardDef.ReleaseRecovery) || GuardDef.ReleaseRecovery < 0
 			|| !float.IsFinite(GuardDef.ParryWindow) || GuardDef.ParryWindow < GuardDef.RaiseDuration || !float.IsFinite(GuardDef.DamageMultiplier)
@@ -347,41 +344,7 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 		}
 	}
 
-	public void RestoreCooldown(float parryRearm)
-	{
-		Cancel(ActionInterruptReason.Invalidated);
-		_timeSinceGuardRelease = 0;
-		ParryRearmRemaining = Mathf.Max(0, parryRearm);
-		SetPhysicsProcess(true);
-		if (ParryRearmRemaining > 0)
-		{
-			SetPhysicsProcess(true);
-		}
-	}
-
-	public void ApplyGuardDefinition(GuardDefinition def) => GuardDef = def;
-
-	/// <summary>
-	/// Runs <paramref name="start"/> inside the raised guard, a shield bash thrown from behind it: the action gets the
-	/// guard's lease, which it neither takes over nor releases, and the guard's pose for its own motion. The guard keeps
-	/// protecting and parrying throughout, a parry or block taking the pose back for its reaction, and takes its hold pose
-	/// back when the action lets the pose go, or at once if the action does not start.
-	/// </summary>
-	public bool TryHost(Func<ActorActionLease, bool> start)
-	{
-		if (!IsGuarding || _isReactionPlaying) return false;
-		StopGuardAnimation();
-		bool started = start(_guardLease);
-		if (!started) PlayGuardAnimation();
-		return started;
-	}
-
-	private void OnAttackPoseReleased()
-	{
-		if (!_isReactionPlaying) ResumeGuardPose();
-	}
-
-	/// <summary>Takes the guard's pose back after a reaction or a bash: the hold while raised, the exit while lowering.</summary>
+	/// <summary>Takes the guard's pose back after a reaction: the hold while raised, the exit while lowering.</summary>
 	private void ResumeGuardPose()
 	{
 		if (IsGuarding) PlayGuardAnimation();
@@ -409,9 +372,7 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	private void PlayReaction(StringName clip)
 	{
 		_poseElapsed = 0;
-		// A bash thrown from the raised guard holds the pose: the reaction takes it over, and the bash lands on its own clock.
-		if (AnimationComponent?.BeginPose(this, clip, 0.08f) == true
-			|| IsGuarding && AnimationComponent?.TakePoseFromAttack(this, clip, 0.08f) == true)
+		if (AnimationComponent?.BeginPose(this, clip, 0.08f) == true)
 		{
 			_isReactionPlaying = true;
 			_reactionRemaining = (float)AnimationComponent.PoseLength(this);

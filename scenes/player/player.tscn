@@ -56,13 +56,11 @@
 [ext_resource type="Resource" uid="uid://dhkaba34g1ylr" path="res://scenes/effects/world/frozen/frozen.tres" id="frozen_effect"]
 [ext_resource type="Resource" uid="uid://bd07n4qcuv4n3" path="res://scenes/buffs/conditions/goo_bound.tres" id="goo_bound_condition"]
 [ext_resource type="Resource" uid="uid://cm37c0xigbl2x" path="res://scenes/effects/world/goo_bound/goo_bound.tres" id="goo_bound_effect"]
-[ext_resource type="Resource" uid="uid://bceqight3yi5n" path="res://scenes/combat/definitions/shield_guard.tres" id="guard_def"]
-[ext_resource type="Script" uid="uid://bw2ttraept3oh" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
+[ext_resource type="Script" path="res://scenes/player/classes/actions/ClassActionComponent.cs" id="class_action_script"]
 [ext_resource type="Script" uid="uid://ce70gfcd4sf5o" path="res://scenes/components/HeldStatusProfile.cs" id="held_profile"]
 [ext_resource type="Resource" uid="uid://o3wj5ie3g83k" path="res://scenes/combat/definitions/hero_vulnerability.tres" id="hero_vulnerability"]
 [ext_resource type="Resource" uid="uid://bapily5ey623a" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="impact_surface_profile"]
 [ext_resource type="PackedScene" uid="uid://tpnmb7pnwuw6" path="res://scenes/components/incapacitated_indicator.tscn" id="incapacitated_indicator"]
-[ext_resource type="Resource" uid="uid://c6impykd7marf" path="res://scenes/combat/definitions/weapon_guard.tres" id="innate_guard"]
 [ext_resource type="Script" uid="uid://dgiq0d302k3ul" path="res://scenes/interactions/ActorInteractionComponent.cs" id="interaction_script"]
 [ext_resource type="PackedScene" uid="uid://dnrsalkhsesad" path="res://scenes/components/invisibility_component.tscn" id="invisibility"]
 [ext_resource type="PackedScene" uid="uid://bbqqno515jode" path="res://scenes/components/iron_skin_status.tscn" id="iron_status"]
@@ -72,7 +70,6 @@
 [ext_resource type="Resource" uid="uid://jk806ggiwrng" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="melee_default"]
 [ext_resource type="Script" uid="uid://bm63kr1lxetb3" path="res://scenes/attacks/MeleeHitDetector.cs" id="melee_detector_script"]
 [ext_resource type="Resource" uid="uid://jvjov2kgoxyr" path="res://scenes/attacks/melee_profiles/slam.tres" id="melee_slam"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/shove.tres" id="melee_shove"]
 [ext_resource type="PackedScene" uid="uid://1oura6mk2siv" path="res://scenes/components/movement_effects_component.tscn" id="movement_effects"]
 [ext_resource type="Resource" uid="uid://b415p8ow2lgw4" path="res://scenes/effects/movement/movement_effect_profiles/medium.tres" id="movement_profile"]
 [ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="paralyzed_condition"]
@@ -124,7 +121,6 @@ CanOpenContainers = true
 CanUseMechanisms = true
 CanPickMechanicalLocks = true
 InnateDodge = ExtResource("dodge_def")
-InnateGuard = ExtResource("innate_guard")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 height = 2.2
@@ -287,7 +283,7 @@ script = ExtResource("held_profile")
 Condition = ExtResource("paralyzed_condition")
 Appearance = ExtResource("paralyzed_effect")
 
-[node name="Player" type="CharacterBody3D" unique_id=1814290365 node_paths=PackedStringArray("WorldEffects", "ItemUseEffects", "Lighting", "Invisibility", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "ActionGate", "QuickItemController", "InteractionComponent", "DodgeComponent", "GuardComponent", "AttackSlots", "HealthComponent", "ManaComponent", "SpellCaster", "HurtBoxComponent", "MovementComponent", "InputComponent", "ActionManager", "BuffController", "InteractionController", "StatsController", "InventoryController", "InputController", "PointerController", "PointerFeedback", "AttackController", "InteractionArea", "Pivot", "CharacterModelNode", "AnimationTree", "AttachmentManager") groups=["player"]]
+[node name="Player" type="CharacterBody3D" unique_id=1814290365 node_paths=PackedStringArray("WorldEffects", "ItemUseEffects", "Lighting", "Invisibility", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "ActionGate", "QuickItemController", "InteractionComponent", "DodgeComponent", "ClassAction", "AttackSlots", "HealthComponent", "ManaComponent", "SpellCaster", "HurtBoxComponent", "MovementComponent", "InputComponent", "ActionManager", "BuffController", "InteractionController", "StatsController", "InventoryController", "InputController", "PointerController", "PointerFeedback", "AttackController", "InteractionArea", "Pivot", "CharacterModelNode", "AnimationTree", "AttachmentManager") groups=["player"]]
 collision_layer = 4
 collision_mask = 763
 platform_floor_layers = 4294901761
@@ -310,7 +306,7 @@ ActionGate = NodePath("ActorActionGateComponent")
 QuickItemController = NodePath("PlayerQuickItemController")
 InteractionComponent = NodePath("ActorInteractionComponent")
 DodgeComponent = NodePath("DodgeComponent")
-GuardComponent = NodePath("GuardComponent")
+ClassAction = NodePath("ClassActionComponent")
 AttackSlots = NodePath("AttackSlotsComponent")
 HealthComponent = NodePath("HealthComponent")
 ManaComponent = NodePath("ManaComponent")
@@ -578,8 +574,9 @@ PointerController = NodePath("../PlayerPointerController")
 DodgeSteeringWindow = 0.04
 DodgeDirectionMemoryDuration = 0.08
 
-[node name="PlayerAttackController" type="Node" parent="." unique_id=648653454 node_paths=PackedStringArray("AnimationComponent", "ActionGate", "MeleeDetector", "VisualMotion")]
+[node name="PlayerAttackController" type="Node" parent="." unique_id=648653454 node_paths=PackedStringArray("AnimationComponent", "ActionGate", "MeleeDetector", "VisualMotion", "Movement")]
 script = ExtResource("17_sh3lf")
+Movement = NodePath("../MovementComponent")
 SpecialMeleeContact = ExtResource("melee_slam")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
@@ -589,7 +586,6 @@ PrimaryFeedbackProfile = ExtResource("combat_feedback_profile")
 SecondaryFeedbackProfile = ExtResource("combat_feedback_profile")
 DefaultMeleeContact = ExtResource("melee_default")
 DefaultProjectileScene = ExtResource("19_projectile")
-ShoveContact = ExtResource("melee_shove")
 
 [node name="MovementComponent" parent="." unique_id=956342266 node_paths=PackedStringArray("Actor", "StairsTrigger", "ActionGate") instance=ExtResource("7_7mjdt")]
 Actor = NodePath("..")
@@ -613,8 +609,9 @@ Profile = ExtResource("attack_animation_profile")
 [node name="MeleeHitDetector" type="Node" parent="." unique_id=413617082]
 script = ExtResource("melee_detector_script")
 
-[node name="ActorActionGateComponent" type="Node" parent="." unique_id=1966748432 node_paths=PackedStringArray("AnimationComponent")]
+[node name="ActorActionGateComponent" type="Node" parent="." unique_id=1966748432 node_paths=PackedStringArray("AnimationComponent", "Statuses")]
 script = ExtResource("action_gate_script")
+Statuses = NodePath("../BuffController")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 AnimationProfile = ExtResource("defense_animation")
 RecoveryCancels = true
@@ -627,13 +624,8 @@ ActionGate = NodePath("../ActorActionGateComponent")
 DodgeDef = ExtResource("dodge_def")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 
-[node name="GuardComponent" type="Node" parent="." unique_id=1811432549 node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
-script = ExtResource("guard_script")
-Actor = NodePath("..")
-MovementComponent = NodePath("../MovementComponent")
-ActionGate = NodePath("../ActorActionGateComponent")
-GuardDef = ExtResource("guard_def")
-AnimationComponent = NodePath("../CombatAnimationComponent")
+[node name="ClassActionComponent" type="Node" parent="."]
+script = ExtResource("class_action_script")
 
 [node name="PlayerQuickItemController" type="Node" parent="." unique_id=1561166385 node_paths=PackedStringArray("Player", "ActionManager", "InventoryController")]
 script = ExtResource("quick_items_script")
@@ -749,11 +741,12 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../AnimationTree")
 BlendWalkingAndRunning = true
 
-[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Movement", "Effects", "Dodge") instance=ExtResource("movement_effects")]
+[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Movement", "Effects", "Dodge", "Attack") instance=ExtResource("movement_effects")]
 Movement = NodePath("../MovementComponent")
 Effects = NodePath("../WorldEffects")
 Profile = ExtResource("movement_profile")
 Dodge = NodePath("../DodgeComponent")
+Attack = NodePath("../PlayerAttackController")
 
 [node name="PlayerPointerController" type="Node" parent="." node_paths=PackedStringArray("Player", "InputComponent", "MovementComponent", "InputController")]
 script = ExtResource("pointer_controller_script")

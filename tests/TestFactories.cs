@@ -313,6 +313,18 @@ public static partial class TestFactories
 	public static Task AwaitStairsUnlocked(ISceneRunner runner) =>
 		AwaitPhysicsUntil(runner, () => GameSession.Instance.CanUseTransition(GameSession.LevelTravelDirection.Down), 1.5f);
 
+	/// <summary>The ID of the pack a floor spawned <paramref name="monster"/> with.</summary>
+	public static string PackOf(EnemyBase monster) => PackOf(monster.GetMeta("persistent_id").AsString());
+
+	/// <summary>The ID of the pack <paramref name="spawn"/> places a member of.</summary>
+	public static string PackOf(SpawnPoint spawn) => PackOf(spawn.PersistentId);
+
+	/// <summary>The spawn points of the escort around <paramref name="generator"/>'s gatekeeper.</summary>
+	public static SpawnPoint[] GatekeeperEscort(MapGenerator generator) =>
+		[.. generator.EnemySpawnPoints.Where(spawn => PackOf(spawn) == generator.Floor.Encounter.GatekeeperId + ":escort")];
+
+	private static string PackOf(string memberId) => memberId[..memberId.LastIndexOf(':')];
+
 	/// <summary>Stands <paramref name="body"/> at <paramref name="point"/>'s spot on the ground, keeping its own height.</summary>
 	public static void PlaceAt(Node3D body, Vector3 point)
 	{

@@ -152,6 +152,29 @@ public class CrossbowBoltTest
 		AssertInt(inventory.LoadedBolts.Quantity).IsEqual(1);
 	}
 
+	/// <summary>Holding the button keeps the crossbow firing, but a press on the heavy shot or the class's move still goes first.</summary>
+	[TestCase(PlayerIntent.Secondary)]
+	[TestCase(PlayerIntent.ClassAction)]
+	public async Task APressGoesBeforeTheNextShotOfAHeldButton(PlayerIntent press)
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		LoadPiercingBolt(harness);
+		Player player = harness.Player;
+		var slot = press == PlayerIntent.Secondary ? player.ActionManager.SecondaryTechniqueSlot : player.ActionManager.ClassActionSlot;
+		player.InputComponent.DeviceEnabled = true;
+		player.InputController.SetPhysicsProcess(true);
+		try
+		{
+			Input.ActionPress("primary_action");
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.CanRefire, 3);
+			player.InputController.PushIntent(press);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertBool(slot.IsPerformingAction).OverrideFailureMessage("The held button's next shot swallowed the press").IsTrue();
+		}
+		finally { Input.ActionRelease("primary_action"); }
+	}
+
 	/// <summary>
 	/// A piercing bolt strikes each monster in a line, passing through as many as it pierces, and stops in the next.
 	/// </summary>

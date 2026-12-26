@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_iih8y"]
 [ext_resource type="PackedScene" path="res://scenes/items/tools/lamp/tool_lamp_oil.tscn" id="1_scene"]
 [ext_resource type="Script" uid="uid://bqj7nnxohowch" path="res://scenes/items/PortableLightItem.cs" id="2_script"]
-[ext_resource type="Resource" uid="uid://bgfevh8233v8" path="res://scenes/combat/definitions/makeshift_guard.tres" id="guard_makeshift"]
 [ext_resource type="PackedScene" path="res://scenes/items/tools/lamp/held/tool_lamp_oil_held.tscn" id="held"]
 [ext_resource type="Resource" uid="uid://d3ikh7m0ser34" path="res://scenes/items/grips/portable_light_left.tres" id="left_grip"]
 
@@ -11,7 +10,6 @@
 script = ExtResource("2_script")
 HeldScene = ExtResource("held")
 ShieldHandGrip = ExtResource("left_grip")
-Guard = ExtResource("guard_makeshift")
 ValidSlots = 512
 Name = "Brass Oil Lamp"
 Scene = ExtResource("1_scene")

@@ -153,7 +153,7 @@ The Cathedral is the oldest temple of the run ([realm arc](realms-and-monster-de
 
 Chandeliers light most of the big rooms: black gothic coronas with a crown of candles, or gilded ones hung with rubies, and the Overlord's throne room always has a gilded row either side of its carpet, leaving the fight between them in view. Earlier realms hang plain timber wheels, and their halls, offices and orc rooms also antlers.
 
-Decorative Gargoyle statues can appear alongside knights and mages and always stay stone. From Cathedral floor 2 through the Sanctum, the monster budget also draws roaming Gargoyles and disguised guards. Pairs flank entrances, including on gatekeeper floors. Four can face each other across an aisle on depths 22 and 24, where the full floor budget covers them. Both realms use the same depth-22 Standard stats. When one sees the hero within 5.5 metres or takes a hit, its whole group wakes and gives chase. If no formation fits, the pack roams.
+Decorative Gargoyle statues can appear alongside knights and mages and always stay stone. From Cathedral floor 2 through the Sanctum, the monster budget also draws live Gargoyles, which all start disguised as those statues. A lone one stands beside an entrance and pairs flank it, including on gatekeeper floors. Four can face each other across an aisle on depths 22 and 24, where the full floor budget covers them. Both realms use the same depth-22 Standard stats. When one sees the hero within 5.5 metres or takes a hit, its whole group wakes and gives chase. Where no room holds a formation, as on the lava islands, it lines a path between the rooms.
 
 On floor 1 the cloister lines its walkway mostly with monk cells. On floor 2 it and the cathedral are lined with side chapels and the vampire's rooms; on other plans those rooms are drawn like any other.
 
@@ -208,6 +208,17 @@ Each realm ends in a room built around how its gatekeeper fights: solid cover bl
 | the golem quarry | Mines | the hollow it stepped out of, unfinished stone giants, a hoist | five cut blocks stop its blows and shock wave, not its boulders |
 | the Overlord's throne room | Cathedral | his winged throne under a rose window, coffins, an organ | eight columns cut his life drain and stop his swoop |
 | the Anchor Sanctum | Sanctum | the World-Anchor's chain over the molten shaft, the Demon's horned gate | four ward stones stop bolts and meteors; burning ground closes a way round |
+
+Nothing else of the floor's draw enters these rooms: a gatekeeper has only its own company, and a chest may be a mimic.
+
+| Gatekeeper | Company | Lurking |
+| --- | --- | --- |
+| The Forsaken Warden | three Skeleton Minions | |
+| The Minotaur | two Orc Warriors | |
+| The Gelatinous Cube | two Acid Blobs | two Sewer Tentacles in the basins |
+| The Stone Golem | two Kobolds | |
+| Vampire Overlord | three Giant Bats | a pair of gargoyle statues |
+| Horned Demon | two Imps | a pair of gargoyle statues |
 
 ### Between realms
 

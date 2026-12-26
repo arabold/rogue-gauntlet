@@ -186,7 +186,7 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | [Scroll of Summoning](../scenes/items/scrolls/scroll_summon.tres) | `scroll.summon` | Summons monsters around the reader (harmful) |
 | [Scroll of Haste](../scenes/items/scrolls/scroll_haste.tres) | `scroll.haste` | Timed speed |
 | [Scroll of Protection](../scenes/items/scrolls/scroll_protection.tres) | `scroll.protection` | Timed armor |
-| [Scroll of Rage](../scenes/items/scrolls/scroll_rage.tres) | `scroll.rage` | Timed damage |
+| [Scroll of Rage](../scenes/items/scrolls/scroll_rage.tres) | `scroll.rage` | The Barbarian's [rage](weapon-attack-system.md#class-moves) for 15 s |
 | [Scroll of Invisibility](../scenes/items/scrolls/scroll_invisibility.tres) | `scroll.invisibility` | Monsters lose sight of the reader for 20 s; the reader's first landed hit ends it |
 | [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | Timed Intelligence |
 | [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Loss of Strength and speed for 90 s (harmful) |

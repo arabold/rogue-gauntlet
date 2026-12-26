@@ -13,7 +13,7 @@ Items, spells, monsters, the hero and display settings come from the HUD's [debu
 - **Level → Walls** switches the stage's wall arrangements and **Level → Dark level** darkens the arena as a dark floor does.
 - **Combat** covers slow motion, hit-volume and hurtbox drawing, hit effects, movement dust and dash trails, camera shake, plain swing warnings and logs. The settings authored on the arena's `CombatDisplayTool` apply on startup and to every monster spawned later. Hit volumes appear only during an attack's contact window, so use slow motion to inspect them.
 
-The harness panel on the right keeps what only the arena has: hero attack, guard and dodge buttons, **Restore health**, the status line, the spawned monster's action list and the combat log. It is mouse-operated, so the keys stay free to control the hero.
+The harness panel on the right keeps what only the arena has: hero attack, class move and dodge buttons, **Restore health**, the status line, the spawned monster's action list and the combat log. It is mouse-operated, so the keys stay free to control the hero.
 
 The monster section lists the spawned monster's health phase, current tactical decision and running action, then each action's priority, effective weight (after weight modifiers) and whether it is ready, cooling down or out of position, followed by the last choice or rejection. Spawning re-creates the monster from its scene, so Resource edits made through the Remote inspector apply to the new instance. The trace events `ai.action_attempt`, `ai.tactical_decision`, `dash.*` and `enemy.phase_changed` record the same decisions; `ai.tactical_decision` fires when the selected movement goal or reason changes, which tells a blocked escape, an elapsed retreat, a required shot and a stand-and-fight choice apart.
 
@@ -43,7 +43,7 @@ Scenarios live in `scenes/debug/combat/scenarios/`:
 
 | Scenario | Frames | Exercises |
 | --- | --- | --- |
-| `combat_smoke.json` | 420 | Melee, parry and stagger, counterattack, held guard and release, dodge, equipment changes, projectiles, and a guard requested while staggered to capture a rejection |
+| `combat_smoke.json` | 420 | Melee, stagger, counterattack, the class move, dodge, equipment changes, projectiles, and a request while staggered to capture a rejection |
 | `projectile_practice.json` | 240 | Repeated crossbow shots, steering-directed dodges and aim locks |
 | `magic_missile_practice.json` | 320 | Low- and high-tier wand volleys at a minion, a guarding warrior and a rat |
 | `movement_feedback.json` | 150 | Run, stop and dash for movement dust and the dash trail |
@@ -72,8 +72,7 @@ Scripts are JSON arrays ordered by `Frame` (physics-frame offset), keeping file 
 | `defense` | `Value`: 0 profile default, 1 no defense, 2 always dodge, 3 always guard/parry |
 | `automation` | `Value`: 0 disables monster AI, 1 enables it (movement and attacks) |
 | `attack`, `secondary`, `monster_attack` | No arguments; same action ownership as gameplay |
-| `guard`, `release_guard` | Raise the hero's bare guard at once (never a bash, for staging parries and blocks), or release whatever L holds |
-| `press_offhand` | No arguments; presses and holds L through the input controller, as the keyboard and the guard button do: a shield guards and bashes, an empty off hand shoves. `release_guard` lets go |
+| `press_class_action` | No arguments; presses L through the input controller, as the keyboard and the class move button do |
 | `dodge` | `X`, `Z`: direction; zero resolves current or recent input, then facing. This direct command stays locked after it starts |
 | `press_primary`, `press_secondary`, `press_dodge` | No arguments; buffers a fresh press in the input controller like a button press (acceptance means buffered). A buffered dodge resolves the latest input when accepted and allows its steering correction |
 | `monster_guard`, `monster_dodge` | `X`, `Z`: facing or direction |

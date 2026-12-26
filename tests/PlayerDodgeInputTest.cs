@@ -89,7 +89,7 @@ public class PlayerDodgeInputTest
 		player.InputComponent.InputDirection = Vector3.Right;
 		player.InputController._PhysicsProcess(0.016);
 
-		player.InputController.RequireFreshDefenseInput();
+		player.InputController.RequireFreshInput();
 		player.InputComponent.InputDirection = Vector3.Zero;
 		player.InputController.PushIntent(PlayerIntent.Dodge);
 		player.InputController._PhysicsProcess(0.016);

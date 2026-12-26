@@ -11,7 +11,7 @@ public partial class Hud
 	[Export] public Container RunReadouts { get; set; }
 	[Export] public Container DesktopActions { get; set; }
 	[Export] public HandActionPanel MainHand { get; set; }
-	[Export] public HandActionPanel OffHand { get; set; }
+	[Export] public HandActionPanel ClassMove { get; set; }
 	[Export] public ActionContainer[] QuickItems { get; set; } = [];
 	/// <summary>The interact button's glyph for each offer, so the button shows what it will do.</summary>
 	[Export] public InteractionGlyphProfile InteractionGlyphs { get; set; }
@@ -38,7 +38,7 @@ public partial class Hud
 	private void ConfigureTouchLayout()
 	{
 		if (!PreviewTouchLayout && !UiScale.TouchEnabled) return;
-		if (DesktopActions == null || Vitals == null || RunReadouts == null || MainHand == null || OffHand == null) return;
+		if (DesktopActions == null || Vitals == null || RunReadouts == null || MainHand == null || ClassMove == null) return;
 
 		_touchLayout = new Control { Name = "TouchLayout", MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(_touchLayout);
@@ -81,18 +81,18 @@ public partial class Hud
 
 		MainHand.Reparent(_touchLayout, false);
 		MainHand.CustomMinimumSize = Vector2.One * AttackSize;
-		OffHand.Reparent(_touchLayout, false);
-		OffHand.CustomMinimumSize = Vector2.One * ActionSize;
+		ClassMove.Reparent(_touchLayout, false);
+		ClassMove.CustomMinimumSize = Vector2.One * ActionSize;
 
 		// The technique button shows the main hand's technique glyph, which the hand's panel keeps current.
 		var (secondary, techniqueGlyph) = AddIconPanel(_touchLayout, "SecondaryAction", "technique", ActionSize, round: true);
 		MainHand.UseTouchPresentation((RoundSlot)secondary, techniqueGlyph);
-		OffHand.UseTouchPresentation();
+		ClassMove.UseTouchPresentation();
 		var (dodge, _) = AddIconPanel(_touchLayout, "Dodge", "dodge", ActionSize, round: true);
 		_dodgeButton = (RoundSlot)dodge;
 		(_interactButton, _interactGlyph) = AddIconPanel(_touchLayout, "Interact", "door", ActionSize, round: true);
 		AddTouchTarget(MainHand, MainHand.FirstActionKey.ActionBinding, reach: TouchReach);
-		AddTouchTarget(OffHand, OffHand.FirstActionKey.ActionBinding, reach: TouchReach);
+		AddTouchTarget(ClassMove, ClassMove.FirstActionKey.ActionBinding, reach: TouchReach);
 		AddTouchTarget(secondary, MainHand.SecondActionKey.ActionBinding, reach: TouchReach);
 		AddTouchTarget(dodge, "dodge", reach: TouchReach);
 		AddTouchTarget(_interactButton, "interact", reach: TouchReach);
@@ -162,7 +162,7 @@ public partial class Hud
 			if (columnBottom + 8 > attack.Y - ActionRing - ActionSize / 2) attack.X -= UtilitySize;
 			MainHand.Position = attack - Vector2.One * AttackSize / 2;
 			Around(secondary, 180, ActionRing);
-			Around(OffHand, 225, ActionRing);
+			Around(ClassMove, 225, ActionRing);
 			Around(dodge, 270, ActionRing);
 			Around(_interactButton, 247.5f, ActionRing + ActionSize + 2 * TouchReach);
 			_joystick.Position = new Vector2(safe.Position.X + 40, corner.Y - _joystick.Size.Y);

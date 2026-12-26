@@ -25,6 +25,7 @@ DisplayName = "Horned Demon"
 Archetype = 7
 BalanceDepth = 25.0
 ThreatLevel = 35.96
+Escort = PackedStringArray("res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/gargoyle/gargoyle_statue.tscn", "res://scenes/enemies/gargoyle/gargoyle_statue.tscn")
 MaxHealth = 2915.0
 MoveSpeed = 3.5
 Armor = 35.0

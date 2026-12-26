@@ -105,6 +105,7 @@ public partial class Realm : Resource
 		errors.AddRange(ValidateMotifs());
 		if (BossProfile != null) errors.AddRange(BossProfile.Validate());
 		if (Encounters?.GatekeeperScene != null && GatekeeperRoom == null) errors.Add($"Realm {Id}: give its gatekeeper a room.");
+		if (Encounters?.GatekeeperScene != null && Encounters.GatekeeperFit == null) errors.Add($"Realm {Id}: give its gatekeeper a fit profile.");
 		var shopIds = new HashSet<string>();
 		foreach (ShopPlacementProfile shop in Shops)
 		{

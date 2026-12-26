@@ -9,6 +9,7 @@
 [ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface_clipped.gdshader" id="7_clipped"]
 [ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface_alpha.gdshader" id="8_alpha"]
 [ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface_double_sided.gdshader" id="9_double"]
+[ext_resource type="Material" path="res://scenes/levels/dungeon/water/slime.tres" id="10_goo"]
 
 [sub_resource type="ShaderMaterial" id="surface"]
 shader = ExtResource("3_shader")
@@ -249,6 +250,7 @@ Specular = 0.7
 script = ExtResource("1_profile")
 Surface = SubResource("surface")
 PlainSurface = ExtResource("5_plain")
+Goo = ExtResource("10_goo")
 ActorSurface = ExtResource("6_actor")
 ActorSurfaceDoubleSided = ExtResource("9_double")
 ActorSurfaceClipped = ExtResource("7_clipped")

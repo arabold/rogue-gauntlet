@@ -71,6 +71,8 @@ public sealed class GeneratedFloor
 	/// <summary>Where the gatekeeper spawns, facing included: an authored marker, or the roomiest fit nearest the descent.
 	/// Resolved once, before access and loot; null when the floor has no gatekeeper or it takes an ordinary point.</summary>
 	public Transform3D? GatekeeperSite { get; internal set; }
+	/// <summary>The room the gatekeeper waits in; null on a floor without one.</summary>
+	public RoomRegion GatekeeperRoom => GatekeeperSite is Transform3D site && RoomIdAt(site.Origin) is >= 0 and var room ? _rooms[room] : null;
 	/// <summary>The spawn point that brings the gatekeeper in; null on floors without one.</summary>
 	public SpawnPoint GatekeeperSpawn { get; internal set; }
 	/// <summary>The shops generation stood on this floor; their keepers are solid props under the floor content.</summary>
@@ -161,10 +163,11 @@ public sealed class GeneratedFloor
 		_doors.Add((door, connector));
 	}
 
-	/// <summary>Records a placed keeper's shop. Its spot becomes a spawn anchor, so no pack spawns beside the counter.</summary>
+	/// <summary>Records the room a resident pack has to itself.</summary>
 	internal void AddLair(int roomId, string packId) => _lairs.Add(roomId, packId);
 
-	/// <summary>Records a shop whose keeper stands at <paramref name="position"/>; <paramref name="ownRoom"/> is the room it has to itself, or -1.</summary>
+	/// <summary>Records a shop whose keeper stands at <paramref name="position"/>; <paramref name="ownRoom"/> is the room it has to
+	/// itself, or -1. Its spot becomes a spawn anchor, so no pack spawns beside the counter.</summary>
 	internal void AddShop(ShopComponent shop, Vector3 position, int ownRoom = -1)
 	{
 		RequireLive();
@@ -356,7 +359,6 @@ public sealed class GeneratedFloor
 	public bool TryPlacePackMember(Vector3 anchor, IReadOnlyList<Vector3> pack, float radius, float spacing,
 		RandomNumberGenerator rng, out Vector3 point, float inner = 0)
 	{
-		int room = RoomIdAt(anchor);
 		RefreshPropTiles();
 		float start = rng.Randf() * Mathf.Tau;
 		for (float ring = Mathf.Max(spacing, inner); ring <= radius; ring += spacing * .5f)
@@ -366,10 +368,7 @@ public sealed class GeneratedFloor
 			{
 				float angle = start + Mathf.Tau * i / samples;
 				var candidate = new Vector3(anchor.X + Mathf.Cos(angle) * ring, anchor.Y, anchor.Z + Mathf.Sin(angle) * ring);
-				// The grid is built for the largest ordinary body, so a reachable cell has room for any pack member.
-				var tile = Map.WorldToTile(candidate);
-				if (RoomIdAt(candidate) != room || !IsWalkableMapPosition(candidate) || !IsReachable(candidate)
-					|| !Map.HasWorldSight(anchor, candidate) || IsOccupiedNow(tile.X, tile.Y) || IsInSpawnClearance(candidate, anchor)) continue;
+				if (!CanStandInRoomOfNow(anchor, candidate)) continue;
 				if (pack.Any(other => candidate.HorizontalDistanceTo(other) < spacing)) continue;
 				point = candidate;
 				return true;
@@ -377,6 +376,18 @@ public sealed class GeneratedFloor
 		}
 		point = anchor;
 		return false;
+	}
+
+	/// <summary>
+	/// Whether a monster's body fits at <paramref name="point"/>, in the room (or corridor) of <paramref name="anchor"/> and
+	/// in its sight, off props and decoration and out of the spawn clearances. Call <see cref="RefreshPropTiles"/> once up front.
+	/// </summary>
+	internal bool CanStandInRoomOfNow(Vector3 anchor, Vector3 point)
+	{
+		var tile = Map.WorldToTile(point);
+		// The grid is built for the largest ordinary body, so a reachable cell has room for any pack member.
+		return RoomIdAt(point) == RoomIdAt(anchor) && IsWalkableMapPosition(point) && IsReachable(point)
+			&& Map.HasWorldSight(anchor, point) && !IsOccupiedNow(tile.X, tile.Y) && !IsInSpawnClearance(point, anchor);
 	}
 
 	/// <summary>Checks a room-local circular footprint against floor edges, decoration and authored props.</summary>
@@ -407,22 +418,17 @@ public sealed class GeneratedFloor
 		Vector3 reference,
 		float minimumRadius,
 		float preferredRadius,
-		out Vector3 position,
-		Func<int, bool> allowedRoom = null)
+		out Vector3 position)
 	{
 		position = default;
 		if (minimumRadius <= 0) return false;
 		float best = float.NegativeInfinity;
 		var accessible = ProgressionAccessibleTiles();
-		if (allowedRoom == null)
-		{
-			int arrivalRoomId = Arrival?.GetAncestorOrNull<Room>()?.RegionId ?? -1;
-			int descentRoomId = Descent?.GetAncestorOrNull<Room>()?.RegionId ?? -1;
-			bool hasBossSlot = _rooms.Any(r => r.SlotId == "boss");
-			allowedRoom = roomId => roomId >= 0 && roomId < _rooms.Count
-				&& roomId != arrivalRoomId
-				&& (!hasBossSlot || _rooms[roomId].SlotId == "boss" || roomId == descentRoomId);
-		}
+		int arrivalRoomId = Arrival?.GetAncestorOrNull<Room>()?.RegionId ?? -1;
+		int descentRoomId = Descent?.GetAncestorOrNull<Room>()?.RegionId ?? -1;
+		bool hasBossSlot = _rooms.Any(r => r.SlotId == "boss");
+		bool IsAllowed(int roomId) => roomId >= 0 && roomId != arrivalRoomId
+			&& (!hasBossSlot || _rooms[roomId].SlotId == "boss" || roomId == descentRoomId);
 
 		// No candidate scores above its widest measured clearance, so that bounds the score before measuring.
 		float widest = Mathf.Max(minimumRadius, preferredRadius) * 1000f;
@@ -436,7 +442,7 @@ public sealed class GeneratedFloor
 					var point = tilePoint + new Vector3(dx * Room.TileSize * .5f, 0, dz * Room.TileSize * .5f);
 					var tile = Map.WorldToTile(point);
 					int roomId = RoomIdAt(tile);
-					if (!allowedRoom(roomId) || (accessible != null && !accessible.Contains(tile))
+					if (!IsAllowed(roomId) || (accessible != null && !accessible.Contains(tile))
 						|| IsInSpawnClearance(point)) continue;
 					float dist = point.DistanceTo(reference);
 					if (widest - dist <= best) continue;

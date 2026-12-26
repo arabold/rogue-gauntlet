@@ -37,7 +37,7 @@ public partial class LinearRoomLayout : RoomLayoutStrategy
 		int attempts = Math.Max(1, Retries);
 		for (int attempt = 0; attempt < attempts; attempt++)
 		{
-			if (TryBuildAttempt(map, context, attempt, attempts, out var plan))
+			if (TryBuild(build => BuildAttempt(map, context, attempt, attempts, build), out var plan))
 			{
 				return plan;
 			}
@@ -45,190 +45,177 @@ public partial class LinearRoomLayout : RoomLayoutStrategy
 		return new FloorPlan();
 	}
 
-	private bool TryBuildAttempt(MapData map, FloorBuildContext context, int attempt, int totalAttempts, out FloorPlan plan)
+	private bool BuildAttempt(MapData map, FloorBuildContext context, int attempt, int totalAttempts, FloorPlan plan)
 	{
 		map.ResetToBorderedEmpty();
-		plan = new FloorPlan();
-		bool keepPlan = false;
-		try
+		var rng = context.Rng;
+		var uses = new Dictionary<RoomDefinition, int>();
+		int maxRooms = Math.Max(2, (int)context.MaxRooms);
+		int goalRoomSlots = context.Goal?.EstimatedRoomCount ?? 1;
+		int maxExtraSlots = Math.Max(0, maxRooms - 1 - goalRoomSlots);
+
+		int minApp = Math.Clamp(MinApproachRooms, 0, maxExtraSlots);
+		int maxApp = Math.Clamp(Math.Max(MinApproachRooms, MaxApproachRooms), minApp, maxExtraSlots);
+		int approachCount = attempt >= totalAttempts - 1
+			? minApp
+			: attempt >= totalAttempts / 2
+				? rng.RandiRange(minApp, Math.Min(maxApp, Math.Max(minApp, 2)))
+				: rng.RandiRange(minApp, maxApp);
+
+		int remainingAfterSpine = Math.Max(0, maxExtraSlots - approachCount);
+		int minSide = Math.Clamp(MinSidearms, 0, remainingAfterSpine);
+		int maxSide = Math.Clamp(Math.Max(MinSidearms, MaxSidearms), minSide, remainingAfterSpine);
+		int sidearmTarget = attempt >= totalAttempts / 2
+			? minSide
+			: rng.RandiRange(minSide, maxSide);
+
+		// Assign at most 1 sidearm per non-goal spine node (preferring intermediate approach rooms).
+		int spineNodeCount = 2 + approachCount; // 0: Entrance, 1..approachCount: Approach, spineNodeCount-1: Goal
+		var sidearmsPerSpineSlot = new int[spineNodeCount - 1];
+		var eligibleParents = new List<int>();
+		for (int s = 1; s < spineNodeCount - 1; s++) eligibleParents.Add(s);
+		eligibleParents.Add(0);
+		int assignedSidearms = 0;
+		while (assignedSidearms < sidearmTarget && eligibleParents.Count > 0)
 		{
-			var rng = context.Rng;
-			var uses = new Dictionary<RoomDefinition, int>();
-			int maxRooms = Math.Max(2, (int)context.MaxRooms);
-			int goalRoomSlots = context.Goal?.EstimatedRoomCount ?? 1;
-			int maxExtraSlots = Math.Max(0, maxRooms - 1 - goalRoomSlots);
+			// Bias toward intermediate approach rooms first, reserving index 0 (Entrance) for last.
+			int pickLimit = eligibleParents.Count > 1 ? eligibleParents.Count - 1 : 1;
+			int idx = rng.RandiRange(0, pickLimit - 1);
+			int parentSlot = eligibleParents[idx];
+			eligibleParents.RemoveAt(idx);
+			sidearmsPerSpineSlot[parentSlot] = 1;
+			assignedSidearms++;
+		}
 
-			int minApp = Math.Clamp(MinApproachRooms, 0, maxExtraSlots);
-			int maxApp = Math.Clamp(Math.Max(MinApproachRooms, MaxApproachRooms), minApp, maxExtraSlots);
-			int approachCount = attempt >= totalAttempts - 1
-				? minApp
-				: attempt >= totalAttempts / 2
-					? rng.RandiRange(minApp, Math.Min(maxApp, Math.Max(minApp, 2)))
-					: rng.RandiRange(minApp, maxApp);
+		var stack = new List<PlacedSpineNode>(spineNodeCount);
+		var triedPositionsPerDepth = new Dictionary<int, HashSet<(Vector2I Pos, int Hash)>>();
+		for (int d = 0; d < spineNodeCount; d++) triedPositionsPerDepth[d] = [];
 
-			int remainingAfterSpine = Math.Max(0, maxExtraSlots - approachCount);
-			int minSide = Math.Clamp(MinSidearms, 0, remainingAfterSpine);
-			int maxSide = Math.Clamp(Math.Max(MinSidearms, MaxSidearms), minSide, remainingAfterSpine);
-			int sidearmTarget = attempt >= totalAttempts / 2
-				? minSide
-				: rng.RandiRange(minSide, maxSide);
+		var entranceCorner = PickCornerAnchor(map, rng);
+		var reservedExits = new HashSet<Vector2I>();
+		var prevFreeExits = new List<Vector2I>();
+		var prevFreeSet = new HashSet<Vector2I>();
+		var seenCandidateExits = new HashSet<Vector2I>();
+		var candidateExits = new List<Vector2I>();
 
-			// Assign at most 1 sidearm per non-goal spine node (preferring intermediate approach rooms).
-			int spineNodeCount = 2 + approachCount; // 0: Entrance, 1..approachCount: Approach, spineNodeCount-1: Goal
-			var sidearmsPerSpineSlot = new int[spineNodeCount - 1];
-			var eligibleParents = new List<int>();
-			for (int s = 1; s < spineNodeCount - 1; s++) eligibleParents.Add(s);
-			eligibleParents.Add(0);
-			int assignedSidearms = 0;
-			while (assignedSidearms < sidearmTarget && eligibleParents.Count > 0)
+		int backtracks = 0;
+		int assemblySalt = 0;
+		int depth = 0;
+
+		while (depth < spineNodeCount)
+		{
+			using var stepRng = GenerationRandom.Create(rng.Randi(), $"linear:{attempt}:{depth}", (assemblySalt++).ToString());
+
+			if (!TryAssembleSpineNode(context, depth, spineNodeCount, sidearmsPerSpineSlot, uses, stepRng, out var cluster))
 			{
-				// Bias toward intermediate approach rooms first, reserving index 0 (Entrance) for last.
-				int pickLimit = eligibleParents.Count > 1 ? eligibleParents.Count - 1 : 1;
-				int idx = rng.RandiRange(0, pickLimit - 1);
-				int parentSlot = eligibleParents[idx];
-				eligibleParents.RemoveAt(idx);
-				sidearmsPerSpineSlot[parentSlot] = 1;
-				assignedSidearms++;
-			}
-
-			var stack = new List<PlacedSpineNode>(spineNodeCount);
-			var triedPositionsPerDepth = new Dictionary<int, HashSet<(Vector2I Pos, int Hash)>>();
-			for (int d = 0; d < spineNodeCount; d++) triedPositionsPerDepth[d] = [];
-
-			var entranceCorner = PickCornerAnchor(map, rng);
-			var reservedExits = new HashSet<Vector2I>();
-			var prevFreeExits = new List<Vector2I>();
-			var prevFreeSet = new HashSet<Vector2I>();
-			var seenCandidateExits = new HashSet<Vector2I>();
-			var candidateExits = new List<Vector2I>();
-
-			int backtracks = 0;
-			int assemblySalt = 0;
-			int depth = 0;
-
-			while (depth < spineNodeCount)
-			{
-				using var stepRng = GenerationRandom.Create(rng.Randi(), $"linear:{attempt}:{depth}", (assemblySalt++).ToString());
-
-				if (!TryAssembleSpineNode(context, depth, spineNodeCount, sidearmsPerSpineSlot, uses, stepRng, out var cluster))
-				{
-					if (depth == 0 || backtracks >= MaxBacktracks)
-					{
-						return false;
-					}
-					backtracks++;
-					PopSpineNode(map, plan, stack);
-					depth--;
-					continue;
-				}
-
-				bool isGoal = depth == spineNodeCount - 1;
-				if (depth > 0 && !isGoal)
-				{
-					cluster.MarkMustTraverse();
-				}
-
-				CollectReservedExits(stack, reservedExits);
-				var prevNode = depth > 0 ? stack[depth - 1] : null;
-				prevFreeExits.Clear();
-				prevFreeSet.Clear();
-				if (prevNode != null)
-				{
-					CollectFreeExits(prevNode, prevFreeExits);
-					foreach (var exit in prevFreeExits) prevFreeSet.Add(exit);
-				}
-				var entranceCenter = depth > 0 ? PlacementCenter((stack[0].Cluster, stack[0].Position)) : Vector2.Zero;
-				var tried = triedPositionsPerDepth[depth];
-
-				Vector2I placement;
-				bool placed;
-				if (depth == 0)
-				{
-					placed = TryFindBestPlacementAcrossRotations(
-						map,
-						cluster,
-						rm => AllPlayableOrigins(map, rm, margin: 1),
-						(pos, rm, conns) => ScoreEntrance(map, pos, rm, conns, entranceCorner, tried, seenCandidateExits, candidateExits),
-						scoreTolerance: 2.5f,
-						buffer: Math.Max(1, RoomGap),
-						stepRng,
-						out placement);
-				}
-				else
-				{
-					placed = TryFindBestPlacementAcrossRotations(
-						map,
-						cluster,
-						rm => AllPlayableOrigins(map, rm, margin: 1),
-						(pos, rm, conns) => ScoreLinkedNode(map, pos, rm, conns, prevFreeSet, reservedExits, entranceCenter, isGoal, tried, seenCandidateExits, candidateExits),
-						scoreTolerance: isGoal ? 1.5f : 3f,
-						buffer: Math.Max(1, RoomGap),
-						stepRng,
-						out placement);
-				}
-
-				if (!placed)
-				{
-					cluster.Free();
-					if (depth == 0 || backtracks >= MaxBacktracks)
-					{
-						return false;
-					}
-					backtracks++;
-					triedPositionsPerDepth[depth].Clear();
-					PopSpineNode(map, plan, stack);
-					depth--;
-					continue;
-				}
-
-				var clusterExits = ExternalExitsAt(placement, cluster.Map);
-				var usedExits = new HashSet<Vector2I>();
-				Vector2I? linkedExitClaimed = null;
-				Vector2I? parentExitClaimed = null;
-				if (prevNode != null)
-				{
-					var (linkedExit, parentExit) = PickClosestExitPair(clusterExits, prevFreeExits);
-					usedExits.Add(linkedExit);
-					prevNode.UsedExits.Add(parentExit);
-					linkedExitClaimed = linkedExit;
-					parentExitClaimed = parentExit;
-				}
-
-				tried.Add((placement, cluster.Map.Width * 31 + cluster.Map.Height * 97 + clusterExits.Count * 397));
-				AddPlacement(map, plan, cluster, placement);
-				RecordRoomUse(uses, cluster);
-				stack.Add(new PlacedSpineNode(cluster, placement, clusterExits, usedExits, linkedExitClaimed, parentExitClaimed));
-				depth++;
-			}
-
-			// Record sequential ApprovedEdges along the placed spine by ClusterId, between the exits each link paired.
-			for (int i = 1; i < stack.Count; i++)
-			{
-				plan.ApprovedEdges.Add(new ApprovedEdge(i - 1, i, stack[i].ParentExitClaimed.Value, stack[i].LinkedExit.Value));
-			}
-
-			// Place any promised sidearms off non-goal spine slots.
-			for (int slot = 0; slot < sidearmsPerSpineSlot.Length; slot++)
-			{
-				if (sidearmsPerSpineSlot[slot] == 0) continue;
-				if (!TryPlaceSidearm(
-					map, plan, context, slot, stack[slot], stack, uses,
-					reservedExits, prevFreeExits, prevFreeSet, seenCandidateExits, candidateExits, rng))
+				if (depth == 0 || backtracks >= MaxBacktracks)
 				{
 					return false;
 				}
+				backtracks++;
+				PopSpineNode(map, plan, stack);
+				depth--;
+				continue;
 			}
 
-			keepPlan = true;
-			return true;
-		}
-		finally
-		{
-			if (!keepPlan)
+			bool isGoal = depth == spineNodeCount - 1;
+			if (depth > 0 && !isGoal)
 			{
-				plan.FreeUnplaced();
+				cluster.MarkMustTraverse();
+			}
+
+			CollectReservedExits(stack, reservedExits);
+			var prevNode = depth > 0 ? stack[depth - 1] : null;
+			prevFreeExits.Clear();
+			prevFreeSet.Clear();
+			if (prevNode != null)
+			{
+				CollectFreeExits(prevNode, prevFreeExits);
+				foreach (var exit in prevFreeExits) prevFreeSet.Add(exit);
+			}
+			var entranceCenter = depth > 0 ? PlacementCenter((stack[0].Cluster, stack[0].Position)) : Vector2.Zero;
+			var tried = triedPositionsPerDepth[depth];
+
+			Vector2I placement;
+			bool placed;
+			if (depth == 0)
+			{
+				placed = TryFindBestPlacementAcrossRotations(
+					map,
+					cluster,
+					rm => AllPlayableOrigins(map, rm, margin: 1),
+					(pos, rm, conns) => ScoreEntrance(map, pos, rm, conns, entranceCorner, tried, seenCandidateExits, candidateExits),
+					scoreTolerance: 2.5f,
+					buffer: Math.Max(1, RoomGap),
+					stepRng,
+					out placement);
+			}
+			else
+			{
+				placed = TryFindBestPlacementAcrossRotations(
+					map,
+					cluster,
+					rm => AllPlayableOrigins(map, rm, margin: 1),
+					(pos, rm, conns) => ScoreLinkedNode(map, pos, rm, conns, prevFreeSet, reservedExits, entranceCenter, isGoal, tried, seenCandidateExits, candidateExits),
+					scoreTolerance: isGoal ? 1.5f : 3f,
+					buffer: Math.Max(1, RoomGap),
+					stepRng,
+					out placement);
+			}
+
+			if (!placed)
+			{
+				cluster.Free();
+				if (depth == 0 || backtracks >= MaxBacktracks)
+				{
+					return false;
+				}
+				backtracks++;
+				triedPositionsPerDepth[depth].Clear();
+				PopSpineNode(map, plan, stack);
+				depth--;
+				continue;
+			}
+
+			var clusterExits = ExternalExitsAt(placement, cluster.Map);
+			var usedExits = new HashSet<Vector2I>();
+			Vector2I? linkedExitClaimed = null;
+			Vector2I? parentExitClaimed = null;
+			if (prevNode != null)
+			{
+				var (linkedExit, parentExit) = PickClosestExitPair(clusterExits, prevFreeExits);
+				usedExits.Add(linkedExit);
+				prevNode.UsedExits.Add(parentExit);
+				linkedExitClaimed = linkedExit;
+				parentExitClaimed = parentExit;
+			}
+
+			tried.Add((placement, cluster.Map.Width * 31 + cluster.Map.Height * 97 + clusterExits.Count * 397));
+			AddPlacement(map, plan, cluster, placement);
+			RecordRoomUse(uses, cluster);
+			stack.Add(new PlacedSpineNode(cluster, placement, clusterExits, usedExits, linkedExitClaimed, parentExitClaimed));
+			depth++;
+		}
+
+		// Record sequential ApprovedEdges along the placed spine by ClusterId, between the exits each link paired.
+		for (int i = 1; i < stack.Count; i++)
+		{
+			plan.ApprovedEdges.Add(new ApprovedEdge(i - 1, i, stack[i].ParentExitClaimed.Value, stack[i].LinkedExit.Value));
+		}
+
+		// Place any promised sidearms off non-goal spine slots.
+		for (int slot = 0; slot < sidearmsPerSpineSlot.Length; slot++)
+		{
+			if (sidearmsPerSpineSlot[slot] == 0) continue;
+			if (!TryPlaceSidearm(
+				map, plan, context, slot, stack[slot], stack, uses,
+				reservedExits, prevFreeExits, prevFreeSet, seenCandidateExits, candidateExits, rng))
+			{
+				return false;
 			}
 		}
+
+		return true;
 	}
 
 	private static bool TryAssembleSpineNode(
@@ -358,12 +345,8 @@ public partial class LinearRoomLayout : RoomLayoutStrategy
 			stack[^1].UsedExits.Remove(popped.ParentExitClaimed.Value);
 		}
 
-		if (plan.Placements.Count > 0)
-		{
-			plan.Placements.RemoveAt(plan.Placements.Count - 1);
-		}
-		popped.Cluster.Free();
-		RestampAll(map, plan);
+		// Side arms come only after the spine, so its newest node is the plan's newest placement.
+		RemoveLastPlacement(map, plan);
 	}
 
 	private static void CollectReservedExits(List<PlacedSpineNode> nodes, HashSet<Vector2I> reserved)

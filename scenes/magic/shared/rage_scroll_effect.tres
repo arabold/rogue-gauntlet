@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_4"]
 [ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_6"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/raging.tres" id="raging_look"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state"]
 
 [sub_resource type="Resource" id="modifier_2"]
 script = ExtResource("fx_1")
@@ -17,13 +18,25 @@ Stat = 8
 Op = 1
 Value = 0.25
 
+[sub_resource type="Resource" id="speed"]
+script = ExtResource("fx_1")
+Stat = 5
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="steadfast"]
+script = ExtResource("state")
+State = 9
+Seconds = 15.0
+Name = "Rage steadfastness"
+
 [sub_resource type="Resource" id="effect_5"]
 script = ExtResource("fx_4")
-Modifiers = [SubResource("modifier_2"), SubResource("modifier_3")]
-Seconds = 30.0
+Modifiers = [SubResource("modifier_2"), SubResource("modifier_3"), SubResource("speed")]
+Seconds = 15.0
 Look = ExtResource("raging_look")
 Name = "Rage"
 
 [resource]
 script = ExtResource("fx_6")
-Effects = [SubResource("effect_5")]
+Effects = [SubResource("effect_5"), SubResource("steadfast")]

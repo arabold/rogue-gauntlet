@@ -98,13 +98,6 @@ public class MapDataTileTest
 		AssertBool(dest.IsCorridorEdgeSealed(3, 2, Vector2I.Left)).IsTrue();
 		AssertBool(dest.IsConnectorOpenToward(2, 3, Vector2I.Left)).IsTrue();
 		AssertBool(dest.IsConnectorOpenToward(2, 3, Vector2I.Right)).IsFalse();
-
-		// Intersects with buffer=0 forbids out-of-bounds placement and allows flush contact.
-		var piece = new MapData(1, 1);
-		piece.SetTile(0, 0, MapTile.Room);
-		AssertBool(dest.Intersects(piece, new Vector2I(-1, 0), buffer: 0)).IsTrue();
-		AssertBool(dest.Intersects(piece, new Vector2I(1, 2), buffer: 0)).IsFalse();
-		AssertBool(dest.Intersects(piece, new Vector2I(1, 2), buffer: 1)).IsTrue();
 	}
 
 	[TestCase]

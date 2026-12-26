@@ -36,10 +36,10 @@ public partial class InputComponent : Node
 	/// <summary>Updates <see cref="InputDirection"/> from an input modifier (such as confusion) without clearing <see cref="IsPointerDriven"/>.</summary>
 	public void ApplyDirectionModifier(Vector3 direction) => _inputDirection = direction;
 
-	private bool _offhandFromCursorKey;
+	private bool _classActionFromCursorKey;
 
-	/// <summary>True when the active offhand press came from the cursor-aimed keyboard shortcut (<c>Q</c>).</summary>
-	public bool IsOffhandFromCursorKey => DeviceEnabled && _offhandFromCursorKey;
+	/// <summary>True when the active class-move press came from the cursor-aimed keyboard shortcut (<c>Q</c>).</summary>
+	public bool IsClassActionFromCursorKey => DeviceEnabled && _classActionFromCursorKey;
 
 	/// <summary>
 	/// Reads keyboard, mouse and gamepad state. Scripted harness runs turn it off so device state cannot
@@ -61,7 +61,7 @@ public partial class InputComponent : Node
 	private static readonly StringName ActionSecondary = "secondary_action";
 	private static readonly StringName ActionInteract = "interact";
 	private static readonly StringName ActionDodge = "dodge";
-	private static readonly StringName ActionOffhand = "offhand_action";
+	private static readonly StringName ActionClass = "class_action";
 	private static readonly StringName ActionWalk = "walk";
 	private static readonly StringName ActionMoveRight = "move_right";
 	private static readonly StringName ActionMoveLeft = "move_left";
@@ -116,21 +116,16 @@ public partial class InputComponent : Node
 		return DeviceEnabled && Input.IsActionJustPressed(ActionDodge);
 	}
 
-	public bool IsOffhandPressed()
+	public bool IsClassActionJustPressed()
 	{
-		return DeviceEnabled && Input.IsActionPressed(ActionOffhand);
-	}
-
-	public bool IsOffhandJustPressed()
-	{
-		return DeviceEnabled && Input.IsActionJustPressed(ActionOffhand);
+		return DeviceEnabled && Input.IsActionJustPressed(ActionClass);
 	}
 
 	public override void _Input(InputEvent @event)
 	{
-		if (DeviceEnabled && @event.IsActionPressed(ActionOffhand))
+		if (DeviceEnabled && @event.IsActionPressed(ActionClass))
 		{
-			_offhandFromCursorKey = @event is InputEventKey key && (key.PhysicalKeycode == Key.Q || key.Keycode == Key.Q);
+			_classActionFromCursorKey = @event is InputEventKey key && (key.PhysicalKeycode == Key.Q || key.Keycode == Key.Q);
 		}
 	}
 
