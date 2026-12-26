@@ -4,8 +4,8 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Arranges rooms as a tightly packed cluster. The entrance anchors the cluster at the
-/// map center; every following room is placed on a candidate position hugging the
+/// Arranges rooms as a tightly packed cluster. The entrance anchors the cluster at a
+/// random spot on the map, so a floor may start at its edge, in a corner or in the middle; every following room is placed on a candidate position hugging the
 /// already-placed rooms at the minimum legal spacing, scored for compactness (distance
 /// to the cluster center) plus a bonus for lining doorways up face to face across the
 /// gap. The exit is placed last, packed against the cluster but as far from the
@@ -51,12 +51,13 @@ public partial class PackedRoomLayout : RoomLayoutStrategy
 		var progressionOptions = context.Profile?.CreateRoomOptions(isProgressionRoom: true);
 		var roomOptions = context.Profile?.CreateRoomOptions();
 
-		// The entrance anchors the cluster at the map center so it can grow in every direction.
+		// The entrance stands anywhere that leaves a corridor tile between its doorways and the border.
+		const int margin = 2;
 		var entranceRoom = pool.CreateEntrance(rng, progressionOptions);
 		entranceRoom.Rotate(rng.RandiRange(0, 3));
 		var entrancePlacement = new Vector2I(
-			(map.Width - entranceRoom.Map.Width) / 2,
-			(map.Height - entranceRoom.Map.Height) / 2);
+			rng.RandiRange(margin, map.Width - entranceRoom.Map.Width - margin),
+			rng.RandiRange(margin, map.Height - entranceRoom.Map.Height - margin));
 		if (!FitsWithinPlayableBounds(map, entranceRoom.Map, entrancePlacement)
 			|| map.Intersects(entranceRoom.Map, entrancePlacement))
 		{

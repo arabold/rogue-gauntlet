@@ -3,14 +3,16 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// A house plan: one hallway runs the length of the floor with the entrance at one end and the goal at the other, side
-/// halls branch off it toward the map edge, and rooms line both sides of every hall. With cell-sized
+/// A house plan: one hallway runs the length of the floor, in any of the four directions, with the entrance at one end
+/// and the goal at the other, side halls branch off it toward the map edge, and rooms line both sides of every hall. With cell-sized
 /// <see cref="HallRoomLayout.SideRooms"/> it becomes a prison block.
 /// </summary>
 [Tool]
 [GlobalClass]
 public partial class HallwayRoomLayout : HallRoomLayout
 {
+	public override bool TurnsMap => true;
+
 	protected override List<BranchPoint> LayCore(MapData map, FloorPlan plan, FloorBuildContext context, Dictionary<Vector2I, int> halls)
 	{
 		var rng = context.Rng;
@@ -18,7 +20,10 @@ public partial class HallwayRoomLayout : HallRoomLayout
 		int length = horizontal ? map.Width : map.Height;
 		int across = horizontal ? map.Height : map.Width;
 		int line = across / 2 + rng.RandiRange(-across / 8, across / 8);
-		for (int along = 1; along < length - 1; along++) halls[At(horizontal, along, line)] = along;
+		// Walking order counts from the entrance's end, which is either end of the hallway.
+		bool reversed = rng.Randf() < .5f;
+		Vector2I OnHall(int order, int offset = 0) => At(horizontal, reversed ? length - 1 - order : order, line + offset);
+		for (int order = 1; order < length - 1; order++) halls[OnHall(order)] = order;
 
 		var progressionOptions = CreateRoomOptions(context, isProgressionRoom: true);
 		var entrance = context.Pool.CreateEntrance(rng, progressionOptions);
@@ -43,9 +48,9 @@ public partial class HallwayRoomLayout : HallRoomLayout
 		int side = rng.Randf() < .5f ? 1 : -1;
 		for (int index = 0; index < Branches; index++, side = -side)
 		{
-			int along = start + (end - start) * (index + 1) / (Branches + 1);
-			var from = At(horizontal, along, line);
-			points.Add(new BranchPoint(from, At(horizontal, along, line + side) - from, halls[from]));
+			int order = start + (end - start) * (index + 1) / (Branches + 1);
+			var from = OnHall(order);
+			points.Add(new BranchPoint(from, OnHall(order, side) - from, order));
 		}
 		return points;
 	}

@@ -386,7 +386,7 @@ public class GeneratedFloorSweepTest
 
 	/// <summary>
 	/// Hallway floors keep every contract across the realms, and their entrance and exit sit at opposite ends of the
-	/// main hallway, so the walk between them spans the floor.
+	/// main hallway, so the walk between them spans the floor. Between them the floors run in all four directions.
 	/// </summary>
 	[TestCase]
 	public async Task HallwayProfileAcrossRealmsHoldsContractsAndSpansTheFloor()
@@ -399,8 +399,9 @@ public class GeneratedFloorSweepTest
 			TestFactories.WireLootScenes(generator);
 			var contracts = new FloorContracts();
 			var realmDepths = TestFactories.ThemeDepths;
+			var directions = new HashSet<Vector2I>();
 
-			for (ulong seed = 1; seed <= 6; seed++)
+			for (ulong seed = 1; seed <= 12; seed++)
 			{
 				generator.Seed = seed;
 				generator.DungeonDepth = realmDepths[(seed - 1) % 3];
@@ -419,6 +420,8 @@ public class GeneratedFloorSweepTest
 				var map = generator.Map;
 				var arrival = map.WorldToTile(generator.Floor.Arrival.GlobalPosition);
 				var descent = map.WorldToTile(generator.Floor.Descent.GlobalPosition);
+				var walk = descent - arrival;
+				directions.Add(System.Math.Abs(walk.X) > System.Math.Abs(walk.Y) ? new(System.Math.Sign(walk.X), 0) : new(0, System.Math.Sign(walk.Y)));
 				int span = System.Math.Max(System.Math.Abs(arrival.X - descent.X), System.Math.Abs(arrival.Y - descent.Y));
 				if (span < System.Math.Max(map.Width, map.Height) / 2)
 					contracts.Fail("generation", $"{fullLabel}: entrance and exit only {span} tiles apart");
@@ -427,6 +430,7 @@ public class GeneratedFloorSweepTest
 			}
 
 			contracts.AssertHeld();
+			AssertInt(directions.Count).IsEqual(4);
 		}
 	}
 

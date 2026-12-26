@@ -20,7 +20,8 @@ public partial class FloorProfile : Resource
 	[ExportGroup("Size")]
 	/// <summary>Rooms the layout tries to place besides the entrance and goal; 0 keeps the generator's <see cref="MapGenerator.MaxRooms"/>.</summary>
 	[Export(PropertyHint.Range, "0,100")] public int RoomCount { get; set; }
-	/// <summary>The floor's width and depth in tiles; zero keeps the generator's <see cref="MapGenerator.MapWidth"/> and <see cref="MapGenerator.MapDepth"/>.</summary>
+	/// <summary>The floor's width and depth in tiles; zero keeps the generator's <see cref="MapGenerator.MapWidth"/> and <see cref="MapGenerator.MapDepth"/>.
+	/// A layout may swap the two (<see cref="RoomLayoutStrategy.TurnsMap"/>).</summary>
 	[Export] public Vector2I MapSize { get; set; }
 
 	[ExportGroup("Rooms")]

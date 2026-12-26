@@ -16,6 +16,9 @@ public abstract partial class RoomLayoutStrategy : Resource
 	/// (<see cref="GauntletProfile"/>).</summary>
 	public virtual bool HoldsGauntlets => true;
 
+	/// <summary>Whether half the floors swap the map's width and depth, for a layout that follows the map's long side.</summary>
+	public virtual bool TurnsMap => false;
+
 	/// <summary>Keeps <paramref name="cluster"/> at <paramref name="placement"/>, stamps it, and marks internal bridges protected.</summary>
 	protected static void AddPlacement(MapData map, FloorPlan plan, RoomCluster cluster, Vector2I placement)
 	{

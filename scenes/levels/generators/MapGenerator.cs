@@ -45,8 +45,17 @@ public partial class MapGenerator : Node3D
 	public FloorProfile CurrentProfile { get; private set; }
 	/// <summary>The floor's air: its basin's own, else its realm's.</summary>
 	public AtmosphereProfile CurrentAtmosphere => CurrentProfile?.Basin?.Atmosphere ?? CurrentRealm?.Atmosphere;
-	/// <summary>The current attempt's map size in tiles: its profile's <see cref="FloorProfile.MapSize"/>, or the generator's.</summary>
-	public Vector2I FloorSize => CurrentProfile?.MapSize is { X: > 0, Y: > 0 } size ? size : new((int)MapWidth, (int)MapDepth);
+	/// <summary>The current attempt's map size in tiles: its profile's <see cref="FloorProfile.MapSize"/>, or the generator's,
+	/// width and depth swapped on a floor whose layout turned it (<see cref="RoomLayoutStrategy.TurnsMap"/>).</summary>
+	public Vector2I FloorSize
+	{
+		get
+		{
+			var size = CurrentProfile?.MapSize is { X: > 0, Y: > 0 } own ? own : new((int)MapWidth, (int)MapDepth);
+			return _mapTurned ? new(size.Y, size.X) : size;
+		}
+	}
+	private bool _mapTurned;
 	/// <summary>The current attempt's room budget: its profile's <see cref="FloorProfile.RoomCount"/>, or <see cref="MaxRooms"/>.</summary>
 	private uint RoomBudget => CurrentProfile?.RoomCount > 0 ? (uint)CurrentProfile.RoomCount : MaxRooms;
 	private RoomPool _realmRooms;
@@ -1267,6 +1276,8 @@ public partial class MapGenerator : Node3D
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
+		using var turnRng = GenerationRandom.Create(Seed, GenerationRandom.Layout, "map-turn");
+		_mapTurned = CurrentProfile?.Layout?.TurnsMap == true && turnRng.Randf() < .5f;
 		if (realm != null && SurfaceFinish != null)
 			SurfaceFinish.Wetness = CurrentProfile?.Basin?.DriesFloor == true ? 0f : realm.Wetness;
 	}

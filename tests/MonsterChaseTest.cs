@@ -81,7 +81,7 @@ public class MonsterChaseTest
 	[TestCase]
 	public async Task AFleeingMonsterGetsAwayAndAClosedDoorStopsAWalkerButNotAGhost()
 	{
-		var (runner, level) = await TestFactories.GenerateLevel(23, 1);
+		var (runner, level) = await TestFactories.GenerateLevel(24, 1);
 		using var scope = runner;
 		foreach (var door in level.Floor.NavigationGates) door.IsOpen = true;
 		foreach (var p in level.GetTree().GetNodesInGroup("player").OfType<Player>()) p.RemoveFromGroup("player");
