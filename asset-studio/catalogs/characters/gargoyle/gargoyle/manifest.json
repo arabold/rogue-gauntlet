@@ -1,11 +1,11 @@
 {
   "key": "gargoyle/gargoyle",
-  "inputs": "3d71ac1d785ea861548cdf6de4f58e63b3579e1d3a3ad913f7f98660c0601752",
+  "inputs": "2e75dc14084b434529a2a5e0c3fccb4c107843ed4e412670f0f35cc988ee4dd1",
   "files": {
-    "model.glb": "869734ae9558f6d6e514d11914440ecb66ffcdf3e4591188488423516304b69c",
-    "lineup.png": "12bd6711cf478ba7891d140e849451d1dd77135c885d439bc03879ac85badd6b",
-    "lineup.gif": "7c9588370480202a7ba222d2050813007e6b236f379bf6a2168b1e62ff4c7151",
-    "asset.json": "6ab0d9bddf70bf4978cb5fbca7a4dc6536f1c3404d0ab959420b3206cad62d86"
+    "model.glb": "01b03518b679a628604460830528c84c9041966556ba3cce7084229d2199c87e",
+    "lineup.png": "7883ce63a83deb3c00e9342bc37a14b7a85e23dbe0279c9ff1b353a4cb3c7ed9",
+    "lineup.gif": "6b2fc59d89d08c925743592de79151ab00f88b1f2815125191ede630a20100d5",
+    "asset.json": "80801559bc7ba17c3b69d1ae15554b33322fc560e289ac97fdd6175ce504177c"
   },
   "metadata": {
     "engine_import_verified": true

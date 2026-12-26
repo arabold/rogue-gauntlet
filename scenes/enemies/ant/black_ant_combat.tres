@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/pincer_snap.tscn" id="pincer_snap"]
 
 [sub_resource type="Resource" id="bite_contact"]
 script = ExtResource("contact")
@@ -16,6 +18,8 @@ Width = 1.0
 CenterHeight = 0.86
 ArcDegrees = 75.0
 EngagementMargin = 0.14
+ReleaseBurstScene = ExtResource("pincer_snap")
+ReleaseBurstScale = 1.1
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
@@ -67,9 +71,19 @@ MinimumRange = 1.9
 MaximumRange = 5.0
 MaximumStartAngle = 65.0
 
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 9.5
+StartDistance = 7.0
+StopDistance = 1.1
+MaximumDistance = 7.0
+Priority = 1
+Cooldown = 6.0
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
 Flank = ExtResource("flank")
-Actions = Array[ExtResource("action_base")]([SubResource("bite"), SubResource("charge")])
+Actions = Array[ExtResource("action_base")]([SubResource("bite"), SubResource("charge"), SubResource("pursuit")])

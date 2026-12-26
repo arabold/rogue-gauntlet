@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/bite_snap.tscn" id="1_bite"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/pincer_snap.gdshader" id="2_pincer"]
+
+[sub_resource type="ShaderMaterial" id="Mat_pincer"]
+render_priority = 1
+shader = ExtResource("2_pincer")
+
+[node name="PincerSnap" instance=ExtResource("1_bite")]
+Rolls = PackedFloat32Array()
+
+[node name="Mark" parent="." index="1"]
+material_override = SubResource("Mat_pincer")

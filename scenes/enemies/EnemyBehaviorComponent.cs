@@ -225,7 +225,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 			if (_running != null)
 			{
 				_running.Tick(_context, delta);
-				if (_running.IsFinished) SetAction(EnemyAction.None);
+				if (_running?.IsFinished == true) SetAction(EnemyAction.None);
 			}
 			else if (CurrentAction == EnemyAction.Spawning && SpawnAnimation != null)
 			{
@@ -299,6 +299,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	{
 		if (_attackController != null) _attackController.AttackFinished -= OnAttackFinished;
 		ForgetSlots();
+		EndRunningAction();
 	}
 
 	/// <summary>Leave the previous target's ring and slots when the target changes or is lost.</summary>
@@ -351,7 +352,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	public bool CanRequestAction(MonsterActionFilter filter) => IsFreeToAct && _context.Actions.HasReady(filter);
 
 	private bool IsFreeToAct => _context?.CombatProfile != null && CurrentAction == EnemyAction.None && !IsDead && !MovementComponent.IsPushed
-		&& !IsDisoriented;
+		&& Actor.ActionGate?.IsStaggerPending != true && !IsDisoriented;
 
 	/// <summary>
 	/// Confused and free to stagger about: it neither attacks nor defends. Arriving, waking, dying, lying in ambush, held or

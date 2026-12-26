@@ -487,4 +487,37 @@ public class PoiseTest
 		AssertFloat(monster.HurtBoxComponent.Poise.Current).IsEqual(maxPoise);
 		AssertBool(staggered).IsFalse();
 	}
+
+	/// <summary>
+	/// A boss whose poise breaks in the middle of an attack finishes it, then staggers; the contact only flinches it.
+	/// </summary>
+	[TestCase]
+	public async Task ABossFinishesItsAttackBeforeItStaggers()
+	{
+		var (gate, poise) = Create();
+		gate.StaggersAfterAction = true;
+		var actor = new Node();
+		actor.AddChild(gate);
+		actor.AddChild(poise);
+		TestFactories.AddToSceneTree(actor);
+		int staggers = 0;
+		gate.StaggerStarted += _ => staggers++;
+		AssertInt((int)gate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out var attack)).IsEqual((int)ActorActionRequestResult.Success);
+		AssertInt((int)gate.TryAcquire(ActorActionKind.Guard, ActorActionPhase.WindUp, null, out _)).IsEqual((int)ActorActionRequestResult.Busy);
+		AssertBool(poise.Apply(50)).IsFalse();
+		await TestFactories.AwaitPhysicsFrames(actor, 10);
+		AssertBool(gate.IsLeaseCurrent(attack) && gate.IsStaggerPending && poise.IsBroken && staggers == 0).IsTrue();
+		gate.Release(attack);
+		await TestFactories.AwaitPhysicsFrames(actor, 4);
+		AssertBool(gate.IsStaggered && !gate.IsStaggerPending && staggers == 1).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(actor, 40);
+		AssertBool(gate.IsStaggered || poise.IsBroken).IsFalse();
+		AssertInt(staggers).IsEqual(1);
+		// Between its actions it staggers at once, and death drops a stagger still owed.
+		gate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out _);
+		AssertBool(gate.TryStagger(1)).IsTrue();
+		gate.Disable();
+		AssertBool(gate.IsStaggerPending).IsFalse();
+		actor.QueueFree();
+	}
 }

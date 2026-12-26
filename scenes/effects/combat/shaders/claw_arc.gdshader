@@ -1,9 +1,10 @@
 shader_type spatial;
-render_mode unshaded, fog_disabled;
+// Never writes depth: a monster behind a solid streak counts as hidden, and its red x-ray outline would tint the claws.
+render_mode unshaded, depth_draw_never, fog_disabled;
 
 group_uniforms Color;
 uniform vec3 primary_color : source_color = vec3(1.0);
-uniform vec3 secondary_color : source_color = vec3(0.45, 0.1, 0.1);
+uniform vec3 secondary_color : source_color = vec3(0.8, 0.93, 1.0);
 uniform float emission = 2.0;
 
 uniform float claw_factor : hint_range(0.0, 1.0, 0.01) = 0.5;
@@ -26,5 +27,4 @@ void fragment() {
 	vec3 color = mix(primary_color, secondary_color, (UV.x - 0.5) * 2.0);
 	ALBEDO = color * emission;
 	ALPHA = step(0.01, mask);
-	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }

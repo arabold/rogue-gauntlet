@@ -16,4 +16,4 @@ Id = "lone_warrior"
 Members = PackedStringArray("res://scenes/enemies/skeleton/skeleton_warrior.tscn")
 Placements = [SubResource("placement_garrison")]
 Residence = 1
-ThreatLevel = 3.09
+ThreatLevel = 3.15

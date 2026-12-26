@@ -15,4 +15,4 @@ script = ExtResource("pack")
 Id = "cultist_patrol"
 Members = PackedStringArray("res://scenes/enemies/cultist/cultist_bulwark.tscn", "res://scenes/enemies/cultist/cultist_zealot.tscn")
 Placements = [SubResource("placement_cathedral")]
-ThreatLevel = 30.56
+ThreatLevel = 30.55

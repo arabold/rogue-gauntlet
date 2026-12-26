@@ -48,8 +48,10 @@ public abstract partial class MonsterAction : Resource
 	[Export] public Godot.Collections.Array<MonsterActionWeightModifier> WeightModifiers { get; set; } = [];
 
 	/// <summary>The authored selector, or a default hostile selector created for this action on first use.</summary>
-	public MonsterTargetSelector EffectiveTarget => Target ?? (_defaultTarget ??= new HostileTargetSelector());
+	public MonsterTargetSelector EffectiveTarget => Target ?? (_defaultTarget ??= CreateDefaultTarget());
 	private MonsterTargetSelector _defaultTarget;
+	/// <summary>The selector of an action that authors none.</summary>
+	protected virtual MonsterTargetSelector CreateDefaultTarget() => new HostileTargetSelector();
 	/// <summary>Offensive actions obey the tactical attack permission and attack slots; support and evasive ones do not.</summary>
 	public virtual bool IsOffensive => EffectiveTarget.IsHostile;
 	/// <summary>The executor's own reach; actions without one reach anywhere.</summary>

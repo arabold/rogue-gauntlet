@@ -369,11 +369,26 @@
       "Unarmed_Idle",
       "Walking_D_Skeletons",
       "Unarmed_Melee_Attack_Punch_A",
+      "1H_Melee_Attack_Slice_Diagonal",
       "Death_A",
       "Hit_A",
       "Death_A_Pose"
     ],
-    "idle": "Unarmed_Idle"
+    "idle": "Unarmed_Idle",
+    "actions": {
+      "Bite": {
+        "base": "Unarmed_Idle",
+        "keys": [
+          [0, {}],
+          [9, {"spine": {"rotation": [-11, 0, 0]}, "chest": {"rotation": [-11, 0, 0]}, "head": {"rotation": [-18, 0, 0]}, "upperarm.l": {"rotation": [35, -35, 0]}, "upperarm.r": {"rotation": [35, 35, 0]}}],
+          [12, {"spine": {"rotation": [-11, 0, 0]}, "chest": {"rotation": [-11, 0, 0]}, "head": {"rotation": [-18, 0, 0]}, "upperarm.l": {"rotation": [35, -35, 0]}, "upperarm.r": {"rotation": [35, 35, 0]}}],
+          [15, {"spine": {"rotation": [27, 0, 0]}, "chest": {"rotation": [22, 0, 0]}, "head": {"rotation": [-34, 0, 0]}, "upperarm.l": {"rotation": [25, 20, -20]}, "upperarm.r": {"rotation": [25, -10, 25]}}],
+          [18, {"spine": {"rotation": [27, 0, 0]}, "chest": {"rotation": [22, 0, 0]}, "head": {"rotation": [-34, 0, -14]}, "upperarm.l": {"rotation": [25, 20, -20]}, "upperarm.r": {"rotation": [25, -10, 25]}}],
+          [21, {"spine": {"rotation": [27, 0, 0]}, "chest": {"rotation": [22, 0, 0]}, "head": {"rotation": [-34, 0, 12]}, "upperarm.l": {"rotation": [25, 20, -20]}, "upperarm.r": {"rotation": [25, -10, 25]}}],
+          [32, {}]
+        ]
+      }
+    }
   },
   "name": "ZombieWalker",
   "front_marks": {

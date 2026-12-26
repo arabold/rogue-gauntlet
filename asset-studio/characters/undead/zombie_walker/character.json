@@ -4,16 +4,18 @@
   "rig": "skeleton",
   "triangle_budget": 6500,
   "roles": {
+    "Bite": "Bite",
     "Idle": "Unarmed_Idle",
     "Walk": "Walking_D_Skeletons",
-    "Attack": "Unarmed_Melee_Attack_Punch_A",
+    "Attack": "1H_Melee_Attack_Slice_Diagonal",
     "Death": "Death_A"
   },
   "animation_fps": 60,
   "clips": [
+    "Bite",
+    "1H_Melee_Attack_Slice_Diagonal",
     "Unarmed_Idle",
     "Walking_D_Skeletons",
-    "Unarmed_Melee_Attack_Punch_A",
     "Death_A",
     "Hit_A",
     "Death_A_Pose"

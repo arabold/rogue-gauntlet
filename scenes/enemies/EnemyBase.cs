@@ -20,7 +20,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public const float DefaultBodyRadius = .5f;
 
 	/// <summary>Whether this enemy navigates in the air (<see cref="NavigationLayer.Air"/>) and skips ground-borne contacts.</summary>
-	public bool IsFlying => EnemyBehaviorComponent?.Navigation?.Layer == NavigationLayer.Air;
+	public bool IsFlying => EnemyBehaviorComponent?.Navigation?.ActiveLayer == NavigationLayer.Air;
 
 	/// <summary>Horizontal radius of <see cref="BodyShape"/>, scale included; <see cref="DefaultBodyRadius"/> without one.</summary>
 	public float BodyRadius => HorizontalRadius(BodyShape) is > 0 and var radius ? radius : DefaultBodyRadius;
@@ -71,6 +71,8 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	[Export] public DodgeComponent DodgeComponent { get; set; }
 	[Export] public EnemyDefenseController DefenseController { get; set; }
 	[Export] public AttackController AttackController { get; set; }
+	/// <summary>Dust and smear of a pursuit; without it the actor closes in without them.</summary>
+	[Export] public MovementEffectsComponent MovementEffects { get; set; }
 	[Export] public SpellCaster SpellCaster { get; set; }
 	[Export] public ActorStatsComponent Stats { get; set; }
 	/// <summary>Optional: committed displacement for dash actions (rushes, hop-backs).</summary>

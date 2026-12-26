@@ -6,10 +6,17 @@
 [sub_resource type="Resource" id="claw"]
 script = ExtResource("binding")
 Style = &"claw"
-Clip = &"Unarmed_Melee_Attack_Punch_A"
-ContactStart = 0.27
-ContactEnd = 0.4
+Clip = &"1H_Melee_Attack_Slice_Diagonal"
+ContactStart = 0.35
+ContactEnd = 0.47
+
+[sub_resource type="Resource" id="lunge"]
+script = ExtResource("binding")
+Style = &"claw.lunge"
+Clip = &"Dualwield_Melee_Attack_Slice"
+ContactStart = 0.38
+ContactEnd = 0.62
 
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("claw")]
+Bindings = [SubResource("claw"), SubResource("lunge")]

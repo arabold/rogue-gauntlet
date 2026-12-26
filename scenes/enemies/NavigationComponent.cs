@@ -64,6 +64,16 @@ public partial class NavigationComponent : Node
 	/// </summary>
 	[Export] public NavigationLayer Layer { get; set; }
 
+	/// <summary>
+	/// The body has taken off for a while (a flying pursuit) and moves on the air grid. Its authored <see cref="Layer"/>
+	/// still says where it may stand, and its home room stays the one it had on the ground.
+	/// </summary>
+	public bool IsAirborne { get; set; }
+
+	/// <summary>The grid the body moves on now.</summary>
+	public NavigationLayer ActiveLayer => IsAirborne ? NavigationLayer.Air : Layer;
+	private NavigationLayer _registeredLayer;
+
 	/// <summary>Horizontal radius of the body: which cells it fits through.</summary>
 	public float BodyRadius { get; private set; } = .5f;
 
@@ -103,18 +113,20 @@ public partial class NavigationComponent : Node
 		_movement = movement;
 		BodyRadius = Mathf.Max(.05f, bodyRadius);
 		_stayInHomeRoom = stayInHomeRoom;
-		if (Layer == NavigationLayer.Phasing) _movement.CollisionLayersToIgnore = CollisionLayersToIgnore;
+		_movement.CollisionLayersToIgnore = CollisionLayersToIgnore;
 		ResetStuckTracking();
 	}
 
 	/// <summary>
-	/// Ignore the wall layer wherever the phasing grid admits the step. That grid keeps every wall a ghost must not
+	/// A body that took off passes over walking terrain. A phasing one ignores the wall layer wherever its grid admits the step. That grid keeps every wall a ghost must not
 	/// cross (beside pits and the void) as an obstacle and leaves out the ones it may, hidden secret doors among them,
 	/// whose disguise stands in an open doorway that only a gate closes. Reserve room for collision sliding as well as
 	/// the intended heading, so contact with another body cannot slide a ghost into unsupported terrain.
 	/// </summary>
 	private uint CollisionLayersToIgnore(Vector3 motion)
 	{
+		if (IsAirborne) return CollisionOutlines.WalkingTerrainLayer;
+		if (Layer != NavigationLayer.Phasing) return 0;
 		var phasing = Navigation;
 		if (phasing == null) return 0;
 		var position = Position;
@@ -138,13 +150,16 @@ public partial class NavigationComponent : Node
 	{
 		get
 		{
-			var navigation = _actor != null && IsInsideTree() ? _navigationOverride ?? _world?.NavigationFor(Layer) : null;
+			var navigation = _actor != null && IsInsideTree() ? GridOf(ActiveLayer) : null;
 			if (navigation == _navigation) return navigation;
+			// Taking off and landing swap grids over the same floor; a boundary crossed in the air is no new home.
+			bool swapsLayer = _navigation != null && _registeredLayer != ActiveLayer;
 			_navigation?.Unregister(this);
 			_navigation = navigation;
 			if (navigation == null) return null;
 			navigation.Register(this);
-			_homeRoom = navigation.RoomAt(Position);
+			_registeredLayer = ActiveLayer;
+			if (!swapsLayer) _homeRoom = navigation.RoomAt(Position);
 			_hasRoute = false;
 			return navigation;
 		}
@@ -159,6 +174,26 @@ public partial class NavigationComponent : Node
 		var navigation = Navigation;
 		if (navigation == null || !GodotObject.IsInstanceValid(target)) return false;
 		return navigation.CanReach(target, BodyRadius, Position, whenUnknown);
+	}
+
+	/// <summary>Whether this body could reach <paramref name="target"/> on another grid; false while that grid's field is being built.</summary>
+	public bool CanReachOn(NavigationLayer layer, Node3D target) =>
+		GodotObject.IsInstanceValid(target) && GridOf(layer)?.CanReach(target, BodyRadius, Position, whenUnknown: false) == true;
+
+	/// <summary>Start measuring another grid for this body before its first field there is needed.</summary>
+	public void Prepare(NavigationLayer layer) => GridOf(layer)?.Prepare(BodyRadius);
+
+	private FloorNavigation GridOf(NavigationLayer layer) => _navigationOverride ?? _world?.NavigationFor(layer);
+
+	/// <summary>Whether the body may stand at <paramref name="point"/> on its authored layer, inside its home room when held there.</summary>
+	public bool CanLandAt(Vector3 point) => GridOf(Layer) is not { } ground
+		|| (ground.IsTraversable(point, BodyRadius) && (HomeRoom < 0 || ground.RoomAt(point) == HomeRoom));
+
+	/// <summary>The nearest spot around the body where it may land.</summary>
+	public bool TryFindLanding(float searchRadius, out Vector3 spot)
+	{
+		spot = Position;
+		return GridOf(Layer)?.TryFindTraversable(Position, BodyRadius, searchRadius, out spot) == true && CanLandAt(spot);
 	}
 
 	/// <summary>Require a clear, body-sized straight corridor and keep a held actor inside its home room before a dash.</summary>
@@ -184,20 +219,39 @@ public partial class NavigationComponent : Node
 	/// </summary>
 	public void Chase(Node3D target)
 	{
-		var navigation = Navigation;
-		if (navigation == null || !GodotObject.IsInstanceValid(target)) { Stop(); return; }
+		if (Navigation == null || !GodotObject.IsInstanceValid(target)) { Stop(); return; }
 		_hasRoute = false;
+		if (TryChasePoint(target, out var point, out float remaining)) Steer(point, remaining, target);
+		else HoldStill();
+	}
+
+	/// <summary>The heading <see cref="Chase"/> would take now, for a pursuit that moves the body at its own pace; false where it would hold still.</summary>
+	public bool TryChaseHeading(Node3D target, out Vector3 heading)
+	{
+		heading = default;
+		return Navigation != null && GodotObject.IsInstanceValid(target) && TryChasePoint(target, out var point, out _)
+			&& TryResolveHeading(Position, point, target, out heading);
+	}
+
+	/// <summary>Where the chase leads next, and how far the target still is along it.</summary>
+	private bool TryChasePoint(Node3D target, out Vector3 point, out float remaining)
+	{
+		var navigation = Navigation;
 		var position = Position;
 		var goal = target.GlobalPosition;
 		var field = navigation.ChaseField(target, BodyRadius, position);
-		float distance = position.HorizontalDistanceTo(goal);
+		point = goal;
+		remaining = position.HorizontalDistanceTo(goal);
 		// Close by with a clear line, head straight for the target; otherwise follow the field, and only where the field
 		// has no step left (at its goal cell) fall back to the straight line.
-		if (distance <= navigation.Profile.DirectApproachDistance && navigation.HasClearLine(position, goal, BodyRadius))
-			Steer(goal, distance, target);
-		else if (navigation.TrySteer(field, position, out var point)) Steer(point, field.CostAt(position), target);
-		else if (navigation.HasClearLine(position, goal, BodyRadius)) Steer(goal, distance, target);
-		else HoldStill();
+		if (remaining <= navigation.Profile.DirectApproachDistance && navigation.HasClearLine(position, goal, BodyRadius)) return true;
+		if (navigation.TrySteer(field, position, out var step))
+		{
+			point = step;
+			remaining = field.CostAt(position);
+			return true;
+		}
+		return navigation.HasClearLine(position, goal, BodyRadius);
 	}
 
 	/// <summary>
@@ -317,22 +371,26 @@ public partial class NavigationComponent : Node
 	private void Steer(Vector3 point, float remaining, Node3D ignoreCollider)
 	{
 		var position = Position;
-		if (!(point - position).TryNormalizeHorizontal(out var direction)) { HoldStill(); return; }
+		if (!TryResolveHeading(position, point, ignoreCollider, out var heading)) { HoldStill(); return; }
+		_movement.SetInputDirection(heading);
+		TrackProgress(position, remaining);
+	}
+
+	private bool TryResolveHeading(Vector3 position, Vector3 point, Node3D ignoreCollider, out Vector3 heading)
+	{
+		heading = default;
+		if (!(point - position).TryNormalizeHorizontal(out var direction)) return false;
 		// A held actor stops at its room's edge; one knocked outside may still walk back in.
 		if (HomeRoom >= 0 && _navigation.RoomAt(position) == HomeRoom
-			&& _navigation.RoomAt(position + direction * (BodyRadius + _navigation.Grid.CellSize)) != HomeRoom)
-		{
-			HoldStill();
-			return;
-		}
+			&& _navigation.RoomAt(position + direction * (BodyRadius + _navigation.Grid.CellSize)) != HomeRoom) return false;
 		direction = Separate(position, direction);
 		if (!_recovery.IsReady)
 		{
 			_recovery.Tick(GetPhysicsProcessDeltaTime());
 			direction = _recoveryDirection;
 		}
-		_movement.SetInputDirection(SlideAlongWalls(direction, ignoreCollider));
-		TrackProgress(position, remaining);
+		heading = SlideAlongWalls(direction, ignoreCollider);
+		return true;
 	}
 
 	/// <summary>Pushes away from agents closer than both radii plus the profile's margin, never fully against the goal.</summary>

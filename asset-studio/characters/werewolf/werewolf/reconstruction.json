@@ -150,6 +150,8 @@
       "Running_A",
       "Melee_Unarmed_Idle",
       "Melee_Unarmed_Punch",
+      "Melee_1H_Slash",
+      "Melee_Dualwield_Slash",
       "Melee_Unarmed_Smash",
       "Hit_A",
       "Death_A",
@@ -173,6 +175,18 @@
       "Tail": "hips"
     },
     "actions": {
+      "Bite": {
+        "base": "Melee_Unarmed_Idle",
+        "keys": [
+          [0, {}],
+          [9, {"spine": {"rotation": [-11, 0, 0]}, "chest": {"rotation": [-11, 0, 0]}, "head": {"rotation": [-18, 0, 0]}, "upperarm.l": {"rotation": [15, -45, 0]}, "upperarm.r": {"rotation": [15, 40, 0]}}],
+          [12, {"spine": {"rotation": [-11, 0, 0]}, "chest": {"rotation": [-11, 0, 0]}, "head": {"rotation": [-18, 0, 0]}, "upperarm.l": {"rotation": [15, -45, 0]}, "upperarm.r": {"rotation": [15, 40, 0]}}],
+          [15, {"spine": {"rotation": [22, 0, 0]}, "chest": {"rotation": [18, 0, 0]}, "head": {"rotation": [-32, 0, 0]}, "upperarm.l": {"rotation": [20, 0, -30]}, "upperarm.r": {"rotation": [20, 0, 24]}}],
+          [18, {"spine": {"rotation": [22, 0, 0]}, "chest": {"rotation": [18, 0, 0]}, "head": {"rotation": [-32, 0, -14]}, "upperarm.l": {"rotation": [20, 0, -30]}, "upperarm.r": {"rotation": [20, 0, 24]}}],
+          [21, {"spine": {"rotation": [22, 0, 0]}, "chest": {"rotation": [18, 0, 0]}, "head": {"rotation": [-32, 0, 12]}, "upperarm.l": {"rotation": [20, 0, -30]}, "upperarm.r": {"rotation": [20, 0, 24]}}],
+          [32, {}]
+        ]
+      },
       "PounceWindup": {
         "base": "Melee_Unarmed_Idle",
         "keys": [

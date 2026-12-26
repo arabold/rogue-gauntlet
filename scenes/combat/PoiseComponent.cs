@@ -13,7 +13,6 @@ public partial class PoiseComponent : Node
 {
 	/// <summary>Fires on damage, breaks and restores, and on each visible step (1% of max) while refilling.</summary>
 	[Signal] public delegate void PoiseChangedEventHandler(float current, float maximum);
-	[Signal] public delegate void PoiseBrokenEventHandler();
 
 	[Export] public PoiseDefinition Definition { get; set; }
 	[Export] public ActorActionGateComponent ActionGate { get; set; }
@@ -41,8 +40,8 @@ public partial class PoiseComponent : Node
 	}
 
 	/// <summary>
-	/// Remove poise for one unprotected contact and return whether it broke. Never cancels actions except
-	/// through a break's stagger.
+	/// Remove poise for one unprotected contact and return whether it staggered the actor. Never cancels actions except
+	/// through a break's stagger, which an actor with <see cref="ActorActionGateComponent.StaggersAfterAction"/> takes later.
 	/// </summary>
 	public bool Apply(float poiseDamage)
 	{
@@ -58,11 +57,11 @@ public partial class PoiseComponent : Node
 		_sinceBreak = 0;
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "poise.broken", ("stagger", Definition.BreakStaggerDuration), ("next", Maximum));
 		ActionGate.TryStagger(Definition.BreakStaggerDuration);
-		EmitSignalPoiseBroken();
-		return true;
+		// A boss finishes its action first: the contact only flinches it, and the meter stays empty until the stagger is over.
+		return !ActionGate.IsStaggerPending;
 	}
 
-	/// <summary>Refill immediately and clear a pending break; recent breaks keep the meter grown.</summary>
+	/// <summary>Refill immediately; recent breaks keep the meter grown.</summary>
 	public void Restore()
 	{
 		_sinceDamage = 0;
@@ -76,7 +75,7 @@ public partial class PoiseComponent : Node
 		if (!IsAvailable) { SetPhysicsProcess(false); return; }
 		if (IsBroken)
 		{
-			if (!ActionGate.IsStaggered) Restore();
+			if (!ActionGate.IsStaggered && !ActionGate.IsStaggerPending) Restore();
 			return;
 		}
 		if (_recentBreaks > 0 && (_sinceBreak += delta) >= Definition.BreakMemory)

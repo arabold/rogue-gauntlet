@@ -100,7 +100,9 @@ public partial class MedusaTest
 		AssertInt(Snakes(harness).Length).IsEqual(2);
 		wall.QueueFree();
 		await TestFactories.AwaitPhysicsSeconds(runner, .25f);
-		AssertBool(harness.ExecuteCommand("monster_attack")).IsFalse();
+		// Cover cost her only the time of that gaze.
+		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
+		medusa.AttackController.CancelAttack();
 
 		var snakes = Snakes(harness);
 		int xp = hero.Stats.Xp;

@@ -30,6 +30,17 @@ public partial class ActorActionGateComponent : Node
 	/// recovery committed, so it stays the window in which they can be punished.
 	/// </summary>
 	[Export] public bool RecoveryCancels { get; set; }
+	/// <summary>
+	/// A stagger waits until the running attack or dash is over, so a hero can never cut a boss's action short, only earn
+	/// the opening after it. Gatekeepers enable it; a wall their own charge runs into still staggers them at once.
+	/// </summary>
+	[Export] public bool StaggersAfterAction { get; set; }
+	/// <summary>A stagger is waiting for the running action to end (<see cref="StaggersAfterAction"/>); the actor starts nothing new.</summary>
+	public bool IsStaggerPending => _pendingStagger > 0;
+	/// <summary>Whether a stagger now would wait for the running action.</summary>
+	public bool DefersStagger => StaggersAfterAction && CurrentKind is not (ActorActionKind.None or ActorActionKind.Guard or ActorActionKind.ForcedReaction);
+	private float _pendingStagger;
+	private bool _wasIdle;
 	public bool Disabled { get; private set; }
 	private readonly System.Collections.Generic.HashSet<object> _statusLocks = [];
 	public bool IsStatusLocked => _statusLocks.Count > 0;
@@ -60,6 +71,7 @@ public partial class ActorActionGateComponent : Node
 
 	public void ResetForSimulation()
 	{
+		_pendingStagger = 0;
 		CancelCurrent(ActionInterruptReason.Invalidated);
 		Disabled = false;
 	}
@@ -67,6 +79,7 @@ public partial class ActorActionGateComponent : Node
 	public void Disable()
 	{
 		Disabled = true;
+		_pendingStagger = 0;
 		CancelCurrent(ActionInterruptReason.Death);
 	}
 
@@ -116,9 +129,22 @@ public partial class ActorActionGateComponent : Node
 		SetPhysicsProcess(false);
 	}
 
+	/// <summary>
+	/// Stagger the actor for <paramref name="duration"/> seconds, ending its action, or once that action is over
+	/// (<see cref="StaggersAfterAction"/>). False when it cannot be staggered.
+	/// </summary>
 	public bool TryStagger(float duration)
 	{
 		if (!float.IsFinite(duration) || duration <= 0) return false;
+		if (DefersStagger)
+		{
+			if (Disabled || IsUnstoppable) return false;
+			_pendingStagger = Mathf.Max(_pendingStagger, duration);
+			_wasIdle = false;
+			SetPhysicsProcess(true);
+			if (CombatTrace.Enabled) CombatTrace.Write(this, "action.stagger_pending", ("duration", duration), ("kind", CurrentKind.ToString()));
+			return true;
+		}
 		var result = TryAcquire(
 			ActorActionKind.ForcedReaction,
 			ActorActionPhase.Active,
@@ -127,7 +153,7 @@ public partial class ActorActionGateComponent : Node
 				_staggerRemaining = 0f;
 				_staggerLease = ActorActionLease.None;
 				AnimationComponent?.EndPose(this);
-				SetPhysicsProcess(false);
+				SetPhysicsProcess(IsStaggerPending);
 				EmitSignalStaggerEnded();
 			},
 			out var lease);
@@ -137,6 +163,7 @@ public partial class ActorActionGateComponent : Node
 			return false;
 		}
 
+		_pendingStagger = 0;
 		_staggerLease = lease;
 		_staggerRemaining = duration;
 		_staggerElapsed = 0;
@@ -148,6 +175,7 @@ public partial class ActorActionGateComponent : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (IsStaggerPending) StartPendingStagger();
 		if (_staggerRemaining > 0)
 		{
 			_staggerRemaining -= (float)delta;
@@ -165,6 +193,17 @@ public partial class ActorActionGateComponent : Node
 				SetPhysicsProcess(false);
 			}
 		}
+	}
+
+	/// <summary>
+	/// One idle tick passes first: an action in two parts, such as a bite and the hop back after it, starts its second part
+	/// in the tick after the first ended.
+	/// </summary>
+	private void StartPendingStagger()
+	{
+		bool idle = !DefersStagger && !IsStatusLocked;
+		if (idle && _wasIdle) TryStagger(_pendingStagger);
+		_wasIdle = idle;
 	}
 
 	/// <summary>
@@ -188,7 +227,8 @@ public partial class ActorActionGateComponent : Node
 			return ActorActionRequestResult.InvalidDefinition;
 		}
 
-		if (IsUnstoppable || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels, refire))
+		bool finishesFirst = StaggersAfterAction && CurrentPhase == ActorActionPhase.WindUp && kind is ActorActionKind.Guard or ActorActionKind.Dodge;
+		if (IsUnstoppable || finishesFirst || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels, refire))
 		{
 			return ActorActionRequestResult.Busy;
 		}

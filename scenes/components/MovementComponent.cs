@@ -99,6 +99,13 @@ public partial class MovementComponent : Node
 	private Vector3 _pushDirection = Vector3.Zero;
 	private float _pushStrength = 0.0f;
 	private bool _forcePushWhileLocked;
+	/// <summary>Metres left of a pull, which keeps its speed; 0 for a push, which slows down.</summary>
+	private float _pullRemaining;
+	/// <summary>How long something has held up a pull.</summary>
+	private float _pullBlocked;
+	private const float PullBlockedDuration = .2f;
+	/// <summary>A pull that gains less than this share of its step is held up; one in the air gains half.</summary>
+	private const float PullBlockedShare = .25f;
 	private bool _pushCoveredByStagger;
 	private Vector3 _lungeDirection;
 	private float _lungeSpeed;
@@ -239,8 +246,19 @@ public partial class MovementComponent : Node
 			CombatTrace.Write(this, "effect.knockback_resisted", ("distance", distance), ("hyper_armor", true));
 			return false;
 		}
-		if (!SetPush(direction, distance, true)) return false;
-		_forcePushWhileLocked = true;
+		return SetPush(direction, distance, true);
+	}
+
+	/// <summary>
+	/// Drags the body <paramref name="distance"/> metres along <paramref name="direction"/> at a steady
+	/// <paramref name="speed"/>, whatever its action or status. Only <see cref="ResistsKnockback"/> holds against it.
+	/// </summary>
+	public bool PullForced(Vector3 direction, float distance, float speed)
+	{
+		if (!(distance > 0) || !(speed > 0) || !SetPush(direction, distance, true)) return false;
+		_pushStrength = speed;
+		_pullRemaining = distance;
+		_pullBlocked = 0;
 		return true;
 	}
 
@@ -256,8 +274,9 @@ public partial class MovementComponent : Node
 		_pushDirection = direction.Normalized();
 		// The starting speed that slows to rest over the distance: d = v² / (2a).
 		_pushStrength = Mathf.Sqrt(2 * PushDeceleration * Mathf.Max(distance, 0));
+		_pullRemaining = 0;
 		_pushCoveredByStagger = ActionGate?.IsStaggered == true;
-		_forcePushWhileLocked = false;
+		_forcePushWhileLocked = bypassStatusLock;
 		_hasOverrideVelocity = false;
 		CombatTrace.Write(this, "effect.knockback", ("direction", CombatTrace.Vector(_pushDirection)),
 			("distance", distance), ("bypass_status_lock", bypassStatusLock));
@@ -322,7 +341,7 @@ public partial class MovementComponent : Node
 	{
 		Stop();
 		_pushDirection = Vector3.Zero;
-		_pushStrength = 0;
+		_pushStrength = _pullRemaining = 0;
 		_forcePushWhileLocked = false;
 		CancelLunge();
 		_locomotionOverrideOwner = null;
@@ -391,6 +410,7 @@ public partial class MovementComponent : Node
 			Actor.LookAt(Actor.GlobalPosition + LookAtDirection, Vector3.Up);
 		}
 		Actor.Velocity = Velocity;
+		Vector3 before = Actor.GlobalPosition;
 		uint ignoredLayers = CollisionLayersToIgnore?.Invoke(Velocity.Horizontal() * (float)delta) ?? 0;
 		if (ignoredLayers != 0)
 		{
@@ -400,10 +420,11 @@ public partial class MovementComponent : Node
 			finally { Actor.CollisionMask = mask; }
 		}
 		else Actor.MoveAndSlide();
+		if (LastMotionKind == MovementMotionKind.Push && _pullRemaining > 0) AdvancePull((Actor.GlobalPosition - before).Dot(_pushDirection), (float)delta);
 		Vector3 realVelocity = Actor.GetRealVelocity();
 		GroundSpeed = new Vector2(realVelocity.X, realVelocity.Z).Length();
 
-		if (LastMotionKind == MovementMotionKind.Push && EmitsWallSlam && _pushStrength > 0.1f && Actor.GetSlideCollisionCount() > 0)
+		if (LastMotionKind == MovementMotionKind.Push && EmitsWallSlam && _pullRemaining <= 0 && _pushStrength > 0.1f && Actor.GetSlideCollisionCount() > 0)
 		{
 			for (int i = 0; i < Actor.GetSlideCollisionCount(); i++)
 			{
@@ -428,6 +449,17 @@ public partial class MovementComponent : Node
 		}
 	}
 
+	/// <summary>Counts only the ground a pull really gained, so a fall or a slide does not leave it short; a blocked one gives up.</summary>
+	private void AdvancePull(float gained, float delta)
+	{
+		float step = Mathf.Min(_pullRemaining, _pushStrength * delta);
+		_pullBlocked = gained < step * PullBlockedShare ? _pullBlocked + delta : 0;
+		_pullRemaining -= Mathf.Max(gained, 0);
+		if (_pullRemaining > 0.01f && _pullBlocked < PullBlockedDuration) return;
+		_pushStrength = _pullRemaining = 0;
+		_forcePushWhileLocked = false;
+	}
+
 	private void UpdateVelocity(double delta)
 	{
 		LastMotionKind = MovementMotionKind.None;
@@ -446,7 +478,13 @@ public partial class MovementComponent : Node
 			// Pushed by an external force; a poise break's knockback plays out during its stagger.
 			velocity = _pushDirection * _pushStrength;
 			if (ActionGate?.IsStaggered == true) _pushCoveredByStagger = true;
-			_pushStrength -= PushDeceleration * (float)delta;
+			if (_pullRemaining > 0)
+			{
+				// The last tick covers only what is left, so the body stops where the pull meant it to.
+				float step = Mathf.Min(_pullRemaining, _pushStrength * (float)delta);
+				velocity = _pushDirection * (step / (float)delta);
+			}
+			else _pushStrength -= PushDeceleration * (float)delta;
 			if (_pushStrength <= 0.1f) _forcePushWhileLocked = false;
 		}
 		else if (ActionGate?.IsStatusLocked == true || ActionGate?.IsStaggered == true)
