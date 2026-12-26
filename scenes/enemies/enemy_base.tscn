@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cvvu87irfmqm1"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/buff_appearance.tscn" id="buff_appearance"]
+[ext_resource type="PackedScene" path="res://scenes/components/contact_shadow.tscn" id="contact_shadow"]
 [ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/spawn/ground_spawn.tscn" id="ground_spawn"]
@@ -280,3 +281,8 @@ Attack = NodePath("../AttackController")
 [node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
 script = ExtResource("action_gate_script")
 AnimationComponent = NodePath("../CombatAnimationComponent")
+
+[node name="ContactShadow" parent="." node_paths=PackedStringArray("BodyShape", "Health", "Invisibility") instance=ExtResource("contact_shadow")]
+BodyShape = NodePath("../CollisionShape3D")
+Health = NodePath("../HealthComponent")
+Invisibility = NodePath("../InvisibilityComponent")

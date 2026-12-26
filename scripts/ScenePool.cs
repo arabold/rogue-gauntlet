@@ -15,6 +15,7 @@ public partial class ScenePool : Node
 	private readonly Dictionary<Node, string> _nodeKeys = [];
 	private readonly HashSet<Node> _inactiveNodes = [];
 	private readonly HashSet<Node> _poolMoves = [];
+	private readonly List<Node> _despawnBuffer = [];
 
 	public override void _EnterTree()
 	{
@@ -75,6 +76,30 @@ public partial class ScenePool : Node
 	public static bool IsTracked(Node node)
 	{
 		return Instance != null && node != null && Instance._nodeKeys.ContainsKey(node);
+	}
+
+	public static void DespawnAllActive()
+	{
+		if (Instance == null) return;
+		Instance._despawnBuffer.Clear();
+		try
+		{
+			foreach (Node node in Instance._nodeKeys.Keys)
+			{
+				if (IsInstanceValid(node) && !Instance._inactiveNodes.Contains(node))
+				{
+					Instance._despawnBuffer.Add(node);
+				}
+			}
+			foreach (Node node in Instance._despawnBuffer)
+			{
+				Instance.DespawnInternal(node);
+			}
+		}
+		finally
+		{
+			Instance._despawnBuffer.Clear();
+		}
 	}
 
 	public static string GetDebugSummary()

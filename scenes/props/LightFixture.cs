@@ -58,6 +58,13 @@ public partial class LightFixture : Node3D
 
 	public override void _Ready()
 	{
+		if (!Engine.IsEditorHint() && Light != null && Light.ShadowEnabled)
+		{
+			Light.OmniShadowMode = OmniLight3D.ShadowMode.DualParaboloid;
+			Light.DistanceFadeEnabled = true;
+			Light.DistanceFadeShadow = VisualHelper.IsMobileRenderer ? 22f : 26f;
+			Light.DistanceFadeLength = 6f;
+		}
 		UpdateLitState();
 	}
 

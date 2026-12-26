@@ -7,6 +7,7 @@ public static class GameDebug
 {
 	public static bool CombatLogsEnabled { get; set; } = false;
 	public static bool AiLogsEnabled { get; set; } = false;
+	public static bool SpellLightsEnabled { get; set; } = true;
 
 	/// <summary>
 	/// See-through-wall x-ray silhouettes. Each is a play/accessibility aid, on by

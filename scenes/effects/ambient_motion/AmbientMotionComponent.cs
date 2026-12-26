@@ -49,7 +49,7 @@ public partial class AmbientMotionComponent : Node
 		set { field = value; if (IsNodeReady() && !Engine.IsEditorHint()) ApplyEnabled(); }
 	} = true;
 
-	private sealed record Surface(MeshMaterialSnapshot Snapshot, ShaderMaterial[] Materials, float CullMargin);
+	private sealed record Surface(MeshMaterialSnapshot Snapshot, ShaderMaterial[] Materials, float CullMargin, bool ShadowDisabled);
 	private readonly List<Surface> _surfaces = [];
 	private Aabb _bounds;
 	private Vector2 _response, _velocity;
@@ -97,12 +97,12 @@ public partial class AmbientMotionComponent : Node
 		_response = _velocity = Vector2.Zero;
 		if (!Enabled || Target == null || Profile == null || Material?.Shader == null || !IsInstanceValid(Airflow) || !Airflow.IsActive) return;
 		if (!SurfaceMaterialFactory.CanCapture(Target)) return;
-		Capture(Target);
+		Capture(Target, VisualHelper.IsMobileRenderer);
 		ApplyProfile();
 		SetProcess(_surfaces.Count > 0);
 	}
 
-	private void Capture(Node node)
+	private void Capture(Node node, bool disableShadow)
 	{
 		if (VisualHelper.IsHelper(node)) return;
 		if (node is MeshInstance3D { Mesh: not null } mesh)
@@ -128,10 +128,14 @@ public partial class AmbientMotionComponent : Node
 				material.SetShaderParameter(Phase, phase);
 				material.SetShaderParameter(WallMounted, DungeonSurfaceFinish.IsMounted(mesh));
 			}
-			_surfaces.Add(new(snapshot, materials, mesh.ExtraCullMargin));
+			_surfaces.Add(new(snapshot, materials, mesh.ExtraCullMargin, disableShadow));
 			snapshot.ApplySurfaces(materials);
+			if (disableShadow)
+			{
+				mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+			}
 		}
-		foreach (Node child in node.GetChildren()) Capture(child);
+		foreach (Node child in node.GetChildren()) Capture(child, disableShadow);
 	}
 
 	private void ApplyProfile()
@@ -193,7 +197,16 @@ public partial class AmbientMotionComponent : Node
 	private void Restore()
 	{
 		foreach (var surface in _surfaces)
-			if (surface.Snapshot.RestoreMaterials()) surface.Snapshot.Mesh.ExtraCullMargin = surface.CullMargin;
+		{
+			if (surface.Snapshot.RestoreMaterials())
+			{
+				surface.Snapshot.Mesh.ExtraCullMargin = surface.CullMargin;
+				if (surface.ShadowDisabled)
+				{
+					surface.Snapshot.Mesh.CastShadow = surface.Snapshot.CastShadow;
+				}
+			}
+		}
 		_surfaces.Clear();
 	}
 

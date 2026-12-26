@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/debug/perf/PerfBenchmarkRunner.cs" id="1_runner"]
+[ext_resource type="PackedScene" uid="uid://ds1fgmaafnkkj" path="res://scenes/main/main.tscn" id="2_floor"]
+[ext_resource type="PackedScene" path="res://scenes/debug/rooms/room_generation_harness.tscn" id="3_room"]
+[ext_resource type="PackedScene" uid="uid://cm078mis4nj2k" path="res://scenes/debug/combat/combat_harness.tscn" id="4_arena"]
+[ext_resource type="Shader" path="res://scenes/effects/screen/shaders/edge_vignette.gdshader" id="5_vignette"]
+
+[node name="PerfBenchmark" type="Node"]
+script = ExtResource("1_runner")
+FloorScene = ExtResource("2_floor")
+RoomScene = ExtResource("3_room")
+ArenaScene = ExtResource("4_arena")
+VignetteShader = ExtResource("5_vignette")

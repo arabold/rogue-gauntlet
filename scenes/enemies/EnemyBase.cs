@@ -26,19 +26,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public float BodyRadius => HorizontalRadius(BodyShape) is > 0 and var radius ? radius : DefaultBodyRadius;
 
 	/// <summary>The horizontal radius of an upright capsule, cylinder or sphere body, its node's scale included; 0 for any other shape.</summary>
-	public static float HorizontalRadius(CollisionShape3D body)
-	{
-		float radius = body?.Shape switch
-		{
-			CapsuleShape3D capsule => capsule.Radius,
-			CylinderShape3D cylinder => cylinder.Radius,
-			SphereShape3D sphere => sphere.Radius,
-			_ => 0,
-		};
-		if (radius <= 0) return 0;
-		var scale = body.Transform.Basis.Scale;
-		return radius * Mathf.Max(scale.X, scale.Z);
-	}
+	public static float HorizontalRadius(CollisionShape3D body) => VisualHelper.HorizontalRadius(body);
 	[Export] public WorldEffectHost WorldEffects { get; set; }
 	[Export] public InvisibilityComponent Invisibility { get; set; }
 	[Export] public BuffController BuffController { get; set; }

@@ -28,7 +28,7 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.45, 0.72)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.48, 0.8)
 light_color = Color(1, 0.72, 0.36, 1)
 light_energy = 0.9
-shadow_enabled = false
+shadow_enabled = true
 omni_range = 7.0
 
 [node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]

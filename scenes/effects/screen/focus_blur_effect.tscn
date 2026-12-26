@@ -6,13 +6,14 @@
 [sub_resource type="ShaderMaterial" id="material"]
 resource_local_to_scene = true
 shader = ExtResource("shader")
-shader_parameter/intensity = 1.0
+shader_parameter/intensity = 0.0
 shader_parameter/focus_uv = Vector2(0.5, 0.48)
 shader_parameter/clear_radius_uv = Vector2(0.26, 0.3)
 shader_parameter/falloff = 0.65
 shader_parameter/blur_pixels = 2.0
 
 [node name="FocusBlur" type="Control" node_paths=PackedStringArray("Surface")]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,7 +23,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("script")
 Surface = NodePath("Surface")
-Intensity = 0.5
+Intensity = 0.0
 
 [node name="BackBufferCopy" type="BackBufferCopy" parent="."]
 copy_mode = 2

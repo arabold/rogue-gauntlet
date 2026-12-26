@@ -16,7 +16,7 @@ public partial class Preview : SubViewport
 		set
 		{
 			// The preview depends only on the scene, so re-setting the shown one would just rebuild the same model.
-			if (field == value && GodotObject.IsInstanceValid(_object))
+			if (field == value && (value == null || GodotObject.IsInstanceValid(_object)))
 			{
 				return;
 			}
@@ -60,9 +60,18 @@ public partial class Preview : SubViewport
 		set
 		{
 			field = value;
-			if (value && IsNodeReady())
+			if (!IsNodeReady())
+			{
+				return;
+			}
+			if (value)
 			{
 				StartSway();
+			}
+			else if (_swayWeight <= 0f)
+			{
+				SetProcess(false);
+				UpdateRenderMode();
 			}
 		}
 	}
@@ -119,10 +128,43 @@ public partial class Preview : SubViewport
 	private Vector3 _swayAxis = Vector3.Up;
 	private float _swayWeight;
 	private double _swayTime;
+	private bool _needsClear = true;
+	private SubViewportContainer _container;
+
+	public override void _EnterTree()
+	{
+		if (GetParent() is SubViewportContainer container)
+		{
+			_container = container;
+			Callable handler = new(this, MethodName.OnContainerVisibilityChanged);
+			if (!_container.IsConnected(CanvasItem.SignalName.VisibilityChanged, handler))
+			{
+				_container.Connect(CanvasItem.SignalName.VisibilityChanged, handler);
+			}
+		}
+	}
+
+	public override void _ExitTree()
+	{
+		if (_container != null)
+		{
+			Callable handler = new(this, MethodName.OnContainerVisibilityChanged);
+			if (_container.IsConnected(CanvasItem.SignalName.VisibilityChanged, handler))
+			{
+				_container.Disconnect(CanvasItem.SignalName.VisibilityChanged, handler);
+			}
+			_container = null;
+		}
+	}
 
 	public override void _Ready()
 	{
 		OwnWorld3D = true;
+		// Match project.godot's mobile MSAA setting so mobile tile GPUs skip 4x resolves on supersampled icons.
+		if (VisualHelper.IsMobileRenderer)
+		{
+			Msaa3D = Msaa.Disabled;
+		}
 		// The model is posed from code and _Process, never by physics ticks: interpolating it would render a single
 		// once-only frame between its previous and new pose, and make the sway stutter.
 		PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
@@ -145,7 +187,7 @@ public partial class Preview : SubViewport
 		_item = item;
 		Diagonal = item is Weapon;
 		PackedScene newScene = ItemIdentity.ResolveScene(item);
-		if (Scene == newScene && GodotObject.IsInstanceValid(_object))
+		if (Scene == newScene && (newScene == null || GodotObject.IsInstanceValid(_object)))
 		{
 			UpdateAura();
 		}
@@ -168,12 +210,14 @@ public partial class Preview : SubViewport
 			// Hidden at once so the next render never shows the outgoing model.
 			_pivot.Visible = false;
 			_pivot.QueueFree();
+			_needsClear = true;
 		}
 		_pivot = null;
 		_points.Clear();
 		_object = Scene?.Instantiate<Node3D>();
 		if (_object != null)
 		{
+			_needsClear = false;
 			_pivot = new Node3D();
 			_pivot.AddChild(_object);
 			AddChild(_pivot);
@@ -288,6 +332,18 @@ public partial class Preview : SubViewport
 	/// <summary>Restores the requested render cadence after a container becomes visible again.</summary>
 	public void RefreshRendering() => UpdateRenderMode();
 
+	private void OnContainerVisibilityChanged()
+	{
+		if (GetParent() is CanvasItem container && container.IsVisibleInTree())
+		{
+			CallDeferred(MethodName.RefreshRendering);
+		}
+		else
+		{
+			UpdateRenderMode();
+		}
+	}
+
 	private void UpdateRenderMode()
 	{
 		if (GetParent() is CanvasItem container && !container.IsVisibleInTree())
@@ -296,11 +352,17 @@ public partial class Preview : SubViewport
 		}
 		else if (IsProcessing() || _aura?.ActiveEffect != null)
 		{
+			_needsClear = false;
 			RenderTargetUpdateMode = UpdateMode.Always;
+		}
+		else if (_object != null || _needsClear)
+		{
+			_needsClear = false;
+			RenderTargetUpdateMode = UpdateMode.Once;
 		}
 		else
 		{
-			RenderTargetUpdateMode = UpdateMode.Once;
+			RenderTargetUpdateMode = UpdateMode.Disabled;
 		}
 	}
 
