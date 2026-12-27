@@ -144,14 +144,18 @@ class follows the same curves:
 - **Attribute potions** raise one attribute for good, +1, +2 or +3 by size, every size at every depth at odds of
   4:2:1 (`SUPPLY["attribute_potions"]`). The hero finds about one a floor early and 0.6 late (measured with
   `supply`, about 19 a run) and drinks each, so the expected hero gains about 7 points of every attribute by the
-  last floor (`model.potion_attribute_points`), on top of its levels.
+  last floor (`model.potion_attribute_points`), on top of its levels. With
+  [loot pity](stats-and-itemization.md#loot-pity) the game spreads the same total more evenly, about 0.8 a floor
+  throughout; the model keeps its older slope.
 - **Supplies:** healing potions heal fixed points, so a size is worth less as the hero grows and the next size takes
   over: each size heals a set share of the expected hero's health where it arrives (`SUPPLY["potion_sizes"]`), and
   small ones stop once large ones are near. The hero finds about half a healing potion per floor early, rising to one
   late, as measured with `supply`. Healing potions are only about three in ten of the potions found, so their bottle
   stays a guess until one is drunk or identified. Food heals a little by its portion (small: fruit and drinks; medium:
   bread and cheese; large: meat), about 1.3 a floor in the Garrison and two deeper down, as measured with `supply`;
-  health fountains give a few full heals per run. Health never regenerates on its own. The model starts every class
+  health fountains give a few full heals per run. The game owes each run some of its healing potions on a schedule
+  ([loot pity](stats-and-itemization.md#loot-pity)); the model draws them all at random around the same average, so it
+  sees longer droughts than the game has. Health never regenerates on its own. The model starts every class
   without potions (`starting_potions`); in the game only the Mage packs one.
 - **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 20 s: a poison potion
   takes half of what the healing potion of its size gives, spoiled food twice what its portion heals, so a bad bite
@@ -251,7 +255,8 @@ through a standard monster's armor, with the crowd a swing strikes).
   loot pools' weights give the average bolt: 1.34 crossbow hits on one monster and 1.77 on a pack of three, 1.7 and
   2.2 sword hits, about what 15 and 19 mana buy of a spell (`MAGIC["budget"]`). A special shot takes a plain shot's
   0.56 s and has no cooldown, so the simulator fires them back to back. The hero finds about four bolts a floor (4.3
-  at depth 1, 3.8 at depth 24, measured with `supply`). Shops sell more, which the model leaves out, and the Rogue
+  at depth 1, 3.8 at depth 24, measured with `supply`), part of them owed by
+  [loot pity](stats-and-itemization.md#loot-pity), which the model leaves out: it draws them at random around that average. Shops sell more, which the model leaves out, and the Rogue
   starts with eight. The simulator fires a bolt when one is loaded, the crossbow is in hand (for the Rogue, its opener
   before melee closes in) and the target is a gatekeeper or has company; it meets a gatekeeper with one floor's bolts.
 - **Armor slots** follow the weapon curve, so armor stays in the weapons' range: a Normal medium body piece holds 0.75 of

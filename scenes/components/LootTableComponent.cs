@@ -60,9 +60,7 @@ public partial class LootTableComponent : Node
 			if (!Backpack.IsUseful(entry?.Item, packCapacity))
 				entry = table.PickEntry(place, rng, item => Backpack.IsUseful(item, packCapacity));
 			if (entry?.Item is Backpack upgrade) packCapacity = upgrade.Capacity;
-			int quantity = entry?.RollQuantity(place.Depth, rng) ?? 0;
-			if (quantity > 0)
-			{ result.AddRange(ItemFactory.CreateBatch(entry.Item, quantity, policy, place, rng, $"{sourceId}:drop:{i}")); }
+			if (entry != null) result.AddRange(entry.CreateDrop(policy, place, rng, sourceId, i));
 		}
 		return result;
 	}
