@@ -35,7 +35,7 @@ def cut_pelt(wearable, name, rows, colors, bones, tint):
     wearable.lined_cloth(name, rows, colors, bones, tint, thickness=.10)
 
 
-def harness(wearable):
+def foundation(wearable):
     chest, spine, hips = (rigid(bone) for bone in ("chest", "spine", "hips"))
     waist = [("spine", .75), ("chest", .25)]
     # The fitted shell covers the common tunic. Its upper panels show through between the straps.
@@ -47,6 +47,10 @@ def harness(wearable):
     ], ["lining", "dark hide", "leather", "russet hide", "russet hide", "russet hide", "dark hide", "lining"],
         [hips, hips, spine, waist, chest, chest, chest, chest])
 
+
+def baldric(wearable):
+    chest, spine = rigid("chest"), rigid("spine")
+    waist = [("spine", .75), ("chest", .25)]
     strap = [
         [(-.352, -.256, 1.218), (-.244, -.339, 1.226)],
         [(-.243, -.381, 1.105), (-.129, -.405, 1.112)],
@@ -64,6 +68,9 @@ def harness(wearable):
         (-.157, -.444, 1.079), (-.137, -.447, 1.063), (-.173, -.444, 1.022), (-.193, -.441, 1.038),
     ], "iron", "chest", "bright edge", inset=.11, wall=.024)
 
+
+def pelts(wearable):
+    chest, waist = rigid("chest"), [("spine", .75), ("chest", .25)]
     # A pelt crosses the exposed shoulder and trails down the back in two ragged layers.
     angles = [1.06 + index * .210 for index in range(25)]
     pelt = []
@@ -92,6 +99,9 @@ def harness(wearable):
              [[chest] * len(angles), [chest] * len(angles), [waist] * len(angles), [waist] * len(angles)],
              "lining")
 
+
+def belt_and_hides(wearable):
+    hips = rigid("hips")
     wearable.trunk("BroadWaistBelt", [
         (.506, .345, .339, 0), (.527, .373, .371, -.006),
         (.615, .374, .376, -.008), (.642, .351, .350, 0),
@@ -169,6 +179,8 @@ def limbs(wearable):
             (.226, .125, .123, .006), (.248, .111, .109, .007),
         ], ["lining", "dark hide", "dark hide", "dark hide", "fur", "fur tip", "lining"], [foot] * 7)
 
+
+def shoulder_lames(wearable):
     shoulder = rigid("shoulder_cap.l")
     for index, (x, width, depth, bottom, height) in enumerate([
         (.422, .229, .236, 1.208, .211),
@@ -263,8 +275,12 @@ def helm(wearable):
 
 
 def model(wearable):
-    harness(wearable)
+    foundation(wearable)
+    baldric(wearable)
+    pelts(wearable)
+    belt_and_hides(wearable)
     limbs(wearable)
+    shoulder_lames(wearable)
     helm(wearable)
 
 

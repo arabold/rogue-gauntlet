@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://yl0vwmoaedou"]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/sword/sword_gladius.glb" id="1_glb"]
+
+[node name="SwordGladius" type="Node3D"]
+
+[node name="sword_gladius" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0, 0.3, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(0, 1.12, 0)

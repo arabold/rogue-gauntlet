@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Weapon" format=3]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_dmg6x"]
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/axe/axe_executioner.tscn" id="1_scene"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/axe/hatchet_iron.tscn" id="1_scene"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_script"]
 [ext_resource type="Resource" uid="uid://cw8dkye567w1v" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="melee_contact"]
 [ext_resource type="Resource" uid="uid://kn16y0olmcsj" path="res://scenes/attacks/combos/axe_1h.tres" id="primary_combo"]
@@ -22,7 +22,7 @@ SecondaryPerformDuration = 1.25
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Tier = 3
-Name = "Executioner's Gilded Hatchet"
+Name = "Executioner's Hatchet"
 Scene = ExtResource("1_scene")
 Value = 600
 RequiredStrength = 17

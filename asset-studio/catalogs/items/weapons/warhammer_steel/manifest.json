@@ -1,0 +1,75 @@
+{
+  "key": "weapons/warhammer_steel",
+  "inputs": "5fd7ced64907f0fd27b636b0c69bf62143dc815641cbb445fbc312c45a573a21",
+  "files": {
+    "warhammer_steel.glb": "cde35dc80065ab4a037d82c3200fd9d4a30e12c1a507ec1e63e7355db329dcee",
+    "lineup.png": "e1347b47ca4b8f9b59e8fc7ffe3e5c7765d60005a44d45001af8d4a4a223c6de"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1006,
+      "bounds": [
+        [
+          -0.5,
+          -0.6150000095367432,
+          -0.22040000557899475
+        ],
+        [
+          0.6554969549179077,
+          1.7300000190734863,
+          0.22040000557899475
+        ]
+      ],
+      "dimensions": [
+        1.1554969549179077,
+        2.3450000286102295,
+        0.4408000111579895
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.11697587841713963
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Warhammer Steel",
+      "backend": "procedural",
+      "builder": "blunt",
+      "design": {
+        "kind": "warhammer"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/warhammer/warhammer_steel.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

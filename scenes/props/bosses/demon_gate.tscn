@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/props/bosses/EntranceStage.cs" id="stage"]
 [ext_resource type="PackedScene" path="res://assets/custom-props/bosses/demon_gate.glb" id="demon_gate"]
 [ext_resource type="Script" uid="uid://cq3pfrk1cqr78" path="res://scenes/levels/encounters/GatekeeperSpawnMarker.cs" id="marker"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
@@ -23,3 +24,8 @@ omni_range = 9.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("gate")
 Target = NodePath("..")
+
+[node name="EntranceStage" type="Node3D" parent="."]
+position = Vector3(0, 0, 1.7)
+script = ExtResource("stage")
+Gatekeeper = "demon"

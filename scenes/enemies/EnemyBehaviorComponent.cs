@@ -62,7 +62,10 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// Authored behavior tuning for this enemy type.
 	/// </summary>
 	[Export] public EnemyBehaviorProfile Profile { get; set; }
-	/// <summary>Optional visual entrance that signals readiness in place of the fixed spawning timer.</summary>
+	/// <summary>
+	/// Optional visual entrance that signals readiness in place of the fixed spawning timer. A gatekeeper's also holds it
+	/// in the opening pose until its room is sealed (<see cref="AwaitEntrance"/>).
+	/// </summary>
 	[Export] public SpawnAnimationComponent SpawnAnimation { get; set; }
 	/// <summary>The rig's locomotion tree. A ground arrival follows its spawn clip when it has one.</summary>
 	[Export] public AnimationTree Locomotion { get; set; }
@@ -108,6 +111,9 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	public NavigationComponent Navigation => _navigation;
 	/// <summary>Latest engagement choice for debug tools; changes are also emitted to the combat trace.</summary>
 	public string TacticalDecisionReason => _context?.TacticalDecisionReason ?? "inactive";
+
+	/// <summary>Held in the opening pose of its entrance, which <see cref="PlayEntrance"/> starts.</summary>
+	public bool IsAwaitingEntrance { get; private set; }
 
 	private NavigationComponent _navigation;
 	private EnemyBehaviorProfile _profile;
@@ -229,7 +235,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 			}
 			else if (CurrentAction == EnemyAction.Spawning && SpawnAnimation != null)
 			{
-				if (SpawnAnimation.Advance(delta)) SetAction(EnemyAction.None);
+				if (!IsAwaitingEntrance && SpawnAnimation.Advance(delta)) SetAction(EnemyAction.None);
 			}
 			else if (_actionCooldown.Tick(delta)) SetAction(EnemyAction.None);
 		}
@@ -403,11 +409,33 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		_context?.SetTarget(target);
 	}
 
+	/// <summary>
+	/// Holds a monster with an entrance of its own in that entrance's opening pose, offstage
+	/// (<see cref="EnemyBase.IsOffstage"/>) until the entrance has played.
+	/// </summary>
+	public void AwaitEntrance()
+	{
+		PlayEntrance();
+		IsAwaitingEntrance = true;
+		Actor.IsOffstage = true;
+	}
+
+	/// <summary>Cuts an entrance short: the monster stands where it would have ended.</summary>
+	public void FinishEntrance()
+	{
+		if (CurrentAction == EnemyAction.Spawning) SetAction(EnemyAction.None);
+	}
+
 	/// <summary>Play a live arrival after placement. Floor reconstruction and disguised ambushes stay in their authored poses.</summary>
 	public void PlayEntrance(int index = 0)
 	{
 		if (_context == null || IsDead || Actor.AmbushComponent is { IsDormant: true }) return;
-		if (SpawnAnimation == null)
+		if (IsAwaitingEntrance)
+		{
+			IsAwaitingEntrance = false; // Already in its opening pose.
+			return;
+		}
+		if (SpawnAnimation is not { IsAvailable: true })
 		{
 			var entrance = CreateEntrance();
 			if (entrance == null) return;
@@ -457,7 +485,12 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	{
 		if (CurrentAction == newAction) return;
 		GameDebug.Ai($"{Actor.Name} is performing {newAction}");
-		if (CurrentAction == EnemyAction.Spawning) SpawnAnimation?.Finish();
+		if (CurrentAction == EnemyAction.Spawning)
+		{
+			SpawnAnimation?.Finish();
+			IsAwaitingEntrance = false;
+			Actor.IsOffstage = false;
+		}
 		CurrentAction = newAction;
 		_actionCooldown.Start(_profile.GetActionDuration(newAction));
 		if (newAction != EnemyAction.None) MovementComponent.Stop();

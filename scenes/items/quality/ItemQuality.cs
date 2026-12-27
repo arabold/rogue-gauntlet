@@ -1,7 +1,7 @@
 /// <summary>
 /// The quality of one equipment instance, rolled once at creation and always visible as its color and quality word.
-/// Poor and Superior scale base stats; Magic and Rare add affixes instead. Ordered worst to best; a future Unique
-/// quality goes after Rare.
+/// Poor and Superior scale base stats; Magic, Rare and Unique add affixes instead. Ordered worst to best. Unique is never
+/// rolled: a definition is authored Unique, and every instance of it stays so (<see cref="UniqueSetProfile"/>).
 /// </summary>
 public enum ItemQuality
 {
@@ -10,15 +10,17 @@ public enum ItemQuality
 	Superior,
 	Magic,
 	Rare,
+	Unique,
 }
 
 public static class ItemQualityExtensions
 {
-	/// <summary>The lowercase quality word for Magic/Rare items, else null.</summary>
+	/// <summary>The lowercase quality word for Magic, Rare and Unique items, else null.</summary>
 	public static string Word(this ItemQuality quality) => quality switch
 	{
 		ItemQuality.Magic => "magic",
 		ItemQuality.Rare => "rare",
+		ItemQuality.Unique => "unique",
 		_ => null,
 	};
 }

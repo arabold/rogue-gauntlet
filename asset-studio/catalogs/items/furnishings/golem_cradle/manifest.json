@@ -1,29 +1,29 @@
 {
   "key": "furnishings/golem_cradle",
-  "inputs": "f52e6ff219f669b01ef44b7323ce625708d953732a6dfee748ddf8bcd67c8028",
+  "inputs": "cca9b7a02b18e02a6e50149f08345c1214535a21788ddba53c28b7b5140b6dba",
   "files": {
-    "golem_cradle.glb": "4f04d3dc5c50aa298380ba0a2f63e281716ae5fa715fbb2f550d7e2aecf1f9a6",
-    "lineup.png": "a2b58f08bcf22dd2b8f8860b2f85ff28d000325f468e24c73c40964d6bab5524"
+    "golem_cradle.glb": "5696fce741e90cc5e5bcfe181e7139e166b5ace9d74114f90faa0ce799df3cbd",
+    "lineup.png": "8338189e30548db49f5f239ebb701f7c57f5fe348e833b73f40d087fbb0acf99"
   },
   "metadata": {
     "report": {
-      "triangles": 2530,
+      "triangles": 2800,
       "bounds": [
         [
-          -5.150481700897217,
+          -5.902620315551758,
           0.0,
-          -0.9317139387130737
+          -1.0
         ],
         [
-          5.065527439117432,
-          8.394800186157227,
-          3.4454829692840576
+          5.735919952392578,
+          7.646970272064209,
+          2.353013753890991
         ]
       ],
       "dimensions": [
-        10.216009140014648,
-        8.394800186157227,
-        4.377196907997131
+        11.638540267944336,
+        7.646970272064209,
+        3.353013753890991
       ],
       "materials": 1,
       "textures": [
@@ -33,16 +33,16 @@
         ]
       ],
       "topology": {
-        "components": 8,
+        "components": 10,
         "boundary_edges": 0,
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 97.42572658437217
+        "signed_volume": 94.58250150854433
       },
       "host_fit": null,
       "warnings": [
-        "8 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+        "10 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
       ],
       "errors": []
     },

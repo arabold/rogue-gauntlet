@@ -72,6 +72,7 @@ public class FountainTest
 				// A cramped layout can leave no room tile for any solid prop (chests included); it then places none.
 				if (ids.SequenceEqual(["depth:5:fountain:health", "depth:5:fountain:mana"])) complete++;
 				else if (ids.Length > 0) failures.Add($"seed {seed}: placed only {string.Join(",", ids)}");
+				failures.AddRange(GeneratedFloorSweepTest.FloorContracts.PropOverlaps(map).Select(overlap => $"seed {seed}: {overlap}"));
 				foreach (var fountain in fountains)
 				{
 					var tile = map.Map.WorldToTile(fountain.GlobalPosition);

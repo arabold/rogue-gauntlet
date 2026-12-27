@@ -1,0 +1,75 @@
+{
+  "key": "weapons/dagger_sai",
+  "inputs": "67dff12629e299d4e3da4ef01924601171b1ea797d670c15c9b5ea852fbbc617",
+  "files": {
+    "dagger_sai.glb": "1b72c520f56239677cc8e8220185be8a94c93f0e016cd02fdb0476c066dab964",
+    "lineup.png": "411527f05ea041852cbb01de9db12baccfe19cda46c2107935083aee4fc22a13"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 614,
+      "bounds": [
+        [
+          -0.25584283471107483,
+          -0.27929097414016724,
+          -0.06496000289916992
+        ],
+        [
+          0.25584283471107483,
+          1.0199999809265137,
+          0.06496000289916992
+        ]
+      ],
+      "dimensions": [
+        0.5116856694221497,
+        1.299290955066681,
+        0.12992000579833984
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.012057322058688135
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Dagger Sai",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "sai"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/dagger/dagger_sai.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

@@ -280,19 +280,38 @@ GOLEM = [(-.95, -.1), (-1.1, 1.6), (-.85, 2.5), (-1.35, 2.3), (-1.75, 1.7), (-2.
          (1.35, 2.3), (.85, 2.5), (1.1, 1.6), (.95, -.1), (.22, -.1), (.12, 1.4), (-.12, 1.4), (-.22, -.1)]
 
 
-def golem_cradle():
-    """The hollow the golem stepped out of (9 m wide, 8 m tall): its whole shape missing from a cliff, blue crystal grown
-    along the edges."""
-    a, rng = Assembly(), random('golem_cradle')
-    b = part(a)
-    cliff = [(-4.3, 0), (4.3, 0), (4.1, 3.4), (3.4, 5.0), (3.2, 6.6), (1.9, 7.3), (.6, 8.0), (-1.0, 7.7), (-2.3, 7.2), (-3.0, 5.8), (-3.9, 4.4), (-4.2, 2.0)]
-    b.add(facade(outline(cliff), 1.7), 'rock_dark')
-    for x, y, w, h, d in ((-3.9, 1.4, 2.2, 3.4, 2.7), (3.9, 1.6, 2.2, 3.8, 2.7), (-3.6, 3.9, 1.9, 2.8, 2.4), (3.5, 4.6, 1.9, 2.8, 2.4), (-2.2, 6.2, 2.4, 2.0, 2.3),
-                          (1.7, 6.8, 2.6, 1.9, 2.4), (-.2, 7.5, 2.4, 1.5, 2.3), (-4.1, .6, 1.8, 1.6, 3.6), (4.1, .7, 1.9, 1.7, 3.6)):
-        b.add(_rock_chunk((x, y, .8), (w * 1.25, h * 1.2, d * 1.1), rng, 7, rng.uniform(-10, 10), (0, 0, 1), .42), 'rock')
-    b.cut(facade(outline(GOLEM).offset(.22), 6, 1.5), 'rock')
-    b.cut(facade(outline(GOLEM), 6, .4), 'gothic_dark')
+def _bulging_wall(a, hollow=False):
+    """A stretch of the room's wall turning to raw rock: as thick as the wall (z -1 to 0, sunk into the masonry), level
+    with its top at both ends and swelling into the room and above it between them. Whole or hollow it is the same rock, so
+    the one can take the other's place without a change of outline."""
+    b, rng = part(a), random('golem_rock')
+    b.add(facade(outline([(-5.3, 0), (5.3, 0), (5.1, 2.0), (4.6, 4.1), (3.5, 5.0), (2.8, 6.3), (1.4, 6.9), (-.5, 7.2), (-2.0, 6.7), (-3.1, 5.4),
+                          (-4.5, 4.3), (-5.1, 1.8)]), 1.4, -1.0), 'rock_dark')
+    for x, y, w, h, front in ((-5.0, .8, 1.6, 2.0, .3), (4.9, .9, 1.7, 2.2, .3), (-4.7, 2.7, 1.7, 2.4, .35), (4.6, 2.9, 1.7, 2.6, .35),
+                              (-3.9, 1.2, 2.2, 3.2, .85), (3.9, 1.5, 2.2, 3.4, .85), (-3.6, 3.9, 2.0, 2.4, .85), (3.5, 4.2, 2.0, 2.5, .85),
+                              (-2.6, 5.7, 2.3, 1.9, 1.0), (2.4, 5.9, 2.4, 1.9, 1.0), (0, 6.7, 2.8, 1.5, 1.05),
+                              (-2.7, 1.0, 1.6, 2.2, 1.35), (2.7, 1.0, 1.6, 2.4, 1.35), (-1.6, 3.6, 2.6, 2.6, 1.3), (1.6, 3.6, 2.6, 2.6, 1.3),
+                              (0, 5.4, 2.6, 2.2, 1.3), (0, 2.4, 3.0, 3.6, 1.2)):
+        b.add(_rock_chunk((x, y, -.2), (w * 1.25, h * 1.2, (front + .2) * 2.2), rng, 7, rng.uniform(-10, 10), (0, 0, 1), .42), 'rock')
+    if hollow:
+        b.cut(facade(outline(GOLEM).offset(.22), 6, 1.0), 'rock')
+        b.cut(facade(outline(GOLEM), 6, .08), 'gothic_dark')
     a.join(b.build_solid())
+    for k in range(9):
+        x, s = rng.uniform(-3.2, 3.2), rng.uniform(.3, .6)
+        a.add(_rock_chunk((x, s * .3, rng.uniform(1.6, 2.2)), (s * 1.3, s, s * 1.2), rng), 'rock')
+
+
+def _in_wall(a):
+    """The finished assembly, cut off at the floor and at the far face of the wall it is part of."""
+    return floored(part(a).join(a.build_solid().trim_by_plane((0, 0, 1), -1.0)), 'rock_dark')
+
+
+def golem_cradle():
+    """The hollow the golem broke out of (10.6 m wide, 7 m tall): its whole shape missing from a stretch of the room's
+    wall that is raw rock, blue crystal grown along the edges."""
+    a, rng = Assembly(), random('golem_cradle')
+    _bulging_wall(a, hollow=True)
     marks = [GOLEM[k] for k in (2, 5, 7, 8, 10, 13, 15, 16, 18, 21)]
     for k, (x, y) in enumerate(marks):
         out = np.array([x, y - 3.2]) / max(np.hypot(x, y - 3.2), .1)
@@ -300,12 +319,15 @@ def golem_cradle():
         for j in range(2):
             height = rng.uniform(.45, .85)
             a.add(_crystal_spire(.2 * height + .06, height, (rng.uniform(30, 62), 0, tilt * .55 + rng.uniform(-28, 28)),
-                                 tuple(np.array((x, y, 1.7)) + (out[0] * .42 + rng.uniform(-.15, .15), out[1] * .42 + rng.uniform(-.15, .15), 0))), 'ore_crystal' if (j + k) % 2 else 'ore_crystal_blue')
-    for k in range(9):
-        x = rng.uniform(-2.6, 2.6)
-        s = rng.uniform(.3, .6)
-        a.add(_rock_chunk((x, s * .3, rng.uniform(2.4, 3.3)), (s * 1.3, s, s * 1.2), rng), 'rock')
-    return floored(a, 'rock_dark')
+                                 tuple(np.array((x, y, .85)) + (out[0] * .42 + rng.uniform(-.15, .15), out[1] * .42 + rng.uniform(-.15, .15), 0))), 'ore_crystal' if (j + k) % 2 else 'ore_crystal_blue')
+    return _in_wall(a)
+
+
+def golem_wall():
+    """The same stretch of wall before the golem broke out of it."""
+    a = Assembly()
+    _bulging_wall(a)
+    return _in_wall(a)
 
 
 def quarry_block(cracked=False):
@@ -636,6 +658,6 @@ def hurled_boulder():
 
 KINDS = {f.__name__: f for f in (
     warden_seat, shackle_pillar, cell_mouth, ring_post, labyrinth_gate, bull_sand, great_drain, jelly_lump,
-    golem_cradle, quarry_block, stone_fist, stone_foot, quarry_hoist, overlord_throne, gothic_column, standing_coffin, night_organ,
+    golem_cradle, golem_wall, quarry_block, stone_fist, stone_foot, quarry_hoist, overlord_throne, gothic_column, standing_coffin, night_organ,
     world_anchor, anchor_stays, demon_gate, ward_stone, drowned_spire,
     jailers_chain, jailers_shackle, hurled_boulder)}

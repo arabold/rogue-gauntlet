@@ -60,7 +60,7 @@ DEFAULT_MATERIALS = MATERIALS = {**{slot: dict(metallic=0.5, roughness=0.3, crea
                 for slot in ("brow", "hair", "beard", "fur", "fur_trim", "pelt", "pelt_dark", "feather",
                              "heraldry", "wrap", "wrap_dark", "cloth", "cloth_light", "cloth_worn", "cloth_dark", "rag",
                              "cloak", "cloak_dark")}}
-# The same surface response as the approved dragon-scale shield.
+# Dragon scales have a faint sheen.
 MATERIALS.update({slot:dict(metallic=.12,roughness=.64,crease=48.0)
                   for slot in ("dragon","dragon_light","dragon_dark")})
 MATERIALS.update({slot:dict(metallic=.45,roughness=.5,crease=55.0) for slot in ("mail","mail_dark")})

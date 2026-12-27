@@ -15,8 +15,8 @@ public partial class BurstSpellEffect : SpellEffect
 	[Export] public Effect[] Effects { get; set; } = [];
 	/// <summary>What the caster is left with.</summary>
 	[Export] public Effect[] CasterEffects { get; set; } = [];
-	/// <summary>The dust the burst drives out over the floor; optional.</summary>
-	[Export] public PackedScene GroundDust { get; set; }
+	/// <summary>How hard the burst strikes the floor around the caster; optional.</summary>
+	[Export] public GroundImpact Ground { get; set; }
 
 	public override int LevelCount => 1;
 	public override float Reach => Radius;
@@ -32,7 +32,7 @@ public partial class BurstSpellEffect : SpellEffect
 		var faction = HurtBoxComponent.GetDamageSource(cast.Caster);
 		Effect.ApplyAll(CasterEffects, (IBuffTarget)cast.Caster,
 			new EffectContext(context.Power.Level, Origin: cast.Caster, Faction: faction, Random: random));
-		ScenePool.SpawnAt<GroundDustRing>(GroundDust, cast.Caster, cast.Origin)?.Play(Radius);
+		Ground?.Play(cast.Caster, cast.Origin, Radius);
 		var contact = new ContactPayload(Effects, context.Power.Level).Carry(
 			cast.CreateDamageContext(context.Parent, traits: AttackDefenseTraits.None));
 		AreaSpellTargets.Resolve(cast.Targets, cast.World, cast.Origin, cast.Facing, contact, default, () => cast.IsCasterAlive());

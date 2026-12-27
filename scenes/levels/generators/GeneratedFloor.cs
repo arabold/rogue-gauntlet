@@ -77,6 +77,10 @@ public sealed class GeneratedFloor
 	public RoomRegion GatekeeperRoom => GatekeeperSite is Transform3D site && RoomIdAt(site.Origin) is >= 0 and var room ? _rooms[room] : null;
 	/// <summary>The spawn point that brings the gatekeeper in; null on floors without one.</summary>
 	public SpawnPoint GatekeeperSpawn { get; internal set; }
+	/// <summary>The gatekeeper's escort that walks the open floor, without those that lurk in its pools or stand in disguise.</summary>
+	public IReadOnlyList<SpawnPoint> GatekeeperCompany => _gatekeeperCompany;
+	private readonly List<SpawnPoint> _gatekeeperCompany = [];
+	internal void AddGatekeeperCompany(SpawnPoint member) => _gatekeeperCompany.Add(member);
 	/// <summary>The shops generation stood on this floor; their keepers are solid props under the floor content.</summary>
 	public IReadOnlyList<ShopComponent> Shops => _shops;
 	/// <summary>What the floor offered its mob factory's draw: free pools, usable room tags and lairs; null before monsters are placed.</summary>

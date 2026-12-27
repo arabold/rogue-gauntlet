@@ -36,15 +36,54 @@ public static class CollisionOutlines
 	/// <summary>Collision layers that block actors: world, walls, props and walking terrain.</summary>
 	public const uint BlockingLayers = 1 | WallLayer | PropsLayer | WalkingTerrainLayer;
 
-	public static SolidOutline FromShape(Shape3D shape, Transform3D transform)
+	public static SolidOutline FromShape(Shape3D shape, Transform3D transform) => FromPoints(Points(shape), transform);
+
+	/// <summary>The convex outline and height range of <paramref name="points"/>, at least one, placed by <paramref name="transform"/>.</summary>
+	public static SolidOutline FromPoints(IEnumerable<Vector3> points, Transform3D transform)
 	{
-		var world = Points(shape).Select(point => transform * point).ToArray();
-		var hull = Geometry2D.ConvexHull(world.Select(point => new Vector2(point.X, point.Z)).ToArray());
+		var world = points.Select(point => transform * point).ToArray();
+		var hull = Geometry2D.ConvexHull(world.Select(point => point.Xz()).ToArray());
 		return new SolidOutline(hull, world.Min(point => point.Y), world.Max(point => point.Y));
 	}
 
 	public static SolidOutline FromBox(Aabb box) =>
 		new(Corners(new Rect2(box.Position.X, box.Position.Z, box.Size.X, box.Size.Z)), box.Position.Y, box.End.Y);
+
+	/// <summary>The outline of <paramref name="box"/> as <paramref name="transform"/> turns and places it.</summary>
+	public static SolidOutline FromBox(Aabb box, Transform3D transform) => FromPoints(Corners(box), transform);
+
+	/// <summary>Whether two convex polygons lie less than <paramref name="gap"/> apart, measured across their edges; at a zero
+	/// gap, whether they overlap. Pure math: placement calls it for every candidate spot.</summary>
+	public static bool Overlap(Vector2[] first, Vector2[] second, float gap)
+	{
+		return !SeparatedBy(first, second) && !SeparatedBy(second, first);
+
+		bool SeparatedBy(Vector2[] edges, Vector2[] other)
+		{
+			for (int index = 0; index < edges.Length; index++)
+			{
+				var edge = edges[(index + 1) % edges.Length] - edges[index];
+				if (edge.LengthSquared() < 1e-8f) continue;
+				var normal = edge.Orthogonal().Normalized();
+				var (minimum, maximum) = Project(edges, normal);
+				var (otherMinimum, otherMaximum) = Project(other, normal);
+				if (otherMinimum - maximum >= gap || minimum - otherMaximum >= gap) return true;
+			}
+			return false;
+		}
+
+		static (float Minimum, float Maximum) Project(Vector2[] polygon, Vector2 axis)
+		{
+			float minimum = float.MaxValue, maximum = float.MinValue;
+			foreach (var point in polygon)
+			{
+				float along = axis.Dot(point);
+				minimum = Mathf.Min(minimum, along);
+				maximum = Mathf.Max(maximum, along);
+			}
+			return (minimum, maximum);
+		}
+	}
 
 	/// <summary>Extrudes a 2D XZ polygon vertically from 0 to <paramref name="height"/> as a convex prism.</summary>
 	public static ConvexPolygonShape3D CreatePrism(Vector2[] polygon, float height)

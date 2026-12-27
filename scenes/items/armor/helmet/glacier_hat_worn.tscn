@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/helmet/glacier_hat.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/glacier_hat.glb" id="model"]
 
 [node name="GlacierHatWorn" type="Node3D"]
 

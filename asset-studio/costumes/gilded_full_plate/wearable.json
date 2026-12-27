@@ -1,5 +1,6 @@
 {
   "source": "gilded_full_plate.blend",
+  "studio_only": true,
   "exports": {
     "worn.glb": "assets/custom-heroes/armor/gilded_full_plate.glb",
     "body.glb": "assets/custom-items/armor/body/gilded_full_plate.glb"

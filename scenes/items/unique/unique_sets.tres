@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UniqueSetProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/unique/UniqueSetProfile.cs" id="script"]
+[ext_resource type="Resource" uid="uid://ckxmbd0bg4phi" path="res://scenes/items/gatekeeper_item_policy.tres" id="policy"]
+[ext_resource type="Resource" path="res://scenes/items/armor/body/raven_mantle.tres" id="raven_mantle"]
+[ext_resource type="Resource" path="res://scenes/items/armor/body/bonehunter_harness.tres" id="bonehunter_harness"]
+[ext_resource type="Resource" path="res://scenes/items/armor/body/dread_plate.tres" id="dread_plate"]
+[ext_resource type="Resource" path="res://scenes/items/armor/body/crystal_vestments.tres" id="crystal_vestments"]
+[ext_resource type="Resource" path="res://scenes/items/armor/helmet/raven_hood.tres" id="raven_hood"]
+[ext_resource type="Resource" path="res://scenes/items/armor/helmet/bonehunter_helm.tres" id="bonehunter_helm"]
+[ext_resource type="Resource" path="res://scenes/items/armor/helmet/dread_helm.tres" id="dread_helm"]
+[ext_resource type="Resource" path="res://scenes/items/armor/helmet/ice_hood.tres" id="ice_hood"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/crossbow/crossbow_raven.tres" id="crossbow_raven"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/battleaxe/axe_dragonbone.tres" id="axe_dragonbone"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/greatsword/greatsword_obsidian.tres" id="greatsword_obsidian"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/staff/staff_ice.tres" id="staff_ice"]
+
+[resource]
+script = ExtResource("script")
+Pieces = [ExtResource("raven_mantle"), ExtResource("bonehunter_harness"), ExtResource("dread_plate"), ExtResource("crystal_vestments"), ExtResource("raven_hood"), ExtResource("bonehunter_helm"), ExtResource("dread_helm"), ExtResource("ice_hood"), ExtResource("crossbow_raven"), ExtResource("axe_dragonbone"), ExtResource("greatsword_obsidian"), ExtResource("staff_ice")]
+CreationPolicy = ExtResource("policy")
+metadata/_custom_type_script = ExtResource("script")

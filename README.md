@@ -55,7 +55,9 @@ The repository is ready to clone, build, and run today.
 
 Rogue Gauntlet uses the low-poly, chunky stylized aesthetic popularized by **Kay Lousberg** in the [KayKit](https://kaykit.nl/) asset packs.
 
-![Asset Studio Showcase](docs/asset-studio-showcase.png)
+![Body armor by tier](docs/item-catalog/armor/overview.png)
+
+The game's body armor by tier. See also the galleries of [weapons and shields](docs/item-catalog/README.md), [helmets](docs/item-catalog/helmets.md), [Unique sets](docs/item-catalog/uniques.md) and [monsters](docs/monster-catalog/README.md).
 
 ### Why a custom asset pipeline?
 KayKit provides great free starter assets, but extended packs and specific items are paid or Patreon-exclusive. Because this is an open-source project under a permissive license, commercial and Patreon-gated assets cannot be committed to the repository.

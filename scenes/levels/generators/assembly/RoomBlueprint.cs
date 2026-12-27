@@ -118,7 +118,12 @@ public readonly record struct WallRun(Vector2I Start, Vector2I Along, Vector2I O
 public readonly record struct WallFace(float Depth, float MountDepth, MountSpan[] DecorMounts);
 
 /// <summary>A prop accepted into the room, in room-local space; a trap hazard carries its <see cref="Beat"/>.</summary>
-public readonly record struct PlacedPiece(Prop Prop, int Variant, Transform3D Transform, Aabb Envelope, HazardBeat? Beat = null);
+public readonly record struct PlacedPiece(Prop Prop, int Variant, Transform3D Transform, Aabb Envelope, HazardBeat? Beat = null)
+{
+	/// <summary>The prop's measured envelope in the frame of the <paramref name="node"/> built from this piece, which keeps it
+	/// tight around a turned prop where <see cref="Envelope"/> is the wider box along the room's axes.</summary>
+	public Aabb EnvelopeIn(Node3D node) => node.Transform.AffineInverse() * Transform * Prop.Geometry(Variant).Envelope;
+}
 
 /// <summary>A cosmetic floor-material override in room-local space, recorded after its defining structure fits.</summary>
 public readonly record struct FloorPatch(Rect2 Area, FloorMaterial Material);
@@ -651,6 +656,7 @@ public sealed class RoomBlueprint
 				gauntlet.AddChild(node);
 			}
 			else root.AddChild(node);
+			Room.Furnishings.Add((node, piece.EnvelopeIn(node)));
 			// A wall prop's front faces +Z of its placement, into the room. Only those flat on one wall hang on its mounts;
 			// a corner piece turned across two walls keeps the corner it was placed by.
 			var inward = piece.Transform.Basis.Z.Normalized();

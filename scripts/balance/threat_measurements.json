@@ -1357,7 +1357,7 @@
    "names": [
     "The Gelatinous Cube"
    ],
-   "fingerprint": "52b6f8c775064c59",
+   "fingerprint": "a0a98c6a40dd71a5",
    "phases": [
     {
      "below": 1.0,
@@ -1474,22 +1474,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 3399.64,
-     "error": 0.019,
-     "seconds": 46.2,
+     "taken": 3490.22,
+     "error": 0.036,
+     "seconds": 47.6,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1723.51,
-     "error": 0.047,
+     "taken": 1698.36,
+     "error": 0.005,
      "seconds": 22.9,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 805.7,
-     "error": 0.049,
+     "taken": 735.54,
+     "error": 0.04,
      "seconds": 11.7,
      "finished": 1.0
     }
@@ -1499,7 +1499,7 @@
    "names": [
     "gatekeeper: The Gelatinous Cube"
    ],
-   "fingerprint": "a813da55846d6bd0",
+   "fingerprint": "9154645f1d9cbe6d",
    "phases": [
     {
      "below": 1.0,
@@ -1624,22 +1624,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 6345.48,
-     "error": 0.014,
-     "seconds": 70.3,
+     "taken": 6419.55,
+     "error": 0.017,
+     "seconds": 70.8,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 3545.21,
+     "taken": 3561.27,
      "error": 0.018,
-     "seconds": 36.6,
+     "seconds": 37.0,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 2098.12,
-     "error": 0.055,
+     "taken": 2068.13,
+     "error": 0.061,
      "seconds": 19.2,
      "finished": 1.0
     }
@@ -4120,7 +4120,7 @@
     "Sewer Tentacle",
     "lurking_tentacle"
    ],
-   "fingerprint": "fb2530ec2246c140",
+   "fingerprint": "857fc65ac00a256b",
    "phases": [
     {
      "below": 1.0,
@@ -4163,7 +4163,7 @@
      "speed": 2.0,
      "taken": 218.87,
      "error": 0.113,
-     "seconds": 2.5,
+     "seconds": 2.4,
      "finished": 1.0
     }
    ]

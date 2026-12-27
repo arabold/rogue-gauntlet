@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="AttackAnimationProfile" format=3 uid="uid://bv4d4imfyq5si"]
 
+[ext_resource type="AnimationLibrary" path="res://scenes/enemies/forsaken_warden/entrance_clips.res" id="entrance_clips"]
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
 
@@ -27,3 +28,6 @@ ContactEnd = 0.5
 [resource]
 script = ExtResource("profile")
 Bindings = [SubResource("slash"), SubResource("overhead"), SubResource("chain")]
+Libraries = Dictionary[StringName, AnimationLibrary]({
+&"entrance": ExtResource("entrance_clips")
+})

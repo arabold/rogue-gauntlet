@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/encounters/WayOutOpening.cs" id="opening"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/skip_prompt.tscn" id="skip"]
+
+[node name="WayOutOpening" type="Node" node_paths=PackedStringArray("SkipPrompt")]
+script = ExtResource("opening")
+CueSeconds = 0.7
+ApproachSeconds = 1.1
+RestSeconds = 0.6
+SkipPrompt = NodePath("Interface/Root/SkipPrompt")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="Interface" groups=["interface"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SkipPrompt" parent="Interface/Root" instance=ExtResource("skip")]
+layout_mode = 1

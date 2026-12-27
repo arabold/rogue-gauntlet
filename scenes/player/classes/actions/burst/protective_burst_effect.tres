@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="BurstSpellEffect" format=3]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/light.tres" id="ground_light"]
 [ext_resource type="Script" path="res://scenes/magic/shared/BurstSpellEffect.cs" id="burst"]
 [ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
 [ext_resource type="Script" path="res://scenes/buffs/WardEffect.cs" id="ward_effect"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/magic_shield.tres" id="look"]
-[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust"]
 
 [sub_resource type="Resource" id="push"]
 script = ExtResource("push_effect")
@@ -21,4 +21,4 @@ script = ExtResource("burst")
 Radius = 3.0
 Effects = [SubResource("push")]
 CasterEffects = [SubResource("ward")]
-GroundDust = ExtResource("dust")
+Ground = ExtResource("ground_light")

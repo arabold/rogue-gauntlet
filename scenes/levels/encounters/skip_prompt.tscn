@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/encounters/SkipPrompt.cs" id="prompt"]
+[ext_resource type="Script" path="res://scenes/ui/widgets/RadialCooldown.cs" id="ring"]
+
+[node name="SkipPrompt" type="HBoxContainer" node_paths=PackedStringArray("Ring")]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -92.0
+offset_right = -48.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+script = ExtResource("prompt")
+Ring = NodePath("Ring")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"SmallCapsLabel"
+text = "Hold to skip"
+uppercase = true
+
+[node name="Ring" type="Control" parent="."]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("ring")

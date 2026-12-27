@@ -530,8 +530,7 @@ public class RealmEncounterTest
 		level.ConfigureGeneration(new RunState(12345), TestFactories.GarrisonGatekeeperDepth, null, null);
 		level.Generate();
 		AssertBool(level.Floor.Rooms.Any(room => room.WayOut?.IsSealed == true)).IsTrue();
-		var boss = level.FindChildren("*", "", true, false).OfType<EnemyBase>()
-			.Single(e => e.GetMeta("persistent_id", "").AsString() == level.Encounters.GatekeeperId);
+		var boss = TestFactories.Gatekeeper(level);
 		AssertFloat(boss.HealthComponent.CurrentHealth).IsEqual(boss.Definition.MaxHealth);
 		AssertString(boss.SceneFilePath).IsEqual("res://scenes/enemies/forsaken_warden/forsaken_warden.tscn");
 		var player = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();

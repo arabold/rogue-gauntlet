@@ -10,6 +10,7 @@
 [ext_resource type="Resource" uid="uid://2lpc03fsonue" path="res://scenes/levels/realms/prison.tres" id="realm_prison"]
 [ext_resource type="Resource" uid="uid://cnk2tu2jk2qht" path="res://scenes/levels/realms/sanctum.tres" id="realm_sanctum"]
 [ext_resource type="Resource" uid="uid://d3t6h73mgywm4" path="res://scenes/levels/realms/sewer.tres" id="realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/items/unique/unique_sets.tres" id="unique_sets"]
 [ext_resource type="Script" uid="uid://cup3coa7ckhk6" path="res://scenes/levels/generators/UniqueFloorPlan.cs" id="unique_floor_plan"]
 
 [sub_resource type="Resource" id="labyrinth_once"]
@@ -24,3 +25,4 @@ Realms = [ExtResource("realm_garrison"), ExtResource("realm_prison"), ExtResourc
 UniqueFloorPlans = [SubResource("labyrinth_once")]
 Gauntlets = ExtResource("gauntlets")
 Fountains = ExtResource("fountains")
+UniqueSets = ExtResource("unique_sets")

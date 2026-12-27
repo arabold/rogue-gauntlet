@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dek5jiruabu52"]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/entrance.tres" id="ground_entrance"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://c82kiqawnuvqq" path="res://assets/custom-monsters/golem/stone_golem.glb" id="2_glb"]
 [ext_resource type="Resource" uid="uid://b2qyk10u6o72n" path="res://scenes/attacks/animation_profiles/stone_golem.tres" id="attack_animation_profile"]
@@ -15,6 +16,24 @@
 [ext_resource type="Resource" uid="uid://d2cilbyfmuv7f" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="stone"]
 [ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
 [ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
+[ext_resource type="Script" path="res://scenes/enemies/spawn/BreakOutSpawnComponent.cs" id="entrance"]
+[ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
+
+[sub_resource type="Resource" id="knock"]
+script = ExtResource("shake")
+Strength = 0.8
+Radius = 60.0
+GrowthTime = 0.0
+HoldTime = 0.06
+DecayTime = 0.3
+
+[sub_resource type="Resource" id="burst"]
+script = ExtResource("shake")
+Strength = 2.0
+Radius = 60.0
+GrowthTime = 0.0
+HoldTime = 0.2
+DecayTime = 0.7
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 1.6
@@ -33,6 +52,9 @@ scale = Vector3(1.25, 1.25, 1.25)
 
 [node name="Body" parent="Pivot/Model/Rig_Large/Skeleton3D" index="0"]
 layers = 8
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
 
 [node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = ExtResource("locomotion")
@@ -103,5 +125,20 @@ Animation = NodePath("../CombatAnimationComponent")
 script = ExtResource("phase_script")
 Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.5)
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Model", "Pose")]
+script = ExtResource("entrance")
+Model = NodePath("../Pivot/Model")
+Pose = NodePath("../CombatAnimationComponent")
+KnockShake = SubResource("knock")
+BurstShake = SubResource("burst")
+WalkClip = &"Walking_A"
+StrikeClip = &"Melee_Unarmed_Smash"
+StrikeClipSpeed = 1.7
+StrikeContact = 1.1
+StrikeImpact = ExtResource("ground_entrance")
+CompanyDelay = 3.2
+ShotSize = 17.0
+ShotCenter = Vector3(0, 2.4, 3)
 
 [editable path="Pivot/Model"]

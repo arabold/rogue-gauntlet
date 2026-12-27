@@ -22,7 +22,8 @@
     "Idle_A",
     "Melee_Unarmed_Punch",
     "Melee_Unarmed_Smash",
-    "Running_A"
+    "Running_A",
+    "Walking_A"
   ],
   "key": "minotaur/minotaur",
   "rig": "large",
@@ -36,10 +37,11 @@
   },
   "loops": [
     "Idle_A",
+    "Walking_A",
     "Running_A"
   ],
   "scale": 1.0,
-  "source_inputs": "7fad8d932574b1690efa5d9910ad4a6f04d278f8d4118138a098645aba7d9db2",
+  "source_inputs": "e3b99a2e58f45fc60b9eba1c54a8977ba86cf8df858ac8cb206db185c47b959e",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

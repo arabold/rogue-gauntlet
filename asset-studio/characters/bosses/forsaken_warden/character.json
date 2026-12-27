@@ -14,6 +14,7 @@
   },
   "clips": [
     "Idle_A",
+    "Walking_A",
     "Running_A",
     "Melee_1H_Slash",
     "Melee_2H_Attack",
@@ -25,7 +26,7 @@
     "Melee_Block_Attack",
     "Melee_Block_Hit"
   ],
-  "loops": ["Idle_A", "Running_A", "Melee_Blocking"],
+  "loops": ["Idle_A", "Walking_A", "Running_A", "Melee_Blocking"],
   "blender": {
     "collection": "COL_ForsakenWarden",
     "rig_object": "ARM_ForsakenWarden",

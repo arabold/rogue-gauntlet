@@ -3,21 +3,44 @@
 [ext_resource type="PackedScene" path="res://assets/custom-props/bosses/golem_cradle.glb" id="golem_cradle"]
 [ext_resource type="Script" uid="uid://cq3pfrk1cqr78" path="res://scenes/levels/encounters/GatekeeperSpawnMarker.cs" id="marker"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+[ext_resource type="Script" path="res://scenes/props/bosses/BreakableWall.cs" id="breakable"]
+[ext_resource type="Script" path="res://scenes/props/bosses/EntranceStage.cs" id="stage"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/golem_wall.glb" id="rock"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/rock_burst.tscn" id="burst"]
+[ext_resource type="PackedScene" path="res://scenes/effects/wall_dust.tscn" id="dust"]
 
 [node name="GolemCradle" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("golem_cradle")]
 
 [node name="GatekeeperSpawnMarker" type="Marker3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 7.4)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 6.4)
 script = ExtResource("marker")
 
 [node name="Glow" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 3.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 3.4)
 light_color = Color(0.45, 0.8, 1, 1)
 light_energy = 1.6
 light_specular = 0.2
 omni_range = 10.0
+
+[node name="EntranceStage" type="Node3D" parent="." node_paths=PackedStringArray("Wall")]
+position = Vector3(0, 0, 2.2)
+script = ExtResource("stage")
+Gatekeeper = "stone_golem"
+Wall = NodePath("BreakableWall")
+
+[node name="BreakableWall" type="Node3D" parent="EntranceStage" node_paths=PackedStringArray("Hidden", "Burst")]
+position = Vector3(0, 0, -2.2)
+script = ExtResource("breakable")
+RockScene = ExtResource("rock")
+Hidden = [NodePath("../../Model")]
+Burst = NodePath("RockBurst")
+DustScene = ExtResource("dust")
+DustFeet = PackedVector3Array(-2.4, 0, 2.6, 2.6, 0, 2.6, 0.2, 0, 2.6, -1.2, 0, 2.6)
+
+[node name="RockBurst" parent="EntranceStage/BreakableWall" instance=ExtResource("burst")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 1.3)
 
 [node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

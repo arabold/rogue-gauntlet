@@ -31,7 +31,7 @@ public partial class Armor : EquipableItem
 	/// Parts of the hero's model this piece covers and hides while worn, named like the model's nodes end
 	/// (<c>Hair</c>, <c>Ears</c>, <c>Arms</c>, <c>Legs</c>): a helmet hides the hair it would otherwise
 	/// poke through, and a body armor suit hides the hero's arms and legs for its own. Hidden hair shows the head's scalp
-	/// in its place.
+	/// in its place. <c>Knight_Hair</c> names one hero's part alone: a hat covers the hair that stands up, not a bun below it.
 	/// </summary>
 	[Export] public string[] HiddenModelParts { get; set => SetValue(ref field, value ?? []); } = [];
 	/// <summary>

@@ -1,7 +1,0 @@
-[gd_scene format=3 uid="uid://cnjceuenm2j3v"]
-
-[ext_resource type="PackedScene" uid="uid://6eby1gkemlo6" path="res://assets/custom-items/armor/body/scale_mail.glb" id="model"]
-
-[node name="ScaleMail" type="Node3D"]
-
-[node name="Model" parent="." instance=ExtResource("model")]

@@ -10,4 +10,4 @@ Stage the saved source with Asset Studio's pinned Blender runner.
 ./.venv/bin/python asset-studio/costumes/scale_mail/export.py /tmp/scale-mail
 ```
 
-Use `--install` after reviewing the skinned suit and static torso display. The game equips the result through its existing Scale Mail item.
+The game wears [newer looks](../README.md#looks-of-the-ordinary-armor), so the export only stages.
