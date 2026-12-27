@@ -64,7 +64,7 @@ public partial class WaterLurkerComponent : Node
 		if (_pool != null && !Actor.AmbushComponent.IsInWakeReach(hero))
 		{
 			Vector3 next = _pool.Swim(Actor.GlobalPosition, heading, SwimSpeed * delta);
-			if (!Actor.AmbushComponent.IsTaken(next, Actor.GlobalPosition)) Actor.GlobalPosition = next;
+			if (!Actor.AmbushComponent.IsTaken(next)) Actor.GlobalPosition = next;
 		}
 		Actor.MovementComponent.FaceDirection(heading - Actor.GlobalPosition);
 	}

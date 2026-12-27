@@ -317,22 +317,17 @@ public partial class AmbushComponent : Node
 
 	/// <summary>
 	/// Whether another living ambusher lies too close to <paramref name="spot"/>, or is on its way there; one on its way
-	/// still holds the spot it leaves, where its body stays until it arrives. With <paramref name="from"/>, only one the move there would bring it closer to, so two that already crowd each other can part.
+	/// still holds the spot it leaves, where its body stays until it arrives.
 	/// </summary>
-	public bool IsTaken(Vector3 spot, Vector3? from = null)
+	public bool IsTaken(Vector3 spot)
 	{
 		foreach (var other in Present)
 		{
 			if (other == this || other.Actor?.IsDead != false) continue;
-			if (Crowds(other.Actor.GlobalPosition) || (other.IsTravelling && Crowds(other._site.Origin))) return true;
+			if (other.Actor.GlobalPosition.HorizontalDistanceTo(spot) < LurkSpacing
+				|| (other.IsTravelling && other._site.Origin.HorizontalDistanceTo(spot) < LurkSpacing)) return true;
 		}
 		return false;
-
-		bool Crowds(Vector3 place)
-		{
-			float distance = place.HorizontalDistanceTo(spot);
-			return distance < LurkSpacing && (from is not Vector3 start || distance < place.HorizontalDistanceTo(start));
-		}
 	}
 
 	/// <summary>The nearest living hero, seen or not; null without one.</summary>

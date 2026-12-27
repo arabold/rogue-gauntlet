@@ -386,6 +386,25 @@ public class SewerTentacleTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => ambush.IsAwake, 3);
 	}
 
+	/// <summary>Beside a lake the debug menu puts a tentacle in its water, with banks to dive to.</summary>
+	[TestCase]
+	public async Task TentacleSpawnedBesideALakeEndsUpInItsWater()
+	{
+		using var runner = TestFactories.LoadScene("res://scenes/main/main.tscn");
+		await TestFactories.AwaitPhysicsFrames(runner, 5);
+		var level = runner.Scene().GetNode<Level>("Level");
+		TestFactories.Regenerate(level, 4107, 17, TestFactories.Load<FloorProfile>("res://scenes/levels/generators/floor_profiles/underground_lake.tres"));
+		TestFactories.RemoveFloorMonsters(level);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var floor = level.Floor;
+		var hero = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
+		TestFactories.PlaceAt(hero, floor.ShoreSites([])[0].TranslatedLocal(Vector3.Forward * 2).Origin);
+		var tentacle = (EnemyBase)TestFactories.Tool<MonsterTool>(runner.Scene()).Spawn(TestFactories.Load<PackedScene>(Tentacle), 3);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(floor.IsWater(floor.Map.WorldToTile(tentacle.GlobalPosition))).IsTrue();
+		AssertInt(tentacle.AmbushComponent.LurkSites.Count).IsGreater(1);
+	}
+
 	private static HashSet<Vector2I> JoinedWater(GeneratedFloor floor, Vector2I from)
 	{
 		var joined = new HashSet<Vector2I> { from };

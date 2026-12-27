@@ -66,6 +66,8 @@ public sealed class GeneratedFloor
 	public LevelTransitionTrigger Descent { get; internal set; }
 	/// <summary>This floor's open basin kind (None on standard room-and-corridor floors).</summary>
 	public BasinKind BasinKind { get; internal set; }
+	/// <summary>The water tiles docks lie on and the shore tiles beside them, kept free of lurkers and island props.</summary>
+	internal HashSet<Vector2I> DockTiles { get; } = [];
 	/// <summary>This floor's special encounters, decided before generation places anything; null on floors without any.</summary>
 	public EncounterPlan Encounter { get; internal set; }
 	/// <summary>Where the gatekeeper spawns, facing included: an authored marker, or the roomiest fit nearest the descent.
@@ -129,6 +131,22 @@ public sealed class GeneratedFloor
 		var sites = new List<Transform3D>();
 		foreach (var tile in room.WaterTiles.Where(tile => !hidden.Contains(tile)).OrderBy(tile => tile.X).ThenBy(tile => tile.Y))
 			AddBankSites(tile, hidden, Map.IsRoom, sites);
+		return sites;
+	}
+
+	/// <summary>
+	/// Where a water monster may lurk along the open basin: like <see cref="BankSites"/>, beside the shore the arrival
+	/// reaches, away from the docks.
+	/// </summary>
+	internal List<Transform3D> ShoreSites(HashSet<Vector2I> hidden)
+	{
+		var sites = new List<Transform3D>();
+		for (int x = 1; x < Map.Width - 1; x++)
+		for (int z = 1; z < Map.Height - 1; z++)
+		{
+			var tile = new Vector2I(x, z);
+			if (Map.IsBasin(x, z) && !hidden.Contains(tile) && !DockTiles.Contains(tile)) AddBankSites(tile, hidden, Map.IsCorridor, sites);
+		}
 		return sites;
 	}
 

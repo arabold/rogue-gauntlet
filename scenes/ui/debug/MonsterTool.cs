@@ -259,21 +259,20 @@ public partial class MonsterTool : DebugTool
 	}
 
 	/// <summary>
-	/// The bank site nearest to <paramref name="position"/> in a room's water, clear of other enemies while one is, and
-	/// gives <paramref name="lurker"/> the banks its dives may lead to, as generation does. The position itself when no
-	/// water is within <see cref="WaterReach"/>.
+	/// The bank site nearest to <paramref name="position"/> in a room's pool or the floor's lake, clear of other enemies
+	/// while one is, and gives <paramref name="lurker"/> the banks its dives may lead to; it keeps those of its own water.
+	/// The position itself when no bank is within <see cref="WaterReach"/>.
 	/// </summary>
 	private Vector3 PlaceInWater(EnemyBase lurker, GeneratedFloor floor, Vector3 position)
 	{
 		if (floor == null) return position;
-		var banks = floor.Rooms.Where(room => room.WaterTiles.Count > 0).Select(room => floor.BankSites(room, []))
-			.Where(sites => sites.Count > 0).MinBy(sites => sites.Min(site => site.Origin.HorizontalDistanceTo(position)));
-		if (banks == null) return position;
+		var banks = floor.Rooms.SelectMany(room => floor.BankSites(room, [])).ToList();
+		if (floor.BasinKind == BasinKind.Lake) banks.AddRange(floor.ShoreSites([]));
+		var near = banks.Select(site => site.Origin).Where(site => site.HorizontalDistanceTo(position) <= WaterReach).ToList();
+		if (near.Count == 0) return position;
 		var others = GetTree().GetNodesInGroup("enemy").OfType<Node3D>().Select(enemy => enemy.GlobalPosition).ToArray();
-		Vector3 spot = banks.Select(site => site.Origin)
-			.OrderBy(site => others.Any(other => other.HorizontalDistanceTo(site) < WaterSpacing))
+		Vector3 spot = near.OrderBy(site => others.Any(other => other.HorizontalDistanceTo(site) < WaterSpacing))
 			.ThenBy(site => site.HorizontalDistanceTo(position)).First();
-		if (spot.HorizontalDistanceTo(position) > WaterReach) return position;
 		if (lurker.AmbushComponent is { } ambush) ambush.LurkSites = GeneratedFloor.LurkSites(banks);
 		return spot with { Y = position.Y };
 	}

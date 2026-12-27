@@ -71,10 +71,6 @@ public partial class MonsterDiveAction : MonsterAction
 			&& MonsterValidationContext.IsNonnegative(MinimumPatience) && MaximumPatience >= MinimumPatience,
 			"a dive needs a nonnegative MinimumHuntingTime, a positive TravelSpeed and 0 <= MinimumPatience <= MaximumPatience.");
 		context.CheckWiring(context.ActionGate != null, "a dive needs the actor's action gate.");
-		var ambush = MonsterValidationContext.Object<Node>(context.Actor, "AmbushComponent");
-		context.CheckWiring(ambush != null, "a dive needs the actor's AmbushComponent.");
-		if (ambush != null)
-			context.CheckWiring(!ambush.Get("DormantClip").AsStringName().IsEmpty && !ambush.Get("Buried").AsBool() && ambush.Get("Disguise").AsGodotObject() == null,
-				"a dive hides the actor in its AmbushComponent's DormantClip: assign one, without a Disguise or burial.");
+		context.CheckWiring(MonsterValidationContext.Object<Node>(context.Actor, "AmbushComponent") != null, "a dive needs the actor's AmbushComponent.");
 	}
 }

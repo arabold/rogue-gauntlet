@@ -1314,7 +1314,6 @@ public partial class MapGenerator : Node3D
 		_inlayItems.Clear();
 		_dividerCells.Clear();
 		_framedEdges.Clear();
-		_dockTiles.Clear();
 
 		// Initialize the map with empty tiles and a walled border
 		Map = new MapData(FloorSize.X, FloorSize.Y);
