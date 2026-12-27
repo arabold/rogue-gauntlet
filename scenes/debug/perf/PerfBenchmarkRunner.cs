@@ -68,6 +68,8 @@ public partial class PerfBenchmarkRunner : Node
 	private bool _baselineOverheadShadows;
 	private bool _baselineDark;
 	private float _baselineFocusBlurIntensity;
+	private float _baselineCameraSize;
+	private Basis _baselineCameraBasis;
 	private ColorRect _vignettePreview;
 	private readonly Dictionary<ulong, bool> _authoredPositionalShadows = [];
 	private readonly Dictionary<ulong, (bool ShadowEnabled, OmniLight3D.ShadowMode ShadowMode, uint CasterMask, bool FadeEnabled, float FadeShadow, float FadeLength)> _authoredLightFixtures = [];
@@ -89,6 +91,7 @@ public partial class PerfBenchmarkRunner : Node
 	private double _firstFrameMs;
 	private double _warmupMaxFrameMs;
 	private ulong _caseToggleStartUsec;
+	private ulong _caseStartFrame;
 	private ulong _lastFrameUsec;
 	private double _measureClock;
 	private int _nextEvent;
@@ -226,7 +229,9 @@ public partial class PerfBenchmarkRunner : Node
 	{
 		if (node is LightFixture fixture)
 		{
-			TrackLightFixture(fixture);
+			// A fixture caps its light's shadow distance on the Mobile renderer when it is ready; the baseline is what ships.
+			if (fixture.IsNodeReady()) TrackLightFixture(fixture);
+			else fixture.Connect(Node.SignalName.Ready, Callable.From(() => TrackLightFixture(fixture)), (uint)ConnectFlags.OneShot);
 		}
 		if (node is OmniLight3D or SpotLight3D)
 		{
@@ -248,8 +253,10 @@ public partial class PerfBenchmarkRunner : Node
 		_lightFixtures.Add(fixture);
 		if (fixture.Light is { } fixtureLight)
 		{
-			_authoredLightFixtures.TryAdd(fixtureLight.GetInstanceId(), (
-				fixtureLight.ShadowEnabled,
+			ulong id = fixtureLight.GetInstanceId();
+			_authoredLightFixtures.TryAdd(id, (
+				// The running case may already have switched the light's shadow off.
+				_authoredPositionalShadows.TryGetValue(id, out bool authored) ? authored : fixtureLight.ShadowEnabled,
 				fixtureLight.OmniShadowMode,
 				fixtureLight.ShadowCasterMask,
 				fixtureLight.DistanceFadeEnabled,
@@ -342,17 +349,23 @@ public partial class PerfBenchmarkRunner : Node
 
 		UpdateCamera();
 
+		// Started earlier in this frame, which has not been drawn yet.
+		if (_phase == RunPhase.Warmup && Engine.GetProcessFrames() == _caseStartFrame)
+		{
+			return;
+		}
+
 		ulong nowUsec = Time.GetTicksUsec();
 		double frameMs = _lastFrameUsec == 0 ? delta * 1000.0 : (nowUsec - _lastFrameUsec) / 1000.0;
 		_lastFrameUsec = nowUsec;
 
 		if (_phase == RunPhase.Warmup)
 		{
-			if (_warmupFrame == 1)
+			if (_warmupFrame == 0)
 			{
 				_firstFrameMs = (nowUsec - _caseToggleStartUsec) / 1000.0;
 			}
-			if (_warmupFrame >= 1 && frameMs > _warmupMaxFrameMs)
+			if (frameMs > _warmupMaxFrameMs)
 			{
 				_warmupMaxFrameMs = frameMs;
 			}
@@ -360,6 +373,8 @@ public partial class PerfBenchmarkRunner : Node
 			if (_warmupFrame >= Math.Max(2, _activeCase.WarmupFrames))
 			{
 				_phase = RunPhase.Measuring;
+				// A camera move carries on across the switch of clocks instead of replaying.
+				_move.Start -= _warmupClock;
 				_measureClock = 0;
 				_nextEvent = 0;
 				_screenshotTaken = false;
@@ -447,6 +462,11 @@ public partial class PerfBenchmarkRunner : Node
 		_baselineOverheadShadows = _lighting?.OverheadLight?.ShadowEnabled ?? false;
 		_baselineDark = _lighting?.IsDark ?? false;
 		_baselineFocusBlurIntensity = _focusBlur?.Intensity ?? 0f;
+		if (_rig != null)
+		{
+			_baselineCameraSize = _rig.Camera.Size;
+			_baselineCameraBasis = _rig.PhantomCamera.GlobalBasis;
+		}
 
 		if (_config.RevealMap && _menu.Level != null)
 		{
@@ -559,6 +579,11 @@ public partial class PerfBenchmarkRunner : Node
 		{
 			ResetTransientState();
 		}
+		if (_config.RespawnEnemiesEachCase || _activeCase.RespawnEnemies)
+		{
+			ClearAllEnemies();
+			SpawnScenarioEnemies();
+		}
 
 		ApplyCaseEffects(_activeCase);
 
@@ -574,10 +599,18 @@ public partial class PerfBenchmarkRunner : Node
 		{
 			_cameraOverrideActive = false;
 			_pose = null;
+			if (_rig != null)
+			{
+				// Following keeps the current zoom and angle, so an earlier case's view has to be undone.
+				_rig.Camera.Size = _baselineCameraSize;
+				_rig.PhantomCamera.GlobalBasis = _baselineCameraBasis;
+				_rig.Follow(_menu.Player);
+			}
 		}
 
 		_caseToggleStartUsec = Time.GetTicksUsec();
 		_lastFrameUsec = _caseToggleStartUsec;
+		_caseStartFrame = Engine.GetProcessFrames();
 		_warmupFrame = 0;
 		_warmupClock = 0;
 		_nextWarmupEvent = 0;
@@ -619,12 +652,6 @@ public partial class PerfBenchmarkRunner : Node
 		player.GlobalPosition = _scenarioStartPosition;
 		player.ResetPhysicsInterpolation();
 		player.MovementComponent.FaceDirection(_scenarioStartForward);
-
-		if (_config.RespawnEnemiesEachCase || _activeCase.RespawnEnemies)
-		{
-			ClearAllEnemies();
-			SpawnScenarioEnemies();
-		}
 	}
 
 	private void ApplyHeroSettings(Player player)
@@ -636,6 +663,7 @@ public partial class PerfBenchmarkRunner : Node
 		}
 		else
 		{
+			player.ManaComponent.Unlimited = false;
 			player.ManaComponent.SetMana(999, 999);
 		}
 	}
