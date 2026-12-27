@@ -209,7 +209,7 @@ Each realm ends in a room built around how its gatekeeper fights: solid cover bl
 | the Overlord's throne room | Cathedral | his winged throne under a rose window, coffins, an organ | eight columns cut his life drain and stop his swoop |
 | the Anchor Sanctum | Sanctum | the World-Anchor's chain over the molten shaft, the Demon's horned gate | four ward stones stop bolts and meteors; burning ground closes a way round |
 
-Nothing else of the floor's draw enters these rooms: a gatekeeper has only its own company, and a chest may be a mimic.
+Nothing else of the floor's draw enters these rooms: a gatekeeper has only its own company, and a chest may be a mimic. Behind the shut door the Forsaken Warden rises from his seat and shakes off the dust, the Minotaur tears himself out of the chains of his gate, the Vampire Overlord gathers out of red mist, the Gelatinous Cube and its blobs pull themselves together from puddles, the Stone Golem bursts out of a stretch of raw rock in the room's wall, which leaves the hollow, and the Horned Demon steps out of a wall of flames between the horns of his gate. Their company arrives with them; those that lurk are there from the start ([entrances](specs/boss-rooms-plan.md#entrances)).
 
 | Gatekeeper | Company | Lurking |
 | --- | --- | --- |

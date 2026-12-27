@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="AttackAnimationProfile" format=3 uid="uid://bv4d4imfyq5si"]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/heavy.tres" id="ground_heavy"]
+[ext_resource type="AnimationLibrary" path="res://scenes/enemies/forsaken_warden/entrance_clips.res" id="entrance_clips"]
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/ground_impact_heavy.tres" id="ground_shake"]
-[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
 
 [sub_resource type="Resource" id="slash"]
 script = ExtResource("binding")
@@ -23,11 +23,10 @@ ContactEnd = 0.62
 script = ExtResource("binding")
 Style = &"stomp"
 Clip = &"Melee_2H_Slam"
-GroundShake = ExtResource("ground_shake")
-GroundDust = ExtResource("dust_ring")
+Ground = ExtResource("ground_heavy")
 GroundContact = 0.35
 GroundOffset = 3.55
-DustRadius = 2.1
+GroundRadius = 2.1
 ContactStart = 0.54
 ContactEnd = 0.6
 
@@ -41,3 +40,6 @@ ContactEnd = 0.5
 [resource]
 script = ExtResource("profile")
 Bindings = [SubResource("slash"), SubResource("overhead"), SubResource("stomp"), SubResource("chain")]
+Libraries = Dictionary[StringName, AnimationLibrary]({
+&"entrance": ExtResource("entrance_clips")
+})

@@ -1,5 +1,9 @@
 [gd_scene format=3 uid="uid://dtq14ga4k3cvh"]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/entrance.tres" id="ground_entrance"]
+[ext_resource type="Script" path="res://scenes/enemies/spawn/BlazeSpawnComponent.cs" id="entrance"]
+[ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/gate_blaze.tscn" id="blaze"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://tgmcocxlnf8j" path="res://assets/custom-monsters/demon/demon.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_animation.tres" id="attack_animation_profile"]
@@ -14,6 +18,7 @@
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
 [ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/demon/demon_pyre.tscn" id="disintegration"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 1.8
@@ -22,6 +27,22 @@ height = 5.6
 [sub_resource type="CapsuleShape3D" id="cap_body"]
 radius = 1.15
 height = 5.2
+
+[sub_resource type="Resource" id="kindle"]
+script = ExtResource("shake")
+Strength = 0.12
+Radius = 60.0
+GrowthTime = 0.8
+HoldTime = 0.4
+DecayTime = 0.3
+
+[sub_resource type="Resource" id="eruption"]
+script = ExtResource("shake")
+Strength = 0.6
+Radius = 60.0
+GrowthTime = 0.04
+HoldTime = 0.15
+DecayTime = 0.6
 
 [node name="Demon" node_paths=PackedStringArray("HealthPhases") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
@@ -43,6 +64,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.033309, 0)
 
 [node name="Item" parent="Pivot/Model/DemonRig/Skeleton3D/WeaponHand/Grip/Greatsword/greatsword_hellfire"]
 layers = 8
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
 
 [node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = ExtResource("locomotion")
@@ -109,6 +133,30 @@ Target = NodePath("../Pivot")
 script = ExtResource("phase_script")
 Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.5)
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Model", "Pose")]
+script = ExtResource("entrance")
+Model = NodePath("../Pivot/Model")
+Pose = NodePath("../CombatAnimationComponent")
+BlazeScene = ExtResource("blaze")
+KindleShake = SubResource("kindle")
+EruptionShake = SubResource("eruption")
+WalkSeconds = 2.2
+WalkClip = &"Walking_A"
+StrikeClip = &"Melee_2H_Slam"
+StrikeClipSpeed = 1.5
+StrikeContact = 0.98
+StrikeImpact = ExtResource("ground_entrance")
+StrikeRadius = 4.5
+CompanyDelay = 3.2
+ShotSize = 17.0
+ShotCenter = Vector3(0, 2.8, 3)
+
+[node name="Disintegration" parent="." node_paths=PackedStringArray("Body") instance=ExtResource("disintegration")]
+Body = NodePath("../Pivot")
+
+[node name="DeathComponent" parent="." node_paths=PackedStringArray("Disintegration")]
+Disintegration = NodePath("../Disintegration")
 
 [editable path="Pivot/Model"]
 [editable path="Pivot/Model/DemonRig/Skeleton3D/WeaponHand/Grip/Greatsword"]

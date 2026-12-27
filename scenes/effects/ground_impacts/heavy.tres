@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GroundImpact" format=3]
+
+[ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
+[ext_resource type="Script" path="res://scenes/effects/GroundImpact.cs" id="impact"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("shake")
+Strength = 0.66
+Radius = 13.0
+DecayTime = 0.23
+
+[resource]
+script = ExtResource("impact")
+Shake = SubResource("blow")
+Dust = ExtResource("dust")

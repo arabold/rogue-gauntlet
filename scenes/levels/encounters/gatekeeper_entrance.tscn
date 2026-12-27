@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/encounters/GatekeeperEntrance.cs" id="entrance"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/skip_prompt.tscn" id="skip"]
+
+[node name="GatekeeperEntrance" type="Node" node_paths=PackedStringArray("Title", "NameLabel", "SkipPrompt")]
+script = ExtResource("entrance")
+Title = NodePath("Interface/Root/Title")
+NameLabel = NodePath("Interface/Root/Title/Name")
+SkipPrompt = NodePath("Interface/Root/SkipPrompt")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="Interface" groups=["interface"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Title" type="VBoxContainer" parent="Interface/Root"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -250.0
+offset_bottom = -130.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+alignment = 1
+
+[node name="Name" type="Label" parent="Interface/Root/Title"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Gatekeeper"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="Interface/Root/Title"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="SkipPrompt" parent="Interface/Root" instance=ExtResource("skip")]
+layout_mode = 1

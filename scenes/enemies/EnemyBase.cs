@@ -147,11 +147,30 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	private void SetPossessed(bool possessed) => BuffController?.HoldState(ActorState.Possessed, PossessedStatus?.Condition, this, possessed);
 
 	/// <summary>
-	/// Lying in wait (<see cref="AmbushComponent"/>): nothing gives it away. The hero's aim-assist and seeking spells pass
-	/// it over (<see cref="AttackController.IsTargetable"/>) and it is hidden from the hero, but it is still an enemy that
-	/// blasts and blows hit, which wakes it.
+	/// Not in play yet: a gatekeeper before its entrance has ended. Nothing hits it, stands in its way or shows its name.
 	/// </summary>
-	public bool IsConcealed => AmbushComponent is { State: AmbushState.Waiting };
+	public bool IsOffstage
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			HurtBoxComponent.Invulnerable = value;
+			// Death takes the body out of play itself.
+			if (value) (_bodyLayer, _hurtLayer) = (CollisionLayer, HurtBoxComponent.CollisionLayer);
+			if (value || !IsDead) (CollisionLayer, HurtBoxComponent.CollisionLayer) = value ? (0, 0) : (_bodyLayer, _hurtLayer);
+			HiddenChanged?.Invoke();
+		}
+	}
+	private uint _bodyLayer, _hurtLayer;
+
+	/// <summary>
+	/// Lying in wait (<see cref="AmbushComponent"/>) or offstage: nothing gives it away. The hero's aim-assist and seeking spells pass
+	/// it over (<see cref="AttackController.IsTargetable"/>) and it is hidden from the hero, but one in ambush is still an
+	/// enemy that blasts and blows hit, which wakes it.
+	/// </summary>
+	public bool IsConcealed => IsOffstage || AmbushComponent is { State: AmbushState.Waiting };
 
 	/// <summary>Invisible or concealed: its nameplate and x-ray stay off.</summary>
 	public bool IsHiddenFromHero => Invisibility?.IsInvisible == true || IsConcealed;

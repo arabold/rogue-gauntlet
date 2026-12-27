@@ -903,7 +903,7 @@ public partial class MapGenerator : Node3D
 			}
 			spawnPoints.Add(spot.Origin);
 			if (disguised) AddAmbushSpawnPoint(scene, id, spot, formation);
-			else AddEnemySpawnPoint(scene, id, spot);
+			else if (AddEnemySpawnPoint(scene, id, spot) is var member && !lurks) Floor.AddGatekeeperCompany(member);
 		}
 
 		Transform3D? InPool() => TryPickSpawn(pool, bank => bank.Origin, spawnPoints, out var bank) ? bank : null;

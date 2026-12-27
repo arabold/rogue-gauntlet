@@ -113,7 +113,10 @@ public partial class VampireOverlordTest
 		AssertBool(!boss.IsDead && transformation.IsTransforming).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => transformation.HasTransformed && !transformation.IsTransforming);
 		AssertFloat(boss.HealthComponent.CurrentHealth).IsEqual(health);
+		boss.DeathComponent.Disintegration.RemainSeconds = 0;
 		boss.HealthComponent.TakeDamage(health * 2);
 		AssertBool(boss.HealthComponent.IsDead && !transformation.IsTransforming).IsTrue();
+		// Whichever form he dies in, he crumbles and is gone.
+		await TestFactories.AwaitPhysicsUntil(runner, () => !GodotObject.IsInstanceValid(boss), 10);
 	}
 }

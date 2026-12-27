@@ -22,6 +22,11 @@ public partial class GameCameraRig : Node
 
 	private Player _player;
 	private bool _isMouseRotating;
+	/// <summary>The view to come back to once a staged shot ends; null while the rig simply follows the hero.</summary>
+	private (Basis Basis, float Size)? _own;
+
+	/// <summary>The rig behind the camera <paramref name="node"/> is seen through, or null in a scene without one.</summary>
+	public static GameCameraRig Of(Node node) => node.GetViewport().GetCamera3D()?.GetParent() as GameCameraRig;
 
 	public override void _Ready()
 	{
@@ -54,9 +59,42 @@ public partial class GameCameraRig : Node
 		PhantomCamera.ResetPhysicsInterpolation();
 	}
 
+	/// <summary>
+	/// Takes the view from the hero (<paramref name="weight"/> 0) to <paramref name="shot"/> (1), even while the game is
+	/// paused, and turns no further than it must to see the subject's front. The player's own zoom and angle return with <see cref="EndShot"/>.
+	/// </summary>
+	public void Stage(in CameraShot shot, float weight)
+	{
+		if (!IsInstanceValid(_player)) return;
+		if (_own == null)
+		{
+			_own = (PhantomCamera.GlobalBasis.Orthonormalized(), Camera.Size);
+			ReleaseGestures();
+			ProcessMode = ProcessModeEnum.Always;
+		}
+		var (basis, own) = _own.Value;
+		// How far the view stands off the subject's front, beyond what still shows its face.
+		float off = basis.Z.Horizontal().SignedAngleTo(shot.Front.Horizontal(), Vector3.Up);
+		float turn = Mathf.Sign(off) * Mathf.Max(0, Mathf.Abs(off) - Mathf.DegToRad(shot.MaxAngle));
+		basis = new Basis(Vector3.Up, turn * weight) * basis;
+		Camera.Size = Mathf.Lerp(own, shot.Size, weight);
+		PhantomCamera.GlobalTransform = new Transform3D(basis, Profile.ViewPosition(_player.GlobalPosition.Lerp(shot.Center, weight), basis));
+	}
+
+	/// <summary>Gives the view back to the player as they left it.</summary>
+	public void EndShot()
+	{
+		if (_own is not { } own) return;
+		_own = null;
+		ProcessMode = ProcessModeEnum.Inherit;
+		Camera.Size = own.Size;
+		PhantomCamera.GlobalBasis = own.Basis;
+		if (IsInstanceValid(_player)) CenterOnPlayer();
+	}
+
 	public override void _Process(double delta)
 	{
-		if (!GodotObject.IsInstanceValid(_player))
+		if (!GodotObject.IsInstanceValid(_player) || _own != null)
 		{
 			return;
 		}
@@ -89,7 +127,7 @@ public partial class GameCameraRig : Node
 		SetZoom(Camera.Size + steps * Profile.MouseZoomStep);
 	}
 
-	private bool CanGesture => IsInstanceValid(_player) && !_player.IsDead && LoadingScreen.Instance?.IsCovering != true;
+	private bool CanGesture => _own == null && IsInstanceValid(_player) && !_player.IsDead && LoadingScreen.Instance?.IsCovering != true;
 
 	private int _first = -1, _second = -1;
 	private Vector2 _firstPoint, _secondPoint, _startSpan;
@@ -224,9 +262,14 @@ public partial class GameCameraRig : Node
 	{
 		if ((long)what is NotificationPaused or NotificationApplicationPaused or NotificationWMWindowFocusOut or NotificationExitTree)
 		{
-			_first = _second = -1;
-			_isMouseRotating = false;
+			ReleaseGestures();
 		}
+	}
+
+	private void ReleaseGestures()
+	{
+		_first = _second = -1;
+		_isMouseRotating = false;
 	}
 
 	private void CenterOnPlayer()

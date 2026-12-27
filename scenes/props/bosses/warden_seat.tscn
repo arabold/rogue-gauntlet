@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/props/bosses/EntranceStage.cs" id="stage"]
 [ext_resource type="PackedScene" path="res://assets/custom-props/bosses/warden_seat.glb" id="warden_seat"]
 [ext_resource type="Script" uid="uid://cq3pfrk1cqr78" path="res://scenes/levels/encounters/GatekeeperSpawnMarker.cs" id="marker"]
 
@@ -10,3 +11,8 @@
 [node name="GatekeeperSpawnMarker" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 8.2)
 script = ExtResource("marker")
+
+[node name="EntranceStage" type="Node3D" parent="."]
+position = Vector3(0, 0.9, 3.0)
+script = ExtResource("stage")
+StepsDepth = 1.6

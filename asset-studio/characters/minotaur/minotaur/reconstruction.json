@@ -90,7 +90,7 @@
   },
   "rig": {
     "clips": [
-      "Idle_A", "Running_A", "Melee_Unarmed_Idle", "Melee_Unarmed_Punch", "Melee_Unarmed_Smash", "Hit_A", "Death_A",
+      "Idle_A", "Walking_A", "Running_A", "Melee_Unarmed_Idle", "Melee_Unarmed_Punch", "Melee_Unarmed_Smash", "Hit_A", "Death_A",
       "Death_A_Pose"
     ],
     "idle": "Idle_A",

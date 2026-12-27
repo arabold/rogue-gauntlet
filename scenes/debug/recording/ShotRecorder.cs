@@ -227,6 +227,16 @@ public partial class ShotRecorder : Node
 				foreach (Door door in _world.FindChildren("*", "", true, false).OfType<Door>().Where(door => !door.IsBarred))
 					door.IsOpen = true;
 				break;
+			// Stands the hero before the open way into the gatekeeper's room and walks them in, which starts its entrance.
+			case "enter_boss_room":
+				RoomRegion arena = _menu.Level.Floor.GatekeeperRoom;
+				Door wayIn = arena.Doors.First(door => door != arena.WayOut);
+				Vector3 inward = wayIn.GlobalBasis.Z.Horizontal().Normalized();
+				wayIn.IsOpen = true;
+				player.GlobalPosition = (wayIn.GlobalPosition - inward * 2.5f) with { Y = player.GlobalPosition.Y };
+				player.ResetPhysicsInterpolation();
+				_walk = (_clock + step.Seconds, inward * step.Strength, false);
+				break;
 			case "stop": _route.Clear(); _walk = null; break;
 			case "teleport": Teleport(player, step); break;
 			case "rooms":

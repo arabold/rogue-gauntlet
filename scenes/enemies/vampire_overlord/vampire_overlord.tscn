@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://clrj1wyufyeu0"]
 
+[ext_resource type="Resource" path="res://scenes/effects/world/mist_step/mist_arrival.tres" id="mist_arrival"]
+[ext_resource type="Resource" path="res://scenes/effects/world/mist_step/mist_wake.tres" id="mist_wake"]
+[ext_resource type="Script" path="res://scenes/enemies/spawn/MaterializeSpawnComponent.cs" id="entrance"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
@@ -13,6 +16,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/WingFoldModifier.cs" id="wing_fold"]
 [ext_resource type="Script" uid="uid://c0bnsbqeh3rxu" path="res://scenes/enemies/TransformationComponent.cs" id="transformation"]
 [ext_resource type="PackedScene" uid="uid://byivqy1xexr25" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord_transformed.glb" id="winged"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/vampire_ashes.tscn" id="disintegration"]
 
 [sub_resource type="AnimationNodeAnimation" id="dead"]
 animation = &"Dead"
@@ -197,6 +201,24 @@ AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dash")]
 Dash = NodePath("../DashComponent")
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Model", "Effects", "Pose")]
+script = ExtResource("entrance")
+Model = NodePath("../Pivot/Model")
+Effects = NodePath("../WorldEffects")
+Omen = ExtResource("mist_wake")
+Arrival = ExtResource("mist_arrival")
+Pose = NodePath("../CombatAnimationComponent")
+Clip = &"Cast"
+
+[node name="Disintegration" parent="." node_paths=PackedStringArray("Body") instance=ExtResource("disintegration")]
+Body = NodePath("../Pivot")
+
+[node name="DeathComponent" parent="." node_paths=PackedStringArray("Disintegration")]
+Disintegration = NodePath("../Disintegration")
 
 [editable path="Pivot/Model"]
 [editable path="Pivot/TransformedModel"]

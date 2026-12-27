@@ -20,7 +20,8 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 	/// <summary>Visual-only broken ground at the landing site. It has no lingering spell contacts.</summary>
 	[Export] public PackedScene CraterScene { get; set; }
 	[Export] public float CraterRadius { get; set; } = 2.2f;
-	[Export] public PackedScene ImpactDust { get; set; }
+	/// <summary>How hard a boulder strikes the floor.</summary>
+	[Export] public GroundImpact Ground { get; set; }
 	/// <summary>The area's dust puffs, a soft cloud (<c>earth_dust_cloud.tres</c>) copied per cast so its visibility stays its own.</summary>
 	[Export] public ShaderMaterial AreaDustMaterial { get; set; }
 	/// <summary>Tremor shakes this <see cref="WallDust"/> down the walls its wave reaches; unassigned, the walls stay still.</summary>
@@ -341,7 +342,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 		if (Cosmetic) return;
 		var visibility = AreaVisibility.Capture(GetWorld3D(), GlobalPosition, CraterRadius, AreaVisibility.SmallPatchSamples);
 		SetVisibility(visibility);
-		ScenePool.SpawnAt<GroundDustRing>(ImpactDust, this, GlobalPosition)?.Play(CraterRadius);
+		Ground?.Play(this, GlobalPosition, CraterRadius);
 		if (CraterScene == null) return;
 		var crater = CraterScene.Instantiate<QuakingGroundVisual>();
 		crater.Timeline.Duration = Timeline.Duration - Fall.FlightTime;
