@@ -1,5 +1,6 @@
 namespace RogueGauntlet.Tests;
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -85,11 +86,14 @@ public class SewerTentacleTest
 		var player = harness.Player;
 		Vector3 root = tentacle.GlobalPosition;
 		Vector3 bank = BankDirection(player, root);
-		// The game's railing is 1.11 m high and stands on the props layer.
-		var railing = TestFactories.Box(root + bank * 1.2f + Vector3.Up * .555f, new Vector3(4, 1.11f, .5f), 16);
+		var railing = TestFactories.Box(root + bank * 1.2f + Vector3.Up * .555f, new Vector3(4, 1.11f, .5f), CollisionOutlines.PropsLayer);
 		runner.Scene().AddChild(railing);
 		StandAt(player, root, 2.2f);
 		float health = player.HealthComponent.CurrentHealth;
+		// Any other prop of that height, such as a crate, stands between them.
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.5f);
+		AssertBool(tentacle.AmbushComponent.IsDormant).IsTrue();
+		railing.CollisionLayer |= CollisionOutlines.RailingLayer;
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.HealthComponent.CurrentHealth < health, 3);
 
 		tentacle.EnemyBehaviorComponent.AIEnabled = false;
@@ -183,6 +187,11 @@ public class SewerTentacleTest
 			if (tentacle == null) continue;
 			bool InWater() => floor.IsWater(floor.Map.WorldToTile(tentacle.GlobalPosition));
 			Vector3 home = tentacle.GlobalPosition;
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			// It may come up only where it can swim, not in another basin of the same room.
+			var joined = JoinedWater(floor, floor.Map.WorldToTile(home));
+			AssertArray(tentacle.AmbushComponent.LurkSites.ToArray()).IsNotEmpty();
+			AssertBool(tentacle.AmbushComponent.LurkSites.All(site => joined.Contains(floor.Map.WorldToTile(site.Origin)))).OverrideFailureMessage($"seed {seed}: a dive leads out of its water").IsTrue();
 			// A bank spot it can only reach by swimming.
 			var bank = Enumerable.Range(0, 72).Select(i => home + Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Tau / 24) * (6 + i / 24 * 1.5f))
 				.Where(spot => floor.IsReachable(spot) && Enumerable.Range(0, 8).Any(a =>
@@ -216,6 +225,16 @@ public class SewerTentacleTest
 			return;
 		}
 		AssertBool(false).OverrideFailureMessage("no sewer floor had a tentacle that could follow the hero").IsTrue();
+	}
+
+	private static HashSet<Vector2I> JoinedWater(GeneratedFloor floor, Vector2I from)
+	{
+		var joined = new HashSet<Vector2I> { from };
+		var open = new Queue<Vector2I>(joined);
+		while (open.TryDequeue(out var tile))
+			foreach (var next in MapData.CardinalOffsets.Select(offset => tile + offset))
+				if (floor.IsWater(next) && joined.Add(next)) open.Enqueue(next);
+		return joined;
 	}
 
 	private static Vector3 BankDirection(Player player, Vector3 root) => (player.GlobalPosition - root).Horizontal().Normalized();

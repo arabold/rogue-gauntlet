@@ -30,6 +30,9 @@ public static class CollisionOutlines
 	/// <summary>Marks the props that close a room off like a wall: doors, cell fronts and partitions. They carry it beside
 	/// <see cref="PropsLayer"/>, so <see cref="WorldSight.Walls"/> tells them from furniture and columns.</summary>
 	public const uint PartitionLayer = 1 << 10;
+	/// <summary>Marks low railings (<see cref="Prop.Railing"/>), beside <see cref="PropsLayer"/>: actors stop at them, but
+	/// melee blows reach across (<see cref="WorldSight.FirstHitPastRailings"/>).</summary>
+	public const uint RailingLayer = 1 << 11;
 	/// <summary>Collision layers that block actors: world, walls, props and walking terrain.</summary>
 	public const uint BlockingLayers = 1 | WallLayer | PropsLayer | WalkingTerrainLayer;
 

@@ -94,6 +94,10 @@ public class SewerWaterTest
 				AssertInt(bare.Pieces.Count(piece => piece.Prop == water.Fence)).IsEqual(0);
 				AssertInt(fenced.Pieces.Count(piece => piece.Prop == water.Fence)).IsGreater(0);
 				AssertBool(fenced.IsConnected).IsTrue();
+				// Blows reach across the built railings, which still stop actors.
+				var rails = RoomBlueprint.PropsById(fenced.Room, water.Fence.Id).SelectMany(rail => rail.FindChildren("*", nameof(StaticBody3D), true, false)).Cast<StaticBody3D>().ToArray();
+				AssertArray(rails).IsNotEmpty();
+				AssertBool(rails.All(body => body.CollisionLayer == (CollisionOutlines.PropsLayer | CollisionOutlines.RailingLayer))).IsTrue();
 				foreach (var fence in fenced.Pieces.Where(piece => piece.Prop == water.Fence))
 					foreach (var pit in fenced.Pits)
 					{

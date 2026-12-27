@@ -26,8 +26,6 @@ public partial class AmbushComponent : Node
 	// Shortest way to a new hiding spot: time for the nameplate to fade where the monster vanished
 	// instead of pointing to the new one.
 	private const float HideFade = .5f;
-	// It watches along the line its blows take, so a railing it can strike across does not hide the hero.
-	private static readonly Vector3 SightLine = Vector3.Up * MeleeAttackProfile.BlockingHeight;
 
 	[Export] public EnemyBase Actor { get; set; }
 	/// <summary>The monster's own model, hidden while a disguise stands in for it.</summary>
@@ -198,7 +196,7 @@ public partial class AmbushComponent : Node
 		_scan.Start(ScanInterval);
 		var player = ClosestPlayer();
 		bool near = player != null && player.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) <= WakeRadius
-			&& WorldSight.IsClear(Actor.GetWorld3D(), Actor.GlobalPosition + SightLine, player.GlobalPosition + SightLine,
+			&& WorldSight.IsClearPastRailings(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up, player.GlobalPosition + Vector3.Up,
 				// From underground only walls keep the hero out of its reach, not the graves it lies among.
 				mask: Buried ? WorldSight.Structure : WorldSight.Blockers);
 		_near = near ? _near + ScanInterval : 0;

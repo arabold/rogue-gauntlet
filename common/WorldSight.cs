@@ -38,6 +38,30 @@ public static class WorldSight
 		return space.IntersectRayInto(query, hit);
 	}
 
+	/// <summary>
+	/// The first thing <paramref name="query"/> meets that is no low railing (<see cref="CollisionOutlines.RailingLayer"/>):
+	/// what stops a blow. Leaves the railings it passed excluded from the query.
+	/// </summary>
+	public static bool FirstHitPastRailings(PhysicsDirectSpaceState3D space, PhysicsRayQueryParameters3D query, PhysicsIntersectRayResult3D hit)
+	{
+		while (space.IntersectRayInto(query, hit))
+		{
+			if (hit.Collider is not CollisionObject3D railing || (railing.CollisionLayer & CollisionOutlines.RailingLayer) == 0) return true;
+			query.Exclude = [.. query.Exclude, railing.GetRid()];
+		}
+		return false;
+	}
+
+	/// <summary>True when a melee blow, or the eye of a monster waiting to strike one, passes from <paramref name="from"/>
+	/// to <paramref name="to"/>: nothing on <paramref name="mask"/> stands between them but low railings.</summary>
+	public static bool IsClearPastRailings(World3D world, Vector3 from, Vector3 to, uint mask = Blockers)
+	{
+		Aim(from, to, mask);
+		bool blocked = FirstHitPastRailings(world.DirectSpaceState, Query, Hit);
+		Query.Exclude = [];
+		return !blocked;
+	}
+
 	/// <summary>True when nothing on <paramref name="mask"/> blocks the segment, or when <paramref name="acceptHit"/>
 	/// recognizes the first hit (collider, position) as the target itself.</summary>
 	public static bool IsClear(World3D world, Vector3 from, Vector3 to, Func<GodotObject, Vector3, bool> acceptHit = null, uint mask = Blockers)

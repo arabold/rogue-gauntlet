@@ -664,9 +664,9 @@ public sealed class RoomBlueprint
 				// so express that direction in the node's own frame to survive the room's later rotation.
 				Vector3 run = node.Basis.Inverse() * (piece.Transform.Basis * piece.Prop.Turn).X;
 				Room.StructuralProps.Add((node, meshItem, run));
-				foreach (var body in node.FindChildren("*", nameof(StaticBody3D), true, false).Cast<StaticBody3D>())
-					if ((body.CollisionLayer & CollisionOutlines.PropsLayer) != 0) body.CollisionLayer |= CollisionOutlines.PartitionLayer;
+				MarkBodies(node, CollisionOutlines.PartitionLayer);
 			}
+			if (piece.Prop.Railing) MarkBodies(node, CollisionOutlines.RailingLayer);
 		}
 		// A low curb can be climbed by rounded character colliders. Water needs a full-height actor-only barrier.
 		if (_walkingBarriers.Count > 0)
@@ -676,6 +676,13 @@ public sealed class RoomBlueprint
 			foreach (var (shape, position) in _walkingBarriers)
 				barriers.AddChild(new CollisionShape3D { Position = position, Shape = shape });
 		}
+	}
+
+	/// <summary>Adds <paramref name="layer"/> to every solid body of a placed prop.</summary>
+	private static void MarkBodies(Node3D prop, uint layer)
+	{
+		foreach (var body in prop.FindChildren("*", nameof(StaticBody3D), true, false).Cast<StaticBody3D>())
+			if ((body.CollisionLayer & CollisionOutlines.PropsLayer) != 0) body.CollisionLayer |= layer;
 	}
 
 	private static readonly StringName PropIdMeta = "prop_id";

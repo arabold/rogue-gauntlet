@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -47,8 +48,11 @@ public partial class WaterLurkerComponent : Node
 	private void Settle()
 	{
 		_settled = true;
-		if (_level?.Floor is { } floor && floor.IsWater(floor.Map.WorldToTile(Actor.GlobalPosition)))
-			_pool = new WaterPool(floor, Actor.GlobalPosition, RoamRange, BankMargin);
+		if (_level?.Floor is not { } floor || !floor.IsWater(floor.Map.WorldToTile(Actor.GlobalPosition))) return;
+		_pool = new WaterPool(floor, Actor.GlobalPosition, RoamRange, BankMargin);
+		// A room can hold several basins; a dive must not cross the dry ground between them.
+		var ambush = Actor.AmbushComponent;
+		ambush.LurkSites = [.. ambush.LurkSites.Where(site => _pool.Contains(site.Origin))];
 	}
 
 	private void Follow(Player hero, float delta)
