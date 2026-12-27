@@ -790,6 +790,7 @@ public partial class AttackController : Node, IParryInterruptible
 		var context = new DamageContext
 		{
 			ExecutionId = CurrentExecutionId,
+			Payment = _currentHit.Payment,
 			SourceNode = this,
 			OwnerNode = _actor,
 			Faction = HurtBoxComponent.GetDamageSource(_actor),

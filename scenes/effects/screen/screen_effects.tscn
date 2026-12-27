@@ -15,17 +15,23 @@
 [ext_resource type="PackedScene" uid="uid://mjnd1jj5s2hl" path="res://scenes/effects/screen/focus_blur_effect.tscn" id="13_focus_blur"]
 [ext_resource type="Script" uid="uid://c0ryj8vlrkb60" path="res://scenes/effects/screen/DarknessScreenEffectDriver.cs" id="14_darkness_driver"]
 
-[node name="ScreenEffects" type="CanvasLayer" node_paths=PackedStringArray("Blindness", "Darkness", "DarknessDriver", "HealthDrivers", "StatusDrivers", "CurseDrivers")]
+[ext_resource type="PackedScene" path="res://scenes/effects/screen/darkness_vignette.tscn" id="vignette"]
+[ext_resource type="Script" path="res://scenes/effects/screen/DarknessCurseDriver.cs" id="curse_darkness"]
+
+[node name="ScreenEffects" type="CanvasLayer" node_paths=PackedStringArray("Blindness", "Darkness", "DarknessDriver", "DarknessCurse", "HealthDrivers", "StatusDrivers", "CurseDrivers")]
 layer = -1
 script = ExtResource("5_layer")
 Blindness = NodePath("Blindness")
 Darkness = NodePath("Darkness")
 DarknessDriver = NodePath("DarknessDriver")
+DarknessCurse = NodePath("DarknessCurse")
 HealthDrivers = [NodePath("NearDeathDriver")]
 StatusDrivers = [NodePath("BlindnessDriver"), NodePath("PoisonDriver")]
 CurseDrivers = [NodePath("CurseDriver")]
 
 [node name="FocusBlur" parent="." instance=ExtResource("13_focus_blur")]
+
+[node name="DarknessVignette" parent="." instance=ExtResource("vignette")]
 
 [node name="Darkness" parent="." instance=ExtResource("1_blind")]
 ColorGrade = 0.8
@@ -37,6 +43,10 @@ ColorGrade = 0.8
 [node name="NearDeath" parent="." instance=ExtResource("3_near_death")]
 
 [node name="Curse" parent="." instance=ExtResource("11_curse")]
+
+[node name="DarknessCurse" type="Node" parent="." node_paths=PackedStringArray("Effect")]
+script = ExtResource("curse_darkness")
+Effect = NodePath("../DarknessVignette")
 
 [node name="DarknessDriver" type="Node" parent="." node_paths=PackedStringArray("Effect")]
 script = ExtResource("14_darkness_driver")

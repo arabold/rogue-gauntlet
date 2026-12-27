@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CurseProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/curse_profiles/CurseProfile.cs" id="profile"]
+
+[resource]
+script = ExtResource("profile")
+Family = 4
+Gear = 8
+BindingMessage = "Spending mana now drains your health too."
+DrawbackText = "Casting costs health"
+BenefitText = "Spells cost less mana"
+Drawback = 0.015
+Benefit = 0.25

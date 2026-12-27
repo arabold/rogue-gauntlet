@@ -48,7 +48,7 @@ public class PortableLightTest
 		var twoHanded = Add(inventory, "res://scenes/items/weapons/crossbow.tres");
 		inventory.Equip(weapon);
 		inventory.Equip(shield);
-		((EquipableItem)shield.Item).CursePenalty = [new StatModifier { Stat = StatType.Strength, Value = -1 }];
+		((EquipableItem)shield.Item).Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/burden.tres");
 		AssertBool(inventory.Equip(lamp).Failure == ItemFailure.Cursed).IsTrue();
 		AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]).IsSame(shield);
 		AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]).IsSame(weapon);

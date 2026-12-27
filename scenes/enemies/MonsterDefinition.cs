@@ -19,6 +19,8 @@ public partial class MonsterDefinition : Resource
 	[Export] public string DisplayName { get; set; } = "";
 
 	[ExportGroup("Balance")]
+	/// <summary>Whether Restless Dead may return it. Disable for enemies that can produce additional actors or rewards.</summary>
+	[Export] public bool CanRise { get; set; } = true;
 	/// <summary>The combat role the balance model sizes this monster's stats for.</summary>
 	[Export] public MonsterArchetype Archetype { get; set; }
 	/// <summary>

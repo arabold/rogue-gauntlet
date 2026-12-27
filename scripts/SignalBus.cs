@@ -58,7 +58,8 @@ public partial class SignalBus : Node
     public static void EmitPlayerLeveledUp(int level) => Instance?.EmitSignalPlayerLeveledUp(level);
 
     [Signal] public delegate void ItemConsumedEventHandler(Player player, ConsumableItem item);
-    [Signal] public delegate void ItemEquippedEventHandler(Player player, EquipableItem item);
+    /// <summary>The label the hero saw before wearing the item revealed its type or curse.</summary>
+    [Signal] public delegate void ItemEquippedEventHandler(Player player, EquipableItem item, string priorName);
     [Signal] public delegate void ItemUnequippedEventHandler(Player player, EquipableItem item);
     [Signal] public delegate void ItemDestroyedEventHandler(Player player, Item item, int quantity);
     [Signal] public delegate void ItemDroppedEventHandler(Player player, Item item, int quantity);
@@ -78,7 +79,7 @@ public partial class SignalBus : Node
     public static void EmitItemIdentified(string typeId) => Instance?.EmitSignalItemIdentified(typeId);
     public static void EmitItemIdentityRevealed(string typeId, string disguisedName, string trueName, string source) =>
         Instance?.EmitSignalItemIdentityRevealed(typeId, disguisedName, trueName, source);
-    public static void EmitItemEquipped(Player player, EquipableItem item) => Instance?.EmitSignalItemEquipped(player, item);
+    public static void EmitItemEquipped(Player player, EquipableItem item, string priorName) => Instance?.EmitSignalItemEquipped(player, item, priorName);
     /// <summary>Wearing <c>item</c> taught the hero its hidden numbers (<see cref="EquipableItem.Learn"/>).</summary>
     [Signal] public delegate void ItemAttributesLearnedEventHandler(Player player, EquipableItem item);
     public static void EmitItemAttributesLearned(Player player, EquipableItem item) => Instance?.EmitSignalItemAttributesLearned(player, item);

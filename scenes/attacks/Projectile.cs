@@ -173,6 +173,7 @@ public partial class Projectile : Node3D, IPooledNode
 
 	public void OnDespawnedToPool()
 	{
+		Hit = default;
 		SetPhysicsProcess(false);
 		HideLandingMarker();
 		_attacker = null;
@@ -431,6 +432,7 @@ public partial class Projectile : Node3D, IPooledNode
 			{
 				ExecutionId = _executionId,
 				Parent = _parentExecution,
+				Payment = Hit.Payment,
 				SourceNode = this,
 				OwnerNode = GetValidAttacker(),
 				Faction = _attackerFaction,

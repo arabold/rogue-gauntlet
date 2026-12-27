@@ -1,0 +1,213 @@
+using Godot;
+
+/// <summary>Wearer-wide effects. An ordinary duplicate never overwrites a bargain. All values are rebuilt from gear.</summary>
+public readonly record struct WornCurses(float BlockedHealth, float LowHealthDamage, float DodgeDelay, float Armor, float DarknessCoverage, float CriticalDamage, float BrittleBonus, float ArmorLoss);
+
+/// <summary>Applies equipment changes before the stat controller publishes the new sheet.</summary>
+[GlobalClass]
+public partial class CurseComponent : Node
+{
+	[Signal] public delegate void DarknessChangedEventHandler(float coverage);
+	public float DarknessCoverage => Player?.Stats?.Curses.DarknessCoverage ?? 0;
+
+	[Export] public Player Player { get; set; }
+
+	[Export] public WorldEffectDefinition EchoEffect { get; set; }
+	[Export] public PackedScene Warning { get; set; }
+	[Export] public PackedScene Impact { get; set; }
+
+	/// <summary>World-space visuals and timers die with the wearer’s floor, even if the item is cleansed.</summary>
+	internal void Warn(Vector3 position, float radius, float seconds, System.Action release, AreaVisibility visibility = null)
+	{
+		var marker = ScenePool.Spawn<StrikeLandingMarker>(Warning, this);
+		marker.Show(position, radius, 0, seconds, visibility != null ? AttackThreatTier.Unblockable : AttackThreatTier.Normal, visibility);
+		var timer = new Timer { OneShot = true, ProcessCallback = Timer.TimerProcessCallback.Physics };
+		AddChild(timer);
+		timer.Timeout += () =>
+		{
+			timer.QueueFree();
+			if (!Player.IsDead) release();
+		};
+		timer.Start(seconds);
+	}
+
+	internal void ArmBlast(Vector3 center, Weapon weapon, float power)
+	{
+		var curse = weapon.Curse;
+		string instance = weapon.InstanceId;
+		CombatTrace.Write(Player, "curse.armed", ("instance", instance), ("power", power));
+		var visibility = AreaVisibility.Capture(Player.GetWorld3D(), center, curse.Radius, AreaVisibility.SmallPatchSamples);
+		Warn(center, curse.Radius, curse.Seconds, () =>
+		{
+			var burst = ScenePool.Spawn<FireballImpact>(Impact, this);
+			burst.GlobalPosition = center;
+			burst.ResetPhysicsInterpolation();
+			var world = Player.GetWorld3D();
+			bool Exposed(Node3D actor) => visibility.ContainsFootprint(actor.GlobalPosition, AreaSpellTargets.BodyRadius(actor));
+			var hit = new DamageContext
+			{
+				SourceNode = this, DeliveryKind = DamageDeliveryKind.AreaImpact, Faction = DamageSourceFlags.Environment,
+				Amount = Player.HealthComponent.MaxHealth * curse.Drawback, BypassArmor = true,
+			};
+			bool caught = AreaSpellTargets.Reaches(Player, center, curse.Radius) && Exposed(Player);
+			float before = Player.HealthComponent.CurrentHealth;
+			if (caught) Player.ResolveDamage(hit);
+			CombatTrace.Write(Player, "curse.blast", ("instance", instance), ("caught", caught),
+				("loss", before - Mathf.Max(0, Player.HealthComponent.CurrentHealth)));
+			if (power <= 0) return;
+			foreach (var target in AreaSpellTargets.Capture(this, Player, center, curse.Radius, world) ?? [])
+				if (target is EnemyBase enemy && Exposed(enemy))
+					enemy.ResolveDamage(hit with { OwnerNode = Player, Faction = DamageSourceFlags.Player, Amount = power, BypassArmor = false });
+		}, visibility);
+	}
+
+	public int Cracks { get; private set; }
+	public double Recovery { get; private set; }
+	public EquipableItem Brittle { get; private set; }
+	public EquipableItem Restless { get; private set; }
+
+	public override void _Ready()
+	{
+		SetPhysicsProcess(Recovery > 0);
+		this.SubscribeUntilExit(Player.HurtBoxComponent, box => box.ImpactLostHealth += OnImpact, box => box.ImpactLostHealth -= OnImpact);
+	}
+
+	private void OnImpact()
+	{
+		if (Brittle?.Curse is not { } curse || Player.IsDead) return;
+		RestoreArmor(Mathf.Min(Cracks + 1, curse.Count), curse.Seconds);
+		CombatTrace.Write(Player, "curse.crack", ("instance", Brittle.InstanceId), ("stacks", Cracks));
+	}
+
+	internal void RestoreArmor(int stacks, double remaining)
+	{
+		Cracks = stacks;
+		Recovery = remaining;
+		SetPhysicsProcess(remaining > 0);
+		Reconcile();
+	}
+
+	public override void _PhysicsProcess(double delta)
+	{
+		Recovery -= delta;
+		if (Recovery <= 0.000001) RestoreArmor(0, 0);
+	}
+
+	internal bool Restoring { get; set; }
+
+	public void Reconcile()
+	{
+		WornCurses effects = default;
+		Brittle = Restless = null;
+		EquipableItem blight = null;
+		foreach (var slot in Player.Inventory.EquippedItems.Values)
+		{
+			if (slot?.Item is not EquipableItem { Curse: { } curse } item) continue;
+			float bonus = item.IsBargain ? curse.Benefit : 0;
+			switch (curse.Family)
+			{
+				case CurseFamily.Brittleness:
+					if (Brittle == null || item.IsBargain) Brittle = item;
+					break;
+				case CurseFamily.RestlessDead:
+					if (Restless == null || item.IsBargain) Restless = item;
+					break;
+				case CurseFamily.Blight:
+					blight = item;
+					effects = effects with { BlockedHealth = curse.Drawback, LowHealthDamage = Mathf.Max(effects.LowHealthDamage, bonus) };
+					break;
+				case CurseFamily.Burden:
+					effects = effects with { DodgeDelay = curse.Drawback, Armor = Mathf.Max(effects.Armor, bonus) };
+					break;
+				case CurseFamily.Darkness:
+					effects = effects with { DarknessCoverage = curse.Drawback, CriticalDamage = Mathf.Max(effects.CriticalDamage, bonus) };
+					break;
+			}
+		}
+
+		if (Brittle == null)
+		{
+			Cracks = 0;
+			Recovery = 0;
+			SetPhysicsProcess(false);
+		}
+		else effects = effects with { BrittleBonus = Brittle.IsBargain ? Brittle.Curse.Benefit : 0, ArmorLoss = Cracks * Brittle.Curse.Drawback };
+
+		var stats = Player.Stats;
+		if (effects == stats.Curses)
+		{
+			Player.StatsController.SyncStats();
+			return;
+		}
+		float before = stats.Health;
+		bool clamping = effects.BlockedHealth > stats.Curses.BlockedHealth;
+		bool darknessChanged = effects.DarknessCoverage != stats.Curses.DarknessCoverage;
+		stats.Curses = effects;
+		if (Player.DodgeComponent != null) Player.DodgeComponent.CooldownScale = 1 + effects.DodgeDelay;
+		if (darknessChanged) EmitSignalDarknessChanged(effects.DarknessCoverage);
+		Player.StatsController.SyncStats();
+		if (Restoring || !Player.IsNodeReady()) return;
+		if (clamping) Player.HealthComponent.ShowLoss(Mathf.Min(before, stats.MaxHealth) - stats.Health);
+		if (clamping && stats.Health < before && CombatTrace.Enabled)
+			CombatTrace.Write(Player, "curse.clamp", ("family", blight.Curse.Id), ("variant", blight.IsBargain ? "bargain" : "ordinary"), ("instance", blight.InstanceId),
+				("before", before), ("after", stats.Health), ("max_health", stats.MaxHealth));
+	}
+}
+
+/// <summary>Immutable price at commitment. Cleansing or switching weapons during flight cannot change a shot's cost.</summary>
+public readonly record struct CurseCost(string Family, string Instance, bool Bargain, float Amount)
+{
+	public static CurseCost Quote(EquipableItem item, CurseFamily family, float maximum) =>
+		item?.Curse is { } curse && curse.Family == family
+			? new(curse.Id, item.InstanceId, item.IsBargain, maximum * curse.Drawback) : default;
+
+	public void Pay(Player player, AttackIdentity action, bool display = true)
+	{
+		if (Amount <= 0 || !GodotObject.IsInstanceValid(player) || player.IsDead) return;
+		var health = player.HealthComponent;
+		float before = health.CurrentHealth;
+		if (before > 1) health.CurrentHealth = Mathf.Max(1, before - Amount);
+		if (display) health.ShowLoss(before - health.CurrentHealth);
+		if (CombatTrace.Enabled)
+			CombatTrace.Write(player, "curse.hp_cost", ("family", Family), ("variant", Bargain ? "bargain" : "ordinary"),
+				("instance", Instance), ("execution", action.Sequence), ("execution_source", action.SourceInstanceId),
+				("before", before), ("after", health.CurrentHealth), ("max_health", health.MaxHealth), ("amount", before - health.CurrentHealth));
+	}
+}
+
+/// <summary>The whole volley shares this single receipt, including projectiles still in flight after recovery.</summary>
+public sealed class WeaponCurseReceipt(Weapon first, Weapon second, float maximum, float firstDamage, float secondDamage)
+{
+	private readonly CurseCost _main = CurseCost.Quote(first, CurseFamily.Bloodthirst, maximum);
+	private readonly CurseCost _offhand = CurseCost.Quote(second, CurseFamily.Bloodthirst, maximum);
+	private readonly Weapon _volatileMain = first?.Curse?.Family == CurseFamily.Volatility ? first : null;
+	private readonly Weapon _volatileSecond = second?.Curse?.Family == CurseFamily.Volatility ? second : null;
+	private bool _paid;
+
+	public void RecordHit(Player player, AttackIdentity action, Vector3 position = default)
+	{
+		if (_paid) return;
+		_paid = true;
+		var health = player.HealthComponent;
+		float before = health.CurrentHealth;
+		_main.Pay(player, action, false);
+		_offhand.Pay(player, action, false);
+		health.ShowLoss(before - health.CurrentHealth);
+
+		// One impact even when both hands complete their cycles on the same enemy.
+		Weapon trigger = null;
+		float damage = 0;
+		void Advance(Weapon weapon, float average)
+		{
+			if (weapon?.Curse is not { Family: CurseFamily.Volatility } curse || ++weapon.VolatilityHits < curse.Count) return;
+			weapon.VolatilityHits = 0;
+			float power = weapon.IsBargain ? average * curse.Benefit : 0;
+			if (trigger != null && power <= damage) return;
+			trigger = weapon;
+			damage = power;
+		}
+		Advance(_volatileMain, firstDamage);
+		Advance(_volatileSecond, secondDamage);
+		if (trigger != null) player.Curses.ArmBlast(position, trigger, damage);
+	}
+}

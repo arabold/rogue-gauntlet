@@ -945,58 +945,34 @@ def jewelry(match=None) -> Group:
 # --- Curses ---------------------------------------------------------------------------------------
 
 ITEM_POLICY = "res://scenes/items/dungeon_item_policy.tres"
-# The stat each tiered curse lowers, by file name (`frailty_3.tres`); the percentage curses are untiered.
-CURSE_STATS = {"brittleness": "armor", "clumsiness": "attribute", "weakness": "attribute", "frailty": "health",
-               "dread": "damage"}
-CURSE_PERCENTS = {"lethargy": "speed_percent"}
 
 
 def curses(match=None) -> Group:
-    """
-    The share of cursed drops, and every curse penalty's range and where its tier is introduced (its placement): the
-    game's affix ladder (`AffixFamily`) climbs past weaker tiers on its own, so a tier's band has no end.
-    """
-    g = Group("Curses", headers=["penalty", "tier", "depths", "derived"])
+    """Derive both variants, their shared costs, and the independent cleanse pity track."""
+    g = Group("Curses", headers=["family", "drawback", "benefit"])
+    c = P.CURSES
     policy = R.load(ITEM_POLICY)
     if _selected(policy.path, match):
-        g.add("Cursed drops", policy, policy.main, "CurseChance", P.CURSES["chance"])
-    bands = W.tier_bands()
-    for path in sorted(R.ROOT.glob("scenes/items/affixes/curses/*.tres")):
-        if not _selected(path, match):
-            continue
-        f = R.load(path)
-        kind, _, tier = path.stem.partition("_")
-        modifiers = [f.follow(ref) for ref in f.get(f.main, "Modifiers", [])]
-        if kind in CURSE_PERCENTS:
-            weakest, strongest = P.CURSES[CURSE_PERCENTS[kind]]
-            ranges = [(strongest, weakest)] * len(modifiers)
-            tier, (low, high) = 0, (1, 0)
-        elif kind in CURSE_STATS:
-            tier = int(tier)
-            ranges = M.curse_penalty(CURSE_STATS[kind], tier)
-            low, high = bands[tier - 1]
-        else:
-            g.note(f"{R.to_res(path)}: no model for this curse; left alone")
-            continue
-        label = f"{kind} (T{tier})" if tier else kind
-        if len(modifiers) != len(ranges):
-            g.note(f"{R.to_res(path)}: {len(modifiers)} modifiers, the model sizes {len(ranges)}; left alone")
-            continue
-        placement = f.get(f.main, "Placement")
-        if isinstance(placement, R.Ref):
-            pf, ps = f.follow(placement)
-            from_tier, from_floor = W.tier_floor(low)
-            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor)):
-                g.add(label, pf, ps, key, target, exact=True)
-            if int(pf.get(ps, "UntilTier", 0)):
-                g.note(f"{R.to_res(path)}: its band ends, which the affix ladder ignores; remove UntilTier and UntilFloor")
-        elif (low, high) != (1, 0):
-            g.note(f"{R.to_res(path)}: give it a placement for its tier's band to land in")
-        for (mf, modifier), (strongest, weakest) in zip(modifiers, ranges):
-            g.add(label, mf, modifier, "MinValue", -float(strongest))
-            g.add(label, mf, modifier, "MaxValue", -float(weakest))
-        g.rows.append([kind, f"T{tier}" if tier else "-", f"{low}-{high or ''}",
-                       ", ".join(f"-{s:g} to -{w:g}" for s, w in ranges)])
+        g.add("Ordinary curses", policy, policy.main, "OrdinaryCurseChance", c["ordinary"])
+        g.add("Dark bargains", policy, policy.main, "BargainChance", c["bargain"])
+        g.add("First bargain tier", policy, policy.main, "BargainFromTier", c["bargain_from_tier"], exact=True)
+    pity = R.load("res://scenes/items/loot/loot_pity.tres")
+    if _selected(pity.path, match):
+        track = pity.sub("need_cleanse")
+        g.add("Remove Curse", pity, track, "StartChance", c["cleanse_start"])
+        g.add("Remove Curse", pity, track, "ChancePerMiss", c["cleanse_step"])
+    profiles = {p.stem: p for p in R.ROOT.glob("scenes/items/curse_profiles/*.tres")}
+    if profiles.keys() != c["families"].keys():
+        raise ValueError(f"Unmatched curse profiles: {profiles.keys() ^ c['families'].keys()}")
+    for family, (cost, benefit) in c["families"].items():
+        path = profiles[family]
+        if _selected(path, match):
+            profile = R.load(R.to_res(path))
+            g.add(family, profile, profile.main, "Drawback", cost)
+            g.add(family, profile, profile.main, "Benefit", benefit)
+            if family == "restlessdead":
+                g.add(family, profile, profile.main, "ReturnHealth", c["return_health"])
+            g.rows.append([family, f"{cost:g}", f"{benefit:g}"])
     return g
 
 

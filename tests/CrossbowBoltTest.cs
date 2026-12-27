@@ -191,6 +191,30 @@ public class CrossbowBoltTest
 		AssertFloat(line[^1].HealthComponent.CurrentHealth).OverrideFailureMessage("the bolt flew past its count").IsEqual(1000);
 	}
 
+	[TestCase]
+	public async Task PiercingShotKeepsOnePaymentEvenAfterCleansingInFlight()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		LoadPiercingBolt(harness);
+		var hero = harness.Player;
+		var hp = hero.HealthComponent;
+		var hand = hero.Inventory.EquippedItems[EquipmentSlot.WeaponHand];
+		var weapon = hero.Inventory.EquippedWeapon;
+		weapon.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
+		var line = await SpawnLine(runner, harness, [5f, 7f]);
+		float before = hp.CurrentHealth;
+		AssertBool(harness.ExecuteCommand("secondary")).IsTrue();
+		var tree = runner.Scene().GetTree();
+		bool Flying() => tree.GetNodesInGroup("projectile").OfType<Projectile>().Any(p => p.IsPhysicsProcessing());
+		await TestFactories.AwaitPhysicsUntil(runner, Flying);
+		AssertFloat(hp.CurrentHealth).IsEqual(before);
+		hero.Inventory.ChangeItem<EquipableItem>(hand, item => item.LiftCurse());
+		await TestFactories.AwaitPhysicsUntil(runner, () => !Flying());
+		AssertBool(line.All(enemy => enemy.HealthComponent.CurrentHealth < 1000)).IsTrue();
+		AssertFloat(hp.CurrentHealth).IsEqualApprox(before - hp.MaxHealth * .005f, .001f);
+	}
+
 	/// <summary>A wall stops a piercing bolt with pierces to spare: the monster behind it is untouched.</summary>
 	[TestCase]
 	public async Task APiercingBoltStopsAtAWall()

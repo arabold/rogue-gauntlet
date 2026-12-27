@@ -638,17 +638,21 @@ JEWELRY = dict(
     frailty=-0.20,             # Frailty (always cursed): health lost
     attribute=(2, 1),          # Strength, Dexterity, Vitality, Mind: points at tier 1 and per tier above
 )
-# Curses: this share of dropped equipment is cursed, carrying a hidden penalty while worn. Penalties take points, like
-# the bonuses beside them (damage, armor, health, Strength, Dexterity), in tiers 1-5 that roll in the gear tier bands,
-# each up to `penalty` times what a ring of that tier gives (see JEWELRY) and at least `floor` of that, so a curse
-# outweighs an item of its tier. Dread, which lowers damage, goes to `damage_penalty` instead, so its strongest roll
-# takes over half of an average hit. Speed is a percentage everywhere on gear, so its penalty is too and needs no tiers.
+# Absolute odds per eligible drop. Each family pairs its drawback with the extra benefit for a bargain.
 CURSES = dict(
-    chance=0.25,
-    penalty=2.0,
-    damage_penalty=3.0,
-    floor=0.67,
-    speed_percent=(0.10, 0.15),    # Lethargy
+    ordinary=0.15, bargain=0.05, bargain_from_tier=2,
+    cleanse_start=0.10, cleanse_step=0.10,
+    return_health=0.50,
+    families=dict(
+        brittleness=(0.20, 0.25),  # armor loss per hit, initial armor bonus
+        volatility=(0.10, 1.00),   # full HP per blast, triggering hand damage
+        restlessdead=(0.15, 0.20), # return chance, original kill XP
+        bloodthirst=(0.005, 0.20),  # full HP per damaging attack, hand damage
+        burden=(0.35, 0.15),        # dodge recovery delay, armor
+        blight=(0.20, 0.25),        # blocked HP, low-health damage
+        darkness=(0.60, 0.30),      # vignette coverage, added crit multiplier
+        backlash=(0.015, 0.25),     # full HP per paid cast, mana discount
+    ),
 )
 XP = dict(
     standard_xp=10.0,          # XP of a threat-level-1 standard monster

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CurseProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/curse_profiles/CurseProfile.cs" id="profile"]
+
+[resource]
+script = ExtResource("profile")
+Family = 2
+Gear = 4
+BindingMessage = "You feel frail. You can no longer heal fully."
+DrawbackText = ""
+BenefitText = "Hit harder below half HP"
+Drawback = 0.2
+Benefit = 0.25

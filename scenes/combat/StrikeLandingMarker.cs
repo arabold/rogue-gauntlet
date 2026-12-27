@@ -56,9 +56,11 @@ public partial class StrikeLandingMarker : Node3D, IPooledNode
 	}
 
 	/// <summary>Shows the marker at <paramref name="position"/> sized to <paramref name="radius"/> after <paramref name="delay"/> s.</summary>
-	public void Show(Vector3 position, float radius, float delay, float duration, AttackThreatTier? threatTier = null)
+	public void Show(Vector3 position, float radius, float delay, float duration, AttackThreatTier? threatTier = null, AreaVisibility visibility = null)
 	{
 		if (threatTier is { } tier) ThreatTier = tier;
+		if (visibility != null && _material != null) visibility.Apply(_material);
+		else _material?.SetShaderParameter("area_clip_enabled", false);
 		ApplyThreatStyle();
 		GlobalPosition = position;
 		Scale = Vector3.One * Mathf.Max(radius, 0.1f);

@@ -29,7 +29,7 @@ public partial class ShopProfile : Resource
 	{
 		var problems = new List<string>();
 		if (Pricing == null) problems.Add($"{ResourcePath}: assign a pricing profile.");
-		if (CreationPolicy == null || CreationPolicy.CurseChance > 0 || CreationPolicy.RollFoodContamination)
+		if (CreationPolicy == null || CreationPolicy.RollsCurses || CreationPolicy.RollFoodContamination)
 			problems.Add($"{ResourcePath}: assign a creation policy that rolls neither curses nor tainted food.");
 		var ids = new HashSet<string>(StringComparer.Ordinal);
 		foreach (ShopStockProfile stock in Stock)

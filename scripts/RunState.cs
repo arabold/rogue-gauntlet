@@ -109,9 +109,9 @@ public sealed class RunState
 	/// with no hidden type or a type already discovered. Shared by consuming, wearing and the scroll of identify; what
 	/// one item reveals about itself is the item's own business (<see cref="EquipableItem.RevealAttributes"/>).
 	/// </summary>
-	public bool IdentifyItemType(Item item, IdentificationSource source)
+	public bool IdentifyItemType(Item item, IdentificationSource source, string priorName = null)
 	{
-		// The names read before and after are the item's own, so a wand's spell reads "Wand of Unknown Fire Magic is Wand of Fireball".
+		// Equipping can reveal a curse before the type, so use the original label for both discoveries.
 		if (item?.HiddenType is { HasIdentity: true } identifiable)
 		{
 			if (Identification.IsIdentified(identifiable))
@@ -119,7 +119,7 @@ public sealed class RunState
 				return false;
 			}
 
-			string disguisedName = ItemIdentity.ComposeDisplayName(item, Identification);
+			string disguisedName = priorName ?? ItemIdentity.ComposeDisplayName(item, Identification);
 			if (Identification.Identify(identifiable.TypeId))
 			{
 				string trueName = ItemIdentity.ComposeDisplayName(item, Identification);

@@ -76,6 +76,7 @@ public readonly record struct AttackIdentity(ulong SourceInstanceId, ulong Seque
 public readonly record struct DamageContext
 {
 	public AttackIdentity ExecutionId { get; init; }
+	public WeaponCurseReceipt Payment { get; init; }
 	/// <summary>
 	/// The attack execution that released this contact's projectile or spell; default for an attack's own contact or one
 	/// no attack released. Traces credit the contact to it.

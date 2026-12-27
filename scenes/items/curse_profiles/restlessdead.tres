@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CurseProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/curse_profiles/CurseProfile.cs" id="profile"]
+
+[resource]
+script = ExtResource("profile")
+Family = 7
+Gear = 5
+BindingMessage = "The dead stir in your wake."
+DrawbackText = "Slain enemies may rise again"
+BenefitText = "More experience from kills"
+Drawback = 0.15
+Benefit = 0.2
+Seconds = 2.0
+ReturnHealth = 0.5

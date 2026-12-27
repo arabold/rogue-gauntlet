@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CurseProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/curse_profiles/CurseProfile.cs" id="profile"]
+
+[resource]
+script = ExtResource("profile")
+Family = 5
+Gear = 2
+BindingMessage = "Your armor cracks under repeated blows."
+DrawbackText = "Hits weaken armor until you recover"
+BenefitText = "Stronger armor"
+Drawback = 0.2
+Benefit = 0.25
+Count = 3
+Seconds = 4.0

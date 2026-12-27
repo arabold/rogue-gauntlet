@@ -9,6 +9,8 @@ using System;
 public readonly record struct AttackStats(float MinDamage, float MaxDamage, float CritChance)
 {
 	public const float CriticalMultiplier = 2;
+	public float CriticalBonus { get; init; }
+	public WeaponCurseReceipt Payment { get; init; }
 
 	/// <summary>Keep the off hand's part of the range so the one roll can price each hand's element exactly.</summary>
 	public WeaponBonuses Bonuses { get; init; }
@@ -47,6 +49,6 @@ public readonly record struct AttackStats(float MinDamage, float MaxDamage, floa
 			bonuses = new(Bonuses.Main.Scaled(1 - share), Bonuses.Offhand.Scaled(share));
 		}
 		bool critical = random.Randf() < CritChance;
-		return (critical ? amount * CriticalMultiplier : amount, critical);
+		return (critical ? amount * (CriticalMultiplier + CriticalBonus) : amount, critical);
 	}
 }

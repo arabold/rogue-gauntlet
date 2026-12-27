@@ -1,7 +1,7 @@
 using Godot;
 
 /// <summary>Visual category of a floating combat number; each has its own color (<see cref="GamePalette"/>) and size.</summary>
-public enum DamageNumberKind { Damage, Critical, Emphasized, Defended, Evaded }
+public enum DamageNumberKind { Damage, HeroLoss, Critical, Emphasized, Defended, Evaded }
 
 /// <summary>
 /// One floating combat number above a hit actor: it pops in, rises while drifting sideways on screen, fades
@@ -70,6 +70,7 @@ public partial class DamageNumber : Node3D, IPooledNode
 	{
 		(_color, _scale) = kind switch
 		{
+			DamageNumberKind.HeroLoss => (GamePalette.FeedError, 1f),
 			DamageNumberKind.Critical => (GamePalette.NumberCritical, CriticalScale),
 			DamageNumberKind.Emphasized => (GamePalette.NumberVulnerable, EmphasizedScale),
 			DamageNumberKind.Defended => (GamePalette.NumberDefended, MutedScale),

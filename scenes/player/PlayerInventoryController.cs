@@ -194,7 +194,19 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
-	public ItemOperationResult TryBeginItemUse(InventoryItemSlot source, InventoryItemSlot target = null)
+	public readonly record struct CleanseConsent(Item Target, string Warning);
+
+	/// <summary>Reveal no hidden properties when asking for consent to lose a benefit.</summary>
+	public CleanseConsent? PreviewRemoval(InventoryItemSlot source, InventoryItemSlot target)
+	{
+		if (source?.Item is not Scroll { Effect: RemoveCurseScrollEffect } || target?.Item is not ICursable item) return null;
+		if (!item.CurseStatusKnown)
+			return new(target.Item, "Cleansing also removes any dark bargain.");
+		return item.IsBargain
+			? new(target.Item, $"Lose “{item.Curse.BenefitText}”? Other properties stay.") : null;
+	}
+
+	public ItemOperationResult TryBeginItemUse(InventoryItemSlot source, InventoryItemSlot target = null, CleanseConsent? consent = null)
 	{
 		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) { return Report(ItemFailure.Busy); }
 		if (!Inventory.CanRemove(source, 1).Success || source.Item is not ConsumableItem consumable)
@@ -202,6 +214,7 @@ public partial class PlayerInventoryController : Node
 		Scroll scroll = consumable as Scroll;
 		if (scroll?.RequiresTarget == true && (target == source || !Inventory.Items.Contains(target)
 			|| !scroll.Effect.IsValidTarget(Player, target))) { return Report(ItemFailure.InvalidTarget); }
+		if (PreviewRemoval(source, target) != consent) return Report(ItemFailure.InvalidTarget);
 		if (scroll?.RequiresTarget != true && !consumable.CanPerformAction(Player)) return Report(ItemFailure.InvalidTarget);
 
 		if (Player?.QuickItemController?.IsVarietyOnCooldown(consumable.DefinitionPath) == true)
@@ -236,10 +249,10 @@ public partial class PlayerInventoryController : Node
 		{
 			_reservedSlots.Remove(source);
 			if (Player?.ActionGate != null) Player.ActionGate.Release(lease);
-			return TryCommitItemUse(source, consumable, target);
+			return TryCommitItemUse(source, consumable, target, consent);
 		}
 
-		ExecuteItemUseChannel(generation, source, consumable, target, lease, duration);
+		ExecuteItemUseChannel(generation, source, consumable, target, lease, duration, consent);
 		return Report(ItemFailure.None);
 	}
 
@@ -249,7 +262,7 @@ public partial class PlayerInventoryController : Node
 		ConsumableItem consumable,
 		InventoryItemSlot target,
 		ActorActionLease lease,
-		double duration)
+		double duration, CleanseConsent? consent)
 	{
 		await ToSignal(GetTree().CreateTimer(duration, false, true), SceneTreeTimer.SignalName.Timeout);
 
@@ -265,7 +278,7 @@ public partial class PlayerInventoryController : Node
 
 		if (Inventory.CanRemove(source, 1).Success)
 		{
-			TryCommitItemUse(source, consumable, target);
+			TryCommitItemUse(source, consumable, target, consent);
 		}
 	}
 
@@ -275,10 +288,13 @@ public partial class PlayerInventoryController : Node
 		_reservedSlots.Clear();
 	}
 
-	private ItemOperationResult TryCommitItemUse(InventoryItemSlot source, ConsumableItem consumable, InventoryItemSlot target)
+	private ItemOperationResult TryCommitItemUse(InventoryItemSlot source, ConsumableItem consumable, InventoryItemSlot target, CleanseConsent? consent)
 	{
 		if (IsCommittingItemOperation) { return Report(ItemFailure.Busy); }
 		Scroll scroll = consumable as Scroll;
+		if (source.Item != consumable || PreviewRemoval(source, target) != consent
+			|| (scroll?.RequiresTarget == true && (!Inventory.Items.Contains(target) || !scroll.Effect.IsValidTarget(Player, target))))
+			return Report(ItemFailure.InvalidTarget);
 		IsCommittingItemOperation = true;
 		try
 		{
@@ -320,8 +336,7 @@ public partial class PlayerInventoryController : Node
 	/// <summary>The curse a socketed crystal carried now holds the weapon.</summary>
 	private void OnCursedCrystalSocketed(MagicStaff staff)
 	{
-		SignalBus.EmitPlayerStatusMessage(
-			$"A dark curse seeps from the crystal into your {ItemIdentity.ResolveDisplayName(staff)} — it will not let go.", LogSeverity.Warning);
+		SignalBus.EmitPlayerStatusMessage(staff.CurseAnnouncement, LogSeverity.Warning);
 		EmitSignalCursedItemEquipped(staff);
 	}
 
@@ -384,15 +399,23 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
+	private void SyncEquipment()
+	{
+		if (Player.Curses != null) Player.Curses.Reconcile();
+		else StatsController.SyncStats();
+	}
+
 	private void OnItemEquipped(EquipableItem item, EquipmentSlot slot)
 	{
+		var run = ItemIdentity.RunFor(Level);
+		string priorName = ItemIdentity.ComposeDisplayName(item, run?.Identification);
 		item.OnEquipped(Player);
-		StatsController.SyncStats();
+		SyncEquipment();
 		// Wearing an item reveals its type, auto-equipped starting gear included.
-		IdentifyItemType(item, IdentificationSource.Wear);
+		run?.IdentifyItemType(item, IdentificationSource.Wear, priorName);
 		if (_suppressBroadcastDepth == 0)
 		{
-			SignalBus.EmitItemEquipped(Player, item);
+			SignalBus.EmitItemEquipped(Player, item, priorName);
 			if (item.IsCursed)
 			{
 				EmitSignalCursedItemEquipped(item);
@@ -414,14 +437,14 @@ public partial class PlayerInventoryController : Node
 	private void OnEquippedItemChanged(EquipableItem item)
 	{
 		item.OnChangedWhileWorn(Player);
-		StatsController.SyncStats();
+		SyncEquipment();
 		IdentifyItemType(item, IdentificationSource.Wear);
 	}
 
 	private void OnItemUnequipped(EquipableItem item, EquipmentSlot slot)
 	{
 		item.OnUnequipped(Player);
-		StatsController.SyncStats();
+		SyncEquipment();
 		if (_suppressBroadcastDepth == 0)
 		{
 			SignalBus.EmitItemUnequipped(Player, item);

@@ -878,7 +878,7 @@ public partial class MapGenerator : Node3D
 			// Enemy scenes are loaded lazily by the factory to keep unused variants out of memory.
 			var stand = new Transform3D(site.Basis, point);
 			if (pack.AmbushScene != null) AddAmbushSpawnPoint(pack.AmbushScene, $"{id}:{m}", stand, formation);
-			else if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", stand);
+			else if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", stand).OrdinaryEnemy = true;
 		}
 	}
 

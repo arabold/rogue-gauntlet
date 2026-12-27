@@ -30,7 +30,7 @@ public partial class HiddenSpellTest
 		rareFrost.Quality = ItemQuality.Rare;
 		var cursedMagic = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(FireballCrystalPath));
 		cursedMagic.Quality = ItemQuality.Magic;
-		cursedMagic.CursePenalty = [new StatModifier { Stat = StatType.Intelligence, Value = -2 }];
+		cursedMagic.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/backlash.tres");
 		cursedMagic.RevealCurseStatus();
 
 		AssertString(ItemIdentity.ComposeDisplayName(wand, service)).IsEqual("Wand of Fireball");
@@ -63,8 +63,7 @@ public partial class HiddenSpellTest
 		var restored = (SpellCrystal)ItemSaveCodec.Restore(ItemSaveCodec.Capture(cursedRare, 1));
 		AssertBool(restored.IsCursed && !restored.CurseStatusKnown).IsTrue();
 		AssertObject(restored.Quality).IsEqual(cursedRare.Quality);
-		AssertArray(restored.CurseModifiers.Select(modifier => (modifier.Stat, modifier.Value)).ToArray())
-			.IsEqual(cursedRare.CurseModifiers.Select(modifier => (modifier.Stat, modifier.Value)).ToArray());
+		AssertString(restored.Curse.Id).IsEqual(cursedRare.Curse.Id);
 	}
 
 	[TestCase]

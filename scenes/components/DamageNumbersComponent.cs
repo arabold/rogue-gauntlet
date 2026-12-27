@@ -7,6 +7,8 @@ using Godot;
 [GlobalClass]
 public partial class DamageNumbersComponent : Node3D
 {
+	/// <summary>Assign instead of HurtBox for signed deductions only, including non-contact costs.</summary>
+	[Export] public HealthComponent Losses { get; set; }
 	[Export] public HurtBoxComponent HurtBox { get; set; }
 	[Export] public PackedScene NumberScene { get; set; }
 	/// <summary>Where numbers start, usually the floating health bar above the head. Unassigned uses this node.</summary>
@@ -24,6 +26,12 @@ public partial class DamageNumbersComponent : Node3D
 
 	public override void _Ready()
 	{
+		SetProcess(false);
+		if (Losses != null && NumberScene != null)
+		{
+			this.SubscribeUntilExit(Losses, h => h.HpLost += OnLoss, h => h.HpLost -= OnLoss);
+			return;
+		}
 		if (HurtBox == null || NumberScene == null)
 		{
 			GD.PushError($"{GetParent()?.Name}/{Name}: assign HurtBox and NumberScene; the actor shows no damage numbers.");
@@ -32,10 +40,44 @@ public partial class DamageNumbersComponent : Node3D
 		this.SubscribeUntilExit(HurtBox, h => h.DamageResolved += OnDamageResolved, h => h.DamageResolved -= OnDamageResolved);
 	}
 
+	private float _pending;
+
+	private void OnLoss(float amount)
+	{
+		if (!GetTree().Paused)
+		{
+			ShowLoss(amount);
+			return;
+		}
+		_pending += amount;
+		SetProcess(true);
+	}
+
+	public override void _ExitTree() => _pending = 0;
+
+	public override void _Process(double delta)
+	{
+		if (GetTree().Paused) return;
+		SetProcess(false);
+		if (_pending > 0) ShowLoss(_pending);
+		_pending = 0;
+	}
+
+	private void ShowLoss(float amount)
+	{
+		string text = amount < 0.01f ? "−<0.01" : amount < 1 ? $"−{amount:0.##}" : $"−{amount:0.#}";
+		Spawn(text, DamageNumberKind.HeroLoss, amount, DamageOutcome.Damaged);
+	}
+
 	private void OnDamageResolved(int outcome, float amount, int emphasis)
 	{
 		if (Invisibility?.IsInvisible == true || !IsInsideTree()) return;
 		if (!DamageNumber.TryDescribe((DamageOutcome)outcome, amount, (DamageEmphasis)emphasis, out string text, out var kind)) return;
+		Spawn(text, kind, amount, (DamageOutcome)outcome);
+	}
+
+	private void Spawn(string text, DamageNumberKind kind, float amount, DamageOutcome outcome)
+	{
 		Vector3 right = GetViewport().GetCamera3D()?.GlobalBasis.X ?? Vector3.Right;
 		Vector3 drift = right * (Spread * DriftPattern[_next++ % DriftPattern.Length]);
 		var number = ScenePool.Spawn<DamageNumber>(NumberScene, GetTree().CurrentScene ?? GetTree().Root);

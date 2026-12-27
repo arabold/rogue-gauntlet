@@ -182,7 +182,14 @@ StartChance = 0.2
 ChancePerMiss = 0.2
 Picks = Array[ExtResource("pick")]([SubResource("pick_bolt_seeker"), SubResource("pick_bolt_triple"), SubResource("pick_bolt_blast"), SubResource("pick_bolt_fire"), SubResource("pick_bolt_frost"), SubResource("pick_bolt_shock"), SubResource("pick_bolt_piercing")])
 
+[sub_resource type="Resource" id="need_cleanse"]
+script = ExtResource("need")
+Id = "cleanse"
+StartChance = 0.1
+ChancePerMiss = 0.1
+Picks = Array[ExtResource("pick")]([SubResource("pick_scroll_remove_curse")])
+
 [resource]
 script = ExtResource("profile")
-Needs = Array[ExtResource("need")]([SubResource("need_healing"), SubResource("need_attribute"), SubResource("need_scroll"), SubResource("need_gear"), SubResource("need_bolts")])
+Needs = Array[ExtResource("need")]([SubResource("need_healing"), SubResource("need_attribute"), SubResource("need_scroll"), SubResource("need_gear"), SubResource("need_bolts"), SubResource("need_cleanse")])
 MaxPerFloor = 3
