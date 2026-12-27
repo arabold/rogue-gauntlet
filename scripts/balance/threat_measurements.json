@@ -1357,7 +1357,7 @@
    "names": [
     "The Gelatinous Cube"
    ],
-   "fingerprint": "75c37a7ecbfcb4a9",
+   "fingerprint": "637e58a09bb09a65",
    "phases": [
     {
      "below": 1.0,
@@ -1474,23 +1474,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 3393.24,
-     "error": 0.031,
+     "taken": 3425.59,
+     "error": 0.051,
      "seconds": 46.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1802.37,
-     "error": 0.033,
-     "seconds": 23.6,
+     "taken": 1806.46,
+     "error": 0.052,
+     "seconds": 23.4,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 786.28,
-     "error": 0.065,
-     "seconds": 11.6,
+     "taken": 781.62,
+     "error": 0.048,
+     "seconds": 11.8,
      "finished": 1.0
     }
    ]
@@ -1499,7 +1499,7 @@
    "names": [
     "gatekeeper: The Gelatinous Cube"
    ],
-   "fingerprint": "d6b9acc76af72c32",
+   "fingerprint": "0b5b2c7d36b82d62",
    "phases": [
     {
      "below": 1.0,
@@ -1577,45 +1577,45 @@
     },
     {
      "below": 0.33,
-     "dps": 134.158,
-     "error": 0.013,
+     "dps": 136.724,
+     "error": 0.039,
      "kinds": {
       "AreaImpact": {
-       "hits": 0.142,
-       "dps": 2.739
+       "hits": 0.108,
+       "dps": 2.136
       },
       "DirectMelee": {
-       "hits": 0.767,
-       "dps": 49.121
+       "hits": 0.742,
+       "dps": 52.724
       },
       "Projectile": {
        "hits": 0.7,
-       "dps": 64.547
+       "dps": 64.67
       },
       "Status": {
-       "hits": 1.283,
-       "dps": 17.75
+       "hits": 1.175,
+       "dps": 17.194
       }
      },
      "closing": {
-      "dps": 118.002,
-      "error": 0.027,
+      "dps": 122.542,
+      "error": 0.047,
       "kinds": {
        "AreaImpact": {
-        "hits": 0.05,
-        "dps": 0.919
+        "hits": 0.092,
+        "dps": 1.744
        },
        "DirectMelee": {
-        "hits": 0.542,
-        "dps": 46.056
+        "hits": 0.625,
+        "dps": 49.35
        },
        "Projectile": {
         "hits": 0.7,
-        "dps": 65.522
+        "dps": 62.829
        },
        "Status": {
-        "hits": 0.392,
-        "dps": 5.505
+        "hits": 0.683,
+        "dps": 8.619
        }
       }
      }
@@ -1624,23 +1624,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 6332.74,
-     "error": 0.023,
-     "seconds": 69.3,
+     "taken": 6518.69,
+     "error": 0.029,
+     "seconds": 70.3,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 3518.57,
-     "error": 0.021,
-     "seconds": 37.0,
+     "taken": 3510.93,
+     "error": 0.008,
+     "seconds": 36.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 2108.55,
-     "error": 0.056,
-     "seconds": 18.6,
+     "taken": 1976.46,
+     "error": 0.073,
+     "seconds": 19.1,
      "finished": 1.0
     }
    ]
@@ -4120,25 +4120,25 @@
     "Sewer Tentacle",
     "lurking_tentacle"
    ],
-   "fingerprint": "193560ef53f5d3ff",
+   "fingerprint": "fbda08652b8ed833",
    "phases": [
     {
      "below": 1.0,
-     "dps": 4.238,
-     "error": 0.121,
+     "dps": 7.326,
+     "error": 0.058,
      "kinds": {
       "DirectMelee": {
-       "hits": 0.033,
-       "dps": 4.238
+       "hits": 0.067,
+       "dps": 7.326
       }
      },
      "closing": {
-      "dps": 60.094,
-      "error": 0.017,
+      "dps": 46.191,
+      "error": 0.047,
       "kinds": {
        "DirectMelee": {
-        "hits": 0.567,
-        "dps": 60.094
+        "hits": 0.458,
+        "dps": 46.191
        }
       }
      }
@@ -4147,9 +4147,9 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 515.57,
-     "error": 0.059,
-     "seconds": 9.4,
+     "taken": 402.87,
+     "error": 0.065,
+     "seconds": 7.5,
      "finished": 1.0
     },
     {
@@ -4163,7 +4163,7 @@
      "speed": 2.0,
      "taken": 218.87,
      "error": 0.113,
-     "seconds": 2.4,
+     "seconds": 2.5,
      "finished": 1.0
     }
    ]

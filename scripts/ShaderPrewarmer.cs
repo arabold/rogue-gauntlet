@@ -393,7 +393,7 @@ namespace RogueGauntlet
 						StageMeshMaterial(_fallbackQuad, earth.StoneMaterial);
 					}
 					CollectPackedScene(earth.CraterScene);
-					CollectPackedScene(earth.ImpactDust);
+					CollectPackedScene(earth.Ground?.Dust);
 					CollectPackedScene(earth.WallDustBurst);
 				}
 			}

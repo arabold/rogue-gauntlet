@@ -908,7 +908,12 @@ public partial class MapGenerator : Node3D
 			}
 			spawnPoints.Add(spot.Origin);
 			if (disguised) AddAmbushSpawnPoint(scene, id, spot, formation);
-			else if (AddEnemySpawnPoint(scene, id, spot) is var member && !lurks) Floor.AddGatekeeperCompany(member);
+			else
+			{
+				var spawn = AddEnemySpawnPoint(scene, id, spot);
+				if (lurks) GiveLurkSites(spawn, pool);
+				else Floor.AddGatekeeperCompany(spawn);
+			}
 		}
 
 		Transform3D? InPool() => TryPickSpawn(pool, bank => bank.Origin, spawnPoints, out var bank) ? bank : null;
@@ -1009,22 +1014,6 @@ public partial class MapGenerator : Node3D
 		return true;
 	}
 
-	/// <summary>How far inside a pool a water monster lurks from the bank it faces.</summary>
-	internal const float WaterSiteInset = .9f;
-
-	private void AddWaterSitesForTile(Vector2I tile, HashSet<Vector2I> hidden, Func<int, int, bool> isBank, List<Transform3D> sites)
-	{
-		foreach (var offset in MapData.CardinalOffsets)
-		{
-			var bank = tile + offset;
-			if (!Map.IsWithinBounds(bank.X, bank.Y) || !isBank(bank.X, bank.Y) || hidden.Contains(bank)) continue;
-			var toward = new Vector3(offset.X, 0, offset.Y);
-			Vector3 at = Map.TileToWorld(tile) + toward * (Room.TileSize / 2f - WaterSiteInset);
-			if (!Floor.IsReachable(at + toward * (WaterSiteInset + 1)) || Floor.IsInSpawnClearance(at)) continue;
-			sites.Add(new Transform3D(Basis.LookingAt(toward, Vector3.Up), at));
-		}
-	}
-
 	/// <summary>
 	/// Where water monsters may lurk, grouped by room: just inside each pool tile beside a bank the arrival reaches,
 	/// facing that bank, outside rooms behind secrets and the spawn clearances. A room's water holds at most one lurker.
@@ -1034,15 +1023,21 @@ public partial class MapGenerator : Node3D
 		var pools = new List<List<Transform3D>>();
 		foreach (var region in Floor.Rooms)
 		{
-			var sites = new List<Transform3D>();
-			foreach (var tile in region.WaterTiles.Where(tile => !hidden.Contains(tile)).OrderBy(tile => tile.X).ThenBy(tile => tile.Y))
-			{
-				AddWaterSitesForTile(tile, hidden, (bx, bz) => Map.IsRoom(bx, bz), sites);
-			}
+			var sites = Floor.BankSites(region, hidden);
 			if (sites.Count > 0) pools.Add(sites);
 		}
 		pools.AddRange(BasinWaterSites(hidden));
 		return pools;
+	}
+
+	/// <summary>Lets a lurker that dives come up anywhere along the banks of its own water.</summary>
+	private static void GiveLurkSites(SpawnPoint spawn, List<Transform3D> pool)
+	{
+		Transform3D[] sites = GeneratedFloor.LurkSites(pool);
+		spawn.Spawned += node =>
+		{
+			if (node is EnemyBase { AmbushComponent: { } ambush }) ambush.LurkSites = sites;
+		};
 	}
 
 	/// <summary>Puts each water pack in a pool of its own, at a bank spot spaced from the packs already placed.</summary>
@@ -1052,10 +1047,11 @@ public partial class MapGenerator : Node3D
 		foreach (var (pack, p) in packs)
 		{
 			Transform3D spot = default;
+			List<Transform3D> pool = null;
 			bool placed = false;
 			while (!placed && open.Count > 0)
 			{
-				var pool = open[_random.Encounters.RandiRange(0, open.Count - 1)];
+				pool = open[_random.Encounters.RandiRange(0, open.Count - 1)];
 				open.Remove(pool);
 				placed = TryPickSpawn(pool, site => site.Origin, spawnPoints, out spot);
 			}
@@ -1065,7 +1061,8 @@ public partial class MapGenerator : Node3D
 				continue;
 			}
 			spawnPoints.Add(spot.Origin);
-			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
+			var spawn = AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
+			GiveLurkSites(spawn, pool);
 		}
 	}
 
@@ -1324,7 +1321,6 @@ public partial class MapGenerator : Node3D
 		_inlayItems.Clear();
 		_dividerCells.Clear();
 		_framedEdges.Clear();
-		_dockTiles.Clear();
 
 		// Initialize the map with empty tiles and a walled border
 		Map = new MapData(FloorSize.X, FloorSize.Y);

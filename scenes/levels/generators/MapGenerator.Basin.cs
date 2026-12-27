@@ -233,9 +233,6 @@ public partial class MapGenerator
 		}
 	}
 
-	/// <summary>The water tiles docks lie on and the shore tiles beside them, kept free of lurkers and island props.</summary>
-	private readonly HashSet<Vector2I> _dockTiles = [];
-
 	/// <summary>
 	/// Lays the basin's docks: a prop moored on open water two tiles deep, lengthwise along a shore the hero reaches, and
 	/// on the shore tile beside it a prop facing the water. A shore whose prop would cut off passage keeps the moored one
@@ -272,7 +269,7 @@ public partial class MapGenerator
 		{
 			if (placed >= target) break;
 			var shore = water - outward;
-			if (_dockTiles.Contains(shore) || DockWater(water, outward).Any(_dockTiles.Contains)) continue;
+			if (Floor.DockTiles.Contains(shore) || DockWater(water, outward).Any(Floor.DockTiles.Contains)) continue;
 
 			var toWater = new Vector3(outward.X, 0, outward.Y);
 			var moored = basin.MooredProps[rng.RandiRange(0, basin.MooredProps.Length - 1)];
@@ -280,8 +277,8 @@ public partial class MapGenerator
 			if (!AddDockProp(root, moored, Map.TileToWorld(water) + toWater * MooringOffset, toWater.Cross(Vector3.Up), rng)) continue;
 			if (quayProps.Find(prop => AddDockProp(root, prop, Map.TileToWorld(shore) + toWater * QuayOffset, toWater, rng, blocks: true)) is { } quay)
 				quayProps.Remove(quay);
-			_dockTiles.Add(shore);
-			_dockTiles.UnionWith(DockWater(water, outward));
+			Floor.DockTiles.Add(shore);
+			Floor.DockTiles.UnionWith(DockWater(water, outward));
 			placed++;
 		}
 	}
@@ -339,7 +336,7 @@ public partial class MapGenerator
 		for (int x = 1; x < Map.Width - 1; x++)
 		for (int z = 1; z < Map.Height - 1; z++)
 		{
-			if (!Map.IsOpenGround(x, z) || IsAdjacentToConnector(x, z) || IsAdjacentToBridge(x, z) || _dockTiles.Contains(new(x, z))) continue;
+			if (!Map.IsOpenGround(x, z) || IsAdjacentToConnector(x, z) || IsAdjacentToBridge(x, z) || Floor.DockTiles.Contains(new(x, z))) continue;
 			Vector3 world = Map.TileToWorld(x, z);
 			if (!Floor.IsReachable(world)) continue;
 			if (Floor.StairLandings.Any(landing => world.HorizontalDistanceTo(landing) < 4.5f)) continue;
@@ -399,15 +396,7 @@ public partial class MapGenerator
 	{
 		if (CurrentProfile?.Basin?.SpawnWaterMonsters != true) yield break;
 
-		var sites = new List<Transform3D>();
-		for (int x = 1; x < Map.Width - 1; x++)
-		for (int z = 1; z < Map.Height - 1; z++)
-		{
-			if (!Map.IsBasin(x, z)) continue;
-			var tile = new Vector2I(x, z);
-			if (hidden.Contains(tile) || _dockTiles.Contains(tile)) continue;
-			AddWaterSitesForTile(tile, hidden, (bx, bz) => Map.IsCorridor(bx, bz), sites);
-		}
+		var sites = Floor.ShoreSites(hidden);
 		if (sites.Count == 0) yield break;
 
 		// Partition shoreline sites into 3 spatial bands so multiple water packs can spawn across the lake.

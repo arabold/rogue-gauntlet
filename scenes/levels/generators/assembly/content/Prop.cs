@@ -60,6 +60,8 @@ public partial class Prop : Placeable
 	[Export] public bool Blocking { get => _blocking; set { _blocking = value; _geometry = null; } }
 	/// <summary>A grave or tomb: buried monsters (<see cref="MonsterPack.BuriedScene"/>) may dig out of the floor beside it.</summary>
 	[Export] public bool Grave { get; set; }
+	/// <summary>A low railing: it stops actors, but melee blows reach across it.</summary>
+	[Export] public bool Railing { get; set; }
 	/// <summary>Keeps the space in front of the prop clear so it can be used.</summary>
 	[Export] public bool Interactive { get; set; }
 	/// <summary>Most copies of this prop one room holds, whichever step places them (one globe, one throne); 0 is unlimited.</summary>

@@ -66,6 +66,8 @@ public sealed class GeneratedFloor
 	public LevelTransitionTrigger Descent { get; internal set; }
 	/// <summary>This floor's open basin kind (None on standard room-and-corridor floors).</summary>
 	public BasinKind BasinKind { get; internal set; }
+	/// <summary>The water tiles docks lie on and the shore tiles beside them, kept free of lurkers and island props.</summary>
+	internal HashSet<Vector2I> DockTiles { get; } = [];
 	/// <summary>This floor's special encounters, decided before generation places anything; null on floors without any.</summary>
 	public EncounterPlan Encounter { get; internal set; }
 	/// <summary>Where the gatekeeper spawns, facing included: an authored marker, or the roomiest fit nearest the descent.
@@ -118,6 +120,57 @@ public sealed class GeneratedFloor
 	/// <summary>Whether <paramref name="tile"/> is water: a pool cut into a room, or a lake's open basin.</summary>
 	public bool IsWater(Vector2I tile) => _rooms.Any(room => room.WaterTiles.Contains(tile))
 		|| BasinKind == BasinKind.Lake && Map.IsWithinBounds(tile.X, tile.Y) && Map.IsBasin(tile.X, tile.Y);
+
+	/// <summary>How far inside a pool a water monster lurks from the bank it faces.</summary>
+	private const float BankSiteInset = .9f;
+	/// <summary>How far along the bank from its site a diving lurker may also come up, still inside the site's tile.</summary>
+	private const float LurkSpread = 1.1f;
+
+	/// <summary>
+	/// Where a water monster may lurk in the pools of <paramref name="room"/>: just inside each water tile beside a bank
+	/// the arrival reaches, facing that bank, outside the spawn clearances and the tiles in <paramref name="hidden"/>.
+	/// </summary>
+	internal List<Transform3D> BankSites(RoomRegion room, HashSet<Vector2I> hidden)
+	{
+		var sites = new List<Transform3D>();
+		foreach (var tile in room.WaterTiles.Where(tile => !hidden.Contains(tile)).OrderBy(tile => tile.X).ThenBy(tile => tile.Y))
+			AddBankSites(tile, hidden, Map.IsRoom, sites);
+		return sites;
+	}
+
+	/// <summary>
+	/// Where a water monster may lurk along the open basin: like <see cref="BankSites"/>, beside the shore the arrival
+	/// reaches, away from the docks.
+	/// </summary>
+	internal List<Transform3D> ShoreSites(HashSet<Vector2I> hidden)
+	{
+		var sites = new List<Transform3D>();
+		for (int x = 1; x < Map.Width - 1; x++)
+		for (int z = 1; z < Map.Height - 1; z++)
+		{
+			var tile = new Vector2I(x, z);
+			if (Map.IsBasin(x, z) && !hidden.Contains(tile) && !DockTiles.Contains(tile)) AddBankSites(tile, hidden, Map.IsCorridor, sites);
+		}
+		return sites;
+	}
+
+	/// <summary>Adds the sites of one water tile, one for each side <paramref name="isBank"/> calls a bank.</summary>
+	internal void AddBankSites(Vector2I tile, HashSet<Vector2I> hidden, System.Func<int, int, bool> isBank, List<Transform3D> sites)
+	{
+		foreach (var offset in MapData.CardinalOffsets)
+		{
+			var bank = tile + offset;
+			if (!Map.IsWithinBounds(bank.X, bank.Y) || !isBank(bank.X, bank.Y) || hidden.Contains(bank)) continue;
+			var toward = new Vector3(offset.X, 0, offset.Y);
+			Vector3 at = Map.TileToWorld(tile) + toward * (Room.TileSize / 2f - BankSiteInset);
+			if (!IsReachable(at + toward * (BankSiteInset + 1)) || IsInSpawnClearance(at)) continue;
+			sites.Add(new Transform3D(Basis.LookingAt(toward, Vector3.Up), at));
+		}
+	}
+
+	/// <summary>The spots a lurker that dives may come up at, spread along the banks around <paramref name="banks"/>.</summary>
+	internal static Transform3D[] LurkSites(IEnumerable<Transform3D> banks) =>
+		[.. banks.SelectMany(site => new[] { -LurkSpread, 0, LurkSpread }.Select(side => site.TranslatedLocal(Vector3.Right * side)))];
 
 	internal void AddRoom(RoomRegion room)
 	{

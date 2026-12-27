@@ -14,7 +14,6 @@ public partial class LevelTool : DebugTool
 	private LineEdit _replaySeedInput;
 	private ConfirmationDialog _floorDialog;
 	private SpinBox _floorInput;
-	private DebugStage _stage;
 	private int _navigationId, _darkId, _revealMapId, _restartLevelId, _changeFloorId, _copyRunSeedId, _replayRunId;
 
 	/// <summary>
@@ -45,6 +44,9 @@ public partial class LevelTool : DebugTool
 		if (NavigationEnabled) NavigationEnabled = true;
 	}
 
+	/// <summary>The arena's stage; null in a world without one.</summary>
+	private DebugStage Stage => (Menu?.World as DebugArena)?.Stage;
+
 	/// <summary>The run seed of the world's floor.</summary>
 	private ulong RunSeed => Menu?.DebugWorld?.RunSeed ?? RunState.DefaultSeed;
 
@@ -52,14 +54,13 @@ public partial class LevelTool : DebugTool
 	{
 		_navigationId = AddToggle(menu, "Navigation", () => NavigationEnabled, value => NavigationEnabled = value);
 		_darkId = AddToggle(menu, "Dark level", () => Menu?.DebugWorld?.Lighting?.IsDark == true, SetDark);
-		_stage = (Menu?.World as DebugArena)?.Stage;
-		if (_stage != null)
+		if (Stage is { } stage)
 		{
 			PopupMenu walls = AddSubmenu(menu, "Walls", "WallsMenu");
-			for (int index = 0; index < _stage.Arrangements.Length; index++)
+			for (int index = 0; index < stage.Arrangements.Length; index++)
 			{
 				int arrangement = index;
-				AddRadio(walls, _stage.Arrangements[index].DisplayName, () => _stage.Arrangement == arrangement, () => SetWalls(arrangement));
+				AddRadio(walls, stage.Arrangements[index].DisplayName, () => stage.Arrangement == arrangement, () => SetWalls(arrangement));
 			}
 		}
 		menu.AddSeparator();
@@ -87,14 +88,19 @@ public partial class LevelTool : DebugTool
 		Popup.SetItemText(Popup.GetItemIndex(_copyRunSeedId), $"Copy run seed ({FormatSeed(RunSeed)})");
 	}
 
-	/// <summary>Switches an arena's stage to another wall arrangement; navigation, and its overlay when shown, follow.</summary>
+	/// <summary>
+	/// Switches an arena's stage to another arrangement of walls or water; navigation, and its overlay when shown, follow.
+	/// A hero it would enclose steps out to the nearest free spot.
+	/// </summary>
 	public void SetWalls(int arrangement)
 	{
-		if (_stage == null)
-		{
-			return;
-		}
-		_stage.SetArrangement(arrangement);
+		if (Stage is not { } stage) return;
+		stage.SetArrangement(arrangement);
+		if (Menu is not { Player: { } player, DebugWorld: { } world }) return;
+		Vector3 spot = world.FindFreePositionNear(player.GlobalPosition);
+		if (spot.IsEqualApprox(player.GlobalPosition)) return;
+		player.GlobalPosition = spot;
+		player.ResetPhysicsInterpolation();
 	}
 
 	/// <summary>Turns the world's lights off or back on; exploration is unchanged.</summary>

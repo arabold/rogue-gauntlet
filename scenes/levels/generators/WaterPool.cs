@@ -9,6 +9,7 @@ public sealed class WaterPool
 {
 	private const float Half = Room.TileSize / 2f;
 	private readonly Dictionary<Vector2I, Rect2> _water = [];
+	private readonly MapData _map;
 	private Vector2I _here, _there, _next;
 
 	/// <summary>
@@ -17,7 +18,7 @@ public sealed class WaterPool
 	/// </summary>
 	public WaterPool(GeneratedFloor floor, Vector3 home, float range, float bankMargin)
 	{
-		var map = floor.Map;
+		var map = _map = floor.Map;
 		var start = map.WorldToTile(home);
 		var tiles = new HashSet<Vector2I> { start };
 		var open = new Queue<Vector2I>(tiles);
@@ -37,6 +38,9 @@ public sealed class WaterPool
 			_water[tile] = new Rect2(low, high - low);
 		}
 	}
+
+	/// <summary>Whether <paramref name="point"/> lies over this water, a bank's margin included.</summary>
+	public bool Contains(Vector3 point) => _water.ContainsKey(_map.WorldToTile(point));
 
 	/// <summary>
 	/// Moves from <paramref name="from"/>, in the water, toward the spot in it nearest to <paramref name="point"/>, by at
