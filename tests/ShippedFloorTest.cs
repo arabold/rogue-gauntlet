@@ -66,7 +66,7 @@ public class ShippedFloorTest
 	private static bool IsBuried(SpawnPoint spawn) => spawn.Scenes[0].ResourcePath.EndsWith("_buried.tscn");
 
 	/// <summary>
-	/// Every pack the floor draws stands on it, except those its nests or gatekeeper replace, and stands together: in one
+	/// Every pack the floor draws stands on it, except those its nests replace, and stands together: in one
 	/// room, near its first member; buried members lie at the graves all over that room. A pack may lose members its room
 	/// has no space for.
 	/// </summary>
@@ -77,8 +77,9 @@ public class ShippedFloorTest
 		using var rng = GenerationRandom.Create(generator.Seed, GenerationRandom.Monsters);
 		var drawn = generator.MobFactory.CreatePacks(generator.CurrentPlace, level.ThreatProfile, rng, floor.Sites)
 			.Select((pack, index) => (Pack: pack, Id: $"depth:{generator.DungeonDepth}:pack:{index}")).ToList();
-		int replaced = floor.Encounter?.Gatekeeper != null ? 1 : generator.EnemySpawnPoints.Count(floor.IsNest);
-		var dropped = drawn.Where(entry => !entry.Pack.InWater && entry.Pack.LairRoomId < 0).Take(replaced).ToHashSet();
+		var roaming = drawn.Where(entry => !entry.Pack.InWater && entry.Pack.LairRoomId < 0).ToArray();
+		// Nests take the last and cheapest packs' places; the gatekeeper takes none.
+		var dropped = roaming.TakeLast(MapGenerator.PacksForNests(generator.EnemySpawnPoints.Count(floor.IsNest), roaming.Length)).ToHashSet();
 		var placed = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:") && !floor.IsNest(spawn))
 			.ToLookup(TestFactories.PackOf);
 		foreach (var entry in drawn.Where(entry => !dropped.Contains(entry)))
