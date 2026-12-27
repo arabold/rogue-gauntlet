@@ -52,7 +52,7 @@ public partial class MapGenerator
 		int requiredEncounterRoom = Floor.GatekeeperSite is Transform3D site ? Floor.RoomIdAt(Map.WorldToTile(site.Origin)) : -1;
 		var nodes = LiveNodes<Node3D>().ToList();
 		bool canLockExit = accessProfile.AllowLockingExit;
-		int exitRoomId = Floor.Descent != null ? RoomRegionFor(Floor.Descent) : -1;
+		int exitRoomId = Floor.Goal != null ? RoomRegionFor(Floor.Goal) : -1;
 		int arrivalRoomId = Floor.Arrival != null ? RoomRegionFor(Floor.Arrival) : -1;
 		bool IsExemptExitNode(Node3D n) => canLockExit
 			&& exitRoomId >= 0

@@ -2,7 +2,7 @@
 
 [ext_resource type="Resource" uid="uid://gqn4pv768di3" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
 [ext_resource type="Resource" uid="uid://blasm1if0gugr" path="res://scenes/levels/generators/basin_profiles/lava_sea.tres" id="basin"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_groups/boss_exit.tres" id="boss_exit"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_groups/boss_anchor.tres" id="boss_anchor"]
 [ext_resource type="Script" uid="uid://ddidpndqpkvys" path="res://scenes/levels/generators/connectors/BasinCorridorConnector.cs" id="connector"]
 [ext_resource type="Script" uid="uid://bxg81byifv0wp" path="res://scenes/levels/generators/layouts/LavaIslandsLayout.cs" id="layout"]
 [ext_resource type="Script" uid="uid://bvpmgxmj66rmo" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
@@ -27,4 +27,4 @@ Basin = ExtResource("basin")
 RoomCount = 5
 MapSize = Vector2i(42, 42)
 AllowSecretDoors = false
-GoalOverride = ExtResource("boss_exit")
+GoalOverride = ExtResource("boss_anchor")

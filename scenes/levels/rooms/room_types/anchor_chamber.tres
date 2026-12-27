@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Resource" uid="uid://dfwul7jlin72n" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="brazier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_bordered_flagstones.tres" id="bricks_bordered_flagstones"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="center"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="corners"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="flagstones_ruined_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="pillared_walls"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
+[ext_resource type="Resource" uid="uid://cqdabhl6s7i0m" path="res://scenes/levels/rooms/interior_profiles/stairs.tres" id="stairs_interior"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="torch"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="wall_decor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/world_anchor.tres" id="world_anchor"]
+
+[sub_resource type="Resource" id="RectangleShape_small"]
+script = ExtResource("rectangle")
+Weight = 2.0
+MinimumSize = Vector2i(6, 6)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("rectangle")
+
+[sub_resource type="Resource" id="RectangleShape_large"]
+script = ExtResource("rectangle")
+MinimumSize = Vector2i(6, 7)
+MaximumSize = Vector2i(7, 7)
+metadata/_custom_type_script = ExtResource("rectangle")
+
+[sub_resource type="Resource" id="CrossShape_anchor"]
+script = ExtResource("cross")
+ArmWidth = 4
+MinimumSize = Vector2i(6, 6)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("cross")
+
+[sub_resource type="Resource" id="CenterStep_anchor"]
+script = ExtResource("center")
+AllowCrosswise = false
+Id = "world_anchor"
+Content = [ExtResource("world_anchor")]
+MinimumCount = 1
+MaximumCount = 1
+metadata/_custom_type_script = ExtResource("center")
+
+[sub_resource type="Resource" id="CornersStep_braziers"]
+script = ExtResource("corners")
+Id = "corner_braziers"
+Content = [ExtResource("brazier")]
+MinimumCount = 2
+MaximumCount = 4
+metadata/_custom_type_script = ExtResource("corners")
+
+[sub_resource type="Resource" id="WallDecorStep_torches"]
+script = ExtResource("wall_decor")
+BesideDoorways = true
+Id = "door_torches"
+Content = [ExtResource("torch")]
+MaximumCount = 2
+metadata/_custom_type_script = ExtResource("wall_decor")
+
+[resource]
+script = ExtResource("room_type")
+Shapes = [SubResource("RectangleShape_small"), SubResource("RectangleShape_large"), SubResource("CrossShape_anchor")]
+MaxDoorways = 2
+Walls = [ExtResource("stone_walls"), ExtResource("pillared_walls")]
+Floors = [ExtResource("bricks_bordered_flagstones"), ExtResource("flagstones_ruined_floor")]
+Steps = [SubResource("CenterStep_anchor"), SubResource("CornersStep_braziers"), SubResource("WallDecorStep_torches")]
+Interior = ExtResource("stairs_interior")
+Id = "anchor_chamber"
+Looks = [ExtResource("tag_look_garrison")]
+metadata/_custom_type_script = ExtResource("room_type")

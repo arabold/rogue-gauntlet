@@ -548,13 +548,15 @@ public class GeneratedFloorSweepTest
 
 				var floor = generator.Floor;
 				var below = atlas.RealmAt(depth + 1).Look;
-				var built = floor.Descent?.GetAncestorOrNull<Room>()?.Look;
-				if (!Equals(built, below)) contracts.Fail("descent look", $"{label}: the descent room is built in '{built}', not the realm below's '{below}'");
+				var built = floor.Goal?.GetAncestorOrNull<Room>()?.Look;
+				if (!Equals(built, below)) contracts.Fail("descent look", $"{label}: the goal room is built in '{built}', not '{below}'");
+				if (depth == atlas.LastDepth && (floor.WorldAnchor == null || floor.Descent != null))
+					contracts.Fail("generation", $"{label}: the final depth must place WorldAnchor instead of Descent");
 				if (floor.Encounter?.GatekeeperId == null) continue;
 				gatekeeperFloors++;
 
 				var bossRoom = floor.Rooms.FirstOrDefault(r => r.SlotId == "boss");
-				int descentRoom = generator.RoomRegionFor(floor.Descent);
+				int descentRoom = generator.RoomRegionFor(floor.Goal);
 				if (bossRoom == null || descentRoom < 0)
 				{
 					contracts.Fail("generation", $"{label}: no boss room or descent room");
@@ -721,7 +723,7 @@ public class GeneratedFloorSweepTest
 		{
 			var place = generator.CurrentPlace;
 			if (place == null) yield break;
-			var descent = generator.Floor?.Descent?.GetAncestorOrNull<Room>();
+			var descent = generator.Floor?.Goal?.GetAncestorOrNull<Room>();
 			var rooms = generator.FloorContent.GetChildren().OfType<Room>().Where(room => room.Walls != null && !room.IsQueuedForDeletion()).ToList();
 			foreach (var room in rooms)
 			{

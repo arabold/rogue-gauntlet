@@ -97,6 +97,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Logging](specs/logging-plan.md) | Internal and Debug channels replacing the Combat/AI log toggles, settings, command-line switches and JSONL output |
 | [Landscape touch HUD](specs/hud-touch-plan.md) | Reviewed layout, virtual joystick, thumb actions and phone verification |
 | [UI redesign](specs/ui-system-plan.md) | Gamepad glyphs, readable item lines, credits and settings |
+| [Story, ending and cutscenes](specs/story-and-cutscenes-plan.md) | Pulp-adventure premise, Depth 25 Anchor Chamber and Vertical Capstan climax, in-engine opening and closing bookend cutscenes, and `RunOutcome.Won` victory record flow |
 | [Color scheme](specs/color-scheme-plan.md) | Slices 1–3 done (the `GamePalette` source and audit script; the combat read: warning tiers, Vulnerable numbers and fill, steel poise meter; the elements: ochre earth, teal air, deep water, arcane teleport, element tints on badges, bolts and crystals); lightning waits for the effects rework; next: statuses and text. One meaning per color family for gameplay feedback, the audit of today's colors and their conflicts, and the recoloring slices |
 
 Completed plans are consolidated into current-system documents and removed. The [roadmap](development-roadmap.md) owns priority and acceptance. Use the [program-design skill](../.agents/skills/program-design/SKILL.md) for substantial future changes; a plan describes proposed work, not delivered behavior.

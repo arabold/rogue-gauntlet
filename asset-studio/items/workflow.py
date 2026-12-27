@@ -411,10 +411,10 @@ class Item:
                 kinds = (world_surface.KINDS if world else MATERIAL_KINDS) if environment else None
                 if world:
                     # World props share the dungeon pack's texture and material instead of the character surface.
-                    world_surface.export(str(raw), self.id, built_piece, crease=data.get("crease", 50),
-                                         slot_crease={slot: spec["crease"] for slot, spec in data.get("materials", {}).items() if "crease" in spec},
-                                         height_range=data.get("height_range"), shared_atlas=shared_atlas,
-                                         kinds=kinds)
+                    slots = world_surface.export(str(raw), self.id, built_piece, crease=data.get("crease", 50),
+                                                 slot_crease={slot: spec["crease"] for slot, spec in data.get("materials", {}).items() if "crease" in spec},
+                                                 height_range=data.get("height_range"), shared_atlas=shared_atlas,
+                                                 kinds=kinds, parts=parts)
                 else:
                     # Weapon recipes start from the shared weapon palette and list only the slots they change.
                     weapon = data["builder"] in WEAPONS

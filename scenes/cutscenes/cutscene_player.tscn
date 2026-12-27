@@ -1,0 +1,281 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://b3a2awaxh4qto" path="res://scenes/ui/death_screen.tscn" id="death_screen"]
+[ext_resource type="PackedScene" uid="uid://cgw1tywgffufp" path="res://scenes/levels/lighting/world_lighting.tscn" id="lighting"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_light.tscn" id="player_light"]
+[ext_resource type="PackedScene" path="res://scenes/player/showcase/hero_showcase.tscn" id="hero_showcase"]
+[ext_resource type="CameraAttributesPractical" uid="uid://ypogpchlily1" path="res://scenes/menu/stage/menu_camera_attributes.tres" id="camera_attrs"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/dungeon_surface_finish.tscn" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/cutscenes/cutscene_descent_hall.tres" id="descent_hall"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="garrison_look"]
+[ext_resource type="Resource" path="res://scenes/player/classes/character_catalog.tres" id="catalog"]
+[ext_resource type="Script" uid="uid://mnlmdy0drfoo" path="res://scenes/cutscenes/CutscenePlayer.cs" id="player_script"]
+[ext_resource type="Script" uid="uid://gmc30aot7q67" path="res://scenes/cutscenes/CutsceneStage.cs" id="stage_script"]
+[ext_resource type="Resource" path="res://scenes/cutscenes/sequences/opening_cutscene.tres" id="opening_seq"]
+[ext_resource type="Resource" path="res://scenes/cutscenes/sequences/closing_dawn_cutscene.tres" id="closing_seq"]
+[ext_resource type="Shader" path="res://scenes/cutscenes/sun_shaft.gdshader" id="sun_shaft_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="hole_noise"]
+
+[sub_resource type="Gradient" id="Gradient_embers"]
+offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
+colors = PackedColorArray(1, 0.72, 0.35, 0, 1, 0.74, 0.38, 0.95, 1, 0.58, 0.24, 0.7, 1, 0.45, 0.18, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_embers"]
+gradient = SubResource("Gradient_embers")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_embers"]
+emission_shape = 3
+emission_box_extents = Vector3(6, 2.2, 6)
+direction = Vector3(0.2, 1, -0.2)
+spread = 65.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.28
+gravity = Vector3(0, 0.05, 0)
+scale_min = 0.5
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_embers")
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.82, 0.55, 1)
+albedo_texture = SubResource("GradientTexture2D_glow")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_ember"]
+material = SubResource("StandardMaterial3D_ember")
+size = Vector2(0.15, 0.15)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sun"]
+emission_shape = 3
+emission_box_extents = Vector3(5.5, 3.0, 5.5)
+direction = Vector3(0.4, -0.6, 0.3)
+spread = 25.0
+initial_velocity_min = 0.08
+initial_velocity_max = 0.22
+gravity = Vector3(0, -0.02, 0)
+scale_min = 0.6
+scale_max = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sun_mote"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0.68, 0.65)
+albedo_texture = SubResource("GradientTexture2D_glow")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_sun_mote"]
+material = SubResource("StandardMaterial3D_sun_mote")
+size = Vector2(0.18, 0.18)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sun_shaft"]
+render_priority = 0
+shader = ExtResource("sun_shaft_shader")
+shader_parameter/shaft_color = Color(1, 0.88, 0.56, 1)
+shader_parameter/intensity = 0.22
+shader_parameter/dust_noise = ExtResource("hole_noise")
+
+[sub_resource type="QuadMesh" id="QuadMesh_sun_shaft"]
+material = SubResource("ShaderMaterial_sun_shaft")
+size = Vector2(4.2, 13.0)
+
+[node name="CutscenePlayer" type="Control" node_paths=PackedStringArray("Stage", "VoicePlayer", "TopBar", "CaptionPanel", "CaptionLabel", "SkipButton", "Curtain", "EndScreen")]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("player_script")
+Stage = NodePath("CutsceneStage")
+OpeningSequence = ExtResource("opening_seq")
+ClosingDawnSequence = ExtResource("closing_seq")
+FallbackCatalog = ExtResource("catalog")
+VoicePlayer = NodePath("VoicePlayer")
+TopBar = NodePath("HUD/TopBar")
+CaptionPanel = NodePath("HUD/BottomBar")
+CaptionLabel = NodePath("HUD/BottomBar/CaptionBand/Caption")
+SkipButton = NodePath("HUD/BottomBar/SkipButton")
+Curtain = NodePath("HUD/Curtain")
+EndScreen = NodePath("EndScreen")
+
+[node name="CutsceneStage" type="Node3D" parent="." node_paths=PackedStringArray("Lighting", "Camera", "Hero", "HeroLight", "Embers", "Sunbeams", "SunShafts", "OpeningRimLight", "AbyssLight", "DawnSunLight")]
+script = ExtResource("stage_script")
+Lighting = NodePath("WorldLighting")
+RoomType = ExtResource("descent_hall")
+Look = ExtResource("garrison_look")
+Camera = NodePath("Camera3D")
+Hero = NodePath("Hero")
+HeroLight = NodePath("HeroLight")
+Embers = NodePath("Embers")
+Sunbeams = NodePath("Sunbeams")
+SunShafts = NodePath("SunShafts")
+OpeningRimLight = NodePath("OpeningRimLight")
+AbyssLight = NodePath("AbyssLight")
+DawnSunLight = NodePath("DawnSunLight")
+
+[node name="WorldLighting" parent="CutsceneStage" instance=ExtResource("lighting")]
+
+[node name="DungeonSurfaceFinish" parent="CutsceneStage" instance=ExtResource("surface_finish")]
+
+[node name="Hero" parent="CutsceneStage" instance=ExtResource("hero_showcase")]
+AutoFlourish = false
+
+[node name="HeroLight" parent="CutsceneStage" instance=ExtResource("player_light")]
+
+[node name="Camera3D" type="Camera3D" parent="CutsceneStage"]
+projection = 0
+attributes = ExtResource("camera_attrs")
+current = true
+fov = 44.0
+
+[node name="OpeningRimLight" type="DirectionalLight3D" parent="CutsceneStage"]
+transform = Transform3D(0.848048, -0.281022, 0.449435, 0, 0.848048, 0.529919, -0.529919, -0.449435, 0.719186, 0, 9, 0)
+visible = false
+light_color = Color(0.54, 0.74, 0.98, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="AbyssLight" type="OmniLight3D" parent="CutsceneStage"]
+visible = false
+light_color = Color(0.32, 0.92, 0.94, 1)
+light_energy = 2.8
+omni_range = 10.5
+
+[node name="DawnSunLight" type="DirectionalLight3D" parent="CutsceneStage"]
+transform = Transform3D(0.829038, -0.245184, 0.502619, 0, 0.898794, 0.438371, -0.559193, -0.363427, 0.745134, 0, 9, 0)
+visible = false
+light_color = Color(1, 0.86, 0.56, 1)
+light_energy = 2.05
+shadow_enabled = true
+
+[node name="SunShafts" type="Node3D" parent="CutsceneStage"]
+visible = false
+
+[node name="Shaft1" type="MeshInstance3D" parent="CutsceneStage/SunShafts"]
+transform = Transform3D(0.88, -0.28, 0.38, 0.34, 0.92, -0.18, -0.30, 0.28, 0.91, -1.8, 3.8, 1.2)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_sun_shaft")
+
+[node name="Shaft2" type="MeshInstance3D" parent="CutsceneStage/SunShafts"]
+transform = Transform3D(0.82, -0.32, -0.47, 0.34, 0.93, -0.10, 0.47, -0.08, 0.88, 1.5, 4.1, 0.6)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_sun_shaft")
+
+[node name="Shaft3" type="MeshInstance3D" parent="CutsceneStage/SunShafts"]
+transform = Transform3D(0.92, -0.26, 0.29, 0.30, 0.94, -0.15, -0.24, 0.22, 0.94, 0.2, 4.4, -1.1)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_sun_shaft")
+
+[node name="Shaft4" type="MeshInstance3D" parent="CutsceneStage/SunShafts"]
+transform = Transform3D(0.74, -0.26, -0.62, 0.29, 0.95, -0.08, 0.60, -0.12, 0.79, -0.4, 3.9, 2.8)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_sun_shaft")
+
+[node name="Embers" type="GPUParticles3D" parent="CutsceneStage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+amount = 65
+lifetime = 7.5
+preprocess = 5.0
+visibility_aabb = AABB(-8, -4, -8, 16, 8, 16)
+process_material = SubResource("ParticleProcessMaterial_embers")
+draw_pass_1 = SubResource("QuadMesh_ember")
+
+[node name="Sunbeams" type="GPUParticles3D" parent="CutsceneStage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+visible = false
+amount = 90
+lifetime = 6.5
+preprocess = 5.0
+visibility_aabb = AABB(-8, -4, -8, 16, 8, 16)
+process_material = SubResource("ParticleProcessMaterial_sun")
+draw_pass_1 = SubResource("QuadMesh_sun_mote")
+
+[node name="VoicePlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TopBar" type="ColorRect" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 86.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.03, 0.96)
+
+[node name="BottomBar" type="ColorRect" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -104.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.03, 0.96)
+
+[node name="CaptionBand" type="MarginContainer" parent="HUD/BottomBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 180.0
+offset_right = -180.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 12
+
+[node name="Caption" type="Label" parent="HUD/BottomBar/CaptionBand"]
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text = "..."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="SkipButton" type="Button" parent="HUD/BottomBar"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -148.0
+offset_top = -24.0
+offset_right = -28.0
+offset_bottom = 24.0
+grow_horizontal = 0
+grow_vertical = 2
+text = "Skip"
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="EndScreen" parent="." instance=ExtResource("death_screen")]

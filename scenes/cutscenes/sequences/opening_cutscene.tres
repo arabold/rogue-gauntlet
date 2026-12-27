@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="CutsceneSequence" format=3]
+
+[ext_resource type="Script" uid="uid://wxlpkl8g0nhx" path="res://scenes/cutscenes/CutsceneBeat.cs" id="beat"]
+[ext_resource type="Script" uid="uid://cuemu4avp2qqq" path="res://scenes/cutscenes/CutsceneSequence.cs" id="sequence"]
+
+[sub_resource type="Resource" id="Beat_1"]
+script = ExtResource("beat")
+Duration = 4.2
+Caption = "Every age builds its towers on this rock — and sooner or later, the earth drags them under."
+CutToStart = true
+StartOffset = Vector3(2.8, 3.3, 9.2)
+EndOffset = Vector3(1.6, 2.2, 5.4)
+StartLookAtOffset = Vector3(0, 1.3, 0.5)
+EndLookAtOffset = Vector3(0, 1, -1)
+StartFov = 50.0
+EndFov = 42.0
+CameraTweenSeconds = 4.2
+DofBlurAmount = 0.08
+DofFarTransition = 8.0
+HasHeroSnap = true
+SnapHeroOffset = Vector3(0, 0, 0.2)
+SnapHeroYawDegrees = 0.0
+TriggerTremor = true
+
+[sub_resource type="Resource" id="Beat_2"]
+script = ExtResource("beat")
+Duration = 4.6
+Caption = "Now the Garrison is sinking too. Its dead walk the halls, buried realms bleed together below, and every sensible soul has packed up and run."
+CutToStart = true
+StartOffset = Vector3(0.95, 1.75, 2.35)
+EndOffset = Vector3(0.65, 1.55, 1.95)
+OrbitDegrees = 16.0
+StartLookAtOffset = Vector3(-0.2, 0.35, -3.6)
+EndLookAtOffset = Vector3(0, -0.35, -4.4)
+StartFov = 44.0
+EndFov = 38.0
+CameraTweenSeconds = 4.6
+DofBlurAmount = 0.14
+DofFarTransition = 6.0
+
+[sub_resource type="Resource" id="Beat_3"]
+script = ExtResource("beat")
+Duration = 5.0
+Caption = "Not you. Somewhere at the bottom of the dark sits the Anchor pulling the world down — and the fiend guarding it."
+CutToStart = true
+StartOffset = Vector3(-1.55, 0.72, -3.55)
+EndOffset = Vector3(-1.15, 0.96, -2.95)
+StartLookAtOffset = Vector3(0, 1.22, 0.15)
+EndLookAtOffset = Vector3(0, 1.28, 0.2)
+StartFov = 38.0
+EndFov = 33.0
+CameraTweenSeconds = 4.8
+DofBlurAmount = 0.24
+DofFarTransition = 3.8
+HeroClip = &"weapon_flourish"
+HeroTurnDeltaDegrees = -32.0
+
+[sub_resource type="Resource" id="Beat_4"]
+script = ExtResource("beat")
+Duration = 3.6
+Caption = "Torch lit. Blade drawn. Time to run the gauntlet."
+CutToStart = true
+StartOffset = Vector3(-2.1, 2.55, 2.4)
+EndOffset = Vector3(-1.6, 1.15, -0.6)
+StartLookAtOffset = Vector3(0, 0.8, -0.8)
+EndLookAtOffset = Vector3(0, -0.85, -3.2)
+StartFov = 42.0
+EndFov = 38.0
+CameraTweenSeconds = 3.5
+DofBlurAmount = 0.12
+DofFarTransition = 6.5
+HasHeroSnap = true
+SnapHeroOffset = Vector3(0, 0, -0.2)
+SnapHeroYawDegrees = 0.0
+HeroClip = &"Walking_A"
+LoopHeroClip = true
+HeroMoveOffset = Vector3(0, -1.65, -2.8)
+HeroMoveSeconds = 3.4
+
+[resource]
+script = ExtResource("sequence")
+Id = "opening"
+IsDawnMood = false
+Beats = [SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3"), SubResource("Beat_4")]

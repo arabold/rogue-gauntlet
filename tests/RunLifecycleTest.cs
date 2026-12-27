@@ -83,6 +83,107 @@ public class RunLifecycleTest
 		AssertFloat(nearDeath.Intensity).IsEqual(1f);
 	}
 
+	/// <summary>
+	/// On Depth 25 the Anchor Chamber replaces downward stairs behind the Horned Demon. The World-Anchor stays
+	/// sealed until the Demon dies, then shattering it writes a non-resumable <see cref="RunOutcome.Won"/> record
+	/// and opens the victory screen.
+	/// </summary>
+	[TestCase]
+	public async Task ShatteringTheWorldAnchorRecordsVictoryAndShowsTheVictoryScreen()
+	{
+		using var saves = new ScratchSaves();
+		GameSession.Instance.BeginRun(Slot, "knight", Seed, depth: 25);
+		using ISceneRunner runner = TestFactories.LoadScene(MainScene);
+		await TestFactories.AwaitPhysicsFrames(runner, 5);
+		var main = (Main)runner.Scene();
+		var level = main.GetNode<Level>("Level");
+		var player = main.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
+		player.HurtBoxComponent.Invulnerable = true;
+
+		AssertObject(level.Floor.Descent).IsNull();
+		WorldAnchor anchor = level.Floor.WorldAnchor;
+		AssertObject(anchor).IsNotNull();
+		AssertObject(anchor.ClimaxVfx).IsNotNull();
+		AssertBool(level.CanDescend).IsFalse();
+
+		var context = new ActorInteractionContext(player, Inventory: player.Inventory);
+		InteractionOffer sealedOffer = anchor.Interactive.GetOffer(in context);
+		AssertBool(sealedOffer.IsValid && sealedOffer.IsBlocked).IsTrue();
+		AssertBool(anchor.Interactive.TryReserve(in sealedOffer, player, out InteractionReservation sealedReservation)).IsTrue();
+		AssertObject(anchor.Interactive.TryCommit(in sealedReservation, in context)).IsEqual(InteractionCommitResult.TargetInvalidated);
+
+		TestFactories.Tool<MonsterTool>(main).KillAll();
+		await TestFactories.AwaitDescentUnlocked(runner);
+
+		player.Stats.Gold = 123;
+		main.PlayClosingCutsceneOnVictory = false;
+		main.DeathScreen.FadeInSeconds = 0.1f;
+		main.VictoryScreenDelay = 0.6f;
+
+		InteractionOffer readyOffer = anchor.Interactive.GetOffer(in context);
+		AssertBool(readyOffer.IsActionable).IsTrue();
+		AssertBool(anchor.Interactive.TryReserve(in readyOffer, player, out InteractionReservation reservation)).IsTrue();
+		AssertObject(anchor.Interactive.TryCommit(in reservation, in context)).IsEqual(InteractionCommitResult.Success);
+		AssertBool(anchor.IsShattered).IsTrue();
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => anchor.ClimaxVfx.IsPlaying, 2);
+
+		SaveGame record = SaveService.Load(Slot);
+		AssertObject(record).IsNotNull();
+		AssertObject(record.Outcome).IsEqual(RunOutcome.Won);
+		AssertInt((int)record.DungeonDepth).IsEqual(25);
+		AssertBool(record.Seed == Seed).IsTrue();
+		AssertString(record.CharacterClassId).IsEqual("knight");
+		AssertInt(record.Player.Stats.Gold).IsEqual(123);
+
+		// Leaving or attempting to load a won run cannot overwrite or resume it.
+		GameSession.Instance.Notification((int)Node.NotificationWMCloseRequest);
+		AssertObject(SaveService.Load(Slot).Outcome).IsEqual(RunOutcome.Won);
+		AssertBool(GameSession.Instance.IsRunOver).IsTrue();
+
+		DeathScreen screen = main.DeathScreen;
+		await TestFactories.AwaitPhysicsUntil(runner, () => screen.Visible, 3);
+		AssertBool(main.GetTree().Paused).IsTrue();
+		AssertString(screen.TitleLabel.Text).IsEqual("Victory");
+		AssertString(screen.EpitaphLabel.Text).IsEqual("Knight · World-Anchor Shattered");
+		AssertString(screen.GoldLabel.Text).IsEqual("123");
+
+		GameSession.Instance.LoadGame(Slot);
+		AssertBool(GameSession.Instance.IsRunOver).IsTrue();
+	}
+
+	/// <summary>The menu's card marks a won run brightly and, pressed, opens its victory record instead of loading it.</summary>
+	[TestCase]
+	public async Task LoadingAWonRunShowsItsVictoryScreen()
+	{
+		using var saves = new ScratchSaves();
+		var won = new SaveGame { SlotId = 3, Outcome = RunOutcome.Won, CharacterClassId = "knight", Seed = Seed, DungeonDepth = 25 };
+		won.Player.Stats.XpLevel = 14;
+		won.Player.Stats.Gold = 450;
+		AssertBool(SaveService.Save(won)).IsTrue();
+
+		using ISceneRunner runner = TestFactories.LoadScene("res://scenes/menu/main_menu.tscn");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var menu = (MainMenu)runner.Scene();
+		menu.RunsButton.EmitSignal(BaseButton.SignalName.Pressed);
+		var card = menu.CardRow.GetChild<RunCard>(2);
+		AssertString(card.NameLabel.Text).IsEqual("Knight");
+		AssertString(card.LineLabel.Text).IsEqual("Conquered Depth 25");
+		AssertBool(card.PortraitView.Modulate == Colors.White).IsTrue();
+
+		card.EmitSignal(BaseButton.SignalName.Pressed);
+		AssertBool(menu.DeathScreen.Visible).IsTrue();
+		AssertString(menu.DeathScreen.TitleLabel.Text).IsEqual("Victory");
+		AssertString(menu.DeathScreen.EpitaphLabel.Text).IsEqual("Knight · World-Anchor Shattered");
+		AssertString(menu.DeathScreen.LevelLabel.Text).IsEqual("14");
+		AssertString(menu.DeathScreen.GoldLabel.Text).IsEqual("450");
+		AssertBool(GameSession.Instance.IsGameActive).IsFalse();
+
+		menu.DeathScreen.DismissButton.EmitSignal(BaseButton.SignalName.Pressed);
+		AssertBool(menu.DeathScreen.Visible).IsFalse();
+		AssertBool(card.IsVisibleInTree()).IsTrue();
+	}
+
 	/// <summary>The menu's card marks a fallen run and, pressed, shows its record instead of continuing the run.</summary>
 	[TestCase]
 	public async Task LoadingAFallenRunShowsItsDeathScreen()

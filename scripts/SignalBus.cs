@@ -43,12 +43,14 @@ public partial class SignalBus : Node
     [Signal] public delegate void CooldownUpdatedEventHandler(int actionIndex, float remainingTime, float totalTime);
     [Signal] public delegate void PlayerSpawnedEventHandler(Player player);
     [Signal] public delegate void PlayerDeathEventHandler(Player player);
+    [Signal] public delegate void RunVictoryEventHandler(Player player);
     [Signal] public delegate void XpRewardedEventHandler(int xp);
     public static void EmitPlayerStatsChanged(PlayerStats stats) => Instance?.EmitSignalPlayerStatsChanged(stats);
     public static void EmitPlayerActionSlotChanged(int slotIndex, ActionSlot action) => Instance?.EmitSignalPlayerActionSlotChanged(slotIndex, action);
     public static void EmitCooldownUpdated(int actionIndex, float remainingTime, float totalTime) => Instance?.EmitSignalCooldownUpdated(actionIndex, remainingTime, totalTime);
     public static void EmitPlayerSpawned(Player player) => Instance?.EmitSignalPlayerSpawned(player);
     public static void EmitPlayerDeath(Player player) => Instance?.EmitSignalPlayerDeath(player);
+    public static void EmitRunVictory(Player player) => Instance?.EmitSignalRunVictory(player);
     public static void EmitXpRewarded(int xp) => Instance?.EmitSignalXpRewarded(xp);
     /// <summary>A monster died; <c>name</c> is what the hero knows it as (its nameplate).</summary>
     [Signal] public delegate void MonsterDefeatedEventHandler(string name);

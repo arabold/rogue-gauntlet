@@ -9,23 +9,30 @@ public partial class RealmEncounterController : Node
 	public bool DescentUnlocked { get; private set; } = true;
 	public string GatekeeperId { get; private set; } = "";
 	private Label3D _objective;
+	private bool _isAnchorGoal;
 
 	public void Initialize(Level level, EncounterPlan plan)
 	{
 		if (plan.GatekeeperId == null) return;
 		GatekeeperId = plan.GatekeeperId;
 		DescentUnlocked = level.Run.IsCleared(GatekeeperId);
-		var exit = level.Floor.Descent;
+		Node3D goal = level.Floor.Goal;
+		_isAnchorGoal = goal is WorldAnchor;
 		string name = plan.Definition.GatekeeperName;
-		if (exit != null)
+		if (goal != null)
 		{
-			exit.RejectedWalkDirection = Vector3.Forward;
-			_objective = new WorldLabel3D { Text = DescentUnlocked ? $"{name} defeated — descent open" : $"Defeat {name} to descend", Position = Vector3.Up * 4,
+			if (goal is LevelTransitionTrigger trigger)
+			{
+				trigger.RejectedWalkDirection = Vector3.Forward;
+			}
+			string unlockedText = _isAnchorGoal ? $"{name} defeated — World-Anchor unsealed" : $"{name} defeated — descent open";
+			string lockedText = _isAnchorGoal ? $"Defeat {name} to unseal the World-Anchor" : $"Defeat {name} to descend";
+			_objective = new WorldLabel3D { Text = DescentUnlocked ? unlockedText : lockedText, Position = Vector3.Up * 4,
 				Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
 				NoDepthTest = true, RenderPriority = FloatingLabel.LabelRenderPriority, Layers = VisualHelper.InterfaceRenderLayer,
 				Modulate = new Color(1, .72f, .25f) };
 			_objective.AddChild(new ConstantScreenSize3D { Target = _objective });
-			exit.AddChild(_objective);
+			goal.AddChild(_objective);
 		}
 		var bossErrors = MonsterSceneValidator.ValidateScene(plan.Gatekeeper, out _);
 		if (bossErrors.Length > 0)
@@ -55,6 +62,9 @@ public partial class RealmEncounterController : Node
 	private void Unlock()
 	{
 		DescentUnlocked = true;
-		if (GodotObject.IsInstanceValid(_objective)) _objective.Text = "Descent open";
+		if (GodotObject.IsInstanceValid(_objective))
+		{
+			_objective.Text = _isAnchorGoal ? "World-Anchor unsealed" : "Descent open";
+		}
 	}
 }

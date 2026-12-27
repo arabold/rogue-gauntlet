@@ -24,6 +24,8 @@ public partial class HeroShowcase : Node3D
 	[Export] public StringName GuardClip { get; set; } = "Block";
 	/// <summary>The clip for worn armor, and for a hero with nothing to show off.</summary>
 	[Export] public StringName CheerClip { get; set; } = "Cheer";
+	/// <summary>When false, suppresses automatic idle poses/flourishes so scripted cutscenes own the pose.</summary>
+	[Export] public bool AutoFlourish { get; set; } = true;
 	/// <summary>
 	/// What an idle hero does every <see cref="FlourishInterval"/>, one picked at random and never the same twice
 	/// running. Empty, it shows off its gear in turn instead. Newly equipped gear is shown off either way.
@@ -43,6 +45,8 @@ public partial class HeroShowcase : Node3D
 	private double _flourishRemaining;
 	private int _nextFlourish;
 	private ShowcasePose _lastPose;
+	private StringName _loopClip = "";
+	private float _loopSpeed = 1f;
 	/// <summary>The clips still to play of the pose under way.</summary>
 	private readonly Queue<StringName> _poseClips = new();
 
@@ -80,6 +84,7 @@ public partial class HeroShowcase : Node3D
 		_unsubscribe();
 		_unsubscribe = () => { };
 		_poseClips.Clear();
+		_loopClip = "";
 		if (_model != null)
 		{
 			RemoveChild(_model);
@@ -98,10 +103,64 @@ public partial class HeroShowcase : Node3D
 		return inventory;
 	}
 
+	/// <summary>Plays a named animation clip (or <c>"weapon_flourish"</c> for the held weapon's attack) on demand.</summary>
+	public void PlayClip(StringName clip, bool loop = false, float speed = 1f)
+	{
+		if (_animation == null || clip.IsEmpty)
+		{
+			return;
+		}
+
+		_poseClips.Clear();
+		_loopClip = "";
+		if (clip == "weapon_flourish")
+		{
+			if (Inventory?.EquippedItems[EquipmentSlot.WeaponHand]?.Item is Weapon weapon && AttackOf(weapon) is { } attack)
+			{
+				Flourish(attack.Clip, attack.Speed);
+			}
+			else
+			{
+				Flourish(CheerClip, 1f);
+			}
+			return;
+		}
+
+		if (!_animation.HasAnimation(clip))
+		{
+			return;
+		}
+
+		float playbackSpeed = Mathf.Max(0.1f, speed);
+		_animation.Play(clip, BlendSeconds, playbackSpeed);
+		if (loop)
+		{
+			_loopClip = clip;
+			_loopSpeed = playbackSpeed;
+			_flourishRemaining = float.PositiveInfinity;
+		}
+		else
+		{
+			_flourishRemaining = _animation.GetAnimation(clip).Length / playbackSpeed;
+		}
+	}
+
+	/// <summary>Returns the hero to its default idle clip.</summary>
+	public void PlayIdlePose() => PlayIdle();
+
 	public override void _Process(double delta)
 	{
 		if (_animation == null)
 		{
+			return;
+		}
+
+		if (!_loopClip.IsEmpty)
+		{
+			if (!_animation.IsPlaying() && _animation.HasAnimation(_loopClip))
+			{
+				_animation.Play(_loopClip, BlendSeconds, _loopSpeed);
+			}
 			return;
 		}
 
@@ -112,6 +171,11 @@ public partial class HeroShowcase : Node3D
 			{
 				PlayIdle();
 			}
+			return;
+		}
+
+		if (!AutoFlourish)
+		{
 			return;
 		}
 
@@ -224,6 +288,7 @@ public partial class HeroShowcase : Node3D
 	private void PlayIdle()
 	{
 		_poseClips.Clear();
+		_loopClip = "";
 		_flourishRemaining = 0;
 		_untilFlourish = FlourishInterval;
 		if (_animation.HasAnimation(_class.PreviewAnimation))

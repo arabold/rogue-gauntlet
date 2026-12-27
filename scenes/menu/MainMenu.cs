@@ -168,9 +168,9 @@ public partial class MainMenu : Control
 		{
 			ChooseHero(slot.SlotId, ShowRuns);
 		}
-		else if (slot.Outcome == RunOutcome.Died)
+		else if (slot.Outcome != RunOutcome.InProgress)
 		{
-			// A fallen run cannot be continued; its card shows how it ended.
+			// An ended run (fallen or victorious) cannot be continued; its card shows how it ended.
 			Show(null);
 			DeathScreen.Open(slot, ClassOf(slot)?.DisplayName);
 		}

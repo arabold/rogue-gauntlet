@@ -1,0 +1,14 @@
+using Godot;
+
+/// <summary>
+/// Data-driven sequence of <see cref="CutsceneBeat"/>s played on <see cref="CutscenePlayer"/>.
+/// </summary>
+[Tool]
+[GlobalClass]
+public partial class CutsceneSequence : Resource
+{
+	[Export] public string Id { get; set; } = "";
+	[Export] public bool IsDawnMood { get; set; }
+	[Export] public bool HideWeapons { get; set; }
+	[Export] public CutsceneBeat[] Beats { get; set; } = [];
+}

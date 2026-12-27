@@ -8,17 +8,23 @@ using System.Linq;
 /// </summary>
 public partial class Main : Node
 {
-	private Tween _deathScreenDelay;
-	private bool _pausedForDeath;
+	private Tween _endScreenDelay;
+	private bool _pausedForEndScreen;
 
 	/// <summary>Full-screen effects bound to the player when it spawns. Optional.</summary>
 	[Export] public ScreenEffectsLayer ScreenEffects { get; set; }
 
-	/// <summary>Reports the fallen run and leaves for the menu. Optional: unassigned, the scene carries on after a death.</summary>
+	/// <summary>Reports the ended run and leaves for the menu. Optional: unassigned, the scene carries on.</summary>
 	[Export] public DeathScreen DeathScreen { get; set; }
 
 	/// <summary>Seconds the hero's death plays out before the game pauses under the death screen.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1")] public float DeathScreenDelay { get; set; } = 2.5f;
+
+	/// <summary>Seconds the Anchor shatter plays out before leaving for the closing dawn cutscene or victory screen.</summary>
+	[Export(PropertyHint.Range, "0,10,0.1")] public float VictoryScreenDelay { get; set; } = 4.2f;
+
+	/// <summary>When true in an active game, victory transitions to the Closing Dawn bookend before the victory record.</summary>
+	[Export] public bool PlayClosingCutsceneOnVictory { get; set; } = true;
 
 	public override async void _Ready()
 	{
@@ -29,11 +35,13 @@ public partial class Main : Node
 			{
 				signalBus.PlayerSpawned += OnPlayerSpawned;
 				signalBus.PlayerDeath += OnPlayerDeath;
+				signalBus.RunVictory += OnRunVictory;
 			},
 			signalBus =>
 			{
 				signalBus.PlayerSpawned -= OnPlayerSpawned;
 				signalBus.PlayerDeath -= OnPlayerDeath;
+				signalBus.RunVictory -= OnRunVictory;
 			});
 		if (DeathScreen != null)
 		{
@@ -81,31 +89,63 @@ public partial class Main : Node
 			return;
 		}
 
-		_deathScreenDelay?.Kill();
-		_deathScreenDelay = CreateTween();
-		_deathScreenDelay.TweenInterval(DeathScreenDelay);
-		_deathScreenDelay.TweenCallback(Callable.From(() => ShowDeathScreen(player)));
+		_endScreenDelay?.Kill();
+		_endScreenDelay = CreateTween();
+		_endScreenDelay.TweenInterval(DeathScreenDelay);
+		_endScreenDelay.TweenCallback(Callable.From(() => ShowDeathScreen(player)));
+	}
+
+	private void OnRunVictory(Player player)
+	{
+		if (DeathScreen == null)
+		{
+			return;
+		}
+
+		_endScreenDelay?.Kill();
+		_endScreenDelay = CreateTween();
+		_endScreenDelay.TweenInterval(VictoryScreenDelay);
+		_endScreenDelay.TweenCallback(Callable.From(ShowVictoryScreen));
 	}
 
 	private void ShowDeathScreen(Player player)
 	{
 		// A debug revive during the delay carries on playing.
-		if (GodotObject.IsInstanceValid(player) && !player.IsDead || GameSession.Instance?.FallenRun is not { } run)
+		if (GodotObject.IsInstanceValid(player) && !player.IsDead || GameSession.Instance?.EndedRun is not { } run)
 		{
 			return;
 		}
 
-		_pausedForDeath = true;
+		_pausedForEndScreen = true;
 		GetTree().Paused = true;
 		// The heart stops as the screen fades in; the near-death red stays.
 		ScreenEffects?.StopMotion(DeathScreen.FadeInSeconds);
 		DeathScreen.Open(run, GameSession.Instance.ActiveCharacterClass?.DisplayName);
 	}
 
+	private void ShowVictoryScreen()
+	{
+		if (GameSession.Instance?.EndedRun is not { Outcome: RunOutcome.Won } run)
+		{
+			return;
+		}
+
+		if (PlayClosingCutsceneOnVictory && GameSession.Instance.IsGameActive && GetTree().CurrentScene == this)
+		{
+			GameSession.Instance.EnterClosingCutscene();
+			return;
+		}
+
+		_pausedForEndScreen = true;
+		GetTree().Paused = true;
+		ScreenEffects?.StopMotion(DeathScreen.FadeInSeconds);
+		DeathScreen.Open(run, GameSession.Instance.ActiveCharacterClass?.DisplayName);
+	}
+
 	public override void _ExitTree()
 	{
-		// Whatever runs after this scene must not inherit the death screen's pause.
-		if (_pausedForDeath)
+		// Whatever runs after this scene must not inherit the end screen's pause.
+		if (_pausedForEndScreen)
 		{
 			GetTree().Paused = false;
 		}

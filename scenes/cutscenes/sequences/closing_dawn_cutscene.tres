@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="CutsceneSequence" format=3]
+
+[ext_resource type="Script" uid="uid://wxlpkl8g0nhx" path="res://scenes/cutscenes/CutsceneBeat.cs" id="beat"]
+[ext_resource type="Script" uid="uid://cuemu4avp2qqq" path="res://scenes/cutscenes/CutsceneSequence.cs" id="sequence"]
+
+[sub_resource type="Resource" id="Beat_1"]
+script = ExtResource("beat")
+Duration = 4.8
+Caption = "Six buried ages conquered — and the realm above still stands."
+CutToStart = true
+StartOffset = Vector3(1.55, 1.15, 3.1)
+EndOffset = Vector3(2.15, 1.45, 5.2)
+StartLookAtOffset = Vector3(0, 0.35, -1.4)
+EndLookAtOffset = Vector3(0, 1.15, 0.25)
+StartFov = 44.0
+EndFov = 40.0
+CameraTweenSeconds = 4.6
+DofBlurAmount = 0.14
+DofFarTransition = 5.5
+HasHeroSnap = true
+SnapHeroOffset = Vector3(0, -1.15, -2.2)
+SnapHeroYawDegrees = 180.0
+HeroClip = &"Walking_A"
+LoopHeroClip = true
+HeroMoveOffset = Vector3(0, 1.15, 2.2)
+HeroMoveSeconds = 2.6
+
+[sub_resource type="Resource" id="Beat_2"]
+script = ExtResource("beat")
+Duration = 4.6
+Caption = "The stolen light returns — and the realm above still stands."
+ClassCaptions = {
+"barbarian": "A demon felled, a mountain saved — and a tale worth a hundred flagons.",
+"knight": "The oath is kept. Let the bells ring out.",
+"mage": "The stolen light returns — and the deep's secrets are yours alone.",
+"rogue": "Saved the world and kept the loot. Not a bad day's work."
+}
+CutToStart = true
+StartOffset = Vector3(-2.35, 1.35, 3.15)
+EndOffset = Vector3(-1.95, 1.55, 2.85)
+OrbitDegrees = -42.0
+StartLookAtOffset = Vector3(0, 1.18, 0)
+EndLookAtOffset = Vector3(0, 1.25, 0)
+StartFov = 38.0
+EndFov = 33.0
+CameraTweenSeconds = 4.6
+DofBlurAmount = 0.24
+DofFarTransition = 3.8
+HasHeroSnap = true
+SnapHeroOffset = Vector3(0, 0, 0)
+SnapHeroYawDegrees = 180.0
+HeroClip = &"Cheer"
+LoopHeroClip = true
+
+[sub_resource type="Resource" id="Beat_3"]
+script = ExtResource("beat")
+Duration = 2.8
+Caption = "Torch out. Morning comes."
+CutToStart = true
+StartOffset = Vector3(0.8, 2.0, 4.1)
+EndOffset = Vector3(1.5, 3.5, 6.7)
+StartLookAtOffset = Vector3(0, 1.25, 0)
+EndLookAtOffset = Vector3(0, 1.15, -0.8)
+StartFov = 42.0
+EndFov = 50.0
+CameraTweenSeconds = 2.8
+DofBlurAmount = 0.06
+DofFarTransition = 9.0
+HeroClip = &"Cheer"
+LoopHeroClip = true
+
+[resource]
+script = ExtResource("sequence")
+Id = "closing_dawn"
+IsDawnMood = true
+HideWeapons = true
+Beats = [SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3")]

@@ -6,17 +6,17 @@ Status: world concept and design direction. The run is six realms: Garrison (dep
 
 ## 1. Narrative Premise and Run Objective
 
-### The Sinking World
-In Rogue Gauntlet, civilizational decline is a physical, geological reality. When an empire on the surface collapses or succumbs to corruption, its monuments, fortresses, and cities physically sink into the planetary crust under their own weight, stacking layer upon layer beneath the era that replaces them.
+### The Sinking Keep and the Stolen Light
+In Rogue Gauntlet, civilizational decline is a physical, geological reality. Beneath the mountain, an ancient mechanism drags fallen ages down into the earth — stacking ruined fortresses, jails, cities, and temples one atop another as each era collapses under its own weight.
 
-The surface kingdom is currently fracturing: ground tremors, vanishing outposts, and deepening fissures signal that the current world is being drawn downward into the abyss.
+The old Garrison above is fracturing now: tremors crack its masonry, the dead rise in its halls, and every sensible soul has fled.
 
 ### The World-Anchor
-At the bottom of all history lies the **World-Anchor** (also known as the *Sinking Maw*). This colossal primordial tether acts as a cosmic siphon, slowly drinking the spiritual and material essence of civilizations across eons.
+At the bottom of all history sits the **World-Anchor**, a colossal forged-iron capstan winch suspended over a molten abyss. It siphons and bottles the living hearth-light of every sunken kingdom, using that trapped weight to drag the next era downward. The glowing cyan-gold crystals dug up in the Mines and tended in the Cathedral are leaked sparks of that captive light trying to rise back to the surface.
 
-- **The Hero's Mission:** The hero descends through the collapsed epochs carrying the **Gauntlet**, an ancient catalyst able to attune to and channel the runic energies of the fallen realms.
-- **The Climax:** At Depth 25, the hero enters the Anchor Sanctum, overcomes its guardian, the Horned Demon, and strikes the anchor chain with the attuned Gauntlet, permanently breaking the downward tether and securing victory for the active run.
-- **Run Length and Victory:** The full journey spans 25 depths. Defeating the Depth 25 encounter ends the run in victory. Death anywhere during the descent ends the active run.
+- **Tone:** Pulp-adventure sword-and-sorcery with a deadpan streak — a sincere, slightly wry narrator sets epic stakes while the tiny, chunky KayKit hero treats every peril with utter dark-fantasy solemnity.
+- **The Climax:** On Depth 25, behind the Horned Demon in the Anchor Sanctum, the player enters the Anchor Chamber, smashes the Crystal Keystone pinning the capstan's gears, and unleashes the trapped light of six sunken ages back toward the surface — securing run victory ([story and cutscenes plan](specs/story-and-cutscenes-plan.md)).
+- **Run Length and Victory:** The full journey spans 25 depths. Shattering the World-Anchor after defeating the Depth 25 Horned Demon ends the run in victory. Death anywhere during the descent ends the active run.
 - **Post-Victory Considerations:** An optional high-difficulty return trial (an escape ascent back to Depth 1 through collapsing ruins against surging hordes) is reserved as an advanced post-game challenge mode rather than a requirement for the initial game loop.
 
 ### The realm arc

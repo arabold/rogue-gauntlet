@@ -2,15 +2,18 @@ using Godot;
 using System;
 
 /// <summary>
-/// Reports a fallen run: its class and the depth it reached, then its level, gold and time played. The gameplay scene opens it
-/// when the hero dies, and the menu opens it for a slot that holds a fallen run, so both show the same record.
+/// Reports an ended run (death or victory): its class and outcome, then its level, gold and time played. The gameplay
+/// scene opens it when a run ends, and the menu opens it for a slot that holds an ended run, so both show the same record.
 /// </summary>
 public partial class DeathScreen : Control
 {
 	/// <summary>The player has read the record and pressed the dismiss button or cancel.</summary>
 	[Signal] public delegate void DismissedEventHandler();
 
-	/// <summary>Who fell and where: "Barbarian · Depth 3".</summary>
+	[Export] public ColorRect Dim { get; set; }
+	[Export] public PanelContainer Frame { get; set; }
+	[Export] public Label TitleLabel { get; set; }
+	/// <summary>Who fell and where: "Barbarian · Depth 3", or "Knight · World-Anchor Shattered".</summary>
 	[Export] public Label EpitaphLabel { get; set; }
 	[Export] public Label LevelLabel { get; set; }
 	[Export] public Label GoldLabel { get; set; }
@@ -19,8 +22,12 @@ public partial class DeathScreen : Control
 	/// <summary>The dismiss button's text, set per host: the game returns to the menu, the menu goes back to its slots.</summary>
 	[Export] public string DismissText { get; set; } = "Main Menu";
 	[Export(PropertyHint.Range, "0,3,0.05")] public float FadeInSeconds { get; set; } = 0.8f;
+	[Export] public Color DeathDimColor { get; set; } = new(0.08f, 0f, 0f, 0.72f);
+	[Export] public Color VictoryDimColor { get; set; } = new(0.05f, 0.04f, 0.01f, 0.72f);
 
 	private static readonly StringName CancelAction = "ui_cancel";
+	private static readonly StringName DangerTitle = "DangerTitleLabel", HeaderTitle = "HeaderLabel";
+	private static readonly StringName DangerPanel = "DangerPanel", VictoryPanel = "FramePanel";
 	private Tween _fade;
 
 	public override void _Ready()
@@ -46,7 +53,24 @@ public partial class DeathScreen : Control
 	/// </summary>
 	public void Open(SaveSlotMetadata run, string className)
 	{
-		EpitaphLabel.Text = className != null ? $"{className} · Depth {run.DungeonDepth}" : $"Depth {run.DungeonDepth}";
+		bool won = run.Outcome == RunOutcome.Won;
+		if (TitleLabel != null)
+		{
+			TitleLabel.Text = won ? "Victory" : "You Died";
+			TitleLabel.ThemeTypeVariation = won ? HeaderTitle : DangerTitle;
+		}
+		if (Frame != null)
+		{
+			Frame.ThemeTypeVariation = won ? VictoryPanel : DangerPanel;
+		}
+		if (Dim != null)
+		{
+			Dim.Color = won ? VictoryDimColor : DeathDimColor;
+		}
+
+		EpitaphLabel.Text = won
+			? (className != null ? $"{className} · World-Anchor Shattered" : "World-Anchor Shattered")
+			: (className != null ? $"{className} · Depth {run.DungeonDepth}" : $"Depth {run.DungeonDepth}");
 		LevelLabel.Text = run.XpLevel.ToString();
 		GoldLabel.Text = run.Gold.ToString();
 		TimeLabel.Text = FormatPlayTime(run.PlayTimeSeconds);

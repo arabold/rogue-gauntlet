@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://brshnuv10ff2p" path="res://scenes/ui/DeathScreen.cs" id="1_death"]
 
-[node name="DeathScreen" type="Control" node_paths=PackedStringArray("EpitaphLabel", "LevelLabel", "GoldLabel", "TimeLabel", "DismissButton")]
+[node name="DeathScreen" type="Control" node_paths=PackedStringArray("Dim", "Frame", "TitleLabel", "EpitaphLabel", "LevelLabel", "GoldLabel", "TimeLabel", "DismissButton")]
 process_mode = 3
 z_index = 50
 layout_mode = 3
@@ -12,6 +12,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_death")
+Dim = NodePath("Dim")
+Frame = NodePath("Frame")
+TitleLabel = NodePath("Frame/Content/Title")
 EpitaphLabel = NodePath("Frame/Content/Epitaph")
 LevelLabel = NodePath("Frame/Content/Stats/Level/Value")
 GoldLabel = NodePath("Frame/Content/Stats/Gold/Value")

@@ -22,6 +22,12 @@ public partial class GameCameraRig : Node
 
 	private Player _player;
 	private bool _isMouseRotating;
+	private bool _overrideActive;
+	private Tween _overrideTween;
+	private float _overrideDistance;
+	private float _preOverrideSize;
+
+	public bool HasOverride => _overrideActive;
 
 	public override void _Ready()
 	{
@@ -33,6 +39,7 @@ public partial class GameCameraRig : Node
 		}
 
 		SetZoom(UiScale.TouchEnabled ? Profile.TouchSize : Profile.Size);
+		_preOverrideSize = Camera.Size;
 		Basis basis = Profile.ViewBasis;
 		PhantomCamera.GlobalTransform = new Transform3D(basis, Profile.ViewPosition(Vector3.Zero, basis));
 		Camera.GlobalTransform = PhantomCamera.GlobalTransform;
@@ -54,9 +61,148 @@ public partial class GameCameraRig : Node
 		PhantomCamera.ResetPhysicsInterpolation();
 	}
 
+	/// <summary>
+	/// Smoothly frames an in-scene dramatic moment (such as shattering the World-Anchor), suspending manual orbit, zoom,
+	/// and player follow until <see cref="ReleaseOverride"/> is called.
+	/// </summary>
+	public void TransitionToPose(Vector3 focus, float pitchDegrees, float size, float durationSeconds, float? yawDegrees = null)
+	{
+		if (Profile == null || Camera == null || PhantomCamera == null)
+		{
+			return;
+		}
+
+		if (!_overrideActive)
+		{
+			_preOverrideSize = Camera.Size;
+		}
+
+		Basis currentBasis = PhantomCamera.GlobalBasis.Orthonormalized();
+		Vector3 forward = -currentBasis.Z;
+		float startYaw = Mathf.Atan2(-forward.X, -forward.Z);
+		float startPitch = Mathf.Asin(Mathf.Clamp(-forward.Y, -1f, 1f));
+		float startDist = _overrideActive && _overrideDistance > 0f ? _overrideDistance : Profile.Distance;
+		Vector3 startFocus = PhantomCamera.GlobalPosition - currentBasis.Z * startDist;
+		float startSize = Camera.Size;
+
+		float targetYaw = yawDegrees.HasValue ? Mathf.DegToRad(yawDegrees.Value) : startYaw;
+		float targetPitch = Mathf.DegToRad(Mathf.Clamp(pitchDegrees, 10f, 89f));
+		float targetSize = Mathf.Clamp(size, 4f, Profile.MaxSize);
+		float targetDist = Mathf.Max(Profile.Distance, targetSize * 1.5f);
+
+		_overrideActive = true;
+		_overrideTween?.Kill();
+		Camera.Projection = Camera3D.ProjectionType.Orthogonal;
+		if (durationSeconds <= 0f)
+		{
+			ApplyOverridePose(focus, targetYaw, targetPitch, targetSize, targetDist);
+			PhantomCamera.ResetPhysicsInterpolation();
+			return;
+		}
+
+		_overrideTween = CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+		_overrideTween.TweenMethod(Callable.From<float>(t =>
+		{
+			Vector3 f = startFocus.Lerp(focus, t);
+			float yaw = Mathf.LerpAngle(startYaw, targetYaw, t);
+			float pitch = Mathf.Lerp(startPitch, targetPitch, t);
+			float sz = Mathf.Lerp(startSize, targetSize, t);
+			float dist = Mathf.Lerp(startDist, targetDist, t);
+			ApplyOverridePose(f, yaw, pitch, sz, dist);
+		}), 0f, 1f, durationSeconds);
+	}
+
+	/// <summary>
+	/// Switches to a sweeping perspective camera pose for cinematic climax beats until <see cref="ReleaseOverride"/>.
+	/// </summary>
+	public void TransitionToCinematicPerspective(
+		Vector3 startPos,
+		Vector3 endPos,
+		Vector3 startLookAt,
+		Vector3 endLookAt,
+		float startFov,
+		float endFov,
+		float durationSeconds)
+	{
+		if (Profile == null || Camera == null || PhantomCamera == null)
+		{
+			return;
+		}
+
+		if (!_overrideActive)
+		{
+			_preOverrideSize = Camera.Size;
+		}
+
+		_overrideActive = true;
+		_overrideTween?.Kill();
+		Camera.Projection = Camera3D.ProjectionType.Perspective;
+
+		if (durationSeconds <= 0f)
+		{
+			ApplyPerspectivePose(endPos, endLookAt, endFov);
+			PhantomCamera.ResetPhysicsInterpolation();
+			return;
+		}
+
+		ApplyPerspectivePose(startPos, startLookAt, startFov);
+		PhantomCamera.ResetPhysicsInterpolation();
+
+		_overrideTween = CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+		_overrideTween.TweenMethod(Callable.From<float>(t =>
+		{
+			ApplyPerspectivePose(
+				startPos.Lerp(endPos, t),
+				startLookAt.Lerp(endLookAt, t),
+				Mathf.Lerp(startFov, endFov, t));
+		}), 0f, 1f, durationSeconds);
+	}
+
+	private void ApplyPerspectivePose(Vector3 pos, Vector3 lookAt, float fov)
+	{
+		Vector3 dir = lookAt - pos;
+		if (dir.LengthSquared() < 0.0001f)
+		{
+			dir = Vector3.Forward;
+		}
+
+		Basis basis = Transform3D.Identity.LookingAt(dir.Normalized(), Vector3.Up).Basis;
+		Camera.Fov = Mathf.Clamp(fov, 15f, 100f);
+		PhantomCamera.GlobalTransform = new Transform3D(basis, pos);
+	}
+
+	/// <summary>Restores normal player follow, orthogonal projection, and manual camera controls.</summary>
+	public void ReleaseOverride()
+	{
+		_overrideTween?.Kill();
+		_overrideActive = false;
+		_overrideDistance = 0f;
+		if (Camera != null)
+		{
+			Camera.Projection = Camera3D.ProjectionType.Orthogonal;
+			if (Profile != null)
+			{
+				Camera.Size = Mathf.Clamp(_preOverrideSize > 0f ? _preOverrideSize : Profile.Size, Profile.MinSize, Profile.MaxSize);
+			}
+		}
+		if (GodotObject.IsInstanceValid(_player))
+		{
+			CenterOnPlayer();
+			PhantomCamera.ResetPhysicsInterpolation();
+		}
+	}
+
+	private void ApplyOverridePose(Vector3 focus, float yawRadians, float pitchRadians, float size, float distance)
+	{
+		_overrideDistance = distance;
+		Basis basis = (new Basis(Vector3.Up, yawRadians) * new Basis(Vector3.Right, -pitchRadians)).Orthonormalized();
+		Camera.Size = size;
+		PhantomCamera.GlobalTransform = new Transform3D(basis, focus + basis.Z * distance);
+	}
+
 	public override void _Process(double delta)
 	{
-		if (!GodotObject.IsInstanceValid(_player))
+		if (_overrideActive || !GodotObject.IsInstanceValid(_player))
 		{
 			return;
 		}
@@ -116,7 +262,7 @@ public partial class GameCameraRig : Node
 			return;
 		}
 
-		if (Profile == null || Camera == null || PhantomCamera == null
+		if (_overrideActive || Profile == null || Camera == null || PhantomCamera == null
 			|| !GodotObject.IsInstanceValid(_player) || GetTree()?.Paused == true
 			|| _player.InputComponent?.DeviceEnabled == false)
 		{

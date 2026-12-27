@@ -320,6 +320,8 @@ public partial class FloorMap : Control
 			AddMappedMarker(discovery, floor.ArrivalFromBelow.LandingPosition, MarkerKind.Descent);
 		else if (IsInstanceValid(floor.Descent))
 			AddMappedMarker(discovery, floor.Descent.GlobalPosition, MarkerKind.Descent);
+		else if (IsInstanceValid(floor.WorldAnchor))
+			AddMappedMarker(discovery, floor.WorldAnchor.GlobalPosition, MarkerKind.Descent);
 		if (!discovery.HeroSensesMonsters) return;
 		foreach (Node node in GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup))
 		{
