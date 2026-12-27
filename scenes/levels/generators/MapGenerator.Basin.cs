@@ -277,7 +277,7 @@ public partial class MapGenerator
 			var toWater = new Vector3(outward.X, 0, outward.Y);
 			var moored = basin.MooredProps[rng.RandiRange(0, basin.MooredProps.Length - 1)];
 			// The shore's dry margin reaches into the first water tile, so the hull floats across the seam to the second.
-			AddDockProp(root, moored, Map.TileToWorld(water) + toWater * MooringOffset, toWater.Cross(Vector3.Up), rng);
+			if (!AddDockProp(root, moored, Map.TileToWorld(water) + toWater * MooringOffset, toWater.Cross(Vector3.Up), rng)) continue;
 			if (quayProps.Find(prop => AddDockProp(root, prop, Map.TileToWorld(shore) + toWater * QuayOffset, toWater, rng, blocks: true)) is { } quay)
 				quayProps.Remove(quay);
 			_dockTiles.Add(shore);
@@ -298,7 +298,7 @@ public partial class MapGenerator
 			yield return water + outward * depth + along * side;
 	}
 
-	/// <summary>Stands a dock prop with its front toward <paramref name="front"/>; false when it <paramref name="blocks"/> the way.</summary>
+	/// <summary>Stands a dock prop with its front toward <paramref name="front"/>; false when it stands in something or <paramref name="blocks"/> the way.</summary>
 	private bool AddDockProp(Node3D root, Prop prop, Vector3 point, Vector3 front, RandomNumberGenerator rng, bool blocks = false)
 	{
 		int variant = prop.VariantCount > 1 ? rng.RandiRange(0, prop.VariantCount - 1) : 0;
@@ -306,12 +306,12 @@ public partial class MapGenerator
 		return TryStandProp(root, prop, variant, transform, blocks);
 	}
 
-	/// <summary>Adds a prop under <paramref name="root"/>; false, leaving nothing, when it <paramref name="blocks"/> and stands in something or would cut off passage.</summary>
+	/// <summary>Adds a prop under <paramref name="root"/>; false, leaving nothing, when it stands in something, or <paramref name="blocks"/> and would cut off passage.</summary>
 	private bool TryStandProp(Node3D root, Prop prop, int variant, Transform3D transform, bool blocks)
 	{
 		var measured = prop.Geometry(variant).Envelope;
 		var footprint = CollisionOutlines.FromBox(measured, transform);
-		if (blocks && !IsFootprintFree(footprint)) return false;
+		if (!IsFootprintFree(footprint)) return false;
 		var node = RoomBlueprint.CreateNode(new PlacedPiece(prop, variant, transform, transform * measured), root.GetChildCount());
 		if (!blocks) AddStanding(footprint);
 		else if (!TryClaimFootprint(footprint, [.. CollisionOutlines.FromStaticBodies(node, FloorContent.Transform * node.Transform)]))
