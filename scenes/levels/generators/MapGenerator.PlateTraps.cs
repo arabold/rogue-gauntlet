@@ -138,7 +138,7 @@ public partial class MapGenerator
 
 		var plate = LayPlate(profile.PlateScene, id, platePoint, placedLootPoints);
 		var launcher = profile.Launcher.Scenes[0].Instantiate<WallLauncher>();
-		launcher.SetMeta("prop_id", profile.Launcher.Id);
+		RoomBlueprint.Tag(launcher, profile.Launcher);
 		FloorContent.AddChild(launcher);
 		launcher.GlobalTransform = mount;
 		search.Mounted.Add(occupied);

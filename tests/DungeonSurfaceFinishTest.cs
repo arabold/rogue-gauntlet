@@ -138,6 +138,31 @@ public partial class DungeonSurfaceFinishTest
 		AssertObject(Drawn(2)).IsSame(gilded);
 	}
 
+	/// <summary>
+	/// A prop goes with the wall it hangs on or stays with the floor as a whole, though its parts enter the world one by
+	/// one: a cage that hangs low goes, a bunk's upper bed and candles standing on an altar stay.
+	/// </summary>
+	[TestCase("props/traps/launchers/gargoyle_launcher", 0f, true)]
+	[TestCase("levels/rooms/props/prison/hanging_cage", 0f, true)]
+	[TestCase("levels/rooms/props/furniture/bunk_bed", 0f, false)]
+	[TestCase("levels/rooms/props/tableware/candle_cluster", 1.3f, false)]
+	public void APropIsCutWithItsWallAsAWhole(string path, float height, bool mounted)
+	{
+		var kinds = TestFactories.Load<MaterialKindProfile>(KindsPath);
+		var definition = TestFactories.Load<Prop>($"res://scenes/{path}.tres");
+		var world = new World();
+		world.AddChild(new DungeonSurfaceFinish { Kinds = kinds });
+		TestFactories.AddToSceneTree(world);
+		var prop = RoomBlueprint.CreateNode(new(definition, 0, new Transform3D(Basis.Identity, Vector3.Up * height), default));
+		world.AddChild(prop);
+
+		var expected = SurfaceShaderBuilds.Get(kinds.Surface.Shader, mounted ? SurfaceCut.Mounted : SurfaceCut.None);
+		Shader[] drawn = [.. prop.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()
+			.Select(part => part.GetSurfaceOverrideMaterial(0)).OfType<SurfaceFinishMaterial>().Select(finish => finish.Shader)];
+		AssertArray(drawn).IsNotEmpty();
+		AssertBool(drawn.All(shader => shader == expected)).OverrideFailureMessage("A part goes another way than its prop").IsTrue();
+	}
+
 	[TestCase]
 	public void ShippedTilesDrawByKindInTheirOwnColors()
 	{
