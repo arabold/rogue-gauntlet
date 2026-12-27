@@ -873,7 +873,7 @@ public class GeneratedFloorSweepTest
 		}
 
 		/// <summary>
-		/// Every prop placed on the finished floor whose visible meshes reach into another prop's, or whose collision reaches
+		/// Every prop placed on the finished floor whose meshes reach into another prop's, or whose collision reaches
 		/// into a wall. Measured from the meshes' own convex outlines, not from the boxes generation spaces props by. What
 		/// lies flat enough to walk over (rugs, litter) may lie under a prop.
 		/// </summary>
@@ -885,13 +885,22 @@ public class GeneratedFloorSweepTest
 				.Concat(content.Where(node => node.Name == "IslandProps" || node.Name == "Docks").SelectMany(root => root.GetChildren()))
 				.Cast<Node3D>()
 				// A keeper's meshes rest with the arms spread, unlike the pose they stand in, so their body counts instead.
-				.Select(node => (Node: node, Shapes: node is Shopkeeper ? [.. CollisionOutlines.FromStaticBodies(node, node.GlobalTransform)] : MeshOutlines(node))).ToList();
+				.Select(node =>
+				{
+					List<SolidOutline> solids = [.. CollisionOutlines.FromStaticBodies(node, node.GlobalTransform)];
+					return (Node: node, Shapes: node is Shopkeeper ? solids : MeshOutlines(node), Solids: solids);
+				}).ToList();
 			// A plate's spikes rest below the floor and shoot up through everything standing on it.
 			placed.AddRange(generator.Floor.Plates.Select(plate => ((Node3D)plate, MeshOutlines(plate)
-				.Select(shape => shape with { Bottom = 0, Top = ClearanceGrid.MaximumBlockingHeight }).ToList())));
-			// Nests spawn later; their bodies are about a unit in radius.
-			placed.AddRange(generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.EndsWith(":nest")).Select(spawn => ((Node3D)spawn,
-				new List<SolidOutline> { new([.. Enumerable.Range(0, 8).Select(corner => spawn.GlobalPosition.Xz() + .8f * Vector2.FromAngle(corner * Mathf.Pi / 4))], 0, 1) })));
+				.Select(shape => shape with { Bottom = 0, Top = ClearanceGrid.MaximumBlockingHeight }).ToList(), new List<SolidOutline>())));
+			// Nests spawn later, so their scene's body is measured where it will stand.
+			foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.EndsWith(":nest")))
+			{
+				var nest = spawn.Scenes[0].Instantiate<Node3D>();
+				List<SolidOutline> body = [.. CollisionOutlines.FromStaticBodies(nest, spawn.GlobalTransform)];
+				nest.Free();
+				placed.Add((spawn, body, body));
+			}
 			if (placed.Count == 0) return [];
 
 			var furnishings = content.OfType<Room>().Append(generator.GetNodeOrNull("CorridorProps")).Where(root => root != null)
@@ -902,17 +911,16 @@ public class GeneratedFloorSweepTest
 			var failures = new List<string>();
 			for (int index = 0; index < placed.Count; index++)
 			{
-				var (node, shapes) = placed[index];
+				var (node, shapes, solids) = placed[index];
 				// No prop reaches farther than this from its origin; measuring the rest of the floor would only take time.
 				foreach (var other in furnishings.Where(other => other.GlobalPosition.HorizontalDistanceTo(node.GlobalPosition) < 8))
 				{
 					if (!measured.TryGetValue(other, out var shape)) measured[other] = shape = MeshOutlines(other);
 					if (Overlap(shapes, shape)) failures.Add($"{Describe(node)} stands in {Describe(other)}");
 				}
-				foreach (var (other, shape) in placed.Skip(index + 1))
+				foreach (var (other, shape, _) in placed.Skip(index + 1))
 					if (Overlap(shapes, shape)) failures.Add($"{Describe(node)} stands in {Describe(other)}");
-				if (node is not PressurePlate && Overlap([.. CollisionOutlines.FromStaticBodies(node, node.GlobalTransform)], walls))
-					failures.Add($"{Describe(node)} stands in a wall");
+				if (Overlap(solids, walls)) failures.Add($"{Describe(node)} stands in a wall");
 			}
 			return failures;
 
@@ -925,13 +933,14 @@ public class GeneratedFloorSweepTest
 
 		private static readonly Dictionary<ulong, Vector3[]> _meshPoints = [];
 
-		/// <summary>The convex floor outline and height range of every visible mesh under <paramref name="root"/>.</summary>
+		/// <summary>The convex floor outline and height range of every mesh under <paramref name="root"/> but effects. Hidden ones
+		/// count: plates and exploration-gated props only show once their tile is discovered.</summary>
 		private static List<SolidOutline> MeshOutlines(Node3D root)
 		{
 			var outlines = new List<SolidOutline>();
 			foreach (var mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
 			{
-				if (mesh.Mesh == null || !mesh.IsVisibleInTree() || (mesh.Layers & ~VisualHelper.EffectsRenderLayer) == 0) continue;
+				if (mesh.Mesh == null || (mesh.Layers & ~VisualHelper.EffectsRenderLayer) == 0) continue;
 				if (!_meshPoints.TryGetValue(mesh.Mesh.GetRid().Id, out var points))
 					_meshPoints[mesh.Mesh.GetRid().Id] = points = [.. mesh.Mesh.GetFaces().Distinct()];
 				if (points.Length == 0) continue;

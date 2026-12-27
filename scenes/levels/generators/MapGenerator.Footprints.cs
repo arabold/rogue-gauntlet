@@ -29,7 +29,8 @@ public partial class MapGenerator
 			// Wall props the corridors displaced are gone.
 			if (IsInstanceValid(node)) AddStanding(CollisionOutlines.FromBox(envelope, toLocal * node.GlobalTransform));
 		foreach (var (door, _) in Floor.Doors)
-			AddStanding(CollisionOutlines.FromBox(GeometryOf(door).Envelope, toLocal * door.GlobalTransform));
+			// Measured one by one: a secret door carries its own wall disguise.
+			AddStanding(CollisionOutlines.FromBox(PropGeometry.FromNode(door, Basis.Identity, blocking: true).Envelope, toLocal * door.GlobalTransform));
 	}
 
 	/// <summary>Leaves out what lies flat enough to walk over, such as rugs: a prop may stand on it.</summary>
