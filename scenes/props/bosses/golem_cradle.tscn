@@ -27,6 +27,7 @@ omni_range = 10.0
 [node name="EntranceStage" type="Node3D" parent="." node_paths=PackedStringArray("Wall")]
 position = Vector3(0, 0, 2.2)
 script = ExtResource("stage")
+Gatekeeper = "stone_golem"
 Wall = NodePath("BreakableWall")
 
 [node name="BreakableWall" type="Node3D" parent="EntranceStage" node_paths=PackedStringArray("Hidden", "Burst")]

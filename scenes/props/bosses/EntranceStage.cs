@@ -8,6 +8,8 @@ using Godot;
 [GlobalClass]
 public partial class EntranceStage : Node3D
 {
+	/// <summary>The <see cref="MonsterDefinition.Id"/> of the only monster whose entrance this landmark is built for.</summary>
+	[Export] public string Gatekeeper { get; set; } = "";
 	/// <summary>Metres in front of the stage until steps down from it reach the floor.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float StepsDepth { get; set; }
 	/// <summary>Chains that hold the gatekeeper here, one for each of its wrists.</summary>
@@ -20,9 +22,9 @@ public partial class EntranceStage : Node3D
 	private const float Reach = 10f;
 	private static readonly StringName Group = "entrance_stage";
 
-	/// <summary>The one of the landmark <paramref name="actor"/> stands at, or null.</summary>
-	public static EntranceStage Near(Node3D actor) => actor.GetTree().GetNodesInGroup(Group).OfType<EntranceStage>()
-		.Where(stage => stage.GlobalPosition.HorizontalDistanceTo(actor.GlobalPosition) < Reach)
+	/// <summary>The one built for <paramref name="actor"/>, if it stands at that landmark, or null.</summary>
+	public static EntranceStage Near(EnemyBase actor) => actor.GetTree().GetNodesInGroup(Group).OfType<EntranceStage>()
+		.Where(stage => stage.Gatekeeper == actor.Definition?.Id && stage.GlobalPosition.HorizontalDistanceTo(actor.GlobalPosition) < Reach)
 		.MinBy(stage => stage.GlobalPosition.HorizontalDistanceTo(actor.GlobalPosition));
 
 	public override void _EnterTree() => AddToGroup(Group);

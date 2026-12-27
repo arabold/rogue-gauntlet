@@ -28,3 +28,4 @@ Target = NodePath("..")
 [node name="EntranceStage" type="Node3D" parent="."]
 position = Vector3(0, 0, 1.7)
 script = ExtResource("stage")
+Gatekeeper = "demon"

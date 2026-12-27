@@ -16,6 +16,7 @@ script = ExtResource("marker")
 [node name="EntranceStage" type="Node3D" parent="." node_paths=PackedStringArray("Chains")]
 position = Vector3(0, 0, 3.8)
 script = ExtResource("stage")
+Gatekeeper = "minotaur"
 Chains = [NodePath("ChainLeft"), NodePath("ChainRight")]
 
 [node name="ChainLeft" parent="EntranceStage" instance=ExtResource("chain")]

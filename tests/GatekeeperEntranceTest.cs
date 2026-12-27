@@ -40,6 +40,7 @@ public class GatekeeperEntranceTest
 		AssertInt(company).OverrideFailureMessage("this floor's gatekeeper has no company to bring").IsGreater(0);
 		AssertBool(boss.IsHiddenFromHero && boss.HurtBoxComponent.Invulnerable && boss.CollisionLayer == 0)
 			.OverrideFailureMessage("the gatekeeper is in play before its entrance").IsTrue();
+		AssertBool(stage != null).OverrideFailureMessage("the gatekeeper does not know its own landmark").IsEqual(depth is 5 or 10 or 20 or 25);
 		AssertInt(stage?.Chains.Length ?? 0).OverrideFailureMessage("the minotaur is not chained up").IsEqual(depth == 10 ? 2 : 0);
 		AssertBool(stage?.Wall != null).OverrideFailureMessage("the golem has no wall to break out of").IsEqual(depth == 20);
 		AssertBool(stage?.Chains.Any(chain => !chain.IsHolding) == true || stage?.Wall?.IsStanding == false)
@@ -99,6 +100,64 @@ public class GatekeeperEntranceTest
 		AssertInt(Monsters(level).Count).OverrideFailureMessage("the skip left the company out").IsEqual(all);
 		AssertBool(Input.IsActionPressed(Attack)).OverrideFailureMessage("the hold that skipped would also swing").IsFalse();
 		AssertLandmarkIsSpent(stage);
+	}
+
+	/// <summary>The HUD's touch buttons are gone while the game is paused, so any finger put down during the cutscene can skip it.</summary>
+	[TestCase]
+	public async Task AFingerHeldOnTheScreenSkips()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		var (boss, hero, tree) = Stage(level, 23);
+		var entrance = level.Encounters.Entrance;
+		void Touch(int finger, bool pressed) =>
+			entrance.GetViewport().PushInput(new InputEventScreenTouch { Index = finger, Pressed = pressed, Position = new Vector2(300, 200) });
+
+		WalkIn(level, hero);
+		Touch(0, true);
+		await TestFactories.AwaitPhysicsUntil(runner, () => tree.Paused, 2);
+		await TestFactories.AwaitPhysicsSeconds(runner, entrance.SkipPrompt.HoldSeconds + .2f);
+		AssertBool(boss.IsOffstage && tree.Paused).OverrideFailureMessage("a finger down since before the cutscene skipped it").IsTrue();
+
+		Touch(1, true);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !tree.Paused, entrance.SkipPrompt.HoldSeconds + entrance.SkippedReturnSeconds + .2f);
+		Touch(0, false);
+		Touch(1, false);
+		AssertBool(boss.IsOffstage).IsFalse();
+	}
+
+	/// <summary>Without a rest at the end, the cutscene still waits for everyone to arrive.</summary>
+	[TestCase]
+	public async Task AnEntranceWithoutARestStillBringsEveryone()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		var (_, hero, tree) = Stage(level, 23);
+		int all = Monsters(level).Count + level.Floor.GatekeeperCompany.Count;
+		level.Encounters.Entrance.RestSeconds = 0;
+
+		WalkIn(level, hero);
+		await TestFactories.AwaitPhysicsUntil(runner, () => tree.Paused, 2);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !tree.Paused, 12);
+
+		AssertInt(Monsters(level).Count).OverrideFailureMessage("the game went on without the company").IsEqual(all);
+	}
+
+	/// <summary>At another gatekeeper's landmark, which lacks what its entrance needs, a gatekeeper arrives like any other monster.</summary>
+	[TestCase]
+	public async Task AnotherGatekeepersLandmarkIsNoStage()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		var (warden, _, _) = Stage(level, 5);
+		foreach (string path in new[] { "res://scenes/enemies/golem/stone_golem.tscn", "res://scenes/enemies/minotaur/minotaur.tscn" })
+		{
+			var stranger = TestFactories.Load<PackedScene>(path).Instantiate<EnemyBase>();
+			stranger.Position = warden.GlobalPosition;
+			level.AddChild(stranger);
+			AssertBool(stranger.EnemyBehaviorComponent.SpawnAnimation.IsAvailable).OverrideFailureMessage(path).IsFalse();
+			await TestFactories.AwaitPhysicsUntil(runner, () => stranger.EnemyBehaviorComponent.CurrentAction != EnemyAction.Spawning, 5);
+		}
 	}
 
 	/// <summary>Leaving in mid-entrance must not leave the game paused.</summary>

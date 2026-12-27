@@ -39,8 +39,10 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 
 	protected EntranceStage Stage { get; private set; }
 	public override Node Landmark => Stage;
-	/// <summary>Only in front of its landmark; anywhere else the monster arrives like any other.</summary>
-	public override bool IsAvailable => IsInsideTree() && EntranceStage.Near(this) != null;
+	/// <summary>Only in front of its own landmark; anywhere else the monster arrives like any other.</summary>
+	public override bool IsAvailable => IsInsideTree() && NearestStage != null;
+
+	private EntranceStage NearestStage => Owner is EnemyBase monster ? EntranceStage.Near(monster) : null;
 
 	/// <summary>Seconds since the entrance started.</summary>
 	protected float Elapsed { get; private set; }
@@ -63,7 +65,7 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 
 	public override void Begin()
 	{
-		Stage = EntranceStage.Near(this);
+		Stage = NearestStage;
 		_from = GlobalBasis.Inverse() * (Stage.GlobalPosition - GlobalPosition);
 		_rest = Model.Transform;
 		Elapsed = 0;

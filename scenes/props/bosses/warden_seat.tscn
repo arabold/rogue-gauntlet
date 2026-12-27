@@ -15,4 +15,5 @@ script = ExtResource("marker")
 [node name="EntranceStage" type="Node3D" parent="."]
 position = Vector3(0, 0.9, 3.0)
 script = ExtResource("stage")
+Gatekeeper = "forsaken_warden"
 StepsDepth = 1.6

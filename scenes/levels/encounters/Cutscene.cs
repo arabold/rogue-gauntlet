@@ -5,7 +5,7 @@ using Godot;
 /// <summary>
 /// A moment the whole game stops for. After a short cue the game pauses, the camera glides from the hero to the subject,
 /// turning if the player looks at its back (<see cref="GameCameraRig.Stage"/>), the subject performs, and the view returns
-/// to the hero as the player left it. Holding the attack button skips it (<see cref="SkipPrompt"/>). It waits for any
+/// to the hero as the player left it. Holding the attack button, or a finger on the screen, skips it (<see cref="SkipPrompt"/>). It waits for any
 /// menu that already holds the game.
 /// </summary>
 public abstract partial class Cutscene : Node
@@ -94,8 +94,16 @@ public abstract partial class Cutscene : Node
 				break;
 			case Step.Performance:
 				Look(1);
-				if (Perform()) _rested += (float)delta;
-				if (_rested >= RestSeconds || Elapsed >= LongestPerformance) Leave(ReturnSeconds);
+				if (Perform())
+				{
+					_rested += (float)delta;
+					if (_rested >= RestSeconds) Leave(ReturnSeconds);
+				}
+				else if (Elapsed >= LongestPerformance)
+				{
+					Complete();
+					Leave(ReturnSeconds);
+				}
 				break;
 			case Step.Return:
 				Look(_returnFrom * (1 - Mathf.Min(1, Elapsed / _returnSeconds)));
