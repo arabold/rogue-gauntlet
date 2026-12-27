@@ -2,7 +2,8 @@ using Godot;
 
 /// <summary>
 /// An entrance that begins on the <see cref="EntranceStage"/> of the monster's landmark: whatever there is to see there,
-/// then the monster walks to where it stands and strikes the ground, which ends it. Subclasses play the opening.
+/// then the monster walks to where it stands. One that slams the ground in a fight may end on that blow; the others settle
+/// into their stance. Subclasses play the opening.
 /// </summary>
 [GlobalClass]
 public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
@@ -17,6 +18,7 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 	[Export(PropertyHint.Range, "0.1,3,0.05")] public float WalkClipSpeed { get; set; } = 1f;
 
 	[ExportGroup("Strike")]
+	/// <summary>The monster's own ground attack; empty for one that has none.</summary>
 	[Export] public StringName StrikeClip { get; set; } = "";
 	[Export(PropertyHint.Range, "0.1,3,0.05")] public float StrikeClipSpeed { get; set; } = 1.5f;
 	/// <summary>When in the clip the blow lands.</summary>
@@ -24,9 +26,15 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 	[Export] public GroundImpact StrikeImpact { get; set; }
 	[Export(PropertyHint.Range, "0.5,8,0.1,suffix:m")] public float StrikeRadius { get; set; } = 3.5f;
 
+	private const string IdleClip = "Idle_A";
+	/// <summary>How long a monster without a strike takes to come to a stand.</summary>
+	private const float SettleSeconds = .5f;
+
+	private bool Strikes => !StrikeClip.IsEmpty;
+
 	private Transform3D _rest;
 	private Vector3 _from;
-	private bool _walking, _striking;
+	private bool _walking, _arrived;
 	private float _before;
 
 	protected EntranceStage Stage { get; private set; }
@@ -59,7 +67,7 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 		_from = GlobalBasis.Inverse() * (Stage.GlobalPosition - GlobalPosition);
 		_rest = Model.Transform;
 		Elapsed = 0;
-		_walking = _striking = false;
+		_walking = _arrived = false;
 		StandAt(Along(0));
 		Model.ResetPhysicsInterpolation();
 	}
@@ -88,11 +96,16 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 			Pose.SamplePose(this, walking * WalkClipSpeed);
 			return false;
 		}
-		if (!_striking)
+		if (!_arrived)
 		{
-			_striking = true;
+			_arrived = true;
 			Model.Transform = _rest;
-			Pose.BeginPose(this, StrikeClip, blend: .2);
+			Pose.BeginPose(this, Strikes ? StrikeClip : IdleClip, blend: .2);
+		}
+		if (!Strikes)
+		{
+			Pose.SamplePose(this, walking - WalkSeconds);
+			return walking >= WalkSeconds + SettleSeconds;
 		}
 		float strike = (walking - WalkSeconds) * StrikeClipSpeed;
 		Pose.SamplePose(this, strike);

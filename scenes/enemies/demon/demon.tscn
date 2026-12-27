@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://dtq14ga4k3cvh"]
 
-[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/entrance.tres" id="ground_entrance"]
 [ext_resource type="Script" path="res://scenes/enemies/spawn/BlazeSpawnComponent.cs" id="entrance"]
 [ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
 [ext_resource type="PackedScene" path="res://scenes/props/bosses/gate_blaze.tscn" id="blaze"]
@@ -141,11 +140,6 @@ KindleShake = SubResource("kindle")
 EruptionShake = SubResource("eruption")
 WalkSeconds = 2.2
 WalkClip = &"Walking_A"
-StrikeClip = &"Melee_2H_Slam"
-StrikeClipSpeed = 1.5
-StrikeContact = 0.98
-StrikeImpact = ExtResource("ground_entrance")
-StrikeRadius = 4.5
 CompanyDelay = 3.2
 ShotSize = 17.0
 ShotCenter = Vector3(0, 2.8, 3)

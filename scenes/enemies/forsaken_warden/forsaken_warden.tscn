@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://c0ieemmqiy57u"]
 
-[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/entrance.tres" id="ground_entrance"]
 [ext_resource type="Script" path="res://scenes/enemies/spawn/RiseSpawnComponent.cs" id="entrance"]
 [ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/dust_coat.tres" id="dust_coat"]
@@ -227,10 +226,6 @@ Cloud = [NodePath("Cloud")]
 DustAnchor = NodePath("../Pivot/Model/ForsakenWardenRig/Skeleton3D/Shoulders/Dust")
 WalkSeconds = 2.4
 WalkClip = &"Walking_A"
-StrikeClip = &"Melee_2H_Slam"
-StrikeClipSpeed = 1.6
-StrikeContact = 0.98
-StrikeImpact = ExtResource("ground_entrance")
 CompanyDelay = 3.6
 ShotSize = 15.0
 ShotCenter = Vector3(0, 2.6, 2.8)
