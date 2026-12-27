@@ -611,6 +611,34 @@ public class GeneratedFloorSweepTest
 		}
 	}
 
+	/// <summary>
+	/// One whole run, every depth of every realm with its gameplay content, which the wider sweeps leave out for speed: no
+	/// prop stands in another, and the run held every kind of prop the check knows.
+	/// </summary>
+	[TestCase]
+	public async Task AWholeRunKeepsItsPropsApart()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using (runner)
+		{
+			var generator = level.MapGenerator;
+			var contracts = new FloorContracts();
+			// A run with docks, which only some runs' lakes have.
+			var run = new RunState(7);
+			for (uint depth = 1; depth <= generator.Atlas.Realms.Sum(realm => realm.FloorCount); depth++)
+			{
+				level.ConfigureGeneration(run, depth, null, null);
+				ResourceCacheGuard.Settle();
+				generator.GenerateMap(includeGameplay: true);
+				contracts.CheckProps(generator, $"depth {depth}");
+				await generator.ToSignal(generator.GetTree(), SceneTree.SignalName.ProcessFrame);
+			}
+			contracts.AssertHeld();
+			AssertArray(contracts.PropKinds.Order().ToArray())
+				.ContainsExactly("Chest", "Docks", "Fountain", "IslandProps", "Nest", "Plate", "Shopkeeper");
+		}
+	}
+
 	private static async Task Sweep(MapGenerator generator, FloorContracts contracts, int seeds, System.Func<ulong, uint> depth,
 		string config = "")
 	{
@@ -643,6 +671,8 @@ public class GeneratedFloorSweepTest
 		public int Doors { get; private set; }
 		public int Frames { get; private set; }
 		public int Secrets { get; private set; }
+		/// <summary>The kinds of placed prop <see cref="CheckProps"/> has inspected.</summary>
+		public HashSet<string> PropKinds { get; } = [];
 		/// <summary>The ninths of the map, three across and three deep, that some floor's arrival lay in.</summary>
 		public HashSet<Vector2I> ArrivalRegions { get; } = [];
 
@@ -704,7 +734,7 @@ public class GeneratedFloorSweepTest
 		/// <summary>No chest, fountain, keeper, nest, trap plate or island prop stands in another prop or in a wall.</summary>
 		public void CheckProps(MapGenerator generator, string label)
 		{
-			foreach (string failure in PropOverlaps(generator)) _failures["props inside other props"].Add($"{label}: {failure}");
+			foreach (string failure in PropOverlaps(generator, PropKinds)) _failures["props inside other props"].Add($"{label}: {failure}");
 		}
 
 		/// <summary>
@@ -875,9 +905,9 @@ public class GeneratedFloorSweepTest
 		/// <summary>
 		/// Every prop placed on the finished floor whose meshes reach into another prop's, or whose collision reaches
 		/// into a wall. Measured from the meshes' own convex outlines, not from the boxes generation spaces props by. What
-		/// lies flat enough to walk over (rugs, litter) may lie under a prop.
+		/// lies flat enough to walk over (rugs, litter) may lie under a prop. Adds the kinds it measured to <paramref name="kinds"/>.
 		/// </summary>
-		internal static List<string> PropOverlaps(MapGenerator generator)
+		internal static List<string> PropOverlaps(MapGenerator generator, HashSet<string> kinds = null)
 		{
 			const float tolerance = -.01f;
 			var content = generator.FloorContent.GetChildren().Where(node => !node.IsQueuedForDeletion()).ToList();
@@ -902,6 +932,11 @@ public class GeneratedFloorSweepTest
 				placed.Add((spawn, body, body));
 			}
 			if (placed.Count == 0) return [];
+			kinds?.UnionWith(placed.Where(prop => prop.Shapes.Count > 0).Select(prop => prop.Node switch
+			{
+				Chest => "Chest", Fountain => "Fountain", Shopkeeper => "Shopkeeper", PressurePlate => "Plate", SpawnPoint => "Nest",
+				_ => prop.Node.GetParent().Name.ToString(),
+			}));
 
 			var furnishings = content.OfType<Room>().Append(generator.GetNodeOrNull("CorridorProps")).Where(root => root != null)
 				.SelectMany(root => root.FindChildren("*", "", true, false)).OfType<Node3D>()
