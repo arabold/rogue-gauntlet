@@ -78,6 +78,10 @@ public partial class ScenePool : Node
 		return Instance != null && node != null && Instance._nodeKeys.ContainsKey(node);
 	}
 
+	/// <summary>
+	/// Despawns every active node, the deepest first: a pooled child returns to the pool on its own before its pooled
+	/// parent moves, instead of dropping out of the pool and staying attached to the cached parent.
+	/// </summary>
 	public static void DespawnAllActive()
 	{
 		if (Instance == null) return;
@@ -91,6 +95,7 @@ public partial class ScenePool : Node
 					Instance._despawnBuffer.Add(node);
 				}
 			}
+			Instance._despawnBuffer.Sort((a, b) => Depth(b).CompareTo(Depth(a)));
 			foreach (Node node in Instance._despawnBuffer)
 			{
 				Despawn(node);
@@ -100,6 +105,13 @@ public partial class ScenePool : Node
 		{
 			Instance._despawnBuffer.Clear();
 		}
+	}
+
+	private static int Depth(Node node)
+	{
+		int depth = 0;
+		for (Node parent = node.GetParent(); parent != null; parent = parent.GetParent()) depth++;
+		return depth;
 	}
 
 	public static string GetDebugSummary()

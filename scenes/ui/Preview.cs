@@ -357,9 +357,17 @@ public partial class Preview : SubViewport
 		}
 		else if (IsProcessing() || _aura?.ActiveEffect != null)
 		{
-			_needsClear = false;
-			DisconnectClearDraw();
 			RenderTargetUpdateMode = UpdateMode.Always;
+			if (_object == null && _needsClear)
+			{
+				// Emptied while still swaying: hiding the view before the next frame must not lose the clear.
+				ConnectClearDraw();
+			}
+			else
+			{
+				_needsClear = false;
+				DisconnectClearDraw();
+			}
 		}
 		else if (_object != null)
 		{

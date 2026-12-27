@@ -33,6 +33,8 @@ public partial class ItemIcon : Control
 		get;
 		set
 		{
+			// The HUD sets it on every inventory change; an unchanged value must not render the model again.
+			if (field == value) return;
 			field = value;
 			if (View != null)
 			{

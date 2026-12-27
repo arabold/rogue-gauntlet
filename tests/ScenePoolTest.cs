@@ -73,7 +73,7 @@ public class ScenePoolTest
 	}
 
 	[TestCase]
-	public void DespawnAllActiveHandlesPooledChildUnderMovedPooledParent()
+	public void DespawnAllActiveReturnsNestedPooledNodesSeparately()
 	{
 		var scene = new PackedScene();
 		using var prototype = new Node3D();
@@ -86,6 +86,7 @@ public class ScenePoolTest
 
 		AssertBool(ScenePool.IsTracked(parent)).IsTrue();
 		AssertObject(parent.GetParent()).IsSame(ScenePool.Instance);
-		AssertBool(ScenePool.IsTracked(child)).IsFalse();
+		AssertBool(ScenePool.IsTracked(child)).IsTrue();
+		AssertObject(child.GetParent()).IsSame(ScenePool.Instance);
 	}
 }
