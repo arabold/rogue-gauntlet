@@ -402,7 +402,7 @@ public partial class MapGenerator
 			if (!Map.IsBasin(x, z)) continue;
 			var tile = new Vector2I(x, z);
 			if (hidden.Contains(tile) || _dockTiles.Contains(tile)) continue;
-			AddWaterSitesForTile(tile, hidden, (bx, bz) => Map.IsCorridor(bx, bz), sites);
+			Floor.AddBankSites(tile, hidden, (bx, bz) => Map.IsCorridor(bx, bz), sites);
 		}
 		if (sites.Count == 0) yield break;
 

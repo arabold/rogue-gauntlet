@@ -115,6 +115,41 @@ public sealed class GeneratedFloor
 	public bool IsWater(Vector2I tile) => _rooms.Any(room => room.WaterTiles.Contains(tile))
 		|| BasinKind == BasinKind.Lake && Map.IsWithinBounds(tile.X, tile.Y) && Map.IsBasin(tile.X, tile.Y);
 
+	/// <summary>How far inside a pool a water monster lurks from the bank it faces.</summary>
+	private const float BankSiteInset = .9f;
+	/// <summary>How far along the bank from its site a diving lurker may also come up, still inside the site's tile.</summary>
+	private const float LurkSpread = 1.1f;
+
+	/// <summary>
+	/// Where a water monster may lurk in the pools of <paramref name="room"/>: just inside each water tile beside a bank
+	/// the arrival reaches, facing that bank, outside the spawn clearances and the tiles in <paramref name="hidden"/>.
+	/// </summary>
+	internal List<Transform3D> BankSites(RoomRegion room, HashSet<Vector2I> hidden)
+	{
+		var sites = new List<Transform3D>();
+		foreach (var tile in room.WaterTiles.Where(tile => !hidden.Contains(tile)).OrderBy(tile => tile.X).ThenBy(tile => tile.Y))
+			AddBankSites(tile, hidden, Map.IsRoom, sites);
+		return sites;
+	}
+
+	/// <summary>Adds the sites of one water tile, one for each side <paramref name="isBank"/> calls a bank.</summary>
+	internal void AddBankSites(Vector2I tile, HashSet<Vector2I> hidden, System.Func<int, int, bool> isBank, List<Transform3D> sites)
+	{
+		foreach (var offset in MapData.CardinalOffsets)
+		{
+			var bank = tile + offset;
+			if (!Map.IsWithinBounds(bank.X, bank.Y) || !isBank(bank.X, bank.Y) || hidden.Contains(bank)) continue;
+			var toward = new Vector3(offset.X, 0, offset.Y);
+			Vector3 at = Map.TileToWorld(tile) + toward * (Room.TileSize / 2f - BankSiteInset);
+			if (!IsReachable(at + toward * (BankSiteInset + 1)) || IsInSpawnClearance(at)) continue;
+			sites.Add(new Transform3D(Basis.LookingAt(toward, Vector3.Up), at));
+		}
+	}
+
+	/// <summary>The spots a lurker that dives may come up at, spread along the banks around <paramref name="banks"/>.</summary>
+	internal static Transform3D[] LurkSites(IEnumerable<Transform3D> banks) =>
+		[.. banks.SelectMany(site => new[] { -LurkSpread, 0, LurkSpread }.Select(side => site.TranslatedLocal(Vector3.Right * side)))];
+
 	internal void AddRoom(RoomRegion room)
 	{
 		RequireLive();

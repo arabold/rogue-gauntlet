@@ -296,6 +296,64 @@ public class SewerTentacleTest
 		AssertBool(false).OverrideFailureMessage("no sewer floor had a tentacle that could follow the hero").IsTrue();
 	}
 
+	/// <summary>The combat arena's pools play like a floor's: the tentacle spawns in the water, follows there and strikes at the bank.</summary>
+	[TestCase("Pool")]
+	[TestCase("Railed pool")]
+	public async Task TentacleHuntsFromTheArenasPool(string arrangement)
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		var (arena, player) = (harness.Arena, harness.Player);
+		var level = TestFactories.Tool<LevelTool>(arena);
+		int Arrangement(string name) => System.Array.FindIndex(arena.Stage.Arrangements, entry => entry.DisplayName == name);
+		bool InWater(Node3D actor) => arena.Floor.IsWater(arena.Floor.Map.WorldToTile(actor.GlobalPosition));
+
+		// A hero the water would enclose steps out of it.
+		TestFactories.PlaceAt(player, new Vector3(0, 0, -9));
+		level.SetWalls(Arrangement(arrangement));
+		AssertBool(InWater(player)).IsFalse();
+
+		TestFactories.PlaceAt(player, new Vector3(-4, 0, -2));
+		AssertBool(harness.ExecuteCommand("spawn", Tentacle)).IsTrue();
+		var tentacle = harness.Monster;
+		harness.ExecuteCommand("automation", value: 1);
+		await TestFactories.AwaitPhysicsFrames(runner, 4);
+		AssertBool(InWater(tentacle)).IsTrue();
+		AssertArray(tentacle.AmbushComponent.LurkSites.ToArray()).IsNotEmpty();
+
+		// Along the bank, past where it could reach from where it spawned.
+		Vector3 home = tentacle.GlobalPosition;
+		float health = player.HealthComponent.CurrentHealth;
+		TestFactories.PlaceAt(player, new Vector3(4, 0, -4.9f));
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.HealthComponent.CurrentHealth < health, 5);
+		AssertFloat(tentacle.GlobalPosition.HorizontalDistanceTo(home)).IsGreater(1.5f);
+		AssertBool(InWater(tentacle)).IsTrue();
+
+		level.SetWalls(Arrangement("Open"));
+		AssertObject(arena.Floor).IsNull();
+		AssertBool(arena.NavigationFor(NavigationLayer.Ground).IsTraversable(new Vector3(0, 0, -10), .5f)).IsTrue();
+	}
+
+	/// <summary>A crate between it and a close hero does not leave it stuck under water: it swims on to where it can strike.</summary>
+	[TestCase]
+	public async Task TentacleSwimsPastACrateThatHidesTheHero()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		var (arena, player) = (harness.Arena, harness.Player);
+		TestFactories.Tool<LevelTool>(arena).SetWalls(System.Array.FindIndex(arena.Stage.Arrangements, entry => entry.DisplayName == "Pool"));
+		TestFactories.PlaceAt(player, new Vector3(-4, 0, -2));
+		harness.ExecuteCommand("spawn", Tentacle);
+		var ambush = harness.Monster.AmbushComponent;
+		Vector3 home = harness.Monster.GlobalPosition;
+		arena.AddChild(TestFactories.Box(home + new Vector3(1.2f, 1, 1.2f), new Vector3(.8f, 2, 1), CollisionOutlines.PropsLayer));
+		TestFactories.PlaceAt(player, home + new Vector3(2.6f, 0, 2.3f));
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertFloat(player.GlobalPosition.HorizontalDistanceTo(home)).IsLess(ambush.WakeRadius);
+		harness.ExecuteCommand("automation", value: 1);
+		await TestFactories.AwaitPhysicsUntil(runner, () => ambush.IsAwake, 3);
+	}
+
 	private static HashSet<Vector2I> JoinedWater(GeneratedFloor floor, Vector2I from)
 	{
 		var joined = new HashSet<Vector2I> { from };

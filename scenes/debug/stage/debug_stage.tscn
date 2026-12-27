@@ -4,6 +4,14 @@
 [ext_resource type="PackedScene" path="res://scenes/debug/stage/sample_floor.tscn" id="sample_floor"]
 [ext_resource type="Script" uid="uid://djg47ajdfeuu2" path="res://scenes/debug/stage/DebugStage.cs" id="script"]
 [ext_resource type="PackedScene" uid="uid://d25aj2b3uracg" path="res://assets/kaykit-dungeon-remastered/wall.gltf" id="wall_tile"]
+[ext_resource type="Script" uid="uid://wu6qa22csew" path="res://scenes/levels/generators/assembly/steps/PoolStep.cs" id="pool_step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_center.tres" id="pool_center"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_edge.tres" id="pool_edge"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_corner.tres" id="pool_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner.tres" id="pool_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="pool_runner_end"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence.tres" id="fence"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_corner.tres" id="fence_corner"]
 
 [sub_resource type="Resource" id="default"]
 script = ExtResource("arrangement")
@@ -24,12 +32,51 @@ script = ExtResource("arrangement")
 DisplayName = "Small room"
 Walls = PackedInt32Array(3, 4, 5, 6)
 
+[sub_resource type="Resource" id="open_water"]
+script = ExtResource("pool_step")
+Layout = 4
+Center = ExtResource("pool_center")
+Edge = ExtResource("pool_edge")
+Corner = ExtResource("pool_corner")
+Runner = ExtResource("pool_runner")
+RunnerEnd = ExtResource("pool_runner_end")
+Areas = Array[Rect2i]([Rect2i(-1, -3, 3, 2)])
+MinimumCount = 1
+MaximumCount = 1
+Id = "pool"
+
+[sub_resource type="Resource" id="pool"]
+script = ExtResource("arrangement")
+DisplayName = "Pool"
+Pool = SubResource("open_water")
+
+[sub_resource type="Resource" id="railed_water"]
+script = ExtResource("pool_step")
+Layout = 4
+Center = ExtResource("pool_center")
+Edge = ExtResource("pool_edge")
+Corner = ExtResource("pool_corner")
+Runner = ExtResource("pool_runner")
+RunnerEnd = ExtResource("pool_runner_end")
+Areas = Array[Rect2i]([Rect2i(-1, -3, 3, 2)])
+Fence = ExtResource("fence")
+FenceCorner = ExtResource("fence_corner")
+FenceChance = 1.0
+MinimumCount = 1
+MaximumCount = 1
+Id = "pool"
+
+[sub_resource type="Resource" id="railed_pool"]
+script = ExtResource("arrangement")
+DisplayName = "Railed pool"
+Pool = SubResource("railed_water")
+
 [sub_resource type="BoxShape3D" id="wall_shape"]
 size = Vector3(1, 4, 8)
 
 [node name="DebugStage" type="Node3D" node_paths=PackedStringArray("Floor", "WestWall", "DefaultWalls", "RoomWalls")]
 script = ExtResource("script")
-Arrangements = [SubResource("default"), SubResource("one"), SubResource("open"), SubResource("room")]
+Arrangements = [SubResource("default"), SubResource("one"), SubResource("open"), SubResource("room"), SubResource("pool"), SubResource("railed_pool")]
 Floor = NodePath("FloorTiles")
 WestWall = NodePath("PreviewWall")
 DefaultWalls = [NodePath("EastWallSouth"), NodePath("EastWallNorth")]
