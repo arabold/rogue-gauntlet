@@ -105,7 +105,7 @@ public class RunMenuNotesAndLayoutTest
 			AssertString(Resistance(DamageElement.Fire)).IsEqual("+15%");
 			tab.Invoke("menu_alternate");
 			AssertBool(tab.Effects.IsVisibleInTree()).IsTrue();
-			AssertString(tab.EffectLines.Text).Contains("Fire Resistance");
+			AssertString(tab.EffectLines.GetParsedText()).Contains("Fire Resistance");
 			AssertBool(tab.Cancel()).IsTrue();
 			AssertString(Resistance(DamageElement.Water)).IsEqual("0%");
 			AssertString(Resistance(DamageElement.Earth)).IsEqual("0%");

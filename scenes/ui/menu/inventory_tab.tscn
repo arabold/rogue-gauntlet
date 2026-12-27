@@ -169,11 +169,13 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Lines" type="Label" parent="Columns/HeroView/Effects"]
+[node name="Lines" type="RichTextLabel" parent="Columns/HeroView/Effects"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"ValueLabel"
-autowrap_mode = 2
+mouse_filter = 1
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 
 [node name="EffectsToggle" type="Button" parent="Columns/HeroView"]
 layout_mode = 2

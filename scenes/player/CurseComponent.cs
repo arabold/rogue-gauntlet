@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 /// <summary>Wearer-wide effects. An ordinary duplicate never overwrites a bargain. All values are rebuilt from gear.</summary>
@@ -16,6 +17,21 @@ public partial class CurseComponent : Node
 	[Export] public PackedScene Warning { get; set; }
 	[Export] public PackedScene Impact { get; set; }
 
+	/// <summary>
+	/// The scenes Volatility and Restless Dead cannot work without, or null when all are assigned. Without them neither
+	/// curse triggers: a blast the hero cannot see coming would be unfair.
+	/// </summary>
+	internal string MissingWiring
+	{
+		get
+		{
+			string missing = string.Join(", ", new (string Name, Resource Value)[]
+				{ (nameof(Warning), Warning), (nameof(Impact), Impact), (nameof(EchoEffect), EchoEffect) }
+				.Where(export => export.Value == null).Select(export => export.Name));
+			return missing == "" ? null : missing;
+		}
+	}
+
 	/// <summary>World-space visuals and timers die with the wearer’s floor, even if the item is cleansed.</summary>
 	internal void Warn(Vector3 position, float radius, float seconds, System.Action release, AreaVisibility visibility = null)
 	{
@@ -33,6 +49,7 @@ public partial class CurseComponent : Node
 
 	internal void ArmBlast(Vector3 center, Weapon weapon, float power)
 	{
+		if (MissingWiring != null) return;
 		var curse = weapon.Curse;
 		string instance = weapon.InstanceId;
 		CombatTrace.Write(Player, "curse.armed", ("instance", instance), ("power", power));
@@ -69,6 +86,8 @@ public partial class CurseComponent : Node
 	public override void _Ready()
 	{
 		SetPhysicsProcess(Recovery > 0);
+		if (MissingWiring is { } missing)
+			GD.PushError($"{GetPath()}: assign {missing}; Volatility and Restless Dead do nothing on this hero.");
 		this.SubscribeUntilExit(Player.HurtBoxComponent, box => box.ImpactLostHealth += OnImpact, box => box.ImpactLostHealth -= OnImpact);
 	}
 

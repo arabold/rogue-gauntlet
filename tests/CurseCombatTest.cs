@@ -192,4 +192,246 @@ public class CurseCombatTest
 		hero.Inventory.ChangeItem<EquipableItem>(first, item => item.LiftCurse());
 		AssertBool(driver.Effect.Visible).IsFalse();
 	}
+
+	private static CurseProfile Volatile => TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/volatility.tres");
+
+	/// <summary>Every Volatility event of <paramref name="hero"/> from now on, as (event, field) pairs, until disposed.</summary>
+	private sealed class BlastLog : System.IDisposable
+	{
+		private readonly Player _hero;
+		public List<float> Armed { get; } = [];
+		public List<(bool Caught, float Loss)> Blasts { get; } = [];
+
+		public BlastLog(Player hero)
+		{
+			_hero = hero;
+			CombatTrace.Recorded += Record;
+		}
+
+		private void Record(Node source, string id, IReadOnlyDictionary<string, object> fields)
+		{
+			if (source != _hero) return;
+			if (id == "curse.armed") Armed.Add((float)fields["power"]);
+			if (id == "curse.blast") Blasts.Add(((bool)fields["caught"], (float)fields["loss"]));
+		}
+
+		public void Dispose() => CombatTrace.Recorded -= Record;
+	}
+
+	[TestCase]
+	public async Task TheHeroCanWalkClearOfABlastAfterAHeavySwing()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var hero = harness.Player;
+		TestFactories.Equip(hero, TestFactories.Load<Item>("res://scenes/items/weapons/battleaxe_steel.tres"), EquipmentSlot.WeaponHand);
+		var axe = hero.Inventory.EquippedWeapon;
+		axe.RequiredStrength = 0;
+		axe.Curse = Volatile;
+		using var log = new BlastLog(hero);
+		var target = TestFactories.ResetPracticeTarget(harness);
+		harness.PracticeTarget.Position = hero.Position + Vector3.Forward * 1.5f;
+		hero.MovementComponent.SetLookAtDirection(Vector3.Forward);
+		await TestFactories.AwaitPhysicsFrames(runner);
+
+		// A swing at nothing never counts, and the fifth that lands arms exactly one blast.
+		axe.VolatilityHits = 3;
+		harness.PracticeTarget.Position += Vector3.Forward * 20;
+		harness.Attack();
+		await TestFactories.AwaitPhysicsUntil(runner, () => hero.AttackController.IsAttacking, 1);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.AttackController.IsAttacking, 4);
+		AssertInt(axe.VolatilityHits).IsEqual(3);
+		harness.PracticeTarget.Position = hero.Position + Vector3.Forward * 1.5f;
+		axe.VolatilityHits = 4;
+		await TestFactories.AwaitPhysicsFrames(runner);
+		harness.Attack();
+		await TestFactories.AwaitPhysicsUntil(runner, () => log.Armed.Count > 0, 4);
+		AssertBool(target.CurrentHealth < target.MaxHealth).IsTrue();
+		float before = hero.HealthComponent.CurrentHealth;
+		// Input held from the hit on, as a player walking away would: the recovery still has to end first.
+		await TestFactories.AwaitPhysicsUntil(runner, () =>
+		{
+			hero.MovementComponent.SetInputDirection(Vector3.Back);
+			return log.Blasts.Count > 0;
+		}, 3);
+		hero.MovementComponent.SetInputDirection(Vector3.Zero);
+		AssertInt(log.Armed.Count).IsEqual(1);
+		AssertBool(log.Blasts[0].Caught).IsFalse();
+		AssertFloat(hero.HealthComponent.CurrentHealth).IsEqual(before);
+	}
+
+	[TestCase]
+	public async Task ABlastStopsAtWallsAndOnlyABargainHurtsEnemies()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var hero = harness.Player;
+		TestFactories.Equip(hero, TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"), EquipmentSlot.WeaponHand);
+		var sword = hero.Inventory.EquippedWeapon;
+		sword.Curse = Volatile;
+		using var log = new BlastLog(hero);
+		var enemy = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 1.2f);
+		enemy.SetPhysicsProcess(false);
+		await TestFactories.AwaitPhysicsFrames(runner);
+		var center = hero.GlobalPosition + Vector3.Forward * .6f;
+		async Task<float> Explode(float power)
+		{
+			int blasts = log.Blasts.Count;
+			float before = enemy.HealthComponent.CurrentHealth;
+			hero.Curses.ArmBlast(center, sword, power);
+			await TestFactories.AwaitPhysicsUntil(runner, () => log.Blasts.Count > blasts, 2);
+			await TestFactories.AwaitPhysicsFrames(runner);
+			return before - enemy.HealthComponent.CurrentHealth;
+		}
+
+		AssertFloat(await Explode(0)).IsEqual(0);
+		AssertBool(log.Blasts[^1].Caught).IsTrue();
+		AssertFloat(log.Blasts[^1].Loss).IsEqualApprox(hero.Stats.MaxHealth * .1f, .01f);
+		// The same pooled marker and burst serve the next one just as well.
+		AssertFloat(await Explode(40)).IsGreater(0);
+		AssertBool(log.Blasts[^1].Caught).IsTrue();
+
+		// A wall between the mark and the hero shields the hero alone.
+		center = hero.GlobalPosition + Vector3.Forward * 1.2f;
+		runner.Scene().AddChild(TestFactories.Box(hero.GlobalPosition + new Vector3(0, 1, -.65f), new Vector3(6, 4, .1f), WorldSight.Walls));
+		await TestFactories.AwaitPhysicsFrames(runner);
+		AssertFloat(await Explode(40)).IsGreater(0);
+		AssertBool(log.Blasts[^1].Caught).IsFalse();
+	}
+
+	[TestCase]
+	public async Task TwoVolatileHandsShareOneBlastAtTheStrongerBargain()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var hero = harness.Player;
+		TestFactories.Equip(hero, TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"), EquipmentSlot.WeaponHand);
+		TestFactories.Equip(hero, TestFactories.Load<Item>("res://scenes/items/weapons/dagger.tres"), EquipmentSlot.ShieldHand);
+		Weapon main = hero.Inventory.EquippedWeapon, second = hero.Inventory.EquippedOffhandWeapon;
+		main.Curse = second.Curse = Volatile;
+		using var log = new BlastLog(hero);
+		var hit = hero.Stats.ResolveAttack(main, second);
+		float offhand = (hit.OffhandMin + hit.OffhandMax) / 2;
+		void Complete(bool mainBargain, bool secondBargain, int mainHits, int secondHits)
+		{
+			(main.IsBargain, second.IsBargain) = (mainBargain, secondBargain);
+			(main.VolatilityHits, second.VolatilityHits) = (mainHits, secondHits);
+			hero.Stats.WeaponStrike(main, second).Payment.RecordHit(hero, default, hero.GlobalPosition);
+		}
+
+		Complete(false, true, 4, 4);
+		AssertFloat(log.Armed.Single()).IsEqualApprox(offhand, .001f);
+		Complete(true, true, 4, 4);
+		AssertFloat(log.Armed[^1]).IsEqualApprox(Mathf.Max(offhand, hit.Average - offhand), .001f);
+		AssertInt(log.Armed.Count).IsEqual(2);
+		// Each hand keeps its own count: only the one that completes it explodes.
+		Complete(true, true, 1, 4);
+		AssertFloat(log.Armed[^1]).IsEqualApprox(offhand, .001f);
+		AssertInt(main.VolatilityHits).IsEqual(2);
+		AssertInt(second.VolatilityHits).IsEqual(0);
+
+		// Cleansing in flight neither explodes nor gives the clean weapon progress.
+		main.VolatilityHits = 4;
+		var late = hero.Stats.WeaponStrike(main, second).Payment;
+		main.LiftCurse();
+		second.LiftCurse();
+		late.RecordHit(hero, default, hero.GlobalPosition);
+		AssertInt(main.VolatilityHits).IsEqual(0);
+		AssertInt(log.Armed.Count).IsEqual(3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => log.Blasts.Count == 3, 2);
+		AssertBool(log.Blasts.All(blast => blast.Caught)).IsTrue();
+	}
+
+	[TestCase]
+	public async Task AMissingWarningSceneIsReportedAndDisarmsTheBlast()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var hero = harness.Player;
+		AssertObject(hero.Curses.MissingWiring).IsNull();
+		TestFactories.Equip(hero, TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"), EquipmentSlot.WeaponHand);
+		var sword = hero.Inventory.EquippedWeapon;
+		sword.Curse = Volatile;
+		using var log = new BlastLog(hero);
+		var warning = hero.Curses.Warning;
+		hero.Curses.Warning = null;
+		AssertString(hero.Curses.MissingWiring).IsEqual("Warning");
+		hero.Curses.ArmBlast(hero.GlobalPosition, sword, 0);
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.7f);
+		AssertInt(log.Armed.Count + log.Blasts.Count).IsEqual(0);
+		hero.Curses.Warning = warning;
+		hero.Curses.ArmBlast(hero.GlobalPosition, sword, 0);
+		AssertInt(log.Armed.Count).IsEqual(1);
+	}
+
+	[TestCase]
+	public async Task TheDeadStayDownWithoutCreditRoomOrFloor()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		TestFactories.Regenerate(level, 23, 1);
+		var originals = TestFactories.Monsters(level).Where(m => m.DeathComponent.ReturnScene != null).Take(5).ToArray();
+		AssertInt(originals.Length).IsEqual(5);
+		foreach (var monster in originals) monster.SetPhysicsProcess(false);
+		var playerScene = TestFactories.Load<PackedScene>("res://scenes/player/player.tscn");
+		var hero = playerScene.Instantiate<Player>();
+		level.AddWorldNode(hero, originals[0].GlobalPosition + Vector3.Right * 4);
+		hero.InputController.SetPhysicsProcess(false);
+		hero.HurtBoxComponent.Invulnerable = true;
+		TestFactories.Equip(hero, TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"), EquipmentSlot.WeaponHand);
+		var sword = hero.Inventory.EquippedWeapon;
+		void Bind(float chance)
+		{
+			sword.Curse = (CurseProfile)TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/restlessdead.tres").Duplicate();
+			sword.Curse.Drawback = chance;
+			sword.IsBargain = true;
+			hero.Curses.Reconcile();
+		}
+		int Kill(EnemyBase monster, Node killer)
+		{
+			int before = hero.Stats.Xp;
+			monster.HealthComponent.TakeDamage(monster.HealthComponent.MaxHealth, killer);
+			return hero.Stats.Xp - before;
+		}
+		int Bonus(EnemyBase monster) => Mathf.RoundToInt(monster.DeathComponent.Xp * 1.2f);
+		bool Risen() => TestFactories.Monsters(level).Any(e => e.DeathComponent.IsEcho);
+		var events = new List<(string Id, bool Rises)>();
+		void Capture(Node source, string id, IReadOnlyDictionary<string, object> fields)
+		{
+			if (id is "curse.restless" or "curse.return" or "curse.return_blocked")
+				events.Add((id, fields.TryGetValue("rises", out var rises) && (bool)rises));
+		}
+		CombatTrace.Recorded += Capture;
+		try
+		{
+			// A kill nobody can claim pays the plain reward and never rolls.
+			Bind(1);
+			AssertInt(Kill(originals[0], null)).IsEqual(originals[0].DeathComponent.Xp);
+			AssertInt(events.Count).IsEqual(0);
+
+			// The bargain's XP comes whether or not the dead rise.
+			Bind(.00001f);
+			AssertInt(Kill(originals[1], hero)).IsEqual(Bonus(originals[1]));
+			AssertBool(events.Single() == ("curse.restless", false)).IsTrue();
+
+			// No free ground around the corpse: the return is dropped, not retried.
+			Bind(1);
+			originals[2].GlobalPosition += Vector3.Right * 500;
+			Kill(originals[2], hero);
+			await TestFactories.AwaitPhysicsSeconds(runner, 2.4f);
+			AssertBool(events[^1].Id == "curse.return_blocked").IsTrue();
+			AssertBool(Risen()).IsFalse();
+
+			// One stands, one is still on its way when the floor goes: neither follows onto the next.
+			Kill(originals[3], hero);
+			await TestFactories.AwaitPhysicsUntil(runner, Risen, 2.4f);
+			Kill(originals[4], hero);
+			TestFactories.Regenerate(level, 24, 2);
+			events.Clear();
+			await TestFactories.AwaitPhysicsSeconds(runner, 2.4f);
+			AssertBool(Risen()).IsFalse();
+			AssertInt(events.Count).IsEqual(0);
+		}
+		finally { CombatTrace.Recorded -= Capture; }
+	}
 }

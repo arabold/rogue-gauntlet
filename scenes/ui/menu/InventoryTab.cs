@@ -13,7 +13,7 @@ public partial class InventoryTab : ItemGridTab
 	[Export] public CharacterClass FallbackClass { get; set; }
 	[Export] public ScrollContainer Effects { get; set; }
 	[Export] public Button EffectsToggle { get; set; }
-	[Export] public Label EffectLines { get; set; }
+	[Export] public RichTextLabel EffectLines { get; set; }
 	[Export] public Control Model { get; set; }
 	[Export] public Control HeroView { get; set; }
 	[ExportGroup("Stats")]
@@ -379,34 +379,15 @@ public partial class InventoryTab : ItemGridTab
 		Vitality.Display(basis.BaseVitality, stats.Vitality, hidden.Contains(StatType.Vitality));
 		Intelligence.Display(basis.BaseIntelligence, stats.Intelligence, hidden.Contains(StatType.Intelligence));
 
-		Weapon weapon = Player.Inventory.EquippedWeapon, offhand = Player.Inventory.EquippedOffhandWeapon;
-		AttackStats attack = stats.ResolveDirectAttack(weapon, offhand);
-		// A weapon's own attack stats count only where its hand attacks: both hands' damage in a pair, the weapon hand's crit.
-		Weapon pairedOffhand = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
-		HashSet<StatType> attackHidden = [.. PlayerStats.HiddenAttackStats(weapon)];
-		bool damageHidden = hidden.Overlaps(DamageInputs(weapon, pairedOffhand))
-			|| attackHidden.Concat(PlayerStats.HiddenAttackStats(pairedOffhand)).Any(stat => stat is StatType.MinDamage or StatType.MaxDamage);
-		DamageLabel.Text = HeroStatsView.Range(attack, basis, damageHidden);
-		ArmorLabel.Text = $"{stats.Armor:0.##}{HeroStatsView.Delta(stats.Armor - basis.Armor, hidden.Contains(StatType.Armor))}";
-		CritLabel.Text = $"{attack.CritChance * 100:0.##}%{HeroStatsView.Delta((attack.CritChance - basis.CritChance) * 100, hidden.Overlaps([StatType.CritChance, StatType.Dexterity]) || attackHidden.Contains(StatType.CritChance), " pp")}";
+		var view = new HeroStatsView(Player, stats, basis, hidden, GetThemeColor("font_color", "BonusLabel"), GetThemeColor("font_color", "PenaltyLabel"));
+		DamageLabel.Text = view.Damage;
+		ArmorLabel.Text = view.Armor;
+		CritLabel.Text = view.Crit;
 		foreach (ResistanceReadout resistance in Resistances)
 			resistance.Display(stats, ResistanceRules.Stat(resistance.Element) is { } stat && hidden.Contains(stat));
-		if (Effects.Visible) EffectLines.Text = string.Join("\n", HeroStatsView.Lines(Player, stats, basis, hidden));
+		// Setting the same text again would lay it out anew and lose the scroll position.
+		if (Effects.Visible && view.Render() is var lines && lines != EffectLines.Text) EffectLines.Text = lines;
 		if (stats != Player.Stats) stats.Dispose();
-	}
-
-	/// <summary>
-	/// The hero-wide stats an attack's damage depends on (<see cref="PlayerStats.ResolveAttack"/>): the damage range, the
-	/// attribute that scales it, and every attribute either attacking hand asks for, since missing one softens its hits.
-	/// </summary>
-	private static IEnumerable<StatType> DamageInputs(Weapon weapon, Weapon pairedOffhand)
-	{
-		yield return StatType.MinDamage;
-		yield return StatType.MaxDamage;
-		yield return weapon is MagicStaff ? StatType.Intelligence : StatType.Strength;
-		foreach (Weapon hand in new[] { weapon, pairedOffhand })
-			foreach (StatType attribute in EquipmentRequirements.Attributes)
-				if (hand != null && EquipmentRequirements.Required(hand, attribute) > 0) yield return attribute;
 	}
 
 	/// <summary>
