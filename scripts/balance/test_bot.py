@@ -1,5 +1,8 @@
 """Tests for the hero bot's bookkeeping. Run with python -m unittest discover -s scripts/balance."""
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import bot as B
@@ -21,6 +24,16 @@ class BotTest(unittest.TestCase):
             (row,) = B.check([], 1)
         self.assertEqual((row[0], row[1], row[4], row[5]), ("Rat", 10, 2, 0.5))
         self.assertAlmostEqual(row[2], 0.4)
+
+    def test_an_attack_names_a_monster_that_never_dies(self):
+        attack = dict(monster="Skeleton Minion", execution=1, execution_source=7, homing=False, delivery="DirectMelee",
+                      contact_start=0.3, duration=1.0, style="Slash")
+        record = dict(event="attack.started", actor="/root/Level/@CharacterBody3D@12/AttackController", time=1.0, data=attack)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "trace.jsonl"
+            path.write_text(json.dumps(record) + "\n")
+            (read,) = B.read([path])
+        self.assertEqual(read["name"], "Skeleton Minion")
 
     def test_a_class_move_is_worth_the_health_it_saves_up_to_a_full_bar(self):
         def fight(move, lost):
