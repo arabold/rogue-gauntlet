@@ -11,7 +11,7 @@ Full-screen overlays cover the play focus, darkness, blindness, poison, near dea
 
 | Effect | Scene | Driven by |
 | --- | --- | --- |
-| Focus blur | `focus_blur_effect.tscn` | Nothing: a constant, mild blur outside a clear ellipse around the play area. The debug menu's **Visual effects → Focus blur** hides it. |
+| Focus blur | `focus_blur_effect.tscn` | Off by default (`Intensity = 0.0`) across all environments (desktop and mobile) to avoid the per-frame `BackBufferCopy` and blur pass. Can be enabled via `VisualEffectsTool` (**Visual effects → Focus blur**, which sets `Intensity` to `0.5`) or by setting `Intensity` directly to apply a mild blur outside a clear ellipse around the play area. |
 | Darkness | `blindness_effect.tscn` (`BlindnessScreenEffect`) | `DarknessScreenEffectDriver`: an unlit dark floor, where the hero holds no torch or lamp. It shares the blindness sight radius, keeps a little more color, and closes at once when the light goes out and opens over `FadeOutTime` when one is equipped. Blindness still applies with a light. |
 | Blindness | `blindness_effect.tscn` (`BlindnessScreenEffect`) | `StatusScreenEffectDriver` on `blinded`. `Focus` is the bound player; `SightRadius` is set in world units and re-projected every frame. |
 | Poison | `poison_effect.tscn` | `StatusScreenEffectDriver` on `poisoned` at full intensity and `confused` at a faint one |

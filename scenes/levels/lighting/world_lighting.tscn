@@ -12,6 +12,6 @@ OverheadLight = NodePath("OverheadLight")
 rotation_degrees = Vector3(-90, 0, 0)
 light_energy = 0.11
 light_volumetric_fog_energy = 0.0
-shadow_enabled = true
+shadow_enabled = false
 directional_shadow_mode = 0
 directional_shadow_max_distance = 48.0

@@ -88,9 +88,7 @@ public class LootPlacementTest
 		TestFactories.WireLootScenes(map);
 		map.MinLooseItems = map.MaxLooseItems = 3;
 		level.Generate();
-		LootableItem[] Loose() => level.FindChildren("*", "", true, false).OfType<LootableItem>()
-			.Where(p => !p.IsQueuedForDeletion() && p.GetMeta("persistent_id", "").AsString().Contains(":loose:")).ToArray();
-		var loose = Loose();
+		var loose = TestFactories.LooseItems(level);
 		AssertInt(loose.Length).IsGreater(1);
 		// Instance ids follow the reward-source scheme, so a spot's items are keyed like a chest's.
 		AssertBool(loose.All(p => p.Item.InstanceId.StartsWith(p.GetMeta("persistent_id").AsString() + ":drop:"))).IsTrue();

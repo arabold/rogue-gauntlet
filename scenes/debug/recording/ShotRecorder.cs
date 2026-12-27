@@ -164,8 +164,11 @@ public partial class ShotRecorder : Node
 				map.Seed = step.Seed;
 				map.Regenerate();
 				break;
-			// Hides the hero's model (its light stays), so a monster performs for the camera alone.
-			case "hide_hero": player.GetNode<Node3D>("Pivot").Visible = !step.On; break;
+			// Hides the hero's model and contact shadow (its light stays), so a monster performs for the camera alone.
+			case "hide_hero":
+				player.GetNode<Node3D>("Pivot").Visible = !step.On;
+				player.GetNode<ContactShadowComponent>("ContactShadow").Enabled = !step.On;
+				break;
 			// The debug views: navigation (the clearance grid monsters path on), hurtboxes and hit volumes.
 			case "debug":
 				switch (step.Action)

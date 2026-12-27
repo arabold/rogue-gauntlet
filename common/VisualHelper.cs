@@ -16,6 +16,24 @@ public static class VisualHelper
 	/// stay on the default layer.</summary>
 	public const uint InterfaceRenderLayer = 1u << 10;
 	public const string MetaKey = "visual_helper";
+	/// <summary>True when running on a mobile platform export or using the mobile renderer.</summary>
+	public static readonly bool IsMobileRenderer = OS.HasFeature("mobile") || RenderingServer.GetCurrentRenderingMethod() == "mobile";
+
+	/// <summary>Horizontal radius of <paramref name="body"/> in metres, node scale included; 0 when unsupported.</summary>
+	public static float HorizontalRadius(CollisionShape3D body, bool includeBox = false)
+	{
+		float radius = body?.Shape switch
+		{
+			CapsuleShape3D capsule => capsule.Radius,
+			CylinderShape3D cylinder => cylinder.Radius,
+			SphereShape3D sphere => sphere.Radius,
+			BoxShape3D box when includeBox => 0.5f * Mathf.Max(box.Size.X, box.Size.Z),
+			_ => 0,
+		};
+		if (radius <= 0) return 0;
+		Vector3 scale = body.Transform.Basis.Scale;
+		return radius * Mathf.Max(Mathf.Abs(scale.X), Mathf.Abs(scale.Z));
+	}
 	public static void Mark(Node node) => node.SetMeta(MetaKey, true);
 	public static bool IsHelper(Node node) => node.HasMeta(MetaKey);
 	public static bool IsInHelperSubtree(Node node)

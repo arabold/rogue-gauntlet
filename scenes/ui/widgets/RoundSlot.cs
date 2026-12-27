@@ -19,23 +19,34 @@ public partial class RoundSlot : PanelContainer
 		return player?.ManaComponent?.CanSpend(cost) ?? cost == 0;
 	}
 
+	private const int CircleSegments = 40;
+	private static readonly Vector2[] UnitCircle = CreateUnitCircle();
+	private static readonly Vector2[] RimPointsBuffer = new Vector2[CircleSegments + 1];
+	private static readonly Color[] RimColorsBuffer = new Color[CircleSegments + 1];
+
+	private static Vector2[] CreateUnitCircle()
+	{
+		Vector2[] points = new Vector2[CircleSegments + 1];
+		for (int i = 0; i < CircleSegments; i++)
+			points[i] = Vector2.Up.Rotated(Mathf.Tau * i / CircleSegments);
+		points[CircleSegments] = points[0];
+		return points;
+	}
+
 	public override void _Draw()
 	{
-		const int segments = 80;
-		Vector2[] circle = new Vector2[segments + 1];
 		Vector2 center = Size / 2;
 		float radius = Mathf.Min(center.X, center.Y) - 1.5f;
 		if (radius <= 0) return;
-		for (int i = 0; i < segments; i++)
-			circle[i] = center + Vector2.Up.Rotated(Mathf.Tau * i / segments) * radius;
-		circle[segments] = circle[0];
-		DrawRim(this, circle, Size.X < 60 ? 2 : 3);
+		for (int i = 0; i <= CircleSegments; i++)
+			RimPointsBuffer[i] = center + UnitCircle[i] * radius;
+		DrawRim(this, RimPointsBuffer, Size.X < 60 ? 2 : 3);
 	}
 
 	/// <summary>Shared light direction and reflected bands for circular controls and the level shield.</summary>
 	internal static void DrawRim(Control owner, Vector2[] outline, float width)
 	{
-		Color[] colors = new Color[outline.Length];
+		Color[] colors = outline.Length == RimColorsBuffer.Length ? RimColorsBuffer : new Color[outline.Length];
 		Color shadow = GamePalette.GoldShadow, gold = GamePalette.UiGold, glint = GamePalette.GoldGlint;
 		for (int i = 0; i < outline.Length; i++)
 		{

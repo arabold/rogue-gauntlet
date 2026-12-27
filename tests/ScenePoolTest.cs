@@ -71,4 +71,22 @@ public class ScenePoolTest
 		AssertObject(replacement).IsNotSame(reused);
 		AssertBool(ScenePool.IsTracked(replacement)).IsTrue();
 	}
+
+	[TestCase]
+	public void DespawnAllActiveReturnsNestedPooledNodesSeparately()
+	{
+		var scene = new PackedScene();
+		using var prototype = new Node3D();
+		scene.Pack(prototype);
+		var world = TestFactories.AddToSceneTree(new Node3D());
+		var parent = ScenePool.Spawn<Node3D>(scene, world);
+		var child = ScenePool.Spawn<Node3D>(scene, parent);
+
+		ScenePool.DespawnAllActive();
+
+		AssertBool(ScenePool.IsTracked(parent)).IsTrue();
+		AssertObject(parent.GetParent()).IsSame(ScenePool.Instance);
+		AssertBool(ScenePool.IsTracked(child)).IsTrue();
+		AssertObject(child.GetParent()).IsSame(ScenePool.Instance);
+	}
 }

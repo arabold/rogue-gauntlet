@@ -587,17 +587,17 @@ SUPPLY = dict(
     # `weight` is its share among the sizes eligible at a depth. Small potions stop once large ones are near, or late
     # floors fill with potions that heal a tenth of the hero. `derive` writes every potion pool entry's window and the
     # healing potions' weights.
-    potion_sizes=dict(small=dict(intro=1, last=12, heal=0.6, weight=4),
-                      medium=dict(intro=9, last=0, heal=0.7, weight=4),
-                      large=dict(intro=17, last=0, heal=1.0, weight=4)),
+    potion_sizes=dict(small=dict(intro=1, last=12, heal=0.6, weight=1.6),
+                      medium=dict(intro=9, last=0, heal=0.7, weight=2.2),
+                      large=dict(intro=17, last=0, heal=1.0, weight=2.6)),
     # Strength, Dexterity, Vitality and Intelligence potions raise their attribute for good, a size by its `points`.
     # Every size drops at every depth, a bigger one rarer (`weight` per attribute among all potions). Not sharing the
     # other potions' size bands, they are commoner on floors where one size of those drops. `per_floor` is all four
-    # together (Poisson), measured with `supply` (about 19 a run); the expected hero drinks every one, each attribute
-    # equally likely. `derive` writes their pool entries' windows and weights and their points.
+    # together (Poisson), measured with `supply` before loot pity (about 19 a run; pity keeps the total but flattens it
+    # to 0.8, so update this with the next full derive); the expected hero drinks every one, each attribute equally likely. `derive` writes their pool entries' windows and weights and their points.
     attribute_potions=dict(per_floor=(1.0, 0.6),
-                           sizes=dict(small=dict(points=1, weight=0.8), medium=dict(points=2, weight=0.4),
-                                      large=dict(points=3, weight=0.2))),
+                           sizes=dict(small=dict(points=1, weight=0.3), medium=dict(points=2, weight=0.15),
+                                      large=dict(points=3, weight=0.075))),
     # Expected food per floor (Poisson), depths 1 to 24; measured with `supply`: about 1.3 in the Garrison, about 2 from
     # depth 8 where floors hold more monsters, some realms more (2026-12-13: 4.5 at depth 11).
     food=(1.3, 2.2),
