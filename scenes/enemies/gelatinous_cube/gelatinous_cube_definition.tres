@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
+InitialAction = 0
 Combat = ExtResource("combat")
 DetectionRange = 40.0
 DetectionAngle = 120.0

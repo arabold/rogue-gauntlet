@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/medium.tres" id="ground_medium"]
 [ext_resource type="PackedScene" path="res://scenes/props/bosses/boss_door.tscn" id="door"]
 [ext_resource type="PackedScene" uid="uid://d2b7k1ulcc1dd" path="res://assets/custom-props/bosses/vampire_door_frame.glb" id="frame"]
 [ext_resource type="PackedScene" uid="uid://bnj0kakc57tod" path="res://assets/custom-props/bosses/vampire_door_leaf.glb" id="leaf"]
@@ -20,5 +21,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, 0, 0)
 
 [node name="Seal" parent="Visual"]
 Burst = ExtResource("burst")
+Ground = ExtResource("ground_medium")
 
 [node name="Model" parent="Visual/Seal" instance=ExtResource("seal")]

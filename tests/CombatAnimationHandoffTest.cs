@@ -69,6 +69,34 @@ public class CombatAnimationHandoffTest
 		return movement;
 	}
 
+	/// <summary>A pose that blends in shows its own clip once the blend is over, not the pose it started from.</summary>
+	[TestCase]
+	public async Task ABlendedPoseReachesItsOwnClip()
+	{
+		var (runner, _, monster) = await TestFactories.StageHarnessMonster("res://scenes/enemies/demon/demon.tscn", 6, ai: false);
+		using var arena = runner;
+		await SkipSpawnClip(runner, monster);
+		var pose = monster.GetNode<CombatAnimationComponent>("CombatAnimationComponent");
+		var skeleton = (Skeleton3D)monster.FindChildren("*", nameof(Skeleton3D), owned: false)[0];
+		int foot = skeleton.FindBone("foot.l");
+
+		AssertBool(pose.BeginPose(this, "Walking_A", loop: true)).IsTrue();
+		Vector3 plain = Walk();
+		pose.EndPose(this);
+		await TestFactories.AwaitPhysicsFrames(runner, 5);
+		AssertBool(pose.BeginPose(this, "Walking_A", blend: .2, loop: true)).IsTrue();
+		Vector3 blended = Walk();
+		pose.EndPose(this);
+
+		AssertFloat(blended.DistanceTo(plain)).IsLess(.01f);
+
+		Vector3 Walk()
+		{
+			for (int frame = 1; frame <= 24; frame++) pose.SamplePose(this, frame / 60.0);
+			return skeleton.GetBoneGlobalPose(foot).Origin;
+		}
+	}
+
 	/// <summary>An unarmed attack, a weapon technique and a spell each pose through the combat component, and the tree stays in Idle.</summary>
 	[TestCase]
 	public async Task CombatActionsLeaveTheTreeToLocomotion()

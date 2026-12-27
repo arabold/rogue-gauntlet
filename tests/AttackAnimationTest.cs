@@ -107,6 +107,7 @@ public class AttackAnimationTest
 				AssertBool(animations.HasAnimation(binding.Clip)).OverrideFailureMessage($"{id}: missing {binding.Clip}").IsTrue();
 				AssertBool(animations.GetAnimation(binding.Clip).Length > 0).IsTrue();
 			}
+			AssertArray(GroundStrikes.Unmarked(_profile, animations).ToArray()).OverrideFailureMessage($"{id}: floor strikes without a Ground impact").IsEmpty();
 			if (id == "barbarian" || id == "rogue")
 			{
 				var grip = id == "rogue" ? crossbowGrip : meleeGrip;

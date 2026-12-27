@@ -15,7 +15,7 @@ public class GatekeeperRoomTest
 {
 	/// <summary>
 	/// The way in slams shut on the hero's heels, a monster in the doorway or not, and neither walking nor a teleport gets them
-	/// out until the gatekeeper dies; then it is an ordinary door. The way out stays sealed until the hero comes to it after that.
+	/// out until the gatekeeper dies; then it is an ordinary door. The way out opens in a cutscene that shows its front, whichever way the player looks.
 	/// </summary>
 	[TestCase]
 	public async Task DoorsHoldTheHeroUntilTheGatekeeperDies()
@@ -28,9 +28,9 @@ public class GatekeeperRoomTest
 		var saved = level.CaptureFloorDeltas();
 		level.ConfigureGeneration(level.Run, TestFactories.GarrisonGatekeeperDepth, saved.Items, saved.Exploration);
 		level.Generate();
-		var enemies = level.FindChildren("*", "", true, false).OfType<EnemyBase>().ToList();
+		var enemies = TestFactories.Monsters(level);
 		foreach (var enemy in enemies) enemy.EnemyBehaviorComponent.AIEnabled = false;
-		var boss = enemies.Single(enemy => enemy.GetMeta("persistent_id", "").AsString() == level.Encounters.GatekeeperId);
+		var boss = TestFactories.Gatekeeper(level);
 		var hero = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
 		hero.InputController.SetPhysicsProcess(false);
 		var room = level.Floor.Rooms.Single(region => region.WayOut != null);
@@ -70,19 +70,37 @@ public class GatekeeperRoomTest
 		AssertBool(wayIn.IsSealed && !wayIn.IsOpen).IsTrue();
 		AssertFloat(Mathf.Abs(wayIn.ToLocal(minion.GlobalPosition).Z)).OverrideFailureMessage("the minion is stuck in the door").IsGreater(.5f);
 
-		// The gatekeeper falls far from the way out: it waits, sealed, for the hero to come and see it open.
+		// It cannot be killed, nor the doors move, before its entrance is over.
+		level.Encounters.Entrance.Skip();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !level.GetTree().Paused, 2);
+
+		// The gatekeeper falls while the player looks at the back of the way out: once the death has played out, the game
+		// stops and the camera shows its front as it opens.
 		TestFactories.PlaceAt(hero, wayOut.GlobalPosition + wayOut.GlobalBasis.Z.Normalized() * 8);
+		var camera = TestFactories.Load<PackedScene>("res://scenes/main/camera/game_camera.tscn").Instantiate<GameCameraRig>();
+		level.AddChild(camera);
+		camera.Camera.MakeCurrent();
+		var front = wayOut.GlobalBasis.Z.Normalized();
+		float Facing() => camera.PhantomCamera.GlobalBasis.Z.Horizontal().Normalized().Dot(front);
+		camera.PhantomCamera.GlobalBasis = new Basis(Vector3.Up, camera.PhantomCamera.GlobalBasis.Z.Horizontal().SignedAngleTo(-front, Vector3.Up))
+			* camera.PhantomCamera.GlobalBasis;
+		var tree = level.GetTree();
 		boss.HealthComponent.TakeDamage(100000);
-		await TestFactories.AwaitPhysicsSeconds(runner, 2);
-		AssertBool(wayOut.SealVisual.Visible && !wayOut.IsOpen).OverrideFailureMessage("the way out opened unseen").IsTrue();
+		await TestFactories.AwaitPhysicsSeconds(runner, 1);
+		AssertBool(wayOut.IsSealed && !tree.Paused).OverrideFailureMessage("the way out took the stage from the death").IsTrue();
 		AssertBool(wayIn.IsSealed).IsFalse();
 		wayIn.Open();
-		await TestFactories.AwaitPhysicsSeconds(runner, 1);
-		AssertBool(wayIn.IsOpen).OverrideFailureMessage("the way in is no ordinary door after the fight").IsTrue();
+		AssertFloat(Facing()).IsLess(-.9f);
 
-		TestFactories.PlaceAt(hero, wayOut.GlobalPosition + wayOut.GlobalBasis.Z.Normalized() * 4);
-		await TestFactories.AwaitPhysicsUntil(runner, () => wayOut.IsOpen, 2);
-		await TestFactories.AwaitPhysicsSeconds(runner, wayOut.SwingSeconds + .2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => tree.Paused, 4);
+		var stood = hero.GlobalPosition;
+		await TestFactories.AwaitPhysicsUntil(runner, () => wayOut.IsOpen, 3);
+		AssertBool(tree.Paused).OverrideFailureMessage("the way out opened unseen").IsTrue();
+		AssertFloat(Facing()).OverrideFailureMessage("the camera shows the back of the way out").IsGreater(.9f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !tree.Paused, 4);
+		AssertBool(wayIn.IsOpen).OverrideFailureMessage("the way in is no ordinary door after the fight").IsTrue();
+		AssertVector(hero.GlobalPosition).IsEqualApprox(stood, Vector3.One * .05f);
+		AssertFloat(Facing()).OverrideFailureMessage("the player's own view did not come back").IsLess(-.9f);
 		AssertBool(wayOut.SealVisual.Visible).OverrideFailureMessage("the seal never broke").IsFalse();
 		foreach (var leaf in new[] { wayOut.Leaf, wayOut.SecondLeaf })
 			AssertFloat(wayOut.ToLocal(leaf.ToGlobal(Vector3.Right)).Z).OverrideFailureMessage($"{leaf.GetParent().Name} opens into the fight").IsLess(-.9f);
