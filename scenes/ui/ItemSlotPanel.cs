@@ -176,8 +176,8 @@ public partial class ItemSlotPanel : PanelContainer
 
 		if (Slot != null && Slot.Item != null)
 		{
-			_preview.ShowItem(Slot.Item);
 			_icon.Filled = true;
+			_preview.ShowItem(Slot.Item);
 			Overlay.ShowItem(Slot.Item, Slot.Quantity);
 			// A worn item's niche is lit gold.
 			ThemeTypeVariation = IsEquipped ? Worn : Empty;

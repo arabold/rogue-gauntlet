@@ -34,18 +34,19 @@ public partial class SceneDebugBootstrap : Node
 			return;
 		}
 
-		if (FileAccess.FileExists(PerfBenchmarkRunner.ConfigPath) && GetTree().CurrentScene?.SceneFilePath != PerfBenchmarkScenePath)
-		{
-			GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, PerfBenchmarkScenePath);
-			return;
-		}
-
 		CallDeferred(MethodName.SetupDebugEnvironment);
 	}
 
 	private void SetupDebugEnvironment()
 	{
 		Node currentScene = GetTree().CurrentScene;
+		bool isTestRunner = currentScene?.SceneFilePath?.Contains("gdunit4", System.StringComparison.OrdinalIgnoreCase) == true;
+		if (!isTestRunner && FileAccess.FileExists(PerfBenchmarkRunner.ConfigPath) && currentScene?.SceneFilePath != PerfBenchmarkScenePath)
+		{
+			ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(PerfBenchmarkScenePath));
+			return;
+		}
+
 		if (currentScene == null || ShouldSkip(currentScene))
 		{
 			return;

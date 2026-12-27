@@ -72,6 +72,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 
 	/// <summary>Optional: shows <see cref="MonsterDefinition.DisplayName"/> above the monster while the player is near.</summary>
 	[Export] public Nameplate Nameplate { get; set; }
+	[Export] public ContactShadowComponent ContactShadow { get; set; }
 	[Export] public MonsterDefinition Definition { get; set; }
 	public bool DefinitionValid { get; private set; } = true;
 	private Level _level;
@@ -102,6 +103,10 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		{
 			Nameplate.NameLabel.Text = Definition.DisplayName;
 			Nameplate.Subject = this;
+		}
+		if (ContactShadow != null)
+		{
+			ContactShadow.Subject = this;
 		}
 	}
 

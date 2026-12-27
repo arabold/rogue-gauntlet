@@ -72,6 +72,7 @@ namespace RogueGauntlet
 
 		private static bool _prewarmed;
 		private static bool _prewarming;
+		private static readonly List<Resource> RetainedResources = [];
 
 		public static async Task PrewarmAsync(Node host, Camera3D? camera = null)
 		{
@@ -110,16 +111,21 @@ namespace RogueGauntlet
 				}
 
 				uint stageLayer = GetLowestSetBit(camera.CullMask != 0 ? camera.CullMask : 1u);
-				var collector = new VisualCollector(stageLayer);
-				foreach (string path in CoreEffectScenePaths)
+				VisualCollector collector = ResourceCacheGuard.LoadProtected(() =>
 				{
-					collector.CollectScenePath(path);
-				}
-				collector.CollectExtraMaterials();
+					var collected = new VisualCollector(stageLayer);
+					foreach (string path in CoreEffectScenePaths)
+					{
+						collected.CollectScenePath(path);
+					}
+					collected.CollectExtraMaterials();
+					return collected;
+				});
 
 				if (collector.StageNodes.Count == 0)
 				{
-					_prewarmed = true;
+					RetainedResources.AddRange(collector.RetainedResources);
+				_prewarmed = true;
 					return;
 				}
 
@@ -159,6 +165,7 @@ namespace RogueGauntlet
 					}
 				}
 
+				RetainedResources.AddRange(collector.RetainedResources);
 				_prewarmed = true;
 			}
 			finally
@@ -195,8 +202,10 @@ namespace RogueGauntlet
 			private readonly HashSet<(ulong Primary, ulong NextPass)> _stagedMeshMaterials = [];
 			private readonly HashSet<(ulong ProcessKey, ulong DrawKey)> _stagedParticlePairs = [];
 			private readonly HashSet<ulong> _stagedMultiMeshMaterials = [];
+			private readonly HashSet<ulong> _retainedIds = [];
 
 			public List<Node3D> StageNodes { get; } = [];
+			public List<Resource> RetainedResources { get; } = [];
 
 			public VisualCollector(uint layer)
 			{
@@ -457,6 +466,7 @@ namespace RogueGauntlet
 					return;
 				}
 
+				Retain(material);
 				StageNodes.Add(new MeshInstance3D
 				{
 					Mesh = mesh,
@@ -475,6 +485,7 @@ namespace RogueGauntlet
 					return;
 				}
 
+				Retain(material);
 				var multiMesh = new MultiMesh
 				{
 					TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
@@ -509,6 +520,9 @@ namespace RogueGauntlet
 					return;
 				}
 
+				Retain(effectiveProcess);
+				Retain(materialOverride);
+				Retain(effectiveDrawMat);
 				var particles = new GpuParticles3D
 				{
 					ProcessMaterial = effectiveProcess,
@@ -528,6 +542,14 @@ namespace RogueGauntlet
 				};
 				particles.SetDrawPassMesh(0, effectiveMesh);
 				StageNodes.Add(particles);
+			}
+
+			private void Retain(Resource? resource)
+			{
+				if (resource != null && _retainedIds.Add(resource.GetInstanceId()))
+				{
+					RetainedResources.Add(resource);
+				}
 			}
 
 			private static (ulong Primary, ulong NextPass) GetMaterialPairKey(Material material)

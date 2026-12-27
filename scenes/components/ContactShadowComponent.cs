@@ -37,6 +37,9 @@ public partial class ContactShadowComponent : MeshInstance3D
 	/// <summary>Optional invisibility component used to hide the shadow while cloaked.</summary>
 	[Export] public InvisibilityComponent Invisibility { get; set; }
 
+	/// <summary>Optional actor whose shadow hides while hidden from the hero (invisible or concealed); its owner assigns it.</summary>
+	public IHideable Subject { get; set; }
+
 	/// <summary>Multiplier applied to the resolved body radius.</summary>
 	[Export(PropertyHint.Range, "0.5,3,0.05")] public float RadiusScale { get; set; } = 1.35f;
 
@@ -68,6 +71,14 @@ public partial class ContactShadowComponent : MeshInstance3D
 				source => source.Changed -= UpdateVisibility);
 		}
 
+		if (Subject != null)
+		{
+			this.SubscribeUntilExit(
+				Subject,
+				source => source.HiddenChanged += UpdateVisibility,
+				source => source.HiddenChanged -= UpdateVisibility);
+		}
+
 		if (Health != null)
 		{
 			this.SubscribeUntilExit(
@@ -88,7 +99,7 @@ public partial class ContactShadowComponent : MeshInstance3D
 	}
 
 	private void UpdateVisibility() =>
-		Visible = _enabled && _visibilityScale > 0.001f && !(Invisibility?.IsInvisible ?? false);
+		Visible = _enabled && _visibilityScale > 0.001f && !(Invisibility?.IsInvisible ?? false) && Subject?.IsHiddenFromHero != true;
 
 	private void OnDied()
 	{

@@ -76,11 +76,6 @@ public partial class Main : Node
 		{
 			OnPlayerSpawned(player);
 		}
-
-		if (!hasLoadingScreen)
-		{
-			await ShaderPrewarmer.PrewarmAsync(this, GetViewport().GetCamera3D());
-		}
 	}
 
 	private void OnPlayerSpawned(Player player)

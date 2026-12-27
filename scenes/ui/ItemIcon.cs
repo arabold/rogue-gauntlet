@@ -38,6 +38,7 @@ public partial class ItemIcon : Control
 			{
 				View.Material = value ? Halo : null;
 				View.Visible = value;
+				Preview?.RefreshRendering();
 			}
 		}
 	} = true;
@@ -50,6 +51,7 @@ public partial class ItemIcon : Control
 		Resized += Fit;
 		Fit();
 		View.Visible = Filled;
+		Preview?.RefreshRendering();
 	}
 
 	private void Fit()

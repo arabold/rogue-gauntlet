@@ -72,8 +72,8 @@ public partial class PerfBenchmarkRunner : Node
 	private ColorRect _vignettePreview;
 	private readonly Dictionary<ulong, bool> _authoredPositionalShadows = [];
 	private readonly Dictionary<ulong, (bool ShadowEnabled, OmniLight3D.ShadowMode ShadowMode, uint CasterMask, bool FadeEnabled, float FadeShadow, float FadeLength)> _authoredLightFixtures = [];
-	private readonly List<Light3D> _positionalLights = [];
-	private readonly List<LightFixture> _lightFixtures = [];
+	private readonly HashSet<Light3D> _positionalLights = [];
+	private readonly HashSet<LightFixture> _lightFixtures = [];
 	private readonly Dictionary<string, SpellDefinition> _preloadedSpells = [];
 	private readonly Dictionary<string, PackedScene> _preloadedEnemyScenes = [];
 	private bool _positionalShadowsEnabled = true;
@@ -147,6 +147,11 @@ public partial class PerfBenchmarkRunner : Node
 
 		_runDir = $"{ResultsRoot}/{_config.RunId}";
 		DirAccess.MakeDirRecursiveAbsolute(_runDir);
+		using (var savedConfig = Godot.FileAccess.Open($"{_runDir}/config.json", Godot.FileAccess.ModeFlags.Write))
+		{
+			savedConfig?.StoreString(jsonText);
+		}
+		DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(ConfigPath));
 
 		_viewportRid = GetViewport().GetViewportRid();
 		RenderingServer.ViewportSetMeasureRenderTime(_viewportRid, true);
@@ -208,20 +213,11 @@ public partial class PerfBenchmarkRunner : Node
 	{
 		if (node is LightFixture fixture)
 		{
-			_lightFixtures.Add(fixture);
+			TrackLightFixture(fixture);
 		}
 		if (node is OmniLight3D or SpotLight3D)
 		{
-			var light = (Light3D)node;
-			if (light != _lighting?.OverheadLight)
-			{
-				_positionalLights.Add(light);
-				_authoredPositionalShadows.TryAdd(light.GetInstanceId(), light.ShadowEnabled);
-				if (!_positionalShadowsEnabled)
-				{
-					light.ShadowEnabled = false;
-				}
-			}
+			TrackPositionalLight((Light3D)node);
 		}
 
 		if (_phase is RunPhase.Warmup or RunPhase.Measuring)
@@ -231,6 +227,35 @@ public partial class PerfBenchmarkRunner : Node
 			{
 				_caseTransientNodes.Add(node);
 			}
+		}
+	}
+
+	private void TrackLightFixture(LightFixture fixture)
+	{
+		_lightFixtures.Add(fixture);
+		if (fixture.Light is { } fixtureLight)
+		{
+			_authoredLightFixtures.TryAdd(fixtureLight.GetInstanceId(), (
+				fixtureLight.ShadowEnabled,
+				fixtureLight.OmniShadowMode,
+				fixtureLight.ShadowCasterMask,
+				fixtureLight.DistanceFadeEnabled,
+				fixtureLight.DistanceFadeShadow,
+				fixtureLight.DistanceFadeLength));
+		}
+	}
+
+	private void TrackPositionalLight(Light3D light)
+	{
+		if (light == _lighting?.OverheadLight)
+		{
+			return;
+		}
+		_positionalLights.Add(light);
+		_authoredPositionalShadows.TryAdd(light.GetInstanceId(), light.ShadowEnabled);
+		if (!_positionalShadowsEnabled)
+		{
+			light.ShadowEnabled = false;
 		}
 	}
 
@@ -319,9 +344,7 @@ public partial class PerfBenchmarkRunner : Node
 				_screenshotTaken = false;
 				_skipMetricFrames = 0;
 				_pendingScreenshotImage = null;
-				_held.Clear();
-				_walk = null;
-				_steeringActive = false;
+				ReleaseAllInputs();
 				ClearSamples();
 				_lastFrameUsec = Time.GetTicksUsec();
 			}
@@ -391,26 +414,11 @@ public partial class PerfBenchmarkRunner : Node
 			}
 			else if (node is LightFixture fixture)
 			{
-				_lightFixtures.Add(fixture);
-				if (fixture.Light is { } fixtureLight)
-				{
-					_authoredLightFixtures[fixtureLight.GetInstanceId()] = (
-						fixtureLight.ShadowEnabled,
-						fixtureLight.OmniShadowMode,
-						fixtureLight.ShadowCasterMask,
-						fixtureLight.DistanceFadeEnabled,
-						fixtureLight.DistanceFadeShadow,
-						fixtureLight.DistanceFadeLength);
-				}
+				TrackLightFixture(fixture);
 			}
 			else if (node is OmniLight3D or SpotLight3D)
 			{
-				var light = (Light3D)node;
-				if (light != _lighting?.OverheadLight)
-				{
-					_positionalLights.Add(light);
-					_authoredPositionalShadows[light.GetInstanceId()] = light.ShadowEnabled;
-				}
+				TrackPositionalLight((Light3D)node);
 			}
 		}
 
@@ -562,14 +570,17 @@ public partial class PerfBenchmarkRunner : Node
 
 	private void ResetTransientState()
 	{
-		foreach (var held in _held)
-		{
-			Input.ActionRelease(held.Action);
-		}
-		_held.Clear();
-		_walk = null;
-		_steeringActive = false;
+		ReleaseAllInputs();
 		Engine.TimeScale = 1.0;
+
+		CancelCasterSpells(_menu.Player?.SpellCaster);
+		foreach (Node node in GetTree().GetNodesInGroup(EnemyGroup))
+		{
+			if (node is EnemyBase enemy && IsInstanceValid(enemy))
+			{
+				CancelCasterSpells(enemy.SpellCaster);
+			}
+		}
 
 		ScenePool.DespawnAllActive();
 		foreach (Node node in _caseTransientNodes)
@@ -639,16 +650,80 @@ public partial class PerfBenchmarkRunner : Node
 	private void SpawnScenarioEnemies()
 	{
 		MonsterTool monsters = _menu.GetTool<MonsterTool>();
+		monsters.AIEnabled = false;
+		monsters.Invulnerable = false;
 		foreach (SpawnSpec spec in _config.SpawnEnemies)
 		{
-			monsters.AIEnabled = spec.AiEnabled;
-			monsters.Invulnerable = spec.Invulnerable;
+			int before = monsters.Spawned.Count;
 			monsters.Count = Math.Max(1, spec.Count);
 			PackedScene scene = _preloadedEnemyScenes.TryGetValue(spec.Path, out var cached)
 				? cached
 				: ResourceLoader.Load<PackedScene>(spec.Path);
 			monsters.Spawn(scene, spec.Distance > 0 ? spec.Distance : null, animate: false);
+			for (int i = before; i < monsters.Spawned.Count; i++)
+			{
+				Node3D spawned = monsters.Spawned[i];
+				if (MonsterTool.HurtBoxOf(spawned) is { } hurtBox)
+				{
+					hurtBox.Invulnerable = spec.Invulnerable;
+				}
+				if (spawned is EnemyBase enemy && enemy.EnemyBehaviorComponent != null)
+				{
+					if (spec.AiEnabled)
+					{
+						_ = EnableEnemyAiAfterSettleAsync(enemy);
+					}
+					else
+					{
+						enemy.EnemyBehaviorComponent.AIEnabled = false;
+					}
+				}
+			}
 		}
+	}
+
+	private async Task EnableEnemyAiAfterSettleAsync(EnemyBase enemy)
+	{
+		SceneTree tree = GetTree();
+		if (tree == null) return;
+		await ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+		await ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+		if (IsInstanceValid(this) && IsInsideTree()
+			&& IsInstanceValid(enemy) && enemy.IsInsideTree() && !enemy.IsDead
+			&& enemy.EnemyBehaviorComponent != null)
+		{
+			enemy.EnemyBehaviorComponent.AIEnabled = true;
+		}
+	}
+
+	private static void CancelCasterSpells(SpellCaster caster)
+	{
+		if (!IsInstanceValid(caster))
+		{
+			return;
+		}
+		foreach (Node child in caster.GetChildren())
+		{
+			if (child is ICombatSpell spell)
+			{
+				spell.Cancel();
+			}
+		}
+	}
+
+	private void ReleaseAllInputs()
+	{
+		foreach (var held in _held)
+		{
+			Input.ActionRelease(held.Action);
+		}
+		_held.Clear();
+		_walk = null;
+		_steeringActive = false;
+		Input.ActionRelease(MoveLeft);
+		Input.ActionRelease(MoveRight);
+		Input.ActionRelease(MoveUp);
+		Input.ActionRelease(MoveDown);
 	}
 
 	private void ApplyCaseEffects(CaseConfig cfg)
@@ -671,6 +746,7 @@ public partial class PerfBenchmarkRunner : Node
 		SetPositionalShadows(cfg.PositionalShadows ?? true);
 		const uint StaticCasterMask = 1u | 2u | 16u;
 		bool hasMode = !string.IsNullOrEmpty(cfg.StaticLightShadowMode);
+		_lightFixtures.RemoveWhere(fixture => !IsInstanceValid(fixture));
 		foreach (LightFixture fixture in _lightFixtures)
 		{
 			if (!IsInstanceValid(fixture) || fixture.Light is not { } light) continue;
@@ -781,6 +857,7 @@ public partial class PerfBenchmarkRunner : Node
 	private void SetPositionalShadows(bool enabled)
 	{
 		_positionalShadowsEnabled = enabled;
+		_positionalLights.RemoveWhere(light => !IsInstanceValid(light));
 		foreach (Light3D light in _positionalLights)
 		{
 			if (!IsInstanceValid(light)) continue;
@@ -1182,6 +1259,7 @@ public partial class PerfBenchmarkRunner : Node
 	private void FinishRun()
 	{
 		_phase = RunPhase.Done;
+		ReleaseAllInputs();
 		SurfaceShaderComparison.Options = SurfaceShaderOption.None;
 		GameDebug.SpellLightsEnabled = true;
 		GameDebug.WallCutawayEnabled = true;

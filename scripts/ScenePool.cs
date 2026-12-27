@@ -93,7 +93,7 @@ public partial class ScenePool : Node
 			}
 			foreach (Node node in Instance._despawnBuffer)
 			{
-				Instance.DespawnInternal(node);
+				Despawn(node);
 			}
 		}
 		finally

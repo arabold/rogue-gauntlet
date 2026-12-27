@@ -38,6 +38,10 @@ public partial class LightFixture : Node3D
 	[Export]
 	public EnvironmentalLightComponent EnvironmentalLight { get; set; }
 
+	/// <summary>Maximum shadow fade distance applied on the Mobile renderer; 0 keeps the light's authored distance.</summary>
+	[Export(PropertyHint.Range, "0,60,0.5,or_greater,suffix:m")]
+	public float MobileShadowFadeCap { get; set; } = 22f;
+
 	/// <summary>
 	/// Whether the flame is out of view while its light stays, as on a wall that is cut away. It works on render layers,
 	/// since visibility belongs to <see cref="IsLit"/> and the exploration gate and world-space particles ignore scale.
@@ -58,12 +62,10 @@ public partial class LightFixture : Node3D
 
 	public override void _Ready()
 	{
-		if (!Engine.IsEditorHint() && Light != null && Light.ShadowEnabled)
+		if (!Engine.IsEditorHint() && VisualHelper.IsMobileRenderer && MobileShadowFadeCap > 0f && Light != null && Light.ShadowEnabled)
 		{
-			Light.OmniShadowMode = OmniLight3D.ShadowMode.DualParaboloid;
 			Light.DistanceFadeEnabled = true;
-			Light.DistanceFadeShadow = VisualHelper.IsMobileRenderer ? 22f : 26f;
-			Light.DistanceFadeLength = 6f;
+			Light.DistanceFadeShadow = Mathf.Min(Light.DistanceFadeShadow, MobileShadowFadeCap);
 		}
 		UpdateLitState();
 	}

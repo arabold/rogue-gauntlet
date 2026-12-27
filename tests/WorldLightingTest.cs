@@ -92,4 +92,28 @@ public class WorldLightingTest
 		AssertBool(overhead.Visible).IsFalse();
 		AssertFloat(lighting.Environment.AmbientLightEnergy).IsZero();
 	}
+
+	[TestCase]
+	public void FixtureAndPlayerLightsKeepTheirAuthoredShadowPolicies()
+	{
+		var flickerScene = TestFactories.Load<PackedScene>("res://scenes/effects/flickering_light.tscn");
+		var playerLightScene = TestFactories.Load<PackedScene>("res://scenes/player/player_light.tscn");
+		var fixtureLight = flickerScene.Instantiate<OmniLight3D>();
+		var playerLight = playerLightScene.Instantiate<PlayerLight>();
+		try
+		{
+			AssertThat(fixtureLight.OmniShadowMode).IsEqual(OmniLight3D.ShadowMode.DualParaboloid);
+			AssertBool(fixtureLight.DistanceFadeEnabled).IsTrue();
+			AssertFloat(fixtureLight.DistanceFadeShadow).IsEqual(26f);
+			AssertFloat(fixtureLight.DistanceFadeLength).IsEqual(6f);
+
+			AssertThat(playerLight.Light.OmniShadowMode).IsEqual(OmniLight3D.ShadowMode.Cube);
+			AssertBool(playerLight.Light.DistanceFadeEnabled).IsFalse();
+		}
+		finally
+		{
+			fixtureLight.Free();
+			playerLight.Free();
+		}
+	}
 }

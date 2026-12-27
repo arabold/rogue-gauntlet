@@ -298,9 +298,15 @@ public class ItemCurseTest
 		AssertBool(preview.AuraPresenter?.ActiveEffect != null).IsFalse();
 		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Once);
 
-		// 6. Clearing the slot removes the aura
+		// 6. Clearing the slot removes the aura and hides the view
 		panel.SetItem(null, isEquipped: false);
 		AssertObject(preview.AuraPresenter).IsNull();
+		AssertBool(panel.GetNode<ItemIcon>("%Icon").View.Visible).IsFalse();
+		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Disabled);
+
+		// 7. Repopulating the slot restores rendering
+		panel.SetItem(new InventoryItemSlot { Item = Create(Sword) }, isEquipped: false);
+		AssertBool(panel.GetNode<ItemIcon>("%Icon").View.Visible).IsTrue();
 		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Once);
 	}
 }

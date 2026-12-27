@@ -61,8 +61,9 @@ script = ExtResource("held_profile")
 Condition = ExtResource("petrified_condition")
 Appearance = ExtResource("stone_appearance")
 
-[node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ActionGate", "BodyShape", "BuffController", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "WorldEffects", "Invisibility", "AttackController", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
+[node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ContactShadow", "ActionGate", "BodyShape", "BuffController", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "WorldEffects", "Invisibility", "AttackController", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
 Nameplate = NodePath("Nameplate")
+ContactShadow = NodePath("ContactShadow")
 ActionGate = NodePath("ActorActionGateComponent")
 BodyShape = NodePath("CollisionShape3D")
 BuffController = NodePath("BuffController")
