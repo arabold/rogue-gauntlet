@@ -10,7 +10,7 @@ import manifold3d as mf
 from core import kit
 from prefabs import library
 from prefabs.details import hilts
-from items.forge import Haft, collar, tube, crystal, branch, spiral, pyramid, dispatch
+from items.forge import Haft, collar, tube, crystal, branch, spiral, placed, pyramid, dispatch
 from items.solid import Assembly, ellipsoid
 
 STAFF = [(0, -.94, .048), (0, -.90, .062), (0, -.40, .060), (0, .40, .058), (0, 1.00, .056), (0, 1.06, .045)]
@@ -234,7 +234,32 @@ def sorceress():
     return a.build()
 
 
-KINDS = {'archmage_staff': archmage, 'emerald_staff': emerald, 'bone_staff': bone, 'crooked_staff': crooked,
+def ice_staff():
+    """Tier-five ice staff: a fan of raw crystals breaks out of a silver claw, one long point leading; a shard at the butt."""
+    a = Assembly()
+    haft = Haft(a, STAFF, 'ebony')
+    a.add(collar((0, 0, 0), (0, 1, 0), .076, .40, 'cloth', .012))
+    for y in (-.22, .22, -.62, .62):
+        haft.band(y, .05, 'silver', .02)
+    a.add(collar((0, -.90, 0), (0, 1, 0), .085, .12, 'silver'))
+    butt = crystal((0, .08, 0), .075, .30, 'ice')
+    butt.verts = butt.verts @ kit.rotation([0, 0, 1], 180).T
+    a.add(placed(butt, (0, -.94, 0)))
+    a.add(collar((0, 1.04, 0), (0, 1, 0), .10, .14, 'silver'))
+    center = np.array([0, 1.18, 0])
+    a.add(mf.Manifold.sphere(.13, 8).translate(center), 'crystal')
+    # The fan lies in the plane the camera sees across, two small shards fill front and back. (Tilt, turn, length, radius.)
+    for tilt, turn, length, radius, slot in ((4, 0, 1.02, .150, 'crystal'), (34, 8, .74, .115, 'ice'), (-30, -8, .82, .120, 'ice'),
+                                             (66, 5, .56, .100, 'crystal'), (-62, -5, .60, .105, 'crystal'),
+                                             (52, 90, .42, .090, 'ice'), (52, 270, .42, .090, 'ice')):
+        shard = crystal((0, .10, 0), radius, length, slot)
+        shard.verts = shard.verts @ (kit.rotation([0, 1, 0], turn) @ kit.rotation([0, 0, 1], tilt)).T
+        a.add(placed(shard, center))
+    claws(a, 1.04, 1.42, .20, 4, .036, 'silver', 45)
+    return a.build()
+
+
+KINDS = {'ice_staff': ice_staff, 'archmage_staff': archmage, 'emerald_staff': emerald, 'bone_staff': bone, 'crooked_staff': crooked,
          'horned_staff': horned, 'iron_staff': iron, 'kobold_staff': kobold, 'sorceress_staff': sorceress,
          'bone_wand': bone_wand, 'carved_wand': carved_wand, 'celestial_wand': celestial_wand,
          'crooked_wand': crooked_wand, 'iron_wand': iron_wand, 'ruby_wand': ruby_wand}

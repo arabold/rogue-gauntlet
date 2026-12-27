@@ -25,4 +25,7 @@ public partial class MaterialKindFinish : Resource
 	/// <summary>How strongly the dry surface mirrors light head-on: low for cloth and earth, high for polished stone.
 	/// Damp patches shine with the world's damp specular instead.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float Specular { get; set; } = DrySpecular;
+	/// <summary>How strongly an actor or item shimmers from teal through blue to violet as it turns against the view. The dungeon's
+	/// own surfaces show none.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float Sheen { get; set; }
 }

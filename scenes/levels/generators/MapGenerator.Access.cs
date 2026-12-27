@@ -45,11 +45,11 @@ public partial class MapGenerator
 		if (lockBudget == 0 || accessProfile.Locks.Length == 0) return;
 
 		var entry = Map.WorldToTile(Floor.Arrival.GlobalPosition);
-		var initialBlocked = Floor.Doors.Where(d => d.Door.Lock?.IsLocked == true || !d.Door.IsDiscovered)
+		var initialBlocked = Floor.Doors.Where(d => d.Door.IsBarred)
 			.Select(d => d.Connector).ToHashSet();
 		var initiallyReachable = AccessSolutionValidator.Reachable(Map, entry, initialBlocked);
 
-		int requiredEncounterRoom = Floor.GatekeeperSite is Transform3D site ? Floor.RoomIdAt(Map.WorldToTile(site.Origin)) : -1;
+		var gatekeeperRoom = Floor.GatekeeperRoom;
 		var nodes = LiveNodes<Node3D>().ToList();
 		bool canLockExit = accessProfile.AllowLockingExit;
 		int exitRoomId = Floor.Descent != null ? RoomRegionFor(Floor.Descent) : -1;
@@ -72,7 +72,7 @@ public partial class MapGenerator
 			.ToHashSet();
 
 		var candidates = Floor.Rooms.Where(r =>
-			r.Id != requiredEncounterRoom
+			r != gatekeeperRoom
 			&& r.SlotId != "boss"
 			&& !r.ReserveAccess
 			&& !r.MustTraverse

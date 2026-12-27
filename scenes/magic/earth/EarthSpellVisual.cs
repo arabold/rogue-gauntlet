@@ -121,7 +121,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 			if (material != null) visibility.Apply(material);
 		// Airborne dust keeps drifting beyond the damage boundary as it dissipates.
 		if (_areaDustMaterial != null)
-			AreaVisibility.Capture(GetWorld3D(), visibility.Origin, PreviewRadius + 3, AreaVisibility.SmallPatchSamples).Apply(_areaDustMaterial);
+			AreaVisibility.Capture(GetWorld3D(), visibility.Origin, PreviewRadius + 3, AreaVisibility.SmallPatchSamples, visibility.Cover).Apply(_areaDustMaterial);
 		PlanWallDust(visibility);
 	}
 
@@ -151,7 +151,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 			if (time < _wallDust[i].Time) continue;
 			var (_, foot, normal) = _wallDust[i];
 			_wallDust.RemoveAt(i);
-			ScenePool.Spawn<WallDust>(WallDustBurst, GetParent()).Play(foot, normal);
+			ScenePool.Spawn<WallDust>(WallDustBurst, GetParent()).Play(foot, normal, 1);
 		}
 	}
 

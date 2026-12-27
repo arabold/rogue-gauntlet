@@ -82,18 +82,18 @@
       "kind": "earth"
     },
     "rock": {
-      "swatch": "kaykit_07",
+      "swatch": "kaykit_01",
       "range": [
-        0.15,
-        0.85
+        0.55,
+        0.95
       ],
       "crease": 22
     },
     "rock_dark": {
-      "swatch": "kaykit_07",
+      "swatch": "kaykit_01",
       "range": [
-        0.55,
-        0.96
+        0.75,
+        1.0
       ],
       "crease": 22
     },

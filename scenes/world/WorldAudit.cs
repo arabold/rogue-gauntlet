@@ -14,7 +14,8 @@ public enum WorldFindingKind
 	Dead,
 	/// <summary>Floors that still run on development stand-ins.</summary>
 	Placeholder,
-	/// <summary>A gear slot no item fills at some depths: playable, but the hero finds nothing new to wear there.</summary>
+	/// <summary>Something the hero looks for is missing for a stretch, though the floors play: a gear slot no item fills
+	/// at some depths, or floors where no room can hide behind a secret door.</summary>
 	Coverage,
 }
 
@@ -59,7 +60,7 @@ public sealed class WorldAudit
 	private readonly List<WorldFinding> _findings = [];
 
 	private sealed record FloorSurvey(Realm Realm, int Floor, uint Depth, string[] Plans, WorldTag[] Motifs, string[] Corridors,
-		string[] Rooms, string[] Headlines, string[] Packs);
+		string[] Rooms, string[] Headlines, string[] Rare, string[] Packs);
 
 	public IReadOnlyList<WorldFinding> Findings => _findings;
 	public IEnumerable<WorldFinding> Gaps => _findings.Where(finding => finding.Kind == WorldFindingKind.Gap);
@@ -88,6 +89,8 @@ public sealed class WorldAudit
 		CheckStyles();
 		CheckCorridors();
 		CheckDeadRooms();
+		foreach (var definition in _catalog.Concat(_uses.Keys).Distinct())
+			foreach (string error in definition.Validate()) Gap(definition.Id, error);
 		CheckEncounters();
 		SurveyPackWeights();
 		CheckLoot();
@@ -115,12 +118,15 @@ public sealed class WorldAudit
 		if (plans.Count == 0) Gap(at, "no floor plan is open");
 		foreach (var plan in plans)
 		foreach (var definition in Reachable(plan)) Use(definition, look, motifs);
+		if (boss && realm.GatekeeperRoom != null) Use(realm.GatekeeperRoom, look, motifs);
 
+		foreach (var shop in _atlas.ShopsAt(depth).Where(shop => shop.Room != null)) Use(shop.Room, look, motifs);
 		var placed = (_rooms?.Rooms ?? []).Where(room => room != null)
 			.SelectMany(room => room.Placements.Where(placement => placement != null).Select(placement => (Room: room, Placement: placement)))
 			.Where(candidate => Possible(candidate.Placement, realm, floor, tags)).ToList();
 		var rooms = new List<string>();
 		var headlines = new List<string>();
+		var rare = new List<string>();
 		foreach (var (room, placement) in placed)
 		{
 			_possible.Add(placement);
@@ -128,7 +134,7 @@ public sealed class WorldAudit
 			Use(room, look, motifs);
 			var notes = needed.Select(tag => tag.Id).Concat(placement.RunChance < 1 ? [$"{placement.RunChance:P0} of runs"] : []).ToArray();
 			string name = notes.Length > 0 ? $"{Local(room.Id)} ({string.Join(", ", notes)})" : Local(room.Id);
-			(placement.Headline ? headlines : rooms).Add(name);
+			(placement.Role switch { RoomRole.Headline => headlines, RoomRole.Rare => rare, _ => rooms }).Add(name);
 		}
 		if (placed.Count == 0 && _rooms != null)
 		{
@@ -139,7 +145,7 @@ public sealed class WorldAudit
 				rooms.Add(Local(definition.Id));
 			}
 		}
-		else if (!placed.Any(candidate => !candidate.Placement.Headline && !candidate.Placement.Requires.Any(tag => tag.Kind == WorldTagKind.Motif)))
+		else if (!placed.Any(candidate => candidate.Placement.Role == RoomRole.Ordinary && !candidate.Placement.Requires.Any(tag => tag.Kind == WorldTagKind.Motif)))
 			Gap(at, "no ordinary room is placed here without a motif");
 
 		if (_rooms != null)
@@ -147,11 +153,9 @@ public sealed class WorldAudit
 			var entrances = _rooms.Entrances.Where(definition => definition != null && definition.SupportsLook(look)).ToArray();
 			if (entrances.Length == 0) Gap(at, $"no entrance room is built in the {look} look");
 			foreach (var entrance in entrances) Use(entrance, look, motifs);
-			// The descent room builds in the look of the realm below with that realm's first-floor motifs.
-			var descent = place.DescentLook;
-			var exits = _rooms.Exits.Where(definition => definition != null && definition.SupportsLook(descent ?? look)).ToArray();
-			if (exits.Length == 0) Gap(at, $"no exit room is built in the {descent ?? look} look");
-			foreach (var exit in exits) Use(exit, descent ?? look, descent == null ? motifs : _atlas.RealmAt(depth + 1).MotifsPossibleOn(1));
+			var exits = _rooms.Exits.Where(definition => definition != null && definition.SupportsLook(look)).ToArray();
+			if (exits.Length == 0) Gap(at, $"no exit room is built in the {look} look");
+			foreach (var exit in exits) Use(exit, look, motifs);
 			if (ordinary && _atlas.Gauntlets != null && realm.HoldsGauntletOn(floor))
 			{
 				foreach (var gauntlet in _rooms.Gauntlets.Where(definition => definition != null && definition.SupportsLook(look))) Use(gauntlet, look, motifs);
@@ -169,6 +173,8 @@ public sealed class WorldAudit
 				corridors.Add($"{style.Id} ({string.Join(", ", style.Motifs.Where(motifs.Contains).Select(motif => motif.Id))})");
 		}
 
+		if (plans.Any(plan => plan.AllowSecretDoors) && !_built.OfType<RoomType>().Any(type => type.SecretDoorChance > 0))
+			_findings.Add(new(WorldFindingKind.Coverage, at, "no room placed here can hide behind a secret door"));
 		_roomTags[depth] = [.. _built.SelectMany(definition => definition.Tags).Where(tag => tag != null)];
 		// The packs at home here in some run, fading ones of the realm included; returning ones are not the floor's own.
 		var packs = new List<MonsterPack>();
@@ -181,7 +187,7 @@ public sealed class WorldAudit
 			if (admitting.Count > 0 || fading) packs.Add(pack);
 		}
 		_floors.Add(new FloorSurvey(realm, floor, depth, plans.Select(plan => FileName(plan.ResourcePath)).Distinct().ToArray(), motifs,
-			[.. corridors], [.. rooms], [.. headlines], packs.Select(Describe).ToArray()));
+			[.. corridors], [.. rooms], [.. headlines], [.. rare], packs.Select(Describe).ToArray()));
 	}
 
 	/// <summary>Every tag floor <paramref name="floor"/> of <paramref name="realm"/> can carry: its realm, its look and the motifs possible there.</summary>
@@ -209,8 +215,8 @@ public sealed class WorldAudit
 	}
 
 	/// <summary>
-	/// The room definitions <paramref name="root"/> can place, found through its stored properties: a plan's center and
-	/// side rooms and goal, and every room a group can hold. The walk stops at room types and at engine resources, which
+	/// The room definitions <paramref name="root"/> can place, found through its stored properties: a plan's center
+	/// room and goal, and every room a group can hold. The walk stops at room types and at engine resources, which
 	/// hold no room definitions.
 	/// </summary>
 	private RoomDefinition[] Reachable(Resource root)
@@ -464,7 +470,7 @@ public sealed class WorldAudit
 		: gear.ValidSlots.HasFlag(ValidSlots.ShieldHand) ? "shields" : null;
 
 	/// <summary>
-	/// The survey as a Markdown page: findings first, then per realm floor its plans, motifs, ordinary and headline rooms
+	/// The survey as a Markdown page: findings first, then per realm floor its plans, motifs, ordinary, headline and rare rooms
 	/// and the realm's own packs. Stable for the same content, so two reports diff cleanly.
 	/// </summary>
 	public string Report()
@@ -483,9 +489,9 @@ public sealed class WorldAudit
 		foreach (var realm in _atlas.Realms.Where(realm => realm != null))
 		{
 			text.AppendLine($"## {realm.Id.Capitalize()}: depths {_atlas.FirstDepthOf(realm)}–{_atlas.LastDepthOf(realm)}, {realm.Look} look").AppendLine();
-			text.AppendLine("| Floor | Plans | Motifs | Corridor walls | Ordinary rooms | Headline candidates | Packs |").AppendLine("| --- | --- | --- | --- | --- | --- | --- |");
+			text.AppendLine("| Floor | Plans | Motifs | Corridor walls | Ordinary rooms | Headline candidates | Rare rooms | Packs |").AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- |");
 			foreach (var survey in _floors.Where(survey => survey.Realm == realm))
-				text.AppendLine($"| {survey.Floor} ({survey.Depth}) | {List(survey.Plans)} | {List(survey.Motifs.Select(motif => motif.Id))} | {List(survey.Corridors)} | {List(survey.Rooms)} | {List(survey.Headlines)} | {List(survey.Packs, "; ")} |");
+				text.AppendLine($"| {survey.Floor} ({survey.Depth}) | {List(survey.Plans)} | {List(survey.Motifs.Select(motif => motif.Id))} | {List(survey.Corridors)} | {List(survey.Rooms)} | {List(survey.Headlines)} | {List(survey.Rare)} | {List(survey.Packs, "; ")} |");
 			text.AppendLine();
 		}
 		if (_packWeights.Count > 0)

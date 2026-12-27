@@ -1,5 +1,6 @@
 {
   "source": "scale_mail.blend",
+  "studio_only": true,
   "exports": {
     "worn.glb": "assets/custom-heroes/armor/scale_mail.glb",
     "body.glb": "assets/custom-items/armor/body/scale_mail.glb"

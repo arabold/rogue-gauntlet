@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dxohwmq3dl067"]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/captain_plate.glb" id="model"]
+
+[node name="CaptainPlate" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]

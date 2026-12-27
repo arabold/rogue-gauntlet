@@ -1,0 +1,261 @@
+{
+  "key": "dungeon/wall_waterworks_overgrown",
+  "inputs": "e0cf5562a9e755ad95c253112e28447a7de4b298b91963f61f203b9c5c998547",
+  "files": {
+    "lineup.png": "84feea61889389d56f89f381e49e738e6a2e0742f3b2de254aa95ba0cd44ba1d"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Overgrown waterworks wall",
+      "concept": "The waterworks swallowed by moss mats, curtains of roots and dense ferns.",
+      "reference": "wall_waterworks.reference.png",
+      "palette": "dungeon",
+      "kind": "wall",
+      "style": "waterworks",
+      "design": {
+        "growth": {
+          "patches": 3.2,
+          "grass": 3.0,
+          "vines": 2.6,
+          "cap_moss": 3.6,
+          "roots": 2.4,
+          "ferns": 3.2
+        },
+        "face_relief": 0.2
+      },
+      "pieces": {
+        "wall": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "budget": {
+        "triangles": 20000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "moss": {
+          "swatch": "kaykit_21",
+          "range": [
+            0.55,
+            0.92
+          ],
+          "roughness": 1.0,
+          "crease": 55
+        },
+        "moss_dark": {
+          "swatch": "kaykit_34",
+          "range": [
+            0.65,
+            0.96
+          ],
+          "roughness": 1.0,
+          "crease": 55
+        },
+        "moss_light": {
+          "swatch": "kaykit_21",
+          "range": [
+            0.3,
+            0.65
+          ],
+          "roughness": 1.0,
+          "crease": 55
+        },
+        "grass": {
+          "swatch": "kaykit_21",
+          "range": [
+            0.55,
+            0.92
+          ],
+          "roughness": 0.9,
+          "crease": 40
+        },
+        "grass_dark": {
+          "swatch": "kaykit_34",
+          "range": [
+            0.65,
+            0.96
+          ],
+          "roughness": 0.9,
+          "crease": 40
+        },
+        "root": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.55,
+            0.95
+          ],
+          "kind": "wood"
+        },
+        "fern": {
+          "swatch": "kaykit_20",
+          "range": [
+            0.4,
+            0.85
+          ]
+        },
+        "fern_dark": {
+          "swatch": "kaykit_34",
+          "range": [
+            0.55,
+            0.92
+          ]
+        },
+        "stone_panel": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.5,
+            0.75
+          ]
+        },
+        "stone": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.4,
+            0.66
+          ]
+        },
+        "stone_brick": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.3,
+            0.55
+          ]
+        },
+        "stone_rib": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.12,
+            0.42
+          ]
+        },
+        "stone_cap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0,
+            0.5
+          ]
+        },
+        "stone_plinth": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.15,
+            0.6
+          ]
+        },
+        "iron": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.4
+          ]
+        },
+        "iron_strap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.7,
+            1.0
+          ],
+          "kind": "iron_band"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_waterworks_overgrown_A": {
+          "triangles": 16472,
+          "components": 422,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5922
+            ],
+            [
+              2.0,
+              4.1551,
+              0.5929
+            ]
+          ]
+        },
+        "wall_waterworks_overgrown_B": {
+          "triangles": 13624,
+          "components": 424,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5751
+            ],
+            [
+              2.0,
+              4.1041,
+              0.5671
+            ]
+          ]
+        },
+        "wall_waterworks_overgrown_C": {
+          "triangles": 11718,
+          "components": 329,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5869
+            ],
+            [
+              2.0,
+              4.1666,
+              0.6372
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_waterworks_overgrown_A:front": [
+            0.305,
+            0.5
+          ],
+          "wall_waterworks_overgrown_A:back": [
+            0.3,
+            0.529
+          ],
+          "wall_waterworks_overgrown_B:front": [
+            0.315,
+            0.487
+          ],
+          "wall_waterworks_overgrown_B:back": [
+            0.3,
+            0.505
+          ],
+          "wall_waterworks_overgrown_C:front": [
+            0.3,
+            0.473
+          ],
+          "wall_waterworks_overgrown_C:back": [
+            0.3,
+            0.525
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_waterworks_overgrown_A.glb": "84e76aafa2aebcfdd4511d224d03eb19203c0abbd8999ee7a672ca6ed1ddb56e",
+      "wall_waterworks_overgrown_B.glb": "f8d49ebdacd40f82ae376c73082ea6716986df89a06f6f21510e0d910babc047",
+      "wall_waterworks_overgrown_C.glb": "c14eaad09f3eaae3ddac0b08e54a4cbecc8122b9d0d4ced327832cef6a6f0fe9"
+    }
+  }
+}

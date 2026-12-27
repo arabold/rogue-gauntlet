@@ -122,7 +122,7 @@ public class MonsterRosterTest
 		{
 			Name = "GuardComponent", Actor = shooter, MovementComponent = shooter.MovementComponent,
 			ActionGate = shooter.ActionGate, AnimationComponent = animation,
-			GuardDef = TestFactories.Load<GuardDefinition>("res://scenes/combat/definitions/shield_guard.tres")
+			GuardDef = TestFactories.Load<GuardDefinition>("res://scenes/enemies/skeleton/skeleton_warrior_guard.tres")
 		};
 		shooter.AddChild(guard);
 		shooter.GuardComponent = guard;

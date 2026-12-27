@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="PropGroup" format=3]
+
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="2_PropGroupMem"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/rail_turntable.tres" id="turntable"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/rail_track_straight.tres" id="track"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/rail_track_end.tres" id="track_end"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/mine_cart.tres" id="cart"]
+
+[sub_resource type="Resource" id="member_north"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("track_end")]
+Offset = Vector3(0, 0, -4)
+Required = true
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[sub_resource type="Resource" id="member_south"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("track")]
+Offset = Vector3(0, 0, 4)
+Required = true
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[sub_resource type="Resource" id="member_east"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("track")]
+Offset = Vector3(4, 0, 0)
+QuarterTurns = 1
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[sub_resource type="Resource" id="member_west"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("track")]
+Offset = Vector3(-4, 0, 0)
+QuarterTurns = 1
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[sub_resource type="Resource" id="member_cart"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("cart")]
+Offset = Vector3(0, 0.135, 0)
+Chance = 0.7
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[sub_resource type="Resource" id="member_side_cart"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("cart")]
+Offset = Vector3(4, 0.135, 0)
+QuarterTurns = 1
+Chance = 0.4
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[resource]
+script = ExtResource("1_PropGroup")
+Anchor = [ExtResource("turntable")]
+Members = [SubResource("member_north"), SubResource("member_south"), SubResource("member_east"), SubResource("member_west"), SubResource("member_cart"), SubResource("member_side_cart")]
+Id = "rail_crossing"
+metadata/_custom_type_script = ExtResource("1_PropGroup")

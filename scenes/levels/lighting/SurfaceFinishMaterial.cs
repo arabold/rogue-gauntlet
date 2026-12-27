@@ -39,9 +39,9 @@ public partial class SurfaceFinishMaterial : ShaderMaterial
 	/// </summary>
 	public static SurfaceFinishMaterial Create(BaseMaterial3D source, MaterialKindProfile kinds)
 	{
-		ShaderMaterial template = kinds.Surface;
-		var material = new SurfaceFinishMaterial { Shader = template.Shader, Source = source, RenderPriority = source.RenderPriority };
-		foreach (var uniform in template.Shader.GetShaderUniformList())
+		var material = new SurfaceFinishMaterial { Shader = kinds.Surface.Shader, Source = source, RenderPriority = source.RenderPriority };
+		foreach (var template in new[] { kinds.Surface, kinds.Goo })
+		foreach (var uniform in template?.Shader.GetShaderUniformList() ?? [])
 		{
 			StringName name = uniform.AsGodotDictionary()["name"].AsStringName();
 			Variant value = template.GetShaderParameter(name);

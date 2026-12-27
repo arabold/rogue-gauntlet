@@ -1,0 +1,82 @@
+{
+  "key": "furnishings/goo_puddle_large",
+  "inputs": "da7288bcea205b12cb3d312199e4cb95b8df93d81134cb7dc62628a917416f6c",
+  "files": {
+    "goo_puddle_large.glb": "dd69c0896495ffa7e8cb2f999b82c7e3ea0822b4433c6a3653fc6edca549c60a",
+    "lineup.png": "574c8a661f97bf9a45e8c21de75dd5be2ca913fe050857fa46fe3f5eda084c58"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2062,
+      "bounds": [
+        [
+          -0.8406661152839661,
+          0.0,
+          -0.5094107985496521
+        ],
+        [
+          1.059532880783081,
+          0.22897008061408997,
+          0.5884392857551575
+        ]
+      ],
+      "dimensions": [
+        1.9001989960670471,
+        0.22897008061408997,
+        1.0978500843048096
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.18807774207975644
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Goo Puddle Large",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "goo_puddle",
+        "width": 2.2,
+        "depth": 1.5,
+        "lobes": 5,
+        "height": 0.2,
+        "seed": "goo_puddle_large"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/sewer/goo_puddle_large.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer goo heaped on the floor at KayKit dungeon scale on y=0, in the goo barrel's slime swatch. No gameplay data."
+      }
+    }
+  }
+}

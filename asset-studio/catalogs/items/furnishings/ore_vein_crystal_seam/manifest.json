@@ -1,13 +1,13 @@
 {
   "key": "furnishings/ore_vein_crystal_seam",
-  "inputs": "4b1f049d307cbb56dfdf739d167479f9f596158764f2413a9f64fcdcc37ce41d",
+  "inputs": "1b735a895bc92dcec88a5ea90a4f7a217a2c369851cfc2258d43dd271554d8de",
   "files": {
-    "ore_vein_crystal_seam.glb": "775e4ffdf323c3ced8366d3bc04e762dde2953ec124ac2658b0bba60ae1b6c3f",
-    "lineup.png": "ae4bcde0d2d3c7f0ecc3545842a9079c0f54750c3d03ca79393771baa0fdf4d1"
+    "ore_vein_crystal_seam.glb": "c4f4284575f8930d29f028aad1ebd947f0c81604ffa5a1a87c1b74a02b64afc6",
+    "lineup.png": "09a3dfc50c732a7e452e5de083c09efe76825710d3f6b2113094a30c29e77001"
   },
   "metadata": {
     "report": {
-      "triangles": 786,
+      "triangles": 766,
       "bounds": [
         [
           -1.5578536987304688,
@@ -16,14 +16,14 @@
         ],
         [
           1.5754590034484863,
-          2.75372576713562,
-          0.640319287776947
+          2.6419148445129395,
+          0.5743224024772644
         ]
       ],
       "dimensions": [
         3.133312702178955,
-        1.8409250378608704,
-        0.640319287776947
+        1.7291141152381897,
+        0.5743224024772644
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.7212308979945591
+        "signed_volume": 0.9408600826698486
       },
       "host_fit": null,
       "warnings": [],

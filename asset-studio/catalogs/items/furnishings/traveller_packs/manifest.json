@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/traveller_packs",
+  "inputs": "70493c4c8a004cacb86b55561c6b0b04b30ad54aa997a765b53749f93ab096a5",
+  "files": {
+    "traveller_packs.glb": "047617c7cd7eb809d6100b02309b1dba54a0bfa6381669d3e8a025e708ca324a",
+    "lineup.png": "bd3e3d279d691694c623c91313ebc0de79f221626d4c943baafb592da3da29f2"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2232,
+      "bounds": [
+        [
+          -1.2862447500228882,
+          0.0,
+          -0.6769476532936096
+        ],
+        [
+          1.3300000429153442,
+          1.6012635231018066,
+          1.1271076202392578
+        ]
+      ],
+      "dimensions": [
+        2.6162447929382324,
+        1.6012635231018066,
+        1.8040552735328674
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.11475942911129
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Traveller Packs",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "traveller_packs"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/borders/traveller_packs.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Realm border furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

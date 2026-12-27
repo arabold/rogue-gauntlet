@@ -371,7 +371,7 @@ def _placements():
 
 def _escort(scene: str) -> list[str]:
     """The monster scenes that spawn around the monster in `scene` (its definition's `Escort`)."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     return list(found[0].get(found[1], "Escort", []) or []) if found else []
 
 
@@ -380,9 +380,14 @@ def _party(scenes) -> list[str]:
     return [path for scene in scenes for path in [scene, *_escort(scene)]]
 
 
+def definition_behind(scene: str):
+    """The monster definition the game reads for `scene`: its root's, or the one it inherits, as a disguised variant does."""
+    return next(filter(None, (R.definition_of(file.path) for file in _inheritance(scene))), None)
+
+
 def _member(scene: str) -> tuple[str, str]:
     """A pack member's name and archetype."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     if found is None:
         return R.load(scene).path.stem, "none"
     df, d = found
@@ -391,7 +396,7 @@ def _member(scene: str) -> tuple[str, str]:
 
 def _authored_for(realm: str, scene: str, depth: float) -> str | None:
     """A note when the monster in `scene` is not authored (`BalanceDepth`) for the depth the model plans for it."""
-    found = R.definition_of(scene)
+    found = definition_behind(scene)
     if found is None:
         return None
     df, d = found
@@ -561,6 +566,11 @@ def _add_material_element(g: Group, label: str, f: R.TextResource, s: R.Section,
         g.add(label, f, s, amount_key, round(table["base_per_tier"] * (tier - 1), 2))
 
 
+def _needs(base: str, family: str, tier: int, power: float) -> dict[str, int]:
+    """What a base asks per attribute: a Unique's own (UNIQUES), otherwise its family's at its tier and power."""
+    return P.UNIQUES[base] if base in P.UNIQUES else M.requirements(family, tier, power)
+
+
 def item_family(f: R.TextResource, s: R.Section) -> tuple[str, str, float] | None:
     """(kit, requirement family, power) of a weapon, armor piece or shield, the kit being its kind, weight or "shield"."""
     tier = int(f.get(s, "Tier", 1))
@@ -575,7 +585,7 @@ def item_family(f: R.TextResource, s: R.Section) -> tuple[str, str, float] | Non
 def item_needs(f: R.TextResource, s: R.Section) -> dict[str, int]:
     """What a weapon, armor piece or shield asks per attribute (REQUIREMENTS); nothing for other items."""
     graded = item_family(f, s)
-    return M.requirements(graded[1], int(f.get(s, "Tier", 1)), graded[2]) if graded else {}
+    return _needs(weapon_base(f), graded[1], int(f.get(s, "Tier", 1)), graded[2]) if graded else {}
 
 
 @functools.cache
@@ -585,11 +595,11 @@ def _armor_bases() -> frozenset[str]:
 
 @functools.cache
 def gear_by_kit() -> dict[tuple[str, int], list[tuple[str, dict[str, int]]]]:
-    """Every weapon, armor piece and shield by (kit, tier), as (name, what it asks)."""
+    """Every weapon, armor piece and shield but the Unique sets by (kit, tier), as (name, what it asks)."""
     found = {}
     for path in sorted(R.ROOT.glob("scenes/items/weapons/**/*.tres")) + sorted(R.ROOT.glob("scenes/items/armor/**/*.tres")):
         f = R.load(path)
-        if graded := item_family(f, f.main):
+        if weapon_base(f) not in P.UNIQUES and (graded := item_family(f, f.main)):
             found.setdefault((graded[0], int(f.get(f.main, "Tier", 1))), []).append(
                 (f.get(f.main, "Name") or path.stem, item_needs(f, f.main)))
     return found
@@ -650,7 +660,7 @@ def weapons(match=None) -> Group:
         cycle = w["cycle"] / speed
         perform = round((cycle - fixed) / (refire or 1.0) / duration_scale, 2)
         label = f"{name} (T{tier})"
-        needs = M.requirements(M.weapon_family(kind, weapon_base(f)), tier, power)
+        needs = _needs(weapon_base(f), M.weapon_family(kind, weapon_base(f)), tier, power)
         _add_requirements(g, label, f, s, needs)
         _add_material_element(g, label, f, s, tier, P.WEAPON_ELEMENTS, "InnateElement", "BaseElementalDamage")
         g.add(label, f, s, "DamageMin", lo)
@@ -776,7 +786,7 @@ def armor(match=None) -> Group:
         family, power = M.armor_grade(base, "shield" if slot == "shield" else weight, tier)
         target = max(1, round(M.slot_armor(slot, weight, M.tier_depth(tier), found=False) * power))
         g.add(f"{name} (T{tier})", f, s, "ArmorPoints", target)
-        needs = M.requirements(family, tier, power)
+        needs = _needs(base, family, tier, power)
         _add_requirements(g, f"{name} (T{tier})", f, s, needs)
         _add_material_element(g, f"{name} (T{tier})", f, s, tier, P.RESISTANCE, "ResistedElement", "BaseResistance")
         if slot == "body":
@@ -882,6 +892,10 @@ def classes(match=None) -> Group:
             g.note(f"{name}: starts with gear it cannot handle: {', '.join(misses)}")
         if gaps := _own_gear_gaps(f.get(s, "Id"), cls):
             g.note(f"{name}: arrives at a tier without a ring of its attribute and handles none of its own: {', '.join(gaps)}")
+        mf, move = f.follow(f.get(s, "Action"))
+        for key, param in (("Recharge", "recharge"), ("Duration", "seconds")):
+            if mf.get(move, key) != P.MOVES[cls["move"]][param]:
+                g.note(f"{name}: its class move's {key} is {mf.get(move, key)}, the model's {P.MOVES[cls['move']][param]}")
         kinds = _kit_kinds(f, s)
         expected = {cls.get("starter", cls["weapon"])} | ({cls["opener"]} if "opener" in cls else set())
         if not expected <= kinds:

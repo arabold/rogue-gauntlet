@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/keg_rack",
+  "inputs": "6025c6a8d3783d43dbccbde92156c74b987504f6edd60e38829ca682051366a3",
+  "files": {
+    "keg_rack.glb": "1274a12e9f86177c46aa439a3f73e7f9dcc1a72a3eb605b01ce40169fe395a02",
+    "lineup.png": "a80d65f73317586fdeb0f28f07854ba47ef89ce45afe28fae763b41bc14f0a24"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 7864,
+      "bounds": [
+        [
+          -1.9386545419692993,
+          -0.033602021634578705,
+          -0.6800000071525574
+        ],
+        [
+          1.9379819631576538,
+          2.7200000286102295,
+          0.7400000095367432
+        ]
+      ],
+      "dimensions": [
+        3.876636505126953,
+        2.753602050244808,
+        1.4200000166893005
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 6.964438327873995
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Keg Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "keg_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/keg_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

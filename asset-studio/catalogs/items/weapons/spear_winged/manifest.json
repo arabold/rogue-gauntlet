@@ -1,0 +1,75 @@
+{
+  "key": "weapons/spear_winged",
+  "inputs": "68e4e04089fb89603d8864522721965a2d3d5df31fd1098542105246d0ad59e6",
+  "files": {
+    "spear_winged.glb": "68962a3a00352320c39bb9acdfab45a1406297d6ab8756b682093d34e9c45843",
+    "lineup.png": "f5c2114ad388295264ad2f6ff84c30603be313442442b7fdd8e2bd6669cc205e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 934,
+      "bounds": [
+        [
+          -0.36000001430511475,
+          -0.8199999928474426,
+          -0.1021764725446701
+        ],
+        [
+          0.36000001430511475,
+          2.440000057220459,
+          0.1021764725446701
+        ]
+      ],
+      "dimensions": [
+        0.7200000286102295,
+        3.2600000500679016,
+        0.2043529450893402
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06907775522323895
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Spear Winged",
+      "backend": "procedural",
+      "builder": "polearm",
+      "design": {
+        "kind": "winged_spear"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/polearm/spear_winged.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

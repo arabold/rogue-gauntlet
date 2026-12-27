@@ -22,6 +22,9 @@ public partial class ThreatProbe : Node
 	/// <summary>Metres from a monster at which the hero stops walking up to it: a melee hero's reach.</summary>
 	private const float Reach = 2.5f;
 
+	/// <summary>Metres from which a pack comes at a class's hero, and the share of the circle it comes from: together, as on a floor.</summary>
+	private const float PackDistance = 10f, PackArc = .2f;
+
 	[Export] public PackedScene ArenaScene { get; set; }
 
 	private DebugArena _arena;
@@ -35,10 +38,12 @@ public partial class ThreatProbe : Node
 	/// One fight to play. <c>Hit</c> 0 lets the party live; <c>LeadHealth</c> below 1 starts its first monster hurt, in a
 	/// later phase; with <c>Approach</c> the hero walks up to the nearest. With a <c>Bot</c> the <see cref="HeroBot"/> plays the
 	/// hero expected at <c>Depth</c> instead, with that hero's own weapon and health, until the party is dead. <c>Trace</c>
-	/// names a file for the fight's combat trace, which reads like a recorded playtest.
+	/// names a file for the fight's combat trace, which reads like a recorded playtest. With a <c>Class</c> the bot plays
+	/// that class, wielding a <c>Weapon</c> of the kind named and wearing the class's armor, and uses its class move unless
+	/// <c>ClassMove</c> is off; it starts with a <c>Mana</c> share of its pool.
 	/// </summary>
 	private sealed record Trial(string[] Scenes, ulong Seed, bool Approach, float LeadHealth, float Warmup, float Seconds, float Hit, float HitInterval,
-		HeroBotSkill Bot = null, uint Depth = 1, string Trace = null);
+		HeroBotSkill Bot = null, uint Depth = 1, string Trace = null, string Class = null, string Weapon = null, bool ClassMove = true, float Mana = 1);
 
 	/// <summary>What reached the hero: total damage, and hits and damage by delivery and element.</summary>
 	private sealed class Tally
@@ -46,6 +51,10 @@ public partial class ThreatProbe : Node
 		public double Seconds { get; set; }
 		public bool Killed { get; set; }
 		public double Damage { get; set; }
+		/// <summary>Health a bot's hero lost, poison and burns included and what a ward took left out.</summary>
+		public double Lost { get; set; }
+		/// <summary>The bot's hero's maximum health.</summary>
+		public double Health { get; set; }
 		public Dictionary<string, double[]> Kinds { get; } = [];
 
 		public void Add(in CombatContactFeedback contact)
@@ -86,7 +95,8 @@ public partial class ThreatProbe : Node
 	private async Task<Tally> Play(Trial trial)
 	{
 		PackedScene[] scenes = await Stage(trial);
-		if (_monsters.SpawnParty(scenes) == null || _monsters.Spawned.Count != scenes.Length)
+		var placed = trial.Class == null ? _monsters.SpawnParty(scenes) : _monsters.SpawnParty(scenes, PackDistance, arc: PackArc);
+		if (placed == null || _monsters.Spawned.Count != scenes.Length)
 			throw new InvalidOperationException($"could not spawn {string.Join(", ", trial.Scenes)}");
 		_party = [.. _monsters.SpawnedMonsters];
 		await Ticks(1);
@@ -110,6 +120,8 @@ public partial class ThreatProbe : Node
 			if (trial.Bot != null)
 			{
 				// Whatever got through is counted, so the hero fights on unhurt.
+				tally.Health = _hero.Stats.MaxHealth;
+				tally.Lost += Math.Max(0, tally.Health - _hero.HealthComponent.CurrentHealth);
 				_hero.HealthComponent.SetHealth(_hero.Stats.MaxHealth, _hero.Stats.MaxHealth);
 				tally.Killed = !_party.Any(Lives);
 			}
@@ -141,7 +153,9 @@ public partial class ThreatProbe : Node
 		});
 		var harness = _arena.GetNode<CombatHarness>("Instructions");
 		harness.Seed = trial.Seed;
-		if (trial.Bot == null) harness.StartingWeapon = null;
+		if (trial.Class != null)
+			harness.Player.Class = CharacterCatalog.LoadDefault()?.FindById(trial.Class) ?? throw new InvalidOperationException($"there is no class {trial.Class}");
+		if (trial.Bot == null || trial.Class != null) harness.StartingWeapon = null;
 		_arena.Depth = trial.Depth;
 		if (trial.Trace != null)
 		{
@@ -160,9 +174,12 @@ public partial class ThreatProbe : Node
 		_hero.InputComponent.DeviceEnabled = false;
 		if (trial.Bot != null)
 		{
+			if (trial.Class != null) Wield(harness.Items, trial.Weapon);
 			if (!harness.Hero.UpgradeToMatchFloor()) throw new InvalidOperationException("the hero could not be fitted to the floor");
-			_hero.Stats.BaseArmor -= _hero.Stats.Armor;
-			_arena.AddChild(_bot = new HeroBot(_hero, trial.Bot, Nearest, _arena.Bounds, trial.Seed));
+			_hero.ManaComponent.CurrentMana = _hero.Stats.MaxMana * trial.Mana;
+			if (trial.Class == null) _hero.Stats.BaseArmor -= _hero.Stats.Armor;
+			_arena.AddChild(_bot = new HeroBot(_hero, trial.Bot, Nearest, _arena.Bounds, trial.Seed)
+			{ PlaysClass = trial.Class != null, UsesClassMove = trial.Class != null && trial.ClassMove });
 			return scenes;
 		}
 		// Through the hero's sheet, which writes its health and armor to the components on every change.
@@ -172,6 +189,16 @@ public partial class ThreatProbe : Node
 		if (_hero.HealthComponent.CurrentHealth < HeroHealth || _hero.HurtBoxComponent.Armor != 0)
 			throw new InvalidOperationException($"the hero has {_hero.HealthComponent.CurrentHealth} health and {_hero.HurtBoxComponent.Armor} armor");
 		return scenes;
+	}
+
+	/// <summary>Puts a <paramref name="path"/> weapon in the hero's hand; a wand or staff gets the crystal the class starts with.</summary>
+	private void Wield(ItemSpawnTool items, string path)
+	{
+		SpellCrystal crystal = _hero.Inventory.Items.Select(entry => entry.Item).OfType<MagicStaff>().FirstOrDefault()?.Crystal;
+		var weapon = ItemFactory.Create(ResourceLoader.Load<Weapon>(path));
+		if (weapon is MagicStaff staff) staff.Crystal = crystal;
+		if (!items.Give(weapon, equip: true) || _hero.Inventory.EquippedWeapon != weapon)
+			throw new InvalidOperationException($"the hero could not wield {path}");
 	}
 
 	/// <summary>

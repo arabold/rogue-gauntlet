@@ -7,8 +7,12 @@ using Godot;
 /// <summary>Floor-generation helpers: the authored realms, a stress pool and the floor-level connectivity contract.</summary>
 public static partial class TestFactories
 {
-	/// <summary>The first depth of each authored look: the Garrison's (shared by the Prison and Cathedral), the Sewer's and the Mines' jungle theme.</summary>
+	/// <summary>The first depth of each authored look: the Garrison's (shared by the Prison), the Sewer's and the Mines' jungle theme.</summary>
 	public static readonly uint[] ThemeDepths = [1, 11, 16];
+	/// <summary>The Cathedral's first floor; the Sanctum below shares its look.</summary>
+	public const uint CathedralDepth = 21;
+	/// <summary>The Sanctum's first floor.</summary>
+	public const uint SanctumDepth = 24;
 	/// <summary>The Garrison's gatekeeper floor, where the Forsaken Warden stands.</summary>
 	public const uint GarrisonGatekeeperDepth = 5;
 	/// <summary>The Prison's first floor, where the Quartermaster greets the hero after the Warden.</summary>

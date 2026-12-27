@@ -33,16 +33,18 @@ def socket(axis, side, material):
     return tool
 
 
-def hollow(copies):
+# The closed foundations, by how far out they lie; not the open cloth, scales, mantles or pauldrons.
+LAYERS = (
+    {"FittedUndertunic", "ArmingCoat", "PaddedFoundation", "TailoredUndertunic",
+     "HarnessFoundation", "PaddedHarness", "PaddedUndercoat", "WornLeatherCoat"},
+    {"Cuirass", "MailVestBacking", "FoldedScarf", "ScaleBacking",
+     "SquaredBreastplate", "FoldedNeckFacing"},
+    {"Gorget", "ReinforcedCollar", "LeatherNeckBand"},
+)
+
+
+def hollow(copies, layers=LAYERS):
     """Carve only torso shells. Shoulder plates bridge the armholes as separate layers."""
-    # Cut the closed foundations, not the open cloth, scales, mantles or pauldrons.
-    layers = (
-        {"FittedUndertunic", "ArmingCoat", "PaddedFoundation", "TailoredUndertunic",
-         "HarnessFoundation", "PaddedHarness", "PaddedUndercoat", "WornLeatherCoat"},
-        {"Cuirass", "MailVestBacking", "FoldedScarf", "ScaleBacking",
-         "SquaredBreastplate", "FoldedNeckFacing"},
-        {"Gorget", "ReinforcedCollar", "LeatherNeckBand"},
-    )
     shells = [(part, layer) for part in copies for layer, names in enumerate(layers)
               if part.name.split(".")[0].removeprefix("SM_") in names]
     if not any(layer == 0 for part, layer in shells):

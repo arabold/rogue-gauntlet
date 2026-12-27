@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Resource" uid="uid://bfvl1ps5ak5wi" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="8_candelabra"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="x_gothic_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/tracery_runner.tres" id="f_tracery_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_rug.tres" id="f_gothic_rug"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_bordered_tracery.tres" id="f_gothic_bordered_tracery"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross"]
+[ext_resource type="Script" uid="uid://2n0cgsnfrplr" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" uid="uid://b6lf1tc0k4rvy" path="res://scenes/levels/rooms/interior_profiles/throne.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://drsgu0kmq4llb" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gothic_chandelier.tres" id="h_gothic_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/crystal_chandelier.tres" id="h_crystal_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/candelabras.tres" id="step_candelabras"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/red_hangings.tres" id="shared_red_hangings"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/hall_blood_fountains.tres" id="shared_hall_blood_fountains"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/hall_lava_cracks.tres" id="shared_hall_lava_cracks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/statue_walls.tres" id="shared_statue_walls"]
+
+[sub_resource type="Resource" id="placement_cathedral"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_cathedral"), ExtResource("tag_motif_vampire")]
+FirstFloor = 2
+LastFloor = 3
+
+[sub_resource type="Resource" id="CrossShape_hall"]
+script = ExtResource("cross")
+ArmWidth = 3
+MinimumSize = Vector2i(5, 6)
+MaximumSize = Vector2i(7, 8)
+
+[sub_resource type="Resource" id="TShape_hall"]
+script = ExtResource("t_shape")
+StemWidth = 3
+MinimumSize = Vector2i(5, 6)
+MaximumSize = Vector2i(7, 8)
+
+[sub_resource type="Resource" id="RowsStep_lights"]
+script = ExtResource("rows_lights")
+RowGap = 3.5
+Margin = 1.5
+CenterAisle = 3.5
+Columns = 1
+Id = "light_lines"
+Content = [ExtResource("8_candelabra")]
+MaximumCount = 8
+
+[sub_resource type="Resource" id="hung_chandeliers"]
+script = ExtResource("rows_lights")
+Columns = 1
+Margin = 1.0
+RowGap = 8.0
+Id = "chandeliers"
+Content = [ExtResource("h_gothic_chandelier"), ExtResource("h_crystal_chandelier")]
+Chance = 0.6
+Uniform = true
+metadata/_custom_type_script = ExtResource("rows_lights")
+
+[resource]
+script = ExtResource("1_RoomType")
+Shapes = [SubResource("CrossShape_hall"), SubResource("TShape_hall")]
+MaxDoorways = 3
+DoorChance = 0.4
+Walls = [ExtResource("x_gothic_walls")]
+Floors = [ExtResource("f_tracery_runner"), ExtResource("f_gothic_rug"), ExtResource("f_gothic_bordered_tracery")]
+Steps = [ExtResource("shared_hall_blood_fountains"), SubResource("RowsStep_lights"), SubResource("hung_chandeliers"), ExtResource("step_candelabras"), ExtResource("shared_statue_walls"), ExtResource("shared_red_hangings"), ExtResource("step_door_torches"), ExtResource("shared_hall_lava_cracks")]
+Interior = ExtResource("interior_profile")
+Id = "blood_hall"
+Placements = [SubResource("placement_cathedral")]
+MaxPerFloor = 3
+Looks = [ExtResource("tag_look_cathedral")]
+metadata/_custom_type_script = ExtResource("1_RoomType")

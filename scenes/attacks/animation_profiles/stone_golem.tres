@@ -38,6 +38,13 @@ DustRadius = 1.65
 ContactStart = 0.34
 ContactEnd = 0.4
 
+[sub_resource type="Resource" id="hurl"]
+script = ExtResource("binding")
+Style = &"hurl"
+Clip = &"Melee_2H_Attack"
+ContactStart = 0.48
+ContactEnd = 0.58
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("punch"), SubResource("smash"), SubResource("rockfall")]
+Bindings = [SubResource("punch"), SubResource("smash"), SubResource("rockfall"), SubResource("hurl")]

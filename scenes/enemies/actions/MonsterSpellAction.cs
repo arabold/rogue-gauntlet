@@ -47,7 +47,17 @@ public partial class MonsterSpellAction : MonsterTimedAction
 		var cast = CastContext(context, target, power);
 		if (!actor.SpellCaster.TryPrepare(Spell, this, in cast, out var release)) return ActorActionRequestResult.Unavailable;
 		if (!context.TryReserveSlot(ReservedSlot, out var slots)) return ActorActionRequestResult.Busy;
-		release = release with { Revalidate = released => CanRelease(context, released) };
+		// A cast whose target slipped out of range or sight costs only its time: it is ready again for the next opening. One
+		// the hero answered, such as a gaze they turned away from, is spent.
+		release = release with
+		{
+			Revalidate = released =>
+			{
+				if (CanRelease(context, released)) return true;
+				if (!Reaches(context, released.Target)) context.Actions.Refund(this);
+				return false;
+			}
+		};
 		if (!controller.TryPrepareAttack(Definition, Style, Duration, out var prepared)
 			|| !controller.StartAttack(prepared with { Spell = release }, power, TargetMaskFor(actor, target)))
 		{
@@ -67,10 +77,13 @@ public partial class MonsterSpellAction : MonsterTimedAction
 	{
 		if (context.Actor.IsDead || !GodotObject.IsInstanceValid(cast.Target)) return false;
 		if (cast.Target is IBuffTarget { Health.IsDead: true }) return false;
-		if (!BurstsAroundCaster && !ReferenceEquals(cast.Target, context.Actor)
-			&& (!IsInRange(context.Actor.GlobalPosition.HorizontalDistanceTo(cast.Target.GlobalPosition)) || !context.CanSee(cast.Target))) return false;
-		return context.Actor.SpellCaster.TryResolve(Spell, this, Level, out var spell) && spell.IsUseful(in cast);
+		return Reaches(context, cast.Target) && context.Actor.SpellCaster.TryResolve(Spell, this, Level, out var spell) && spell.IsUseful(in cast);
 	}
+
+	/// <summary>Whether <paramref name="target"/> is still in range and sight; a burst around the caster, or a cast on itself, always reaches.</summary>
+	private bool Reaches(EnemyContext context, Node3D target) => GodotObject.IsInstanceValid(target)
+		&& (BurstsAroundCaster || ReferenceEquals(target, context.Actor)
+			|| IsInRange(context.Actor.GlobalPosition.HorizontalDistanceTo(target.GlobalPosition)) && context.CanSee(target));
 
 	public override void Validate(MonsterValidationContext context)
 	{

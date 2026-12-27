@@ -1,5 +1,6 @@
 {
   "source": "ironward_kettle.blend",
+  "studio_only": true,
   "exports": {
     "helmet.glb": "assets/custom-heroes/armor/ironward_kettle.glb",
     "helmet_display.glb": "assets/custom-items/armor/helmet/ironward_kettle.glb"

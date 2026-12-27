@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://c1v36ep4sovou" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/undead/zombie_walker_bite_contact.tres" id="bite_contact"]
 
 [sub_resource type="Resource" id="body_blow_attack"]
 script = ExtResource("attack")
@@ -27,11 +28,32 @@ Style = &"unarmed.body_blow"
 Duration = 1.5
 MinDamage = 43.0
 MaxDamage = 89.0
-Cooldown = 2.5
+Cooldown = 5.0
+MaximumRange = 1.8
+
+[sub_resource type="Resource" id="bite_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("bite_contact")
+PoiseDamage = 16.0
+Commit = 0.5
+HitStopDuration = 0.05
+FacingLockLead = 0.19
+WindUpTurnRate = 120.0
+
+[sub_resource type="Resource" id="bite"]
+resource_name = "Bite"
+script = ExtResource("action")
+Attack = SubResource("bite_attack")
+Style = &"unarmed.bite"
+Duration = 1.5
+MinDamage = 43.0
+MaxDamage = 89.0
+Weight = 1.5
+Cooldown = 5.0
 MaximumRange = 1.8
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_cya2s")]([SubResource("body_blow")])
+Actions = Array[ExtResource("1_cya2s")]([SubResource("body_blow"), SubResource("bite")])

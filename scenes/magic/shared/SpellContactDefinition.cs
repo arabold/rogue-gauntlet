@@ -5,6 +5,7 @@ using Godot;
 /// Targeted, area, lingering and ward definitions extend it, so resistances, effects and the darts' color read one set
 /// of values.
 /// </summary>
+[Tool]
 [GlobalClass]
 public abstract partial class SpellContactDefinition : Resource
 {

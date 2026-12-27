@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/garden_bench",
+  "inputs": "74c54904264c184425066b0b49e90373fb1f5e7f943ecdd8daadc2febc8e87cb",
+  "files": {
+    "garden_bench.glb": "d445649d62cca1305cea53a32e7828c6235bde9341626cde622eb3d458ce3c75",
+    "lineup.png": "85a06b17b76ddcf8379ccb9d2fd1ba571dc986f38a129b06c44bae2616590be0"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3202,
+      "bounds": [
+        [
+          -1.2284939289093018,
+          0.0,
+          -0.025151146575808525
+        ],
+        [
+          1.5755606889724731,
+          2.0115506649017334,
+          1.213372826576233
+        ]
+      ],
+      "dimensions": [
+        2.804054617881775,
+        2.0115506649017334,
+        1.2385239731520414
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.2177122389984556
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Garden Bench",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "garden_bench"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/garden_bench.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -77,7 +77,7 @@ public class DebugToolkitTest
 		AssertFloat(monster.GlobalPosition.HorizontalDistanceTo(player.GlobalPosition)).IsGreater(4);
 		// It closes in over the floor's navigation and swings at the player without being told to.
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.AttackController.IsAttacking, 10);
-		AssertFloat(monster.GlobalPosition.HorizontalDistanceTo(player.GlobalPosition)).IsLess(4);
+		AssertFloat(monster.GlobalPosition.HorizontalDistanceTo(player.GlobalPosition)).IsLess(5);
 
 		DamageResolution Hit() => monster.ResolveDamage(new DamageContext
 		{

@@ -1,0 +1,225 @@
+{
+  "key": "dungeon/floor_basin_lava",
+  "inputs": "3a5992be15567fa7493c343a758c66657f663e584202fea25d5481fcf7bcb584",
+  "files": {
+    "lineup.png": "9f4dbf9d6a6aca9ed304dcc914fbf8fdcd14052b13a8de3c9f96b501c2b98e0e"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Lava basin",
+      "concept": "The blood basin's twin for the lava floors below: the same black kerb around molten rock.",
+      "kind": "pool",
+      "style": "basin",
+      "palette": "dungeon",
+      "design": {
+        "drop": 0.3,
+        "depth": 0.8,
+        "kerb": 0.46,
+        "kerb_top": 0.2
+      },
+      "pieces": {
+        "center": [
+          "A"
+        ],
+        "edge": [
+          "A",
+          "B"
+        ],
+        "corner": [
+          "A"
+        ],
+        "runner": [
+          "A",
+          "B"
+        ],
+        "runner_end": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 3000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "kerb": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.3,
+            0.7
+          ],
+          "kind": "stone"
+        },
+        "rib": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.35,
+            0.8
+          ],
+          "kind": "stone"
+        },
+        "shaft": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.6,
+            0.95
+          ],
+          "kind": "stone"
+        },
+        "bed": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.4,
+            0.9
+          ],
+          "kind": "stone"
+        },
+        "liquid": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.6,
+            0.9
+          ],
+          "alpha": 0.9,
+          "roughness": 0.6,
+          "kind": "none"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_basin_lava_center_A": {
+          "triangles": 24,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              -0.25,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_lava_edge_A": {
+          "triangles": 116,
+          "components": 7,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1966,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_lava_edge_B": {
+          "triangles": 116,
+          "components": 7,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1993,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_lava_corner_A": {
+          "triangles": 250,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.72,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_lava_runner_A": {
+          "triangles": 208,
+          "components": 12,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1985,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_lava_runner_B": {
+          "triangles": 208,
+          "components": 12,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.1998,
+              2.0
+            ]
+          ]
+        },
+        "floor_basin_lava_runner_end_A": {
+          "triangles": 382,
+          "components": 19,
+          "bounds": [
+            [
+              -2.0,
+              -1.15,
+              -2.0
+            ],
+            [
+              2.0,
+              0.72,
+              2.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.003700839593460009,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_basin_lava_center_A.glb": "7315d413f8367de8ee65a64c4b6512714b6efe863b0dea4507acb24da46cc1f5",
+      "floor_basin_lava_corner_A.glb": "7f4017514e37766fcafa8239f4ad0fa937096f9abc6d204fab7c4b22ac2a3720",
+      "floor_basin_lava_edge_A.glb": "1633c25cdb62268d1d228d44023189e3708c747b7a84c33716db3461c41f676e",
+      "floor_basin_lava_edge_B.glb": "44d6c090855e2edfa233fd958094c849e16845742ac7ee3380bbe9102db8e259",
+      "floor_basin_lava_runner_A.glb": "663263a21af1cf603a9d1571fdd5a45bd37aca117edad3731641ae4d039d3d26",
+      "floor_basin_lava_runner_B.glb": "2b76a804d0b1fdbb61aa13e6cdd9bb792bca2da03b5fd3d2e32e8aaa8ce2b1ca",
+      "floor_basin_lava_runner_end_A.glb": "674dd3cf8a475d4a1bf61af22237c6e6f5fc801fac26d551d1b2237b226df73c"
+    }
+  }
+}

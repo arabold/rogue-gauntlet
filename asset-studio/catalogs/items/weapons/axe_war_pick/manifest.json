@@ -1,0 +1,75 @@
+{
+  "key": "weapons/axe_war_pick",
+  "inputs": "74494ef2ad8533feeef2e57c732f598559e85c3078c7280980fe833e58335a91",
+  "files": {
+    "axe_war_pick.glb": "2d3bd27ca6d5ea8d326d413b2e88c2f62732644575a255db5b82ae0de6f7161a",
+    "lineup.png": "78f92ca5d54bb5797098e24fd0a6f7790014b95b59af93d203e8bce38f8c3954"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1150,
+      "bounds": [
+        [
+          -0.6254289150238037,
+          -0.38499999046325684,
+          -0.10000000149011612
+        ],
+        [
+          0.27000001072883606,
+          1.0199999809265137,
+          0.10000000149011612
+        ]
+      ],
+      "dimensions": [
+        0.8954289257526398,
+        1.4049999713897705,
+        0.20000000298023224
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.035445852205575334
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Axe War Pick",
+      "backend": "procedural",
+      "builder": "axe",
+      "design": {
+        "kind": "war_pick"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/axe/axe_war_pick.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

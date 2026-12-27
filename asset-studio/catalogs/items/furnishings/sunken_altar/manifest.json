@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/sunken_altar",
+  "inputs": "fcc78e079bdd8a96f603c4cbe26642b93885f459a2a742740906fc86ea748ee2",
+  "files": {
+    "sunken_altar.glb": "ae5150debea66c9b98c41efc76b822ccdeb592273af0421788e30de775213d14",
+    "lineup.png": "ac26a5b62315b77c5264cfdc1626c1d41087f852e2be2f3e26ccb7aa98325c1e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1364,
+      "bounds": [
+        [
+          -2.1679928302764893,
+          0.0,
+          -1.4779413938522339
+        ],
+        [
+          2.0028982162475586,
+          1.8735253810882568,
+          1.4702682495117188
+        ]
+      ],
+      "dimensions": [
+        4.170891046524048,
+        1.8735253810882568,
+        2.9482096433639526
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 16,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 5.216958465555705
+      },
+      "host_fit": null,
+      "warnings": [
+        "16 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sunken Altar",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "sunken_altar"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/sunken_altar.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

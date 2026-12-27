@@ -10,7 +10,8 @@ public enum EnemyMovementGoal { Hold, Approach, Retreat, Encircle, Flank, Hover 
 
 /// <summary>
 /// A decision, not a locomotion operation; the host applies navigation and action restrictions. Offensive actions start
-/// only while <see cref="AllowAttack"/> is set; support actions start either way. For the ring goals,
+/// only while <see cref="AllowAttack"/> is set; support actions start either way. An approach ends within
+/// <see cref="DesiredDistance"/> of the target, or at the primary action's reach when it is 0. For the ring goals,
 /// <see cref="DesiredDistance"/> is the ring's radius, <see cref="Arc"/> the degrees behind the target that ring points
 /// spread over (<see cref="AttackSlotsComponent.GetRingBearing"/>) and <see cref="OrbitStep"/> the most degrees the
 /// monster swings around the target per ring point, so it circles the target instead of crossing it. A hover darts to a

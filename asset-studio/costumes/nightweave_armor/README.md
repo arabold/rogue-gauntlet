@@ -10,4 +10,4 @@ Stage the saved source with the Asset Studio Blender runner.
 ./.venv/bin/python asset-studio/costumes/nightweave_armor/export.py /tmp/nightweave-armor
 ```
 
-The staging folder gets the skinned suit, a torso-only display, a head-mounted hood, and a grounded hood display. The `--install` option publishes only the suit and torso display. The headgear stays in Studio for fit review. The combat harness pairs the suit with the Veil of the Eclipse.
+The staging folder gets the skinned suit, a torso-only display, a head-mounted hood, and a grounded hood display. The game wears [restyled looks](../README.md#looks-of-the-ordinary-armor), so the export only stages.

@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/strapped_table",
+  "inputs": "40df6d27c6be2e30249a19875b5c7c285ffc26fb7ceff72557cba35e143116e8",
+  "files": {
+    "strapped_table.glb": "6aec175778594791440ce69f0a80069362c9c2c0b999f23480842d2ea1b05160",
+    "lineup.png": "9aa05ba1e678bf462c6f103e03b63bb4a2095ab0fb315dfe3e9a74cd8b28a58a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2720,
+      "bounds": [
+        [
+          -1.4318190813064575,
+          -0.027257410809397697,
+          -0.7031319737434387
+        ],
+        [
+          1.4170000553131104,
+          1.2999999523162842,
+          0.7075713276863098
+        ]
+      ],
+      "dimensions": [
+        2.848819136619568,
+        1.3272573631256819,
+        1.4107033014297485
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.804389471351578
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Strapped Table",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "strapped_table"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/strapped_table.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

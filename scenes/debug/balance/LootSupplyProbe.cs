@@ -80,6 +80,8 @@ public partial class LootSupplyProbe : Node
 	private static void Add(Dictionary<string, double> totals, Item item, double quantity)
 	{
 		if (item == null) return;
+		// A run holds one Unique set, so its pieces are no part of what a depth ordinarily supplies.
+		if (item is EquipableItem { Quality: ItemQuality.Unique }) return;
 		if (item is Weapon weapon)
 		{
 			var bonus = weapon.ElementalDamage;

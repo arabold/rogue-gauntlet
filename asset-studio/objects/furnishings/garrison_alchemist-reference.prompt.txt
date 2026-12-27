@@ -1,0 +1,12 @@
+The first image is an in-game screenshot of an alchemist's laboratory in our isometric dungeon crawler. It is far too empty. The second image shows the game's own prop kit beside a hero: use it as the exact guide for proportions, shapes and colours. Paint environment concept art of the same room, refurnished as a distinct, memorable place.
+
+KEEP: the isometric orthographic camera, the rectangular room with a short corridor stub, the open top (no ceiling, black void outside), the blue-grey stone walls with their thick darker cap and base, low near walls seen from outside, and one small hero with an oversized head for scale. Fill the frame with the room.
+
+PROPORTIONS ARE THE MOST IMPORTANT RULE: every object is exaggerated toy-like and chibi, like the second image, never realistic. Squat, wide and top-heavy; boards, beams, iron bands and rivets two or three times thicker than in reality; few, oversized details; the identifying part of each object (a face, a wheel, a blade, a lock) hugely enlarged so it reads instantly from far above. A small prop is as tall as the hero's chest, a signature piece is clearly taller and wider than the hero.
+STYLE: chunky low-poly 3D game asset look, big bevelled shapes, few large facets, flat clean colours with soft vertical gradients. Palette from the second image: warm red-brown wood, light blue-grey iron, dark cast iron, grey stone, cream cloth, with small accents of gold and crimson. No photorealism, no painterly texture, no thin spindly parts, no clutter of tiny objects.
+TONE: spooky and a little humorous, no blood, no gore, no bodies; a cartoon skull or bone is fine.
+LAYOUT: one signature centrepiece, four to six different large set pieces along the walls, matching wall hangings; a clear walkable ring around the centre for fights. Every piece stands alone as a separate modelable object, fully visible, not overlapping others.
+
+THE ROOM: Centrepiece: a giant copper-and-glass still with a fat round flask, coiled thick pipe and glowing green liquid on a tripod burner. Around it: a workbench with oversized bottles, a stuffed crocodile hanging on the wall, a big spell book on a lectern, a shelf of specimen jars, a bubbling barrel, a human-size mortar and pestle, drying giant mushrooms.
+
+Bright enough to read every asset clearly. No text, labels, UI or border.

@@ -23,7 +23,7 @@ public partial class TeleportScrollEffect : ScrollEffect
 		}
 
 		using var rng = level.Run.CreateLootRng(level.Seed);
-		if (floor.TryPickRandomFreePosition(rng, out Vector3 position))
+		if (floor.TryPickRandomFreePosition(player.GlobalPosition, rng, out Vector3 position))
 		{
 			TeleportEffect.Play(player, player.WorldEffects, position, Departure, Arrival, 271);
 			Announce();

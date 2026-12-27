@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/goo_vapor.tscn" id="1_vapor"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/goo_vapor.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="Vapor"]
+shader = ExtResource("2_shader")
+shader_parameter/tint = Color(0.45, 0.95, 0.2, 1)
+shader_parameter/strength = 0.42
+shader_parameter/layers = 5.0
+shader_parameter/wisps = 2.4
+shader_parameter/climb = 1.8
+shader_parameter/drift = 0.4
+
+[sub_resource type="PlaneMesh" id="Layer"]
+material = SubResource("Vapor")
+size = Vector2(1, 1)
+
+[sub_resource type="MultiMesh" id="Layers"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("Layer")
+buffer = PackedFloat32Array(0.8, 0, 0, 0, 0, 1, 0, 0.0, 0, 0, 0.8, 0, 0.85, 0, 0, 0, 0, 1, 0, 0.09, 0, 0, 0.85, 0, 0.9, 0, 0, 0, 0, 1, 0, 0.18, 0, 0, 0.9, 0, 0.95, 0, 0, 0, 0, 1, 0, 0.27, 0, 0, 0.95, 0, 1.0, 0, 0, 0, 0, 1, 0, 0.36, 0, 0, 1.0, 0)
+
+[node name="GooFumes" instance=ExtResource("1_vapor")]
+
+[node name="Layers" parent="." index="0"]
+multimesh = SubResource("Layers")

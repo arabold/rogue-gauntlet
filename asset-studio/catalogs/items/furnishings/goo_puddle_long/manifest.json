@@ -1,0 +1,82 @@
+{
+  "key": "furnishings/goo_puddle_long",
+  "inputs": "dae597bccaf68b73aa52e7cc94306b1e21ffab3c8323d923ddb3a32635485e77",
+  "files": {
+    "goo_puddle_long.glb": "b908ddfef65549c6adf338a1b6b185e8d55f2cf4b9706fc8fea1f0a622287c6e",
+    "lineup.png": "9a1120af9fcdf2513b9b08e281bb2950e780276a2deb9d5920949e5a08774bb6"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2010,
+      "bounds": [
+        [
+          -0.9571250081062317,
+          0.0,
+          -0.44074004888534546
+        ],
+        [
+          1.1886301040649414,
+          0.19168291985988617,
+          0.33901503682136536
+        ]
+      ],
+      "dimensions": [
+        2.145755112171173,
+        0.19168291985988617,
+        0.7797550857067108
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.11979696391629673
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Goo Puddle Long",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "goo_puddle",
+        "width": 2.6,
+        "depth": 1.0,
+        "lobes": 4,
+        "height": 0.16,
+        "seed": "goo_puddle_long"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/sewer/goo_puddle_long.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer goo heaped on the floor at KayKit dungeon scale on y=0, in the goo barrel's slime swatch. No gameplay data."
+      }
+    }
+  }
+}

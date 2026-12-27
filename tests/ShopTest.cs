@@ -30,7 +30,12 @@ public class ShopTest
 			GeneratedFloor floor = level.Floor;
 			ShopComponent shop = floor.Shops.Single();
 			Vector3 position = ((Node3D)shop.Owner).GlobalPosition;
-			Vector3 front = position + ((floor.Arrival.LandingPosition - position) with { Y = 0 }).Normalized() * 1.2f;
+			Vector3 front = position + ((Node3D)shop.Owner).GlobalBasis.Z.Normalized() * 1.2f;
+			// The keeper trades beside the stall in the shop's own room, where neither monsters nor loot appear.
+			string stallId = level.MapGenerator.Atlas.ShopsAt(TestFactories.FirstShopDepth).Single().Stall.Id;
+			var stall = RoomBlueprint.PropsById(level, stallId).Single();
+			AssertFloat(stall.GlobalPosition.HorizontalDistanceTo(position)).IsLess(3.5f);
+			AssertBool(floor.IsInShopRoom(position)).IsTrue();
 			AssertBool(floor.IsReachable(front)).IsTrue();
 			AssertBool(floor.IsReachable(position)).IsFalse();
 			// Even a rat-sized body finds no room where the keeper stands.
@@ -39,9 +44,9 @@ public class ShopTest
 			AssertFloat(floor.FindFreePositionNear(position).DistanceTo(position)).IsGreater(.4f);
 			AssertBool(floor.IsInSpawnClearance(position)).IsTrue();
 			foreach (var spawn in level.MapGenerator.EnemySpawnPoints)
-				AssertFloat(spawn.GlobalPosition.HorizontalDistanceTo(position)).IsGreater(2f);
+				AssertBool(floor.IsInShopRoom(spawn.GlobalPosition)).IsFalse();
 			foreach (var pickup in level.FindChildren("*", "", true, false).OfType<LootableItem>())
-				AssertFloat(pickup.GlobalPosition.HorizontalDistanceTo(position)).IsGreater(2f);
+				AssertBool(floor.IsInShopRoom(pickup.GlobalPosition)).IsFalse();
 			foreach (Item offer in shop.Offers)
 			{
 				AssertBool(offer is not FoodItem { IsPoisoned: true }).IsTrue();
@@ -147,6 +152,7 @@ public class ShopTest
 			generator.DungeonDepth = TestFactories.FirstShopDepth;
 			var realm = (Realm)generator.Atlas.Realms[1].Duplicate();
 			var placement = (ShopPlacementProfile)realm.Shops.Single().Duplicate();
+			placement.Room = null;
 			placement.MinimumDistanceFromArrival = 1000;
 			realm.Shops = [placement];
 			generator.Atlas.Realms = [generator.Atlas.Realms[0], realm, .. generator.Atlas.Realms.Skip(2)];

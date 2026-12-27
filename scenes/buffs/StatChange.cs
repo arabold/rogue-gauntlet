@@ -30,7 +30,7 @@ public partial class StatChange : LastingEffect
 	public override bool CanApplyTo(IBuffTarget target) => base.CanApplyTo(target)
 		&& target?.Modifiers != null && target.Modifiers.SupportsModifiers(Modifiers);
 
-	public override LastingEffectSaveData CaptureSaveData() => new SaveData(ItemSaveCodec.CaptureModifiers(Modifiers));
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => new SaveData(ItemSaveCodec.CaptureModifiers(Modifiers));
 
 	/// <summary>A save's stat change: its modifiers, rebuilt and checked as an item's are.</summary>
 	public sealed record SaveData(List<StatModifierSaveData> Modifiers) : LastingEffectSaveData

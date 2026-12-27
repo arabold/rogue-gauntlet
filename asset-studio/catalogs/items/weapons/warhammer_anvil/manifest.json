@@ -1,0 +1,75 @@
+{
+  "key": "weapons/warhammer_anvil",
+  "inputs": "a303e78550c2cc5c52f30871961e55afc93f414877ad1357277d655ab8b4b4e6",
+  "files": {
+    "warhammer_anvil.glb": "8d2bc8475eaf6a73c3ab75bfdabcd4927883ef5e5aaf8eb65e336c00f1edd506",
+    "lineup.png": "a831307554278bb7c61ad82ef1b37220d5ffd87ae6cfe5b783eb9d3888865b20"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1476,
+      "bounds": [
+        [
+          -0.49000000953674316,
+          -0.6150000095367432,
+          -0.27000001072883606
+        ],
+        [
+          0.9470580816268921,
+          1.8097047805786133,
+          0.27000001072883606
+        ]
+      ],
+      "dimensions": [
+        1.4370580911636353,
+        2.4247047901153564,
+        0.5400000214576721
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.2501127297654208
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Warhammer Anvil",
+      "backend": "procedural",
+      "builder": "blunt",
+      "design": {
+        "kind": "anvil"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/warhammer/warhammer_anvil.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Silhouette weapon per objects/weapons/README.md, built from items/forge.py and judged with silhouettes.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

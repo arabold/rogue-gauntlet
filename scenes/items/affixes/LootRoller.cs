@@ -14,8 +14,9 @@ public static class LootRoller
 	/// <summary>
 	/// Rolls a created instance from one RNG in a fixed order: quality, adjective, scale, affix count, affixes, curse, penalty,
 	/// the item's own intrinsic roll (a spell weapon's spell), then a Rare's own name.
+	/// A Unique definition stays Unique and rolls as on the run's last floor wherever it is found: the hero grows into it.
 	/// A forced <paramref name="quality"/> or <paramref name="cursed"/> skips that draw, which the debug spawner uses.
-	/// Harmful types are always cursed, Magic and Rare numbers start hidden (their named properties show), and every rolled
+	/// Harmful types are always cursed, Magic, Rare and Unique numbers start hidden (their named properties show), and every rolled
 	/// item starts with an unknown curse status.
 	/// </summary>
 	public static void ApplyRoll(EquipableItem instance, FloorPlace place, RandomNumberGenerator rng, ItemCreationPolicy policy,
@@ -26,6 +27,11 @@ public static class LootRoller
 		EquipmentRollTable table = instance.RollTable
 			?? throw new System.InvalidOperationException($"{instance.Name} has no roll table.");
 		QualityLadder ladder = policy.QualityLadder;
+		if (instance.Quality == ItemQuality.Unique)
+		{
+			quality = ItemQuality.Unique;
+			place = place.Atlas.Place(System.Math.Max(place.Depth, place.Atlas.LastDepth), place.RunSeed);
+		}
 		instance.Quality = quality ?? ladder.Roll(place, rng);
 		instance.QualityAdjective = table.RollAdjective(instance.Quality, rng);
 		instance.MagnitudeScale = ladder.RollScale(instance.Quality, place.Atlas.GearProgress(instance.Tier, place.Depth), rng);
@@ -75,9 +81,10 @@ public static class LootRoller
 		return (Weighted.Pick(open, family => family.Weight, rng) ?? open[0]).RollModifiers(rng);
 	}
 
-	/// <summary>True when enchanting can still add an affix: the item has a roll table and fewer than Rare's maximum.</summary>
+	/// <summary>True when enchanting can still add an affix: the item has a roll table and fewer than Rare's maximum. A Unique
+	/// is finished as found.</summary>
 	public static bool CanEnchant(EquipableItem item, QualityLadder ladder) =>
-		item?.RollTable != null && (item.Affixes?.Count ?? 0) < (ladder?.Level(ItemQuality.Rare)?.MaxAffixes ?? 0);
+		item?.RollTable != null && item.Quality != ItemQuality.Unique && (item.Affixes?.Count ?? 0) < (ladder?.Level(ItemQuality.Rare)?.MaxAffixes ?? 0);
 
 	/// <summary>
 	/// Scroll of Enchantment: adds one affix from the item's table eligible on the floor at <paramref name="place"/>, never stacking a

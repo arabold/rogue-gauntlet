@@ -15,37 +15,11 @@ public partial class MinotaurChargeTest
 {
 	private const string Minotaur = "res://scenes/enemies/minotaur/minotaur.tscn";
 
-	/// <summary>
-	/// The minotaur <paramref name="distance"/> ahead of the standing hero, AI off and facing it, with a private combat
-	/// profile holding only its first-phase charge, so an attack request can only start that charge.
-	/// </summary>
-	private static async Task<(CombatHarness Harness, EnemyBase Minotaur)> MinotaurFacingHero(ISceneRunner runner, float distance)
-	{
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
-		var player = harness.Player;
-		player.InputController.SetPhysicsProcess(false);
-		var minotaur = TestFactories.Load<PackedScene>(Minotaur).Instantiate<EnemyBase>();
-		var combat = TestFactories.UsePrivateCombatProfile(minotaur);
-		combat.Actions = [.. combat.Actions.Where(action => action.ResourceName == "charge")];
-		minotaur.Definition.Behavior.InitialAction = EnemyAction.None;
-		minotaur.EnemyBehaviorComponent.AIEnabled = false;
-		minotaur.Position = player.Position + Vector3.Back * distance;
-		runner.Scene().AddChild(minotaur);
-		minotaur.DeathComponent.RewardsEnabled = false;
-		// Snap the facing: a large actor would take two seconds to turn round.
-		minotaur.MovementComponent.SetLookAtDirection(player.GlobalPosition - minotaur.GlobalPosition);
-		minotaur.EnemyBehaviorComponent.SetTarget(player);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(minotaur.DefinitionValid).OverrideFailureMessage("the minotaur must pass monster validation").IsTrue();
-		return (harness, minotaur);
-	}
-
 	[TestCase]
 	public async Task ChargeThatReachesTheHeroHitsAndKnocksItBack()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, minotaur) = await MinotaurFacingHero(runner, 9);
+		var (harness, minotaur) = await TestFactories.StageMonsterWithAction(runner, Minotaur, "charge", 9);
 		var player = harness.Player;
 		float health = player.HealthComponent.CurrentHealth;
 		Vector3 heroStart = player.GlobalPosition, minotaurStart = minotaur.GlobalPosition;
@@ -62,7 +36,7 @@ public partial class MinotaurChargeTest
 	public async Task SidesteppedChargeRunsIntoTheWallAndStaggers()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, minotaur) = await MinotaurFacingHero(runner, 8);
+		var (harness, minotaur) = await TestFactories.StageMonsterWithAction(runner, Minotaur, "charge", 8);
 		var player = harness.Player;
 		var wall = new StaticBody3D { CollisionLayer = 2, Position = player.Position + new Vector3(0, 2.5f, -3) };
 		wall.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(14, 5, 0.4f) } });

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "Mace Crystal",
+  "backend": "procedural",
+  "builder": "blunt",
+  "design": {
+    "kind": "crystal_mace"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 2400,
+    "materials": 6,
+    "texture_size": 1024
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/mace/mace_crystal.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Silhouette weapon per objects/weapons/README.md, built from items/forge.py and judged with silhouettes.py. Grip-centered origin. No gameplay data."
+  }
+}

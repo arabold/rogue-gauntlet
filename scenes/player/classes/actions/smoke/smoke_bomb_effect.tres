@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="StandingGroundSpellEffect" format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/StandingGroundSpellEffect.cs" id="effect"]
+[ext_resource type="Script" uid="uid://pu66tnh2w8hg" path="res://scenes/magic/shared/AreaDamageDefinition.cs" id="contact"]
+[ext_resource type="Script" uid="uid://yc2xl0cnhaa2" path="res://scenes/magic/shared/StandingGroundProfile.cs" id="ground"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state"]
+[ext_resource type="Resource" uid="uid://b2ekvd6xmyqpf" path="res://scenes/buffs/conditions/confused.tres" id="confused"]
+[ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
+[ext_resource type="PackedScene" path="res://scenes/player/classes/actions/smoke/smoke_cloud.tscn" id="cloud"]
+
+[sub_resource type="Resource" id="disoriented"]
+script = ExtResource("state")
+State = 4
+Seconds = 0.6
+Look = ExtResource("confused")
+
+[sub_resource type="Resource" id="open"]
+script = ExtResource("state")
+State = 2
+Seconds = 0.6
+Look = ExtResource("exposed")
+
+[sub_resource type="Resource" id="cloud_ground"]
+script = ExtResource("ground")
+VisualScene = ExtResource("cloud")
+RadiusByLevel = PackedFloat32Array(2)
+DurationByLevel = PackedFloat32Array(3)
+TickInterval = 0.25
+GroundBorne = false
+InheritParentEffects = false
+Effects = [SubResource("disoriented"), SubResource("open")]
+
+[sub_resource type="Resource" id="smoke"]
+script = ExtResource("contact")
+SpellName = "Smoke Bomb"
+RadiusByLevel = PackedFloat32Array(2)
+DamageScaleByLevel = PackedFloat32Array(1)
+Ground = SubResource("cloud_ground")
+
+[resource]
+script = ExtResource("effect")
+Contact = SubResource("smoke")

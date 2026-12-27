@@ -85,7 +85,7 @@ public class ItemCurseTest
 	[TestCase]
 	public void ArmorShowsItsSpeedAndDodgePenalties()
 	{
-		var plate = (Armor)Create("res://scenes/items/armor/body/steel_plate.tres");
+		var plate = (Armor)Create("res://scenes/items/armor/body/captain_plate.tres");
 		plate.AttributesKnown = true;
 		AssertArray(TooltipLines(plate).Skip(1).Take(3).ToArray()).ContainsExactly($"{plate.ScaledArmorPoints} Armor",
 			StatModifier.FormatValue(plate.SpeedModifier - 1, true) + " Speed",
@@ -146,6 +146,23 @@ public class ItemCurseTest
 		List<string> revealed = TooltipLines(shield);
 		AssertBool(revealed.Contains("Cursed") && revealed.Contains("+? Armor")).IsTrue();
 		AssertBool(ShowsPenalty(revealed)).IsTrue();
+	}
+
+	/// <summary>A curse holds a weapon in its hand: it neither changes hands nor keeps the other weapon from coming off.</summary>
+	[TestCase]
+	public void ACursedOffhandWeaponStaysInItsHand()
+	{
+		var inventory = new Inventory { BaseCapacity = 10 };
+		InventoryItemSlot sword = Add(inventory, Create("res://scenes/items/weapons/longsword.tres"));
+		InventoryItemSlot axe = Add(inventory, Cursed("res://scenes/items/weapons/axe.tres"));
+		AssertBool(inventory.Equip(sword, EquipmentSlot.WeaponHand).Success).IsTrue();
+		AssertBool(inventory.Equip(axe, EquipmentSlot.ShieldHand).Success).IsTrue();
+
+		AssertInt((int)inventory.SwapHands().Failure).IsEqual((int)ItemFailure.Cursed);
+		AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]).IsEqual(sword);
+		AssertBool(inventory.Unequip(sword).Success).IsTrue();
+		AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]).IsNull();
+		AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]).IsEqual(axe);
 	}
 
 	[TestCase]

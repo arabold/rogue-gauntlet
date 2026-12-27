@@ -79,10 +79,12 @@ public static class ItemIdentity
 
 	/// <summary>
 	/// What a Rare going by its own name is, as far as <paramref name="service"/> knows: "Longsword", "Wand of Fireball",
-	/// "Ring of Strength +3" or a disguise ("Golden ruby ring"). Null for any other item, whose name already says it.
+	/// "Ring of Strength +3" or a disguise ("Golden ruby ring"); for a Unique, the set it belongs to ("Raven set"). Null for
+	/// any other item, whose name already says it.
 	/// </summary>
 	public static string ComposeBaseLine(Item item, IdentificationService service)
 	{
+		if (item is EquipableItem { Quality: ItemQuality.Unique, SetName.Length: > 0 } unique) return $"{unique.SetName} set";
 		if (item is not EquipableItem { HasRareName: true } equipable) return null;
 		string baseName = BaseName(item, service);
 		return (IsTypeKnown(item, service) ? equipable.ComposeBaseLine(baseName, service) : baseName).UpperFirst();

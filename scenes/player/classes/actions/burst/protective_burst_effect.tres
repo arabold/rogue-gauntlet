@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BurstSpellEffect" format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/BurstSpellEffect.cs" id="burst"]
+[ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
+[ext_resource type="Script" path="res://scenes/buffs/WardEffect.cs" id="ward_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/magic_shield.tres" id="look"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust"]
+
+[sub_resource type="Resource" id="push"]
+script = ExtResource("push_effect")
+Metres = 3.0
+
+[sub_resource type="Resource" id="ward"]
+script = ExtResource("ward_effect")
+HealthShare = 0.1
+Seconds = 3.0
+Look = ExtResource("look")
+
+[resource]
+script = ExtResource("burst")
+Radius = 3.0
+Effects = [SubResource("push")]
+CasterEffects = [SubResource("ward")]
+GroundDust = ExtResource("dust")

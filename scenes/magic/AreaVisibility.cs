@@ -13,19 +13,22 @@ public sealed class AreaVisibility
 	private readonly List<(Vector3 Foot, Vector3 Normal)> _walls = [];
 	public Vector3 Origin { get; }
 	public float Extent { get; }
+	/// <summary>The collision layers that bound the area (<see cref="WorldSight.Blockers"/> unless the cast says otherwise).</summary>
+	public uint Cover { get; }
 	public ImageTexture Texture { get; }
 	/// <summary>Where the boundary meets a wall's face, at the origin's height, with the face's outward normal.</summary>
 	public IReadOnlyList<(Vector3 Foot, Vector3 Normal)> Walls => _walls;
 
-	private AreaVisibility(World3D world, Vector3 origin, float extent, int samples)
+	private AreaVisibility(World3D world, Vector3 origin, float extent, int samples, uint cover)
 	{
 		Origin = origin;
 		Extent = extent;
+		Cover = cover;
 		_samples = samples;
 		_distances = new float[_samples];
 		var image = Image.CreateEmpty(_samples, 1, false, Image.Format.Rf);
 		Vector3 start = origin + Vector3.Up;
-		using var ray = PhysicsRayQueryParameters3D.Create(start, start, WorldSight.Blockers);
+		using var ray = PhysicsRayQueryParameters3D.Create(start, start, cover);
 		using var hit = new PhysicsIntersectRayResult3D();
 		for (int i = 0; i < _samples; i++)
 		{
@@ -47,11 +50,12 @@ public sealed class AreaVisibility
 	}
 
 	/// <summary>Captures blockers at cast time. The resulting mask is owned by the effect instance.</summary>
-	public static AreaVisibility Capture(World3D world, Vector3 origin, float extent, int samples = DefaultSamples)
+	public static AreaVisibility Capture(World3D world, Vector3 origin, float extent, int samples = DefaultSamples,
+		uint cover = WorldSight.Blockers)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		if (extent <= 0) throw new ArgumentOutOfRangeException(nameof(extent));
-		return new AreaVisibility(world, origin, extent, Mathf.Clamp(samples, 16, DefaultSamples));
+		return new AreaVisibility(world, origin, extent, Mathf.Clamp(samples, 16, DefaultSamples), cover);
 	}
 
 	/// <summary>Tests a world point against the same conservative samples used by the shaders.</summary>

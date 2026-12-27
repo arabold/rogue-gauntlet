@@ -24,7 +24,7 @@ SWATCHES = {
 }
 
 
-def coat(wearable):
+def tunic(wearable):
     hips, spine, chest = (rigid(name) for name in ("hips", "spine", "chest"))
     waist = [("spine", .75), ("chest", .25)]
     wearable.trunk("TailoredUndertunic", [
@@ -41,6 +41,10 @@ def coat(wearable):
         (-.08, -.365, .621), (.074, -.365, .621), (.074, -.367, .550), (-.08, -.367, .550),
     ], "dark leather", "hips", "pewter", inset=.23, wall=.025)
 
+
+def coat(wearable):
+    hips, spine, chest = (rigid(name) for name in ("hips", "spine", "chest"))
+    waist = [("spine", .75), ("chest", .25)]
     angles = [.30 + (2 * pi - .69) * index / 24 for index in range(25)]
     rows, skin = [], []
     for height, width, depth, asymmetry, follow in [
@@ -156,6 +160,8 @@ def limbs(wearable):
             (.192, .113, .124, .009), (.217, .108, .116, .011),
         ], ["black cloth", "leather", "dark leather", "graphite", "slate", "dark leather"], [foot] * 6)
 
+
+def shoulder_guard(wearable):
     # The cloth-covered leather guard is narrow and deliberately one-sided.
     shoulder = rigid("shoulder_cap.l")
     guard = []
@@ -168,7 +174,7 @@ def limbs(wearable):
                    [shoulder] * 4, crease=35)
 
 
-def hood(wearable):
+def cowl(wearable):
     zone = "Hood"
     # Trace the almond opening from the brow around both cheeks. The front is open and lined.
     opening = [
@@ -217,6 +223,10 @@ def hood(wearable):
     colors.extend(["charcoal", "black cloth"])
     wearable.mesh("AngularNightglassHood", zone, vertices, faces, colors, crease=43)
 
+
+def hood(wearable):
+    zone = "Hood"
+    cowl(wearable)
     mask = []
     for half_row in [
         [(0, -.688, .419), (.173, -.668, .348), (.338, -.589, .358), (.438, -.469, .356)],
@@ -236,8 +246,10 @@ def hood(wearable):
 
 
 def model(wearable):
+    tunic(wearable)
     coat(wearable)
     limbs(wearable)
+    shoulder_guard(wearable)
     hood(wearable)
 
 

@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="realms_mines"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="LShape_s"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="CrossShape_s"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/giant_mushroom.tres" id="mining_giant_mushroom"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/glow_caps.tres" id="mining_glow_caps"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/shelf_fungus.tres" id="mining_shelf_fungus"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/puffballs.tres" id="mining_puffballs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="plants_mushrooms"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="plants_fern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="plants_roots_surface"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="walls_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="walls_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="floors_cave_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="floors_earth_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/cavern.tres" id="interior_profiles_cavern"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="rooms_caverns"]
+
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_mines")]
+LastFloor = 5
+RunChance = 0.85
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(3, 4)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("LShape_s")
+Weight = 0.7
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("LShape_s")
+
+[sub_resource type="Resource" id="shape_2"]
+script = ExtResource("CrossShape_s")
+ArmWidth = 3
+Weight = 0.4
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("CrossShape_s")
+
+[sub_resource type="Resource" id="step_giants"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.5
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 2
+Id = "giants"
+Content = [ExtResource("mining_giant_mushroom")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_glowing"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 2
+Id = "glowing"
+Content = [ExtResource("mining_glow_caps")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_shelves"]
+script = ExtResource("WallDecorStep_s")
+Spacing = 4.0
+MinimumCount = 1
+MaximumCount = 4
+Id = "shelves"
+Content = [ExtResource("mining_shelf_fungus")]
+metadata/_custom_type_script = ExtResource("WallDecorStep_s")
+
+[sub_resource type="Resource" id="step_puffs"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.6
+MinimumCount = 1
+MaximumCount = 3
+Id = "puffs"
+Content = [ExtResource("mining_puffballs"), ExtResource("plants_mushrooms")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_carpet"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.5
+Density = 0.4
+Id = "carpet"
+Content = [ExtResource("plants_mushrooms"), ExtResource("plants_fern"), ExtResource("plants_roots_surface"), ExtResource("mining_puffballs")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1"), SubResource("shape_2")]
+DoorChance = 0.1
+Walls = [ExtResource("walls_cave_walls"), ExtResource("walls_veined_cave_walls")]
+Floors = [ExtResource("floors_cave_floor"), ExtResource("floors_earth_floor")]
+Steps = [SubResource("step_giants"), SubResource("step_glowing"), SubResource("step_shelves"), SubResource("step_puffs"), SubResource("step_carpet")]
+Interior = ExtResource("interior_profiles_cavern")
+Id = "fungus_grotto"
+Weight = 2.0
+Looks = [ExtResource("looks_jungle")]
+Placements = [SubResource("placement_mines")]
+Tags = [ExtResource("rooms_caverns")]
+MaxPerFloor = 2
+metadata/_custom_type_script = ExtResource("RoomType_s")

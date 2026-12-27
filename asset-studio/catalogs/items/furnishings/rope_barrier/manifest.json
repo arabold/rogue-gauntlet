@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/rope_barrier",
+  "inputs": "b0d1c91b52f2c625081853252fbb9860bb553dc5716fd73ac7f04c895e34202a",
+  "files": {
+    "rope_barrier.glb": "13258f661a3753e4ad7f392c1e01214261391f4fea74dba9f496a0afbd8be339",
+    "lineup.png": "10099d438c65acfb7b8532275059999fbdfee91d3f43a738f10747014da4b4d1"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1308,
+      "bounds": [
+        [
+          -1.25,
+          0.0,
+          -0.29247838258743286
+        ],
+        [
+          1.25,
+          1.4199999570846558,
+          0.29247838258743286
+        ]
+      ],
+      "dimensions": [
+        2.5,
+        1.4199999570846558,
+        0.5849567651748657
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.22446686574066252
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rope Barrier",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rope_barrier"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/rope_barrier.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Armor" format=3 uid="uid://bb34sbmf4a0d2"]
+
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_32ige"]
+[ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/body/studded_brigandine.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/studded_brigandine.glb" id="worn"]
+
+[resource]
+script = ExtResource("script")
+Weight = 0
+WornScene = ExtResource("worn")
+HiddenModelParts = PackedStringArray("Arms", "Legs")
+ArmorPoints = 15
+SpeedModifier = 1.05
+ValidSlots = 2
+RollTable = ExtResource("roll_table")
+Tier = 3
+Name = "Studded Brigandine"
+Scene = ExtResource("scene")
+Value = 600
+metadata/_custom_type_script = ExtResource("script")

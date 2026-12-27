@@ -335,6 +335,8 @@
       "Unarmed_Idle",
       "Running_A",
       "Unarmed_Melee_Attack_Punch_A",
+      "1H_Melee_Attack_Slice_Diagonal",
+      "Dualwield_Melee_Attack_Slice",
       "Death_A",
       "Walking_A",
       "Unarmed_Melee_Attack_Punch_B",

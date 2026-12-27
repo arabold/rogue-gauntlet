@@ -417,6 +417,7 @@ shape = SubResource("cylinder_body")
 Profile = ExtResource("attack_animation_profile")
 
 [node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]

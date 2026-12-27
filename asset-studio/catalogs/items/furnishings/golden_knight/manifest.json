@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/golden_knight",
+  "inputs": "532c37ed205eab626406c0978f0d67369e34cd696d328c11e920bac4a98fc996",
+  "files": {
+    "golden_knight.glb": "fbe43623d993fb4135fc04a332f82030346ea8829e8bef1848ce6d1eca727d62",
+    "lineup.png": "8fbd0394e509cbcdf4b566d10b8274b4b7665936997661a2d2cf769627a687e9"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6938,
+      "bounds": [
+        [
+          -0.9700000286102295,
+          -0.014426582492887974,
+          -0.9030464887619019
+        ],
+        [
+          0.9700000286102295,
+          3.9739575386047363,
+          0.9114559888839722
+        ]
+      ],
+      "dimensions": [
+        1.940000057220459,
+        3.9883841210976243,
+        1.814502477645874
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.971270241806756
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Golden Knight",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "golden_knight"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7800,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/golden_knight.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

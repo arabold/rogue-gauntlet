@@ -38,7 +38,6 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// <summary>
 	/// Type of this item
 	/// </summary>
-	[Export] public GuardDefinition Guard { get; set => SetValue(ref field, value); }
 	[Export] public ValidSlots ValidSlots { get; set => SetValue(ref field, value); } = 0;
 
 	/// <summary>Words and affixes this kind of equipment can roll at creation (authored).</summary>
@@ -46,7 +45,7 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 
 	/// <summary>
 	/// Quality rolled at creation (see <see cref="LootRoller"/>), always visible as color and quality word. Definitions and
-	/// fixed creation stay <see cref="ItemQuality.Normal"/>.
+	/// fixed creation stay <see cref="ItemQuality.Normal"/>, except a Unique, whose definition is authored so.
 	/// </summary>
 	[Export] public ItemQuality Quality { get; set => SetValue(ref field, value); } = ItemQuality.Normal;
 
@@ -101,6 +100,9 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// empty for every other item.
 	/// </summary>
 	[Export] public string RareName { get; set => SetValue(ref field, value ?? ""); } = "";
+
+	/// <summary>The set a Unique belongs to ("Raven"), authored; a run holds one whole set (<see cref="UniqueSetProfile"/>).</summary>
+	[Export] public string SetName { get; protected set => SetValue(ref field, value ?? ""); } = "";
 
 	/// <summary>The kind a Rare name's noun is picked for (sword, wand, helmet, ring, ...); empty when none fits.</summary>
 	public virtual string NameKind => "";
@@ -314,11 +316,11 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// The display name: the lead word, the base name and the tail. Poor and Superior lead with their word ("Cracked
 	/// Broadsword"); Magic wraps the base name in its first prefix and first suffix ("Vicious Broadsword of the Ox") from
 	/// the moment it drops, its numbers hidden until known. A Rare goes by its own name instead ("Gloom Fang"), followed by
-	/// a spell weapon's spell; <see cref="ComposeBaseLine"/> tells what it is.
+	/// a spell weapon's spell; <see cref="ComposeBaseLine"/> tells what it is. A Unique keeps its authored name.
 	/// </summary>
 	/// <param name="service">The run's knowledge of hidden types, such as a wand's spell; null reads every type as known.</param>
-	public string ComposeName(string baseName, IdentificationService service = null) => HasRareName
-		? TextExtensions.JoinWords(RareName, IdentityTail(service))
+	public string ComposeName(string baseName, IdentificationService service = null) => HasRareName || Quality == ItemQuality.Unique
+		? TextExtensions.JoinWords(HasRareName ? RareName : baseName, IdentityTail(service))
 		: TextExtensions.JoinWords(LeadWord, baseName, NameTail(service));
 
 	/// <summary>

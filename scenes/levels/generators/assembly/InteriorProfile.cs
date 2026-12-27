@@ -47,7 +47,7 @@ public partial class InteriorProfile : Resource
 		if (!float.IsFinite(Lane) || Lane <= 0) errors.Add($"Interior {name}: the lane must be positive.");
 		foreach (var entry in Content.Where(entry => entry != null))
 		{
-			if (AnchorOf(entry) is { Mount: not PropMount.Floor }) errors.Add($"Interior {name}: {entry.Id} hangs on a wall; wall steps place it.");
+			if (AnchorOf(entry) is { Mount: not PropMount.Floor }) errors.Add($"Interior {name}: {entry.Id} does not stand on the floor; a step hangs it.");
 			errors.AddRange(entry.Validate());
 		}
 		foreach (var entry in Centerpieces.Where(entry => entry != null))

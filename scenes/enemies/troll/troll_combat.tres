@@ -58,8 +58,31 @@ MaximumRange = 0.0
 Target = SubResource("self_selector")
 Conditions = Array[ExtResource("4_8t3kg")]([SubResource("self_below_70")])
 
+[sub_resource type="Resource" id="sweep_attack"]
+script = ExtResource("attack_definition")
+DefenseTraits = 15
+MeleeContact = ExtResource("club_contact")
+PoiseDamage = 35.0
+Knockback = 3.0
+Commit = 0.5
+HitStopDuration = 0.06
+FacingLockLead = 0.3
+WindUpTurnRate = 60.0
+TravelDistance = 2.5
+
+[sub_resource type="Resource" id="sweep"]
+resource_name = "Stepping sweep"
+script = ExtResource("attack_action")
+Attack = SubResource("sweep_attack")
+Style = &"club.step"
+Duration = 1.7
+MinDamage = 91.0
+MaxDamage = 188.5
+Cooldown = 5.0
+MaximumStartAngle = 45.0
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_renyu")]([SubResource("club"), SubResource("regenerate")])
+Actions = Array[ExtResource("1_renyu")]([SubResource("club"), SubResource("sweep"), SubResource("regenerate")])

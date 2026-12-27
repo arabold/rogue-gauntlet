@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SpellClassAction" format=3]
+
+[ext_resource type="Script" path="res://scenes/player/classes/actions/SpellClassAction.cs" id="action"]
+[ext_resource type="Resource" path="res://scenes/player/classes/actions/burst/protective_burst_spell.tres" id="spell"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_burst.png" id="glyph"]
+
+[resource]
+script = ExtResource("action")
+Spell = ExtResource("spell")
+DisplayName = "Protective Burst"
+Description = "A magic shield flares up around you: it throws everything back and takes damage for you for three seconds."
+Glyph = ExtResource("glyph")
+Recharge = 8.0
+Duration = 0.5

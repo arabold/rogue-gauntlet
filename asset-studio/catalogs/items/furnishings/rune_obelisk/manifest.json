@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/rune_obelisk",
+  "inputs": "e5d991ea4109100a0507f8a337ebf0b7b6b2b80695c0bf2d709a5ab6bbe3a543",
+  "files": {
+    "rune_obelisk.glb": "f0d2b1ec378081705e6f4a2678fdf05126ef0b4c66f31a7feb89b34a957ee932",
+    "lineup.png": "42aa3eb925fa333843b9daa6d000d8ccbf16b62ee3c2e482531a5229aa96eb92"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 700,
+      "bounds": [
+        [
+          -0.6499999761581421,
+          0.0,
+          -0.6499999761581421
+        ],
+        [
+          0.6499999761581421,
+          2.619999885559082,
+          0.6499999761581421
+        ]
+      ],
+      "dimensions": [
+        1.2999999523162842,
+        2.619999885559082,
+        1.2999999523162842
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.513770044090814
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rune Obelisk",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rune_obelisk"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2500,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/rune_obelisk.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

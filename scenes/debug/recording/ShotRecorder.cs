@@ -222,9 +222,9 @@ public partial class ShotRecorder : Node
 				break;
 			case "face": player.MovementComponent.FaceDirection(Horizontal(step.Vector)); break;
 			case "goto": PlanRoute(player, step); break;
-			// Opens every discovered, unlocked door, so a goto walk can pass; the hero would open them by interacting.
+			// Opens every discovered, unlocked and unsealed door, so a goto walk can pass; the hero would open them by interacting.
 			case "doors":
-				foreach (Door door in _world.FindChildren("*", "", true, false).OfType<Door>().Where(door => door.IsDiscovered && door.Lock?.IsLocked != true))
+				foreach (Door door in _world.FindChildren("*", "", true, false).OfType<Door>().Where(door => !door.IsBarred))
 					door.IsOpen = true;
 				break;
 			case "stop": _route.Clear(); _walk = null; break;

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/mace/mace_crystal.glb" id="1_glb"]
+[ext_resource type="Script" uid="uid://d3b0cqg4qa73" path="res://scenes/effects/FlickeringLight.cs" id="glow_light"]
+
+[node name="MaceCrystal" type="Node3D"]
+
+[node name="mace_crystal" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0, 0.65, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(0, 1.25, 0)
+
+[node name="GlowLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.95, 0)
+light_color = Color(0.45, 0.8, 1, 1)
+light_specular = 0.0
+omni_range = 3.0
+script = ExtResource("glow_light")
+Energy = 1.2

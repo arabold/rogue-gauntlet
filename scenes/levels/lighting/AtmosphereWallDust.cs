@@ -13,6 +13,8 @@ public partial class AtmosphereWallDust : AtmosphereEffect
 	[ExportGroup("Timing")]
 	[Export(PropertyHint.Range, "0.1,60,0.1,suffix:s")] public float MinInterval { get; set; } = 3f;
 	[Export(PropertyHint.Range, "0.1,60,0.1,suffix:s")] public float MaxInterval { get; set; } = 8f;
+	/// <summary>The heaviest fall the rock lets go on its own; most are lighter (<see cref="WallDust.Play"/>).</summary>
+	[Export(PropertyHint.Range, "0,1,0.05")] public float MaxStrength { get; set; } = .6f;
 	[ExportGroup("Placement")]
 	/// <summary>How far from the view's center a wall may be, which keeps bursts on walls the hero has uncovered.</summary>
 	[Export(PropertyHint.Range, "2,40,0.5,suffix:m")] public float Reach { get; set; } = 12f;
@@ -45,7 +47,8 @@ public partial class AtmosphereWallDust : AtmosphereEffect
 		if (!_wait.Tick(delta)) return;
 		_wait.Start(NextWait());
 		if (GetViewport().GetCamera3D() is not { } camera || !TryPickWall(camera, out var wall)) return;
-		ScenePool.Spawn<WallDust>(Burst, this).Play(wall.Position + wall.Normal * WallDepth, wall.Normal);
+		ScenePool.Spawn<WallDust>(Burst, this).Play(wall.Position + wall.Normal * WallDepth, wall.Normal,
+			_random.RandfRange(0, MaxStrength));
 	}
 
 	private float NextWait() => _random.RandfRange(Mathf.Min(MinInterval, MaxInterval), Mathf.Max(MinInterval, MaxInterval));

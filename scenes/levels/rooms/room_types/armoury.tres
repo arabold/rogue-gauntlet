@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="garrison"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/plinth_knight.tres" id="plinth_knight"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="armor_stand"]
+[ext_resource type="Script" uid="uid://drsgu0kmq4llb" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="RowsStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="weapon_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/work_station.tres" id="work_station"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/anvil_block.tres" id="anvil_block"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk_large.tres" id="trunk_large"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk.tres" id="trunk"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="crate_stack"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/heraldic_shield.tres" id="heraldic_shield"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/trophy.tres" id="trophy"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="pillared_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="flagstones_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="stone_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_floor.tres" id="planks_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/armoury.tres" id="armoury"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="garrison_"]
+[ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="proximity_detection"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("PlacementProfile")
+Requires = [ExtResource("garrison")]
+FirstFloor = 2
+LastFloor = 5
+RunChance = 0.85
+metadata/_custom_type_script = ExtResource("PlacementProfile")
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape")
+MinimumSize = Vector2i(3, 4)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape")
+
+[sub_resource type="Resource" id="step_knights"]
+script = ExtResource("AlongWallsStep")
+AvoidDoorwayWalls = true
+Centered = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "knights"
+Content = [ExtResource("plinth_knight")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep")
+
+[sub_resource type="Resource" id="step_suits"]
+script = ExtResource("RowsStep")
+RowGap = 1.8
+ColumnGap = 1.4
+Margin = 3.0
+CenterAisle = 2.6
+MinimumCount = 2
+MaximumCount = 6
+Id = "suits"
+Content = [ExtResource("armor_stand")]
+metadata/_custom_type_script = ExtResource("RowsStep")
+
+[sub_resource type="Resource" id="step_racks"]
+script = ExtResource("AlongWallsStep")
+Spacing = 0.5
+MinimumCount = 3
+MaximumCount = 6
+Id = "racks"
+Content = [ExtResource("weapon_rack")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep")
+
+[sub_resource type="Resource" id="step_bench"]
+script = ExtResource("AlongWallsStep")
+MaximumCount = 1
+Chance = 0.7
+Id = "bench"
+Content = [ExtResource("work_station"), ExtResource("anvil_block")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep")
+
+[sub_resource type="Resource" id="step_chests"]
+script = ExtResource("CornersStep")
+MaximumCount = 3
+Id = "chests"
+Content = [ExtResource("trunk_large"), ExtResource("trunk"), ExtResource("crate_stack")]
+metadata/_custom_type_script = ExtResource("CornersStep")
+
+[sub_resource type="Resource" id="step_arms"]
+script = ExtResource("WallDecorStep")
+Spacing = 3.0
+MaximumCount = 4
+Id = "arms"
+Content = [ExtResource("heraldic_shield"), ExtResource("trophy")]
+metadata/_custom_type_script = ExtResource("WallDecorStep")
+
+[resource]
+script = ExtResource("RoomType")
+Shapes = [SubResource("shape_0")]
+MaxDoorways = 2
+DoorChance = 0.8
+Walls = [ExtResource("stone_walls"), ExtResource("pillared_walls")]
+Floors = [ExtResource("flagstones_floor"), ExtResource("stone_floor"), ExtResource("planks_floor")]
+Steps = [SubResource("step_knights"), SubResource("step_suits"), SubResource("step_racks"), SubResource("step_bench"), SubResource("step_chests"), SubResource("step_arms"), ExtResource("step_door_torches")]
+Interior = ExtResource("armoury")
+Id = "armoury"
+Looks = [ExtResource("garrison_")]
+Placements = [SubResource("placement")]
+MaxPerFloor = 2
+SecretDoorChance = 0.4
+SecretDetection = ExtResource("proximity_detection")
+metadata/_custom_type_script = ExtResource("RoomType")

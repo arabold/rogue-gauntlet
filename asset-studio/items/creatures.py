@@ -6,7 +6,7 @@ import numpy as np
 import manifold3d as mf
 
 from core import kit
-from items.furnishing_kit import ball, block, random, rod
+from items.furnishing_kit import ball, block, part, random, rod
 from items.furnishings import bone, skull
 from items.solid import Assembly, lathe
 
@@ -50,8 +50,7 @@ def gelatinous_cube_contents(width=2.2, height=2.3, seed="gelatinous_cube_conten
     bone(a, (-width * .3, height * .2, width * .12), (width * .06, height * .13, width * .22), .085)
     bone(a, (width * .05, height * .22, -width * .2), (width * .32, height * .33, -width * .04), .085)
     # The sword, built upright along +Y from its pommel, then tilted through the jelly.
-    sword = Assembly()
-    sword.slots = a.slots
+    sword = part(a)
     sword.add(block((.22, .74, .06), (0, .64, 0), .02), "steel")
     sword.add(rod((0, 1.0, 0), (0, 1.16, 0), .11, 4).scale((1, 1, .4)), "steel")
     sword.add(block((.52, .1, .12), (0, .24, 0), .03), "copper")

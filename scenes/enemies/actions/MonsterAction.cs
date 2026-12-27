@@ -48,8 +48,10 @@ public abstract partial class MonsterAction : Resource
 	[Export] public Godot.Collections.Array<MonsterActionWeightModifier> WeightModifiers { get; set; } = [];
 
 	/// <summary>The authored selector, or a default hostile selector created for this action on first use.</summary>
-	public MonsterTargetSelector EffectiveTarget => Target ?? (_defaultTarget ??= new HostileTargetSelector());
+	public MonsterTargetSelector EffectiveTarget => Target ?? (_defaultTarget ??= CreateDefaultTarget());
 	private MonsterTargetSelector _defaultTarget;
+	/// <summary>The selector of an action that authors none.</summary>
+	protected virtual MonsterTargetSelector CreateDefaultTarget() => new HostileTargetSelector();
 	/// <summary>Offensive actions obey the tactical attack permission and attack slots; support and evasive ones do not.</summary>
 	public virtual bool IsOffensive => EffectiveTarget.IsHostile;
 	/// <summary>The executor's own reach; actions without one reach anywhere.</summary>
@@ -66,6 +68,12 @@ public abstract partial class MonsterAction : Resource
 
 	/// <summary>Whether the actor has what the action needs right now, such as its components.</summary>
 	public virtual bool IsAvailable(EnemyContext context) => true;
+
+	/// <summary>
+	/// Whether this action gets the actor to a <paramref name="target"/> it cannot walk to, which keeps it in the chase;
+	/// <paramref name="whenUnknown"/> while the route is still being worked out.
+	/// </summary>
+	public virtual bool Reaches(EnemyContext context, Node3D target, bool whenUnknown) => false;
 
 	/// <summary>Whether starting against <paramref name="target"/> would change anything, e.g. a heal on a hurt ally.</summary>
 	public virtual bool IsUsefulOn(EnemyContext context, Node3D target) => true;

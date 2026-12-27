@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/hide_tent",
+  "inputs": "4c37cd28e7d6151a96a61a6b13c5ec14d9fd9842b663b4cf5d1534cffcca477a",
+  "files": {
+    "hide_tent.glb": "47bda2f52114fe3f1d8beff4466b38f52385a041fd152edad22e20aadcbd3df8",
+    "lineup.png": "879189f0d47a615b79ef1c8d13f93c74f408a3cb30f342bc3fedb614e8e00cbd"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3846,
+      "bounds": [
+        [
+          -1.47044038772583,
+          -0.07253245264291763,
+          -1.4031248092651367
+        ],
+        [
+          1.47044038772583,
+          2.0125324726104736,
+          1.559999942779541
+        ]
+      ],
+      "dimensions": [
+        2.94088077545166,
+        2.0850649252533913,
+        2.9631247520446777
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.8251564313977124
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Hide Tent",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "hide_tent"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/mines/hide_tent.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Mines furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

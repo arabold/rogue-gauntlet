@@ -48,6 +48,15 @@ public partial class BasinProfile : Resource
 	[Export] public Prop[] IslandProps { get; set; } = [];
 	[Export(PropertyHint.Range, "0,0.4,0.01")] public float IslandPropDensity { get; set; } = 0.08f;
 
+	[ExportGroup("Docks")]
+	/// <summary>Props afloat beside a shore, such as a moored barge; their long side lies along it.</summary>
+	[Export] public Prop[] MooredProps { get; set; } = [];
+	/// <summary>Props on the shore beside a moored one, their front to the water, such as a crane, preferred in this order; no two docks share one.</summary>
+	[Export] public Prop[] QuayProps { get; set; } = [];
+	[Export(PropertyHint.Range, "0,4")] public int MaxDocks { get; set; } = 1;
+	/// <summary>The chance of each dock up to <see cref="MaxDocks"/>, so not every floor of the plan has one.</summary>
+	[Export(PropertyHint.Range, "0,1,0.05")] public float DockChance { get; set; } = .75f;
+
 	[ExportGroup("Ambience")]
 	/// <summary>The air over the whole floor, such as a lava sea's embers; unassigned, the realm's stays.</summary>
 	[Export] public AtmosphereProfile Atmosphere { get; set; }
@@ -105,6 +114,14 @@ public partial class BasinProfile : Resource
 			if (prop == null) errors.Add($"{name}: remove empty IslandProps entries.");
 			else errors.AddRange(prop.Validate());
 		}
+
+		foreach (var prop in MooredProps.Concat(QuayProps))
+		{
+			if (prop == null) errors.Add($"{name}: remove empty dock props.");
+			else errors.AddRange(prop.Validate());
+		}
+		if (MooredProps.Length > 0 && MooredProps.All(prop => prop != null) && QuayProps.Any(prop => prop?.Mount != PropMount.Floor))
+			errors.Add($"{name}: QuayProps stand on the floor.");
 
 		return errors.Where(e => !string.IsNullOrEmpty(e)).ToArray();
 	}

@@ -1,0 +1,85 @@
+{
+  "key": "furnishings/statue_knight",
+  "inputs": "f467ad69f920856b0c24c9f17aaab8e568e0e3da83cc3499af1969501b2be06e",
+  "files": {
+    "statue_knight.glb": "5136fad78a996f77e32ffd86979316f7c407af43bb4ae54e1685c41463151ede",
+    "lineup.png": "28a1711ab03c402012f45cb45d7d3fde10e0d0836f75f2b9497b053570cbf6e6"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5866,
+      "bounds": [
+        [
+          -0.7799187302589417,
+          -0.010513516142964363,
+          -0.7798857688903809
+        ],
+        [
+          0.7790993452072144,
+          3.303807020187378,
+          0.7994545102119446
+        ]
+      ],
+      "dimensions": [
+        1.559018075466156,
+        3.3143205363303423,
+        1.5793402791023254
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.8787016063752433
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Statue Knight",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "statue",
+        "character": "knight"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/statue_knight.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Statue: the KayKit Adventurers knight (CC0), posed in Blender (items/pose_kaykit.py) and carved in the plinth stone. No gameplay data."
+      }
+    }
+  }
+}

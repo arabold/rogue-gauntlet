@@ -26,7 +26,7 @@ These documents explain code that exists today. Proposed extensions are marked s
 | Document | Coverage |
 | --- | --- |
 | [Level design](level-design.md) | Realms, floor plans and room groups, room assembly with room-owned doorways and theme tags, encounters (packs, budgets, nests, gatekeepers), fountains, trap gauntlets, triggers and plate traps, loot, corridor styling, lighting and atmosphere, clearance-grid navigation, fog of war and reachability |
-| [Realm content](realm-content.md) | Each realm's arc across its floors: room windows, headline candidates, motifs and the set dressing they switch on |
+| [Realm content](realm-content.md) | Each realm's arc across its floors: room windows, headline candidates, rare rooms, motifs and the set dressing they switch on |
 | [Door access](door-access.md) | Locks, lock presets and key chains, consumable keys/picks, colored door markers, room-owned secret doors, discovery and saved access state |
 | [Randomness and seeds](randomness-and-seeds.md) | Run and level seeds, generation streams, run-wide schedules, loot RNG, identification and saved world changes |
 | [Runs, saving and permadeath](run-lifecycle.md) | Run start, the descent through six realms, saving on floor arrival and exit, death records and the death screen |
@@ -38,7 +38,7 @@ These documents explain code that exists today. Proposed extensions are marked s
 | [Monster design and authoring](monster-authoring-design.md) | Composition and authoring, data-driven actions (targets, conditions, weights), health phases, signature capabilities (charge, lob, ambush, theft, blink, flight, revive), bodies, defense, validation, awareness and strength |
 | [Balance model](balance-model.md) | Progression, threat-based XP, floor budgets, armor, footwork, gear, supplies, traps and class parity from one model and its simulator; calibration and remaining work |
 | [Character classes](character-classes.md) | Authored classes, starting gear, stat profiles, and model integration |
-| [Actor actions and world interactions](actor-actions-and-interactions.md) | Controls, the off-hand action, item quick slots and timed interactions; monster interactions and levers remain proposed |
+| [Actor actions and world interactions](actor-actions-and-interactions.md) | Controls, item quick slots and timed interactions; monster interactions and levers remain proposed |
 | [Combat actions and defense](combat-system.md) | Action ownership, dashes, hit feedback, dodge, guard/parry/guard break, poise and knockback in metres, threat tiers and telegraphs, trap hazards, contact resolution, sneak attacks, attack slots and flanking, persistence |
 | [Weapon attacks](weapon-attack-system.md) | Hand capabilities, paired melee, spell weapons and magic missiles, the elemental spell roster with targeting and wards, shared player/monster spell definitions, projectile flight and lobs, combos, rig timing and melee contact |
 | [Movement presentation](movement-feedback.md) | Shared locomotion animation sync and size-aware run, stop and dash cues |
@@ -73,22 +73,25 @@ Each plan describes only proposed work; the linked feature documents own what is
 
 | Document | Remaining scope |
 | --- | --- |
-| [Dungeon progression](specs/level-progression-prototype-plan.md) | A visible gatekeeper seal on the descent |
+| [Dungeon progression](specs/level-progression-prototype-plan.md) | Delivered: schedules, floor plans, room groups, locks and the gatekeeper's seal |
 | [Trap hazards and gauntlets](specs/trap-hazards-plan.md) | Corridor gauntlets, realm hazard pacing and the cathedral nave, optional spike strips, vault gauntlets, burning spouts, acid pipes |
 | [Triggers: switches, puzzles and linked doors](specs/triggers-plan.md) | Switches, puzzle conditions, item-weighted plates, saved latches, doors as receivers, then a quest seam |
 | [Realm content pacing](specs/realm-content-pacing-plan.md) | Monster habitat tuning; open decisions on realm merchants and bridging rooms |
 | [World atlas and content placement](specs/world-placement-plan.md) | One description of the world: an atlas of realms and run features, tags, and one placement profile on every room, style, prop, plan, pack, item and trap, with a generated report and an audit |
 | [Floor progression](specs/floor-progression-plan.md) | A fixed realm rhythm with content drawn by probability: rooms by chance, motifs that move, one schedule for special floors (the labyrinth at or above the Minotaur, lake floors, one to four dark floors), the Sanctum's hellish depths and gear met in a different order each run |
-| [Realm transitions](specs/realm-transitions-plan.md) | Descent rooms in the next realm's look, walls and corridors that change with a realm's floors, and rooms borrowed from the neighbouring realm, so a look change spreads over the floors around its border |
+| [Room and realm identity](specs/room-identity-plan.md) | Built, phone check open: common, flavour, landmark and rare rooms, one realm per room type, new rooms for the Sewer, Mines and Sanctum, stairs rooms that hand over at the borders |
+| [Boss rooms](specs/boss-rooms-plan.md) | Built but the doors: a room for each of the six gatekeepers, laid out around how it fights, and their answers to ranged weapons |
+| [Realm transitions](specs/realm-transitions-plan.md) | Walls and corridors that change with a realm's floors, so a look change spreads over the floors around its border; its rooms in the next realm's look were replaced by the stairs rooms' hand-over |
 | [Props for the new floor plans](specs/floor-plan-props.md) | Missing prayer kneeler, well, garden bed and chasm, lake and lava pieces, with mount, size and the rooms they serve |
 | [Encounter pacing, escorts and lairs](specs/encounter-pacing-plan.md) | Packs that fade after their debut, monsters that bring an escort, and packs that live in their rooms as lairs |
 | [Realm monster roster](specs/realm-monster-roster-plan.md) | Today's casts by role, the monsters still to come realm by realm, elites between brutes and gatekeepers, late-game hordes and the hunter idea |
 | [Monster attack kits](specs/monster-attack-kits-plan.md) | One attack per monster, at most two, a shove for shooters and casters, shared attack kinds and movement patterns, and phase tempo for gatekeepers |
-| [Combat redesign](specs/combat-redesign-plan.md) | A guarded walk, and the playtest risks to watch |
+| [Combat redesign](specs/combat-redesign-plan.md) | The playtest risks to watch |
 | [Combat roles](specs/combat-roles-plan.md) | Melee, crossbow and magic on equal footing: the 360° heavy attack, consumable special bolts on the crossbow's K and missiles that refill mana for priced spells (done); spells for one monster or a pack, with area spells exposing monsters to direct hits, priced in the model (done; a Mage playtest remains) |
 | [Combat effects](specs/combat-effects-review.md) | Done, but a playtest of the mark's follow-up: measured crowd control, level series from the level rules, one contact payload carrying a stagger or a push, one fixed list of effects (health, push, stagger, cure, health over time, slowed, stunned, vulnerable, stat change, ward, blinded, confused, invisible) that every attack, spell, trap, potion, food and scroll draws from with a chance, looks separate from rules, Vulnerable as the one +50% damage bonus, every spell reviewed for what it logically does, play styles by hands, spells in crystals that any wand or staff holds, five damage types against armor and elemental resistances |
-| [Caster crowd control](specs/caster-crowd-control-plan.md) | Built: a shove on L for every empty off hand, a guard for two melee weapons and volleys that spread over a pack; whether to keep the spread waits on a playtest |
+| [Caster crowd control](specs/caster-crowd-control-plan.md) | Built: volleys that spread over a pack; whether to keep the spread waits on a playtest |
 | [Monster review](specs/monster-review.md) | Every monster's blows, signature moves, effects and resistances from what it is, with no hero spells cast for want of better: elements only on elemental blows, a resistance and weakness from the body, flyers above ground effects, gatekeeper kits that grow with depth, guards that hold their ground and dodges by reaction time |
+| [Monster AI](specs/monster-ai-plan.md) | Implemented, playtest open: pursuit dashes, lunges and the vampire's flight, boss actions that finish, a chain that pulls all the way and stuns, claw slashes |
 | [Magic missile](specs/magic-missile-plan.md) | The finished dart look (shard and roll, launch rune, impacts, garnish) and acceptance |
 | [Potion and scroll feedback](specs/consumable-feedback-plan.md) | Not started: a unique activation signature for all 20 potion and scroll types, with world and screen channels and catalog coverage checks |
 | [Gear requirements and weapon speed](specs/gear-requirements-plan.md) | Slices 1–2 done: fast wands, slow staves, per-base speed grades and weapon tier variants; attribute requirements derived from the classes each family suits, a flat 20% penalty on the unmet item and slowdowns that add up to rooting the hero. Slice 3 built: bases above and below their tier's curve, magic robes, bear hoods for medium helmets and two-handers priced against a shield, waiting on a playtest. Not started: item lines after the inventory rework |
