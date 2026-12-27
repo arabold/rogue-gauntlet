@@ -1,0 +1,184 @@
+{
+  "key": "dungeon/floor_slime",
+  "inputs": "c352d6093650d26bc9e2ac1e83ba93de7e9193b81c82c4ee69e51893df71864d",
+  "files": {
+    "lineup.png": "ccfdab6471dfc27178716bdf390203f626bb3fb6cc4994e58abdcbfbe91012ef"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Slime pool",
+      "concept": "The sunken pool's stone quay brimming with living slime: the surface stands just under the floor, thick and opaque in the game's liquid shader.",
+      "kind": "pool",
+      "style": "quay",
+      "palette": "dungeon",
+      "design": {
+        "standing": true,
+        "drop": 0.26,
+        "depth": 0.8,
+        "thickness": 0.3
+      },
+      "colors": {
+        "kaykit_00": [
+          74,
+          81,
+          85
+        ],
+        "water": [
+          64,
+          126,
+          118
+        ],
+        "bed": [
+          40,
+          58,
+          52
+        ]
+      },
+      "pieces": {
+        "center": [
+          "A"
+        ],
+        "edge": [
+          "A"
+        ],
+        "corner": [
+          "A"
+        ],
+        "runner": [
+          "A"
+        ],
+        "runner_end": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 3000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "water": {
+          "swatch": "kaykit_15",
+          "range": [
+            0.35,
+            0.75
+          ],
+          "alpha": 0.55,
+          "roughness": 0.1,
+          "crease": 30,
+          "kind": "none"
+        },
+        "bed": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.05,
+            0.5
+          ],
+          "roughness": 0.9,
+          "kind": "earth"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_slime_center_A": {
+          "triangles": 24,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -1.11,
+              -2.0
+            ],
+            [
+              2.0,
+              -0.21,
+              2.0
+            ]
+          ]
+        },
+        "floor_slime_edge_A": {
+          "triangles": 142,
+          "components": 7,
+          "bounds": [
+            [
+              -2.0,
+              -1.11,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0823,
+              2.0
+            ]
+          ]
+        },
+        "floor_slime_corner_A": {
+          "triangles": 282,
+          "components": 11,
+          "bounds": [
+            [
+              -2.0,
+              -1.11,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0823,
+              2.0
+            ]
+          ]
+        },
+        "floor_slime_runner_A": {
+          "triangles": 340,
+          "components": 15,
+          "bounds": [
+            [
+              -2.0,
+              -1.11,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0823,
+              2.0
+            ]
+          ]
+        },
+        "floor_slime_runner_end_A": {
+          "triangles": 432,
+          "components": 18,
+          "bounds": [
+            [
+              -2.0,
+              -1.11,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0823,
+              2.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_slime_center_A.glb": "a711e35a9be19ef0dcac5b2eaf3aa826a1c3ce93e5d296aa226626a7ad10f966",
+      "floor_slime_corner_A.glb": "82df5a5255f5a2bf14851c261b7465d99f6f0c4bb8ceceffd7b9be7cade37058",
+      "floor_slime_edge_A.glb": "19070c88eafc765a89934692bb5363fecfd913352f8cc398d5aae7119d1987c2",
+      "floor_slime_runner_A.glb": "bc4524fe924c72326627beaa069c94fd365b989382d9f44d5a97253f9968a592",
+      "floor_slime_runner_end_A.glb": "b12ee3f8f4181001809b8edf3412e8c000c69de6b7f517c12f06597a1246cee1"
+    }
+  }
+}

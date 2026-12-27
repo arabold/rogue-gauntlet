@@ -31,8 +31,8 @@ script = ExtResource("action")
 Attack = SubResource("bite_attack")
 Style = &"bite"
 Duration = 1.18
-MinDamage = 7.0
-MaxDamage = 15.0
+MinDamage = 59.5
+MaxDamage = 123.0
 Cooldown = 2.5
 MaximumRange = 2.1
 
@@ -51,8 +51,8 @@ script = ExtResource("action")
 Attack = SubResource("lash_attack")
 Style = &"lash"
 Duration = 1.1
-MinDamage = 5.0
-MaxDamage = 9.5
+MinDamage = 41.5
+MaxDamage = 79.0
 Cooldown = 3.5
 MaximumRange = 2.9
 

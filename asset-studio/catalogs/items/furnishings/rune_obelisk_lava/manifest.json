@@ -1,0 +1,84 @@
+{
+  "key": "furnishings/rune_obelisk_lava",
+  "inputs": "d6e9b427fe9d623312882c8e25e629c23a61bfd77a0cc442044460328c7ba02a",
+  "files": {
+    "rune_obelisk_lava.glb": "c31cbe9aca8a5bbdd83f68865cc603c7f13fc0d2159d693e39930f12d7e83356",
+    "lineup.png": "3edb78b4a95d239880af9bf8102865d1c98e53a7a4a9ca994047a5f4dee3be68"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 536,
+      "bounds": [
+        [
+          -0.38020962476730347,
+          0.8162083029747009,
+          -0.3772463798522949
+        ],
+        [
+          0.38020962476730347,
+          1.8328641653060913,
+          0.3772463798522949
+        ]
+      ],
+      "dimensions": [
+        0.7604192495346069,
+        1.0166558623313904,
+        0.7544927597045898
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 4,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.03196403046856074
+      },
+      "host_fit": null,
+      "warnings": [
+        "4 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rune Obelisk Lava",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rune_obelisk",
+        "lava": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 600,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "blood": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/rune_obelisk_lava.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The piece's lava alone, drawn in game by the realm's lava surface."
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Prop" format=3]
+
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="2_library"]
+
+[resource]
+script = ExtResource("1_Prop")
+Library = ExtResource("2_library")
+Items = PackedStringArray("floor_basin_lava_runner_A", "floor_basin_lava_runner_B")
+Gap = 0.0
+Sunken = true
+Id = "basin_lava_runner"

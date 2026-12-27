@@ -13,16 +13,17 @@ using static GdUnit4.Assertions;
 /// see-through gap), wall pieces never interpenetrate, doorway frames and secret disguises keep clear of the floor's
 /// walls, every walkable tile is reachable and every doorway opens onto a corridor, every room door stands in the
 /// gap of its doorway, no solid corridor prop stands in a doorway's approach, corridor wall decor hangs on its wall's
-/// mounting face, and on floors with monsters every resident keeps to its lair. A floor that fails to generate at all is
-/// a failure too. Coverage is measured from mesh
-/// footprints (<see cref="WallFootprints"/>), not the narrower colliders.
+/// mounting face, no prop placed on the finished floor stands inside another, and on floors with monsters every resident
+/// keeps to its lair. A floor that fails to generate at all is a failure too. Coverage is measured from mesh footprints
+/// (<see cref="WallFootprints"/>), not the narrower colliders.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public class GeneratedFloorSweepTest
 {
 	private const int TileSize = Room.TileSize;
 
-	/// <summary>The shipped generator across all three realms. Seed 27 is a doorway-sealing regression.</summary>
+	/// <summary>The shipped generator across all three realms, arriving anywhere on the map: in its middle, along each side
+	/// and in corners. Seed 27 is a doorway-sealing regression.</summary>
 	[TestCase]
 	public async Task ProductionFloorsAreSealedAndConnected()
 	{
@@ -33,6 +34,11 @@ public class GeneratedFloorSweepTest
 			var contracts = new FloorContracts();
 			await Sweep(generator, contracts, 60, TestFactories.RealmDepth);
 			contracts.AssertHeld();
+			var arrivals = contracts.ArrivalRegions;
+			AssertBool(arrivals.Contains(new(1, 1))).OverrideFailureMessage("No floor starts in the middle.").IsTrue();
+			AssertInt(arrivals.Select(region => region.X).Distinct().Count()).IsEqual(3);
+			AssertInt(arrivals.Select(region => region.Y).Distinct().Count()).IsEqual(3);
+			AssertBool(arrivals.Any(region => region.X != 1 && region.Y != 1)).OverrideFailureMessage("No floor starts in a corner.").IsTrue();
 		}
 	}
 
@@ -117,6 +123,7 @@ public class GeneratedFloorSweepTest
 						failures.Add($"{at} has its back {gap:F3} off its wall");
 				}
 				failures.AddRange(PlatesOnGrates(generator, label));
+				failures.AddRange(FloorContracts.PropOverlaps(generator).Select(overlap => $"{label}: {overlap}"));
 				await generator.ToSignal(generator.GetTree(), SceneTree.SignalName.ProcessFrame);
 			}
 			// Many spike plates where the sewer's floors lay their grates.
@@ -311,7 +318,8 @@ public class GeneratedFloorSweepTest
 				for (ulong seed = 1; seed <= 3; seed++)
 				{
 					generator.Seed = seed;
-					generator.DungeonDepth = realmDepths[seed - 1];
+					// The cathedral and cloister plans open in the Cathedral and the Sanctum, whose looks alone build their center rooms.
+					generator.DungeonDepth = plan == "mines" ? realmDepths[seed - 1] : seed == 2 ? TestFactories.SanctumDepth : TestFactories.CathedralDepth;
 					string label = $"{plan} seed {seed} depth {generator.DungeonDepth}";
 					string failure = null;
 					try { generator.GenerateMap(includeGameplay: seed == 1); }
@@ -386,7 +394,7 @@ public class GeneratedFloorSweepTest
 
 	/// <summary>
 	/// Hallway floors keep every contract across the realms, and their entrance and exit sit at opposite ends of the
-	/// main hallway, so the walk between them spans the floor.
+	/// main hallway, so the walk between them spans the floor. Between them the floors run in all four directions.
 	/// </summary>
 	[TestCase]
 	public async Task HallwayProfileAcrossRealmsHoldsContractsAndSpansTheFloor()
@@ -399,8 +407,9 @@ public class GeneratedFloorSweepTest
 			TestFactories.WireLootScenes(generator);
 			var contracts = new FloorContracts();
 			var realmDepths = TestFactories.ThemeDepths;
+			var directions = new HashSet<Vector2I>();
 
-			for (ulong seed = 1; seed <= 6; seed++)
+			for (ulong seed = 1; seed <= 12; seed++)
 			{
 				generator.Seed = seed;
 				generator.DungeonDepth = realmDepths[(seed - 1) % 3];
@@ -419,7 +428,9 @@ public class GeneratedFloorSweepTest
 				var map = generator.Map;
 				var arrival = map.WorldToTile(generator.Floor.Arrival.GlobalPosition);
 				var descent = map.WorldToTile(generator.Floor.Descent.GlobalPosition);
-				int span = System.Math.Max(System.Math.Abs(arrival.X - descent.X), System.Math.Abs(arrival.Y - descent.Y));
+				var walk = descent - arrival;
+				directions.Add(System.Math.Abs(walk.X) > System.Math.Abs(walk.Y) ? new(System.Math.Sign(walk.X), 0) : new(0, System.Math.Sign(walk.Y)));
+				int span = System.Math.Max(System.Math.Abs(walk.X), System.Math.Abs(walk.Y));
 				if (span < System.Math.Max(map.Width, map.Height) / 2)
 					contracts.Fail("generation", $"{fullLabel}: entrance and exit only {span} tiles apart");
 
@@ -427,6 +438,7 @@ public class GeneratedFloorSweepTest
 			}
 
 			contracts.AssertHeld();
+			AssertInt(directions.Count).IsEqual(4);
 		}
 	}
 
@@ -472,13 +484,8 @@ public class GeneratedFloorSweepTest
 				if (exitRoom == null || !exitRoom.ReserveAccess)
 					contracts.Fail("generation", $"{fullLabel}: missing ReserveAccess exit room");
 
-				if (exitRoom != null)
-				{
-					var exitConnectors = exitRoom.ConnectorTiles.ToHashSet();
-					var exitDoors = generator.Floor.Doors.Where(d => exitConnectors.Contains(d.Connector)).ToList();
-					if (exitDoors.Count == 0 || exitDoors.Any(d => d.Door.Lock?.IsLocked == true))
-						contracts.Fail("generation", $"{fullLabel}: exit door missing or unexpectedly locked by access generator");
-				}
+				if (bossRoom != null && (bossRoom.WayOut == null || bossRoom.Doors.Count < 2 || bossRoom.Doors.Any(door => door.Lock?.IsLocked == true)))
+					contracts.Fail("generation", $"{fullLabel}: the boss room lacks a door to seal, or the access generator locked one");
 
 				if (bossRoom != null && exitRoom != null && generator.Floor.Arrival != null)
 				{
@@ -513,11 +520,10 @@ public class GeneratedFloorSweepTest
 	}
 
 	/// <summary>
-	/// The shipped level's last floor of every realm with a realm below, on two seeds each, from its realm's own plans. A
-	/// gatekeeper floor builds from its boss profile: the gatekeeper finds room in the boss room or the descent's room
-	/// behind it, and the descent cannot be reached without passing through the boss room. The descent room is built in
-	/// the look of the realm below, so the stairs open into the next realm, and its walls meet the floor's corridors as
-	/// every other room's do.
+	/// The shipped level's last floor of every realm, on two seeds each, from its realm's own plans. A gatekeeper floor
+	/// builds from its boss profile: the gatekeeper waits in its realm's own room with its back to the far end, which the
+	/// camera always sees, and the descent cannot be reached without passing through that room. The stairs down are the ones
+	/// the realm below comes up by, so both ends of the flight match.
 	/// </summary>
 	[TestCase]
 	public async Task ShippedLastFloorsGuardTheirDescentAndOpenIntoTheNextRealm()
@@ -528,10 +534,8 @@ public class GeneratedFloorSweepTest
 			var generator = level.MapGenerator;
 			var contracts = new FloorContracts();
 			var atlas = generator.Atlas;
-			var lastDepths = atlas.Realms[..^1].Select(atlas.LastDepthOf).ToArray();
+			var lastDepths = atlas.Realms.Select(atlas.LastDepthOf).ToArray();
 			int gatekeeperFloors = 0;
-			// Two seeds per floor: a room in another look meets the corridors' wall family where they touch, and those joins
-			// depend on the layout.
 			var floors = lastDepths.SelectMany(depth => new[] { (Seed: 1UL, Depth: depth), (Seed: 2UL, Depth: depth) }).ToArray();
 			for (int index = 0; index < floors.Length; index++)
 			{
@@ -547,9 +551,9 @@ public class GeneratedFloorSweepTest
 				contracts.Check(generator, label);
 
 				var floor = generator.Floor;
-				var below = atlas.RealmAt(depth + 1).Look;
-				var built = floor.Descent?.GetAncestorOrNull<Room>()?.Look;
-				if (!Equals(built, below)) contracts.Fail("descent look", $"{label}: the descent room is built in '{built}', not the realm below's '{below}'");
+				string down = atlas.RealmAt(depth + 1).StairsDown?.Scenes[0].ResourcePath ?? "res://scenes/levels/stairs/stairs_down.tscn";
+				if (atlas.RealmAt(depth + 1) != generator.CurrentRealm && floor.Descent?.SceneFilePath != down && floor.Descent?.GetParent()?.SceneFilePath != down)
+					contracts.Fail("descent stairs", $"{label}: the stairs down are not the realm below's ({down})");
 				if (floor.Encounter?.GatekeeperId == null) continue;
 				gatekeeperFloors++;
 
@@ -560,10 +564,16 @@ public class GeneratedFloorSweepTest
 					contracts.Fail("generation", $"{label}: no boss room or descent room");
 					continue;
 				}
+				contracts.CheckGatekeepersCompany(generator, bossRoom, label);
 				if (floor.GatekeeperSite is not Transform3D site)
 					contracts.Fail("generation", $"{label}: no gatekeeper site");
-				else if (floor.RoomIdAt(site.Origin) is int siteRoom && siteRoom != bossRoom.Id && siteRoom != descentRoom)
-					contracts.Fail("generation", $"{label}: gatekeeper stands in room {siteRoom}, outside the boss and descent rooms");
+				else
+				{
+					if (floor.RoomIdAt(site.Origin) != bossRoom.Id || bossRoom.TypeId != generator.CurrentRealm.GatekeeperRoom.Id)
+						contracts.Fail("generation", $"{label}: the gatekeeper waits outside its realm's room (boss room {bossRoom.TypeId})");
+					if ((-site.Basis.Z).Dot(new Vector3(1, 0, 1).Normalized()) <= .5f)
+						contracts.Fail("generation", $"{label}: the gatekeeper's back is to the camera");
+				}
 
 				var blocked = bossRoom.Tiles.Concat(bossRoom.ConnectorTiles).ToHashSet();
 				var reached = AccessSolutionValidator.Reachable(generator.Map, generator.Map.WorldToTile(floor.Arrival.GlobalPosition), blocked);
@@ -592,11 +602,40 @@ public class GeneratedFloorSweepTest
 				uint depth = 2 + (uint)((seed - 1) % 3);
 				TestFactories.Regenerate(level, seed, depth);
 				contracts.CheckLairs(level.MapGenerator, $"seed {seed} depth {depth}");
+				contracts.CheckProps(level.MapGenerator, $"seed {seed} depth {depth}");
 				residents += level.Floor.Lairs.Count;
 				await TestFactories.AwaitPhysicsFrames(runner, 1);
 			}
 			contracts.AssertHeld();
 			AssertInt(residents).IsGreater(0);
+		}
+	}
+
+	/// <summary>
+	/// One whole run, every depth of every realm with its gameplay content, which the wider sweeps leave out for speed: no
+	/// prop stands in another, and the run held every kind of prop the check knows.
+	/// </summary>
+	[TestCase]
+	public async Task AWholeRunKeepsItsPropsApart()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using (runner)
+		{
+			var generator = level.MapGenerator;
+			var contracts = new FloorContracts();
+			// A run with docks, which only some runs' lakes have.
+			var run = new RunState(7);
+			for (uint depth = 1; depth <= generator.Atlas.Realms.Sum(realm => realm.FloorCount); depth++)
+			{
+				level.ConfigureGeneration(run, depth, null, null);
+				ResourceCacheGuard.Settle();
+				generator.GenerateMap(includeGameplay: true);
+				contracts.CheckProps(generator, $"depth {depth}");
+				await generator.ToSignal(generator.GetTree(), SceneTree.SignalName.ProcessFrame);
+			}
+			contracts.AssertHeld();
+			AssertArray(contracts.PropKinds.Order().ToArray())
+				.ContainsExactly("Chest", "Docks", "Fountain", "IslandProps", "Nest", "Plate", "Shopkeeper");
 		}
 	}
 
@@ -619,19 +658,23 @@ public class GeneratedFloorSweepTest
 	}
 
 	/// <summary>Seed-labelled failures per contract, collected over a sweep and asserted together.</summary>
-	private sealed class FloorContracts
+	internal sealed class FloorContracts
 	{
 		private readonly Dictionary<string, List<string>> _failures = new()
 		{
 			["generation"] = [], ["wall gaps"] = [], ["overlapping wall pieces"] = [], ["doorway frames overlapping walls"] = [],
 			["connectivity"] = [], ["doors outside their doorways"] = [], ["solid corridor props in doorways"] = [],
-			["corridor wall props off their wall"] = [], ["descent look"] = [], ["walls outside their motifs"] = [],
-			["lairs"] = [], ["chests outside rooms"] = [],
+			["corridor wall props off their wall"] = [], ["descent stairs"] = [], ["walls outside their motifs"] = [],
+			["gatekeeper's company"] = [], ["lairs"] = [], ["chests outside rooms"] = [], ["props inside other props"] = [],
 		};
 
 		public int Doors { get; private set; }
 		public int Frames { get; private set; }
 		public int Secrets { get; private set; }
+		/// <summary>The kinds of placed prop <see cref="CheckProps"/> has inspected.</summary>
+		public HashSet<string> PropKinds { get; } = [];
+		/// <summary>The ninths of the map, three across and three deep, that some floor's arrival lay in.</summary>
+		public HashSet<Vector2I> ArrivalRegions { get; } = [];
 
 		public void Check(MapGenerator generator, string label)
 		{
@@ -641,6 +684,8 @@ public class GeneratedFloorSweepTest
 				.SelectMany(room => room.FramedEdges.Select(edge => ((Vector3I)grid.ToLocal(room.ToGlobal(edge.Center)), edge.Horizontal)))
 				.ToList();
 			Frames += frames.Count;
+			var arrival = generator.Map.WorldToTile(generator.Floor.Arrival.GlobalPosition);
+			ArrivalRegions.Add(new(arrival.X * 3 / generator.Map.Width, arrival.Y * 3 / generator.Map.Height));
 			Secrets += generator.Floor.Doors.Count(pair => pair.Door.Secret?.IsSecret == true);
 
 			foreach (string gap in WallGaps(generator, frames, frameItem)) _failures["wall gaps"].Add($"{label}: {gap}");
@@ -683,6 +728,13 @@ public class GeneratedFloorSweepTest
 					_failures["corridor wall props off their wall"].Add($"{label}: {failure}");
 			}
 			CheckLairs(generator, label);
+			CheckProps(generator, label);
+		}
+
+		/// <summary>No chest, fountain, keeper, nest, trap plate or island prop stands in another prop or in a wall.</summary>
+		public void CheckProps(MapGenerator generator, string label)
+		{
+			foreach (string failure in PropOverlaps(generator, PropKinds)) _failures["props inside other props"].Add($"{label}: {failure}");
 		}
 
 		/// <summary>
@@ -709,10 +761,33 @@ public class GeneratedFloorSweepTest
 			}
 		}
 
+		/// <summary>
+		/// The gatekeeper's whole escort is in its room and nobody else but a chest's mimic, and its statues guard the way to
+		/// it from both sides, clear of its arena.
+		/// </summary>
+		public void CheckGatekeepersCompany(MapGenerator generator, RoomRegion bossRoom, string label)
+		{
+			const string contract = "gatekeeper's company";
+			var floor = generator.Floor;
+			var company = TestFactories.GatekeeperEscort(generator);
+			int expected = EncounterCatalog.EscortOf(floor.Encounter.Gatekeeper).Length;
+			if (company.Length != expected) Fail(contract, $"{label}: {company.Length} of its {expected} escorts found space");
+			float arena = floor.Encounter.GatekeeperFit.MinimumClearance;
+			if (company.Any(spawn => spawn.Scenes[0].ResourcePath.EndsWith("_statue.tscn")
+				&& spawn.GlobalPosition.HorizontalDistanceTo(floor.GatekeeperSpawn.GlobalPosition) <= arena + 1))
+				Fail(contract, $"{label}: its statues found no posts away from it");
+			foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn != floor.GatekeeperSpawn && !spawn.PersistentId.Contains(":chest:")))
+			{
+				bool inside = bossRoom.Tiles.Contains(generator.Map.WorldToTile(spawn.GlobalPosition));
+				if (inside != company.Contains(spawn))
+					Fail(contract, $"{label}: {spawn.PersistentId} stands {(inside ? "in" : "outside")} the gatekeeper's room");
+			}
+		}
+
 		public void Fail(string contract, string failure) => _failures[contract].Add(failure);
 
 		/// <summary>
-		/// Every room's walls suit the motifs it was built with (the descent room's are the floor below's), and the floor
+		/// Every room's walls suit the motifs it was built with, and the floor
 		/// shows no piece that only a corridor family it does not carry would lay, such as crystal accents before the
 		/// crystals or moss on the sewer's first floors. Room walls share the floor's wall grid, so pieces of the rooms'
 		/// own families do not count.
@@ -721,13 +796,11 @@ public class GeneratedFloorSweepTest
 		{
 			var place = generator.CurrentPlace;
 			if (place == null) yield break;
-			var descent = generator.Floor?.Descent?.GetAncestorOrNull<Room>();
 			var rooms = generator.FloorContent.GetChildren().OfType<Room>().Where(room => room.Walls != null && !room.IsQueuedForDeletion()).ToList();
 			foreach (var room in rooms)
 			{
-				var motifs = room == descent && place.DescentLook != null ? place.DescentMotifs : place.Motifs;
-				if (!WorldTag.Suits(room.Walls.Motifs, motifs))
-					yield return $"{room.Name} is walled in {room.Walls.Id} on a floor carrying [{string.Join(", ", motifs)}]";
+				if (!WorldTag.Suits(room.Walls.Motifs, place.Motifs))
+					yield return $"{room.Name} is walled in {room.Walls.Id} on a floor carrying [{string.Join(", ", place.Motifs)}]";
 			}
 			var corridors = generator.CurrentRealm.Corridors;
 			var family = corridors.WallsFor(place.Motifs);
@@ -827,6 +900,89 @@ public class GeneratedFloorSweepTest
 				if (offset < .27f || offset > .36f)
 					yield return $"{node.GetMeta("prop_id")} at {node.GlobalPosition} has its back {offset:F3} from the wall line";
 			}
+		}
+
+		/// <summary>
+		/// Every prop placed on the finished floor whose meshes reach into another prop's, or whose collision reaches
+		/// into a wall. Measured from the meshes' own convex outlines, not from the boxes generation spaces props by. What
+		/// lies flat enough to walk over (rugs, litter) may lie under a prop. Adds the kinds it measured to <paramref name="kinds"/>.
+		/// </summary>
+		internal static List<string> PropOverlaps(MapGenerator generator, HashSet<string> kinds = null)
+		{
+			const float tolerance = -.01f;
+			var content = generator.FloorContent.GetChildren().Where(node => !node.IsQueuedForDeletion()).ToList();
+			var placed = content.Where(node => node is Chest or Fountain or Shopkeeper)
+				.Concat(content.Where(node => node.Name == "IslandProps" || node.Name == "Docks").SelectMany(root => root.GetChildren()))
+				.Cast<Node3D>()
+				// A keeper's meshes rest with the arms spread, unlike the pose they stand in, so their body counts instead.
+				.Select(node =>
+				{
+					List<SolidOutline> solids = [.. CollisionOutlines.FromStaticBodies(node, node.GlobalTransform)];
+					return (Node: node, Shapes: node is Shopkeeper ? solids : MeshOutlines(node), Solids: solids);
+				}).ToList();
+			// A plate's spikes rest below the floor and shoot up through everything standing on it.
+			placed.AddRange(generator.Floor.Plates.Select(plate => ((Node3D)plate, MeshOutlines(plate)
+				.Select(shape => shape with { Bottom = 0, Top = ClearanceGrid.MaximumBlockingHeight }).ToList(), new List<SolidOutline>())));
+			// Nests spawn later, so their scene's body is measured where it will stand.
+			foreach (var spawn in generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.EndsWith(":nest")))
+			{
+				var nest = spawn.Scenes[0].Instantiate<Node3D>();
+				List<SolidOutline> body = [.. CollisionOutlines.FromStaticBodies(nest, spawn.GlobalTransform)];
+				nest.Free();
+				placed.Add((spawn, body, body));
+			}
+			if (placed.Count == 0) return [];
+			kinds?.UnionWith(placed.Where(prop => prop.Shapes.Count > 0).Select(prop => prop.Node switch
+			{
+				Chest => "Chest", Fountain => "Fountain", Shopkeeper => "Shopkeeper", PressurePlate => "Plate", SpawnPoint => "Nest",
+				_ => prop.Node.GetParent().Name.ToString(),
+			}));
+
+			var furnishings = content.OfType<Room>().Append(generator.GetNodeOrNull("CorridorProps")).Where(root => root != null)
+				.SelectMany(root => root.FindChildren("*", "", true, false)).OfType<Node3D>()
+				.Where(node => node.HasMeta("prop_id") || node is Door).ToList();
+			var walls = CollisionOutlines.FromGridMap(generator.WallGridMap, Transform3D.Identity).ToList();
+			var measured = new Dictionary<Node3D, List<SolidOutline>>();
+			var failures = new List<string>();
+			for (int index = 0; index < placed.Count; index++)
+			{
+				var (node, shapes, solids) = placed[index];
+				// No prop reaches farther than this from its origin; measuring the rest of the floor would only take time.
+				foreach (var other in furnishings.Where(other => other.GlobalPosition.HorizontalDistanceTo(node.GlobalPosition) < 8))
+				{
+					if (!measured.TryGetValue(other, out var shape)) measured[other] = shape = MeshOutlines(other);
+					if (Overlap(shapes, shape)) failures.Add($"{Describe(node)} stands in {Describe(other)}");
+				}
+				foreach (var (other, shape, _) in placed.Skip(index + 1))
+					if (Overlap(shapes, shape)) failures.Add($"{Describe(node)} stands in {Describe(other)}");
+				if (Overlap(solids, walls)) failures.Add($"{Describe(node)} stands in a wall");
+			}
+			return failures;
+
+			static bool Overlap(List<SolidOutline> first, List<SolidOutline> second) => first.Any(a => second.Any(b =>
+				a.Top > ClearanceGrid.MinimumBlockingHeight && b.Top > ClearanceGrid.MinimumBlockingHeight
+				&& a.Bottom < b.Top && b.Bottom < a.Top && CollisionOutlines.Overlap(a.Polygon, b.Polygon, tolerance)));
+
+			static string Describe(Node3D node) => $"{node.GetMeta("prop_id", node.Name)} at {node.GlobalPosition.Snapped(.01f)}";
+		}
+
+		private static readonly Dictionary<ulong, Vector3[]> _meshPoints = [];
+
+		/// <summary>The convex floor outline and height range of every mesh under <paramref name="root"/> but effects. Hidden ones
+		/// count: plates and exploration-gated props only show once their tile is discovered.</summary>
+		private static List<SolidOutline> MeshOutlines(Node3D root)
+		{
+			var outlines = new List<SolidOutline>();
+			foreach (var mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+			{
+				if (mesh.Mesh == null || (mesh.Layers & ~VisualHelper.EffectsRenderLayer) == 0) continue;
+				if (!_meshPoints.TryGetValue(mesh.Mesh.GetRid().Id, out var points))
+					_meshPoints[mesh.Mesh.GetRid().Id] = points = [.. mesh.Mesh.GetFaces().Distinct()];
+				if (points.Length == 0) continue;
+				var outline = CollisionOutlines.FromPoints(points, mesh.GlobalTransform);
+				if (outline.Polygon.Length >= 3) outlines.Add(outline);
+			}
+			return outlines;
 		}
 
 		/// <summary>The world bounds of every mesh under <paramref name="root"/>, null without meshes.</summary>

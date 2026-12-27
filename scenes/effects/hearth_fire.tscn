@@ -54,6 +54,7 @@ material_override = SubResource("ShaderMaterial_hearth")
 cast_shadow = 0
 amount = 65
 randomness = 0.75
+local_coords = true
 draw_order = 1
 process_material = SubResource("ParticleProcessMaterial_hearth")
 draw_pass_1 = SubResource("QuadMesh_hearth")

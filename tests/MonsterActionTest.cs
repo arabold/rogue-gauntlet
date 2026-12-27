@@ -153,4 +153,32 @@ public partial class MonsterActionTest
 		AssertFloat(Mathf.Abs(travelled.Z)).IsLess(0.15f);
 		AssertBool(vampire.ActionGate.IsBusy).IsFalse();
 	}
+
+	[TestCase]
+	public async Task WeaknessStopsDodgesDashesAndRushesUntilItEnds()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		// Three metres is inside the rat's rush and outside its bite.
+		var (harness, rat) = await RatBesideHero(runner, distance: 3);
+		var hero = harness.Player;
+		var vampire = TestFactories.SpawnHarnessMonster(harness, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn", 6);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var weakened = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/weakened.tres");
+		var dash = new DashProfile { Style = "vampire.retreat", WindUpDuration = 0.1f, Distance = 1, TravelDuration = 0.2f, RecoveryDuration = 0 };
+		EnemyBase[] monsters = [rat, vampire];
+
+		hero.BuffController.HoldLook(weakened, this, true);
+		foreach (var monster in monsters) monster.BuffController.HoldLook(weakened, this, true);
+		AssertObject(hero.DodgeComponent.TryDodge(Vector3.Right)).IsEqual(DefenseRequestResult.Disabled);
+		AssertInt(hero.DodgeComponent.ChargesRemaining).IsEqual(hero.DodgeComponent.DodgeDef.MaxCharges);
+		AssertObject(vampire.DashComponent.TryDash(dash, Vector3.Right, out _)).IsEqual(ActorActionRequestResult.Unavailable);
+		AssertBool(rat.EnemyBehaviorComponent.TryAttack()).IsFalse();
+
+		hero.BuffController.HoldLook(weakened, this, false);
+		foreach (var monster in monsters) monster.BuffController.HoldLook(weakened, this, false);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(rat.EnemyBehaviorComponent.TryAttack()).IsTrue();
+		AssertObject(vampire.DashComponent.TryDash(dash, Vector3.Right, out _)).IsEqual(ActorActionRequestResult.Success);
+		AssertObject(hero.DodgeComponent.TryDodge(Vector3.Right)).IsEqual(DefenseRequestResult.Success);
+	}
 }

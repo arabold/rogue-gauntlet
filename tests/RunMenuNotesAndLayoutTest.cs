@@ -128,7 +128,7 @@ public class RunMenuNotesAndLayoutTest
 			AssertBool(menu.ActionMenu.Visible).IsFalse();
 
 			Button ButtonFor(string text) => tab.Inspector.Actions.GetChildren().OfType<Button>().First(b => b.Visible && b.Text == text);
-			ButtonFor("Main Hand").EmitSignal(Button.SignalName.Pressed);
+			ButtonFor("Equip").EmitSignal(Button.SignalName.Pressed);
 			AssertObject(inventory.EquippedWeapon).IsSame(last.Slot.Item);
 			Click(last);
 			AssertBool(tab.HeroView.IsVisibleInTree()).IsTrue();

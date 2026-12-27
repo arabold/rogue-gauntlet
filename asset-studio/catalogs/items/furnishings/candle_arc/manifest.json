@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/candle_arc",
+  "inputs": "a5ed37eb5b51a5b23b4169b1365750d11fad81bd442029dd149659bfdf2f1374",
+  "files": {
+    "candle_arc.glb": "1a1305086aa9f5d8fec8cb73ee35a98020f41c984888bde62495418cadad8471",
+    "lineup.png": "337e8c7443189f385d8a75372bb4476e90158b26b6b45981d371b20b3fa8347b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1274,
+      "bounds": [
+        [
+          -0.6772000193595886,
+          -0.053599998354911804,
+          -0.2675483524799347
+        ],
+        [
+          0.5875999927520752,
+          0.9599999785423279,
+          0.2944515645503998
+        ]
+      ],
+      "dimensions": [
+        1.2648000121116638,
+        1.0135999768972397,
+        0.5619999170303345
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.16958811810220534
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Candle Arc",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "candle_arc"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2500,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/chapel/candle_arc.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

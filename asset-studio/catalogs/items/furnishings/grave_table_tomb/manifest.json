@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_table_tomb",
-  "inputs": "fd0cd25b9bc20e807967a693e39852e403a735618e1722215b99338fa6944c6a",
+  "inputs": "c6c5fca14b6e684f77ee817c6c91f4ca1e728cbb74ed4fc5f394db3a741e3a66",
   "files": {
-    "grave_table_tomb.glb": "0655c230e42169157c02950573f337b5ddd774cccee69f55cc00cb2dbf42a68a",
-    "lineup.png": "541e65a6e31d2dbe5be8e5dc5a45d152085c9bdd5db2e13607b16c6172871566"
+    "grave_table_tomb.glb": "a240a5e1b7776d243736089dbe607adb67187332c751c88672b934736c0bc6d7",
+    "lineup.png": "4e59dcda1b3f1043c83068f1f190d4f9bb687ac5d3ac4ea19590a7a832fa6a04"
   },
   "metadata": {
     "report": {
-      "triangles": 2384,
+      "triangles": 2162,
       "bounds": [
         [
           -0.7121406197547913,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.5196656129528778
+        "signed_volume": 1.520735095260486
       },
       "host_fit": null,
       "warnings": [],

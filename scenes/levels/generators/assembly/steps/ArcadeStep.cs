@@ -98,8 +98,8 @@ public partial class ArcadeStep : FurnishingStep
 		float half = Room.TileSize / 2f;
 		var start = RoomFootprint.CornerPoint(row.Corner(row.First));
 		var end = RoomFootprint.CornerPoint(row.Corner(row.Last + 1));
-		AddPier(plan, basis, start + along * FaceDepth(room, row, row.First, -1), start + along * half);
-		AddPier(plan, basis, end - along * half, end - along * FaceDepth(room, row, row.Last, 1));
+		AddPier(room, plan, basis, start + along * FaceDepth(room, row, row.First, -1), start + along * half);
+		AddPier(room, plan, basis, end - along * half, end - along * FaceDepth(room, row, row.Last, 1));
 	}
 
 	/// <summary>How far the wall at the row's end reaches into the room, on either tile beside the line.</summary>
@@ -112,13 +112,14 @@ public partial class ArcadeStep : FurnishingStep
 	}
 
 	/// <summary>The pier stretched along the row's direction to cover <paramref name="from"/>..<paramref name="to"/>.</summary>
-	private void AddPier(PlacementPlan plan, Basis basis, Vector3 from, Vector3 to)
+	private void AddPier(RoomBlueprint room, PlacementPlan plan, Basis basis, Vector3 from, Vector3 to)
 	{
 		float length = from.DistanceTo(to);
 		if (length < .05f) return;
-		var extent = Pier.Geometry(0).Envelope;
+		var pier = room.InStone(Pier);
+		var extent = pier.Geometry(0).Envelope;
 		float scale = length / extent.Size.X;
-		plan.Add(Pier, 0, new Transform3D(basis * Basis.FromScale(new Vector3(scale, 1, 1)), from - basis.X * (scale * extent.Position.X)), optional: false);
+		plan.Add(pier, 0, new Transform3D(basis * Basis.FromScale(new Vector3(scale, 1, 1)), from - basis.X * (scale * extent.Position.X)), optional: false);
 	}
 
 	public override string[] Validate()

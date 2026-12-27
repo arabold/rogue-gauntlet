@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/drying_line",
+  "inputs": "a26b29af71dbf3bf92f06b66a1b9e3f896fcb75fd9ed00440aa24af49eefa350",
+  "files": {
+    "drying_line.glb": "27bd13a8b37c1e248dbfb340ea56d65e83335a99186845958e3592b092cc03bb",
+    "lineup.png": "c7157365f6ceb669a7f78977f9931fda3b2d9fa7cdcbc8171ae54c020291c8b2"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2280,
+      "bounds": [
+        [
+          -1.7740734815597534,
+          -0.029867073521018028,
+          -0.24239890277385712
+        ],
+        [
+          1.7593040466308594,
+          1.9045794010162354,
+          0.29536113142967224
+        ]
+      ],
+      "dimensions": [
+        3.533377528190613,
+        1.9344464745372534,
+        0.5377600342035294
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.38767605898424007
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Drying Line",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "drying_line"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/mines/drying_line.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Mines furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

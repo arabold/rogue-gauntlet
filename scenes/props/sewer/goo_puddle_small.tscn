@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/goo_fumes.tscn" id="2_fumes"]
+
+[node name="GooPuddleSmall" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Fumes" parent="." instance=ExtResource("2_fumes")]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 0.83, -0.03, 0.08, -0.00)

@@ -25,6 +25,10 @@ public partial class SpellWandTest
 	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rune.tres";
 	private const string FlashFreezeCrystalPath = "res://scenes/items/crystals/crystal_frost_nova.tres";
 
+	/// <summary>Off-hand wands are switched off in the game; a test that turns them on leaves that behind.</summary>
+	[AfterTest]
+	public void SwitchOffhandWandsOff() => Inventory.AllowsOffhandWands = false;
+
 	[TestCase]
 	public async Task SecondaryCastsTheBoundSpellOnceForItsManaCostAndNothingWhenUnaffordable()
 	{
@@ -206,6 +210,7 @@ public partial class SpellWandTest
 	[TestCase]
 	public async Task EitherHandWandCastsFromOffhandSlotWithL()
 	{
+		Inventory.AllowsOffhandWands = true;
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var player = harness.Player;
@@ -221,17 +226,24 @@ public partial class SpellWandTest
 		var target = await SpawnTarget(runner, new Vector3(2, 0, 0));
 		float cost = wand.BoundSpell.ManaCost(wand.SpellLevel);
 
-		AssertBool(player.ActionManager.TryPerformOffhand()).IsTrue();
+		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
 		AssertFloat(player.ManaComponent.CurrentMana).IsEqual(50 - cost);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.AttackController.IsAttacking);
 		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 50);
 
 		AssertString(player.AttackController.LastResult).IsEqual("Cast");
+
+		// With such wands switched off, one still in the off hand leaves L to the class's own move.
+		Inventory.AllowsOffhandWands = false;
+		player.Inventory.Unequip(EquipmentSlot.WeaponHand);
+		AssertObject(player.Inventory.EquippedOffhandWeapon).IsEqual(wand);
+		AssertObject(player.ActionManager.ClassActionSlot.AssignedAction).IsSame(player.ClassAction);
 	}
 
 	[TestCase]
 	public async Task ReleasedCastHandsOverToTheOtherHandsWand()
 	{
+		Inventory.AllowsOffhandWands = true;
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var player = harness.Player;
@@ -243,8 +255,8 @@ public partial class SpellWandTest
 		EquipBoth(player, wands[0], wands[1]);
 
 		// The off-hand wand (L) casts; the main-hand wand (K) cannot interrupt its wind-up.
-		AssertBool(actions.TryPerformOffhand()).IsTrue();
-		AssertBool(actions.OffhandActionSlot.IsPerformingAction).IsTrue();
+		AssertBool(actions.TryPerformClassAction()).IsTrue();
+		AssertBool(actions.ClassActionSlot.IsPerformingAction).IsTrue();
 		AssertBool(actions.TryPerformSecondary()).IsFalse();
 
 		// Once L's spell is released, K takes over.

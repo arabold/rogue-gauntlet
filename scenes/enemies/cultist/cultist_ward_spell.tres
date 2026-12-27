@@ -17,7 +17,7 @@ IsRanged = true
 [sub_resource type="Resource" id="modifier_1"]
 script = ExtResource("modifier")
 Stat = 10
-Value = 3.0
+Value = 15.0
 
 [sub_resource type="Resource" id="buff"]
 script = ExtResource("fx_2")

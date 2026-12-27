@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/rubble_small",
+  "inputs": "64df8240c7751b1a4a462507c8b645078556ffa0a8ee9967ea8ab05607efe045",
+  "files": {
+    "rubble_small.glb": "38f6109b7f6b54d4a9c3dd3506fa872068e7400b7016db093570c5dd0d9199b0",
+    "lineup.png": "4755fc9b2a1f7ef682d5c51a294e226448192824439debebcfeb61e12091d628"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 146,
+      "bounds": [
+        [
+          -0.4840780794620514,
+          0.0,
+          -0.37552958726882935
+        ],
+        [
+          0.44042351841926575,
+          0.25409069657325745,
+          0.41293641924858093
+        ]
+      ],
+      "dimensions": [
+        0.9245015978813171,
+        0.25409069657325745,
+        0.7884660065174103
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 10,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.025856632995907902
+      },
+      "host_fit": null,
+      "warnings": [
+        "10 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rubble Small",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rubble_small"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 900,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/ruins/rubble_small.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Small cluster of stone chunks and chips in KayKit rubble swatch on dungeon_texture.png. Closed components. No gameplay data."
+      }
+    }
+  }
+}

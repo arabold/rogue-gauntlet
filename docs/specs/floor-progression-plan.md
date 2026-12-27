@@ -18,7 +18,7 @@ Status: slices 1 (rooms by chance and moving motifs, through the world placement
   - Every ordinary room is on offer on every floor of its window, and packed floors (about 28 rooms) usually build all of them.
   - Most motifs cover fixed floors (`decay` Garrison 4–5, `warband` Prison 3–5, `flooded` Sewer 4–5, `crystals` Mines 3–5, `vampire` Cathedral 2–3).
   - A tier's gear all enters on its realm's first floor.
-- **The labyrinth** claims one random ordinary floor between depths 7 and 19 (`MapGenerator.UniqueFloorPlans`), so it can lie below the Minotaur.
+- **The labyrinth** claims one random ordinary floor between depths 7 and 9 (`WorldAtlas.UniqueFloorPlans`), above the Minotaur.
 - **Dark floors** exist only as the debug **Dark level** switch; the [game design](../game-design.md#dark-floors-and-portable-lighting-planned) proposes a 20% chance per floor from depth 4, which can give none or far too many. The off-hand lights (wooden and iron torches, a brass lantern, candles, lamp oil) exist but neither drop nor sell.
 - **Lakes** exist only inside rooms: pools and channels (`PoolStep`), natural lake and lava shore tiles, a lava shader and a lake cavern in the Mines ([PR #176](https://github.com/arabold/rogue-gauntlet/pull/176)). No floor is built around a lake, and the [floor-plan props](floor-plan-props.md#chasm-and-lake-plan) for one (bridges, edges) are not built.
 - **For the monster sessions:** the Garrison adds packs on every floor, but the Prison opens 10 of its 11 packs at depth 6, the Sewer 7 of 9 at depth 11 and the Mines 6 of 7 at depth 16.

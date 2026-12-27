@@ -16,7 +16,7 @@ IsRanged = true
 
 [sub_resource type="Resource" id="buff"]
 script = ExtResource("fx_1")
-Points = 8.0
+Points = 40.0
 Seconds = 5.0
 Name = "Regeneration"
 Look = ExtResource("look")

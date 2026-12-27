@@ -111,9 +111,10 @@ public static class AreaSpellTargets
 	public static bool IsEligible(Node3D target, World3D world, Vector3 origin) =>
 		AttackController.IsTargetable(target) && IsVisible(target, world, origin);
 
-	public static bool IsVisible(Node3D target, World3D world, Vector3 origin) =>
+	/// <summary>Whether nothing on the <paramref name="cover"/> layers stands between <paramref name="origin"/> and <paramref name="target"/>.</summary>
+	public static bool IsVisible(Node3D target, World3D world, Vector3 origin, uint cover = WorldSight.Blockers) =>
 		GodotObject.IsInstanceValid(target) && target.IsInsideTree() && target.GetWorld3D() == world
-		&& WorldSight.IsClear(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up);
+		&& WorldSight.IsClear(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up, mask: cover);
 
 	/// <summary>Only a damaging hit leaves a burst. Use its identity for variation without advancing combat randomness.</summary>
 	public static void ResolveContact(Node3D target, in DamageContext contact, WorldEffectDefinition hitBurst)
@@ -129,13 +130,14 @@ public static class AreaSpellTargets
 	/// facing, the push direction for a target right at the origin.
 	/// </summary>
 	public static void Resolve(IReadOnlyList<Node3D> targets, World3D world, Vector3 origin, Vector3 facing,
-		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null, WorldEffectDefinition hitBurst = null)
+		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null, WorldEffectDefinition hitBurst = null,
+		uint cover = WorldSight.Blockers)
 	{
 		for (int i = 0; i < targets.Count; i++)
 		{
 			var target = targets[i];
 			if (!isActive()) break;
-			if (!IsVisible(target, world, origin)) continue;
+			if (!IsVisible(target, world, origin, cover)) continue;
 			Vector3 direction = target.GlobalPosition - origin; direction.Y = 0;
 			if (direction.LengthSquared() < .0001f) direction = facing;
 			var (amount, critical) = hit.Roll(contact.Random);

@@ -4,14 +4,14 @@
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
 [ext_resource type="PackedScene" path="res://scenes/items/armor/body/nightweave_armor.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
-[ext_resource type="PackedScene" uid="uid://d2mal5cb35bly" path="res://assets/custom-heroes/armor/nightweave_armor.glb" id="worn"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/nightweave_armor.glb" id="worn"]
 
 [resource]
 script = ExtResource("script")
 Weight = 0
 WornScene = ExtResource("worn")
 HiddenModelParts = PackedStringArray("Arms", "Legs")
-ArmorPoints = 5
+ArmorPoints = 25
 SpeedModifier = 1.05
 ValidSlots = 2
 RollTable = ExtResource("roll_table")

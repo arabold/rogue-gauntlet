@@ -7,13 +7,13 @@
 
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
-Points = 3.0
+Points = 16.0
 Name = "Foaming Beer Stein"
 StartMessage = "The foamy beer goes down easy. Your spirits lift."
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
-Points = -1.0
+Points = -6
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("fx_2")

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/rare/giant_geode.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://calb1dso71pwr" path="res://scenes/effects/crystal_light.tscn" id="light"]
+
+[node name="GiantGeode" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="CrystalLight" parent="." instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.5)
+
+[node name="Light" parent="CrystalLight" index="0"]
+position = Vector3(0, 0.6, 1)
+light_color = Color(0.72, 0.45, 1, 1)
+light_energy = 2.2
+omni_range = 9.0
+
+[node name="Arc" parent="CrystalLight" index="1"]
+pixel_size = 0.016
+
+[editable path="CrystalLight"]

@@ -24,7 +24,8 @@
     "Melee_Block_Attack",
     "Melee_Block_Hit",
     "Melee_Blocking",
-    "Running_A"
+    "Running_A",
+    "Walking_A"
   ],
   "key": "bosses/forsaken_warden",
   "rig": "large",
@@ -38,11 +39,12 @@
   },
   "loops": [
     "Idle_A",
+    "Walking_A",
     "Running_A",
     "Melee_Blocking"
   ],
   "scale": 1.15,
-  "source_inputs": "7b21c12b750800606d1080e0df358baaf88e2c5e7eccb9d690d3c984589b8a1b",
+  "source_inputs": "1464f3674d78eefb164a6d99735e08634ac9ac3a7887ccbe0b3e940686924c53",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

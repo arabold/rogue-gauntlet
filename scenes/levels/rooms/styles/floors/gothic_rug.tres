@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UniformFloor" format=3]
+
+[ext_resource type="Script" uid="uid://cl2rogtj5w4v" path="res://scenes/levels/generators/assembly/surfaces/UniformFloor.cs" id="style"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic.tres" id="gothic"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
+[ext_resource type="MeshLibrary" uid="uid://cdkoxk8gs2jhr" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="decoration"]
+[ext_resource type="Script" uid="uid://dcrs7lqidprg8" path="res://scenes/levels/generators/assembly/surfaces/FloorRug.cs" id="rug"]
+
+[sub_resource type="Resource" id="FloorRug_1"]
+script = ExtResource("rug")
+Library = ExtResource("decoration")
+Carpets = Dictionary[String, float]({
+"carpet_cathedral": 1.0
+})
+Layout = 1
+
+[resource]
+script = ExtResource("style")
+Material = ExtResource("gothic")
+Id = "gothic_rug"
+Looks = [ExtResource("tag_look_cathedral")]
+Rug = SubResource("FloorRug_1")

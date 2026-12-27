@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dfapgwca57awf"]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/warhammer/warhammer_gilded.glb" id="1_glb"]
+
+[node name="WarhammerGilded" type="Node3D"]
+
+[node name="warhammer_gilded" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.5, 1.02, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.5, 1.5, 0)

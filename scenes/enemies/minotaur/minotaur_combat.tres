@@ -17,6 +17,8 @@
 [ext_resource type="Script" uid="uid://bobjwjhxmjxim" path="res://scenes/enemies/actions/SelfTargetSelector.cs" id="self_target"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Script" uid="uid://totupc3q04xx" path="res://scenes/enemies/actions/TargetDistanceCondition.cs" id="target_distance"]
 
 [sub_resource type="Resource" id="punch_swing"]
 script = ExtResource("attack_definition")
@@ -35,8 +37,8 @@ resource_name = "punch"
 script = ExtResource("attack_action")
 Attack = SubResource("punch_swing")
 Duration = 1.38
-MinDamage = 6.0
-MaxDamage = 13.0
+MinDamage = 51.5
+MaxDamage = 107.0
 Cooldown = 2.4
 MaximumRange = 3.8
 MaximumStartAngle = 45.0
@@ -70,8 +72,8 @@ script = ExtResource("attack_action")
 Attack = SubResource("smash_swing")
 Style = &"smash"
 Duration = 2.6
-MinDamage = 11.0
-MaxDamage = 17.5
+MinDamage = 92.0
+MaxDamage = 146.0
 Weight = 0.5
 Cooldown = 5.0
 MaximumRange = 4.2
@@ -109,8 +111,8 @@ script = ExtResource("attack_action")
 Attack = SubResource("charge_rush")
 Style = &"charge"
 Duration = 2.2
-MinDamage = 12.5
-MaxDamage = 19.0
+MinDamage = 104.5
+MaxDamage = 158.5
 Weight = 0.8
 Cooldown = 6.0
 MinimumRange = 5.0
@@ -145,8 +147,8 @@ script = ExtResource("attack_action")
 Attack = SubResource("frenzy_rush")
 Style = &"charge"
 Duration = 1.8
-MinDamage = 12.5
-MaxDamage = 19.0
+MinDamage = 104.5
+MaxDamage = 158.5
 Weight = 1.4
 Cooldown = 3.5
 MinimumRange = 4.0
@@ -157,6 +159,9 @@ Conditions = Array[ExtResource("4_ejacj")]([SubResource("unchained")])
 
 [sub_resource type="Resource" id="self_selector"]
 script = ExtResource("self_target")
+
+[sub_resource type="Resource" id="in_sight"]
+script = ExtResource("target_distance")
 
 [sub_resource type="Resource" id="bellow"]
 resource_name = "Bellow"
@@ -171,12 +176,22 @@ UsesAttackSlot = false
 Cooldown = 18.0
 MaximumRange = 0.0
 Target = SubResource("self_selector")
-Conditions = Array[ExtResource("4_ejacj")]([SubResource("unchained")])
+Conditions = Array[ExtResource("4_ejacj")]([SubResource("unchained"), SubResource("in_sight")])
+
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 9.0
+StartDistance = 0.0
+StopDistance = 2.8
+MaximumDistance = 10.0
+Priority = 1
+Cooldown = 6.0
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_7beqn")]([SubResource("punch"), SubResource("smash"), SubResource("charge"), SubResource("frenzy_charge"), SubResource("bellow")])
+Actions = Array[ExtResource("1_7beqn")]([SubResource("punch"), SubResource("smash"), SubResource("charge"), SubResource("frenzy_charge"), SubResource("bellow"), SubResource("pursuit")])
 RepeatWeightMultiplier = 0.35
 TurnRateByPhase = PackedFloat32Array(1, 1.6)

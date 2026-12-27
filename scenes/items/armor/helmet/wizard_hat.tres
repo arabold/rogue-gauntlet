@@ -10,7 +10,8 @@
 script = ExtResource("script")
 Weight = 0
 WornScene = ExtResource("worn")
-ArmorPoints = 1
+HiddenModelParts = PackedStringArray("Knight_Hair")
+ArmorPoints = 3
 ValidSlots = 1
 RollTable = ExtResource("roll_table")
 Name = "Wizard Hat"

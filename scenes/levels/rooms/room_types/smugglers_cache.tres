@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="realms_sewer"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="LShape_s"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/tarp_cargo.tres" id="sewer_tarp_cargo"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/cargo_sled.tres" id="sewer_cargo_sled"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/bale_stack.tres" id="sewer_bale_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="garrison_keg_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="sewer_hammock"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="sewer_map_board"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/bottle_crate.tres" id="sewer_bottle_crate"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="storage_crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="storage_barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/sack.tres" id="storage_sack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/keg.tres" id="storage_keg"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="storage_small_box"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="storage_crate"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="access_proximity_detection"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="walls_waterworks_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="walls_mossy_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="floors_bricks_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="floors_drained_flagstones"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/silted_bricks.tres" id="floors_silted_bricks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profiles_store"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="rooms_stores"]
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_sewer")]
+LastFloor = 5
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(4, 4)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("LShape_s")
+Weight = 0.5
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(4, 4)
+metadata/_custom_type_script = ExtResource("LShape_s")
+
+[sub_resource type="Resource" id="shape_2"]
+script = ExtResource("RectangleShape_s")
+Weight = 0.7
+MinimumSize = Vector2i(2, 3)
+MaximumSize = Vector2i(3, 3)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_cargo"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.8
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 2
+Id = "cargo"
+Content = [ExtResource("sewer_tarp_cargo"), ExtResource("sewer_cargo_sled")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_contraband"]
+script = ExtResource("AlongWallsStep_s")
+Spacing = 0.5
+MinimumCount = 1
+MaximumCount = 3
+Id = "contraband"
+Content = [ExtResource("sewer_bale_stack"), ExtResource("garrison_keg_rack")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_watch"]
+script = ExtResource("ScatterStep_s")
+WallChance = 1.0
+Attempts = 32
+Chance = 0.35
+MaximumCount = 1
+Id = "watch"
+Content = [ExtResource("sewer_hammock")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_route"]
+script = ExtResource("AlongWallsStep_s")
+Chance = 0.3
+MaximumCount = 1
+Id = "route"
+Content = [ExtResource("sewer_map_board")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_corners"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 3
+Id = "corners"
+Content = [ExtResource("sewer_bottle_crate"), ExtResource("storage_crate_stack"), ExtResource("storage_barrel_stack")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_goods"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.85
+Density = 0.3
+Id = "goods"
+Content = [ExtResource("sewer_bottle_crate"), ExtResource("storage_sack"), ExtResource("storage_keg"), ExtResource("storage_small_box"), ExtResource("storage_crate")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1"), SubResource("shape_2")]
+MaxDoorways = 1
+DoorChance = 0.7
+SecretDoorChance = 0.5
+SecretDetection = ExtResource("access_proximity_detection")
+Walls = [ExtResource("walls_waterworks_walls"), ExtResource("walls_mossy_sewer_walls")]
+Floors = [ExtResource("floors_bricks_floor"), ExtResource("floors_drained_flagstones"), ExtResource("floors_silted_bricks")]
+Steps = [SubResource("step_cargo"), SubResource("step_contraband"), SubResource("step_watch"), SubResource("step_route"), SubResource("step_corners"), SubResource("step_goods"), ExtResource("steps_door_torches")]
+Interior = ExtResource("interior_profiles_store")
+Id = "smugglers_cache"
+Looks = [ExtResource("looks_sewer")]
+Placements = [SubResource("placement_sewer")]
+Tags = [ExtResource("rooms_stores")]
+MaxPerFloor = 2
+metadata/_custom_type_script = ExtResource("RoomType_s")

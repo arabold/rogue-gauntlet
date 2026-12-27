@@ -8,7 +8,6 @@ public partial class ActorCapabilities : Resource
 	[Export] public bool CanUseMechanisms { get; set; } = false;
 	[Export] public bool CanPickMechanicalLocks { get; set; } = false;
 	[Export] public DodgeDefinition InnateDodge { get; set; }
-	[Export] public GuardDefinition InnateGuard { get; set; }
 
 	public bool HasPermission(InteractionPermission permission) => permission switch
 	{

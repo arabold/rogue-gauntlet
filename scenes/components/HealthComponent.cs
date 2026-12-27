@@ -6,8 +6,8 @@ public partial class HealthComponent : Node
 	[Signal] public delegate void HealthChangedEventHandler(float currentHealth, float maxHealth);
 	[Signal] public delegate void DiedEventHandler();
 
-	private float _maxHealth = 10;
-	private float _currentHealth = 10;
+	private float _maxHealth = 50;
+	private float _currentHealth = 50;
 
 	[Export]
 	public float MaxHealth

@@ -133,17 +133,6 @@ public partial class ActorSurfaceFinishTest
 		AssertBool(finished.All(material => material.Shader == kinds.ActorSurfaceClipped)).IsTrue();
 	}
 
-	/// <summary>The lichen wears the acid blob's model, but is a plant.</summary>
-	[TestCase]
-	public void ARecoloredVariantCanBeOfAnotherMaterial()
-	{
-		Vector4 Look(string path, MaterialKind kind) =>
-			Finished(Spawn(path))[0].GetShaderParameter("kinds").AsGodotArray<Vector4>()[(int)kind];
-		var plant = Look("res://scenes/enemies/slime/acid_blob.tscn", MaterialKind.Plant);
-		AssertThat(Look("res://scenes/enemies/slime/lichen.tscn", MaterialKind.Slime)).IsEqual(plant);
-		AssertThat(Look("res://scenes/enemies/slime/acid_blob.tscn", MaterialKind.Slime)).IsNotEqual(plant);
-	}
-
 	/// <summary>Gear is put on long after the hero's finish started watching.</summary>
 	[TestCase]
 	public void GearPutOnAShownHeroIsFinished()

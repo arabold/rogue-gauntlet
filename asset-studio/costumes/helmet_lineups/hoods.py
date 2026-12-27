@@ -167,19 +167,3 @@ def tideveil(w):
         bulge=0.028,
         thickness=0.031,
     )
-
-
-def recolor(parts, base, palette, swatch):
-    """Move only the cloth UVs to a new atlas ramp, keeping the authored shading and trim."""
-    shell, mask = {"emberfall_hood": ("mulberry", "wine"), "tideveil_hood": ("lagoon", "pine")}[base]
-    meshes = {part.name: part.data for part in parts}
-    for name, original in (("SM_KayKitRogueCowl", shell), ("SM_FoldedVeil", mask)):
-        src_row, src_col, start, end = palette[original]
-        row, col, highlight, low = swatch["hood" if original == shell else "mask"]
-        for loop in meshes[name].uv_layers.active.data:
-            u, v = loop.uv
-            if int(u * 8) != src_col or int((1 - v) * 4) != src_row:
-                continue
-            t = ((1 - v) * 4 - src_row - start) / (end - start)
-            shade = highlight + (low - highlight) * t
-            loop.uv = ((col + 0.48) / 8, 1 - (row + shade) / 4)

@@ -1,26 +1,24 @@
 [gd_resource type="Resource" script_class="AttackAnimationProfile" format=3]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/medium.tres" id="ground_medium"]
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/ground_impact_medium.tres" id="ground_shake"]
-[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
 
 [sub_resource type="Resource" id="claw"]
 script = ExtResource("binding")
 Style = &"werewolf.claw"
-Clip = &"Melee_Unarmed_Punch"
-ContactStart = 0.37
-ContactEnd = 0.47
+Clip = &"Melee_1H_Slash"
+ContactStart = 0.34
+ContactEnd = 0.46
 
 [sub_resource type="Resource" id="smash"]
 script = ExtResource("binding")
 Style = &"werewolf.smash"
 Clip = &"Melee_Unarmed_Smash"
-GroundShake = ExtResource("ground_shake")
-GroundDust = ExtResource("dust_ring")
+Ground = ExtResource("ground_medium")
 GroundContact = 0.3
 GroundOffset = 1.55
-DustRadius = 1.55
+GroundRadius = 1.55
 ContactStart = 0.27
 ContactEnd = 0.32
 
@@ -28,15 +26,28 @@ ContactEnd = 0.32
 script = ExtResource("binding")
 Style = &"werewolf.pounce"
 Clip = &"Pounce"
-GroundShake = ExtResource("ground_shake")
-GroundDust = ExtResource("dust_ring")
+Ground = ExtResource("ground_medium")
 GroundContact = 0.85
 GroundOffset = 0
-DustRadius = 1.2
+GroundRadius = 1.2
 WindUpClip = &"PounceWindup"
 ContactStart = 0.25
 ContactEnd = 0.85
 
+[sub_resource type="Resource" id="rake"]
+script = ExtResource("binding")
+Style = &"werewolf.rake"
+Clip = &"Melee_Dualwield_Slash"
+ContactStart = 0.46
+ContactEnd = 0.58
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("binding")
+Style = &"werewolf.bite"
+Clip = &"Bite"
+ContactStart = 0.44
+ContactEnd = 0.56
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("claw"), SubResource("smash"), SubResource("pounce")]
+Bindings = [SubResource("claw"), SubResource("smash"), SubResource("pounce"), SubResource("rake"), SubResource("bite")]

@@ -10,6 +10,13 @@ Clip = &"1H_Melee_Attack_Chop"
 ContactStart = 0.52
 ContactEnd = 0.66
 
+[sub_resource type="Resource" id="lunge"]
+script = ExtResource("binding")
+Style = &"melee.lunge"
+Clip = &"1H_Melee_Attack_Chop"
+ContactStart = 0.38
+ContactEnd = 0.66
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("binding_0")]
+Bindings = [SubResource("binding_0"), SubResource("lunge")]

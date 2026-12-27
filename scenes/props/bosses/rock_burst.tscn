@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/bosses/RockBurst.cs" id="script"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/hurled_boulder.glb" id="boulder"]
+[ext_resource type="Shader" uid="uid://b4xt81v3klxae" path="res://scenes/magic/shared/volumetric_cloud.gdshader" id="cloud"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+
+[sub_resource type="ShaderMaterial" id="CloudMaterial"]
+render_priority = 1
+shader = ExtResource("cloud")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/highlight_color = Color(0.4, 0.38, 0.36, 1)
+shader_parameter/shadow_color = Color(0.17, 0.165, 0.17, 1)
+shader_parameter/rim_strength = 0.0
+shader_parameter/opacity = 0.62
+shader_parameter/noise_scale = 0.75
+shader_parameter/scroll_speed = 0.1
+shader_parameter/erosion = 0.4
+shader_parameter/soft_depth_distance = 0.9
+
+[sub_resource type="QuadMesh" id="Puff"]
+material = SubResource("CloudMaterial")
+size = Vector2(2.6, 2.6)
+
+[sub_resource type="Gradient" id="Fade"]
+offsets = PackedFloat32Array(0, 0.025, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="Ramp"]
+gradient = SubResource("Fade")
+
+[sub_resource type="Curve" id="Growth"]
+max_value = 2.0
+_data = [Vector2(0, 0.85), 0.0, 3.0, 0, 0, Vector2(1, 1.7), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="Scale"]
+curve = SubResource("Growth")
+
+[sub_resource type="ParticleProcessMaterial" id="WallMotion"]
+particle_flag_rotate_y = true
+angle_min = -180.0
+angle_max = 180.0
+emission_shape = 3
+emission_box_extents = Vector3(3.6, 3.4, 0.4)
+direction = Vector3(0, 0.1, 1)
+spread = 40.0
+initial_velocity_min = 0.8
+initial_velocity_max = 4.2
+damping_min = 1.6
+damping_max = 2.6
+gravity = Vector3(0, -0.35, 0)
+scale_min = 0.9
+scale_max = 1.6
+scale_curve = SubResource("Scale")
+color_ramp = SubResource("Ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="FloorMotion"]
+particle_flag_rotate_y = true
+angle_min = -180.0
+angle_max = 180.0
+emission_shape = 3
+emission_box_extents = Vector3(3.2, 0.2, 0.6)
+direction = Vector3(0, 0.08, 1)
+spread = 65.0
+initial_velocity_min = 2.0
+initial_velocity_max = 6.5
+damping_min = 2.0
+damping_max = 3.2
+gravity = Vector3(0, 0.05, 0)
+scale_min = 0.8
+scale_max = 1.4
+scale_curve = SubResource("Scale")
+color_ramp = SubResource("Ramp")
+
+[node name="RockBurst" type="Node3D" node_paths=PackedStringArray("Dust")]
+script = ExtResource("script")
+RockScene = ExtResource("boulder")
+Dust = [NodePath("WallDust"), NodePath("FloorDust")]
+
+[node name="WallDust" type="GPUParticles3D" parent="."]
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 44
+lifetime = 2.9
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-9, -5, -3, 18, 12, 16)
+process_material = SubResource("WallMotion")
+draw_pass_1 = SubResource("Puff")
+
+[node name="FloorDust" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 1)
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 2.4
+one_shot = true
+explosiveness = 0.9
+visibility_aabb = AABB(-10, -2, -3, 20, 8, 18)
+process_material = SubResource("FloorMotion")
+draw_pass_1 = SubResource("Puff")

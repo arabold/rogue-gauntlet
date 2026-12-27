@@ -33,7 +33,8 @@ public sealed class MonsterTimedRun(MonsterAction action, Node3D target, AttackS
 		}
 		if (!GodotObject.IsInstanceValid(Target) || ReferenceEquals(Target, context.Actor)) return;
 		if (controller.HasCommittedFacing) context.Movement.FaceDirection(controller.CommittedFacing);
-		else context.Movement.FaceDirection(Target.GlobalPosition - context.Actor.GlobalPosition, controller.CurrentAttack?.WindUpTurnRate ?? 0);
+		else context.Movement.FaceDirection(TargetLead.Predict(Target, controller.CurrentAttack?.LeadsTarget == true ? controller.SecondsToContact : 0)
+			- context.Actor.GlobalPosition, controller.CurrentAttack?.WindUpTurnRate ?? 0);
 	}
 
 	/// <summary>Backtrack along the swoop's approach while keeping its facing. A new obstruction cancels the retreat.</summary>

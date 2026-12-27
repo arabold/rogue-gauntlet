@@ -39,8 +39,8 @@ TotalSummons = 5
 SpawnInterval = 2.5
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
-MaxHealth = 24.0
-CurrentHealth = 24.0
+MaxHealth = 120.0
+CurrentHealth = 120.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("hurtbox")]
 position = Vector3(0, 0.6, 0)

@@ -1,29 +1,29 @@
 {
   "key": "furnishings/sluice_gate",
-  "inputs": "d058a16ebd549fc141afcbf986daabaf141d95f99534eb6e78ad8e1eedc08050",
+  "inputs": "36629ec35a583586529d5cb87b0d361bcef2de4cef1abb022eac6e49ee43d57d",
   "files": {
-    "sluice_gate.glb": "5123a92cb32e5bfc2c8e608c1ac8c7201c29697c1fe0d260a83d2bf1e9a529b4",
-    "lineup.png": "c28522e5bdcaca41bc766f2ac9ec6844ec90718945f55cefe6bf929724479dd4"
+    "sluice_gate.glb": "284bb2fe8562147a57470fde4817482f6202654df3c70793700e170f46e3f3cb",
+    "lineup.png": "cba3442752d4343942394d351c3e3038f9150d9a6668ff9afb796fc150a3f816"
   },
   "metadata": {
     "report": {
-      "triangles": 4130,
+      "triangles": 3454,
       "bounds": [
         [
           -1.4287137985229492,
           -0.009803115390241146,
-          -0.5570240616798401
+          -0.4529881179332733
         ],
         [
           1.4287137985229492,
-          3.3399999141693115,
-          0.4770240783691406
+          3.259999990463257,
+          0.37298813462257385
         ]
       ],
       "dimensions": [
         2.8574275970458984,
-        3.3498030295595527,
-        1.0340481400489807
+        3.269803105853498,
+        0.8259762525558472
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 3.759747379263809
+        "signed_volume": 3.736168885037909
       },
       "host_fit": null,
       "warnings": [],

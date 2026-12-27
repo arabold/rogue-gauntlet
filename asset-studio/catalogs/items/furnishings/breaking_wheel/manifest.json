@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/breaking_wheel",
+  "inputs": "be78c4b15fe04e0761acc6868fc45e848177ba62fef4d9ba650e4d8294cc12a1",
+  "files": {
+    "breaking_wheel.glb": "8ecc39805b6c84bcb9503430dfb7dd7ccfdc8abb1b46e7b763f5a2b25b1617ee",
+    "lineup.png": "692978395293dbb7e902e8ed61873c0abb14a29f79d88702c5abcc9bd8627145"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2562,
+      "bounds": [
+        [
+          -1.2799999713897705,
+          -0.009742241352796555,
+          -0.9611302018165588
+        ],
+        [
+          1.2799999713897705,
+          2.888106107711792,
+          0.7611302137374878
+        ]
+      ],
+      "dimensions": [
+        2.559999942779541,
+        2.8978483490645885,
+        1.7222604155540466
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.6597033781483859
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Breaking Wheel",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "breaking_wheel"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/breaking_wheel.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

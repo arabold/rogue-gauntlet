@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ChargeClassAction" format=3]
+
+[ext_resource type="Script" path="res://scenes/player/classes/actions/ChargeClassAction.cs" id="action"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/shield_charge.tres" id="contact"]
+[ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
+[ext_resource type="Resource" uid="uid://cygp554mp5n65" path="res://scenes/magic/earth/tremor_shake.tres" id="shake"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_charge.png" id="glyph"]
+
+[sub_resource type="Resource" id="throw"]
+script = ExtResource("push_effect")
+Metres = 2.0
+
+[sub_resource type="Resource" id="open"]
+script = ExtResource("state")
+State = 2
+Seconds = 2.0
+Look = ExtResource("exposed")
+
+[sub_resource type="Resource" id="rush"]
+script = ExtResource("attack")
+AttackStyle = &"class.charge"
+DefenseTraits = 1
+MeleeContact = ExtResource("contact")
+Effects = [SubResource("throw"), SubResource("open")]
+PoiseDamage = 20.0
+HyperArmorEnd = 1.0
+TravelDistance = 5.0
+ThrowsAside = true
+WallImpactShake = ExtResource("shake")
+
+[resource]
+script = ExtResource("action")
+Attack = SubResource("rush")
+DisplayName = "Shield Charge"
+Description = "You rush forward through ordinary hits, throwing everything before you aside and leaving it open to your blows."
+Glyph = ExtResource("glyph")
+Recharge = 10.0
+Duration = 0.75

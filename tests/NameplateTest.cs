@@ -131,6 +131,23 @@ public class NameplateTest
 		AssertFloat(bar.Modulate.A).IsEqualApprox(1f, 0.01f);
 	}
 
+	/// <summary>A dead monster's bar goes with its name instead of hanging over the body.</summary>
+	[TestCase]
+	public async Task HealthBarFadesOnceItsActorDies()
+	{
+		using var runner = LoadHarness();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.AddStandInPlayer();
+		var bar = TestFactories.Load<PackedScene>("res://scenes/components/floating_health_bar.tscn").Instantiate<FloatingHealthBar>();
+		var (plate, health) = AddActor(bar);
+		health.SetHealth(1, health.MaxHealth);
+		await TestFactories.AwaitPhysicsSeconds(runner, .24f);
+		AssertBool(bar.Visible && plate.IsShown).IsTrue();
+		health.SetHealth(0, health.MaxHealth);
+		await TestFactories.AwaitPhysicsSeconds(runner, .24f);
+		AssertBool(bar.Visible || plate.IsShown).IsFalse();
+	}
+
 	[TestCase]
 	public async Task BossHealthDrainsThroughPhaseBoundariesAndTracksPoiseSeparately()
 	{

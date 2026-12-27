@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/rubble_boulders",
+  "inputs": "ed9cedd7af0775d6b5691393ae7524f9560604a87f9e6e02e4c29b6ffbe02ce8",
+  "files": {
+    "rubble_boulders.glb": "c60a18d7fe6095e9ff23fc8fc3a965222c5f112a54320ad744279f344899c585",
+    "lineup.png": "17fbd247a94f34351a41defe08b31341de998e7580704f465191bc482ddf1eee"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 274,
+      "bounds": [
+        [
+          -1.0081110000610352,
+          0.0,
+          -0.9756828546524048
+        ],
+        [
+          1.098561406135559,
+          1.5615925788879395,
+          1.0208840370178223
+        ]
+      ],
+      "dimensions": [
+        2.1066724061965942,
+        1.5615925788879395,
+        1.996566891670227
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 15,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.1395824995986894
+      },
+      "host_fit": null,
+      "warnings": [
+        "15 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rubble Boulders",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rubble_boulders"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1500,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/ruins/rubble_boulders.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Dramatic multi-boulder rockfall formation with stacked faceted boulders and tumbled stone in KayKit rubble swatch on dungeon_texture.png. Closed components. No gameplay data."
+      }
+    }
+  }
+}

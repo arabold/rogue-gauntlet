@@ -1,0 +1,97 @@
+{
+  "key": "furnishings/root_trunk_top",
+  "inputs": "0fb78a53eb9e837e6e3eec014e05652f346b9d85721889e173e8d0069d550ceb",
+  "files": {
+    "root_trunk_top.glb": "97bc970781b1e92d5c5f4af434c73aaa59909f82c9c22b2162980b9d026a8d66",
+    "lineup.png": "07637264429883712fa7ca38d4845ea8cc1e5f596f6db3522f44b2db8534bc71"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3088,
+      "bounds": [
+        [
+          -0.6440497040748596,
+          4.495517253875732,
+          -0.6094610691070557
+        ],
+        [
+          0.4937010407447815,
+          9.435112953186035,
+          0.4922909140586853
+        ]
+      ],
+      "dimensions": [
+        1.1377507448196411,
+        4.939595699310303,
+        1.101751983165741
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.3280903825751182
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Root Trunk Top",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "root_trunk",
+        "top": true
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/root_trunk_top.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

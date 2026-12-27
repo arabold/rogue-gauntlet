@@ -1,11 +1,17 @@
 [gd_scene format=3 uid="uid://clrj1wyufyeu0"]
 
+[ext_resource type="Resource" path="res://scenes/effects/world/mist_step/mist_arrival.tres" id="mist_arrival"]
+[ext_resource type="Resource" path="res://scenes/effects/world/mist_step/mist_wake.tres" id="mist_wake"]
+[ext_resource type="Script" path="res://scenes/enemies/spawn/MaterializeSpawnComponent.cs" id="entrance"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_definition.tres" id="definition"]
 [ext_resource type="PackedScene" uid="uid://c3sjnl38ajose" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord.glb" id="human"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Script" uid="uid://dc7e60caigqvk" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/transformation/vampire_shedding.tres" id="shedding"]
@@ -13,6 +19,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/WingFoldModifier.cs" id="wing_fold"]
 [ext_resource type="Script" uid="uid://c0bnsbqeh3rxu" path="res://scenes/enemies/TransformationComponent.cs" id="transformation"]
 [ext_resource type="PackedScene" uid="uid://byivqy1xexr25" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord_transformed.glb" id="winged"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/vampire_ashes.tscn" id="disintegration"]
 
 [sub_resource type="AnimationNodeAnimation" id="dead"]
 animation = &"Dead"
@@ -147,7 +154,8 @@ Movement = NodePath("../MovementComponent")
 MaxTurnRate = 135.0
 ResistsKnockback = true
 
-[node name="HurtBoxComponent" parent="."]
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 1.71, 0)
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
@@ -155,6 +163,19 @@ shape = SubResource("hurt")
 
 [node name="Nameplate" parent="."]
 position = Vector3(0, 3.93, 0)
+
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise", "HealthPhases")]
+Poise = NodePath("../../PoiseComponent")
+HealthPhases = NodePath("../../HealthPhaseComponent")
+
+[node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
+AnimationProfile = ExtResource("defense_animation")
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
 
 [node name="CombatAnimationComponent" parent="."]
 Profile = SubResource("animation_profile")
@@ -197,6 +218,24 @@ AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dash")]
 Dash = NodePath("../DashComponent")
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Model", "Effects", "Pose")]
+script = ExtResource("entrance")
+Model = NodePath("../Pivot/Model")
+Effects = NodePath("../WorldEffects")
+Omen = ExtResource("mist_wake")
+Arrival = ExtResource("mist_arrival")
+Pose = NodePath("../CombatAnimationComponent")
+Clip = &"Cast"
+
+[node name="Disintegration" parent="." node_paths=PackedStringArray("Body") instance=ExtResource("disintegration")]
+Body = NodePath("../Pivot")
+
+[node name="DeathComponent" parent="." node_paths=PackedStringArray("Disintegration")]
+Disintegration = NodePath("../Disintegration")
 
 [editable path="Pivot/Model"]
 [editable path="Pivot/TransformedModel"]

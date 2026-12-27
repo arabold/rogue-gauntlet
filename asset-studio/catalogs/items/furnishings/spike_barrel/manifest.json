@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/spike_barrel",
+  "inputs": "64bf70d26addd967c0181db0bbadd3e7b35a10ad1e9f30c8fe41698495382884",
+  "files": {
+    "spike_barrel.glb": "e5d0c0898f0c029b266da39665b54ed6731221d281798cddac2aacd766d301f4",
+    "lineup.png": "0116ce2c63efc53ab6019564195a9f164cbc0a7b924e59c9a2b5802bff145296"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 874,
+      "bounds": [
+        [
+          -0.6800000071525574,
+          0.0,
+          -0.6800000071525574
+        ],
+        [
+          0.6800000071525574,
+          2.2237389087677,
+          0.6800000071525574
+        ]
+      ],
+      "dimensions": [
+        1.3600000143051147,
+        2.2237389087677,
+        1.3600000143051147
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.415234358164028
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Spike Barrel",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "spike_barrel"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/spike_barrel.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

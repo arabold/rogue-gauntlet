@@ -7,6 +7,9 @@ using Godot;
 [GlobalClass]
 public partial class DeathComponent : Node
 {
+	/// <summary>The death animation is over and, where the body comes apart, so is that.</summary>
+	[Signal] public delegate void PlayedOutEventHandler();
+
 	[Export] public HealthComponent HealthComponent { get; set; }
 	[Export] public LootTableComponent LootTableComponent { get; set; }
 
@@ -25,6 +28,8 @@ public partial class DeathComponent : Node
 	[Export] public PackedScene DeathEffect { get; set; }
 	/// <summary>Height above the actor's feet at which <see cref="DeathEffect"/> plays.</summary>
 	[Export] public float DeathEffectHeight { get; set; } = 0.5f;
+	/// <summary>Optional end of the body that replaces the wait and the fade: it takes the body apart where it died.</summary>
+	[Export] public DisintegrationComponent Disintegration { get; set; }
 	private static readonly StringName PersistentIdMeta = "persistent_id";
 	private Level _level;
 
@@ -67,6 +72,14 @@ public partial class DeathComponent : Node
 			SignalBus.EmitXpRewarded(Xp);
 		}
 
+		if (Disintegration != null)
+		{
+			Disintegration.Dissolved += EmitSignalPlayedOut;
+			Disintegration.Finished += owner.QueueFree;
+			Disintegration.Begin();
+			return;
+		}
+
 		// Wait for the death animation, then ease the corpse out instead of popping it.
 		GetTree().CreateTimer(Delay).Connect("timeout", Callable.From(() =>
 		{
@@ -76,6 +89,7 @@ public partial class DeathComponent : Node
 			}
 
 			GD.Print($"{owner.Name} is destroyed!");
+			EmitSignalPlayedOut();
 			if (FadeDuration > 0f)
 			{
 				FadeOutComponent.FadeOutAndFree(owner, FadeDuration);

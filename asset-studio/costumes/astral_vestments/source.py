@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from blender.wearable import outline, rigid, run_job
+from core.cloth import Drape
 
 
 SWATCHES = {
@@ -32,7 +33,7 @@ def fan_samples(start, end, steps):
     return [start + (end - start) * index / steps for index in range(steps + 1)]
 
 
-def vestments(wearable):
+def undertunic(wearable):
     hips, spine, chest = (rigid(name) for name in ("hips", "spine", "chest"))
     neckline = [("chest", .82), ("spine", .18)]
     wearable.trunk("FittedUndertunic", [
@@ -42,6 +43,14 @@ def vestments(wearable):
     ], ["indigo lining", "indigo", "indigo", "indigo", "indigo", "indigo", "indigo lining"],
         [hips, hips, spine, neckline, chest, chest, chest])
 
+
+# Nine chains around the hips, one before each knee.
+SKIRT_CHAINS = (20, 60, 100, 140, 180, 220, 260, 300, 340)
+
+
+def split_coat(wearable):
+    chest = rigid("chest")
+    neckline = [("chest", .82), ("spine", .18)]
     angles = fan_samples(.245, 2 * pi - .245, 24)
     skirt_rows = []
     for height, width, depth, front_open, drape in [
@@ -59,15 +68,8 @@ def vestments(wearable):
             z = height + drape * (.055 * cos(angle) - .039 * cos(2 * angle))
             row.append((x, y, z))
         skirt_rows.append(row)
-    skirt_skin = []
-    for index in range(len(skirt_rows)):
-        follow = (0, 0, .13, .16, .18)[index]
-        row = []
-        for angle in angles:
-            side = ".l" if sin(angle) >= 0 else ".r"
-            weight = follow * abs(sin(angle))
-            row.append([("hips", 1 - weight), ("upperleg" + side, weight)])
-        skirt_skin.append(row)
+    # Open in front, so the two edges swing apart.
+    skirt_skin = wearable.hang(Drape("skirt", "hips", SKIRT_CHAINS, [(.530, .375), (.400, .430), (.255, .475)]))
     wearable.lined_cloth("SplitCoat", skirt_rows, ["plum", "plum", "brass", "plum lining"],
                 skirt_skin, "plum lining")
     for edge_name, edge_index, neighbor in (("Left", 0, 1), ("Right", -1, -2)):
@@ -79,9 +81,8 @@ def vestments(wearable):
             binding.append([(x, y - .012, z),
                             (x + (next_x - x) * width, y + (next_y - y) * width - .014,
                              z + (next_z - z) * width)])
-        weights = [[row[edge_index], row[edge_index]] for row in skirt_skin]
         wearable.lined_cloth(edge_name + "CoatBinding", binding,
-                    ["brass"] * (len(binding) - 1), weights, "antique brass")
+                    ["brass"] * (len(binding) - 1), skirt_skin, "antique brass")
 
     for side in (-1, 1):
         lapel = [
@@ -133,6 +134,9 @@ def vestments(wearable):
                  [neckline] * len(angles), [neckline] * len(angles)]
     wearable.lined_cloth("MantleBackfall", cape, ["plum", "plum", "brass"], cape_skin, "indigo lining")
 
+
+def sash_and_clasp(wearable):
+    hips = rigid("hips")
     wearable.trunk("Sash", [
         (.548, .348, .353, 0), (.559, .372, .369, 0),
         (.626, .371, .368, 0), (.641, .348, .354, 0),
@@ -209,7 +213,7 @@ def stone(wearable, name, zone, x, y, z, width, height, color, bone=None):
     wearable.bands(name, zone, rings, [color, color, color], skin, crease=None)
 
 
-def circlet(wearable):
+def fitted_cap(wearable):
     zone = "Circlet"
     # The lower edge sits over the brows and leaves the ears and face clear.
     cap = [
@@ -222,6 +226,9 @@ def circlet(wearable):
                  for z, width, depth, offset in cap]
     wearable.bands("IndigoCap", zone, cap_rings, ["indigo"] * len(cap_rings))
 
+
+def brow_band(wearable):
+    zone = "Circlet"
     band = []
     for z, width, depth in [
         (.603, .490, .488), (.619, .533, .529), (.668, .539, .534),
@@ -231,6 +238,11 @@ def circlet(wearable):
                      for x, y in outline(width, depth, 16, .88)])
     wearable.bands("BrassBrowBand", zone, band, ["antique brass", "brass", "brass rim", "brass", "antique brass"])
 
+
+def circlet(wearable):
+    zone = "Circlet"
+    fitted_cap(wearable)
+    brow_band(wearable)
     wearable.relief("CentralCrownPoint", zone, [
         (0, -.472, 1.265), (.057, -.505, 1.041), (.142, -.530, .837),
         (.096, -.541, .663), (0, -.576, .579), (-.096, -.541, .663),
@@ -249,7 +261,9 @@ def circlet(wearable):
 
 
 def model(wearable):
-    vestments(wearable)
+    undertunic(wearable)
+    split_coat(wearable)
+    sash_and_clasp(wearable)
     garments(wearable)
     circlet(wearable)
 

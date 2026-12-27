@@ -8,4 +8,4 @@ Stage the [editable Blender source](mithril_hauberk.blend) with Asset Studio's p
 ./.venv/bin/python asset-studio/costumes/mithril_hauberk/export.py /tmp/mithril-hauberk
 ```
 
-The export produces the skinned hauberk and its separate pickup model. Pass `--install` to install the staged exports. In the combat harness, **Hero → Builds → Barbarian: Mithril Hauberk** equips the hauberk with a battleaxe.
+The export produces the skinned hauberk and its separate pickup model. The game wears two [restyled tiers](../README.md#looks-of-the-ordinary-armor) of it. In the combat harness, **Hero → Builds → Barbarian: Mithril Hauberk** equips the hauberk with a battleaxe.

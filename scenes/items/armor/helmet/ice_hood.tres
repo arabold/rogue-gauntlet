@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/helmet/ice_hood.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/ice_hood.glb" id="worn"]
+[ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+
+[resource]
+script = ExtResource("script")
+Weight = 0
+WornScene = ExtResource("worn")
+HiddenModelParts = PackedStringArray("Hair", "Ears")
+ValidSlots = 1
+RollTable = ExtResource("roll_table")
+Quality = 5
+SetName = "Crystal"
+Tier = 5
+RequiredIntelligence = 32
+RequiredDexterity = 19
+Name = "Crystal Hood"
+Scene = ExtResource("scene")
+Value = 420
+ArmorPoints = 10
+metadata/_custom_type_script = ExtResource("script")

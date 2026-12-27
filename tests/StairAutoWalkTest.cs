@@ -100,7 +100,7 @@ public class StairAutoWalkTest
 		Player player = level.GetTree().GetNodesInGroup("player").OfType<Player>().FirstOrDefault();
 		AssertObject(player).IsNotNull();
 		StairAutoWalk.Cancel(player);
-		await TestFactories.AwaitDescentUnlocked(runner);
+		await TestFactories.AwaitStairsUnlocked(runner);
 
 		LevelTransitionTrigger descent = level.Floor.Descent;
 		AssertObject(descent).IsNotNull();
@@ -136,7 +136,7 @@ public class StairAutoWalkTest
 		Player player = level.GetTree().GetNodesInGroup("player").OfType<Player>().FirstOrDefault();
 		AssertObject(player).IsNotNull();
 		StairAutoWalk.Cancel(player);
-		await TestFactories.AwaitDescentUnlocked(runner);
+		await TestFactories.AwaitStairsUnlocked(runner);
 
 		ActorActionRequestResult acquired = player.ActionGate.TryAcquire(
 			ActorActionKind.ItemUse,

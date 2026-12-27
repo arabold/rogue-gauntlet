@@ -4,14 +4,14 @@
 [ext_resource type="Resource" uid="uid://br6wqyuiwkspb" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="melee_contact"]
 [ext_resource type="Resource" uid="uid://uubdhe3yvcyf" path="res://scenes/attacks/combos/sword_1h.tres" id="primary_combo"]
 [ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/sword/saber_steel.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/sword/saber_gilded.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="script"]
 [ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("script")
-DamageMin = 4
-DamageMax = 9
+DamageMin = 19
+DamageMax = 44
 CritChance = 0.05
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")
@@ -21,7 +21,7 @@ PerformDuration = 0.41
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Tier = 4
-Name = "Steel Saber"
+Name = "Officer's Saber"
 Scene = ExtResource("scene")
 Value = 800
 PoiseDamage = 9.0

@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/slime_mound",
+  "inputs": "8441800e477ec932fcbd041e3c1c9ef17723da3a6a9a290a817c3fb3f29f37c2",
+  "files": {
+    "slime_mound.glb": "f1159e3d360c3f27c0fe8596251511b071a71c9d4cbb6bd2508d1b30e6a14c64",
+    "lineup.png": "10905db60fab0f230ff1aa4c2cbcea2efa635b6284090b5289b98acfc536ad8a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5378,
+      "bounds": [
+        [
+          -1.519726037979126,
+          0.0,
+          -1.2986650466918945
+        ],
+        [
+          1.698067545890808,
+          2.1549999713897705,
+          1.398418664932251
+        ]
+      ],
+      "dimensions": [
+        3.217793583869934,
+        2.1549999713897705,
+        2.6970837116241455
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.6744781926054606
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Slime Mound",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "slime_mound"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/slime_mound.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

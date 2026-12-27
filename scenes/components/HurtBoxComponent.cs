@@ -70,7 +70,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 	[Export] public float Armor { get; set; } = 0;
 	/// <summary>The least a physical hit deals through armor; a smaller hit deals itself (<see cref="ArmorRules"/>).</summary>
-	[Export(PropertyHint.Range, "0,5,0.5")] public float MinimumDamage { get; set; } = 1f;
+	[Export(PropertyHint.Range, "0,25,0.5")] public float MinimumDamage { get; set; } = 5f;
 	[Export] public bool Invulnerable { get; set; } = false;
 
 	public override void _Ready()
@@ -243,6 +243,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		// Blocked and guard-broken contacts both carry the guard's reduced amount; the guard owns their reaction.
 		bool isDefended = defenseEval.Outcome is DamageOutcome.Blocked or DamageOutcome.GuardBroken;
 		bool pushes = !isDefended && float.IsFinite(contact.ForcedPush) && contact.ForcedPush != 0;
+		bool pulls = !isDefended && contact.Pull != null;
 		if (Invulnerable) return isDefended ? Resolved(defenseEval.Outcome, 0f) : Resolved(DamageOutcome.Invulnerable, 0f);
 
 		float incomingAmount = isDefended ? defenseEval.Amount : contact.Amount;
@@ -291,30 +292,29 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		{
 			if (!unaware && !isDefended && !lethal) Awareness?.NoticeHostileAttack(attacker);
 		}
-		// Capture the guard before absorption: the final hit can deplete it but still reflects.
+		// Captured before absorption: the final hit can drain the ward and remove it.
 		var shield = _shield;
-		float absorbed = shield?.Absorb(finalDamage) ?? 0;
-		finalDamage = Mathf.Max(0, finalDamage - absorbed);
-		DamageResolution Complete(DamageOutcome outcome, float amount = 0)
-		{
-			var resolution = Resolved(outcome, amount);
-			if (absorbed > 0) shield?.Reflect(absorbed, in snapshot);
-			return resolution;
-		}
+		finalDamage = Mathf.Max(0, finalDamage - (shield?.Absorb(finalDamage) ?? 0));
 
 		if (finalDamage <= 0)
 		{
-			if (pushes) MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+			if (pushes) MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush);
+			if (pulls)
+			{
+				// A ward takes the damage, not the chain around the body: what holds the target there lands with it.
+				Pull(contact);
+				ApplyEffects(contact, attackerFaction, random, 0);
+			}
 			NoticeHit();
-			if (isDefended) return Complete(defenseEval.Outcome);
+			if (isDefended) return Resolved(defenseEval.Outcome);
 			// An attack without damage of its own lands its effects, unless a ward stands in its way.
-			if (contact.Amount <= 0 && shield == null && Buffs != null && !contact.Payload.IsEmpty)
+			if (!pulls && contact.Amount <= 0 && shield == null && Buffs != null && !contact.Payload.IsEmpty)
 			{
 				ApplyEffects(contact, attackerFaction, random, 0);
-				return Complete(DamageOutcome.Affected);
+				return Resolved(DamageOutcome.Affected);
 			}
 			// An element the defender resists outright reads as immunity, not as a ward's absorption.
-			return Complete(resistance >= ResistanceRules.Immune ? DamageOutcome.Invulnerable : DamageOutcome.Absorbed);
+			return Resolved(resistance >= ResistanceRules.Immune ? DamageOutcome.Invulnerable : DamageOutcome.Absorbed);
 		}
 
 		// Death can clear a status during TakeDamage; preserve the contact's reaction rules.
@@ -330,10 +330,19 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (!reactionSuppressed && !statusLocked)
 			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
 		else if (pushes && !lethal)
-			MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+			MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush);
+		if (pulls && !lethal) Pull(contact);
 		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
 
-		return isDefended ? Complete(defenseEval.Outcome, finalDamage) : Complete(DamageOutcome.Damaged, finalDamage);
+		return isDefended ? Resolved(defenseEval.Outcome, finalDamage) : Resolved(DamageOutcome.Damaged, finalDamage);
+	}
+
+	/// <summary>Drag the actor to where the attacker stands now, not where it threw from.</summary>
+	private void Pull(in DamageContext contact)
+	{
+		if (contact.Pull is not { } pull || contact.OwnerNode is not Node3D owner || !GodotObject.IsInstanceValid(owner)) return;
+		var toward = (owner.GlobalPosition - GlobalPosition).Horizontal();
+		MovementComponent?.PullForced(toward, toward.Length() - pull.Gap, pull.Speed);
 	}
 
 	/// <summary>
@@ -380,7 +389,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		}
 		if (reaction != HitReaction.Flinch && contact.Knockback != 0)
 			MovementComponent?.Push(contact.IncomingDirection, contact.Knockback);
-		bool shoved = pushes && MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush) == true;
+		bool shoved = pushes && MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush) == true;
 		if (shoved && reaction == HitReaction.Flinch && gate?.IsStaggered != true)
 		{
 			gate?.CancelCurrent(ActionInterruptReason.HitStun);

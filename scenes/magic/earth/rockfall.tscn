@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cv3gfqa77x0hj"]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/medium.tres" id="ground_medium"]
 [ext_resource type="Shader" uid="uid://dnvy3uq6wvw73" path="res://scenes/magic/earth/rockfall_stone.gdshader" id="rock_shader"]
 [ext_resource type="PackedScene" path="res://scenes/magic/earth/quaking_ground.tscn" id="crater"]
 [ext_resource type="Script" uid="uid://bxjgs18xooi7w" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
@@ -23,7 +23,7 @@ script = ExtResource("script")
 Timeline = NodePath("Timeline")
 Fall = NodePath("Fall")
 Kind = 0
-ImpactDust = ExtResource("dust_ring")
+Ground = ExtResource("ground_medium")
 WaveShader = ExtResource("wave")
 StoneMaterial = SubResource("stone")
 CraterScene = ExtResource("crater")

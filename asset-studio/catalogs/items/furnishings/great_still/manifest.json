@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/great_still",
+  "inputs": "4a4d7ea5b7bfce5a8017fab996334ba870ed288cb1bb03d2d27d6b3d05565a81",
+  "files": {
+    "great_still.glb": "8a75bb4ba01445bf6f061d518973ab3ba4084dd45c5016e1b88ff26c96d3500f",
+    "lineup.png": "d88844200e99847466c66dc8ba7c926e759f5be6eb25c10b25d5b5d7ea230fe5"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6938,
+      "bounds": [
+        [
+          -2.029949426651001,
+          -0.019999999552965164,
+          -1.2299494743347168
+        ],
+        [
+          2.5278327465057373,
+          4.446648597717285,
+          1.2299494743347168
+        ]
+      ],
+      "dimensions": [
+        4.557782173156738,
+        4.46664859727025,
+        2.4598989486694336
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 7.545435146103142
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Great Still",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "great_still"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7800,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/great_still.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

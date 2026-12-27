@@ -15,7 +15,7 @@ codegraph init
 - Fast compile check: `dotnet build "Rogue Gauntlet.sln"`. This is the default agent verification step for C# changes.
 - VS Code task config points to `/Applications/Godot.app/Contents/MacOS/Godot --build-solutions ...`, but this machine has `/Applications/Godot_mono.app/Contents/MacOS/Godot` instead.
 - The Godot CLI solution build currently prints engine shutdown errors and times out; prefer `dotnet build "Rogue Gauntlet.sln"` for verification unless debugging Godot/editor behavior.
-- For scene/resource/GridMap/visual work, use the Godot MCP server (see the `godot-mcp` skill in `.agents/skills/godot-mcp/SKILL.md`); fall back to the local Godot binary via Bash if MCP reports `ENOENT` on the default `Godot.app` path. Treat headless leak messages on forced quit as shutdown noise unless preceded by real load/script/resource errors.
+- For scene/resource/GridMap/visual work, use the Godot MCP server (see the `godot-mcp` skill in `.agents/skills/godot-mcp/SKILL.md`); fall back to `scripts/godot.sh` via Bash if MCP reports `ENOENT` on the default `Godot.app` path. Launch Godot through that script, never the binary directly: it keeps windowed captures in the background, where they take no focus (`GODOT_FOREGROUND=1` shows the window). Treat headless leak messages on forced quit as shutdown noise unless preceded by real load/script/resource errors.
 
 ## Testing
 - C# tests use **GdUnit4** (`gdUnit4.api` + `gdUnit4.test.adapter`). Tests live under `tests/` and are compiled into the game project itself — GdUnit4's `[RequireGodotRuntime]` tests boot a real Godot instance, which only works when the test assembly shares the game's `project.godot` and `res://` tree, so a separate test project is not viable here.
@@ -57,6 +57,10 @@ codegraph init
 - Decoupled game/UI updates go through `SignalBus` static emit helpers. Add new bus events there instead of introducing direct cross-system references when reacting to gameplay state.
 - Player behavior is component-scene based: `Player.cs` exports its components (`MovementComponent`, `InputComponent`, `HealthComponent`, `HurtBoxComponent`, `ActionManager`, attack and inventory controllers) and `player.tscn` wires them; it injects only runtime state such as the per-run inventory copy.
 - Data authored in Godot resources matters: items, player stats, dungeon factories, mesh libraries, and rooms are `.tres`/`.tscn` assets under `scenes/`; C# changes often need matching exported properties/resources in scenes.
+
+## Balance Ownership
+- Feel is authored, amounts are derived, worth is measured. A monster's attack timing, movement, moves, effects and pack make-up are authored by hand and never changed to balance it; `simulate.py derive` writes only amounts (health, armor, damage, poise); threat levels come from fights measured in the combat arena. Before adding or tuning a balance value, or changing what `derive` writes, follow the ruleset in `docs/balance-model.md` ("Authored, derived, measured").
+- After changing how a monster or pack fights, run `simulate.py measure`, then `derive --only threat`, and bump `SaveGame.CurrentVersion`.
 
 ## Architecture & Godot C# Guidelines
 Use the `godot-csharp` skill (`.agents/skills/godot-csharp/SKILL.md`) whenever writing or refactoring C# gameplay, component, UI, or Resource scripts.

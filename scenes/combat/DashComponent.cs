@@ -3,8 +3,8 @@ using Godot;
 /// <summary>
 /// A committed, collision-resolved displacement in phases: wind-up in place, travel along a heading, recovery. Like
 /// <see cref="DodgeComponent"/>, it owns its action lease and poses and drives <see cref="MovementComponent"/> through a
-/// locomotion override, so the mover stays a mover. Monster rushes and hop-backs use it; it grants no immunity,
-/// pass-through or contact damage.
+/// locomotion override, so the mover stays a mover. Monster hop-backs use it; it grants no immunity,
+/// pass-through or contact damage. Monster rushes are attacks that travel (<see cref="AttackDefinition.TravelDistance"/>).
 /// </summary>
 /// <remarks>
 /// Travel scales each frame by the part of the frame that lies inside the travel window, so the distance matches the
@@ -56,7 +56,7 @@ public partial class DashComponent : Node
 
 	/// <summary>
 	/// Start a dash along <paramref name="direction"/>, facing <paramref name="facing"/> (the heading when omitted).
-	/// Rejected without side effects when busy, invalid, without a direction or without the bound animation; the action
+	/// Rejected without side effects when busy, weakened, invalid, without a direction or without the bound animation; the action
 	/// gate decides whether it may replace the current action.
 	/// </summary>
 	public ActorActionRequestResult TryDash(DashProfile profile, Vector3 direction, out AttackIdentity execution, Vector3? facing = null)
@@ -64,6 +64,7 @@ public partial class DashComponent : Node
 		execution = default;
 		if (IsDashing) return ActorActionRequestResult.Busy;
 		if (profile?.IsValid != true) return ActorActionRequestResult.InvalidDefinition;
+		if (Actor is IBuffTarget { Buffs.PreventsDash: true }) return ActorActionRequestResult.Unavailable;
 		if (!direction.TryNormalizeHorizontal(out var heading)) return ActorActionRequestResult.NoDirection;
 		if (!GodotObject.IsInstanceValid(Actor) || !GodotObject.IsInstanceValid(MovementComponent)
 			|| !GodotObject.IsInstanceValid(ActionGate) || !GodotObject.IsInstanceValid(AnimationComponent)

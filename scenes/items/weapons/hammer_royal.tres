@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://cemphf5tbhurp"]
 
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/hammer_royal.tscn" id="1_hamrare"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/hammer/hammer_royal.tscn" id="1_hamrare"]
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_mee3s"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_hamrare"]
 [ext_resource type="Resource" uid="uid://cw8dkye567w1v" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="melee_contact"]
@@ -11,8 +11,8 @@
 [resource]
 script = ExtResource("2_hamrare")
 RequiredStrength = 21
-DamageMin = 6
-DamageMax = 14
+DamageMin = 30
+DamageMax = 69
 AttackStyle = &"blunt.1h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")

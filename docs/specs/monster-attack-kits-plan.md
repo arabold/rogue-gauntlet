@@ -22,7 +22,7 @@ Kinds are a design vocabulary for authoring and review; the code carries no kind
 | **Shot** | A straight projectile | Aim cone narrowing to a lane | Crossbow bolt, javelin, web |
 | **Lob** | An arced projectile over cover that lands where the hero stood | Landing marker | Spitting slime, cube goo |
 | **Volley** | Three homing darts | Aim cone | Orc shaman |
-| **Cast** | A spell (`ICombatSpell`): fireball, frost nova, tremor, gaze, summon | The spell's own warning and wind-up icon | Medusa, the Vampire Overlord |
+| **Cast** | A spell (`ICombatSpell`): fireball, frost nova, tremor, gaze, summon | The spell's own warning | Medusa, the Vampire Overlord |
 | **Shove** | A shooter's or caster's close defense | Small footprint | Today only the captain's shield bash knocks back |
 
 The shove is one shared `AttackDefinition` on a shared melee contact, with its knockback set there, as the acid blobs share `acid_blob_slam.tres`; each monster's action names it with its own clip. `MonsterSceneValidator` requires a close-range action of every shooter and caster.
@@ -60,7 +60,6 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Ant queen | Call soldier ants (cast), bite shove; keep distance |
 | Brood mother | Call spiderlings (cast), bite shove; keep distance |
 | Giant rat | Bite; close in at the head of a horde |
-| Lichen | Touch that roots the hero (strike) |
 | Rattlesnake | Bite that saps strength, the rattle as its wind-up cue; bite and dart |
 | Vampire bat | Bite that drains; erratic flight |
 | Leprechaun | Swipe that steals gold; escape |
@@ -74,7 +73,7 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 
 ## Family tiers
 
-Tiers keep their own combat profile, as the sewer rat copies the plague rat's: `derive` writes each primary attack's timing from its tier's archetype, and most tiers differ in archetype or payload. A `DamageScale` on the definition, applied in `ActorStatsComponent.ResolveAttack` and written by `derive` like `SpeedScale`, would let tiers of one archetype and payload (the rats, the mummies) share a profile; it waits until a third such tier exists.
+Tiers keep their own combat profile, as the sewer rat copies the plague rat's: `derive` writes each primary attack's damage from its tier's archetype, and most tiers differ in archetype or payload. A `DamageScale` on the definition, applied in `ActorStatsComponent.ResolveAttack` and written by `derive`, would let tiers of one archetype and payload (the rats, the mummies) share a profile; it waits until a third such tier exists.
 
 ## Slice
 

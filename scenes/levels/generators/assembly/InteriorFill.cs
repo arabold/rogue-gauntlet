@@ -33,21 +33,26 @@ public static class InteriorFill
 		var center = room.Interior.GetCenter();
 		var skipped = new List<Vector2>();
 		int placed = 0, centerpieces = 0;
+		// Both fields hold until something is placed: walkways count as floor in use when looking for a clearing, while a
+		// centerpiece's lane is measured to solid things only.
+		ClearingField clearings = null, lanes = null;
 		for (int attempt = 0; attempt < profile.Attempts; attempt++)
 		{
-			// Walkways count as floor in use when looking for a clearing; a centerpiece's lane is measured to solid things only.
-			var (point, clearance) = ClearingField.Measure(room).Widest(candidate => skipped.Exists(skip => skip.DistanceTo(candidate) < SkipRadius));
+			clearings ??= ClearingField.Measure(room);
+			var (point, clearance) = clearings.Widest(candidate => skipped.Exists(skip => skip.DistanceTo(candidate) < SkipRadius));
 			if (clearance <= profile.Clearing) break;
 			var images = Mirrors(point, center, mirrorX, mirrorZ);
 			// Wall furniture is not mirrored, so an image may land on something: a mirrored pair, then the piece alone.
 			if (centerpieces < profile.CenterpieceCount && profile.Centerpieces.Length > 0
-				&& Fallbacks(images).Any(set => TryCenterpiece(room, profile, set, rng)))
-			{
+				&& Fallbacks(images).Any(set => TryCenterpiece(room, profile, lanes ??= ClearingField.Measure(room, walkways: false), set, rng)))
 				centerpieces++;
-				placed++;
+			else if (profile.Content.Length == 0 || !Fallbacks(images).Any(set => TryByWall(room, profile, set, rng)))
+			{
+				skipped.Add(point);
+				continue;
 			}
-			else if (profile.Content.Length > 0 && Fallbacks(images).Any(set => TryByWall(room, profile, set, rng))) placed++;
-			else skipped.Add(point);
+			placed++;
+			clearings = lanes = null;
 		}
 		return placed;
 	}
@@ -97,9 +102,8 @@ public static class InteriorFill
 	/// balanced (so a hall does not repeat one table), then the rest from large to small, each turned along the room's long
 	/// axis or across it.
 	/// </summary>
-	private static bool TryCenterpiece(RoomBlueprint room, InteriorProfile profile, List<Image> images, RandomNumberGenerator rng)
+	private static bool TryCenterpiece(RoomBlueprint room, InteriorProfile profile, ClearingField lanes, List<Image> images, RandomNumberGenerator rng)
 	{
-		var lanes = ClearingField.Measure(room, walkways: false);
 		if (images.Any(image => lanes.At(image.Point) <= profile.Lane)) return false;
 		float alongRoom = room.Footprint.Length >= room.Footprint.Width ? 0 : Mathf.Pi / 2;
 		var fits = new List<(Placeable Content, IReadOnlyList<(PlacementPlan, Transform3D)> Placements, float Size)>();

@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/fire_pit",
+  "inputs": "1021c415dfa3220b4d8ffc68a0cf4826c55debde218684a721a950b17d121520",
+  "files": {
+    "fire_pit.glb": "248a4b70bab6077c7f220b69b0f9d877a24467331bd389fa998a83bea00a7a9d",
+    "lineup.png": "a1ff492a12dec26a5b35bbf7579d1e00402c44b043880777651707cf0156551e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4558,
+      "bounds": [
+        [
+          -1.5580344200134277,
+          -0.05000000074505806,
+          -1.5580344200134277
+        ],
+        [
+          1.677096962928772,
+          1.4435675144195557,
+          1.7357797622680664
+        ]
+      ],
+      "dimensions": [
+        3.2351313829421997,
+        1.4935675151646137,
+        3.293814182281494
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.8483349694868596
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Branding Fire Pit",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "fire_pit"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/fire_pit.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

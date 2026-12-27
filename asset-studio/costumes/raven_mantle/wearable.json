@@ -1,0 +1,9 @@
+{
+  "source": "raven_mantle.blend",
+  "exports": {
+    "worn.glb": "assets/custom-heroes/armor/raven_mantle.glb",
+    "body.glb": "assets/custom-items/armor/body/raven_mantle.glb",
+    "helmet.glb": "assets/custom-heroes/armor/raven_hood.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/raven_hood.glb"
+  }
+}

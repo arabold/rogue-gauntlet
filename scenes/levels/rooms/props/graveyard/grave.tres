@@ -11,6 +11,7 @@
 script = ExtResource("1_Prop")
 Scenes = [ExtResource("2_scene"), ExtResource("3_scene"), ExtResource("4_scene"), ExtResource("5_scene"), ExtResource("6_scene")]
 BackToWall = true
+Grave = true
 Gap = 0.3
 TurnJitter = 4.0
 ShiftJitter = 0.05

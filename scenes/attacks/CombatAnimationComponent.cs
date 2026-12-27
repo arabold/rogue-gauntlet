@@ -4,8 +4,6 @@ using Godot;
 [GlobalClass]
 public partial class CombatAnimationComponent : Node
 {
-	/// <summary>An attack let its pose go; a guard that hosted it (a shield's bash) takes its own pose back.</summary>
-	[Signal] public delegate void AttackPoseReleasedEventHandler();
 	[Export] public NodePath AnimationPlayerPath { get; set; }
 	[Export] public NodePath AnimationTreePath { get; set; }
 	[Export] public AttackAnimationProfile Profile { get; set; }
@@ -18,6 +16,8 @@ public partial class CombatAnimationComponent : Node
 	private bool _treeWasActive;
 	private StringName _clip;
 	private bool _loop;
+	private double _blendLeft;
+	private AnimationMixer.AnimationCallbackModeProcess _playerProcess;
 	public bool IsPlaying => _owner != null;
 	public StringName CurrentStyle { get; private set; } = "";
 
@@ -50,8 +50,7 @@ public partial class CombatAnimationComponent : Node
 		playback = new AttackPlayback(style, binding.Clip, length, binding.ContactStart, binding.ContactEnd,
 			binding.WindUpClip, windUpLength, binding.RefireStart, clip.Step > 0 ? clip.Step : 1 / 30.0)
 		{
-			GroundShake = binding.GroundShake, GroundDust = binding.GroundDust, GroundCrater = binding.GroundCrater,
-			GroundContact = binding.GroundContact, GroundOffset = binding.GroundOffset, DustRadius = binding.DustRadius
+			Ground = binding.Ground, GroundContact = binding.GroundContact, GroundOffset = binding.GroundOffset, GroundRadius = binding.GroundRadius
 		};
 		return true;
 	}
@@ -60,21 +59,12 @@ public partial class CombatAnimationComponent : Node
 	public bool BeginPose(object owner, StringName clip, double blend = 0, bool loop = false)
 	{
 		if (owner == null || (_owner != null && !ReferenceEquals(owner, _owner)) || !HasClip(clip)) return false;
-		if (_owner == null) _treeWasActive = _tree.Active;
+		if (_owner == null)
+		{
+			_treeWasActive = _tree.Active;
+			_playerProcess = _player.CallbackModeProcess;
+		}
 		Play(owner, clip, blend, loop);
-		return true;
-	}
-
-	/// <summary>
-	/// Takes the pose from the attack holding it for <paramref name="owner"/>'s clip: a guard's parry or block reaction over
-	/// the bash it hosts. The attack runs on by its own clock, which alone times its contact; its samples and its end no
-	/// longer touch the pose.
-	/// </summary>
-	public bool TakePoseFromAttack(object owner, StringName clip, double blend = 0)
-	{
-		if (owner == null || !ReferenceEquals(_owner, this) || !HasClip(clip)) return false;
-		CurrentStyle = "";
-		Play(owner, clip, blend, false);
 		return true;
 	}
 
@@ -84,8 +74,10 @@ public partial class CombatAnimationComponent : Node
 		_clip = clip;
 		_loop = loop;
 		_tree.Active = false;
+		// The owner's clock drives the player, which must keep playing for a blend to run.
+		_player.CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual;
 		_player.Play(clip, customBlend: blend);
-		_player.Pause();
+		_blendLeft = blend;
 		SamplePose(owner, 0);
 	}
 
@@ -97,7 +89,15 @@ public partial class CombatAnimationComponent : Node
 		if (!ReferenceEquals(owner, _owner) || _owner == null) return;
 		double length = PoseLength(owner);
 		if (length <= 0) return;
-		_player.Seek(_loop ? seconds % length : Mathf.Clamp(seconds, 0, length), true, true);
+		double at = _loop ? seconds % length : Mathf.Clamp(seconds, 0, length);
+		double step = at - _player.CurrentAnimationPosition;
+		// Only time passing takes the previous pose out of a blend; a seek alone would hold it forever.
+		if (_blendLeft > 0 && step > 0)
+		{
+			_blendLeft -= step;
+			_player.Advance(step + (_blendLeft <= 0 ? .001 : 0));
+		}
+		_player.Seek(at, true, true);
 	}
 
 	public void EndPose(object owner)
@@ -105,7 +105,11 @@ public partial class CombatAnimationComponent : Node
 		if (!ReferenceEquals(owner, _owner) || _owner == null) return;
 		_owner = null;
 		CurrentStyle = "";
-		if (GodotObject.IsInstanceValid(_player)) _player.Stop(true);
+		if (GodotObject.IsInstanceValid(_player))
+		{
+			_player.Stop(true);
+			_player.CallbackModeProcess = _playerProcess;
+		}
 		if (GodotObject.IsInstanceValid(_tree))
 		{
 			_tree.Active = _treeWasActive;
@@ -135,7 +139,6 @@ public partial class CombatAnimationComponent : Node
 	{
 		if (!ReferenceEquals(_owner, this)) return;
 		EndPose(this);
-		EmitSignalAttackPoseReleased();
 	}
 	public override void _ExitTree() { if (_owner != null) EndPose(_owner); }
 }

@@ -9,8 +9,11 @@ global uniform sampler2D wall_cutaway : filter_linear, repeat_disable;
 global uniform vec4 wall_cutaway_window;
 
 const float WALL_CUTAWAY_STUB = 0.75;
-// Just above the tallest wall, so an uncut sample keeps everything.
+// Just above the walls, where a cut starts. What rises above them, such as a gatekeeper's door, goes first.
 const float WALL_CUTAWAY_TOP = 4.6;
+const float WALL_CUTAWAY_TALL = 10.0;
+// The first share of a cut, which takes the tall pieces down to the walls.
+const float WALL_CUTAWAY_TALL_SHARE = 0.2;
 // The stone inside a wall, shown where it is broken off.
 const vec3 WALL_CUTAWAY_CORE = vec3(0.2, 0.19, 0.18);
 
@@ -45,7 +48,8 @@ float wall_cutaway_above(vec3 world) {
 	float amount = wall_cutaway_amount(world.xz);
 	if (amount <= 0.004) return -1.0;
 	float jag = (wall_cutaway_noise(world.xz * 1.7) - 0.5) * 0.9 + (wall_cutaway_noise(world.xz * 6.0) - 0.5) * 0.3;
-	return world.y - mix(WALL_CUTAWAY_TOP, WALL_CUTAWAY_STUB, amount) - jag * smoothstep(0.0, 0.3, amount);
+	float top = mix(WALL_CUTAWAY_TOP, WALL_CUTAWAY_STUB, amount) + (WALL_CUTAWAY_TALL - WALL_CUTAWAY_TOP) * max(1.0 - amount / WALL_CUTAWAY_TALL_SHARE, 0.0);
+	return world.y - top - jag * smoothstep(0.0, 0.3, amount);
 }
 
 // Whether a view ray that meets the wall at `world`, `above` metres over the cut, comes down on the broken top: then the
@@ -53,6 +57,8 @@ float wall_cutaway_above(vec3 world) {
 // It keeps the depth of the wall it replaces: writing the right one costs twice as much as the rest of the cutaway, and
 // only unexplored fog shows the difference.
 bool wall_cutaway_core(vec3 world, float above, vec3 view) {
+	// Only a piece taller than the walls is cut this far down, and a ray that high clears the wall it stands in.
+	if (above > WALL_CUTAWAY_TOP - WALL_CUTAWAY_STUB) return false;
 	vec2 travel = view.xz / max(-view.y, 0.2);
 	vec2 landing = world.xz + travel * above;
 	vec2 uv = (landing - wall_cutaway_window.xy) * wall_cutaway_window.zw;

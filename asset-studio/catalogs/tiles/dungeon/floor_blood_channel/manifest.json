@@ -1,0 +1,304 @@
+{
+  "key": "dungeon/floor_blood_channel",
+  "inputs": "7fa171adf8991e30bd5914c884d47c3712bbfa40930e3a5dcb460f0e9ab73d0e",
+  "files": {
+    "lineup.png": "e01be2b05f669be29707eb004f204e0e600a4aa1690170362e2e99f7bdc10145"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Blood channels",
+      "concept": "Narrow channels of thick blood let into the Cathedral's tracery floor between low black kerbs, running from the gargoyle fountains into round iron drains, with grates where paths cross them.",
+      "kind": "channel",
+      "style": "channel",
+      "palette": "dungeon",
+      "design": {
+        "layout": "grid",
+        "cell": 1.0,
+        "tones": [
+          "stone",
+          "stone_dark"
+        ],
+        "chips": 0.05,
+        "chip_size": 0.08,
+        "height_jitter": 0.003,
+        "tilt": 0.003,
+        "line": 0.09,
+        "half": 0.4,
+        "kerb": 0.2,
+        "level": -0.06,
+        "depth": 0.22,
+        "standing": {
+          "below": -0.005
+        }
+      },
+      "colors": {
+        "stone": [
+          62,
+          68,
+          72
+        ],
+        "stone_light": [
+          72,
+          78,
+          82
+        ],
+        "stone_dark": [
+          34,
+          44,
+          48
+        ],
+        "grout": [
+          16,
+          20,
+          22
+        ],
+        "inlay": [
+          176,
+          164,
+          150
+        ],
+        "kerb": [
+          60,
+          66,
+          70
+        ],
+        "shaft": [
+          24,
+          20,
+          24
+        ],
+        "iron": [
+          70,
+          74,
+          80
+        ],
+        "liquid": [
+          140,
+          12,
+          24
+        ]
+      },
+      "pieces": {
+        "straight": [
+          "A",
+          "B"
+        ],
+        "crossing": [
+          "A"
+        ],
+        "end": [
+          "A"
+        ],
+        "corner": [
+          "A"
+        ],
+        "tee": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 4200
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.65,
+            0.95
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "stone_light": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.4,
+            0.7
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "stone_dark": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.1
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "grout": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.3,
+            0.8
+          ],
+          "kind": "stone"
+        },
+        "inlay": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.3,
+            0.75
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "kerb": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.45,
+            0.75
+          ],
+          "kind": "stone"
+        },
+        "shaft": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.5,
+            0.9
+          ],
+          "kind": "stone"
+        },
+        "iron": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.55,
+            0.9
+          ],
+          "kind": "iron_cast"
+        },
+        "liquid": {
+          "swatch": "kaykit_23",
+          "range": [
+            0.6,
+            0.9
+          ],
+          "alpha": 0.9,
+          "roughness": 0.2,
+          "kind": "none"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_blood_channel_straight_A": {
+          "triangles": 1674,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0847,
+              2.0
+            ]
+          ]
+        },
+        "floor_blood_channel_straight_B": {
+          "triangles": 1692,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0845,
+              2.0
+            ]
+          ]
+        },
+        "floor_blood_channel_crossing_A": {
+          "triangles": 2410,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0847,
+              2.0
+            ]
+          ]
+        },
+        "floor_blood_channel_end_A": {
+          "triangles": 2140,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.085,
+              2.0
+            ]
+          ]
+        },
+        "floor_blood_channel_corner_A": {
+          "triangles": 1694,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0848,
+              2.0
+            ]
+          ]
+        },
+        "floor_blood_channel_tee_A": {
+          "triangles": 1766,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0845,
+              2.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_blood_channel_corner_A.glb": "d4d602ab923836d0784193314725be4e05ec4ec57fae7113820804afeb237ace",
+      "floor_blood_channel_crossing_A.glb": "4c1a2a7a8b42732eec9c8ae4631a5680b4f1d71398f630b6bb3b132577f84563",
+      "floor_blood_channel_end_A.glb": "5978d40f3e6a18bd0262eb8b667b19faf7a56d819af2fd37ae8033a0555b7093",
+      "floor_blood_channel_straight_A.glb": "f4ff0aa466b86b2d5bf3f6732aa59180732a57606185e13a6952db09c25b98ec",
+      "floor_blood_channel_straight_B.glb": "604dc000400a30353c0e3771401891446b25b0986c4f791aefafbfde99aec7db",
+      "floor_blood_channel_tee_A.glb": "339527638fbfaa1782eeeff168a33970fd8b1f603030f20e17b5e6d3baf7e179"
+    }
+  }
+}

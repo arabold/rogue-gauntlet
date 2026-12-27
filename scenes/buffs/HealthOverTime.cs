@@ -34,7 +34,7 @@ public partial class HealthOverTime : LastingEffect
 	public override bool IsUsefulOn(IBuffTarget target) => base.IsUsefulOn(target)
 		&& (LossPerSecond(0) > 0 || target?.Health is { Fraction: < 1 });
 
-	public override LastingEffectSaveData CaptureSaveData() => new SaveData(Points, HitShare, Element, Ticks);
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => new SaveData(Points, HitShare, Element, Ticks);
 
 	/// <summary>A save's health over time: health a tick, share of the hit a second, element and ticks a second.</summary>
 	public sealed record SaveData(float Points, float HitShare, DamageElement Element, float Ticks) : LastingEffectSaveData
@@ -55,7 +55,7 @@ public partial class HealthOverTime : LastingEffect
 		float loss = LossPerSecond(hit.Average);
 		if (loss < 0) return $"{Verb("Heals")} {SpellLevels.Points(-loss)} a second for {AmountAt(level):0.#} s";
 		// The verb follows what it is, not whether the hit is known: a burn burns, with or without a weapon behind it.
-		string verb = ForSeconds(HitShare > 0 ? "Burns" : "Poisons", level, powerScale);
+		string verb = ForSeconds(Element == DamageElement.Fire ? "Burns" : "Poisons", level, powerScale);
 		return HitShare > 0 && hit.Average <= 0
 			? $"{verb}: {HitShare:P0} of the hit a second"
 			: $"{verb}: {SpellLevels.Points(loss)} damage a second";

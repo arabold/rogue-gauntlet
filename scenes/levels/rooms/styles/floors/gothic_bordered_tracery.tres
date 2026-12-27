@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BorderedFloor" format=3]
+
+[ext_resource type="Script" uid="uid://36tsdehubq1q" path="res://scenes/levels/generators/assembly/surfaces/BorderedFloor.cs" id="style"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic.tres" id="gothic"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/tracery.tres" id="tracery"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
+
+[resource]
+script = ExtResource("style")
+Border = ExtResource("gothic")
+Center = ExtResource("tracery")
+Width = 2
+Id = "gothic_bordered_tracery"
+Looks = [ExtResource("tag_look_cathedral")]

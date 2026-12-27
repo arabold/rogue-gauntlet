@@ -50,6 +50,10 @@ public class PlaytestRecorderTest
 			JsonElement[] Events(string name) => records.Where(r => r.GetProperty("event").GetString() == name).ToArray();
 			JsonElement Data(JsonElement record) => record.GetProperty("data");
 
+			var started = Data(Events("run.started").Single());
+			AssertString(started.GetProperty("commit").GetString()).IsNotEmpty();
+			AssertInt(started.GetProperty("save_version").GetInt32()).IsEqual(SaveGame.CurrentVersion);
+
 			var floors = Events("floor.entered");
 			AssertInt(floors.Length).IsEqual(2);
 			AssertBool(Data(floors[0]).GetProperty("depth").GetUInt32() == depth).IsTrue();

@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/rose_arch",
+  "inputs": "92a23e6b3ad4c43e7d5f98ea74cfc1020f4bba25683c6c320aa2ad7c655f6049",
+  "files": {
+    "rose_arch.glb": "7094f86d634b6df44505ff8d86c827982b5fde0e4842688db9f3d58c8db9e227",
+    "lineup.png": "9357105c9153bf7ade5d84b48628e2bf5aea27ca3c0de73b4de7ad66af9785f9"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 13780,
+      "bounds": [
+        [
+          -1.7284257411956787,
+          0.0,
+          -0.8976965546607971
+        ],
+        [
+          1.6751519441604614,
+          3.611773729324341,
+          0.9146655201911926
+        ]
+      ],
+      "dimensions": [
+        3.40357768535614,
+        3.611773729324341,
+        1.8123620748519897
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.468209268081117
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rose Arch",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rose_arch"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/rose_arch.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

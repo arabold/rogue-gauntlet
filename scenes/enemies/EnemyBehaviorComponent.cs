@@ -62,7 +62,10 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// Authored behavior tuning for this enemy type.
 	/// </summary>
 	[Export] public EnemyBehaviorProfile Profile { get; set; }
-	/// <summary>Optional visual entrance that signals readiness in place of the fixed spawning timer.</summary>
+	/// <summary>
+	/// Optional visual entrance that signals readiness in place of the fixed spawning timer. A gatekeeper's also holds it
+	/// in the opening pose until its room is sealed (<see cref="AwaitEntrance"/>).
+	/// </summary>
 	[Export] public SpawnAnimationComponent SpawnAnimation { get; set; }
 	/// <summary>The rig's locomotion tree. A ground arrival follows its spawn clip when it has one.</summary>
 	[Export] public AnimationTree Locomotion { get; set; }
@@ -109,6 +112,9 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// <summary>Latest engagement choice for debug tools; changes are also emitted to the combat trace.</summary>
 	public string TacticalDecisionReason => _context?.TacticalDecisionReason ?? "inactive";
 
+	/// <summary>Held in the opening pose of its entrance, which <see cref="PlayEntrance"/> starts.</summary>
+	public bool IsAwaitingEntrance { get; private set; }
+
 	private NavigationComponent _navigation;
 	private EnemyBehaviorProfile _profile;
 	private AttackController _attackController;
@@ -119,6 +125,11 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	private Cooldown _supportCheck;
 	// How often a monster without a target looks for a self or ally support action.
 	private const float IdleSupportInterval = 0.25f;
+	private readonly StumbleHeading _stumble = new();
+	/// <summary>Share of its speed a confused monster staggers at.</summary>
+	private const float StumblePace = .5f;
+	/// <summary>Metres of open floor a confused monster needs ahead, so it never staggers into a pit.</summary>
+	private const float StumbleLookAhead = .8f;
 	// Slots of the target currently engaged; the running action holds its own.
 	private AttackSlotsComponent _engagedSlots;
 
@@ -127,6 +138,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	{
 		_context?.Actions.ConfigureRandom(seed);
 		_context?.ConfigurePatrolRandom(GenerationRandom.DeriveSeed(seed, "patrol"));
+		_stumble.ConfigureRandom(GenerationRandom.DeriveSeed(seed, "confusion"));
 	}
 
 	public override void _Ready()
@@ -194,6 +206,12 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		_context.TickThrottles(delta);
 		SyncEngagedSlots();
 		var gate = Actor.ActionGate;
+		if (IsDisoriented)
+		{
+			Stumble(delta);
+			return;
+		}
+		_stumble.Reset();
 		// A raised guard slows a monster but does not stop its pursuit: it keeps closing in behind it.
 		bool guarding = gate?.CurrentKind == ActorActionKind.Guard;
 		if (gate?.Disabled == true || (gate?.IsBusy == true && _running == null && !guarding))
@@ -213,11 +231,11 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 			if (_running != null)
 			{
 				_running.Tick(_context, delta);
-				if (_running.IsFinished) SetAction(EnemyAction.None);
+				if (_running?.IsFinished == true) SetAction(EnemyAction.None);
 			}
 			else if (CurrentAction == EnemyAction.Spawning && SpawnAnimation != null)
 			{
-				if (SpawnAnimation.Advance(delta)) SetAction(EnemyAction.None);
+				if (!IsAwaitingEntrance && SpawnAnimation.Advance(delta)) SetAction(EnemyAction.None);
 			}
 			else if (_actionCooldown.Tick(delta)) SetAction(EnemyAction.None);
 		}
@@ -287,6 +305,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	{
 		if (_attackController != null) _attackController.AttackFinished -= OnAttackFinished;
 		ForgetSlots();
+		EndRunningAction();
 	}
 
 	/// <summary>Leave the previous target's ring and slots when the target changes or is lost.</summary>
@@ -338,7 +357,32 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// </summary>
 	public bool CanRequestAction(MonsterActionFilter filter) => IsFreeToAct && _context.Actions.HasReady(filter);
 
-	private bool IsFreeToAct => _context?.CombatProfile != null && CurrentAction == EnemyAction.None && !IsDead && !MovementComponent.IsPushed;
+	private bool IsFreeToAct => _context?.CombatProfile != null && CurrentAction == EnemyAction.None && !IsDead && !MovementComponent.IsPushed
+		&& Actor.ActionGate?.IsStaggerPending != true && !IsDisoriented;
+
+	/// <summary>
+	/// Confused and free to stagger about: it neither attacks nor defends. Arriving, waking, dying, lying in ambush, held or
+	/// reeling, and an uninterruptible attack, run on first.
+	/// </summary>
+	public bool IsDisoriented => _context != null && AIEnabled && !IsDead && CurrentAction is EnemyAction.None or EnemyAction.Acting
+		&& Actor.BuffController?.HasState(ActorState.Confused) == true && Actor.AmbushComponent is not { IsDormant: true }
+		&& Actor.ActionGate is not ({ Disabled: true } or { IsStatusLocked: true } or { IsStaggered: true } or { IsUnstoppable: true });
+
+	/// <summary>One confused step: drops whatever it was doing and staggers on, keeping to floor its body fits on.</summary>
+	private void Stumble(double delta)
+	{
+		if (CurrentAction == EnemyAction.Acting) SetAction(EnemyAction.None);
+		if (Actor.ActionGate?.IsBusy == true) Actor.ActionGate.CancelCurrent(ActionInterruptReason.Invalidated);
+		_navigation.ResetStuckTracking();
+		Vector3 heading = _stumble.Advance(MovementComponent.LookAtDirection, delta);
+		if (_navigation.IsAvailable && !_navigation.HasClearDash(heading, StumbleLookAhead))
+		{
+			_stumble.TurnAway();
+			MovementComponent.Stop();
+			return;
+		}
+		MovementComponent.SetInputDirection(heading * StumblePace);
+	}
 
 	/// <summary>Request one of the monster's weapon attacks now, through the same selection and executors as the AI.</summary>
 	public bool TryAttack() => TryRequestAction(MonsterActionFilter.Attacks) == ActorActionRequestResult.Success;
@@ -358,11 +402,33 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		_context?.SetTarget(target);
 	}
 
+	/// <summary>
+	/// Holds a monster with an entrance of its own in that entrance's opening pose, offstage
+	/// (<see cref="EnemyBase.IsOffstage"/>) until the entrance has played.
+	/// </summary>
+	public void AwaitEntrance()
+	{
+		PlayEntrance();
+		IsAwaitingEntrance = true;
+		Actor.IsOffstage = true;
+	}
+
+	/// <summary>Cuts an entrance short: the monster stands where it would have ended.</summary>
+	public void FinishEntrance()
+	{
+		if (CurrentAction == EnemyAction.Spawning) SetAction(EnemyAction.None);
+	}
+
 	/// <summary>Play a live arrival after placement. Floor reconstruction and disguised ambushes stay in their authored poses.</summary>
 	public void PlayEntrance(int index = 0)
 	{
 		if (_context == null || IsDead || Actor.AmbushComponent is { IsDormant: true }) return;
-		if (SpawnAnimation == null)
+		if (IsAwaitingEntrance)
+		{
+			IsAwaitingEntrance = false; // Already in its opening pose.
+			return;
+		}
+		if (SpawnAnimation is not { IsAvailable: true })
 		{
 			var entrance = CreateEntrance();
 			if (entrance == null) return;
@@ -412,7 +478,12 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	{
 		if (CurrentAction == newAction) return;
 		GameDebug.Ai($"{Actor.Name} is performing {newAction}");
-		if (CurrentAction == EnemyAction.Spawning) SpawnAnimation?.Finish();
+		if (CurrentAction == EnemyAction.Spawning)
+		{
+			SpawnAnimation?.Finish();
+			IsAwaitingEntrance = false;
+			Actor.IsOffstage = false;
+		}
 		CurrentAction = newAction;
 		_actionCooldown.Start(_profile.GetActionDuration(newAction));
 		if (newAction != EnemyAction.None) MovementComponent.Stop();

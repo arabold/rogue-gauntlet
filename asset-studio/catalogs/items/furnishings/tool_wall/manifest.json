@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/tool_wall",
+  "inputs": "b062ca7ad737c320703ddb4dc6a8055cc89d23127b84759ce53358f161d9f964",
+  "files": {
+    "tool_wall.glb": "0b9b41c499e3750b9ebac0faa0ea4e2c4134954ab3a3c2614b8e7428733d8940",
+    "lineup.png": "b17e0033a6d74fcfc72e5c3c4f91a3d22e97211dccd251b791f5ae05311b31cd"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1290,
+      "bounds": [
+        [
+          -1.3757169246673584,
+          1.0499999523162842,
+          0.0011159571586176753
+        ],
+        [
+          1.3757169246673584,
+          3.109464406967163,
+          0.41999998688697815
+        ]
+      ],
+      "dimensions": [
+        2.751433849334717,
+        2.059464454650879,
+        0.4188840297283605
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.35246199543918566
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Torture Tool Wall",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "tool_wall"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/tool_wall.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

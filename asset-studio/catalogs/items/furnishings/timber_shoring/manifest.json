@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/timber_shoring",
+  "inputs": "9398c3d03abe0dbc1d27e6251cf198d9e81a3aa7451fefdba46e4c53c2d3d2cd",
+  "files": {
+    "timber_shoring.glb": "c87c9dc3fbb9e7d6c63ff20a2c7cddbfc228737096e112c69321159f368d03e9",
+    "lineup.png": "a4d647a06a90becd9c37b15dfa9972398e01bb23e40c0782fa7ad019f8a8dc55"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1404,
+      "bounds": [
+        [
+          -1.7900521755218506,
+          0.0,
+          0.017830898985266685
+        ],
+        [
+          1.6357048749923706,
+          3.501000165939331,
+          2.0832648277282715
+        ]
+      ],
+      "dimensions": [
+        3.425757050514221,
+        3.501000165939331,
+        2.065433928743005
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.41932678999877
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Timber Shoring",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "timber_shoring"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/borders/timber_shoring.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Realm border furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

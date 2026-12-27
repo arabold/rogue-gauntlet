@@ -19,6 +19,9 @@ public partial class MaterialKindProfile : Resource
 	/// Each finished material is a copy that takes its source's color and this profile's tables.
 	/// </summary>
 	[Export] public ShaderMaterial Surface { get; set; }
+	/// <summary>The goo that <see cref="MaterialKind.Slime"/> faces of the environment are drawn as, the same material its
+	/// pools wear: the surface shader animates it from these values.</summary>
+	[Export] public ShaderMaterial Goo { get; set; }
 	/// <summary>The surfaces monsters and items are drawn with by the same kinds (<see cref="ActorSurfaceFinish"/>): the usual one,
 	/// one for sources that show both sides of a face, one that stops at walls, and one that blends for fades.</summary>
 	[ExportGroup("Actors")]
@@ -49,8 +52,8 @@ public partial class MaterialKindProfile : Resource
 		mesh is ArrayMesh array && (array.SurfaceGetFormat(surface) & Mesh.ArrayFormat.FormatTexUV2) != 0;
 
 	/// <summary>
-	/// Per kind, as the surface shader reads them: relief, roughness, metallic and damp, and grit, grain size and dry
-	/// specular. A kind without an entry is a finish's defaults without relief or damp, and so is
+	/// Per kind, as the surface shader reads them: relief, roughness, metallic and damp, and grit, grain size, dry
+	/// specular and sheen. A kind without an entry is a finish's defaults without relief or damp, and so is
 	/// <see cref="MaterialKind.None"/> here; the material fills that one in from its own source.
 	/// </summary>
 	public (Vector4[] Response, Vector4[] Detail) Tables()
@@ -64,7 +67,7 @@ public partial class MaterialKindProfile : Resource
 			int index = (int)(finish?.Kind ?? MaterialKind.None);
 			if (index <= 0 || index >= TableSize) continue;
 			response[index] = new Vector4(finish.Relief, finish.Roughness, finish.Metallic, finish.Damp);
-			detail[index] = new Vector4(finish.Grit, finish.GrainSize, finish.Specular, 0);
+			detail[index] = new Vector4(finish.Grit, finish.GrainSize, finish.Specular, finish.Sheen);
 		}
 		return (response, detail);
 	}

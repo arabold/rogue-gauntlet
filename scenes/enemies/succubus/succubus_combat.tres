@@ -17,6 +17,7 @@
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="Resource" uid="uid://dkmbau7gyx4kl" path="res://scenes/attacks/melee_profiles/dagger.tres" id="stab_contact"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 
 [sub_resource type="Resource" id="stab_drain"]
 script = ExtResource("health_effect")
@@ -39,8 +40,8 @@ script = ExtResource("action")
 Attack = SubResource("stab_attack")
 Style = &"dagger.stab"
 Duration = 1.75
-MinDamage = 12.5
-MaxDamage = 25.5
+MinDamage = 80.5
+MaxDamage = 167.5
 Cooldown = 2.2
 MaximumRange = 1.9
 
@@ -84,11 +85,21 @@ script = ExtResource("action")
 Attack = SubResource("kiss_attack")
 Style = &"succubus.kiss"
 Duration = 1.2
-MinDamage = 4.0
-MaxDamage = 8.5
+MinDamage = 26.0
+MaxDamage = 55.5
 Cooldown = 5.0
 MinimumRange = 4.0
 MaximumRange = 9.0
+
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 10.0
+StartDistance = 7.0
+StopDistance = 1.1
+MaximumDistance = 8.0
+Priority = 1
+Cooldown = 6.0
 
 [resource]
 script = ExtResource("profile")
@@ -96,4 +107,4 @@ TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
 DefenseStrategy = ExtResource("defense")
 Flank = ExtResource("flank")
-Actions = Array[ExtResource("1_ldvkv")]([SubResource("stab"), SubResource("kiss")])
+Actions = Array[ExtResource("1_ldvkv")]([SubResource("stab"), SubResource("kiss"), SubResource("pursuit")])

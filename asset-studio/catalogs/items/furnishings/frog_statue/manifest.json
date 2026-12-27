@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/frog_statue",
+  "inputs": "ac2c32f958b7a0d3e34c313a30523f0694a6448af384d96e0184b582e42e4be7",
+  "files": {
+    "frog_statue.glb": "2974ad407465d36e7d3ccaf5be32e2c2737edc356a150fce92c5687064da236e",
+    "lineup.png": "416a3fc709041588c3342e078f65427283ed68429dafcd079512b1ed0ad5533d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6424,
+      "bounds": [
+        [
+          -1.0800000429153442,
+          -0.010935272090137005,
+          -0.8799999952316284
+        ],
+        [
+          1.0800000429153442,
+          2.526094675064087,
+          0.8833673000335693
+        ]
+      ],
+      "dimensions": [
+        2.1600000858306885,
+        2.537029947154224,
+        1.7633672952651978
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.812189528569411
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Frog Statue",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "frog_statue"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7800,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/frog_statue.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

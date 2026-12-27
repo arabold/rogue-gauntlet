@@ -9,11 +9,11 @@ using Godot;
 /// (<see cref="EnemyBehaviorComponent"/>). Blasts and blows
 /// still hit it, which wakes it. It either shows a <see cref="Disguise"/> prop in place of its <see cref="Model"/> (a
 /// real chest, gold outline and all, whose "Open Chest" springs the trap), or rests in its <see cref="DormantClip"/>:
-/// a coil, or a pose sunk below the floor or into a wall that its <see cref="WakeClip"/> emerges from. Using the
-/// disguise, coming within
+/// a coil, or a pose sunk below the floor or into a wall that its <see cref="WakeClip"/> emerges from, or lies
+/// <see cref="Buried"/>, out of sight and out of reach, and digs itself out. Using the disguise, coming within
 /// <see cref="WakeRadius"/> in its sight for <see cref="WakeDelay"/>, or hitting it wakes it: it drops any disguise,
 /// plays its <see cref="WakeClip"/> and goes for the hero. The chest mimic waits disguised; the snake lies coiled and
-/// strikes at a hero who comes close.
+/// strikes at a hero who comes close, and a zombie waits beside its grave.
 /// </summary>
 [GlobalClass]
 public partial class AmbushComponent : Node
@@ -33,6 +33,11 @@ public partial class AmbushComponent : Node
 	[Export] public StringName DormantClip { get; set; } = "";
 	/// <summary>The clip it wakes with, before its AI takes over; none wakes it at once.</summary>
 	[Export] public StringName WakeClip { get; set; } = "Wake";
+	/// <summary>
+	/// Lies under the ground: unseen, and neither solid nor hit by anything, so only a close hero wakes it. It comes out
+	/// with its ordinary entrance (<see cref="EnemyBehaviorComponent.PlayEntrance"/>) instead of a wake clip.
+	/// </summary>
+	[Export] public bool Buried { get; set; }
 	/// <summary>How close the hero must come, horizontally and in its sight, to wake it.</summary>
 	[Export(PropertyHint.Range, "0.5,10,0.1,suffix:m")] public float WakeRadius { get; set; } = 1.8f;
 	/// <summary>Seconds the hero may stay that close before it wakes; 0 wakes it the moment the hero arrives.</summary>
@@ -47,15 +52,21 @@ public partial class AmbushComponent : Node
 	public bool IsAwake => State != AmbushState.Waiting;
 
 	[Signal] public delegate void WokeEventHandler();
+	/// <summary>It went back to lying in wait (<see cref="LieLow"/>).</summary>
+	[Signal] public delegate void LaidLowEventHandler();
 
 	/// <summary>Only guards placed together share the first sighting or hit, even across successive packs in one room.</summary>
 	internal void JoinFormation(List<AmbushComponent> guards)
 	{
 		_formation = guards;
+		_place = guards.Count;
 		guards.Add(this);
 	}
 
 	private List<AmbushComponent> _formation;
+	private int _place;
+
+	private uint _bodyLayer, _hurtBoxLayer;
 
 	private Node3D _disguise;
 	private float _near;
@@ -63,13 +74,21 @@ public partial class AmbushComponent : Node
 
 	public override void _Ready()
 	{
-		if (Actor == null || (Disguise != null && Model == null))
+		if (Actor == null || ((Disguise != null || Buried) && Model == null))
 		{
-			GD.PushError($"{GetParent()?.Name}/{Name}: assign Actor, and a Model for the Disguise; the monster does not wait.");
+			GD.PushError($"{GetParent()?.Name}/{Name}: assign Actor, and a Model for a Disguise or a burial; the monster does not wait.");
 			State = AmbushState.Hunting;
 			return;
 		}
 		Actor.HurtBoxComponent.DamageTaken += OnDamageTaken;
+		if (Buried)
+		{
+			(_bodyLayer, _hurtBoxLayer) = (Actor.CollisionLayer, Actor.HurtBoxComponent.CollisionLayer);
+			Actor.CollisionLayer = Actor.HurtBoxComponent.CollisionLayer = 0;
+			Model.Visible = false;
+			if (AnimationTree != null) AnimationTree.Active = false;
+			return;
+		}
 		// Deferred: the actor is still readying its children, and the disguise must not join the monster's x-ray.
 		if (Disguise != null) Callable.From(PutOnDisguise).CallDeferred();
 		else if (!string.IsNullOrEmpty(DormantClip) && AnimationPlayer?.HasAnimation(DormantClip) == true)
@@ -117,7 +136,9 @@ public partial class AmbushComponent : Node
 		_scan = ScanInterval;
 		var player = ClosestPlayer();
 		bool near = player != null && player.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) <= WakeRadius
-			&& WorldSight.IsClear(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up, player.GlobalPosition + Vector3.Up);
+			&& WorldSight.IsClear(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up, player.GlobalPosition + Vector3.Up,
+				// From underground only walls keep the hero out of its reach, not the graves it lies among.
+				mask: Buried ? WorldSight.Structure : WorldSight.Blockers);
 		_near = near ? _near + ScanInterval : 0;
 		if (near && _near >= WakeDelay) Wake(player);
 	}
@@ -146,6 +167,13 @@ public partial class AmbushComponent : Node
 		if (CombatTrace.Enabled) CombatTrace.Write(Actor, "ambush.woke", ("target", CombatTrace.Identity(target)));
 		EmitSignalWoke();
 		if (Tell != null) Tell.Visible = false;
+		if (Buried)
+		{
+			(Actor.CollisionLayer, Actor.HurtBoxComponent.CollisionLayer) = (_bodyLayer, _hurtBoxLayer);
+			Hunt(target);
+			Actor.EnemyBehaviorComponent.PlayEntrance(_place);
+			return;
+		}
 		if (TryOpen(target)) return;
 		double duration = AnimationPlayer?.HasAnimation(WakeClip) == true ? AnimationPlayer.GetAnimation(WakeClip).Length : 0;
 		if (duration <= 0)
@@ -186,7 +214,27 @@ public partial class AmbushComponent : Node
 		}
 	}
 
-	private Player ClosestPlayer()
+	/// <summary>
+	/// Goes back into hiding: sinks into its <see cref="DormantClip"/> through its wake clip in reverse, forgets its target
+	/// and waits to be woken again, by a close hero only after <paramref name="seconds"/>. For ambushers without a disguise.
+	/// </summary>
+	internal void LieLow(float seconds)
+	{
+		if (State != AmbushState.Hunting || Actor.IsDead || Disguise != null) return;
+		State = AmbushState.Waiting;
+		Actor.EnemyBehaviorComponent.SetTarget(null);
+		Actor.EnemyBehaviorComponent.SetBehavior(EnemyBehaviorState.Idle);
+		if (AnimationTree != null) AnimationTree.Active = false;
+		if (AnimationPlayer?.HasAnimation(WakeClip) == true) AnimationPlayer.PlayBackwards(WakeClip);
+		if (AnimationPlayer?.HasAnimation(DormantClip) == true) AnimationPlayer.Queue(DormantClip);
+		if (Tell != null) Tell.Visible = true;
+		_near = 0;
+		_scan = seconds;
+		SetPhysicsProcess(true);
+		EmitSignalLaidLow();
+	}
+
+	internal Player ClosestPlayer()
 	{
 		Player closest = null;
 		float best = float.PositiveInfinity;

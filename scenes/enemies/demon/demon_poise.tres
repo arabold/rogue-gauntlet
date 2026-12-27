@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_poise")
-MaxPoise = 80.0
+MaxPoise = 200.0
 RegenDelay = 3.0
 ShowBar = true
 BreakGrowth = 0.5

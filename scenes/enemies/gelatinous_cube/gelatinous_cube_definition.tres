@@ -7,8 +7,9 @@
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
+InitialAction = 0
 Combat = ExtResource("combat")
-DetectionRange = 24.0
+DetectionRange = 40.0
 DetectionAngle = 120.0
 StayInHomeRoom = true
 RoamRadius = 2.0
@@ -22,11 +23,11 @@ Id = "gelatinous_cube"
 DisplayName = "The Gelatinous Cube"
 Archetype = 7
 BalanceDepth = 15.0
-SpeedScale = 0.7
-ThreatLevel = 22.56
-MaxHealth = 203.0
+ThreatLevel = 23.23
+Escort = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/tentacle/sewer_tentacle.tscn", "res://scenes/enemies/tentacle/sewer_tentacle.tscn")
+MaxHealth = 1015.0
 MoveSpeed = 2.4
-Armor = 2.5
+Armor = 12.5
 EarthResistance = 0.25
 AirResistance = -0.5
 WaterResistance = 0.5

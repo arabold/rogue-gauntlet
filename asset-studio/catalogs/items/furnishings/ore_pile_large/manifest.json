@@ -1,9 +1,9 @@
 {
   "key": "furnishings/ore_pile_large",
-  "inputs": "c031bcfc7276735ceadc0230691fadf248eaa74eaa46b63506bd723c4c0960a7",
+  "inputs": "866ba852bd635bb92f4e839d2a90f13d5eefae5afc9672d09fce109948037c26",
   "files": {
-    "ore_pile_large.glb": "cce3b214ac2b676b520615238a18ac5ce70f129226846e3e2eb4083101f4b7f5",
-    "lineup.png": "dde09b40a673addfe76dc1062546c59022f3076961cdddffef4b36780e7cf7b4"
+    "ore_pile_large.glb": "666d0faf6656a47aa9ea192207d9ac3f801bf65d03cae36647f6a46b5e56904a",
+    "lineup.png": "462ea0cdee716476d0fd35d4d67a6fa8192a957154f578914a406265d074b1ff"
   },
   "metadata": {
     "report": {

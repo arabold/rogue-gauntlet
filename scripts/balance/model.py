@@ -103,6 +103,7 @@ class Hero:
     elements: dict[str, float] = field(default_factory=dict)
     opener_elements: dict[str, float] = field(default_factory=dict)
     offhand: str | None = None  # "shield", an off-hand wand's spell, or None for an empty off hand
+    move: str | None = None    # the class move (MOVES); None for the reference, and while an off-hand wand takes its key
 
     @property
     def ranged(self) -> bool:
@@ -122,14 +123,6 @@ class Hero:
     def heavy(self) -> float:
         """Seconds the main weapon's heavy attack (HEAVY) takes; 0 for ranged weapons, which have none."""
         return 0.0 if self.ranged else heavy_seconds(self.weapon)
-
-    @property
-    def shove(self) -> float:
-        """
-        Seconds the shove (SHOVE) of a ranged main hand with an empty off hand takes; 0 otherwise: a melee hero shoves
-        too, but answers a pack with its heavy attack, so its shove stays unpriced, and an off-hand item takes the key.
-        """
-        return P.SHOVE["seconds"] if self.ranged and not self.offhand else 0.0
 
 
 def focus_level(depth: float) -> int:
@@ -451,12 +444,6 @@ def bolt_hits(kind: dict, n: int, archetype: str = "standard") -> float:
     return kind["scale"] * (1 + rest)
 
 
-def average_bolt(n: int, archetype: str = "standard") -> float:
-    """`bolt_hits` of the average special bolt found, by the kinds' weights."""
-    kinds = P.BOLTS["kinds"].values()
-    return sum(k["weight"] * bolt_hits(k, n, archetype) for k in kinds) / sum(k["weight"] for k in kinds)
-
-
 def bolts_found(depth: float) -> float:
     """Expected special crossbow bolts found on a floor at `depth` (BOLTS)."""
     return lerp(P.BOLTS["found"], depth)
@@ -579,7 +566,7 @@ def hero(name: str, depth: float) -> Hero:
              armor=armor, weapon=weapon, hit=weapon_hit(weapon, power, cls, depth), elements=best.elements,
              crit=_profile(cls, "crit_per_dex") * a["DEX"], cycle=P.WEAPONS[weapon]["cycle"], avoid_bonus=bonus,
              speed=P.ENGAGEMENT["hero_speed"] * (P.GEAR["weight"][cls["armor"]]["speed"] - penalty * unmet),
-             offhand=offhand or None)
+             offhand=offhand or None, move=cls.get("move") if offhand in (None, "", "shield") else None)
     h.mana = P.ATTRIBUTES["mana_base"] + _profile(cls, "mana_per_int") * a["INT"]
     h.mana_regen = h.mana * P.ATTRIBUTES["mana_regen"]
     focus = "darts" in P.WEAPONS[weapon]
@@ -623,7 +610,6 @@ class Monster:
     area: float = 0.0
     boss: bool = False
     windup: float = 0.5        # seconds from an attack's start to its contact
-    elemental: bool = False    # its blows carry an element (a ghost's touch), so they pass armor as missiles do
     resistances: dict = field(default_factory=dict)  # a gatekeeper's per element (its definition's); others none
 
     def share(self, element: str | None) -> float:
@@ -773,13 +759,13 @@ def uptime(m: Monster) -> float:
 def monster_dps(m: Monster, h: Hero, skill: dict) -> float:
     """
     Damage per second the hero takes, counting only the attacks that start (`uptime`). Elemental damage (a caster's
-    missiles, an elemental blow, a gatekeeper's area attacks) meets only `MAGIC_ARMOR_SHARE` of the hero's armor, like
+    missiles, a gatekeeper's area attacks) meets only `MAGIC_ARMOR_SHARE` of the hero's armor, like
     the hero's own magic. The hero's resistances are not modeled: gear is worn for its armor, so they stay small.
     """
     spread = P.STANDARD["spread"]
     per_dart = m.hit / m.darts
     magic_armor = h.armor * P.MAGIC_ARMOR_SHARE
-    landed = m.darts * net_hit(*spread_range(per_dart, spread), magic_armor if m.kind == "homing" or m.elemental else h.armor)
+    landed = m.darts * net_hit(*spread_range(per_dart, spread), magic_armor if m.kind == "homing" else h.armor)
     chance, extra = m.status
     landed += chance * extra * per_dart * m.darts
     direct = landed * (1 - m.area) * (1 - avoid(h, m.kind, skill, m.speed, m.windup))

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Prop" format=3]
+
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/rare/captured_banners.glb" id="2_scene"]
+
+[resource]
+script = ExtResource("1_Prop")
+Scenes = [ExtResource("2_scene")]
+BackToWall = true
+Gap = 0.25
+MaxPerRoom = 2
+Id = "captured_banners"
+metadata/_custom_type_script = ExtResource("1_Prop")

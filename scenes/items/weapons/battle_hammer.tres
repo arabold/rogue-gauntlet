@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://ctbgkv5nt42m3"]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_50vog"]
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/battle_hammer.tscn" id="1_hamunc"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/hammer/hammer_battle.tscn" id="1_hamunc"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_hamunc"]
 [ext_resource type="Resource" uid="uid://cw8dkye567w1v" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="melee_contact"]
 [ext_resource type="Resource" uid="uid://j8bikeper7td" path="res://scenes/attacks/combos/blunt_1h.tres" id="primary_combo"]
@@ -11,8 +11,8 @@
 [resource]
 script = ExtResource("2_hamunc")
 RequiredStrength = 17
-DamageMin = 5
-DamageMax = 11
+DamageMin = 24
+DamageMax = 55
 AttackStyle = &"blunt.1h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")

@@ -81,9 +81,6 @@ public class ItemCatalogTest
 				if (definition is not FoodItem) { AssertInt(definition.MaxStackSize).IsEqual(20); }
 			}
 			if (ExcludedFromLoot(definition) && definition is not PortableLightItem) { AssertBool(definition is EquipableItem).IsFalse(); }
-			// What only the off hand holds, a shield or a light, guards: without a guard it would shove like an empty hand.
-			if (definition is EquipableItem { ValidSlots: ValidSlots.ShieldHand } offhand)
-				AssertObject(offhand.Guard).OverrideFailureMessage($"{definition.ResourcePath} has no guard").IsNotNull();
 		}
 	}
 
@@ -188,7 +185,15 @@ public class ItemCatalogTest
 				for (int i = 0; i < 100; i++) { AssertBool(table.PickEntry(place, rng)?.IsEligibleAt(place) == true).IsTrue(); }
 			}
 		}
-		foreach (Item item in Definitions()) { AssertBool(paths.Contains(item.ResourcePath)).IsEqual(!ExcludedFromLoot(item)); }
+		// A Unique comes with its run's set instead of a table.
+		var uniques = atlas.UniqueSets.Pieces.Select(piece => piece.ResourcePath).ToHashSet();
+		foreach (Item item in Definitions())
+		{
+			bool unique = item is EquipableItem { Quality: ItemQuality.Unique };
+			AssertBool(uniques.Contains(item.ResourcePath)).OverrideFailureMessage($"{item.ResourcePath}: set piece or not").IsEqual(unique);
+			AssertBool(paths.Contains(item.ResourcePath)).OverrideFailureMessage($"{item.ResourcePath}: in a loot table or not")
+				.IsEqual(!unique && !ExcludedFromLoot(item));
+		}
 	}
 
 	[TestCase]

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/helmet/briar_sage_hat.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/briar_sage_hat.glb" id="model"]
 
 [node name="BriarSageHatWorn" type="Node3D"]
 

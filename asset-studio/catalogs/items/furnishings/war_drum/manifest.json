@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/war_drum",
+  "inputs": "cfa4fe9b62465cbb93de6124f7222280b4d27aee776b7b0deef58e25eaabf62b",
+  "files": {
+    "war_drum.glb": "5e0e8e89813922e8a48b7362990bb686f689309423af5536f4422267be187e66",
+    "lineup.png": "f6272abc2fabe354dcfc6da97ce0bfc44db6055439b12b5bac189e78143d43fa"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2934,
+      "bounds": [
+        [
+          -1.100000023841858,
+          -0.003643365576863289,
+          -0.800000011920929
+        ],
+        [
+          1.100000023841858,
+          2.555776834487915,
+          1.4128987789154053
+        ]
+      ],
+      "dimensions": [
+        2.200000047683716,
+        2.5594202000647783,
+        2.2128987908363342
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 6.385593792046175
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "War Drum",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "war_drum"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3400,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/war_drum.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

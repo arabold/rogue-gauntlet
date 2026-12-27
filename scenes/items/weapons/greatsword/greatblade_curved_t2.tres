@@ -10,8 +10,8 @@
 
 [resource]
 script = ExtResource("2_script")
-DamageMin = 2
-DamageMax = 10
+DamageMin = 12
+DamageMax = 48
 CritChance = 0.05
 IsTwoHanded = true
 AttackStyle = &"sword.2h.slash"

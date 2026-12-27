@@ -4,7 +4,6 @@
 [ext_resource type="Resource" uid="uid://djbsm5tuu8e73" path="res://scenes/buffs/conditions/petrified.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 [ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
-[ext_resource type="Texture2D" uid="uid://dld36pukv5ete" path="res://scenes/combat/cue_icons/gaze.svg" id="icon"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/medusa/medusa_gaze_spell.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
 
@@ -31,6 +30,5 @@ script = ExtResource("spell")
 DisplayName = "Petrifying Gaze"
 SpellScene = ExtResource("scene")
 Effect = SubResource("effect")
-WindUpIcon = ExtResource("icon")
 ManaCostByLevel = PackedFloat32Array(0)
 Cast = SubResource("attack")

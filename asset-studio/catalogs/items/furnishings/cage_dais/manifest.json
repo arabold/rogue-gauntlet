@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/cage_dais",
+  "inputs": "52b4518cdac1a8c2068e9f5c076ccee6d4ab885106e3d8c06c32aff53e9b3d3a",
+  "files": {
+    "cage_dais.glb": "87aba7a9d30a4517bff406e4e740087cf6ce43619b4411e02af0032061565624",
+    "lineup.png": "4fc65d1a865d61e6f7223db3277b5665cafaa2923d742d0edfd407f16569f581"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 970,
+      "bounds": [
+        [
+          -1.5360616445541382,
+          0.0,
+          -1.5354551076889038
+        ],
+        [
+          1.534591555595398,
+          0.41999998688697815,
+          1.5364384651184082
+        ]
+      ],
+      "dimensions": [
+        3.070653200149536,
+        0.41999998688697815,
+        3.071893572807312
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.2882675648128292
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cage Dais",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cage_dais"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/cage_dais.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

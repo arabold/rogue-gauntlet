@@ -1,0 +1,129 @@
+{
+  "key": "dungeon/wall_gothic_buttress",
+  "inputs": "959dc4c1b1fad70a1603957d872e46a31a0c7525174159857755be2cfa8cc2c1",
+  "files": {
+    "lineup.png": "0f02ed62bcb8b4dd0b080364a88b9342de039620f68e395892af00f56ec8d61c"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Gothic buttress",
+      "concept": "The gothic wall behind a stepped pier with a pinnacle, for the rhythm of long walls.",
+      "reference": "wall_gothic.reference.png",
+      "palette": "dungeon",
+      "kind": "wall",
+      "style": "gothic",
+      "design": {
+        "feature": [
+          "buttress"
+        ],
+        "face_relief": 0.2
+      },
+      "pieces": {
+        "wall": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 4000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone_panel": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.45,
+            0.85
+          ]
+        },
+        "stone": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.15,
+            0.55
+          ]
+        },
+        "stone_accent": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.1,
+            0.5
+          ]
+        },
+        "stone_rib": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.35,
+            0.8
+          ]
+        },
+        "stone_cap": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.0,
+            0.4
+          ]
+        },
+        "stone_plinth": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.1,
+            0.5
+          ]
+        },
+        "iron": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.0,
+            0.5
+          ]
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_gothic_buttress_A": {
+          "triangles": 864,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              5.3,
+              0.5
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_gothic_buttress_A:front": [
+            0.285,
+            0.5
+          ],
+          "wall_gothic_buttress_A:back": [
+            0.285,
+            0.5
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_gothic_buttress_A.glb": "e79450ceea711392a55ed79c9bc83e7259604575f1a24f13608908140c65c91c"
+    }
+  }
+}

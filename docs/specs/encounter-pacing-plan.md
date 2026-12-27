@@ -77,10 +77,10 @@ Summons (`CreateEnemy`) draw with the same weights and ignore residence, as they
 `MonsterDefinition.Escort` lists monster scenes that spawn around the monster wherever generation places it, in a pack or as a gatekeeper. This ports the monster-groups work onto the catalog.
 
 - **In packs:** a pack's members expand to each member followed by its escort, before pricing. Escorts count in the pack's cost, toward `MaximumMonsters` and the draw's free slots, and toward each monster's `MaximumPerFloor`. `EncounterPack.Members` carries the expanded list, so escorts stand around the anchor like members. An escort's own escort is ignored.
-- **Around a gatekeeper:** the escort stands on a ring just outside the gatekeeper's `GatekeeperFit.MinimumClearance`. `GeneratedFloor.TryPlacePackMember` gains an inner radius for this. The escort spawns with IDs `{GatekeeperId}:escort:{n}`. Like the gatekeeper, it is outside the floor's pack budget; the model prices it in `GatekeeperFloorShare`.
+- **Around a gatekeeper:** the escort stands on a ring just outside the gatekeeper's `GatekeeperFit.MinimumClearance`. `GeneratedFloor.TryPlacePackMember` gains an inner radius for this. The escort spawns with IDs `{GatekeeperId}:escort:{n}`. Water monsters lurk in the room's pools and disguised ones flank the way to the gatekeeper. Like the gatekeeper, it is outside the floor's pack budget; the model prices it in `GatekeeperFloorShare`.
 - **Alone:** summons, the summon scroll and the debug tools spawn the monster without its escort.
 - **Validation:** `ValidatePack` checks escort scenes like member scenes. A water monster may not have an escort.
-- **Content:** the Skeleton Mage and the Forsaken Warden each bring two Skeleton Minions. The skeleton warband then costs more, so it debuts on Garrison floor 4 instead of 3 (accepted on 2026-11-14; check it again against today's budgets).
+- **Content:** the Skeleton Mage brings two Skeleton Minions, and every gatekeeper [its own company](../realm-content.md#gatekeepers-rooms). The skeleton warband then costs more, so it debuts on Garrison floor 4 instead of 3 (accepted on 2026-11-14; check it again against today's budgets).
 - **Optional, from the same branch:** `EnemyBehaviorProfile.AlertRadius` (8 m; 0 disables it). A monster that spots the hero wakes the unaware allies it can see within that distance. Woken allies don't pass the alert on.
 
 ### Residence and lairs
@@ -195,8 +195,10 @@ The content slice authors one realm at a time, the Garrison first. The tables ar
 | spider brood | spiderling ×3 | 3–4 | 3 | 3 | ⅓ | Prefers (`ruins`) |
 | spider swarm | spiderling ×5 | 4–5 | 2 | 2 | ⅓ | Resides (`ruins`) |
 | giant spider | giant spider | 5 | 2 | 2 | ⅓ | Resides (`ruins`) |
-| lone zombie walker | zombie walker | 3–5 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
-| ghoul and zombie | ghoul, zombie walker | 3–4 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| restless graves | zombie walker ×3, buried | 3–5, 9–10 | 2, then 3 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| rising dead | zombie walker ×4, buried | 4 | 1 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| grave horde | zombie walker ×5, buried | 4 | 1 | 2 | ⅓ | Resides (`graves`, `crypt`) |
+| haunted graves | ghoul, zombie walker ×2, buried | 3–4 | 2 | 2 | ⅓ | Resides (`graves`, `crypt`) |
 
 - The spiderling and the giant spider get a spawn profile naming `ruins`, and rats one naming `stores`. Both tags come from the roster plan's first slice.
 - Ruins are on offer on Garrison floors 3–5 in four runs of five. A floor without them draws no swarm or giant spider. A run without them meets both in later realms' ruins.
@@ -207,7 +209,7 @@ The content slice authors one realm at a time, the Garrison first. The tables ar
 
 The Prison, Sewer and Mines get the same treatment, one realm per change and each playtested:
 
-- **Stagger the debuts** so each floor adds a formation. In the Prison: a lone grunt, a sentry and bat swarms on floor 1; guard posts, raiders and ghosts on floor 2; warbands, the vanguard, grunt trios and bat flocks on floor 3.
+- **Stagger the debuts** so each floor adds a formation. In the Prison: a lone grunt, a sentry and bat swarms on floor 1; guard posts and ghosts on floor 2; warbands, the vanguard, grunt trios and bat flocks on floor 3.
 - **Fade the realm's strays.**
 - **Keep orcs and skeletons roaming.** Lairs go to families with a home: undead, spiders, and later the roster plan's room dwellers.
 
@@ -229,14 +231,14 @@ Slice 2: escorts
 ~ scripts/balance/{params,model,content,simulate}.py           packs and gatekeepers count their escorts
 ~ scenes/levels/encounters/threat_profile.tres                 budgets and the gatekeeper share re-derived
 ~ scripts/saves/SaveGame.cs
-~ tests/RealmEncounterTest.cs, WardenTest.cs, CombatPositioningTest.cs, GarrisonRoomPoolTest.cs
+~ tests/RealmEncounterTest.cs, WardenTest.cs, CombatPositioningTest.cs, ShippedFloorTest.cs
 
 Slice 3: residence and lairs
 ~ scenes/levels/encounters/{MonsterPack,EncounterCatalog,MobFactory,EncounterPack}.cs
 ~ scenes/levels/generators/MapGenerator.cs           Lairs; residents first; claimed rooms closed
 ~ scenes/enemies/MonsterSpawnProfile.cs              SpawnWeightMultiplier removed; Resides validation
 ~ scenes/world/WorldAudit.cs                         dead Resides placements
-~ scenes/levels/encounters/packs/{ghoul_zombie_pair,lone_zombie_walker}.tres   the undead move in first
+~ scenes/levels/encounters/packs/{haunted_graves,restless_graves}.tres   the undead move in first
 ~ scripts/saves/SaveGame.cs
 ~ tests/GeneratedFloorSweepTest.cs, MonsterSpawnProfileTest.cs
 

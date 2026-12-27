@@ -1,0 +1,87 @@
+{
+  "key": "furnishings/bunk_bed",
+  "inputs": "3f7f0016278c02d820a28214bcf07d7f30de77b7ab1aa961bc12633407dc95e6",
+  "files": {
+    "bunk_bed.glb": "dbd8776998d355047a1606f6712f771c83e0c28cfe3c08fec99c2328be2c5d04",
+    "lineup.png": "07836392e5e561b140b6e40c9957e2a43c627d0ae0daa5c1e20cf3575a27e42f"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5582,
+      "bounds": [
+        [
+          -0.939723551273346,
+          -0.044097915291786194,
+          -1.6591664552688599
+        ],
+        [
+          0.9409090280532837,
+          2.3717594146728516,
+          1.6591078042984009
+        ]
+      ],
+      "dimensions": [
+        1.8806325793266296,
+        2.4158573299646378,
+        3.3182742595672607
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.069068596060992
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bunk Bed",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bunk_bed"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/barracks/bunk_bed.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

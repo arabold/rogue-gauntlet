@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Weapon" format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/stiletto.tscn" id="1_dagunc"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/dagger/stiletto_silver.tscn" id="1_dagunc"]
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_oosip"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_dagunc"]
 [ext_resource type="Resource" uid="uid://dkmbau7gyx4kl" path="res://scenes/attacks/melee_profiles/dagger.tres" id="melee_contact"]
@@ -11,8 +11,8 @@
 
 [resource]
 script = ExtResource("2_dagunc")
-DamageMin = 3
-DamageMax = 6
+DamageMin = 14
+DamageMax = 29
 CritChance = 0.08
 AttackStyle = &"dagger.1h.thrust"
 Grip = ExtResource("weapon_grip")
@@ -25,7 +25,7 @@ SecondaryPerformDuration = 0.53
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Tier = 4
-Name = "Stiletto"
+Name = "Silver Stiletto"
 Scene = ExtResource("1_dagunc")
 Value = 800
 RequiredDexterity = 16

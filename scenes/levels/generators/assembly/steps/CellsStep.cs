@@ -141,7 +141,7 @@ public partial class CellsStep : FurnishingStep
 		if (cornerHigh) plan.Add(Structure(CornerWall), 0, new Transform3D(new Basis(Vector3.Up, -Mathf.Pi / 2), new Vector3(right, 0, depth)), optional: false);
 		if (junctions)
 			for (int divider = 1; divider < cells; divider++)
-				plan.Add(Structure(JunctionWall), 0, new Transform3D(new Basis(Vector3.Up, Mathf.Pi), new Vector3(left + divider * width, 0, depth)), optional: false);
+				plan.Add(room.InStone(Structure(JunctionWall)), 0, new Transform3D(new Basis(Vector3.Up, Mathf.Pi), new Vector3(left + divider * width, 0, depth)), optional: false);
 		if (!room.TryPlace(plan, frame)) return false;
 		if (cellFloor != null)
 			room.AddFloorPatch(RoomBlueprint.XZ(frame * new Aabb(left, 0, 0, right - left, 0, depth)), cellFloor);

@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/quarry_hoist",
+  "inputs": "046751aeb90b09b4f4562b55cf53c171409120e9be1ce3681f17f7f9e679d8a2",
+  "files": {
+    "quarry_hoist.glb": "2952a53d936df813e1e25b65d4c6e0fe675f813ff2d314972be33df0f74a58c7",
+    "lineup.png": "43bf01d242f12318d0d96cf8aa84691140b1b8feedcce43fcf142e8a7f25729b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2014,
+      "bounds": [
+        [
+          -1.8623244762420654,
+          0.0,
+          0.11365096271038055
+        ],
+        [
+          1.8614953756332397,
+          5.585000038146973,
+          2.722774028778076
+        ]
+      ],
+      "dimensions": [
+        3.723819851875305,
+        5.585000038146973,
+        2.6091230660676956
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 7.531998608933978
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Quarry Hoist",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "quarry_hoist"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/quarry_hoist.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

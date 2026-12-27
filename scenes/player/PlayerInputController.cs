@@ -11,7 +11,7 @@ public partial class PlayerInputController : Node
 	[Export] public ActionManager ActionManager { get; set; }
 	[Export] public PlayerInteractionController InteractionController { get; set; }
 	[Export] public PlayerPointerController PointerController { get; set; }
-	/// <summary>Seconds a fresh primary, secondary, dodge or guard press waits for an action that can accept it.</summary>
+	/// <summary>Seconds a fresh primary, secondary, class move or dodge press waits for an action that can accept it.</summary>
 	[Export(PropertyHint.Range, "0,0.5,0.01")] public float InputBufferWindow { get; set; } = 0.2f;
 	private float _dodgeSteeringWindow = 0.04f;
 	/// <summary>Seconds after an input-driven dodge starts that fresh steering can correct its travel direction.</summary>
@@ -34,22 +34,16 @@ public partial class PlayerInputController : Node
 	private readonly DodgeDirectionMemory _dodgeDirectionMemory = new();
 	// Gameplay clock for the intent buffer; it stops while the tree is paused.
 	private double _clock;
-	private bool _requireDefenseRelease;
-	private bool _guardIntent;
 	private bool _isFocused = true;
-	public void SetGuardIntent(bool held) => _guardIntent = held;
-	private bool IsGuardHeld => _guardIntent || InputComponent.IsOffhandPressed() || PointerController?.IsOffhandHeld == true;
+	/// <summary>The cursor aim the running action was accepted with; zero for one aimed by facing.</summary>
+	private Vector3 _acceptedAim;
 	private bool IsPrimaryHeld => InputComponent.IsPrimaryActionPressed() || PointerController?.IsPrimaryHeld == true;
-	/// <summary>An off hand with a guard acts only from its guard (a shield's bash); any other performs its action itself.</summary>
-	private bool OffhandActsAlone => Player.GuardComponent?.HasGuard != true;
-	public void RequireFreshDefenseInput()
+	/// <summary>Drops buffered presses, dodge steering and pointer orders, so nothing pressed before a pause or a load acts after it.</summary>
+	public void RequireFreshInput()
 	{
-		_requireDefenseRelease = true;
-		_guardIntent = false;
 		_intents?.Clear();
 		ClearDodgeDirectionState();
 		PointerController?.CancelOrder(clearHolds: true);
-		Player?.GuardComponent?.EndGuard();
 	}
 
 	/// <summary>Buffer a fresh press as if it came from the input device; used by the combat harness and tests.</summary>
@@ -59,19 +53,19 @@ public partial class PlayerInputController : Node
 	{
 		if (what == NotificationPaused)
 		{
-			RequireFreshDefenseInput();
+			RequireFreshInput();
 			MovementComponent?.SetInputDirection(Vector3.Zero);
 		}
 		else if (what == NotificationWMWindowFocusOut)
 		{
 			_isFocused = false;
-			RequireFreshDefenseInput();
+			RequireFreshInput();
 			MovementComponent?.SetInputDirection(Vector3.Zero);
 		}
 		else if (what == NotificationWMWindowFocusIn)
 		{
 			_isFocused = true;
-			RequireFreshDefenseInput();
+			RequireFreshInput();
 		}
 	}
 
@@ -104,7 +98,6 @@ public partial class PlayerInputController : Node
 		_clock += delta;
 		_dodgeDirectionMemory.Observe(InputComponent.InputDirection, _clock);
 		BufferFreshPresses();
-		if (_requireDefenseRelease && !IsGuardHeld) _requireDefenseRelease = false;
 		// Active world interaction channel: check for input cancellation
 		if (Player.InteractionComponent?.IsActive == true)
 		{
@@ -133,45 +126,8 @@ public partial class PlayerInputController : Node
 			return;
 		}
 
-		// 1. Dodge: evaluated before other voluntary actions; can cancel attack startup, recovery or held guard
+		// Dodge: evaluated before other voluntary actions; can cancel attack startup or recovery
 		if (TryBufferedDodge()) return;
-
-		// 2. Guard: raise while the press is fresh and still held (it may cancel attack recovery), hold, release. A shield
-		// bashes from inside its guard as it rises, on a fresh press only, so holding through the recharge never bashes.
-		if (!_requireDefenseRelease && IsGuardHeld && Player.GuardComponent?.HasGuard == true && Player.GuardComponent?.IsGuarding == false
-			&& _intents.IsPending(PlayerIntent.Offhand, _clock))
-		{
-			bool allowCursorFallback = PointerController?.IsOffhandHeld == true
-				|| (InputComponent.IsOffhandPressed() && InputComponent.IsOffhandFromCursorKey);
-			Vector3 guardAim = ResolvePointerAim(allowCursorFallback);
-			Vector3 prevLook = MovementComponent.LookAtDirection;
-			Basis prevBasis = Player.GlobalBasis;
-			if (guardAim != Vector3.Zero) MovementComponent.SnapLookAtDirection(guardAim);
-			Vector3 guardFacing = guardAim != Vector3.Zero ? guardAim : MovementComponent.LookAtDirection;
-			if (Player.GuardComponent.TryBeginGuard(guardFacing) == DefenseRequestResult.Success)
-			{
-				PointerController?.ConsumePendingAimDirection();
-				PointerController?.CancelOrder();
-				_intents.Clear();
-				if (ActionManager.GetAction(ActionManager.OffhandSlotIndex) != null) Player.GuardComponent.TryHost(ActionManager.TryPerformOffhand);
-			}
-			else if (guardAim != Vector3.Zero)
-			{
-				RestoreFacing(prevLook, prevBasis);
-			}
-		}
-
-		// A bash keeps its guard up until it ends.
-		if (Player.GuardComponent?.IsGuarding == true && !IsGuardHeld && Player.AttackController?.IsAttacking != true)
-		{
-			Player.GuardComponent.EndGuard();
-		}
-
-		if (Player.GuardComponent?.IsGuarding == true || Player.GuardComponent?.IsGuardRecovering == true)
-		{
-			MovementComponent.SetInputDirection(Player.GuardComponent.IsGuarding ? InputComponent.InputDirection : Vector3.Zero);
-			return;
-		}
 
 		if (Player.DodgeComponent?.IsDodging == true)
 		{
@@ -184,10 +140,15 @@ public partial class PlayerInputController : Node
 		if (Player.IsPerformingAction)
 		{
 			MovementComponent.SetInputDirection(Vector3.Zero);
+			// During recovery, a press on L starts the class's own move and K a crossbow's heavy shot or the other hand's wand.
+			// They go before J as they do at rest, or a held J would always fire first and let the press run out.
+			bool cut = Player.AttackController?.Phase == ActorActionPhase.Recovery
+				&& (TryBufferedClassAction() || TryBufferedSecondary());
+
 			// A fresh primary press cancels a combo step's recovery into the next step. A crossbow keeps its aim between
-			// shots: a press, or held J/LMB, cuts a shot's recovery into the next plain shot, and K/RMB into the heavy shot.
-			if (_intents.IsPending(PlayerIntent.Primary, _clock)
-				|| (Player.AttackController?.CanRefire == true && IsPrimaryHeld))
+			// shots: a press, or held J/LMB, cuts a shot's recovery into the next plain shot.
+			if (!cut && (_intents.IsPending(PlayerIntent.Primary, _clock)
+				|| (Player.AttackController?.CanRefire == true && IsPrimaryHeld)))
 			{
 				TryPerformAimedAction(
 					PlayerIntent.Primary,
@@ -196,25 +157,17 @@ public partial class PlayerInputController : Node
 					cancelOrder: false);
 			}
 
-			// Opposite wand handoff, or a crossbow's heavy shot, during recovery:
-			if (Player.AttackController?.Phase == ActorActionPhase.Recovery)
-			{
-				if (_intents.IsPending(PlayerIntent.Secondary, _clock))
-				{
-					TryPerformAimedAction(PlayerIntent.Secondary, ActionManager.TryPerformSecondary, allowCursorFallback: false);
-				}
-				else if (OffhandActsAlone && _intents.IsPending(PlayerIntent.Offhand, _clock))
-				{
-					TryPerformAimedAction(PlayerIntent.Offhand, ActionManager.TryPerformOffhand, allowCursorFallback: InputComponent.IsOffhandFromCursorKey);
-				}
-			}
-
 			// Aim-assist: while attacking, turn toward the locked target so the player does not have to
 			// face the enemy exactly. With no target, keep facing the movement/aim input as before.
 			Vector3 assistFacing = Player.AttackController?.GetAimAssistFacing() ?? Vector3.Zero;
 			if (assistFacing != Vector3.Zero)
 			{
 				MovementComponent.FaceDirection(assistFacing);
+			}
+			else if (_acceptedAim != Vector3.Zero && Player.AttackController?.CurrentAttack?.Travels == true)
+			{
+				// A charge aimed at the cursor goes there, whatever movement keys are held through its wind-up.
+				MovementComponent.FaceDirection(_acceptedAim);
 			}
 			else if (InputComponent.IsMoving())
 			{
@@ -225,15 +178,9 @@ public partial class PlayerInputController : Node
 			return;
 		}
 
-		// Offhand action (wand cast, shove): one request per buffered press
-		bool started = OffhandActsAlone && _intents.IsPending(PlayerIntent.Offhand, _clock)
-			&& TryPerformAimedAction(PlayerIntent.Offhand, ActionManager.TryPerformOffhand, allowCursorFallback: InputComponent.IsOffhandFromCursorKey);
-
-		// Secondary technique: one request per buffered press
-		if (!started && _intents.IsPending(PlayerIntent.Secondary, _clock))
-		{
-			started = TryPerformAimedAction(PlayerIntent.Secondary, ActionManager.TryPerformSecondary, allowCursorFallback: false);
-		}
+		_acceptedAim = Vector3.Zero;
+		// The class's own move, then the secondary technique: one request per buffered press
+		bool started = TryBufferedClassAction() || TryBufferedSecondary();
 		// Primary action: press, or hold to repeat complete attacks (and combo steps) at normal cadence
 		if (!started && (_intents.IsPending(PlayerIntent.Primary, _clock) || IsPrimaryHeld))
 		{
@@ -268,11 +215,11 @@ public partial class PlayerInputController : Node
 	private void BufferFreshPresses()
 	{
 		if (InputComponent.IsDodgeJustPressed()) _intents.Push(PlayerIntent.Dodge, _clock);
-		if (InputComponent.IsOffhandJustPressed())
+		if (InputComponent.IsClassActionJustPressed())
 		{
-			_intents.Push(PlayerIntent.Offhand, _clock);
+			_intents.Push(PlayerIntent.ClassAction, _clock);
 			PointerController?.CancelOrder();
-			if (!InputComponent.IsOffhandFromCursorKey)
+			if (!InputComponent.IsClassActionFromCursorKey)
 			{
 				PointerController?.ClearPointerActive();
 			}
@@ -295,10 +242,10 @@ public partial class PlayerInputController : Node
 	{
 		if (InputComponent.IsPrimaryActionPressed()
 			|| InputComponent.IsSecondaryActionJustPressed()
-			|| InputComponent.IsOffhandJustPressed()
+			|| InputComponent.IsClassActionJustPressed()
 			|| _intents.IsPending(PlayerIntent.Primary, _clock)
 			|| _intents.IsPending(PlayerIntent.Secondary, _clock)
-			|| _intents.IsPending(PlayerIntent.Offhand, _clock))
+			|| _intents.IsPending(PlayerIntent.ClassAction, _clock))
 		{
 			return true;
 		}
@@ -344,6 +291,7 @@ public partial class PlayerInputController : Node
 			if (aim != Vector3.Zero) RestoreFacing(prevLook, prevBasis);
 			return false;
 		}
+		_acceptedAim = aim;
 		PointerController?.ConsumePendingAimDirection();
 		if (cancelOrder) PointerController?.CancelOrder();
 		_intents.TryConsume(intent, _clock);
@@ -372,6 +320,14 @@ public partial class PlayerInputController : Node
 		}
 		return Vector3.Zero;
 	}
+
+	/// <summary>Start the class's move while a press on L is buffered.</summary>
+	private bool TryBufferedClassAction() => _intents.IsPending(PlayerIntent.ClassAction, _clock)
+		&& TryPerformAimedAction(PlayerIntent.ClassAction, ActionManager.TryPerformClassAction, allowCursorFallback: InputComponent.IsClassActionFromCursorKey);
+
+	/// <summary>Start the weapon's secondary technique while a press on K is buffered.</summary>
+	private bool TryBufferedSecondary() => _intents.IsPending(PlayerIntent.Secondary, _clock)
+		&& TryPerformAimedAction(PlayerIntent.Secondary, ActionManager.TryPerformSecondary, allowCursorFallback: false);
 
 	/// <summary>Dodge while a press is buffered; an accepted dodge drops every older press.</summary>
 	private bool TryBufferedDodge()

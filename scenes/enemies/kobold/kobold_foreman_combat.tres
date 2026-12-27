@@ -29,8 +29,8 @@ Attack = SubResource("chop_attack")
 RiposteEligible = true
 Style = &"pick.chop"
 Duration = 0.9
-MinDamage = 12.0
-MaxDamage = 25.0
+MinDamage = 91.0
+MaxDamage = 188.5
 Cooldown = 2.5
 MaximumRange = 2.6
 
@@ -49,8 +49,8 @@ script = ExtResource("action")
 Attack = SubResource("sweep_attack")
 Style = &"pick.sweep"
 Duration = 1.15
-MinDamage = 14.5
-MaxDamage = 27.0
+MinDamage = 109.5
+MaxDamage = 204.0
 Cooldown = 3.6
 MaximumRange = 2.6
 
@@ -69,8 +69,8 @@ resource_name = "Shield bash"
 script = ExtResource("action")
 Attack = SubResource("bash_attack")
 Style = &"shield.bash"
-MinDamage = 6.5
-MaxDamage = 13.5
+MinDamage = 49.0
+MaxDamage = 102.0
 Cooldown = 5.0
 MaximumRange = 2.2
 

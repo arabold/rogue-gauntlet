@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="PropGroup" format=3]
+
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="group"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="member"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/bull_sand.tres" id="bull_sand"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/ring_post.tres" id="ring_post"]
+
+[sub_resource type="Resource" id="member_0"]
+script = ExtResource("member")
+Options = [ExtResource("ring_post")]
+Offset = Vector3(-4.6, 0.12, -6.2)
+QuarterTurns = 0
+Required = true
+metadata/_custom_type_script = ExtResource("member")
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("member")
+Options = [ExtResource("ring_post")]
+Offset = Vector3(3.6, 0.12, -4.8)
+QuarterTurns = 1
+Required = true
+metadata/_custom_type_script = ExtResource("member")
+
+[sub_resource type="Resource" id="member_2"]
+script = ExtResource("member")
+Options = [ExtResource("ring_post")]
+Offset = Vector3(-2.6, 0.12, 0.4)
+QuarterTurns = 2
+Required = true
+metadata/_custom_type_script = ExtResource("member")
+
+[sub_resource type="Resource" id="member_3"]
+script = ExtResource("member")
+Options = [ExtResource("ring_post")]
+Offset = Vector3(4.8, 0.12, 1.8)
+QuarterTurns = 3
+Required = true
+metadata/_custom_type_script = ExtResource("member")
+
+[sub_resource type="Resource" id="member_4"]
+script = ExtResource("member")
+Options = [ExtResource("ring_post")]
+Offset = Vector3(-4.8, 0.12, 6.2)
+QuarterTurns = 0
+Required = true
+metadata/_custom_type_script = ExtResource("member")
+
+[sub_resource type="Resource" id="member_5"]
+script = ExtResource("member")
+Options = [ExtResource("ring_post")]
+Offset = Vector3(2.4, 0.12, 6.8)
+QuarterTurns = 1
+Required = true
+metadata/_custom_type_script = ExtResource("member")
+
+[resource]
+script = ExtResource("group")
+Anchor = [ExtResource("bull_sand")]
+Members = [SubResource("member_0"), SubResource("member_1"), SubResource("member_2"), SubResource("member_3"), SubResource("member_4"), SubResource("member_5")]
+Id = "bull_ring"
+metadata/_custom_type_script = ExtResource("group")

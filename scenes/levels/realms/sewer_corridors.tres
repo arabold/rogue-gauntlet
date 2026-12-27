@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="DungeonTileFactory" format=3 uid="uid://c44xi5vt4d1x8"]
 
 [ext_resource type="Script" uid="uid://j1ny8jowafpm" path="res://scenes/levels/dungeon/DungeonTileFactory.cs" id="2_dungeontilefacto"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks.tres" id="3_bricks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/sewer_slabs.tres" id="3_slabs"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/sewer_corridor_walls.tres" id="4_sewer_corridor_walls"]
 [ext_resource type="Script" uid="uid://bnq0s6elxwtt0" path="res://scenes/levels/generators/corridors/CorridorPassagewayStep.cs" id="5_passageway_step"]
 [ext_resource type="Script" uid="uid://02k2c2ujk7ej" path="res://scenes/levels/generators/corridors/CorridorThresholdStep.cs" id="6_threshold_step"]
@@ -25,6 +25,8 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_corridor_walls.tres" id="w_mossy_sewer_corridor_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_corridor_walls.tres" id="w_overgrown_sewer_corridor_walls"]
+
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/goo_puddle.tres" id="goo_puddle"]
 
 [sub_resource type="Resource" id="Resource_passageways"]
 script = ExtResource("5_passageway_step")
@@ -82,10 +84,18 @@ MaximumCount = 6
 Spacing = 0.0
 Motifs = [ExtResource("tag_motif_moss")]
 
+[sub_resource type="Resource" id="Resource_goo_dead_ends"]
+script = ExtResource("dead_end_step")
+PerDeadEndChance = 0.5
+Id = "goo_dead_ends"
+Content = [ExtResource("goo_puddle")]
+MaximumCount = 8
+Spacing = 0.0
+
 [resource]
 script = ExtResource("2_dungeontilefacto")
-Floor = ExtResource("3_bricks")
+Floor = ExtResource("3_slabs")
 Walls = ExtResource("4_sewer_corridor_walls")
 MotifWalls = [ExtResource("w_overgrown_sewer_corridor_walls"), ExtResource("w_mossy_sewer_corridor_walls")]
-Steps = [SubResource("Resource_passageways"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor"), SubResource("Resource_root_dead_ends"), SubResource("Resource_moss_dead_ends")]
+Steps = [SubResource("Resource_passageways"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor"), SubResource("Resource_root_dead_ends"), SubResource("Resource_moss_dead_ends"), SubResource("Resource_goo_dead_ends")]
 metadata/_custom_type_script = ExtResource("2_dungeontilefacto")

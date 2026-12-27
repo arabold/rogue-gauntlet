@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/rat_door",
+  "inputs": "448d9963d1a8ed28952837096182e9d46bb693d026053601daa9cf43bcda0f03",
+  "files": {
+    "rat_door.glb": "7dac3e555d3e13fec9f33662f60b4c2a290146585f166072ba3ffb616e7562e7",
+    "lineup.png": "5666cc55187af66710cf6a15412a0ee984dccdeaa9aa46051851287c70e2588e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2268,
+      "bounds": [
+        [
+          -0.7699999809265137,
+          -0.014999999664723873,
+          -2.9802322831784522e-09
+        ],
+        [
+          0.8335999846458435,
+          1.5990170240402222,
+          0.6200000047683716
+        ]
+      ],
+      "dimensions": [
+        1.6035999655723572,
+        1.614017023704946,
+        0.6200000077486039
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.5481015222418116
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rat Door",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rat_door"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2600,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/rat_door.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

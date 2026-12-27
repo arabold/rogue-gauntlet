@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://c2aj2q6oitlgh"]
 
-[ext_resource type="PackedScene" uid="uid://se52qjc81s2u" path="res://scenes/items/weapons/warhammer.tscn" id="1_hpi1m"]
+[ext_resource type="PackedScene" uid="uid://se52qjc81s2u" path="res://scenes/items/weapons/warhammer/warhammer_steel.tscn" id="1_hpi1m"]
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_wa8po"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_6vmda"]
 [ext_resource type="Resource" uid="uid://f6lscc33nex1" path="res://scenes/attacks/melee_profiles/chop_2h.tres" id="melee_contact"]
@@ -11,8 +11,8 @@
 [resource]
 script = ExtResource("2_6vmda")
 RequiredStrength = 25
-DamageMin = 6
-DamageMax = 22
+DamageMin = 28
+DamageMax = 111
 IsTwoHanded = true
 AttackStyle = &"blunt.2h.chop"
 Grip = ExtResource("weapon_grip")

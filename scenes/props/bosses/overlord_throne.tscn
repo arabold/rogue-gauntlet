@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/overlord_throne.glb" id="overlord_throne"]
+[ext_resource type="Script" uid="uid://cq3pfrk1cqr78" path="res://scenes/levels/encounters/GatekeeperSpawnMarker.cs" id="marker"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+
+[node name="OverlordThrone" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("overlord_throne")]
+
+[node name="GatekeeperSpawnMarker" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 8.7)
+script = ExtResource("marker")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 3.4)
+light_color = Color(1, 0.25, 0.2, 1)
+light_energy = 1.4
+light_specular = 0.2
+omni_range = 9.0
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")

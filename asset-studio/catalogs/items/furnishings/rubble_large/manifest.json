@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/rubble_large",
+  "inputs": "af08f9877dbf1d5c574fe75b1ece35ba245e1a221c0a03901de1db99381cd941",
+  "files": {
+    "rubble_large.glb": "f80a631f7cb28e44c0341f2af973f362afde27a69d4fcd7c7fe7b1c90364be11",
+    "lineup.png": "9f55b1462b817a6229ec434396b2b3d906fc767b3ad3476355254c4420e73251"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 210,
+      "bounds": [
+        [
+          -0.8373348712921143,
+          0.0,
+          -0.6918496489524841
+        ],
+        [
+          0.8797491192817688,
+          0.9382904171943665,
+          0.7218001484870911
+        ]
+      ],
+      "dimensions": [
+        1.717083990573883,
+        0.9382904171943665,
+        1.4136497974395752
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 12,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.4348610340662849
+      },
+      "host_fit": null,
+      "warnings": [
+        "12 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rubble Large",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rubble_large"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/ruins/rubble_large.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Large boulder cluster with prominent faceted boulder and supporting tumbled rocks in KayKit rubble swatch on dungeon_texture.png. Closed components. No gameplay data."
+      }
+    }
+  }
+}

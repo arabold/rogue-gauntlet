@@ -42,8 +42,8 @@ script = ExtResource("attack_action")
 Attack = SubResource("touch_attack")
 Style = &"ghost.chill_touch"
 Duration = 0.9
-MinDamage = 2.0
-MaxDamage = 3.5
+MinDamage = 25.5
+MaxDamage = 52.5
 Cooldown = 2.0
 MaximumRange = 1.35
 

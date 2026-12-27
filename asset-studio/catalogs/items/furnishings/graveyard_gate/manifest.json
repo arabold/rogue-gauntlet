@@ -1,13 +1,13 @@
 {
   "key": "furnishings/graveyard_gate",
-  "inputs": "fec7858741208429b02e97df63539a3116bced865feabb7a108d1e3150d39756",
+  "inputs": "291cd67c73f497742e2cb1b171bb649e828a023bed68ae2b3e4f1d26ac4f18cc",
   "files": {
-    "graveyard_gate.glb": "17f4f18436ab444ad2d579ef1f26b9d60b122a005aea5970971a07db28f25f18",
-    "lineup.png": "a06871e2d1185c5e74493be67c45b81e5b5806b2c3ce4bce3309c0f903ce847c"
+    "graveyard_gate.glb": "a0f663efc957a051dddd1c656ec4cffb678a8be3c5b4255079d5a33a565fcb96",
+    "lineup.png": "362f57477b2904f598d5e31d24b65544d352820a6478ee6e76b898c5f87f1238"
   },
   "metadata": {
     "report": {
-      "triangles": 5400,
+      "triangles": 5302,
       "bounds": [
         [
           -2.0,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 3.2337540088139876
+        "signed_volume": 3.233687751200922
       },
       "host_fit": null,
       "warnings": [],

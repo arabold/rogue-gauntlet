@@ -14,10 +14,6 @@ public partial class UniqueFloorPlan : Resource
 	[Export(PropertyHint.Range, "1,100")] public uint FirstDepth { get; set; } = 1;
 	[Export(PropertyHint.Range, "1,100")] public uint LastDepth { get; set; } = 1;
 
-	/// <summary>The plan the run schedules on <paramref name="depth"/>, if any (see <see cref="Schedule"/>).</summary>
-	public static FloorProfile At(IEnumerable<UniqueFloorPlan> plans, ulong runSeed, uint depth, Func<uint, bool> eligible) =>
-		Schedule(plans, runSeed, eligible).GetValueOrDefault(depth);
-
 	/// <summary>
 	/// The floors the run gives over to unique plans. Plans claim floors in order, each one depth of its band that
 	/// <paramref name="eligible"/> accepts and no earlier plan took, picked by its own stream of <paramref name="runSeed"/>,

@@ -17,6 +17,13 @@ Clip = &"Summon"
 ContactStart = 0.5
 ContactEnd = 0.6
 
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("binding")
+Style = &"wave"
+Clip = &"Melee_1H_Slash"
+ContactStart = 0.38
+ContactEnd = 0.5
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("cleave"), SubResource("summon")]
+Bindings = [SubResource("cleave"), SubResource("summon"), SubResource("wave")]

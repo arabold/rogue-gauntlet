@@ -60,7 +60,7 @@ Every realm escalates recognizably from its first floor to its gatekeeper floor,
 | --- | --- | --- |
 | First | Ingress and reconnaissance | Introduce realm architecture, baseline monsters and hazards; restrained patrols and optional supplies; from the second realm on, a merchant near the arrival |
 | Middle | Escalation and swarm pressure | Nest chambers, denser encounters, specialists and optional guarded rewards |
-| Last | Gatekeeper trial | Gatekeeper location and visibly sealed descent |
+| Last | Gatekeeper trial | Gatekeeper's room with a visibly sealed way out |
 
 Realm room pools and floor recipes select architecture appropriate to each depth. Required presence, required traversal and required encounter completion are distinct constraints, as defined in [Dungeon Layout, Access, and Discovery](dungeon-exploration-design.md).
 
@@ -74,7 +74,7 @@ Nests create reinforcement pressure in selected rooms; optional elite or locked 
 
 ### Gatekeeper trial
 
-The staircase is visible but sealed by the realm's Gatekeeper condition. Finding the stairs or bypassing the boss spatially does not permit descent. Defeating the Gatekeeper automatically removes the seal and permanently enables descent for that run. A specific traversal constraint or arena lockdown can be authored for an encounter, but neither is required for this progression rule. Each gatekeeper has a signature mechanic the realm's monsters have prepared the hero for.
+The way to the stairs leads through the Gatekeeper's room, whose far door stays sealed until the Gatekeeper dies and then opens for good in that run. The way in shuts behind the hero for the fight. Each gatekeeper has a signature mechanic the realm's monsters have prepared the hero for.
 
 High-tier boss rewards and Realm Sigils remain intended reward and attunement content; they are not random prerequisites for opening the seal. A guaranteed boss-key variant is possible later under the shared required-access guarantees.
 
@@ -82,7 +82,7 @@ High-tier boss rewards and Realm Sigils remain intended reward and attunement co
 
 ## 4. Realm casts
 
-Each realm fields a cast that supports its tactical focus, read at a glance in the KayKit style, and teaches at least one new way to move or attack: the Garrison's skeletons, rats and spiders teach melee approach, frontal defense and ranged pressure, and the giant spider's web holds the hero for its pounce; the Prison's orc warband, flying bats and a thieving nymph teach crowd control and guarding the pack; the Sewer's oozes, ambushing snakes and the tentacle lurking in its pools teach that not everything should be fought in melee. Some realms field one tiered humanoid family (skeletons, orcs) whose tiers differ in gear, size and one capability. Monster identity, fixed strength, movement, attack and defense policies, threat and XP are defined in [monster design and authoring](monster-authoring-design.md); concrete numbers live in the authored Godot Resources and the [balance model](balance-model.md).
+Each realm fields a cast that supports its tactical focus, read at a glance in the KayKit style, and teaches at least one new way to move or attack: the Garrison's skeletons, rats and spiders teach melee approach, frontal defense and ranged pressure, and the giant spider's web holds the hero for its pounce; the Prison's orc warband, and flying bats teach crowd control; the Sewer's thieving nymph teaches guarding the pack, and its oozes, ambushing snakes and the tentacle lurking in its pools teach that not everything should be fought in melee. Some realms field one tiered humanoid family (skeletons, orcs) whose tiers differ in gear, size and one capability. Monster identity, fixed strength, movement, attack and defense policies, threat and XP are defined in [monster design and authoring](monster-authoring-design.md); concrete numbers live in the authored Godot Resources and the [balance model](balance-model.md).
 
 ## 5. Encounter direction
 

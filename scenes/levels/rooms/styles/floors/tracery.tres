@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FloorMaterial" format=3]
+
+[ext_resource type="Script" uid="uid://c81640bow6b1c" path="res://scenes/levels/generators/assembly/surfaces/FloorMaterial.cs" id="style"]
+[ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="library"]
+
+[resource]
+script = ExtResource("style")
+Id = "tracery"
+Library = ExtResource("library")
+Large = Dictionary[String, float]({
+"floor_tracery_large_A": 3.0,
+"floor_tracery_large_B": 2.0,
+"floor_tracery_large_C": 0.6
+})
+Small = Dictionary[String, float]({
+"floor_tracery_small_A": 1.0,
+"floor_tracery_small_B": 1.0
+})
+RoomWideOrientation = true

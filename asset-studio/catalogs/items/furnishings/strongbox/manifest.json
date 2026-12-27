@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/strongbox",
+  "inputs": "04e45cd8c44560e3f084279124ca63a6370a320c323982432ab45d4aa9ba6f30",
+  "files": {
+    "strongbox.glb": "ccce2531b2a5da53af840c619c2dbd5d456460a66a85c3a4009903ffdf656557",
+    "lineup.png": "501b483ad68a52a958e276812609a4e721bbffe7730b17e7529f4747e0e4b42e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1818,
+      "bounds": [
+        [
+          -1.0700000524520874,
+          0.0,
+          -0.7699999809265137
+        ],
+        [
+          1.0700000524520874,
+          2.440000057220459,
+          1.1050000190734863
+        ]
+      ],
+      "dimensions": [
+        2.140000104904175,
+        2.440000057220459,
+        1.875
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 7.142742288864241
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Strongbox",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "strongbox"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/strongbox.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -20,7 +20,7 @@ public static class BuffSaveCodec
 			// stands elsewhere, and equipment holds its own effects again when it is re-equipped.
 			if (active.IsExpired || active.Source != null && !IsRestorable(player, active.Source)) continue;
 			var effect = active.Effect;
-			var record = new ActiveBuffSaveData { Effect = effect.CaptureSaveData()
+			var record = new ActiveBuffSaveData { Effect = effect.CaptureSaveData(active)
 					?? throw new InvalidOperationException($"Cannot save unsupported effect type {effect.GetType().Name}."),
 				Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
 				Remaining = active.IsPermanent ? 0 : active.RemainingDuration, TickProgress = active.TickProgress,

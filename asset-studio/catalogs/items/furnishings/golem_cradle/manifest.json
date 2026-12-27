@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/golem_cradle",
+  "inputs": "cca9b7a02b18e02a6e50149f08345c1214535a21788ddba53c28b7b5140b6dba",
+  "files": {
+    "golem_cradle.glb": "5696fce741e90cc5e5bcfe181e7139e166b5ace9d74114f90faa0ce799df3cbd",
+    "lineup.png": "8338189e30548db49f5f239ebb701f7c57f5fe348e833b73f40d087fbb0acf99"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2800,
+      "bounds": [
+        [
+          -5.902620315551758,
+          0.0,
+          -1.0
+        ],
+        [
+          5.735919952392578,
+          7.646970272064209,
+          2.353013753890991
+        ]
+      ],
+      "dimensions": [
+        11.638540267944336,
+        7.646970272064209,
+        3.353013753890991
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 10,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 94.58250150854433
+      },
+      "host_fit": null,
+      "warnings": [
+        "10 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Golem Cradle",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "golem_cradle"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/golem_cradle.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

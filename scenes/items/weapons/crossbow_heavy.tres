@@ -9,8 +9,8 @@
 [resource]
 script = ExtResource("2_crossunc")
 ProjectileSpeed = 24.0
-DamageMin = 6
-DamageMax = 14
+DamageMin = 31
+DamageMax = 72
 IsTwoHanded = true
 AttackStyle = &"crossbow.shoot"
 Grip = ExtResource("weapon_grip")

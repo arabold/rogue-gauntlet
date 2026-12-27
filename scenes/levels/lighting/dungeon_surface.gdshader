@@ -26,7 +26,12 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 #define COARSE
 #endif
 
+// Slime faces are drawn as the game's one goo, animated like the pools of it. Only they pay for it.
+#include "res://scenes/levels/dungeon/water/thick_liquid.gdshaderinc"
+
 const int MAX_KINDS = 32;
+/// `MaterialKind.Slime`.
+const int SLIME = 19;
 
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo : source_color = vec4(1.0);
@@ -129,7 +134,19 @@ void fragment() {
 	vec3 along = level ? vec3(1.0, 0.0, 0.0) : normalize(vec3(n.z, 0.0, -n.x));
 	vec3 across = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n + along * tilt.x + across * tilt.y, 0.0)).xyz);
+	if (kind == SLIME) {
+		// The swatch under it still tells the model's painted light: its green climbs from foot to top.
+		float form = smoothstep(0.24, 0.52, color.g) * (0.55 + 0.45 * n.y);
+		Liquid goo = thick_liquid(world_position, n, form, 0.5);
+		ALBEDO = goo.color;
+		EMISSION = goo.emission;
+		NORMAL = normalize(mat3(VIEW_MATRIX) * goo.normal);
+		ROUGHNESS = surface_roughness;
+		METALLIC = 0.0;
+		SPECULAR = 0.6;
+	}
 #ifdef CUTAWAY_WALL
+	if (above_cut > 0.0) EMISSION = vec3(0.0);
 	wall_cutaway_paint(above_cut, mat3(VIEW_MATRIX) * vec3(0.0, 1.0, 0.0), ALBEDO, ROUGHNESS, METALLIC, SPECULAR, NORMAL);
 #endif
 }

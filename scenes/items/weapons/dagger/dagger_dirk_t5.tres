@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Weapon" format=3]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_gh3ev"]
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/dagger/dagger_dirk.tscn" id="1_scene"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/dagger/dirk_gilded.tscn" id="1_scene"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_script"]
 [ext_resource type="Resource" uid="uid://dkmbau7gyx4kl" path="res://scenes/attacks/melee_profiles/dagger.tres" id="melee_contact"]
 [ext_resource type="Resource" uid="uid://bn8m83ixant5c" path="res://scenes/items/grips/kaykit_melee_offhand.tres" id="offhand_grip"]
@@ -11,8 +11,8 @@
 
 [resource]
 script = ExtResource("2_script")
-DamageMin = 5
-DamageMax = 10
+DamageMin = 23
+DamageMax = 48
 AttackStyle = &"dagger.1h.thrust"
 Grip = ExtResource("weapon_grip")
 OffhandGrip = ExtResource("offhand_grip")
@@ -24,7 +24,7 @@ SecondaryPerformDuration = 0.7
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Tier = 5
-Name = "Heavy Hunting Dirk"
+Name = "Gilded Hunting Dirk"
 Scene = ExtResource("1_scene")
 Value = 1000
 RequiredDexterity = 18

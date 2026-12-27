@@ -1,12 +1,6 @@
 ---
 name: godot-mcp
-description: >
-  Use when working on this Godot 4.8 C# project's scenes, GridMaps, mesh libraries, or
-  `.tres`/`.tscn` resources — including hand-authoring or validating resources, fixing
-  UID/import issues, and editor or headless game smoke checks. Covers this machine's Godot
-  and dotnet binary paths, the build->import->validate workflow, and a headless GDScript
-  validation harness. Not needed for pure C# logic changes where `dotnet build` alone
-  verifies the work.
+description: Use for Rogue Gauntlet Godot scenes, GridMaps, mesh libraries, .tres and .tscn authoring, UID and import issues, or editor and headless smoke tests. Covers MCP, local Godot CLI setup and resource validation. Skip pure C# changes verified by dotnet build.
 ---
 
 # Godot (MCP + headless) for Rogue Gauntlet
@@ -24,6 +18,9 @@ task depends on scenes, resources, or runtime behavior.
 - Gameplay scene: `res://scenes/main/main.tscn` — run this for level-generation/gameplay checks.
 - Project main scene: `res://scenes/menu/main_menu.tscn`.
 - Godot binary: `/Applications/Godot_mono.app/Contents/MacOS/Godot` (the mono/C# build; **not** `Godot.app`). Use `scripts/godot.sh` to resolve it automatically.
+- **Always launch through `scripts/godot.sh`, never the binary directly:** it keeps windowed runs invisible and in the
+  background, so they do not take focus from the user or pick up their keystrokes. Only when the user should see or play
+  the run, set `GODOT_FOREGROUND=1`. The editor always opens visibly.
 - `dotnet` binary: `/usr/local/share/dotnet/dotnet` — it is **not** on the agent shell's PATH.
 
 ## Gotchas
@@ -127,7 +124,7 @@ floor on an open arena, hosting the same debug menu as the game (see
 - **Scripted runs:** JSON scenarios name items, spells and monsters by `res://` path. Run one
   headless with a trace, then check it:
   ```bash
-  /Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path "$PWD"     res://scenes/debug/combat/combat_harness.tscn -- --combat-seed=42     --combat-log=/tmp/run.jsonl --combat-script="$PWD/scenes/debug/combat/scenarios/combat_smoke.json" --combat-frames=420
+  .agents/skills/godot-mcp/scripts/godot.sh --headless --path "$PWD"     res://scenes/debug/combat/combat_harness.tscn -- --combat-seed=42     --combat-log=/tmp/run.jsonl --combat-script="$PWD/scenes/debug/combat/scenarios/combat_smoke.json" --combat-frames=420
   python3 scripts/analyze_combat_trace.py /tmp/run.jsonl --require-complete
   ```
 - **Recordings:** add `--fixed-fps 30 --write-movie <dir>/frame.png --quit-after <frames>` before
@@ -223,7 +220,8 @@ changes). If MCP reports `ENOENT` on `Godot.app`, use `scripts/godot.sh` via Bas
 
 ## Bundled scripts
 
-- `scripts/godot.sh` — resolves the working Godot binary and runs it with the given args.
+- `scripts/godot.sh` — resolves the working Godot binary and runs it with the given args, windowed runs in the
+  background (forwards to the project's `scripts/godot.sh`).
 - `scripts/inspect_resource.gd` — loads one or more `res://` resources and prints their script
   properties; reports `OK`/`FAIL`/`MISSING` per path. The reusable resource validator.
 - `scripts/render_level_topdown.gd` — renders a windowed top-down screenshot of a generated

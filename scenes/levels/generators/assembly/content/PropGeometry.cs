@@ -59,50 +59,50 @@ public sealed class PropGeometry
 	public static PropGeometry FromScene(PackedScene scene, Basis turn, bool blocking)
 	{
 		var root = scene.Instantiate();
-		try
+		try { return FromNode(root, turn, blocking); }
+		finally { root.Free(); }
+	}
+
+	/// <summary>Measures an instantiated prop as if its root stood at the origin, turned by <paramref name="turn"/>.</summary>
+	public static PropGeometry FromNode(Node root, Basis turn, bool blocking)
+	{
+		var turnTransform = new Transform3D(turn, Vector3.Zero);
+		var solids = new List<Aabb>();
+		Aabb? envelope = null;
+		Collect(root, turnTransform);
+		var bounds = envelope ?? new Aabb();
+		if (blocking && solids.Count == 0 && bounds.Size != Vector3.Zero) solids.Add(bounds);
+		return new PropGeometry { Envelope = bounds, Solids = blocking ? solids : [] };
+
+		// Static visuals and collision only: light ranges, particles and meshes drawn on the effects layer alone, such
+		// as a smolder wisp or chains stretched overhead, never reserve floor.
+		void Collect(Node node, Transform3D transform)
 		{
-			var turnTransform = new Transform3D(turn, Vector3.Zero);
-			var solids = new List<Aabb>();
-			Aabb? envelope = null;
-			Collect(root, turnTransform);
-			var bounds = envelope ?? new Aabb();
-			if (blocking && solids.Count == 0 && bounds.Size != Vector3.Zero) solids.Add(bounds);
-			return new PropGeometry { Envelope = bounds, Solids = blocking ? solids : [] };
-
-			// Static visuals and collision only: light ranges, particles and meshes drawn on the effects layer alone, such
-			// as a smolder wisp, never reserve floor.
-			void Collect(Node node, Transform3D transform)
-			{
-				if (node is MeshInstance3D { Mesh: not null } mesh && (mesh.Layers & ~VisualHelper.EffectsRenderLayer) != 0)
-					Include(transform * mesh.GetAabb());
-				if (node is GridMap grid && grid.MeshLibrary != null)
-					foreach (Vector3I cell in grid.GetUsedCells())
-					{
-						int item = grid.GetCellItem(cell);
-						var cellTransform = transform * grid.GetCellTransform(cell);
-						if (grid.MeshLibrary.GetItemMesh(item) is { } itemMesh)
-							Include(cellTransform * grid.MeshLibrary.GetItemMeshTransform(item) * itemMesh.GetAabb());
-						var shapes = grid.MeshLibrary.GetItemShapes(item);
-						for (int index = 0; index + 1 < shapes.Count; index += 2)
-							if (shapes[index].AsGodotObject() is Shape3D shape) AddSolid(cellTransform * shapes[index + 1].AsTransform3D() * shape.GetDebugMesh().GetAabb());
-					}
-				if (node is CollisionShape3D { Disabled: false, Shape: not null } collision && collision.GetParent() is StaticBody3D)
-					AddSolid(transform * collision.Shape.GetDebugMesh().GetAabb());
-				foreach (Node child in node.GetChildren())
-					Collect(child, child is Node3D spatial ? transform * spatial.Transform : transform);
-			}
-
-			void AddSolid(Aabb box)
-			{
-				solids.Add(box);
-				Include(box);
-			}
-
-			void Include(Aabb box) => envelope = envelope?.Merge(box) ?? box;
+			if (node is MeshInstance3D { Mesh: not null } mesh && (mesh.Layers & ~VisualHelper.EffectsRenderLayer) != 0)
+				Include(transform * mesh.GetAabb());
+			if (node is GridMap grid && grid.MeshLibrary != null)
+				foreach (Vector3I cell in grid.GetUsedCells())
+				{
+					int item = grid.GetCellItem(cell);
+					var cellTransform = transform * grid.GetCellTransform(cell);
+					if (grid.MeshLibrary.GetItemMesh(item) is { } itemMesh)
+						Include(cellTransform * grid.MeshLibrary.GetItemMeshTransform(item) * itemMesh.GetAabb());
+					var shapes = grid.MeshLibrary.GetItemShapes(item);
+					for (int index = 0; index + 1 < shapes.Count; index += 2)
+						if (shapes[index].AsGodotObject() is Shape3D shape) AddSolid(cellTransform * shapes[index + 1].AsTransform3D() * shape.GetDebugMesh().GetAabb());
+				}
+			if (node is CollisionShape3D { Disabled: false, Shape: not null } collision && collision.GetParent() is StaticBody3D)
+				AddSolid(transform * collision.Shape.GetDebugMesh().GetAabb());
+			foreach (Node child in node.GetChildren())
+				Collect(child, child is Node3D spatial ? transform * spatial.Transform : transform);
 		}
-		finally
+
+		void AddSolid(Aabb box)
 		{
-			root.Free();
+			solids.Add(box);
+			Include(box);
 		}
+
+		void Include(Aabb box) => envelope = envelope?.Merge(box) ?? box;
 	}
 }

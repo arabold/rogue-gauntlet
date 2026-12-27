@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave_crumbled",
-  "inputs": "a8222b2f755ac8784d829410460c740036a9199b45d1de093094441b4b4cf72a",
+  "inputs": "b6b6f134b60556f2c99704a3480ad19407f009d5b980570409c1361fbaff02c3",
   "files": {
-    "lineup.png": "6d8238cd420f52f53f295071305b8ad8729edaccc9b7ba0133d77f3f96b5f338"
+    "lineup.png": "17b4bd2d6e73c65186a43b967ee81f4d2ff2390c55b00fa653690b8ec1abedb4"
   },
   "metadata": {
     "recipe": {
@@ -75,26 +75,26 @@
       },
       "materials": {
         "rock": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.2,
-            0.8
+            0.55,
+            0.95
           ],
           "crease": 18
         },
         "rock_light": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.05,
-            0.55
+            0.42,
+            0.8
           ],
           "crease": 18
         },
         "rock_dark": {
-          "swatch": "kaykit_07",
+          "swatch": "kaykit_01",
           "range": [
-            0.55,
-            0.96
+            0.75,
+            1.0
           ],
           "crease": 18
         },
@@ -223,9 +223,9 @@
       "errors": []
     },
     "models": {
-      "wall_cave_crumbled_A.glb": "78beb53eb2058ffaf2a992b40e26e89dcd8ac893252a953c0c7a0748e8d838e4",
-      "wall_cave_crumbled_B.glb": "44e60ab6aba8124a5467d0a47493b84a3b2908ba747a60b9760e93a238ce0590",
-      "wall_cave_crumbled_C.glb": "201cf4aec77994b6aae50640cf8410aefc7e4c6033c4f6e2d8e523fc0aa2bedc"
+      "wall_cave_crumbled_A.glb": "8b364d4ace9ab0194e711647c83405324720204596f763510a118b45c23b5638",
+      "wall_cave_crumbled_B.glb": "2d60c496cbfb84d51a0a9b7dcd8db62caeb5ebff7f69fac1f17922bc0ef8eae6",
+      "wall_cave_crumbled_C.glb": "9a7786700537bad04f80f5f3304c18af65c6a536229387066eaabed60760ce81"
     }
   }
 }

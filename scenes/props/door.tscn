@@ -112,7 +112,7 @@ mesh = SubResource("ArrayMesh_k0rpy")
 skeleton = NodePath("")
 
 [node name="Frame" type="StaticBody3D" parent="."]
-collision_layer = 16
+collision_layer = 1040
 collision_mask = 0
 
 [node name="LeftJamb" type="CollisionShape3D" parent="Frame"]
@@ -128,7 +128,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.375, 0)
 shape = SubResource("LintelShape")
 
 [node name="LeafBody" type="StaticBody3D" parent="."]
-collision_layer = 16
+collision_layer = 1040
 collision_mask = 0
 
 [node name="Collision" type="CollisionShape3D" parent="LeafBody"]

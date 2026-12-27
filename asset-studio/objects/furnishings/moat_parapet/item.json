@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "name": "Moat Parapet",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "moat_parapet"
+  },
+  "color_mode": "world",
+  "topology": "closed_assembly",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 3000,
+    "materials": 2,
+    "texture_size": 1024
+  },
+  "crease": 45,
+  "materials": {
+    "gothic": {
+      "crease": 35
+    },
+    "gothic_dark": {
+      "crease": 35
+    },
+    "gothic_rib": {
+      "crease": 35
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-props/chapel/moat_parapet.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "One side of the bridge over the Cathedral's moat, matching its walls. Decoration without gameplay data."
+  }
+}

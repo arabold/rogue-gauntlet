@@ -1,0 +1,82 @@
+{
+  "key": "furnishings/blood_fountain_wall_blood",
+  "inputs": "b8ba794d864b1a35dbc5b81955b7397cfe5d4bc270bb6c6f11e5035c999e19f4",
+  "files": {
+    "blood_fountain_wall_blood.glb": "1342f885488ff5b9acb4880feff232f883e33b30c3265c720403e4fb07e4c255",
+    "lineup.png": "cffb83a54fe003aa8af923a5f550f60ba1dd4a92d41ad772e7c4d4322e21192b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 250,
+      "bounds": [
+        [
+          -0.7799999713897705,
+          0.0031830191146582365,
+          -0.009999997913837433
+        ],
+        [
+          0.7799999713897705,
+          1.8920578956604004,
+          1.1699669361114502
+        ]
+      ],
+      "dimensions": [
+        1.559999942779541,
+        1.8888748765457422,
+        1.1799669340252876
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.3107448790722083
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Blood Fountain Wall Blood",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "blood_fountain_wall",
+        "liquid": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1400,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "blood": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/blood_fountain_wall_blood.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The fountain's blood alone, drawn in game by the flowing blood surface."
+      }
+    }
+  }
+}

@@ -8,6 +8,9 @@ public partial class RoundSlot : PanelContainer
 	/// <summary>A slot showing what its hand does not hold itself: the empty hand, or the other hand's two-handed weapon.</summary>
 	protected static readonly Color FadedColor = new(1f, 1f, 1f, 0.35f);
 
+	/// <summary>Greys the slot and its contents out while its action is unavailable.</summary>
+	public bool Dimmed { get; set { field = value; Modulate = value ? DimmedColor : Colors.White; } }
+
 	/// <summary>Check spell availability, at what a cast costs <paramref name="player"/>, without triggering a mana-shortfall warning.</summary>
 	protected static bool CanAfford(IPlayerAction action, Player player)
 	{

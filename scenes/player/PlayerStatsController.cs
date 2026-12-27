@@ -84,7 +84,7 @@ public partial class PlayerStatsController : Node
 	}
 
 	/// <summary>
-	/// Gear too heavy for the hero roots it as the lichen's root does: no walking or dodging, while turning, attacks,
+	/// Gear too heavy for the hero roots it as the Rooted state does: no walking or dodging, while turning, attacks,
 	/// guards and items still work (<see cref="PlayerStats.IsOverburdened"/>).
 	/// </summary>
 	private void SyncOverburdened()

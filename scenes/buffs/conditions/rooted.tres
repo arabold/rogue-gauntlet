@@ -7,5 +7,5 @@ resource_name = "Rooted"
 script = ExtResource("condition")
 Harmful = true
 Verb = "Roots"
-StartMessage = "Lichen grips your feet — you cannot move, but you can still fight!"
-EndMessage = "The lichen lets go of your feet."
+StartMessage = "Your feet are held fast — you cannot move, but you can still fight!"
+EndMessage = "Your feet are free again."

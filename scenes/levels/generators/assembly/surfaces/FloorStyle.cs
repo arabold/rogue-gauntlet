@@ -66,6 +66,7 @@ public abstract partial class FloorStyle : Resource
 			splits[x, z] = default;
 		}
 		var covered = new bool[quads.GetLength(0), quads.GetLength(1)];
+		PlaceChannels(room, covered, rng);
 		foreach (var inlay in Inlays) PlaceInlay(room, inlay, quads, splits, covered, rng);
 		var roomTurns = Materials.Concat(room.FloorPatches.Select(patch => patch.Material)).Distinct()
 			.ToDictionary(material => material, _ => rng.Randf() < .5f ? GridTurns.Turn0 : GridTurns.Turn90);
@@ -106,6 +107,20 @@ public abstract partial class FloorStyle : Resource
 		Rug?.Lay(room, covered, rng);
 
 		int Orientation(FloorMaterial material) => material.RoomWideOrientation ? roomTurns[material] : GridTurns.Upright[rng.RandiRange(0, 3)];
+	}
+
+	/// <summary>Lays the room's planned channels as whole tiles, whatever material surrounds them.</summary>
+	private static void PlaceChannels(RoomBlueprint room, bool[,] covered, RandomNumberGenerator rng)
+	{
+		var grid = room.Room.FloorGridMap;
+		foreach (var (tile, arms) in room.Channels.OrderBy(entry => entry.Key.Y).ThenBy(entry => entry.Key.X))
+		{
+			var (item, orientation) = room.Channel.Piece(arms, room.IsChannelCrossed(tile), rng);
+			int itemId = grid.MeshLibrary.FindItemByName(item);
+			room.Room.InlayItems.Add(itemId);
+			grid.SetCellItem((Vector3I)RoomFootprint.TileCenter(tile), itemId, orientation);
+			for (int quarter = 0; quarter < 4; quarter++) covered[tile.X * 2 + quarter % 2, tile.Y * 2 + quarter / 2] = true;
+		}
 	}
 
 	/// <summary>
@@ -171,7 +186,7 @@ public abstract partial class FloorStyle : Resource
 					if (!IsFloorQuad(room, x + dx, z + dz) || covered[x + dx, z + dz]) return false;
 			}
 			var rect = new Rect2(2 * area.Position.X - 2, 2 * area.Position.Y - 2, 2 * area.Size.X, 2 * area.Size.Y).Grow(-.05f);
-			return !room.Pieces.Any(piece => piece.Prop.Mount == PropMount.Floor && RoomBlueprint.XZ(piece.Envelope).Intersects(rect));
+			return !room.HasFurniture(rect);
 		}
 	}
 }

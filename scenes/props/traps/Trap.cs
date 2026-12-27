@@ -11,7 +11,7 @@ public abstract partial class Trap : Node3D
 	private static readonly StringName TrapGroup = "trap";
 
 	/// <summary>Damage on the first depth; the balance model derives it.</summary>
-	[Export] public int Damage { get; set; } = 4;
+	[Export] public int Damage { get; set; } = 20;
 	/// <summary>Damage added per depth below the first, so a trap keeps its share of the hero's growing health.</summary>
 	[Export] public float DamagePerDepth { get; set; }
 

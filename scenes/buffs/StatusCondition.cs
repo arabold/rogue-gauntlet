@@ -4,7 +4,8 @@ using Godot;
 /// A look: what the player sees and reads of a lasting effect, such as poisoned, frozen or chilled. A
 /// <see cref="LastingEffect"/> names the look it shows, <see cref="BuffController"/> reports when a look starts and ends,
 /// and presentation (world and screen effects, log lines) maps looks to visuals. Looks are not rules: frozen and webbed
-/// look different and obey one Stunned (<see cref="StateEffect"/>); a target holds one activation per look.
+/// look different and obey one Stunned (<see cref="StateEffect"/>), and only <see cref="Harmful"/> and
+/// <see cref="PreventsDash"/> belong to the look itself; a target holds one activation per look.
 /// The authored <c>.tres</c> file is the identity and is compared by reference, so always reference a condition
 /// as an external resource and never embed it: <c>ItemFactory</c>'s deep duplicate copies embedded
 /// sub-resources but shares external ones. <see cref="Resource.ResourceName"/> is the display name.
@@ -18,6 +19,13 @@ public partial class StatusCondition : Resource
 	/// Boons such as invisibility and iron skin leave it off.
 	/// </summary>
 	[Export] public bool Harmful { get; set; }
+
+	/// <summary>
+	/// The actor cannot dodge, dash or rush while it shows, whatever stats its source lowers. It sits on the look because
+	/// a separate <see cref="StateEffect"/> could not: sharing the look it would merge into the stat change's activation,
+	/// and without a look no cure would end it.
+	/// </summary>
+	[Export] public bool PreventsDash { get; set; }
 
 	/// <summary>The tooltip's verb for an effect showing this look, "Chills"; empty keeps the effect's own.</summary>
 	[Export] public string Verb { get; set; } = "";

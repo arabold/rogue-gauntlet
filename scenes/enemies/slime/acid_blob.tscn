@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/slime/AcidTrailComponent.cs" id="trail_script"]
 [ext_resource type="Shader" path="res://scenes/enemies/slime/acid_ground.gdshader" id="acid_shader"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
+[ext_resource type="Script" path="res://scenes/enemies/spawn/SeepSpawnComponent.cs" id="puddle_script"]
 [ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="poison_script"]
 
 [sub_resource type="ShaderMaterial" id="trail_material"]
@@ -20,7 +21,7 @@ shader_parameter/is_trail = true
 [sub_resource type="Resource" id="poison"]
 script = ExtResource("poison_script")
 Look = ExtResource("poisoned")
-Points = -0.25
+Points = -2.0
 Ticks = 4.0
 
 [sub_resource type="AnimationNodeAnimation" id="anim_dead"]
@@ -123,6 +124,9 @@ Definition = ExtResource("definition")
 [node name="AcidBlobBody" parent="Pivot/Model/AcidBlobRig/Skeleton3D" index="0"]
 layers = 8
 
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
 [node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = SubResource("sm")
 
@@ -167,5 +171,11 @@ script = ExtResource("trail_script")
 Movement = NodePath("../MovementComponent")
 Health = NodePath("../HealthComponent")
 Poison = SubResource("poison")
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Pose", "Model")]
+script = ExtResource("puddle_script")
+Model = NodePath("../Pivot/Model")
+Pose = NodePath("../CombatAnimationComponent")
+MeltClip = &"Melt"
 
 [editable path="Pivot/Model"]

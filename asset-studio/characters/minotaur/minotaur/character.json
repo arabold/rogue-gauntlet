@@ -14,6 +14,7 @@
   },
   "clips": [
     "Idle_A",
+    "Walking_A",
     "Running_A",
     "Melee_Unarmed_Punch",
     "Melee_Unarmed_Smash",
@@ -23,7 +24,7 @@
     "Death_A",
     "Death_A_Pose"
   ],
-  "loops": ["Idle_A", "Running_A"],
+  "loops": ["Idle_A", "Walking_A", "Running_A"],
   "blender": {
     "collection": "COL_Minotaur",
     "rig_object": "ARM_Minotaur",

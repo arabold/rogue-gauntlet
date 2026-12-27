@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_crypt_pyramid",
-  "inputs": "cb6f82b44b98198a3893b026253e17bb398cbadb2b966706cdff573b9c76f64a",
+  "inputs": "1a1930b670ae90ca459256c59b2353b5462e3f510439d35eb491930193c78be1",
   "files": {
-    "grave_crypt_pyramid.glb": "e64395a9b00e1ad8aca3953d001de49bcec2e0918adf69114bed77423952f014",
-    "lineup.png": "1884b43e25ced689f8fb5a7337948930d7478af4edea0966d5208a9208707257"
+    "grave_crypt_pyramid.glb": "9e5a5aa1529a3fa9a4ce78f5ab5aade216473893d3340c4e389ec41beb2209f9",
+    "lineup.png": "cb4c2aa7e0bbca4dea334cb42a4467f31649ca41833e2d35c33faa8087885b2d"
   },
   "metadata": {
     "report": {
-      "triangles": 7586,
+      "triangles": 7278,
       "bounds": [
         [
           -1.176809549331665,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 15.242671021263087
+        "signed_volume": 15.242973680426736
       },
       "host_fit": null,
       "warnings": [],

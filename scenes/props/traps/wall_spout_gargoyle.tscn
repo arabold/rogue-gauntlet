@@ -12,8 +12,8 @@ script = ExtResource("1_spout")
 Shot = NodePath("Shot")
 Indicator = NodePath("AttackIndicator")
 WindUpEffect = NodePath("Model/MouthGlow")
-Damage = 2
-DamagePerDepth = 0.47
+Damage = 10
+DamagePerDepth = 2.35
 Period = 2.8
 
 [node name="Model" parent="." instance=ExtResource("model")]

@@ -11,8 +11,8 @@
 [resource]
 script = ExtResource("2_axerare")
 RequiredStrength = 20
-DamageMin = 5.0
-DamageMax = 11.0
+DamageMin = 24
+DamageMax = 56
 AttackStyle = &"axe.1h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")

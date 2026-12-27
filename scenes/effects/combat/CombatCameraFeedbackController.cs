@@ -97,7 +97,8 @@ public partial class CombatCameraFeedbackController : Node
 	private void OnCameraImpulseRequested(in CameraImpulseRequest request)
 	{
 		if (!Enabled || !GodotObject.IsInstanceValid(_player) || !(request.Radius > 0) || !(request.Strength > 0)) return;
-		float distance = _player.GlobalPosition.HorizontalDistanceTo(request.Position);
+		// A cutscene's camera looks straight at what shakes, wherever the paused hero stands.
+		float distance = GetTree().Paused ? 0 : _player.GlobalPosition.HorizontalDistanceTo(request.Position);
 		if (distance >= request.Radius) return;
 		float requested = request.Strength * (1 - distance / request.Radius);
 		bool emitted = AddImpulse(requested, out float actual, out string reason,

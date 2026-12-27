@@ -41,8 +41,6 @@
 [ext_resource type="Resource" uid="uid://b2mrkvbwgovkc" path="res://scenes/enemies/rat/sewer_rat_definition.tres" id="sewer_rat"]
 [ext_resource type="Resource" uid="uid://ckaj0quujise0" path="res://scenes/enemies/slime/acid_blob_definition.tres" id="acid_blob"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/acid_blob.png" id="acid_blob_portrait"]
-[ext_resource type="Resource" path="res://scenes/enemies/slime/lichen_definition.tres" id="lichen"]
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/lichen.png" id="lichen_portrait"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/giant_rat_definition.tres" id="giant_rat"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/giant_rat.png" id="giant_rat_portrait"]
 [ext_resource type="Resource" uid="uid://c3731cmk0xy5m" path="res://scenes/enemies/snake/snake_definition.tres" id="snake"]
@@ -286,15 +284,6 @@ Description = "This Sewer dweller spits acid from afar. Close in and it shudders
 Portrait = ExtResource("acid_blob_portrait")
 Scene = "res://scenes/enemies/slime/acid_blob.tscn"
 Frame = Vector3(0.025, 0.49, 1.518)
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="lichen_entry"]
-script = ExtResource("entry")
-Monster = ExtResource("lichen")
-Description = "That soft green patch in the Sewer has a surprisingly firm grip. One slap from it can leave your boots rooted to the spot. Keep swinging if it catches you."
-Portrait = ExtResource("lichen_portrait")
-Scene = "res://scenes/enemies/slime/lichen.tscn"
-Frame = Vector3(0.019, 0.442, 1.369)
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="giant_rat_entry"]
@@ -596,5 +585,5 @@ metadata/_custom_type_script = ExtResource("entry")
 
 [resource]
 script = ExtResource("roster")
-Entries = Array[ExtResource("entry")]([SubResource("skeleton_minion_entry"), SubResource("skeleton_warrior_entry"), SubResource("skeleton_crossbow_entry"), SubResource("skeleton_mage_entry"), SubResource("skeleton_summoned_entry"), SubResource("ghoul_entry"), SubResource("zombie_walker_entry"), SubResource("rat_entry"), SubResource("spiderling_entry"), SubResource("giant_spider_entry"), SubResource("forsaken_warden_entry"), SubResource("giant_bat_entry"), SubResource("nymph_entry"), SubResource("orc_warrior_entry"), SubResource("orc_spearman_entry"), SubResource("orc_shaman_entry"), SubResource("orc_captain_entry"), SubResource("ghost_entry"), SubResource("minotaur_entry"), SubResource("sewer_rat_entry"), SubResource("acid_blob_entry"), SubResource("lichen_entry"), SubResource("giant_rat_entry"), SubResource("snake_entry"), SubResource("sewer_tentacle_entry"), SubResource("gelatinous_cube_entry"), SubResource("acid_blob_summoned_entry"), SubResource("troll_entry"), SubResource("soldier_ant_entry"), SubResource("black_ant_entry"), SubResource("rattlesnake_entry"), SubResource("kobold_entry"), SubResource("kobold_foreman_entry"), SubResource("kobold_shaman_entry"), SubResource("kobold_slinger_entry"), SubResource("leprechaun_entry"), SubResource("stone_golem_entry"), SubResource("medusa_entry"), SubResource("snake_summoned_entry"), SubResource("evil_sorceress_entry"), SubResource("vigil_eye_entry"), SubResource("gargoyle_entry"), SubResource("wraith_entry"), SubResource("cultist_zealot_entry"), SubResource("cultist_bulwark_entry"), SubResource("cultist_arcanist_entry"), SubResource("werewolf_entry"), SubResource("vampire_overlord_entry"), SubResource("bat_summoned_entry"), SubResource("imp_entry"), SubResource("succubus_entry"), SubResource("imp_summoned_entry"), SubResource("demon_entry"), SubResource("chest_mimic_entry")])
+Entries = Array[ExtResource("entry")]([SubResource("skeleton_minion_entry"), SubResource("skeleton_warrior_entry"), SubResource("skeleton_crossbow_entry"), SubResource("skeleton_mage_entry"), SubResource("skeleton_summoned_entry"), SubResource("ghoul_entry"), SubResource("zombie_walker_entry"), SubResource("rat_entry"), SubResource("spiderling_entry"), SubResource("giant_spider_entry"), SubResource("forsaken_warden_entry"), SubResource("giant_bat_entry"), SubResource("nymph_entry"), SubResource("orc_warrior_entry"), SubResource("orc_spearman_entry"), SubResource("orc_shaman_entry"), SubResource("orc_captain_entry"), SubResource("ghost_entry"), SubResource("minotaur_entry"), SubResource("sewer_rat_entry"), SubResource("acid_blob_entry"), SubResource("giant_rat_entry"), SubResource("snake_entry"), SubResource("sewer_tentacle_entry"), SubResource("gelatinous_cube_entry"), SubResource("acid_blob_summoned_entry"), SubResource("troll_entry"), SubResource("soldier_ant_entry"), SubResource("black_ant_entry"), SubResource("rattlesnake_entry"), SubResource("kobold_entry"), SubResource("kobold_foreman_entry"), SubResource("kobold_shaman_entry"), SubResource("kobold_slinger_entry"), SubResource("leprechaun_entry"), SubResource("stone_golem_entry"), SubResource("medusa_entry"), SubResource("snake_summoned_entry"), SubResource("evil_sorceress_entry"), SubResource("vigil_eye_entry"), SubResource("gargoyle_entry"), SubResource("wraith_entry"), SubResource("cultist_zealot_entry"), SubResource("cultist_bulwark_entry"), SubResource("cultist_arcanist_entry"), SubResource("werewolf_entry"), SubResource("vampire_overlord_entry"), SubResource("bat_summoned_entry"), SubResource("imp_entry"), SubResource("succubus_entry"), SubResource("imp_summoned_entry"), SubResource("demon_entry"), SubResource("chest_mimic_entry")])
 metadata/_custom_type_script = ExtResource("roster")

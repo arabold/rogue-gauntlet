@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PropGroup" format=3]
+
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="2_PropGroupMem"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/trophy_helm.tres" id="trophy_helm"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/trophy_lock.tres" id="trophy_lock"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/trophy_jelly.tres" id="trophy_jelly"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/trophy_crystal.tres" id="trophy_crystal"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/trophy_rose.tres" id="trophy_rose"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/rope_barrier.tres" id="rope_barrier"]
+
+[sub_resource type="Resource" id="member_0"]
+script = ExtResource("2_PropGroupMem")
+Options = [ExtResource("rope_barrier")]
+Offset = Vector3(0.000, 0, 1.250)
+Chance = 0.7
+metadata/_custom_type_script = ExtResource("2_PropGroupMem")
+
+[resource]
+script = ExtResource("1_PropGroup")
+Anchor = [ExtResource("trophy_helm"), ExtResource("trophy_lock"), ExtResource("trophy_jelly"), ExtResource("trophy_crystal"), ExtResource("trophy_rose")]
+Members = [SubResource("member_0")]
+Id = "roped_prize"
+metadata/_custom_type_script = ExtResource("1_PropGroup")

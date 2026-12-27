@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/cage_wreck",
+  "inputs": "4bbac6acb8e26e91a89af7434ca8003a7618deee298fa49a5184ca4ba7754de8",
+  "files": {
+    "cage_wreck.glb": "1a1c8ccd926fc3bfbd8072925c53e0cb190ac39ec616cf59ca07835093345af6",
+    "lineup.png": "b748eff9ed34c1282389afca8f29085741ff92ac1bdce97e5597034681745762"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3074,
+      "bounds": [
+        [
+          -1.551588535308838,
+          0.0,
+          -1.0188484191894531
+        ],
+        [
+          1.8358420133590698,
+          1.9596754312515259,
+          1.508488655090332
+        ]
+      ],
+      "dimensions": [
+        3.3874305486679077,
+        1.9596754312515259,
+        2.527337074279785
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.0072804114965175
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cage Wreck",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cage_wreck"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/cage_wreck.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

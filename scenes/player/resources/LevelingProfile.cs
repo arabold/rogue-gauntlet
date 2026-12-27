@@ -13,7 +13,7 @@ public partial class LevelingProfile : Resource
 	/// <summary>XP to advance from each level to the next, starting at level 1; the last entry reaches <see cref="LevelCap"/>.</summary>
 	[Export] public int[] XpToNextLevel { get; set; } = [];
 	/// <summary>Max health a level adds before Vitality scales it.</summary>
-	[Export(PropertyHint.Range, "0,100,0.1")] public float HealthPerLevel { get; set; } = 7;
+	[Export(PropertyHint.Range, "0,500,0.1")] public float HealthPerLevel { get; set; } = 35;
 
 	public int LevelCap => XpToNextLevel.Length + 1;
 

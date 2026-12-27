@@ -21,6 +21,16 @@ public partial class MonsterAttackAction : MonsterTimedAction
 	public override float Reach => Attack == null ? float.PositiveInfinity
 		: Attack.IsRanged ? Attack.Range : Attack.MeleeContact?.EngagementDistance + Attack.TravelDistance ?? float.PositiveInfinity;
 
+	/// <summary>
+	/// A travelling attack started from a distance: a charge, pounce, swoop or lunge. One that also starts at contact, such
+	/// as the gelatinous cube's engulf, is the monster's ordinary blow.
+	/// </summary>
+	public bool IsRush => Attack?.Travels == true && MinimumRange > 0;
+
+	/// <summary>A weakened monster is too exhausted to rush and falls back on its other actions.</summary>
+	public override bool IsAvailable(EnemyContext context) => base.IsAvailable(context)
+		&& !(IsRush && context.Actor.BuffController?.PreventsDash == true);
+
 	/// <summary>An attack that runs starts only along a body-wide clear line to its target, never into a wall or around a corner.</summary>
 	public override bool IsUsefulOn(EnemyContext context, Node3D target) => Attack?.Travels != true
 		|| context.Navigation?.HasClearDash(target.GlobalPosition - context.Actor.GlobalPosition,

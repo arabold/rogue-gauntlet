@@ -131,6 +131,7 @@ public partial class MapGenerator
 		List<Vector3> placedLootPoints, PlateTrapSearch search)
 	{
 		Vector3 platePoint = Map.TileToWorld(lane.PlateTile);
+		if (!IsPlateFree(profile.PlateScene, platePoint)) return false;
 		if (!TryHangLauncher(profile.Launcher, lane, edge, search, out Transform3D mount, out Aabb occupied)) return false;
 		float length = mount.Origin.HorizontalDistanceTo(platePoint);
 		if (length < profile.MinLane || length > profile.MaxLane) return false;

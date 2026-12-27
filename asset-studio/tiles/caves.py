@@ -299,7 +299,9 @@ def crystal_clusters(r, origin, along, lo, hi, variant_mode, crystal_slots, dark
                 dir_vec = along * (t * .80 + r.uniform(-.18, .18)) + up * r.uniform(.80, 1.10) + front * (side * r.uniform(.32, .56))
             else:
                 dir_vec = along * (t * 1.00 + r.uniform(-.22, .22)) + up * r.uniform(.30, .88) + front * (side * r.uniform(.46, .72))
-            clamped = _clamp_spire_length(base, dir_vec, length, lo + .06, hi - .06, origin, along, -front)
+            # The prism's shoulder, at .64 of its length, must clear the wall's depth too or the footprint trims it flat.
+            depth = abs(base_z) + max(.02, .475 - .92 * radius - abs(base_z)) / .64
+            clamped = _clamp_spire_length(base, dir_vec, length, lo + .06, hi - .06, origin, along, -front, z_max=min(depth, .475))
             slot = crystal_slots[k % len(crystal_slots)]
             parts.append(crystal_spire(base, dir_vec, radius, clamped, slot))
 
@@ -308,13 +310,12 @@ def crystal_clusters(r, origin, along, lo, hi, variant_mode, crystal_slots, dark
         add_cluster(mid, 2.35, -1, 4, .14, .70, .26, .22)
         return parts, cuts
 
-    if variant_mode == "seam":
-        # Diagonal crystal seam climbing across the rock face from lower-left to upper-right.
-        add_cluster(lo + span * .22, 1.25, 1, 6, .19, .96, .40, .30)
-        add_cluster(mid, 2.05, 1, 7, .21, 1.06, .46, .34)
-        add_cluster(lo + span * .78, 2.85, 1, 6, .19, .96, .40, .30)
-        add_cluster(lo + span * .65, 1.85, -1, 5, .15, .76, .34, .26)
-        add_cluster(lo + span * .30, 2.55, -1, 4, .14, .72, .30, .24)
+    if variant_mode == "geode":
+        # One great geode low on the bay, a tuft of the same growth close above it and a stray one far off.
+        add_cluster(lo + span * .40, 1.55, 1, 9, .23, 1.14, .58, .42)
+        add_cluster(lo + span * .24, 2.60, 1, 4, .14, .70, .26, .22)
+        add_cluster(lo + span * .84, 2.20, 1, 3, .11, .52, .18, .18)
+        add_cluster(lo + span * .56, 1.75, -1, 7, .18, .88, .46, .32)
     elif variant_mode == "crest":
         # Massive crystal outcrop bursting from the upper ridge, with a secondary lower pocket.
         add_cluster(lo + span * .38, 3.05, 1, 8, .22, 1.12, .58, .28, crest=True)
@@ -528,44 +529,49 @@ def timber_shoring(r, origin, along, lo, hi, length, mode, design, seam_family, 
     return parts, cuts
 
 
+# An ore nest's nuggets around its heart: (along, up, size), in the nest's own size. One big nugget with unequal
+# neighbors crowding it on some sides and strays drifting off: ore pools in cracks, it never lines up.
+NEST = ((0, 0, 1.0), (.95, .38, .62), (-.72, .66, .5), (.42, -.86, .55), (-.98, -.34, .4), (.3, 1.05, .36), (1.5, -.42, .3), (-1.62, .5, .24))
+
+
 def ore_seams(r, origin, along, lo, hi, length, mode, tones, ore_slot, iron, wood):
-    """Embedded metallic gold/pyrite ore seams, fractured dark pockets and iron mining wedges."""
+    """Gold nuggets pooled in fractured dark pockets of the rock, with an iron mining wedge left in the big one."""
     front = np.array([-along[2], 0.0, along[0]])
     up = np.array([0.0, 1.0, 0.0])
     span = hi - lo
     parts, cuts = [], []
 
-    def nugget_run(points, side, scale=1.0):
-        for s_frac, y, rx, ry, rz in points:
-            s = lo + span * s_frac
-            p_cut = origin + along * s + up * y + front * (side * .31)
-            cuts.append(boulder(r, p_cut, (rx * 1.40 * scale, ry * 1.40 * scale, .14), along, tones[2]))
-            p_ore = origin + along * s + up * y + front * (side * .28)
-            parts.append(boulder(r, p_ore, (rx * scale, ry * scale, rz * scale), along, ore_slot))
-            # Two companion angular gold nuggets clustered beside the main chunk so each spot reads as a vein.
-            for ds, dy in ((-.20, -.12), (.20, .13)):
-                p_sub = origin + along * (s + ds * scale) + up * (y + dy * scale) + front * (side * .29)
-                parts.append(boulder(r, p_sub, (rx * .68 * scale, ry * .65 * scale, rz * .82 * scale), along, ore_slot))
+    def nest(s_frac, y, size, side, count=8, turn=0.0):
+        """One pocket at `s_frac` of the bay: the first `count` nuggets of `NEST`, turned and jittered."""
+        heart = lo + span * s_frac
+        cuts.append(boulder(r, origin + along * heart + up * y + front * (side * .33), (size * 1.75, size * 1.45, .15), along, tones[2]))
+        cos, sin = np.cos(turn), np.sin(turn)
+        for ds, dy, scale in NEST[:count]:
+            x, h = ds * cos - dy * sin, ds * sin + dy * cos
+            radius = size * scale * r.uniform(.88, 1.1)
+            at = np.clip(heart + (x + r.uniform(-.1, .1)) * size, lo + radius, hi - radius)
+            center = origin + along * at + up * (y + (h + r.uniform(-.1, .1)) * size) + front * (side * (.27 + .03 * r.uniform(-1, 1)))
+            parts.append(boulder(r, center, (radius, radius * r.uniform(.78, .98), .1 + radius * .3), along, ore_slot))
+
+    def wedge(s_frac, y, side, tilt):
+        base = origin + along * (lo + span * s_frac) + up * y + front * (side * .12)
+        parts.append(beam(base, base + front * (side * .34) + along * tilt + up * .07, up, .055, .04, iron, chamfer=.012))
 
     if span < 2.2:
-        nugget_run([(.32, 1.50, .26, .24, .19), (.68, 2.30, .28, .24, .19)], 1, .95)
-        nugget_run([(.50, 1.90, .24, .22, .17)], -1, .85)
+        nest(.46, 1.75, .3, 1, 6, .5)
+        nest(.55, 2.05, .26, -1, 5, 2.4)
         return parts, cuts
 
-    if mode == "diagonal":
-        seam_pts = [(.18, 1.05, .30, .26, .20), (.38, 1.58, .34, .30, .21),
-                    (.58, 2.12, .36, .30, .21), (.78, 2.68, .30, .26, .20)]
-        nugget_run(seam_pts, 1)
-        nugget_run([(.32, 2.35, .28, .24, .18), (.66, 1.55, .30, .26, .18)], -1, .9)
-        # Iron mining wedges / pitons hammered into the seam on the front face.
-        for s_w, y_w, tilt in ((.28, 1.32, .25), (.68, 2.40, -.20)):
-            w0 = origin + along * (lo + span * s_w) + up * y_w + front * .12
-            w1 = w0 + front * .35 + along * (tilt * .25) + up * .08
-            parts.append(beam(w0, w1, up, .055, .04, iron, chamfer=.012))
+    if mode == "mother":
+        # One rich pocket low on the bay and a few crumbs of it high on the other side.
+        nest(.36, 1.62, .4, 1, 8, .3)
+        nest(.84, 2.75, .17, 1, 3, 1.9)
+        nest(.62, 1.9, .34, -1, 7, 2.8)
+        wedge(.55, 2.02, 1, .06)
     else:  # "pocket"
-        nugget_run([(.24, 1.40, .34, .28, .21), (.44, 1.54, .32, .28, .21),
-                    (.66, 2.42, .36, .30, .21), (.80, 2.32, .28, .24, .19)], 1)
-        nugget_run([(.36, 1.85, .30, .26, .19), (.70, 2.20, .28, .24, .19)], -1, .9)
+        nest(.68, 2.2, .35, 1, 7, 3.6)
+        nest(.3, 1.12, .2, 1, 4, .9)
+        nest(.4, 1.55, .32, -1, 6, 1.2)
         # Short timber header stub braced by a diagonal knee shore on the left, framing the ore pocket.
         parts.append(beam(origin + along * .10 + up * 3.45, origin + along * 1.45 + up * 3.45,
                           -front, .34, .14, wood[0], chamfer=.03))
@@ -574,9 +580,7 @@ def ore_seams(r, origin, along, lo, hi, length, mode, tones, ore_slot, iron, woo
             parts.append(beam(origin + along * .22 + up * 2.15 + front * z,
                               origin + along * 1.25 + up * 3.40 + front * z,
                               -front, .10, .11, wood[0], chamfer=.025))
-            # Iron wedge driven near the upper ore pocket.
-            w0 = origin + along * (lo + span * .56) + up * 2.52 + front * (side * .12)
-            parts.append(beam(w0, w0 + front * (side * .34) + up * .06, up, .05, .04, iron, chamfer=.012))
+            wedge(.5, 2.62, side, 0)
     return parts, cuts
 
 

@@ -37,7 +37,7 @@ public sealed class AreaCastLifecycle
 	private readonly List<PendingContact> _pending = [];
 	/// <summary>One cast's contact, sweeping outward with its front; every actor it reaches counts once.</summary>
 	private sealed record PendingContact(Cast Cast, AreaFront Front, AttackIdentity Identity, AttackStats Hit, AttackDefenseTraits Traits,
-		ContactPayload Payload, Action<Node3D> AfterContact, DamageElement Element, double Start, bool GroundBorne)
+		ContactPayload Payload, Action<Node3D> AfterContact, DamageElement Element, double Start, bool GroundBorne, uint Cover)
 	{
 		public HashSet<Node3D> Reached { get; } = [];
 	}
@@ -94,7 +94,7 @@ public sealed class AreaCastLifecycle
 		AttackStats hit, Action<Node3D> afterContact, Action onFailure, in SpellPower power)
 	{
 		int level = power.Level;
-		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
+		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius, cover: definition.Cover);
 		int waves = definition.WavesAt(level);
 		var payload = definition.PayloadAt(in power);
 		for (int wave = 0; wave < waves; wave++)
@@ -113,7 +113,7 @@ public sealed class AreaCastLifecycle
 			area.SetAreaVisibility(visibility);
 			Track(visual);
 			Schedule(cast, definition.ContactDelay + waveDelay, area.Front, hit, definition.DefenseTraits, payload, afterContact,
-				definition.Element, definition.GroundBorne);
+				definition.Element, definition.GroundBorne, definition.Cover);
 		}
 		if (definition.Ground != null)
 			LingeringAreaField.SpawnStandingGround(cast.Caster, cast.Owner, cast, definition, definition.Ground, in power,
@@ -128,10 +128,10 @@ public sealed class AreaCastLifecycle
 	/// <paramref name="payload"/>, an area spell's mark among its entries.
 	/// </summary>
 	private void Schedule(Cast cast, float delay, AreaFront front, AttackStats hit, AttackDefenseTraits traits, ContactPayload payload,
-		Action<Node3D> afterContact, DamageElement element, bool groundBorne)
+		Action<Node3D> afterContact, DamageElement element, bool groundBorne, uint cover)
 	{
 		var contact = new PendingContact(cast, front with { Delay = front.Delay + delay },
-			new AttackIdentity(cast.Caster.GetInstanceId(), ++_sequence), hit, traits, payload, afterContact, element, _clock, groundBorne);
+			new AttackIdentity(cast.Caster.GetInstanceId(), ++_sequence), hit, traits, payload, afterContact, element, _clock, groundBorne, cover);
 		ulong generation = _generation;
 		if (Sweep(contact) || _generation != generation) return;
 		_pending.Add(contact);
@@ -183,7 +183,7 @@ public sealed class AreaCastLifecycle
 			DefenseTraits = pending.Traits, DeliveryKind = DamageDeliveryKind.AreaImpact, Element = pending.Element,
 			GroundBorne = pending.GroundBorne });
 		AreaSpellTargets.Resolve(targets, cast.World, cast.Origin, cast.Facing, contact, pending.Hit,
-			() => _generation == generation && cast.Owner.IsInsideTree(), pending.AfterContact);
+			() => _generation == generation && cast.Owner.IsInsideTree(), pending.AfterContact, cover: pending.Cover);
 	}
 
 	/// <summary>Invalidate contacts and detach the current visual set before callbacks can reenter.</summary>

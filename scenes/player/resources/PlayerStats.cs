@@ -118,7 +118,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	[Export] public LevelingProfile Leveling { get; set => SetValue(ref field, value); }
 
 	// Player's stats
-	public float Health { get; set => SetValue(ref field, value); } = 100;
+	public float Health { get; set => SetValue(ref field, value); } = 500;
 	// Current mana. Like Health, the start value is clamped to the derived maximum once the player spawns,
 	// and a new run's class refills it.
 	public float Mana { get; set => SetValue(ref field, value); } = 100;
@@ -139,7 +139,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	// Base secondary stats, before attribute derivation or modifiers. BaseMaxHealth is the level-1 health at
 	// baseline Vitality; levels add to it and Vitality scales the sum.
 	[Export] public float BaseSpeed { get; set => SetValue(ref field, value); } = 7.5f;
-	[Export] public float BaseMaxHealth { get; set => SetValue(ref field, value); } = 50;
+	[Export] public float BaseMaxHealth { get; set => SetValue(ref field, value); } = 250;
 	// Intelligence supplies most of the pool (Mage 16 * 5 = +80 -> 100).
 	[Export] public float BaseMaxMana { get; set => SetValue(ref field, value); } = 20;
 	// Fraction of MaxMana regenerated per second, so a deeper pool also refills faster.
@@ -147,7 +147,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 
 	// Attack and defense base stats (without any derivation or modifiers applied)
 	[Export] public float BaseMinDamage { get; set => SetValue(ref field, value); } = 0;
-	[Export] public float BaseMaxDamage { get; set => SetValue(ref field, value); } = 2;
+	[Export] public float BaseMaxDamage { get; set => SetValue(ref field, value); } = 10;
 	[Export] public float BaseCritChance { get; set => SetValue(ref field, value); } = 0;
 	[Export] public float BaseArmor { get; set => SetValue(ref field, value); } = 0;
 
@@ -279,7 +279,8 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	}
 
 	/// <summary>
-	/// Resolves the local min/max damage contributed by a weapon in a single pass without folding in character-wide base attributes or global modifiers.
+	/// Resolves the min/max damage an off-hand weapon adds in a single pass: its own modifiers and every character-wide
+	/// percentage (rage), but no character-wide flat bonus, which the main hand's hit already holds.
 	/// </summary>
 	private void ResolveWeaponDamageContribution(Weapon weapon, out float min, out float max)
 	{
@@ -293,8 +294,8 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		float maxFlat = 0f, maxPercent = 0f;
 		foreach (var entry in _modifiers.Entries)
 		{
-			if (!ReferenceEquals(entry.Source, weapon)) continue;
 			var modifier = entry.Modifier;
+			if (!ReferenceEquals(entry.Source, weapon) && (entry.HandLocal || modifier.Op != ModifierOp.Percent)) continue;
 			if (modifier.Stat == StatType.MinDamage)
 			{
 				if (modifier.Op == ModifierOp.Percent) minPercent += modifier.Value;

@@ -1,0 +1,75 @@
+{
+  "key": "weapons/battleaxe_crescent",
+  "inputs": "64a7ebc11b29eec59330b0ed8c6e6d0fd8d1c4e16b7f22edbe7acea7a71e8c47",
+  "files": {
+    "battleaxe_crescent.glb": "47a9f866a4b6225a9e54e3b5b9eff80c3b646cef13b67a0144407ad9e0ae50f7",
+    "lineup.png": "e1dd5dd2817536f4f2be8cb970fed462b92426e0a4af61cef0d31be0c833adc9"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1576,
+      "bounds": [
+        [
+          -0.75,
+          -0.6150000095367432,
+          -0.11500000208616257
+        ],
+        [
+          0.75,
+          1.7200000286102295,
+          0.11500000208616257
+        ]
+      ],
+      "dimensions": [
+        1.5,
+        2.3350000381469727,
+        0.23000000417232513
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.12316434414681572
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Battleaxe Crescent",
+      "backend": "procedural",
+      "builder": "axe",
+      "design": {
+        "kind": "crescent_double"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/battleaxe/battleaxe_crescent.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

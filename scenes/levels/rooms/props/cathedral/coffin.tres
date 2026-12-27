@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Scenes = [ExtResource("2_coffin"), ExtResource("3_coffin_open")]
+Grave = true
 Gap = 0.3
 TurnJitter = 6.0
 ShiftJitter = 0.05

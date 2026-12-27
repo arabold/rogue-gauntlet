@@ -1,13 +1,13 @@
 {
   "key": "furnishings/furnace",
-  "inputs": "43935f8fca7d62e42b9fdde3bb7b0ae07ee6992b18dd483ad560917e535efef6",
+  "inputs": "02ffe52bc21fbf7e8afa4907397146be170126a73125b58df652a953272a1d3a",
   "files": {
-    "furnace.glb": "8e220dec373480311a6fe86cf41f83d5f81564f266c105342c810cf303d3c465",
-    "lineup.png": "8cf48b92b9ea76c3245eacc296f87eb0cdaa1654b28152794fe033298b5f8648"
+    "furnace.glb": "4c1d09c306b39d54e5402617ddf94cd6815a6015f799f3f999ee43b512a2b18d",
+    "lineup.png": "9ff0b3aa281a03d7023441c100483964d3557855e05ac50d4185ffa7283d0435"
   },
   "metadata": {
     "report": {
-      "triangles": 3076,
+      "triangles": 2944,
       "bounds": [
         [
           -1.149999976158142,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 5.352169590227618
+        "signed_volume": 5.352927946356235
       },
       "host_fit": null,
       "warnings": [],

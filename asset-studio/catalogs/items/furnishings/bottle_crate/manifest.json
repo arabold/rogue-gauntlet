@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/bottle_crate",
+  "inputs": "61a968de9d792e65bf4d73816b9e90a100d33a66436fd345398a0572f8be42bd",
+  "files": {
+    "bottle_crate.glb": "4c17f3986c9d5868c1be69bec1401c319399941840b89dd74263ada6fb694e26",
+    "lineup.png": "8b47bf18445fcbe50b798e426f3aaae96977cbcc1df0971bfcf64a616ad2c5ef"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2016,
+      "bounds": [
+        [
+          -0.830562174320221,
+          -0.019930921494960785,
+          -0.5522816181182861
+        ],
+        [
+          0.8328936100006104,
+          1.2429711818695068,
+          0.5511033535003662
+        ]
+      ],
+      "dimensions": [
+        1.6634557843208313,
+        1.2629021033644676,
+        1.1033849716186523
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.1098591602865395
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bottle Crate",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bottle_crate"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/bottle_crate.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

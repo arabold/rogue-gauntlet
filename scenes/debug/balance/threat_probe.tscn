@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cm078mis4nj2k" path="res://scenes/debug/combat/combat_harness.tscn" id="arena"]
+[ext_resource type="Script" path="res://scenes/debug/balance/ThreatProbe.cs" id="probe"]
+
+[node name="ThreatProbe" type="Node"]
+script = ExtResource("probe")
+ArenaScene = ExtResource("arena")

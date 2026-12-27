@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/slime_mound.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/goo_fumes.tscn" id="2_fumes"]
+
+[node name="SlimeMound" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Fumes" parent="." instance=ExtResource("2_fumes")]
+transform = Transform3D(3.54, 0, 0, 0, 1, 0, 0, 0, 2.97, 0.09, 0.30, 0.05)

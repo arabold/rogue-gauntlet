@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Slime pool",
+  "concept": "The sunken pool's stone quay brimming with living slime: the surface stands just under the floor, thick and opaque in the game's liquid shader.",
+  "kind": "pool",
+  "style": "quay",
+  "palette": "dungeon",
+  "design": {
+    "standing": true,
+    "drop": 0.26,
+    "depth": 0.8,
+    "thickness": 0.3
+  },
+  "colors": {
+    "kaykit_00": [
+      74,
+      81,
+      85
+    ],
+    "water": [
+      64,
+      126,
+      118
+    ],
+    "bed": [
+      40,
+      58,
+      52
+    ]
+  },
+  "pieces": {
+    "center": [
+      "A"
+    ],
+    "edge": [
+      "A"
+    ],
+    "corner": [
+      "A"
+    ],
+    "runner": [
+      "A"
+    ],
+    "runner_end": [
+      "A"
+    ]
+  },
+  "budget": {
+    "triangles": 3000
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "water": {
+      "swatch": "kaykit_15",
+      "range": [
+        0.35,
+        0.75
+      ],
+      "alpha": 0.55,
+      "roughness": 0.1,
+      "crease": 30,
+      "kind": "none"
+    },
+    "bed": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.05,
+        0.5
+      ],
+      "roughness": 0.9,
+      "kind": "earth"
+    }
+  }
+}

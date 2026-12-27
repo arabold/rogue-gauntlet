@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_round",
-  "inputs": "2b5a30284c1ce93ccfd09d3a2b6aa887964878f3bf0fd1c0f736d246cf801ef6",
+  "inputs": "6e8944f8b937c1cef686bd57dbd15a499c58ba20303904707b79ec0f9e40f023",
   "files": {
-    "grave_round.glb": "f3bb32dfa2244c39e689e6866bb6ca40272ad206672553ddabc514dffcde74a7",
-    "lineup.png": "2eecfdf15deee58f405b6aad530551131f25341def062f8eedc307fa269d3be0"
+    "grave_round.glb": "8434e907a4c2242cba0c31ffbaefab2db74b79998a68880779c090daa3fac923",
+    "lineup.png": "ea87a3706efb246503bf452362b92d898d8be53e38be6deed853b5da8975dce4"
   },
   "metadata": {
     "report": {
-      "triangles": 2904,
+      "triangles": 2688,
       "bounds": [
         [
           -0.7095305919647217,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.0566600039194418
+        "signed_volume": 1.0576479123568931
       },
       "host_fit": null,
       "warnings": [],

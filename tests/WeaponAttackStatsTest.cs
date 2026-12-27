@@ -97,6 +97,20 @@ public class WeaponAttackStatsTest
 		AssertFloat(paired.MaxDamage).IsEqual(expectedMax);
 	}
 
+	/// <summary>Rage's 25% raises the whole paired hit, the off-hand weapon's share too.</summary>
+	[TestCase]
+	public void CharacterWideDamagePercentagesRaiseBothHandsOfAPairedAttack()
+	{
+		var stats = new PlayerStats();
+		var sword = Create(Sword);
+		var dagger = Create(Dagger);
+		stats.AddWeaponModifiers(sword, sword.StatModifiers);
+		stats.AddWeaponModifiers(dagger, dagger.StatModifiers);
+		float before = stats.ResolveAttack(sword, dagger).MaxDamage;
+		stats.AddModifiers(new object(), [new StatModifier { Stat = StatType.MaxDamage, Op = ModifierOp.Percent, Value = 0.25f }]);
+		AssertFloat(stats.ResolveAttack(sword, dagger).MaxDamage).IsEqualApprox(before * 1.25f, 0.001f);
+	}
+
 	[TestCase]
 	public void CharacterWideDamageModifiersApplyToEveryAttack()
 	{

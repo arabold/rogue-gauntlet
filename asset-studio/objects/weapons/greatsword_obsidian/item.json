@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "name": "Greatsword Obsidian",
+  "backend": "procedural",
+  "builder": "blade",
+  "design": {
+    "kind": "obsidian"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 2400,
+    "materials": 6,
+    "texture_size": 1024
+  },
+  "colors": {
+    "obsidian": [
+      34,
+      28,
+      42
+    ],
+    "obsidian_edge": [
+      92,
+      74,
+      122
+    ]
+  },
+  "materials": {
+    "obsidian": {
+      "metallic": 0,
+      "roughness": 0.3,
+      "crease": 40,
+      "ramp": [
+        [
+          62,
+          52,
+          76
+        ],
+        [
+          14,
+          11,
+          20
+        ],
+        [
+          34,
+          28,
+          42
+        ]
+      ]
+    },
+    "obsidian_edge": {
+      "metallic": 0,
+      "roughness": 0.3,
+      "crease": 40,
+      "ramp": [
+        [
+          126,
+          104,
+          160
+        ],
+        [
+          46,
+          36,
+          64
+        ],
+        [
+          92,
+          74,
+          122
+        ]
+      ]
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/greatsword/greatsword_obsidian.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Silhouette weapon per objects/weapons/README.md, built from items/forge.py and judged with silhouettes.py. Grip-centered origin. No gameplay data."
+  }
+}

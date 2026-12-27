@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/vase_broken",
+  "inputs": "5ab7cfdce7c97976ae32e63e5e16d07b86818fea58ab76c3a3cf8227a8ab847b",
+  "files": {
+    "vase_broken.glb": "7d986bfed680c19777d4eded233db2f2e07cbede09d894ac287b9eed738525f6",
+    "lineup.png": "5f67361e84fc82d76d6a4eaa6edfa29f489f23b065bd6330086df2465f44974a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 632,
+      "bounds": [
+        [
+          -0.9427477717399597,
+          0.0,
+          -0.604455292224884
+        ],
+        [
+          1.0001126527786255,
+          0.6976779103279114,
+          1.1332396268844604
+        ]
+      ],
+      "dimensions": [
+        1.9428604245185852,
+        0.6976779103279114,
+        1.7376949191093445
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 4,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.22462893952731658
+      },
+      "host_fit": null,
+      "warnings": [
+        "4 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Vase Broken",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "vase_broken"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 800,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/ruins/vase_broken.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

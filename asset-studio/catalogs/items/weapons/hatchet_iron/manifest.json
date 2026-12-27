@@ -1,0 +1,75 @@
+{
+  "key": "weapons/hatchet_iron",
+  "inputs": "ef1af3d5ece611633dc8c38b25d1e88c3f4f489cd25ae116f7e809faf42415bd",
+  "files": {
+    "hatchet_iron.glb": "0269bed77b71e21b63afbd2e082f26c2c2d9df847d413efed895466c70eaa14e",
+    "lineup.png": "68780411412691ec122292bf8a198a5b84c7a2eb940af32ce2777f77e2e6b020"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1156,
+      "bounds": [
+        [
+          -0.6200000047683716,
+          -0.38499999046325684,
+          -0.08500000089406967
+        ],
+        [
+          0.25,
+          1.0499999523162842,
+          0.08500000089406967
+        ]
+      ],
+      "dimensions": [
+        0.8700000047683716,
+        1.434999942779541,
+        0.17000000178813934
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.038207197264803955
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Hatchet Iron",
+      "backend": "procedural",
+      "builder": "axe",
+      "design": {
+        "kind": "hatchet"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/axe/hatchet_iron.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

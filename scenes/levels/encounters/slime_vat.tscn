@@ -9,8 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://60kuy55svbg1" path="res://scenes/enemies/slime/acid_blob.tscn" id="minion"]
 [ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
 [ext_resource type="Script" uid="uid://c2074n2rn3r3c" path="res://scenes/levels/encounters/DestructibleNest.cs" id="nest"]
-[ext_resource type="PackedScene" uid="uid://q3c7qbm86l7b" path="res://assets/custom-props/sewer/goo_puddle_large.glb" id="puddle_large"]
-[ext_resource type="PackedScene" uid="uid://c4dufat3edvc" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="puddle_small"]
+[ext_resource type="PackedScene" path="res://scenes/props/sewer/goo_puddle_large.tscn" id="puddle_large"]
+[ext_resource type="PackedScene" path="res://scenes/props/sewer/goo_puddle_small.tscn" id="puddle_small"]
 
 [sub_resource type="SphereShape3D" id="hit"]
 radius = 1.2
@@ -31,8 +31,8 @@ TotalSummons = 5
 SpawnInterval = 3.0
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
-MaxHealth = 55.0
-CurrentHealth = 55.0
+MaxHealth = 275.0
+CurrentHealth = 275.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("hurtbox")]
 position = Vector3(0, 0.7, 0)
