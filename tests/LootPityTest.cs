@@ -57,15 +57,22 @@ public class LootPityTest
 		using var scope = runner;
 		var failures = new List<string>();
 		int finds = 0;
-		for (ulong run = 1; run <= 3; run++)
+		// Run 113 has a labyrinth with a locked exit on floor 9; the last case rolls fewer loose items than finds.
+		foreach (var (run, depth, looseItems) in new (ulong, uint, int?)[] { (1, 3, null), (113, 9, null), (104, 15, 1) })
 		{
-			TestFactories.Regenerate(level, run, 3);
+			if (looseItems is { } fixedCount) level.MapGenerator.MinLooseItems = level.MapGenerator.MaxLooseItems = fixedCount;
+			TestFactories.Regenerate(level, run, depth);
+			var (map, floor) = (level.MapGenerator.Map, level.MapGenerator.Floor);
+			// A gatekeeper's sealed exit still counts as in reach: the hero has to pass it.
+			var barred = floor.Doors.Where(entry => entry.Door.IsBarred && !entry.Door.IsSealed).Select(entry => entry.Connector).ToHashSet();
+			var accessible = AccessSolutionValidator.Reachable(map, map.WorldToTile(floor.Arrival.GlobalPosition), barred);
 			var due = level.MapGenerator.Atlas.LootPity.DueAt(level.Place);
 			finds += due.Count;
-			var loose = TestFactories.LooseItems(level).Select(pickup => pickup.Item).ToList();
+			var loose = TestFactories.LooseItems(level).Where(pickup => accessible.Contains(map.WorldToTile(pickup.GlobalPosition)))
+				.Select(pickup => pickup.Item).ToList();
 			foreach (var pick in due)
 				if (loose.FirstOrDefault(pick.Matches) is { } item) loose.Remove(item);
-				else failures.Add($"run {run}: no {pick.Kind} {pick.TypeId} among the loose items");
+				else failures.Add($"run {run}: no {pick.Kind} {pick.TypeId} among the loose items in reach");
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 		}
 		AssertArray(failures).OverrideFailureMessage(string.Join("\n", failures)).IsEmpty();

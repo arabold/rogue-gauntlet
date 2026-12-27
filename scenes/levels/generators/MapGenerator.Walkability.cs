@@ -76,8 +76,8 @@ public partial class MapGenerator
 	}
 
 	/// <summary>
-	/// Tiles reached only through undiscovered secret doors. Monsters, the scheduled fountains and the finds a run is owed
-	/// stay out of them; other loot, traps and the secret rooms' rewards may lie there.
+	/// Tiles reached only through undiscovered secret doors. Monsters and the scheduled fountains stay out of them; loot,
+	/// traps and the secret rooms' rewards may lie there.
 	/// </summary>
 	private HashSet<Vector2I> TilesBehindSecrets()
 	{

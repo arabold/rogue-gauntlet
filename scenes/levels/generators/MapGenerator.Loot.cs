@@ -376,8 +376,8 @@ public partial class MapGenerator
 	/// <summary>
 	/// Scatters <paramref name="min"/> to <paramref name="max"/> pickups rolled from <paramref name="profile"/> over open
 	/// floor, each spot its own <paramref name="kind"/> reward source: the loose items and the gold piles. The first spots
-	/// hold the <paramref name="due"/> finds instead of a roll, and keep out of secret and locked rooms while any other
-	/// spot is left, since a run is owed them.
+	/// hold the <paramref name="due"/> finds instead of a roll, and keep to tiles reached without a key or a secret door
+	/// while any is left, since a run is owed them.
 	/// </summary>
 	private void PlaceScatter(List<Vector3> placedLootPoints, LootDropProfile profile, int min, int max, string kind,
 		IReadOnlyList<LootPityPick> due)
@@ -396,14 +396,15 @@ public partial class MapGenerator
 
 		float deadEndWeight = CurrentProfile?.DeadEndLootWeight ?? 1f;
 		uint depth = DungeonDepth;
-		int count = _random.Items.RandiRange(min, max);
-		HashSet<Vector2I> closed = due.Count > 0 ? [.. TilesBehindSecrets(), .. _lockedRewardRooms.SelectMany(room => room.Tiles)] : [];
+		// The schedule counts every due find as delivered, so each gets a spot however few the roll gives.
+		int count = Math.Max(due.Count, _random.Items.RandiRange(min, max));
+		var accessible = due.Count > 0 ? Floor.FreelyAccessibleTiles() : null;
 		var remaining = new List<(Vector3 Point, float Weight, float FindWeight)>(candidates.Count);
 		foreach (var point in candidates)
 		{
 			var tile = Map.WorldToTile(point);
 			float weight = Map.OpenNeighborCount(tile.X, tile.Y) == 1 ? deadEndWeight : 1f;
-			remaining.Add((point, weight, closed.Contains(tile) ? 0f : weight));
+			remaining.Add((point, weight, accessible?.Contains(tile) == false ? 0f : weight));
 		}
 
 		int placed = 0;
