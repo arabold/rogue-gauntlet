@@ -144,14 +144,18 @@ class follows the same curves:
 - **Attribute potions** raise one attribute for good, +1, +2 or +3 by size, every size at every depth at odds of
   4:2:1 (`SUPPLY["attribute_potions"]`). The hero finds about one a floor early and 0.6 late (measured with
   `supply`, about 19 a run) and drinks each, so the expected hero gains about 7 points of every attribute by the
-  last floor (`model.potion_attribute_points`), on top of its levels.
+  last floor (`model.potion_attribute_points`), on top of its levels. With
+  [loot pity](stats-and-itemization.md#loot-pity) the game spreads the same total more evenly, about 0.8 a floor
+  throughout; the model keeps its older slope.
 - **Supplies:** healing potions heal fixed points, so a size is worth less as the hero grows and the next size takes
   over: each size heals a set share of the expected hero's health where it arrives (`SUPPLY["potion_sizes"]`), and
   small ones stop once large ones are near. The hero finds about half a healing potion per floor early, rising to one
   late, as measured with `supply`. Healing potions are only about three in ten of the potions found, so their bottle
   stays a guess until one is drunk or identified. Food heals a little by its portion (small: fruit and drinks; medium:
   bread and cheese; large: meat), about 1.3 a floor in the Garrison and two deeper down, as measured with `supply`;
-  health fountains give a few full heals per run. Health never regenerates on its own. The model starts every class
+  health fountains give a few full heals per run. The game owes each run some of its healing potions on a schedule
+  ([loot pity](stats-and-itemization.md#loot-pity)); the model draws them all at random around the same average, so it
+  sees longer droughts than the game has. Health never regenerates on its own. The model starts every class
   without potions (`starting_potions`); in the game only the Mage packs one.
 - **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 20 s: a poison potion
   takes half of what the healing potion of its size gives, spoiled food twice what its portion heals, so a bad bite

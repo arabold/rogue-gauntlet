@@ -68,7 +68,7 @@ public partial class MapGenerator
 		PlaceRewardChests(placedLootPoints, doorClearances);
 		PlaceChests(placedLootPoints, doorClearances);
 		PlaceTraps(placedLootPoints, doorClearances);
-		PlaceScatter(placedLootPoints, LooseItems, MinLooseItems, MaxLooseItems, "loose");
+		PlaceScatter(placedLootPoints, LooseItems, MinLooseItems, MaxLooseItems, "loose", Atlas?.LootPity?.DueAt(CurrentPlace));
 		PlaceScatter(placedLootPoints, GoldPiles, MinGoldPiles, MaxGoldPiles, "gold");
 	}
 
@@ -374,9 +374,12 @@ public partial class MapGenerator
 
 	/// <summary>
 	/// Scatters <paramref name="min"/> to <paramref name="max"/> pickups rolled from <paramref name="profile"/> over open
-	/// floor, each spot its own <paramref name="kind"/> reward source: the loose items and the gold piles.
+	/// floor, each spot its own <paramref name="kind"/> reward source: the loose items and the gold piles. The first spots
+	/// hold the <paramref name="due"/> finds instead of a roll, and keep out of secret and locked rooms while any other
+	/// spot is left, since a run is owed them.
 	/// </summary>
-	private void PlaceScatter(List<Vector3> placedLootPoints, LootDropProfile profile, int min, int max, string kind)
+	private void PlaceScatter(List<Vector3> placedLootPoints, LootDropProfile profile, int min, int max, string kind,
+		IReadOnlyList<LootPityPick> due = null)
 	{
 		if (LooseItemScene == null || profile?.Table == null || max <= 0)
 		{
@@ -393,18 +396,21 @@ public partial class MapGenerator
 		float deadEndWeight = CurrentProfile?.DeadEndLootWeight ?? 1f;
 		uint depth = DungeonDepth;
 		int count = _random.Items.RandiRange(min, max);
-		var remaining = new List<(Vector3 Point, float Weight)>(candidates.Count);
+		due ??= [];
+		HashSet<Vector2I> closed = due.Count > 0 ? [.. TilesBehindSecrets(), .. _lockedRewardRooms.SelectMany(room => room.Tiles)] : [];
+		var remaining = new List<(Vector3 Point, float Weight, bool Closed)>(candidates.Count);
 		foreach (var point in candidates)
 		{
 			var tile = Map.WorldToTile(point);
 			float weight = Map.OpenNeighborCount(tile.X, tile.Y) == 1 ? deadEndWeight : 1f;
-			remaining.Add((point, weight));
+			remaining.Add((point, weight, closed.Contains(tile)));
 		}
 
 		int placed = 0;
 		while (placed < count && remaining.Count > 0)
 		{
-			int index = PickWeightedCandidateIndex(remaining, r => r.Weight, _random.Items);
+			var find = placed < due.Count ? due[placed] : null;
+			int index = PickWeightedCandidateIndex(remaining, r => find != null && r.Closed ? 0f : r.Weight, _random.Items);
 			var point = remaining[index].Point;
 			remaining.RemoveAt(index);
 			if (IsBlockedLootPoint(point, placedLootPoints, LootSpawnSpacing))
@@ -416,7 +422,8 @@ public partial class MapGenerator
 			// nothing still counts, so chance thins the scatter instead of moving it.
 			string sourceId = $"depth:{DungeonDepth}:{kind}:{placed}";
 			using var rng = CreateSourceLootRng(sourceId);
-			var outcome = LootTableComponent.GenerateOutcome(profile, CurrentPlace, rng, sourceId);
+			var outcome = find?.Roll(profile.CreationPolicy, CurrentPlace, rng, sourceId)
+				?? LootTableComponent.GenerateOutcome(profile, CurrentPlace, rng, sourceId);
 			foreach (var record in outcome)
 			{
 				SpawnPickup(record.Item, record.Quantity, sourceId, point);

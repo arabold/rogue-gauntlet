@@ -15,35 +15,35 @@
 [sub_resource type="Resource" id="Group_gold"]
 resource_name = "Gold"
 script = ExtResource("group")
-Weight = 25.0
+Weight = 26.25
 Pool = ExtResource("pool_gold")
 metadata/_custom_type_script = ExtResource("group")
 
 [sub_resource type="Resource" id="Group_food"]
 resource_name = "Food"
 script = ExtResource("group")
-Weight = 7.5
+Weight = 8.5
 Pool = ExtResource("pool_food")
 metadata/_custom_type_script = ExtResource("group")
 
 [sub_resource type="Resource" id="Group_potions"]
 resource_name = "Potions"
 script = ExtResource("group")
-Weight = 18.4
+Weight = 15.0
 Pool = ExtResource("pool_potions")
 metadata/_custom_type_script = ExtResource("group")
 
 [sub_resource type="Resource" id="Group_scrolls"]
 resource_name = "Scrolls"
 script = ExtResource("group")
-Weight = 4.1
+Weight = 3.5
 Pool = ExtResource("pool_scrolls")
 metadata/_custom_type_script = ExtResource("group")
 
 [sub_resource type="Resource" id="Group_weapons"]
 resource_name = "Weapons"
 script = ExtResource("group")
-Weight = 3.5
+Weight = 3.75
 Pool = ExtResource("pool_weapons")
 metadata/_custom_type_script = ExtResource("group")
 
@@ -64,7 +64,7 @@ metadata/_custom_type_script = ExtResource("group")
 [sub_resource type="Resource" id="Group_bolts"]
 resource_name = "Bolts"
 script = ExtResource("group")
-Weight = 37.5
+Weight = 39.0
 Pool = ExtResource("pool_bolts")
 metadata/_custom_type_script = ExtResource("group")
 
