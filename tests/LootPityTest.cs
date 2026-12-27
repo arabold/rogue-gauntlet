@@ -71,8 +71,8 @@ public class LootPityTest
 		using var scope = runner;
 		var failures = new List<string>();
 		int finds = 0;
-		// Run 113 has a labyrinth with a locked exit on floor 9; the last case rolls fewer loose items than finds.
-		foreach (var (run, depth, looseItems) in new (ulong, uint, int?)[] { (1, 3, null), (113, 9, null), (104, 15, 1) })
+		// Runs 48 and 63 have labyrinths whose locked exit would take a find by chance; the last case rolls fewer loose items than finds.
+		foreach (var (run, depth, looseItems) in new (ulong, uint, int?)[] { (1, 3, null), (48, 9, null), (63, 7, null), (104, 15, 1) })
 		{
 			if (looseItems is { } fixedCount) level.MapGenerator.MinLooseItems = level.MapGenerator.MaxLooseItems = fixedCount;
 			TestFactories.Regenerate(level, run, depth);

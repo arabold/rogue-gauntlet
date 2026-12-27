@@ -552,6 +552,7 @@ public partial class MapGenerator : Node3D
 		}
 
 		blueprint.EmitProps(this, dungeonTiles.FixtureLitChance);
+		foreach (var outline in blueprint.Furnishings) AddStanding(outline);
 		Floor.DoorFrames = Outlines(blueprint.PassagewayFrames);
 	}
 
@@ -701,26 +702,29 @@ public partial class MapGenerator : Node3D
 		int nests = plan?.Nest == null ? 0 : NestsPerFloor;
 		foreach (var (pack, p) in packs)
 		{
-			if (nests == 0 && pack.AmbushScene != null &&
-				TryPlaceGuards(pack, $"depth:{DungeonDepth}:pack:{p}", candidates, spawnPoints)) continue;
-			Vector3 anchor = default;
-			bool preferred = nests == 0 && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
-			if (!preferred && !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
+			string id = $"depth:{DungeonDepth}:pack:{p}";
+			if (nests > 0)
+			{
+				var turn = RandomHeading();
+				if (TryPickSpawn(NestSpots(plan.Nest, turn, candidates), point => point, spawnPoints, out var spot))
+				{
+					nests--;
+					spawnPoints.Add(spot);
+					AddEnemySpawnPoint(plan.Nest, id + ":nest", new Transform3D(turn, spot));
+					continue;
+				}
+				// No clear spot for a nest: this slot and the rest hold their ordinary packs.
+				nests = 0;
+			}
+			if (pack.AmbushScene != null && TryPlaceGuards(pack, id, candidates, spawnPoints)) continue;
+			if (!TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out var anchor)
+				&& !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
 			{
 				GD.PrintErr("Could not find a valid enemy spawn point.");
 				continue;
 			}
 			spawnPoints.Add(anchor);
-
-			string id = $"depth:{DungeonDepth}:pack:{p}";
-			var heading = RandomHeading();
-			if (nests > 0)
-			{
-				nests--;
-				AddEnemySpawnPoint(plan.Nest, id + ":nest", new Transform3D(heading, anchor));
-				continue;
-			}
-			PlacePackMembers(pack, id, new Transform3D(heading, anchor), spawnPoints);
+			PlacePackMembers(pack, id, new Transform3D(RandomHeading(), anchor), spawnPoints);
 		}
 		PlaceGatekeeperEscort(plan, gatekeeperPool, spawnPoints);
 		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
@@ -1178,6 +1182,7 @@ public partial class MapGenerator : Node3D
 
 		// Step 3.1: Reachability over the finished geometry; everything placed from here on lands on reachable cells.
 		BuildWalkability();
+		CollectStanding();
 		PlaceDocks();
 		PlaceIslandProps();
 		await renderFrame();
@@ -1315,6 +1320,7 @@ public partial class MapGenerator : Node3D
 		ResetAccess();
 		_cachedStaticOutlines = null;
 		_wallDecor.Clear();
+		_standing.Clear();
 		_inlayItems.Clear();
 		_dividerCells.Clear();
 		_framedEdges.Clear();
