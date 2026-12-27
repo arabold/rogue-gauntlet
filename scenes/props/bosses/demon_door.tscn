@@ -30,6 +30,8 @@ surface_material_override/1 = ExtResource("ember")
 
 [node name="Seal" parent="Visual"]
 Burst = ExtResource("burst")
+Falls = false
+FadeSeconds = 1.2
 
 [node name="Model" parent="Visual/Seal" instance=ExtResource("seal")]
 

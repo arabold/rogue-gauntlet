@@ -96,7 +96,7 @@
   },
   "rig": {
     "clips": [
-      "Idle_A", "Running_A", "Melee_1H_Slash", "Melee_2H_Attack", "Melee_2H_Slam", "Hit_A", "Death_A", "Death_A_Pose",
+      "Idle_A", "Walking_A", "Running_A", "Melee_1H_Slash", "Melee_2H_Attack", "Melee_2H_Slam", "Hit_A", "Death_A", "Death_A_Pose",
       "Melee_Blocking", "Melee_Block_Attack", "Melee_Block_Hit"
     ],
     "idle": "Idle_A",

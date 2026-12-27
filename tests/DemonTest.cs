@@ -44,8 +44,11 @@ public partial class DemonTest
 		AssertBool(hero.Burning).IsTrue();
 
 		// The summon's cap and refill are SummonSpell's, covered by MedusaTest; its imps leave with it.
+		demon.DeathComponent.Disintegration.RemainSeconds = 0;
 		demon.HealthComponent.TakeDamage(demon.HealthComponent.MaxHealth);
 		await TestFactories.AwaitPhysicsUntil(runner, () => Imps(harness).Length == 0, 2);
+		// It burns away once it has fallen.
+		await TestFactories.AwaitPhysicsUntil(runner, () => !GodotObject.IsInstanceValid(demon), 10);
 	}
 
 	private static EnemyBase[] Imps(CombatHarness harness) => harness.Arena.GetChildren().OfType<EnemyBase>()

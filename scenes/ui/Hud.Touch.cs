@@ -22,7 +22,7 @@ public partial class Hud
 	/// target reaches past its rim. The ring leaves more than two reaches between neighbours, so a thumb that misses a
 	/// button by a little still presses it and never its neighbour.
 	/// </summary>
-	private const float AttackSize = 154, ActionSize = 98, ActionRing = 170, TouchReach = 12;
+	private const float AttackSize = 154, ActionSize = 104, ActionRing = 180, TouchReach = 12;
 
 	private Control _touchLayout;
 	private VirtualJoystick _joystick;
@@ -153,19 +153,15 @@ public partial class Hud
 			touchReadouts.Position = upperRight - new Vector2(touchReadouts.Size.X, 0);
 			quickItems.Position = upperRight + new Vector2(-(UtilitySize + QuickSize) / 2, UtilitySize + 8);
 
-			// The attack sits in the corner. Its technique, the off hand and dodge ring it a quarter circle from its left
-			// to straight above it, an eighth of a turn apart; interact waits further out between the last two. The cluster
-			// steps left to leave the pouch column clear with a short safe area.
-			Vector2 corner = safe.End - new Vector2(48, 32);
-			Vector2 attack = corner - new Vector2(113, AttackSize / 2);
-			float columnBottom = quickItems.Position.Y + quickItems.GetCombinedMinimumSize().Y;
-			if (columnBottom + 8 > attack.Y - ActionRing - ActionSize / 2) attack.X -= UtilitySize;
+			// Keep the fan clear of the quick-item column even when expanded. Measure from the safe
+			// corner so the thumb rests in the same place on short phones and taller screens.
+			Vector2 attack = safe.End - new Vector2(216, 158);
 			MainHand.Position = attack - Vector2.One * AttackSize / 2;
-			Around(secondary, 180, ActionRing);
-			Around(ClassMove, 225, ActionRing);
+			Around(secondary, 168, ActionRing);
+			Around(ClassMove, 219, ActionRing);
 			Around(dodge, 270, ActionRing);
-			Around(_interactButton, 247.5f, ActionRing + ActionSize + 2 * TouchReach);
-			_joystick.Position = new Vector2(safe.Position.X + 40, corner.Y - _joystick.Size.Y);
+			Around(_interactButton, 199, 320);
+			_joystick.Position = new Vector2(safe.Position.X + 40, safe.End.Y - 32 - _joystick.Size.Y);
 
 			// Centres a button at `degrees` (clockwise from the attack's right, as the screen's y points down) and `distance`.
 			void Around(Control button, float degrees, float distance) =>

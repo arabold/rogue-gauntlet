@@ -1,6 +1,6 @@
 # Boss rooms
 
-Status: the six rooms and the ranged answers are built; the boss [doors](#doors) lock and stand two storeys tall; a frame-rate check on the phone and playtests are open. [Realm content](../realm-content.md#gatekeepers-rooms) lists the rooms.
+Status: the six rooms and the ranged answers are built; the boss [doors](#doors) lock and stand two storeys tall; a frame-rate check on the phone and playtests are open. All six gatekeepers make their [entrance](#entrances). [Realm content](../realm-content.md#gatekeepers-rooms) lists the rooms.
 
 Goal: every gatekeeper gets a room that fits who it is and how it fights. The room gives the hero one clear way to turn the boss's strongest attack against it, and one thing to be careful about. Three bosses also gained an attack for heroes who keep their distance ([ranged weapons](#ranged-weapons)); boss stats stay as they were.
 
@@ -35,6 +35,10 @@ A crossbow reaches 22 m, a wand or staff 16 m, and the hero runs at 6 m/s where 
 ## Doors
 
 Built: both doors lock for the fight, and the way out is a two-storey double door in the realm's own style. [Level design](../level-design.md#floor-plans) describes them.
+
+## Entrances
+
+Built for all six, in one cutscene ([level design](../level-design.md#floor-plans)): each gatekeeper makes an entrance of its own ([realm content](../realm-content.md#gatekeepers-rooms)). The Warden's rise and the Minotaur's struggle are clips no pack has: `asset-studio/godot/build_entrance_clips.gd` keys and writes them.
 
 ## Rules
 

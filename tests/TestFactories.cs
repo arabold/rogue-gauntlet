@@ -61,10 +61,18 @@ public static partial class TestFactories
 		level.Generate();
 	}
 
+	/// <summary>Every monster on <paramref name="level"/>'s floor right now.</summary>
+	public static List<EnemyBase> Monsters(Level level) =>
+		[.. level.GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup).OfType<EnemyBase>().Where(level.IsAncestorOf)];
+
+	/// <summary>The gatekeeper of <paramref name="level"/>'s floor.</summary>
+	public static EnemyBase Gatekeeper(Level level) =>
+		Monsters(level).Single(enemy => enemy.GetMeta("persistent_id", "").AsString() == level.Encounters.GatekeeperId);
+
 	/// <summary>Frees the generated floor's own monsters, which would wander into whatever the test stages.</summary>
 	public static void RemoveFloorMonsters(Level level)
 	{
-		foreach (var enemy in level.FindChildren("*", "", true, false).OfType<EnemyBase>()) enemy.QueueFree();
+		foreach (var enemy in Monsters(level)) enemy.QueueFree();
 	}
 
 	public const string LitTorch = "res://scenes/props/torch_mounted.tscn";

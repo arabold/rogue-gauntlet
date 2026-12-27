@@ -33,6 +33,10 @@ public partial class Level : Node, IDebugWorld
 	/// level is its only owner. Unassigned, monsters pay no experience and a realm floor cannot be generated.
 	/// </summary>
 	[Export] public ThreatProfile ThreatProfile { get; set; }
+	/// <summary>How a gatekeeper enters once its room is sealed.</summary>
+	[Export] public PackedScene GatekeeperEntranceScene { get; set; }
+	/// <summary>How a dead gatekeeper's way out opens.</summary>
+	[Export] public PackedScene WayOutOpeningScene { get; set; }
 	// Monster navigation on the generated floor per layer; empty until generation succeeds or without a profile.
 	private readonly Dictionary<NavigationLayer, FloorNavigation> _navigation = [];
 	private Node _runtimeWorldRoot;

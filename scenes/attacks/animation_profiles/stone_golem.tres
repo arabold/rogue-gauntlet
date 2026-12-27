@@ -1,10 +1,9 @@
 [gd_resource type="Resource" script_class="AttackAnimationProfile" format=3 uid="uid://b2qyk10u6o72n"]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/breaking.tres" id="ground_breaking"]
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/heavy.tres" id="ground_heavy"]
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/ground_impact_heavy.tres" id="ground_shake"]
-[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
-[ext_resource type="PackedScene" path="res://scenes/effects/ground_crater.tscn" id="crater"]
 
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("binding")
@@ -17,11 +16,10 @@ ContactEnd = 0.47
 script = ExtResource("binding")
 Style = &"smash"
 Clip = &"Melee_Unarmed_Smash"
-GroundShake = ExtResource("ground_shake")
-GroundDust = ExtResource("dust_ring")
+Ground = ExtResource("ground_heavy")
 GroundContact = 0.3
 GroundOffset = 1.55
-DustRadius = 1.55
+GroundRadius = 1.55
 ContactStart = 0.27
 ContactEnd = 0.32
 
@@ -29,12 +27,10 @@ ContactEnd = 0.32
 script = ExtResource("binding")
 Style = &"rockfall"
 Clip = &"Melee_2H_Slam"
-GroundShake = ExtResource("ground_shake")
-GroundDust = ExtResource("dust_ring")
-GroundCrater = ExtResource("crater")
+Ground = ExtResource("ground_breaking")
 GroundContact = 0.315
 GroundOffset = 3.85
-DustRadius = 1.65
+GroundRadius = 1.65
 ContactStart = 0.34
 ContactEnd = 0.4
 

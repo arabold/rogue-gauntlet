@@ -44,6 +44,9 @@ public partial class MonsterAuthoringTest
 				if (entry?.Scene == path) previews.Add(entry.Monster.Id);
 				validated.Add(path);
 				errors.AddRange(MonsterSceneValidator.Validate(actor).Select(error => $"{path}: {error}"));
+				if (actor.GetNodeOrNull<CombatAnimationComponent>("CombatAnimationComponent") is { Profile: { } profile } animation)
+					errors.AddRange(GroundStrikes.Unmarked(profile, animation.GetNode<AnimationPlayer>(animation.AnimationPlayerPath))
+						.Select(style => $"{path}: '{style}' comes down on the floor; give its binding a Ground impact."));
 			}
 			finally { actor.Free(); }
 		}

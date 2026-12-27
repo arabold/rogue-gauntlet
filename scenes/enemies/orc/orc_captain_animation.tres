@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="AttackAnimationProfile" format=3 uid="uid://cup4hvgynkiwv"]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/medium.tres" id="ground_medium"]
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
 
@@ -30,6 +31,9 @@ Style = &"captain.rally"
 Clip = &"Taunt"
 ContactStart = 0.45
 ContactEnd = 0.52
+Ground = ExtResource("ground_medium")
+GroundContact = 0.67
+GroundRadius = 1.4
 
 [resource]
 script = ExtResource("profile")

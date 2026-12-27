@@ -44,6 +44,8 @@ public partial class Projectile : Node3D, IPooledNode
 	/// flight scales to <see cref="ImpactRadius"/>. Straight flights leave it hidden.
 	/// </summary>
 	[Export] public Node3D LandingMarker { get; set; }
+	/// <summary>How hard a lobbed flight strikes the floor, as wide as <see cref="ImpactRadius"/>; none for a light or soft one.</summary>
+	[Export] public GroundImpact Ground { get; set; }
 
 	private HitBoxComponent _hitBoxComponent;
 	/// <summary>Distance flown this launch, for visuals that unfurl behind the shot.</summary>
@@ -294,6 +296,7 @@ public partial class Projectile : Node3D, IPooledNode
 		// Upright along the level launch heading: a lob's mark lies flat on the floor it fell to.
 		Vector3 heading = (_landing - _lobOrigin) with { Y = 0 };
 		if (heading.LengthSquared() > 1e-4f) Direction = heading.Normalized();
+		Ground?.Play(this, _landing, ImpactRadius);
 		SpawnEffect(ImpactEffectScene);
 		CallDeferred(MethodName.ReturnToPoolOrFree);
 	}

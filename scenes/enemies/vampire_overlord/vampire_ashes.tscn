@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/DisintegrationComponent.cs" id="script"]
+[ext_resource type="Script" uid="uid://clxc8wik51wv5" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
+[ext_resource type="Shader" uid="uid://bvbr8is34a2fy" path="res://scenes/effects/world/shaders/teleport_depth.gdshader" id="depth"]
+[ext_resource type="Shader" uid="uid://csnhbn1rcrtfr" path="res://scenes/effects/world/shaders/teleport_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" uid="uid://drr03k3uhrwbk" path="res://scenes/effects/world/textures/ember.svg" id="ember"]
+[ext_resource type="Shader" path="res://scenes/enemies/vampire_overlord/ash_heap.gdshader" id="heap"]
+
+[sub_resource type="ShaderMaterial" id="Fade"]
+render_priority = -9
+shader = ExtResource("surface")
+shader_parameter/dissolves = true
+shader_parameter/body_height = 1.3
+shader_parameter/sweep = 0.6
+shader_parameter/from_top = true
+shader_parameter/energy_strength = 0.22
+shader_parameter/haze_color = Color(1, 0.95, 0.92, 1)
+shader_parameter/glow_color = Color(0.4, 0.33, 0.3, 1)
+shader_parameter/core_color = Color(1, 0.62, 0.45, 1)
+
+[sub_resource type="ShaderMaterial" id="Depth"]
+render_priority = -10
+next_pass = SubResource("Fade")
+shader = ExtResource("depth")
+shader_parameter/dissolves = true
+shader_parameter/body_height = 1.3
+shader_parameter/sweep = 0.6
+shader_parameter/from_top = true
+
+[sub_resource type="Resource" id="Surface"]
+script = ExtResource("profile")
+Material = SubResource("Depth")
+Kind = 2
+
+[sub_resource type="Gradient" id="AshG"]
+offsets = PackedFloat32Array(0, 0.1, 0.7, 1)
+colors = PackedColorArray(0.62, 0.59, 0.57, 0, 0.62, 0.59, 0.57, 1, 0.42, 0.4, 0.39, 0.9, 0.36, 0.34, 0.33, 0)
+
+[sub_resource type="GradientTexture1D" id="AshRamp"]
+gradient = SubResource("AshG")
+
+[sub_resource type="StandardMaterial3D" id="FlakeMat"]
+transparency = 1
+roughness = 1.0
+specular_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="FlakeQuad"]
+material = SubResource("FlakeMat")
+size = Vector2(0.2, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="Falling"]
+angle_min = -180.0
+angle_max = 180.0
+emission_shape = 3
+emission_box_extents = Vector3(0.9, 0.35, 1.3)
+direction = Vector3(0, -1, 0)
+spread = 20.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.8
+gravity = Vector3(0, -4.5, 0)
+scale_min = 0.5
+scale_max = 1.4
+color_ramp = SubResource("AshRamp")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+
+[sub_resource type="ParticleProcessMaterial" id="Drifting"]
+angle_min = -180.0
+angle_max = 180.0
+emission_shape = 3
+emission_box_extents = Vector3(1.0, 0.35, 1.4)
+direction = Vector3(1, 0.6, 0)
+spread = 40.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.4
+gravity = Vector3(0.5, 0.4, 0)
+scale_min = 0.4
+scale_max = 1.0
+color_ramp = SubResource("AshRamp")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+
+[sub_resource type="ShaderMaterial" id="HeapMat"]
+shader = ExtResource("heap")
+
+[sub_resource type="PlaneMesh" id="HeapMesh"]
+size = Vector2(3.2, 3.2)
+subdivide_width = 40
+subdivide_depth = 40
+
+[node name="VampireAshes" type="Node3D" node_paths=PackedStringArray("Emitters", "Remains")]
+script = ExtResource("script")
+Surface = SubResource("Surface")
+Delay = 1.8
+DissolveSeconds = 2.6
+Emitters = [NodePath("Falling"), NodePath("Drifting")]
+EmitUntil = 0.85
+Remains = NodePath("Heap")
+RemainsParameter = &"amount"
+
+[node name="Falling" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.8, 0.8)
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 170
+lifetime = 0.8
+visibility_aabb = AABB(-9, -5, -9, 18, 18, 18)
+draw_order = 1
+process_material = SubResource("Falling")
+draw_pass_1 = SubResource("FlakeQuad")
+
+[node name="Drifting" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.8, 0.8)
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 90
+lifetime = 1.8
+visibility_aabb = AABB(-9, -5, -9, 18, 18, 18)
+draw_order = 1
+process_material = SubResource("Drifting")
+draw_pass_1 = SubResource("FlakeQuad")
+
+[node name="Heap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, 0.05, 1.15)
+mesh = SubResource("HeapMesh")
+material_override = SubResource("HeapMat")

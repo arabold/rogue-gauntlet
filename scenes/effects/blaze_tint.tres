@@ -1,0 +1,8 @@
+[gd_resource type="GradientTexture1D" format=3]
+
+[sub_resource type="Gradient" id="TintG"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.42, 0.2, 1)
+
+[resource]
+gradient = SubResource("TintG")
+width = 32
