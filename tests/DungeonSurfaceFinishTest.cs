@@ -157,10 +157,12 @@ public partial class DungeonSurfaceFinishTest
 		world.AddChild(prop);
 
 		var expected = SurfaceShaderBuilds.Get(kinds.Surface.Shader, mounted ? SurfaceCut.Mounted : SurfaceCut.None);
-		Shader[] drawn = [.. prop.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()
-			.Select(part => part.GetSurfaceOverrideMaterial(0)).OfType<SurfaceFinishMaterial>().Select(finish => finish.Shader)];
+		// Every surface that carries kinds, so a part left unfinished counts as well.
+		Shader[] drawn = [.. prop.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().Where(part => part.Mesh != null)
+			.SelectMany(part => Enumerable.Range(0, part.Mesh.GetSurfaceCount()).Where(surface => MaterialKindProfile.CarriesKinds(part.Mesh, surface))
+				.Select(surface => (part.GetSurfaceOverrideMaterial(surface) as SurfaceFinishMaterial)?.Shader))];
 		AssertArray(drawn).IsNotEmpty();
-		AssertBool(drawn.All(shader => shader == expected)).OverrideFailureMessage("A part goes another way than its prop").IsTrue();
+		AssertBool(drawn.All(shader => shader == expected)).OverrideFailureMessage("A part is unfinished or goes another way than its prop").IsTrue();
 	}
 
 	[TestCase]
