@@ -39,7 +39,10 @@ def weapon_kind(style: str) -> str | None:
 
 
 def monsters_by_node():
-    """Names a monster by its node path when that says which it is; pooled ones get generated node names ("unidentified")."""
+    """
+    Names a monster by its node path when that says which it is, for traces recorded before attacks named their monster;
+    pooled ones get generated node names ("unidentified").
+    """
     names = {name.lower().removeprefix("the ").replace(" ", ""): name for name in C.monster_archetypes()}
     return lambda actor: names.get(actor.rsplit("/", 1)[-1].lower(), "unidentified")
 
@@ -69,6 +72,8 @@ def read_trace(path):
         if event == "attack.started":
             kind = "homing" if data["homing"] else TRACE_KINDS.get(data["delivery"])
             key = (data["execution_source"], data["execution"])
+            if data.get("monster"):
+                names[actor.rsplit("/", 1)[0]] = data["monster"]
             if hero:
                 shooting = data["delivery"] != "DirectMelee"
             attacks[key] = {"hero": hero, "kind": kind, "windup": data.get("contact_start"), "actor": actor.rsplit("/", 1)[0],
@@ -93,7 +98,7 @@ def read_trace(path):
             engaged(actor, time)
         elif event == "actor.died" and actor in fighting:
             deaths[actor] = time
-            names[actor] = data.get("monster")
+            names[actor] = data.get("monster") or names.get(actor)
             f = fighting.pop(actor)
             fights.append(dict(f, end=time, name=data.get("monster", f["name"])))
         elif event == "damage.resolved" and data["outcome"] == "Damaged":

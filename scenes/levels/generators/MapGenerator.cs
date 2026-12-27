@@ -627,18 +627,25 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>Pack members stand within this distance of their pack's first member.</summary>
 	internal const float PackRadius = 3.5f;
-	/// <summary>Nests a floor with a nest plan places, each in place of one pack.</summary>
+	/// <summary>Nests a floor with a nest plan places (<see cref="ReplacedByNests"/>).</summary>
 	internal const int NestsPerFloor = 2;
+	/// <summary>
+	/// The draw indices of the roaming <paramref name="packs"/> a floor's <paramref name="nests"/> replace: the cheapest, one
+	/// each, but never more than half, as shallow floors draw only a few. Of equally cheap ones the last drawn goes.
+	/// </summary>
+	internal static HashSet<int> ReplacedByNests(IReadOnlyCollection<(EncounterPack Pack, int Index)> packs, int nests) =>
+		[.. packs.OrderBy(entry => entry.Pack.Cost).ThenByDescending(entry => entry.Index).Take(Math.Min(nests, packs.Count / 2)).Select(entry => entry.Index)];
 	/// <summary>Distance between members of one pack.</summary>
 	private const float PackSpacing = 1.3f;
 
 	/// <summary>
 	/// Places the floor's packs and applies its plan. Each pack's first member takes a spawn point spaced from every
-	/// other pack; the rest stand around it in the same room. Residents move in first, each into the lair the factory
-	/// gave it (<see cref="Lairs"/>), and their rooms take no other pack, nest or pool lurker. Of the other land packs,
-	/// the gatekeeper takes the first one's place at its resolved site (or at the first picked point when it has neither
-	/// a marker nor a fit), its escort around it once the packs stand (<see cref="PlaceGatekeeperEscort"/>), and the next
-	/// two packs of a nest floor become nests. Water packs lurk in the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
+	/// other pack; the rest stand around it in the same room. The gatekeeper comes first, at its resolved site and beside
+	/// the floor's packs, not in place of one: no pack stands in its room, and its escort surrounds it once the packs
+	/// stand (<see cref="PlaceGatekeeperEscort"/>). Then residents move in, each into the lair the factory gave it
+	/// (<see cref="Lairs"/>), and their rooms take no other pack, nest or pool lurker. Nests
+	/// replace a nest floor's cheapest packs (<see cref="ReplacedByNests"/>), so the big ones stay. Water packs lurk in
+	/// the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
 	/// </summary>
 	private void GenerateEnemySpawnPoints()
 	{
@@ -666,10 +673,7 @@ public partial class MapGenerator : Node3D
 		var packs = byHabitat[false].Where(entry => entry.Pack.LairRoomId < 0).ToList();
 
 		if (Floor.GatekeeperSite is Transform3D site)
-		{
 			Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, site);
-			packs = packs.Skip(1).ToList(); // It takes the first pack's place.
-		}
 
 		if (candidates.Count == 0)
 		{
@@ -699,23 +703,20 @@ public partial class MapGenerator : Node3D
 			pools = pools.Where(pool => pool.All(site => Open(site.Origin))).ToList();
 		}
 
-		int nests = plan?.Nest == null ? 0 : NestsPerFloor;
-		foreach (var (pack, p) in packs)
+		// Nests need the most room, so they pick their spots before the packs. One without a clear spot replaces nothing.
+		int nests = 0;
+		while (plan?.Nest != null && nests < NestsPerFloor)
+		{
+			var turn = RandomHeading();
+			if (!TryPickSpawn(NestSpots(plan.Nest, turn, candidates), point => point, spawnPoints, out var spot)) break;
+			spawnPoints.Add(spot);
+			AddEnemySpawnPoint(plan.Nest, $"depth:{DungeonDepth}:{nests++}:nest", new Transform3D(turn, spot));
+		}
+
+		var replaced = ReplacedByNests(packs, nests);
+		foreach (var (pack, p) in packs.Where(entry => !replaced.Contains(entry.Index)))
 		{
 			string id = $"depth:{DungeonDepth}:pack:{p}";
-			if (nests > 0)
-			{
-				var turn = RandomHeading();
-				if (TryPickSpawn(NestSpots(plan.Nest, turn, candidates), point => point, spawnPoints, out var spot))
-				{
-					nests--;
-					spawnPoints.Add(spot);
-					AddEnemySpawnPoint(plan.Nest, id + ":nest", new Transform3D(turn, spot));
-					continue;
-				}
-				// No clear spot for a nest: this slot and the rest hold their ordinary packs.
-				nests = 0;
-			}
 			if (pack.AmbushScene != null && TryPlaceGuards(pack, id, candidates, spawnPoints)) continue;
 			if (!TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out var anchor)
 				&& !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
