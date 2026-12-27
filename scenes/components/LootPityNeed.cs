@@ -15,6 +15,4 @@ public partial class LootPityNeed : Resource
 	[Export(PropertyHint.Range, "0,1,0.05")] public float ChancePerMiss { get; set; } = 0.2f;
 	/// <summary>What the finds are, dealt from a shuffled bag: each comes once before any repeats.</summary>
 	[Export] public LootPityPick[] Picks { get; set; } = [];
-
-	public float ChanceAfter(int misses) => StartChance + ChancePerMiss * misses;
 }

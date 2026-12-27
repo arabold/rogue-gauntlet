@@ -140,12 +140,12 @@ Weapon, armor and jewelry base tiers are fenced by depth through the world atlas
 
 Random loot alone can leave a run without healing for many floors or hand it three swords in a row, so each run also owes the hero some finds ([loot_pity.tres](../scenes/items/loot/loot_pity.tres), `LootPityProfile` on the world atlas). Each need has a chance per floor. A floor that brings nothing raises the chance on the next one; a find resets it.
 
-| Need | First floor | Each miss adds | Certain by | Finds |
-| --- | --- | --- | --- | --- |
-| Healing | 20% | 20% | the 5th floor | a healing potion of a size the depth drops |
-| Attribute potion | 40% | 30% | the 3rd floor | Strength, Dexterity, Vitality, Intelligence, in the sizes the depth drops |
-| Useful scroll | 20% | 20% | the 5th floor | identify, enchant, remove curse, magic mapping, teleport, protection |
-| Gear | 50% | 25% | the 3rd floor | melee weapon, crossbow, wand or staff, off-hand, body armor, helmet, ring, amulet |
+| Need | Certain by | Finds |
+| --- | --- | --- |
+| Healing | the 5th floor | a healing potion of a size the depth drops |
+| Attribute potion | the 3rd floor | Strength, Dexterity, Vitality, Intelligence, in the sizes the depth drops |
+| Useful scroll | the 5th floor | identify, enchant, remove curse, magic mapping, teleport, protection |
+| Gear | the 3rd floor | melee weapon, crossbow, wand or staff, off-hand, body armor, helmet, ring, amulet |
 
 Finds come from a shuffled bag, each kind once before any repeats; the item itself is drawn by its pool's usual weights and gear bands. A find replaces one of the floor's loose items, at most three a floor. Needs are served in the table's order, so only a gear find may have to wait for the next floor. Everything else stays random. The random weights of healing potions, attribute potions and scrolls are lowered so that floors hold about as much of each as without pity.
 

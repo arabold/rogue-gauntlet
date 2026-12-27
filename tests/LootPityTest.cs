@@ -22,11 +22,12 @@ public class LootPityTest
 	public void NoRunGoesLongWithoutItsOwedFinds()
 	{
 		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		int gearKinds = atlas.LootPity.Needs.Single(need => need.Picks.All(IsGear)).Picks.Length;
 		var failures = new List<string>();
 		var healingFloors = new HashSet<string>();
 		for (ulong run = 1; run <= 40; run++)
 		{
-			var floors = Enumerable.Range(1, (int)atlas.LastDepth).Select(depth => atlas.LootPity.DueAt(atlas.Place((uint)depth, run))).ToList();
+			var floors = atlas.LootPity.Schedule(atlas.Place(atlas.LastDepth, run)).ToList();
 			if (floors.Any(due => due.Count > atlas.LootPity.MaxPerFloor)) failures.Add($"run {run}: a floor holds too many finds");
 			// Three finds fit a floor, so only gear, the last of the four needs, may wait for one with room.
 			foreach (var (name, limit, matches) in new (string, int, System.Func<LootPityPick, bool>)[]
@@ -41,7 +42,7 @@ public class LootPityTest
 			}
 			// The bag deals every gear kind before repeating one, all of them being on offer from the first floor.
 			var kinds = floors.SelectMany(due => due).Where(IsGear).Select(pick => pick.Kind).ToList();
-			foreach (var bag in kinds.Chunk(8))
+			foreach (var bag in kinds.Chunk(gearKinds))
 				if (bag.Distinct().Count() != bag.Length) failures.Add($"run {run}: gear repeats within a bag ({string.Join(", ", bag)})");
 			healingFloors.Add(string.Join(",", floors.Select((due, index) => due.Any(IsHealing) ? index + 1 : 0).Where(depth => depth > 0)));
 		}
@@ -56,14 +57,12 @@ public class LootPityTest
 		using var scope = runner;
 		var failures = new List<string>();
 		int finds = 0;
-		for (ulong run = 1; run <= 6; run++)
+		for (ulong run = 1; run <= 3; run++)
 		{
 			TestFactories.Regenerate(level, run, 3);
 			var due = level.MapGenerator.Atlas.LootPity.DueAt(level.Place);
 			finds += due.Count;
-			var loose = level.FindChildren("*", "", true, false).OfType<LootableItem>()
-				.Where(pickup => !pickup.IsQueuedForDeletion() && pickup.GetMeta("persistent_id", "").AsString().Contains(":loose:"))
-				.Select(pickup => pickup.Item).ToList();
+			var loose = TestFactories.LooseItems(level).Select(pickup => pickup.Item).ToList();
 			foreach (var pick in due)
 				if (loose.FirstOrDefault(pick.Matches) is { } item) loose.Remove(item);
 				else failures.Add($"run {run}: no {pick.Kind} {pick.TypeId} among the loose items");

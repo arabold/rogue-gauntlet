@@ -189,4 +189,8 @@ public static partial class TestFactories
 		if (rooms < 3) failures.Add($"only {rooms} rooms were placed");
 		return failures;
 	}
+
+	/// <summary>The loose items the floor was generated with, not its gold piles or what sources dropped since.</summary>
+	public static LootableItem[] LooseItems(Level level) => level.FindChildren("*", "", true, false).OfType<LootableItem>()
+			.Where(p => !p.IsQueuedForDeletion() && p.GetMeta("persistent_id", "").AsString().Contains(":loose:")).ToArray();
 }

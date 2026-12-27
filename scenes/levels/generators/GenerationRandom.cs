@@ -27,7 +27,7 @@ public static class GenerationRandom
 	public const string MonsterRuns = "monster-runs";
 	/// <summary>The run's gear deal: the order each tier's equipment debuts in, keyed by the run seed and the piece.</summary>
 	public const string LootDebuts = "loot-debuts";
-	/// <summary>The run's owed finds (<see cref="LootPityProfile"/>), keyed by the run seed, the need and the depth.</summary>
+	/// <summary>The run's owed finds (<see cref="LootPityProfile"/>), keyed by the run seed, the need and the depth or bag.</summary>
 	public const string LootPity = "loot-pity";
 	/// <summary>Rolls made during play without a stable source (enchanting, summons), keyed by a saved counter.</summary>
 	public const string GameplayLoot = "gameplay-loot";

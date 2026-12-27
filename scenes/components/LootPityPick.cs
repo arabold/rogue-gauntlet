@@ -17,17 +17,14 @@ public partial class LootPityPick : Resource
 	/// <summary>The hidden type to draw, such as <c>potion.healing</c>; empty takes every type.</summary>
 	[Export] public string TypeId { get; set; } = "";
 
-	public bool Matches(Item item) => IsOfKind(item)
-		&& (string.IsNullOrEmpty(TypeId) || (item is IdentifiableItem identifiable && identifiable.TypeId == TypeId));
+	public bool Matches(Item item) => IsOfKind(item) && (string.IsNullOrEmpty(TypeId) || item.HiddenType?.TypeId == TypeId);
 
 	/// <summary>Whether the pool holds anything that matches at <paramref name="place"/>.</summary>
-	public bool IsAvailableAt(FloorPlace place) => Pool?.Candidates(place, Matches).Count > 0;
+	public bool IsAvailableAt(FloorPlace place) => Pool.Candidates(place, Matches).Count > 0;
 
-	/// <summary>Creates one drop of this kind for the floor at <paramref name="place"/>; empty where the pool has none.</summary>
+	/// <summary>Creates one drop of this kind for a floor it <see cref="IsAvailableAt"/>.</summary>
 	public IReadOnlyList<ItemQuantity> Roll(ItemCreationPolicy policy, FloorPlace place, RandomNumberGenerator rng, string sourceId) =>
-		Pool?.Draw(place, 1, false, rng, Matches) is [var entry]
-			? [.. ItemFactory.CreateBatch(entry.Item, entry.RollQuantity(place.Depth, rng), policy, place, rng, $"{sourceId}:drop:0")]
-			: [];
+		Pool.Draw(place, 1, false, rng, Matches)[0].CreateDrop(policy, place, rng, sourceId, 0);
 
 	private bool IsOfKind(Item item) => Kind switch
 	{
@@ -38,8 +35,8 @@ public partial class LootPityPick : Resource
 		LootKind.OffHand => item is Armor { ValidSlots: ValidSlots.ShieldHand },
 		LootKind.BodyArmor => item is Armor { ValidSlots: ValidSlots.Chest },
 		LootKind.Helmet => item is Armor { ValidSlots: ValidSlots.Head },
-		LootKind.Ring => item is EquipableItem equipment && equipment.ValidSlots.HasFlag(ValidSlots.LeftRing),
-		LootKind.Amulet => item is EquipableItem equipment && equipment.ValidSlots.HasFlag(ValidSlots.Neck),
+		LootKind.Ring => item is EquipableItem { ValidSlots: ValidSlots.LeftRing | ValidSlots.RightRing },
+		LootKind.Amulet => item is EquipableItem { ValidSlots: ValidSlots.Neck },
 		_ => false,
 	};
 }

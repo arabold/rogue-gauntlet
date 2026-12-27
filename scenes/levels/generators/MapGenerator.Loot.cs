@@ -68,8 +68,8 @@ public partial class MapGenerator
 		PlaceRewardChests(placedLootPoints, doorClearances);
 		PlaceChests(placedLootPoints, doorClearances);
 		PlaceTraps(placedLootPoints, doorClearances);
-		PlaceScatter(placedLootPoints, LooseItems, MinLooseItems, MaxLooseItems, "loose", Atlas?.LootPity?.DueAt(CurrentPlace));
-		PlaceScatter(placedLootPoints, GoldPiles, MinGoldPiles, MaxGoldPiles, "gold");
+		PlaceScatter(placedLootPoints, LooseItems, MinLooseItems, MaxLooseItems, "loose", Atlas?.LootPity?.DueAt(CurrentPlace) ?? []);
+		PlaceScatter(placedLootPoints, GoldPiles, MinGoldPiles, MaxGoldPiles, "gold", []);
 	}
 
 	/// <summary>
@@ -379,7 +379,7 @@ public partial class MapGenerator
 	/// spot is left, since a run is owed them.
 	/// </summary>
 	private void PlaceScatter(List<Vector3> placedLootPoints, LootDropProfile profile, int min, int max, string kind,
-		IReadOnlyList<LootPityPick> due = null)
+		IReadOnlyList<LootPityPick> due)
 	{
 		if (LooseItemScene == null || profile?.Table == null || max <= 0)
 		{
@@ -396,21 +396,20 @@ public partial class MapGenerator
 		float deadEndWeight = CurrentProfile?.DeadEndLootWeight ?? 1f;
 		uint depth = DungeonDepth;
 		int count = _random.Items.RandiRange(min, max);
-		due ??= [];
 		HashSet<Vector2I> closed = due.Count > 0 ? [.. TilesBehindSecrets(), .. _lockedRewardRooms.SelectMany(room => room.Tiles)] : [];
-		var remaining = new List<(Vector3 Point, float Weight, bool Closed)>(candidates.Count);
+		var remaining = new List<(Vector3 Point, float Weight, float FindWeight)>(candidates.Count);
 		foreach (var point in candidates)
 		{
 			var tile = Map.WorldToTile(point);
 			float weight = Map.OpenNeighborCount(tile.X, tile.Y) == 1 ? deadEndWeight : 1f;
-			remaining.Add((point, weight, closed.Contains(tile)));
+			remaining.Add((point, weight, closed.Contains(tile) ? 0f : weight));
 		}
 
 		int placed = 0;
 		while (placed < count && remaining.Count > 0)
 		{
 			var find = placed < due.Count ? due[placed] : null;
-			int index = PickWeightedCandidateIndex(remaining, r => find != null && r.Closed ? 0f : r.Weight, _random.Items);
+			int index = PickWeightedCandidateIndex(remaining, r => find != null ? r.FindWeight : r.Weight, _random.Items);
 			var point = remaining[index].Point;
 			remaining.RemoveAt(index);
 			if (IsBlockedLootPoint(point, placedLootPoints, LootSpawnSpacing))

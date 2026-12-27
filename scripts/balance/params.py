@@ -572,8 +572,8 @@ SUPPLY = dict(
     # Strength, Dexterity, Vitality and Intelligence potions raise their attribute for good, a size by its `points`.
     # Every size drops at every depth, a bigger one rarer (`weight` per attribute among all potions). Not sharing the
     # other potions' size bands, they are commoner on floors where one size of those drops. `per_floor` is all four
-    # together (Poisson), measured with `supply` (about 19 a run); the expected hero drinks every one, each attribute
-    # equally likely. `derive` writes their pool entries' windows and weights and their points.
+    # together (Poisson), measured with `supply` before loot pity (about 19 a run; pity keeps the total but flattens it
+    # to 0.8, so update this with the next full derive); the expected hero drinks every one, each attribute equally likely. `derive` writes their pool entries' windows and weights and their points.
     attribute_potions=dict(per_floor=(1.0, 0.6),
                            sizes=dict(small=dict(points=1, weight=0.3), medium=dict(points=2, weight=0.15),
                                       large=dict(points=3, weight=0.075))),
