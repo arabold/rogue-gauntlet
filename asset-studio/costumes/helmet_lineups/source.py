@@ -8,10 +8,9 @@ import bpy
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
 
-from blender.metal_finish import metal_finish
 from blender.wearable import Wearable, export
 from forms import ZONE
-from hoods import emberfall, tideveil, recolor
+from hoods import emberfall, tideveil
 from cathedral import cathedral
 from bascinet import bascinet
 from ironward import kettle, nasal
@@ -94,15 +93,10 @@ def run(job):
     for recipe in job["recipes"]:
         source, output = Path(recipe["source"]), Path(recipe["output"])
         if job["model"]:
-            parts = model_recipe(recipe["base"])
+            parts = model_recipe(recipe["key"])
         else:
             bpy.ops.wm.open_mainfile(filepath=str(source))
             parts = list(bpy.data.collections[f"COL_{ZONE}"].objects)
-        if recipe["swatch"]:
-            if "metal" in recipe["swatch"]:
-                metal_finish(parts, recipe["swatch"]["metal"])
-            else:
-                recolor(parts, recipe["base"], SWATCHES, recipe["swatch"])
         if job["model"]:
             bpy.ops.wm.save_as_mainfile(filepath=str(output / (recipe["key"] + ".blend")))
         bpy.context.view_layer.update()

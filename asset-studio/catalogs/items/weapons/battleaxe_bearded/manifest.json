@@ -1,0 +1,75 @@
+{
+  "key": "weapons/battleaxe_bearded",
+  "inputs": "a9b782db2a27008df30da6fd6985a95a31eff62f1d4135759450821ebb2623ad",
+  "files": {
+    "battleaxe_bearded.glb": "e9a43f93365a46e0c4a499426adcd91efb3274a76cc7d9f1cc05237b809248d9",
+    "lineup.png": "e60329536745e14d2c38cbd1c397d0c67ccd38da6ef4692a3e1a738fa2104289"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1316,
+      "bounds": [
+        [
+          -0.8999999761581421,
+          -0.6150000095367432,
+          -0.11999999731779099
+        ],
+        [
+          0.5245555639266968,
+          1.8600000143051147,
+          0.11999999731779099
+        ]
+      ],
+      "dimensions": [
+        1.4245555400848389,
+        2.475000023841858,
+        0.23999999463558197
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1245821568470978
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Battleaxe Bearded",
+      "backend": "procedural",
+      "builder": "axe",
+      "design": {
+        "kind": "great_axe"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/battleaxe/battleaxe_bearded.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

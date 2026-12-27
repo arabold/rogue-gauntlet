@@ -1,0 +1,75 @@
+{
+  "key": "weapons/stiletto_silver",
+  "inputs": "2fd6e86c39344dda9e344c5dc8f24c4756b0f4a2bdd8679009c4b051a764fb61",
+  "files": {
+    "stiletto_silver.glb": "1418f4b7a81b3004dc12c7654765f22269a14d02d9ada941af321cc18bf74f7c",
+    "lineup.png": "69917908a7335534922e33316c93d6bc22ed1bfb86d3160a9726bbc25c592eef"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 624,
+      "bounds": [
+        [
+          -0.20999999344348907,
+          -0.33000001311302185,
+          -0.07119999825954437
+        ],
+        [
+          0.20999999344348907,
+          1.0800000429153442,
+          0.07119999825954437
+        ]
+      ],
+      "dimensions": [
+        0.41999998688697815,
+        1.410000056028366,
+        0.14239999651908875
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.010028009165311746
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Stiletto Silver",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "silver_stiletto"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/dagger/stiletto_silver.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

@@ -180,6 +180,11 @@ GRADES = {
     "double_axe": dict(speed=0.9), "double_axe_royal": dict(speed=0.9), "battleaxe_gilded": dict(power=1.1),
     "great_axe": dict(speed=0.9), "warhammer_stone": dict(speed=0.85, power=0.9), "spear_steel": dict(speed=1.1),
     "trident_storm": dict(power=0.85),
+    # variety models beside those bases
+    "sword_sickle": dict(speed=1.1, power=0.9), "axe_cleaver": dict(speed=1.1, power=0.9), "axe_war_pick": dict(speed=0.9),
+    "club_jawbone": dict(speed=1.1, power=0.9), "sword_falchion": dict(speed=0.9), "dagger_sai": dict(speed=1.1),
+    "trident_coral": dict(speed=1.1), "warhammer_anvil": dict(speed=0.85), "greatsword_flamberge": dict(speed=0.9),
+    "glaive_moon": dict(speed=1.1),
     # crossbows (0.56 s a held shot)
     "crossbow_2handed": dict(speed=0.9, power=0.9), "crossbow_heavy": dict(speed=0.85, power=1.1),
     "arbalest": dict(speed=0.9), "crossbow_gilded": dict(speed=0.9),
@@ -189,17 +194,32 @@ GRADES = {
     "staff_emerald": dict(power=1.1), "staff_rune": dict(power=1.1),
     # shields and heavy armor
     "shield_dragon_scale": dict(power=0.85), "shield_aegis_gold": dict(power=1.1),
-    "bloodiron_full_plate": dict(power=0.85), "gilded_full_plate": dict(power=1.1),
-    "bloodiron_cathedral_helm": dict(power=0.85),
+    "bloodiron_full_plate": dict(power=0.85), "reaver_plate": dict(power=0.85), "gilded_full_plate": dict(power=1.1),
+    "bloodiron_cathedral_helm": dict(power=0.85), "cathedral_helm": dict(power=0.85), "horned_helm": dict(power=0.85),
     # the Mage starts in plain cloth, half a leather coat
     "mage_coat": dict(power=0.5),
-    # medium helmets: the bear hood's black recolor is the lighter pelt, the polar one the heavier
-    "black_bear_hood": dict(power=0.9), "polar_bear_hood": dict(power=1.1),
+    # medium helmets: the black bears are lighter pelts, the wolf's and the ram's skull heavier
+    "black_bear_hood": dict(power=0.9), "scarred_bear_hood": dict(power=0.9), "winter_wolf_hood": dict(power=1.1),
+    "frosthorn_skull": dict(power=1.1),
     # magic robes: light pieces with a caster's look, from tier 3 (REQUIREMENTS `robe`)
     **{robe: dict(power=1.15, family="robe") for robe in (
-        "astral_vestments", "pyromancer_coat", "pyromancer_hat", "tideveil_coat", "tideveil_hood", "glacier_hat",
-        "starfall_veil", "amethyst_veil", "midnight_hat")},
+        "hermit_robe", "regal_vestments", "astrologer_robe", "pyromancer_coat", "pyromancer_turban", "tidescribe_robe",
+        "serpentveil_hood", "glacier_hat", "windstag_hood", "midnight_hat")},
 }
+
+# The Unique sets (scenes/items/unique/unique_sets.tres), by base: what each piece asks, authored instead of derived, so
+# that pieces of one set suit different classes and only a hero near the end of the run meets a set's stricter ones. Each
+# stands `UNIQUE_POWER` over its tier's curve. They come one set a run, so they are no part of a class's own kit
+# (`content.gear_by_kit`) nor of the measured weapon supply.
+_ANYONE = dict(STR=15, INT=15)
+UNIQUES = {
+    "raven_mantle": _ANYONE, "raven_hood": dict(DEX=32, INT=18), "crossbow_raven": dict(STR=20, DEX=32),
+    "bonehunter_helm": _ANYONE, "bonehunter_harness": dict(STR=28, DEX=16), "axe_dragonbone": dict(STR=28, DEX=16),
+    "dread_helm": _ANYONE, "dread_plate": dict(STR=22, DEX=21), "greatsword_obsidian": dict(STR=22, INT=15),
+    "crystal_vestments": _ANYONE, "ice_hood": dict(DEX=19, INT=32), "staff_ice": dict(DEX=19, INT=32),
+}
+UNIQUE_POWER = 1.2
+GRADES |= {base: dict(power=UNIQUE_POWER) for base in UNIQUES}
 
 # The magic economy: a focus's missiles build mana and its spell spends it, as Diablo III's generators and spenders do.
 # Each dart that damages a monster restores `mana_on_hit` (AttackDefinition.ManaOnHit on the wand's and staff's
@@ -356,12 +376,13 @@ WEAPON_ELEMENTS = dict(base_per_tier=0.03, bases={
 # `base_per_tier` of it for each tier above the first (a tier 1 base resists nothing), under the rolled affixes. The
 # model leaves the hero's resistances out (`model.monster_dps`), so they are a side bonus, not priced.
 RESISTANCE = dict(base_per_tier=0.05, bases={
-    "pyromancer_coat": "Fire", "pyromancer_hat": "Fire", "dragon_scale_mail": "Fire", "shield_dragon_scale": "Fire",
+    "pyromancer_coat": "Fire", "pyromancer_turban": "Fire", "dragon_scale_mail": "Fire", "shield_dragon_scale": "Fire",
     "emberfall_coat": "Fire", "emberfall_hood": "Fire", "cinderfox_cowl": "Fire", "shield_heroic_sun": "Fire",
-    "black_bear_hood": "Earth", "mossrunner_hood": "Earth", "briar_sage_hat": "Earth", "bloodrose_cowl": "Earth",
+    "black_bear_hood": "Earth", "scarred_bear_hood": "Earth", "mossrunner_hood": "Earth", "briar_sage_hat": "Earth", "bloodthorn_cowl": "Earth",
     "shield_scutum_wood": "Earth", "shield_iron_tower": "Earth",
-    "tideveil_coat": "Water", "tideveil_hood": "Water", "glacier_hat": "Water", "polar_bear_hood": "Water",
-    "starfall_veil": "Air", "astral_vestments": "Air"})
+    "tidescribe_robe": "Water", "serpentveil_hood": "Water", "glacier_hat": "Water", "winter_wolf_hood": "Water",
+    "frosthorn_skull": "Water",
+    "windstag_hood": "Air", "hermit_robe": "Air", "regal_vestments": "Air", "astrologer_robe": "Air"})
 # Gear requirements (docs/specs/gear-requirements-plan.md): an item asks what the classes it suits have where its power is
 # on the curve, and one the hero cannot handle does `penalty` of its job worse (EquipmentRequirements.cs). Per family
 # and attribute, the class an item is meant for at tier 1 and at tier 5, blended a quarter of the way per tier; a
@@ -445,7 +466,7 @@ RADIUS_TOLERANCE = 0.25
 POISE = dict(
     hit=10.0,
     blunt=1.3,
-    hits=dict(fodder=2, swarmer=0, standard=3, brute=4, shooter=2, caster=2, boss=8),
+    hits=dict(fodder=2, swarmer=0, standard=3, brute=4, shooter=2, caster=2, boss=20),
     growth=0.5,
     memory=10.0,
     knockback=dict(blunt_2h=1.1),

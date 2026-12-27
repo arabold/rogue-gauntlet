@@ -4,8 +4,8 @@ render_mode unshaded, cull_disabled, blend_add, depth_draw_never, fog_disabled;
 
 group_uniforms Color;
 uniform vec3 primary_color : source_color = vec3(1.0);
-uniform vec3 secondary_color : source_color = vec3(0.65, 0.12, 0.12);
-uniform vec3 tertiary_color : source_color = vec3(0.18, 0.03, 0.03);
+uniform vec3 secondary_color : source_color = vec3(0.8, 0.93, 1.0);
+uniform vec3 tertiary_color : source_color = vec3(0.12, 0.17, 0.2);
 uniform float emission = 2.0;
 
 group_uniforms Noise;

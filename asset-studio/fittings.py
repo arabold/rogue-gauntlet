@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from core import export, kit
+from core import cloth, export, kit
 from prefabs.anatomy import adventurer_parts
 from prefabs.creatures import characters
 from core.paths import work_root
@@ -388,10 +388,14 @@ def suit(spec):
 
 def write_worn(path, title, suit):
     """Write `suit` as the hero wears it: one skinned node on the hero rig, weighted from the hero body under it and
-    carrying the heroes' shoulder hinges, so the game can move it onto any class hero's skeleton. No props, no clips."""
+    carrying the heroes' shoulder hinges, so the game can move it onto any class hero's skeleton. A cape hangs on cloth
+    bones of its own. No props, no clips."""
     export.export(str(path), title, suit.worn, suit.colors, template="knight", fixed_hinges=characters.shared_hinges(),
                   groups={name: "Armor" for name in suit.worn}, skin=suit.skin, props=False, clips=False,
                   materials=suit.looks)
+    for piece in suit.worn.values():
+        if getattr(piece, "garment_type", None) == "cape":
+            cloth.hang_cape(path, piece.verts)
 
 
 def suit_review(keys):

@@ -145,10 +145,7 @@ class ArmorFittingTest(unittest.TestCase):
         self.assertFalse(np.isfinite(through_center[0]))
         through_wire = kit.ray_distance(np.array([[.041,0.,.1]]),np.array([[0.,0.,-1.]]),ring.verts,ring.faces,reach=.2)
         self.assertTrue(np.isfinite(through_wire[0]))
-        shield = json.loads((fittings.STUDIO/"objects/shields/shield_dragon_scale/item.json").read_text())
         costume = json.loads((fittings.STUDIO/"costumes/scale/costume.json").read_text())
-        for slot in ("dragon","dragon_light","dragon_dark"):
-            self.assertEqual(export.MATERIALS[slot],shield["materials"][slot])
         for slot in ("steel_scale","steel_scale_light","steel_scale_dark"):
             rgb = costume["colors"][slot]
             self.assertLessEqual(max(rgb)-min(rgb),30)

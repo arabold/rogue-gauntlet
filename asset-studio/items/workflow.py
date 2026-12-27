@@ -838,12 +838,17 @@ def module_sources(name):
     return sorted(seen)
 
 
+# Godot 4.8 prints this when a headless editor with an Android preset quits; it says nothing about the assets.
+SHUTDOWN_NOISE = 'ERROR: EditorSettings not instantiated yet when getting setting "export/android/shutdown_adb_on_exit".'
+
+
 def run_godot(args, headless=True):
     """Fail on engine diagnostics as well as process errors; imports can exit zero on resource errors."""
     command = [str(STUDIO / "godot/godot.sh"),
                *(["--headless"] if headless else []), "--path", str(REPO), *args]
     result = subprocess.run(command, capture_output=True, text=True, timeout=600)
-    if result.returncode or any(marker in result.stdout + result.stderr for marker in ["ERROR:", "SCRIPT ERROR:", "Parse Error"]):
+    output = (result.stdout + result.stderr).replace(SHUTDOWN_NOISE, "")
+    if result.returncode or any(marker in output for marker in ["ERROR:", "SCRIPT ERROR:", "Parse Error"]):
         raise ValueError(f"Godot validation failed:\n{result.stdout}\n{result.stderr}")
     return result.stdout
 

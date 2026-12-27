@@ -6,17 +6,24 @@
 [sub_resource type="Resource" id="rake"]
 script = ExtResource("binding")
 Style = &"claw.rake"
-Clip = &"Unarmed_Melee_Attack_Punch_A"
-ContactStart = 0.3
-ContactEnd = 0.41
+Clip = &"1H_Melee_Attack_Slice_Diagonal"
+ContactStart = 0.35
+ContactEnd = 0.47
 
 [sub_resource type="Resource" id="rising_claw"]
 script = ExtResource("binding")
 Style = &"claw.rising"
-Clip = &"Unarmed_Melee_Attack_Punch_B"
-ContactStart = 0.26
-ContactEnd = 0.38
+Clip = &"Dualwield_Melee_Attack_Slice"
+ContactStart = 0.48
+ContactEnd = 0.62
+
+[sub_resource type="Resource" id="lunge"]
+script = ExtResource("binding")
+Style = &"claw.lunge"
+Clip = &"1H_Melee_Attack_Slice_Diagonal"
+ContactStart = 0.25
+ContactEnd = 0.47
 
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("rake"), SubResource("rising_claw")]
+Bindings = [SubResource("rake"), SubResource("rising_claw"), SubResource("lunge")]

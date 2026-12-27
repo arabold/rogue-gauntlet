@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cnjceuenm2j3v"]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/war_mail.glb" id="model"]
+
+[node name="WarMail" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]

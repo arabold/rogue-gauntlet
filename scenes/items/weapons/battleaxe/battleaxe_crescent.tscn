@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/battleaxe/battleaxe_crescent.glb" id="1_glb"]
+
+[node name="BattleaxeCrescent" type="Node3D"]
+
+[node name="battleaxe_crescent" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.55, 0.9, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.55, 1.4, 0)

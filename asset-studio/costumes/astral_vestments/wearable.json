@@ -1,5 +1,6 @@
 {
   "source": "astral_vestments.blend",
+  "studio_only": true,
   "exports": {
     "worn.glb": "assets/custom-heroes/armor/astral_vestments.glb",
     "body.glb": "assets/custom-items/armor/body/astral_vestments.glb"

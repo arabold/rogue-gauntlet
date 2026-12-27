@@ -134,45 +134,28 @@ def _metres(node):
     return float(np.mean(node.get("scale", [1, 1, 1])))
 
 
-def _same_faces(name, other):
-    """The texture coordinates of each primitive's faces in the model `other`, which draws the same triangles as the
-    one being baked; reading one that does not fails, naming `name`."""
-    g, _, acc = _load(other)
-
-    def read(mesh, primitive, corners):
-        source = g["meshes"][mesh]["primitives"][primitive]
-        tri = acc(source["indices"]).reshape(-1, 3).astype(int)
-        if tri.shape[0] != len(corners) or not np.allclose(acc(source["attributes"]["POSITION"])[tri], corners, atol=1e-4):
-            raise ValueError(f"{name}: its faces are not those of {Path(other).stem}, which it recolors")
-        return acc(source["attributes"]["TEXCOORD_0"])[tri]
-
-    return read
-
-
-def bake(path, name, columns, kinds, cell_of=_palette_column, cells_from=None, extras=None):
+def bake(path, name, columns, kinds, cell_of=_palette_column, extras=None):
     """Write the kind and grain streams into the model at `path`, in place. `columns` is `slots`, `kinds` maps slots
-    (and picture materials) to kind names; `cell_of` finds the key into `columns` of face centres. A recolored copy
-    reads its faces' cells from the model it recolors, `cells_from`. `extras` lands in the file's `asset.extras`.
-    Vertices shared by faces of different kind or projection split."""
+    (and picture materials) to kind names; `cell_of` finds the key into `columns` of face centres.
+    `extras` lands in the file's `asset.extras`. Vertices shared by faces of different kind or projection split."""
     for kind in kinds.values():
         material_kinds.check(kind)
     g, binary, acc = _load(path)
     if extras:
         g["asset"]["extras"] = extras
-    recolored = _same_faces(name, cells_from) if cells_from else None
     writer = export._Writer()
     writer.g, writer.bin = g, bytearray(binary)
     # World metres per unit: the uniform scale a recipe or rig puts on the scene's root.
     roots = [g["nodes"][i] for i in g["scenes"][g.get("scene", 0)]["nodes"]]
     metres = max(_metres(node) for node in roots)
-    for m, mesh in enumerate(g["meshes"]):
-        for p, primitive in enumerate(mesh["primitives"]):
+    for mesh in g["meshes"]:
+        for primitive in mesh["primitives"]:
             attributes = primitive["attributes"]
             material = g["materials"][primitive["material"]]
             data = {key: acc(index) for key, index in attributes.items() if key not in ("TEXCOORD_1", "TEXCOORD_2")}
             tri = acc(primitive["indices"]).reshape(-1, 3).astype(int)
             # An untextured material is one color, so it has no coordinates to read.
-            uv = recolored(m, p, data["POSITION"][tri]) if recolored else data.get("TEXCOORD_0", np.zeros((len(data["POSITION"]), 2)))[tri]
+            uv = data.get("TEXCOORD_0", np.zeros((len(data["POSITION"]), 2)))[tri]
             values = _face_kinds(name, material, _width(g, binary, material), uv, columns, kinds, cell_of)
             grain, axis = _grain(data["POSITION"].astype(float) * metres, tri)
             corner = np.column_stack([tri.ravel(), np.repeat(axis, 3), np.repeat(np.rint(values * 255), 3)]).astype(int)

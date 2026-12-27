@@ -10,4 +10,4 @@ Stage the saved source with Asset Studio's pinned Blender runner.
 ./.venv/bin/python asset-studio/costumes/studded_leather/export.py /tmp/studded-leather
 ```
 
-Use `--install` after reviewing the skinned suit and the static torso display. The game equips the result through its existing Studded Leather item.
+The game wears [newer looks](../README.md#looks-of-the-ordinary-armor), so the export only stages.

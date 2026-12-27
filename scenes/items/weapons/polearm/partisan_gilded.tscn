@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/polearm/partisan_gilded.glb" id="1_glb"]
+
+[node name="PartisanGilded" type="Node3D"]
+
+[node name="partisan_gilded" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0, 1.6, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(0, 2.48, 0)

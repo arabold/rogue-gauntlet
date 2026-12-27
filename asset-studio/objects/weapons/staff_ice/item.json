@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "Staff Ice",
+  "backend": "procedural",
+  "builder": "staff",
+  "design": {
+    "kind": "ice_staff"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 2400,
+    "materials": 9,
+    "texture_size": 1024
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/staff/staff_ice.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Set weapon per objects/weapons/README.md, built from items/forge.py and judged with silhouettes.py. Grip-centered origin. No gameplay data."
+  }
+}

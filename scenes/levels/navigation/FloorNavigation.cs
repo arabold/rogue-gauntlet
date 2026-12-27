@@ -117,8 +117,11 @@ public sealed class FloorNavigation
 	{
 		if (_agents.Contains(agent)) return;
 		_agents.Add(agent);
-		StepsFor(SizeClass(agent.BodyRadius));
+		Prepare(agent.BodyRadius);
 	}
+
+	/// <summary>Start measuring a size class on a worker thread ahead of its first field. Idempotent.</summary>
+	public void Prepare(float radius) => StepsFor(SizeClass(radius));
 
 	public void Unregister(NavigationComponent agent) => _agents.Remove(agent);
 

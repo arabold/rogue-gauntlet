@@ -45,9 +45,6 @@ public partial class AttackDefinition : Resource
 
 	public AttackImpact Impact => new(PoiseDamage, Knockback);
 
-	/// <summary>Optional actor cue for the wind-up. A spell can provide a default icon.</summary>
-	[Export] public Texture2D WindUpIcon { get; set; }
-
 	public ProjectileFlight Flight => new(HomingTurnRate, HomingDelay, LaunchSpeedScale, LaunchRampDuration, ProjectileArcHeight);
 
 	/// <summary>

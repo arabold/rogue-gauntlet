@@ -1,0 +1,75 @@
+{
+  "key": "weapons/sword_falchion",
+  "inputs": "884885c9b2f6d2943212c80e98ee9e2adacba3320870d61879740c7cea5e9ef0",
+  "files": {
+    "sword_falchion.glb": "79b21a0f250be8cf0d7472447d28b5543394ac87ed396bad9b1413623a373c7b",
+    "lineup.png": "e870a970f33e94368bbafd62a79fcd3e0418d8ddf7faf608ed908f4c64223fee"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 652,
+      "bounds": [
+        [
+          -0.2696615755558014,
+          -0.3513014018535614,
+          -0.06787443161010742
+        ],
+        [
+          0.2624000012874603,
+          1.4800000190734863,
+          0.06787443161010742
+        ]
+      ],
+      "dimensions": [
+        0.5320615768432617,
+        1.8313014209270477,
+        0.13574886322021484
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.029738984336315607
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sword Falchion",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "falchion"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/sword/sword_falchion.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

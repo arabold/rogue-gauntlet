@@ -1,0 +1,75 @@
+{
+  "key": "weapons/dirk_gilded",
+  "inputs": "dc88babec0fef02d47eaa1b066079e319148e36552f89ca59e884c481a50f71b",
+  "files": {
+    "dirk_gilded.glb": "96ec5cfe79effa0b3bce26b8f9bd13f11d5c78df88382c7ed60ad40856fad1f1",
+    "lineup.png": "ba5753111e7550da8b841693fcc3e61bdb764d9929c9a1496d98d2351d275357"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 632,
+      "bounds": [
+        [
+          -0.23923076689243317,
+          -0.2985297739505768,
+          -0.07959999889135361
+        ],
+        [
+          0.23923076689243317,
+          1.0800000429153442,
+          0.07959999889135361
+        ]
+      ],
+      "dimensions": [
+        0.47846153378486633,
+        1.378529816865921,
+        0.15919999778270721
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.01776833862308241
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Dirk Gilded",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "royal_dirk"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/dagger/dirk_gilded.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

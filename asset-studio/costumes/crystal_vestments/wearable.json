@@ -1,0 +1,9 @@
+{
+  "source": "crystal_vestments.blend",
+  "exports": {
+    "worn.glb": "assets/custom-heroes/armor/crystal_vestments.glb",
+    "body.glb": "assets/custom-items/armor/body/crystal_vestments.glb",
+    "helmet.glb": "assets/custom-heroes/armor/ice_hood.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/ice_hood.glb"
+  }
+}

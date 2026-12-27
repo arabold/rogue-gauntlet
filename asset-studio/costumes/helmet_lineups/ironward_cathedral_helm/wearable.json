@@ -1,15 +1,8 @@
 {
   "source": "ironward_cathedral_helm.blend",
+  "studio_only": true,
   "exports": {
     "helmet.glb": "assets/custom-heroes/armor/ironward_cathedral_helm.glb",
     "helmet_display.glb": "assets/custom-items/armor/helmet/ironward_cathedral_helm.glb"
-  },
-  "variants": {
-    "blacksteel_cathedral_helm": {
-      "metal": "blacksteel"
-    },
-    "bloodiron_cathedral_helm": {
-      "metal": "bloodiron"
-    }
   }
 }

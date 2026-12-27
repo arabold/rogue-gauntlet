@@ -31,7 +31,7 @@ public partial class CrossbowBolt : Item
 	/// shock bolt staggers.</summary>
 	[Export] public Effect[] Effects { get; set => SetValue(ref field, value ?? []); } = [];
 	/// <summary>
-	/// What the bolt does, as a line icon in the style of the monsters' attack cues (<c>scenes/combat/cue_icons/</c>). An
+	/// What the bolt does, as a line icon (<c>scenes/items/bolts/icons/</c>). An
 	/// elemental bolt's is drawn white and takes its element's tint, as a crystal's badge does; the others keep their cream.
 	/// </summary>
 	[Export] public Texture2D Badge { get; set => SetValue(ref field, value); }

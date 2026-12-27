@@ -10,4 +10,4 @@ Stage the saved source using Asset Studio's pinned Blender runner.
 ./.venv/bin/python asset-studio/costumes/steel_plate/export.py /tmp/steel-plate
 ```
 
-Use `--install` after reviewing the worn and display exports. The game equips the result through its existing Steel Plate item.
+The game wears [newer looks](../README.md#looks-of-the-ordinary-armor), so the export only stages.

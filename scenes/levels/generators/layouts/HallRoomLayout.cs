@@ -39,25 +39,46 @@ public abstract partial class HallRoomLayout : RoomLayoutStrategy
 
 	public override FloorPlan GenerateLayout(MapData map, FloorBuildContext context)
 	{
-		var plan = new FloorPlan();
-		bool keepPlan = false;
-		try
+		TryBuild(attempt => LayFloor(map, attempt, context), out var plan);
+		return plan;
+	}
+
+	private bool LayFloor(MapData map, FloorPlan plan, FloorBuildContext context)
+	{
+		var halls = new Dictionary<Vector2I, int>();
+		var branchPoints = LayCore(map, plan, context, halls);
+		if (branchPoints == null) return false;
+		var branches = branchPoints.Take(Branches).Select(point => AddBranch(map, halls, point)).Where(branch => branch != null).ToList();
+		AddSideRooms(map, plan, context, halls);
+		TrimBranches(plan, halls, branches);
+		foreach (var tile in halls.Keys)
+			if (map.IsEmpty(tile.X, tile.Y)) map.SetTile(tile.X, tile.Y, MapTile.Corridor);
+		return true;
+	}
+
+	/// <summary>Whether the floor runs along the map's width: its long side, or either on a square map.</summary>
+	protected static bool RunsHorizontally(MapData map, RandomNumberGenerator rng) =>
+		map.Width != map.Height ? map.Width > map.Height : rng.Randf() < .5f;
+
+	/// <summary>
+	/// Opens the entrance onto the halls' earliest tile that fits it and the goal onto their latest. False when either does
+	/// not fit or they stand no more than <paramref name="minimumWalk"/> tiles apart in walking order.
+	/// </summary>
+	protected bool AttachStairs(MapData map, FloorPlan plan, FloorBuildContext context, Dictionary<Vector2I, int> halls,
+		int minimumWalk, out int start, out int end)
+	{
+		end = -1;
+		var options = CreateRoomOptions(context, isProgressionRoom: true);
+		var entrance = context.Pool.CreateEntrance(context.Rng, options);
+		if (!Attach(map, plan, entrance, halls, (order, _) => -order, context.Rng, out start))
 		{
-			var halls = new Dictionary<Vector2I, int>();
-			var branchPoints = LayCore(map, plan, context, halls);
-			if (branchPoints == null) return new FloorPlan();
-			var branches = branchPoints.Take(Branches).Select(point => AddBranch(map, halls, point)).Where(branch => branch != null).ToList();
-			AddSideRooms(map, plan, context, halls);
-			TrimBranches(plan, halls, branches);
-			foreach (var tile in halls.Keys)
-				if (map.IsEmpty(tile.X, tile.Y)) map.SetTile(tile.X, tile.Y, MapTile.Corridor);
-			keepPlan = true;
-			return plan;
+			entrance.Free();
+			return false;
 		}
-		finally
-		{
-			if (!keepPlan) plan.FreeUnplaced();
-		}
+		var goal = CreateGoal(context, options);
+		if (Attach(map, plan, goal, halls, (order, _) => order, context.Rng, out end) && end > start + minimumWalk) return true;
+		goal.Free();
+		return false;
 	}
 
 	/// <summary>Lines the halls with rooms until the room budget is spent or <see cref="Retries"/> rooms in a row do not fit.</summary>

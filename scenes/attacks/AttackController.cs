@@ -28,7 +28,6 @@ public partial class AttackController : Node, IParryInterruptible
 	public bool IsTravelling => _travelling;
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 	[Export] public AttackIndicatorComponent Indicator { get; set; }
-	[Export] public AttackCueComponent Cue { get; set; }
 	[Export] public CombatVisualMotionComponent VisualMotion { get; set; }
 	public bool IsAttacking => _execution.IsRunning;
 	public double PerformDuration => _preparedAttack?.Duration ?? 0;
@@ -136,6 +135,10 @@ public partial class AttackController : Node, IParryInterruptible
 
 	private Node3D _actor;
 	private readonly RandomNumberGenerator _random = new();
+	/// <summary>Cosmetic only: picks the roll of each release burst.</summary>
+	private readonly RandomNumberGenerator _burstRandom = new();
+	private int _lastBurstRoll;
+	private bool _burstPending;
 
 	public override void _Ready()
 	{
@@ -281,7 +284,6 @@ public partial class AttackController : Node, IParryInterruptible
 			("traits", def.DefenseTraits.ToString()), ("min_damage", hit.MinDamage), ("max_damage", hit.MaxDamage),
 			("poise_damage", def.PoiseDamage), ("facing_lock_lead", def.FacingLockLead), ("hyper_armor", $"{def.HyperArmorStart}-{def.HyperArmorEnd}"));
 		if (attack.Playback != null) AnimationComponent.Begin(attack.Playback);
-		if (Phase == ActorActionPhase.WindUp) Cue?.Begin(def.WindUpIcon ?? attack.Spell?.Definition.WindUpIcon);
 		UpdateIndicator(AttackIndicatorStage.Aiming);
 		SetPhysicsProcess(true);
 		return true;
@@ -306,12 +308,14 @@ public partial class AttackController : Node, IParryInterruptible
 
 	/// <summary>
 	/// End the parried execution and stagger its attacker. An uninterruptible window refuses: the parry still stopped the
-	/// hit, but only death ends the attack.
+	/// hit, but only death ends the attack. A boss finishes its attack and staggers after it
+	/// (<see cref="ActorActionGateComponent.StaggersAfterAction"/>).
 	/// </summary>
 	public bool TryInterruptForParry(AttackIdentity execution, float staggerDuration)
 	{
 		if (!_execution.IsRunning || _preparedAttack == null) return false;
 		if (CurrentExecutionId != execution || ActionGate?.IsUnstoppable == true) return false;
+		if (ActionGate?.DefersStagger == true) return ActionGate.TryStagger(staggerDuration);
 
 		_actor ??= GetParent<Node3D>();
 		CancelAttack();
@@ -339,7 +343,6 @@ public partial class AttackController : Node, IParryInterruptible
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.ended", ("execution", _executionSequence), ("interrupted", interrupted), ("contacts", ContactCount), ("result", LastResult));
 		FinishedBeforeContact = _elapsedTime < _currentAttack.HitWindowStart;
 		_execution.Finish();
-		Cue?.Clear();
 		Indicator?.End(identity, interrupted);
 		_projectileAimTarget = null;
 		ResetRelease();
@@ -373,7 +376,6 @@ public partial class AttackController : Node, IParryInterruptible
 			return;
 		}
 		float previous = step.PreviousTime;
-		if (previous < _currentAttack.HitWindowStart && step.Phase != ActorActionPhase.WindUp) Cue?.Clear();
 		// A finished execution reports nothing more, so an uninterruptible window that lasts to the end finishes the attack
 		// instead of handing it to a waiting status lock; one that closes earlier ends the attack there.
 		if (!step.Completed)
@@ -449,9 +451,11 @@ public partial class AttackController : Node, IParryInterruptible
 			var frame = new Transform3D(_contactBasis, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight);
 			var execution = _preparedAttack;
 			if (!_contactEvaluated && CombatTrace.Enabled && _actor is Player) TraceCrowd(profile.Reach);
+			Node3D touched = null;
 			foreach (var target in MeleeDetector.Sample(frame).OrderBy(node =>
 				(node is HurtBoxComponent ? node.GetParent() : node).GetInstanceId()))
 			{
+				touched ??= target as Node3D;
 				ApplyMeleeContact(target);
 				if (!ReferenceEquals(execution, _preparedAttack)) return;
 			}
@@ -461,11 +465,17 @@ public partial class AttackController : Node, IParryInterruptible
 				bool swooshTriggered = false;
 				bool followsWeapon = false;
 				string swooshReason = "";
-				if (EffectsEnabled && firstContact && profile.ReleaseBurstScene != null)
+				if (firstContact) _burstPending = EffectsEnabled && profile.ReleaseBurstScene != null;
+				// A leap shows its marks where it lands on someone, or where it ends, not where it left the ground.
+				if (_burstPending && (!_currentAttack.Travels || touched != null || _elapsedTime >= _currentAttack.HitWindowEnd))
 				{
+					_burstPending = false;
 					if (!(-_contactBasis.Z).TryNormalizeHorizontal(out Vector3 forward)) forward = Vector3.Forward;
-					ScenePool.SpawnAt<Node3D>(profile.ReleaseBurstScene, _actor,
-						_actor.GlobalPosition + Vector3.Up * profile.CenterHeight + forward * (profile.Reach * 0.55f), forward);
+					// On the near side of whoever was struck, or in the middle of an empty swing.
+					float ahead = GodotObject.IsInstanceValid(touched)
+						? Mathf.Clamp((touched.GlobalPosition - _actor.GlobalPosition).Dot(forward) - .25f, profile.Reach * .3f, profile.Reach)
+						: profile.Reach * .55f;
+					PlayReleaseBurst(profile, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight + forward * ahead, forward);
 				}
 				if (EffectsEnabled && profile.SwooshScene != null)
 			{
@@ -584,6 +594,25 @@ public partial class AttackController : Node, IParryInterruptible
 			origin += forward * Mathf.Clamp(clear - .1f, 0, cue.GroundOffset);
 		}
 		cue.Ground.Play(_actor, origin, cue.GroundRadius);
+	}
+
+	/// <summary>Show the contact's bursts, each turned by a roll of its own from a separate stream, so no combat draw shifts.</summary>
+	private void PlayReleaseBurst(MeleeAttackProfile profile, Vector3 position, Vector3 forward)
+	{
+		for (int i = 0; i < profile.ReleaseBurstCount; i++)
+		{
+			if (ScenePool.SpawnAt<Node3D>(profile.ReleaseBurstScene, _actor, position) is not { } burst) return;
+			float roll = 0;
+			if (burst is PooledVfxBurst { Rolls: { Length: > 0 } rolls })
+			{
+				_lastBurstRoll = (_lastBurstRoll + _burstRandom.RandiRange(Mathf.Min(1, rolls.Length - 1), rolls.Length - 1)) % rolls.Length;
+				roll = rolls[_lastBurstRoll];
+			}
+			// Set whole, never turned further: the pool hands the same burst out again with its last pose.
+			burst.GlobalBasis = Basis.LookingAt(forward, Vector3.Up) * new Basis(Vector3.Back, Mathf.DegToRad(roll))
+				* Basis.FromScale(Vector3.One * profile.ReleaseBurstScale);
+			burst.ResetPhysicsInterpolation();
+		}
 	}
 
 	private void StopTravel()

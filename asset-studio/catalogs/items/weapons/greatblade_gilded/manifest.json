@@ -1,0 +1,82 @@
+{
+  "key": "weapons/greatblade_gilded",
+  "inputs": "144b6cd2cac4e82e33a41f9ae9962f9f4ec75ff05bd343711173176deb05e691",
+  "files": {
+    "greatblade_gilded.glb": "cb0927ee5e5dfb822593b69a8f79cafa4aeba42d6fcce37029e714c8b23f8e3e",
+    "lineup.png": "e4c992779bfbee438e094fb64ec35a0e66c4efc3ea042234bf3ce67271c80450"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 734,
+      "bounds": [
+        [
+          -0.2199999988079071,
+          -0.5485297441482544,
+          -0.07500000298023224
+        ],
+        [
+          0.27000001072883606,
+          2.119999885559082,
+          0.07500000298023224
+        ]
+      ],
+      "dimensions": [
+        0.49000000953674316,
+        2.6685296297073364,
+        0.15000000596046448
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.03692981637728564
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Greatblade Gilded",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "war_blade"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/greatsword/greatblade_gilded.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      },
+      "colors": {
+        "leather": [
+          142,
+          48,
+          52
+        ]
+      }
+    }
+  }
+}

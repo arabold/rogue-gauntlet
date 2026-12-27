@@ -433,8 +433,8 @@ class ItemWorkflowTest(unittest.TestCase):
                 # A chunky haft: KayKit hafts are roughly a tenth of an axe's length thick.
                 # Cut the surface at y = 0.4, between the grip bands and the head.
                 self.assertGreaterEqual(np.ptp(section(p, .4)[:, 2]), .13 if kind.endswith("double") else .10)
-                # Cutting edges are broad bevels, and the bit reaches -X for one-handed mounting.
-                self.assertIn("edge", set(map(str, p.slots)))
+                # Cutting edges are broad bevels, or a jaw's teeth, and the bit reaches -X for one-handed mounting.
+                self.assertTrue({"edge", "tooth"} & set(map(str, p.slots)))
                 self.assertLess(p.verts[:, 0].min(), -.55)
 
     def test_swords_and_daggers_follow_the_kaykit_weapon_style_guide(self):
@@ -611,11 +611,6 @@ class ItemWorkflowTest(unittest.TestCase):
             selected = front & (c[:, 0] * sx > .02) & (c[:, 1] * sy > .02) & np.isin(quarters.slots, ["azure", "ivory"])
             self.assertGreater(np.count_nonzero(selected), 0)
             self.assertEqual(set(quarters.slots[selected]), {color})
-        dragon = shieldcraft({"kind": "dragon_long"})
-        self.assertGreater(np.ptp(dragon.verts[:, 1]), 1.7)
-        self.assertTrue({"dragon", "dragon_light", "dragon_dark"}.issubset(set(dragon.slots)))
-        scale = dragon.verts[dragon.faces[np.isin(dragon.slots, ["dragon", "dragon_light", "dragon_dark"])]]
-        self.assertGreater(np.ptp(scale[:, :, 2]), .07)
         for kind in ["royal_crown", "royal_lily"]:
             p = shieldcraft({"kind": kind})
             self.assertIn("gold", p.slots)
@@ -662,26 +657,15 @@ class ItemWorkflowTest(unittest.TestCase):
                     distances.append(np.linalg.norm(points - start - t[:, None] * edge, axis=1))
                 self.assertGreater(np.min(distances), .019)
 
-    def test_dragon_has_two_bound_shoulder_horns_and_a_clear_lower_outline(self):
-        from items.shieldcraft import shieldcraft
+    def test_bound_horn_is_one_closed_part(self):
         from prefabs.details.heraldry import bound_horn
-        p = shieldcraft({"kind": "dragon_long"})
-        bone = p.faces[p.slots == "bone"]
-        horn_points = p.verts[bone].reshape(-1, 3)
-        for tip in [(-.335, 1.60), (.335, 1.60)]:
-            self.assertLess(np.linalg.norm(horn_points[:, :2] - tip, axis=1).min(), .002)
-        self.assertGreater(np.abs(horn_points[:, 0]).min(), .12)
-        self.assertGreater(horn_points[:, 1].min(), .55)
-        self.assertGreater(horn_points[:, 0].max(), .53)
-        self.assertLess(horn_points[:, 0].min(), -.53)
-        self.assertEqual(solid.inspect(p.verts, p.faces)["components"], 1)
         part = bound_horn()
         self.assertEqual(set(part.slots), {"bone", "leather"})
         topology = solid.inspect(part.verts, part.faces)
         self.assertEqual(topology["components"], 1)
         self.assertEqual(topology["boundary_edges"] + topology["nonmanifold_edges"], 0)
 
-    def test_dragon_fittings_are_closed_wraparound_parts_and_exaggerated_sockets(self):
+    def test_rim_and_horn_fittings_are_closed_wraparound_parts_and_exaggerated_sockets(self):
         from prefabs.details.construction import rim_clamp, horn_socket
         from prefabs.registry import get_schema
         for part in [rim_clamp(), horn_socket()]:

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/dagger/dirk_gilded.glb" id="1_glb"]
+
+[node name="DirkGilded" type="Node3D"]
+
+[node name="dirk_gilded" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0, 0.25, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(0, 1.05, 0)

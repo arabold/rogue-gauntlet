@@ -10,4 +10,4 @@ Stage the saved source with Asset Studio's pinned Blender runner.
 ./.venv/bin/python asset-studio/costumes/oathbreaker_harness/export.py /tmp/oathbreaker-harness
 ```
 
-The staging folder gets the skinned suit, a torso-only display, a head-mounted helm, and a grounded helm display. The `--install` option publishes only the suit and torso display. The headgear stays in Studio for fit review. The combat harness pairs the suit with the Bear Hood.
+The staging folder gets the skinned suit, a torso-only display, a head-mounted helm, and a grounded helm display. The game wears [restyled looks](../README.md#looks-of-the-ordinary-armor), so the export only stages.

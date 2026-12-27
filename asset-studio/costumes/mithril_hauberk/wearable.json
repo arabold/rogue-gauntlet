@@ -1,5 +1,6 @@
 {
   "source": "mithril_hauberk.blend",
+  "studio_only": true,
   "exports": {
     "worn.glb": "assets/custom-heroes/armor/mithril_hauberk.glb",
     "body.glb": "assets/custom-items/armor/body/mithril_hauberk.glb"

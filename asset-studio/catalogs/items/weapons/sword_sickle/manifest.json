@@ -1,0 +1,75 @@
+{
+  "key": "weapons/sword_sickle",
+  "inputs": "2d61a1312276c81da743e50b684554d75435d7f9b6bd33bccbedaf85d6e9854e",
+  "files": {
+    "sword_sickle.glb": "f1a3523621dcf503c84e4b04c7af640b1eb460a5493508c14575de56c630b3e4",
+    "lineup.png": "2a32875d9cea1a635b85840e30ed049cf6acf71ef5c91e5c42be822c4e8b2cbf"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 412,
+      "bounds": [
+        [
+          -0.44381481409072876,
+          -0.23999999463558197,
+          -0.07357894629240036
+        ],
+        [
+          0.22930291295051575,
+          0.9239234924316406,
+          0.07357894629240036
+        ]
+      ],
+      "dimensions": [
+        0.6731177270412445,
+        1.1639234870672226,
+        0.14715789258480072
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.011837392897254342
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sword Sickle",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "sickle"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/sword/sword_sickle.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

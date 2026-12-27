@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" uid="uid://dor7vcv4ri0p" path="res://scenes/enemies/demon/demon_call_imps_spell.tres" id="call_imps_spell"]
 [ext_resource type="Resource" uid="uid://gafpt4077qm7" path="res://scenes/enemies/demon/demon_cleave_contact.tres" id="cleave_contact"]
-[ext_resource type="Texture2D" uid="uid://b8txhabbi1hna" path="res://scenes/combat/cue_icons/fireball.svg" id="fire_icon"]
 [ext_resource type="Resource" uid="uid://dxvqnllsicabi" path="res://scenes/buffs/conditions/burning.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_hellfire_rain_spell.tres" id="hellfire_spell"]
@@ -16,6 +15,7 @@
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/demon/hellfire_wave.tscn" id="wave"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -27,7 +27,6 @@ Look = ExtResource("fx_1")
 
 [sub_resource type="Resource" id="cleave_swing"]
 script = ExtResource("attack_definition")
-WindUpIcon = ExtResource("fire_icon")
 Element = 1
 MeleeContact = ExtResource("cleave_contact")
 Effects = [SubResource("effect_3")]
@@ -91,7 +90,6 @@ Look = ExtResource("fx_1")
 
 [sub_resource type="Resource" id="wave_swing"]
 script = ExtResource("attack_definition")
-WindUpIcon = ExtResource("fire_icon")
 Element = 1
 DefenseTraits = 3
 Effects = [SubResource("wave_burn")]
@@ -119,10 +117,20 @@ MinimumRange = 6.0
 MaximumRange = 17.0
 UsesAttackSlot = false
 
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 9.0
+StartDistance = 0.0
+StopDistance = 3.6
+MaximumDistance = 10.0
+Priority = 1
+Cooldown = 6.0
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_g8dlh")]([SubResource("cleave"), SubResource("call_imps"), SubResource("hellfire_rain"), SubResource("hellfire_wave")])
+Actions = Array[ExtResource("1_g8dlh")]([SubResource("cleave"), SubResource("call_imps"), SubResource("hellfire_rain"), SubResource("hellfire_wave"), SubResource("pursuit")])
 TurnRateByPhase = PackedFloat32Array(1, 1.4)
 CooldownByPhase = PackedFloat32Array(1, 0.65)

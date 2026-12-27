@@ -95,6 +95,18 @@
 [ext_resource type="Resource" path="res://scenes/items/weapons/greatsword/greatblade_curved_t2.tres" id="item_greatblade_curved_t2"]
 [ext_resource type="Resource" path="res://scenes/items/weapons/wand/wand_bone_t5.tres" id="item_wand_bone_t5"]
 [ext_resource type="Resource" path="res://scenes/items/weapons/crossbow_2handed_t5.tres" id="item_crossbow_2handed_t5"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/sword/sword_sickle.tres" id="item_sword_sickle"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/club/club_jawbone.tres" id="item_club_jawbone"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/axe/axe_cleaver.tres" id="item_axe_cleaver"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/axe/axe_war_pick.tres" id="item_axe_war_pick"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/sword/sword_falchion.tres" id="item_sword_falchion"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/dagger/dagger_sai.tres" id="item_dagger_sai"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/polearm/trident_coral.tres" id="item_trident_coral"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/warhammer/warhammer_anvil.tres" id="item_warhammer_anvil"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/greatsword/greatsword_flamberge.tres" id="item_greatsword_flamberge"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/polearm/partisan_gilded.tres" id="item_partisan_gilded"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/mace/mace_crystal.tres" id="item_mace_crystal"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/polearm/glaive_moon.tres" id="item_glaive_moon"]
 
 [sub_resource type="Resource" id="Entry_broadsword_steel"]
 script = ExtResource("entry")
@@ -561,8 +573,68 @@ script = ExtResource("entry")
 Item = ExtResource("item_crossbow_spiked_t1")
 metadata/_custom_type_script = ExtResource("entry")
 
+[sub_resource type="Resource" id="Entry_sword_sickle"]
+script = ExtResource("entry")
+Item = ExtResource("item_sword_sickle")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_club_jawbone"]
+script = ExtResource("entry")
+Item = ExtResource("item_club_jawbone")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_axe_cleaver"]
+script = ExtResource("entry")
+Item = ExtResource("item_axe_cleaver")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_axe_war_pick"]
+script = ExtResource("entry")
+Item = ExtResource("item_axe_war_pick")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_sword_falchion"]
+script = ExtResource("entry")
+Item = ExtResource("item_sword_falchion")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_dagger_sai"]
+script = ExtResource("entry")
+Item = ExtResource("item_dagger_sai")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_trident_coral"]
+script = ExtResource("entry")
+Item = ExtResource("item_trident_coral")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_warhammer_anvil"]
+script = ExtResource("entry")
+Item = ExtResource("item_warhammer_anvil")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_greatsword_flamberge"]
+script = ExtResource("entry")
+Item = ExtResource("item_greatsword_flamberge")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_partisan_gilded"]
+script = ExtResource("entry")
+Item = ExtResource("item_partisan_gilded")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_mace_crystal"]
+script = ExtResource("entry")
+Item = ExtResource("item_mace_crystal")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_glaive_moon"]
+script = ExtResource("entry")
+Item = ExtResource("item_glaive_moon")
+metadata/_custom_type_script = ExtResource("entry")
+
 [resource]
 script = ExtResource("pool")
-Items = [SubResource("Entry_broadsword_steel"), SubResource("Entry_club_steel"), SubResource("Entry_club_wood_old"), SubResource("Entry_dagger_short"), SubResource("Entry_greatsword_steel"), SubResource("Entry_halberd_steel"), SubResource("Entry_morning_star_iron"), SubResource("Entry_rapier_steel"), SubResource("Entry_saber_steel"), SubResource("Entry_scythe_iron"), SubResource("Entry_spear_steel"), SubResource("Entry_axe_bearded"), SubResource("Entry_axe_executioner"), SubResource("Entry_axe"), SubResource("Entry_axe_old"), SubResource("Entry_axe_royal"), SubResource("Entry_war_axe"), SubResource("Entry_double_axe"), SubResource("Entry_double_axe_royal"), SubResource("Entry_great_axe"), SubResource("Entry_battleaxe_gilded"), SubResource("Entry_battleaxe_iron"), SubResource("Entry_battleaxe_steel"), SubResource("Entry_battleaxe_skeleton"), SubResource("Entry_battleaxe_starter"), SubResource("Entry_greatsword_winged"), SubResource("Entry_claymore_iron"), SubResource("Entry_greatsword_wooden"), SubResource("Entry_longblade_crescent"), SubResource("Entry_greatblade_curved"), SubResource("Entry_broadsword"), SubResource("Entry_broadsword_royal"), SubResource("Entry_crossbow_gilded"), SubResource("Entry_crossbow_2handed"), SubResource("Entry_crossbow"), SubResource("Entry_arbalest"), SubResource("Entry_crossbow_spiked"), SubResource("Entry_crossbow_heavy"), SubResource("Entry_dagger_dirk"), SubResource("Entry_dagger_fang"), SubResource("Entry_dagger"), SubResource("Entry_dagger_assassin"), SubResource("Entry_stiletto"), SubResource("Entry_mace_gilded"), SubResource("Entry_hammer_mallet"), SubResource("Entry_hammer"), SubResource("Entry_hammer_royal"), SubResource("Entry_battle_hammer"), SubResource("Entry_sword"), SubResource("Entry_saber_skeleton"), SubResource("Entry_shortsword"), SubResource("Entry_staff_archmage"), SubResource("Entry_staff_emerald"), SubResource("Entry_staff"), SubResource("Entry_staff_rune"), SubResource("Entry_staff_skeleton"), SubResource("Entry_staff_ash"), SubResource("Entry_sword_knight"), SubResource("Entry_sword_sunblade"), SubResource("Entry_longsword"), SubResource("Entry_sword_royal"), SubResource("Entry_wand_celestial"), SubResource("Entry_wand_ruby"), SubResource("Entry_wand"), SubResource("Entry_wand_crooked"), SubResource("Entry_wand_iron"), SubResource("Entry_wand_bone"), SubResource("Entry_wand_carved"), SubResource("Entry_staff_crooked"), SubResource("Entry_staff_iron"), SubResource("Entry_staff_bone"), SubResource("Entry_staff_horned"), SubResource("Entry_warhammer_sledge"), SubResource("Entry_warhammer_spiked"), SubResource("Entry_warhammer"), SubResource("Entry_warhammer_gold"), SubResource("Entry_sword_flame"), SubResource("Entry_sword_frost"), SubResource("Entry_warhammer_stone"), SubResource("Entry_trident_storm"), SubResource("Entry_warhammer_sledge_t1"), SubResource("Entry_spear_steel_t1"), SubResource("Entry_spear_steel_t3"), SubResource("Entry_trident_storm_t4"), SubResource("Entry_stiletto_t4"), SubResource("Entry_dagger_dirk_t5"), SubResource("Entry_saber_steel_t4"), SubResource("Entry_axe_executioner_t3"), SubResource("Entry_club_steel_t4"), SubResource("Entry_greatblade_curved_t2"), SubResource("Entry_wand_bone_t5"), SubResource("Entry_crossbow_2handed_t5"), SubResource("Entry_crossbow_spiked_t1")]
+Items = [SubResource("Entry_broadsword_steel"), SubResource("Entry_club_steel"), SubResource("Entry_club_wood_old"), SubResource("Entry_dagger_short"), SubResource("Entry_greatsword_steel"), SubResource("Entry_halberd_steel"), SubResource("Entry_morning_star_iron"), SubResource("Entry_rapier_steel"), SubResource("Entry_saber_steel"), SubResource("Entry_scythe_iron"), SubResource("Entry_spear_steel"), SubResource("Entry_axe_bearded"), SubResource("Entry_axe_executioner"), SubResource("Entry_axe"), SubResource("Entry_axe_old"), SubResource("Entry_axe_royal"), SubResource("Entry_war_axe"), SubResource("Entry_double_axe"), SubResource("Entry_double_axe_royal"), SubResource("Entry_great_axe"), SubResource("Entry_battleaxe_gilded"), SubResource("Entry_battleaxe_iron"), SubResource("Entry_battleaxe_steel"), SubResource("Entry_battleaxe_skeleton"), SubResource("Entry_battleaxe_starter"), SubResource("Entry_greatsword_winged"), SubResource("Entry_claymore_iron"), SubResource("Entry_greatsword_wooden"), SubResource("Entry_longblade_crescent"), SubResource("Entry_greatblade_curved"), SubResource("Entry_broadsword"), SubResource("Entry_broadsword_royal"), SubResource("Entry_crossbow_gilded"), SubResource("Entry_crossbow_2handed"), SubResource("Entry_crossbow"), SubResource("Entry_arbalest"), SubResource("Entry_crossbow_spiked"), SubResource("Entry_crossbow_heavy"), SubResource("Entry_dagger_dirk"), SubResource("Entry_dagger_fang"), SubResource("Entry_dagger"), SubResource("Entry_dagger_assassin"), SubResource("Entry_stiletto"), SubResource("Entry_mace_gilded"), SubResource("Entry_hammer_mallet"), SubResource("Entry_hammer"), SubResource("Entry_hammer_royal"), SubResource("Entry_battle_hammer"), SubResource("Entry_sword"), SubResource("Entry_saber_skeleton"), SubResource("Entry_shortsword"), SubResource("Entry_staff_archmage"), SubResource("Entry_staff_emerald"), SubResource("Entry_staff"), SubResource("Entry_staff_rune"), SubResource("Entry_staff_skeleton"), SubResource("Entry_staff_ash"), SubResource("Entry_sword_knight"), SubResource("Entry_sword_sunblade"), SubResource("Entry_longsword"), SubResource("Entry_sword_royal"), SubResource("Entry_wand_celestial"), SubResource("Entry_wand_ruby"), SubResource("Entry_wand"), SubResource("Entry_wand_crooked"), SubResource("Entry_wand_iron"), SubResource("Entry_wand_bone"), SubResource("Entry_wand_carved"), SubResource("Entry_staff_crooked"), SubResource("Entry_staff_iron"), SubResource("Entry_staff_bone"), SubResource("Entry_staff_horned"), SubResource("Entry_warhammer_sledge"), SubResource("Entry_warhammer_spiked"), SubResource("Entry_warhammer"), SubResource("Entry_warhammer_gold"), SubResource("Entry_sword_flame"), SubResource("Entry_sword_frost"), SubResource("Entry_warhammer_stone"), SubResource("Entry_trident_storm"), SubResource("Entry_warhammer_sledge_t1"), SubResource("Entry_spear_steel_t1"), SubResource("Entry_spear_steel_t3"), SubResource("Entry_trident_storm_t4"), SubResource("Entry_stiletto_t4"), SubResource("Entry_dagger_dirk_t5"), SubResource("Entry_saber_steel_t4"), SubResource("Entry_axe_executioner_t3"), SubResource("Entry_club_steel_t4"), SubResource("Entry_greatblade_curved_t2"), SubResource("Entry_wand_bone_t5"), SubResource("Entry_crossbow_2handed_t5"), SubResource("Entry_crossbow_spiked_t1"), SubResource("Entry_sword_sickle"), SubResource("Entry_club_jawbone"), SubResource("Entry_axe_cleaver"), SubResource("Entry_axe_war_pick"), SubResource("Entry_sword_falchion"), SubResource("Entry_dagger_sai"), SubResource("Entry_trident_coral"), SubResource("Entry_warhammer_anvil"), SubResource("Entry_greatsword_flamberge"), SubResource("Entry_partisan_gilded"), SubResource("Entry_mace_crystal"), SubResource("Entry_glaive_moon")]
 DropsByTier = true
 metadata/_custom_type_script = ExtResource("pool")

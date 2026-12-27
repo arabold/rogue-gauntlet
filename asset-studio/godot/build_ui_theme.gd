@@ -47,6 +47,7 @@ const PALETTE := {
 	"quality_neutral": Color("dfe4ea"),
 	"quality_magic": Color("4caf50"),
 	"quality_rare": Color("3b82f6"),
+	"quality_unique": Color("ff8c1f"),
 	"loot_gold": Color("ffcf40"),
 	# Element badge tints.
 	"element_fire": Color("ff5a24"),
