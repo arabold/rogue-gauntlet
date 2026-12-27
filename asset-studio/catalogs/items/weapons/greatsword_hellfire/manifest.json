@@ -1,34 +1,34 @@
 {
   "key": "weapons/greatsword_hellfire",
-  "inputs": "fdc433bfdb18bb9ece29a01a88640965d22e20fe11b671cc1b775687b28723d1",
+  "inputs": "2cf39ca2b6fcd0ac00594e2f7f2e3f06e17454cfd73ecbc02b6a7cf6c2090a2b",
   "files": {
-    "greatsword_hellfire.glb": "4582de74a294906218cb0bc16e1dbb09bc7128424d80a6078643c5c51f1d23a1",
-    "lineup.png": "5f3b51bcb1e01aae42d0074b6b2784be01cf7149b4ad39522f2ca19f313be9c3"
+    "greatsword_hellfire.glb": "810a09b453b67c19e414556a08f53c2c3b154bb35aee7f64b0445b5d2f6c90f0",
+    "lineup.png": "a5f8a27ec33bf295d429fa80d76fbfe203dab085a505b06dbb6834cb3fbb902c"
   },
   "metadata": {
     "report": {
-      "triangles": 1096,
+      "triangles": 1514,
       "bounds": [
         [
-          -0.44999998807907104,
-          -0.5270073413848877,
-          -0.09200000017881393
+          -0.5378209948539734,
+          -0.6800000071525574,
+          -0.13580000400543213
         ],
         [
-          0.44999998807907104,
+          0.5419781804084778,
           2.200000047683716,
-          0.09200000017881393
+          0.13580000400543213
         ]
       ],
       "dimensions": [
-        0.8999999761581421,
-        2.7270073890686035,
-        0.18400000035762787
+        1.0797991752624512,
+        2.880000054836273,
+        0.27160000801086426
       ],
-      "materials": 4,
+      "materials": 5,
       "textures": [
         [
-          128,
+          256,
           256
         ]
       ],
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.08777349160027703
+        "signed_volume": 0.11423682845106366
       },
       "host_fit": null,
       "warnings": [],
@@ -68,7 +68,119 @@
       },
       "provenance": {
         "kind": "studio_original",
-        "quality_notes": "Demonic flaming obsidian greatsword per objects/weapons/README.md. Grip-centered origin. No gameplay data."
+        "quality_notes": "The horned demon's executioner blade per objects/weapons/README.md; its flames are the greatsword scene's stylized fire. Grip-centered origin. No gameplay data."
+      },
+      "colors": {
+        "obsidian": [
+          54,
+          46,
+          48
+        ],
+        "obsidian_edge": [
+          134,
+          118,
+          116
+        ],
+        "iron": [
+          80,
+          74,
+          78
+        ],
+        "horn": [
+          124,
+          106,
+          94
+        ]
+      },
+      "materials": {
+        "obsidian": {
+          "metallic": 0,
+          "roughness": 0.35,
+          "crease": 45,
+          "ramp": [
+            [
+              92,
+              80,
+              82
+            ],
+            [
+              24,
+              18,
+              20
+            ],
+            [
+              54,
+              46,
+              48
+            ]
+          ]
+        },
+        "obsidian_edge": {
+          "metallic": 0,
+          "roughness": 0.35,
+          "crease": 45,
+          "ramp": [
+            [
+              176,
+              160,
+              156
+            ],
+            [
+              84,
+              70,
+              70
+            ],
+            [
+              134,
+              118,
+              116
+            ]
+          ]
+        },
+        "iron": {
+          "metallic": 0.1,
+          "roughness": 0.55,
+          "crease": 45,
+          "ramp": [
+            [
+              112,
+              106,
+              110
+            ],
+            [
+              46,
+              42,
+              46
+            ],
+            [
+              80,
+              74,
+              78
+            ]
+          ]
+        },
+        "horn": {
+          "metallic": 0,
+          "roughness": 0.8,
+          "crease": 45,
+          "ramp": [
+            [
+              176,
+              156,
+              134
+            ],
+            [
+              70,
+              54,
+              48
+            ],
+            [
+              124,
+              106,
+              94
+            ]
+          ]
+        }
       }
     }
   }

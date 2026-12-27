@@ -29,6 +29,8 @@ public static class GenerationRandom
 	public const string LootDebuts = "loot-debuts";
 	/// <summary>The run's owed finds (<see cref="LootPityProfile"/>), keyed by the run seed, the need and the depth or bag.</summary>
 	public const string LootPity = "loot-pity";
+	/// <summary>The run's Unique set and the depths its pieces lie on, keyed by the run seed; and each piece's spot and roll.</summary>
+	public const string UniqueSets = "unique-sets";
 	/// <summary>Rolls made during play without a stable source (enchanting, summons), keyed by a saved counter.</summary>
 	public const string GameplayLoot = "gameplay-loot";
 	/// <summary>Presentation-only rolls, such as where a drop lands, kept apart so they never shift gameplay streams.</summary>

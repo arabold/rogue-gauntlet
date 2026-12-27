@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://csyxpvgdbtld2"]
 
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/shortsword.tscn" id="1_gl564"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/sword/sword_gladius.tscn" id="1_gl564"]
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_jsqiq"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_7qsia"]
 [ext_resource type="Resource" uid="uid://br6wqyuiwkspb" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="melee_contact"]

@@ -109,10 +109,10 @@ public partial class ItemSpawnTool : DebugTool
 			if (CreationPolicy != null) { GD.PushError($"{Name}: the creation policy needs a quality ladder."); }
 			return;
 		}
-		// "Random" rolls the quality like a drop; every other entry forces one.
+		// "Random" rolls the quality like a drop; every other entry forces one. Unique belongs to its own definitions.
 		PopupMenu qualities = AddSubmenu(menu, "Quality", "QualityMenu");
 		AddRadio(qualities, "Random", () => Quality == null, () => Quality = null);
-		foreach (ItemQuality quality in System.Enum.GetValues<ItemQuality>())
+		foreach (ItemQuality quality in System.Enum.GetValues<ItemQuality>().Where(q => q != ItemQuality.Unique))
 		{
 			AddRadio(qualities, quality.ToString(), () => Quality == quality, () => Quality = quality);
 		}

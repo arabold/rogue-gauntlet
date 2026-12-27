@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://bd8o3ivsoluqj" path="res://assets/custom-items/weapons/sword/sword_flame.glb" id="1_glb"]
 [ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="glow_flicker"]
 [ext_resource type="Script" uid="uid://d3b0cqg4qa73" path="res://scenes/effects/FlickeringLight.cs" id="glow_light"]
+[ext_resource type="PackedScene" path="res://scenes/effects/world/blade_flames.tscn" id="blade_flames"]
 
 [node name="SwordFlame" type="Node3D"]
 
@@ -22,3 +23,6 @@ omni_range = 3.0
 script = ExtResource("glow_light")
 Energy = 1.4
 Profile = ExtResource("glow_flicker")
+
+[node name="BladeFlames" parent="." instance=ExtResource("blade_flames")]
+transform = Transform3D(0.85, 0, 0, 0, 0.8, 0, 0, 0, 0.85, -0.06, 0.88, 0)

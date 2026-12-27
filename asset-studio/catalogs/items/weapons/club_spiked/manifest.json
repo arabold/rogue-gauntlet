@@ -1,0 +1,75 @@
+{
+  "key": "weapons/club_spiked",
+  "inputs": "3812ee39d2bd34b70ee1ceb3a31e3c354f90613550bf2f881a05eb758c4179c1",
+  "files": {
+    "club_spiked.glb": "4e15e3d4b6afdd3025790bfce815726b46a5a86fdf0744040bd1ee1e8a2281ff",
+    "lineup.png": "647df79db6d57c2f045eef17990ba37f9e86282f23df9612e3742c7d71381fde"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1034,
+      "bounds": [
+        [
+          -0.2889315187931061,
+          -0.4000000059604645,
+          -0.2889315187931061
+        ],
+        [
+          0.2889315187931061,
+          1.2799999713897705,
+          0.2889315187931061
+        ]
+      ],
+      "dimensions": [
+        0.5778630375862122,
+        1.679999977350235,
+        0.5778630375862122
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.04833874837691809
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Club Spiked",
+      "backend": "procedural",
+      "builder": "blunt",
+      "design": {
+        "kind": "spiked_cudgel"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/club/club_spiked.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

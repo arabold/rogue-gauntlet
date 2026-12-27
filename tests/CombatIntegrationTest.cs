@@ -123,7 +123,7 @@ public partial class CombatIntegrationTest
 			// Body armor and helmets have submenus of their own, beside the shields.
 			foreach (var (menu, path, slot) in new[]
 			{
-				("SpawnBody armorMenu", "res://scenes/items/armor/body/steel_plate.tres", EquipmentSlot.Chest),
+				("SpawnBody armorMenu", "res://scenes/items/armor/body/captain_plate.tres", EquipmentSlot.Chest),
 				("SpawnHelmetsMenu", "res://scenes/items/armor/helmet/knight_helmet.tres", EquipmentSlot.Head),
 			})
 			{

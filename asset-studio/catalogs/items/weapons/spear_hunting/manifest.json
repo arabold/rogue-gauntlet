@@ -1,0 +1,75 @@
+{
+  "key": "weapons/spear_hunting",
+  "inputs": "232443ddbfe071dc1227e0cc2646f07a21011d915fce2645db2ea64b8e6a1598",
+  "files": {
+    "spear_hunting.glb": "f3d256907c3bf377bddfe0d26c0701b0bb48d18fff2a2100d2bed53c891dd6b4",
+    "lineup.png": "9f17604d3130da147ad8268e897c69a4fcb7f83ce11b845761b5ee0d25b157a9"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 794,
+      "bounds": [
+        [
+          -0.11500000208616257,
+          -0.7699999809265137,
+          -0.10824000090360641
+        ],
+        [
+          0.11500000208616257,
+          1.940000057220459,
+          0.10824000090360641
+        ]
+      ],
+      "dimensions": [
+        0.23000000417232513,
+        2.7100000381469727,
+        0.21648000180721283
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.047356841668238
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Spear Hunting",
+      "backend": "procedural",
+      "builder": "polearm",
+      "design": {
+        "kind": "hunting_spear"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/polearm/spear_hunting.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

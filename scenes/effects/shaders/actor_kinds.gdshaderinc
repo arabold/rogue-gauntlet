@@ -9,7 +9,7 @@ const int MAX_KINDS = 32;
 uniform bool kinds_shown = true;
 /// Per kind: relief, roughness, metallic, damp. Kind 0 holds the source material's own roughness and metallic.
 uniform vec4 kinds[MAX_KINDS];
-/// Per kind: grit, the size of its grain against stone's, and its specular.
+/// Per kind: grit, the size of its grain against stone's, its specular and its sheen.
 uniform vec4 kind_detail[MAX_KINDS];
 uniform sampler2D relief_texture : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform float relief_size = 10.0;
@@ -28,12 +28,24 @@ int read_kind(vec2 baked) {
 	return kinds_shown && value >= 0 && value < MAX_KINDS ? value : 0;
 }
 
-void finish_kind(inout vec3 color, inout vec3 normal, out float roughness, out float metallic, out float specular, vec3 at) {
+// Thin-film color of glossy feathers and dragon scales: teal where a face looks at the viewer, then blue, then violet as it turns away.
+// Lit like the surface's own color, so it goes dark with the room.
+vec3 sheen_color(float facing) {
+	vec3 color = mix(vec3(0.16, 0.03, 0.42), vec3(0.02, 0.10, 0.50), smoothstep(0.15, 0.5, facing));
+	return mix(color, vec3(0.0, 0.34, 0.30), smoothstep(0.55, 0.9, facing));
+}
+
+void finish_kind(inout vec3 color, inout vec3 normal, out float roughness, out float metallic, out float specular, vec3 at, vec3 view) {
 	vec4 response = kinds[face_kind];
 	vec4 detail = kind_detail[face_kind];
 	roughness = response.y;
 	metallic = response.z;
 	specular = detail.z;
+	if (detail.w > 0.0) {
+		// Shifted along the body, so one feather runs through several hues.
+		float facing = abs(dot(normalize(normal), view)) + 0.18 * sin(dot(body_place, vec2(9.0, 7.0)));
+		color += sheen_color(facing) * detail.w;
+	}
 	vec2 across_x = dFdx(body_place), across_y = dFdy(body_place);
 	vec3 along_x = dFdx(at), along_y = dFdy(at);
 	// Most of a monster is smooth skin, cloth or leather, which reads no texture.

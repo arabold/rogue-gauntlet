@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/helmet/midnight_hat.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/midnight_hat.glb" id="model"]
 
 [node name="MidnightHatWorn" type="Node3D"]
 

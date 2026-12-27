@@ -22,6 +22,8 @@ public partial class WorldAtlas : Resource
 	[Export] public FountainProfile Fountains { get; set; }
 	/// <summary>The finds a run is owed among its loose items; none without, which leaves them all random.</summary>
 	[Export] public LootPityProfile LootPity { get; set; }
+	/// <summary>The Unique sets, one of which each run holds; none without.</summary>
+	[Export] public UniqueSetProfile UniqueSets { get; set; }
 	/// <summary>How many rare rooms a run holds (<see cref="RoomRole.Rare"/>), each in another realm.</summary>
 	[Export(PropertyHint.Range, "0,6")] public int RareRooms { get; set; } = 2;
 	/// <summary>
@@ -156,10 +158,10 @@ public partial class WorldAtlas : Resource
 		return errors.ToArray();
 	}
 
-	/// <summary>The run's one-off floors, gauntlets and owed finds, which generation checks before every floor.</summary>
+	/// <summary>The run's one-off floors, gauntlets, owed finds and Unique sets, which generation checks before every floor.</summary>
 	public string[] ValidateRunContent() =>
 		[.. UniqueFloorPlans.SelectMany(plan => plan?.Validate() ?? [$"{(string.IsNullOrEmpty(ResourcePath) ? nameof(WorldAtlas) : ResourcePath)}: remove empty unique floor plan entries."]),
-			.. Gauntlets?.Validate() ?? [], .. LootPity?.Validate() ?? []];
+			.. Gauntlets?.Validate() ?? [], .. LootPity?.Validate() ?? [], .. UniqueSets?.Validate() ?? []];
 
 	/// <summary>The first depth of the realm at <paramref name="index"/>; past the last realm, one below its floors.</summary>
 	private uint FirstDepthAt(int index) => 1 + (uint)Realms.Take(index).Sum(realm => realm?.FloorCount ?? 0);

@@ -1,0 +1,75 @@
+{
+  "key": "weapons/warhammer_rough",
+  "inputs": "0671b09d156dd97be536aab66581d0fb297c1d87ddfcdcf79cb32b10a3b10cb5",
+  "files": {
+    "warhammer_rough.glb": "db524362d4dd1e9dbc2eee55d05b8cf1634dd8d79251211bafebaef68eb6c30f",
+    "lineup.png": "eba6fb3591403130c8b47ba97c05871e18dae85d5f25cb69e9331300487f7437"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 532,
+      "bounds": [
+        [
+          -0.33000001311302185,
+          -0.5649999976158142,
+          -0.1899999976158142
+        ],
+        [
+          0.33000001311302185,
+          1.4800000190734863,
+          0.1899999976158142
+        ]
+      ],
+      "dimensions": [
+        0.6600000262260437,
+        2.0450000166893005,
+        0.3799999952316284
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1258991755370686
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Warhammer Rough",
+      "backend": "procedural",
+      "builder": "blunt",
+      "design": {
+        "kind": "rough_sledge"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/warhammer/warhammer_rough.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

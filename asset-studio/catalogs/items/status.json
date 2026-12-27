@@ -1,5 +1,5 @@
 {
-  "items": 548,
+  "items": 576,
   "godot_verified_exports": 0,
   "authored_surface_exceptions": [
     "food/drink_beer_stein",
@@ -11995,28 +11995,6 @@
       "lineup": "shields/shield_buckler_spiked/lineup.png"
     },
     {
-      "key": "shields/shield_dragon_scale",
-      "source_current": false,
-      "inputs": "3ebdcf5868b8e1403e5fc9d97fbb5f89b24976ffdb52b51833b31e844552a959",
-      "triangles": 3644,
-      "materials": 5,
-      "source": null,
-      "surface": null,
-      "topology_policy": "closed_surface",
-      "topology": {
-        "components": 1,
-        "boundary_edges": 0,
-        "nonmanifold_edges": 0,
-        "inconsistent_edges": 0,
-        "duplicate_faces": 0,
-        "signed_volume": 0.1713254162933464
-      },
-      "warnings": [],
-      "export": "res://assets/custom-items/armor/shield/shield_dragon_scale.glb",
-      "export_verified": false,
-      "lineup": "shields/shield_dragon_scale/lineup.png"
-    },
-    {
       "key": "shields/shield_heater_iron",
       "source_current": false,
       "inputs": "f32b80d49110ebae6bc4e65fd269948ea8aa68f9bd56ba377d497c2e1411ff21",
@@ -12726,6 +12704,28 @@
       "lineup": "weapons/axe_bearded/lineup.png"
     },
     {
+      "key": "weapons/axe_cleaver",
+      "source_current": true,
+      "inputs": "b11fe19619bac856458836b7b797add7e673c0748c90e616696b3d371dc3d1a3",
+      "triangles": 376,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06644572164078831
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/axe/axe_cleaver.glb",
+      "export_verified": true,
+      "lineup": "weapons/axe_cleaver/lineup.png"
+    },
+    {
       "key": "weapons/axe_executioner",
       "source_current": false,
       "inputs": "8f6494ffff0b26f08c221bd7b9c2c0efc640c92b1328e22f8471d2d36933296a",
@@ -12746,6 +12746,72 @@
       "export": "res://assets/custom-items/weapons/axe/axe_executioner.glb",
       "export_verified": false,
       "lineup": "weapons/axe_executioner/lineup.png"
+    },
+    {
+      "key": "weapons/axe_war_pick",
+      "source_current": true,
+      "inputs": "74494ef2ad8533feeef2e57c732f598559e85c3078c7280980fe833e58335a91",
+      "triangles": 1150,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.035445852205575334
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/axe/axe_war_pick.glb",
+      "export_verified": true,
+      "lineup": "weapons/axe_war_pick/lineup.png"
+    },
+    {
+      "key": "weapons/battleaxe_bearded",
+      "source_current": true,
+      "inputs": "a9b782db2a27008df30da6fd6985a95a31eff62f1d4135759450821ebb2623ad",
+      "triangles": 1316,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1245821568470978
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/battleaxe/battleaxe_bearded.glb",
+      "export_verified": true,
+      "lineup": "weapons/battleaxe_bearded/lineup.png"
+    },
+    {
+      "key": "weapons/battleaxe_crescent",
+      "source_current": true,
+      "inputs": "64a7ebc11b29eec59330b0ed8c6e6d0fd8d1c4e16b7f22edbe7acea7a71e8c47",
+      "triangles": 1576,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.12316434414681572
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/battleaxe/battleaxe_crescent.glb",
+      "export_verified": true,
+      "lineup": "weapons/battleaxe_crescent/lineup.png"
     },
     {
       "key": "weapons/battleaxe_gilded",
@@ -12834,6 +12900,50 @@
       "export": "res://assets/custom-items/weapons/greatsword/claymore_iron.glb",
       "export_verified": false,
       "lineup": "weapons/claymore_iron/lineup.png"
+    },
+    {
+      "key": "weapons/club_jawbone",
+      "source_current": false,
+      "inputs": "599b56ccadd16474eaff0e49d7d17b8485577a05b11cbd13a33ce39fa3ad6c4b",
+      "triangles": 1198,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05137981253421884
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/club/club_jawbone.glb",
+      "export_verified": true,
+      "lineup": "weapons/club_jawbone/lineup.png"
+    },
+    {
+      "key": "weapons/club_spiked",
+      "source_current": false,
+      "inputs": "3812ee39d2bd34b70ee1ceb3a31e3c354f90613550bf2f881a05eb758c4179c1",
+      "triangles": 1034,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.04833874837691809
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/club/club_spiked.glb",
+      "export_verified": true,
+      "lineup": "weapons/club_spiked/lineup.png"
     },
     {
       "key": "weapons/club_steel",
@@ -12946,6 +13056,28 @@
       "lineup": "weapons/dagger_fang/lineup.png"
     },
     {
+      "key": "weapons/dagger_sai",
+      "source_current": false,
+      "inputs": "67dff12629e299d4e3da4ef01924601171b1ea797d670c15c9b5ea852fbbc617",
+      "triangles": 614,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.012057322058688135
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/dagger/dagger_sai.glb",
+      "export_verified": true,
+      "lineup": "weapons/dagger_sai/lineup.png"
+    },
+    {
       "key": "weapons/dagger_short",
       "source_current": false,
       "inputs": "f354d66b01fe036a41a44fb51e50da834913708609e8f848d8d5c8bcfa41d80f",
@@ -12966,6 +13098,50 @@
       "export": "res://assets/custom-items/weapons/dagger/dagger_short.glb",
       "export_verified": false,
       "lineup": "weapons/dagger_short/lineup.png"
+    },
+    {
+      "key": "weapons/dirk_gilded",
+      "source_current": false,
+      "inputs": "dc88babec0fef02d47eaa1b066079e319148e36552f89ca59e884c481a50f71b",
+      "triangles": 632,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.01776833862308241
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/dagger/dirk_gilded.glb",
+      "export_verified": true,
+      "lineup": "weapons/dirk_gilded/lineup.png"
+    },
+    {
+      "key": "weapons/glaive_moon",
+      "source_current": true,
+      "inputs": "8e866cf5e097a6c5b7491edec35a68959809b219282a50ea7d66eb5ecf6774ef",
+      "triangles": 1032,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1596039158840047
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/polearm/glaive_moon.glb",
+      "export_verified": false,
+      "lineup": "weapons/glaive_moon/lineup.png"
     },
     {
       "key": "weapons/greatblade_curved",
@@ -12990,11 +13166,11 @@
       "lineup": "weapons/greatblade_curved/lineup.png"
     },
     {
-      "key": "weapons/greatsword_hellfire",
+      "key": "weapons/greatblade_gilded",
       "source_current": false,
-      "inputs": "fdc433bfdb18bb9ece29a01a88640965d22e20fe11b671cc1b775687b28723d1",
-      "triangles": 1096,
-      "materials": 4,
+      "inputs": "144b6cd2cac4e82e33a41f9ae9962f9f4ec75ff05bd343711173176deb05e691",
+      "triangles": 734,
+      "materials": 2,
       "source": null,
       "surface": null,
       "topology_policy": "closed_surface",
@@ -13004,7 +13180,51 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.08777349160027703
+        "signed_volume": 0.03692981637728564
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/greatsword/greatblade_gilded.glb",
+      "export_verified": true,
+      "lineup": "weapons/greatblade_gilded/lineup.png"
+    },
+    {
+      "key": "weapons/greatsword_flamberge",
+      "source_current": false,
+      "inputs": "e9523333bb74f4f65752c37d74d278afed2353314dde88cbea45da4b46745745",
+      "triangles": 1088,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.013886613852323306
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/greatsword/greatsword_flamberge.glb",
+      "export_verified": true,
+      "lineup": "weapons/greatsword_flamberge/lineup.png"
+    },
+    {
+      "key": "weapons/greatsword_hellfire",
+      "source_current": false,
+      "inputs": "2cf39ca2b6fcd0ac00594e2f7f2e3f06e17454cfd73ecbc02b6a7cf6c2090a2b",
+      "triangles": 1514,
+      "materials": 5,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.11423682845106366
       },
       "warnings": [],
       "export": "res://assets/custom-monsters/demon/greatsword_hellfire.glb",
@@ -13100,6 +13320,28 @@
       "lineup": "weapons/halberd_steel/lineup.png"
     },
     {
+      "key": "weapons/hammer_battle",
+      "source_current": false,
+      "inputs": "83cbb9d023c5230f0170824825b71ff5be8c98ba47672bc833b0ba7e981ee030",
+      "triangles": 1148,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05908108765757051
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/hammer/hammer_battle.glb",
+      "export_verified": true,
+      "lineup": "weapons/hammer_battle/lineup.png"
+    },
+    {
       "key": "weapons/hammer_mallet",
       "source_current": false,
       "inputs": "1f4d0b7627ce2fb16eb60d8f249385208d4940a09ade11390365998617519109",
@@ -13122,6 +13364,72 @@
       "lineup": "weapons/hammer_mallet/lineup.png"
     },
     {
+      "key": "weapons/hammer_royal",
+      "source_current": false,
+      "inputs": "75022e03bc1cbdf335f4e797ec89462c06d75cded5945445dd02aee513f78d33",
+      "triangles": 1108,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06028993482144673
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/hammer/hammer_royal.glb",
+      "export_verified": true,
+      "lineup": "weapons/hammer_royal/lineup.png"
+    },
+    {
+      "key": "weapons/hammer_smith",
+      "source_current": false,
+      "inputs": "79492af122904b8f96e679b95fdf38ad1b4c1f9a5209be3c57ca2f281c6528f4",
+      "triangles": 806,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.043196828807827325
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/hammer/hammer_smith.glb",
+      "export_verified": true,
+      "lineup": "weapons/hammer_smith/lineup.png"
+    },
+    {
+      "key": "weapons/hatchet_iron",
+      "source_current": true,
+      "inputs": "ef1af3d5ece611633dc8c38b25d1e88c3f4f489cd25ae116f7e809faf42415bd",
+      "triangles": 1156,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.038207197264803955
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/axe/hatchet_iron.glb",
+      "export_verified": true,
+      "lineup": "weapons/hatchet_iron/lineup.png"
+    },
+    {
       "key": "weapons/longblade_crescent",
       "source_current": false,
       "inputs": "6e8c8737ae86e955a021b77b1aa8363ce0e6e1e1ae7af8d66119a6c582bcb19b",
@@ -13142,6 +13450,28 @@
       "export": "res://assets/custom-items/weapons/greatsword/longblade_crescent.glb",
       "export_verified": false,
       "lineup": "weapons/longblade_crescent/lineup.png"
+    },
+    {
+      "key": "weapons/mace_crystal",
+      "source_current": false,
+      "inputs": "4e3889a23fa51f0af5c29cdf55e94dcdbc33c50eb280ca4856c5e07cc64ca590",
+      "triangles": 1408,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06555858113799708
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/mace/mace_crystal.glb",
+      "export_verified": true,
+      "lineup": "weapons/mace_crystal/lineup.png"
     },
     {
       "key": "weapons/mace_gilded",
@@ -13188,6 +13518,28 @@
       "lineup": "weapons/morning_star_iron/lineup.png"
     },
     {
+      "key": "weapons/partisan_gilded",
+      "source_current": false,
+      "inputs": "8b0c71654ab8cbebf49a7b1486fa4cc5befd0d24c91d88326ac76245a7564bcd",
+      "triangles": 1122,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06635603844108284
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/polearm/partisan_gilded.glb",
+      "export_verified": true,
+      "lineup": "weapons/partisan_gilded/lineup.png"
+    },
+    {
       "key": "weapons/rapier_steel",
       "source_current": false,
       "inputs": "f256cd1f1af53c191db905bac53dcb27c4365e0e8d9082e557daf3ab396213c6",
@@ -13208,6 +13560,28 @@
       "export": "res://assets/custom-items/weapons/sword/rapier_steel.glb",
       "export_verified": false,
       "lineup": "weapons/rapier_steel/lineup.png"
+    },
+    {
+      "key": "weapons/saber_gilded",
+      "source_current": false,
+      "inputs": "785263fdb62ef8f3d212e0ad2ae019b5461670be884e0f11483d4c8ca89e363f",
+      "triangles": 772,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.022860251991729825
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/sword/saber_gilded.glb",
+      "export_verified": true,
+      "lineup": "weapons/saber_gilded/lineup.png"
     },
     {
       "key": "weapons/saber_steel",
@@ -13254,6 +13628,28 @@
       "lineup": "weapons/scythe_iron/lineup.png"
     },
     {
+      "key": "weapons/spear_hunting",
+      "source_current": false,
+      "inputs": "232443ddbfe071dc1227e0cc2646f07a21011d915fce2645db2ea64b8e6a1598",
+      "triangles": 794,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.047356841668238
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/polearm/spear_hunting.glb",
+      "export_verified": true,
+      "lineup": "weapons/spear_hunting/lineup.png"
+    },
+    {
       "key": "weapons/spear_steel",
       "source_current": false,
       "inputs": "2357e1f1984c0e4763d15f1dce3ce464f4b68ac7ef973c164d98c56043f8e38c",
@@ -13274,6 +13670,28 @@
       "export": "res://assets/custom-items/weapons/polearm/spear_steel.glb",
       "export_verified": false,
       "lineup": "weapons/spear_steel/lineup.png"
+    },
+    {
+      "key": "weapons/spear_winged",
+      "source_current": false,
+      "inputs": "68e4e04089fb89603d8864522721965a2d3d5df31fd1098542105246d0ad59e6",
+      "triangles": 934,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06907775522323895
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/polearm/spear_winged.glb",
+      "export_verified": true,
+      "lineup": "weapons/spear_winged/lineup.png"
     },
     {
       "key": "weapons/staff_archmage",
@@ -13430,11 +13848,11 @@
       "lineup": "weapons/staff_kobold/lineup.png"
     },
     {
-      "key": "weapons/sword_flame",
+      "key": "weapons/stiletto_silver",
       "source_current": false,
-      "inputs": "e6874cfd9ddad91b1f642102cd420dca60e2e51f40ca22a96b130cd36d6077b3",
-      "triangles": 1140,
-      "materials": 4,
+      "inputs": "2fd6e86c39344dda9e344c5dc8f24c4756b0f4a2bdd8679009c4b051a764fb61",
+      "triangles": 624,
+      "materials": 3,
       "source": null,
       "surface": null,
       "topology_policy": "closed_surface",
@@ -13444,7 +13862,51 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.04182176249437681
+        "signed_volume": 0.010028009165311746
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/dagger/stiletto_silver.glb",
+      "export_verified": true,
+      "lineup": "weapons/stiletto_silver/lineup.png"
+    },
+    {
+      "key": "weapons/sword_falchion",
+      "source_current": false,
+      "inputs": "884885c9b2f6d2943212c80e98ee9e2adacba3320870d61879740c7cea5e9ef0",
+      "triangles": 652,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.029738984336315607
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/sword/sword_falchion.glb",
+      "export_verified": true,
+      "lineup": "weapons/sword_falchion/lineup.png"
+    },
+    {
+      "key": "weapons/sword_flame",
+      "source_current": true,
+      "inputs": "b6f90f5b686c18e2f5be268594d714a345ed747ea0ea555d521955791fd32ffd",
+      "triangles": 894,
+      "materials": 5,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.03368185879192132
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/sword/sword_flame.glb",
@@ -13474,6 +13936,28 @@
       "lineup": "weapons/sword_frost/lineup.png"
     },
     {
+      "key": "weapons/sword_gladius",
+      "source_current": false,
+      "inputs": "abcedb301b3fb22d87d8b8b9c49b77a6c538b0a17a392877cafd489b46e1651d",
+      "triangles": 522,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.018060509638838162
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/sword/sword_gladius.glb",
+      "export_verified": true,
+      "lineup": "weapons/sword_gladius/lineup.png"
+    },
+    {
       "key": "weapons/sword_knight",
       "source_current": false,
       "inputs": "c774403e979c636e72ce561160b2d33af0f544f616c6da243ab9ea7d4207a22a",
@@ -13496,6 +13980,28 @@
       "lineup": "weapons/sword_knight/lineup.png"
     },
     {
+      "key": "weapons/sword_sickle",
+      "source_current": false,
+      "inputs": "2d61a1312276c81da743e50b684554d75435d7f9b6bd33bccbedaf85d6e9854e",
+      "triangles": 412,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.011837392897254342
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/sword/sword_sickle.glb",
+      "export_verified": true,
+      "lineup": "weapons/sword_sickle/lineup.png"
+    },
+    {
       "key": "weapons/sword_sunblade",
       "source_current": false,
       "inputs": "d88714ea71aa18613afc01517c34e699fc98b3373bd216deea408d067242c685",
@@ -13516,6 +14022,28 @@
       "export": "res://assets/custom-items/weapons/sword/sword_sunblade.glb",
       "export_verified": false,
       "lineup": "weapons/sword_sunblade/lineup.png"
+    },
+    {
+      "key": "weapons/trident_sparking",
+      "source_current": false,
+      "inputs": "f2b05c22ac0b4388a8563bd7d7066384223dbec46c7d99dd9093857913d1f37b",
+      "triangles": 1156,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.07350935793602571
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/polearm/trident_sparking.glb",
+      "export_verified": true,
+      "lineup": "weapons/trident_sparking/lineup.png"
     },
     {
       "key": "weapons/trident_storm",
@@ -13672,6 +14200,72 @@
       "lineup": "weapons/wand_ruby/lineup.png"
     },
     {
+      "key": "weapons/warhammer_anvil",
+      "source_current": false,
+      "inputs": "a303e78550c2cc5c52f30871961e55afc93f414877ad1357277d655ab8b4b4e6",
+      "triangles": 1476,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.2501127297654208
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/warhammer/warhammer_anvil.glb",
+      "export_verified": true,
+      "lineup": "weapons/warhammer_anvil/lineup.png"
+    },
+    {
+      "key": "weapons/warhammer_gilded",
+      "source_current": false,
+      "inputs": "d938ee4c42c2bdb2e1b0c0f4167839718f2243a4881f41703438002f9bf2e229",
+      "triangles": 1358,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.19534068721495115
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/warhammer/warhammer_gilded.glb",
+      "export_verified": true,
+      "lineup": "weapons/warhammer_gilded/lineup.png"
+    },
+    {
+      "key": "weapons/warhammer_rough",
+      "source_current": false,
+      "inputs": "0671b09d156dd97be536aab66581d0fb297c1d87ddfcdcf79cb32b10a3b10cb5",
+      "triangles": 532,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1258991755370686
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/warhammer/warhammer_rough.glb",
+      "export_verified": true,
+      "lineup": "weapons/warhammer_rough/lineup.png"
+    },
+    {
       "key": "weapons/warhammer_sledge",
       "source_current": false,
       "inputs": "442e7190ba725d87bc9c081eccfd6e35a99445fe6a03ce6875780af49305bb52",
@@ -13714,6 +14308,28 @@
       "export": "res://assets/custom-items/weapons/warhammer/warhammer_spiked.glb",
       "export_verified": false,
       "lineup": "weapons/warhammer_spiked/lineup.png"
+    },
+    {
+      "key": "weapons/warhammer_steel",
+      "source_current": false,
+      "inputs": "5fd7ced64907f0fd27b636b0c69bf62143dc815641cbb445fbc312c45a573a21",
+      "triangles": 1006,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.11697587841713963
+      },
+      "warnings": [],
+      "export": "res://assets/custom-items/weapons/warhammer/warhammer_steel.glb",
+      "export_verified": true,
+      "lineup": "weapons/warhammer_steel/lineup.png"
     },
     {
       "key": "weapons/warhammer_stone",

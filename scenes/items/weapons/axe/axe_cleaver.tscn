@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/axe/axe_cleaver.glb" id="1_glb"]
+
+[node name="AxeCleaver" type="Node3D"]
+
+[node name="axe_cleaver" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.54, 0.36, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.5, 1.16, 0)

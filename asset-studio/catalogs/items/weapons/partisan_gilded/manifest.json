@@ -1,0 +1,82 @@
+{
+  "key": "weapons/partisan_gilded",
+  "inputs": "8b0c71654ab8cbebf49a7b1486fa4cc5befd0d24c91d88326ac76245a7564bcd",
+  "files": {
+    "partisan_gilded.glb": "a079643af2a8fbb014701c5137933a0d9c2060d87379bd88bb4ad31e6653c79c",
+    "lineup.png": "83699af916547595d756166bb2cb702b9a3a7b9c22a43fcb6005ae490cc85f6b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1122,
+      "bounds": [
+        [
+          -0.42000001668930054,
+          -0.8199999928474426,
+          -0.18284638226032257
+        ],
+        [
+          0.42000001668930054,
+          2.5199999809265137,
+          0.18284638226032257
+        ]
+      ],
+      "dimensions": [
+        0.8400000333786011,
+        3.3399999737739563,
+        0.36569276452064514
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          256,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06635603844108284
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Partisan Gilded",
+      "backend": "procedural",
+      "builder": "polearm",
+      "design": {
+        "kind": "partisan"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/polearm/partisan_gilded.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      },
+      "colors": {
+        "feather": [
+          190,
+          52,
+          56
+        ]
+      }
+    }
+  }
+}

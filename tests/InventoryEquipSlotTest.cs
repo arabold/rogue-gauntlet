@@ -45,8 +45,8 @@ public class InventoryEquipSlotTest
 		var player = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").Instantiate<Player>());
 		await player.ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
 		float armor = player.Stats.Armor, speed = player.Stats.Speed;
-		var plate = (Armor)Carry(player, "res://scenes/items/armor/body/steel_plate.tres");
-		var hood = (Armor)Carry(player, "res://scenes/items/armor/helmet/polar_bear_hood_t5.tres");
+		var plate = (Armor)Carry(player, "res://scenes/items/armor/body/captain_plate.tres");
+		var hood = (Armor)Carry(player, "res://scenes/items/armor/helmet/frosthorn_skull.tres");
 		// Their own effects alone: EquipmentRequirementTest covers the penalty for gear the hero cannot handle.
 		foreach (var piece in new[] { plate, hood })
 			piece.RequiredStrength = piece.RequiredDexterity = piece.RequiredIntelligence = 0;

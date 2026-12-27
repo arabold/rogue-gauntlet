@@ -10,6 +10,6 @@ Stage the saved source with Asset Studio's pinned Blender runner.
 ./.venv/bin/python asset-studio/costumes/gilded_full_plate/export.py /tmp/gilded-full-plate
 ```
 
-The staging directory gets the skinned suit, a grounded torso display, the head-mounted helmet, and a grounded helmet display. The `--install` option publishes only the suit and torso display. The headgear stays in Studio for fit review. The combat harness pairs the suit with the Ironward Cathedral Helm.
+The staging directory gets the skinned suit, a grounded torso display, the head-mounted helmet, and a grounded helmet display. The game wears [restyled looks](../README.md#looks-of-the-ordinary-armor), so the export only stages.
 
 Use **Knight: Gilded Full Plate** in the combat harness's **Hero → Builds** debug menu to equip the pair together. The preset also includes a longsword and shield for testing motion.
