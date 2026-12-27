@@ -60,18 +60,9 @@ public partial class Preview : SubViewport
 		set
 		{
 			field = value;
-			if (!IsNodeReady())
-			{
-				return;
-			}
-			if (value)
+			if (value && IsNodeReady())
 			{
 				StartSway();
-			}
-			else if (_swayWeight <= 0f)
-			{
-				SetProcess(false);
-				UpdateRenderMode();
 			}
 		}
 	}
@@ -128,36 +119,18 @@ public partial class Preview : SubViewport
 	private Vector3 _swayAxis = Vector3.Up;
 	private float _swayWeight;
 	private double _swayTime;
-	private bool _needsClear = true;
 	private SubViewportContainer _container;
-	private GodotObject _clearDrawSource;
-	private StringName _clearDrawSignal;
 
 	public override void _EnterTree()
 	{
-		if (GetParent() is SubViewportContainer container)
-		{
-			_container = container;
-			Callable handler = new(this, MethodName.OnContainerVisibilityChanged);
-			if (!_container.IsConnected(CanvasItem.SignalName.VisibilityChanged, handler))
-			{
-				_container.Connect(CanvasItem.SignalName.VisibilityChanged, handler);
-			}
-		}
+		_container = GetParent() as SubViewportContainer;
+		_container?.Connect(CanvasItem.SignalName.VisibilityChanged, new Callable(this, MethodName.OnContainerVisibilityChanged));
 	}
 
 	public override void _ExitTree()
 	{
-		DisconnectClearDraw();
-		if (_container != null)
-		{
-			Callable handler = new(this, MethodName.OnContainerVisibilityChanged);
-			if (_container.IsConnected(CanvasItem.SignalName.VisibilityChanged, handler))
-			{
-				_container.Disconnect(CanvasItem.SignalName.VisibilityChanged, handler);
-			}
-			_container = null;
-		}
+		_container?.Disconnect(CanvasItem.SignalName.VisibilityChanged, new Callable(this, MethodName.OnContainerVisibilityChanged));
+		_container = null;
 	}
 
 	public override void _Ready()
@@ -213,15 +186,12 @@ public partial class Preview : SubViewport
 			// Hidden at once so the next render never shows the outgoing model.
 			_pivot.Visible = false;
 			_pivot.QueueFree();
-			_needsClear = true;
 		}
 		_pivot = null;
 		_points.Clear();
 		_object = Scene?.Instantiate<Node3D>();
 		if (_object != null)
 		{
-			_needsClear = false;
-			DisconnectClearDraw();
 			_pivot = new Node3D();
 			_pivot.AddChild(_object);
 			AddChild(_pivot);
@@ -338,114 +308,26 @@ public partial class Preview : SubViewport
 
 	private void OnContainerVisibilityChanged()
 	{
-		if (GetParent() is CanvasItem container && container.IsVisibleInTree())
-		{
-			CallDeferred(MethodName.RefreshRendering);
-		}
-		else
-		{
-			UpdateRenderMode();
-		}
+		// A native container sets a shown viewport to Always after this notification, so the policy goes on top of that.
+		if (_container.IsVisibleInTree()) CallDeferred(MethodName.RefreshRendering);
+		else UpdateRenderMode();
 	}
 
 	private void UpdateRenderMode()
 	{
 		if (GetParent() is CanvasItem container && !container.IsVisibleInTree())
 		{
-			DisconnectClearDraw();
 			RenderTargetUpdateMode = UpdateMode.Disabled;
 		}
 		else if (IsProcessing() || _aura?.ActiveEffect != null)
 		{
 			RenderTargetUpdateMode = UpdateMode.Always;
-			if (_object == null && _needsClear)
-			{
-				// Emptied while still swaying: hiding the view before the next frame must not lose the clear.
-				ConnectClearDraw();
-			}
-			else
-			{
-				_needsClear = false;
-				DisconnectClearDraw();
-			}
-		}
-		else if (_object != null)
-		{
-			_needsClear = false;
-			DisconnectClearDraw();
-			RenderTargetUpdateMode = UpdateMode.Once;
-		}
-		else if (_needsClear)
-		{
-			RenderTargetUpdateMode = UpdateMode.Once;
-			ConnectClearDraw();
 		}
 		else
 		{
-			DisconnectClearDraw();
-			RenderTargetUpdateMode = UpdateMode.Disabled;
+			// An emptied preview renders once too, which wipes the outgoing model.
+			RenderTargetUpdateMode = UpdateMode.Once;
 		}
-	}
-
-	private void ConnectClearDraw()
-	{
-		if (_clearDrawSource != null)
-		{
-			return;
-		}
-		GodotObject source;
-		StringName signal;
-		if (DisplayServer.GetName() == "headless")
-		{
-			source = IsInsideTree() ? GetTree() : null;
-			signal = SceneTree.SignalName.ProcessFrame;
-		}
-		else
-		{
-			source = RenderingServer.Singleton;
-			signal = RenderingServer.SignalName.FramePostDraw;
-		}
-		if (source == null)
-		{
-			return;
-		}
-		Callable handler = new(this, MethodName.OnClearFrameDrawn);
-		if (!source.IsConnected(signal, handler))
-		{
-			source.Connect(signal, handler, (uint)ConnectFlags.OneShot);
-		}
-		_clearDrawSource = source;
-		_clearDrawSignal = signal;
-	}
-
-	private void DisconnectClearDraw()
-	{
-		if (_clearDrawSource == null)
-		{
-			return;
-		}
-		if (GodotObject.IsInstanceValid(_clearDrawSource))
-		{
-			Callable handler = new(this, MethodName.OnClearFrameDrawn);
-			if (_clearDrawSource.IsConnected(_clearDrawSignal, handler))
-			{
-				_clearDrawSource.Disconnect(_clearDrawSignal, handler);
-			}
-		}
-		_clearDrawSource = null;
-		_clearDrawSignal = null;
-	}
-
-	private void OnClearFrameDrawn()
-	{
-		_clearDrawSource = null;
-		_clearDrawSignal = null;
-		if (!_needsClear || (GetParent() is CanvasItem container && !container.IsVisibleInTree()))
-		{
-			return;
-		}
-		_needsClear = false;
-		UpdateRenderMode();
 	}
 
 	private void UpdateAura()

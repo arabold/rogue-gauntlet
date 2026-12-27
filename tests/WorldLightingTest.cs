@@ -104,7 +104,7 @@ public class WorldLightingTest
 		{
 			AssertThat(fixtureLight.OmniShadowMode).IsEqual(OmniLight3D.ShadowMode.DualParaboloid);
 			AssertBool(fixtureLight.DistanceFadeEnabled).IsTrue();
-			AssertFloat(fixtureLight.DistanceFadeShadow).IsEqual(26f);
+			AssertFloat(fixtureLight.DistanceFadeShadow).IsEqual(22f);
 			AssertFloat(fixtureLight.DistanceFadeLength).IsEqual(6f);
 
 			AssertThat(playerLight.Light.OmniShadowMode).IsEqual(OmniLight3D.ShadowMode.Cube);

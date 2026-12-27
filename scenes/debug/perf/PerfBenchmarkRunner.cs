@@ -21,13 +21,14 @@ public partial class PerfBenchmarkRunner : Node
 	[Export] public PackedScene FloorScene { get; set; }
 	[Export] public PackedScene RoomScene { get; set; }
 	[Export] public PackedScene ArenaScene { get; set; }
-	[Export] public Shader VignetteShader { get; set; }
 	[Export] public double SettleSeconds { get; set; } = 1.5;
 
 	private static readonly JsonSerializerOptions JsonOptions = new()
 	{
 		PropertyNameCaseInsensitive = true,
 		ReadCommentHandling = JsonCommentHandling.Skip,
+		// A misspelled or removed option must fail rather than measure the default.
+		UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
 		WriteIndented = true,
 	};
 
@@ -70,11 +71,8 @@ public partial class PerfBenchmarkRunner : Node
 	private float _baselineFocusBlurIntensity;
 	private float _baselineCameraSize;
 	private Basis _baselineCameraBasis;
-	private ColorRect _vignettePreview;
 	private readonly Dictionary<ulong, bool> _authoredPositionalShadows = [];
-	private readonly Dictionary<ulong, (bool ShadowEnabled, OmniLight3D.ShadowMode ShadowMode, uint CasterMask, bool FadeEnabled, float FadeShadow, float FadeLength)> _authoredLightFixtures = [];
 	private readonly HashSet<Light3D> _positionalLights = [];
-	private readonly HashSet<LightFixture> _lightFixtures = [];
 	private readonly Dictionary<string, SpellDefinition> _preloadedSpells = [];
 	private readonly Dictionary<string, PackedScene> _preloadedEnemyScenes = [];
 	private bool _positionalShadowsEnabled = true;
@@ -171,7 +169,6 @@ public partial class PerfBenchmarkRunner : Node
 		GameDebug.MonsterXrayEnabled = true;
 		GameDebug.LootXrayEnabled = true;
 		GameDebug.WallCutawayEnabled = true;
-		GameDebug.SpellLightsEnabled = true;
 
 		if (_config.World == "room")
 		{
@@ -227,12 +224,6 @@ public partial class PerfBenchmarkRunner : Node
 
 	private void OnTreeNodeAdded(Node node)
 	{
-		if (node is LightFixture fixture)
-		{
-			// A fixture caps its light's shadow distance on the Mobile renderer when it is ready; the baseline is what ships.
-			if (fixture.IsNodeReady()) TrackLightFixture(fixture);
-			else fixture.Connect(Node.SignalName.Ready, Callable.From(() => TrackLightFixture(fixture)), (uint)ConnectFlags.OneShot);
-		}
 		if (node is OmniLight3D or SpotLight3D)
 		{
 			TrackPositionalLight((Light3D)node);
@@ -245,23 +236,6 @@ public partial class PerfBenchmarkRunner : Node
 			{
 				_caseTransientNodes.Add(node);
 			}
-		}
-	}
-
-	private void TrackLightFixture(LightFixture fixture)
-	{
-		_lightFixtures.Add(fixture);
-		if (fixture.Light is { } fixtureLight)
-		{
-			ulong id = fixtureLight.GetInstanceId();
-			_authoredLightFixtures.TryAdd(id, (
-				// The running case may already have switched the light's shadow off.
-				_authoredPositionalShadows.TryGetValue(id, out bool authored) ? authored : fixtureLight.ShadowEnabled,
-				fixtureLight.OmniShadowMode,
-				fixtureLight.ShadowCasterMask,
-				fixtureLight.DistanceFadeEnabled,
-				fixtureLight.DistanceFadeShadow,
-				fixtureLight.DistanceFadeLength));
 		}
 	}
 
@@ -444,10 +418,6 @@ public partial class PerfBenchmarkRunner : Node
 			else if (node is ScreenEffect effect && effect.Name == "FocusBlur")
 			{
 				_focusBlur ??= effect;
-			}
-			else if (node is LightFixture fixture)
-			{
-				TrackLightFixture(fixture);
 			}
 			else if (node is OmniLight3D or SpotLight3D)
 			{
@@ -790,102 +760,16 @@ public partial class PerfBenchmarkRunner : Node
 		}
 
 		SetPositionalShadows(cfg.PositionalShadows ?? true);
-		const uint StaticCasterMask = 1u | 2u | 16u;
-		bool hasMode = !string.IsNullOrEmpty(cfg.StaticLightShadowMode);
-		_lightFixtures.RemoveWhere(fixture => !IsInstanceValid(fixture));
-		foreach (LightFixture fixture in _lightFixtures)
+		foreach (FlickeringLight flicker in _positionalLights.OfType<FlickeringLight>())
 		{
-			if (!IsInstanceValid(fixture) || fixture.Light is not { } light) continue;
-			ulong id = light.GetInstanceId();
-			if (!_authoredLightFixtures.TryGetValue(id, out var baseline))
-			{
-				baseline = (
-					light.ShadowEnabled,
-					light.OmniShadowMode,
-					light.ShadowCasterMask,
-					light.DistanceFadeEnabled,
-					light.DistanceFadeShadow,
-					light.DistanceFadeLength);
-				_authoredLightFixtures[id] = baseline;
-			}
-
-			if (hasMode)
-			{
-				if (!baseline.ShadowEnabled || cfg.StaticLightShadowMode == "off")
-				{
-					light.ShadowEnabled = false;
-				}
-				else
-				{
-					(OmniLight3D.ShadowMode mode, uint mask, float fadeShadow, float fadeLength)? modeSpec = cfg.StaticLightShadowMode switch
-					{
-						"static_dp" => (OmniLight3D.ShadowMode.DualParaboloid, StaticCasterMask, 18f, 4f),
-						"static_cube" => (OmniLight3D.ShadowMode.Cube, StaticCasterMask, 18f, 4f),
-						"full_dp" => (OmniLight3D.ShadowMode.DualParaboloid, uint.MaxValue, 18f, 4f),
-						"full_dp_26" => (OmniLight3D.ShadowMode.DualParaboloid, uint.MaxValue, 26f, 6f),
-						"full_cube" => (OmniLight3D.ShadowMode.Cube, uint.MaxValue, 50f, 10f),
-						_ => null,
-					};
-					if (modeSpec is { } spec)
-					{
-						light.ShadowEnabled = true;
-						light.OmniShadowMode = spec.mode;
-						light.ShadowCasterMask = spec.mask;
-						light.DistanceFadeEnabled = true;
-						light.DistanceFadeShadow = spec.fadeShadow;
-						light.DistanceFadeLength = spec.fadeLength;
-					}
-					else
-					{
-						GD.PushWarning($"PerfBenchmarkRunner: unknown StaticLightShadowMode '{cfg.StaticLightShadowMode}'.");
-					}
-				}
-			}
-			else
-			{
-				light.OmniShadowMode = baseline.ShadowMode;
-				light.ShadowCasterMask = baseline.CasterMask;
-				light.DistanceFadeEnabled = baseline.FadeEnabled;
-				light.DistanceFadeShadow = baseline.FadeShadow;
-				light.DistanceFadeLength = baseline.FadeLength;
-				light.ShadowEnabled = cfg.ForceStaticLightShadows.HasValue
-					? cfg.ForceStaticLightShadows.Value && baseline.ShadowEnabled
-					: (cfg.PositionalShadows ?? true) && baseline.ShadowEnabled;
-			}
-
-			if (light is FlickeringLight flicker)
-			{
-				flicker.SetProcess(cfg.StaticLightFlicker ?? (flicker.Profile != null && flicker.IsVisibleInTree()));
-			}
+			flicker.SetProcess(cfg.StaticLightFlicker ?? (flicker.Profile != null && flicker.IsVisibleInTree()));
 		}
 
-		GameDebug.SpellLightsEnabled = cfg.SpellLights ?? true;
 		if (_focusBlur != null)
 		{
 			_focusBlur.Intensity = cfg.FocusBlur.HasValue
 				? (cfg.FocusBlur.Value ? 0.5f : 0f)
 				: _baselineFocusBlurIntensity;
-		}
-
-		bool showVignette = cfg.VignettePreview == true;
-		if (showVignette && _vignettePreview == null)
-		{
-			Node parent = _focusBlur?.GetParent() ?? _world;
-			if (parent != null && VignetteShader != null)
-			{
-				_vignettePreview = new ColorRect
-				{
-					Name = "VignettePreview",
-					MouseFilter = Control.MouseFilterEnum.Ignore,
-					Material = new ShaderMaterial { Shader = VignetteShader },
-				};
-				_vignettePreview.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-				parent.AddChild(_vignettePreview);
-			}
-		}
-		if (IsInstanceValid(_vignettePreview))
-		{
-			_vignettePreview.Visible = showVignette;
 		}
 
 		VisualEffectsTool.SetAllXrays(cfg.Xrays ?? true);
@@ -1307,7 +1191,6 @@ public partial class PerfBenchmarkRunner : Node
 		_phase = RunPhase.Done;
 		ReleaseAllInputs();
 		SurfaceShaderComparison.Options = SurfaceShaderOption.None;
-		GameDebug.SpellLightsEnabled = true;
 		GameDebug.WallCutawayEnabled = true;
 		VisualEffectsTool.SetAllXrays(true);
 		Engine.TimeScale = 1.0;
@@ -1435,12 +1318,8 @@ public partial class PerfBenchmarkRunner : Node
 		public bool? GlowEnabled { get; set; }
 		public bool? OverheadShadows { get; set; }
 		public bool? PositionalShadows { get; set; }
-		public bool? ForceStaticLightShadows { get; set; }
-		public string StaticLightShadowMode { get; set; } = "";
 		public bool? StaticLightFlicker { get; set; }
-		public bool? SpellLights { get; set; }
 		public bool? FocusBlur { get; set; }
-		public bool? VignettePreview { get; set; }
 		public bool? Xrays { get; set; }
 		public bool? WallCutaway { get; set; }
 		public string[] SurfaceShaderOptions { get; set; } = [];

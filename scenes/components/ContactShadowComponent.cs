@@ -1,153 +1,73 @@
 using Godot;
 
 /// <summary>
-/// Subtle floor-projected contact shadow under an actor, sized from its <see cref="BodyShape"/>
-/// and hidden when invisible or faded out on death.
+/// Subtle floor-projected contact shadow under an actor, sized from its <see cref="BodyShape"/>, hidden while the actor
+/// is and faded out on death.
 /// </summary>
 [GlobalClass]
 public partial class ContactShadowComponent : MeshInstance3D
 {
-	private static readonly StringName VisibilityScaleParam = "visibility_scale";
+	private static readonly StringName VisibilityScale = "visibility_scale";
+	/// <summary>Radius under a body whose shape has none to measure.</summary>
+	private const float FallbackRadius = 0.55f;
+	private const float DeathFadeSeconds = 0.45f;
 
-	private bool _enabled = true;
-	private float _visibilityScale = 1f;
-	private Tween _fade;
-
-	/// <summary>Whether the contact shadow is shown when the actor is visible.</summary>
+	/// <summary>Whether the contact shadow is shown while the actor is visible.</summary>
 	[Export]
 	public bool Enabled
 	{
-		get => _enabled;
+		get;
 		set
 		{
-			_enabled = value;
-			if (IsNodeReady())
-			{
-				UpdateVisibility();
-			}
+			field = value;
+			if (IsNodeReady()) UpdateVisibility();
 		}
-	}
+	} = true;
 
 	/// <summary>Actor collision shape used to size the shadow disc.</summary>
 	[Export] public CollisionShape3D BodyShape { get; set; }
 
-	/// <summary>Optional health component used to fade out the shadow on death.</summary>
+	/// <summary>Optional: the shadow fades out when this health runs out, and back in on a revival.</summary>
 	[Export] public HealthComponent Health { get; set; }
 
-	/// <summary>Optional invisibility component used to hide the shadow while cloaked.</summary>
+	/// <summary>Optional: hides the shadow of an actor without a <see cref="Subject"/>, such as the hero.</summary>
 	[Export] public InvisibilityComponent Invisibility { get; set; }
 
 	/// <summary>Optional actor whose shadow hides while hidden from the hero (invisible or concealed); its owner assigns it.</summary>
 	public IHideable Subject { get; set; }
 
-	/// <summary>Multiplier applied to the resolved body radius.</summary>
+	/// <summary>Shadow radius as a multiple of the body's.</summary>
 	[Export(PropertyHint.Range, "0.5,3,0.05")] public float RadiusScale { get; set; } = 1.35f;
 
-	/// <summary>Base radius used when no supported <see cref="BodyShape"/> is assigned.</summary>
-	[Export(PropertyHint.Range, "0.1,3,0.05")] public float FallbackRadius { get; set; } = 0.55f;
-
-	/// <summary>Explicit final radius in metres when positive, bypassing shape measurement.</summary>
-	[Export(PropertyHint.Range, "0,5,0.05")] public float RadiusOverride { get; set; }
-
-	/// <summary>Fade-out duration in seconds after <see cref="HealthComponent.Died"/>.</summary>
-	[Export(PropertyHint.Range, "0,2,0.05")] public float DeathFadeSeconds { get; set; } = 0.45f;
+	private bool _dead;
+	private Tween _fade;
 
 	public override void _Ready()
 	{
-		CastShadow = ShadowCastingSetting.Off;
-		Layers = VisualHelper.EffectsRenderLayer;
-
-		float resolvedRadius = VisualHelper.HorizontalRadius(BodyShape, includeBox: true);
-		float radius = RadiusOverride > 0f ? RadiusOverride : (resolvedRadius > 0f ? resolvedRadius : FallbackRadius) * RadiusScale;
-		float diameter = Mathf.Max(0.1f, radius * 2f);
+		float body = VisualHelper.HorizontalRadius(BodyShape, includeBox: true);
+		float diameter = (body > 0f ? body : FallbackRadius) * RadiusScale * 2f;
 		Scale = new Vector3(diameter, 1f, diameter);
-		SetVisibilityScale(1f);
 
 		if (Invisibility != null)
-		{
-			this.SubscribeUntilExit(
-				Invisibility,
-				source => source.Changed += UpdateVisibility,
-				source => source.Changed -= UpdateVisibility);
-		}
-
+			this.SubscribeUntilExit(Invisibility, i => i.Changed += UpdateVisibility, i => i.Changed -= UpdateVisibility);
 		if (Subject != null)
-		{
-			this.SubscribeUntilExit(
-				Subject,
-				source => source.HiddenChanged += UpdateVisibility,
-				source => source.HiddenChanged -= UpdateVisibility);
-		}
-
+			this.SubscribeUntilExit(Subject, s => s.HiddenChanged += UpdateVisibility, s => s.HiddenChanged -= UpdateVisibility);
 		if (Health != null)
-		{
-			this.SubscribeUntilExit(
-				Health,
-				source =>
-				{
-					source.Died += OnDied;
-					source.HealthChanged += OnHealthChanged;
-				},
-				source =>
-				{
-					source.Died -= OnDied;
-					source.HealthChanged -= OnHealthChanged;
-				});
-		}
-
+			this.SubscribeUntilExit(Health, h => h.HealthChanged += OnHealthChanged, h => h.HealthChanged -= OnHealthChanged);
 		UpdateVisibility();
 	}
 
 	private void UpdateVisibility() =>
-		Visible = _enabled && _visibilityScale > 0.001f && !(Invisibility?.IsInvisible ?? false) && Subject?.IsHiddenFromHero != true;
-
-	private void OnDied()
-	{
-		StopFade();
-
-		if (DeathFadeSeconds <= 0f)
-		{
-			SetVisibilityScale(0f);
-			return;
-		}
-
-		_fade = CreateTween();
-		_fade.SetTrans(Tween.TransitionType.Sine);
-		_fade.SetEase(Tween.EaseType.Out);
-		_fade.TweenMethod(Callable.From<float>(SetVisibilityScale), _visibilityScale, 0f, DeathFadeSeconds);
-	}
+		Visible = Enabled && Invisibility?.IsInvisible != true && Subject?.IsHiddenFromHero != true;
 
 	private void OnHealthChanged(float currentHealth, float _)
 	{
-		if (currentHealth <= 0f)
-		{
-			return;
-		}
-
-		StopFade();
-
-		if (!Mathf.IsEqualApprox(_visibilityScale, 1f))
-		{
-			SetVisibilityScale(1f);
-		}
-	}
-
-	private void StopFade()
-	{
-		if (IsInstanceValid(_fade))
-		{
-			_fade.Kill();
-			_fade = null;
-		}
-	}
-
-	private void SetVisibilityScale(float value)
-	{
-		_visibilityScale = value;
-		if (IsInstanceValid(this))
-		{
-			SetInstanceShaderParameter(VisibilityScaleParam, value);
-			UpdateVisibility();
-		}
+		bool dead = currentHealth <= 0f;
+		if (dead == _dead) return;
+		_dead = dead;
+		_fade?.Kill();
+		_fade = CreateTween();
+		_fade.TweenMethod(Callable.From<float>(value => SetInstanceShaderParameter(VisibilityScale, value)),
+			dead ? 1f : 0f, dead ? 0f : 1f, DeathFadeSeconds);
 	}
 }

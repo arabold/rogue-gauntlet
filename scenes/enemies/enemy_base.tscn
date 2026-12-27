@@ -285,7 +285,6 @@ Attack = NodePath("../AttackController")
 script = ExtResource("action_gate_script")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 
-[node name="ContactShadow" parent="." node_paths=PackedStringArray("BodyShape", "Health", "Invisibility") instance=ExtResource("contact_shadow")]
+[node name="ContactShadow" parent="." node_paths=PackedStringArray("BodyShape", "Health") instance=ExtResource("contact_shadow")]
 BodyShape = NodePath("../CollisionShape3D")
 Health = NodePath("../HealthComponent")
-Invisibility = NodePath("../InvisibilityComponent")

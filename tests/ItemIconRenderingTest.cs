@@ -45,28 +45,6 @@ public class ItemIconRenderingTest
 	}
 
 	[TestCase]
-	public async Task ClearingVisiblePreviewKeepsPendingClearUntilFrameDraws()
-	{
-		var scene = TestFactories.Load<PackedScene>("res://scenes/ui/item_icon.tscn");
-		var swordScene = TestFactories.Load<PackedScene>("res://scenes/items/weapons/sword.tscn");
-		var holder = new Control();
-		var icon = scene.Instantiate<ItemIcon>();
-		holder.AddChild(icon);
-		TestFactories.AddToSceneTree(holder);
-
-		icon.Preview.Scene = swordScene;
-		await holder.ToSignal(holder.GetTree(), SceneTree.SignalName.ProcessFrame);
-
-		// Simulates ItemInspector.ShowItem(null) when sway is idle: ShowItem(null) then Animated = false on the same frame.
-		icon.Preview.ShowItem(null);
-		icon.Preview.Animated = false;
-		AssertThat(icon.Preview.RenderTargetUpdateMode).IsEqual(SubViewport.UpdateMode.Once);
-
-		await holder.ToSignal(holder.GetTree(), SceneTree.SignalName.ProcessFrame);
-		AssertThat(icon.Preview.RenderTargetUpdateMode).IsEqual(SubViewport.UpdateMode.Disabled);
-	}
-
-	[TestCase]
 	public async Task PreviewClearedAndHiddenWhileSwayingDrawsTheClearOnReopening()
 	{
 		var scene = TestFactories.Load<PackedScene>("res://scenes/ui/item_icon.tscn");
