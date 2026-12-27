@@ -627,10 +627,14 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>Pack members stand within this distance of their pack's first member.</summary>
 	internal const float PackRadius = 3.5f;
-	/// <summary>Nests a floor with a nest plan places (<see cref="PacksForNests"/>).</summary>
+	/// <summary>Nests a floor with a nest plan places (<see cref="ReplacedByNests"/>).</summary>
 	internal const int NestsPerFloor = 2;
-	/// <summary>How many of a floor's roaming <paramref name="packs"/> its <paramref name="nests"/> replace: one each, but never more than half, as shallow floors draw only a few.</summary>
-	internal static int PacksForNests(int nests, int packs) => Math.Min(nests, packs / 2);
+	/// <summary>
+	/// The draw indices of the roaming <paramref name="packs"/> a floor's <paramref name="nests"/> replace: the cheapest, one
+	/// each, but never more than half, as shallow floors draw only a few. Of equally cheap ones the last drawn goes.
+	/// </summary>
+	internal static HashSet<int> ReplacedByNests(IReadOnlyCollection<(EncounterPack Pack, int Index)> packs, int nests) =>
+		[.. packs.OrderBy(entry => entry.Pack.Cost).ThenByDescending(entry => entry.Index).Take(Math.Min(nests, packs.Count / 2)).Select(entry => entry.Index)];
 	/// <summary>Distance between members of one pack.</summary>
 	private const float PackSpacing = 1.3f;
 
@@ -640,7 +644,7 @@ public partial class MapGenerator : Node3D
 	/// the floor's packs, not in place of one: no pack stands in its room, and its escort surrounds it once the packs
 	/// stand (<see cref="PlaceGatekeeperEscort"/>). Then residents move in, each into the lair the factory gave it
 	/// (<see cref="Lairs"/>), and their rooms take no other pack, nest or pool lurker. Nests
-	/// replace a nest floor's last packs: they come most expensive first, so the big ones stay. Water packs lurk in
+	/// replace a nest floor's cheapest packs (<see cref="ReplacedByNests"/>), so the big ones stay. Water packs lurk in
 	/// the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
 	/// </summary>
 	private void GenerateEnemySpawnPoints()
@@ -709,7 +713,8 @@ public partial class MapGenerator : Node3D
 			AddEnemySpawnPoint(plan.Nest, $"depth:{DungeonDepth}:{nests++}:nest", new Transform3D(turn, spot));
 		}
 
-		foreach (var (pack, p) in packs.SkipLast(PacksForNests(nests, packs.Count)))
+		var replaced = ReplacedByNests(packs, nests);
+		foreach (var (pack, p) in packs.Where(entry => !replaced.Contains(entry.Index)))
 		{
 			string id = $"depth:{DungeonDepth}:pack:{p}";
 			if (pack.AmbushScene != null && TryPlaceGuards(pack, id, candidates, spawnPoints)) continue;

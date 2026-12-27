@@ -63,6 +63,17 @@ public class ShippedFloorTest
 		}
 	}
 
+	/// <summary>A floor's leftover budget can add a pack that costs more than its last planned one; the cheapest go all the same.</summary>
+	[TestCase]
+	public void NestsReplaceTheCheapestPacksWhateverTheirOrder()
+	{
+		(EncounterPack, int)[] Packs(params float[] costs) => [.. costs.Select((cost, index) => (new EncounterPack([], false, [], Cost: cost), index))];
+
+		AssertThat(MapGenerator.ReplacedByNests(Packs(5, 1, 3, 2), 2).Order()).ContainsExactly(1, 3);
+		AssertThat(MapGenerator.ReplacedByNests(Packs(5, 1, 3), 2)).ContainsExactly(1);
+		AssertThat(MapGenerator.ReplacedByNests(Packs(5), 2)).IsEmpty();
+	}
+
 	private static bool IsBuried(SpawnPoint spawn) => spawn.Scenes[0].ResourcePath.EndsWith("_buried.tscn");
 
 	/// <summary>
@@ -78,10 +89,15 @@ public class ShippedFloorTest
 		var drawn = generator.MobFactory.CreatePacks(generator.CurrentPlace, level.ThreatProfile, rng, floor.Sites)
 			.Select((pack, index) => (Pack: pack, Id: $"depth:{generator.DungeonDepth}:pack:{index}")).ToList();
 		var roaming = drawn.Where(entry => !entry.Pack.InWater && entry.Pack.LairRoomId < 0).ToArray();
-		// Nests take the last and cheapest packs' places; the gatekeeper takes none.
-		var dropped = roaming.TakeLast(MapGenerator.PacksForNests(generator.EnemySpawnPoints.Count(floor.IsNest), roaming.Length)).ToHashSet();
 		var placed = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:") && !floor.IsNest(spawn))
 			.ToLookup(TestFactories.PackOf);
+		// Only nests replace packs, at most half of the roaming ones, and none that costs more than one that stayed.
+		var stayed = roaming.ToLookup(entry => placed.Contains(entry.Id));
+		var dropped = stayed[false].ToHashSet();
+		int replaced = Mathf.Min(generator.EnemySpawnPoints.Count(floor.IsNest), roaming.Length / 2);
+		if (dropped.Count != replaced) yield return $"depth {generator.DungeonDepth}: {dropped.Count} roaming packs are missing, but its nests replace {replaced}";
+		if (dropped.Count > 0 && stayed[true].Any() && dropped.Max(entry => entry.Pack.Cost) > stayed[true].Min(entry => entry.Pack.Cost))
+			yield return $"depth {generator.DungeonDepth}: a nest replaced a pack that costs more than one that stayed";
 		foreach (var entry in drawn.Where(entry => !dropped.Contains(entry)))
 		{
 			var members = placed[entry.Id].ToArray();
