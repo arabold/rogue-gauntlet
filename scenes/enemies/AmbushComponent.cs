@@ -21,6 +21,9 @@ using Godot;
 public partial class AmbushComponent : Node
 {
 	private static readonly StringName PlayerGroup = "player";
+	private static readonly StringName EnemyGroup = "enemy";
+	// Room between two lurkers in the same water, wide enough that their bodies and hitboxes stay apart.
+	private const float LurkSpacing = 2;
 	// How often a waiting monster looks for the hero; well under any wake delay, and cheaper than every tick.
 	private const float ScanInterval = .15f;
 	// Shortest way to a new hiding spot: time for the nameplate to fade where the monster vanished
@@ -306,6 +309,22 @@ public partial class AmbushComponent : Node
 		_patience.Start(patience);
 		Actor.EnemyBehaviorComponent.ForgetTarget();
 		SetPhysicsProcess(true);
+	}
+
+	/// <summary>
+	/// Whether another living ambusher lies too close to <paramref name="spot"/>, or is on its way there. With
+	/// <paramref name="from"/>, only one the move there would bring it closer to, so two that already crowd each other can part.
+	/// </summary>
+	public bool IsTaken(Vector3 spot, Vector3? from = null)
+	{
+		foreach (Node node in GetTree().GetNodesInGroup(EnemyGroup))
+		{
+			if (node == Actor || node is not EnemyBase { IsDead: false, AmbushComponent: { } other }) continue;
+			Vector3 place = other.IsTravelling ? other._site.Origin : other.Actor.GlobalPosition;
+			float distance = place.HorizontalDistanceTo(spot);
+			if (distance < LurkSpacing && (from is not Vector3 start || distance < place.HorizontalDistanceTo(start))) return true;
+		}
+		return false;
 	}
 
 	/// <summary>The nearest living hero, seen or not; null without one.</summary>

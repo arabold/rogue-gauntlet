@@ -48,14 +48,14 @@ public partial class MonsterDiveAction : MonsterAction
 
 	/// <summary>
 	/// Where the actor comes up next: at random among the sites it can strike the hero from, else among the nearest to
-	/// them; in flight, among the farthest. Without another site it stays where it sank.
+	/// them; in flight, among the farthest. A site another lurker holds is out. Without a free one it stays where it sank.
 	/// </summary>
 	public Transform3D PickSite(EnemyContext context)
 	{
 		var ambush = context.Actor.AmbushComponent;
 		Vector3 from = context.Actor.GlobalPosition;
 		Vector3 hero = ambush.ClosestPlayer()?.GlobalPosition ?? from;
-		var sites = ambush.LurkSites.Where(site => site.Origin.HorizontalDistanceTo(from) >= MinimumMove)
+		var sites = ambush.LurkSites.Where(site => site.Origin.HorizontalDistanceTo(from) >= MinimumMove && !ambush.IsTaken(site.Origin))
 			.OrderBy(site => site.Origin.HorizontalDistanceTo(hero) * (Flees ? -1 : 1)).ToList();
 		if (sites.Count == 0) return context.Actor.GlobalTransform with { Basis = Basis.LookingAt(context.Movement.LookAtDirection) };
 		int choices = Flees ? 0 : sites.Count(site => site.Origin.HorizontalDistanceTo(hero) <= ambush.WakeRadius);
@@ -71,6 +71,10 @@ public partial class MonsterDiveAction : MonsterAction
 			&& MonsterValidationContext.IsNonnegative(MinimumPatience) && MaximumPatience >= MinimumPatience,
 			"a dive needs a nonnegative MinimumHuntingTime, a positive TravelSpeed and 0 <= MinimumPatience <= MaximumPatience.");
 		context.CheckWiring(context.ActionGate != null, "a dive needs the actor's action gate.");
-		context.CheckWiring(MonsterValidationContext.Object<Node>(context.Actor, "AmbushComponent") != null, "a dive needs the actor's AmbushComponent.");
+		var ambush = MonsterValidationContext.Object<Node>(context.Actor, "AmbushComponent");
+		context.CheckWiring(ambush != null, "a dive needs the actor's AmbushComponent.");
+		if (ambush != null)
+			context.CheckWiring(!ambush.Get("DormantClip").AsStringName().IsEmpty && !ambush.Get("Buried").AsBool() && ambush.Get("Disguise").AsGodotObject() == null,
+				"a dive hides the actor in its AmbushComponent's DormantClip: assign one, without a Disguise or burial.");
 	}
 }

@@ -209,6 +209,38 @@ public class SewerTentacleTest
 		}
 	}
 
+	/// <summary>Two in the same water, as in the Gelatinous Cube's basin, never come up in the same spot.</summary>
+	[TestCase]
+	public async Task TentaclesSharingAPoolComeUpApart()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		var monsters = TestFactories.Tool<MonsterTool>(harness.Arena);
+		monsters.Count = 2;
+		monsters.AIEnabled = true;
+		monsters.Spawn(TestFactories.Load<PackedScene>(Tentacle), 7);
+		EnemyBase[] pair = [.. monsters.SpawnedMonsters];
+		var (first, second) = (pair[0], pair[1]);
+		Vector3 middle = new(0, first.GlobalPosition.Y, -5);
+		TestFactories.PlaceAt(first, middle + Vector3.Left * 2.5f);
+		TestFactories.PlaceAt(second, middle + Vector3.Right * 2.5f);
+		// The only other spot for either lies between them.
+		first.AmbushComponent.LurkSites = second.AmbushComponent.LurkSites = [new Transform3D(Basis.LookingAt(Vector3.Back, Vector3.Up), middle)];
+		harness.Player.HealthComponent.SetHealth(5000, 5000);
+		TestFactories.PlaceAt(harness.Player, middle + Vector3.Back * 2.2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !first.AmbushComponent.IsDormant && !second.AmbushComponent.IsDormant, 3);
+		// Badly hurt, both flee at once, and the one free spot has room for only one of them.
+		foreach (var tentacle in pair) tentacle.HealthComponent.SetHealth(tentacle.HealthComponent.MaxHealth * .1f, tentacle.HealthComponent.MaxHealth);
+		bool moved = false;
+		for (int frame = 0; frame < 600; frame++)
+		{
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+			AssertFloat(first.GlobalPosition.HorizontalDistanceTo(second.GlobalPosition)).IsGreater(1.9f);
+			moved |= pair.Any(tentacle => tentacle.GlobalPosition.HorizontalDistanceTo(middle) < .1f);
+		}
+		AssertBool(moved).IsTrue();
+	}
+
 	/// <summary>On a real sewer floor it follows the hero along the bank under water, strikes there, then dives again.</summary>
 	[TestCase]
 	public async Task TentacleFollowsTheHeroThroughItsPool()

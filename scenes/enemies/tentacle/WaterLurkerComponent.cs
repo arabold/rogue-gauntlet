@@ -62,7 +62,10 @@ public partial class WaterLurkerComponent : Node
 		Vector3 heading = TargetLead.Predict(hero, LeadSeconds);
 		// A hero already in reach and sight is waited for, so a dive ends where it came up instead of back where it began.
 		if (_pool != null && !Actor.AmbushComponent.IsInWakeReach(hero))
-			Actor.GlobalPosition = _pool.Swim(Actor.GlobalPosition, heading, SwimSpeed * delta);
+		{
+			Vector3 next = _pool.Swim(Actor.GlobalPosition, heading, SwimSpeed * delta);
+			if (!Actor.AmbushComponent.IsTaken(next, Actor.GlobalPosition)) Actor.GlobalPosition = next;
+		}
 		Actor.MovementComponent.FaceDirection(heading - Actor.GlobalPosition);
 	}
 

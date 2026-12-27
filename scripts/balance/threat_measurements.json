@@ -1474,22 +1474,22 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 3418.84,
-     "error": 0.027,
+     "taken": 3548.03,
+     "error": 0.012,
      "seconds": 46.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1817.12,
-     "error": 0.042,
+     "taken": 1779.92,
+     "error": 0.031,
      "seconds": 23.4,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 788.65,
-     "error": 0.044,
+     "taken": 801.97,
+     "error": 0.082,
      "seconds": 11.8,
      "finished": 1.0
     }
@@ -1624,23 +1624,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 6338.81,
-     "error": 0.023,
-     "seconds": 69.3,
+     "taken": 6442.35,
+     "error": 0.032,
+     "seconds": 69.8,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 3508.98,
-     "error": 0.01,
-     "seconds": 36.8,
+     "taken": 3502.21,
+     "error": 0.012,
+     "seconds": 36.6,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 1994.38,
-     "error": 0.053,
-     "seconds": 19.2,
+     "taken": 2120.88,
+     "error": 0.051,
+     "seconds": 19.0,
      "finished": 1.0
     }
    ]
