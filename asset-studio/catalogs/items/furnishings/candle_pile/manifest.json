@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/candle_pile",
+  "inputs": "108e358a7c57561b709ffb960ed6403fd37b8757f71dccb2a8d1a01ab4e9a0f0",
+  "files": {
+    "candle_pile.glb": "d2aa079912ca40200caa8e7f9296e03854f8310c2b852d040f5922cdb4b6d606",
+    "lineup.png": "47521ccab7334f83d076784b04b6d61736649a51d7f281ae48db93be41e2f005"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1976,
+      "bounds": [
+        [
+          -0.7391999959945679,
+          0.0,
+          -0.34396496415138245
+        ],
+        [
+          0.7192000150680542,
+          1.0299999713897705,
+          0.5323870778083801
+        ]
+      ],
+      "dimensions": [
+        1.458400011062622,
+        1.0299999713897705,
+        0.8763520419597626
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 5,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.28207071288078006
+      },
+      "host_fit": null,
+      "warnings": [
+        "5 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Candle Pile",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "candle_pile"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2500,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/chapel/candle_pile.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

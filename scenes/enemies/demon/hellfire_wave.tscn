@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/magic/fire/fireball_projectile.tscn" id="base"]
+
+[sub_resource type="SphereShape3D" id="bolt_shape"]
+radius = 0.6
+
+[node name="HellfireWave" instance=ExtResource("base")]
+
+[node name="CollisionShape3D" parent="Pivot/HitBoxComponent" index="0"]
+shape = SubResource("bolt_shape")
+
+[node name="VisualPivot" parent="Pivot" index="1"]
+transform = Transform3D(0, 0, 1.7, 0, 1.7, 0, -1.5, 0, 0, 0, 0, 0)

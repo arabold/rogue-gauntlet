@@ -24,7 +24,7 @@ public partial class CourtyardRoomLayout : HallRoomLayout
 		// An authoring error must surface, not read as a center that did not fit this attempt.
 		if (Center.Validate() is { Length: > 0 } errors) throw new InvalidOperationException(string.Join("\n", errors));
 		var rng = context.Rng;
-		bool horizontal = map.Width != map.Height ? map.Width > map.Height : rng.Randf() < .5f;
+		bool horizontal = RunsHorizontally(map, rng);
 		RoomCluster center;
 		try
 		{
@@ -54,19 +54,7 @@ public partial class CourtyardRoomLayout : HallRoomLayout
 		for (int y = min.Y; y <= max.Y; y++)
 			if (x == min.X || x == max.X || y == min.Y || y == max.Y) halls[new Vector2I(x, y)] = Along(new Vector2I(x, y));
 
-		var progressionOptions = CreateRoomOptions(context, isProgressionRoom: true);
-		var entrance = context.Pool.CreateEntrance(rng, progressionOptions);
-		if (!Attach(map, plan, entrance, halls, (order, _) => -order, rng, out int start))
-		{
-			entrance.Free();
-			return null;
-		}
-		var goal = CreateGoal(context, progressionOptions);
-		if (!Attach(map, plan, goal, halls, (order, _) => order, rng, out int end) || end <= start)
-		{
-			goal.Free();
-			return null;
-		}
+		if (!AttachStairs(map, plan, context, halls, minimumWalk: 0, out _, out _)) return null;
 
 		// Transepts leave the middle of the long sides; the short sides hold the entrance and goal, so halls there rarely fit.
 		var mid = (min + max) / 2;

@@ -131,13 +131,14 @@ public partial class MapGenerator
 		List<Vector3> placedLootPoints, PlateTrapSearch search)
 	{
 		Vector3 platePoint = Map.TileToWorld(lane.PlateTile);
+		if (!IsPlateFree(profile.PlateScene, platePoint)) return false;
 		if (!TryHangLauncher(profile.Launcher, lane, edge, search, out Transform3D mount, out Aabb occupied)) return false;
 		float length = mount.Origin.HorizontalDistanceTo(platePoint);
 		if (length < profile.MinLane || length > profile.MaxLane) return false;
 
 		var plate = LayPlate(profile.PlateScene, id, platePoint, placedLootPoints);
 		var launcher = profile.Launcher.Scenes[0].Instantiate<WallLauncher>();
-		launcher.SetMeta("prop_id", profile.Launcher.Id);
+		RoomBlueprint.Tag(launcher, profile.Launcher);
 		FloorContent.AddChild(launcher);
 		launcher.GlobalTransform = mount;
 		search.Mounted.Add(occupied);

@@ -22,7 +22,7 @@ public abstract partial class ColumnPattern : Resource
 
 	public int Place(RoomBlueprint room, RandomNumberGenerator rng)
 	{
-		var column = room.Pick(Column, rng);
+		var column = room.InStone(room.Pick(Column, rng));
 		if (column == null) return 0;
 		int variant = room.PickVariant(column, rng);
 		int placed = 0;

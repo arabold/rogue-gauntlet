@@ -419,6 +419,20 @@ def repaint(src):
     print(f"{src.key}: {blend.relative_to(STUDIO)} repainted")
 
 
+def add_clips(src):
+    """Add the clips `reconstruction.json` lists and the saved source lacks, without the reconstruction: everything
+    already in the source stays as built."""
+    config, recipe = src.json("reconstruction.json"), src.json("character.json")
+    if problems := check_config(config):
+        raise SystemExit(f"{src.key}: reconstruction.json: " + "; ".join(problems))
+    blend = src.dir / recipe["source"]
+    added = blender.run({"blend": str(blend), "arm": recipe["blender"]["rig_object"], "clips": config["rig"]["clips"],
+                         "template": str(character_workflow.rig_template(recipe["rig"])),
+                         "report": str(src.work / "clips.json")},
+                        src.work, JOBS / "clips.py", source=blend, outputs=("blend",))["added"]
+    print(f"{src.key}: {blend.relative_to(STUDIO)}: added {', '.join(added) or 'nothing'}")
+
+
 def cleanup(src, apply=False, audit=False):
     """Stage a finished copy before replacing any editable source."""
     config, recipe = src.json("reconstruction.json"), src.json("character.json")
@@ -473,7 +487,7 @@ def build(src):
 def main(argv):
     ap = argparse.ArgumentParser(prog="studio.py reconstruct", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["turnaround", "views", "tripo", "parts", "build", "palette", "cleanup", "audit"])
+    ap.add_argument("command", choices=["turnaround", "views", "tripo", "parts", "build", "clips", "palette", "cleanup", "audit"])
     ap.add_argument("key", help="family/name, e.g. nymph/nymph")
     ap.add_argument("--count", type=int, default=1, help="turnaround: drafts to request")
     ap.add_argument("--provider", choices=["gemini", "openai"], default="gemini",
@@ -487,4 +501,5 @@ def main(argv):
     {"turnaround": lambda: turnaround(src, args.count, args.provider, args.transparent),
      "views": lambda: views(src, args.image), "tripo": lambda: reconstruct(src), "parts": lambda: parts(src),
      "audit": lambda: cleanup(src, audit=True),
-     "cleanup": lambda: cleanup(src, args.apply), "build": lambda: build(src), "palette": lambda: repaint(src)}[args.command]()
+     "cleanup": lambda: cleanup(src, args.apply), "build": lambda: build(src), "clips": lambda: add_clips(src),
+     "palette": lambda: repaint(src)}[args.command]()

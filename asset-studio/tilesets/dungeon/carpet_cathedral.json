@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "name": "Cathedral rug",
+  "concept": "A plain deep crimson field in a dark red band between thin gold stripes, for the Cathedral's aisles.",
+  "kind": "overlay",
+  "style": "carpet",
+  "palette": "dungeon",
+  "design": {
+    "motif": 0,
+    "band": 0.36,
+    "stripe": 0.045
+  },
+  "colors": {
+    "carpet": [
+      128,
+      36,
+      40
+    ],
+    "band": [
+      52,
+      34,
+      44
+    ],
+    "band_motif": [
+      176,
+      128,
+      60
+    ],
+    "stripe": [
+      196,
+      150,
+      70
+    ],
+    "carpet_edge": [
+      86,
+      30,
+      34
+    ],
+    "fringe": [
+      196,
+      170,
+      120
+    ]
+  },
+  "pieces": {
+    "center": [
+      "A"
+    ],
+    "edge": [
+      "A"
+    ],
+    "corner": [
+      "A"
+    ],
+    "runner": [
+      "A"
+    ],
+    "runner_end": [
+      "A"
+    ]
+  },
+  "budget": {
+    "triangles": 2600
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "carpet": {
+      "swatch": "kaykit_23",
+      "range": [
+        0.95,
+        1.0
+      ],
+      "roughness": 1.0
+    },
+    "band": {
+      "swatch": "kaykit_14",
+      "range": [
+        0.9,
+        1.0
+      ],
+      "roughness": 1.0,
+      "kind": "cloth"
+    },
+    "band_motif": {
+      "swatch": "kaykit_31",
+      "range": [
+        0.6,
+        1.0
+      ],
+      "roughness": 1.0,
+      "kind": "cloth"
+    },
+    "stripe": {
+      "swatch": "kaykit_31",
+      "range": [
+        0.6,
+        1.0
+      ],
+      "roughness": 1.0,
+      "kind": "cloth"
+    },
+    "carpet_edge": {
+      "swatch": "kaykit_14",
+      "range": [
+        0.9,
+        1.0
+      ],
+      "roughness": 1.0
+    },
+    "fringe": {
+      "swatch": "kaykit_11",
+      "range": [
+        0.6,
+        1.0
+      ],
+      "roughness": 1.0,
+      "kind": "cloth"
+    }
+  }
+}

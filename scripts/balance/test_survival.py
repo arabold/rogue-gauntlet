@@ -1,9 +1,27 @@
 """Regression tests for the survival reports. Run with python -m unittest discover -s scripts/balance."""
 import io
+import random
 import unittest
 from contextlib import redirect_stdout
+from dataclasses import replace
 
 import simulate as sim
+
+
+class RageTest(unittest.TestCase):
+    def test_rage_spares_the_barbarian_health_against_a_melee_pack(self):
+        """Melee monsters close in by themselves, so the hero works up a rage without walking up to anyone."""
+        hero, monster = sim.M.hero("barbarian", 3), sim.M.monster("standard", 3)
+        skill = sim.P.SKILL[sim.P.REFERENCE_SKILL]
+
+        def lost(move):
+            h, total = replace(hero, move=move), 0.0
+            for seed in range(200):
+                state = dict(hp=1e6, potions=[])
+                sim.fight(h, state, [monster] * 3, skill, random.Random(seed))
+                total += 1e6 - state["hp"]
+            return total
+        self.assertLess(lost("rage"), 0.97 * lost(None))
 
 
 class SurvivalParityTest(unittest.TestCase):

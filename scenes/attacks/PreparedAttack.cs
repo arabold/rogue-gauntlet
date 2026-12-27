@@ -8,14 +8,10 @@ public sealed record AttackPlayback(StringName Style, StringName Clip, double Cl
 	StringName WindUpClip = null, double WindUpClipLength = 0, float RefireStart = 0, double KeyStep = 1 / 30.0)
 {
 	/// <summary>Optional floor impact at the instant the animated hands or feet meet the floor.</summary>
-	public CameraShakeProfile GroundShake { get; init; }
-	public PackedScene GroundDust { get; init; }
-	public PackedScene GroundCrater { get; init; }
+	public GroundImpact Ground { get; init; }
 	public float GroundContact { get; init; }
 	public float GroundOffset { get; init; }
-	public float DustRadius { get; init; }
-
-	public bool HasGroundImpact => GroundShake != null || GroundDust != null || GroundCrater != null;
+	public float GroundRadius { get; init; }
 
 	/// <summary>The clip shown at <paramref name="progress"/> of the execution and its time: the wind-up clip, when there is one, until contact.</summary>
 	public (StringName Clip, double Seconds) ClipTime(double progress)

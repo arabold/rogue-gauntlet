@@ -8,6 +8,7 @@
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
 Combat = ExtResource("combat")
+InitialAction = 0
 DetectionRange = 14.0
 DetectionAngle = 90.0
 RoamRadius = 5.0
@@ -19,7 +20,7 @@ Id = "acid_blob"
 DisplayName = "Acid Blob"
 Archetype = 5
 BalanceDepth = 13.0
-ThreatLevel = 8.94
+ThreatLevel = 8.47
 MaxHealth = 120.0
 MoveSpeed = 1.8
 Armor = 2.5

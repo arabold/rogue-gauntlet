@@ -52,6 +52,7 @@ WavesByLevel = PackedInt32Array(1, 1, 1, 1, 1)
 WaveInterval = 0.26
 CameraShake = ExtResource("shake")
 GroundBorne = true
+PassesProps = true
 SpellName = "Tremor"
 Element = 2
 Effects = [SubResource("push"), SubResource("stagger_2"), SubResource("mark")]

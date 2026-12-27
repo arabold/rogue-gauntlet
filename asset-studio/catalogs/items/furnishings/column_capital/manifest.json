@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/column_capital",
+  "inputs": "83ec7906b38ae9679458b9bb3434ad062ce15f83fe6eebe0a483766500b31454",
+  "files": {
+    "column_capital.glb": "cd14e72f8e0193e29513357a81df77eed08da8b004a9bc9cd61e54cb2abd7b07",
+    "lineup.png": "b2b6dae30492521ee23da841627f1ce0faff8b210ce3ecb829b9018a01a73b08"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2770,
+      "bounds": [
+        [
+          -1.523634433746338,
+          0.0,
+          -1.4687695503234863
+        ],
+        [
+          1.2097172737121582,
+          1.8916196823120117,
+          1.0212643146514893
+        ]
+      ],
+      "dimensions": [
+        2.733351707458496,
+        1.8916196823120117,
+        2.4900338649749756
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.936682491145134
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Column Capital",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "column_capital"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/column_capital.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

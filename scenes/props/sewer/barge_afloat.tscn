@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/sewer/smugglers_barge_lit.tscn" id="barge"]
+
+[node name="BargeAfloat" type="Node3D"]
+
+[node name="Barge" parent="." instance=ExtResource("barge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.05, 0)

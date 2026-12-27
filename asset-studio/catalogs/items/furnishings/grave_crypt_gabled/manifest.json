@@ -1,13 +1,13 @@
 {
   "key": "furnishings/grave_crypt_gabled",
-  "inputs": "2c61866e213fcfcd63d0d92e39b7b84f84d629c676c9d36deafb89e59eedf172",
+  "inputs": "45923434c39bbf2fe6f2eeaf2ff29a09387f6bad94d84bb76e953dc35424da19",
   "files": {
-    "grave_crypt_gabled.glb": "16af1a4bd9395ae5e20fa61a7ec68d5c0482ff3aca31cd93e2c1ffa98a597d15",
-    "lineup.png": "556d5da8432f83be0dd24822e511dd6a7aaf7c561b527adb20c6e39cb496a713"
+    "grave_crypt_gabled.glb": "a80969fcede0d4aa3a87024f9a31d40db0c25f12e32961f045791be21356bb4c",
+    "lineup.png": "da60ef9959cfaaa2cafb81d54b6449359de0b2fba9f9cf77b2805bb8c049e89f"
   },
   "metadata": {
     "report": {
-      "triangles": 13904,
+      "triangles": 13604,
       "bounds": [
         [
           -1.2832874059677124,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 13.498164275109948
+        "signed_volume": 13.499425282873316
       },
       "host_fit": null,
       "warnings": [],

@@ -1,0 +1,89 @@
+{
+  "key": "furnishings/sarcophagus_open",
+  "inputs": "e98b6d5ac57057a278c8f93285afd3f298009a2c7a4d51cc12e2f5f7a0d50604",
+  "files": {
+    "sarcophagus_open.glb": "309bbc90321d7e209aa37be2715d603189c0c9c63773f76dad0dc7d8861a0954",
+    "lineup.png": "845db4ac03330964b80bdaa74573eab82317948b54c8780a64a9fe7d3bb195d4"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2560,
+      "bounds": [
+        [
+          -1.658002257347107,
+          0.0,
+          -1.078905701637268
+        ],
+        [
+          3.0147581100463867,
+          1.245460033416748,
+          1.7506970167160034
+        ]
+      ],
+      "dimensions": [
+        4.672760367393494,
+        1.245460033416748,
+        2.8296027183532715
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.237676585414726
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sarcophagus Open",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "sarcophagus_open"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        },
+        "marble": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/crypt/sarcophagus_open.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; back-to-wall props keep their back on -Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

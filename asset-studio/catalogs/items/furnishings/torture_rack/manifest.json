@@ -1,29 +1,29 @@
 {
   "key": "furnishings/torture_rack",
-  "inputs": "edaa006da4ff7d3c55f2be7ef5cee9e4c72750a7e2ad7487b986acfa4350ab4f",
+  "inputs": "200e4bb1ec8be9fb5cbb2c2ae781f86fa938e0df5fec7286ca902c2b4a0d25a0",
   "files": {
-    "torture_rack.glb": "380a6d48a2ac5d142da209cfba31f9648bc345bff9ddb0740747b357d4593d3a",
-    "lineup.png": "98bec900d2037ab3f54409161f17530caae0a7819b21f6d3c3fdd9d1c88428fa"
+    "torture_rack.glb": "9e4b9c67ff988cc52aa8c8589da006af26d24d329865059a289c63c7480cb46d",
+    "lineup.png": "d0e7da5d62594ce0130f46f1ab34e8edb18d708a1e65cc7da6aa5b9597ae9a97"
   },
   "metadata": {
     "report": {
-      "triangles": 5840,
+      "triangles": 7280,
       "bounds": [
         [
-          -1.8569397926330566,
-          -0.03324766829609871,
-          -0.7475000023841858
+          -2.4992575645446777,
+          -0.02584896609187126,
+          -1.2264000177383423
         ],
         [
-          1.6299999952316284,
-          1.6569397449493408,
-          0.9399999976158142
+          2.4992575645446777,
+          1.7592575550079346,
+          1.2264000177383423
         ]
       ],
       "dimensions": [
-        3.486939787864685,
-        1.6901874132454395,
-        1.6875
+        4.9985151290893555,
+        1.7851065210998058,
+        2.4528000354766846
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.2677861774064092
+        "signed_volume": 4.191356829740898
       },
       "host_fit": null,
       "warnings": [],
@@ -59,7 +59,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 7000,
+        "triangles": 7600,
         "materials": 2,
         "texture_size": 1024
       },

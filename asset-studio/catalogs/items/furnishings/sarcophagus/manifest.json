@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/sarcophagus",
+  "inputs": "f4124d6e4704e9b6cb2186fc7506b463e44af1144b785ca33682e9f6bf7c46a9",
+  "files": {
+    "sarcophagus.glb": "e83323a252110f5a809b65f89d7f94993e93ced54bc4f47bfab7310c586a2401",
+    "lineup.png": "30c5e840605dcd120790ee09f7df7725dc60a5826d1b8854c1e7f9e73fb29965"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5642,
+      "bounds": [
+        [
+          -1.6281445026397705,
+          0.0013954773312434554,
+          -0.9161021113395691
+        ],
+        [
+          1.6281445026397705,
+          2.112354040145874,
+          0.9161021113395691
+        ]
+      ],
+      "dimensions": [
+        3.256289005279541,
+        2.1109585628146306,
+        1.8322042226791382
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 6.597159966106971
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sarcophagus",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "sarcophagus"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        },
+        "marble": {
+          "crease": 35
+        },
+        "marble_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/crypt/sarcophagus.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; back-to-wall props keep their back on -Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

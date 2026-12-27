@@ -1,5 +1,10 @@
 [gd_scene format=3 uid="uid://c0ieemmqiy57u"]
 
+[ext_resource type="Script" path="res://scenes/enemies/spawn/RiseSpawnComponent.cs" id="entrance"]
+[ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/dust_coat.tres" id="dust_coat"]
+[ext_resource type="Shader" uid="uid://b4xt81v3klxae" path="res://scenes/magic/shared/volumetric_cloud.gdshader" id="cloud"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://dtbqajd1an53s" path="res://assets/custom-monsters/forsaken_warden/forsaken_warden.glb" id="2_glb"]
 [ext_resource type="Resource" uid="uid://bv4d4imfyq5si" path="res://scenes/attacks/animation_profiles/forsaken_warden.tres" id="attack_animation_profile"]
@@ -25,6 +30,82 @@ height = 4.5
 radius = 1.0
 height = 4.5
 
+[sub_resource type="ShaderMaterial" id="ShedMat"]
+render_priority = 1
+shader = ExtResource("cloud")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/highlight_color = Color(0.55, 0.52, 0.48, 1)
+shader_parameter/shadow_color = Color(0.3, 0.27, 0.24, 1)
+shader_parameter/inner_glow_color = Color(1, 0.45, 0.1, 1)
+shader_parameter/inner_glow_strength = 0
+shader_parameter/rim_strength = 0.0
+shader_parameter/opacity = 0.5
+shader_parameter/noise_scale = 0.8
+shader_parameter/scroll_speed = 0.12
+shader_parameter/erosion = 0.6
+shader_parameter/soft_depth_distance = 0.5
+
+[sub_resource type="QuadMesh" id="ShedPuff"]
+material = SubResource("ShedMat")
+size = Vector2(2, 2)
+
+[sub_resource type="Gradient" id="ShedRampG"]
+offsets = PackedFloat32Array(0, 0.06, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="ShedRamp"]
+gradient = SubResource("ShedRampG")
+
+[sub_resource type="Curve" id="ShedSwellC"]
+max_value = 3.0
+_data = [Vector2(0, 0.7), 0.0, 2.0, 0, 0, Vector2(1, 1.8), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="ShedSwell"]
+curve = SubResource("ShedSwellC")
+
+[sub_resource type="ParticleProcessMaterial" id="TrickleMotion"]
+particle_flag_rotate_y = true
+angle_min = -180.0
+angle_max = 180.0
+emission_shape = 3
+emission_box_extents = Vector3(0.9, 0.3, 0.6)
+direction = Vector3(0, -1, 0.2)
+spread = 30.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.8
+gravity = Vector3(0, -1.6, 0)
+scale_min = 0.3
+scale_max = 0.6
+scale_curve = SubResource("ShedSwell")
+color_ramp = SubResource("ShedRamp")
+
+[sub_resource type="ParticleProcessMaterial" id="CloudMotion"]
+particle_flag_rotate_y = true
+angle_min = -180.0
+angle_max = 180.0
+emission_shape = 3
+emission_box_extents = Vector3(1, 0.7, 0.7)
+direction = Vector3(0, 0.2, 0)
+spread = 180.0
+initial_velocity_min = 1.4
+initial_velocity_max = 4.2
+damping_min = 2.0
+damping_max = 3.2
+gravity = Vector3(0, -0.9, 0)
+scale_min = 0.7
+scale_max = 1.4
+scale_curve = SubResource("ShedSwell")
+color_ramp = SubResource("ShedRamp")
+
+[sub_resource type="Resource" id="shake_off"]
+script = ExtResource("shake")
+Strength = 0.15
+Radius = 60.0
+GrowthTime = 0.05
+HoldTime = 0.5
+DecayTime = 0.3
+
 [node name="ForsakenWarden" node_paths=PackedStringArray("GuardComponent", "DefenseController", "HealthPhases") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 GuardComponent = NodePath("GuardComponent")
@@ -45,6 +126,15 @@ position = Vector3(0, 0.6, 0)
 
 [node name="TrailTip" type="Marker3D" parent="Pivot/Model/ForsakenWardenRig/Skeleton3D/SwordHand/ExecutionerSwordTrail"]
 position = Vector3(0, 2.5, 0)
+
+[node name="Shoulders" type="BoneAttachment3D" parent="Pivot/Model/ForsakenWardenRig/Skeleton3D"]
+bone_name = "chest"
+
+[node name="Dust" type="Marker3D" parent="Pivot/Model/ForsakenWardenRig/Skeleton3D/Shoulders"]
+position = Vector3(0, 0.6, 0.2)
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
 
 [node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = ExtResource("locomotion")
@@ -81,6 +171,7 @@ Poise = NodePath("../../PoiseComponent")
 HealthPhases = NodePath("../../HealthPhaseComponent")
 
 [node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="GuardComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "ActionGate", "MovementComponent", "AnimationComponent")]
@@ -121,5 +212,48 @@ Target = NodePath("../Pivot")
 script = ExtResource("phase_script")
 Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.65, 0.3)
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Model", "Pose", "Surface", "Trickle", "Cloud", "DustAnchor")]
+script = ExtResource("entrance")
+Model = NodePath("../Pivot/Model")
+Pose = NodePath("../CombatAnimationComponent")
+RiseClip = &"entrance/Rise"
+ShakeOff = SubResource("shake_off")
+Surface = NodePath("../SurfaceAppearanceController")
+DustCoat = ExtResource("dust_coat")
+Trickle = [NodePath("Trickle")]
+Cloud = [NodePath("Cloud")]
+DustAnchor = NodePath("../Pivot/Model/ForsakenWardenRig/Skeleton3D/Shoulders/Dust")
+WalkSeconds = 2.4
+WalkClip = &"Walking_A"
+CompanyDelay = 3.6
+ShotSize = 15.0
+ShotCenter = Vector3(0, 2.6, 2.8)
+
+[node name="Trickle" type="GPUParticles3D" parent="Entrance"]
+position = Vector3(0, 3, 0)
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.5
+visibility_aabb = AABB(-9, -5, -9, 18, 18, 18)
+process_material = SubResource("TrickleMotion")
+draw_pass_1 = SubResource("ShedPuff")
+
+[node name="Cloud" type="GPUParticles3D" parent="Entrance"]
+position = Vector3(0, 3, 0)
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 46
+lifetime = 2.2
+one_shot = true
+explosiveness = 0.55
+visibility_aabb = AABB(-9, -5, -9, 18, 18, 18)
+process_material = SubResource("CloudMotion")
+draw_pass_1 = SubResource("ShedPuff")
 
 [editable path="Pivot/Model"]

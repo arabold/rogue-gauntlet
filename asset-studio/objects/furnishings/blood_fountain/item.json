@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "Blood Fountain",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "blood_fountain"
+  },
+  "color_mode": "world",
+  "topology": "closed_assembly",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 11000,
+    "materials": 2,
+    "texture_size": 1024
+  },
+  "crease": 45,
+  "materials": {
+    "gothic": {
+      "crease": 35
+    },
+    "gothic_figure": {
+      "crease": 35
+    },
+    "gothic_dark": {
+      "crease": 35
+    },
+    "gothic_rib": {
+      "crease": 35
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-props/chapel/blood_fountain.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Black gothic stone fountain with the Studio Gargoyle, matching the Cathedral walls; its blood is a model of its own. Decoration without gameplay data."
+  }
+}

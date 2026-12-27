@@ -7,6 +7,8 @@ and plinth lips standing proud of a recessed face, its own accent bricks, and it
 same gradient from a light coping to a dark foot. The water's surface lies `drop` under the floor top
 over a bed `depth` further down. The game draws the surface with its water shader, which turns murky
 with depth; the exported material is only a translucent stand-in.
+
+The Cathedral's pools (`basin`) hold blood or lava behind a raised black kerb with spiked corner posts.
 """
 
 from functools import lru_cache
@@ -18,7 +20,7 @@ from core import kit
 from core.color_math import ramp_coordinates
 from core.export import corner_normals
 from tiles import dressing, kaykit, overlays
-from tiles.geometry import box, ground_slab, rng, rock, smoothstep
+from tiles.geometry import block, box, ground_slab, rng, rock, smoothstep
 
 HALF = 2.0
 TOP = overlays.FLOOR_TOP
@@ -31,6 +33,8 @@ SHADES = (.72, .68, .65, .35, .32, .28)
 # Actors walk a shore's bank down to this far below the floor top, about .15 short of the water line; deeper, the bank
 # falls steeply toward the liquid, and the game's curb keeps them out.
 WALK_DEPTH = .14
+# The spikes on a formal basin's corner posts, the highest any pool stands above its floor.
+POST_TOP = .72
 
 
 def section(height, thick):
@@ -98,6 +102,39 @@ def quay(design, piece, variant, family):
                 at = np.array([along, y, -HALF + thick - .01])
                 parts.append(turned(kit.Piece(brick.verts + at, brick.faces, brick.slots, normals=brick.normals, uv_t=brick.uv_t),
                                     turn(side)))
+    return kit.Piece.merge(*parts)
+
+
+def basin(design, piece, variant, family):
+    """One piece of a formal pool: a square-cut shaft filled to `level`, under a kerb of bevelled stones that stands
+    `kerb_top` above the floor, with a spiked post at each of the pool's own corners."""
+    level, depth = TOP - design.get("drop", .3), design.get("depth", .8)
+    width, top = design.get("kerb", .46), design.get("kerb_top", .2)
+    floor, shaft = level - depth, width - .1
+    r = rng(family, variant, piece, "basin")
+    parts = [box(-HALF, floor - .1, -HALF, HALF, floor, HALF, "bed"), box(-HALF, level - .02, -HALF, HALF, level, HALF, "liquid")]
+    sides = [np.array(side) for side in overlays.BORDERS[piece]]
+    if not sides:
+        return kit.Piece.merge(*parts)
+    walls = [mf.Manifold.cube((2 * HALF, TOP - floor, shaft)).translate((-HALF, floor - .05, -HALF)).rotate((0, turn(side), 0)) for side in sides]
+    mesh = mf.Manifold.batch_boolean(walls, mf.OpType.Add).to_mesh()
+    parts.append(kit.Piece(np.asarray(mesh.vert_properties[:, :3], float), np.asarray(mesh.tri_verts), "shaft"))
+    corners = [a + b for i, a in enumerate(sides) for b in sides[i + 1:] if a @ b == 0]
+    for side in sides:
+        along = np.array([-side[1], side[0]])
+        ends = [HALF - width if any(c @ side > 0 and c @ along == sign for c in corners) else HALF for sign in (-1, 1)]
+        count = 4
+        marks = np.linspace(-ends[0], ends[1], count + 1)
+        marks[1:-1] += r.uniform(-.1, .1, count - 1)
+        for u0, u1 in zip(marks, marks[1:]):
+            points = [side * v + along * u for u, v in ((u0, HALF), (u1, HALF), (u1, HALF - width), (u0, HALF - width))]
+            parts.append(block(np.array(points), [True] * 4, top - r.uniform(0, .012), TOP - .1, "kerb", bevel=.04, gap=.02))
+    for corner in corners:
+        center = corner * (HALF - width / 2)
+        square = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)]) * width / 2
+        parts.append(block(square + center, [True] * 4, top + .16, TOP - .1, "kerb", bevel=.03, gap=.0))
+        cap = np.array([(x, y, z) for x, z in square * .84 for y in (top + .13, top + .2)] + [(0, POST_TOP, 0)])
+        parts.append(kit.hull(cap + [center[0], 0, center[1]], "rib"))
     return kit.Piece.merge(*parts)
 
 
@@ -351,4 +388,4 @@ def shore(design, piece, variant, family):
     return result
 
 
-STYLES = {"quay": quay, "shore": shore}
+STYLES = {"quay": quay, "basin": basin, "shore": shore}

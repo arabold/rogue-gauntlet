@@ -135,7 +135,7 @@ public partial class MeleeHitDetector : Node
 		_blockRay.To = destination;
 		_blockRay.CollisionMask = _profile.BlockingMask;
 		_blockRay.Exclude = excluded;
-		return space.IntersectRayInto(_blockRay, _blockHit);
+		return WorldSight.FirstHitPastRailings(space, _blockRay, _blockHit);
 	}
 
 	private static void CollectRids(Node node, Godot.Collections.Array<Rid> rids)

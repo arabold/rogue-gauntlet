@@ -1,0 +1,91 @@
+{
+  "key": "furnishings/rose_bush",
+  "inputs": "e4f7ee78830721a0e53530f8649057ff874d9a8dd1a33f6e97e8f4737dc8cbd0",
+  "files": {
+    "rose_bush.glb": "3cbad5a137fbba876d11cef0d4fb73b30f0614fe26367a2749a89639aaea3987",
+    "lineup.png": "6a9fd03430efd145e402333bda33379c432ed8a3e5062906fd2455e73fe3c90a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6066,
+      "bounds": [
+        [
+          -0.6402714252471924,
+          0.0,
+          -0.5181965827941895
+        ],
+        [
+          0.7481469511985779,
+          1.0802720785140991,
+          0.7269179224967957
+        ]
+      ],
+      "dimensions": [
+        1.3884183764457703,
+        1.0802720785140991,
+        1.245114505290985
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.15319880911768977
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rose Bush",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rose_bush",
+        "seed": "rose_bush",
+        "canes": 9,
+        "roses": 6,
+        "size": 1.0
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "thorn": {
+          "crease": 60
+        },
+        "thorn_leaf": {
+          "crease": 35
+        },
+        "rose": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/rose_bush.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The Cathedral's black roses, a standing floor plant. No gameplay data."
+      }
+    }
+  }
+}

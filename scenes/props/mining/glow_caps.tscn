@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/mines/glow_caps.glb" id="1_model"]
+
+[node name="GlowCaps" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.9, 0.5)
+light_color = Color(0.4, 0.85, 1, 1)
+light_energy = 1.1
+light_specular = 0.2
+omni_range = 5.5

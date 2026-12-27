@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/horn_rack",
+  "inputs": "cdffd54a80833ea09c095526ce2bd5a83b20cf2230d33db7839574c1398716cc",
+  "files": {
+    "horn_rack.glb": "429965437757437706ebfd45bd5a9ee7189e62eff6211d54d8fcde9944109040",
+    "lineup.png": "d1d611c382d325a63fc338f2c3cec758bdb07e92db7666618f0d4ff5f2bb7134"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2056,
+      "bounds": [
+        [
+          -1.1699999570846558,
+          0.0,
+          -0.5
+        ],
+        [
+          1.2427978515625,
+          2.5899999141693115,
+          0.5
+        ]
+      ],
+      "dimensions": [
+        2.4127978086471558,
+        2.5899999141693115,
+        1.0
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6006798200787703
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Horn Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "horn_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/horn_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

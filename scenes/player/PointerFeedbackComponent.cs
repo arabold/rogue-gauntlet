@@ -200,7 +200,7 @@ public partial class PointerFeedbackComponent : Node
 		Node owner = interactiveNode is InteractiveComponent ? interactiveNode.GetParent() : interactiveNode;
 		return owner switch
 		{
-			Door door => (door.Leaf ?? door.DoorVisual ?? door, null),
+			Door door => (door.HighlightRoot, null),
 			Shopkeeper keeper => (keeper.Appearance ?? keeper, null),
 			Fountain fountain => (fountain, fountain.Liquid),
 			Node3D parent3D => (parent3D, null),

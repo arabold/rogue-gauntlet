@@ -25,7 +25,7 @@ from core.publication import digest
 from items import solid
 from items.workflow import check, godot, run_godot, save, within
 from prefabs import decor
-from tiles import bridges, caves, dressing, floors, inlays, kaykit, overlays, pools, walls
+from tiles import bridges, caves, channels, dressing, floors, gothic, inlays, kaykit, overlays, pools, walls, waterworks
 from tiles.geometry import SEAM, boundary_profile, rng
 
 STUDIO = Path(__file__).resolve().parents[1]
@@ -40,7 +40,7 @@ CELL_SIDES = {(1, 0): (0, 2.0, 2), (-1, 0): (0, -2.0, 2), (0, 1): (2, 2.0, 0), (
 def _shared_tile_inputs():
     paths = [*(STUDIO / "tiles" / name for name in ("geometry.py", "floors.py", "walls.py", "overlays.py",
                                                      "dressing.py", "kaykit.py", "caves.py", "inlays.py", "pools.py",
-                                                     "bridges.py")),
+                                                     "bridges.py", "channels.py", "gothic.py", "waterworks.py")),
              *sorted(kaykit.SOURCE.glob("floor_tile*grate*.gltf")), *sorted(kaykit.SOURCE.glob("floor_tile*grate*.bin")),
              *sorted(kaykit.SOURCE.glob("floor_foundation*.gltf")), *sorted(kaykit.SOURCE.glob("floor_foundation*.bin")),
              *sorted(kaykit.SOURCE.glob("wall*.gltf")), *sorted(kaykit.SOURCE.glob("wall*.bin")),
@@ -49,14 +49,20 @@ def _shared_tile_inputs():
              STUDIO / "core/export.py", STUDIO / "core/mesh.py", STUDIO / "core/color_math.py",
              STUDIO / "core/kit.py", STUDIO / "items/solid.py"]
     return {str(p.relative_to(REPO)): digest(p) for p in paths}
-KINDS = {"floor": floors.STYLES, "wall": {**walls.STYLES, **dressing.STYLES, **caves.STYLES}, "overlay": overlays.STYLES,
-         "inlay": inlays.STYLES, "pool": pools.STYLES, "bridge": bridges.STYLES}
+KINDS = {"floor": floors.STYLES, "wall": {**walls.STYLES, **dressing.STYLES, **caves.STYLES, **gothic.STYLES,
+                                          **waterworks.STYLES}, "overlay": overlays.STYLES,
+         "inlay": inlays.STYLES, "pool": pools.STYLES, "bridge": bridges.STYLES,
+         "channel": channels.STYLES}
 # Rock walls bulge inside their footprint and may crest below it; only their ends fill it exactly.
 INSET = {"cave": .25}
 # Styles that decorate an original KayKit tile: its open panels and seams are the reference.
 DERIVED = {"dressed", "water"}
 # Growth may rise above a wall's cap and stand slightly proud of its faces, never past its ends.
 GROWTH_ALLOWANCE = np.array([.15, .25, .15])
+# Styles the allowance applies to: growth lies on KayKit's own tiles or on the waterworks.
+GROWN = DERIVED | {"waterworks"}
+# Iron cresting, pinnacles and straps stand above a wall's cap; the wall below keeps its exact footprint.
+CRESTED = {"gothic": gothic.CREST, "waterworks": waterworks.CREST}
 # Where the game hangs wall decor (tapestries, shields, banners) on a straight wall: between the plinth and the cap,
 # away from the ends. Studio-built walls must present KayKit's face there (see `face_report`).
 FACE_BAND = {"wall": ((-1.9, 1.9), (.5, 3.2)), "wall_half": ((.1, 1.9), (.5, 3.2)),
@@ -65,14 +71,16 @@ FACE_BAND = {"wall": ((-1.9, 1.9), (.5, 3.2)), "wall_half": ((.1, 1.9), (.5, 3.2
 FACE_TOLERANCE = .02
 RECESS_TOLERANCE = .05
 PIECES = {"floor": list(floors.SIZES), "wall": list(dict.fromkeys([*walls.PIECES, *caves.PIECES])),
-          "overlay": list(overlays.BORDERS), "inlay": list(inlays.SOURCES), "pool": pools.PIECES, "bridge": bridges.PIECES}
+          "overlay": list(overlays.BORDERS), "inlay": list(inlays.SOURCES), "pool": pools.PIECES, "bridge": bridges.PIECES,
+          "channel": channels.PIECES}
 # Pieces each wall style can build; the rest of a kind's pieces are rejected at recipe load.
 STYLE_PIECES = {"masonry": list(walls.PIECES), "dressed": list(walls.PIECES), "cave": list(caves.PIECES),
-                "quay": list(overlays.BORDERS), "shore": pools.PIECES}
+                **dict.fromkeys(("gothic", "waterworks"), [p for p in caves.PIECES if p != "wall_gated"]),
+                **dict.fromkeys(("quay", "basin"), list(overlays.BORDERS)), "shore": pools.PIECES}
 # Fixed shading ramps: tops of floors and walls land mid-ramp whatever a tile's own extent.
 # Inlay water sits under the floor top; its fixed range lands every surface on one shade.
 HEIGHT_RANGE = {"floor": (-0.03, 0.27), "wall": (-3.0, 7.0), "overlay": (0.0, 0.3), "inlay": (-0.4, 0.3),
-                "pool": (-1.7, 0.3), "bridge": (-1.4, 1.0)}
+                "pool": (-1.7, 0.3), "bridge": (-1.4, 1.0), "channel": (-.03, .27)}
 # Footprints (min, max) every piece must fill exactly, matching the KayKit dungeon tiles.
 FOOTPRINT = {"large": ([-2, -.1, -2], [2, None, 2]), "small": ([-1, -.1, -1], [1, None, 1]),
              "wall": ([-2, 0, -.5], [2, 4, .5]), "wall_half": ([0, 0, -.5], [2, 4, .5]),
@@ -84,8 +92,8 @@ FOOTPRINT = {"large": ([-2, -.1, -2], [2, None, 2]), "small": ([-1, -.1, -1], [1
              "channel": ([-2, None, -1], [2, .05, 1]), "pool": ([-2, None, -2], [2, .05, 2])}
 # Overlays only have to stay on their cell and just above the floor; rug ends are inset. Pools fill their cell's
 # width and length, sunk below the floor top.
-WITHIN = {"overlay": ([-2, .03, -2], [2, .12, 2]), "pool": ([-2, -3, -2], [2, .05, 2]),
-          "bridge": ([-2, -1.5, -2], [2, 1.15, 2])}
+WITHIN = {"overlay": ([-2, .03, -2], [2, .12, 2]), "pool": ([-2, -3, -2], [2, pools.POST_TOP, 2]),
+          "bridge": ([-2, -1.5, -2], [2, 1.15, 2]), "channel": ([-2, -.5, -2], [2, .1, 2])}
 VARIANT = {"type": "array", "minItems": 1, "maxItems": 26, "items": {"type": "string", "pattern": "^[A-Z]$"}}
 SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -144,7 +152,7 @@ class Family:
         """(piece, variant, file stem) for every tile, named like the KayKit originals."""
         out = []
         for piece, variants in data["pieces"].items():
-            if data["kind"] in ("floor", "inlay", "pool", "bridge"):
+            if data["kind"] in ("floor", "inlay", "pool", "bridge", "channel"):
                 stem = f"{self.id}_{piece}"
             else:
                 stem = self.id if piece == "wall" else f"{self.id}_{piece.removeprefix('wall_')}"
@@ -308,7 +316,9 @@ class Family:
             for axis in range(3):
                 for value, actual, name, out in ((lo[axis], p[:, axis].min(), "min", -1), (hi[axis], p[:, axis].max(), "max", 1)):
                     end = (axis, value) in ends
-                    grow = GROWTH_ALLOWANCE[axis] if data["style"] in DERIVED and not end else 0.0
+                    grow = GROWTH_ALLOWANCE[axis] if data["style"] in GROWN and not end else 0.0
+                    if axis == 1 and out > 0 and piece != "gate_leaf":
+                        grow = max(grow, CRESTED.get(data["style"], 0.0))
                     inset = INSET.get(data["style"], 0.0) if not end else 0.0
                     if value is not None and not -1e-4 - inset <= (actual - value) * out <= grow + 1e-4:
                         errors.append(f"{stem}: footprint {name}[{axis}] is {actual:.4f}, expected {value}")
@@ -367,7 +377,7 @@ class Family:
             by_piece.setdefault(piece, []).append(glb[stem])
         r = rng(self.key, "review-layout")
         jobs = {"floor": floor_jobs, "wall": wall_jobs, "overlay": overlay_jobs, "inlay": inlay_jobs,
-                "pool": pool_jobs, "bridge": bridge_jobs}[data["kind"]](by_piece, r, out)
+                "pool": pool_jobs, "bridge": bridge_jobs, "channel": channel_jobs}[data["kind"]](by_piece, r, out)
         # Staged tiles name the shared KayKit sheets relative to their export folder; KayKit's own context pieces
         # load from beside their .bin files.
         base_path, staged = str(self.destination(data)), set(glb.values())
@@ -405,7 +415,8 @@ class Family:
                 "overlay": ["Top: 3x3 rug and a runner", "Game camera", "Corner close-up"],
                 "inlay": ["Top: channel run and pool in stone", "Game camera", "Close-up"],
                 "pool": ["Top: 3x3 pool and a runner in stone", "Game camera", "Corner close-up"],
-                "bridge": ["Top: bridge network in stone", "Game camera", "Junction close-up"]}[data["kind"]]
+                "bridge": ["Top: bridge network in stone", "Game camera", "Junction close-up"],
+                "channel": ["Top: channel network in stone", "Game camera", "Junction close-up"]}[data["kind"]]
 
     def publish(self):
         self.models()
@@ -470,7 +481,9 @@ def seam_report(data, pieces):
     if data["kind"] == "pool":
         return overlay_seams(pieces, ys=np.arange(-2.9993, .05, .0041), walled=True)
     if data["kind"] == "bridge":
-        return bridge_seams(pieces)
+        return open_seams(pieces, bridges.OPEN_ENDS, np.arange(-1.40, 1.05, .008))
+    if data["kind"] == "channel":
+        return open_seams(pieces, channels.ARMS, np.arange(-.4993, .1, .0041))
     if data["style"] in DERIVED:
         return source_seams(pieces, data.get("design", {}))
     return {"floor": floor_seams, "wall": wall_seams, "overlay": overlay_seams}[data["kind"]](pieces)
@@ -650,13 +663,12 @@ def overlay_seams(pieces, ys=None, walled=False):
     return {"worst_mismatch": worst, "errors": errors}
 
 
-def bridge_seams(pieces):
-    """Every open bridge end must share one symmetric cross-section, and closed sides must stay inside the cell."""
+def open_seams(pieces, open_ends, ys):
+    """Every open end of a bridge or channel (`open_ends`, by piece) must share one symmetric cross-section."""
     ts = np.arange(-1.9963, 2.0, .0137)
-    ys = np.arange(-1.40, 1.05, .008)
     reference, errors, worst = None, [], 0.0
     for stem, (piece, built) in pieces.items():
-        for side in bridges.OPEN_ENDS[piece]:
+        for side in open_ends[piece]:
             axis, value, along = CELL_SIDES[side]
             profile = boundary_profile(built, axis, value, along, ys, ts)
             if np.mean(profile != profile[:, ::-1]) > .004:
@@ -759,6 +771,20 @@ def overlay_jobs(by_piece, r, out):
         {"out": str(out / "game.png"), "target": [5, 0, 6], "direction": [6.8, 11.5, 6.8], "size": 15},
         {"out": str(out / "close.png"), "target": [-.5, 0, -.5], "direction": [6.8, 11.5, 6.8], "size": 5}]}
     return [rows, _variant_strip_job(by_piece, overlays.BORDERS, out)]
+
+
+def channel_jobs(by_piece, r, out):
+    """A channel network from drain to drain, with a branch, a turn and a grated crossing, in stone floor."""
+    network = {(0, 1): ("end", 0), (1, 1): ("tee", 0), (2, 1): ("crossing", 0), (3, 1): ("corner", -90),
+               (3, 0): ("end", -90), (1, 0): ("end", -90)}
+    tiles = [{"glb": str(CONTEXT_FLOOR), "position": [4 * i, 0, 4 * j]} for i in range(5) for j in range(3) if (i, j) not in network]
+    tiles += [{"glb": glb, "position": [4 * i, 0, 4 * j], "rotation": turn} for (i, j), (piece, turn) in network.items()
+              if (glb := _pick_variant(by_piece, piece, r))]
+    rows = {"tiles": tiles, "resolution": [960, 960], "shots": [
+        {"out": str(out / "top.png"), "target": [8, 0, 4], "direction": [0, 1, 1e-4], "size": 20},
+        {"out": str(out / "game.png"), "target": [7, 0, 3], "direction": [6.8, 11.5, 6.8], "size": 13},
+        {"out": str(out / "close.png"), "target": [2, 0, 4], "direction": [6.8, 11.5, 6.8], "size": 6}]}
+    return [rows, _variant_strip_job(by_piece, channels.PIECES, out)]
 
 
 def inlay_jobs(by_piece, r, out):

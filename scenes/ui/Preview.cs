@@ -16,7 +16,7 @@ public partial class Preview : SubViewport
 		set
 		{
 			// The preview depends only on the scene, so re-setting the shown one would just rebuild the same model.
-			if (field == value && GodotObject.IsInstanceValid(_object))
+			if (field == value && (value == null || GodotObject.IsInstanceValid(_object)))
 			{
 				return;
 			}
@@ -119,10 +119,28 @@ public partial class Preview : SubViewport
 	private Vector3 _swayAxis = Vector3.Up;
 	private float _swayWeight;
 	private double _swayTime;
+	private SubViewportContainer _container;
+
+	public override void _EnterTree()
+	{
+		_container = GetParent() as SubViewportContainer;
+		_container?.Connect(CanvasItem.SignalName.VisibilityChanged, new Callable(this, MethodName.OnContainerVisibilityChanged));
+	}
+
+	public override void _ExitTree()
+	{
+		_container?.Disconnect(CanvasItem.SignalName.VisibilityChanged, new Callable(this, MethodName.OnContainerVisibilityChanged));
+		_container = null;
+	}
 
 	public override void _Ready()
 	{
 		OwnWorld3D = true;
+		// Match project.godot's mobile MSAA setting so mobile tile GPUs skip 4x resolves on supersampled icons.
+		if (VisualHelper.IsMobileRenderer)
+		{
+			Msaa3D = Msaa.Disabled;
+		}
 		// The model is posed from code and _Process, never by physics ticks: interpolating it would render a single
 		// once-only frame between its previous and new pose, and make the sway stutter.
 		PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
@@ -145,7 +163,7 @@ public partial class Preview : SubViewport
 		_item = item;
 		Diagonal = item is Weapon;
 		PackedScene newScene = ItemIdentity.ResolveScene(item);
-		if (Scene == newScene && GodotObject.IsInstanceValid(_object))
+		if (Scene == newScene && (newScene == null || GodotObject.IsInstanceValid(_object)))
 		{
 			UpdateAura();
 		}
@@ -288,6 +306,13 @@ public partial class Preview : SubViewport
 	/// <summary>Restores the requested render cadence after a container becomes visible again.</summary>
 	public void RefreshRendering() => UpdateRenderMode();
 
+	private void OnContainerVisibilityChanged()
+	{
+		// A native container sets a shown viewport to Always after this notification, so the policy goes on top of that.
+		if (_container.IsVisibleInTree()) CallDeferred(MethodName.RefreshRendering);
+		else UpdateRenderMode();
+	}
+
 	private void UpdateRenderMode()
 	{
 		if (GetParent() is CanvasItem container && !container.IsVisibleInTree())
@@ -300,6 +325,7 @@ public partial class Preview : SubViewport
 		}
 		else
 		{
+			// An emptied preview renders once too, which wipes the outgoing model.
 			RenderTargetUpdateMode = UpdateMode.Once;
 		}
 	}

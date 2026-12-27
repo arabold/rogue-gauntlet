@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/chief_throne",
+  "inputs": "036bdf7149418b1e0505d119745df37e8d557af1bf993b41276dcabe1b6c2321",
+  "files": {
+    "chief_throne.glb": "01c36a77a790637379393852bf414da2ac50b553a1c30450a6884130c3d3ae93",
+    "lineup.png": "f83ebaf87608166d6b6bc31b39d3ff73593ae87b492b69effd1e62f886f42eab"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4332,
+      "bounds": [
+        [
+          -1.6866793632507324,
+          0.0,
+          -0.8799999952316284
+        ],
+        [
+          1.6866793632507324,
+          4.005204200744629,
+          1.2111300230026245
+        ]
+      ],
+      "dimensions": [
+        3.373358726501465,
+        4.005204200744629,
+        2.091130018234253
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.130848870994795
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Chief's Throne",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "chief_throne"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4600,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/chief_throne.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

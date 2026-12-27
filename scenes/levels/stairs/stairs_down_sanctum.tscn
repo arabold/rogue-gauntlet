@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/stairs/stairs_down_gothic.tscn" id="1_base"]
+
+[node name="StairsDownSanctum" instance=ExtResource("1_base")]
+
+[node name="LavaGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.8, -3.2)
+light_color = Color(1, 0.36, 0.1, 1)
+light_energy = 4.0
+light_specular = 0.2
+omni_range = 5.5

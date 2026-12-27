@@ -46,8 +46,15 @@ MinAffixes = 3
 MaxAffixes = 5
 metadata/_custom_type_script = ExtResource("2_level")
 
+[sub_resource type="Resource" id="Level_unique"]
+script = ExtResource("2_level")
+Quality = 5
+MinAffixes = 5
+MaxAffixes = 5
+metadata/_custom_type_script = ExtResource("2_level")
+
 [resource]
 script = ExtResource("1_ladder")
 RareNames = ExtResource("rare_names")
-Levels = [SubResource("Level_poor"), SubResource("Level_normal"), SubResource("Level_superior"), SubResource("Level_magic"), SubResource("Level_rare")]
+Levels = [SubResource("Level_poor"), SubResource("Level_normal"), SubResource("Level_superior"), SubResource("Level_magic"), SubResource("Level_rare"), SubResource("Level_unique")]
 metadata/_custom_type_script = ExtResource("1_ladder")

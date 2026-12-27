@@ -131,7 +131,7 @@ public partial class HeroTool : DebugTool
 	public bool UpgradeToMatchFloor()
 	{
 		Player player = Menu?.Player;
-		CharacterClass heroClass = GameSession.Instance?.ActiveCharacterClass ?? CharacterCatalog.LoadDefault()?.DefaultClass;
+		CharacterClass heroClass = player?.Class ?? CharacterCatalog.LoadDefault()?.DefaultClass;
 		if (player?.Inventory == null || Menu.DebugWorld?.Place is not { } place || ExpectedHero == null
 			|| CreationPolicy == null || heroClass == null)
 		{
@@ -166,13 +166,14 @@ public partial class HeroTool : DebugTool
 	/// weapon's class, attack style and hands, an armor piece's slots and weight) that can drop by <paramref name="place"/>'s
 	/// depth, given the hero's upgraded attributes. Each is Normal quality and uncursed, rolled on the floor as dungeon
 	/// loot is, and a wand or staff keeps its crystal: the gear the balance model sizes the floor against, without the
-	/// bonuses found gear adds. Replaced pieces are discarded; a cursed one stays, as does a piece whose kind has no
+	/// bonuses found gear adds or the run's Unique set. Replaced pieces are discarded; a cursed one stays, as does a piece whose kind has no
 	/// usable tier to offer.
 	/// </summary>
 	private void EquipFloorGear(Player player, FloorPlace place)
 	{
 		int tier = NewestTier(place);
-		var catalog = GearDirectories.SelectMany(DebugCatalog.Resources<EquipableItem>).Select(entry => entry.Resource).ToList();
+		var catalog = GearDirectories.SelectMany(DebugCatalog.Resources<EquipableItem>).Select(entry => entry.Resource)
+			.Where(piece => piece.Quality != ItemQuality.Unique).ToList();
 		var worn = player.Inventory.EquippedItems.Where(pair => pair.Value?.Item is Weapon or Armor)
 			.DistinctBy(pair => pair.Value).ToList();
 		var replacing = worn.Select(pair => pair.Value.Item)
@@ -313,7 +314,7 @@ public partial class HeroTool : DebugTool
 		player.Stats.Health = player.HealthComponent.CurrentHealth;
 		player.Stats.Mana = player.ManaComponent.CurrentMana;
 		player.HurtBoxComponent.Poise?.Restore();
-		player.InputController.RequireFreshDefenseInput();
+		player.InputController.RequireFreshInput();
 		if (player.GetNode<AnimationTree>("AnimationTree").Get("parameters/playback").AsGodotObject() is AnimationNodeStateMachinePlayback playback)
 		{
 			playback.Start("Idle");

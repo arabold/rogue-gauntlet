@@ -1,0 +1,254 @@
+{
+  "key": "dungeon/floor_magma_channel",
+  "inputs": "a3cb626e57a8f0a38234219533906418a807d4ebfa4d2fd0f9f82e59e6fe3142",
+  "files": {
+    "lineup.png": "d80f19f9a19802338e09d12d22cc2babf0c8c695f3b6c75ec287f5c1abf5f374"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Lava channels",
+      "concept": "The Cathedral's blood channels carrying lava, for the Sanctum's floors.",
+      "kind": "channel",
+      "style": "channel",
+      "palette": "dungeon",
+      "design": {
+        "layout": "grid",
+        "cell": 1.0,
+        "tones": [
+          "stone",
+          "stone_dark"
+        ],
+        "chips": 0.05,
+        "chip_size": 0.08,
+        "height_jitter": 0.003,
+        "tilt": 0.003,
+        "line": 0.09,
+        "half": 0.4,
+        "kerb": 0.2,
+        "level": -0.06,
+        "depth": 0.22
+      },
+      "pieces": {
+        "straight": [
+          "A",
+          "B"
+        ],
+        "crossing": [
+          "A"
+        ],
+        "end": [
+          "A"
+        ],
+        "corner": [
+          "A"
+        ],
+        "tee": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 4200
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.65,
+            0.95
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "stone_light": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.4,
+            0.7
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "stone_dark": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.1
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "grout": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.3,
+            0.8
+          ],
+          "kind": "stone"
+        },
+        "inlay": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.3,
+            0.75
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "kerb": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.45,
+            0.75
+          ],
+          "kind": "stone"
+        },
+        "shaft": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.5,
+            0.9
+          ],
+          "kind": "stone"
+        },
+        "iron": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.55,
+            0.9
+          ],
+          "kind": "iron_cast"
+        },
+        "liquid": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.6,
+            0.9
+          ],
+          "alpha": 0.9,
+          "roughness": 0.6,
+          "kind": "none"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_magma_channel_straight_A": {
+          "triangles": 1692,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0842,
+              2.0
+            ]
+          ]
+        },
+        "floor_magma_channel_straight_B": {
+          "triangles": 1706,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0844,
+              2.0
+            ]
+          ]
+        },
+        "floor_magma_channel_crossing_A": {
+          "triangles": 2430,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0847,
+              2.0
+            ]
+          ]
+        },
+        "floor_magma_channel_end_A": {
+          "triangles": 2164,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.085,
+              2.0
+            ]
+          ]
+        },
+        "floor_magma_channel_corner_A": {
+          "triangles": 1708,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0841,
+              2.0
+            ]
+          ]
+        },
+        "floor_magma_channel_tee_A": {
+          "triangles": 1778,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -0.38,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0848,
+              2.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_magma_channel_corner_A.glb": "f1f1b41de28c94c9d47526ce8352cf365009f16d8262f51440e1969a12b07127",
+      "floor_magma_channel_crossing_A.glb": "80547102a6465469554bda7d0f2698d473efdbec210543a687ff25d7095cb8f7",
+      "floor_magma_channel_end_A.glb": "d417ce5c9f4c9c8c0b01e37c12c866bb838ff7ac26c39d448b8a8506485d25cc",
+      "floor_magma_channel_straight_A.glb": "a9653e4925f78851acc99a5ad7b0cee4aa83b5621e9b2ad01b4ae1ede47b24ed",
+      "floor_magma_channel_straight_B.glb": "7236e1337171562dd64ae7e52fe762e318af2f996d9c52ad9274a20c06f5c69f",
+      "floor_magma_channel_tee_A.glb": "a7594e4121fcf8362fdd474f6790ebe2e2d1c856dc3fa394e41ada5bbae52303"
+    }
+  }
+}

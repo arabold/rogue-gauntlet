@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/root_breach",
+  "inputs": "a40a793e77472e99c2d0a9500a30367f5face62268e1c3530639f3222ed281af",
+  "files": {
+    "root_breach.glb": "c3f616d3a7b4eea21fd65699787b19399230c57426810ef82b0b4b50d1b72c1e",
+    "lineup.png": "4ae841e46fe52c0f2ffe3e4cd06bd1deaf3e1031211d22e5270e01641ea50d0e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4132,
+      "bounds": [
+        [
+          -1.838330864906311,
+          0.0,
+          -0.9967578649520874
+        ],
+        [
+          1.6905759572982788,
+          2.0274412631988525,
+          1.5312191247940063
+        ]
+      ],
+      "dimensions": [
+        3.52890682220459,
+        2.0274412631988525,
+        2.5279769897460938
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.642656427698242
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Root Breach",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "root_breach"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/root_breach.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

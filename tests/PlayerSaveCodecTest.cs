@@ -56,6 +56,33 @@ public class PlayerSaveCodecTest
 		AssertInt(restored.BuffController.ActiveBuffs.Count).IsEqual(3);
 	}
 
+	/// <summary>A half-spent ward comes back half spent, and the class's move still shows and waits out its recharge.</summary>
+	[TestCase]
+	public async Task ASpentWardAndTheClassMovesRechargeSurviveALoad()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
+		float pool = player.HealthComponent.MaxHealth * .5f;
+		player.BuffController.ApplyBuff(new WardEffect { HealthShare = .5f, Seconds = 30, Name = "Ward" });
+		var hit = new DamageContext { Amount = pool - 10, IncomingDirection = Vector3.Back, Faction = DamageSourceFlags.Enemy, BypassArmor = true };
+		player.HurtBoxComponent.ResolveDamage(in hit);
+		// Raised after the ward, so it is restored after it too.
+		player.BuffController.ApplyBuff(new StatChange { Name = "Vigor", Seconds = 30,
+			Modifiers = [new StatModifier { Stat = StatType.MaxHealth, Value = player.HealthComponent.MaxHealth }] });
+		player.ClassAction.RestoreRecharge(8);
+		var saved = JsonSerializer.Deserialize<PlayerSaveData>(JsonSerializer.Serialize(PlayerSaveCodec.Capture(player, false)));
+
+		Player restored = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").Instantiate<Player>());
+		PlayerSaveCodec.Apply(restored, saved);
+		var slot = restored.ActionManager.ClassActionSlot;
+		AssertBool(slot.IsOnCooldown).IsTrue();
+		AssertFloat((float)slot.RemainingTime).IsEqualApprox(8, .1f);
+		float health = restored.HealthComponent.CurrentHealth;
+		restored.HurtBoxComponent.ResolveDamage(hit with { Amount = 30 });
+		AssertFloat(restored.HealthComponent.CurrentHealth).IsEqualApprox(health - 20, .1f);
+	}
+
 	[TestCase]
 	public async Task HoldsFromOutsideThePlayerAreLeftOutAndInvalidSnapshotsAreRejected()
 	{

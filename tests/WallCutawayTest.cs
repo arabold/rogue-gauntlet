@@ -68,7 +68,10 @@ public class WallCutawayTest
 	{
 		using var pool = (RoomPool)TestFactories.RoomPool().Duplicate();
 		pool.Rooms = [.. new[] { "partitioned_depot", "chapel" }.Select(id => TestFactories.Load<RoomType>($"res://scenes/levels/rooms/room_types/{id}.tres"))];
-		var (runner, level) = await TestFactories.LoadLevel(TestFactories.CreateFloorProfile(), pool);
+		var profile = TestFactories.CreateFloorProfile();
+		// Room enough that the floor holds both room types.
+		profile.MapSize = new(32, 32);
+		var (runner, level) = await TestFactories.LoadLevel(profile, pool);
 		using var scope = runner;
 		level.Generate();
 		TestFactories.RemoveFloorMonsters(level);
@@ -92,20 +95,6 @@ public class WallCutawayTest
 		AssertBool(sconce.FlameHidden).IsFalse();
 	}
 
-	/// <summary>A prop hangs on a wall or stands on the floor as a whole, however high some of its parts are.</summary>
-	[TestCase("furnishings/bunk_bed", false)]
-	[TestCase("furnishings/chopping_block", false)]
-	[TestCase("furnishings/mine_lantern_post_lit", false)]
-	[TestCase("furnishings/mine_lantern_wall_lit", true)]
-	[TestCase("furnishings/sconce_lit", true)]
-	public void APropGoesWithItsWallAsAWhole(string scene, bool mounted)
-	{
-		var prop = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>($"res://scenes/props/{scene}.tscn").Instantiate<Node3D>());
-		foreach (var part in prop.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
-			AssertBool(DungeonSurfaceFinish.IsMounted(part)).OverrideFailureMessage($"{part.Name} parts from its prop").IsEqual(mounted);
-		prop.Free();
-	}
-
 	/// <summary>A camera near the horizon sees far less over a wall, so walls farther from the hero come down as well.</summary>
 	[TestCase]
 	public async Task ALowCameraCutsWallsFartherAway()
@@ -120,6 +109,31 @@ public class WallCutawayTest
 			&& level.Floor.Map.IsRoom(tile.X, tile.Y) ? door.GlobalBasis.Z : -door.GlobalBasis.Z;
 		await stage.StandBehind(runner, door.GlobalPosition, inward, distance: 11, pitch: 18);
 		AssertFloat(stage.Cutaway.AmountAt(door.GlobalPosition)).IsGreater(.5f);
+	}
+
+	/// <summary>
+	/// A gatekeeper's two-storey door hides ground farther behind it than a wall does. It comes down whole, ornaments and
+	/// open leaves included, for the hero behind it, and stands whole before one in front of it, open or not.
+	/// </summary>
+	[TestCase]
+	public async Task ATallDoorStandsOrSinksAsOnePiece()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		TestFactories.Regenerate(level, 12345, TestFactories.GarrisonGatekeeperDepth);
+		TestFactories.RemoveFloorMonsters(level);
+		var stage = new Stage(level);
+		var door = level.Floor.Rooms.Single(region => region.WayOut != null).WayOut;
+		Vector3 center = door.GlobalPosition, along = door.GlobalBasis.X.Normalized(), room = door.GlobalBasis.Z.Normalized();
+		Vector3[] whole = [center, center - along * 1.6f, center + along * 1.6f, center - along * 2.8f, center + along * 2.8f, center - along - room];
+		door.Unseal();
+		door.Open();
+
+		await stage.StandBehind(runner, center + room * 3, -room, distance: 0);
+		AssertBool(whole.All(point => stage.Cutaway.AmountAt(point) == 0)).OverrideFailureMessage("The door sinks before the hero").IsTrue();
+		// Past what an ordinary wall hides from this camera.
+		await stage.StandBehind(runner, center, -room, distance: 5);
+		AssertBool(whole.All(point => stage.Cutaway.AmountAt(point) > .9f)).OverrideFailureMessage("The door hides the hero").IsTrue();
 	}
 
 	/// <summary>A stand-in hero on a generated floor and a camera of the test's own.</summary>

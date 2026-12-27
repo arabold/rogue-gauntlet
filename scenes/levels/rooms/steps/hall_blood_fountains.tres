@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WallChannelStep" format=3]
+
+[ext_resource type="Script" uid="uid://bqwpx4wc2ymbx" path="res://scenes/levels/generators/assembly/steps/WallChannelStep.cs" id="wall_channel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/blood_channel.tres" id="blood_channel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/blood_fountain_wall.tres" id="blood_fountain_wall"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
+
+[resource]
+script = ExtResource("wall_channel")
+Channel = ExtResource("blood_channel")
+Id = "blood_fountains"
+Content = [ExtResource("blood_fountain_wall")]
+MaximumCount = 6
+Looks = [ExtResource("tag_look_cathedral")]
+Motifs = [ExtResource("tag_motif_vampire")]

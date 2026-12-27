@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/cell_mouth",
+  "inputs": "fd96ab3a0c6292cfedf92e7bdb47bce97c173a46da04e94b3b8dabe4af0879f6",
+  "files": {
+    "cell_mouth.glb": "5e6c5d06147f1a5b14bb6a5f7da4818ac481b51b0f5c38b039cb7d321d88be4f",
+    "lineup.png": "1a6c9658f7a350c73718b2521b3cfe1851160378c9b37eb0a00f54fa74deb298"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2916,
+      "bounds": [
+        [
+          -1.7200000286102295,
+          0.0,
+          0.0
+        ],
+        [
+          1.7200000286102295,
+          3.6700000762939453,
+          2.3334550857543945
+        ]
+      ],
+      "dimensions": [
+        3.440000057220459,
+        3.6700000762939453,
+        2.3334550857543945
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.476442230384634
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cell Mouth",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cell_mouth"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/cell_mouth.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

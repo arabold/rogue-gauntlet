@@ -116,12 +116,13 @@ public partial class FloatingHealthBar : Sprite3D
 		}
 	}
 
-	/// <summary>Show the bar while the actor is hurt, off balance or named, unless it is invisible.</summary>
+	/// <summary>Show the bar while the actor lives and is hurt, off balance or named, unless it is invisible.</summary>
 	private void RefreshVisibility()
 	{
 		if (_fade == null) return;
 		bool damaged = HealthComponent.CurrentHealth < HealthComponent.MaxHealth || (ShowsPoise && Poise.Current < Poise.Maximum);
-		_fade.Set((!HideWhenFull || damaged || ShowWithName?.IsShown == true) && Invisibility?.IsInvisible != true, FadeDuration);
+		_fade.Set((!HideWhenFull || damaged || ShowWithName?.IsShown == true) && !HealthComponent.IsDead && Invisibility?.IsInvisible != true,
+			FadeDuration);
 	}
 
 	private void OnNameShownChanged(bool shown) => RefreshVisibility();

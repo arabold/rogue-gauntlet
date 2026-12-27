@@ -28,6 +28,7 @@ KINDS = {
     "metal_polished": 8, "gold": 9, "cloth": 10, "leather": 11, "rope": 12, "bone": 13, "wax": 14, "paper": 15,
     "ceramic": 16, "crystal": 17, "plant": 18, "slime": 19, "pitch": 20, "flame": 21,
     "glass": 22, "food": 23, "stone_rough": 24, "rock": 25, "skin": 26, "fur": 27, "scale": 28, "chitin": 29, "eye": 30,
+    "iridescent": 31,
 }
 SEPARATOR = "@"
 # The flag a kind name carries when its faces stand in water: `stone+wet`.

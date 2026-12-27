@@ -90,8 +90,8 @@ public class ItemQualityTest
 			AssertInt(item.Affixes.Select(affix => affix.Group).Distinct().Count()).IsEqual(item.Affixes.Count);
 			AssertBool(item.Affixes.All(affix => table.Prefixes.Concat(table.Suffixes).Any(entry => entry.NameFragment == affix.NameFragment))).IsTrue();
 		}
-		// Every quality's band was exercised, not just the common ones.
-		AssertInt(qualities.Count).IsEqual(System.Enum.GetValues<ItemQuality>().Length);
+		// Every rolled quality's band was exercised, not just the common ones; Unique is authored, never rolled.
+		AssertBool(qualities.SetEquals(System.Enum.GetValues<ItemQuality>().Where(quality => quality != ItemQuality.Unique))).IsTrue();
 	}
 
 	/// <summary>

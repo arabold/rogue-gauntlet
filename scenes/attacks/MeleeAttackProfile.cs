@@ -23,6 +23,9 @@ public partial class MeleeAttackProfile : Resource
 	[Export(PropertyHint.Layers3DPhysics)] public uint BlockingMask { get; set; } = 19;
 	[Export] public PackedScene SwooshScene { get; set; }
 	[Export] public PackedScene ReleaseBurstScene { get; set; }
+	[Export(PropertyHint.Range, "0.1,5,0.05")] public float ReleaseBurstScale { get; set; } = 1;
+	/// <summary>Bursts shown at once, each at a roll of its own (<see cref="PooledVfxBurst.Rolls"/>): two for a blow with both claws.</summary>
+	[Export(PropertyHint.Range, "1,4,1")] public int ReleaseBurstCount { get; set; } = 1;
 	public float EngagementDistance => Mathf.Max(0.1f, Reach - EngagementMargin);
 
 	public bool IsValid => Enum.IsDefined(Volume) && float.IsFinite(Reach) && Reach > 0

@@ -1,0 +1,166 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/DisintegrationComponent.cs" id="script"]
+[ext_resource type="Script" uid="uid://clxc8wik51wv5" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
+[ext_resource type="Shader" uid="uid://bvbr8is34a2fy" path="res://scenes/effects/world/shaders/teleport_depth.gdshader" id="depth"]
+[ext_resource type="Shader" uid="uid://csnhbn1rcrtfr" path="res://scenes/effects/world/shaders/teleport_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://scenes/effects/blaze_heat.tres" id="blaze_heat"]
+[ext_resource type="Texture2D" path="res://scenes/effects/blaze_tint.tres" id="blaze_tint"]
+[ext_resource type="Texture2D" path="res://scenes/effects/blaze_lick.tres" id="blaze_lick"]
+[ext_resource type="Texture2D" path="res://scenes/effects/blaze_embers.tres" id="blaze_embers"]
+[ext_resource type="Material" path="res://scenes/effects/ember.tres" id="ember"]
+[ext_resource type="Resource" path="res://scenes/effects/flicker_profiles/blaze.tres" id="flicker"]
+[ext_resource type="Material" path="res://scenes/effects/blaze_fire.tres" id="fire"]
+[ext_resource type="Shader" path="res://scenes/magic/fireball/scorch.gdshader" id="scorch"]
+[ext_resource type="Texture2D" path="res://scenes/magic/fireball/scorch.svg" id="scorch_mark"]
+[ext_resource type="Texture2D" path="res://scenes/magic/fireball/scorch_glow.svg" id="scorch_glow"]
+
+[sub_resource type="ShaderMaterial" id="Fade"]
+render_priority = -9
+shader = ExtResource("surface")
+shader_parameter/dissolves = true
+shader_parameter/body_height = 2.0
+shader_parameter/energy_strength = 1.0
+shader_parameter/haze_color = Color(0.05, 0.03, 0.03, 1)
+shader_parameter/glow_color = Color(1, 0.3, 0.04, 1)
+shader_parameter/core_color = Color(1, 0.75, 0.3, 1)
+
+[sub_resource type="ShaderMaterial" id="Depth"]
+render_priority = -10
+next_pass = SubResource("Fade")
+shader = ExtResource("depth")
+shader_parameter/dissolves = true
+shader_parameter/body_height = 2.0
+
+[sub_resource type="Resource" id="Surface"]
+script = ExtResource("profile")
+Material = SubResource("Depth")
+Kind = 2
+
+[sub_resource type="QuadMesh" id="EmberQuad"]
+material = ExtResource("ember")
+size = Vector2(0.2, 0.3)
+
+[sub_resource type="QuadMesh" id="BodyQuad"]
+material = ExtResource("fire")
+size = Vector2(1.2, 2.2)
+
+[sub_resource type="QuadMesh" id="FootQuad"]
+material = ExtResource("fire")
+size = Vector2(1.0, 1.7)
+
+[sub_resource type="ParticleProcessMaterial" id="BodyFlames"]
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_box_extents = Vector3(1.9, 0.6, 2.0)
+direction = Vector3(0, 1, 0)
+spread = 8.0
+initial_velocity_min = 1.2
+initial_velocity_max = 2.8
+gravity = Vector3(0, 0, 0)
+linear_accel_min = 2.0
+linear_accel_max = 4.5
+scale_min = 0.7
+scale_max = 1.4
+scale_curve = ExtResource("blaze_lick")
+color_ramp = ExtResource("blaze_heat")
+color_initial_ramp = ExtResource("blaze_tint")
+
+[sub_resource type="ParticleProcessMaterial" id="FootFlames"]
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_box_extents = Vector3(2.3, 0.1, 2.3)
+direction = Vector3(0, 1, 0)
+spread = 8.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2.2
+gravity = Vector3(0, 0, 0)
+linear_accel_min = 2.5
+linear_accel_max = 4.5
+scale_min = 0.6
+scale_max = 1.3
+scale_curve = ExtResource("blaze_lick")
+color_ramp = ExtResource("blaze_heat")
+color_initial_ramp = ExtResource("blaze_tint")
+
+[sub_resource type="ParticleProcessMaterial" id="Embers"]
+emission_shape = 3
+emission_box_extents = Vector3(1.8, 0.6, 1.9)
+direction = Vector3(0, 1, 0)
+spread = 30.0
+initial_velocity_min = 1.5
+initial_velocity_max = 4.5
+gravity = Vector3(0, 1.2, 0)
+scale_min = 0.5
+scale_max = 1.5
+color_ramp = ExtResource("blaze_embers")
+
+[sub_resource type="ShaderMaterial" id="ScorchMat"]
+render_priority = -1
+shader = ExtResource("scorch")
+shader_parameter/scorch_texture = ExtResource("scorch_mark")
+shader_parameter/glow_texture = ExtResource("scorch_glow")
+shader_parameter/glow_energy = 0.0
+
+[sub_resource type="PlaneMesh" id="ScorchMesh"]
+size = Vector2(5.4, 5.4)
+
+[node name="DemonPyre" type="Node3D" node_paths=PackedStringArray("Emitters", "Light", "Remains")]
+script = ExtResource("script")
+Surface = SubResource("Surface")
+Delay = 1.8
+DissolveSeconds = 2.8
+Emitters = [NodePath("BodyFlames"), NodePath("FootFlames"), NodePath("Embers")]
+EmitUntil = 0.72
+Light = NodePath("Light")
+Flicker = ExtResource("flicker")
+Remains = NodePath("Scorch")
+
+[node name="BodyFlames" type="GPUParticles3D" parent="."]
+position = Vector3(0, 1.1, 1.5)
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 210
+lifetime = 0.95
+visibility_aabb = AABB(-9, -5, -9, 18, 18, 18)
+draw_order = 1
+process_material = SubResource("BodyFlames")
+draw_pass_1 = SubResource("BodyQuad")
+
+[node name="FootFlames" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.3, 1.5)
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 90
+lifetime = 0.9
+visibility_aabb = AABB(-9, -5, -9, 18, 18, 18)
+draw_order = 1
+process_material = SubResource("FootFlames")
+draw_pass_1 = SubResource("FootQuad")
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+position = Vector3(0, 1.2, 1.5)
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 1.6
+visibility_aabb = AABB(-9, -5, -9, 18, 18, 18)
+draw_order = 1
+process_material = SubResource("Embers")
+draw_pass_1 = SubResource("EmberQuad")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.4, 1.5)
+light_color = Color(1, 0.45, 0.12, 1)
+light_energy = 5.0
+light_specular = 0.2
+omni_range = 11.0
+
+[node name="Scorch" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 1.5)
+cast_shadow = 0
+mesh = SubResource("ScorchMesh")
+material_override = SubResource("ScorchMat")

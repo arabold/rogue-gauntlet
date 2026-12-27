@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cso083ufd37o8" path="res://scenes/props/LightFixture.cs" id="fixture"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/garrison/great_still.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="light"]
+[ext_resource type="Resource" path="res://scenes/effects/flicker_profiles/brew.tres" id="flicker"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+[ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="lighting"]
+[ext_resource type="PackedScene" path="res://scenes/effects/brew_bubbles.tscn" id="bubbles"]
+[ext_resource type="PackedScene" path="res://scenes/effects/brew_vapor.tscn" id="vapor"]
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+transparency = 1
+albedo_color = Color(0.75, 1, 0.96, 0.13)
+metallic_specular = 0.9
+roughness = 0.08
+rim_enabled = true
+rim = 1.0
+rim_tint = 0.2
+
+[sub_resource type="SphereMesh" id="flask"]
+material = SubResource("glass")
+radius = 1.12
+height = 2.24
+radial_segments = 32
+rings = 16
+
+[node name="GreatStillLit" type="Node3D" node_paths=PackedStringArray("Flame", "Light", "EnvironmentalLight")]
+script = ExtResource("fixture")
+Flame = NodePath("Flame")
+Light = NodePath("FlickeringLight")
+EnvironmentalLight = NodePath("EnvironmentalLightComponent")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Flame" type="Node3D" parent="."]
+
+[node name="Bubbles" parent="." instance=ExtResource("bubbles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.8, 0)
+
+[node name="Vapor" parent="." instance=ExtResource("vapor")]
+transform = Transform3D(1.5, 0, 0, 0, 1.1, 0, 0, 0, 1.5, -0.8, 1.78, 0)
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.62, 0)
+layers = 256
+cast_shadow = 0
+mesh = SubResource("flask")
+
+[node name="FlickeringLight" parent="." instance=ExtResource("light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 2.7, 1.5)
+light_color = Color(0.35, 1, 0.85, 1)
+light_energy = 1.3
+shadow_enabled = false
+omni_range = 8.0
+Profile = ExtResource("flicker")
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")
+
+[node name="EnvironmentalLightComponent" type="Node" parent="." node_paths=PackedStringArray("Light", "Flame")]
+script = ExtResource("lighting")
+Light = NodePath("../FlickeringLight")
+Flame = NodePath("../Flame")

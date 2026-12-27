@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/rose_trellis",
+  "inputs": "a67f77d75d770a18604bdafd53b1f0268ea1ff202d47f37621f9cb12df3b8573",
+  "files": {
+    "rose_trellis.glb": "f6cdb53db075f9e704d676cced4144f2c73f357741080a4fc7f6493b09b9933e",
+    "lineup.png": "60c03ef51f85fba97f883767345f5528fb8ed2957c3365c7799144ac17d31628"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 8728,
+      "bounds": [
+        [
+          -1.3085951805114746,
+          0.0,
+          0.055128250271081924
+        ],
+        [
+          1.343097448348999,
+          3.0681509971618652,
+          0.7776641249656677
+        ]
+      ],
+      "dimensions": [
+        2.6516926288604736,
+        3.0681509971618652,
+        0.7225358746945858
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.8507893956562301
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rose Trellis",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rose_trellis"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/rose_trellis.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

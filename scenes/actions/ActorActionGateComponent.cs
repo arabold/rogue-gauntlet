@@ -26,10 +26,21 @@ public partial class ActorActionGateComponent : Node
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 	[Export] public DefenseAnimationProfile AnimationProfile { get; set; }
 	/// <summary>
-	/// Lets guard and the next primary attack replace attack recovery. The player enables it; monsters keep
+	/// Lets the next primary attack replace attack recovery. The player enables it; monsters keep
 	/// recovery committed, so it stays the window in which they can be punished.
 	/// </summary>
 	[Export] public bool RecoveryCancels { get; set; }
+	/// <summary>
+	/// A stagger waits until the running attack or dash is over, so a hero can never cut a boss's action short, only earn
+	/// the opening after it. Gatekeepers enable it; a wall their own charge runs into still staggers them at once.
+	/// </summary>
+	[Export] public bool StaggersAfterAction { get; set; }
+	/// <summary>A stagger is waiting for the running action to end (<see cref="StaggersAfterAction"/>); the actor starts nothing new.</summary>
+	public bool IsStaggerPending => _pendingStagger > 0;
+	/// <summary>Whether a stagger now would wait for the running action.</summary>
+	public bool DefersStagger => StaggersAfterAction && CurrentKind is not (ActorActionKind.None or ActorActionKind.Guard or ActorActionKind.ForcedReaction);
+	private float _pendingStagger;
+	private bool _wasIdle;
 	public bool Disabled { get; private set; }
 	private readonly System.Collections.Generic.HashSet<object> _statusLocks = [];
 	public bool IsStatusLocked => _statusLocks.Count > 0;
@@ -60,6 +71,7 @@ public partial class ActorActionGateComponent : Node
 
 	public void ResetForSimulation()
 	{
+		_pendingStagger = 0;
 		CancelCurrent(ActionInterruptReason.Invalidated);
 		Disabled = false;
 	}
@@ -67,14 +79,21 @@ public partial class ActorActionGateComponent : Node
 	public void Disable()
 	{
 		Disabled = true;
+		_pendingStagger = 0;
 		CancelCurrent(ActionInterruptReason.Death);
 	}
 
 	/// <summary>
-	/// True while the current action reports an armored phase: ordinary hits flinch instead of interrupting
-	/// it. Cleared whenever ownership changes, so a stale executor cannot leave an actor armored.
+	/// True while the current action reports an armored phase, or the actor is <see cref="ActorState.Steadfast"/>: ordinary
+	/// hits flinch instead of interrupting it. The action's own armor clears whenever ownership changes, so a stale executor
+	/// cannot leave an actor armored.
 	/// </summary>
-	public bool IsHyperArmored { get; private set; }
+	public bool IsHyperArmored => _actionArmored || IsSteadfast;
+	/// <summary>True while an effect keeps the actor <see cref="ActorState.Steadfast"/>: hits drain no poise either.</summary>
+	public bool IsSteadfast => Statuses?.HasState(ActorState.Steadfast) == true;
+	private bool _actionArmored;
+	/// <summary>Optional: the effects that may keep the actor steadfast between and during actions.</summary>
+	[Export] public BuffController Statuses { get; set; }
 
 	/// <summary>
 	/// True while the current action's armor is uninterruptible (<see cref="AttackDefinition.Interruptible"/>).
@@ -89,8 +108,8 @@ public partial class ActorActionGateComponent : Node
 	public void ReportHyperArmor(ActorActionLease lease, bool armored, bool unstoppable = false)
 	{
 		unstoppable &= armored;
-		if (!IsLeaseCurrent(lease) || (IsHyperArmored == armored && IsUnstoppable == unstoppable)) return;
-		IsHyperArmored = armored;
+		if (!IsLeaseCurrent(lease) || (_actionArmored == armored && IsUnstoppable == unstoppable)) return;
+		_actionArmored = armored;
 		IsUnstoppable = unstoppable;
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "action.hyper_armor", ("kind", CurrentKind.ToString()), ("armored", armored),
 			("unstoppable", unstoppable), ("lease", lease.LeaseId));
@@ -110,9 +129,22 @@ public partial class ActorActionGateComponent : Node
 		SetPhysicsProcess(false);
 	}
 
+	/// <summary>
+	/// Stagger the actor for <paramref name="duration"/> seconds, ending its action, or once that action is over
+	/// (<see cref="StaggersAfterAction"/>). False when it cannot be staggered.
+	/// </summary>
 	public bool TryStagger(float duration)
 	{
 		if (!float.IsFinite(duration) || duration <= 0) return false;
+		if (DefersStagger)
+		{
+			if (Disabled || IsUnstoppable) return false;
+			_pendingStagger = Mathf.Max(_pendingStagger, duration);
+			_wasIdle = false;
+			SetPhysicsProcess(true);
+			if (CombatTrace.Enabled) CombatTrace.Write(this, "action.stagger_pending", ("duration", duration), ("kind", CurrentKind.ToString()));
+			return true;
+		}
 		var result = TryAcquire(
 			ActorActionKind.ForcedReaction,
 			ActorActionPhase.Active,
@@ -121,7 +153,7 @@ public partial class ActorActionGateComponent : Node
 				_staggerRemaining = 0f;
 				_staggerLease = ActorActionLease.None;
 				AnimationComponent?.EndPose(this);
-				SetPhysicsProcess(false);
+				SetPhysicsProcess(IsStaggerPending);
 				EmitSignalStaggerEnded();
 			},
 			out var lease);
@@ -131,6 +163,7 @@ public partial class ActorActionGateComponent : Node
 			return false;
 		}
 
+		_pendingStagger = 0;
 		_staggerLease = lease;
 		_staggerRemaining = duration;
 		_staggerElapsed = 0;
@@ -142,6 +175,7 @@ public partial class ActorActionGateComponent : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (IsStaggerPending) StartPendingStagger();
 		if (_staggerRemaining > 0)
 		{
 			_staggerRemaining -= (float)delta;
@@ -162,9 +196,20 @@ public partial class ActorActionGateComponent : Node
 	}
 
 	/// <summary>
-	/// Take the actor's action if the current one yields to <paramref name="kind"/>. A <paramref name="refire"/> is the next
-	/// shot of a weapon that holds its aim (<see cref="AttackController.CanRefire"/>): with recovery cancels it may also
-	/// replace the other attack kind's recovery, so a plain shot follows a special one and back.
+	/// One idle tick passes first: an action in two parts, such as a bite and the hop back after it, starts its second part
+	/// in the tick after the first ended.
+	/// </summary>
+	private void StartPendingStagger()
+	{
+		bool idle = !DefersStagger && !IsStatusLocked;
+		if (idle && _wasIdle) TryStagger(_pendingStagger);
+		_wasIdle = idle;
+	}
+
+	/// <summary>
+	/// Take the actor's action if the current one yields to <paramref name="kind"/>. A <paramref name="refire"/> is the
+	/// next shot of a weapon that holds its aim (<see cref="AttackController.CanRefire"/>) or the hero's class move: with
+	/// recovery cancels it may also replace the other attack kind's recovery, so a plain shot follows a special one and back.
 	/// </summary>
 	public ActorActionRequestResult TryAcquire(
 		ActorActionKind kind,
@@ -182,7 +227,8 @@ public partial class ActorActionGateComponent : Node
 			return ActorActionRequestResult.InvalidDefinition;
 		}
 
-		if (IsUnstoppable || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels, refire))
+		bool finishesFirst = StaggersAfterAction && CurrentPhase == ActorActionPhase.WindUp && kind is ActorActionKind.Guard or ActorActionKind.Dodge;
+		if (IsUnstoppable || finishesFirst || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels, refire))
 		{
 			return ActorActionRequestResult.Busy;
 		}
@@ -218,7 +264,7 @@ public partial class ActorActionGateComponent : Node
 		CurrentLease = ActorActionLease.None;
 		CurrentKind = ActorActionKind.None;
 		CurrentPhase = ActorActionPhase.None;
-		IsHyperArmored = IsUnstoppable = false;
+		_actionArmored = IsUnstoppable = false;
 		_currentOnInterrupted = null;
 
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "action.released", ("kind", oldKind.ToString()));
@@ -234,7 +280,7 @@ public partial class ActorActionGateComponent : Node
 		CurrentLease = ActorActionLease.None;
 		CurrentKind = ActorActionKind.None;
 		CurrentPhase = ActorActionPhase.None;
-		IsHyperArmored = IsUnstoppable = false;
+		_actionArmored = IsUnstoppable = false;
 		_currentOnInterrupted = null;
 
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "action.interrupted", ("kind", oldKind.ToString()), ("reason", reason.ToString()));
@@ -271,16 +317,16 @@ public partial class ActorActionGateComponent : Node
 		if (currentKind == ActorActionKind.ItemUse) return false;
 
 		// Wind-up yields to dodge or guard and recovery to dodge; active contact stays committed. With recovery
-		// cancels, guard may also replace recovery, the next primary step may replace primary recovery, and a refire may
-		// replace either attack kind's recovery.
-		if (currentKind == ActorActionKind.PrimaryAttack || currentKind == ActorActionKind.SecondaryTechnique)
+		// cancels, the next primary step may also replace primary recovery, and a refire may
+		// replace either weapon attack's recovery. A class move always finishes its own.
+		if (currentKind.IsAttack())
 		{
 			return currentPhase switch
 			{
 				ActorActionPhase.WindUp => newKind is ActorActionKind.Dodge or ActorActionKind.Guard,
 				ActorActionPhase.Recovery => newKind == ActorActionKind.Dodge
-					|| (recoveryCancels && (newKind == ActorActionKind.Guard || newKind == currentKind
-						|| (refire && newKind is ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique))),
+					|| (recoveryCancels && currentKind != ActorActionKind.ClassAction
+						&& (newKind == currentKind || (refire && newKind.IsAttack()))),
 				_ => false
 			};
 		}
@@ -297,7 +343,7 @@ public partial class ActorActionGateComponent : Node
 			{
 				ActorActionPhase.WindUp => newKind is ActorActionKind.Dodge or ActorActionKind.Guard,
 				ActorActionPhase.Recovery => newKind == ActorActionKind.Dodge
-					|| (recoveryCancels && (newKind == ActorActionKind.Guard || newKind == ActorActionKind.PrimaryAttack)),
+					|| (recoveryCancels && newKind == ActorActionKind.PrimaryAttack),
 				_ => false
 			};
 		}

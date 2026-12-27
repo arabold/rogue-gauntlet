@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="prison"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/desk_station.tres" id="desk_station"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/keg_rack.tres" id="keg_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/jar_shelf.tres" id="jar_shelf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bookcase.tres" id="bookcase"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="map_board"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="weapon_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/treasure_scales.tres" id="treasure_scales"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/bust.tres" id="bust"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/globe.tres" id="globe"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk_large.tres" id="trunk_large"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk.tres" id="trunk"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/sack_pile.tres" id="sack_pile"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="small_box"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/sack.tres" id="sack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="crate"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/keg.tres" id="keg"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/key_board.tres" id="key_board"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/prison_walls.tres" id="prison_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cellar_alcove_walls.tres" id="cellar_alcove_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="flagstones_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rotten_floor.tres" id="planks_rotten_floor"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="stores"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="stone_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/contraband.tres" id="contraband"]
+[ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="proximity_detection"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("PlacementProfile")
+Requires = [ExtResource("prison")]
+LastFloor = 5
+metadata/_custom_type_script = ExtResource("PlacementProfile")
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape")
+MinimumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(4, 5)
+metadata/_custom_type_script = ExtResource("RectangleShape")
+
+[sub_resource type="Resource" id="step_ledger"]
+script = ExtResource("AlongWallsStep")
+Centered = true
+AvoidDoorwayWalls = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "ledger"
+Content = [ExtResource("desk_station")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep")
+
+[sub_resource type="Resource" id="step_seized_goods"]
+script = ExtResource("AlongWallsStep")
+Spacing = 0.5
+MinimumCount = 3
+MaximumCount = 6
+Id = "seized_goods"
+Content = [ExtResource("keg_rack"), ExtResource("jar_shelf"), ExtResource("bookcase"), ExtResource("map_board"), ExtResource("weapon_rack")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep")
+
+[sub_resource type="Resource" id="step_seized_treasure"]
+script = ExtResource("AlongWallsStep")
+MaximumCount = 1
+Chance = 0.8
+Id = "seized_treasure"
+Content = [ExtResource("treasure_scales"), ExtResource("bust"), ExtResource("globe")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep")
+
+[sub_resource type="Resource" id="step_trunks"]
+script = ExtResource("CornersStep")
+MinimumCount = 1
+MaximumCount = 4
+Id = "trunks"
+Content = [ExtResource("trunk_large"), ExtResource("trunk"), ExtResource("crate_stack"), ExtResource("sack_pile")]
+metadata/_custom_type_script = ExtResource("CornersStep")
+
+[sub_resource type="Resource" id="step_heap"]
+script = ExtResource("ScatterStep")
+WallChance = 0.8
+Density = 0.4
+Id = "heap"
+Content = [ExtResource("trunk"), ExtResource("small_box"), ExtResource("sack"), ExtResource("crate"), ExtResource("keg")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[sub_resource type="Resource" id="step_keys"]
+script = ExtResource("WallDecorStep")
+MaximumCount = 1
+Chance = 0.6
+Id = "keys"
+Content = [ExtResource("key_board")]
+metadata/_custom_type_script = ExtResource("WallDecorStep")
+
+[resource]
+script = ExtResource("RoomType")
+Shapes = [SubResource("shape_0")]
+MaxDoorways = 2
+DoorChance = 0.9
+Walls = [ExtResource("prison_walls"), ExtResource("stone_walls"), ExtResource("cellar_alcove_walls")]
+Floors = [ExtResource("flagstones_floor"), ExtResource("planks_rotten_floor"), ExtResource("stone_floor")]
+Steps = [SubResource("step_ledger"), SubResource("step_seized_goods"), SubResource("step_seized_treasure"), SubResource("step_trunks"), SubResource("step_heap"), SubResource("step_keys"), ExtResource("step_door_torches")]
+Interior = ExtResource("contraband")
+Id = "contraband_room"
+Looks = [ExtResource("garrison")]
+Placements = [SubResource("placement")]
+Tags = [ExtResource("stores")]
+MaxPerFloor = 3
+SecretDoorChance = 0.5
+SecretDetection = ExtResource("proximity_detection")
+metadata/_custom_type_script = ExtResource("RoomType")

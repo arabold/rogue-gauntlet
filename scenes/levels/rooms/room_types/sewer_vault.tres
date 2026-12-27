@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://ci356wec6pb5t" path="res://scenes/levels/generators/assembly/steps/ArcadeStep.cs" id="arcade"]
 [ext_resource type="Resource" uid="uid://6rm08l80b726" path="res://scenes/levels/rooms/props/structure/arcade_arch.tres" id="arcade_arch"]
 [ext_resource type="Resource" uid="uid://c4jlodic2m6qj" path="res://scenes/levels/rooms/props/structure/arcade_pier.tres" id="arcade_pier"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="arched_walls"]
 [ext_resource type="Resource" uid="uid://3ukdu4twbqal" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="barrel"]
 [ext_resource type="Resource" uid="uid://bvsvoae3kwnno" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="barrel_stack"]
 [ext_resource type="Resource" uid="uid://cbd0immwhvstm" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
@@ -32,12 +31,15 @@
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Resource" uid="uid://0nm8m3imeuly" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="rubble"]
 [ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="scatter"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="slimy_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="waterworks_walls"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 [ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="torch"]
 [ext_resource type="Resource" uid="uid://cyhgulmubyts8" path="res://scenes/levels/rooms/props/fixtures/valve.tres" id="valve"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="g_hammock"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/frog_statue.tres" id="g_frog_statue"]
+[ext_resource type="Resource" uid="uid://temwqbdoc2fw" path="res://scenes/levels/access/proximity_detection.tres" id="secret_detection"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("placement_profile")
@@ -95,14 +97,36 @@ Spacing = 6.0
 Id = "torches"
 Content = [ExtResource("torch")]
 
+[sub_resource type="Resource" id="guest_bunk"]
+script = ExtResource("scatter")
+WallChance = 0.9
+Attempts = 32
+Id = "bunk"
+Content = [ExtResource("g_hammock")]
+MaximumCount = 1
+Chance = 0.3
+metadata/_custom_type_script = ExtResource("scatter")
+
+[sub_resource type="Resource" id="guest_idols"]
+script = ExtResource("along")
+Id = "idols"
+Content = [ExtResource("g_frog_statue")]
+MaximumCount = 1
+Chance = 0.3
+metadata/_custom_type_script = ExtResource("along")
+
 [resource]
 script = ExtResource("room_type")
 Shapes = [SubResource("RectangleShape_vault")]
 MinDoorways = 2
-Walls = [ExtResource("slimy_walls"), ExtResource("arched_walls")]
+DoorChance = 0.35
+SecretDoorChance = 0.25
+SecretDetection = ExtResource("secret_detection")
+Walls = [ExtResource("waterworks_walls")]
 Floors = [ExtResource("grated_flagstones"), ExtResource("drained_flagstones"), ExtResource("bricks_bordered_flagstones"), ExtResource("channel_flagstones")]
-Steps = [SubResource("ArcadeStep_bays"), SubResource("PoolStep_flooding"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_debris"), SubResource("ScatterStep_flotsam"), SubResource("WallDecorStep_torches")]
+Steps = [SubResource("ArcadeStep_bays"), SubResource("PoolStep_flooding"), SubResource("guest_idols"), SubResource("guest_bunk"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_debris"), SubResource("ScatterStep_flotsam"), SubResource("WallDecorStep_torches")]
 Interior = ExtResource("interior_profile")
 Id = "sewer_vault"
 Looks = [ExtResource("tag_look_sewer")]
 Placements = [SubResource("placement_sewer")]
+MaxPerFloor = 3

@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="step_center"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/torture_rack.tres" id="prop_torture_rack"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="step_alongwalls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/treadwheel.tres" id="prop_treadwheel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/breaking_wheel.tres" id="prop_breaking_wheel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/stocks.tres" id="prop_stocks"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="step_walldecor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/tool_wall.tres" id="prop_tool_wall"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="step_corners"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="prop_brazier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/cauldron.tres" id="prop_cauldron"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/shackles.tres" id="prop_shackles"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="step_scatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/ball_and_chain.tres" id="prop_ball_and_chain"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="prop_bucket"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="prop_hay_bale"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/prison_walls.tres" id="wall_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="wall_stone"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/crypt_walls.tres" id="wall_crypt"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="floor_stone"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="floor_flagstones"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="floor_bricks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="floor_earth"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="look_garrison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/torture_wheels.tres" id="interior"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 2
+LastFloor = 4
+Weight = 0.5
+Role = 1
+
+[sub_resource type="Resource" id="shape"]
+script = ExtResource("rectangle")
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(4, 5)
+
+[sub_resource type="Resource" id="rack"]
+script = ExtResource("step_center")
+Id = "rack"
+Content = [ExtResource("prop_torture_rack")]
+MinimumCount = 1
+MaximumCount = 1
+
+[sub_resource type="Resource" id="treadwheel"]
+script = ExtResource("step_alongwalls")
+Id = "treadwheel"
+Content = [ExtResource("prop_treadwheel")]
+AvoidDoorwayWalls = true
+Centered = true
+MinimumCount = 1
+MaximumCount = 1
+
+[sub_resource type="Resource" id="wheels"]
+script = ExtResource("step_alongwalls")
+Id = "wheels"
+Content = [ExtResource("prop_breaking_wheel"), ExtResource("prop_stocks")]
+AvoidDoorwayWalls = true
+Spacing = 1.2
+MinimumCount = 1
+MaximumCount = 2
+
+[sub_resource type="Resource" id="tools"]
+script = ExtResource("step_walldecor")
+Id = "tools"
+Content = [ExtResource("prop_tool_wall")]
+MaximumCount = 1
+
+[sub_resource type="Resource" id="fire"]
+script = ExtResource("step_corners")
+Id = "fire"
+Content = [ExtResource("prop_brazier"), ExtResource("prop_cauldron")]
+MaximumCount = 1
+
+[sub_resource type="Resource" id="shackles"]
+script = ExtResource("step_walldecor")
+Id = "shackles"
+Content = [ExtResource("prop_shackles")]
+MaximumCount = 3
+
+[sub_resource type="Resource" id="balls"]
+script = ExtResource("step_scatter")
+Id = "balls"
+Content = [ExtResource("prop_ball_and_chain"), ExtResource("prop_bucket"), ExtResource("prop_hay_bale")]
+MaximumCount = 3
+
+[resource]
+script = ExtResource("room_type")
+Shapes = [SubResource("shape")]
+MaxDoorways = 1
+DoorwayPlacement = 3
+DoorChance = 1.0
+Walls = [ExtResource("wall_prison"), ExtResource("wall_stone"), ExtResource("wall_crypt")]
+Floors = [ExtResource("floor_stone"), ExtResource("floor_flagstones"), ExtResource("floor_bricks"), ExtResource("floor_earth")]
+Steps = [SubResource("rack"), SubResource("treadwheel"), SubResource("wheels"), SubResource("tools"), SubResource("fire"), SubResource("shackles"), SubResource("balls")]
+Interior = ExtResource("interior")
+Id = "rack_chamber"
+Tags = [ExtResource("tag_room_cells")]
+Looks = [ExtResource("look_garrison")]
+Placements = [SubResource("placement_prison")]
+MaxPerFloor = 1

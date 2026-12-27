@@ -31,7 +31,7 @@ public partial class CorridorPassagewayStep : CorridorStep
 			foreach (int index in indices)
 			{
 				if (count >= MaximumCount) break;
-				var prop = NextProp(corridors, rng);
+				var prop = corridors.Walls?.InStone(NextProp(corridors, rng));
 				if (corridors.TryPlacePassageway(prop, span.TileAt(index), span.Along, rng, Spacing))
 				{
 					count++;

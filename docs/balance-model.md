@@ -64,7 +64,7 @@ those become authored too is open.
 ## Difficulty targets
 
 Skill is the one input the game cannot know, so the model plays four players (`SKILL`). *Avoid* is the share of
-monster attacks they avoid by dodging, guarding or spacing. *Efficiency* is the share of their own attacks that land.
+monster attacks they avoid by dodging or spacing. *Efficiency* is the share of their own attacks that land.
 They differ in when they drink potions and how many found potions they can identify. `TARGETS` sets the odds of
 arriving at a depth for each, and `survival` simulates them:
 
@@ -144,14 +144,18 @@ class follows the same curves:
 - **Attribute potions** raise one attribute for good, +1, +2 or +3 by size, every size at every depth at odds of
   4:2:1 (`SUPPLY["attribute_potions"]`). The hero finds about one a floor early and 0.6 late (measured with
   `supply`, about 19 a run) and drinks each, so the expected hero gains about 7 points of every attribute by the
-  last floor (`model.potion_attribute_points`), on top of its levels.
+  last floor (`model.potion_attribute_points`), on top of its levels. With
+  [loot pity](stats-and-itemization.md#loot-pity) the game spreads the same total more evenly, about 0.8 a floor
+  throughout; the model keeps its older slope.
 - **Supplies:** healing potions heal fixed points, so a size is worth less as the hero grows and the next size takes
   over: each size heals a set share of the expected hero's health where it arrives (`SUPPLY["potion_sizes"]`), and
   small ones stop once large ones are near. The hero finds about half a healing potion per floor early, rising to one
   late, as measured with `supply`. Healing potions are only about three in ten of the potions found, so their bottle
   stays a guess until one is drunk or identified. Food heals a little by its portion (small: fruit and drinks; medium:
   bread and cheese; large: meat), about 1.3 a floor in the Garrison and two deeper down, as measured with `supply`;
-  health fountains give a few full heals per run. Health never regenerates on its own. The model starts every class
+  health fountains give a few full heals per run. The game owes each run some of its healing potions on a schedule
+  ([loot pity](stats-and-itemization.md#loot-pity)); the model draws them all at random around the same average, so it
+  sees longer droughts than the game has. Health never regenerates on its own. The model starts every class
   without potions (`starting_potions`); in the game only the Mage packs one.
 - **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 20 s: a poison potion
   takes half of what the healing potion of its size gives, spoiled food twice what its portion heals, so a bad bite
@@ -211,8 +215,8 @@ through a standard monster's armor, with the crowd a swing strikes).
 - **Speed grades** (`GRADES`): a weapon base's `speed` scales its kind's attacks a second (0.85 to 1.15, by its name:
   a stiletto is quick, an executioner's axe slow) and divides its hit, poise and knockback alike, so every grade deals
   its tier's damage a second: quick bases' small hits lose more to armor, slow bases' big ones cut through and stagger
-  sooner. A base keeps its grade at every tier it drops at; tier variants (`stiletto_t4.tres`) reuse its model and
-  name. `power` sets a base's damage a second, or an armor base's armor, over its tier's curve: 0.85 to 1.1 by name,
+  sooner. A base keeps its grade at every tier it drops at; tier variants (`stiletto_t4.tres`) share it whether they
+  reuse its model or have their own. `power` sets a base's damage a second, or an armor base's armor, over its tier's curve: 0.85 to 1.1 by name,
   and half for the cloth coat the Mage starts in
   (a short or crooked base below, a royal or gilded one above), only where its family has another base at the tier,
   and a base above asks more [requirement](#gear-requirements) points, one below fewer. Magic robes, the caster-looking
@@ -234,13 +238,13 @@ through a standard monster's armor, with the crowd a swing strikes).
   kind's swings, which `derive` writes as each weapon's `SecondaryPerformDuration`, and recharges for 4 s spent on
   ordinary swings. It costs every kind the same single-target damage and pays only against packs; the simulator fires
   it whenever it is ready. Ranged weapons have none; the crossbow's special bolts and a focus's spell take the key ([combat roles plan](specs/combat-roles-plan.md)).
-- **Shove** (`SHOVE`): L with an empty off hand ([shove](weapon-attack-system.md#shove)), priced for ranged main hands
-  only: a melee hero answers a pack with its heavy attack, so its shove stays unpriced, as its guard was. It
-  reaches the engaged melee monster the hero faces and each other on `arc` (0.8, unmeasured), deals half the weapon's
-  hit as physical damage and pushes each 3 m back, held like the heavy's push; gatekeepers lose its poise instead. It
-  takes 0.6 s and recharges for 4 s; the simulator shoves whenever a melee monster is engaged and it is ready, before
-  casting. A shield or an off-hand wand takes the key, so `offhand` prices that trade; a shield also bashes the same
-  shove from inside its guard, which the model does not price yet.
+- **Class moves** (`MOVES`): L is free, on a recharge and the same whatever the hands hold ([class
+  moves](weapon-attack-system.md#class-moves)). The simulator uses each whenever it is ready and has a use: rage at a
+  pack or a gatekeeper, as the two sides close in where it can, the others once a melee monster is engaged, on the one
+  the hero faces and each other at `reach` odds (unmeasured). The charge lands as often as the hero bot's do (`lands`),
+  well above the hero's swings; the others surround the hero and cannot miss. It prices rage's damage but not its speed or freedom from interruptions, and the seconds a
+  monster stays in the smoke as measured in the arena. The reference has no move, so monsters are derived against a
+  hero without one, and every class now fares better than the monsters were sized for.
 - **Special bolts** (`BOLTS`): K with a crossbow fires one bolt of the loaded stack ([special
   bolts](weapon-attack-system.md#special-bolts)). Each kind is priced in crossbow hits: its scale on the target, the
   hits it adds on the rest of a pack and the armor it ignores (the elements). The simulator also plays the frost bolt's
@@ -251,13 +255,14 @@ through a standard monster's armor, with the crowd a swing strikes).
   loot pools' weights give the average bolt: 1.34 crossbow hits on one monster and 1.77 on a pack of three, 1.7 and
   2.2 sword hits, about what 15 and 19 mana buy of a spell (`MAGIC["budget"]`). A special shot takes a plain shot's
   0.56 s and has no cooldown, so the simulator fires them back to back. The hero finds about four bolts a floor (4.3
-  at depth 1, 3.8 at depth 24, measured with `supply`). Shops sell more, which the model leaves out, and the Rogue
+  at depth 1, 3.8 at depth 24, measured with `supply`), part of them owed by
+  [loot pity](stats-and-itemization.md#loot-pity), which the model leaves out: it draws them at random around that average. Shops sell more, which the model leaves out, and the Rogue
   starts with eight. The simulator fires a bolt when one is loaded, the crossbow is in hand (for the Rogue, its opener
   before melee closes in) and the target is a gatekeeper or has company; it meets a gatekeeper with one floor's bolts.
 - **Armor slots** follow the weapon curve, so armor stays in the weapons' range: a Normal medium body piece holds 0.75 of
   the reference sword's mean hit at its tier's depth, a helmet 0.25, a shield 0.55: as in Diablo II, body armor holds
   about three helmets. A shield protects without timing, so its armor carries all its worth, fitted to the Knight
-  against the unmeasured 15% block it replaced; holding guard and the parry are a skill bonus the model leaves out.
+  against the unmeasured 15% block it replaced.
   Light pieces carry 0.65 of the armor, heavy ones 1.7×, so the classes start in bodies of 5 (Mage), 9 (Rogue), 15
   (Barbarian) and 25 (Knight). Body armor sets the hero's movement: light moves 5% faster with the full dodge; medium shortens the
   dodge by a third; heavy halves it and moves 15% slower (`SpeedModifier`, `DodgeDistanceModifier`). The model counts
@@ -314,6 +319,7 @@ through a standard monster's armor, with the crowd a swing strikes).
   Spells use **Tempo** (26%→50% across Tiers 1–5) and **Control** (`damage_band = (0.15, 0.22)`, up to 50% total cost) mana bands against the expected Mage's pool (`MAGIC["bands"]`, `MAGIC["damage_band"]`), with `MAGIC["burn"] = 0.70` and `MAGIC["chill"] = 0.30` (subtracting overlapping freeze seconds so `freeze` and `chill` do not double-count). `derive` builds every spell's levels from one base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: area reach follows `AreaRadiusByLevel` (constant `10 m` on *Flash Freeze* and *Tremor* via fixed reach exceptions); each effect grows from its `start_level` (`2` for T2-unlocked *Flash Freeze* freeze and *Tremor* stagger) and gives way in priority order while bounded by `SPELL_RULES["max_dose"]` caps (`push=5.5`, `freeze=5.0`, `chill=8.0`, `stagger=60.0`); on Control spells, effects grow up to those caps (skipping zero-marginal-worth saturation jumps) to keep damage within the 15–22% ceiling (or damage exceeds the ceiling only once active effects saturate). An extra wave or target comes only where the band ceiling affords it at that size (at most one `count` series per spell). `audit` splits each cast's worth into damage, effect and mark, and verifies gatekeeper fights using the actual element's spell (*Fireball*, *Chain Lightning*, *Flash Freeze*, or *Tremor*).
   - **The off hand** is an item choice of the hero build, not a class flag: `model.hero("knight/shield")` holds a shield and `knight/` nothing. Attack crystals cost what they are worth, like every spell, and an off-hand wand's spell scales off a wand's hit for the hero's tier.
     `simulate.py offhand --cls knight` compares a class's realm cost with a wand, a shield and nothing.
+    The game has off-hand wands switched off for now (`Inventory.AllowsOffhandWands`), as they outdid every other off hand.
 - <a id="vulnerable"></a>**Vulnerable** (`VULNERABLE`): a mark, a freeze, a stagger, a rear hit or an unaware target
   makes every hit land `damage` (1.5×) harder, ticks included, never twice ([combat system](combat-system.md#facing-and-sneak-attacks)).
   Hero area spells author the mark as a Vulnerable entry of 4 s. The simulator makes what its casts' effects reach,
@@ -332,6 +338,9 @@ the curve (its tier's first depth, a floor later per 5% of `GRADES` `power`), ro
 attribute (`own`), half a ring of the tier before. So each class can use its own weapons and armor at every tier,
 and the bases below the curve let it do so on arriving without that ring: `audit` notes a class and tier where none
 of its own kit's bases would.
+
+The Unique sets are the exception: what each piece asks is authored (`UNIQUES`), their amounts are derived at
+`UNIQUE_POWER` (1.2), and they count neither as a class's own kit nor in the supply, since a run holds one set.
 
 The expected hero counts the penalty (`penalty`, 20%) where it falls short: a found weapon it cannot handle hits 20%
 softer and as much less often, an off-hand wand's spells cost 20% more, and each armor piece or shield it cannot handle
@@ -399,7 +408,7 @@ that lands; the monster's first its archetype's wind-up after, then one per atta
 still alive after each of the hero's blows follows the weapon's roll and crits, so a monster felled by the first blow
 costs nothing, and a slow, heavy weapon is worth what its blows achieve, not its damage per second. The survival
 simulation plays fights with the same timing. An ordinary melee monster starts only a share of those attacks, the first
-included (`ENGAGEMENT["uptime"]`, fitted to playtests): the hero's footwork, hits and guard keep the rest from starting.
+included (`ENGAGEMENT["uptime"]`, fitted to playtests): the hero's footwork and hits keep the rest from starting.
 Shooters, casters and gatekeepers attack on every cycle. Ranged heroes get free shots while melee monsters close the
 gap; melee heroes take extra shots while walking up to shooters. Healers add what they heal, burned through again,
 while an ally keeps attacking.
@@ -440,7 +449,7 @@ Some leaders bring an **escort** (`MonsterDefinition.Escort`): monsters that spa
 them. A model pack lists its escort (`escort` in `params.PACKS`), which counts in its cost, its XP and the floor's
 monster slots like its members (`model.party`). The Skeleton Mage brings two fodder, so the escorted warband costs more
 than a depth-3 floor spends and debuts on depth 4. A realm's gatekeeper may bring one too (`params.GATEKEEPER_ESCORTS`:
-the Forsaken Warden's two fodder), outside the floor's pack budget like the gatekeeper, so the gatekeeper floor's share
+every gatekeeper's company), outside the floor's pack budget like the gatekeeper, so the gatekeeper floor's share
 pays for it and the gatekeeper's fight includes it.
 
 A pack costs `(N + 1) / 2` times its members fought alone (`model.group_factor`): the hero kills them one by one while
@@ -614,16 +623,25 @@ After changing a monster or a pack, run `measure`, then `derive --only threat`. 
 ### Hero bot
 
 `HeroBot` plays the real hero through its input against the same parties: it walks up, swings its weapon, steps back and
-dodges the attacks it notices, after a human reaction time. It casts nothing, drinks nothing and never guards. How it
+dodges the attacks it notices, after a human reaction time. It drinks nothing and never changes weapons. How it
 plays (reaction, attention, caution, misjudged reach) is in [`hero_bot.json`](../scripts/balance/hero_bot.json), beside
 what it avoided in every party.
 
 ```bash
 uv run scripts/balance/simulate.py bot                       # every party: attacks avoided, damage against the flat rate
 uv run scripts/balance/simulate.py bot --check <logs>        # its avoidance next to recorded melee players'
+uv run scripts/balance/simulate.py bot --classes             # every class's kits, with and without the class move
+uv run scripts/balance/simulate.py bot --classes orc_ --seeds 6 --mana 0.4
 ```
 
-**It is not validated, so nothing reads its numbers.** It failed both checks on recordings it had not been tuned on; the
+With `--classes` it plays whole kits (`bot.KITS`): the class's armor and a weapon of one kind, both as expected at the
+encounter's depth. It strings its attacks together, shoots from a distance and backs off, and uses K and, in every
+second set of fights, L. Each encounter pack comes from one side of the open arena; each fight starts at full health with
+K and L ready and allows two special bolts. The report gives the health lost per fight and what the class move saved.
+Both sets make the bot's mistakes, so a move's worth to one kit is surer than one kit against another: the arena has no
+walls to be cornered against, which favors the ranged kits. Without `--classes` the bot uses neither K nor L.
+
+**It is not validated, so nothing derives from its numbers.** It failed both checks on recordings it had not been tuned on; the
 latest, a melee run to floor 17 (2026-12-23), it missed by more than one flat guess for every monster does. The reason
 is how players avoid attacks:
 

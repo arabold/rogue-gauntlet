@@ -1,20 +1,9 @@
 [gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://bp4380mm4n7o8"]
 
 [ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="along"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="arched"]
 [ext_resource type="Resource" uid="uid://5kjevnopipsj" path="res://scenes/levels/rooms/props/furniture/bench.tres" id="bench"]
-[ext_resource type="Resource" uid="uid://cyeatlt1uvnjb" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="broadleaf"]
 [ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="corners"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="decor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="earth"]
-[ext_resource type="Resource" uid="uid://dv4oxiantcyqi" path="res://scenes/levels/rooms/props/plants/fern.tres" id="fern"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="flagstones"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_earth.tres" id="flagstones_earth"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="flagstones_ruined"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_walls.tres" id="mossy"]
-[ext_resource type="Resource" uid="uid://d3q1qnvkixx8u" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="mushrooms"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_walls.tres" id="overgrown"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/overgrown_flagstones.tres" id="overgrown_flagstones"]
 [ext_resource type="Script" uid="uid://wu6qa22csew" path="res://scenes/levels/generators/assembly/steps/PoolStep.cs" id="pool"]
 [ext_resource type="Resource" uid="uid://kiaq15ttym41" path="res://scenes/levels/rooms/props/pool/pool_center.tres" id="pool_center"]
 [ext_resource type="Resource" uid="uid://rjw6rtgqv4pv" path="res://scenes/levels/rooms/props/pool/pool_corner.tres" id="pool_corner"]
@@ -25,14 +14,32 @@
 [ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="scatter"]
 [ext_resource type="Resource" uid="uid://bqai80i43pj4f" path="res://scenes/levels/rooms/props/decor/statue.tres" id="statue"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="stone"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="tag_look_cathedral"]
 [ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="torch"]
 [ext_resource type="Resource" uid="uid://b2lia83ternaj" path="res://scenes/levels/rooms/props/decor/vase.tres" id="vase"]
 [ext_resource type="Resource" uid="uid://bs314wiklwua5" path="res://scenes/levels/rooms/prop_groups/vase_pair.tres" id="vase_pair"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/windowed_walls.tres" id="windowed"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_walls.tres" id="x_gothic_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="f_gothic_worn_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="f_gothic_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_blood_center.tres" id="blood_center"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_blood_edge.tres" id="blood_edge"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_blood_corner.tres" id="blood_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_blood_runner.tres" id="blood_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_blood_runner_end.tres" id="blood_runner_end"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_center.tres" id="lava_center"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_edge.tres" id="lava_edge"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_corner.tres" id="lava_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_runner.tres" id="lava_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/basin_lava_runner_end.tres" id="lava_runner_end"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/molten.tres" id="tag_motif_molten"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/rose_bush.tres" id="rose_bush"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="tag_realm_sanctum"]
+
+[sub_resource type="Resource" id="placement_sanctum"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sanctum"), ExtResource("tag_motif_molten")]
 
 [sub_resource type="Resource" id="RectangleShape_courtyard"]
 script = ExtResource("rectangle")
@@ -66,25 +73,58 @@ Content = [ExtResource("bench")]
 Density = 0.08
 Chance = 0.6
 
-[sub_resource type="Resource" id="ScatterStep_plantings"]
-script = ExtResource("scatter")
-Id = "plantings"
-Content = [ExtResource("fern"), ExtResource("broadleaf"), ExtResource("mushrooms")]
-Density = 0.08
-
 [sub_resource type="Resource" id="WallDecorStep_torches"]
 script = ExtResource("decor")
 Id = "torches"
 Content = [ExtResource("torch")]
 Density = 0.08
 
+[sub_resource type="Resource" id="PoolStep_blood"]
+script = ExtResource("pool")
+Layout = 1
+Center = ExtResource("blood_center")
+Edge = ExtResource("blood_edge")
+Corner = ExtResource("blood_corner")
+Runner = ExtResource("blood_runner")
+RunnerEnd = ExtResource("blood_runner_end")
+MinimumSize = Vector2i(2, 2)
+IsWater = false
+Id = "blood_basin"
+MinimumCount = 1
+MaximumCount = 1
+Motifs = [ExtResource("tag_motif_vampire")]
+
+[sub_resource type="Resource" id="PoolStep_lava"]
+script = ExtResource("pool")
+Layout = 1
+Center = ExtResource("lava_center")
+Edge = ExtResource("lava_edge")
+Corner = ExtResource("lava_corner")
+Runner = ExtResource("lava_runner")
+RunnerEnd = ExtResource("lava_runner_end")
+MinimumSize = Vector2i(2, 2)
+IsWater = false
+Id = "lava_basin"
+MinimumCount = 1
+MaximumCount = 1
+Motifs = [ExtResource("tag_motif_molten")]
+
+[sub_resource type="Resource" id="ScatterStep_roses"]
+script = ExtResource("scatter")
+WallChance = 0.6
+Id = "roses"
+Content = [ExtResource("rose_bush")]
+Density = 0.16
+
 [resource]
 script = ExtResource("room_type")
 Shapes = [SubResource("RectangleShape_courtyard")]
 MinDoorways = 2
 MaxDoorways = 4
-Walls = [ExtResource("arched"), ExtResource("windowed"), ExtResource("stone"), ExtResource("mossy"), ExtResource("overgrown")]
-Floors = [ExtResource("flagstones"), ExtResource("flagstones_ruined"), ExtResource("overgrown_flagstones"), ExtResource("flagstones_earth"), ExtResource("earth")]
-Steps = [SubResource("PoolStep_basin"), SubResource("CornersStep_statuary"), SubResource("AlongWallsStep_benches"), SubResource("ScatterStep_plantings"), SubResource("WallDecorStep_torches")]
+Walls = [ExtResource("x_gothic_walls")]
+Floors = [ExtResource("f_gothic_worn_floor"), ExtResource("f_gothic_floor")]
+Steps = [SubResource("PoolStep_blood"), SubResource("PoolStep_lava"), SubResource("PoolStep_basin"), SubResource("CornersStep_statuary"), SubResource("AlongWallsStep_benches"), SubResource("ScatterStep_roses"), SubResource("WallDecorStep_torches")]
 Id = "courtyard"
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_sanctum")]
+MaxPerFloor = 1
+Looks = [ExtResource("tag_look_cathedral")]

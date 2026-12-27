@@ -22,7 +22,7 @@ The first two rows are active. The remaining rows are playtest candidates. Room 
 | Spiderling | `ruins`, `storage`, `crypt` | 70% | 1× |
 | Giant Spider | `ruins`, `crypt` | 80% | 0.70× |
 | Giant Bat | `cavern`, `crystal_cavern`, `ruins`, `prison`, `root_passage` | 70% | 1× |
-| Nymph | `treasury`, `partitioned_store`, `storage` | 75% | 0.70× |
+| Nymph | `treasury`, `smugglers_cache`, `storage` | 75% | 0.70× |
 | Orc Warrior | `barracks`, `guardroom`, `prison` | 65% | 1× |
 | Orc Spearman | `fenced_walkway`, `guardroom`, `prison` | 75% | 1× |
 | Orc Shaman | `fighting_pit`, `barracks`, `guardroom` | 70% | 1× |
@@ -40,4 +40,4 @@ If playtests call for spawning near a graveyard as well as inside it, consider r
 ## Open decisions
 
 1. **Merchants.** Every realm stands the quartermaster until realm merchants exist. A cheap step between the two would be a reskinned keeper per realm, such as an orc fence in the Prison or a kobold trader in the Mines.
-2. **Bridging rooms.** Planned in [realm transitions](realm-transitions-plan.md): descent rooms in the next realm's look, and rooms built in the neighbouring realm's look on the floors around each border.
+2. **Bridging rooms.** Settled: the stairs rooms at each border hand over ([realm content](../realm-content.md#between-realms)).

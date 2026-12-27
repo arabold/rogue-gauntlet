@@ -19,6 +19,8 @@ public partial class DungeonSurfaceFinish : Node
 	private static readonly StringName PropGroup = "prop";
 	/// <summary>Items outside a <see cref="LootableItem"/>, such as a coin stack or a workbench's subject.</summary>
 	private static readonly StringName ItemGroup = "item";
+	/// <summary>Props placed on a wall (<see cref="PropMount.Wall"/>).</summary>
+	public static readonly StringName WallMountedGroup = "wall_mounted";
 
 	[Export] public GridMap[] GridMaps { get; set; } = [];
 	/// <summary>Mesh libraries to finish that none of <see cref="GridMaps"/> draws, such as one a room is built from later.</summary>
@@ -129,22 +131,23 @@ public partial class DungeonSurfaceFinish : Node
 	private void Wear(MeshLibrary library) => _finish.Wear(library, WallLibraries.Contains(library) ? SurfaceCut.Wall : SurfaceCut.None);
 
 	/// <summary>
-	/// Whether the prop that <paramref name="part"/> belongs to hangs on a wall: all of it is placed off the floor, such
-	/// as a torch, or starts well above it, such as a banner or a sconce. A raised part of a prop that stands on the
-	/// floor, such as a bunk's upper bed, stays with the rest.
+	/// Whether <paramref name="part"/> belongs to a prop placed on a wall. The prop's authored <see cref="Prop.Mount"/>
+	/// decides for all of its parts, however high or low they are.
 	/// </summary>
-	public static bool IsMounted(Node3D part)
+	public static bool IsMounted(Node part)
 	{
-		Node prop = part;
-		while (prop.Owner is { } scene) prop = scene;
-		return prop.FindChildren("*", nameof(MeshInstance3D), true, false).Append(prop).OfType<MeshInstance3D>()
-			.All(mesh => mesh.Mesh == null || mesh.GlobalPosition.Y > 1f || mesh.Mesh.GetAabb().Position.Y > 0.5f);
+		for (; part != null; part = part.GetParent())
+		{
+			if (part.IsInGroup(WallMountedGroup)) return true;
+		}
+		return false;
 	}
 
-	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use.</summary>
+	/// <summary>A door's frame is cut like the wall around it; its leaf stays whole, so it is easy to see and use, unless
+	/// it stands taller than the walls and would hide the hero by itself.</summary>
 	private static SurfaceCut CutOf(MeshInstance3D instance)
 	{
-		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaf == instance ? SurfaceCut.None : SurfaceCut.Wall;
+		if (instance.GetAncestorOrNull<Door>() is { } door) return door.Leaves.Contains(instance) && !door.IsTallerThanWalls ? SurfaceCut.None : SurfaceCut.Wall;
 		return IsMounted(instance) ? SurfaceCut.Mounted : SurfaceCut.None;
 	}
 

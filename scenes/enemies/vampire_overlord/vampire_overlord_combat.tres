@@ -13,11 +13,13 @@
 [ext_resource type="Script" path="res://scenes/buffs/HealthEffect.cs" id="health_effect"]
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_life_drain_spell.tres" id="life_drain_spell"]
 [ext_resource type="Script" uid="uid://ciwi18ereq3i3" path="res://scenes/attacks/MeleeAttackProfile.cs" id="melee"]
-[ext_resource type="Resource" uid="uid://2eu85cihqw52" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://drp50rsmlj6er" path="res://scenes/enemies/actions/HealthPhaseCondition.cs" id="phase"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell"]
 [ext_resource type="Resource" uid="uid://c4dogxs0sc6a6" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Script" uid="uid://cg6m3maih3xdj" path="res://scenes/enemies/strategies/MaintainDistanceStrategy.cs" id="keep_distance"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/bite_snap.tscn" id="bite_snap"]
 
 [sub_resource type="Resource" id="drain_50"]
 script = ExtResource("health_effect")
@@ -49,7 +51,7 @@ MaxDamage = 0.0
 Priority = 1
 UsesAttackSlot = false
 Cooldown = 14.0
-MaximumRange = 14.0
+MaximumRange = 10.0
 
 [sub_resource type="Resource" id="winged"]
 script = ExtResource("phase")
@@ -62,6 +64,8 @@ Reach = 1.8
 Width = 1.45
 CenterHeight = 1.2
 EngagementMargin = 0.3
+ReleaseBurstScene = ExtResource("bite_snap")
+ReleaseBurstScale = 1.0
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
@@ -105,18 +109,35 @@ resource_name = "Mist Step"
 script = ExtResource("blink_action")
 MinimumDistance = 5.0
 MaximumDistance = 9.0
-Spread = 120.0
+Spread = 150.0
 Departure = ExtResource("departure")
 Arrival = ExtResource("arrival")
 Priority = 1
 Weight = 0.8
 Cooldown = 7.0
-MinimumRange = 1.0
-MaximumRange = 5.0
-Conditions = Array[ExtResource("2_x41ht")]([SubResource("winged")])
+MaximumRange = 3.0
+
+[sub_resource type="Resource" id="pursuit"]
+resource_name = "Pursuit"
+script = ExtResource("pursuit_action")
+Speed = 13.0
+StartDistance = 7.0
+StopDistance = 3.2
+MaximumDistance = 0.0
+Flies = true
+Clip = &"SwoopBite"
+ClipTime = 0.4
+Priority = 2
+Cooldown = 5.0
+
+[sub_resource type="Resource" id="distance"]
+script = ExtResource("keep_distance")
+MinimumDistance = 2.5
+PreferredDistance = 4.5
+MaximumDistance = 7.0
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
-MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_hb3aa")]([SubResource("life_drain"), SubResource("call_bats"), SubResource("swoop"), SubResource("mist_step")])
+MovementStrategy = SubResource("distance")
+Actions = Array[ExtResource("1_hb3aa")]([SubResource("life_drain"), SubResource("call_bats"), SubResource("swoop"), SubResource("mist_step"), SubResource("pursuit")])

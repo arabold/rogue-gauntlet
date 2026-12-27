@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 /// <summary>
@@ -37,6 +38,8 @@ public partial class SampleFloor : GridMap
 	/// <summary>How far the outermost tiles' centers lie from the floor's.</summary>
 	private int Reach => HalfExtent / Room.TileSize * Room.TileSize;
 
+	private HashSet<Vector2I> _holes = [];
+
 	public override void _Ready() => Pave();
 
 	/// <summary>The paved tiles as a floor map, for what fills a generated floor. A floor at the world's origin covers the
@@ -48,6 +51,13 @@ public partial class SampleFloor : GridMap
 		for (int x = 0; x < side; x++)
 		for (int z = 0; z < side; z++) map.SetTile(x, z, MapTile.Room);
 		return map;
+	}
+
+	/// <summary>Leaves out the tiles at <paramref name="holes"/>, in <see cref="CreateMap"/>'s coordinates, and paves the rest again.</summary>
+	public void Cut(IEnumerable<Vector2I> holes)
+	{
+		_holes = [.. holes];
+		Pave();
 	}
 
 	private void Pave()
@@ -65,6 +75,7 @@ public partial class SampleFloor : GridMap
 		{
 			for (int z = -Reach; z <= Reach; z += Room.TileSize)
 			{
+				if (_holes.Contains(new Vector2I(x + Reach, z + Reach) / Room.TileSize)) continue;
 				SetCellItem(new Vector3I(x, 0, z), tile);
 			}
 		}

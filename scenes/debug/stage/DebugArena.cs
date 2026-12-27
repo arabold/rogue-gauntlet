@@ -5,7 +5,7 @@ using System.Linq;
 /// <summary>
 /// The root of a harness arena: a flat floor outside any generated level that the debug tools act in. Monster navigation
 /// is a clearance grid over <see cref="Bounds"/> built from the arena's static collision, rebuilt when an optional
-/// <see cref="Stage"/> changes its wall arrangement or a harness changes its <see cref="Structure"/>. It looks
+/// <see cref="Stage"/> changes its arrangement or a harness changes its <see cref="Structure"/>. It looks
 /// like a floor at <see cref="Depth"/>: the game's <see cref="WorldLighting"/>, surfaces and air, tuned by that floor's
 /// realm (<see cref="Dress"/>).
 /// </summary>
@@ -22,7 +22,7 @@ public partial class DebugArena : Node3D, IDebugWorld
 	/// <summary>The walkable floor in world XZ: navigation covers it, solid collision inside it blocks.</summary>
 	[Export] public Rect2 Bounds { get; set; } = new(-20, -20, 40, 40);
 
-	/// <summary>Optional stage whose arrangements toggle walls; navigation follows each change.</summary>
+	/// <summary>Optional stage whose arrangements toggle walls and water; navigation follows each change.</summary>
 	[Export] public DebugStage Stage { get; set; }
 
 	/// <summary>
@@ -40,6 +40,9 @@ public partial class DebugArena : Node3D, IDebugWorld
 
 	/// <summary>The rooms staged on <see cref="MapLayout"/>, so the realm's room-bound marks find theirs. Null on the open floor.</summary>
 	public GeneratedFloor StagedFloor { get; set; }
+
+	/// <summary>The staged rooms, or the <see cref="Stage"/>'s floor while its arrangement has a pool.</summary>
+	public GeneratedFloor Floor => StagedFloor ?? Stage?.PoolFloor;
 
 	/// <summary>The arena's illumination, the game's own, so the arena looks and darkens like a dungeon floor.</summary>
 	[Export] public WorldLighting Lighting { get; set; }

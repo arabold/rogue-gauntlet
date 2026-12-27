@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://wu6qa22csew" path="res://scenes/levels/generators/assembly/steps/PoolStep.cs" id="PoolStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_center.tres" id="pool_pool_center"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_edge.tres" id="pool_pool_edge"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_corner.tres" id="pool_pool_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner.tres" id="pool_pool_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="pool_pool_runner_end"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/great_drain.tres" id="bosses_great_drain"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/jelly_lump.tres" id="bosses_jelly_lump"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/slime_mound.tres" id="sewer_slime_mound"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/fixtures/pipe_run.tres" id="fixtures_pipe_run"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/torches.tres" id="steps_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/moss_growth.tres" id="steps_moss_growth"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="walls_waterworks_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="walls_mossy_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="walls_overgrown_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="floors_drained_flagstones"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/cube_door.tscn" id="way_out_door"]
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(7, 9)
+MaximumSize = Vector2i(7, 9)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_basins"]
+script = ExtResource("PoolStep_s")
+Layout = 4
+Areas = Array[Rect2i]([Rect2i(-2, -1, 2, 2), Rect2i(1, -1, 2, 2), Rect2i(-2, 2, 2, 2), Rect2i(1, 2, 2, 2)])
+MinimumCount = 1
+MaximumCount = 1
+Id = "basins"
+Center = ExtResource("pool_pool_center")
+Edge = ExtResource("pool_pool_edge")
+Corner = ExtResource("pool_pool_corner")
+Runner = ExtResource("pool_pool_runner")
+RunnerEnd = ExtResource("pool_pool_runner_end")
+metadata/_custom_type_script = ExtResource("PoolStep_s")
+
+[sub_resource type="Resource" id="step_drain"]
+script = ExtResource("AlongWallsStep_s")
+Sides = 2
+AvoidDoorwayWalls = true
+Centered = true
+MinimumCount = 1
+MaximumCount = 1
+Id = "drain"
+Content = [ExtResource("bosses_great_drain")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_meals"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 2
+MaximumCount = 3
+Id = "meals"
+Content = [ExtResource("bosses_jelly_lump")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_leftovers"]
+script = ExtResource("ScatterStep_s")
+WallChance = 1.0
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 3
+Id = "leftovers"
+Content = [ExtResource("bosses_jelly_lump"), ExtResource("sewer_slime_mound")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_pipes"]
+script = ExtResource("AlongWallsStep_s")
+Spacing = 2.0
+MinimumCount = 1
+MaximumCount = 3
+Id = "pipes"
+Content = [ExtResource("fixtures_pipe_run")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0")]
+MinDoorways = 2
+MaxDoorways = 2
+DoorwayPlacement = 4
+WayOutDoor = ExtResource("way_out_door")
+DoorChance = 1.0
+MaxPocketShare = 0.0
+FixtureLitChance = 1.0
+Walls = [ExtResource("walls_waterworks_walls"), ExtResource("walls_mossy_sewer_walls"), ExtResource("walls_overgrown_sewer_walls")]
+Floors = [ExtResource("floors_drained_flagstones")]
+Steps = [SubResource("step_basins"), SubResource("step_drain"), SubResource("step_meals"), SubResource("step_leftovers"), SubResource("step_pipes"), ExtResource("steps_torches"), ExtResource("steps_moss_growth")]
+Id = "great_cistern"
+Looks = [ExtResource("looks_sewer")]
+metadata/_custom_type_script = ExtResource("RoomType_s")

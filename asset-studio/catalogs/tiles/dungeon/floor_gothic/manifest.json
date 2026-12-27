@@ -1,0 +1,260 @@
+{
+  "key": "dungeon/floor_gothic",
+  "inputs": "662be3facf0b7a2efa284e30acf01ee3ede591446b2557376b7276511bc3020c",
+  "files": {
+    "lineup.png": "d317c57278443a7eaab035621b852425e00f38fd4aae03d8fa982aab02e3b942"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Gothic floor",
+      "concept": "Polished black and slate slabs for the Cathedral.",
+      "kind": "floor",
+      "style": "flagstones",
+      "palette": "dungeon",
+      "design": {
+        "layout": "grid",
+        "cell": 1.0,
+        "tones": [
+          "stone",
+          "stone",
+          "stone_light",
+          "stone_dark"
+        ],
+        "chips": 0.05,
+        "chip_size": 0.08,
+        "height_jitter": 0.003,
+        "tilt": 0.003
+      },
+      "colors": {
+        "stone": [
+          62,
+          68,
+          72
+        ],
+        "stone_light": [
+          72,
+          78,
+          82
+        ],
+        "stone_dark": [
+          34,
+          44,
+          48
+        ],
+        "grout": [
+          16,
+          20,
+          22
+        ]
+      },
+      "pieces": {
+        "large": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "small": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "budget": {
+        "triangles": 1200
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.65,
+            0.95
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "stone_light": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.4,
+            0.7
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "stone_dark": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.1
+          ],
+          "roughness": 0.6,
+          "kind": "stone_polished"
+        },
+        "grout": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.3,
+            0.8
+          ],
+          "kind": "stone"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_gothic_large_A": {
+          "triangles": 402,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0548,
+              2.0
+            ]
+          ]
+        },
+        "floor_gothic_large_B": {
+          "triangles": 408,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0546,
+              2.0
+            ]
+          ]
+        },
+        "floor_gothic_large_C": {
+          "triangles": 408,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0546,
+              2.0
+            ]
+          ]
+        },
+        "floor_gothic_large_D": {
+          "triangles": 396,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0542,
+              2.0
+            ]
+          ]
+        },
+        "floor_gothic_small_A": {
+          "triangles": 108,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0533,
+              1.0
+            ]
+          ]
+        },
+        "floor_gothic_small_B": {
+          "triangles": 114,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0556,
+              1.0
+            ]
+          ]
+        },
+        "floor_gothic_small_C": {
+          "triangles": 108,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0535,
+              1.0
+            ]
+          ]
+        },
+        "floor_gothic_small_D": {
+          "triangles": 114,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.053,
+              1.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_gothic_large_A.glb": "db194ecff84b8f6c8c5f83a956b3829b8c3a9cf9fe5e161c154539c18a88c481",
+      "floor_gothic_large_B.glb": "ee95c50128e3a4b3a15514ec03a3b6a8b203bfcf39c90d09a2ec227b60fdcafd",
+      "floor_gothic_large_C.glb": "1079ea0a49dea37d2177db341af1de85f950fc53127f03040b3bb98b90c9f805",
+      "floor_gothic_large_D.glb": "82f982f47eb3231b33d7c56cfb26f39a679d0c9ae731efadf62ad82dde92b451",
+      "floor_gothic_small_A.glb": "11a3997efc46a3c886a6b6a6ffbb0aaa2048e9ec8995456ca2f7dab3f6fcab8b",
+      "floor_gothic_small_B.glb": "fe6aae1a7c6137af1e02bb892ab25c66b8ce473111f1c6a3c835a818c85ee131",
+      "floor_gothic_small_C.glb": "b5dcde639277634d09968bbdbb2b1fdeca60fdadadfe9717b1e6cab74752b694",
+      "floor_gothic_small_D.glb": "fc1ab8349c96802629d5c9ad30b280fa8a0611bc61e455b9d9f810da8ae6eec9"
+    }
+  }
+}

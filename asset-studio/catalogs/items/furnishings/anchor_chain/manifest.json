@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/anchor_chain",
+  "inputs": "e9a664276ada3f85e0b53c3c37d86318140f520d4017a1dd27971c9c1c38739e",
+  "files": {
+    "anchor_chain.glb": "070f70f5890cd582b2fc1f4ea01c5aec4366c8643d0c588a24af17fe586f27ec",
+    "lineup.png": "181f8377c2709d87c9c1538de62550a70533f461e3fc3200ce28f8afc2a2f044"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3202,
+      "bounds": [
+        [
+          -1.7792890071868896,
+          -0.07076536864042282,
+          -2.110342264175415
+        ],
+        [
+          1.8461512327194214,
+          5.400000095367432,
+          1.8824553489685059
+        ]
+      ],
+      "dimensions": [
+        3.625440239906311,
+        5.4707654640078545,
+        3.992797613143921
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 5,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.913073504622697
+      },
+      "host_fit": null,
+      "warnings": [
+        "5 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Anchor Chain",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "anchor_chain"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/anchor_chain.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sanctum furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

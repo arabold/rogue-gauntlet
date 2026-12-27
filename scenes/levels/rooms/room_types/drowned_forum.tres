@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile_s"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="realms_sewer"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape_s"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/marble_colossus.tres" id="rare_marble_colossus"]
+[ext_resource type="Script" uid="uid://wu6qa22csew" path="res://scenes/levels/generators/assembly/steps/PoolStep.cs" id="PoolStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_center.tres" id="pool_pool_center"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_edge.tres" id="pool_pool_edge"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_corner.tres" id="pool_pool_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner.tres" id="pool_pool_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="pool_pool_runner_end"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/marble_colonnade.tres" id="rare_marble_colonnade"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/fallen_pediment.tres" id="rare_fallen_pediment"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/marble_hand.tres" id="rare_marble_hand"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/rare/snapped_obelisk.tres" id="rare_snapped_obelisk"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/ancient_column.tres" id="sewer_ancient_column"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/column_drums.tres" id="sewer_column_drums"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/column_capital.tres" id="sewer_column_capital"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="plants_fern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="debris_rubble_scatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/vase_broken.tres" id="debris_vase_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="plants_mushrooms"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="steps_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/root_growth.tres" id="steps_root_growth"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/waterworks_walls.tres" id="walls_waterworks_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="walls_mossy_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="walls_overgrown_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="floors_flagstones_ruined_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="floors_drained_flagstones"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/forum.tres" id="interior_profiles_forum"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/water.tres" id="tag_room_water"]
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("PlacementProfile_s")
+Requires = [ExtResource("realms_sewer")]
+FirstFloor = 3
+Role = 2
+
+[sub_resource type="Resource" id="shape_0"]
+script = ExtResource("RectangleShape_s")
+MinimumSize = Vector2i(5, 6)
+MaximumSize = Vector2i(7, 7)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="shape_1"]
+script = ExtResource("RectangleShape_s")
+Weight = 0.8
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 6)
+metadata/_custom_type_script = ExtResource("RectangleShape_s")
+
+[sub_resource type="Resource" id="step_colossus"]
+script = ExtResource("CenterStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "colossus"
+Content = [ExtResource("rare_marble_colossus")]
+metadata/_custom_type_script = ExtResource("CenterStep_s")
+
+[sub_resource type="Resource" id="step_pools"]
+script = ExtResource("PoolStep_s")
+MinimumSize = Vector2i(1, 2)
+MaximumSize = Vector2i(2, 2)
+MinimumCount = 1
+MaximumCount = 3
+Id = "pools"
+Center = ExtResource("pool_pool_center")
+Edge = ExtResource("pool_pool_edge")
+Corner = ExtResource("pool_pool_corner")
+Runner = ExtResource("pool_pool_runner")
+RunnerEnd = ExtResource("pool_pool_runner_end")
+metadata/_custom_type_script = ExtResource("PoolStep_s")
+
+[sub_resource type="Resource" id="step_colonnade"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.8
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 2
+Id = "colonnade"
+Content = [ExtResource("rare_marble_colonnade")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_pediment"]
+script = ExtResource("AlongWallsStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "pediment"
+Content = [ExtResource("rare_fallen_pediment")]
+metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
+
+[sub_resource type="Resource" id="step_hand"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.2
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 1
+Id = "hand"
+Content = [ExtResource("rare_marble_hand")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_obelisk"]
+script = ExtResource("CornersStep_s")
+MinimumCount = 1
+MaximumCount = 1
+Id = "obelisk"
+Content = [ExtResource("rare_snapped_obelisk")]
+metadata/_custom_type_script = ExtResource("CornersStep_s")
+
+[sub_resource type="Resource" id="step_columns"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.3
+Attempts = 48
+MinimumCount = 1
+MaximumCount = 4
+Id = "columns"
+Content = [ExtResource("sewer_ancient_column"), ExtResource("sewer_column_drums"), ExtResource("sewer_column_capital")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[sub_resource type="Resource" id="step_growth"]
+script = ExtResource("ScatterStep_s")
+WallChance = 0.6
+Density = 0.12
+Id = "growth"
+Content = [ExtResource("plants_fern"), ExtResource("debris_rubble_scatter"), ExtResource("debris_vase_broken"), ExtResource("plants_mushrooms")]
+metadata/_custom_type_script = ExtResource("ScatterStep_s")
+
+[resource]
+script = ExtResource("RoomType_s")
+Shapes = [SubResource("shape_0"), SubResource("shape_1")]
+MaxDoorways = 3
+DoorChance = 0.3
+Walls = [ExtResource("walls_waterworks_walls"), ExtResource("walls_mossy_sewer_walls"), ExtResource("walls_overgrown_sewer_walls")]
+Floors = [ExtResource("floors_flagstones_ruined_floor"), ExtResource("floors_drained_flagstones")]
+Steps = [SubResource("step_colossus"), SubResource("step_pools"), SubResource("step_colonnade"), SubResource("step_pediment"), SubResource("step_hand"), SubResource("step_obelisk"), SubResource("step_columns"), SubResource("step_growth"), ExtResource("steps_door_torches"), ExtResource("steps_root_growth")]
+Interior = ExtResource("interior_profiles_forum")
+Id = "drowned_forum"
+Tags = [ExtResource("tag_room_water")]
+Looks = [ExtResource("looks_sewer")]
+Placements = [SubResource("placement_sewer")]
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType_s")

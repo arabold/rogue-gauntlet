@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "name": "Gothic cathedral wall",
+  "concept": "The vampire's black cathedral: blind pointed arcades, single broad arches and flat ashlar in charcoal stone under an iron-crested cap, pinnacles over every junction, a pointed portal, gabled where it holds a blood-red door, and compound piers. The body is as thick as KayKit's.",
+  "reference": "wall_gothic.reference.png",
+  "palette": "dungeon",
+  "kind": "wall",
+  "style": "gothic",
+  "design": {},
+  "pieces": {
+    "wall": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "wall_half": [
+      "A",
+      "B"
+    ],
+    "wall_junction_short": [
+      "A"
+    ],
+    "wall_corner": [
+      "A"
+    ],
+    "wall_Tsplit": [
+      "A"
+    ],
+    "wall_crossing": [
+      "A"
+    ],
+    "wall_doorway": [
+      "A",
+      "B"
+    ],
+    "wall_half_endcap": [
+      "A"
+    ],
+    "gate_leaf": [
+      "A"
+    ],
+    "pillar": [
+      "A"
+    ]
+  },
+  "budget": {
+    "triangles": 4000
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "stone_panel": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.45,
+        0.85
+      ]
+    },
+    "stone": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.15,
+        0.55
+      ]
+    },
+    "stone_accent": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.1,
+        0.5
+      ]
+    },
+    "stone_rib": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.35,
+        0.8
+      ]
+    },
+    "stone_cap": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.0,
+        0.4
+      ]
+    },
+    "stone_plinth": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.1,
+        0.5
+      ]
+    },
+    "iron": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.0,
+        0.5
+      ]
+    },
+    "wood": {
+      "swatch": "kaykit_23",
+      "range": [
+        0.8,
+        0.97
+      ]
+    },
+    "wood_dark": {
+      "swatch": "kaykit_23",
+      "range": [
+        0.9,
+        1.0
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InteriorProfile" format=3]
+
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="InteriorProfile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="weapon_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="armor_stand"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/training_dummy.tres" id="training_dummy"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/guard_table.tres" id="guard_table"]
+
+[resource]
+script = ExtResource("InteriorProfile")
+Content = [ExtResource("weapon_rack"), ExtResource("armor_stand")]
+Centerpieces = [ExtResource("training_dummy"), ExtResource("guard_table")]
+metadata/_custom_type_script = ExtResource("InteriorProfile")

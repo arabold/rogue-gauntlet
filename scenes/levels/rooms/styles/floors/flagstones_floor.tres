@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" uid="uid://cl2rogtj5w4v" path="res://scenes/levels/generators/assembly/surfaces/UniformFloor.cs" id="2_uniformfloor"]
 [ext_resource type="Resource" uid="uid://broft675i3mov" path="res://scenes/levels/rooms/styles/floors/flagstones.tres" id="3_flagstones"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [resource]
 script = ExtResource("2_uniformfloor")
 Material = ExtResource("3_flagstones")
 Id = "flagstones_floor"
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 metadata/_custom_type_script = ExtResource("2_uniformfloor")

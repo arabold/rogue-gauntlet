@@ -1,0 +1,82 @@
+{
+  "key": "furnishings/goo_puddle_small",
+  "inputs": "458249df48915c6cc872c51998494585e7e8e63c34686a8414e8213ca9cd3f61",
+  "files": {
+    "goo_puddle_small.glb": "80c46818fd0b71de7242f4146ba9a20365a325a27b3be9a667b508115ab26e5d",
+    "lineup.png": "e6f2184edfbdae4c920f8f600aab9bc15e83f3c45d8d63f4eae7f94430cab579"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 958,
+      "bounds": [
+        [
+          -0.508886456489563,
+          0.0,
+          -0.38130101561546326
+        ],
+        [
+          0.4426151216030121,
+          0.16753634810447693,
+          0.3719600737094879
+        ]
+      ],
+      "dimensions": [
+        0.9515015780925751,
+        0.16753634810447693,
+        0.7532610893249512
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.04505185541379958
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Goo Puddle Small",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "goo_puddle",
+        "width": 1.2,
+        "depth": 0.9,
+        "lobes": 3,
+        "height": 0.14,
+        "seed": "goo_puddle_small"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/sewer/goo_puddle_small.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer goo heaped on the floor at KayKit dungeon scale on y=0, in the goo barrel's slime swatch. No gameplay data."
+      }
+    }
+  }
+}

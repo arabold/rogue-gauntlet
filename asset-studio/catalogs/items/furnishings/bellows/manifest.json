@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/bellows",
+  "inputs": "1c45662d249868cab70b059e4c2991e63cf5b645dfdfc2b7203ced91c17be02c",
+  "files": {
+    "bellows.glb": "4c70960cafc0c773c412bba4c7e7734563cc9a3cd85e2d231bfdc319cedd5d80",
+    "lineup.png": "d318792e78f5692c2d829b2f6272dee32b37de02a2278bffaa02332d96513c6a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1304,
+      "bounds": [
+        [
+          -1.4520279169082642,
+          -0.026864783838391304,
+          -0.6540799140930176
+        ],
+        [
+          1.5499999523162842,
+          1.9417742490768433,
+          0.6540799140930176
+        ]
+      ],
+      "dimensions": [
+        3.0020278692245483,
+        1.9686390329152346,
+        1.3081598281860352
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.2407524958984726
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Forge Bellows",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bellows"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/bellows.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

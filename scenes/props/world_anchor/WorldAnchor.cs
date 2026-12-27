@@ -61,6 +61,9 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 		ApplyVisualState(animate: false);
 	}
 
+	private bool IsAnchorUnlocked() =>
+		_level?.Encounters is not { GatekeeperId: { Length: > 0 } id } || _level.Run?.IsCleared(id) != false;
+
 	private InteractionOffer GetOffer(ActorInteractionContext actor)
 	{
 		if (_isShattered)
@@ -68,7 +71,7 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 			return InteractionOffer.None;
 		}
 
-		bool unlocked = _level?.CanDescend != false;
+		bool unlocked = IsAnchorUnlocked();
 		return new InteractionOffer(
 			Interactive,
 			"shatter_world_anchor",
@@ -82,7 +85,7 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 
 	private InteractionCommitResult OnCommit(InteractionReservation reservation, ActorInteractionContext actor)
 	{
-		if (_isShattered || actor.Actor is not Player player || _level?.CanDescend == false)
+		if (_isShattered || actor.Actor is not Player player || !IsAnchorUnlocked())
 		{
 			return InteractionCommitResult.TargetInvalidated;
 		}

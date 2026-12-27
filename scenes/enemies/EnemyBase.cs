@@ -20,25 +20,13 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public const float DefaultBodyRadius = .5f;
 
 	/// <summary>Whether this enemy navigates in the air (<see cref="NavigationLayer.Air"/>) and skips ground-borne contacts.</summary>
-	public bool IsFlying => EnemyBehaviorComponent?.Navigation?.Layer == NavigationLayer.Air;
+	public bool IsFlying => EnemyBehaviorComponent?.Navigation?.ActiveLayer == NavigationLayer.Air;
 
 	/// <summary>Horizontal radius of <see cref="BodyShape"/>, scale included; <see cref="DefaultBodyRadius"/> without one.</summary>
 	public float BodyRadius => HorizontalRadius(BodyShape) is > 0 and var radius ? radius : DefaultBodyRadius;
 
 	/// <summary>The horizontal radius of an upright capsule, cylinder or sphere body, its node's scale included; 0 for any other shape.</summary>
-	public static float HorizontalRadius(CollisionShape3D body)
-	{
-		float radius = body?.Shape switch
-		{
-			CapsuleShape3D capsule => capsule.Radius,
-			CylinderShape3D cylinder => cylinder.Radius,
-			SphereShape3D sphere => sphere.Radius,
-			_ => 0,
-		};
-		if (radius <= 0) return 0;
-		var scale = body.Transform.Basis.Scale;
-		return radius * Mathf.Max(scale.X, scale.Z);
-	}
+	public static float HorizontalRadius(CollisionShape3D body) => VisualHelper.HorizontalRadius(body);
 	[Export] public WorldEffectHost WorldEffects { get; set; }
 	[Export] public InvisibilityComponent Invisibility { get; set; }
 	[Export] public BuffController BuffController { get; set; }
@@ -71,6 +59,8 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	[Export] public DodgeComponent DodgeComponent { get; set; }
 	[Export] public EnemyDefenseController DefenseController { get; set; }
 	[Export] public AttackController AttackController { get; set; }
+	/// <summary>Dust and smear of a pursuit; without it the actor closes in without them.</summary>
+	[Export] public MovementEffectsComponent MovementEffects { get; set; }
 	[Export] public SpellCaster SpellCaster { get; set; }
 	[Export] public ActorStatsComponent Stats { get; set; }
 	/// <summary>Optional: committed displacement for dash actions (rushes, hop-backs).</summary>
@@ -84,6 +74,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 
 	/// <summary>Optional: shows <see cref="MonsterDefinition.DisplayName"/> above the monster while the player is near.</summary>
 	[Export] public Nameplate Nameplate { get; set; }
+	[Export] public ContactShadowComponent ContactShadow { get; set; }
 	[Export] public MonsterDefinition Definition { get; set; }
 	public bool DefinitionValid { get; private set; } = true;
 	private Level _level;
@@ -114,6 +105,10 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		{
 			Nameplate.NameLabel.Text = Definition.DisplayName;
 			Nameplate.Subject = this;
+		}
+		if (ContactShadow != null)
+		{
+			ContactShadow.Subject = this;
 		}
 	}
 
@@ -147,16 +142,36 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	private void SetPossessed(bool possessed) => BuffController?.HoldState(ActorState.Possessed, PossessedStatus?.Condition, this, possessed);
 
 	/// <summary>
-	/// Lying in wait (<see cref="AmbushComponent"/>): nothing gives it away. The hero's aim-assist and seeking spells pass
-	/// it over (<see cref="AttackController.IsTargetable"/>) and it is hidden from the hero, but it is still an enemy that
-	/// blasts and blows hit, which wakes it.
+	/// Not in play yet: a gatekeeper before its entrance has ended. Nothing hits it, stands in its way or shows its name.
 	/// </summary>
-	public bool IsConcealed => AmbushComponent is { State: AmbushState.Waiting };
+	public bool IsOffstage
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			HurtBoxComponent.Invulnerable = value;
+			// Death takes the body out of play itself.
+			if (value) (_bodyLayer, _hurtLayer) = (CollisionLayer, HurtBoxComponent.CollisionLayer);
+			if (value || !IsDead) (CollisionLayer, HurtBoxComponent.CollisionLayer) = value ? (0, 0) : (_bodyLayer, _hurtLayer);
+			HiddenChanged?.Invoke();
+		}
+	}
+	private uint _bodyLayer, _hurtLayer;
+
+	/// <summary>
+	/// Lying in wait (<see cref="AmbushComponent"/>) or offstage: nothing gives it away. The hero's aim-assist and seeking spells pass
+	/// it over (<see cref="AttackController.IsTargetable"/>) and it is hidden from the hero, but one in ambush is still an
+	/// enemy that blasts and blows hit, which wakes it.
+	/// </summary>
+	public bool IsConcealed => IsOffstage || AmbushComponent is { State: AmbushState.Waiting };
 
 	/// <summary>Invisible or concealed: its nameplate and x-ray stay off.</summary>
 	public bool IsHiddenFromHero => Invisibility?.IsInvisible == true || IsConcealed;
 
 	public event System.Action HiddenChanged;
+	private void NotifyHiddenChanged() => HiddenChanged?.Invoke();
 
 	/// <summary>The see-through-wall silhouette added when the enemy becomes ready; off while it is hidden from the hero.</summary>
 	public OcclusionXrayComponent Xray { get; private set; }
@@ -188,11 +203,11 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		if (_initialPossessed) SetPossessed(true);
 		if (BuffController != null) BuffController.BuffsChanged += OnBuffsChanged;
 		Pivot = GetNode<Node3D>("Pivot");
-		if (Invisibility != null) Invisibility.Changed += () => HiddenChanged?.Invoke();
+		if (Invisibility != null) Invisibility.Changed += NotifyHiddenChanged;
 		if (AmbushComponent != null)
 		{
-			AmbushComponent.Woke += () => HiddenChanged?.Invoke();
-			AmbushComponent.LaidLow += () => HiddenChanged?.Invoke();
+			AmbushComponent.Woke += NotifyHiddenChanged;
+			AmbushComponent.Hid += NotifyHiddenChanged;
 		}
 
 		HealthComponent.Died += StopActing;

@@ -20,10 +20,4 @@ public partial class GuardDefinition : Resource
 	/// <summary>Share of a guard-breaking contact's damage that still lands (before armor).</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float GuardBreakDamageMultiplier { get; set; } = 0.5f;
 	[Export] public DefenseAnimationProfile AnimationProfile { get; set; }
-	/// <summary>
-	/// The hero's bash with this guard (a shield's): the attack style of the shove thrown from behind it as it rises, on a
-	/// fresh press whenever the shove has recharged (<see cref="GuardComponent.TryHost"/>). Empty for a guard that only
-	/// blocks and parries.
-	/// </summary>
-	[Export] public StringName BashStyle { get; set; } = "";
 }

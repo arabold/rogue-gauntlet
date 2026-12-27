@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/great_pump",
+  "inputs": "259d6b04b459f9c25afbd3e73ea362e07d909d3abe1022d859bd8c1d60ff071f",
+  "files": {
+    "great_pump.glb": "4d84b762a8c368040974f5319def6278dfe2a8aca024ad7713228a3578bc4553",
+    "lineup.png": "9c6627e0e65eaca6192462269afcbef6ec250ded110bb5705b38ad24cfdb14de"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 9190,
+      "bounds": [
+        [
+          -2.700000047683716,
+          -0.022874843329191208,
+          -1.589072823524475
+        ],
+        [
+          2.700000047683716,
+          3.6600000858306885,
+          1.7000000476837158
+        ]
+      ],
+      "dimensions": [
+        5.400000095367432,
+        3.6828749291598797,
+        3.289072871208191
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 20.507527978342985
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Great Pump",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "great_pump"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/great_pump.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,70 +1,61 @@
 using Godot;
 
 /// <summary>
-/// A realm floor's descent objective: on a gatekeeper floor the exit stays sealed until the gatekeeper dies. Generation
-/// already placed every encounter from the floor's <see cref="EncounterPlan"/>; this only reads it. Cleared IDs own persistence.
+/// The fight a gatekeeper floor is built around: <see cref="ArenaDoors"/> hold the doors of the gatekeeper's room until it
+/// dies, and a gatekeeper with an entrance of its own makes it once they shut (<see cref="GatekeeperEntrance"/>), its
+/// company with it. Once its death has played out, <see cref="WayOutOpening"/> shows the way on. Generation already placed
+/// every encounter from the floor's <see cref="EncounterPlan"/>; this only reads it. Cleared IDs own persistence.
 /// </summary>
 public partial class RealmEncounterController : Node
 {
-	public bool DescentUnlocked { get; private set; } = true;
 	public string GatekeeperId { get; private set; } = "";
-	private Label3D _objective;
-	private bool _isAnchorGoal;
+	/// <summary>The cutscene awaiting the hero; null for a gatekeeper that simply stands in its room.</summary>
+	public GatekeeperEntrance Entrance { get; private set; }
+	/// <summary>The cutscene that opens the way out once the gatekeeper is dead.</summary>
+	public WayOutOpening Opening { get; private set; }
+	private Level _level;
+	private ArenaDoors _doors;
 
 	public void Initialize(Level level, EncounterPlan plan)
 	{
 		if (plan.GatekeeperId == null) return;
+		_level = level;
 		GatekeeperId = plan.GatekeeperId;
-		DescentUnlocked = level.Run.IsCleared(GatekeeperId);
-		Node3D goal = level.Floor.Goal;
-		_isAnchorGoal = goal is WorldAnchor;
-		string name = plan.Definition.GatekeeperName;
-		if (goal != null)
-		{
-			if (goal is LevelTransitionTrigger trigger)
-			{
-				trigger.RejectedWalkDirection = Vector3.Forward;
-			}
-			string unlockedText = _isAnchorGoal ? $"{name} defeated — World-Anchor unsealed" : $"{name} defeated — descent open";
-			string lockedText = _isAnchorGoal ? $"Defeat {name} to unseal the World-Anchor" : $"Defeat {name} to descend";
-			_objective = new WorldLabel3D { Text = DescentUnlocked ? unlockedText : lockedText, Position = Vector3.Up * 4,
-				Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-				NoDepthTest = true, RenderPriority = FloatingLabel.LabelRenderPriority, Layers = VisualHelper.InterfaceRenderLayer,
-				Modulate = new Color(1, .72f, .25f) };
-			_objective.AddChild(new ConstantScreenSize3D { Target = _objective });
-			goal.AddChild(_objective);
-		}
-		var bossErrors = MonsterSceneValidator.ValidateScene(plan.Gatekeeper, out _);
-		if (bossErrors.Length > 0)
-		{
-			DescentUnlocked = false;
-			if (_objective != null) _objective.Text = "Invalid gatekeeper configuration — descent locked";
-			GD.PushError("Invalid gatekeeper scene: " + string.Join("; ", bossErrors));
-			return;
-		}
+		if (level.Run.IsCleared(GatekeeperId)) return;
+		var errors = MonsterSceneValidator.ValidateScene(plan.Gatekeeper, out _);
 		var spawn = level.Floor.GatekeeperSpawn;
-		if (spawn == null)
+		if (errors.Length > 0 || spawn == null)
 		{
-			GD.PushError("Gatekeeper could not be placed; descent remains locked.");
+			// Sealing its room would trap the hero with nothing to kill.
+			GD.PushError("The gatekeeper could not be placed, so its room stays open. " + string.Join("; ", errors));
 			return;
 		}
+		// Only a debug floor profile builds a gatekeeper's floor without its room.
+		if (level.Floor.GatekeeperRoom is not { WayOut: not null } room) return;
+		_doors = new ArenaDoors { Name = "ArenaDoors" };
+		AddChild(_doors);
+		_doors.Initialize(level.Floor, room, plan.Definition.GatekeeperName);
+		// Whether its company waits for an entrance shows once the gatekeeper is there.
+		foreach (var member in level.Floor.GatekeeperCompany) member.SpawnOnStart = false;
 		this.SubscribeUntilExit(spawn, s => s.Spawned += OnGatekeeperSpawned, s => s.Spawned -= OnGatekeeperSpawned);
 	}
 
 	private void OnGatekeeperSpawned(Node3D node)
 	{
-		if (node is EnemyBase enemy)
+		if (node is not EnemyBase enemy) return;
+		this.SubscribeUntilExit(enemy.HealthComponent, h => h.Died += _doors.Release, h => h.Died -= _doors.Release);
+		Opening = _level.WayOutOpeningScene.Instantiate<WayOutOpening>();
+		AddChild(Opening);
+		Opening.Prepare(_level, _level.Floor.GatekeeperRoom.WayOut);
+		enemy.DeathComponent.PlayedOut += Opening.Play;
+		if (enemy.EnemyBehaviorComponent.SpawnAnimation is { IsAvailable: true })
 		{
-			this.SubscribeUntilExit(enemy.HealthComponent, h => h.Died += Unlock, h => h.Died -= Unlock);
+			Entrance = _level.GatekeeperEntranceScene.Instantiate<GatekeeperEntrance>();
+			AddChild(Entrance);
+			Entrance.Prepare(_level, enemy, _level.Floor.GatekeeperCompany);
+			_doors.HeroSealedIn += Entrance.Play;
+			return;
 		}
-	}
-
-	private void Unlock()
-	{
-		DescentUnlocked = true;
-		if (GodotObject.IsInstanceValid(_objective))
-		{
-			_objective.Text = _isAnchorGoal ? "World-Anchor unsealed" : "Descent open";
-		}
+		foreach (var member in _level.Floor.GatekeeperCompany) member.Spawn(animate: false);
 	}
 }

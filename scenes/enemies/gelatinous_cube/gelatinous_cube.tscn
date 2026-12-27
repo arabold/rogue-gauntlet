@@ -1,5 +1,10 @@
 [gd_scene format=3 uid="uid://c3m20xigl2522"]
 
+[ext_resource type="Script" path="res://scenes/enemies/spawn/PuddleSpawnComponent.cs" id="entrance"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/goo_puddle_large.glb" id="puddle_large"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="puddle_small"]
+[ext_resource type="Material" path="res://scenes/levels/dungeon/water/slime.tres" id="goo_liquid"]
+[ext_resource type="Script" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_animation.tres" id="attack_animation_profile"]
 [ext_resource type="PackedScene" uid="uid://ds8cbgxkhfcoy" path="res://assets/custom-monsters/gelatinous_cube/gelatinous_cube_contents.glb" id="contents"]
@@ -236,6 +241,40 @@ tracks/2/keys = {
 "values": [Vector3(0, 0, 0)]
 }
 
+[sub_resource type="Animation" id="clip_rise"]
+resource_name = "Rise"
+length = 2.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.35, 0.7, 1.1, 1.45, 1.8, 2.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.45, 0.12, 1.45), Vector3(1.52, 0.09, 1.52), Vector3(1.25, 0.4, 1.25), Vector3(0.84, 1.32, 0.84), Vector3(1.14, 0.82, 1.14), Vector3(0.95, 1.07, 0.95), Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Contents:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.7, 1.1, 1.45, 2.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.9, 0), Vector3(0, -0.7, 0), Vector3(0, 0.25, 0), Vector3(0, -0.1, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Resource" id="slap"]
+script = ExtResource("shake")
+Strength = 0.9
+Radius = 40.0
+DecayTime = 0.3
+
 [sub_resource type="Animation" id="clip_walk"]
 resource_name = "Walk"
 length = 1.2
@@ -274,6 +313,7 @@ _data = {
 &"Idle": SubResource("clip_idle"),
 &"Lob": SubResource("clip_lob"),
 &"RESET": SubResource("clip_reset"),
+&"Rise": SubResource("clip_rise"),
 &"Walk": SubResource("clip_walk")
 }
 
@@ -417,6 +457,7 @@ shape = SubResource("cylinder_body")
 Profile = ExtResource("attack_animation_profile")
 
 [node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]
@@ -468,5 +509,63 @@ script = ExtResource("phase_script")
 Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.67, 0.33)
 
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Puddles", "Pose")]
+script = ExtResource("entrance")
+Puddles = [NodePath("Puddle1"), NodePath("Puddle2"), NodePath("Puddle3"), NodePath("Puddle4"), NodePath("Puddle5"), NodePath("Puddle6"), NodePath("Puddle7")]
+Pose = NodePath("../CombatAnimationComponent")
+Slap = SubResource("slap")
+
+[node name="Puddle1" parent="Entrance" instance=ExtResource("puddle_large")]
+transform = Transform3D(2.819, 0, 1.573, 0, 0.8, 0, -1.026, 0, 4.323, -0.25, 0, -0.1)
+
+[node name="Item" parent="Entrance/Puddle1" index="0"]
+surface_material_override/0 = ExtResource("goo_liquid")
+
+[node name="Puddle2" parent="Entrance" instance=ExtResource("puddle_large")]
+transform = Transform3D(-0.3299, 0, 2.561, 0, 0.6, 0, -1.871, 0, -0.4515, 0.9, 0, 0.7)
+
+[node name="Item" parent="Entrance/Puddle2" index="0"]
+surface_material_override/0 = ExtResource("goo_liquid")
+
+[node name="Puddle3" parent="Entrance" instance=ExtResource("puddle_large")]
+transform = Transform3D(1.455, 0, -1.543, 0, 0.65, 0, 1.221, 0, 1.839, -1.2, 0, 0.9)
+
+[node name="Item" parent="Entrance/Puddle3" index="0"]
+surface_material_override/0 = ExtResource("goo_liquid")
+
+[node name="Puddle4" parent="Entrance" instance=ExtResource("puddle_small")]
+transform = Transform3D(2.954, 0, 0.5209, 0, 0.6, 0, -0.5209, 0, 2.954, 0.4, 0, -2.0)
+
+[node name="Item" parent="Entrance/Puddle4" index="0"]
+surface_material_override/0 = ExtResource("goo_liquid")
+
+[node name="Puddle5" parent="Entrance" instance=ExtResource("puddle_small")]
+transform = Transform3D(0.5814, 0, 1.41, 0, 0.7, 0, -1.597, 0, 0.513, 3.1, 0, -0.9)
+
+[node name="Item" parent="Entrance/Puddle5" index="0"]
+surface_material_override/0 = ExtResource("goo_liquid")
+
+[node name="Puddle6" parent="Entrance" instance=ExtResource("puddle_small")]
+transform = Transform3D(-1.41, 0, -0.5472, 0, 0.7, 0, 0.513, 0, -1.504, -3.0, 0, -1.2)
+
+[node name="Item" parent="Entrance/Puddle6" index="0"]
+surface_material_override/0 = ExtResource("goo_liquid")
+
+[node name="Puddle7" parent="Entrance" instance=ExtResource("puddle_small")]
+transform = Transform3D(-0.8356, 0, 1.072, 0, 0.7, 0, -0.9959, 0, -0.8999, 0.3, 0, 3.2)
+
+[node name="Item" parent="Entrance/Puddle7" index="0"]
+surface_material_override/0 = ExtResource("goo_liquid")
+
+[editable path="Entrance/Puddle1"]
+[editable path="Entrance/Puddle2"]
+[editable path="Entrance/Puddle3"]
+[editable path="Entrance/Puddle4"]
+[editable path="Entrance/Puddle5"]
+[editable path="Entrance/Puddle6"]
+[editable path="Entrance/Puddle7"]
 [editable path="Pivot/Model/Body/Contents"]
 [editable path="Pivot/Model/Body/Shell"]

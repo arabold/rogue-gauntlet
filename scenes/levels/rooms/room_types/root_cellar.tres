@@ -24,16 +24,16 @@
 [ext_resource type="Resource" uid="uid://cnah1ca5hwnty" path="res://scenes/levels/rooms/props/wall/herb_rack.tres" id="23_herb_rack"]
 [ext_resource type="Resource" uid="uid://dqymvhxw7vynl" path="res://scenes/levels/rooms/props/wall/wall_shelf.tres" id="24_wall_shelf"]
 [ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="25_walldecorstep"]
-[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="26_torch"]
 [ext_resource type="Resource" uid="uid://dwnbxdyskaw5r" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="tag_room_stores"]
-[ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="w_web_corner_l"]
-[ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="w_web_corner_s"]
 [ext_resource type="Resource" uid="uid://c00pew3xyycju" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
 [ext_resource type="Resource" uid="uid://b6etr2etltunx" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="w_web_wall_s"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/corner_webs.tres" id="step_corner_webs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/guest_kegs.tres" id="shared_guest_kegs"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
@@ -90,23 +90,6 @@ Content = [ExtResource("23_herb_rack"), ExtResource("24_wall_shelf")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("25_walldecorstep")
 
-[sub_resource type="Resource" id="WallDecorStep_7"]
-script = ExtResource("25_walldecorstep")
-BesideDoorways = true
-Id = "door_torches"
-Content = [ExtResource("26_torch")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("25_walldecorstep")
-
-[sub_resource type="Resource" id="CornersStep_webs"]
-script = ExtResource("12_cornersstep")
-Clearance = 0.2
-Diagonal = true
-Id = "corner_webs"
-Content = [ExtResource("w_web_corner_s"), ExtResource("w_web_corner_l"), ExtResource("w_web_wall_s"), ExtResource("w_web_wall_l")]
-MaximumCount = 2
-metadata/_custom_type_script = ExtResource("12_cornersstep")
-
 [sub_resource type="Resource" id="WallDecorStep_webs"]
 script = ExtResource("25_walldecorstep")
 Spacing = 2.5
@@ -123,7 +106,7 @@ MaxDoorways = 2
 DoorChance = 0.4
 Walls = [ExtResource("5_stone_walls"), ExtResource("6_cellar_alcove_wa")]
 Floors = [ExtResource("7_worn_stone"), ExtResource("8_dirt_with_stone"), ExtResource("9_flagstones_earth")]
-Steps = [SubResource("CornersStep_3"), SubResource("AlongWallsStep_4"), SubResource("ScatterStep_5"), SubResource("WallDecorStep_6"), SubResource("WallDecorStep_7"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs")]
+Steps = [SubResource("CornersStep_3"), SubResource("AlongWallsStep_4"), ExtResource("shared_guest_kegs"), SubResource("ScatterStep_5"), SubResource("WallDecorStep_6"), ExtResource("step_door_torches"), ExtResource("step_corner_webs"), SubResource("WallDecorStep_webs")]
 Interior = ExtResource("interior_profile")
 Id = "root_cellar"
 Weight = 0.6

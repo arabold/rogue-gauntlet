@@ -160,7 +160,8 @@ public partial class EnemyDefenseController : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (Enemy == null || Enemy.IsDead || Enemy.AmbushComponent?.IsDormant == true || Mode == EnemyDefenseMode.None)
+		if (Enemy == null || Enemy.IsDead || Enemy.AmbushComponent?.IsDormant == true
+			|| Enemy.BuffController?.HasState(ActorState.Confused) == true || Mode == EnemyDefenseMode.None)
 		{
 			if (GuardComponent?.IsGuarding == true) GuardComponent.EndGuard();
 			_meleeReactionTimer = 0;

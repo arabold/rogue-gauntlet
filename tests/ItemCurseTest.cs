@@ -85,7 +85,7 @@ public class ItemCurseTest
 	[TestCase]
 	public void ArmorShowsItsSpeedAndDodgePenalties()
 	{
-		var plate = (Armor)Create("res://scenes/items/armor/body/steel_plate.tres");
+		var plate = (Armor)Create("res://scenes/items/armor/body/captain_plate.tres");
 		plate.AttributesKnown = true;
 		AssertArray(TooltipLines(plate).Skip(1).Take(3).ToArray()).ContainsExactly($"{plate.ScaledArmorPoints} Armor",
 			StatModifier.FormatValue(plate.SpeedModifier - 1, true) + " Speed",
@@ -146,6 +146,23 @@ public class ItemCurseTest
 		List<string> revealed = TooltipLines(shield);
 		AssertBool(revealed.Contains("Cursed") && revealed.Contains("+? Armor")).IsTrue();
 		AssertBool(ShowsPenalty(revealed)).IsTrue();
+	}
+
+	/// <summary>A curse holds a weapon in its hand: it neither changes hands nor keeps the other weapon from coming off.</summary>
+	[TestCase]
+	public void ACursedOffhandWeaponStaysInItsHand()
+	{
+		var inventory = new Inventory { BaseCapacity = 10 };
+		InventoryItemSlot sword = Add(inventory, Create("res://scenes/items/weapons/longsword.tres"));
+		InventoryItemSlot axe = Add(inventory, Cursed("res://scenes/items/weapons/axe.tres"));
+		AssertBool(inventory.Equip(sword, EquipmentSlot.WeaponHand).Success).IsTrue();
+		AssertBool(inventory.Equip(axe, EquipmentSlot.ShieldHand).Success).IsTrue();
+
+		AssertInt((int)inventory.SwapHands().Failure).IsEqual((int)ItemFailure.Cursed);
+		AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]).IsEqual(sword);
+		AssertBool(inventory.Unequip(sword).Success).IsTrue();
+		AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]).IsNull();
+		AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]).IsEqual(axe);
 	}
 
 	[TestCase]
@@ -298,9 +315,15 @@ public class ItemCurseTest
 		AssertBool(preview.AuraPresenter?.ActiveEffect != null).IsFalse();
 		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Once);
 
-		// 6. Clearing the slot removes the aura
+		// 6. Clearing the slot removes the aura and hides the view
 		panel.SetItem(null, isEquipped: false);
 		AssertObject(preview.AuraPresenter).IsNull();
+		AssertBool(panel.GetNode<ItemIcon>("%Icon").View.Visible).IsFalse();
+		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Disabled);
+
+		// 7. Repopulating the slot restores rendering
+		panel.SetItem(new InventoryItemSlot { Item = Create(Sword) }, isEquipped: false);
+		AssertBool(panel.GetNode<ItemIcon>("%Icon").View.Visible).IsTrue();
 		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Once);
 	}
 }

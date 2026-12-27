@@ -1,0 +1,75 @@
+{
+  "key": "weapons/club_jawbone",
+  "inputs": "599b56ccadd16474eaff0e49d7d17b8485577a05b11cbd13a33ce39fa3ad6c4b",
+  "files": {
+    "club_jawbone.glb": "0c9052dc90379fa49341a836e167a9e7c17e5a6b9f65015c242bf75672825eef",
+    "lineup.png": "aa62b6cf27b14274d5e8b11bf919297284fed399c2bf6d33397ad5b04d972177"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1198,
+      "bounds": [
+        [
+          -0.3449747562408447,
+          -0.4099999964237213,
+          -0.12720000743865967
+        ],
+        [
+          0.34808987379074097,
+          1.2668120861053467,
+          0.12720000743865967
+        ]
+      ],
+      "dimensions": [
+        0.6930646300315857,
+        1.676812082529068,
+        0.25440001487731934
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05137981253421884
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Club Jawbone",
+      "backend": "procedural",
+      "builder": "blunt",
+      "design": {
+        "kind": "jawbone"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/club/club_jawbone.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

@@ -100,11 +100,11 @@ public partial class QuakingGroundVisual : ScaledAreaVisual
 		_debris = new Node3D { Name = "Debris" };
 		_debris.AddChild(new MultiMeshInstance3D { Multimesh = instances, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
 		Meters.AddChild(_debris);
-		if (FlungStoneCount > 0) AddFlungStones(visibility.Origin, (ulong)random.Randi());
+		if (FlungStoneCount > 0) AddFlungStones(visibility, (ulong)random.Randi());
 		_debris.Position = Vector3.Down * SinkDepth;
 	}
 
-	private void AddFlungStones(Vector3 origin, ulong shape)
+	private void AddFlungStones(AreaVisibility visibility, ulong shape)
 	{
 		var flight = FlungStones.Burst(FlungStones.Flight(_power), _power);
 		// They break loose inside the crater, so its rim shows them leaving.
@@ -113,7 +113,7 @@ public partial class QuakingGroundVisual : ScaledAreaVisual
 		float reach = _radius + 4;
 		// They tumble well past the crater, so only the walls out there clip them.
 		var material = new ShaderMaterial { Shader = RubbleShader };
-		AreaVisibility.Capture(GetWorld3D(), origin, reach, AreaVisibility.SmallPatchSamples).Apply(material);
+		AreaVisibility.Capture(GetWorld3D(), visibility.Origin, reach, AreaVisibility.SmallPatchSamples, visibility.Cover).Apply(material);
 		var stone = FacetedRockMesh.Create(new Vector3(.75f, .62f, 1f) * FlungStoneSize, shape, material);
 		_flung = FlungStones.Emitter(flight, stone, FlungStoneCount, 1.7f, 0, reach);
 		Meters.AddChild(_flung);

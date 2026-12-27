@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
@@ -24,7 +25,6 @@ public partial class WallCutaway : Node
 	private const float WindowMargin = 1f;
 	/// <summary>The window's side grows by this many samples, so a tilting camera seldom resizes it.</summary>
 	private const int WindowStep = 8;
-	private const float WallHeight = 4f;
 	private const float HeroHeight = 1.6f;
 	/// <summary>How many samples a cut spreads into open ground, taking a wall's torches and a door's lintel with it.</summary>
 	private const int Spread = 2;
@@ -37,6 +37,13 @@ public partial class WallCutaway : Node
 	private bool[] _cover;
 	/// <summary>Door frames, which also follow the walls beside them.</summary>
 	private WallMask _frames;
+	/// <summary>
+	/// Doors taller than the walls. Each stands or sinks as one piece: <c>Frame</c> samples say how much ground it hides,
+	/// and <c>All</c> covers whatever it reaches over, from the ornaments beside the frame to the open leaves behind it.
+	/// </summary>
+	private (Door Door, int[] Frame, int[] All)[] _tallDoors = [];
+	/// <summary>How far a tall door's ornaments reach to each side, its open leaves back and its trim forward, in metres.</summary>
+	private const float TallSide = 3.2f, TallBack = 1.9f, TallFront = .9f;
 	/// <summary>Where a cut shows broken stone: walls, partitions and the disguises of undiscovered secret doors.</summary>
 	private WallMask _stone;
 	private SecretDoorComponent[] _secrets = [];
@@ -66,6 +73,7 @@ public partial class WallCutaway : Node
 		_target = new float[walls.Data.Length];
 		_amount = new float[walls.Data.Length];
 		_frames = new WallMask(floor.Map, floor.DoorFrames);
+		_tallDoors = [.. floor.DoorBaselines.Values.Select(pair => pair.Door).Where(door => door.IsTallerThanWalls).Select(TallSamples)];
 		var partitions = new WallMask(floor.Map, floor.Partitions);
 		_cover = new bool[walls.Data.Length];
 		for (int i = 0; i < _cover.Length; i++)
@@ -90,6 +98,7 @@ public partial class WallCutaway : Node
 		_hero = default;
 		_fixtures = [];
 		_secrets = [];
+		_tallDoors = [];
 		SetProcess(false);
 	}
 
@@ -158,7 +167,10 @@ public partial class WallCutaway : Node
 	{
 		Rect2I left = _view;
 		// The farthest wall that can be cut hides ground at the edge of the hero's radius: a lower camera sees farther.
-		float reach = away.Length() * WallHeight + OuterRadius + WindowMargin;
+		float reach = ReachOf(Door.WallHeight);
+		// Only a tall door close enough to be cut needs the larger window.
+		foreach (var (door, _, _) in _tallDoors)
+			if (door.GlobalPosition.Xz().DistanceTo(hero) < ReachOf(door.Height)) reach = ReachOf(door.Height);
 		int size = Mathf.CeilToInt(2f * reach / WallMask.SampleSize / WindowStep) * WindowStep;
 		_window = new Rect2I(_walls.SampleAt(hero) - Vector2I.One * (size / 2), Vector2I.One * size);
 		_view = _window.Intersection(new Rect2I(0, 0, _walls.Width, _walls.Height));
@@ -166,19 +178,21 @@ public partial class WallCutaway : Node
 		for (int y = left.Position.Y; y < left.End.Y; y++)
 		for (int x = left.Position.X; x < left.End.X; x++)
 			if (!_view.HasPoint(new Vector2I(x, y))) _amount[y * _walls.Width + x] = 0f;
+
+		float ReachOf(float height) => away.Length() * height + OuterRadius + WindowMargin;
 	}
 
 	/// <summary>Sets how far every sample of the window should be cut.</summary>
 	private void Aim(Vector2 hero, Vector2 away)
 	{
-		float hidden = away.Length() * WallHeight;
+		float slope = away.Length();
 		Vector2 direction = away.Normalized();
 		Vector2 head = hero + away * HeroHeight;
 		for (int y = _view.Position.Y; y < _view.End.Y; y++)
 		for (int x = _view.Position.X; x < _view.End.X; x++)
 		{
 			int index = y * _walls.Width + x;
-			_target[index] = _own[index] = IsSolid(index) ? CutOf(_walls.CenterOf(x, y), hero, head, direction, hidden) : 0f;
+			_target[index] = _own[index] = IsSolid(index) ? CutOf(_walls.CenterOf(x, y), hero, head, direction, slope * Door.WallHeight) : 0f;
 		}
 		// Open ground and door frames beside a cut wall follow it, so what hangs on the wall and a doorway's ends go with it.
 		for (int y = _view.Position.Y; y < _view.End.Y; y++)
@@ -194,7 +208,36 @@ public partial class WallCutaway : Node
 				if (!IsSolid(near) || _frames.Data[near] != 0) _target[near] = Math.Max(_target[near], cut);
 			}
 		}
+		foreach (var (door, frame, all) in _tallDoors)
+		{
+			// Only the hero behind it brings it down: seen from its front it stays whole, also while it opens.
+			float cut = 0f;
+			if ((hero - door.GlobalPosition.Xz()).Dot(direction) > 0f)
+				foreach (int index in frame) cut = Math.Max(cut, CutOf(CenterOf(index), hero, head, direction, slope * door.Height));
+			foreach (int index in all)
+				if (_view.HasPoint(new Vector2I(index % _walls.Width, index / _walls.Width))) _target[index] = cut;
+		}
 	}
+
+	private (Door, int[], int[]) TallSamples(Door door)
+	{
+		Vector3 origin = door.GlobalPosition;
+		var toDoor = door.GlobalTransform.AffineInverse();
+		Vector2I center = _walls.SampleAt(origin.Xz());
+		int reach = Mathf.CeilToInt(new Vector2(TallSide, TallBack).Length() / WallMask.SampleSize) + 1;
+		List<int> all = [];
+		for (int z = center.Y - reach; z <= center.Y + reach; z++)
+		for (int x = center.X - reach; x <= center.X + reach; x++)
+		{
+			if (!_walls.TryIndex(new Vector2I(x, z), out int index)) continue;
+			Vector2 at = CenterOf(index);
+			Vector3 local = toDoor * new Vector3(at.X, origin.Y, at.Y);
+			if (Math.Abs(local.X) < TallSide && local.Z > -TallBack && local.Z < TallFront) all.Add(index);
+		}
+		return (door, [.. all.Where(index => _frames.Data[index] != 0)], [.. all]);
+	}
+
+	private Vector2 CenterOf(int index) => _walls.CenterOf(index % _walls.Width, index / _walls.Width);
 
 	/// <summary>How far to cut the sample at <paramref name="at"/>, which hides the ground from there to
 	/// <paramref name="hidden"/> metres along <paramref name="direction"/>.</summary>

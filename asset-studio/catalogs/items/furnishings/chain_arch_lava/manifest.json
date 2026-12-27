@@ -1,0 +1,84 @@
+{
+  "key": "furnishings/chain_arch_lava",
+  "inputs": "ec1d92e041bf3a481ba81c99857c6401aeb0a7fd4b6098bf5f9d8d9a4b93ffef",
+  "files": {
+    "chain_arch_lava.glb": "f59e0aba00f8731c8d416ed28c89b2dd16376601244217fa8ec302702ef7be52",
+    "lineup.png": "ea028bf79b2bf603717215d6ec7960eea156fad076bd15dcf85ff0d8b87487fb"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 144,
+      "bounds": [
+        [
+          -3.1500000953674316,
+          0.0,
+          -0.7878462076187134
+        ],
+        [
+          3.1500000953674316,
+          0.12999999523162842,
+          0.7878462076187134
+        ]
+      ],
+      "dimensions": [
+        6.300000190734863,
+        0.12999999523162842,
+        1.5756924152374268
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.5122093602868231
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Chain Arch Lava",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "chain_arch",
+        "lava": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 600,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "blood": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/chain_arch_lava.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The piece's lava alone, drawn in game by the realm's lava surface."
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 [Tool]
@@ -64,5 +65,16 @@ public partial class LootTableItem : Resource
 		if (QuantitySpread <= 0 || quantity <= 0) return quantity;
 		float spread = Mathf.Min(QuantitySpread, 1f);
 		return Mathf.Max(1, Mathf.RoundToInt(quantity * rng.RandfRange(1f - spread, 1f + spread)));
+	}
+
+	/// <summary>
+	/// Creates the source's drop number <paramref name="index"/> from this entry, empty where its quantity comes to none.
+	/// The instance ids name the source and the drop, which saved item deltas rely on.
+	/// </summary>
+	internal IReadOnlyList<ItemQuantity> CreateDrop(ItemCreationPolicy policy, FloorPlace place, RandomNumberGenerator rng,
+		string sourceId, int index)
+	{
+		int quantity = RollQuantity(place.Depth, rng);
+		return quantity > 0 ? ItemFactory.CreateBatch(Item, quantity, policy, place, rng, $"{sourceId}:drop:{index}") : [];
 	}
 }

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CornersStep" format=3]
+
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="5_CornersStep"]
+[ext_resource type="Resource" uid="uid://bqai80i43pj4f" path="res://scenes/levels/rooms/props/decor/statue.tres" id="6_statue"]
+[ext_resource type="Resource" uid="uid://bfvl1ps5ak5wi" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="7_candelabra"]
+
+[resource]
+script = ExtResource("5_CornersStep")
+Id = "saints"
+Content = [ExtResource("6_statue"), ExtResource("7_candelabra")]
+MinimumCount = 2
+metadata/_custom_type_script = ExtResource("5_CornersStep")

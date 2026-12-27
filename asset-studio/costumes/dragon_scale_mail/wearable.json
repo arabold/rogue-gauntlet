@@ -1,5 +1,6 @@
 {
   "source": "dragon_scale_mail.blend",
+  "studio_only": true,
   "exports": {
     "worn.glb": "assets/custom-heroes/armor/dragon_scale_mail.glb",
     "body.glb": "assets/custom-items/armor/body/dragon_scale_mail.glb"

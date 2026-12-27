@@ -1,9 +1,8 @@
 [gd_resource type="Resource" script_class="AttackAnimationProfile" format=3 uid="uid://bn07v7o3k3onk"]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/light.tres" id="ground_light"]
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/ground_impact_light.tres" id="ground_shake"]
-[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
 
 [sub_resource type="Resource" id="bite"]
 script = ExtResource("binding")
@@ -16,11 +15,10 @@ ContactEnd = 0.62
 script = ExtResource("binding")
 Style = &"rat.pounce"
 Clip = &"Jump"
-GroundShake = ExtResource("ground_shake")
-GroundDust = ExtResource("dust_ring")
+Ground = ExtResource("ground_light")
 GroundContact = 0.7
 GroundOffset = 0
-DustRadius = 0.8
+GroundRadius = 0.8
 ContactStart = 0.3
 ContactEnd = 0.7
 

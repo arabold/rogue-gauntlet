@@ -1,0 +1,82 @@
+{
+  "key": "furnishings/anchor_chain_lava",
+  "inputs": "cc4adc11fe1e9c265dcbe5293a6d86218cd443d1982a462403e926b8cf3f7327",
+  "files": {
+    "anchor_chain_lava.glb": "0bf521a088d657002cd724cca97f68e1ed8c71c4120ef97d04485e7372b02efc",
+    "lineup.png": "2bdf486452dd602d4123503260abb702dee1be9ac7aaed2b32d66b1399e459e8"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 72,
+      "bounds": [
+        [
+          -1.4600000381469727,
+          0.0,
+          -1.4378193616867065
+        ],
+        [
+          1.4600000381469727,
+          0.12999999523162842,
+          1.4378193616867065
+        ]
+      ],
+      "dimensions": [
+        2.9200000762939453,
+        0.12999999523162842,
+        2.875638723373413
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.8529886565109396
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Anchor Chain Lava",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "anchor_chain",
+        "lava": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 400,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "blood": {
+          "crease": 60
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sanctum/anchor_chain_lava.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The piece's lava alone, drawn in game by the realm's lava surface."
+      }
+    }
+  }
+}

@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://caujrn6qs41vx"]
 
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/entrance.tres" id="ground_entrance"]
+[ext_resource type="Script" path="res://scenes/enemies/spawn/TearFreeSpawnComponent.cs" id="entrance"]
+[ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://bn3a2uehwgxr4" path="res://assets/custom-monsters/minotaur/minotaur.glb" id="2_glb"]
 [ext_resource type="Resource" uid="uid://daokkjg7d41kb" path="res://scenes/attacks/animation_profiles/minotaur.tres" id="attack_animation_profile"]
@@ -22,6 +25,22 @@ height = 4.48
 radius = 1.0
 height = 4.48
 
+[sub_resource type="Resource" id="lunge"]
+script = ExtResource("shake")
+Strength = 0.18
+Radius = 60.0
+GrowthTime = 0.04
+HoldTime = 0.1
+DecayTime = 0.35
+
+[sub_resource type="Resource" id="snap"]
+script = ExtResource("shake")
+Strength = 0.4
+Radius = 60.0
+GrowthTime = 0.03
+HoldTime = 0.06
+DecayTime = 0.35
+
 [node name="Minotaur" node_paths=PackedStringArray("HealthPhases") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 HealthPhases = NodePath("HealthPhaseComponent")
@@ -40,6 +59,19 @@ position = Vector3(-0.07, 0.33, 0.93)
 
 [node name="BreathR" type="Marker3D" parent="Pivot/Model/MinotaurRig/Skeleton3D/Face"]
 position = Vector3(0.07, 0.33, 0.93)
+
+[node name="CuffL" type="BoneAttachment3D" parent="Pivot/Model/MinotaurRig/Skeleton3D"]
+bone_name = "wrist.l"
+
+[node name="Shackle" type="Marker3D" parent="Pivot/Model/MinotaurRig/Skeleton3D/CuffL"]
+
+[node name="CuffR" type="BoneAttachment3D" parent="Pivot/Model/MinotaurRig/Skeleton3D"]
+bone_name = "wrist.r"
+
+[node name="Shackle" type="Marker3D" parent="Pivot/Model/MinotaurRig/Skeleton3D/CuffR"]
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
 
 [node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = ExtResource("locomotion")
@@ -76,6 +108,7 @@ Poise = NodePath("../../PoiseComponent")
 HealthPhases = NodePath("../../HealthPhaseComponent")
 
 [node name="ActorActionGateComponent" parent="."]
+StaggersAfterAction = true
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="." node_paths=PackedStringArray("BreathAnchors")]
@@ -104,5 +137,26 @@ Target = NodePath("../Pivot")
 script = ExtResource("phase_script")
 Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.5)
+
+[node name="Entrance" type="Node3D" parent="." node_paths=PackedStringArray("Model", "Pose", "Wrists")]
+script = ExtResource("entrance")
+Model = NodePath("../Pivot/Model")
+Pose = NodePath("../CombatAnimationComponent")
+Wrists = [NodePath("../Pivot/Model/MinotaurRig/Skeleton3D/CuffL/Shackle"), NodePath("../Pivot/Model/MinotaurRig/Skeleton3D/CuffR/Shackle")]
+StruggleClip = &"entrance/Struggle"
+Lunges = PackedFloat32Array(0.5, 1.3, 2.62)
+LungeShake = SubResource("lunge")
+Snaps = PackedFloat32Array(2.3, 1.75)
+SnapShake = SubResource("snap")
+WalkSeconds = 0.79
+WalkClip = &"Walking_A"
+WalkClipSpeed = 1.35
+StrikeClip = &"Melee_Unarmed_Smash"
+StrikeClipSpeed = 1.7
+StrikeContact = 0.98
+StrikeImpact = ExtResource("ground_entrance")
+CompanyDelay = 3.6
+ShotSize = 15.0
+ShotCenter = Vector3(0, 2.6, 1.6)
 
 [editable path="Pivot/Model"]

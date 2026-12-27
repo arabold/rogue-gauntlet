@@ -1,0 +1,99 @@
+{
+  "key": "furnishings/jelly_skull",
+  "inputs": "59a6f6c0e5942e7686aa287725010d6443439f05c7632f45fbee9b1c01aa5044",
+  "files": {
+    "jelly_skull.glb": "06e2bd4a60957158a2f26c01939674635a99155b036f3b0fa5706dab0f8625d4",
+    "lineup.png": "341605964df59a8de0b00826316b2f440eaa2eac2b1660deff4cc15b779b3bc3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1364,
+      "bounds": [
+        [
+          -1.5043463706970215,
+          0.0,
+          -1.2595652341842651
+        ],
+        [
+          1.569330096244812,
+          1.8890000581741333,
+          1.3588768243789673
+        ]
+      ],
+      "dimensions": [
+        3.0736764669418335,
+        1.8890000581741333,
+        2.6184420585632324
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.30937711169782
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Jelly Skull",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "jelly_lump",
+        "meal": "skull"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/jelly_skull.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

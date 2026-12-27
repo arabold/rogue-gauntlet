@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "name": "Molten cracks",
+  "concept": "The Cathedral's black slabs broken open over lava, where the fire below comes up through the vampire's hall.",
+  "kind": "floor",
+  "style": "molten",
+  "palette": "dungeon",
+  "design": {
+    "layout": "grid",
+    "cell": 1.0,
+    "tones": [
+      "stone",
+      "stone",
+      "stone_light",
+      "stone_dark"
+    ],
+    "chips": 0.05,
+    "chip_size": 0.08,
+    "height_jitter": 0.003,
+    "tilt": 0.003,
+    "crack": 0.17,
+    "level": -0.015
+  },
+  "pieces": {
+    "large": [
+      "A",
+      "B",
+      "C"
+    ],
+    "small": [
+      "A",
+      "B"
+    ]
+  },
+  "budget": {
+    "triangles": 3500
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "stone": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.65,
+        0.95
+      ],
+      "roughness": 0.6,
+      "kind": "stone_polished"
+    },
+    "stone_light": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.4,
+        0.7
+      ],
+      "roughness": 0.6,
+      "kind": "stone_polished"
+    },
+    "stone_dark": {
+      "swatch": "kaykit_03",
+      "range": [
+        0,
+        0.1
+      ],
+      "roughness": 0.6,
+      "kind": "stone_polished"
+    },
+    "grout": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.3,
+        0.8
+      ],
+      "kind": "stone"
+    },
+    "shaft": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.5,
+        0.9
+      ],
+      "kind": "stone"
+    },
+    "liquid": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.6,
+        0.9
+      ],
+      "alpha": 0.9,
+      "roughness": 0.6,
+      "kind": "none"
+    }
+  }
+}

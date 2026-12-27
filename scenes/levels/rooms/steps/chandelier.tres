@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CenterStep" format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="n_CenterStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/chandelier.tres" id="n_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/antler_chandelier.tres" id="n_antler"]
+
+[resource]
+script = ExtResource("n_CenterStep")
+MaximumCount = 1
+Id = "chandelier"
+Content = [ExtResource("n_chandelier"), ExtResource("n_antler")]
+metadata/_custom_type_script = ExtResource("n_CenterStep")

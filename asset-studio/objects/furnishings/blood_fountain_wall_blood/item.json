@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "name": "Blood Fountain Wall Blood",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "blood_fountain_wall",
+    "liquid": true
+  },
+  "color_mode": "world",
+  "topology": "closed_assembly",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 1400,
+    "materials": 2,
+    "texture_size": 1024
+  },
+  "crease": 45,
+  "materials": {
+    "blood": {
+      "crease": 60
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-props/chapel/blood_fountain_wall_blood.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "The fountain's blood alone, drawn in game by the flowing blood surface."
+  }
+}

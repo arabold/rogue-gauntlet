@@ -1,13 +1,13 @@
 {
   "key": "furnishings/graveyard_fence",
-  "inputs": "ff13a6402ac1e836f8290453a6183d6edebc72ff40780f46c734a58532546a50",
+  "inputs": "9dd10ef77f0b8cba5101c8f503321349ee178c6df8e3b45876b5cff67da97aef",
   "files": {
-    "graveyard_fence.glb": "e6f539250ea14032f0d5fd431640debef3e1b4d4710f91f54971b26a6d927e36",
-    "lineup.png": "a88c6747e0ea438ba36c7be541bb841735d1019a1d124138c14008c481a614eb"
+    "graveyard_fence.glb": "2486da8e9dadbe3e02cf0c88dc5ceabb3cc743c7574399e5644305f8927e8962",
+    "lineup.png": "af302a29505028006696013b05fadc9b27d8d661db044146b4fdd526ec95bacc"
   },
   "metadata": {
     "report": {
-      "triangles": 4200,
+      "triangles": 4026,
       "bounds": [
         [
           -2.0,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.1816362156686073
+        "signed_volume": 1.1819776024965771
       },
       "host_fit": null,
       "warnings": [],

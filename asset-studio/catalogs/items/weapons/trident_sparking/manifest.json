@@ -1,0 +1,75 @@
+{
+  "key": "weapons/trident_sparking",
+  "inputs": "f2b05c22ac0b4388a8563bd7d7066384223dbec46c7d99dd9093857913d1f37b",
+  "files": {
+    "trident_sparking.glb": "c264c4c81f81f6213460d6fef738e7bafe56bf0d8ee93ce8c5f8641f02d7a6ef",
+    "lineup.png": "96f706b0922d0d66e0af6d4921b0985e9719440f78ace336ef85e34d843536a4"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1156,
+      "bounds": [
+        [
+          -0.38367441296577454,
+          -0.8199999928474426,
+          -0.18269050121307373
+        ],
+        [
+          0.38367441296577454,
+          2.321176767349243,
+          0.18269050121307373
+        ]
+      ],
+      "dimensions": [
+        0.7673488259315491,
+        3.141176760196686,
+        0.36538100242614746
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.07350935793602571
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Trident Sparking",
+      "backend": "procedural",
+      "builder": "polearm",
+      "design": {
+        "kind": "storm_fork"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/polearm/trident_sparking.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,13 +1,13 @@
 {
   "key": "furnishings/altar_stone",
-  "inputs": "3d791d587523c4ffbfe8a3c8c7ac86571e8c728a9a31a238971fb8c630d138b7",
+  "inputs": "d5ad24a5537926b6878ad945b41ae524456f85622ba50e0bc2604b6e4b558bf4",
   "files": {
-    "altar_stone.glb": "bf5ea6ce9bec3c2b66d6725c0bd286618920b682ea70f62bd7ab5b15ffdf6e31",
-    "lineup.png": "64e7419318e053fa51ced8c9b99d406fd854e2e6a44b9888b8d0aea772ca437d"
+    "altar_stone.glb": "7f66b78a37d8e3c2f9c833d400bf0a8bc99ab88b0c9a52b0bdf04869aa6333f4",
+    "lineup.png": "f26e44a974a4efa1349667bde8053d1c91cd8b95e3c7e9ab84aa5401bb2bc499"
   },
   "metadata": {
     "report": {
-      "triangles": 2696,
+      "triangles": 2572,
       "bounds": [
         [
           -1.47380793094635,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 4.377600796627689
+        "signed_volume": 4.3785059051753
       },
       "host_fit": null,
       "warnings": [],

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -10,7 +11,8 @@ using Godot;
 /// static <see cref="FadeOutAndFree"/> directly from code (e.g. when an enemy dies or a
 /// prop despawns).
 ///
-/// Mesh fading replaces each surface's active base or wall-clipped material with an instance-local
+/// A custom shader fades by itself when it declares a <c>fade</c> uniform, from 1 (whole) to 0 (gone).
+/// Mesh fading otherwise replaces each surface's active base or wall-clipped material with an instance-local
 /// blending copy (<see cref="WallClippedMaterial.PrivateCopy"/>) and tweens its color alpha to 0.
 /// Copying keeps shared authored materials untouched (so fading one enemy never fades the rest),
 /// and alpha blending is supported on every renderer — unlike the per-instance
@@ -19,6 +21,8 @@ using Godot;
 [GlobalClass]
 public partial class FadeOutComponent : Node
 {
+	private const string Fade = "fade";
+
 	[Signal]
 	public delegate void FinishedEventHandler();
 
@@ -127,17 +131,17 @@ public partial class FadeOutComponent : Node
 	/// Replaces a mesh instance's active materials with blending copies and records them for
 	/// fading. A <see cref="GeometryInstance3D.MaterialOverride"/> wins over per-surface
 	/// overrides, so it is faded on its own when present; otherwise each surface is handled.
-	/// Surfaces driven by another custom shader are skipped.
+	/// Surfaces driven by a custom shader that cannot fade are skipped.
 	/// </summary>
 	private static void CollectMeshFadeMaterials(MeshInstance3D meshInstance,
 		List<(GodotObject Object, string Property)> result)
 	{
 		if (meshInstance.MaterialOverride != null)
 		{
-			if (WallClippedMaterial.PrivateCopy(meshInstance.MaterialOverride) is var (material, color))
+			if (FadingCopy(meshInstance.MaterialOverride) is var (material, property))
 			{
 				meshInstance.MaterialOverride = material;
-				result.Add((material, $"{color}:a"));
+				result.Add((material, property));
 			}
 			return;
 		}
@@ -145,13 +149,24 @@ public partial class FadeOutComponent : Node
 		int surfaceCount = meshInstance.Mesh.GetSurfaceCount();
 		for (int surface = 0; surface < surfaceCount; surface++)
 		{
-			if (WallClippedMaterial.PrivateCopy(meshInstance.GetActiveMaterial(surface)) is not var (material, color))
+			if (FadingCopy(meshInstance.GetActiveMaterial(surface)) is not var (material, property))
 			{
 				continue;
 			}
 
 			meshInstance.SetSurfaceOverrideMaterial(surface, material);
-			result.Add((material, $"{color}:a"));
+			result.Add((material, property));
 		}
+	}
+
+	/// <summary>An instance-local copy of a material and its property to fade to 0; null for one that cannot fade.</summary>
+	private static (Material Copy, string Property)? FadingCopy(Material active)
+	{
+		if (WallClippedMaterial.PrivateCopy(active) is var (material, color)) return (material, $"{color}:a");
+		if (active is not ShaderMaterial { Shader: { } shader } custom
+			|| !shader.GetShaderUniformList().Any(uniform => uniform.AsGodotDictionary()["name"].AsString() == Fade)) return null;
+		var copy = (ShaderMaterial)custom.Duplicate();
+		copy.SetShaderParameter(Fade, 1f);
+		return (copy, $"shader_parameter/{Fade}");
 	}
 }

@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/jar_shelf",
+  "inputs": "c1e2d1d0538f31b2b06192155930c3af3ff50f81bce0b4c852ad0956ce0ebb99",
+  "files": {
+    "jar_shelf.glb": "2f3d696a87077ce63c0e9a273f1ffbe505c2da172b4b0e9cb9fb97ce14c6daa3",
+    "lineup.png": "ed01e58183dabb8daa09d2c98ac1531788e6c8b43c4f6bd8b3bb62b79d9834fb"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6030,
+      "bounds": [
+        [
+          -1.4429415464401245,
+          -0.019947517663240433,
+          -0.5134711265563965
+        ],
+        [
+          1.4429415464401245,
+          3.3125,
+          0.553464412689209
+        ]
+      ],
+      "dimensions": [
+        2.885883092880249,
+        3.3324475176632404,
+        1.0669355392456055
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.383288745655526
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Jar Shelf",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "jar_shelf"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7800,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/jar_shelf.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

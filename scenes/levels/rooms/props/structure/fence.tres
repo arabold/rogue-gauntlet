@@ -8,6 +8,7 @@ script = ExtResource("1_Prop")
 Library = ExtResource("2_DecorationMe")
 Items = PackedStringArray("barrier")
 Gap = 0.0
+Railing = true
 Id = "fence"
 Weight = 2.0
 metadata/_custom_type_script = ExtResource("1_Prop")

@@ -1,0 +1,97 @@
+{
+  "key": "furnishings/ring_post_horned",
+  "inputs": "0142474920944a089669723b9894ab3dcfcf73e85e55faf68a1597f8f91f8bce",
+  "files": {
+    "ring_post_horned.glb": "efd4ce08857bb8eb5873894147085c3262834929dcf6ad6139cc6e45d32a69e3",
+    "lineup.png": "ad4bd1591ff076f277ea33677fbc8fe4ad0f48a11dae5d9687c5c2cb650c7cf3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1540,
+      "bounds": [
+        [
+          -1.0,
+          0.0,
+          -0.998663604259491
+        ],
+        [
+          1.0,
+          3.4000000953674316,
+          1.4326690435409546
+        ]
+      ],
+      "dimensions": [
+        2.0,
+        3.4000000953674316,
+        2.4313326478004456
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.038781337591038
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Ring Post Horned",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "ring_post",
+        "horned": true
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/ring_post_horned.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ Kinds are a design vocabulary for authoring and review; the code carries no kind
 | **Shot** | A straight projectile | Aim cone narrowing to a lane | Crossbow bolt, javelin, web |
 | **Lob** | An arced projectile over cover that lands where the hero stood | Landing marker | Spitting slime, cube goo |
 | **Volley** | Three homing darts | Aim cone | Orc shaman |
-| **Cast** | A spell (`ICombatSpell`): fireball, frost nova, tremor, gaze, summon | The spell's own warning and wind-up icon | Medusa, the Vampire Overlord |
+| **Cast** | A spell (`ICombatSpell`): fireball, frost nova, tremor, gaze, summon | The spell's own warning | Medusa, the Vampire Overlord |
 | **Shove** | A shooter's or caster's close defense | Small footprint | Today only the captain's shield bash knocks back |
 
 The shove is one shared `AttackDefinition` on a shared melee contact, with its knockback set there, as the acid blobs share `acid_blob_slam.tres`; each monster's action names it with its own clip. `MonsterSceneValidator` requires a close-range action of every shooter and caster.
@@ -46,7 +46,7 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Orc warrior | Chop, diagonal cut, sweep | Chop, sweep | Drop the diagonal cut, a second chop |
 | Orc shaman | Earth volley, haste | Earth volley, shove (staff), Stoneskin | Haste gives way to Stoneskin ([monster review](monster-review.md#prison)); regenerate and the instant heal are gone |
 | Orc captain | Chop, sweep, shield bash, rally | Chop, shield bash, rally | Drop the sweep (the warrior's) |
-| Sewer tentacle | Erupt, sweep, slam | Erupt (opener) that grasps, slam | Make it dangerous: its eruption grasps the hero on the bank ([grasp](realm-monster-roster-plan.md#capabilities)), a root it keeps with a squeeze until its poise breaks, while its slams land. Drop the sweep |
+| Sewer tentacle | Erupt, sweep, slam, dive, flee | Erupt (opener) that grasps, slam, dive, flee | Make it dangerous: its eruption grasps the hero on the bank ([grasp](realm-monster-roster-plan.md#capabilities)), a root it keeps with a squeeze until its poise breaks, while its slams land. Drop the sweep |
 | Chest mimic | Chomp, tongue lash | Surprise chomp (opener), chomp | Add a Heavy surprise chomp as the hero tries to open it, with a short creak of the lid as its tell; drop the lash |
 | The Gelatinous Cube | Engulf, goo lob, frenzied goo lob | Engulf, lob | Fold the frenzied lob, which differs only in cooldown and weight, into the phase tempo |
 | The Minotaur | Punch, smash, charge, frenzy charge | Punch, smash, charge | The frenzy charge also runs shorter and reaches further. Fold it into the phase tempo if playtesting finds tempo alone enough; otherwise it stays a copy |

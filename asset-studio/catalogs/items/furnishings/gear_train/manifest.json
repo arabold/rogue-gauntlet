@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/gear_train",
+  "inputs": "81184435c9461a2136bcdcd077f0ecb9809aef36699c599cc6cfa47ed0a86829",
+  "files": {
+    "gear_train.glb": "b9338ead4e0bdb9e63272121da186fe80dd6b850345e2631f3348e5ecc0b371a",
+    "lineup.png": "a0b3a80e5986edbe0eac036fc31bb00586c26a225a20c5898788b65d21dd68cf"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3466,
+      "bounds": [
+        [
+          -1.4246848821640015,
+          -0.02102251909673214,
+          -0.46269702911376953
+        ],
+        [
+          1.4246848821640015,
+          3.0079305171966553,
+          0.46269702911376953
+        ]
+      ],
+      "dimensions": [
+        2.849369764328003,
+        3.0289530362933874,
+        0.9253940582275391
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.4957226550988882
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gear Train",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "gear_train"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/gear_train.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

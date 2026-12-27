@@ -11,7 +11,10 @@ public enum ActorState
 	Vulnerable,
 	/// <summary>Sees little (the hero's screen effect).</summary>
 	Blinded,
-	/// <summary>Staggers instead of walking straight (<see cref="ConfusionComponent"/>).</summary>
+	/// <summary>
+	/// Staggers instead of walking straight (<see cref="ConfusionComponent"/>); a monster also neither attacks nor defends
+	/// (<see cref="EnemyBehaviorComponent.IsDisoriented"/>).
+	/// </summary>
 	Confused,
 	/// <summary>Unseen (<see cref="InvisibilityComponent"/>).</summary>
 	Invisible,
@@ -24,6 +27,8 @@ public enum ActorState
 	/// (<see cref="FloorDiscovery.HeroSensesMonsters"/>).
 	/// </summary>
 	MindVision,
+	/// <summary>Hits neither interrupt, stagger nor push it (<see cref="ActorActionGateComponent.IsSteadfast"/>); they still hurt.</summary>
+	Steadfast,
 }
 
 /// <summary>
@@ -54,7 +59,7 @@ public partial class StateEffect : LastingEffect
 	public override bool CanApplyTo(IBuffTarget target) =>
 		base.CanApplyTo(target) && !(Incapacitates && target?.ResistsIncapacitation == true);
 
-	public override LastingEffectSaveData CaptureSaveData() => new SaveData(State);
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => new SaveData(State);
 
 	/// <summary>A save's state effect: the state it puts its target in.</summary>
 	public sealed record SaveData(ActorState State) : LastingEffectSaveData
@@ -66,5 +71,6 @@ public partial class StateEffect : LastingEffect
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
 		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
 			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", ActorState.Rooted => "Roots",
-			ActorState.MindVision => "Senses every monster on the floor", _ => "Turns invisible" }, level, powerScale);
+			ActorState.MindVision => "Senses every monster on the floor",
+			ActorState.Steadfast => "Keeps hits from interrupting or staggering you", _ => "Turns invisible" }, level, powerScale);
 }

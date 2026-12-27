@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/treadwheel",
+  "inputs": "1a0207545f70e454552200defcfd40ea1969bff0b34451ff797e2c93761d6eea",
+  "files": {
+    "treadwheel.glb": "88d46c1821ec53d6189f709240469f905d0ecb317ee902204fc65cfcbb3f0bed",
+    "lineup.png": "f710282eb6915b3a884d1839caec02aeb2e974a340e6ab966e56cac8fa46f76a"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5440,
+      "bounds": [
+        [
+          -1.4344899654388428,
+          -0.00724618649110198,
+          -1.0260000228881836
+        ],
+        [
+          1.4371955394744873,
+          3.2926294803619385,
+          1.0260000228881836
+        ]
+      ],
+      "dimensions": [
+        2.87168550491333,
+        3.2998756668530405,
+        2.052000045776367
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.118383835563401
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Treadwheel",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "treadwheel"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5800,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/prison/treadwheel.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Prison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

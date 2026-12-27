@@ -104,7 +104,9 @@ public class RunLifecycleTest
 		WorldAnchor anchor = level.Floor.WorldAnchor;
 		AssertObject(anchor).IsNotNull();
 		AssertObject(anchor.ClimaxVfx).IsNotNull();
-		AssertBool(level.CanDescend).IsFalse();
+		string gatekeeperId = level.Encounters?.GatekeeperId;
+		AssertString(gatekeeperId).IsNotEmpty();
+		AssertBool(level.Run.IsCleared(gatekeeperId)).IsFalse();
 
 		var context = new ActorInteractionContext(player, Inventory: player.Inventory);
 		InteractionOffer sealedOffer = anchor.Interactive.GetOffer(in context);
@@ -113,7 +115,7 @@ public class RunLifecycleTest
 		AssertObject(anchor.Interactive.TryCommit(in sealedReservation, in context)).IsEqual(InteractionCommitResult.TargetInvalidated);
 
 		TestFactories.Tool<MonsterTool>(main).KillAll();
-		await TestFactories.AwaitDescentUnlocked(runner);
+		await TestFactories.AwaitPhysicsUntil(runner, () => level.Run.IsCleared(gatekeeperId), 3);
 
 		player.Stats.Gold = 123;
 		main.PlayClosingCutsceneOnVictory = false;

@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/marble_colonnade",
+  "inputs": "2261c75bf1d47fe4fb1c6c8f39dde1d4a1c636a638b28f952ca809a2b8e63b8e",
+  "files": {
+    "marble_colonnade.glb": "aac470f8b28ebfbc002e84773bd65d718722b60e5b9fcdcdbae8635d57bfd667",
+    "lineup.png": "a9d57ae8ca1434ba70bd14d8ccfe3d2969617277a04b6d70b51a6a8eaed84a73"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3608,
+      "bounds": [
+        [
+          -2.5,
+          0.0,
+          -0.6673527359962463
+        ],
+        [
+          2.5803678035736084,
+          4.138448238372803,
+          0.7159664034843445
+        ]
+      ],
+      "dimensions": [
+        5.080367803573608,
+        4.138448238372803,
+        1.3833191394805908
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 9.468021920496122
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Marble Colonnade",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "marble_colonnade"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/rare/marble_colonnade.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rare room furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

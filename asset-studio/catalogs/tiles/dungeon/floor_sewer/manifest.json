@@ -1,0 +1,255 @@
+{
+  "key": "dungeon/floor_sewer",
+  "inputs": "98d4fea33aa3504b3930e92557843c10aea35d9a77479dfbcca82879ddfc0dee",
+  "files": {
+    "lineup.png": "1f11015b559adde7a953080c06131210ca21c1d33ee38b19fb7ba1627d2ce509"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Sewer slab floor",
+      "concept": "Worn slate slabs in wide wet joints for the Sewer's corridors, a round iron drain set into one of them.",
+      "kind": "floor",
+      "style": "drained",
+      "palette": "dungeon",
+      "design": {
+        "layout": "random",
+        "smallest": 0.75,
+        "largest": 1.5,
+        "chips": 0.35,
+        "chip_size": 0.14,
+        "cracks": 0.08,
+        "height_jitter": 0.01,
+        "tilt": 0.014,
+        "bevel": 0.045,
+        "gap": 0.02,
+        "standing": {
+          "below": 0.012
+        },
+        "drains": [
+          "D"
+        ]
+      },
+      "pieces": {
+        "large": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "small": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "budget": {
+        "triangles": 1500
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.4,
+            0.7
+          ],
+          "kind": "stone_rough"
+        },
+        "stone_light": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.28,
+            0.58
+          ],
+          "kind": "stone_rough"
+        },
+        "stone_dark": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.55,
+            0.85
+          ],
+          "kind": "stone_rough"
+        },
+        "grout": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.6,
+            0.95
+          ],
+          "kind": "stone_rough"
+        },
+        "iron": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.4
+          ],
+          "kind": "iron_cast"
+        },
+        "shaft": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.6,
+            1.0
+          ],
+          "kind": "stone_rough"
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_sewer_large_A": {
+          "triangles": 412,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0685,
+              2.0
+            ]
+          ]
+        },
+        "floor_sewer_large_B": {
+          "triangles": 430,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0679,
+              2.0
+            ]
+          ]
+        },
+        "floor_sewer_large_C": {
+          "triangles": 472,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.0688,
+              2.0
+            ]
+          ]
+        },
+        "floor_sewer_large_D": {
+          "triangles": 932,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -0.1,
+              -2.0
+            ],
+            [
+              2.0,
+              0.075,
+              2.0
+            ]
+          ]
+        },
+        "floor_sewer_small_A": {
+          "triangles": 124,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0555,
+              1.0
+            ]
+          ]
+        },
+        "floor_sewer_small_B": {
+          "triangles": 98,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0627,
+              1.0
+            ]
+          ]
+        },
+        "floor_sewer_small_C": {
+          "triangles": 122,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0663,
+              1.0
+            ]
+          ]
+        },
+        "floor_sewer_small_D": {
+          "triangles": 118,
+          "components": 1,
+          "bounds": [
+            [
+              -1.0,
+              -0.1,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0585,
+              1.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_sewer_large_A.glb": "b6d3cce772575e355089c2525d79270754659f677af442fff8cb22ba435e0355",
+      "floor_sewer_large_B.glb": "a45a7fcd46f1e17fd4de30840a10a891ddde8a181abddcce9433c259a2345093",
+      "floor_sewer_large_C.glb": "0b048905d4d05b95f6cd0b9ef78f8b9d839120de1e96c6711f8891d79b415d2b",
+      "floor_sewer_large_D.glb": "f740c6b43fa3caee87bab6ceba0418a6f91635dabb8792eb516ebf35599b3154",
+      "floor_sewer_small_A.glb": "d9a84fcc5d77e9cb23d74678d62912cd282c050fb06b23db76b2c9dbb9c8f0f7",
+      "floor_sewer_small_B.glb": "acd256c4c56ea3bd7750329acf50c6a1b45fe97cf5baac6bdcb7ba9c1220a847",
+      "floor_sewer_small_C.glb": "0e04f89168360dc47173724bdc0ee84628adadd5033e3b7871f351996a137416",
+      "floor_sewer_small_D.glb": "8f8be24044252b8416267a86a4cb664f5916d7d6efe6fdfe2f636ce8a7d37dee"
+    }
+  }
+}

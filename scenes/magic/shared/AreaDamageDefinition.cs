@@ -2,6 +2,7 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>Shared immutable contact values for an independently authored area spell.</summary>
+[Tool]
 [GlobalClass]
 public partial class AreaDamageDefinition : SpellContactDefinition
 {
@@ -20,6 +21,13 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	[Export] public AttackDefenseTraits DefenseTraits { get; set; } = AttackDefenseTraits.Guardable;
 	/// <summary>Optional standing-ground zone spawned at the cast origin reusing the cast's visibility.</summary>
 	[Export] public StandingGroundProfile Ground { get; set; }
+	/// <summary>
+	/// Whether the area runs on under columns and furniture, as a quake through the ground does, instead of being blocked
+	/// by them. Walls, partitions and shut doors stop every area.
+	/// </summary>
+	[Export] public bool PassesProps { get; set; }
+	/// <summary>The collision layers that shield a target from this area.</summary>
+	public uint Cover => PassesProps ? WorldSight.Walls : WorldSight.Blockers;
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
 	public override float DamageScaleAt(int level) => SpellLevels.At(DamageScaleByLevel, level, 1f);
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);

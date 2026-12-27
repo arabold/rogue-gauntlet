@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/rat_throne",
+  "inputs": "6662560a82cb6a2419f7f1aebde3505259bf8ba4c03c344edb7f004a40694d8d",
+  "files": {
+    "rat_throne.glb": "1520b26d3e9087efa169e6853902273eb3d85bcb21912350817b5476353c0a3e",
+    "lineup.png": "3fd32bae9babc555b1fcb59b8dbf3c8e1415c7eec63535e300cc473d074b4807"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 13462,
+      "bounds": [
+        [
+          -1.9500000476837158,
+          -0.027230018749833107,
+          -1.600000023841858
+        ],
+        [
+          1.9743362665176392,
+          4.003250598907471,
+          1.7252861261367798
+        ]
+      ],
+      "dimensions": [
+        3.924336314201355,
+        4.030480617657304,
+        3.3252861499786377
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 8.259498118110665
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rat King's Throne",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rat_throne"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 16000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/rat_throne.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Sewer furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

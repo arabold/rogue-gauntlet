@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/stone_fist",
+  "inputs": "498a1194f95cd10f334c31d473be262c7c771acc164235c5c9ebc4dd9a31a836",
+  "files": {
+    "stone_fist.glb": "2dd3690e3af80adf53019e6e3424b62603e4d16e403834516f956859b41723b1",
+    "lineup.png": "72d007ec5a0aeccd0775f8fe2ebce22783f1da95dda4fafdf537e8ebea944228"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 690,
+      "bounds": [
+        [
+          -1.8656041622161865,
+          0.0,
+          0.05441451445221901
+        ],
+        [
+          1.5527372360229492,
+          5.210000038146973,
+          2.9800000190734863
+        ]
+      ],
+      "dimensions": [
+        3.4183413982391357,
+        5.210000038146973,
+        2.9255855046212673
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 21.159440102187123
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Stone Fist",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "stone_fist"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/stone_fist.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/polearm/spear_hunting.glb" id="1_glb"]
+
+[node name="SpearHunting" type="Node3D"]
+
+[node name="spear_hunting" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0, 1.35, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(0, 1.92, 0)

@@ -9,5 +9,5 @@ Scenes = [ExtResource("2_world_anchor")]
 EmitsLight = true
 Gap = 0.5
 Interactive = true
-Id = "world_anchor"
+Id = "world_anchor_capstan"
 metadata/_custom_type_script = ExtResource("1_Prop")

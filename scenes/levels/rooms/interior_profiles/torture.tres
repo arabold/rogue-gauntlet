@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="InteriorProfile" format=3 uid="uid://rjee83dfwdyf"]
 
 [ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/iron_maiden.tres" id="r_iron_maiden"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/stocks.tres" id="r_stocks"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/torture_rack.tres" id="r_torture_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/spike_barrel.tres" id="r_spike_barrel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/strapped_table.tres" id="r_strapped_table"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/ball_and_chain.tres" id="r_ball_and_chain"]
 
 [resource]
 script = ExtResource("profile")
-Content = [ExtResource("r_stocks"), ExtResource("r_torture_rack"), ExtResource("r_iron_maiden")]
+Content = [ExtResource("r_spike_barrel"), ExtResource("r_strapped_table"), ExtResource("r_ball_and_chain")]
 CenterpieceCount = 0
 metadata/_custom_type_script = ExtResource("profile")

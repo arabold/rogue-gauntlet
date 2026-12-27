@@ -1,0 +1,188 @@
+[gd_resource type="Resource" script_class="LootPityProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/components/LootPityNeed.cs" id="need"]
+[ext_resource type="Script" path="res://scenes/components/LootPityPick.cs" id="pick"]
+[ext_resource type="Script" path="res://scenes/components/LootPityProfile.cs" id="profile"]
+[ext_resource type="Resource" uid="uid://y7nhfp4pw37k" path="res://scenes/items/bolts/bolt_seeker.tres" id="bolt_seeker"]
+[ext_resource type="Resource" uid="uid://c4occq3qievxk" path="res://scenes/items/bolts/bolt_triple.tres" id="bolt_triple"]
+[ext_resource type="Resource" uid="uid://cgbd0fbxkfh1f" path="res://scenes/items/bolts/bolt_blast.tres" id="bolt_blast"]
+[ext_resource type="Resource" uid="uid://d07a4kuopa60d" path="res://scenes/items/bolts/bolt_fire.tres" id="bolt_fire"]
+[ext_resource type="Resource" uid="uid://bicmr1v2skjsd" path="res://scenes/items/bolts/bolt_frost.tres" id="bolt_frost"]
+[ext_resource type="Resource" uid="uid://crkfvfbnh6yth" path="res://scenes/items/bolts/bolt_shock.tres" id="bolt_shock"]
+[ext_resource type="Resource" uid="uid://csr6r73lwggc3" path="res://scenes/items/bolts/bolt_piercing.tres" id="bolt_piercing"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/armor.tres" id="pool_armor"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/bolts.tres" id="pool_bolts"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/jewelry.tres" id="pool_jewelry"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/potions.tres" id="pool_potions"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/scrolls.tres" id="pool_scrolls"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/weapons.tres" id="pool_weapons"]
+
+[sub_resource type="Resource" id="pick_potion_healing"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_potions")
+TypeId = "potion.healing"
+
+[sub_resource type="Resource" id="pick_scroll_identify"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_scrolls")
+TypeId = "scroll.identify"
+
+[sub_resource type="Resource" id="pick_scroll_enchant"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_scrolls")
+TypeId = "scroll.enchant"
+
+[sub_resource type="Resource" id="pick_scroll_remove_curse"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_scrolls")
+TypeId = "scroll.remove_curse"
+
+[sub_resource type="Resource" id="pick_scroll_magic_mapping"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_scrolls")
+TypeId = "scroll.magic_mapping"
+
+[sub_resource type="Resource" id="pick_scroll_teleport"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_scrolls")
+TypeId = "scroll.teleport"
+
+[sub_resource type="Resource" id="pick_scroll_protection"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_scrolls")
+TypeId = "scroll.protection"
+
+[sub_resource type="Resource" id="pick_melee_weapon"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_weapons")
+Kind = 1
+
+[sub_resource type="Resource" id="pick_crossbow"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_weapons")
+Kind = 2
+
+[sub_resource type="Resource" id="pick_magic_weapon"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_weapons")
+Kind = 3
+
+[sub_resource type="Resource" id="pick_off_hand"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_armor")
+Kind = 4
+
+[sub_resource type="Resource" id="pick_body_armor"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_armor")
+Kind = 5
+
+[sub_resource type="Resource" id="pick_helmet"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_armor")
+Kind = 6
+
+[sub_resource type="Resource" id="pick_ring"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_jewelry")
+Kind = 7
+
+[sub_resource type="Resource" id="pick_amulet"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_jewelry")
+Kind = 8
+
+[sub_resource type="Resource" id="need_healing"]
+script = ExtResource("need")
+Id = "healing"
+StartChance = 0.2
+ChancePerMiss = 0.2
+Picks = Array[ExtResource("pick")]([SubResource("pick_potion_healing")])
+
+[sub_resource type="Resource" id="need_scroll"]
+script = ExtResource("need")
+Id = "scroll"
+StartChance = 0.2
+ChancePerMiss = 0.2
+Picks = Array[ExtResource("pick")]([SubResource("pick_scroll_identify"), SubResource("pick_scroll_enchant"), SubResource("pick_scroll_remove_curse"), SubResource("pick_scroll_magic_mapping"), SubResource("pick_scroll_teleport"), SubResource("pick_scroll_protection")])
+
+[sub_resource type="Resource" id="need_gear"]
+script = ExtResource("need")
+Id = "gear"
+StartChance = 0.5
+ChancePerMiss = 0.25
+Picks = Array[ExtResource("pick")]([SubResource("pick_melee_weapon"), SubResource("pick_crossbow"), SubResource("pick_magic_weapon"), SubResource("pick_off_hand"), SubResource("pick_body_armor"), SubResource("pick_helmet"), SubResource("pick_ring"), SubResource("pick_amulet")])
+
+[sub_resource type="Resource" id="pick_potion_strength"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_potions")
+TypeId = "potion.strength"
+
+[sub_resource type="Resource" id="pick_potion_dexterity"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_potions")
+TypeId = "potion.dexterity"
+
+[sub_resource type="Resource" id="pick_potion_vitality"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_potions")
+TypeId = "potion.vitality"
+
+[sub_resource type="Resource" id="pick_potion_intelligence"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_potions")
+TypeId = "potion.intelligence"
+
+[sub_resource type="Resource" id="need_attribute"]
+script = ExtResource("need")
+Id = "attribute"
+StartChance = 0.4
+ChancePerMiss = 0.3
+Picks = Array[ExtResource("pick")]([SubResource("pick_potion_strength"), SubResource("pick_potion_dexterity"), SubResource("pick_potion_vitality"), SubResource("pick_potion_intelligence")])
+
+[sub_resource type="Resource" id="pick_bolt_seeker"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_bolts")
+Item = ExtResource("bolt_seeker")
+
+[sub_resource type="Resource" id="pick_bolt_triple"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_bolts")
+Item = ExtResource("bolt_triple")
+
+[sub_resource type="Resource" id="pick_bolt_blast"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_bolts")
+Item = ExtResource("bolt_blast")
+
+[sub_resource type="Resource" id="pick_bolt_fire"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_bolts")
+Item = ExtResource("bolt_fire")
+
+[sub_resource type="Resource" id="pick_bolt_frost"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_bolts")
+Item = ExtResource("bolt_frost")
+
+[sub_resource type="Resource" id="pick_bolt_shock"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_bolts")
+Item = ExtResource("bolt_shock")
+
+[sub_resource type="Resource" id="pick_bolt_piercing"]
+script = ExtResource("pick")
+Pool = ExtResource("pool_bolts")
+Item = ExtResource("bolt_piercing")
+
+[sub_resource type="Resource" id="need_bolts"]
+script = ExtResource("need")
+Id = "bolts"
+StartChance = 0.2
+ChancePerMiss = 0.2
+Picks = Array[ExtResource("pick")]([SubResource("pick_bolt_seeker"), SubResource("pick_bolt_triple"), SubResource("pick_bolt_blast"), SubResource("pick_bolt_fire"), SubResource("pick_bolt_frost"), SubResource("pick_bolt_shock"), SubResource("pick_bolt_piercing")])
+
+[resource]
+script = ExtResource("profile")
+Needs = Array[ExtResource("need")]([SubResource("need_healing"), SubResource("need_attribute"), SubResource("need_scroll"), SubResource("need_gear"), SubResource("need_bolts")])
+MaxPerFloor = 3

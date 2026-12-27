@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "name": "Gothic candle niches",
+  "concept": "Lit candles on shelves in the gothic wall's front arches.",
+  "reference": "wall_gothic.reference.png",
+  "palette": "dungeon",
+  "kind": "wall",
+  "style": "gothic",
+  "design": {
+    "feature": [
+      "candles"
+    ]
+  },
+  "pieces": {
+    "wall": [
+      "A",
+      "B"
+    ]
+  },
+  "budget": {
+    "triangles": 4000
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "stone_panel": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.45,
+        0.85
+      ]
+    },
+    "stone": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.15,
+        0.55
+      ]
+    },
+    "stone_accent": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.1,
+        0.5
+      ]
+    },
+    "stone_rib": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.35,
+        0.8
+      ]
+    },
+    "stone_cap": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.0,
+        0.4
+      ]
+    },
+    "stone_plinth": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.1,
+        0.5
+      ]
+    },
+    "iron": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.0,
+        0.5
+      ]
+    },
+    "wax": {
+      "swatch": "kaykit_30",
+      "range": [
+        0.1,
+        0.6
+      ],
+      "kind": "wax"
+    },
+    "flame": {
+      "swatch": "kaykit_27",
+      "range": [
+        0.0,
+        0.5
+      ],
+      "kind": "flame",
+      "emissive": true
+    }
+  }
+}

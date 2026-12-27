@@ -1,0 +1,98 @@
+{
+  "key": "furnishings/golem_wall",
+  "inputs": "5dbf1f91dfb0a1f971b79dd231c3e043fc9e48f767fb5d97114c92ba8a1e69f1",
+  "files": {
+    "golem_wall.glb": "4c8714c9ba31e1f5ecf50806d8498f0f68f8cc33ad2821d114e4ca6ff00ad6ba",
+    "lineup.png": "fadb029e64c38578ad7281464fc9afc54eb96fc2092a0d6de4aafba1ff7386f0"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1420,
+      "bounds": [
+        [
+          -6.0443572998046875,
+          0.0,
+          -1.0
+        ],
+        [
+          5.75135612487793,
+          7.679032802581787,
+          2.238985776901245
+        ]
+      ],
+      "dimensions": [
+        11.795713424682617,
+        7.679032802581787,
+        3.238985776901245
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 6,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 116.2063299242641
+      },
+      "host_fit": null,
+      "warnings": [
+        "6 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Golem Wall",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "golem_wall"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 30000,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/bosses/golem_wall.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Gatekeeper room set piece at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall pieces keep their back near z=0. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

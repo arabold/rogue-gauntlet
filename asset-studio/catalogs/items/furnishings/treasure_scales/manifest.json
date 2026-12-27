@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/treasure_scales",
+  "inputs": "a63c2a4d0c9d5e60ebcde7a41f0d42545c98a4f21469d615aff6a6de01530ae5",
+  "files": {
+    "treasure_scales.glb": "5a1c79813131e7cda2fbeba8a6b7d9c7085d15770f00784ee18ce42a3e421073",
+    "lineup.png": "c3ef5d745e3b4de3466ee4e0c033ee98412cba3d3513f48b08383a2001042160"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 6002,
+      "bounds": [
+        [
+          -2.059999942779541,
+          0.0,
+          -0.6499999761581421
+        ],
+        [
+          2.059999942779541,
+          3.590965986251831,
+          0.6499999761581421
+        ]
+      ],
+      "dimensions": [
+        4.119999885559082,
+        3.590965986251831,
+        1.2999999523162842
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.3182849396450176
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Treasure Scales",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "treasure_scales"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7800,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "gold": {
+          "crease": 40
+        },
+        "copper": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/garrison/treasure_scales.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Garrison furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

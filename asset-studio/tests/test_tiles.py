@@ -126,6 +126,32 @@ class TileGeometryTest(unittest.TestCase):
                 if piece in ("wall", "wall_half"):
                     self.assertTrue(spans, "Plain walls take decor between their end posts")
 
+    def test_gothic_walls_share_one_seam_and_keep_kaykits_thickness(self):
+        self.assert_one_wall("wall_gothic", "wall_gothic_window", "wall_gothic_candles", "wall_gothic_buttress",
+                             proud=("wall_gothic_buttress",))
+
+    def test_waterworks_walls_share_one_seam_and_keep_kaykits_thickness(self):
+        self.assert_one_wall("wall_waterworks", "wall_waterworks_outfall", "wall_waterworks_slimy",
+                             "wall_waterworks_mossy", "wall_waterworks_overgrown",
+                             proud=("wall_waterworks_outfall", "wall_waterworks_slimy", "wall_waterworks_mossy",
+                                    "wall_waterworks_overgrown"))
+
+    def assert_one_wall(self, *names, proud):
+        """Decor hangs flush on the walls, and features join plain pieces and junctions without a step. The `proud`
+        families stand out past the face on purpose and take no decor."""
+        combined = {}
+        for name in names:
+            key = f"dungeon/{name}"
+            recipe = workflow.Family(key).recipe()
+            pieces = build(key, recipe)
+            combined.update(pieces)
+            if name in proud:
+                continue
+            for stem, faces in workflow.face_report(recipe, pieces)["faces"].items():
+                self.assertLessEqual(faces[1], .33, f"{stem} stands proud of the face decor hangs on")
+                self.assertGreaterEqual(faces[0], .25, f"{stem} sits behind KayKit's panel")
+        self.assertEqual(workflow.wall_seams(combined)["errors"], [])
+
     def test_dressing_keeps_the_kaykit_wall_and_its_ends_untouched(self):
         design = {"patches": 2, "grass": 3, "vines": 2, "cap_moss": 2, "slime": 2, "pools": 2}
         pieces = {p: (p, dressing.dressed(design, p, "A", "test/moss")) for p in walls.PIECES}
@@ -394,7 +420,7 @@ class TileGeometryTest(unittest.TestCase):
                 family = workflow.Family(key)
                 recipe = family.recipe()
                 pieces = build(key, recipe)
-                self.assertEqual(workflow.bridge_seams(pieces)["errors"], [])
+                self.assertEqual(workflow.open_seams(pieces, bridges.OPEN_ENDS, np.arange(-1.40, 1.05, .008))["errors"], [])
                 for stem, (piece, mesh) in pieces.items():
                     self.assertTrue((mesh.verts.min(0) >= lo - 1e-4).all(), f"{stem} below bridge bounds")
                     self.assertTrue((mesh.verts.max(0) <= hi + 1e-4).all(), f"{stem} above bridge bounds")
