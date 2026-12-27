@@ -11,12 +11,12 @@ using Godot;
 [Tool, GlobalClass]
 public partial class LootPityProfile : Resource
 {
-	/// <summary>In order of urgency: where a floor has no room for every find, later needs wait for the next floor.</summary>
+	/// <summary>In order of urgency: where a floor has no room for every find, later needs wait for the next floor and go first there.</summary>
 	[Export] public LootPityNeed[] Needs { get; set; } = [];
 	/// <summary>The most finds one floor holds. Keep it within the floor's fewest loose items, whose places they take.</summary>
 	[Export(PropertyHint.Range, "1,10")] public int MaxPerFloor { get; set; } = 3;
 
-	/// <summary>The finds due on the floor at <paramref name="place"/>, in the order of <see cref="Needs"/>.</summary>
+	/// <summary>The finds due on the floor at <paramref name="place"/>, most urgent first.</summary>
 	public IReadOnlyList<LootPityPick> DueAt(FloorPlace place) => Schedule(place).LastOrDefault() ?? [];
 
 	/// <summary>The finds due on each floor from the first down to <paramref name="last"/>.</summary>
@@ -28,7 +28,7 @@ public partial class LootPityProfile : Resource
 		{
 			var place = depth == last.Depth ? last : last.Atlas.Place(depth, last.RunSeed, last.StartingGear);
 			var due = new List<LootPityPick>();
-			foreach (var track in tracks)
+			foreach (var track in tracks.OrderByDescending(track => track.FloorsWaited))
 				if (track.TryFind(place, due.Count < MaxPerFloor) is { } pick) due.Add(pick);
 			yield return due;
 		}
@@ -58,13 +58,22 @@ public partial class LootPityProfile : Resource
 		private int _bags;
 		private float _chance = need.StartChance;
 
+		/// <summary>How many floors the owed find has been put off, so that others cannot put it off for good.</summary>
+		public int FloorsWaited { get; private set; }
+
 		/// <summary>Rolls the need on the next floor. A find the floor has no room or no item for stays owed to the one after.</summary>
 		public LootPityPick TryFind(FloorPlace place, bool hasRoom)
 		{
 			using var rng = GenerationRandom.Create(runSeed, GenerationRandom.LootPity, $"{need.Id}:{place.Depth}");
 			bool owed = _chance >= Certain || rng.Randf() < _chance;
 			_chance = owed ? 1f : _chance + need.ChancePerMiss;
-			if (!owed || !hasRoom || Deal(place) is not { } pick) return null;
+			if (!owed) return null;
+			if (!hasRoom || Deal(place) is not { } pick)
+			{
+				FloorsWaited++;
+				return null;
+			}
+			FloorsWaited = 0;
 			_chance = need.StartChance;
 			return pick;
 		}

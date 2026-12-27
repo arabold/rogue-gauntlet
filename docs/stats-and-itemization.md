@@ -156,7 +156,7 @@ Random loot alone can leave a run without healing for many floors or hand it thr
 | Useful scroll | the 5th floor | identify, enchant, remove curse, magic mapping, teleport, protection |
 | Gear | the 3rd floor | melee weapon, crossbow, wand or staff, off-hand, body armor, helmet, ring, amulet |
 
-Finds come from a shuffled bag, each kind once before any repeats; the item itself is drawn by its pool's usual weights and gear bands. A find replaces one of the floor's loose items, at most three a floor. Needs are served in the table's order, so only a gear find may have to wait for the next floor. Everything else stays random. The random weights of healing potions, attribute potions and scrolls are lowered so that floors hold about as much of each as without pity.
+Finds come from a shuffled bag, each kind once before any repeats; the item itself is drawn by its pool's usual weights and gear bands. A find replaces one of the floor's loose items, at most three a floor. Needs are served in the table's order, but a find that had to wait goes first on the next floor, so a scroll or gear find comes at most one floor late. Everything else stays random. The random weights of healing potions, attribute potions and scrolls are lowered so that floors hold about as much of each as without pity.
 
 The schedule follows from the run seed alone, so it ignores what the hero opened, missed or carries: chests can be opened in any order and nothing is saved. It does not favor the hero's class.
 

@@ -29,9 +29,9 @@ public class LootPityTest
 		{
 			var floors = atlas.LootPity.Schedule(atlas.Place(atlas.LastDepth, run)).ToList();
 			if (floors.Any(due => due.Count > atlas.LootPity.MaxPerFloor)) failures.Add($"run {run}: a floor holds too many finds");
-			// Three finds fit a floor, so only gear, the last of the four needs, may wait for one with room.
+			// Three of the four needs fit a floor and a find that waited goes first, so scrolls and gear wait one floor at most.
 			foreach (var (name, limit, matches) in new (string, int, System.Func<LootPityPick, bool>)[]
-				{ ("healing", 5, IsHealing), ("attribute potion", 3, IsAttribute), ("scroll", 5, IsScroll), ("gear", 5, IsGear) })
+				{ ("healing", 5, IsHealing), ("attribute potion", 3, IsAttribute), ("scroll", 6, IsScroll), ("gear", 4, IsGear) })
 			{
 				int dry = 0;
 				foreach (var due in floors)
@@ -48,6 +48,20 @@ public class LootPityTest
 		}
 		AssertArray(failures).OverrideFailureMessage(string.Join("\n", failures.Take(20))).IsEmpty();
 		AssertInt(healingFloors.Count).IsGreater(35);
+	}
+
+	[TestCase]
+	public void NoNeedStarvesWhenEveryFloorIsFull()
+	{
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		// Four needs that are due on every floor compete for three places.
+		var needs = atlas.LootPity.Needs.Select(need => new LootPityNeed { Id = need.Id, StartChance = 1, Picks = need.Picks }).ToArray();
+		var profile = new LootPityProfile { Needs = needs, MaxPerFloor = 3 };
+		var floors = profile.Schedule(atlas.Place(atlas.LastDepth, 1)).ToList();
+		foreach (var need in needs)
+			for (int floor = 1; floor < floors.Count; floor++)
+				AssertBool(floors[floor - 1].Concat(floors[floor]).Any(need.Picks.Contains))
+					.OverrideFailureMessage($"{need.Id} waited on both floors {floor} and {floor + 1}").IsTrue();
 	}
 
 	[TestCase]
