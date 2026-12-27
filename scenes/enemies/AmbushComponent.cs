@@ -65,8 +65,8 @@ public partial class AmbushComponent : Node
 	public bool IsTravelling => !_travel.IsReady;
 	/// <summary>Hides from the hero at its site until woken, so nothing may move it closer to them.</summary>
 	public bool HoldsSite { get; private set; }
-	/// <summary>Seconds since its own behavior took over; 0 while dormant.</summary>
-	public double HuntingSeconds => IsDormant ? 0 : FrameClock.Seconds - _huntingSince;
+	/// <summary>Seconds of play since its own behavior took over; 0 while dormant.</summary>
+	public double HuntingSeconds => IsDormant ? 0 : _hunting;
 
 	[Signal] public delegate void WokeEventHandler();
 	/// <summary>It went back into hiding after it had woken (<see cref="LieLow"/>, <see cref="Hide"/>).</summary>
@@ -90,7 +90,7 @@ public partial class AmbushComponent : Node
 	private Transform3D _site;
 	private Cooldown _travel;
 	private Cooldown _patience;
-	private double _huntingSince;
+	private double _hunting;
 	private Cooldown _scan;
 
 	public override void _Ready()
@@ -181,6 +181,8 @@ public partial class AmbushComponent : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (Actor?.IsDead != false) return;
+		if (State == AmbushState.Hunting) _hunting += delta;
 		if (State != AmbushState.Waiting) return;
 		if (!_travel.IsReady)
 		{
@@ -195,13 +197,16 @@ public partial class AmbushComponent : Node
 		if (!_scan.Tick(delta)) return;
 		_scan.Start(ScanInterval);
 		var player = ClosestPlayer();
-		bool near = player != null && player.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) <= WakeRadius
-			&& WorldSight.IsClearPastRailings(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up, player.GlobalPosition + Vector3.Up,
-				// From underground only walls keep the hero out of its reach, not the graves it lies among.
-				mask: Buried ? WorldSight.Structure : WorldSight.Blockers);
+		bool near = player != null && IsInWakeReach(player);
 		_near = near ? _near + ScanInterval : 0;
 		if (near && _near >= WakeDelay) Wake(player);
 	}
+
+	/// <summary>Whether <paramref name="player"/> is close enough and in its sight, so staying there wakes it.</summary>
+	public bool IsInWakeReach(Player player) => player.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) <= WakeRadius
+		&& WorldSight.IsClearPastRailings(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up, player.GlobalPosition + Vector3.Up,
+			// From underground only walls keep the hero out of its reach, not the graves it lies among.
+			mask: Buried ? WorldSight.Structure : WorldSight.Blockers);
 
 	/// <summary>
 	/// Gives the monster away: it drops any disguise, plays its wake clip, then hunts <paramref name="target"/>. It stops
@@ -266,7 +271,8 @@ public partial class AmbushComponent : Node
 		if (!GodotObject.IsInstanceValid(Actor) || Actor.IsDead) return;
 		if (AnimationTree != null) AnimationTree.Active = true;
 		State = AmbushState.Hunting;
-		_huntingSince = FrameClock.Seconds;
+		_hunting = 0;
+		SetPhysicsProcess(true);
 		var behavior = Actor.EnemyBehaviorComponent;
 		if (GodotObject.IsInstanceValid(target) && target.IsInsideTree())
 		{

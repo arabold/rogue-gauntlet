@@ -172,6 +172,43 @@ public class SewerTentacleTest
 		AssertBool(tentacle.IsConcealed).IsFalse();
 	}
 
+	/// <summary>Time spent in a paused menu does not bring its next dive closer.</summary>
+	[TestCase]
+	public async Task TentacleCountsOnlyPlayedTimeInTheOpen()
+	{
+		var (runner, harness, tentacle) = await TestFactories.StageHarnessMonster(Tentacle, 7);
+		using var _ = runner;
+		var ambush = tentacle.AmbushComponent;
+		StandAt(harness.Player, tentacle.GlobalPosition, 2.4f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => ambush.State == AmbushState.Hunting && ambush.HuntingSeconds > .2f, 2);
+		var tree = tentacle.GetTree();
+		tree.Paused = true;
+		await TestFactories.AwaitPhysicsFrames(runner, 300);
+		tree.Paused = false;
+		AssertFloat(ambush.HuntingSeconds).IsLess(1);
+	}
+
+	/// <summary>Killed on its unseen way, it stays where its loot dropped instead of turning up at the other spot.</summary>
+	[TestCase]
+	public async Task TentacleKilledWhileDivingStaysWhereItDied()
+	{
+		var (runner, harness, tentacle) = await TestFactories.StageHarnessMonster(Tentacle, 7);
+		using var _ = runner;
+		var ambush = tentacle.AmbushComponent;
+		Vector3 root = tentacle.GlobalPosition;
+		StandAt(harness.Player, root, 2.4f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => ambush.State == AmbushState.Hunting, 2);
+		ambush.Hide(new Transform3D(Basis.Identity, root + Vector3.Right * 6), .5f, 1);
+		tentacle.HealthComponent.TakeDamage(tentacle.HealthComponent.MaxHealth * 10);
+		AssertBool(tentacle.IsDead).IsTrue();
+		for (int frame = 0; frame < 60 && GodotObject.IsInstanceValid(tentacle); frame++)
+		{
+			AssertFloat(tentacle.GlobalPosition.HorizontalDistanceTo(root)).IsLess(.1f);
+			AssertBool(ambush.Tell.Visible).IsFalse();
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+		}
+	}
+
 	/// <summary>On a real sewer floor it follows the hero along the bank under water, strikes there, then dives again.</summary>
 	[TestCase]
 	public async Task TentacleFollowsTheHeroThroughItsPool()
