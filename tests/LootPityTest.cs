@@ -17,6 +17,7 @@ public class LootPityTest
 	private static bool IsAttribute(LootPityPick pick) => pick.TypeId.StartsWith("potion.") && !IsHealing(pick);
 	private static bool IsScroll(LootPityPick pick) => pick.TypeId.StartsWith("scroll.");
 	private static bool IsGear(LootPityPick pick) => pick.Kind != LootKind.Any;
+	private static bool IsBolts(LootPityPick pick) => pick.Item is CrossbowBolt;
 
 	[TestCase]
 	public void NoRunGoesLongWithoutItsOwedFinds()
@@ -29,9 +30,10 @@ public class LootPityTest
 		{
 			var floors = atlas.LootPity.Schedule(atlas.Place(atlas.LastDepth, run)).ToList();
 			if (floors.Any(due => due.Count > atlas.LootPity.MaxPerFloor)) failures.Add($"run {run}: a floor holds too many finds");
-			// Three of the four needs fit a floor and a find that waited goes first, so scrolls and gear wait one floor at most.
+			// Three of the five needs fit a floor and finds that waited go first, so no find waits more than a floor. At most two
+			// wait at once, which always leaves room for healing, the most urgent.
 			foreach (var (name, limit, matches) in new (string, int, System.Func<LootPityPick, bool>)[]
-				{ ("healing", 5, IsHealing), ("attribute potion", 3, IsAttribute), ("scroll", 6, IsScroll), ("gear", 4, IsGear) })
+				{ ("healing", 5, IsHealing), ("attribute potion", 4, IsAttribute), ("scroll", 6, IsScroll), ("gear", 4, IsGear), ("bolts", 6, IsBolts) })
 			{
 				int dry = 0;
 				foreach (var due in floors)
@@ -54,7 +56,7 @@ public class LootPityTest
 	public void NoNeedStarvesWhenEveryFloorIsFull()
 	{
 		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
-		// Four needs that are due on every floor compete for three places.
+		// Five needs that are due on every floor compete for three places.
 		var needs = atlas.LootPity.Needs.Select(need => new LootPityNeed { Id = need.Id, StartChance = 1, Picks = need.Picks }).ToArray();
 		var profile = new LootPityProfile { Needs = needs, MaxPerFloor = 3 };
 		var floors = profile.Schedule(atlas.Place(atlas.LastDepth, 1)).ToList();
@@ -86,7 +88,7 @@ public class LootPityTest
 				.Select(pickup => pickup.Item).ToList();
 			foreach (var pick in due)
 				if (loose.FirstOrDefault(pick.Matches) is { } item) loose.Remove(item);
-				else failures.Add($"run {run}: no {pick.Kind} {pick.TypeId} among the loose items in reach");
+				else failures.Add($"run {run}: no {pick.Kind} {pick.TypeId}{pick.Item?.Name} among the loose items in reach");
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 		}
 		AssertArray(failures).OverrideFailureMessage(string.Join("\n", failures)).IsEmpty();

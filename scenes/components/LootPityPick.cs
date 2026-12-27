@@ -16,8 +16,11 @@ public partial class LootPityPick : Resource
 	[Export] public LootKind Kind { get; set; }
 	/// <summary>The hidden type to draw, such as <c>potion.healing</c>; empty takes every type.</summary>
 	[Export] public string TypeId { get; set; } = "";
+	/// <summary>The one item to draw, for kinds nothing else tells apart, such as bolts; null takes every item.</summary>
+	[Export] public Item Item { get; set; }
 
-	public bool Matches(Item item) => IsOfKind(item) && (string.IsNullOrEmpty(TypeId) || item.HiddenType?.TypeId == TypeId);
+	public bool Matches(Item item) => IsOfKind(item) && (string.IsNullOrEmpty(TypeId) || item.HiddenType?.TypeId == TypeId)
+		&& (Item == null || item.DefinitionPath == Item.DefinitionPath);
 
 	/// <summary>Whether the pool holds anything that matches at <paramref name="place"/>.</summary>
 	public bool IsAvailableAt(FloorPlace place) => Pool.Candidates(place, Matches).Count > 0;

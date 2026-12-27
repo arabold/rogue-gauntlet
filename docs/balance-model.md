@@ -255,7 +255,8 @@ through a standard monster's armor, with the crowd a swing strikes).
   loot pools' weights give the average bolt: 1.34 crossbow hits on one monster and 1.77 on a pack of three, 1.7 and
   2.2 sword hits, about what 15 and 19 mana buy of a spell (`MAGIC["budget"]`). A special shot takes a plain shot's
   0.56 s and has no cooldown, so the simulator fires them back to back. The hero finds about four bolts a floor (4.3
-  at depth 1, 3.8 at depth 24, measured with `supply`). Shops sell more, which the model leaves out, and the Rogue
+  at depth 1, 3.8 at depth 24, measured with `supply`), part of them owed by
+  [loot pity](stats-and-itemization.md#loot-pity), which the model leaves out: it draws them at random around that average. Shops sell more, which the model leaves out, and the Rogue
   starts with eight. The simulator fires a bolt when one is loaded, the crossbow is in hand (for the Rogue, its opener
   before melee closes in) and the target is a gatekeeper or has company; it meets a gatekeeper with one floor's bolts.
 - **Armor slots** follow the weapon curve, so armor stays in the weapons' range: a Normal medium body piece holds 0.75 of
