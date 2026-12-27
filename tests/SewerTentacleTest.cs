@@ -265,11 +265,12 @@ public class SewerTentacleTest
 		bool hid = false;
 		fleeing.AmbushComponent.Hid += () => hid = true;
 		fleeing.HealthComponent.SetHealth(fleeing.HealthComponent.MaxHealth * .1f, fleeing.HealthComponent.MaxHealth);
-		while (leaving.AmbushComponent.IsTravelling)
+		for (int frame = 0; frame < 600 && leaving.AmbushComponent.IsTravelling; frame++)
 		{
 			AssertFloat(leaving.GlobalPosition.HorizontalDistanceTo(fleeing.GlobalPosition)).IsGreater(1.9f);
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 		}
+		AssertBool(leaving.AmbushComponent.IsTravelling).IsFalse();
 		AssertBool(hid).IsTrue();
 	}
 
