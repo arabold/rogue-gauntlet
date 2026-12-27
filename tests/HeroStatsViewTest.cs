@@ -260,6 +260,14 @@ public class HeroStatsViewTest
 	});
 
 	[TestCase]
+	public async Task DamageAndItsChangeRoundAlike() => await WithEffects((_, hero, tab) =>
+	{
+		hero.BuffController.ApplyBuff(new StatChange { Name = "Edge", Seconds = 9, Modifiers = [new() { Stat = StatType.MinDamage, Value = 4.5f }] });
+		AssertString(tab.DamageLabel.Text).IsEqual("5–10 (+5…0)");
+		return Task.CompletedTask;
+	});
+
+	[TestCase]
 	public async Task TwoHiddenRollsLookAlikeEverywhereUntilTheyAreKnown() => await WithEffects((_, hero, tab) =>
 	{
 		string Everything() => string.Join("\n", new[] { tab.Strength, tab.Dexterity, tab.Vitality, tab.Intelligence }
@@ -318,6 +326,7 @@ public class HeroStatsViewTest
 		Wear<Weapon>(hero, Sword, EquipmentSlot.WeaponHand);
 		await TestFactories.AwaitPhysicsFrames(runner, 3);
 		var scroll = tab.Effects;
+		AssertBool(tab.Hero.CanProcess()).IsFalse();
 		AssertBool(tab.EffectLines.Size.Y > scroll.Size.Y).IsTrue();
 		AssertBool(tab.EffectLines.Size.X <= scroll.Size.X + 1).IsTrue();
 		AssertBool(tab.GetGlobalRect().Grow(1).Encloses(scroll.GetGlobalRect())).IsTrue();
@@ -335,5 +344,8 @@ public class HeroStatsViewTest
 		await TestFactories.AwaitPhysicsFrames(runner, 3);
 		AssertBool(scroll.IsVisibleInTree()).IsTrue();
 		AssertInt(scroll.ScrollVertical).IsEqual(place);
+		AssertBool(tab.Hero.CanProcess()).IsFalse();
+		tab.Invoke("menu_alternate");
+		AssertBool(tab.Hero.CanProcess()).IsTrue();
 	});
 }

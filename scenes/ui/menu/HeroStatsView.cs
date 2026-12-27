@@ -52,8 +52,8 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 	private string DamageText(bool painted)
 	{
 		AttackStats attack = Attack;
-		float low = Mathf.Round(attack.MinDamage) - Mathf.Round(basis.MinDamage);
-		float high = Mathf.Round(attack.MaxDamage) - Mathf.Round(basis.MaxDamage);
+		float low = AttackStats.Points(attack.MinDamage) - AttackStats.Points(basis.MinDamage);
+		float high = AttackStats.Points(attack.MaxDamage) - AttackStats.Points(basis.MaxDamage);
 		string delta = DamageHidden || low == high ? Delta(low, DamageHidden) : $" ({low:+0;−0;0}…{high:+0;−0;0})";
 		return AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage)
 			+ (painted && delta != "" && !DamageHidden ? Paint(delta, low + high > 0) : delta);

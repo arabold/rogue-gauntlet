@@ -102,6 +102,7 @@ public partial class InventoryTab : ItemGridTab
 		Model.Visible = !Effects.Visible;
 		EffectsToggle.Text = Effects.Visible ? "Hero" : "Effects";
 		if (Effects.Visible) RefreshStats();
+		RestHiddenHero();
 		EmitSignalPromptsChanged();
 	}
 
@@ -343,13 +344,16 @@ public partial class InventoryTab : ItemGridTab
 	{
 		HeroView.Visible = Selected == null;
 		if (Selected == null) RefreshStats();
-		// The hidden hero stops posing too: its viewport no longer draws, but its animation would still play on.
-		Hero.ProcessMode = Selected == null ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
+		RestHiddenHero();
 		Inspector.Visible = Selected != null;
 		base.Describe();
 		if (Selected?.Slot is not { } entry) return;
 		if (Player.Inventory.IsEquipped(entry)) Inspector.Details.ShowEquipped(SideOf(entry));
 	}
+
+	/// <summary>The hidden hero stops posing too: its viewport no longer draws, but its animation would still play on.</summary>
+	private void RestHiddenHero() =>
+		Hero.ProcessMode = Selected == null && !Effects.Visible ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
 
 	/// <summary>The hand or finger <paramref name="entry"/> is on while its pair is full; null when it needs no telling.</summary>
 	private string SideOf(InventoryItemSlot entry)

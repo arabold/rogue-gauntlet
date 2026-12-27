@@ -247,6 +247,9 @@ public class CurseCombatTest
 		harness.Attack();
 		await TestFactories.AwaitPhysicsUntil(runner, () => log.Armed.Count > 0, 4);
 		AssertBool(target.CurrentHealth < target.MaxHealth).IsTrue();
+		// The warning lies where the target stands, not up at its hurt box.
+		var mark = runner.Scene().GetTree().Root.FindChildren("*", "", true, false).OfType<StrikeLandingMarker>().Single(m => m.IsVisibleInTree());
+		AssertFloat(mark.GlobalPosition.Y).IsLess(harness.PracticeTarget.GlobalPosition.Y + .3f);
 		float before = hero.HealthComponent.CurrentHealth;
 		// Input held from the hit on, as a player walking away would: the recovery still has to end first.
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
@@ -290,6 +293,14 @@ public class CurseCombatTest
 		// The same pooled marker and burst serve the next one just as well.
 		AssertFloat(await Explode(40)).IsGreater(0);
 		AssertBool(log.Blasts[^1].Caught).IsTrue();
+
+		// Its armor roll belongs to the run, whatever else drew random numbers in between.
+		enemy.HurtBoxComponent.Armor = 30;
+		hero.Curses.ConfigureRandom(5);
+		float first = await Explode(40);
+		GD.Randi();
+		hero.Curses.ConfigureRandom(5);
+		AssertFloat(await Explode(40)).IsEqualApprox(first, .001f);
 
 		// A wall between the mark and the hero shields the hero alone.
 		center = hero.GlobalPosition + Vector3.Forward * 1.2f;

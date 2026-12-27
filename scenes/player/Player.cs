@@ -213,6 +213,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		AttackController.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.attack", "player"));
 		SpellCaster.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.spell", "player"));
 		BuffController.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.effects", "player"));
+		Curses?.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.curse", "player"));
 	}
 
 	/// <summary>

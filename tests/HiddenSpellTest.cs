@@ -179,4 +179,18 @@ public partial class HiddenSpellTest
 		AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
 		return player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, item));
 	}
+
+	[TestCase]
+	public void AUniqueFocusTakesACursedCrystalsSpellButNotItsCurse()
+	{
+		var staff = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/staff/staff_ice.tres"));
+		var crystal = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/crystals/crystal_frost_nova.tres"));
+		crystal.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/backlash.tres");
+		staff.Socket(crystal);
+		AssertObject(staff.BoundSpell).IsSame(crystal.Spell);
+		AssertBool(staff.IsCursed).IsFalse();
+		// A curse on a Unique would make the whole run unloadable.
+		var restored = (MagicStaff)ItemSaveCodec.Restore(ItemSaveCodec.Capture(staff, 1));
+		AssertObject(restored.BoundSpell).IsSame(crystal.Spell);
+	}
 }

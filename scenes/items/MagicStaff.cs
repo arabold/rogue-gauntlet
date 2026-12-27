@@ -46,13 +46,13 @@ public partial class MagicStaff : RangedWeapon
 	/// <summary>
 	/// Casts <paramref name="crystal"/>'s spell from now on at <paramref name="crystal"/>'s quality. A cursed crystal's
 	/// curse passes into the weapon, known at once, so the weapon can no longer be put down or take another crystal
-	/// until the curse is lifted.
+	/// until the curse is lifted. A focus that takes no curses, such as a Unique, stays clean.
 	/// </summary>
 	public void Socket(SpellCrystal crystal)
 	{
 		Crystal = crystal.Definition;
 		CrystalQuality = crystal.Quality;
-		if (!crystal.IsCursed) return;
+		if (crystal.Curse?.Accepts(this) != true) return;
 		Curse = crystal.Curse;
 		IsBargain = crystal.IsBargain;
 		RevealCurseStatus();

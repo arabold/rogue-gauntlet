@@ -140,7 +140,7 @@ Each eligible item can carry one [curse profile](../scenes/items/curse_profiles/
 | Darkness · jewelry | A soft vignette darkens roughly 60% of the view. | Critical hits deal 2.3× damage. |
 | Backlash · spell weapons and crystals | A committed paid cast spends 1.5% of maximum HP, even if interrupted. Free missiles remain safe. | 25% lower mana cost. |
 | Brittleness · armor and shields | Each hit that takes HP removes 20% armor for the following hits, up to three stacks. Four seconds without another hit clears all stacks. | +25% armor before the stack penalty. |
-| Volatility · martial weapons | Every fifth damaging attack marks a 1.5 m blast for 1.5 s. Staying inside costs 10% of maximum HP before wards and vulnerability. | Also hits enemies for the triggering hand’s average damage. |
+| Volatility · martial weapons | Every fifth damaging attack marks a 1.5 m blast for 1.5 s. Staying inside costs 10% of maximum HP before wards and vulnerability. | Also hits enemies for the triggering hand’s average damage, however strong the triggering attack was. |
 | Restless Dead · martial weapons and jewelry | Eligible kills have a 15% chance to rise once after 2 s at half HP. | +20% XP on all eligible original kills. |
 
 Brittleness applies once across armor and shield. Status ticks, HP payments, health clamps and fully prevented hits leave it alone. Its stacks and remaining recovery time survive saves and stairs.
@@ -153,7 +153,7 @@ Bloodthirst follows the original attack through cleaves, volleys, piercing shots
 
 Eligible random drops roll 15% ordinary, with a further 5% bargain from the second gear band onward. Compatible families have equal weight. Harmful jewelry always rolls ordinary Darkness. Fixed items, gatekeeper rewards, shop stock, portable lights and Uniques stay clean.
 
-A bound item cannot be removed, displaced, dropped or destroyed while worn. A compatible crystal always exchanges with the one in a clean focus, even for an identical spell and quality. A cursed crystal binds the focus and prevents another exchange until cleansed.
+A bound item cannot be removed, displaced, dropped or destroyed while worn. A compatible crystal always exchanges with the one in a clean focus, even for an identical spell and quality. A cursed crystal binds the focus and prevents another exchange until cleansed; a Unique focus stays clean.
 
 Remove Curse clears either variant on equipment or loose crystals. Known bargains require confirmation of the lost benefit. All unknown targets get the same warning. Enchantment adds an affix and lifts ordinary curses while preserving bargains. Cleansing preserves ordinary properties, leaves worn items equipped and releases any health ceiling without healing.
 

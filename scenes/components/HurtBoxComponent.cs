@@ -324,7 +324,8 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		EmitSignalDamageTaken(finalDamage, contact.IncomingDirection);
 		// A lethal blow the death guard caught (a golem collapsing) lands like a kill: no reaction, push or statuses.
 		float beforeHit = HealthComponent?.CurrentHealth ?? 0;
-		Vector3 impact = contact.Payment == null ? default : GlobalPosition;
+		// Where the body stands, not this box around its middle: a curse marks the floor there.
+		Vector3 impact = contact.Payment == null ? default : (GetParent() as Node3D ?? this).GlobalPosition;
 		lethal = HealthComponent?.TakeDamage(finalDamage, contact.OwnerNode) == true;
 		if (contact.DeliveryKind != DamageDeliveryKind.Status && HealthComponent?.CurrentHealth < beforeHit)
 			EmitSignalImpactLostHealth();

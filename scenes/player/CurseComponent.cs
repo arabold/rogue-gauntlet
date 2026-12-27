@@ -13,6 +13,11 @@ public partial class CurseComponent : Node
 
 	[Export] public Player Player { get; set; }
 
+	private readonly RandomNumberGenerator _random = new();
+
+	/// <summary>Seeds the armor rolls of Volatility blasts, apart from every other stream, so a run replays the same way.</summary>
+	public void ConfigureRandom(ulong seed) => _random.Seed = seed;
+
 	[Export] public WorldEffectDefinition EchoEffect { get; set; }
 	[Export] public PackedScene Warning { get; set; }
 	[Export] public PackedScene Impact { get; set; }
@@ -64,7 +69,7 @@ public partial class CurseComponent : Node
 			var hit = new DamageContext
 			{
 				SourceNode = this, DeliveryKind = DamageDeliveryKind.AreaImpact, Faction = DamageSourceFlags.Environment,
-				Amount = Player.HealthComponent.MaxHealth * curse.Drawback, BypassArmor = true,
+				Amount = Player.HealthComponent.MaxHealth * curse.Drawback, BypassArmor = true, Random = _random,
 			};
 			bool caught = AreaSpellTargets.Reaches(Player, center, curse.Radius) && Exposed(Player);
 			float before = Player.HealthComponent.CurrentHealth;
@@ -227,6 +232,6 @@ public sealed class WeaponCurseReceipt(Weapon first, Weapon second, float maximu
 		}
 		Advance(_volatileMain, firstDamage);
 		Advance(_volatileSecond, secondDamage);
-		if (trigger != null) player.Curses.ArmBlast(position, trigger, damage);
+		if (trigger != null) player.Curses?.ArmBlast(position, trigger, damage);
 	}
 }
