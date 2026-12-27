@@ -59,7 +59,6 @@ public partial class PerfBenchmarkRunner : Node
 	private RunPhase _phase = RunPhase.WaitingForWorld;
 	private double _settledSeconds;
 	private int _caseIndex = -1;
-	private bool _worldInitialized;
 
 	// Baseline snapshot captured after world settle.
 	private float _baselineScaling3D = 1f;
@@ -131,17 +130,26 @@ public partial class PerfBenchmarkRunner : Node
 
 		if (!Godot.FileAccess.FileExists(ConfigPath))
 		{
-			GD.PushError($"PerfBenchmarkRunner: missing {ConfigPath}.");
-			GetTree().Quit(1);
+			Fail($"missing {ConfigPath}.");
 			return;
 		}
 
 		string jsonText = Godot.FileAccess.GetFileAsString(ConfigPath);
-		_config = JsonSerializer.Deserialize<BenchmarkConfig>(jsonText, JsonOptions);
-		if (_config == null || _config.Cases.Length == 0)
+		// Consumed before parsing: SceneDebugBootstrap redirects every launch here while the file exists, so an invalid one
+		// must not survive its own failure.
+		DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(ConfigPath));
+		try
 		{
-			GD.PushError("PerfBenchmarkRunner: config has no cases.");
-			GetTree().Quit(1);
+			_config = JsonSerializer.Deserialize<BenchmarkConfig>(jsonText, JsonOptions);
+		}
+		catch (JsonException exception)
+		{
+			Fail($"invalid config: {exception.Message}");
+			return;
+		}
+		if (_config is not { Cases.Length: > 0 })
+		{
+			Fail("config has no cases.");
 			return;
 		}
 
@@ -151,7 +159,6 @@ public partial class PerfBenchmarkRunner : Node
 		{
 			savedConfig?.StoreString(jsonText);
 		}
-		DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(ConfigPath));
 
 		_viewportRid = GetViewport().GetViewportRid();
 		RenderingServer.ViewportSetMeasureRenderTime(_viewportRid, true);
@@ -185,14 +192,21 @@ public partial class PerfBenchmarkRunner : Node
 		GD.Print($"PERF_BENCH_BOOT run_id={_config.RunId} world={_config.World} cases={_config.Cases.Length}");
 	}
 
+	/// <summary>Ends the run with exit code 1 and no results, so a broken setup never passes for a measurement.</summary>
+	private void Fail(string reason)
+	{
+		_phase = RunPhase.Done;
+		GD.PushError($"PerfBenchmarkRunner: {reason}");
+		GetTree().Quit(1);
+	}
+
 	private void StageRoom()
 	{
 		var harness = _world.GetNode<RoomGenerationHarness>("Harness");
 		int realm = harness.Realms.ToList().FindIndex(candidate => candidate.Id == _config.Realm);
 		if (realm < 0)
 		{
-			GD.PushError($"PerfBenchmarkRunner: unknown realm '{_config.Realm}'.");
-			GetTree().Quit(1);
+			Fail($"unknown realm '{_config.Realm}'.");
 			return;
 		}
 		harness.Seed = (uint)_config.Seed;
@@ -200,8 +214,7 @@ public partial class PerfBenchmarkRunner : Node
 		int room = harness.Recipes.ToList().FindIndex(recipe => recipe?.Id == _config.Room || recipe?.Id.EndsWith("." + _config.Room) == true);
 		if (room < 0)
 		{
-			GD.PushError($"PerfBenchmarkRunner: realm '{_config.Realm}' has no room '{_config.Room}'.");
-			GetTree().Quit(1);
+			Fail($"realm '{_config.Realm}' has no room '{_config.Room}'.");
 			return;
 		}
 		harness.SelectRecipe(room);
@@ -269,7 +282,15 @@ public partial class PerfBenchmarkRunner : Node
 			{
 				return;
 			}
-			InitializeScenario();
+			try
+			{
+				InitializeScenario();
+			}
+			catch (Exception exception)
+			{
+				Fail($"scenario setup failed: {exception}");
+				return;
+			}
 			if (_config.PrewarmShaders)
 			{
 				_phase = RunPhase.Prewarming;
@@ -388,9 +409,6 @@ public partial class PerfBenchmarkRunner : Node
 
 	private void InitializeScenario()
 	{
-		if (_worldInitialized) return;
-		_worldInitialized = true;
-
 		_lighting = _menu.DebugWorld?.Lighting;
 		_focusBlur = _menu.FocusBlur;
 
