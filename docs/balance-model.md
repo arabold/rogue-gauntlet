@@ -645,11 +645,11 @@ What it dodges follows three rules, the same for every monster (`HeroBot`): shot
 cost at least `Concern` (8%) of its full health after armor, and the attacks of a monster whose armor blocks much of its
 own blows, which it uses to get behind it. It trades blows with anything weaker.
 
-**Read it as a rough guide; nothing derives from its numbers.** It misses recorded players' avoidance by 11% on average,
+**Read it as a rough guide; nothing derives from its numbers.** It misses recorded players' avoidance by 12% on average,
 where dodging everything missed by 13% and one flat guess for every monster by 10.5%, and its settings were fitted on those
 same recordings, so only a new playtest can test it. The first one (2026-12-27, crossbow and wand) it failed on rats: 61%
-of 23 Plague Rat attacks landed on the player, 25% of 16 on the bot. In the fitted recordings, the melee monsters met most often are close (skeletons, the Warden,
-rats within about 13 points). It avoids far more zombie attacks than players do, and fewer of the acid blob's, mage's,
+of 23 Plague Rat attacks landed on the player, 25% of 16 on the bot. In the fitted
+recordings, the melee monsters met most often are close (skeletons, the Warden, rats within about 13 points). It avoids far more zombie attacks than players do, and fewer of the acid blob's, mage's,
 crossbowman's and tentacle's, so discount those. Compare `of flat` between monsters to find ones worth more or less than
 their price, and distrust rows with few attacks. Prices stay flat.
 

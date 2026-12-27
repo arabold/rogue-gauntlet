@@ -103,13 +103,25 @@ public partial class HeroBot : Node
 		return threats;
 	}
 
-	/// <summary>Whether a blow costs enough of the hero's health, after armor, for a player to give up a swing over it.</summary>
-	private bool Hurts(AttackController attack) =>
-		attack.CurrentMeanDamage - _hero.Stats.Armor / 2 >= _skill.Concern * _hero.Stats.MaxHealth;
+	/// <summary>Whether a blow costs enough of the hero's health, after armor or resistance, for a player to give up a swing over it.</summary>
+	private bool Hurts(AttackController attack)
+	{
+		HurtBoxComponent body = _hero.HurtBoxComponent;
+		float hit = attack.CurrentMeanDamage;
+		DamageElement element = attack.CurrentAttack.Element;
+		// The mean of ArmorRules' roll; an element passes armor and meets its resistance instead.
+		float damage = element == DamageElement.None ? Mathf.Max(Mathf.Min(hit, body.MinimumDamage), hit - body.Armor / 2)
+			: hit * ResistanceRules.Share(body.Resistance(element));
+		return damage >= _skill.Concern * _hero.Stats.MaxHealth;
+	}
 
 	/// <summary>Whether a player with a melee weapon would rather strike <paramref name="monster"/> from behind, for its armor.</summary>
-	private bool WorthFlanking(EnemyBase monster) => _hero.Inventory.EquippedWeapon is not (RangedWeapon or MagicStaff)
-		&& monster.HurtBoxComponent.Armor >= Armored * (_hero.Stats.MinDamage + _hero.Stats.MaxDamage) / 2;
+	private bool WorthFlanking(EnemyBase monster)
+	{
+		if (_hero.Inventory.EquippedWeapon is RangedWeapon or MagicStaff) return false;
+		AttackStats hit = _hero.Stats.ResolveAttack(_hero.Inventory.EquippedWeapon, _hero.Inventory.EquippedOffhandWeapon);
+		return monster.HurtBoxComponent.Armor >= Armored * (hit.MinDamage + hit.MaxDamage) / 2;
+	}
 
 	/// <summary>When the player acts on a new attack. A shot is dodged as it leaves, however early its draw is seen.</summary>
 	private double Notice(AttackController attack)
