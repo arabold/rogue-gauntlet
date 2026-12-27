@@ -20,8 +20,10 @@ light_specular = 0.0
 light_volumetric_fog_energy = 0.0
 light_color = Color(0.89, 0.91, 1, 1)
 shadow_caster_mask = 4294966527
+distance_fade_enabled = false
 omni_range = 25.0
 omni_attenuation = 0.25
+omni_shadow_mode = 1
 
 [node name="Highlight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)

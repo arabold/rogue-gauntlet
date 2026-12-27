@@ -15,6 +15,7 @@ public partial class ScenePool : Node
 	private readonly Dictionary<Node, string> _nodeKeys = [];
 	private readonly HashSet<Node> _inactiveNodes = [];
 	private readonly HashSet<Node> _poolMoves = [];
+	private readonly List<Node> _despawnBuffer = [];
 
 	public override void _EnterTree()
 	{
@@ -75,6 +76,42 @@ public partial class ScenePool : Node
 	public static bool IsTracked(Node node)
 	{
 		return Instance != null && node != null && Instance._nodeKeys.ContainsKey(node);
+	}
+
+	/// <summary>
+	/// Despawns every active node, the deepest first: a pooled child returns to the pool on its own before its pooled
+	/// parent moves, instead of dropping out of the pool and staying attached to the cached parent.
+	/// </summary>
+	public static void DespawnAllActive()
+	{
+		if (Instance == null) return;
+		Instance._despawnBuffer.Clear();
+		try
+		{
+			foreach (Node node in Instance._nodeKeys.Keys)
+			{
+				if (IsInstanceValid(node) && !Instance._inactiveNodes.Contains(node))
+				{
+					Instance._despawnBuffer.Add(node);
+				}
+			}
+			Instance._despawnBuffer.Sort((a, b) => Depth(b).CompareTo(Depth(a)));
+			foreach (Node node in Instance._despawnBuffer)
+			{
+				Despawn(node);
+			}
+		}
+		finally
+		{
+			Instance._despawnBuffer.Clear();
+		}
+	}
+
+	private static int Depth(Node node)
+	{
+		int depth = 0;
+		for (Node parent = node.GetParent(); parent != null; parent = parent.GetParent()) depth++;
+		return depth;
 	}
 
 	public static string GetDebugSummary()
