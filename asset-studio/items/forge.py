@@ -30,13 +30,14 @@ RAMPS = {'steel': ((176, 188, 198), (92, 102, 112), (150, 164, 176)),
 MATTES = {'wood': (176, 98, 66), 'wood_cut': (222, 170, 120), 'birch': (214, 174, 120), 'ebony': (96, 58, 42),
           'leather': (128, 74, 50), 'wrap': (222, 206, 176), 'cloth': (236, 228, 212), 'bone': (232, 220, 192),
           'horn': (200, 166, 118), 'string': (230, 220, 200), 'fletch': (190, 60, 50), 'feather': (70, 120, 200),
-          'stone': (128, 114, 98), 'stone_cut': (180, 164, 138)}
+          'stone': (128, 114, 98), 'stone_cut': (180, 164, 138), 'tooth': (244, 238, 220), 'coral': (222, 74, 66),
+          'pearl': (240, 232, 226)}
 STONES = {'gem': (222, 42, 78), 'crystal': (70, 170, 240), 'emerald': (70, 200, 120), 'moonstone': (214, 222, 236),
           'ice': (150, 214, 244)}
 # Magic stones glow; the game can add a light or VFX on top.
 GLOWING = ('crystal', 'emerald', 'moonstone')
-# Elemental fire and lightning are pure light, so they always glow.
-ENERGY = {'flame': (246, 112, 34), 'flame_core': (255, 210, 80), 'lightning': (130, 210, 255)}
+# Elemental fire, lightning and the seam in obsidian are pure light, so they always glow.
+ENERGY = {'flame': (246, 112, 34), 'flame_core': (255, 210, 80), 'lightning': (130, 210, 255), 'seam': (176, 96, 240)}
 # The weapon palette every weapon recipe starts from; a recipe lists only the slots it changes.
 COLORS = {**{slot: [*ramp[2]] for slot, ramp in RAMPS.items()},
           **{slot: [*c] for slot, c in {**MATTES, **STONES, **ENERGY}.items()}}

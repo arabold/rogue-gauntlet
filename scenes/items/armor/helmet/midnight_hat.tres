@@ -14,6 +14,7 @@ RollTable = ExtResource("roll_table")
 Name = "Midnight Hat"
 Scene = ExtResource("scene")
 WornScene = ExtResource("worn")
+HiddenModelParts = PackedStringArray("Knight_Hair")
 Value = 420
 ShowInInventory = true
 IsStackable = false

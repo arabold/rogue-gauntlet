@@ -4,6 +4,21 @@ Weapons match the modern KayKit packs the characters come from: Adventurers (`as
 
 All dimensions are metres. The origin is the hand grip and +Y runs along the weapon. One-handed axe blades point to -X.
 
+## Silhouette
+
+The game camera looks down at 50 degrees and shows the hero about a hundred pixels tall, so an item is told apart by its outline before its color or detail. The hero's head covers the chest and most of the shoulders, and a flat blade thins to a line in the facings that turn it edge-on. A weapon or armor piece that should stand out therefore:
+
+- spreads past the haft or the body, beside or above the head rather than on the chest;
+- has real depth along Z, so it keeps its shape edge-on;
+- leaves open gaps, and builds them from a few big shapes. Many small ones blur into a feather.
+
+Judge it in the game's view before finishing the model. The renderer puts items on a hero at the camera's own angle and scale in eight facings; `item.tres=model.glb` tries a staged model in another item's place, and `suit.tres+helmet.tres+weapon.tres` shows an outfit. `suit.tres@blockout.glb` adds rough shapes to a worn suit, to settle an armor's outline before modeling it: each mesh, placed in the hero's rest pose, follows the bone it is named after. `--pose=Running_A:0.2` before the items holds a moment of an animation. The script draws the outlines and counts, in pixels of a 1080p view, what each item adds to the bare hero (`own`) and what separates it from the most similar one (`apart`). Compare it with every item of its kind: color variants share one outline, and most plain weapons lie 50 to 350 pixels apart.
+
+```bash
+.agents/skills/godot-mcp/scripts/godot.sh --path "$PWD" --script asset-studio/godot/render_silhouettes.gd -- /tmp/outlines res://scenes/player/classes/class_knight.tres bare res://scenes/items/weapons/mace/mace_gilded.tres
+./.venv/bin/python asset-studio/silhouettes.py /tmp/outlines /tmp/outlines.png
+```
+
 ## Reference proportions
 
 | KayKit model | Length | Shaft or grip width | Head width | Blade slab |
@@ -50,7 +65,7 @@ The [Wraith's scythe](scythe_wraith/item.json) narrows at both grips and thicken
 - Shading comes from the palette gradient. Metals stay nearly matte (metallic 0.1, roughness 0.55); wood, leather and cloth are fully matte. Strong metallic values read as chrome next to KayKit art.
 - Keep the palette small: steel with its edge, wood, one wrap color, and optional gold with a gem.
 - Magic stones glow: crystals, emeralds and moonstones are emissive; gems set in gold stay plain. In the game, every emissive weapon's scene also carries a `GlowLight` (a `FlickeringLight`) at its glow source, tinted to match and short-ranged. Fire flickers with the `flame` preset and lightning with `charged`; stones glow steadily.
-- Elemental weapons show their element in shape, color and glow only; they deal ordinary damage. Fire is a blade of chunky flame tongues, orange round a yellow core; water is ice crusting a steel blade, with shards jutting up and out; earth is a rough-hewn stone head with a glowing carved glyph; air is zig-zag lightning prongs. Flame and lightning always glow, while ice and stone stay unlit.
+- Elemental weapons show their element in shape, color and glow only; they deal ordinary damage. Fire is a blade of chunky flame tongues, orange round a yellow core; water is ice crusting a steel blade, with shards jutting up and out; earth is a rough-hewn stone head with a glowing carved glyph; air is zig-zag lightning prongs. Flame and lightning always glow, while ice and stone stay unlit. A weapon that is on fire burns with the game's stylized fire in its scene, never with modeled tongues or plain sprites: the [demon's greatsword](../../../scenes/enemies/demon/greatsword_hellfire.tscn) keeps its flames in local space so a swing carries them along, and only its embers trail behind.
 - A tier changes form as well as color. Rare weapons add gold cheek plates, gems, a lighter wrap and a capped butt.
 
 ## Construction

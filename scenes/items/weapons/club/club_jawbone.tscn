@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/club/club_jawbone.glb" id="1_glb"]
+
+[node name="ClubJawbone" type="Node3D"]
+
+[node name="club_jawbone" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.1, 0.55, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.3, 1.2, 0)

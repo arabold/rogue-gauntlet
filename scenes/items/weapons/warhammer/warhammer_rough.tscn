@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/warhammer/warhammer_rough.glb" id="1_glb"]
+
+[node name="WarhammerRough" type="Node3D"]
+
+[node name="warhammer_rough" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.33, 1.03, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.33, 1.41, 0)

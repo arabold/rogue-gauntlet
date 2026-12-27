@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/greatsword/greatsword_obsidian.glb" id="1_glb"]
+
+[node name="GreatswordObsidian" type="Node3D"]
+
+[node name="greatsword_obsidian" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0, 0.66, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(0, 2.05, 0)

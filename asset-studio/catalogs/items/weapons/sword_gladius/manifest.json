@@ -1,0 +1,75 @@
+{
+  "key": "weapons/sword_gladius",
+  "inputs": "abcedb301b3fb22d87d8b8b9c49b77a6c538b0a17a392877cafd489b46e1651d",
+  "files": {
+    "sword_gladius.glb": "9e3d9a7084e1bad3c521f7860af02032ca768a61089d2f11a04af0f525ae2cb4",
+    "lineup.png": "80434902a990c3d8535605b9a3c542c3604cc4f8728ffe876d9dab43ed06a535"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 522,
+      "bounds": [
+        [
+          -0.17000000178813934,
+          -0.3285297751426697,
+          -0.06800000369548798
+        ],
+        [
+          0.17000000178813934,
+          1.159999966621399,
+          0.06800000369548798
+        ]
+      ],
+      "dimensions": [
+        0.3400000035762787,
+        1.4885297417640686,
+        0.13600000739097595
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.018060509638838162
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sword Gladius",
+      "backend": "procedural",
+      "builder": "blade",
+      "design": {
+        "kind": "gladius"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/sword/sword_gladius.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "key": "weapons/axe_cleaver",
+  "inputs": "b11fe19619bac856458836b7b797add7e673c0748c90e616696b3d371dc3d1a3",
+  "files": {
+    "axe_cleaver.glb": "1eae21547500465fbc4c790dc52091c88ddf080fe359a7762f5babf88d25570e",
+    "lineup.png": "acb8faef45d120b7041f235548773fa726c194b15f96231bb653c60552358fac"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 376,
+      "bounds": [
+        [
+          -0.5799999833106995,
+          -0.2800000011920929,
+          -0.07911111414432526
+        ],
+        [
+          0.12999999523162842,
+          1.159999966621399,
+          0.07911111414432526
+        ]
+      ],
+      "dimensions": [
+        0.7099999785423279,
+        1.4399999678134918,
+        0.1582222282886505
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.06644572164078831
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Axe Cleaver",
+      "backend": "procedural",
+      "builder": "axe",
+      "design": {
+        "kind": "cleaver"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/axe/axe_cleaver.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

@@ -33,7 +33,7 @@ def jewel(wearable, name, zone, x, y, z, width, height, color, bone=None):
     return wearable.relief(name, zone, points, color, bone, inset=.18, wall=.012)
 
 
-def chest(wearable):
+def cuirass(wearable):
     chest_bone = rigid("chest")
     hips = rigid("hips")
     spine = rigid("spine")
@@ -59,6 +59,8 @@ def chest(wearable):
         (.617,.333,.321,-.008),
     ], ["sole","leather","leather","leather"], [hips]*4)
 
+
+def sunburst(wearable):
     wearable.relief("HeraldicShield", "Torso", [
         (-.142,-.349,1.091), (0,-.394,1.125), (.142,-.349,1.091), (.132,-.376,.958),
         (0,-.401,.849), (-.132,-.376,.958),
@@ -73,6 +75,8 @@ def chest(wearable):
                   center+vector*.054, center+vector*.047-across*.009]
         wearable.relief(f"SunRay{index+1}", "Torso", points,"gold","chest",inset=.12,wall=.047)
 
+
+def tassets(wearable):
     for side in (-1, 1):
         for index, z in enumerate((1.052,.997)):
             wearable.relief(f"CuirassFlute{side}_{index}", "Torso", [
@@ -105,7 +109,6 @@ def arm(wearable, name, sign, rows, slots, skin):
 
 def limbs(wearable):
     for sign, side, suffix in ((1,"Left",".l"),(-1,"Right",".r")):
-        shoulder = rigid("shoulder_cap"+suffix)
         upper = rigid("upperarm"+suffix)
         forearm = rigid("lowerarm"+suffix)
         hand = rigid("hand"+suffix)
@@ -125,19 +128,6 @@ def limbs(wearable):
         arm(wearable, side+"Gauntlet",sign,[
             (.752,.092,.099,0),(.802,.112,.117,0),(.91,.118,.111,-.007),(.952,.088,.084,-.004),
         ],["leather","gunmetal","steel","leather"],[hand]*4)
-
-        for tier, (x, width, depth, low, tall) in enumerate([
-            (.393,.221,.234,1.175,.217), (.456,.166,.209,1.108,.115), (.535,.122,.174,1.064,.101),
-        ]):
-            rings=[]
-            for rx, ry, h, shift in [
-                (.9,.91,0,0),(1,1,.013,0),(.975,.985,.028,0),
-                (.77,.82,tall*.65,-.036),(.34,.53,tall,-.069),
-            ]:
-                rings.append([(sign*(x+dx+shift),dy,low+h-dx*.19)
-                              for dx,dy in outline(width*rx,depth*ry,8,.9)])
-            wearable.bands(f"{side}Pauldron{tier+1}","Limbs",rings,
-                  ["gunmetal","gold","steel","pale steel","steel"],[shoulder]*5)
 
         def chausses(name,rows,slots,weights):
             rings=[[(sign*.171+x,y+shift,z) for x,y in outline(width,depth,8,.82)]
@@ -159,6 +149,23 @@ def limbs(wearable):
             (.008,.122,.198,-.083), (.029,.132,.208,-.086), (.055,.137,.211,-.083),
             (.085,.131,.196,-.073), (.115,.116,.168,-.044), (.155,.102,.145,-.021),
         ], ["sole","gunmetal","steel","pale steel","steel","leather"], [foot]*6)
+
+
+def pauldrons(wearable):
+    for sign, side, suffix in ((1,"Left",".l"),(-1,"Right",".r")):
+        shoulder = rigid("shoulder_cap"+suffix)
+        for tier, (x, width, depth, low, tall) in enumerate([
+            (.393,.221,.234,1.175,.217), (.456,.166,.209,1.108,.115), (.535,.122,.174,1.064,.101),
+        ]):
+            rings=[]
+            for rx, ry, h, shift in [
+                (.9,.91,0,0),(1,1,.013,0),(.975,.985,.028,0),
+                (.77,.82,tall*.65,-.036),(.34,.53,tall,-.069),
+            ]:
+                rings.append([(sign*(x+dx+shift),dy,low+h-dx*.19)
+                              for dx,dy in outline(width*rx,depth*ry,8,.9)])
+            wearable.bands(f"{side}Pauldron{tier+1}","Limbs",rings,
+                  ["gunmetal","gold","steel","pale steel","steel"],[shoulder]*5)
 
 
 def greathelm(wearable):
@@ -245,6 +252,12 @@ def greathelm(wearable):
             (sign*.469,-.302,.147),(sign*.431,-.402,.217),
         ],"gunmetal",edge="gold",inset=.16,wall=.052)
         jewel(wearable, side+"VisorPin",zone,sign*.46,-.366,.471,.030,.033,"gold edge")
+
+
+def crest(wearable):
+    zone = "Greathelm"
+    for sign in (-1, 1):
+        side = "Right" if sign < 0 else "Left"
         crest = []
         for z, center_x, y, width, raise_by in [
             (.687,.063,-.542,.049,.026), (.793,.068,-.48,.049,.053),
@@ -261,9 +274,13 @@ def greathelm(wearable):
 
 
 def model(wearable):
-    chest(wearable)
+    cuirass(wearable)
+    sunburst(wearable)
+    tassets(wearable)
     limbs(wearable)
+    pauldrons(wearable)
     greathelm(wearable)
+    crest(wearable)
 
 
 if __name__ == "__main__":

@@ -14,8 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 ATLAS = ROOT / "assets/kaykit-dungeon-remastered/dungeon_texture.png"
 
 
-def link_shared_atlas(source, destination):
-    """Keep the Blender review files portable and share the atlas in the game exports, finished by material kind."""
+def link_shared_atlas(source, destination, kinds=None):
+    """Keep the Blender review files portable and share the atlas in the game exports, finished by material kind: the
+    table's for the model, or the look's own `kinds` by cell."""
     glb = source.read_bytes()
     json_size, = struct.unpack_from("<I", glb, 12)
     document = json.loads(glb[20:20 + json_size])
@@ -43,7 +44,10 @@ def link_shared_atlas(source, destination):
     chunks = struct.pack("<I4s", len(metadata), b"JSON") + metadata
     chunks += struct.pack("<I4s", len(new_binary), b"BIN\0") + new_binary
     destination.write_bytes(struct.pack("<4sII", b"glTF", 2, 12 + len(chunks)) + chunks)
-    item_kinds.finish_atlas(destination)
+    if kinds:
+        item_kinds.finish_look(destination, kinds)
+    else:
+        item_kinds.finish_atlas(destination)
 
 
 def main(source):
@@ -55,6 +59,8 @@ def main(source):
     folder = source.parent
     recipe = json.loads((folder / "wearable.json").read_text())
     targets = recipe["exports"]
+    if options.install and recipe.get("studio_only"):
+        parser.error(f"{folder.name} is not a game item; its parts dress others (costumes/looks.py)")
     blender.run({"output": str(work)}, work, script=folder / "source.py", source=folder / recipe["source"])
     if options.install:
         for name, relative in targets.items():

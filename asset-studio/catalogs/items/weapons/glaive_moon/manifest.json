@@ -1,0 +1,75 @@
+{
+  "key": "weapons/glaive_moon",
+  "inputs": "8e866cf5e097a6c5b7491edec35a68959809b219282a50ea7d66eb5ecf6774ef",
+  "files": {
+    "glaive_moon.glb": "2214f0789e4ea7d95e42c3f10571a6a72011ec02f80e10f72233f40190b1a73e",
+    "lineup.png": "0d7f9241e4e39cebc0ea1c4664f242f4d77e4a12bc5274468985bc104b5dd8b5"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1032,
+      "bounds": [
+        [
+          -0.6789510250091553,
+          -0.7699999809265137,
+          -0.1899999976158142
+        ],
+        [
+          0.5584896802902222,
+          2.6373159885406494,
+          0.1899999976158142
+        ]
+      ],
+      "dimensions": [
+        1.2374407052993774,
+        3.407315969467163,
+        0.3799999952316284
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1596039158840047
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Glaive Moon",
+      "backend": "procedural",
+      "builder": "polearm",
+      "design": {
+        "kind": "moon_glaive"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/polearm/glaive_moon.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Silhouette weapon per objects/weapons/README.md, built from items/forge.py and judged with silhouettes.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

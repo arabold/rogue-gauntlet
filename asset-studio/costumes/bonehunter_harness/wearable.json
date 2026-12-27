@@ -1,0 +1,9 @@
+{
+  "source": "bonehunter_harness.blend",
+  "exports": {
+    "worn.glb": "assets/custom-heroes/armor/bonehunter_harness.glb",
+    "body.glb": "assets/custom-items/armor/body/bonehunter_harness.glb",
+    "helmet.glb": "assets/custom-heroes/armor/bonehunter_helm.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/bonehunter_helm.glb"
+  }
+}

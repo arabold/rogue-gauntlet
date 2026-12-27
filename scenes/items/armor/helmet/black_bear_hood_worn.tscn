@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://boi21ynedofir" path="res://assets/custom-items/armor/helmet/black_bear_hood.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/black_bear_hood.glb" id="model"]
 
 [node name="BlackBearHoodWorn" type="Node3D"]
 

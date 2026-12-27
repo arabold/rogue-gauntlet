@@ -22,6 +22,118 @@
   },
   "provenance": {
     "kind": "studio_original",
-    "quality_notes": "Demonic flaming obsidian greatsword per objects/weapons/README.md. Grip-centered origin. No gameplay data."
+    "quality_notes": "The horned demon's executioner blade per objects/weapons/README.md; its flames are the greatsword scene's stylized fire. Grip-centered origin. No gameplay data."
+  },
+  "colors": {
+    "obsidian": [
+      54,
+      46,
+      48
+    ],
+    "obsidian_edge": [
+      134,
+      118,
+      116
+    ],
+    "iron": [
+      80,
+      74,
+      78
+    ],
+    "horn": [
+      124,
+      106,
+      94
+    ]
+  },
+  "materials": {
+    "obsidian": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "crease": 45,
+      "ramp": [
+        [
+          92,
+          80,
+          82
+        ],
+        [
+          24,
+          18,
+          20
+        ],
+        [
+          54,
+          46,
+          48
+        ]
+      ]
+    },
+    "obsidian_edge": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "crease": 45,
+      "ramp": [
+        [
+          176,
+          160,
+          156
+        ],
+        [
+          84,
+          70,
+          70
+        ],
+        [
+          134,
+          118,
+          116
+        ]
+      ]
+    },
+    "iron": {
+      "metallic": 0.1,
+      "roughness": 0.55,
+      "crease": 45,
+      "ramp": [
+        [
+          112,
+          106,
+          110
+        ],
+        [
+          46,
+          42,
+          46
+        ],
+        [
+          80,
+          74,
+          78
+        ]
+      ]
+    },
+    "horn": {
+      "metallic": 0,
+      "roughness": 0.8,
+      "crease": 45,
+      "ramp": [
+        [
+          176,
+          156,
+          134
+        ],
+        [
+          70,
+          54,
+          48
+        ],
+        [
+          124,
+          106,
+          94
+        ]
+      ]
+    }
   }
 }

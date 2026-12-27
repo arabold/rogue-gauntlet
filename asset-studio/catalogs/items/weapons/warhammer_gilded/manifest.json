@@ -1,0 +1,75 @@
+{
+  "key": "weapons/warhammer_gilded",
+  "inputs": "d938ee4c42c2bdb2e1b0c0f4167839718f2243a4881f41703438002f9bf2e229",
+  "files": {
+    "warhammer_gilded.glb": "15a3958484a9146f6f33618fa4521d737f288602f32809c0dde4205f7bf94ff8",
+    "lineup.png": "d3949d27ddb9638ab416141b1d62df454137d31cc8c3d63822e24d59e1da21ab"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1358,
+      "bounds": [
+        [
+          -0.5,
+          -0.48100000619888306,
+          -0.25
+        ],
+        [
+          0.5,
+          1.7999999523162842,
+          0.25
+        ]
+      ],
+      "dimensions": [
+        1.0,
+        2.2809999585151672,
+        0.5
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.19534068721495115
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Warhammer Gilded",
+      "backend": "procedural",
+      "builder": "blunt",
+      "design": {
+        "kind": "gilded_maul"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2400,
+        "materials": 6,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/weapons/warhammer/warhammer_gilded.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "KayKit-style weapon per objects/weapons/README.md, built from items/forge.py. Grip-centered origin. No gameplay data."
+      }
+    }
+  }
+}

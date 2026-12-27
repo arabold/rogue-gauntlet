@@ -45,4 +45,7 @@ public enum MaterialKind
 	Chitin = 29,
 	/// <summary>A wet eyeball, pupil or iris; a glowing eye keeps its glow.</summary>
 	Eye = 30,
+	/// <summary>Raven feathers and dragon scales: glossy, with a sheen that runs from teal to violet as they turn. Plain feathers
+	/// are <see cref="Fur"/>, plain scales <see cref="Scale"/>.</summary>
+	Iridescent = 31,
 }

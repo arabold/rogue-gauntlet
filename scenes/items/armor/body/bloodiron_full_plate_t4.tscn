@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/bloodiron_full_plate_t4.glb" id="model"]
+
+[node name="BloodironFullPlateT4" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]

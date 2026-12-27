@@ -1,0 +1,9 @@
+{
+  "source": "dread_plate.blend",
+  "exports": {
+    "worn.glb": "assets/custom-heroes/armor/dread_plate.glb",
+    "body.glb": "assets/custom-items/armor/body/dread_plate.glb",
+    "helmet.glb": "assets/custom-heroes/armor/dread_helm.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/dread_helm.glb"
+  }
+}
