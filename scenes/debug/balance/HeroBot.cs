@@ -6,15 +6,17 @@ using Godot;
 /// <summary>How the <see cref="HeroBot"/> plays, kept in <c>scripts/balance/hero_bot.json</c> and held against recorded playtests by <c>simulate.py bot --check</c>.</summary>
 /// <param name="Reaction">Mean seconds from an attack's start until the player acts on it.</param>
 /// <param name="Spread">Standard deviation of those reactions, in seconds.</param>
-/// <param name="Attention">Share of the attacks aimed at them that the player acts on at all.</param>
+/// <param name="Attention">Share of the attacks worth avoiding that the player acts on at all.</param>
+/// <param name="Concern">Share of the hero's full health a melee hit must cost for the player to mind it; they trade blows with anything weaker.</param>
 /// <param name="Caution">Share of their own swings after which the player steps out of reach before the next.</param>
 /// <param name="Hesitation">Mean seconds between being able to swing and swinging.</param>
 /// <param name="Misjudgement">How far out of reach the player starts a swing, in metres: the spread of a one-sided error, since people swing early.</param>
-public sealed record HeroBotSkill(float Reaction, float Spread, float Attention, float Caution, float Hesitation, float Misjudgement);
+public sealed record HeroBotSkill(float Reaction, float Spread, float Attention, float Concern, float Caution, float Hesitation, float Misjudgement);
 
 /// <summary>
 /// Plays the real hero through its input, as a person does: it walks up to the nearest monster, swings, steps back out, and
-/// gets away from the attacks it notices, late or not at all. With a ranged weapon it shoots from a distance and backs off
+/// gets away from the attacks it notices, late or not at all. It minds only what a person would: shots, spells and blows
+/// that hurt, and an armored monster's attacks, which it uses to get behind it. With a ranged weapon it shoots from a distance and backs off
 /// from what comes close. It sees only what a player sees, which is that a monster has begun an attack, and everything it
 /// does goes through the press buffer, dodge charges and action gates. With <see cref="PlaysClass"/> it also strings its
 /// attacks together and uses K, and with <see cref="UsesClassMove"/> L. It drinks nothing and never changes weapons. Its
@@ -33,6 +35,8 @@ public partial class HeroBot : Node
 	/// <summary>Metres kept from the arena's edge.</summary>
 	private const float EdgeMargin = 3f;
 	private const int Headings = 12;
+	/// <summary>Armor, as a share of the hero's mean hit, from which a monster is better struck from behind.</summary>
+	private const float Armored = .5f;
 	/// <summary>Metres from which the player shoots: well inside the game camera's view.</summary>
 	private const float ShootingDistance = 9f;
 	/// <summary>Metres within which a player with a ranged weapon wants a monster gone.</summary>
@@ -92,10 +96,31 @@ public partial class HeroBot : Node
 			bool distant = attack.IsRanged || attack.CurrentAttack?.MeleeContact == null;
 			float reach = distant ? ShotWariness : attack.CurrentAttack.MeleeContact.Reach + monster.BodyRadius + attack.CurrentAttack.TravelDistance + Wariness;
 			if (monster.GlobalPosition.HorizontalDistanceTo(_hero.GlobalPosition) > reach) continue;
+			if (!distant && !Hurts(attack) && !WorthFlanking(monster)) continue;
 			if (!_seen.ContainsKey(attack.CurrentExecutionId)) _seen[attack.CurrentExecutionId] = Notice(attack);
 			threats.Add((monster, attack.CurrentExecutionId));
 		}
 		return threats;
+	}
+
+	/// <summary>Whether a blow costs enough of the hero's health, after armor or resistance, for a player to give up a swing over it.</summary>
+	private bool Hurts(AttackController attack)
+	{
+		HurtBoxComponent body = _hero.HurtBoxComponent;
+		float hit = attack.CurrentMeanDamage;
+		DamageElement element = attack.CurrentAttack.Element;
+		// The mean of ArmorRules' roll; an element passes armor and meets its resistance instead.
+		float damage = element == DamageElement.None ? Mathf.Max(Mathf.Min(hit, body.MinimumDamage), hit - body.Armor / 2)
+			: hit * ResistanceRules.Share(body.Resistance(element));
+		return damage >= _skill.Concern * _hero.Stats.MaxHealth;
+	}
+
+	/// <summary>Whether a player with a melee weapon would rather strike <paramref name="monster"/> from behind, for its armor.</summary>
+	private bool WorthFlanking(EnemyBase monster)
+	{
+		if (_hero.Inventory.EquippedWeapon is RangedWeapon or MagicStaff) return false;
+		AttackStats hit = _hero.Stats.ResolveAttack(_hero.Inventory.EquippedWeapon, _hero.Inventory.EquippedOffhandWeapon);
+		return monster.HurtBoxComponent.Armor >= Armored * (hit.MinDamage + hit.MaxDamage) / 2;
 	}
 
 	/// <summary>When the player acts on a new attack. A shot is dodged as it leaves, however early its draw is seen.</summary>
@@ -106,12 +131,12 @@ public partial class HeroBot : Node
 		return _clock + (attack.IsRanged ? Mathf.Max(reaction, attack.CurrentAttack.HitWindowStart + _random.Randfn(0, _skill.Spread / 2)) : reaction);
 	}
 
-	/// <summary>Dodges the attack acted on, once, and keeps walking clear until it is over.</summary>
+	/// <summary>Dodges the attack acted on, once, and keeps walking clear, or behind an armored monster, until it is over.</summary>
 	private void Escape(List<(EnemyBase Monster, AttackIdentity Attack)> threats)
 	{
 		var acted = threats.Where(threat => _seen[threat.Attack] <= _clock).ToArray();
 		Steer(acted.FirstOrDefault(threat => threat.Monster.AttackController.IsRanged).Monster is { } shooter
-			? Aside(shooter) : Clear(acted.Select(threat => threat.Monster)));
+			? Aside(shooter) : acted is [var (single, _)] && WorthFlanking(single) ? Behind(single) : Clear(acted.Select(threat => threat.Monster)));
 		if (!acted.Any(threat => _clock - _seen[threat.Attack] < 1.0 / Engine.PhysicsTicksPerSecond)) return;
 		_hero.InputController.PushIntent(PlayerIntent.Dodge);
 	}
@@ -123,6 +148,13 @@ public partial class HeroBot : Node
 		Vector3 side = path.Cross(Vector3.Up);
 		Vector2 center = _bounds.GetCenter();
 		return side.Dot(new Vector3(center.X, 0, center.Y) - _hero.GlobalPosition) >= 0 ? side : -side;
+	}
+
+	/// <summary>To the spot behind <paramref name="monster"/> from which the hero's weapon reaches it; a dodge passes through it.</summary>
+	private Vector3 Behind(EnemyBase monster)
+	{
+		Vector3 way = monster.GlobalPosition - monster.MovementComponent.LookAtDirection * Reach(monster, false) - _hero.GlobalPosition;
+		return way.LengthSquared() > .1f && way.TryNormalizeHorizontal(out Vector3 heading) ? heading : Vector3.Zero;
 	}
 
 	private void Fight()

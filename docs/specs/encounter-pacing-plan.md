@@ -123,7 +123,7 @@ MapGenerator.GenerateEnemySpawnPoints
 │       ├─ place the plan most expensive first, each pack the budget left affords
 │       └─ fill: what is left over Prefers and Roams candidates the budget affords
 ├─ residents first: an anchor in their lair, members and escorts around it; their rooms close to everyone else
-├─ the gatekeeper and nests take the first *ordinary* land packs, as today     // never a resident
+├─ the gatekeeper stands beside the packs; nests take the cheapest *ordinary* land packs  // never a resident
 ├─ ordinary packs in draw order, as today, outside claimed lairs
 │     Prefers: a matching unclaimed room at PreferredRoomChance; Roams: TryPickSpawn
 ├─ the gatekeeper's escort on its ring

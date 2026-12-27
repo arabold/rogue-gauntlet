@@ -113,6 +113,8 @@ public partial class AttackController : Node, IParryInterruptible
 	private float _elapsedTime => _execution.Elapsed;
 	private AttackDefinition _currentAttack;
 	private AttackStats _currentHit;
+	/// <summary>Mean damage of the running attack's hit, before the target's armor.</summary>
+	public float CurrentMeanDamage => IsAttacking ? (_currentHit.MinDamage + _currentHit.MaxDamage) / 2 : 0;
 	private uint _targetMask;
 
 	private ulong _executionSequence = 0;
@@ -278,7 +280,7 @@ public partial class AttackController : Node, IParryInterruptible
 		GameDebug.Combat($"{_actor.Name} starting attack: {CurrentStyle} (Ranged: {def.IsRanged})");
 
 		ReportProgress();
-		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.started", ("execution", _executionSequence), ("execution_source", GetInstanceId()), ("style", CurrentStyle.ToString()),
+		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.started", ("monster", (_actor as EnemyBase)?.Definition?.DisplayName), ("execution", _executionSequence), ("execution_source", GetInstanceId()), ("style", CurrentStyle.ToString()),
 			("delivery", TraceDelivery(attack)), ("homing", attack.Spell == null && def.IsRanged && def.HomingTurnRate > 0),
 			("contact_start", def.HitWindowStart), ("contact_end", def.HitWindowEnd), ("duration", attack.Duration),
 			("traits", def.DefenseTraits.ToString()), ("min_damage", hit.MinDamage), ("max_damage", hit.MaxDamage),
