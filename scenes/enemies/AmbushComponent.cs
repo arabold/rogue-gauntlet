@@ -21,7 +21,8 @@ using Godot;
 public partial class AmbushComponent : Node
 {
 	private static readonly StringName PlayerGroup = "player";
-	private static readonly StringName EnemyGroup = "enemy";
+	// Every ambusher in the tree: a swimming one checks its spacing each tick, too often to collect a node group for.
+	private static readonly List<AmbushComponent> Present = [];
 	// Room between two lurkers in the same water, wide enough that their bodies and hitboxes stay apart.
 	private const float LurkSpacing = 2;
 	// How often a waiting monster looks for the hero; well under any wake delay, and cheaper than every tick.
@@ -95,6 +96,9 @@ public partial class AmbushComponent : Node
 	private Cooldown _patience;
 	private double _hunting;
 	private Cooldown _scan;
+
+	public override void _EnterTree() => Present.Add(this);
+	public override void _ExitTree() => Present.Remove(this);
 
 	public override void _Ready()
 	{
@@ -312,19 +316,23 @@ public partial class AmbushComponent : Node
 	}
 
 	/// <summary>
-	/// Whether another living ambusher lies too close to <paramref name="spot"/>, or is on its way there. With
-	/// <paramref name="from"/>, only one the move there would bring it closer to, so two that already crowd each other can part.
+	/// Whether another living ambusher lies too close to <paramref name="spot"/>, or is on its way there; one on its way
+	/// still holds the spot it leaves, where its body stays until it arrives. With <paramref name="from"/>, only one the move there would bring it closer to, so two that already crowd each other can part.
 	/// </summary>
 	public bool IsTaken(Vector3 spot, Vector3? from = null)
 	{
-		foreach (Node node in GetTree().GetNodesInGroup(EnemyGroup))
+		foreach (var other in Present)
 		{
-			if (node == Actor || node is not EnemyBase { IsDead: false, AmbushComponent: { } other }) continue;
-			Vector3 place = other.IsTravelling ? other._site.Origin : other.Actor.GlobalPosition;
-			float distance = place.HorizontalDistanceTo(spot);
-			if (distance < LurkSpacing && (from is not Vector3 start || distance < place.HorizontalDistanceTo(start))) return true;
+			if (other == this || other.Actor?.IsDead != false) continue;
+			if (Crowds(other.Actor.GlobalPosition) || (other.IsTravelling && Crowds(other._site.Origin))) return true;
 		}
 		return false;
+
+		bool Crowds(Vector3 place)
+		{
+			float distance = place.HorizontalDistanceTo(spot);
+			return distance < LurkSpacing && (from is not Vector3 start || distance < place.HorizontalDistanceTo(start));
+		}
 	}
 
 	/// <summary>The nearest living hero, seen or not; null without one.</summary>

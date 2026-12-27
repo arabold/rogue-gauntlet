@@ -241,6 +241,38 @@ public class SewerTentacleTest
 		AssertBool(moved).IsTrue();
 	}
 
+	/// <summary>One on a long way still lies where it sank, so another does not come up there before it is gone.</summary>
+	[TestCase]
+	public async Task TentacleDoesNotDiveToWhereAnotherIsStillLeaving()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		var monsters = TestFactories.Tool<MonsterTool>(harness.Arena);
+		monsters.Count = 2;
+		monsters.AIEnabled = true;
+		monsters.Spawn(TestFactories.Load<PackedScene>(Tentacle), 7);
+		EnemyBase[] pair = [.. monsters.SpawnedMonsters];
+		var (leaving, fleeing) = (pair[0], pair[1]);
+		Vector3 middle = new(0, leaving.GlobalPosition.Y, -5);
+		TestFactories.PlaceAt(leaving, middle + Vector3.Left * 2.5f);
+		TestFactories.PlaceAt(fleeing, middle + Vector3.Right * 2.5f);
+		harness.Player.HealthComponent.SetHealth(5000, 5000);
+		TestFactories.PlaceAt(harness.Player, middle + Vector3.Back * 2.2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !leaving.AmbushComponent.IsDormant && !fleeing.AmbushComponent.IsDormant, 3);
+
+		leaving.AmbushComponent.Hide(new Transform3D(Basis.Identity, middle + Vector3.Left * 12), 8, 1, holdsSite: true);
+		fleeing.AmbushComponent.LurkSites = [leaving.GlobalTransform];
+		bool hid = false;
+		fleeing.AmbushComponent.Hid += () => hid = true;
+		fleeing.HealthComponent.SetHealth(fleeing.HealthComponent.MaxHealth * .1f, fleeing.HealthComponent.MaxHealth);
+		while (leaving.AmbushComponent.IsTravelling)
+		{
+			AssertFloat(leaving.GlobalPosition.HorizontalDistanceTo(fleeing.GlobalPosition)).IsGreater(1.9f);
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+		}
+		AssertBool(hid).IsTrue();
+	}
+
 	/// <summary>On a real sewer floor it follows the hero along the bank under water, strikes there, then dives again.</summary>
 	[TestCase]
 	public async Task TentacleFollowsTheHeroThroughItsPool()
