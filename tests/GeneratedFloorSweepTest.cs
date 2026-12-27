@@ -108,6 +108,7 @@ public class GeneratedFloorSweepTest
 					Vector3 muzzle = launcher.Shot.Muzzle.GlobalPosition;
 					Vector3 toPlate = (plate.GlobalPosition - muzzle) with { Y = 0 };
 					string at = $"{label}: launcher at {launcher.GlobalPosition.Snapped(.01f)}";
+					if (!DungeonSurfaceFinish.IsMounted(launcher)) failures.Add($"{at} stays behind when its wall is cut");
 					if (launcher.Shot.FireDirection.Dot(toPlate.Normalized()) < .999f)
 						failures.Add($"{at} does not face its plate at {plate.GlobalPosition}");
 					if (launcher.Shot.MeasureLane() < toPlate.Length())

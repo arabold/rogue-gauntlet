@@ -693,6 +693,16 @@ public sealed class RoomBlueprint
 
 	private static readonly StringName PropIdMeta = "prop_id";
 
+	/// <summary>
+	/// Marks <paramref name="node"/> as the placed <paramref name="prop"/>: by its id for <see cref="PropsById"/>, and as
+	/// hanging on a wall for the wall cutaway. Call it before the node enters the tree, where its meshes are finished.
+	/// </summary>
+	internal static void Tag(Node3D node, Prop prop)
+	{
+		node.SetMeta(PropIdMeta, prop.Id);
+		if (prop.Mount == PropMount.Wall) node.AddToGroup(DungeonSurfaceFinish.WallMountedGroup);
+	}
+
 	/// <summary>Every node under <paramref name="root"/> that stands for the prop <paramref name="id"/>.</summary>
 	internal static IEnumerable<Node3D> PropsById(Node root, string id) => root.FindChildren("*", nameof(Node3D), true, false)
 		.OfType<Node3D>().Where(node => node.GetMeta(PropIdMeta, "").AsString() == id);
@@ -720,12 +730,12 @@ public sealed class RoomBlueprint
 		return new CollisionShape3D { Shape = new ConvexPolygonShape3D { Points = column }, Transform = placement.AffineInverse() };
 	}
 
-	/// <summary>A placed piece's node, named by its prop and <paramref name="index"/> and tagged so <see cref="PropsById"/> finds it.</summary>
+	/// <summary>A placed piece's node, named by its prop and <paramref name="index"/> and marked by <see cref="Tag"/>.</summary>
 	internal static Node3D CreateNode(PlacedPiece piece, int index = 0)
 	{
 		var node = CreateVisual(piece);
 		node.Name = $"{piece.Prop.Id.Split('.').Last()}_{index}";
-		node.SetMeta(PropIdMeta, piece.Prop.Id);
+		Tag(node, piece.Prop);
 		if (piece.Prop.Motion == null) return node;
 		var effect = piece.Prop.Motion.Instantiate();
 		if (effect is not AmbientMotionComponent motion)
