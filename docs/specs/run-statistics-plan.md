@@ -14,7 +14,7 @@ Status: all three slices and the end screen are built; PostHog is [later work](#
 - **Counters, not an event log.** The game keeps a small set of totals in every run and build. The JSONL recording stays the detailed tool for balance work.
 - **One bucket per depth.** Every number is recorded for the floor it happened on; the run's numbers are the sum (the largest, for a maximum). Returning to a floor adds to its bucket.
 - **Count, total and maximum.** Averages and percentages are computed when shown, so they stay correct when floors are combined.
-- **Stable IDs, not names.** Monsters by `MonsterDefinition.Id`, spells and items by definition path. Screens look the names up.
+- **Stable IDs, not names.** Monsters by `MonsterDefinition.Id`, spells and items by definition path. Screens look the names up, but the run notes the names of monsters it met (`MonsterNames`), as finding one later loads its whole definition, loot included.
 - **The run owns it.** Statistics are saved with the run and kept in the fallen run's record. A crash loses them back to the last arrival, like the rest of the run.
 - **Game time.** Durations count unpaused physics time.
 
@@ -92,6 +92,7 @@ RunState.Statistics : RunStatistics            plain C#, saved
    ├─ MonsterDealt / MonsterTaken / OtherTaken   id → DamageTally(Hits, Total, Max, Kills)
    ├─ Weapons / Spells / ClassMoves              id → UseTally: a DamageTally with Definition, Uses, Landed
    └─ gold, secrets, time, distance, dodges, …
+   MonsterNames                                id → name, noted at the first blow
    Death : DeathReport                         null while alive
 ```
 
@@ -134,7 +135,7 @@ Victory ends the recording: what happens while the Anchor breaks is not part of 
 
 ### End screen
 
-`RunSummary` turns the totals into the Statistics page of `DeathScreen`, the same for a death, a victory and a run opened from the menu: how the hero fought on the left, how far they came on the right. For a death, the line under the title says who killed the hero and how. Lines with nothing to tell are left out. `StatisticsNames` finds names from IDs: a monster's definition is the file `<Id>_definition.tres`, everything else goes by its path.
+`RunSummary` turns the totals into the Statistics page of `DeathScreen`, the same for a death, a victory and a run opened from the menu: how the hero fought on the left, how far they came on the right. For a death, the line under the title says who killed the hero and how. Lines with nothing to tell are left out. Monsters go by the names the run noted. `StatisticsNames` finds everything else by its path or ID, and a monster without a noted name by its definition, the file `<Id>_definition.tres`.
 
 ## Slices
 

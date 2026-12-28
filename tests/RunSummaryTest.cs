@@ -95,6 +95,20 @@ public class RunSummaryTest
 		AssertString(Of(DamageCause.Trap, "res://scenes/props/traps/pressure_plate_spikes.tscn").Cause).IsEqual("Killed by a Spike Trap");
 	}
 
+	/// <summary>Names the run noted are used as they are, without looking for a definition, and forms sharing one are one foe.</summary>
+	[TestCase]
+	public void NotedMonsterNamesNeedNoDefinition()
+	{
+		var summary = RunSummary.Of(new RunStatistics
+		{
+			MonsterNames = { ["gone"] = "Old Ogre", ["gone_raised"] = "Old Ogre", ["other"] = "Newt" },
+			Floors = { [1] = new() { MonsterTaken = { ["other"] = new() { Total = 50 }, ["gone"] = new() { Total = 30 }, ["gone_raised"] = new() { Total = 30 } } } },
+			Death = new() { Cause = DamageCause.Monster, SourceId = "gone_raised" },
+		});
+		AssertString(summary.Combat.Single(line => line.Caption == "Deadliest foe").Value).IsEqual("Old Ogre");
+		AssertString(summary.Cause).IsEqual("Slain by an Old Ogre");
+	}
+
 	/// <summary>A monster's definition is found by its ID alone, so its file must be named for it.</summary>
 	[TestCase]
 	public void EveryMonsterIsFoundByItsId()

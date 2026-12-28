@@ -196,6 +196,7 @@ public class RunStatisticsTest
 		AssertObject((death.Cause, death.SourceId, death.Depth, death.ByLastingEffect)).IsEqual((DamageCause.Monster, Rat, 1u, false));
 		AssertInt(death.Recent.Count).IsEqual(1);
 		AssertFloat(death.Recent[0].Damage).IsEqualApprox(60, 0.01);
+		AssertString(record.Statistics.MonsterNames[Rat]).IsEqual("Plague Rat");
 		var taken = record.Statistics.Floors[1].MonsterTaken[Rat];
 		AssertObject((taken.Hits, taken.Kills)).IsEqual((3, 1));
 		AssertFloat(taken.Total).IsEqualApprox(100, 0.01);

@@ -11,7 +11,7 @@ using Godot;
 public static class StatisticsNames
 {
 	private const string CurseDirectory = "res://scenes/items/curse_profiles";
-	private const string EnemyDirectory = "res://scenes/enemies", DefinitionSuffix = "_definition.tres", VariantSuffix = "_summoned";
+	private const string EnemyDirectory = "res://scenes/enemies", DefinitionSuffix = "_definition.tres";
 
 	/// <summary>A trap's scene file is named for its mechanism; these are the names for what the hero met.</summary>
 	private static readonly Dictionary<string, string> Traps = new()
@@ -35,24 +35,18 @@ public static class StatisticsNames
 		return _definitions.TryGetValue(id, out string path) ? ResourceLoader.Load<MonsterDefinition>(path) : null;
 	}
 
-	/// <summary>
-	/// The monster a player takes <paramref name="id"/> for: a summoned variant counts as the monster it is a form of. Only
-	/// a variant's definition is loaded, since a long run meets most of the bestiary and loading that would stall the screen.
-	/// </summary>
-	public static string MainForm(string id) => id.EndsWith(VariantSuffix, StringComparison.Ordinal) ? Monster(id)?.BestiaryId ?? id : id;
-
 	/// <summary>The name of the monster with <paramref name="id"/>, which a summoned variant shares; a nest goes by its scene.</summary>
 	public static string OfMonster(string id) => Monster(id)?.DisplayName ?? Readable(id);
 
 	/// <summary>
-	/// What the hero took damage from or was killed by, such as "Plague Rat", "Spike Trap" or "Volatility". The form of a
-	/// <see cref="DamageCredit.SourceId"/> tells its kind: a trap goes by its scene, an item by its definition, a monster
-	/// and a curse by a plain ID.
+	/// What the hero took damage from or was killed by, apart from monsters, such as "Spike Trap" or "Volatility". The form of a
+	/// <see cref="DamageCredit.SourceId"/> tells its kind: a trap goes by its scene, an item by its definition and a
+	/// curse by a plain ID.
 	/// </summary>
 	public static string OfSource(string id) =>
 		id.EndsWith(".tscn", StringComparison.Ordinal) ? Traps.GetValueOrDefault(id.GetFile().GetBaseName()) ?? Readable(id)
 		: id.StartsWith("res://", StringComparison.Ordinal) ? OfDefinition(id)
-		: Monster(id)?.DisplayName ?? OfCurse(id);
+		: OfCurse(id);
 
 	/// <summary>The name of the curse with <paramref name="id"/>, whose profile is named for it.</summary>
 	private static string OfCurse(string id)

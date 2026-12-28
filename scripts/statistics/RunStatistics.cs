@@ -10,6 +10,11 @@ using System.Linq;
 public sealed class RunStatistics
 {
 	public Dictionary<uint, FloorStatistics> Floors { get; set; } = [];
+	/// <summary>
+	/// The names of the monsters the hero traded blows with, by <see cref="MonsterDefinition.Id"/>, noted while they stand
+	/// there: finding one later loads its whole definition, loot included. A summoned variant has its monster's name.
+	/// </summary>
+	public Dictionary<string, string> MonsterNames { get; set; } = [];
 	/// <summary>How the hero died; null while they live.</summary>
 	public DeathReport Death { get; set; }
 	/// <summary>Whether a debug tool changed the run, which makes its numbers worthless as evidence.</summary>

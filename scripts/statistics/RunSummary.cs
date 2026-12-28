@@ -26,16 +26,16 @@ public sealed class RunSummary
 		FloorStatistics total = run.Total();
 		return new RunSummary
 		{
-			Cause = CauseOf(run.Death), Combat = [.. CombatLines(total)], Journey = [.. JourneyLines(run, total)],
+			Cause = CauseOf(run), Combat = [.. CombatLines(run, total)], Journey = [.. JourneyLines(run, total)],
 		};
 	});
 
-	private static IEnumerable<StatisticLine> CombatLines(FloorStatistics total)
+	private static IEnumerable<StatisticLine> CombatLines(RunStatistics run, FloorStatistics total)
 	{
 		yield return new("Monsters slain", Count(total.MonsterDealt.Where(pair => !IsNest(pair.Key)).Sum(pair => pair.Value.Kills)));
-		var foe = total.MonsterTaken.GroupBy(pair => StatisticsNames.MainForm(pair.Key))
-			.Select(group => (Id: group.Key, Damage: group.Sum(pair => pair.Value.Total))).OrderByDescending(entry => entry.Damage).FirstOrDefault();
-		if (foe.Damage > 0) yield return new("Deadliest foe", StatisticsNames.OfMonster(foe.Id));
+		var foe = total.MonsterTaken.GroupBy(pair => MonsterName(run, pair.Key))
+			.Select(group => (Name: group.Key, Damage: group.Sum(pair => pair.Value.Total))).OrderByDescending(entry => entry.Damage).FirstOrDefault();
+		if (foe.Damage > 0) yield return new("Deadliest foe", foe.Name);
 		yield return new("Damage dealt", Count(total.MonsterDealt.Values.Sum(tally => tally.Total)));
 		yield return new("Damage taken", Count(total.MonsterTaken.Values.Concat(total.OtherTaken.Values).Sum(tally => tally.Total)));
 		float hardest = total.Weapons.Concat(total.Spells).Concat(total.ClassMoves).Select(pair => pair.Value.Max).DefaultIfEmpty().Max();
@@ -62,10 +62,11 @@ public sealed class RunSummary
 		if (total.Chests > 0) yield return new("Chests opened", $"{total.ChestsOpened} of {total.Chests}");
 	}
 
-	private static string CauseOf(DeathReport death)
+	private static string CauseOf(RunStatistics run)
 	{
+		DeathReport death = run.Death;
 		if (death == null || death.Cause == DamageCause.Unknown || death.SourceId.Length == 0) return "";
-		string source = Phrase(death.Cause, death.SourceId);
+		string source = Phrase(run, death.Cause, death.SourceId);
 		string means = death.MeansId.Length > 0 ? StatisticsNames.OfDefinition(death.MeansId)
 			: !death.ByLastingEffect ? "" : death.Element switch
 			{
@@ -77,10 +78,10 @@ public sealed class RunSummary
 	}
 
 	/// <summary>A source of damage as a sentence names it: "an Orc Captain", "the curse of Volatility", "your own Fire Potion".</summary>
-	private static string Phrase(DamageCause cause, string id)
+	private static string Phrase(RunStatistics run, DamageCause cause, string id)
 	{
 		if (cause == DamageCause.Hero) return "your own hand";
-		string source = StatisticsNames.OfSource(id);
+		string source = cause == DamageCause.Monster ? MonsterName(run, id) : StatisticsNames.OfSource(id);
 		return cause switch
 		{
 			DamageCause.Curse => $"the curse of {source}",
@@ -91,6 +92,9 @@ public sealed class RunSummary
 
 	/// <summary>A weapon's tally is kept per item and names its definition; the bare hands have none.</summary>
 	public static string WeaponName(string id, UseTally tally) => StatisticsNames.OfDefinition(tally.Definition.Length > 0 ? tally.Definition : id);
+
+	/// <summary>The name the run noted; a monster it never saw, such as one whose cloud outlived it, is looked up.</summary>
+	private static string MonsterName(RunStatistics run, string id) => run.MonsterNames.GetValueOrDefault(id) ?? StatisticsNames.OfMonster(id);
 
 	/// <summary>A nest is recorded by its scene, a monster by its ID.</summary>
 	private static bool IsNest(string id) => id.StartsWith("res://", StringComparison.Ordinal);

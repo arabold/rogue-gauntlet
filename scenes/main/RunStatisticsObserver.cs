@@ -215,6 +215,7 @@ public partial class RunStatisticsObserver : Node
 		else if (contact.Context.Credit.Cause is DamageCause.Hero or DamageCause.Curse or DamageCause.Item
 			&& MonsterId(contact.Target) is { } monster)
 		{
+			NoteName(contact.Target.GetAncestorOrNull<EnemyBase>());
 			NoteCombat(in contact);
 			RecordDealt(in contact, monster);
 		}
@@ -226,6 +227,11 @@ public partial class RunStatisticsObserver : Node
 		DestructibleNest nest => nest.SceneFilePath,
 		_ => target.GetAncestorOrNull<EnemyBase>()?.Definition?.Id
 	};
+
+	private void NoteName(EnemyBase monster)
+	{
+		if (monster?.Definition is { } definition) _run.Statistics.MonsterNames.TryAdd(definition.Id, definition.DisplayName);
+	}
 
 	private void NoteCombat(in CombatContactFeedback contact)
 	{
@@ -264,6 +270,7 @@ public partial class RunStatisticsObserver : Node
 	{
 		if (_hero == null) return;
 		string source = hit.Credit.SourceId.Length > 0 ? hit.Credit.SourceId : FloorStatistics.UnknownSource;
+		if (hit.Credit.Cause == DamageCause.Monster) NoteName(hit.OwnerNode as EnemyBase);
 		var tallies = hit.Credit.Cause == DamageCause.Monster ? _floor.MonsterTaken : _floor.OtherTaken;
 		FloorStatistics.Entry(tallies, source).Add(lost, hit.IsTick, _hero.IsDead);
 		_recent.Enqueue((_clock, hit.Credit, lost));
