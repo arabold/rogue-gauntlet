@@ -211,6 +211,8 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		}
 
 		HealthComponent.Died += StopActing;
+		foreach (var action in Definition.Behavior?.Combat?.Actions ?? [])
+			if (action is MonsterSpellAction cast) cast.Prepare(SpellCaster);
 
 		// An enemy outside a level (previews, harnesses) plays the default run; each still gets its own combat streams.
 		ConfigureCombatRandom(_level?.Seed ?? RunState.DefaultSeed, GetMeta("persistent_id", GetPath().ToString()).AsString());

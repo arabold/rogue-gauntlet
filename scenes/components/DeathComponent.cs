@@ -32,10 +32,11 @@ public partial class DeathComponent : Node
 	[Export] public DisintegrationComponent Disintegration { get; set; }
 	private static readonly StringName PersistentIdMeta = "persistent_id";
 	private Level _level;
+	/// <summary>The scene a fresh instance of this monster rises from; null for one that never rises (<see cref="AllowReturn"/>).</summary>
 	internal PackedScene ReturnScene { get; set; }
 	internal bool IsEcho { get; set; }
 	/// <summary>The body lies there past its time because it is about to rise again.</summary>
-	private bool _heldForReturn;
+	internal bool IsHeld { get; private set; }
 	private bool _playedOut;
 
 	public override void _EnterTree() => _level = this.GetAncestorOrNull<Level>();
@@ -57,6 +58,7 @@ public partial class DeathComponent : Node
 			&& HealthComponent.LethalSource is Player hero && IsInstanceValid(hero) && !hero.IsDead
 			&& hero.Curses?.Restless is { } binding && owner.HasMeta(PersistentIdMeta))
 			reward = RestlessDead.OnKill(_level, hero, original, binding, owner.GetMeta(PersistentIdMeta).AsString(), reward);
+		if (owner is EnemyBase fallen) RaiseFallenSpell.Offer(fallen);
 
 		var definition = (owner as EnemyBase)?.Definition;
 		CombatTrace.Write(owner, "actor.died", ("monster", definition?.DisplayName ?? owner.Name.ToString()),
@@ -101,8 +103,17 @@ public partial class DeathComponent : Node
 			GD.Print($"{owner.Name} is destroyed!");
 			_playedOut = true;
 			EmitSignalPlayedOut();
-			if (!_heldForReturn) RemoveBody();
+			if (!IsHeld) RemoveBody();
 		}));
+	}
+
+	/// <summary>
+	/// Lets <paramref name="enemy"/>, spawned from <paramref name="scene"/>, rise after its death, by Restless Dead or a
+	/// caster that raises the fallen. Bosses, thieves and monsters that call others never do.
+	/// </summary>
+	internal static void AllowReturn(EnemyBase enemy, PackedScene scene)
+	{
+		if (enemy is { TheftComponent: null, Definition: { CanRise: true, Archetype: not MonsterArchetype.Boss } }) enemy.DeathComponent.ReturnScene = scene;
 	}
 
 	private void RemoveBody()
@@ -113,12 +124,12 @@ public partial class DeathComponent : Node
 	}
 
 	/// <summary>Keeps the body lying where it fell until it rises or <see cref="ReleaseBody"/> lets it go.</summary>
-	internal void HoldBody() => _heldForReturn = true;
+	internal void HoldBody() => IsHeld = true;
 
 	/// <summary>The body stays dead after all and goes the ordinary way.</summary>
 	internal void ReleaseBody()
 	{
-		_heldForReturn = false;
+		IsHeld = false;
 		if (_playedOut) RemoveBody();
 	}
 

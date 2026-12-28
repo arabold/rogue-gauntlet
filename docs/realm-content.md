@@ -139,7 +139,7 @@ The Cathedral is the oldest temple of the run ([realm arc](realms-and-monster-de
 
 | | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| *Monsters* | Medusa, Vigil Eyes, wraiths, with the stronger packs of earlier realms returning to fill the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, Evil Sorceresses, Gargoyles | + the Vampire Overlord |
+| *Monsters* | Medusa, Vigil Eyes, wraiths, with the stronger packs of earlier realms returning to fill the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, the Evil Sorceress's court, Gargoyles | + the Vampire Overlord |
 | *Headline* | shop | room | the Vampire Overlord |
 | *Plans* | cloister, cluster | cloister, cathedral | vampire halls |
 | *Motifs* | | `vampire` on 2–3 | + `molten` |

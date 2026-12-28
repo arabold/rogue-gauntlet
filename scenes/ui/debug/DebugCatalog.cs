@@ -59,7 +59,9 @@ public static class DebugCatalog
 					continue;
 				}
 				var actor = scene.Instantiate<EnemyBase>();
-				found.Add((scene, actor.Definition?.DisplayName ?? path.GetFile().GetBaseName()));
+				// A summoned variant shares its monster's name in play; here both are listed.
+				string suffix = string.IsNullOrEmpty(actor.Definition?.VariantOf) ? "" : " (summoned)";
+				found.Add((scene, (actor.Definition?.DisplayName ?? path.GetFile().GetBaseName()) + suffix));
 				actor.Free();
 			}
 			MonstersByDirectory[directory] = monsters = found

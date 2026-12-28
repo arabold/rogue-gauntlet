@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/crypt_warrior_definition.tres" id="definition"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton/skeleton_warrior.tscn" id="base"]
+[ext_resource type="Material" path="res://scenes/enemies/skeleton/crypt_skeleton_material.tres" id="material"]
+
+[node name="CryptWarrior" instance=ExtResource("base")]
+Definition = ExtResource("definition")
+
+[node name="Skeleton_Warrior_ArmLeft" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Warrior_ArmRight" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Warrior_Body" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Warrior_Cloak" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Warrior_Head" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Warrior_Jaw" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Warrior_LegLeft" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Warrior_LegRight" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Warrior_Helmet" parent="Pivot/Model/Rig/Skeleton3D/Skeleton_Warrior_Helmet"]
+material_override = ExtResource("material")
+
+[editable path="Pivot/Model"]

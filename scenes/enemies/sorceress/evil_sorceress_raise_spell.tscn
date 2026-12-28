@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/RaiseFallenSpell.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/magic/shared/RaiseProfile.cs" id="profile"]
+[ext_resource type="PackedScene" path="res://scenes/effects/raise_glow.tscn" id="glow"]
+[ext_resource type="Resource" path="res://scenes/effects/world/cursed_item/cursed_item.tres" id="risen"]
+
+[sub_resource type="Resource" id="court"]
+script = ExtResource("profile")
+BodyEffect = ExtResource("glow")
+RisenEffect = ExtResource("risen")
+
+[node name="RaiseFallen" type="Node"]
+script = ExtResource("spell")
+Profile = SubResource("court")

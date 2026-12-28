@@ -69,6 +69,7 @@ public partial class BestiaryTab : RunMenuTab
 	{
 		base.Open(player);
 		_entries = [.. ResourceCacheGuard.LoadProtected(() => GD.Load<BestiaryRoster>(Roster)).Entries];
+		Journal.MarkMissingRead(_entries.Select(entry => entry.Monster.Id));
 		foreach (var entry in _entries)
 		{
 			var slot = SlotScene.Instantiate<BestiarySlot>();

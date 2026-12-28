@@ -85,8 +85,7 @@ public partial class SpawnPoint : Node3D
 			node.SetMeta("persistent_id", PersistentId);
 		}
 
-		if (OrdinaryEnemy && node is EnemyBase { TheftComponent: null, Definition: { CanRise: true, Archetype: not MonsterArchetype.Boss } } enemy)
-			enemy.DeathComponent.ReturnScene = scene;
+		if (OrdinaryEnemy && node is EnemyBase enemy) DeathComponent.AllowReturn(enemy, scene);
 		Level.AddWorldNode(node);
 		node.ResetPhysicsInterpolation();
 		if (animate && node is EnemyBase actor) actor.EnemyBehaviorComponent.PlayEntrance();

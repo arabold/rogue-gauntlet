@@ -17,7 +17,8 @@ DyingActionDuration = 1.6
 [resource]
 script = ExtResource("definition")
 Id = "bat_summoned"
-DisplayName = "Summoned Bat"
+DisplayName = "Giant Bat"
+VariantOf = "giant_bat"
 MaxHealth = 35.0
 MoveSpeed = 6.5
 Behavior = SubResource("behavior")

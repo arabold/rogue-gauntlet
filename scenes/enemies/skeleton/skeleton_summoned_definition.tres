@@ -17,7 +17,8 @@ DyingActionDuration = 1.0
 [resource]
 script = ExtResource("definition")
 Id = "skeleton_summoned"
-DisplayName = "Risen Skeleton"
+DisplayName = "Skeleton Minion"
+VariantOf = "skeleton_minion"
 MaxHealth = 50.0
 MoveSpeed = 5.0
 EarthResistance = -0.25

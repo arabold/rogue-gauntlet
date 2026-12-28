@@ -1,12 +1,12 @@
 # The Evil Sorceress and her risen court
 
-Status: proposed (2026-12-28). A throwaway prototype was measured and filmed; none of it is in the game. Builds on Restless Dead's bodies (`feat/curse-families`), which must merge first.
+Status: built (2026-12-28), playtest open.
 
 The Evil Sorceress leads a pack of skeletons and raises whoever falls. While she lives the pack never ends, so the hero has to reach her first. Raising replaces neither the ice lance nor the frost nova. It takes the place of the Ice Prison and Mirror Image proposed in the [monster review](monster-review.md#cathedral).
 
 ## Why
 
-She is alone today, and weak. The [measured](../balance-model.md#measured-threat) hero who takes every blow loses 5% of its health to her at regular speed, a fifth of a standard fight; her threat level is 13.4 on floors from depth 22. The [hero bot](../balance-model.md#hero-bot) avoids 93% of her attacks and loses 1.5%. Other casters are as cheap alone; the Arcanist is worth its place because it fights in a coven, and she has no pack.
+Alone, she was weak. The [measured](../balance-model.md#measured-threat) hero who takes every blow loses 5% of its health to her at regular speed, a fifth of a standard fight. The [hero bot](../balance-model.md#hero-bot) avoids 93% of her attacks and loses 1.5%. Other casters are as cheap alone; the Arcanist is worth its place because it fights in a coven, and she had no pack.
 
 Prototype fights at depth 22, against her with a Crypt Warrior, a Crossbowman and two Minions, the hero bot striking whatever stands (8 fights each, health refilled, so losses can pass 100%):
 
@@ -25,72 +25,24 @@ The pack fought by the measured hero costs about what a cultist coven does (191%
 - **Bodies wait** where they fell while she lives, and fade as usual when she dies. One pushed off the floor stays dead.
 - **Health:** half. Nothing hurts the risen until they stand.
 - **When she dies,** everything she raised falls with her. Members never killed fight on.
-- **Seen and stopped:** she raises her staff over a long wind-up while a glow gathers on each body, and the risen keep the echo's look. The cast never commits, so any hit that makes her flinch stops it; she tries again half a second later. No ground warning: the cast harms nobody by itself.
+- **Seen and stopped:** she raises her staff over a long wind-up while the bodies glow from the moment she claims them, and the risen keep the echo's look. The cast never commits, so any hit that makes her flinch stops it; she tries again half a second later. No ground warning: the cast harms nobody by itself.
 - **Rewards:** the first kill pays XP and loot; the risen pay nothing.
 - **Restless Dead:** a body the hero's curse claims rises through the curse and is not hers. If that echo dies near her, she may raise it. The curse never rolls for the risen.
 - **Saving:** a member counts as cleared from its first death. A reloaded floor brings back her, if she lives, and the members never killed; the risen are gone.
 
 ## The pack
 
-Skeletons of different kinds: one warrior, one crossbowman, two minions. Today's are strength 2 (50–85 health), so the Cathedral gets its own **Crypt** Warrior, Crossbowman and Minion: inherited scenes with their own definition, behavior and combat resources at `BalanceDepth` 22, whose amounts `derive` writes. A recolor through `studio.py variant` sets them apart from the Garrison's.
+Skeletons of different kinds: one warrior, one crossbowman, two minions. The Garrison's are strength 2 (50–85 health), so the Cathedral gets its own **Crypt** Warrior, Crossbowman and Minion: inherited scenes with their own definition, behavior and combat resources at `BalanceDepth` 22, whose amounts `derive` writes. A recolor through `studio.py variant` sets them apart from the Garrison's.
 
-The court replaces `lone_sorceress` in the same window: the Cathedral from its second floor, at most one a floor, on two floors of a run.
+The court appears in the Cathedral from its second floor, at most one a floor, on two floors of a run.
 
-## Contracts
+## Built
 
-```csharp
-// Shared by Restless Dead and the raise: a fresh instance takes a body's place and gets up.
-internal static class RisenActor
-{
-	// Null when the body has no floor under it; the caller then releases the body.
-	internal static EnemyBase Raise(IActorSpawnWorld world, EnemyBase body, float healthShare, ulong seed);
-}
+`RisenActor` lifts a body for both the curse and the raise; `RaiseFallenSpell` with its `RaiseProfile` claims bodies and raises them; the "Raise the Fallen" action in `evil_sorceress_combat.tres` casts it. A body has one owner at a time: the curse claims first. How to give another monster the move is in the [authoring guide](../monster-authoring-design.md).
 
-[Tool, GlobalClass] public partial class RaiseProfile : Resource // Radius, ReturnHealth, BodyEffect, RisenEffect
+Measured, the court costs about what a cultist coven does (threat level 31.7 against 31.4). `measure` never strikes the risen, so the price counts their blows but not the time spent killing them again. Drawn at an ordinary weight, a pack this dear appeared on 4 of 60 Cathedral floors, against 22 for her alone, so its weight is 6.
 
-public partial class RaiseFallenSpell : Node, ICombatSpell
-{
-	[Export] public RaiseProfile Profile { get; set; }
-	internal bool TryClaim(EnemyBase body); // Holds the body; false when out of reach or not raisable.
-	// CanCast: a claimed body lies ready. Cancel: releases bodies and drops the risen.
-}
-```
+## Open: playtest
 
-```text
-DeathComponent.OnDied
-├─ RestlessDead.OnKill            first claim, on the hero's curse
-└─ RaiseFallenSpell.TryClaim      only a body nobody holds → HoldBody
-MonsterActionRuntime.Select       "Raise the Fallen": self target, priority above lance and nova
-└─ RaiseFallenSpell.Cast          each body → RisenActor.Raise → ReviveComponent.RiseFromDeath
-EnemyBase death → SpellCaster.CancelInnate → RaiseFallenSpell.Cancel
-```
-
-A body has one owner at a time. The spell must exist before the first death, so it is created when she enters play rather than at her first action check.
-
-## Files
-
-```text
-+ scenes/levels/RisenActor.cs                                  from RestlessDead.OnKill
-~ scenes/levels/RestlessDead.cs, scenes/components/DeathComponent.cs
-+ scenes/magic/shared/RaiseFallenSpell.cs, RaiseProfile.cs
-+ scenes/enemies/sorceress/evil_sorceress_raise_spell.{tres,tscn}
-~ scenes/enemies/sorceress/evil_sorceress_{combat,definition,animation}.tres
-+ scenes/enemies/skeleton/crypt_{warrior,crossbow,minion}.tscn and their definition, behavior, combat
-- scenes/levels/encounters/packs/lone_sorceress.tres
-+ scenes/levels/encounters/packs/sorceress_court.tres          and the encounter catalog
-~ tests/SorceressTest.cs, scripts/balance/threat_measurements.json, hero_bot.json, SaveGame.CurrentVersion
-~ docs: monster-authoring-design, monster-catalog, realm-content, monster-review
-```
-
-## Slices
-
-1. **Raising.** `RisenActor` shared with the curse, the spell, its action and cues. Tests: a fallen ally stands again at half health without rewards; a hit during the cast stops it; her death drops the risen and releases bodies; a body the curse holds rises once.
-2. **The court.** Crypt variants and their recolor, the pack, `derive --only monsters`, then `measure` and `derive --only threat`, and a save version bump. Check floors at depths 22 and 23.
-3. **Playtest.** Can each class reach her behind the pack? The bot's arena has no walls or corridors.
-
-## Open decisions
-
-- Do the risen fall with her (proposed), or fight on?
-- Pack size: four skeletons (measured), or three?
-
-`measure` never strikes the risen, so the pack's price counts their blows but not the time spent killing them again.
+- Can each class reach her behind the pack? The bot's arena has no walls or corridors.
+- Does she turn up often enough at weight 6?

@@ -17,9 +17,17 @@ public partial class MonsterDefinition : Resource
 {
 	[Export] public string Id { get; set; } = "";
 	[Export] public string DisplayName { get; set; } = "";
+	/// <summary>
+	/// The <see cref="Id"/> of the monster this is a summoned variant of. It carries that monster's name, and sighting it
+	/// fills that monster's bestiary page: players meet one kind of creature, however it got there. Empty for a monster
+	/// with a page of its own.
+	/// </summary>
+	[Export] public string VariantOf { get; set; } = "";
+	/// <summary>The journal's ID for a sighting of this monster.</summary>
+	public string BestiaryId => string.IsNullOrEmpty(VariantOf) ? Id : VariantOf;
 
 	[ExportGroup("Balance")]
-	/// <summary>Whether Restless Dead may return it. Disable for enemies that can produce additional actors or rewards.</summary>
+	/// <summary>Whether its body may be raised, by Restless Dead or the Evil Sorceress. Disable for enemies that can produce additional actors or rewards.</summary>
 	[Export] public bool CanRise { get; set; } = true;
 	/// <summary>The combat role the balance model sizes this monster's stats for.</summary>
 	[Export] public MonsterArchetype Archetype { get; set; }
