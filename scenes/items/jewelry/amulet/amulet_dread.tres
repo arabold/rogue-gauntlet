@@ -31,5 +31,5 @@ RollTable = ExtResource("roll_table")
 AlwaysCursed = true
 Tier = 0
 Name = "Amulet of Dread"
-Value = 250
+Value = 50
 metadata/_custom_type_script = ExtResource("1_item")

@@ -33,6 +33,7 @@ public partial class InventoryTab : ItemGridTab
 
 	private static readonly StringName[] QuickActions = ["quick_item_1", "quick_item_2", "quick_item_3", "quick_item_4"];
 	private static readonly StringName Left = "ui_left", Right = "ui_right", Up = "ui_up", Down = "ui_down";
+	private static readonly StringName Destroy = "menu_destroy";
 	private static readonly MenuPrompt QuickSlotPrompt = new("Quick Slot", QuickActions);
 
 	/// <summary>Two slots that take the same things. The menu tells them apart as (L) and (R) only while both are taken.</summary>
@@ -50,6 +51,8 @@ public partial class InventoryTab : ItemGridTab
 	/// <summary>The scroll waiting for the player to choose what it acts on; null outside such a choice.</summary>
 	private InventoryItemSlot _reading;
 	private PlayerInventoryController.CleanseConsent? _pendingCleanse;
+	/// <summary>The item the player was asked about destroying; null while no such question is open.</summary>
+	private InventoryItemSlot _destroying;
 	/// <summary>What was inspected when the pointer went down: the pointer moves the focus on press, before the niche
 	/// reports the click on release.</summary>
 	private ItemSlotPanel _pressedSelection;
@@ -89,6 +92,7 @@ public partial class InventoryTab : ItemGridTab
 	{
 		_reading = null;
 		_pendingCleanse = null;
+		_destroying = null;
 		_pressedSelection = null;
 		if (Player != null) Player.BuffController.BuffsChanged -= RefreshStats;
 		if (Effects.Visible) ToggleEffects();
@@ -163,7 +167,7 @@ public partial class InventoryTab : ItemGridTab
 		Select(null);
 	}
 
-	protected override bool HasCancelAction => _reading != null;
+	protected override bool HasCancelAction => _reading != null || _destroying != null;
 
 	public override IEnumerable<MenuPrompt> Prompts
 	{
@@ -182,6 +186,11 @@ public partial class InventoryTab : ItemGridTab
 				yield break;
 			}
 			if (entry == null) yield break;
+			if (_destroying != null)
+			{
+				yield return new MenuPrompt("Confirm?", Destroy);
+				yield break;
+			}
 			if (entry.Item is ConsumableItem consumable)
 			{
 				yield return new MenuPrompt(consumable is Scroll ? "Read" : consumable is FoodItem { IsDrink: false } ? "Eat" : "Drink", Accept);
@@ -194,7 +203,9 @@ public partial class InventoryTab : ItemGridTab
 				foreach ((GearChoice choice, StringName action) in GearChoices(entry).Zip(ChoiceActions))
 					yield return new MenuPrompt(choice.Label, action);
 			}
-			if (CanDrop(entry)) yield return new MenuPrompt("Drop", Drop);
+			if (!CanDrop(entry)) yield break;
+			yield return new MenuPrompt("Drop", Drop);
+			yield return new MenuPrompt("Destroy", Destroy);
 		}
 	}
 
@@ -227,6 +238,13 @@ public partial class InventoryTab : ItemGridTab
 			return;
 		}
 		if (entry == null) return;
+		if (_destroying != null)
+		{
+			if (action != Destroy) return;
+			EndDestroying();
+			Report(Player.InventoryController.TryDestroy(entry));
+			return;
+		}
 
 		int quickSlot = Array.IndexOf(QuickActions, action);
 		if (quickSlot >= 0) Player.QuickItemController.ToggleAssignment(quickSlot, entry.Item as ConsumableItem);
@@ -234,12 +252,18 @@ public partial class InventoryTab : ItemGridTab
 			EmitSignalChoiceRequested(Selected, QuickSlotPrompt.Label, QuickActions);
 		else if (action == Accept && entry.Item is ConsumableItem) Use(entry);
 		else if (action == Drop && CanDrop(entry)) Report(Player.InventoryController.TryDrop(entry, entry.Quantity));
+		else if (action == Destroy && CanDrop(entry)) AskToDestroy(entry);
 		else if (entry.Item is not ConsumableItem && Array.IndexOf(ChoiceActions, action) is >= 0 and int choice
 			&& GearChoices(entry).ElementAtOrDefault(choice).Perform is { } perform) Report(perform());
 	}
 
 	public override bool Cancel()
 	{
+		if (_destroying != null)
+		{
+			EndDestroying();
+			return true;
+		}
 		if (_reading == null && Selected == null && Effects.Visible)
 		{
 			ToggleEffects();
@@ -252,6 +276,19 @@ public partial class InventoryTab : ItemGridTab
 
 		EndTargeting();
 		return true;
+	}
+
+	/// <summary>Destroying cannot be undone, so the buttons turn into a question first; moving to another item drops it.</summary>
+	private void AskToDestroy(InventoryItemSlot entry)
+	{
+		_destroying = entry;
+		EmitSignalPromptsChanged();
+	}
+
+	private void EndDestroying()
+	{
+		_destroying = null;
+		EmitSignalPromptsChanged();
 	}
 
 	private void Use(InventoryItemSlot entry, InventoryItemSlot target = null, PlayerInventoryController.CleanseConsent? consent = null)
@@ -323,6 +360,7 @@ public partial class InventoryTab : ItemGridTab
 			_pendingCleanse = null;
 			if (_reading?.Item is Scroll scroll) EmitSignalNotified(scroll.Effect.TargetPrompt, true);
 		}
+		if (_destroying != null && panel != Selected) EndDestroying();
 		base.Select(panel);
 		Describe();
 		EmitSignalPromptsChanged();
@@ -435,7 +473,7 @@ public partial class InventoryTab : ItemGridTab
 	private static GearChoice[] Sides(string verb, SlotPair pair, Func<EquipmentSlot, ItemOperationResult> perform) =>
 		[new($"{verb} (L)", () => perform(pair.Left)), new($"{verb} (R)", () => perform(pair.Right))];
 
-	/// <summary>Only what is in the pack drops, not a crystal in its wand; worn things come off first, and quest items stay.</summary>
+	/// <summary>Only what is in the pack drops or can be destroyed, not a crystal in its wand; worn things come off first, and quest items stay.</summary>
 	private bool CanDrop(InventoryItemSlot entry) =>
 		Player.Inventory.Items.Contains(entry) && !Player.Inventory.IsEquipped(entry) && !entry.Item.IsQuestItem;
 

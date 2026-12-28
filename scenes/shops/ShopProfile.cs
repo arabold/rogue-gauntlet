@@ -6,6 +6,7 @@ using System.Collections.Generic;
 public enum ShopItemCategory
 {
 	None = 0, Weapon = 1, Armor = 2, Potion = 4, Scroll = 8, Food = 16, Tool = 32, Jewelry = 64, Ammunition = 128,
+	Crystal = 256,
 }
 
 /// <summary>
@@ -58,6 +59,7 @@ public partial class ShopProfile : Resource
 		ConsumableItem { HasIdentity: true } => ShopItemCategory.Potion,
 		LockpickItem => ShopItemCategory.Tool,
 		CrossbowBolt => ShopItemCategory.Ammunition,
+		SpellCrystal => ShopItemCategory.Crystal,
 		IdentifiableEquipableItem => ShopItemCategory.Jewelry,
 		_ => ShopItemCategory.None,
 	};

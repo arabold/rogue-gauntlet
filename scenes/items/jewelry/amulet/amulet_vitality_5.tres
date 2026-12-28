@@ -22,5 +22,5 @@ ValidSlots = 32
 RollTable = ExtResource("roll_table")
 Tier = 5
 Name = "Amulet of Vitality"
-Value = 5000
+Value = 1000
 metadata/_custom_type_script = ExtResource("1_item")

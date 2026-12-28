@@ -297,6 +297,25 @@ public class ShopTest
 				AssertBool(player.Inventory.Items.Contains(bought)).IsFalse();
 				AssertInt(player.Stats.Gold).IsEqual(gold + each * 3);
 
+				// The keeper buys jewelry and spell crystals too, though none known to be cursed.
+				foreach (string path in new[] { "res://scenes/items/jewelry/ring/ring_mind_1.tres", "res://scenes/items/crystals/crystal_tremor.tres" })
+				{
+					Item spare = ItemFactory.Create(TestFactories.Load<Item>(path));
+					AssertBool(player.InventoryController.PickupItem(spare)).IsTrue();
+					InventoryItemSlot entry = player.Inventory.Items.Single(slot => slot.Item == spare);
+					gold = player.Stats.Gold;
+					ShopQuote quote = shop.QuoteSale(player, entry, 1);
+					AssertInt(quote.Gold).IsGreater(0);
+					AssertString(shop.Sell(player, entry, quote)).IsEmpty();
+					AssertInt(player.Stats.Gold).IsEqual(gold + quote.Gold);
+					AssertBool(player.Inventory.Items.Contains(entry)).IsFalse();
+				}
+				var cursed = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/crystals/crystal_tremor.tres"));
+				cursed.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
+				cursed.RevealCurseStatus();
+				AssertBool(player.InventoryController.PickupItem(cursed)).IsTrue();
+				AssertBool(shop.QuoteSale(player, player.Inventory.Items.Single(slot => slot.Item == cursed), 1).IsAvailable).IsFalse();
+
 				menu.Close();
 				AssertBool(level.GetTree().Paused).IsFalse();
 				// The trade paused the game from inside the interaction's commit; the finished channel must not come back.

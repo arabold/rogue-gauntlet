@@ -21,5 +21,5 @@ RollTable = ExtResource("roll_table")
 AlwaysCursed = true
 Tier = 2
 Name = "Ring of Frailty"
-Value = 400
+Value = 80
 metadata/_custom_type_script = ExtResource("1_item")

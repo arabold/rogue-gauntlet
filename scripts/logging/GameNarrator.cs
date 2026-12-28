@@ -25,6 +25,7 @@ public partial class GameNarrator : Node
 				bus.ItemUnequipped += OnItemUnequipped;
 				bus.EquipmentRequirementChanged += OnEquipmentRequirementChanged;
 				bus.ItemDropped += OnItemDropped;
+				bus.ItemDestroyed += OnItemDestroyed;
 				bus.ItemPickedUp += OnItemPickedUp;
 				bus.ItemStolen += OnItemStolen;
 				bus.ThiefEscaped += OnThiefEscaped;
@@ -46,6 +47,7 @@ public partial class GameNarrator : Node
 				bus.ItemUnequipped -= OnItemUnequipped;
 				bus.EquipmentRequirementChanged -= OnEquipmentRequirementChanged;
 				bus.ItemDropped -= OnItemDropped;
+				bus.ItemDestroyed -= OnItemDestroyed;
 				bus.ItemPickedUp -= OnItemPickedUp;
 				bus.ItemStolen -= OnItemStolen;
 				bus.ThiefEscaped -= OnThiefEscaped;
@@ -208,7 +210,11 @@ public partial class GameNarrator : Node
 		GameLog.Player($"Unequipped [b]{name}[/b]", LogSeverity.Equipment);
 	}
 
-	private void OnItemDropped(Player player, Item item, int quantity)
+	private void OnItemDropped(Player player, Item item, int quantity) => TellLoss("Dropped", item, quantity);
+	private void OnItemDestroyed(Player player, Item item, int quantity) => TellLoss("Destroyed", item, quantity);
+
+	/// <summary>Tells that the hero parted with an item by choice, in one word for how.</summary>
+	private static void TellLoss(string verb, Item item, int quantity)
 	{
 		if (item == null || quantity <= 0)
 		{
@@ -216,7 +222,7 @@ public partial class GameNarrator : Node
 		}
 
 		string name = ItemIdentity.ResolveDisplayName(item);
-		string text = quantity > 1 ? $"Dropped [b]{quantity} {name}[/b]" : $"Dropped [b]{name}[/b]";
+		string text = quantity > 1 ? $"{verb} [b]{quantity} {name}[/b]" : $"{verb} [b]{name}[/b]";
 		GameLog.Player(text, LogSeverity.ItemPickup);
 	}
 

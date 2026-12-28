@@ -263,4 +263,4 @@ DisplayName = "Quartermaster"
 Stock = [SubResource("Stock_food"), SubResource("Stock_potions"), SubResource("Stock_scroll"), SubResource("Stock_tool"), SubResource("Stock_weapon"), SubResource("Stock_armor"), SubResource("Stock_bolts"), SubResource("Stock_backpacks")]
 CreationPolicy = ExtResource("policy")
 Pricing = ExtResource("pricing")
-Buys = 143
+Buys = 463
