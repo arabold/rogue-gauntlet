@@ -62,8 +62,12 @@ public sealed class GeneratedFloor
 	public PlayerSpawnPoint Arrival { get; internal set; }
 	/// <summary>The arrival from the next floor, whose landing marks the walk-on end of the down stairs.</summary>
 	public PlayerSpawnPoint ArrivalFromBelow { get; internal set; }
-	/// <summary>The exit down to the next floor; null for a layout without one.</summary>
+	/// <summary>The exit down to the next floor; null on Depth 25 or a layout without one.</summary>
 	public LevelTransitionTrigger Descent { get; internal set; }
+	/// <summary>The World-Anchor centerpiece ending the run on Depth 25; null on ordinary floors.</summary>
+	public WorldAnchor WorldAnchor { get; internal set; }
+	/// <summary>The floor's progression goal: downward stairs on ordinary floors, or the World-Anchor on Depth 25.</summary>
+	public Node3D Goal => (Node3D)Descent ?? WorldAnchor;
 	/// <summary>This floor's open basin kind (None on standard room-and-corridor floors).</summary>
 	public BasinKind BasinKind { get; internal set; }
 	/// <summary>The water tiles docks lie on and the shore tiles beside them, kept free of lurkers and island props.</summary>

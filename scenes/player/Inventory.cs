@@ -229,6 +229,31 @@ public partial class Inventory : Resource
 		return inventory;
 	}
 
+	/// <summary>Creates a lightweight display snapshot carrying only equipped gear.</summary>
+	public Inventory CopyEquipped(bool includeHeld = true, bool duplicateItems = false)
+	{
+		var snapshot = new Inventory { Pack = Pack, BaseCapacity = BaseCapacity };
+		var clonedSlots = new System.Collections.Generic.Dictionary<InventoryItemSlot, InventoryItemSlot>();
+		foreach (var pair in EquippedItems)
+		{
+			if ((!includeHeld && pair.Key is EquipmentSlot.WeaponHand or EquipmentSlot.ShieldHand)
+				|| pair.Value?.Item is not EquipableItem item)
+			{
+				continue;
+			}
+
+			if (!clonedSlots.TryGetValue(pair.Value, out InventoryItemSlot slotCopy))
+			{
+				Item copiedItem = duplicateItems ? (EquipableItem)item.Duplicate(true) : item;
+				slotCopy = new InventoryItemSlot { Item = copiedItem, Quantity = duplicateItems ? 1 : pair.Value.Quantity };
+				clonedSlots[pair.Value] = slotCopy;
+				snapshot.Items.Add(slotCopy);
+			}
+			snapshot.EquippedItems[pair.Key] = slotCopy;
+		}
+		return snapshot;
+	}
+
 	public ItemOperationResult CanAdd(Item item, int quantity = 1)
 	{
 		if (item == null || quantity <= 0 || (!item.CanStack && quantity != 1))

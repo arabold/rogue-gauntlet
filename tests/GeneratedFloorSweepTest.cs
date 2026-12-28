@@ -553,13 +553,20 @@ public class GeneratedFloorSweepTest
 
 				var floor = generator.Floor;
 				string down = atlas.RealmAt(depth + 1).StairsDown?.Scenes[0].ResourcePath ?? "res://scenes/levels/stairs/stairs_down.tscn";
-				if (atlas.RealmAt(depth + 1) != generator.CurrentRealm && floor.Descent?.SceneFilePath != down && floor.Descent?.GetParent()?.SceneFilePath != down)
+				if (depth == atlas.LastDepth)
+				{
+					if (floor.WorldAnchor == null || floor.Descent != null)
+						contracts.Fail("generation", $"{label}: the final depth must place WorldAnchor instead of Descent");
+				}
+				else if (atlas.RealmAt(depth + 1) != generator.CurrentRealm && floor.Descent?.SceneFilePath != down && floor.Descent?.GetParent()?.SceneFilePath != down)
+				{
 					contracts.Fail("descent stairs", $"{label}: the stairs down are not the realm below's ({down})");
+				}
 				if (floor.Encounter?.GatekeeperId == null) continue;
 				gatekeeperFloors++;
 
 				var bossRoom = floor.Rooms.FirstOrDefault(r => r.SlotId == "boss");
-				int descentRoom = generator.RoomRegionFor(floor.Descent);
+				int descentRoom = generator.RoomRegionFor(floor.Goal);
 				if (bossRoom == null || descentRoom < 0)
 				{
 					contracts.Fail("generation", $"{label}: no boss room or descent room");

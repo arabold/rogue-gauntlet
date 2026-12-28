@@ -8,6 +8,8 @@ public enum RunOutcome
 	InProgress = 0,
 	/// <summary>The hero died. The slot keeps the run as a record (seed, class and what it reached) but cannot resume it.</summary>
 	Died = 1,
+	/// <summary>The hero shattered the World-Anchor on Depth 25. Kept as a non-resumable completion record.</summary>
+	Won = 2,
 }
 
 /// <summary>
@@ -16,7 +18,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 215;
+	public const int CurrentVersion = 216;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";

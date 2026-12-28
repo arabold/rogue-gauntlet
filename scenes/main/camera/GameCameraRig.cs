@@ -22,8 +22,13 @@ public partial class GameCameraRig : Node
 
 	private Player _player;
 	private bool _isMouseRotating;
+	private bool _overrideActive;
+	private Tween _overrideTween;
+	private float _preOverrideSize;
 	/// <summary>The view to come back to once a staged shot ends; null while the rig simply follows the hero.</summary>
 	private (Basis Basis, float Size)? _own;
+
+	public bool HasOverride => _overrideActive;
 
 	/// <summary>The rig behind the camera <paramref name="node"/> is seen through, or null in a scene without one.</summary>
 	public static GameCameraRig Of(Node node) => node.GetViewport().GetCamera3D()?.GetParent() as GameCameraRig;
@@ -38,6 +43,7 @@ public partial class GameCameraRig : Node
 		}
 
 		SetZoom(UiScale.TouchEnabled ? Profile.TouchSize : Profile.Size);
+		_preOverrideSize = Camera.Size;
 		Basis basis = Profile.ViewBasis;
 		PhantomCamera.GlobalTransform = new Transform3D(basis, Profile.ViewPosition(Vector3.Zero, basis));
 		Camera.GlobalTransform = PhantomCamera.GlobalTransform;
@@ -57,6 +63,90 @@ public partial class GameCameraRig : Node
 		_player = player;
 		CenterOnPlayer();
 		PhantomCamera.ResetPhysicsInterpolation();
+	}
+
+	/// <summary>
+	/// Switches to a sweeping perspective camera pose for cinematic climax beats until <see cref="ReleaseOverride"/>.
+	/// </summary>
+	public void TransitionToCinematicPerspective(
+		Vector3 startPos,
+		Vector3 endPos,
+		Vector3 startLookAt,
+		Vector3 endLookAt,
+		float startFov,
+		float endFov,
+		float durationSeconds)
+	{
+		if (Profile == null || Camera == null || PhantomCamera == null)
+		{
+			return;
+		}
+
+		if (!_overrideActive)
+		{
+			_preOverrideSize = Camera.Size;
+		}
+
+		_overrideActive = true;
+		_overrideTween?.Kill();
+		Camera.Projection = Camera3D.ProjectionType.Perspective;
+
+		if (durationSeconds <= 0f)
+		{
+			ApplyPerspectivePose(endPos, endLookAt, endFov);
+			PhantomCamera.ResetPhysicsInterpolation();
+			return;
+		}
+
+		ApplyPerspectivePose(startPos, startLookAt, startFov);
+		PhantomCamera.ResetPhysicsInterpolation();
+
+		_overrideTween = CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+		_overrideTween.TweenMethod(Callable.From<float>(t =>
+		{
+			ApplyPerspectivePose(
+				startPos.Lerp(endPos, t),
+				startLookAt.Lerp(endLookAt, t),
+				Mathf.Lerp(startFov, endFov, t));
+		}), 0f, 1f, durationSeconds);
+	}
+
+	/// <summary>Applies perspective FOV and look-at transform onto <paramref name="transformTarget"/>.</summary>
+	public static void ApplyPerspective(Camera3D camera, Node3D transformTarget, Vector3 pos, Vector3 lookAt, float fov, Vector3? fallbackDirection = null)
+	{
+		Vector3 dir = lookAt - pos;
+		if (dir.LengthSquared() < 0.0001f)
+		{
+			dir = fallbackDirection ?? Vector3.Forward;
+		}
+
+		Basis basis = Transform3D.Identity.LookingAt(dir.Normalized(), Vector3.Up).Basis;
+		camera.Projection = Camera3D.ProjectionType.Perspective;
+		camera.Fov = Mathf.Clamp(fov, 15f, 100f);
+		transformTarget.GlobalTransform = new Transform3D(basis, pos);
+	}
+
+	private void ApplyPerspectivePose(Vector3 pos, Vector3 lookAt, float fov) =>
+		ApplyPerspective(Camera, PhantomCamera, pos, lookAt, fov);
+
+	/// <summary>Restores normal player follow, orthogonal projection, and manual camera controls.</summary>
+	public void ReleaseOverride()
+	{
+		_overrideTween?.Kill();
+		_overrideActive = false;
+		if (Camera != null)
+		{
+			Camera.Projection = Camera3D.ProjectionType.Orthogonal;
+			if (Profile != null)
+			{
+				Camera.Size = Mathf.Clamp(_preOverrideSize > 0f ? _preOverrideSize : Profile.Size, Profile.MinSize, Profile.MaxSize);
+			}
+		}
+		if (GodotObject.IsInstanceValid(_player))
+		{
+			CenterOnPlayer();
+			PhantomCamera.ResetPhysicsInterpolation();
+		}
 	}
 
 	/// <summary>
@@ -94,7 +184,7 @@ public partial class GameCameraRig : Node
 
 	public override void _Process(double delta)
 	{
-		if (!GodotObject.IsInstanceValid(_player) || _own != null)
+		if (_overrideActive || _own != null || !GodotObject.IsInstanceValid(_player))
 		{
 			return;
 		}
@@ -127,7 +217,7 @@ public partial class GameCameraRig : Node
 		SetZoom(Camera.Size + steps * Profile.MouseZoomStep);
 	}
 
-	private bool CanGesture => _own == null && IsInstanceValid(_player) && !_player.IsDead && LoadingScreen.Instance?.IsCovering != true;
+	private bool CanGesture => !_overrideActive && _own == null && IsInstanceValid(_player) && !_player.IsDead && LoadingScreen.Instance?.IsCovering != true;
 
 	private int _first = -1, _second = -1;
 	private Vector2 _firstPoint, _secondPoint, _startSpan;
@@ -154,7 +244,7 @@ public partial class GameCameraRig : Node
 			return;
 		}
 
-		if (Profile == null || Camera == null || PhantomCamera == null
+		if (_overrideActive || Profile == null || Camera == null || PhantomCamera == null
 			|| !GodotObject.IsInstanceValid(_player) || GetTree()?.Paused == true
 			|| _player.InputComponent?.DeviceEnabled == false)
 		{

@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 /// <summary>
 /// Coordinates game flow between menus, gameplay, and save slots. A run saves on arrival at every floor and when the
-/// player leaves the game, never on demand mid-floor. The hero's death ends it for good (permadeath): its save becomes a
-/// record of the fallen run that the menu can show but not continue.
+/// player leaves the game, never on demand mid-floor. Death or shattering the World-Anchor ends it for good: its save
+/// becomes an ended record that the menu can show but not continue.
 /// </summary>
 public partial class GameSession : Node
 {
@@ -15,22 +15,35 @@ public partial class GameSession : Node
 
 	public const string MenuScenePath = "res://scenes/menu/main_menu.tscn";
 	public const string GameplayScenePath = "res://scenes/main/main.tscn";
+	public const string CutsceneScenePath = "res://scenes/cutscenes/cutscene_player.tscn";
+
+	public enum PendingCutsceneKind
+	{
+		None = 0,
+		Opening = 1,
+		ClosingDawn = 2,
+	}
+
+	public PendingCutsceneKind PendingCutscene { get; private set; }
+	public Inventory VictoryInventory { get; private set; }
+	/// <summary>Test hook: intercepts full-tree scene changes while running under the GdUnit4 scene runner.</summary>
+	internal Action<string> SceneChangeOverride { get; set; }
 
 	public int ActiveSlotId { get; private set; }
 	public uint ActiveDungeonDepth { get; private set; } = 1;
 	public bool IsGameActive => ActiveSlotId > 0;
 
 	/// <summary>
-	/// True once the hero of the active game has died: its slot holds the fallen run's record and nothing saves or
+	/// True once the active run has ended in death or victory: its slot holds the completion record and nothing saves or
 	/// continues the run again.
 	/// </summary>
-	public bool IsRunOver => _activeSave?.Outcome == RunOutcome.Died;
+	public bool IsRunOver => _activeSave != null && _activeSave.Outcome != RunOutcome.InProgress;
 
 	/// <summary>
-	/// What the run had reached when the hero last died, for the death screen; null until a death. A scene run without
-	/// a game gets a record too, which is never written.
+	/// What the run had reached when it ended in death or victory, for the end screen; null while active. A scene run
+	/// without a game gets a record too, which is never written.
 	/// </summary>
-	public SaveSlotMetadata FallenRun { get; private set; }
+	public SaveSlotMetadata EndedRun { get; private set; }
 
 	private RunState _run;
 
@@ -103,11 +116,13 @@ public partial class GameSession : Node
 			{
 				signalBus.PlayerSpawned += OnPlayerSpawned;
 				signalBus.PlayerDeath += OnPlayerDeath;
+				signalBus.RunVictory += OnRunVictory;
 			},
 			signalBus =>
 			{
 				signalBus.PlayerSpawned -= OnPlayerSpawned;
 				signalBus.PlayerDeath -= OnPlayerDeath;
+				signalBus.RunVictory -= OnRunVictory;
 			});
 	}
 
@@ -163,18 +178,45 @@ public partial class GameSession : Node
 		}
 
 		BeginRun(slotId, characterClassId, seed);
+		EnterCutscene(PendingCutsceneKind.Opening);
+	}
+
+	/// <summary>Leaves the opening cutscene for Floor 1 gameplay.</summary>
+	public void FinishOpeningCutscene()
+	{
+		PendingCutscene = PendingCutsceneKind.None;
 		EnterGameplay();
+	}
+
+	/// <summary>Transitions from Depth 25's World-Anchor climax to the Closing Dawn bookend cutscene.</summary>
+	public void EnterClosingCutscene() => EnterCutscene(PendingCutsceneKind.ClosingDawn);
+
+	private void EnterCutscene(PendingCutsceneKind kind)
+	{
+		PendingCutscene = kind;
+		GetTree().Paused = false;
+		SignalBus.EmitGamePaused(false);
+		LoadingScreen.Instance?.Dismiss();
+		if (SceneChangeOverride != null)
+		{
+			SceneChangeOverride(CutsceneScenePath);
+			return;
+		}
+		_isSceneTransitioning = true;
+		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(CutsceneScenePath));
+		_isSceneTransitioning = false;
 	}
 
 	/// <summary>
 	/// Sets up a fresh run in <paramref name="slotId"/> without changing scenes. The slot keeps its previous save until
 	/// the run arrives on its first floor and saves there.
 	/// </summary>
-	internal void BeginRun(int slotId, string characterClassId = null, ulong? seed = null)
+	internal void BeginRun(int slotId, string characterClassId = null, ulong? seed = null, uint depth = 1)
 	{
 		SaveService.GetSlotPath(slotId);
 		ClearSession();
 		ActiveSlotId = slotId;
+		ActiveDungeonDepth = Math.Max(1u, depth);
 		ResolveCharacterClass(characterClassId);
 		_run = new RunState(seed ?? RunState.CreateSeed(), startingGear: ActiveCharacterClass?.StartingGear);
 		GD.Print($"Starting run with seed {Run.RunSeed}.");
@@ -205,9 +247,14 @@ public partial class GameSession : Node
 	private async void EnterGameplay()
 	{
 		GetTree().Paused = false;
-		_isSceneTransitioning = true;
 		// The menu stays up under the card until the scene changes; nothing on it may act meanwhile.
 		GetViewport().GuiReleaseFocus();
+		if (SceneChangeOverride != null)
+		{
+			SceneChangeOverride(GameplayScenePath);
+			return;
+		}
+		_isSceneTransitioning = true;
 		await CoverScreen();
 		// Keep drawing the depth card while resources load. Instantiate on the main thread. The load spans frames, so it
 		// cannot run without collections; settling first keeps the menu's dropped wrappers from racing it.
@@ -561,21 +608,32 @@ public partial class GameSession : Node
 		return true;
 	}
 
+	private void OnPlayerDeath(Player player) => RecordEndedRun(player, RunOutcome.Died);
+
+	private void OnRunVictory(Player player)
+	{
+		if (!IsRunOver)
+		{
+			VictoryInventory = player?.Inventory?.CopyEquipped(includeHeld: true, duplicateItems: true);
+		}
+		RecordEndedRun(player, RunOutcome.Won);
+	}
+
 	/// <summary>
-	/// Permadeath: the slot's playable save is replaced at once by a record of the fallen run (its seed, class and
-	/// what it reached), so quitting from here cannot bring the run back and the menu can still show how it ended.
+	/// Replaces the slot's playable save with an ended run record (death or victory), so the run cannot resume and the
+	/// menu can still report how it finished.
 	/// </summary>
-	private void OnPlayerDeath(Player player)
+	private void RecordEndedRun(Player player, RunOutcome outcome)
 	{
 		if (IsRunOver)
 		{
 			return;
 		}
 
-		// The record keeps only what the death screen and a replay of the run need, not the floors or the inventory.
+		// The record keeps only what the end screen and a replay of the run need, not the floors or the inventory.
 		var record = new SaveGame
 		{
-			Outcome = RunOutcome.Died,
+			Outcome = outcome,
 			RunId = _activeSave?.RunId ?? string.Empty,
 			CreatedAtUtc = _activeSave?.CreatedAtUtc ?? string.Empty,
 			PlayTimeSeconds = _activeSave?.PlayTimeSeconds ?? 0,
@@ -585,8 +643,8 @@ public partial class GameSession : Node
 		{
 			record.Player.Stats = player.Stats.CreateSaveData();
 		}
-		FallenRun = SaveService.ToMetadata(ActiveSlotId, record);
-		// A scene run without a game reports its death the same way but writes nothing.
+		EndedRun = SaveService.ToMetadata(ActiveSlotId, record);
+		// A scene run without a game reports its outcome the same way but writes nothing.
 		if (!IsGameActive)
 		{
 			return;
@@ -597,9 +655,10 @@ public partial class GameSession : Node
 		_pendingLoadedSave = null;
 		if (!SaveService.Save(record) && !SaveService.Delete(ActiveSlotId))
 		{
-			GD.PushError($"Slot {ActiveSlotId} still holds the fallen run's playable save.");
+			GD.PushError($"Slot {ActiveSlotId} still holds the ended run's playable save.");
 		}
-		GD.Print($"The run in slot {ActiveSlotId} ended in death at depth {record.DungeonDepth}.");
+		string status = outcome == RunOutcome.Won ? "victory" : "death";
+		GD.Print($"The run in slot {ActiveSlotId} ended in {status} at depth {record.DungeonDepth}.");
 	}
 
 	/// <summary>Writes the run's identity, <paramref name="depth"/> and the play time since the last write into <paramref name="save"/>.</summary>
@@ -629,6 +688,11 @@ public partial class GameSession : Node
 		// The menu should not keep a run active just because this autoload survives
 		// scene changes. Clearing here releases save data and prevents stale state reuse.
 		ClearSession();
+		if (SceneChangeOverride != null)
+		{
+			SceneChangeOverride(MenuScenePath);
+			return;
+		}
 		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(MenuScenePath));
 	}
 
@@ -657,7 +721,9 @@ public partial class GameSession : Node
 	{
 		GameLog.ClearPlayerHistory();
 		ActiveSlotId = 0;
-		FallenRun = null;
+		EndedRun = null;
+		VictoryInventory = null;
+		PendingCutscene = PendingCutsceneKind.None;
 		_run = null;
 		ActiveDungeonDepth = 1;
 		ActiveCharacterClassId = "";

@@ -407,7 +407,7 @@ public partial class MapGenerator : Node3D
 		if (Floor.Rooms.Count < 2 || !Floor.Rooms.Any(r => r.MustTraverse)) return true;
 
 		int arrivalRoomId = RoomRegionFor(Floor.Arrival);
-		int exitRoomId = RoomRegionFor(Floor.Descent);
+		int exitRoomId = RoomRegionFor(Floor.Goal);
 		if (arrivalRoomId < 0 || exitRoomId < 0 || arrivalRoomId == exitRoomId) return true;
 
 		var arrivalTile = Floor.Rooms[arrivalRoomId].Tiles.FirstOrDefault(t => Map.IsWalkable(t.X, t.Y));
@@ -594,6 +594,7 @@ public partial class MapGenerator : Node3D
 			.FirstOrDefault(point => point.SpawnAfterTravelDirection == GameSession.LevelTravelDirection.Up);
 		Floor.Descent = nodes.OfType<LevelTransitionTrigger>()
 			.FirstOrDefault(trigger => trigger.Direction == GameSession.LevelTravelDirection.Down);
+		Floor.WorldAnchor = nodes.OfType<WorldAnchor>().FirstOrDefault();
 		Floor.StairLandings = nodes.OfType<PlayerSpawnPoint>().Select(point => point.LandingPosition).ToList();
 		Floor.SpawnAnchors = nodes.Where(node => node is IProgressionAnchor || node.IsInGroup("stairs"))
 			.Select(node => node.GlobalPosition).Concat(Floor.StairLandings).ToList();
@@ -619,7 +620,7 @@ public partial class MapGenerator : Node3D
 			Floor.GatekeeperSite = new Transform3D(marker.GlobalBasis, marker.GlobalPosition);
 			return true;
 		}
-		if (!Floor.TryFindLargeEncounterPosition(Floor.Descent?.GlobalPosition ?? Vector3.Zero,
+		if (!Floor.TryFindLargeEncounterPosition(Floor.Goal?.GlobalPosition ?? Vector3.Zero,
 			plan.GatekeeperFit.MinimumClearance, plan.GatekeeperFit.PreferredClearance, out var position)) return false;
 		Floor.GatekeeperSite = new Transform3D(Basis.Identity, position);
 		return true;
@@ -1146,9 +1147,9 @@ public partial class MapGenerator : Node3D
 		await renderFrame();
 		if (plan.Placements.Count == 0) return false;
 
-		// Gameplay needs both stairs. A crowded layout without an exit must be retried, never delivered as a dead end.
+		// Gameplay needs an arrival and a goal (stairs or World-Anchor). A crowded layout without one must be retried, never delivered as a dead end.
 		FindProgressionAnchors();
-		if (includeGameplay && (Floor.Arrival == null || Floor.Descent == null)) return false;
+		if (includeGameplay && (Floor.Arrival == null || Floor.Goal == null)) return false;
 
 		// Step 2: Connect the rooms
 		if (!ConnectRooms(plan)) return false;

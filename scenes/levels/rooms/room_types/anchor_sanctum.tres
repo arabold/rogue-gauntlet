@@ -10,7 +10,6 @@
 [ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="AlongWallsStep_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/demon_gate.tres" id="bosses_demon_gate"]
 [ext_resource type="Script" uid="uid://dy2o4bc1l3plq" path="res://scenes/levels/generators/assembly/steps/SpotsStep.cs" id="SpotsStep_s"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/world_anchor.tres" id="bosses_world_anchor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/ward_stone.tres" id="bosses_ward_stone"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/bosses/drowned_spire.tres" id="bosses_drowned_spire"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/giant_candle.tres" id="sanctum_giant_candle"]
@@ -57,16 +56,6 @@ MaximumCount = 1
 Id = "gate"
 Content = [ExtResource("bosses_demon_gate")]
 metadata/_custom_type_script = ExtResource("AlongWallsStep_s")
-
-[sub_resource type="Resource" id="step_anchor"]
-script = ExtResource("SpotsStep_s")
-Spots = PackedVector2Array(0, 0)
-OverPools = true
-MinimumCount = 1
-MaximumCount = 1
-Id = "anchor"
-Content = [ExtResource("bosses_world_anchor")]
-metadata/_custom_type_script = ExtResource("SpotsStep_s")
 
 [sub_resource type="Resource" id="step_wards"]
 script = ExtResource("SpotsStep_s")
@@ -127,7 +116,7 @@ MaxPocketShare = 0.0
 FixtureLitChance = 1.0
 Walls = [ExtResource("walls_gothic_walls")]
 Floors = [ExtResource("floors_gothic_floor")]
-Steps = [SubResource("step_shaft"), SubResource("step_gate"), SubResource("step_anchor"), SubResource("step_wards"), SubResource("step_spires"), SubResource("step_candles"), SubResource("step_ruins"), SubResource("step_chains"), ExtResource("steps_lava_cracks")]
+Steps = [SubResource("step_shaft"), SubResource("step_gate"), SubResource("step_wards"), SubResource("step_spires"), SubResource("step_candles"), SubResource("step_ruins"), SubResource("step_chains"), ExtResource("steps_lava_cracks")]
 Id = "anchor_sanctum"
 Looks = [ExtResource("looks_cathedral")]
 metadata/_custom_type_script = ExtResource("RoomType_s")

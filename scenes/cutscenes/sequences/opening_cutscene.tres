@@ -1,0 +1,210 @@
+[gd_resource type="Resource" script_class="CutsceneSequence" format=3]
+
+[ext_resource type="Script" uid="uid://wxlpkl8g0nhx" path="res://scenes/cutscenes/CutsceneBeat.cs" id="beat"]
+[ext_resource type="Script" uid="uid://cuemu4avp2qqq" path="res://scenes/cutscenes/CutsceneSequence.cs" id="sequence"]
+[ext_resource type="Script" path="res://scenes/cutscenes/StorybookSlideProfile.cs" id="slide_profile"]
+[ext_resource type="Script" path="res://scenes/cutscenes/CutsceneVoiceTrack.cs" id="voice_track"]
+[ext_resource type="Texture2D" path="res://assets/custom-cutscenes/chronicle_plate_1_armageddon.jpg" id="plate_1"]
+[ext_resource type="Texture2D" path="res://assets/custom-cutscenes/chronicle_plate_2_forgotten_ruins.jpg" id="plate_2"]
+[ext_resource type="Texture2D" path="res://assets/custom-cutscenes/chronicle_plate_3_awakening.jpg" id="plate_3"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_slide_1.ogg" id="vo_slide_1"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_slide_2.ogg" id="vo_slide_2"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_slide_3.ogg" id="vo_slide_3"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_3d_1.ogg" id="vo_3d_1"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_3d_2.ogg" id="vo_3d_2"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_3d_3.ogg" id="vo_3d_3"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_3d_4.ogg" id="vo_3d_4"]
+
+[sub_resource type="Resource" id="SlideProfile_1"]
+script = ExtResource("slide_profile")
+Plate = ExtResource("plate_1")
+Mood = 0
+StartZoom = 1.05
+EndZoom = 1.14
+StartPan = Vector2(0, -0.015)
+EndPan = Vector2(0, 0.02)
+
+[sub_resource type="Resource" id="SlideProfile_2"]
+script = ExtResource("slide_profile")
+Plate = ExtResource("plate_2")
+Mood = 1
+StartZoom = 1.08
+EndZoom = 1.15
+StartPan = Vector2(0, -0.025)
+EndPan = Vector2(0, 0.025)
+
+[sub_resource type="Resource" id="SlideProfile_3"]
+script = ExtResource("slide_profile")
+Plate = ExtResource("plate_3")
+Mood = 2
+StartZoom = 1.05
+EndZoom = 1.15
+StartPan = Vector2(-0.02, 0.008)
+EndPan = Vector2(0.025, -0.012)
+
+[sub_resource type="Resource" id="VoiceTrack_Slide1"]
+script = ExtResource("voice_track")
+Clip = ExtResource("vo_slide_1")
+WordStartTimes = PackedFloat32Array(0, 0.35, 0.85, 1.4, 1.85, 2.2, 2.55, 3.15, 3.65, 4.15, 4.65, 5, 5.9, 6.45, 7.05, 7.55, 7.85, 8.4, 8.97, 9.1, 9.45, 9.85, 10.15, 10.75, 11.25, 11.55, 11.85, 12.7, 13.35, 13.9, 14.45, 15.2, 15.75, 16.35)
+WordEndTimes = PackedFloat32Array(0.35, 0.55, 1.25, 1.8, 2.2, 2.35, 3.05, 3.4, 4, 4.5, 5, 5.55, 6.35, 6.95, 7.35, 7.85, 8.05, 8.95, 9.07, 9.35, 9.8, 10, 10.55, 11.1, 11.5, 11.75, 12.35, 13.1, 13.85, 14.1, 15, 15.35, 16.2, 16.64)
+SentenceEndTimes = PackedFloat32Array(5.55, 12.35, 16.64)
+
+[sub_resource type="Resource" id="VoiceTrack_Slide2"]
+script = ExtResource("voice_track")
+Clip = ExtResource("vo_slide_2")
+WordStartTimes = PackedFloat32Array(0, 0.45, 0.65, 1.2, 2.25, 2.9, 3.5, 3.65, 4.15, 4.6, 5.4, 5.6, 6, 6.15, 6.3, 6.75, 7.05, 7.45, 7.65, 8.05, 8.2, 8.45, 8.6, 9, 10.15, 10.65, 11.2, 13, 13.15, 13.5, 14.3, 14.65, 15.1, 15.65, 15.9, 16.4)
+WordEndTimes = PackedFloat32Array(0.45, 0.65, 1.2, 1.75, 2.85, 3.4, 3.72, 3.87, 4.37, 4.82, 5.62, 5.82, 6.22, 6.37, 6.52, 6.97, 7.27, 7.67, 7.87, 8.27, 8.42, 8.67, 8.82, 9.22, 10.37, 10.87, 11.42, 13.22, 13.37, 13.72, 14.52, 14.87, 15.32, 15.87, 16.12, 16.62)
+SentenceEndTimes = PackedFloat32Array(4.82, 9.22, 16.62)
+
+[sub_resource type="Resource" id="VoiceTrack_Slide3"]
+script = ExtResource("voice_track")
+Clip = ExtResource("vo_slide_3")
+WordStartTimes = PackedFloat32Array(0, 0.77, 1.14, 1.54, 1.93, 2.29, 2.76, 3.44, 3.82, 4.29, 4.81, 5.23, 5.42, 5.81, 6.27, 6.64, 6.83, 7.21, 7.68, 8.87, 9.24, 9.61, 10.15, 10.87, 11.39, 11.78, 12.02, 12.56, 13.06, 13.88, 14.37, 14.88, 15.34, 15.93)
+WordEndTimes = PackedFloat32Array(0.77, 0.99, 1.36, 1.76, 2.15, 2.51, 2.98, 3.66, 4.04, 4.51, 5.03, 5.45, 5.64, 6.03, 6.49, 6.86, 7.05, 7.43, 7.9, 9.09, 9.46, 9.83, 10.37, 11.09, 11.61, 12, 12.24, 12.78, 13.28, 14.1, 14.59, 15.1, 15.56, 16.15)
+SentenceEndTimes = PackedFloat32Array(2.98, 7.9, 16.15)
+
+[sub_resource type="Resource" id="VoiceTrack_3d1"]
+script = ExtResource("voice_track")
+Clip = ExtResource("vo_3d_1")
+WordStartTimes = PackedFloat32Array(0, 0.8, 1.16, 1.77, 2.76, 2.99, 3.61, 4.41, 4.88, 5.12, 5.75, 6.1, 6.32)
+WordEndTimes = PackedFloat32Array(0.8, 1.16, 1.77, 2.47, 2.99, 3.61, 4.41, 4.88, 5.12, 5.75, 6.1, 6.32, 6.91)
+SentenceEndTimes = PackedFloat32Array(6.91)
+
+[sub_resource type="Resource" id="VoiceTrack_3d2"]
+script = ExtResource("voice_track")
+Clip = ExtResource("vo_3d_2")
+WordStartTimes = PackedFloat32Array(0, 0.52, 0.96, 1.48, 2.14, 2.74, 2.87, 3.32, 3.52, 4.14, 4.75, 5.48, 5.92)
+WordEndTimes = PackedFloat32Array(0.29, 0.74, 1.18, 1.7, 2.36, 2.96, 3.09, 3.54, 3.74, 4.36, 4.97, 5.7, 6.14)
+SentenceEndTimes = PackedFloat32Array(6.14)
+
+[sub_resource type="Resource" id="VoiceTrack_3d3"]
+script = ExtResource("voice_track")
+Clip = ExtResource("vo_3d_3")
+WordStartTimes = PackedFloat32Array(0, 0.65, 0.85, 1.1, 1.95, 2.45, 2.65, 3.45, 3.7, 4.15, 4.35, 4.9, 5.42, 5.85, 6.15, 6.75, 7.45, 7.7, 8.05)
+WordEndTimes = PackedFloat32Array(0.6, 0.8, 1.05, 1.7, 2.45, 2.6, 3.4, 3.65, 4.15, 4.25, 4.8, 5.4, 5.52, 6.1, 6.3, 7.35, 7.65, 8, 8.178)
+SentenceEndTimes = PackedFloat32Array(8.178)
+
+[sub_resource type="Resource" id="VoiceTrack_3d4"]
+script = ExtResource("voice_track")
+Clip = ExtResource("vo_3d_4")
+WordStartTimes = PackedFloat32Array(0, 0.54, 1.48, 1.83, 2.87, 3.49, 4.67)
+WordEndTimes = PackedFloat32Array(0.14, 1.12, 1.83, 2.58, 3.12, 4.31, 5.32)
+SentenceEndTimes = PackedFloat32Array(5.32)
+
+[sub_resource type="Resource" id="Beat_Slide1"]
+script = ExtResource("beat")
+Duration = 17.79
+Caption = "In an age long turned to ash, the world fell into darkness.
+Something ancient stirred beneath the stone — and dragged the kingdoms down into the abyss.
+Tower, temple, and throne were swallowed whole."
+VoiceTrack = SubResource("VoiceTrack_Slide1")
+Slide = SubResource("SlideProfile_1")
+
+[sub_resource type="Resource" id="Beat_Slide2"]
+script = ExtResource("beat")
+Duration = 18.69
+Caption = "When the trembling ceased, mankind returned to the quiet earth.
+Upon the graves of the fallen, new walls were raised to meet the sun.
+Age followed age... and the living forgot what slept beneath their feet."
+VoiceTrack = SubResource("VoiceTrack_Slide2")
+Slide = SubResource("SlideProfile_2")
+
+[sub_resource type="Resource" id="Beat_Slide3"]
+script = ExtResource("beat")
+Duration = 18.57
+Caption = "Now, the dark has woken once more.
+The ground splits open, and the people flee before the coming night.
+Yet one lone soul turns back toward the sinking keep... to face what waits below."
+VoiceTrack = SubResource("VoiceTrack_Slide3")
+Slide = SubResource("SlideProfile_3")
+
+[sub_resource type="Resource" id="Beat_1"]
+script = ExtResource("beat")
+Duration = 7.56
+Caption = "Beneath these cold stones, an ancient malice pulls the realm into the dark."
+VoiceTrack = SubResource("VoiceTrack_3d1")
+CutToStart = true
+StartOffset = Vector3(2.8, 3.3, 9.2)
+EndOffset = Vector3(1.6, 2.2, 5.4)
+StartLookAtOffset = Vector3(0, 1.3, 0.5)
+EndLookAtOffset = Vector3(0, 1, -1)
+StartFov = 50.0
+EndFov = 42.0
+CameraTweenSeconds = 7.56
+DofBlurAmount = 0.08
+DofFarTransition = 8.0
+HasHeroSnap = true
+SnapHeroOffset = Vector3(0, 0, 0.2)
+SnapHeroYawDegrees = 0.0
+TriggerTremor = true
+
+[sub_resource type="Resource" id="Beat_2"]
+script = ExtResource("beat")
+Duration = 8.01
+Caption = "The dead walk its halls, and the ruins of forgotten ages stir below."
+VoiceTrack = SubResource("VoiceTrack_3d2")
+CutToStart = true
+StartOffset = Vector3(0.95, 1.75, 2.35)
+EndOffset = Vector3(0.65, 1.55, 1.95)
+OrbitDegrees = 16.0
+StartLookAtOffset = Vector3(-0.2, 0.35, -3.6)
+EndLookAtOffset = Vector3(0, -0.35, -4.4)
+StartFov = 44.0
+EndFov = 38.0
+CameraTweenSeconds = 8.01
+DofBlurAmount = 0.14
+DofFarTransition = 6.0
+
+[sub_resource type="Resource" id="Beat_3"]
+script = ExtResource("beat")
+Duration = 8.83
+Caption = "Deep in the abyss lies the Anchor that drags the world down — and the fiend that guards it."
+VoiceTrack = SubResource("VoiceTrack_3d3")
+CutToStart = true
+StartOffset = Vector3(-1.35, 0.92, -3.15)
+EndOffset = Vector3(-0.88, 1.24, -2.05)
+StartLookAtOffset = Vector3(0, 1.32, 0.18)
+EndLookAtOffset = Vector3(0, 1.48, 0.2)
+StartFov = 38.0
+EndFov = 30.0
+CameraTweenSeconds = 8.63
+DofBlurAmount = 0.24
+DofFarTransition = 3.8
+HeroClip = &"weapon_flourish"
+HeroTurnDeltaDegrees = -32.0
+HeroEyeSquint = 1.0
+HeroEyeLookDown = 0.85
+HeroEyeBlink = true
+HeroEyeCueDelay = 1.25
+
+[sub_resource type="Resource" id="Beat_4"]
+script = ExtResource("beat")
+Duration = 5.97
+Caption = "By torch and steel, the descent begins."
+VoiceTrack = SubResource("VoiceTrack_3d4")
+CutToStart = true
+StartOffset = Vector3(-2.1, 2.55, 2.4)
+EndOffset = Vector3(-1.6, 1.15, -0.6)
+StartLookAtOffset = Vector3(0, 0.8, -0.8)
+EndLookAtOffset = Vector3(0, -0.85, -3.2)
+StartFov = 42.0
+EndFov = 38.0
+CameraTweenSeconds = 5.87
+DofBlurAmount = 0.12
+DofFarTransition = 6.5
+HasHeroSnap = true
+SnapHeroOffset = Vector3(0, 0, -0.4)
+SnapHeroYawDegrees = 0.0
+HeroClip = &"Walking_A"
+LoopHeroClip = true
+HeroMoveOffset = Vector3(0, -2.0, -5.2)
+HeroMoveSeconds = 3.6
+ClimbStairs = true
+HeroEyeSquint = 0.45
+HeroEyeLookDown = 0.6
+
+[resource]
+script = ExtResource("sequence")
+Id = "opening"
+IsDawnMood = false
+Beats = [SubResource("Beat_Slide1"), SubResource("Beat_Slide2"), SubResource("Beat_Slide3"), SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3"), SubResource("Beat_4")]
