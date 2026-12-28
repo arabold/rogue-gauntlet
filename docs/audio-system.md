@@ -1,6 +1,6 @@
 # Audio system
 
-The audio branch uses provisional recordings. The [sound design plan](specs/audio-system-plan.md) covers original effects, class moves, cutscenes and outcome-specific melee sounds.
+The audio branch uses provisional recordings. The [sound and music plan](specs/audio-system-plan.md) covers the mix, original effects and music, cutscenes and outcome-specific melee sounds.
 
 Audio is presentation over committed gameplay events. Actors, props and UI choose cues; the session's audio scene admits and plays them. [Combat](combat-system.md), [weapon attacks](weapon-attack-system.md) and [monster actions](monster-authoring-design.md) retain execution authority.
 
