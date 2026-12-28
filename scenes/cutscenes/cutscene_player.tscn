@@ -18,6 +18,10 @@
 [ext_resource type="Shader" path="res://scenes/props/world_anchor/wisp_ribbon.gdshader" id="wisp_ribbon_shader"]
 [ext_resource type="Texture2D" path="res://scenes/props/world_anchor/world_anchor_wisp_ramp.tres" id="wisp_ramp"]
 [ext_resource type="Texture2D" path="res://scenes/props/world_anchor/world_anchor_gold_ramp.tres" id="gold_ramp"]
+[ext_resource type="Script" path="res://scenes/cutscenes/StorybookSlideStage.cs" id="slide_stage_script"]
+[ext_resource type="Script" path="res://scenes/cutscenes/StorybookAtmosphereLayer.cs" id="atmosphere_script"]
+[ext_resource type="Script" path="res://scenes/cutscenes/CutsceneCaptionBand.cs" id="caption_band_script"]
+[ext_resource type="Shader" path="res://scenes/cutscenes/storybook_slide.gdshader" id="storybook_slide_shader"]
 
 [sub_resource type="Gradient" id="Gradient_embers"]
 offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
@@ -107,7 +111,16 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
-[node name="CutscenePlayer" type="Control" node_paths=PackedStringArray("Stage", "VoicePlayer", "TopBar", "CaptionPanel", "CaptionLabel", "SkipButton", "Curtain", "EndScreen")]
+[sub_resource type="Gradient" id="Gradient_scrim"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.03, 0.022, 0.015, 0, 0.03, 0.022, 0.015, 0.58, 0.03, 0.022, 0.015, 0.86)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
+gradient = SubResource("Gradient_scrim")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[node name="CutscenePlayer" type="Control" node_paths=PackedStringArray("Stage", "SlideStage", "CaptionBand", "VoicePlayer", "SkipButton", "Curtain", "EndScreen")]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -117,14 +130,13 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("player_script")
 Stage = NodePath("CutsceneStage")
+SlideStage = NodePath("HUD/StorybookSlideStage")
+CaptionBand = NodePath("HUD/CaptionBand")
 OpeningSequence = ExtResource("opening_seq")
 ClosingDawnSequence = ExtResource("closing_seq")
 FallbackCatalog = ExtResource("catalog")
 VoicePlayer = NodePath("VoicePlayer")
-TopBar = NodePath("HUD/TopBar")
-CaptionPanel = NodePath("HUD/BottomBar")
-CaptionLabel = NodePath("HUD/BottomBar/CaptionBand/Caption")
-SkipButton = NodePath("HUD/BottomBar/SkipButton")
+SkipButton = NodePath("HUD/SkipButton")
 Curtain = NodePath("HUD/Curtain")
 EndScreen = NodePath("EndScreen")
 
@@ -241,60 +253,143 @@ draw_pass_1 = SubResource("QuadMesh_sun_mote")
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
 
-[node name="TopBar" type="ColorRect" parent="HUD"]
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 86.0
-grow_horizontal = 2
-mouse_filter = 2
-color = Color(0.02, 0.02, 0.03, 0.96)
-
-[node name="BottomBar" type="ColorRect" parent="HUD"]
-anchors_preset = 12
-anchor_top = 1.0
+[node name="StorybookSlideStage" type="Control" parent="HUD" node_paths=PackedStringArray("Background", "BackPlate", "FrontPlate", "AtmosphereLayer")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -104.0
 grow_horizontal = 2
-grow_vertical = 0
+grow_vertical = 2
 mouse_filter = 2
-color = Color(0.02, 0.02, 0.03, 0.96)
+script = ExtResource("slide_stage_script")
+Background = NodePath("Background")
+BackPlate = NodePath("BackPlate")
+FrontPlate = NodePath("FrontPlate")
+AtmosphereLayer = NodePath("AtmosphereLayer")
+SlideShader = ExtResource("storybook_slide_shader")
+NoiseTexture = ExtResource("hole_noise")
 
-[node name="CaptionBand" type="MarginContainer" parent="HUD/BottomBar"]
+[node name="Background" type="ColorRect" parent="HUD/StorybookSlideStage"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 180.0
-offset_right = -180.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 12
+mouse_filter = 2
+color = Color(0.02, 0.016, 0.012, 1)
 
-[node name="Caption" type="Label" parent="HUD/BottomBar/CaptionBand"]
+[node name="BackPlate" type="ColorRect" parent="HUD/StorybookSlideStage"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FrontPlate" type="ColorRect" parent="HUD/StorybookSlideStage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AtmosphereLayer" type="Control" parent="HUD/StorybookSlideStage"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("atmosphere_script")
+SoftGlowTexture = SubResource("GradientTexture2D_glow")
+EmberColor = Color(1, 0.56, 0.22, 1)
+MistColor = Color(0.68, 0.6, 0.48, 1)
+WaterGlintColor = Color(0.58, 0.88, 0.88, 1)
+LanternGlowColor = Color(1, 0.72, 0.3, 1)
+SunbeamColor = Color(1, 0.88, 0.58, 1)
+WispCyanColor = Color(0.45, 0.94, 0.96, 1)
+WispGoldColor = Color(1, 0.82, 0.42, 1)
+
+[node name="CaptionBand" type="Control" parent="HUD" node_paths=PackedStringArray("Scrim", "HeadingLabel", "SentenceLines")]
+visible = false
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -280.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("caption_band_script")
+Scrim = NodePath("BottomScrim")
+HeadingLabel = NodePath("Margin/Lines/Heading")
+SentenceLines = NodePath("Margin/Lines/SentenceLines")
+
+[node name="BottomScrim" type="TextureRect" parent="HUD/CaptionBand"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_scrim")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="HUD/CaptionBand"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 200
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 200
+theme_override_constants/margin_bottom = 44
+
+[node name="Lines" type="VBoxContainer" parent="HUD/CaptionBand/Margin"]
 layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "..."
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="HUD/CaptionBand/Margin/Lines"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
 
-[node name="SkipButton" type="Button" parent="HUD/BottomBar"]
+[node name="SentenceLines" type="VBoxContainer" parent="HUD/CaptionBand/Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="SkipButton" type="Button" parent="HUD"]
 layout_mode = 1
-anchors_preset = 6
+anchors_preset = 3
 anchor_left = 1.0
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 0.5
+anchor_bottom = 1.0
 offset_left = -148.0
-offset_top = -24.0
+offset_top = -76.0
 offset_right = -28.0
-offset_bottom = 24.0
+offset_bottom = -28.0
 grow_horizontal = 0
-grow_vertical = 2
+grow_vertical = 0
 text = "Skip"
 
 [node name="Curtain" type="ColorRect" parent="HUD"]

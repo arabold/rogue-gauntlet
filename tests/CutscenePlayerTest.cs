@@ -23,7 +23,7 @@ public class CutscenePlayerTest
 	{
 		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 		CutsceneSequence authored = TestFactories.Load<CutsceneSequence>(OpeningPath);
-		AssertInt(authored.Beats.Length).IsEqual(4);
+		AssertInt(authored.Beats.Length).IsEqual(7);
 
 		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
 		var player = (CutscenePlayer)runner.Scene();
@@ -39,25 +39,35 @@ public class CutscenePlayerTest
 
 			player.Start(fast, characterClass);
 			AssertBool(player.IsPlaying).IsTrue();
+			AssertBool(player.SlideStage.IsShowing).IsTrue();
+			AssertBool(player.CaptionBand.IsShowing).IsTrue();
+			AssertString(player.CaptionBand.ActiveText).IsEqual(authored.Beats[0].Caption);
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 3, 3);
+			AssertBool(player.SlideStage.IsShowing).IsFalse();
+			AssertBool(player.SlideStage.IsFadingOut).IsTrue();
+			AssertBool(player.CaptionBand.IsShowing).IsTrue();
 			AssertBool(player.Stage.IsDawnMood).IsFalse();
 			AssertBool(player.Stage.DawnSunLight.Visible).IsFalse();
 			AssertBool(player.Stage.OpeningRimLight.Visible).IsTrue();
 			AssertBool(player.Stage.AbyssLight.Visible).IsTrue();
 			AssertBool(player.Stage.SunShafts.Visible).IsFalse();
 			AssertObject(player.Stage.Camera.Projection).IsEqual(Camera3D.ProjectionType.Perspective);
-			AssertString(player.CaptionLabel.Text).IsEqual(authored.Beats[0].Caption);
+			AssertString(player.CaptionBand.ActiveText).IsEqual(authored.Beats[3].Caption);
 
-			Vector3 beat0CamStart = player.Stage.Camera.GlobalPosition;
-			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 1, 2);
-			Vector3 beat1Cam = player.Stage.Camera.GlobalPosition;
-			AssertBool(beat0CamStart.DistanceTo(beat1Cam) > 0.5f).IsTrue();
+			Vector3 beat3CamStart = player.Stage.Camera.GlobalPosition;
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 4, 2);
+			Vector3 beat4Cam = player.Stage.Camera.GlobalPosition;
+			AssertBool(beat3CamStart.DistanceTo(beat4Cam) > 0.5f).IsTrue();
 
 			await TestFactories.AwaitPhysicsUntil(runner, () => finishedCount == 1, 3);
 			player.Finished -= OnFinished;
 
 			AssertBool(player.IsPlaying).IsFalse();
-			AssertBool(player.CaptionPanel.Visible).IsFalse();
-			AssertInt(player.CurrentBeatIndex).IsEqual(4);
+			AssertBool(player.CaptionBand.IsShowing).IsFalse();
+			AssertBool(player.SlideStage.IsShowing).IsFalse();
+			AssertBool(player.SlideStage.IsFadingOut).IsFalse();
+			AssertInt(player.CurrentBeatIndex).IsEqual(7);
 		}
 	}
 
@@ -81,7 +91,112 @@ public class CutscenePlayerTest
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 
 		AssertBool(player.IsPlaying).IsFalse();
+		AssertBool(player.SlideStage.IsShowing).IsFalse();
+		AssertBool(player.CaptionBand.IsShowing).IsFalse();
 		AssertInt(finishedCount).IsEqual(1);
+	}
+
+	[TestCase]
+	public async Task AcceptActionAdvancesStorybookSlideWithoutSkippingCutscene()
+	{
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
+		CutsceneSequence opening = TestFactories.Load<CutsceneSequence>(OpeningPath);
+
+		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
+		var player = (CutscenePlayer)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		player.Start(opening, catalog.DefaultClass);
+		AssertBool(player.IsPlaying).IsTrue();
+		AssertInt(player.CurrentBeatIndex).IsEqual(0);
+		AssertBool(player.SlideStage.IsShowing).IsTrue();
+		AssertBool(player.CaptionBand.IsShowing).IsTrue();
+
+		var accept = new InputEventAction { Action = "ui_accept", Pressed = false };
+		player.GetViewport().PushInput(accept);
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+
+		AssertBool(player.IsPlaying).IsTrue();
+		AssertInt(player.CurrentBeatIndex).IsEqual(1);
+		AssertBool(player.SlideStage.IsShowing).IsTrue();
+		AssertString(player.CaptionBand.ActiveText).IsEqual(opening.Beats[1].Caption);
+
+		var cancel = new InputEventAction { Action = "ui_cancel", Pressed = false };
+		player.GetViewport().PushInput(cancel);
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+
+		AssertBool(player.IsPlaying).IsFalse();
+		AssertBool(player.SlideStage.IsShowing).IsFalse();
+		AssertBool(player.CaptionBand.IsShowing).IsFalse();
+	}
+
+	[TestCase]
+	public async Task StorybookSlideRevealsWordsProgressivelyOneSentenceAtATime()
+	{
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
+		CutsceneSequence authored = TestFactories.Load<CutsceneSequence>(OpeningPath);
+		var fastFirstSlide = (CutsceneSequence)authored.Duplicate(true);
+		fastFirstSlide.Beats[0].Duration = 6.0f;
+
+		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
+		var player = (CutscenePlayer)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		player.Start(fastFirstSlide, catalog.DefaultClass);
+		AssertInt(player.CaptionBand.SentenceCount).IsEqual(3);
+		AssertInt(player.CaptionBand.ActiveSentenceIndex).IsEqual(0);
+		AssertInt(player.CaptionBand.VisibleWordCount).IsEqual(0);
+		int firstSentenceWords = player.CaptionBand.ActiveSentenceText.Split(' ').Length;
+
+		await TestFactories.AwaitPhysicsSeconds(runner, 0.70f);
+		AssertInt(player.CaptionBand.ActiveSentenceIndex).IsEqual(0);
+		int midWords = player.CaptionBand.VisibleWordCount;
+		AssertBool(midWords > 0 && midWords < firstSentenceWords).IsTrue();
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.CaptionBand.ActiveSentenceIndex == 1, 4);
+		AssertString(player.CaptionBand.ActiveSentenceText)
+			.IsEqual("Something ancient stirred beneath the stone — and dragged the kingdoms down into the abyss.");
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.CaptionBand.ActiveSentenceIndex == 2, 4);
+		AssertString(player.CaptionBand.ActiveSentenceText)
+			.IsEqual("Tower, temple, and throne were swallowed whole.");
+	}
+
+	[TestCase]
+	public async Task AllCutsceneBeatsHaveVoiceClipsAndAlignedWordTimings()
+	{
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
+		CutsceneSequence opening = TestFactories.Load<CutsceneSequence>(OpeningPath);
+		CutsceneSequence closing = TestFactories.Load<CutsceneSequence>(ClosingPath);
+
+		foreach (CutsceneSequence seq in new[] { opening, closing })
+		{
+			foreach (CutsceneBeat beat in seq.Beats)
+			{
+				AssertObject(beat.VoiceTrack).IsNotNull();
+				AssertObject(beat.VoiceTrack.Clip).IsNotNull();
+				string[] lines = beat.Caption.Split('\n', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
+				int words = lines.Sum(l => l.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).Length);
+				AssertInt(beat.VoiceTrack.WordStartTimes.Length).IsEqual(words);
+				AssertInt(beat.VoiceTrack.WordEndTimes.Length).IsEqual(words);
+				AssertInt(beat.VoiceTrack.SentenceEndTimes.Length).IsEqual(lines.Length);
+			}
+		}
+
+		CutsceneBeat kickerBeat = closing.Beats[6];
+		var classVoices = catalog.Classes.Select(c => kickerBeat.ResolveVoiceTrack(c.Id)?.Clip).ToArray();
+		AssertInt(classVoices.Distinct().Count()).IsEqual(catalog.Classes.Count);
+
+		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
+		var player = (CutscenePlayer)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		player.Start(opening, catalog.DefaultClass);
+		AssertInt(player.CaptionBand.VisibleWordCount).IsEqual(0);
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.2f);
+		AssertInt(player.CaptionBand.ActiveSentenceIndex).IsEqual(0);
+		int midWords = player.CaptionBand.VisibleWordCount;
+		AssertBool(midWords > 0 && midWords < 12).IsTrue();
 	}
 
 	[TestCase]
@@ -89,7 +204,7 @@ public class CutscenePlayerTest
 	{
 		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 		CutsceneSequence authored = TestFactories.Load<CutsceneSequence>(ClosingPath);
-		AssertInt(authored.Beats.Length).IsEqual(8);
+		AssertInt(authored.Beats.Length).IsEqual(9);
 
 		var plate = TestFactories.Load<Item>("res://scenes/items/armor/body/gilded_full_plate.tres");
 		var helm = TestFactories.Load<Item>("res://scenes/items/armor/helmet/blacksteel_cathedral_helm.tres");
@@ -157,13 +272,20 @@ public class CutscenePlayerTest
 			AssertBool(player.Stage.Hero.GlobalPosition.Y >= -1.55f).IsTrue();
 
 			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 6, 2);
-			AssertString(player.CaptionLabel.Text).IsEqual(authored.Beats[6].ResolveCaption(characterClass.Id));
+			AssertString(player.CaptionBand.ActiveText).IsEqual(authored.Beats[6].ResolveCaption(characterClass.Id));
 			AssertFloat(Mathf.Abs(player.Stage.Hero.GlobalPosition.Y)).IsLess(0.05f);
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 8, 2);
+			AssertBool(player.SlideStage.IsShowing).IsTrue();
+			AssertBool(player.CaptionBand.IsShowing).IsTrue();
+			AssertString(player.CaptionBand.ActiveText).IsEqual(authored.Beats[8].Caption);
 
 			await TestFactories.AwaitPhysicsUntil(runner, () => finishedCount == 1, 3);
 			player.Finished -= OnFinished;
 			AssertBool(player.IsPlaying).IsFalse();
-			AssertInt(player.CurrentBeatIndex).IsEqual(8);
+			AssertBool(player.SlideStage.IsShowing).IsFalse();
+			AssertBool(player.CaptionBand.IsShowing).IsFalse();
+			AssertInt(player.CurrentBeatIndex).IsEqual(9);
 		}
 	}
 
@@ -180,15 +302,15 @@ public class CutscenePlayerTest
 		foreach (CharacterClass characterClass in catalog.Classes)
 		{
 			var fast = FastCopy(authored, duration: 0.08f, move: 0.05f);
-			fast.Beats[2].Duration = 1.6f;
-			fast.Beats[2].CameraTweenSeconds = 0.5f;
-			fast.Beats[2].HeroEyeCueDelay = 0.25f;
-			fast.Beats[3].Duration = 0.1f;
+			fast.Beats[5].Duration = 1.6f;
+			fast.Beats[5].CameraTweenSeconds = 0.5f;
+			fast.Beats[5].HeroEyeCueDelay = 0.25f;
+			fast.Beats[6].Duration = 0.1f;
 
 			player.Start(fast, characterClass);
 			AssertBool(player.Stage.Hero.Eyes.HasEyes).IsTrue();
 
-			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 2, 2);
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 5, 2);
 			AssertFloat(player.Stage.Hero.Eyes.CurrentSquint).IsLess(0.05f);
 
 			await TestFactories.AwaitPhysicsUntil(runner, () => player.Stage.Hero.Eyes.CurrentSquint > 0.7f, 2);

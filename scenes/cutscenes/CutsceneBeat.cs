@@ -13,7 +13,13 @@ public partial class CutsceneBeat : Resource
 	[Export(PropertyHint.Range, "0.5,20,0.1,suffix:s")] public float Duration { get; set; } = 4.0f;
 	[Export(PropertyHint.MultilineText)] public string Caption { get; set; } = "";
 	[Export] public Dictionary<string, string> ClassCaptions { get; set; } = [];
-	[Export] public AudioStream VoiceClip { get; set; }
+	[Export] public CutsceneVoiceTrack VoiceTrack { get; set; }
+	[Export] public Dictionary<string, CutsceneVoiceTrack> ClassVoiceTracks { get; set; } = [];
+
+	[ExportGroup("Storybook Slide")]
+	[Export] public StorybookSlideProfile Slide { get; set; }
+
+	public bool IsSlide => Slide?.Plate != null;
 
 	[ExportGroup("Camera")]
 	[Export] public bool CutToStart { get; set; } = true;
@@ -59,4 +65,10 @@ public partial class CutsceneBeat : Resource
 		!string.IsNullOrEmpty(classId) && ClassCaptions.TryGetValue(classId, out string line) && !string.IsNullOrEmpty(line)
 			? line
 			: Caption;
+
+	/// <summary>Returns the class-specific voiceover track if authored for <paramref name="classId"/>, else <see cref="VoiceTrack"/>.</summary>
+	public CutsceneVoiceTrack ResolveVoiceTrack(string classId) =>
+		!string.IsNullOrEmpty(classId) && ClassVoiceTracks.TryGetValue(classId, out CutsceneVoiceTrack track) && track != null
+			? track
+			: VoiceTrack;
 }

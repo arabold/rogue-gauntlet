@@ -1,26 +1,26 @@
 using Godot;
 
 /// <summary>
-/// Plays a <see cref="CutsceneSequence"/> over <see cref="CutsceneStage"/> using simulated delta time, showing
-/// themed subtitles, voiceover hooks, and one-button skip. Drives Opening and Closing Dawn flows when entered via
-/// <see cref="GameSession"/>, or can be driven directly via <see cref="Start"/> in tests.
+/// Plays a <see cref="CutsceneSequence"/> across 2D storybook chronicle slides and the live 3D
+/// <see cref="CutsceneStage"/> using simulated delta time, unified word-by-word <see cref="CutsceneCaptionBand"/>
+/// captions, voiceover tracks, and one-button skip.
 /// </summary>
 public partial class CutscenePlayer : Control
 {
 	[Signal] public delegate void FinishedEventHandler();
 
 	[Export] public CutsceneStage Stage { get; set; }
+	[Export] public StorybookSlideStage SlideStage { get; set; }
+	[Export] public CutsceneCaptionBand CaptionBand { get; set; }
 	[Export] public CutsceneSequence OpeningSequence { get; set; }
 	[Export] public CutsceneSequence ClosingDawnSequence { get; set; }
 	[Export] public CharacterCatalog FallbackCatalog { get; set; }
 	[Export] public AudioStreamPlayer VoicePlayer { get; set; }
-	[Export] public Control TopBar { get; set; }
-	[Export] public Control CaptionPanel { get; set; }
-	[Export] public Label CaptionLabel { get; set; }
 	[Export] public Button SkipButton { get; set; }
 	[Export] public ColorRect Curtain { get; set; }
 	[Export] public DeathScreen EndScreen { get; set; }
 
+	private static readonly StringName AcceptAction = "ui_accept";
 	private static readonly StringName CancelAction = "ui_cancel";
 
 	public CutsceneSequence ActiveSequence { get; private set; }
@@ -30,6 +30,7 @@ public partial class CutscenePlayer : Control
 	private CharacterClass _activeClass;
 	private double _beatRemaining;
 	private Tween _curtainTween;
+	private bool _wasSlideBeat;
 	private GameSession.PendingCutsceneKind _sessionKind;
 
 	public override void _Ready()
@@ -72,14 +73,20 @@ public partial class CutscenePlayer : Control
 		_activeClass = characterClass;
 		ActiveSequence = sequence;
 		CurrentBeatIndex = -1;
+		_wasSlideBeat = false;
 		IsPlaying = true;
 		SetProcess(true);
 
-		if (TopBar != null) TopBar.Visible = true;
-		if (CaptionPanel != null) CaptionPanel.Visible = true;
+		SlideStage?.HideStage(immediate: true);
+		CaptionBand?.HideBand(immediate: true);
 		if (SkipButton != null) SkipButton.Visible = true;
 
-		Stage.Configure(characterClass, inventory, sequence.IsDawnMood, sequence.HideWeapons, sequence.Beats[0]);
+		bool startsWithSlide = sequence.Beats[0]?.IsSlide == true;
+		Stage.Configure(characterClass, inventory, sequence.IsDawnMood, sequence.HideWeapons, FirstStageBeat(sequence));
+		if (startsWithSlide)
+		{
+			Stage.StopEffects();
+		}
 
 		FadeCurtain(startAlpha: 1f, duration: 0.45f);
 
@@ -99,10 +106,20 @@ public partial class CutscenePlayer : Control
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (IsPlaying && EndScreen?.Visible != true && @event.IsActionReleased(CancelAction))
+		if (!IsPlaying || EndScreen?.Visible == true)
+		{
+			return;
+		}
+
+		if (@event.IsActionReleased(CancelAction))
 		{
 			GetViewport().SetInputAsHandled();
 			Skip();
+		}
+		else if (SlideStage?.IsShowing == true && @event.IsActionReleased(AcceptAction))
+		{
+			GetViewport().SetInputAsHandled();
+			AdvanceBeat();
 		}
 	}
 
@@ -137,25 +154,56 @@ public partial class CutscenePlayer : Control
 		}
 
 		_beatRemaining = Mathf.Max(0.05f, beat.Duration);
-		if (CaptionLabel != null)
-		{
-			CaptionLabel.Text = beat.ResolveCaption(_activeClass?.Id);
-		}
+		string caption = beat.ResolveCaption(_activeClass?.Id);
+		CutsceneVoiceTrack voiceTrack = beat.ResolveVoiceTrack(_activeClass?.Id);
 		if (VoicePlayer != null)
 		{
 			VoicePlayer.Stop();
-			if (beat.VoiceClip != null)
+			if (voiceTrack?.Clip != null)
 			{
-				VoicePlayer.Stream = beat.VoiceClip;
+				VoicePlayer.Stream = voiceTrack.Clip;
 				VoicePlayer.Play();
 			}
 		}
-		bool switchingRoom = CurrentBeatIndex > 0 && Stage.WillSwitchRoom(beat);
-		Stage.ApplyBeat(beat, immediate: CurrentBeatIndex == 0 || switchingRoom);
-		if (switchingRoom)
+
+		CaptionBand?.ShowCaption(caption, beat.Duration, voiceTrack, beat.Slide?.Heading ?? "", beat.Slide?.TextDelaySeconds ?? 0.25f);
+
+		if (beat.IsSlide)
+		{
+			bool leavingStage = CurrentBeatIndex > 0 && !_wasSlideBeat;
+			SlideStage?.ShowSlide(beat.Slide, beat.Duration, crossfadeFromPrevious: _wasSlideBeat, fadeInOverStage: leavingStage);
+			_wasSlideBeat = true;
+			return;
+		}
+
+		bool leavingSlides = _wasSlideBeat;
+		bool switchingRoom = CurrentBeatIndex > 0 && !leavingSlides && Stage.WillSwitchRoom(beat);
+		Stage.ApplyBeat(beat, immediate: CurrentBeatIndex == 0 || leavingSlides || switchingRoom);
+		if (leavingSlides)
+		{
+			SlideStage?.FadeOutToStage(1.15f);
+		}
+		else if (switchingRoom)
 		{
 			FadeCurtain(startAlpha: 0.85f, duration: 0.24f);
 		}
+		_wasSlideBeat = false;
+	}
+
+	private static CutsceneBeat FirstStageBeat(CutsceneSequence sequence)
+	{
+		if (sequence?.Beats == null)
+		{
+			return null;
+		}
+		foreach (CutsceneBeat beat in sequence.Beats)
+		{
+			if (beat != null && !beat.IsSlide)
+			{
+				return beat;
+			}
+		}
+		return null;
 	}
 
 	private void FadeCurtain(float startAlpha, float duration)
@@ -182,10 +230,11 @@ public partial class CutscenePlayer : Control
 	{
 		IsPlaying = false;
 		SetProcess(false);
+		_wasSlideBeat = false;
 		VoicePlayer?.Stop();
 		Stage?.StopEffects();
-		if (TopBar != null) TopBar.Visible = false;
-		if (CaptionPanel != null) CaptionPanel.Visible = false;
+		SlideStage?.HideStage(immediate: true);
+		CaptionBand?.HideBand(immediate: true);
 		if (SkipButton != null) SkipButton.Visible = false;
 
 		EmitSignalFinished();

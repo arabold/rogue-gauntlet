@@ -290,6 +290,23 @@
 			"compatibility_group": "binbun-vfx",
 			"acquired": "2026-12-06",
 			"notes": "Each sub-pack carries its own license.txt (CC0; the author asks for a mention of 'Binbun3D' or 'bun3d.com', so the credits name them). Nothing in the game loads these files; the game's hit, guard, parry, claw, cast-flare, cloud and status shaders under scenes/ are local adaptations of them. Directory name keeps the vendor's spelling."
+		},
+		{
+			"id": "custom-cutscenes",
+			"name": "Storybook chronicle cutscene plates",
+			"dir": "assets/custom-cutscenes",
+			"author": "Rogue Gauntlet project",
+			"source": "assets/custom-cutscenes/",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"2d",
+				"audio"
+			],
+			"compatibility_group": "game-ui",
+			"acquired": "2026-12-28",
+			"notes": "Four 16:9 hand-inked dark-sepia storybook chronicle plates for opening intro slides 1-3 and closing epilogue slide 4 generated via Nano Banana 3 (gemini-3-pro-image), plus British narrator voiceover Ogg clips under voices/ synthesized via Gemini gemini-3.8-flash-tts (en-gb-storyteller-4)."
 		}
 	]
 }
