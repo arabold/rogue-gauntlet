@@ -77,7 +77,7 @@ public class HeroDamageNumbersTest
 		hero.Inventory.ChangeItem<EquipableItem>(first, ring => ring.LiftCurse());
 		hp.CurrentHealth = hp.MaxHealth * .9f;
 		WearBlight(hero, EquipmentSlot.RightRing);
-		AssertArray(shown.ToArray()).ContainsExactly($"−{hp.MaxHealth * .1f:0.#}");
+		AssertArray(shown.ToArray()).ContainsExactly($"−{hp.MaxHealth * .1f:0}");
 		return Task.CompletedTask;
 	});
 
@@ -101,7 +101,7 @@ public class HeroDamageNumbersTest
 			AssertArray(shown.ToArray()).IsEmpty();
 			menu.Close();
 			await TestFactories.AwaitPhysicsFrames(runner, 5);
-			AssertArray(shown.ToArray()).ContainsExactly($"−{cut + 2:0.#}");
+			AssertArray(shown.ToArray()).ContainsExactly($"−{cut + 2:0}");
 			menu.Open(hero, RunMenuPage.Inventory);
 			menu.Close();
 			await TestFactories.AwaitPhysicsFrames(runner, 5);

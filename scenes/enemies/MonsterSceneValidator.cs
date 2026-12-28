@@ -153,6 +153,8 @@ public static class MonsterSceneValidator
 		Check(Local(controller) && animation != null && Object<Node>(controller, "AnimationComponent") == animation,
 			"AttackController.AnimationComponent: bind this actor's CombatAnimationComponent.");
 		Check(controller == null || Object<Node>(controller, "ActionGate") == gate, "AttackController.ActionGate: assign this actor's action gate.");
+		Check(actor is not EnemyBase { Definition.CanRise: true } enemy || enemy.EnemyBehaviorComponent?.DeathClip.IsEmpty == false,
+			"EnemyBehaviorComponent.Locomotion: a monster that can rise gets up through its Dying state's clip.");
 		Check(gate == null || Object<Node>(gate, "AnimationComponent") == animation, "ActionGate.AnimationComponent: assign this actor's combat animation component.");
 		definition.Validate(context);
 		return [.. context.Errors];

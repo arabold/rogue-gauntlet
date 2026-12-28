@@ -34,6 +34,9 @@ public partial class DeathComponent : Node
 	private Level _level;
 	internal PackedScene ReturnScene { get; set; }
 	internal bool IsEcho { get; set; }
+	/// <summary>The body lies there past its time because it is about to rise again.</summary>
+	private bool _heldForReturn;
+	private bool _playedOut;
 
 	public override void _EnterTree() => _level = this.GetAncestorOrNull<Level>();
 
@@ -96,16 +99,27 @@ public partial class DeathComponent : Node
 			}
 
 			GD.Print($"{owner.Name} is destroyed!");
+			_playedOut = true;
 			EmitSignalPlayedOut();
-			if (FadeDuration > 0f)
-			{
-				FadeOutComponent.FadeOutAndFree(owner, FadeDuration);
-			}
-			else
-			{
-				owner.QueueFree();
-			}
+			if (!_heldForReturn) RemoveBody();
 		}));
+	}
+
+	private void RemoveBody()
+	{
+		var owner = GetOwner<Node3D>();
+		if (FadeDuration > 0f) FadeOutComponent.FadeOutAndFree(owner, FadeDuration);
+		else owner.QueueFree();
+	}
+
+	/// <summary>Keeps the body lying where it fell until it rises or <see cref="ReleaseBody"/> lets it go.</summary>
+	internal void HoldBody() => _heldForReturn = true;
+
+	/// <summary>The body stays dead after all and goes the ordinary way.</summary>
+	internal void ReleaseBody()
+	{
+		_heldForReturn = false;
+		if (_playedOut) RemoveBody();
 	}
 
 	/// <summary>

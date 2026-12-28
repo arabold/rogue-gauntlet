@@ -97,13 +97,13 @@ public partial class SummonSpell : Node, ICombatSpell
 	}
 
 	internal static bool TryFindPosition(Vector3 origin, FloorNavigation navigation, float radius,
-		List<(Vector2 Position, float Radius)> occupied, RandomNumberGenerator random, float minimum, float maximum, out Vector3 position, bool preferCenter = false)
+		List<(Vector2 Position, float Radius)> occupied, RandomNumberGenerator random, float minimum, float maximum, out Vector3 position)
 	{
 		const int Attempts = 16;
 		for (int i = 0; i < Attempts; i++)
 		{
 			float angle = random.RandfRange(0, Mathf.Tau);
-			float distance = preferCenter && i == 0 ? 0 : random.RandfRange(minimum, maximum);
+			float distance = random.RandfRange(minimum, maximum);
 			var candidate = origin + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * distance;
 			if (OverlapsActor(candidate.Xz(), radius, occupied)) continue;
 			if (!navigation.IsTraversable(candidate, radius) || !navigation.HasClearLine(origin, candidate, radius)) continue;

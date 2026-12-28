@@ -141,13 +141,13 @@ Each eligible item can carry one [curse profile](../scenes/items/curse_profiles/
 | Backlash · spell weapons and crystals | A committed paid cast spends 1.5% of maximum HP, even if interrupted. Free missiles remain safe. | 25% lower mana cost. |
 | Brittleness · armor and shields | Each hit that takes HP removes 20% armor for the following hits, up to three stacks. Four seconds without another hit clears all stacks. | +25% armor before the stack penalty. |
 | Volatility · martial weapons | Every fifth damaging attack marks a 1.5 m blast for 1.5 s. Staying inside costs 10% of maximum HP before wards and vulnerability. | Also hits enemies for the triggering hand’s average damage, however strong the triggering attack was. |
-| Restless Dead · martial weapons and jewelry | Eligible kills have a 15% chance to rise once after 2 s at half HP. | +20% XP on all eligible original kills. |
+| Restless Dead · martial weapons and jewelry | Eligible kills have a 15% chance to get up again after 2 s, from where it fell, at half HP. | +20% XP on all eligible original kills. |
 
 Brittleness applies once across armor and shield. Status ticks, HP payments, health clamps and fully prevented hits leave it alone. Its stacks and remaining recovery time survive saves and stairs.
 
 Volatility counts each participating weapon once per attack, including a charge or piercing shot. Simultaneous triggers share a blast and use the strongest triggering bargain hand. Leave the warning to escape. The explosion bypasses hero armor, ignores dodge immunity and can kill. Cleansing resets a weapon’s saved progress. An armed blast remains until it fires or the floor unloads.
 
-Restless Dead applies to hero kills of ordinary floor pack members. Gatekeepers, escorts, ambushes, thieves, summoners, special spawns and echoes are excluded. The return roll is stable per original spawn. A blocked return fizzles. Echoes give no rewards or defeat credit and disappear on floor exit.
+Restless Dead applies to hero kills of ordinary floor pack members. Gatekeepers, escorts, ambushes, thieves, summoners, special spawns and echoes are excluded. The return roll is stable per original spawn. The body lies there until it rises; the echo then replaces it in the same pose and gets up as the stone golem does ([Revive](monster-authoring-design.md)), unhurt until it stands. A body without floor under it stays dead. Echoes give no rewards or defeat credit and disappear on floor exit.
 
 Bloodthirst follows the original attack through cleaves, volleys, piercing shots and the Knight's charge. An attack pays once per participating weapon. Misses, absorbed hits and secondary effects cost nothing. HP payments bypass armor and stop at 1 HP. An action that cannot afford its full cost at the start loses the corresponding benefit. Both hands count toward affordability. Duplicate wearer-wide effects apply once, favoring a bargain.
 

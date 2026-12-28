@@ -74,8 +74,21 @@ public class CurseCombatTest
 			original.HealthComponent.TakeDamage(original.HealthComponent.MaxHealth, hero);
 			AssertInt(hero.Stats.Xp).IsEqual(expected);
 			EnemyBase Echo() => TestFactories.Monsters(level).SingleOrDefault(e => e.DeathComponent.IsEcho);
+			// Standing on the body neither stops nor moves its return.
+			hero.GlobalPosition = original.GlobalPosition;
+			hero.HurtBoxComponent.Invulnerable = true;
+			var body = original.GlobalTransform;
 			await TestFactories.AwaitPhysicsUntil(runner, () => Echo() != null, 2.4f);
 			var echo = Echo();
+			AssertFloat(echo.GlobalPosition.DistanceTo(body.Origin)).IsLess(.15f);
+			AssertFloat((-echo.GlobalBasis.Z).Dot(-body.Basis.Z)).IsGreater(.99f);
+			AssertBool(!GodotObject.IsInstanceValid(original) || original.IsQueuedForDeletion()).IsTrue();
+			AssertBool(echo.Visible).IsTrue();
+			// Nothing hurts it before it stands.
+			echo.HealthComponent.TakeDamage(echo.HealthComponent.MaxHealth, hero);
+			AssertBool(echo.IsDead).IsFalse();
+			await TestFactories.AwaitPhysicsUntil(runner, () => !echo.GetChildren().OfType<ReviveComponent>().Single().IsDowned, 2);
+			await TestFactories.AwaitPhysicsUntil(runner, () => echo.GlobalPosition.DistanceTo(hero.GlobalPosition) > .6f, 2);
 			AssertFloat(echo.HealthComponent.Fraction).IsEqualApprox(.5f, .001f);
 			AssertBool(echo.HasMeta("persistent_id")).IsFalse();
 			echo.HealthComponent.TakeDamage(echo.HealthComponent.MaxHealth, hero);
@@ -134,7 +147,7 @@ public class CurseCombatTest
 			harness.Attack();
 			await TestFactories.AwaitPhysicsUntil(runner, () => target.CurrentHealth < target.MaxHealth, 2);
 			AssertFloat(hp.CurrentHealth).IsEqualApprox(full * .99f, .001f);
-			AssertArray(losses.ToArray()).ContainsExactly($"−{full * .01f:0.##}");
+			AssertArray(losses.ToArray()).ContainsExactly($"−{DamageNumber.Points(full * .01f)}");
 			AssertInt(costs.Count).IsEqual(2);
 			AssertBool(costs.All(c => (string)c["family"] == "bloodthirst")).IsTrue();
 			AssertArray(costs.Select(c => (string)c["instance"]).ToArray()).ContainsExactly(main.InstanceId, second.InstanceId);

@@ -63,11 +63,8 @@ public partial class DamageNumbersComponent : Node3D
 		_pending = 0;
 	}
 
-	private void ShowLoss(float amount)
-	{
-		string text = amount < 0.01f ? "−<0.01" : amount < 1 ? $"−{amount:0.##}" : $"−{amount:0.#}";
-		Spawn(text, DamageNumberKind.HeroLoss, amount, DamageOutcome.Damaged);
-	}
+	private void ShowLoss(float amount) =>
+		Spawn($"−{DamageNumber.Points(amount)}", DamageNumberKind.HeroLoss, amount, DamageOutcome.Damaged);
 
 	private void OnDamageResolved(int outcome, float amount, int emphasis)
 	{
