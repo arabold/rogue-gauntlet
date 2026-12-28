@@ -14,6 +14,7 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 	private Tween _shatterTween;
 	private Tween _climaxTimeline;
 	private Tween _poseTween;
+	private Material[] _capstanOrthoFadeMaterials;
 
 	[Export] public InteractiveComponent Interactive { get; set; }
 	[Export] public Node3D CrystalCore { get; set; }
@@ -59,6 +60,14 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 
 		Interactive.OfferProvider = GetOffer;
 		Interactive.CommitHandler = OnCommit;
+		if (CapstanHead is MeshInstance3D { Mesh: { } capstanMesh } capstanNode)
+		{
+			_capstanOrthoFadeMaterials = new Material[capstanMesh.GetSurfaceCount()];
+			for (int s = 0; s < _capstanOrthoFadeMaterials.Length; s++)
+			{
+				_capstanOrthoFadeMaterials[s] = capstanNode.GetSurfaceOverrideMaterial(s);
+			}
+		}
 		ApplyVisualState(animate: false);
 	}
 
@@ -105,6 +114,7 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 
 	private void BeginClimaxSequence(Player player)
 	{
+		SetCapstanOverheadFade(false);
 		LockPlayerForClimax(player);
 
 		GameCameraRig cameraRig = GameCameraRig.Of(this);
@@ -250,6 +260,7 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 		{
 			CrystalCore.Visible = !_isShattered;
 		}
+		SetCapstanOverheadFade(!_isShattered);
 
 		_shatterTween?.Kill();
 		if (_isShattered && animate)
@@ -288,6 +299,24 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 			{
 				CoolMagma(animate: false);
 			}
+		}
+	}
+
+	private void SetCapstanOverheadFade(bool enabled)
+	{
+		if (CapstanHead is not MeshInstance3D capstanNode || _capstanOrthoFadeMaterials == null)
+		{
+			return;
+		}
+
+		for (int s = 0; s < _capstanOrthoFadeMaterials.Length; s++)
+		{
+			capstanNode.SetSurfaceOverrideMaterial(s, enabled ? _capstanOrthoFadeMaterials[s] : null);
+		}
+
+		if (!enabled && _level?.FindChildren("*", nameof(DungeonSurfaceFinish), true, false).OfType<DungeonSurfaceFinish>().FirstOrDefault() is { } finish)
+		{
+			finish.Apply(capstanNode);
 		}
 	}
 
