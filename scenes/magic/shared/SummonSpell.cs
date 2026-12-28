@@ -52,7 +52,7 @@ public partial class SummonSpell : Node, ICombatSpell
 				break;
 			}
 			float radius = summon.BodyRadius;
-			if (!TryFindPosition(caster.GlobalPosition, navigation, radius, occupied, random, out Vector3 position))
+			if (!TryFindPosition(caster.GlobalPosition, navigation, radius, occupied, random, Profile.MinimumDistance, Profile.MaximumDistance, out Vector3 position))
 			{
 				summon.Free();
 				break;
@@ -83,7 +83,7 @@ public partial class SummonSpell : Node, ICombatSpell
 		return spawned > 0;
 	}
 
-	private static List<(Vector2 Position, float Radius)> OccupiedByActors(Node3D caster, IActorSpawnWorld world)
+	internal static List<(Vector2 Position, float Radius)> OccupiedByActors(Node3D caster, IActorSpawnWorld world)
 	{
 		var occupied = new List<(Vector2 Position, float Radius)>();
 		var tree = caster.GetTree();
@@ -96,14 +96,14 @@ public partial class SummonSpell : Node, ICombatSpell
 		return occupied;
 	}
 
-	private bool TryFindPosition(Vector3 origin, FloorNavigation navigation, float radius,
-		List<(Vector2 Position, float Radius)> occupied, RandomNumberGenerator random, out Vector3 position)
+	internal static bool TryFindPosition(Vector3 origin, FloorNavigation navigation, float radius,
+		List<(Vector2 Position, float Radius)> occupied, RandomNumberGenerator random, float minimum, float maximum, out Vector3 position)
 	{
 		const int Attempts = 16;
 		for (int i = 0; i < Attempts; i++)
 		{
 			float angle = random.RandfRange(0, Mathf.Tau);
-			float distance = random.RandfRange(Profile.MinimumDistance, Profile.MaximumDistance);
+			float distance = random.RandfRange(minimum, maximum);
 			var candidate = origin + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * distance;
 			if (OverlapsActor(candidate.Xz(), radius, occupied)) continue;
 			if (!navigation.IsTraversable(candidate, radius) || !navigation.HasClearLine(origin, candidate, radius)) continue;

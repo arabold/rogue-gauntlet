@@ -202,7 +202,7 @@ public partial class PlayerAttackController : AttackController
 		_activeOffhandWeapon = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
 		_aimAssistTarget = FindMeleeAimAssistTarget(attack?.Definition?.MeleeContact?.Reach ?? 0f);
 		float multiplier = (isSpecial ? (weapon?.SecondaryDamageMultiplier ?? 2.5f) : 1.0f) * (attack?.DamageScale ?? 1);
-		if (!StartAttack(attack, Player.Stats.ResolveAttack(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
+		if (!StartAttack(attack, Player.Stats.WeaponStrike(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
 		ResetCombo();
 		if (attack.ComboStep >= 0)
 		{
@@ -224,7 +224,7 @@ public partial class PlayerAttackController : AttackController
 		_activeWeapon = null;
 		_activeOffhandWeapon = null;
 		_aimAssistTarget = null;
-		var hit = Player.Stats.ResolveAttack(Player.Inventory?.EquippedWeapon, Player.Inventory?.EquippedOffhandWeapon);
+		var hit = Player.Stats.WeaponStrike(Player.Inventory?.EquippedWeapon, Player.Inventory?.EquippedOffhandWeapon);
 		if (!StartAttack(attack, hit.Scaled(attack.DamageScale), 24, lease)) return false;
 		ResetCombo();
 		return true;

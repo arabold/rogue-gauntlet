@@ -194,7 +194,7 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | Definition | Family | Effect |
 | --- | --- | --- |
 | [Scroll of Identification](../scenes/items/scrolls/scroll_identify.tres) | `scroll.identify` | Reveals a chosen item's type or spell, attributes and curse status (targeted) |
-| [Scroll of Enchantment](../scenes/items/scrolls/scroll_enchant.tres) | `scroll.enchant` | Adds one affix to a chosen item and lifts its curse (targeted) |
+| [Scroll of Enchantment](../scenes/items/scrolls/scroll_enchant.tres) | `scroll.enchant` | Adds one affix to a chosen item and lifts ordinary curses. Dark bargains remain bound. |
 | [Scroll of Remove Curse](../scenes/items/scrolls/scroll_remove_curse.tres) | `scroll.remove_curse` | Lifts the curse from a chosen item or crystal (targeted) |
 | [Scroll of Teleportation](../scenes/items/scrolls/scroll_teleport.tres) | `scroll.teleport` | Moves the reader to a random free spot |
 | [Scroll of Magic Mapping](../scenes/items/scrolls/scroll_magic_mapping.tres) | `scroll.magic_mapping` | Draws the floor on the map, its doors and stairs included, but nothing behind an undiscovered secret door; the fog stays, so rooms, loot and monsters are still found by walking in |

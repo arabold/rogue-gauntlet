@@ -388,7 +388,8 @@ public class InventoryEquipSlotTest
 			UseUp(dropped);
 			AssertObject(niche.Slot.Item).IsSame(sword);
 			AssertBool(Focused(niche)).IsTrue();
-			AssertArray(Offers()).IsEmpty();
+			// Only the hero view's own toggle, nothing that acts on the item.
+			AssertArray(Offers()).ContainsExactly("Effects");
 
 			// No prompt takes the first accept, so the focused niche turns it into its click, which selects.
 			Accept();

@@ -9,6 +9,21 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	// that registered them so each source can be reversed cleanly without float drift.
 	// Hand-local entries are a weapon's attack stats, which count only for attacks made with that weapon.
 	private readonly StatModifierLedger _modifiers = new();
+	internal IReadOnlyList<StatModifierLedger.Entry> ModifierEntries => _modifiers.Entries;
+
+	/// <summary>Same class and level before permanent gains, equipment and active effects.</summary>
+	internal PlayerStats Baseline(CharacterClass heroClass)
+	{
+		var baseline = CreateRuntimeCopy();
+		baseline.Curses = default;
+		if (heroClass != null)
+		{
+			baseline.XpLevel = 1;
+			heroClass.ApplyToStats(baseline);
+			baseline.Grow(XpLevel - 1);
+		}
+		return baseline;
+	}
 	private bool _suppressChanged;
 
 	public override void SetValue<T>(ref T field, T value)
@@ -260,9 +275,29 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	public float Speed => _modifiers.Resolve(StatType.Speed, BaseSpeed, extraPercent: -EquipmentRequirements.Penalty * UnmetArmorPieces);
 	/// <summary>Share of the dodge's full distance the hero covers: medium body armor cuts it by a third, heavy halves it.</summary>
 	public float DodgeDistanceScale => Mathf.Max(0.1f, ResolveStat(StatType.DodgeDistance, 1f));
-	public float MaxHealth => ResolveStat(StatType.MaxHealth, (BaseMaxHealth + (Leveling?.HealthPerLevel ?? 0) * (XpLevel - 1))
-		* Mathf.Max(0, 1 + Coefficient(p => p.HealthPercentPerVitality) * (Vitality - StatProfile.AttributeBaseline)));
-	public float MaxMana => ResolveStat(StatType.MaxMana, BaseMaxMana + Intelligence * Coefficient(p => p.ManaPerIntelligence));
+	internal WornCurses Curses { get; set => SetValue(ref field, value); }
+	public float RecoveryLimit => 1 - Curses.BlockedHealth;
+
+	/// <summary>Only direct attacks receive the low-health and critical bonuses. Ward capacity stays unchanged.</summary>
+	public AttackStats ResolveDirectAttack(Weapon weapon, Weapon offhand = null)
+	{
+		var hit = ResolveAttack(weapon, offhand) with { CriticalBonus = Curses.CriticalDamage };
+		return IsBlightBonusActive ? hit.Scaled(1 + Curses.LowHealthDamage) : hit;
+	}
+
+	/// <summary>Only committed martial actions need a receipt. Previews never spend HP.</summary>
+	public AttackStats WeaponStrike(Weapon weapon, Weapon offhand)
+	{
+		var hit = ResolveDirectAttack(weapon, offhand);
+		if (!IsEligibleMeleePair(weapon, offhand)) offhand = null;
+		static bool Participates(Weapon hand) => hand?.Curse?.Family is CurseFamily.Bloodthirst or CurseFamily.Volatility;
+		if (!Participates(weapon) && !Participates(offhand)) return hit;
+		float second = (hit.OffhandMin + hit.OffhandMax) / 2;
+		return hit with { Payment = new WeaponCurseReceipt(weapon, offhand, MaxHealth, hit.Average - second, second) };
+	}
+
+	public float MaxHealth => ResolveStat(StatType.MaxHealth, DerivedBase(StatType.MaxHealth));
+	public float MaxMana => ResolveStat(StatType.MaxMana, DerivedBase(StatType.MaxMana));
 	public float ManaRegenPerSecond => MaxMana * ManaRegenRate;
 
 	// Attack stats of the character alone, as for an unarmed attack; ResolveAttack adds one weapon's own stats.
@@ -320,16 +355,22 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	public AttackStats ResolveAttack(Weapon weapon, Weapon offhand = null)
 	{
 		// A weapon the hero cannot handle hits softer; in a pair each hand pays for its own.
+		bool paired = IsEligibleMeleePair(weapon, offhand);
+		var main = weapon?.Curse?.Family == CurseFamily.Bloodthirst ? weapon.Curse : null;
+		var second = paired && offhand.Curse?.Family == CurseFamily.Bloodthirst ? offhand.Curse : null;
+		bool funded = CanPayBlood(weapon, paired ? offhand : null);
 		float rate = AttackRate(weapon);
+		if (funded && main != null && weapon.IsBargain && weapon.CurseStatusKnown) rate *= 1 + main.Benefit;
 		float min = ResolveStat(StatType.MinDamage, weapon == null ? BaseMinDamage : 0, weapon) * rate;
 		float max = ResolveStat(StatType.MaxDamage, weapon == null ? BaseMaxDamage : 0, weapon) * rate;
-		float crit = ResolveStat(StatType.CritChance, BaseCritChance + Dexterity * Coefficient(p => p.CritChancePerDexterity), weapon);
+		float crit = ResolveStat(StatType.CritChance, DerivedBase(StatType.CritChance), weapon);
 
 		float offMin = 0, offMax = 0;
 		WeaponElement secondary = default;
-		if (IsEligibleMeleePair(weapon, offhand))
+		if (paired)
 		{
 			float scale = offhand.OffhandDamageScale * AttackRate(offhand);
+			if (funded && second != null && offhand.IsBargain && offhand.CurseStatusKnown) scale *= 1 + second.Benefit;
 			ResolveWeaponDamageContribution(offhand, out offMin, out offMax);
 			offMin *= scale;
 			offMax *= scale;
@@ -367,19 +408,6 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		? Coefficient(p => p.MagicDamagePercentPerIntelligence) * (Intelligence - StatProfile.AttributeBaseline)
 		: Coefficient(p => p.PhysicalDamagePercentPerStrength) * (Strength - StatProfile.AttributeBaseline)));
 
-	/// <summary>
-	/// The hit <paramref name="weapon"/> would deal wielded in place of the current weapon while granting
-	/// <paramref name="modifiers"/>, for comparing weapons in tooltips. A scratch copy of the sheet, without the current
-	/// weapon's modifiers, resolves it, so this sheet and its listeners never change.
-	/// </summary>
-	public AttackStats PreviewAttack(Weapon weapon, IEnumerable<StatModifier> modifiers)
-	{
-		var preview = CreateRuntimeCopy();
-		_modifiers.CopyTo(preview._modifiers, entry => entry.Source is not Weapon);
-		preview.AddWeaponModifiers(weapon, modifiers);
-		return preview.ResolveAttack(weapon);
-	}
-
 	/// <summary>A scratch copy of this sheet without modifiers from <paramref name="excluded"/>, for evaluating gear replacements.</summary>
 	public PlayerStats CopyWithoutModifiers(IReadOnlySet<object> excluded)
 	{
@@ -415,19 +443,46 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		: [];
 
 	// Defense Stats
-	public float Armor => ResolveStat(StatType.Armor, BaseArmor);
+	public float Armor => ResolveStat(StatType.Armor, BaseArmor) * (1 + Curses.Armor) * (1 + Curses.BrittleBonus) * (1 - Curses.ArmorLoss);
 
 	/// <summary>The resistance to <paramref name="element"/> the hero's gear grants, capped at <see cref="ResistanceRules.Cap"/>.</summary>
 	public float Resistance(DamageElement element) =>
 		ResistanceRules.Stat(element) is { } stat ? ResistanceRules.Clamp(ResolveStat(stat, 0), ResistanceRules.Cap) : 0;
 
 	/// <summary>Reads a derivation coefficient from the profile, or 0 when none is set.</summary>
+	/// <summary>
+	/// What <paramref name="stat"/> starts from before gear and effects touch it: the hero's own value, with the attribute
+	/// it derives from folded in. The Inventory's breakdown reads the same base the stat resolves from.
+	/// </summary>
+	internal float DerivedBase(StatType stat) => stat switch
+	{
+		StatType.MaxHealth => (BaseMaxHealth + (Leveling?.HealthPerLevel ?? 0) * (XpLevel - 1))
+			* Mathf.Max(0, 1 + Coefficient(p => p.HealthPercentPerVitality) * (Vitality - StatProfile.AttributeBaseline)),
+		StatType.MaxMana => BaseMaxMana + Intelligence * Coefficient(p => p.ManaPerIntelligence),
+		StatType.CritChance => BaseCritChance + Dexterity * Coefficient(p => p.CritChancePerDexterity),
+		StatType.Speed => BaseSpeed,
+		StatType.Armor => BaseArmor,
+		StatType.DodgeDistance => 1,
+		_ => BaseAttribute(stat),
+	};
+
+	/// <summary>Whether a worn Blight bargain strengthens attacks right now.</summary>
+	internal bool IsBlightBonusActive => Curses.LowHealthDamage > 0 && Health < MaxHealth * 0.5f;
+
+	/// <summary>Whether a Bloodthirst weapon attacks and the hero can pay for every such hand and live; a bargain gives nothing otherwise.</summary>
+	internal bool CanPayBlood(Weapon weapon, Weapon offhand)
+	{
+		static float Price(Weapon hand) => hand?.Curse is { Family: CurseFamily.Bloodthirst } curse ? curse.Drawback : 0;
+		float price = Price(weapon) + Price(offhand);
+		return price > 0 && Health - 1 >= MaxHealth * price;
+	}
+
 	private float Coefficient(System.Func<StatProfile, float> selector) => Profile != null ? selector(Profile) : 0f;
 
 	/// <summary>An instance-owned copy of this definition, so runtime changes never write back into the authored sheet.</summary>
 	public PlayerStats CreateRuntimeCopy()
 	{
-		var copy = new PlayerStats { Profile = Profile, Leveling = Leveling };
+		var copy = new PlayerStats { Profile = Profile, Leveling = Leveling, Curses = Curses };
 		copy.ApplySaveData(CreateSaveData());
 		return copy;
 	}

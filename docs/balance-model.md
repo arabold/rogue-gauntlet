@@ -267,10 +267,7 @@ through a standard monster's armor, with the crowd a swing strikes).
   (Barbarian) and 25 (Knight). Body armor sets the hero's movement: light moves 5% faster with the full dodge; medium shortens the
   dodge by a third; heavy halves it and moves 15% slower (`SpeedModifier`, `DodgeDistanceModifier`). The model counts
   the speed through footwork and the dodge as a share of landed hits (unmeasured).
-- **Curses:** a quarter of dropped equipment is cursed. A curse's hidden penalty takes points, like the bonuses beside
-  it (damage, armor, health, Strength, Dexterity), in tiers 1–5 like the gear, each up to twice what a ring of its tier
-  gives (Dread, on damage, three times); the speed penalty is a percentage, since speed is a percentage everywhere on
-  gear. The model does not count curses, since a careful player avoids most of them.
+- **[Curses](stats-and-itemization.md#ordinary-curses-and-dark-bargains)** use a shared drawback for both variants. The survival model omits curses. Use normal playtest runs to assess HP costs, cure access and the choice to keep a bargain.
 - **Jewelry** comes in tiers 1–5 that drop in the same depth bands. At its tier's on-curve depth a ring adds a quarter of
   the reference sword's mean hit as armor (Protection), 10% of the hero's health (Health), 20% of the reference
   weapon's range to both ends of the hero's damage (Savagery), or attribute points. Amulets give 1.5 times as much; a
@@ -696,8 +693,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   body piece also gets its weight's `SpeedModifier`.
 - **Jewelry** gets its stat from its type (`ring.protection`) and its values from `Tier`. Each type with points has
   one definition per tier (`ring_protection_1.tres` to `_5`); percentage types get tier 0.
-- **Curses** get their penalty range from their tier and the stat they lower (`weakness_3.tres`), and their tier's gear
-  band as their `Placement`; the speed penalty is untiered and rolls everywhere.
+- **Curses** derive the ordinary and bargain chances, starting tier, profile amounts and dedicated Remove Curse pity chances from `CURSES`. Profiles own text, gear compatibility, family weights, stack and trigger counts, timings and blast radius. The model also sets the health fraction of returning enemies.
 - **Supplies:** healing potions (`TypeId` `potion.healing`) get the points of their size (`AppearanceForm`) and food
   those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight. Attribute potions get their size's points and weight, and drop at every depth.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's

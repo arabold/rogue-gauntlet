@@ -20,7 +20,7 @@ The effect side is ordinary item data: a potion is a `ConsumableItem` carrying e
 
 ## Discovery
 
-Discovery is driven by the player's own item operations. `RunState.IdentifyItemType(item)` records a type and emits `SignalBus.ItemIdentityRevealed` with the disguised and true names, which the [message feed](user-interface.md#message-feed-and-notes) announces ("Small murky potion is Small Potion of Healing"), and `SignalBus.ItemIdentified`, which relabels every open item slot. `PlayerInventoryController` calls it when an item is consumed (before `ItemConsumed` is emitted), when one is equipped (auto-equipped starting gear included), and when a targeted scroll is read far enough to pick a target; the scroll of identify calls it for its target. A player outside a level (a harness) records it in the session's run, which its names read. A class's starting kit is known from the start (`PreIdentifiedTypeIds`): the Mage knows its healing potions from the start.
+Discovery is driven by the player's own item operations. `RunState.IdentifyItemType(item)` records a type and emits `SignalBus.ItemIdentityRevealed` with the disguised and true names, which the [message feed](user-interface.md#message-feed-and-notes) announces ("Small murky potion is Small Potion of Healing"), and `SignalBus.ItemIdentified`, which relabels every open item slot. `PlayerInventoryController` calls it when an item is consumed (before `ItemConsumed` is emitted), when one is equipped (auto-equipped starting gear included), and when a targeted scroll is read far enough to pick a target; the scroll of identify calls it for its target. Equipment messages use the name visible just before the hero wore the item. Any newly discovered identity follows immediately, then the curse description. A player outside a level (a harness) records it in the session's run, which its names read. A class's starting kit is known from the start (`PreIdentifiedTypeIds`): the Mage knows its healing potions from the start.
 
 Identity is **type-level**, not instance-level, so stacking and inventory saving are unaffected: two unidentified potions of the same type stack normally, and identifying one reveals the whole stack.
 
@@ -62,14 +62,14 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 
 Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and See Invisible and Levitation, each of which needs its system first.
 
-**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its penalty and aura) or Uncursed. Magic and Rare gear it reaches is marked `MagicSensed`: every property shows its name, so a Rare's "Unknown property" lines become "+? Fire Damage". Nothing else: affix numbers and the types of potions, scrolls and jewelry stay hidden, so the scroll of identify remains the way to read one item whole, while the potion reads many items at once. Mostly it finds curses. What it reveals stays known; it is never timed, and it lights no aura of its own.
+**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its family, any bargain and aura) or Uncursed. Magic and Rare gear it reaches is marked `MagicSensed`: every property shows its name, so a Rare's "Unknown property" lines become "+? Fire Damage". Nothing else: affix numbers and the types of potions, scrolls and jewelry stay hidden, so the scroll of identify remains the way to read one item whole, while the potion reads many items at once. Mostly it finds curses. What it reveals stays known; it is never timed, and it lights no aura of its own.
 
 ## Per-item knowledge
 
 Type knowledge is per run; attribute and curse knowledge belong to each equipment or crystal instance, and both are saved with the item:
 - An affix's **name** is public: a Magic item drops as "Vicious Broadsword of the Ox", on the floor too, and a Rare, which goes by a name of its own ("Gloom Fang"), lists two of its affixes by name, the first prefix and the first suffix. Its other affixes read "Unknown property" until Detect Magic names them (`EquipableItem.IsNamed`).
 - An affix's **numbers** are not. `EquipableItem.AttributesKnown` is false for Magic and Rare items when they drop, and their named properties read "+? Strength". It is true for every other quality, for definitions and for fixed creation. The item's own damage, armor and handling are always public.
-- `CurseStatusKnown` is false for every rolled item, crystals included (`ICursable`, shared by `EquipableItem` and `SpellCrystal`). See [curses](stats-and-itemization.md#equipment-quality-affixes-and-enchantment).
+- `CurseStatusKnown` is false for every rolled item, crystals included (`ICursable`, shared by `EquipableItem` and `SpellCrystal`). See [curses](stats-and-itemization.md#ordinary-curses-and-dark-bargains).
 
 | Learned by | Type (run-wide) | This item's attributes | Curse status |
 | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ Type knowledge is per run; attribute and curse knowledge belong to each equipmen
 | Socketing a crystal | – | – | ✓ (a curse passes to the weapon) |
 | Trying to remove a worn cursed item | – | – | ✓ (cursed) |
 | Scroll of Identify | ✓ | ✓ | ✓ |
-| Scroll of Enchantment | – | ✓ | ✓ (lifted) |
+| Scroll of Enchantment | – | ✓ | ✓ (ordinary lifted, bargain retained) |
 | Scroll of Remove Curse | – | – | ✓ (lifted) |
 | Potion of Detect Magic | – | – (names unknown properties) | ✓ |
 | Buying from a shop | – | ✓ | ✓ (uncursed) |
@@ -93,11 +93,11 @@ Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealC
 - `AreStatsKnown(item)` additionally needs the item's own numbers. Without them `ItemDetailsView` shows the base lines and each named affix with "?" for its value; a Rare's unnamed affixes read "Unknown property". Names never wait on numbers: a known type always shows its full name, prefix and suffix included.
 - `IsFullyIdentified(item)` also needs the curse status (for crystals, `CurseStatusKnown` alone). It is what makes an item a valid target for the scroll of identify.
 
-`CurseStatusKnown` gates the "Cursed"/"Uncursed" line under the item's name, the penalty lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `GamePalette.Quality` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).
+`CurseStatusKnown` gates the family and bargain lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `GamePalette.Quality` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).
 
 ## Spells
 
-With one signature spell per element, spell names are never hidden behind run-wide disguises: crystals and spell weapons display their spell name, badge, rarity (`Normal`, `Magic`, or `Rare`), and tooltip lines immediately. A dropped crystal rolls a curse at equipment's chance (`LootRoller.RollCurse`), hidden until known (`CurseStatusKnown`). Socketing a cursed crystal passes the curse into the weapon (`MagicStaff.Socket`), known at once: the weapon keeps its crystal and stays in hand until Remove Curse lifts it. Remove Curse, Identify and Detect Magic take crystals with unknown/active curses as targets.
+With one signature spell per element, spell names are never hidden behind run-wide disguises: crystals and spell weapons display their spell name, badge, rarity (`Normal`, `Magic`, or `Rare`), and tooltip lines immediately. A dropped crystal rolls a curse at equipment's chance (`LootRoller.RollCurse`), hidden until known (`CurseStatusKnown`). Compatible crystals always swap, even when spell and quality match. A cursed crystal reveals and transfers its binding to the focus, locking both until cleansed. Remove Curse, Identify and Detect Magic take crystals with unknown/active curses as targets.
 
 ## Scrolls and targeting
 

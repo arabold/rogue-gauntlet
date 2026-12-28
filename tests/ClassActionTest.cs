@@ -287,6 +287,22 @@ public class ClassActionTest
 		AssertFloat(pack[2].HealthComponent.CurrentHealth).IsEqual(500);
 	}
 
+	[TestCase]
+	public async Task BloodthirstChargesOnceThroughACrowd()
+	{
+		var (runner, player) = await Load(Charge);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		player.Inventory.EquippedWeapon.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
+		var pack = await Spawn(runner, new(-.6f, 0, -2.5f), new(.6f, 0, -4));
+		var health = player.HealthComponent;
+		float before = health.CurrentHealth;
+		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2);
+		AssertBool(pack.All(enemy => enemy.HealthComponent.CurrentHealth < 500)).IsTrue();
+		AssertFloat(health.CurrentHealth).IsEqualApprox(before - health.MaxHealth * .005f, .001f);
+	}
+
 	/// <summary>A wall ends the charge, and so does a gatekeeper, which is hit but not thrown.</summary>
 	[TestCase]
 	public async Task TheChargeEndsAtAWallAndAtAGatekeeper()

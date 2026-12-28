@@ -32,6 +32,11 @@ public partial class DeathComponent : Node
 	[Export] public DisintegrationComponent Disintegration { get; set; }
 	private static readonly StringName PersistentIdMeta = "persistent_id";
 	private Level _level;
+	internal PackedScene ReturnScene { get; set; }
+	internal bool IsEcho { get; set; }
+	/// <summary>The body lies there past its time because it is about to rise again.</summary>
+	private bool _heldForReturn;
+	private bool _playedOut;
 
 	public override void _EnterTree() => _level = this.GetAncestorOrNull<Level>();
 
@@ -46,11 +51,16 @@ public partial class DeathComponent : Node
 	private void OnDied()
 	{
 		var owner = GetOwner<CharacterBody3D>();
-		MarkCleared(owner);
+		if (!IsEcho) MarkCleared(owner);
+		int reward = RewardsEnabled ? Xp : 0;
+		if (RewardsEnabled && ReturnScene != null && _level != null && owner is EnemyBase original
+			&& HealthComponent.LethalSource is Player hero && IsInstanceValid(hero) && !hero.IsDead
+			&& hero.Curses?.Restless is { } binding && owner.HasMeta(PersistentIdMeta))
+			reward = RestlessDead.OnKill(_level, hero, original, binding, owner.GetMeta(PersistentIdMeta).AsString(), reward);
 
 		var definition = (owner as EnemyBase)?.Definition;
 		CombatTrace.Write(owner, "actor.died", ("monster", definition?.DisplayName ?? owner.Name.ToString()),
-			("threat", definition?.ThreatLevel), ("xp", RewardsEnabled ? Xp : 0));
+			("threat", definition?.ThreatLevel), ("xp", reward));
 		GD.Print($"{owner.Name} died!");
 		// Disable collision detection for character
 		owner.CollisionLayer = 0;
@@ -64,12 +74,12 @@ public partial class DeathComponent : Node
 			effect.ResetPhysicsInterpolation();
 		}
 
-		if (definition != null) SignalBus.EmitMonsterDefeated(definition.DisplayName);
+		if (!IsEcho && definition != null) SignalBus.EmitMonsterDefeated(definition.DisplayName);
 		// Drop loot and announce rewards without depending on a specific player lookup.
 		if (RewardsEnabled)
 		{
 			LootTableComponent?.DropLoot();
-			SignalBus.EmitXpRewarded(Xp);
+			SignalBus.EmitXpRewarded(reward);
 		}
 
 		if (Disintegration != null)
@@ -89,16 +99,27 @@ public partial class DeathComponent : Node
 			}
 
 			GD.Print($"{owner.Name} is destroyed!");
+			_playedOut = true;
 			EmitSignalPlayedOut();
-			if (FadeDuration > 0f)
-			{
-				FadeOutComponent.FadeOutAndFree(owner, FadeDuration);
-			}
-			else
-			{
-				owner.QueueFree();
-			}
+			if (!_heldForReturn) RemoveBody();
 		}));
+	}
+
+	private void RemoveBody()
+	{
+		var owner = GetOwner<Node3D>();
+		if (FadeDuration > 0f) FadeOutComponent.FadeOutAndFree(owner, FadeDuration);
+		else owner.QueueFree();
+	}
+
+	/// <summary>Keeps the body lying where it fell until it rises or <see cref="ReleaseBody"/> lets it go.</summary>
+	internal void HoldBody() => _heldForReturn = true;
+
+	/// <summary>The body stays dead after all and goes the ordinary way.</summary>
+	internal void ReleaseBody()
+	{
+		_heldForReturn = false;
+		if (_playedOut) RemoveBody();
 	}
 
 	/// <summary>

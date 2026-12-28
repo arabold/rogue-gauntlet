@@ -10,7 +10,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Each run holds one whole Unique set, its pieces found one at a time late in the run and in an order of their own. A
-/// piece stays Unique, uncursed and finished wherever it is found. Needs the Godot runtime for the authored resources
+/// piece stays Unique and finished wherever it is found, and may be cursed like any other drop. Needs the Godot runtime for the authored resources
 /// and the level.
 /// </summary>
 [TestSuite]
@@ -54,12 +54,33 @@ public class UniqueSetTest
 			var piece = (EquipableItem)ItemFactory.Create(definition, profile.CreationPolicy, TestFactories.Place(profile.FirstDepth), rng);
 			AssertObject(piece.Quality).IsEqual(ItemQuality.Unique);
 			AssertInt(piece.Affixes.Count).IsEqual(ladder.Level(ItemQuality.Unique).MaxAffixes);
-			AssertBool(piece.IsCursed || piece.AttributesKnown || LootRoller.CanEnchant(piece, ladder)).IsFalse();
+			AssertBool(piece.CurseStatusKnown || piece.AttributesKnown || LootRoller.CanEnchant(piece, ladder)).IsFalse();
 			AssertString(ItemIdentity.ComposeDisplayName(piece, null)).StartsWith(definition.Name);
 			AssertString(ItemIdentity.ComposeBaseLine(piece, null)).IsEqual($"{definition.SetName} set");
 			var record = ItemSaveCodec.Capture(piece, 1);
 			AssertString(JsonSerializer.Serialize(ItemSaveCodec.Capture(ItemSaveCodec.Restore(record), 1))).IsEqual(JsonSerializer.Serialize(record));
 		}
+	}
+
+	[TestCase]
+	public void PiecesRollBothCurseVariantsAndKeepThemThroughSaves()
+	{
+		var profile = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).UniqueSets;
+		var place = TestFactories.Place(profile.FirstDepth);
+		using var rng = GenerationRandom.Create(7, "unique-test", "curses");
+		int clean = 0, ordinary = 0, bargains = 0;
+		for (int roll = 0; roll < 240; roll++)
+		{
+			var piece = (EquipableItem)ItemFactory.Create(profile.Pieces[roll % profile.Pieces.Length], profile.CreationPolicy, place, rng);
+			if (!piece.IsCursed) { clean++; continue; }
+			if (piece.IsBargain) bargains++; else ordinary++;
+			var restored = (EquipableItem)ItemSaveCodec.Restore(ItemSaveCodec.Capture(piece, 1));
+			AssertString(restored.Curse.Id).IsEqual(piece.Curse.Id);
+			AssertBool(restored.IsBargain).IsEqual(piece.IsBargain);
+		}
+		AssertInt(ordinary).IsGreater(0);
+		AssertInt(bargains).IsGreater(0);
+		AssertInt(clean).IsGreater(ordinary + bargains);
 	}
 
 	[TestCase]

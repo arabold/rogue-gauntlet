@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CurseProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/curse_profiles/CurseProfile.cs" id="profile"]
+
+[resource]
+script = ExtResource("profile")
+Family = 6
+Gear = 1
+BindingMessage = "Your blows leave smoldering marks."
+DrawbackText = "Some hits leave a delayed blast"
+BenefitText = "Blasts also hurt enemies"
+Drawback = 0.1
+Benefit = 1.0
+Count = 5
+Seconds = 1.5
+Radius = 1.5

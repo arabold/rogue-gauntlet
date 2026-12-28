@@ -20,6 +20,8 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	public event CombatContactFeedbackHandler ContactResolved;
 	private readonly System.Collections.Generic.Dictionary<CollisionShape3D, MeshInstance3D> _debugMeshes = [];
 	private bool _debugDrawEnabled;
+	/// <summary>A hit took health. Status ticks and fully prevented hits stay silent.</summary>
+	[Signal] public delegate void ImpactLostHealthEventHandler();
 	/// <summary>Every resolved contact: its <see cref="DamageOutcome"/>, final damage and <see cref="DamageEmphasis"/> flags.</summary>
 	[Signal] public delegate void DamageResolvedEventHandler(int outcome, float amount, int emphasis);
 	[Signal]
@@ -321,7 +323,15 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		bool statusLocked = MovementComponent?.ActionGate?.IsStatusLocked == true;
 		EmitSignalDamageTaken(finalDamage, contact.IncomingDirection);
 		// A lethal blow the death guard caught (a golem collapsing) lands like a kill: no reaction, push or statuses.
-		lethal = HealthComponent?.TakeDamage(finalDamage) == true;
+		float beforeHit = HealthComponent?.CurrentHealth ?? 0;
+		// Where the body stands, not this box around its middle: a curse marks the floor there.
+		Vector3 impact = contact.Payment == null ? default : (GetParent() as Node3D ?? this).GlobalPosition;
+		lethal = HealthComponent?.TakeDamage(finalDamage, contact.OwnerNode) == true;
+		if (contact.DeliveryKind != DamageDeliveryKind.Status && HealthComponent?.CurrentHealth < beforeHit)
+			EmitSignalImpactLostHealth();
+		if (contact.Payment != null && HealthComponent?.CurrentHealth < beforeHit && contact.OwnerNode is Player hero
+			&& GetParent()?.IsInGroup(CombatAllegiance.EnemyGroup) == true)
+			contact.Payment.RecordHit(hero, contact.Parent == default ? contact.ExecutionId : contact.Parent, impact);
 		NoticeHit();
 
 		bool caught = lethal && HealthComponent?.IsDead != true;

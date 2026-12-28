@@ -18,11 +18,8 @@ public partial class SpellCrystal : Item, ICursable, IQualityItem
 	/// <summary>Crystal rarity (<see cref="ItemQuality.Normal"/>, <see cref="ItemQuality.Magic"/> or <see cref="ItemQuality.Rare"/>).</summary>
 	[Export] public ItemQuality Quality { get; set => SetValue(ref field, value); } = ItemQuality.Normal;
 
-	/// <summary>
-	/// The hidden penalty a cursed crystal passes to the weapon it is socketed into, rolled at creation; empty when
-	/// uncursed. Definitions and fixed creation are never cursed.
-	/// </summary>
-	[Export] public StatModifier[] CursePenalty { get; set => SetValue(ref field, value); } = [];
+	[Export] public CurseProfile Curse { get; set => SetValue(ref field, value); }
+	[Export] public bool IsBargain { get; set => SetValue(ref field, value); }
 
 	/// <summary>Whether the player knows if it is cursed; rolled crystals start unknown.</summary>
 	[Export] public bool CurseStatusKnown { get; set => SetValue(ref field, value); } = true;
@@ -40,14 +37,14 @@ public partial class SpellCrystal : Item, ICursable, IQualityItem
 
 	public float SpellPowerScale => PowerScale(Quality);
 
-	public bool IsCursed => CursePenalty is { Length: > 0 };
-	public IEnumerable<StatModifier> CurseModifiers => CursePenalty?.Where(modifier => modifier != null) ?? [];
+	public bool IsCursed => Curse != null;
 	public void RevealCurseStatus() => CurseStatusKnown = true;
 	public override void RevealOwnTraits() => RevealCurseStatus();
 
 	public void LiftCurse()
 	{
-		CursePenalty = [];
+		IsBargain = false;
+		Curse = null;
 		RevealCurseStatus();
 	}
 

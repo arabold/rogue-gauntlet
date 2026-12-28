@@ -30,10 +30,11 @@ public class LootPityTest
 		{
 			var floors = atlas.LootPity.Schedule(atlas.Place(atlas.LastDepth, run)).ToList();
 			if (floors.Any(due => due.Count > atlas.LootPity.MaxPerFloor)) failures.Add($"run {run}: a floor holds too many finds");
-			// Three of the five needs fit a floor and finds that waited go first, so no find waits more than a floor. At most two
-			// wait at once, which always leaves room for healing, the most urgent.
+			// At most three of six needs wait, and they go first on the next floor. Three can wait only when
+			// healing was itself due, so the first track never waits on its fifth consecutive miss.
 			foreach (var (name, limit, matches) in new (string, int, System.Func<LootPityPick, bool>)[]
-				{ ("healing", 5, IsHealing), ("attribute potion", 4, IsAttribute), ("scroll", 6, IsScroll), ("gear", 4, IsGear), ("bolts", 6, IsBolts) })
+				{ ("healing", 5, IsHealing), ("attribute potion", 4, IsAttribute), ("scroll", 6, IsScroll), ("gear", 4, IsGear), ("bolts", 6, IsBolts),
+					("cleanse", 11, pick => pick.TypeId == "scroll.remove_curse") })
 			{
 				int dry = 0;
 				foreach (var due in floors)
@@ -56,7 +57,7 @@ public class LootPityTest
 	public void NoNeedStarvesWhenEveryFloorIsFull()
 	{
 		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
-		// Five needs that are due on every floor compete for three places.
+		// Six needs that are due on every floor compete for three places.
 		var needs = atlas.LootPity.Needs.Select(need => new LootPityNeed { Id = need.Id, StartChance = 1, Picks = need.Picks }).ToArray();
 		var profile = new LootPityProfile { Needs = needs, MaxPerFloor = 3 };
 		var floors = profile.Schedule(atlas.Place(atlas.LastDepth, 1)).ToList();

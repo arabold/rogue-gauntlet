@@ -6,7 +6,8 @@ using Godot;
 /// stops acting and moving, plays <see cref="CollapseClip"/> to its end and cannot be hurt, so nothing the hero does
 /// skips the revive. Then it plays the clip backwards over <see cref="RiseDuration"/> and fights on with
 /// <see cref="ReviveHealthShare"/> of its health. Once its revives are spent, the next lethal blow kills it through the
-/// ordinary death, which alone pays its rewards and records it cleared.
+/// ordinary death, which alone pays its rewards and records it cleared. A fresh actor can also take a dead one's place
+/// and get up from its body (<see cref="RiseFromDeath"/>), as Restless Dead's echoes do.
 /// </summary>
 [GlobalClass]
 public partial class ReviveComponent : Node, IDeathGuard
@@ -23,7 +24,7 @@ public partial class ReviveComponent : Node, IDeathGuard
 	/// <summary>The clip the actor collapses through, held at its end while down and played backwards to rise.</summary>
 	[Export] public StringName CollapseClip { get; set; } = "Death_A";
 	/// <summary>How many times it gets back up; the lethal blow after the last one kills it.</summary>
-	[Export(PropertyHint.Range, "1,5,1")] public int Revives { get; set; } = 1;
+	[Export(PropertyHint.Range, "0,5,1")] public int Revives { get; set; } = 1;
 	[Export(PropertyHint.Range, "0.5,20,0.1,suffix:s")] public float DownedDuration { get; set; } = 3;
 	[Export(PropertyHint.Range, "0.2,5,0.05,suffix:s")] public float RiseDuration { get; set; } = 1.2f;
 	[Export(PropertyHint.Range, "0.05,1,0.05")] public float ReviveHealthShare { get; set; } = 0.4f;
@@ -64,14 +65,28 @@ public partial class ReviveComponent : Node, IDeathGuard
 		_revived++;
 		// Whatever it was doing ends, even an uninterruptible attack, and nothing new starts until it rises.
 		ActionGate.CancelCurrent(ActionInterruptReason.Damage);
-		SetDowned(true);
-		Animation.BeginPose(this, CollapseClip, PoseBlend);
-		_clipLength = Animation.PoseLength(this);
-		_state = State.Down;
-		_elapsed = 0;
-		SetPhysicsProcess(true);
+		LieDown(State.Down, PoseBlend);
 		if (CombatTrace.Enabled) CombatTrace.Write(Actor, "actor.collapsed", ("downed_for", DownedDuration));
 		return true;
+	}
+
+	/// <summary>Starts at the end of the collapse and gets straight up; false for a rig without the clip.</summary>
+	public bool RiseFromDeath()
+	{
+		if (IsDowned || !Animation.HasClip(CollapseClip)) return false;
+		LieDown(State.Rising, 0);
+		Animation.SamplePose(this, _clipLength);
+		return true;
+	}
+
+	private void LieDown(State state, double blend)
+	{
+		SetDowned(true);
+		Animation.BeginPose(this, CollapseClip, blend);
+		_clipLength = Animation.PoseLength(this);
+		_state = state;
+		_elapsed = 0;
+		SetPhysicsProcess(true);
 	}
 
 	public override void _PhysicsProcess(double delta)

@@ -9,6 +9,8 @@ using System;
 public readonly record struct AttackStats(float MinDamage, float MaxDamage, float CritChance)
 {
 	public const float CriticalMultiplier = 2;
+	public float CriticalBonus { get; init; }
+	public WeaponCurseReceipt Payment { get; init; }
 
 	/// <summary>Keep the off hand's part of the range so the one roll can price each hand's element exactly.</summary>
 	public WeaponBonuses Bonuses { get; init; }
@@ -18,10 +20,13 @@ public readonly record struct AttackStats(float MinDamage, float MaxDamage, floa
 	/// <summary>The mean non-critical hit, for effects that need one number, such as a ward's capacity.</summary>
 	public float Average => (MinDamage + MaxDamage) / 2;
 
+	/// <summary>Damage in the whole points players read, halves rounded up.</summary>
+	public static float Points(float damage) => MathF.Round(damage, MidpointRounding.AwayFromZero);
+
 	/// <summary>A damage range as players read it, in whole points: "6–14", or "9" when both ends round alike.</summary>
 	public static string FormatRange(float min, float max)
 	{
-		float low = MathF.Round(min, MidpointRounding.AwayFromZero), high = MathF.Round(max, MidpointRounding.AwayFromZero);
+		float low = Points(min), high = Points(max);
 		return low == high ? $"{low:0}" : $"{low:0}–{high:0}";
 	}
 
@@ -47,6 +52,6 @@ public readonly record struct AttackStats(float MinDamage, float MaxDamage, floa
 			bonuses = new(Bonuses.Main.Scaled(1 - share), Bonuses.Offhand.Scaled(share));
 		}
 		bool critical = random.Randf() < CritChance;
-		return (critical ? amount * CriticalMultiplier : amount, critical);
+		return (critical ? amount * (CriticalMultiplier + CriticalBonus) : amount, critical);
 	}
 }
