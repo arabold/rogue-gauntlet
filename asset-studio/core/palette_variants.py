@@ -21,6 +21,11 @@ up being +Z) across at `keep` of the way from where its paint begins to its tip,
 the cut's radius tall in the slot's color (`blender/variant_trim.py`). The slot's lower faces (the kobold's teeth) stay.
 The trim runs on the base's Blender source in a fresh headless Blender and the base's own exporter writes the result
 beside the base's model as `<name>.glb`, with the same rig, clips and scale, for the variant's scene to instance instead.
+
+A KayKit monster has no recipe here, so its variant names the pack's own texture and recolors cells of its grid instead
+("column,row", as in `characters/kaykit.json`), each keeping its gradient around the cell's middle color:
+
+    {"texture": "assets/kaykit-skeletons/skeleton_texture.png", "grid": [8, 4], "cells": {"1,1": [150, 152, 164]}}
 """
 
 from pathlib import Path
@@ -88,6 +93,17 @@ def retint(pixel, base, target) -> tuple:
     return round(r * 255), round(g * 255), round(b * 255)
 
 
+def _retint_box(pixels, xs: range, ys: range, base, target, skip=None) -> None:
+    """Retints every pixel of a box in place, except the color `skip`."""
+    shades = {skip: skip}
+    for x in xs:
+        for y in ys:
+            pixel = pixels[x, y]
+            if pixel not in shades:
+                shades[pixel] = retint(pixel, base, target)
+            pixels[x, y] = shades[pixel]
+
+
 def recolor(atlas: Image.Image, slots: list[tuple[str, tuple]], colors: dict) -> Image.Image:
     """`atlas` with each slot named in `colors` retinted; unknown slot names are an error."""
     names = [slot for slot, _ in slots]
@@ -101,11 +117,22 @@ def recolor(atlas: Image.Image, slots: list[tuple[str, tuple]], colors: dict) ->
             continue
         # The last slot's column runs on to the atlas padding, which stays black either way.
         right = SLOT_WIDTH * (index + 1) if index < len(slots) - 1 else min(out.width, SLOT_WIDTH * (index + 1) + 4)
-        target = tuple(colors[slot])
-        for x in range(SLOT_WIDTH * index, right):
-            for y in range(out.height):
-                if pixels[x, y] != (0, 0, 0):
-                    pixels[x, y] = retint(pixels[x, y], base, target)
+        _retint_box(pixels, range(SLOT_WIDTH * index, right), range(out.height), base, tuple(colors[slot]), skip=(0, 0, 0))
+    return out
+
+
+def recolor_cells(texture: Image.Image, grid: tuple[int, int], cells: dict) -> Image.Image:
+    """`texture` with each grid cell named in `cells` ("column,row") retinted around its middle color."""
+    out = texture.convert("RGB").copy()
+    pixels = out.load()
+    width, height = out.width // grid[0], out.height // grid[1]
+    for cell, target in cells.items():
+        column, row = map(int, cell.split(","))
+        if not (0 <= column < grid[0] and 0 <= row < grid[1]):
+            raise SystemExit(f"cell {cell} lies outside the {grid[0]} x {grid[1]} grid")
+        left, top = column * width, row * height
+        base = pixels[left + width // 4, top + height // 2]
+        _retint_box(pixels, range(left, left + width), range(top, top + height), base, target)
     return out
 
 
@@ -143,7 +170,13 @@ def build(key: str) -> list[Path]:
     if not recipe_path.exists():
         raise SystemExit(f"{key}: no {recipe_path.relative_to(REPO)}")
     recipe = json.loads(recipe_path.read_text())
-    base, name = recipe["base"], key.split("/")[1]
+    family, name = key.split("/")
+    if "texture" in recipe:
+        out = MONSTERS / family / f"{name}_palette.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        recolor_cells(Image.open(REPO / recipe["texture"]), recipe["grid"], recipe["cells"]).save(out)
+        return [out]
+    base = recipe["base"]
     atlas = base_atlas(base)
     out = atlas.with_name(f"{name}_palette.png")
     recolor(Image.open(atlas), base_slots(base), recipe.get("colors", {})).save(out)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djnyt270agabo"
-path="res://.godot/imported/snake_summoned.png-7995d3a50d8b8fd051f73ab3d3cbf358.ctex"
+uid="uid://cp18jhv7bkyie"
+path="res://.godot/imported/crypt_warrior.png-543f646df9bfdd82f2128da08de54cc2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://scenes/ui/bestiary/portraits/snake_summoned.png"
-dest_files=["res://.godot/imported/snake_summoned.png-7995d3a50d8b8fd051f73ab3d3cbf358.ctex"]
+source_file="res://scenes/ui/bestiary/portraits/crypt_warrior.png"
+dest_files=["res://.godot/imported/crypt_warrior.png-543f646df9bfdd82f2128da08de54cc2.ctex"]
 
 [params]
 

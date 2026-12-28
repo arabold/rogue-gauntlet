@@ -32,10 +32,11 @@ public partial class DeathComponent : Node
 	[Export] public DisintegrationComponent Disintegration { get; set; }
 	private static readonly StringName PersistentIdMeta = "persistent_id";
 	private Level _level;
+	/// <summary>The scene a fresh instance of this monster rises from; null for one that never rises (<see cref="AllowReturn"/>).</summary>
 	internal PackedScene ReturnScene { get; set; }
 	internal bool IsEcho { get; set; }
 	/// <summary>The body lies there past its time because it is about to rise again.</summary>
-	private bool _heldForReturn;
+	internal bool IsHeld { get; private set; }
 	private bool _playedOut;
 
 	public override void _EnterTree() => _level = this.GetAncestorOrNull<Level>();
@@ -57,9 +58,10 @@ public partial class DeathComponent : Node
 			&& HealthComponent.LethalSource is Player hero && IsInstanceValid(hero) && !hero.IsDead
 			&& hero.Curses?.Restless is { } binding && owner.HasMeta(PersistentIdMeta))
 			reward = RestlessDead.OnKill(_level, hero, original, binding, owner.GetMeta(PersistentIdMeta).AsString(), reward);
+		if (owner is EnemyBase fallen) RaiseFallenSpell.Offer(fallen);
 
 		var definition = (owner as EnemyBase)?.Definition;
-		CombatTrace.Write(owner, "actor.died", ("monster", definition?.DisplayName ?? owner.Name.ToString()),
+		CombatTrace.Write(owner, "actor.died", ("monster", definition?.DebugName ?? owner.Name.ToString()),
 			("threat", definition?.ThreatLevel), ("xp", reward));
 		GD.Print($"{owner.Name} died!");
 		// Disable collision detection for character
@@ -101,8 +103,17 @@ public partial class DeathComponent : Node
 			GD.Print($"{owner.Name} is destroyed!");
 			_playedOut = true;
 			EmitSignalPlayedOut();
-			if (!_heldForReturn) RemoveBody();
+			if (!IsHeld) RemoveBody();
 		}));
+	}
+
+	/// <summary>
+	/// Lets <paramref name="enemy"/>, spawned from <paramref name="scene"/>, rise after its death, by Restless Dead or a
+	/// caster that raises the fallen. Bosses, thieves and monsters that call others never do.
+	/// </summary>
+	internal static void AllowReturn(EnemyBase enemy, PackedScene scene)
+	{
+		if (enemy is { TheftComponent: null, Definition: { CanRise: true, Archetype: not MonsterArchetype.Boss } }) enemy.DeathComponent.ReturnScene = scene;
 	}
 
 	private void RemoveBody()
@@ -113,21 +124,21 @@ public partial class DeathComponent : Node
 	}
 
 	/// <summary>Keeps the body lying where it fell until it rises or <see cref="ReleaseBody"/> lets it go.</summary>
-	internal void HoldBody() => _heldForReturn = true;
+	internal void HoldBody() => IsHeld = true;
 
 	/// <summary>The body stays dead after all and goes the ordinary way.</summary>
 	internal void ReleaseBody()
 	{
-		_heldForReturn = false;
+		IsHeld = false;
 		if (_playedOut) RemoveBody();
 	}
 
 	/// <summary>
 	/// Removes the monster without killing it: no death, experience or loot. It stops acting, thinking, moving and taking
-	/// hits at once, then fades through <paramref name="effect"/> on its effect host and is removed when that ends, or at once
-	/// without one. A thief escaping with its loot leaves this way.
+	/// hits at once, then fades through <paramref name="effect"/> on its effect host and is removed when that ends; without
+	/// one it fades out over <paramref name="fade"/> seconds. A thief escaping with its loot leaves this way.
 	/// </summary>
-	public void Leave(WorldEffectDefinition effect)
+	public void Leave(WorldEffectDefinition effect, float fade = 0)
 	{
 		var owner = GetOwner<EnemyBase>();
 		MarkCleared(owner);
@@ -149,7 +160,9 @@ public partial class DeathComponent : Node
 
 		void Remove()
 		{
-			if (GodotObject.IsInstanceValid(owner)) owner.QueueFree();
+			if (!GodotObject.IsInstanceValid(owner)) return;
+			if (fade > 0) FadeOutComponent.FadeOutAndFree(owner, fade);
+			else owner.QueueFree();
 		}
 	}
 

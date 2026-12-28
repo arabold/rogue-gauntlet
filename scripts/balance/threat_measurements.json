@@ -329,6 +329,162 @@
     }
    ]
   },
+  "crypt_crossbow": {
+   "names": [
+    "Crypt Crossbowman"
+   ],
+   "fingerprint": "d93b2171e97c68b5",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 33.915,
+     "error": 0.035,
+     "kinds": {
+      "Projectile": {
+       "hits": 0.3,
+       "dps": 33.915
+      }
+     },
+     "closing": {
+      "dps": 33.915,
+      "error": 0.035,
+      "kinds": {
+       "Projectile": {
+        "hits": 0.3,
+        "dps": 33.915
+       }
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 221.81,
+     "error": 0.036,
+     "seconds": 7.5,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 113.02,
+     "error": 0.117,
+     "seconds": 3.8,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 113.02,
+     "error": 0.117,
+     "seconds": 1.9,
+     "finished": 1.0
+    }
+   ]
+  },
+  "crypt_minion": {
+   "names": [
+    "Crypt Minion"
+   ],
+   "fingerprint": "b9da111e4c7d18d6",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 34.186,
+     "error": 0.037,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 0.5,
+       "dps": 34.186
+      }
+     },
+     "closing": {
+      "dps": 34.186,
+      "error": 0.037,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 0.5,
+        "dps": 34.186
+       }
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 274.97,
+     "error": 0.068,
+     "seconds": 7.5,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 133.74,
+     "error": 0.11,
+     "seconds": 3.8,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 65.52,
+     "error": 0.13,
+     "seconds": 1.9,
+     "finished": 1.0
+    }
+   ]
+  },
+  "crypt_warrior": {
+   "names": [
+    "Crypt Warrior"
+   ],
+   "fingerprint": "f158c1d04dcbb3f1",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 49.055,
+     "error": 0.051,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 0.433,
+       "dps": 49.055
+      }
+     },
+     "closing": {
+      "dps": 49.055,
+      "error": 0.051,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 0.433,
+        "dps": 49.055
+       }
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 574.89,
+     "error": 0.053,
+     "seconds": 11.3,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 350.72,
+     "error": 0.092,
+     "seconds": 5.7,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 223.57,
+     "error": 0.11,
+     "seconds": 2.8,
+     "finished": 1.0
+    }
+   ]
+  },
   "cultist_arcanist": {
    "names": [
     "Cultist Arcanist"
@@ -917,10 +1073,9 @@
   },
   "evil_sorceress": {
    "names": [
-    "Evil Sorceress",
-    "lone_sorceress"
+    "Evil Sorceress"
    ],
-   "fingerprint": "13e5465c8789ed8e",
+   "fingerprint": "47e5979c30e139e5",
    "phases": [
     {
      "below": 1.0,
@@ -951,23 +1106,91 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 139.7,
-     "error": 0.036,
-     "seconds": 5.7,
+     "taken": 205.28,
+     "error": 0.032,
+     "seconds": 7.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
      "taken": 71.18,
      "error": 0.117,
-     "seconds": 2.8,
+     "seconds": 3.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 71.18,
      "error": 0.117,
-     "seconds": 1.4,
+     "seconds": 1.9,
+     "finished": 1.0
+    }
+   ]
+  },
+  "evil_sorceress+crypt_warrior+crypt_crossbow+crypt_minion+crypt_minion": {
+   "names": [
+    "sorceress_court"
+   ],
+   "fingerprint": "558d1b6a4de47080",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 222.409,
+     "error": 0.02,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 1.467,
+       "dps": 163.611
+      },
+      "Projectile": {
+       "hits": 0.3,
+       "dps": 32.619
+      },
+      "Projectile:Water": {
+       "hits": 0.3,
+       "dps": 26.18
+      }
+     },
+     "closing": {
+      "dps": 221.525,
+      "error": 0.02,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 1.433,
+        "dps": 162.615
+       },
+       "Projectile": {
+        "hits": 0.3,
+        "dps": 32.619
+       },
+       "Projectile:Water": {
+        "hits": 0.3,
+        "dps": 26.292
+       }
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 7165.81,
+     "error": 0.029,
+     "seconds": 41.5,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 3162.07,
+     "error": 0.032,
+     "seconds": 20.8,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 1431.2,
+     "error": 0.038,
+     "seconds": 10.4,
      "finished": 1.0
     }
    ]

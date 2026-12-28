@@ -207,7 +207,7 @@
 			],
 			"compatibility_group": "kaykit",
 			"acquired": "2026-10-12",
-			"notes": "Our own monsters, one folder per family. Most follow a concept and four-view turnaround drawn by an image model (OpenAI gpt-image-2 and ImageGen, Google Nano Banana), reconstructed as untextured parts by Tripo H3.1 and rebuilt low-poly, palette-mapped and rigged by the Asset Studio; each source folder's provenance.json records the tools and inputs. Humanoids use copies of KayKit's CC0 rigs and clips, creatures the CC0 Quaternius bat, blob, rat, spider and wolf rigs or rigs of our own. The rat, wolf and spider are CC0 Quaternius derivatives. The stone golem, gelatinous cube and sewer tentacle are procedural. Variants recolor a base monster. Sources live in asset-studio/characters/, material kinds are baked in on export, and gameplay definitions are separate."
+			"notes": "Our own monsters, one folder per family. Most follow a concept and four-view turnaround drawn by an image model (OpenAI gpt-image-2 and ImageGen, Google Nano Banana), reconstructed as untextured parts by Tripo H3.1 and rebuilt low-poly, palette-mapped and rigged by the Asset Studio; each source folder's provenance.json records the tools and inputs. Humanoids use copies of KayKit's CC0 rigs and clips, creatures the CC0 Quaternius bat, blob, rat, spider and wolf rigs or rigs of our own. The rat, wolf and spider are CC0 Quaternius derivatives. The stone golem, gelatinous cube and sewer tentacle are procedural. Variants recolor a base monster; the Crypt skeletons' palette recolors KayKit's CC0 skeleton texture. Sources live in asset-studio/characters/, material kinds are baked in on export, and gameplay definitions are separate."
 		},
 		{
 			"id": "custom-heroes",

@@ -44,6 +44,18 @@ class PaletteVariantTest(unittest.TestCase):
         out = np.asarray(pv.recolor(Image.open(pv.base_atlas("snake/snake")), slots, colors), int)
         self.assertLess(np.abs(out - np.asarray(summoned, int)).max(-1).mean(), 3)
 
+    def test_a_recolored_cell_keeps_its_gradient_and_leaves_the_others_alone(self):
+        texture = Image.new("RGB", (80, 40), (90, 120, 60))
+        for y in range(20):
+            for x in range(10, 20):
+                texture.putpixel((x, y), (240 - 8 * y, 220 - 8 * y, 200 - 8 * y))
+        out = np.asarray(pv.recolor_cells(texture, (8, 2), {"1,0": [120, 30, 40]}), int)
+        cell = out[:20, 10:20]
+        self.assertLessEqual(np.abs(cell[10, 0] - [120, 30, 40]).max(), 1)
+        self.assertTrue((np.diff(cell[:, 0].sum(1)) < 0).all())
+        rest = np.delete(out[:20], np.s_[10:20], 1)
+        self.assertTrue((rest == [90, 120, 60]).all() and (out[20:] == [90, 120, 60]).all())
+
     @unittest.skipUnless(_blender_ready(), "needs the pinned Blender")
     def test_trimmed_horns_keep_the_teeth_rig_and_a_closed_head(self):
         horn = [slot for slot, _ in pv.base_slots("kobold/kobold")].index("horn")

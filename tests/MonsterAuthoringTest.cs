@@ -35,7 +35,15 @@ public partial class MonsterAuthoringTest
 			try
 			{
 				if (actor is not EnemyBase enemy) continue;
-				if (!roster.TryGetValue(enemy.Definition.Id, out var entry) || entry.Monster != enemy.Definition
+				if (!roster.TryGetValue(enemy.Definition.BestiaryId, out var entry))
+					errors.Add($"{path}: Missing bestiary entry.");
+				// A summoned variant goes by its monster's name and has no page of its own.
+				else if (enemy.Definition.VariantOf != "")
+				{
+					if (entry.Monster.DisplayName != enemy.Definition.DisplayName || roster.ContainsKey(enemy.Definition.Id))
+						errors.Add($"{path}: Must share the name and bestiary page of {enemy.Definition.VariantOf}.");
+				}
+				else if (entry.Monster != enemy.Definition
 					|| entry.Frame.Z <= 0 || entry.Portrait == null || string.IsNullOrWhiteSpace(entry.Description))
 					errors.Add($"{path}: Missing or incomplete bestiary entry.");
 				// A still the live preview did not render would cut when the niche comes alive.

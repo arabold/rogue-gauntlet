@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfik1to4ibpjd"
-path="res://.godot/imported/imp_summoned.png-7be74908c3b624ede783eedc903ad365.ctex"
+uid="uid://38ykllpuxky4"
+path="res://.godot/imported/crypt_skeleton_palette.png-5243d98d89b9acc745e0648181b0a2bd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://scenes/ui/bestiary/portraits/imp_summoned.png"
-dest_files=["res://.godot/imported/imp_summoned.png-7be74908c3b624ede783eedc903ad365.ctex"]
+source_file="res://assets/custom-monsters/skeleton/crypt_skeleton_palette.png"
+dest_files=["res://.godot/imported/crypt_skeleton_palette.png-5243d98d89b9acc745e0648181b0a2bd.ctex"]
 
 [params]
 

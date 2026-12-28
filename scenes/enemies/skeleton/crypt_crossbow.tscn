@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/crypt_crossbow_definition.tres" id="definition"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton/skeleton_crossbow.tscn" id="base"]
+[ext_resource type="Material" path="res://scenes/enemies/skeleton/crypt_skeleton_material.tres" id="material"]
+
+[node name="CryptCrossbowman" instance=ExtResource("base")]
+Definition = ExtResource("definition")
+
+[node name="Skeleton_Minion_ArmLeft" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Minion_ArmRight" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Minion_Body" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Minion_Cloak" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Minion_Head" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Minion_Jaw" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Minion_LegLeft" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[node name="Skeleton_Minion_LegRight" parent="Pivot/Model/Rig/Skeleton3D"]
+material_override = ExtResource("material")
+
+[editable path="Pivot/Model"]

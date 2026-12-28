@@ -24,6 +24,12 @@ public partial class MonsterSpellAction : MonsterTimedAction
 	/// </summary>
 	[Export] public bool BurstsAroundCaster { get; set; }
 
+	/// <summary>Creates a spell that is <see cref="SpellDefinition.ReadyFromStart"/>.</summary>
+	public void Prepare(SpellCaster caster)
+	{
+		if (Spell?.ReadyFromStart == true) caster.TryResolve(Spell, this, Level, out _);
+	}
+
 	protected override AttackDefinition Definition => Cast ?? Spell?.Cast;
 	public override float Reach => Definition?.Range ?? float.PositiveInfinity;
 	public override AttackSlotKind? SlotKind => AttackSlotKind.Ranged;

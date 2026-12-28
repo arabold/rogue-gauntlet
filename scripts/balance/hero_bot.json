@@ -422,8 +422,7 @@
   },
   "evil_sorceress": {
    "names": [
-    "Evil Sorceress",
-    "lone_sorceress"
+    "Evil Sorceress"
    ],
    "attacks": 28,
    "avoided": 0.929,

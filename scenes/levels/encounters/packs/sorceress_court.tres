@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MonsterPack" format=3 uid="uid://ca6sp7kcquf7"]
+[gd_resource type="Resource" script_class="MonsterPack" format=3]
 
 [ext_resource type="Script" uid="uid://bapsklko5jm3a" path="res://scenes/levels/encounters/MonsterPack.cs" id="pack"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
@@ -8,11 +8,12 @@
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral")]
 FirstFloor = 2
+Weight = 6.0
 AfterwardsWeight = 0.33
 
 [resource]
 script = ExtResource("pack")
-Id = "lone_sorceress"
-Members = PackedStringArray("res://scenes/enemies/sorceress/evil_sorceress.tscn")
+Id = "sorceress_court"
+Members = PackedStringArray("res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/skeleton/crypt_warrior.tscn", "res://scenes/enemies/skeleton/crypt_crossbow.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn")
 Placements = [SubResource("placement_cathedral")]
-ThreatLevel = 13.35
+ThreatLevel = 31.74

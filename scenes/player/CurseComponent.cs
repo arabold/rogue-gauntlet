@@ -18,32 +18,30 @@ public partial class CurseComponent : Node
 	/// <summary>Seeds the armor rolls of Volatility blasts, apart from every other stream, so a run replays the same way.</summary>
 	public void ConfigureRandom(ulong seed) => _random.Seed = seed;
 
-	[Export] public WorldEffectDefinition EchoEffect { get; set; }
 	[Export] public PackedScene Warning { get; set; }
 	[Export] public PackedScene Impact { get; set; }
 	/// <summary>The radius <see cref="Impact"/> is drawn at, so a blast can be scaled to exactly the circle it warned of.</summary>
 	[Export(PropertyHint.Range, "0.1,10,0.1,suffix:m")] public float ImpactRadius { get; set; } = 2.4f;
 
 	/// <summary>
-	/// The scenes Volatility and Restless Dead cannot work without, or null when all are assigned. Without them neither
-	/// curse triggers: a blast the hero cannot see coming would be unfair.
+	/// The scenes Volatility cannot work without, or null when all are assigned. Without them it never triggers: a blast
+	/// the hero cannot see coming would be unfair.
 	/// </summary>
 	internal string MissingWiring
 	{
 		get
 		{
-			string missing = string.Join(", ", new (string Name, Resource Value)[]
-				{ (nameof(Warning), Warning), (nameof(Impact), Impact), (nameof(EchoEffect), EchoEffect) }
+			string missing = string.Join(", ", new (string Name, PackedScene Value)[]
+				{ (nameof(Warning), Warning), (nameof(Impact), Impact) }
 				.Where(export => export.Value == null).Select(export => export.Name));
 			return missing == "" ? null : missing;
 		}
 	}
 
-	/// <summary>World-space visuals and timers die with the wearer’s floor, even if the item is cleansed.</summary>
-	internal void Warn(Vector3 position, float radius, float seconds, System.Action release, AreaVisibility visibility = null)
+	/// <summary>Runs <paramref name="release"/> after <paramref name="seconds"/> unless the hero is dead by then. The timer
+	/// dies with the wearer’s floor, but not when the item is cleansed.</summary>
+	internal void After(float seconds, System.Action release)
 	{
-		var marker = ScenePool.Spawn<StrikeLandingMarker>(Warning, this);
-		marker.Show(position, radius, 0, seconds, visibility != null ? AttackThreatTier.Unblockable : AttackThreatTier.Normal, visibility);
 		var timer = new Timer { OneShot = true, ProcessCallback = Timer.TimerProcessCallback.Physics };
 		AddChild(timer);
 		timer.Timeout += () =>
@@ -61,7 +59,9 @@ public partial class CurseComponent : Node
 		string instance = weapon.InstanceId;
 		CombatTrace.Write(Player, "curse.armed", ("instance", instance), ("power", power));
 		var visibility = AreaVisibility.Capture(Player.GetWorld3D(), center, curse.Radius, AreaVisibility.SmallPatchSamples);
-		Warn(center, curse.Radius, curse.Seconds, () =>
+		ScenePool.Spawn<StrikeLandingMarker>(Warning, this)
+			.Show(center, curse.Radius, 0, curse.Seconds, AttackThreatTier.Unblockable, visibility);
+		After(curse.Seconds, () =>
 		{
 			// Not pooled: a scaled burst must not leak its size into the shared effect.
 			var burst = Impact.Instantiate<FireballImpact>();
@@ -85,7 +85,7 @@ public partial class CurseComponent : Node
 			foreach (var target in AreaSpellTargets.Capture(this, Player, center, curse.Radius, world) ?? [])
 				if (target is EnemyBase enemy && Exposed(enemy))
 					enemy.ResolveDamage(hit with { OwnerNode = Player, Faction = DamageSourceFlags.Player, Amount = power, BypassArmor = false });
-		}, visibility);
+		});
 	}
 
 	public int Cracks { get; private set; }
@@ -97,7 +97,7 @@ public partial class CurseComponent : Node
 	{
 		SetPhysicsProcess(Recovery > 0);
 		if (MissingWiring is { } missing)
-			GD.PushError($"{GetPath()}: assign {missing}; Volatility and Restless Dead do nothing on this hero.");
+			GD.PushError($"{GetPath()}: assign {missing}; Volatility does nothing on this hero.");
 		this.SubscribeUntilExit(Player.HurtBoxComponent, box => box.ImpactLostHealth += OnImpact, box => box.ImpactLostHealth -= OnImpact);
 	}
 

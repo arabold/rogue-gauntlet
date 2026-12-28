@@ -22,6 +22,11 @@ public partial class SpellDefinition : Resource
 	public static DamageElement ShownElement(DamageElement element) => element == DamageElement.None ? DamageElement.Arcane : element;
 	/// <summary>A self-contained scene whose root implements <see cref="ICombatSpell"/>.</summary>
 	[Export] public PackedScene SpellScene { get; set; }
+	/// <summary>
+	/// A monster creates the spell as it enters play instead of at its first check: for one that answers events, such as
+	/// an ally's death before the monster has noticed the hero.
+	/// </summary>
+	[Export] public bool ReadyFromStart { get; set; }
 	/// <summary>Optional bespoke burst at the casting socket in place of the generic elemental flare.</summary>
 	[Export] public PackedScene CastFlare { get; set; }
 	/// <summary>Whether a cast flashes at all; off for what is no magic, such as a smoke bomb or a rage.</summary>
