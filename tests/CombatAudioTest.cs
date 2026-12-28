@@ -285,6 +285,26 @@ public partial class CombatAudioTest
 		GC.KeepAlive(retained);
 	}
 
+	/// <summary>The opening keeps its own music under the narrator, and a sequence without music plays over silence.</summary>
+	[TestCase]
+	public async Task StorySequencesChooseTheMusicUnderTheNarration()
+	{
+		using var runner = TestFactories.LoadScene("res://scenes/cutscenes/cutscene_player.tscn");
+		var cutscene = (CutscenePlayer)runner.Scene();
+		var music = GameSession.Instance.GetNode<MusicController>("AudioController/MusicController");
+		music.StopMusic();
+
+		cutscene.Start(cutscene.OpeningSequence, null);
+		AssertString(music.CurrentContext).IsEqual("Exploration");
+		AssertString(cutscene.VoicePlayer.Bus.ToString()).IsEqual("Voice");
+		cutscene.Skip();
+		AssertString(music.CurrentContext).IsEqual("Exploration");
+
+		cutscene.Start(new CutsceneSequence { Beats = [new CutsceneBeat { Duration = 1 }] }, null);
+		AssertString(music.CurrentContext).IsEqual("Silent");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+	}
+
 	[TestCase]
 	public async Task TitleAudioSettingsReturnToTheTitle()
 	{

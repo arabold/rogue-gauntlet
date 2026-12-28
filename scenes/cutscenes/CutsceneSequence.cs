@@ -10,5 +10,7 @@ public partial class CutsceneSequence : Resource
 	[Export] public string Id { get; set; } = "";
 	[Export] public bool IsDawnMood { get; set; }
 	[Export] public bool HideWeapons { get; set; }
+	/// <summary>Plays from the first beat and stays under whatever follows; unset fades the music to silence.</summary>
+	[Export] public MusicProfile Music { get; set; }
 	[Export] public CutsceneBeat[] Beats { get; set; } = [];
 }

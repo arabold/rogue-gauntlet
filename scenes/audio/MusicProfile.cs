@@ -1,7 +1,7 @@
 using Godot;
 
 /// <summary>One authored, loopable music stream and its level before the shared Music bus.</summary>
-[GlobalClass]
+[Tool, GlobalClass]
 public partial class MusicProfile : Resource
 {
 	[Export] public AudioStream Stream { get; set; }

@@ -6,7 +6,6 @@ A player should hear the difference between a missed slash, a blade caught in a 
 
 ## Integration checks
 
-- Rebase onto main at `21ea45ac8` or later first. It adds the voiced opening and closing cutscenes, the World-Anchor finale and `SignalBus.RunVictory`, which this branch has never run with. Keep both sides' entries in `assets/ATTRIBUTIONS.json`, the one known conflict.
 - Preserve main's combat timing, animation, resource inheritance, level generation, startup guard and shared debug tools. Keep existing settings, voice limits and the camera listener intact.
 - Finish fitting the shared audio settings panel to the title's `MenuPage` and the run menu's System tab. Preserve focus, Back, touch, trade and save-and-quit behavior. Bind UI feedback once, including dynamically populated controls.
 - Verify that placeholders still play in the arena and game as the sound assignments change. Test the title, System tab and audio harness alongside them.
@@ -17,14 +16,14 @@ Keep the existing recordings playable during migration. Missing cues are silent.
 
 Settle the mix before producing sounds, since every approved level depends on it.
 
-- **Voice bus.** `CutscenePlayer.VoicePlayer` has no bus, so narration runs through Master beside full-volume music. Add a `Voice` bus under Master, route the player to it, and add `AudioChannel.Voice` with its slider and saved setting. The bus is for spoken narration only. Creature vocals stay on Effects.
-- **Ducking.** Put an `AudioEffectCompressor` on Music with `Voice` as its sidechain, so music dips under speech without code. Start near 8 dB of reduction with a slow release, so it does not pump between sentences.
-- **Limiter.** End the Master chain with an `AudioEffectHardLimiter` at a -1 dB ceiling, after the mono effect. It catches rare peaks. If a crowd drives it constantly, lower the cues.
-- **Loudness.** Aim for about -18 LUFS integrated over a normal combat capture, narration clearly above the ducked music, and exploration music under the effects. These are starting targets. Measure a Movie Maker capture's audio with `ffmpeg`'s `ebur128` filter and record the agreed numbers in the [system guide](../audio-system.md). Level source files consistently and place them in the mix with `GainDb`.
+The [Voice bus, ducking and limiter](../audio-system.md#components-and-mix) are built. Remaining:
+
+- **Loudness.** Reach about -18 LUFS integrated over a normal combat capture, narration clearly above the ducked music, and exploration music under the effects. The provisional mix is about 4 dB too quiet. Level source files consistently and place them in the mix with `GainDb`.
+- **Limiter.** If a crowd drives it constantly, lower the cues.
 
 ### Android
 
-The phone is a target, so check it in slice 1 and again before sign-off, on the device rather than in the editor.
+The phone is a target, so check it before the contact pilot and again before sign-off, on the device rather than in the editor.
 
 - **Latency:** a tap on attack and its swing must feel simultaneous. Tune `audio/driver/output_latency` for the phone only if it does not.
 - **Load:** run the crowded fight with all voices, watching frame time and memory. Lower `MaxWorldVoices` on the phone if needed, never the priority rules. Import effects as compressed WAV and music as Ogg Vorbis, and report the package growth of each batch.
@@ -91,7 +90,7 @@ DeathComponent.PlayedOut → WayOutOpening.Play → seal breaks → door swings
 
 Check duplicate seals, stale ends and non-encounter spawns, including previews, echoes and summons. Player death must win over a simultaneous boss kill. A resumed uncleared floor starts outside and can stage a fresh entrance. Cleared rooms stay quiet.
 
-`MusicController` ignores `RunVictory`, so today the exploration loop would run on through the ending. The full set of contexts:
+The [story music hooks](../audio-system.md#story-music) are built, but no original track exists yet. The full set of contexts:
 
 | Context | Music |
 | --- | --- |
@@ -102,7 +101,6 @@ Check duplicate seals, stale ends and non-encounter spawns, including previews, 
 | Player death | Fade out, then a short closing phrase under the death screen |
 | `RunVictory` | Fade to silence for the World-Anchor shatter. The closing sequence's music starts with its first beat and holds under the Victory Record until the menu. If the closing cutscene does not play, start that music with the record. |
 
-- Broadcast `SignalBus.StorySequenceChanged(CutsceneSequence sequence, bool active)` from `CutscenePlayer`. A sequence without music fades to silence. Ending or skipping the opening hands over to the first level, and skipping the closing keeps its music under the record.
 - `MusicProfile` accepts only loops. Add an exported `Loops`, on by default, so the death phrase can play once and leave silence.
 
 **In-level shots.** Entrance and exit shots pause the tree. The branch's world voices inherit a pausable root. A normal world request would stall through the shot. Use the following rules for both `GatekeeperEntrance` and `WayOutOpening`.
@@ -249,12 +247,12 @@ Each slice leaves a playable build. Run the [listening checks](audio-combat-inte
 
 | Slice | Deliverable and proof | Remaining limit |
 | --- | --- | --- |
-| 1 · Rebase and settle the mix | Rebase, finish menu integration, add the Voice bus, ducking, limiter and loudness targets, and stop exploration music on victory. Test distinct theme assignments and fallback, verify skips and cleared-floor reload, run the first phone check and produce the coverage report. | Shared battle recording and provisional effects. |
+| 1 · Settle the mix (started) | Built: Voice bus, ducking, limiter, and music that follows the story and stops on victory. Still to do: finish menu integration, test distinct theme assignments and fallback, verify skips and cleared-floor reload, run the first phone check and produce the coverage report. | Shared battle recording and provisional effects. |
 | 2 · Prove the sound of contact | Implement the attack and impact contracts, including wards and critical hits. Pilot one rat bite, one sword slash, clothing, flesh, plate, parry and a plain crossbow. Compare miss, early/late hit, interruption and crowded playback with original takes, on the phone too. Approve the source, timing and recording budget before volume production. | Other actions retain mapped prototype cues or appear as gaps. |
 | 3 · One complete boss | Finish Warden entrance, seal, slash, overhead, chain, pursuit, phases, death and exit in the real room. Verify pause, skip, timeout, camera return and teardown. | Other bosses use the same music hooks and await custom recordings. |
 | 4 · Expand by kit | Complete hero attacks, bolts, crystal spells and class moves. Build the ordinary attack families, then work realm by realm through monsters, spells and the other five bosses. Prove a pooled projectile, delayed spell, split, transformation, revival and summon. | Noncombat and curse work remains. |
 | 5 · Cover the rest of the dungeon | Cover curses, statuses, near death, movement, interactions, traps and UI. | Music and story may still be provisional. |
-| 6 · Music, story and finale | Add the realm, sequence and one-shot music hooks. Pilot the Garrison pair, then produce the other tracks. Add beat sound tracks and the World-Anchor cues, and play the ending through to the menu. | Realm ambience. |
+| 6 · Music, story and finale | Add the realm and one-shot music hooks. Pilot the Garrison pair, then produce the other tracks. Add beat sound tracks and the World-Anchor cues, and play the ending through to the menu. | Realm ambience. |
 | 7 · Ambience and final mix | Add the six realm beds. Remove provisional audio, enforce coverage, recheck loudness and the phone, and run the complete listening pass. | Positional and other sustained loops remain separate work. |
 
 Slices 2–5 build on each other. Slice 6 needs only slice 1 and can run beside them.
@@ -265,8 +263,8 @@ Slices 2–5 build on each other. Slice 6 needs only slice 1 and can run beside 
 ~ project.godot, default_bus_layout.tres, scripts/SignalBus.cs, scenes/session/game_session.tscn
 ~ scenes/audio/{ActorAudioComponent,AudioController,WorldSound,MusicController}.cs
 + scenes/audio/{AttackSoundProfile,HitSoundProfile}.cs and matching profile folders
-~ scenes/audio/MusicProfile.cs, common/audio/AudioPreferences.cs, the realm Resource and scenes/levels/realms/
-~ scenes/cutscenes/{CutscenePlayer,CutsceneBeat,CutsceneSequence}.cs, cutscene_player.tscn (after the rebase)
+~ scenes/audio/MusicProfile.cs, the realm Resource and scenes/levels/realms/
+~ scenes/cutscenes/{CutscenePlayer,CutsceneBeat}.cs, cutscene_player.tscn
 ~ scenes/props/world_anchor/, scenes/effects/screen/
 ~ scenes/main/camera/, scenes/menu/, scenes/ui/, scenes/debug/{audio,combat}/
 ~ scenes/levels/{encounters,generators}/, scenes/levels/{RestlessDead,RisenActor}.cs

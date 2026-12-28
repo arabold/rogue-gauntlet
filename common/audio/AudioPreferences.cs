@@ -1,7 +1,8 @@
 using Godot;
 using System;
 
-public enum AudioChannel { Master, Music, Effects, UI }
+/// <summary>The volumes a player can set. Voice is spoken narration; creature vocals are effects.</summary>
+public enum AudioChannel { Master, Music, Effects, UI, Voice }
 
 /// <summary>Loads and saves user audio preferences, applying them to the authored Godot buses.</summary>
 public static class AudioPreferences
@@ -126,6 +127,7 @@ public static class AudioPreferences
 			AudioChannel.Music => "Music",
 			AudioChannel.Effects => "Effects",
 			AudioChannel.UI => "UI",
+			AudioChannel.Voice => "Voice",
 			_ => throw new ArgumentOutOfRangeException(nameof(channel))
 		};
 		int index = AudioServer.GetBusIndex(busName);
@@ -139,6 +141,7 @@ public static class AudioPreferences
 		AudioChannel.Music => "music_gain",
 		AudioChannel.Effects => "effects_gain",
 		AudioChannel.UI => "ui_gain",
+		AudioChannel.Voice => "voice_gain",
 		_ => throw new ArgumentOutOfRangeException(nameof(channel))
 	};
 

@@ -14,7 +14,7 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="AudioSettingsPanel" type="Control" node_paths=PackedStringArray("MasterSlider", "MusicSlider", "EffectsSlider", "UiSlider", "MasterValue", "MusicValue", "EffectsValue", "UiValue", "MonoToggle", "StatusLabel", "CloseButton")]
+[node name="AudioSettingsPanel" type="Control" node_paths=PackedStringArray("MasterSlider", "MusicSlider", "EffectsSlider", "UiSlider", "VoiceSlider", "MasterValue", "MusicValue", "EffectsValue", "UiValue", "VoiceValue", "MonoToggle", "StatusLabel", "CloseButton")]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -27,10 +27,12 @@ MasterSlider = NodePath("Panel/Margin/Content/MasterRow/MasterSlider")
 MusicSlider = NodePath("Panel/Margin/Content/MusicRow/MusicSlider")
 EffectsSlider = NodePath("Panel/Margin/Content/EffectsRow/EffectsSlider")
 UiSlider = NodePath("Panel/Margin/Content/UiRow/UiSlider")
+VoiceSlider = NodePath("Panel/Margin/Content/VoiceRow/VoiceSlider")
 MasterValue = NodePath("Panel/Margin/Content/MasterRow/MasterValue")
 MusicValue = NodePath("Panel/Margin/Content/MusicRow/MusicValue")
 EffectsValue = NodePath("Panel/Margin/Content/EffectsRow/EffectsValue")
 UiValue = NodePath("Panel/Margin/Content/UiRow/UiValue")
+VoiceValue = NodePath("Panel/Margin/Content/VoiceRow/VoiceValue")
 MonoToggle = NodePath("Panel/Margin/Content/MonoToggle")
 StatusLabel = NodePath("Panel/Margin/Content/Footer/StatusLabel")
 CloseButton = NodePath("Panel/Margin/Content/Footer/CloseButton")
@@ -147,6 +149,31 @@ step = 0.01
 value = 1.0
 
 [node name="EffectsValue" type="Label" parent="Panel/Margin/Content/EffectsRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="VoiceRow" type="HBoxContainer" parent="Panel/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="VoiceName" type="Label" parent="Panel/Margin/Content/VoiceRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Voice"
+
+[node name="VoiceSlider" type="HSlider" parent="Panel/Margin/Content/VoiceRow"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="VoiceValue" type="Label" parent="Panel/Margin/Content/VoiceRow"]
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 text = "100%"

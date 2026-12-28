@@ -9,10 +9,12 @@ public partial class AudioSettingsPanel : Control
 	[Export] public HSlider MusicSlider { get; set; }
 	[Export] public HSlider EffectsSlider { get; set; }
 	[Export] public HSlider UiSlider { get; set; }
+	[Export] public HSlider VoiceSlider { get; set; }
 	[Export] public Label MasterValue { get; set; }
 	[Export] public Label MusicValue { get; set; }
 	[Export] public Label EffectsValue { get; set; }
 	[Export] public Label UiValue { get; set; }
+	[Export] public Label VoiceValue { get; set; }
 	[Export] public CheckButton MonoToggle { get; set; }
 	[Export] public Label StatusLabel { get; set; }
 	[Export] public Button CloseButton { get; set; }
@@ -23,8 +25,8 @@ public partial class AudioSettingsPanel : Control
 
 	public override void _Ready()
 	{
-		if (MasterSlider == null || MusicSlider == null || EffectsSlider == null || UiSlider == null
-			|| MasterValue == null || MusicValue == null || EffectsValue == null || UiValue == null
+		if (MasterSlider == null || MusicSlider == null || EffectsSlider == null || UiSlider == null || VoiceSlider == null
+			|| MasterValue == null || MusicValue == null || EffectsValue == null || UiValue == null || VoiceValue == null
 			|| MonoToggle == null || StatusLabel == null || CloseButton == null)
 		{
 			GD.PushError("AudioSettingsPanel requires all sliders, readouts, MonoToggle, StatusLabel and CloseButton.");
@@ -36,6 +38,7 @@ public partial class AudioSettingsPanel : Control
 		BindSlider(MusicSlider, MusicValue, AudioChannel.Music);
 		BindSlider(EffectsSlider, EffectsValue, AudioChannel.Effects);
 		BindSlider(UiSlider, UiValue, AudioChannel.UI);
+		BindSlider(VoiceSlider, VoiceValue, AudioChannel.Voice);
 		MonoToggle.Toggled += OnMonoToggled;
 		CloseButton.Pressed += Close;
 		StatusLabel.Text = "Changes apply immediately and save automatically.";
@@ -51,6 +54,7 @@ public partial class AudioSettingsPanel : Control
 		SetSlider(MusicSlider, MusicValue, AudioChannel.Music);
 		SetSlider(EffectsSlider, EffectsValue, AudioChannel.Effects);
 		SetSlider(UiSlider, UiValue, AudioChannel.UI);
+		SetSlider(VoiceSlider, VoiceValue, AudioChannel.Voice);
 		MonoToggle.ButtonPressed = AudioPreferences.ReadMono();
 		_initializing = false;
 		Visible = true;

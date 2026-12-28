@@ -248,6 +248,7 @@ process_material = SubResource("ParticleProcessMaterial_sun")
 draw_pass_1 = SubResource("QuadMesh_sun_mote")
 
 [node name="VoicePlayer" type="AudioStreamPlayer" parent="."]
+bus = &"Voice"
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10

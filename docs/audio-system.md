@@ -10,13 +10,22 @@ Audio is presentation over committed gameplay events. Actors, props and UI choos
 
 | Bus | Current use |
 | --- | --- |
-| Master | Overall volume and optional mono downmix |
-| Music | Non-positional exploration/boss decks |
+| Master | Overall volume, optional mono downmix and a peak limiter at -1 dB |
+| Music | Non-positional exploration/boss decks, ducked by the Voice bus |
 | Effects | Positional gameplay cues |
 | UI | Title and run menu feedback |
+| Voice | Spoken cutscene narration. Creature vocals stay on Effects. |
 | Ambience | Reserved child of Effects; environmental loop coverage remains planned |
 
-Master, Music, Effects and UI sliders plus mono output are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure.
+Master, Music, Effects, Voice and UI sliders plus mono output are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure.
+
+A compressor on Music listens to the Voice bus and lowers the music by about 8 dB while the narrator speaks, holding through short pauses. Muting Voice also ends the ducking. The limiter only catches rare peaks.
+
+The mix aims for about -18 LUFS over a normal fight. With the provisional recordings at default volumes, the scripted arena fight under boss music measures about -22.5 LUFS and the narrated opening about -22.5. Raise levels as original recordings replace them. To measure, record a scene with Movie Maker and read the capture with `ffmpeg -i capture.avi -af ebur128=peak=true -f null -`.
+
+### Story music
+
+`CutscenePlayer` announces each opening or closing with `SignalBus.StorySequenceStarted`, and `MusicController` plays that `CutsceneSequence.Music`. A sequence without music fades to silence. The opening keeps the exploration loop until its own theme exists. The first level then takes over. Shattering the World-Anchor (`SignalBus.RunVictory`) fades the music out, and the closing plays in silence for now. Whatever the closing plays holds under the Victory Record until the menu.
 
 ### Gatekeeper music
 

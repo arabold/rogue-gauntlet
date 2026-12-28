@@ -114,6 +114,9 @@ public partial class SignalBus : Node
 	[Signal] public delegate void BossEncounterChangedEventHandler(Level level, bool active, MusicProfile theme);
 	public static void EmitBossEncounterChanged(Level level, bool active, MusicProfile theme) =>
 		Instance?.EmitSignalBossEncounterChanged(level, active, theme);
+	/// <summary>The opening or closing cutscene began, bringing its own music (<see cref="CutsceneSequence.Music"/>).</summary>
+	[Signal] public delegate void StorySequenceStartedEventHandler(CutsceneSequence sequence);
+	public static void EmitStorySequenceStarted(CutsceneSequence sequence) => Instance?.EmitSignalStorySequenceStarted(sequence);
 	[Signal] public delegate void MainMenuEnteredEventHandler();
 	public static void EmitMainMenuEntered() => Instance?.EmitSignalMainMenuEntered();
 

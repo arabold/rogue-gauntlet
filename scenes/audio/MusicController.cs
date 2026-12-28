@@ -53,14 +53,18 @@ public partial class MusicController : Node
 				bus.MainMenuEntered += OnMainMenuEntered;
 				bus.LevelLoaded += OnLevelLoaded;
 				bus.BossEncounterChanged += OnBossEncounterChanged;
-				bus.PlayerDeath += OnPlayerDeath;
+				bus.PlayerDeath += OnRunEnded;
+				bus.RunVictory += OnRunEnded;
+				bus.StorySequenceStarted += OnStorySequenceStarted;
 			},
 			bus =>
 			{
 				bus.MainMenuEntered -= OnMainMenuEntered;
 				bus.LevelLoaded -= OnLevelLoaded;
 				bus.BossEncounterChanged -= OnBossEncounterChanged;
-				bus.PlayerDeath -= OnPlayerDeath;
+				bus.PlayerDeath -= OnRunEnded;
+				bus.RunVictory -= OnRunEnded;
+				bus.StorySequenceStarted -= OnStorySequenceStarted;
 			});
 	}
 
@@ -78,7 +82,7 @@ public partial class MusicController : Node
 		if ((theme ?? BossMusic) is { } profile) TransitionTo(profile);
 	}
 
-	/// <summary>Fades both decks to silence, for the workbench and player-death flow.</summary>
+	/// <summary>Fades both decks to silence, for the workbench and the end of a run.</summary>
 	public void StopMusic() => TransitionTo(null);
 
 	private void OnLevelLoaded(Level level)
@@ -96,10 +100,18 @@ public partial class MusicController : Node
 		else PlayExploration();
 	}
 
-	private void OnPlayerDeath(Player player)
+	/// <summary>Death and victory both go quiet, and the floor left behind can no longer change the music.</summary>
+	private void OnRunEnded(Player player)
 	{
 		_level = null;
 		StopMusic();
+	}
+
+	/// <summary>The opening hands over to the first level that loads, the closing holds until the menu.</summary>
+	private void OnStorySequenceStarted(CutsceneSequence sequence)
+	{
+		_level = null;
+		TransitionTo(sequence?.Music);
 	}
 
 	private void TransitionTo(MusicProfile profile)
