@@ -43,13 +43,12 @@ public partial class RunStatisticsObserver : Node
 	private FloorStatistics _floor;
 	private double _clock;
 	private double _combatRemaining;
-	/// <summary>The hero is below <see cref="CloseCallHealth"/>, which already counts as survived.</summary>
-	private bool _inDanger;
-	/// <summary>Items the hero dropped, by <see cref="Item.InstanceId"/>: picking one up again acquires nothing.</summary>
-	private readonly HashSet<string> _dropped = [];
 	private readonly Dictionary<AttackIdentity, HeroAttack> _attacks = [];
 	private readonly List<ThreatenedDodge> _dodges = [];
 	private readonly Queue<(double Time, DamageCredit Credit, float Lost)> _recent = [];
+
+	/// <summary>Whether what happens still belongs to the run: once the hero is dead or has won, its record is written.</summary>
+	private bool IsRecording => IsInstanceValid(_hero) && !_hero.IsDead;
 
 	public override void _Ready()
 	{
@@ -65,6 +64,8 @@ public partial class RunStatisticsObserver : Node
 			bus.RunVictory += OnRunVictory;
 			bus.ItemPickedUp += OnItemPickedUp;
 			bus.ItemDropped += OnItemDropped;
+			bus.ItemStolen += OnItemStolen;
+			bus.DoorOpened += OnDoorOpened;
 			bus.ItemConsumed += OnItemConsumed;
 			bus.ItemIdentified += OnItemIdentified;
 			SignalBus.CombatContactResolved += OnContactResolved;
@@ -74,6 +75,8 @@ public partial class RunStatisticsObserver : Node
 			bus.RunVictory -= OnRunVictory;
 			bus.ItemPickedUp -= OnItemPickedUp;
 			bus.ItemDropped -= OnItemDropped;
+			bus.ItemStolen -= OnItemStolen;
+			bus.DoorOpened -= OnDoorOpened;
 			bus.ItemConsumed -= OnItemConsumed;
 			bus.ItemIdentified -= OnItemIdentified;
 			SignalBus.CombatContactResolved -= OnContactResolved;
@@ -114,8 +117,6 @@ public partial class RunStatisticsObserver : Node
 		});
 		// The session has restored a loaded hero by now.
 		if (_floor.LevelOnArrival == 0) _floor.LevelOnArrival = hero.Stats.XpLevel;
-		// Danger carried in from a save or the last floor is counted there.
-		_inDanger = hero.HealthComponent.Fraction < CloseCallHealth;
 		SetPhysicsProcess(true);
 	}
 
@@ -129,7 +130,7 @@ public partial class RunStatisticsObserver : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (LoadingScreen.Instance?.IsCovering == true || !IsInstanceValid(_hero) || _hero.IsDead) return;
+		if (LoadingScreen.Instance?.IsCovering == true || !IsRecording) return;
 		// Only the debug menu brings a hero back; their next death is reported afresh.
 		_run.Statistics.Death = null;
 		_clock += delta;
@@ -146,14 +147,21 @@ public partial class RunStatisticsObserver : Node
 		NoteRoom();
 	}
 
-	/// <summary>Falling into danger counts as survived until the hero dies of it, so a save in between is whole.</summary>
+	/// <summary>
+	/// Falling into danger counts as survived until the hero dies of it, so a save in between is whole. It counts once, on
+	/// the floor where it began, however many floors it lasts.
+	/// </summary>
 	private void NoteHealth()
 	{
 		float health = _hero.HealthComponent.Fraction;
 		_floor.LowestHealth = Mathf.Min(_floor.LowestHealth, health);
-		bool inDanger = health < CloseCallHealth;
-		if (inDanger && !_inDanger) _floor.CloseCalls++;
-		_inDanger = inDanger;
+		var statistics = _run.Statistics;
+		if (health >= CloseCallHealth) statistics.DangerDepth = 0;
+		else if (statistics.DangerDepth == 0)
+		{
+			statistics.DangerDepth = Level.Depth;
+			_floor.CloseCalls++;
+		}
 	}
 
 	private void NoteRoom()
@@ -170,7 +178,8 @@ public partial class RunStatisticsObserver : Node
 		if (!_hero.IsDead || _run.Statistics.Death != null) return;
 		DamageContext hit = _hero.HealthComponent.LethalHit;
 		_floor.LowestHealth = 0;
-		if (_inDanger) _floor.CloseCalls = Mathf.Max(0, _floor.CloseCalls - 1);
+		if (_run.Statistics.DangerDepth > 0) _run.Statistics.Floor(_run.Statistics.DangerDepth).CloseCalls--;
+		_run.Statistics.DangerDepth = 0;
 		_run.Statistics.Death = new DeathReport
 		{
 			Cause = hit.Credit.Cause,
@@ -199,14 +208,19 @@ public partial class RunStatisticsObserver : Node
 			.Where(door => IsInstanceValid(door) && door.Secret?.IsSecret == true).ToList();
 		_floor.Secrets = secrets.Count;
 		_floor.SecretsFound = secrets.Count(door => door.IsDiscovered);
-		// A door may have fallen shut again since.
-		_floor.SecretsOpened = Mathf.Max(_floor.SecretsOpened, secrets.Count(door => door.IsOpen));
+	}
+
+	/// <summary>A secret door counts once opened, whether or not it has been shut since.</summary>
+	private void OnDoorOpened(Node3D node)
+	{
+		if (IsRecording && node is Door { Secret.IsSecret: true } door && Level.IsAncestorOf(door)
+			&& _floor.OpenedSecretIds.Add(door.ConnectionId)) _floor.SecretsOpened++;
 	}
 
 	private void OnContactResolved(in CombatContactFeedback contact)
 	{
 		// A lethal hit's contact arrives after the run is written.
-		if (_hero == null || !IsInstanceValid(_hero) || _hero.IsDead) return;
+		if (!IsRecording) return;
 		if (contact.Target == _hero.HurtBoxComponent)
 		{
 			if (contact.Context.Credit.Cause == DamageCause.Monster) NoteCombat(in contact);
@@ -294,6 +308,7 @@ public partial class RunStatisticsObserver : Node
 
 	private void OnAttack(AttackIdentity attack, DamageCredit credit)
 	{
+		if (!IsRecording) return;
 		UseTally main = TallyOf(credit);
 		bool isWeaponAttack = !IsClassMove(credit);
 		// A swing with both hands uses both weapons; its hits are credited to the main hand.
@@ -306,7 +321,7 @@ public partial class RunStatisticsObserver : Node
 	private void OnSpellReleased(AttackIdentity attack, DamageCredit credit)
 	{
 		// A scroll's cast is an item used.
-		if (credit.Cause == DamageCause.Hero) CountUse(attack, false, TallyOf(credit));
+		if (IsRecording && credit.Cause == DamageCause.Hero) CountUse(attack, false, TallyOf(credit));
 	}
 
 	private void CountUse(AttackIdentity id, bool isWeaponAttack, params UseTally[] tallies)
@@ -347,6 +362,7 @@ public partial class RunStatisticsObserver : Node
 	/// </summary>
 	private void OnDodgeStarted(Vector3 direction)
 	{
+		if (!IsRecording) return;
 		_floor.Dodges++;
 		var threats = GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup).OfType<EnemyBase>()
 			.Where(enemy => !enemy.IsDead && CombatAllegiance.IsMonsterHostile(enemy)
@@ -354,7 +370,7 @@ public partial class RunStatisticsObserver : Node
 				&& enemy.GlobalPosition.HorizontalDistanceTo(_hero.GlobalPosition) <= ThreatRange)
 			.Select(enemy => enemy.AttackController.CurrentExecutionId).ToHashSet();
 		foreach (var shot in GetTree().GetNodesInGroup(ProjectileGroup).OfType<Projectile>())
-			if ((shot.AttackerFaction & (DamageSourceFlags.Enemy | DamageSourceFlags.Boss)) != 0) threats.Add(shot.AttackId);
+			if (shot.IsInFlight && (shot.AttackerFaction & (DamageSourceFlags.Enemy | DamageSourceFlags.Boss)) != 0) threats.Add(shot.AttackId);
 		if (threats.Count == 0) return;
 		_floor.DodgesThreatened++;
 		_floor.DodgesSuccessful++;
@@ -362,31 +378,42 @@ public partial class RunStatisticsObserver : Node
 		_dodges.Add(new ThreatenedDodge(_clock, threats));
 	}
 
-	private void OnDodgePerfected() => _floor.DodgesPerfect++;
+	private void OnDodgePerfected()
+	{
+		if (IsRecording) _floor.DodgesPerfect++;
+	}
 
-	private void OnHealed(float amount) => _floor.HealthRestored += amount;
+	private void OnHealed(float amount)
+	{
+		if (IsRecording) _floor.HealthRestored += amount;
+	}
 
 	private void OnItemPickedUp(Player hero, Item item, int quantity)
 	{
-		if (hero == null || hero != _hero || item is Gold || _dropped.Remove(item.InstanceId)) return;
+		if (!IsRecording || hero != _hero || item is Gold || _run.Statistics.LostItemIds.Remove(item.InstanceId)) return;
 		_floor.ItemsAcquired += quantity;
 	}
 
 	private void OnItemDropped(Player hero, Item item, int quantity)
 	{
-		if (hero != null && hero == _hero) _dropped.Add(item.InstanceId);
+		if (IsRecording && hero == _hero) _run.Statistics.LostItemIds.Add(item.InstanceId);
+	}
+
+	private void OnItemStolen(Player hero, Item item, int quantity, string thief)
+	{
+		if (item is not Gold) OnItemDropped(hero, item, quantity);
 	}
 
 	private void OnItemConsumed(Player hero, ConsumableItem item)
 	{
-		if (hero == null || hero != _hero) return;
+		if (!IsRecording || hero != _hero) return;
 		_floor.ItemsUsed[item.DefinitionPath] = _floor.ItemsUsed.GetValueOrDefault(item.DefinitionPath) + 1;
 		if (Heals(item)) _floor.HealingItemsUsed++;
 	}
 
 	private void OnItemIdentified(string typeId)
 	{
-		if (_hero != null) _floor.ItemsIdentified++;
+		if (IsRecording) _floor.ItemsIdentified++;
 	}
 
 	/// <summary>Whether using <paramref name="item"/> gives its user health, at once or over time. A potion heals through the spell it casts.</summary>
@@ -395,6 +422,7 @@ public partial class RunStatisticsObserver : Node
 
 	private void OnGoldChanged(int amount, GoldReason reason)
 	{
+		if (!IsRecording) return;
 		switch (reason)
 		{
 			case GoldReason.Found: _floor.GoldFound += amount; break;

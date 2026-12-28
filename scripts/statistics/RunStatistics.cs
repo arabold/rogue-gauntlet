@@ -15,6 +15,10 @@ public sealed class RunStatistics
 	/// there: finding one later loads its whole definition, loot included. A summoned variant has its monster's name.
 	/// </summary>
 	public Dictionary<string, string> MonsterNames { get; set; } = [];
+	/// <summary>The floor where the hero fell into the danger they are still in, which counts it as survived until they die of it; 0 when safe.</summary>
+	public uint DangerDepth { get; set; }
+	/// <summary>Items the hero dropped or was robbed of, by <see cref="Item.InstanceId"/>: taking one back acquires nothing.</summary>
+	public HashSet<string> LostItemIds { get; set; } = [];
 	/// <summary>How the hero died; null while they live.</summary>
 	public DeathReport Death { get; set; }
 	/// <summary>Whether a debug tool changed the run, which makes its numbers worthless as evidence.</summary>

@@ -88,6 +88,8 @@ public sealed class FloorStatistics
 	public int Secrets { get; set; }
 	public int SecretsFound { get; set; }
 	public int SecretsOpened { get; set; }
+	/// <summary>Which doors <see cref="SecretsOpened"/> counts, by <see cref="Door.ConnectionId"/>, so opening one again adds none.</summary>
+	public HashSet<string> OpenedSecretIds { get; set; } = [];
 
 	/// <summary>Seconds of unpaused play, without loading.</summary>
 	public double Seconds { get; set; }
@@ -97,8 +99,8 @@ public sealed class FloorStatistics
 	public double Distance { get; set; }
 
 	/// <summary>
-	/// Adds a later floor's record to this one: counts add up, extremes stay extremes. Room ids mean nothing across
-	/// floors, so a sum has none.
+	/// Adds a later floor's record to this one: counts add up, extremes stay extremes. Room and door IDs mean
+	/// nothing across floors, so a sum has none.
 	/// </summary>
 	public void Add(FloorStatistics floor)
 	{

@@ -10,14 +10,21 @@ HERO, RAT = "/root/Main/Level/RuntimeWorld/Player", "/root/Main/Level/RuntimeWor
 
 
 class PlaytestTest(unittest.TestCase):
-    def test_a_monster_that_never_died_is_named_by_its_hits(self):
-        hits = [dict(actor=f"{RAT}/HurtBox", data=dict(owner=HERO, target_id="rat", damage=4)),
-                dict(actor=f"{HERO}/HurtBox", data=dict(owner=RAT, source_id="rat", target_id=None, damage=6))]
+    def read(self, hits):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "log.jsonl"
             path.write_text("\n".join(json.dumps(dict(event="damage.resolved", time=i, **hit)) for i, hit in enumerate(hits)))
-            fights, _, _ = S.read_fights(path)
-        self.assertEqual([(f["name"], f["contacts"], f["dealt"]) for f in fights], [("Plague Rat", 1, 6)])
+            return S.read_fights(path)[0]
+
+    def test_a_monster_that_never_died_is_named_by_its_hits(self):
+        hits = [dict(actor=f"{RAT}/HurtBox", data=dict(owner=HERO, target_id="rat", damage=4)),
+                dict(actor=f"{HERO}/HurtBox", data=dict(owner=RAT, source_id="rat", target_id=None, damage=6))]
+        self.assertEqual([(f["name"], f["contacts"], f["dealt"]) for f in self.read(hits)], [("Plague Rat", 1, 6)])
+
+    def test_effects_that_outlive_their_makers_stay_apart(self):
+        hits = [dict(actor=f"{HERO}/HurtBox", data=dict(owner="", source_id=source, target_id=None, damage=damage))
+                for source, damage in (("rat", 2), ("imp", 5), ("rat", 2))]
+        self.assertEqual([(f["name"], f["dealt"]) for f in self.read(hits)], [("Plague Rat", 4), ("Imp", 5)])
 
 
 if __name__ == "__main__":

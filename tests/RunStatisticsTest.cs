@@ -203,6 +203,8 @@ public class RunStatisticsTest
 		AssertFloat(taken.Max).IsEqualApprox(Mathf.Max(40, left), 0.01f);
 
 		// What follows the death changes nothing.
+		hero.Stats.AddGold(7, GoldReason.Found);
+		hero.Stats.PayGold(7, GoldReason.Stolen);
 		await TestFactories.AwaitPhysicsFrames(runner, 5);
 		AssertString(Json(level.Run.CaptureStatistics())).IsEqual(Json(record.Statistics));
 	}
@@ -311,8 +313,51 @@ public class RunStatisticsTest
 		SignalBus.EmitRunVictory(hero);
 		string won = Json(level.Run.Statistics);
 		Hurt(hero, rat, 5);
+		hero.HealthComponent.Heal(3);
+		hero.Stats.AddGold(7, GoldReason.Found);
+		await Swing(runner, hero);
 		await TestFactories.AwaitPhysicsFrames(runner, 5);
 		AssertString(Json(level.Run.CaptureStatistics())).IsEqual(won);
+	}
+
+	/// <summary>
+	/// A reload forgets neither what the hero dropped or lost to a thief nor the danger they are in: taking an item back
+	/// acquires nothing, and a death takes the close call off the floor where the danger began.
+	/// </summary>
+	[TestCase]
+	public async Task LostItemsAndDangerAreRememberedAcrossAReload()
+	{
+		using var saves = new ScratchSaves();
+		var dropped = ItemFactory.Create(TestFactories.Load<Item>(Dagger));
+		var stolen = ItemFactory.Create(TestFactories.Load<Item>(Longsword));
+		var (first, _, thrower) = await BeginRun("knight");
+		using (first)
+		{
+			SignalBus.EmitItemDropped(thrower, dropped, 1);
+			SignalBus.EmitItemStolen(thrower, stolen, 1, "Nymph");
+			thrower.HealthComponent.SetHealth(5, 400);
+			await TestFactories.AwaitPhysicsFrames(first, 3);
+			GameSession.Instance.Notification((int)Node.NotificationWMCloseRequest);
+		}
+		GameSession.Instance.SceneChangeOverride = _ => { };
+		GameSession.Instance.LoadGame(Slot);
+		using var runner = TestFactories.LoadScene(MainScene);
+		await TestFactories.AwaitPhysicsFrames(runner, 5);
+		var level = runner.Scene().GetNode<Level>("Level");
+		var hero = (Player)level.GetTree().GetFirstNodeInGroup("player");
+		var statistics = level.Run.Statistics;
+		var floor = statistics.Floor(1);
+		int acquired = floor.ItemsAcquired;
+		SignalBus.EmitItemPickedUp(hero, dropped, 1);
+		SignalBus.EmitItemPickedUp(hero, stolen, 1);
+		AssertInt(floor.ItemsAcquired).IsEqual(acquired);
+		AssertObject((floor.CloseCalls, statistics.DangerDepth)).IsEqual((1, 1u));
+
+		// As if the danger had begun on the floor below.
+		statistics.Floor(2).CloseCalls = 1;
+		statistics.DangerDepth = 2;
+		hero.HealthComponent.TakeDamage(1000);
+		AssertObject((floor.CloseCalls, statistics.Floor(2).CloseCalls)).IsEqual((1, 0));
 	}
 
 	/// <summary>A spotted secret counts as found, an opened one as opened even once it is shut; unsaved runs record too.</summary>
@@ -335,9 +380,12 @@ public class RunStatisticsTest
 		var before = Count();
 		door.Secret.Restore(true);
 		AssertObject(Count()).IsEqual((before.Found + 1, before.Opened));
-		door.IsOpen = true;
-		AssertObject(Count()).IsEqual((before.Found + 1, before.Opened + 1));
-		door.IsOpen = false;
+		// Opened and shut between two counts, twice over.
+		for (int i = 0; i < 2; i++)
+		{
+			door.Open();
+			door.Shut();
+		}
 		AssertObject(Count()).IsEqual((before.Found + 1, before.Opened + 1));
 	}
 }

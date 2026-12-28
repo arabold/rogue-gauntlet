@@ -106,10 +106,11 @@ RunState.Statistics : RunStatistics            plain C#, saved
 | Hero's `DodgeComponent.DodgeStarted`, `DodgePerfected` | Dodges, and the threats at that moment |
 | Hero's `HealthComponent.DamageTaken` | Damage taken by source, the lethal hit and the price of curses included |
 | `PlayerStats.GoldChanged(amount, reason)` | Gold. A thief carries coins of its own (`stolen_gold.tres`), so they count as recovered even after a save |
-| Item signals | Items picked up, used and identified. One the hero dropped is not acquired again |
+| Item signals | Items picked up, used and identified. One the hero dropped or was robbed of is not acquired again, also after a load |
+| `SignalBus.DoorOpened` | Secret doors opened, each once |
 | Hero's `HealthComponent.Healed` | Health restored |
 | Physics tick | Time, distance, rooms entered, lowest health, close calls, control lost |
-| `RunState.StatisticsCapturing`, on departure, save, death and victory | Secrets, chests, rooms and the hero's level: read from the floor and hero, not counted, so they cannot drift |
+| `RunState.StatisticsCapturing`, on departure, save, death and victory | Secrets found, chests, rooms and the hero's level: read from the floor and hero, not counted, so they cannot drift |
 | `DebugMenu.NoteRunChanged`, called by the debug tools | Validity; the only writer besides the observer |
 
 Order at death: the lethal contact is reported only after `HealthComponent.Died` has already made `GameSession` write the fallen run, so the observer takes the hero's losses from the health component instead:

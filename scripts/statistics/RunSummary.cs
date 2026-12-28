@@ -38,7 +38,7 @@ public sealed class RunSummary
 		if (foe.Damage > 0) yield return new("Deadliest foe", foe.Name);
 		yield return new("Damage dealt", Count(total.MonsterDealt.Values.Sum(tally => tally.Total)));
 		yield return new("Damage taken", Count(total.MonsterTaken.Values.Concat(total.OtherTaken.Values).Sum(tally => tally.Total)));
-		float hardest = total.Weapons.Concat(total.Spells).Concat(total.ClassMoves).Select(pair => pair.Value.Max).DefaultIfEmpty().Max();
+		float hardest = total.MonsterDealt.Values.Select(tally => tally.Max).DefaultIfEmpty().Max();
 		if (hardest > 0) yield return new("Hardest hit", Count(hardest));
 		if (total.Attacks > 0) yield return new("Attacks landed", Share(total.AttacksLanded, total.Attacks));
 		if (total.DodgesThreatened > 0) yield return new("Attacks dodged", Share(total.DodgesSuccessful, total.DodgesThreatened));
@@ -48,7 +48,7 @@ public sealed class RunSummary
 	{
 		var weapon = total.Weapons.OrderByDescending(pair => pair.Value.Uses).FirstOrDefault();
 		if (weapon.Value?.Uses > 0)
-			yield return new("Favorite weapon", $"{WeaponName(weapon.Key, weapon.Value)} · {Share(weapon.Value.Uses, total.Weapons.Values.Sum(tally => tally.Uses))}");
+			yield return new("Favorite weapon", $"{WeaponName(weapon.Key, weapon.Value)} · {Share(weapon.Value.Uses, total.Attacks)}");
 		var spell = total.Spells.OrderByDescending(pair => pair.Value.Uses).FirstOrDefault();
 		if (spell.Value?.Uses > 0) yield return new("Favorite spell", $"{StatisticsNames.OfDefinition(spell.Key)} · {Casts(spell.Value.Uses)}");
 		if (run.Floors.Count > 1)

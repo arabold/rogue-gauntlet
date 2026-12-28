@@ -91,6 +91,8 @@ public partial class Projectile : Node3D, IPooledNode
 
 	/// <summary>Whether this flight still steers toward its captured target.</summary>
 	public bool IsHoming => _homingTarget != null;
+	/// <summary>Whether the shot can still hit: one that struck stays in the scene a moment longer.</summary>
+	public bool IsInFlight => IsPhysicsProcessing();
 
 	/// <summary>Configures a freshly instantiated spell projectile's flight visuals and returns its impact scale.</summary>
 	public virtual float ConfigureSpellVisual(int level) => 1f;

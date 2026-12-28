@@ -1514,9 +1514,11 @@ def read_fights(path):
                     hazard[0] += damage
                     hazard[1] += 1
                 else:
-                    fight = fights[_actor_root(owner)]
+                    # A lasting effect outlives its maker: without an owner, its ticks go by what it came from.
+                    source = _actor_root(owner) or data.get("source_id") or ""
+                    fight = fights[source]
                     if data.get("source_id") in by_id:
-                        names[_actor_root(owner)] = by_id[data["source_id"]]
+                        names[source] = by_id[data["source_id"]]
                     fight["dealt"] += damage
                     fight["hits"] += 1
     by_node = T.monsters_by_node()

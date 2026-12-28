@@ -185,7 +185,12 @@ public partial class CurseComponent : Node
 		if (darknessChanged) EmitSignalDarknessChanged(effects.DarknessCoverage);
 		Player.StatsController.SyncStats();
 		if (Restoring || !Player.IsNodeReady()) return;
-		if (clamping) Player.HealthComponent.ShowLoss(Mathf.Min(before, stats.MaxHealth) - stats.Health);
+		if (clamping)
+		{
+			float lost = Mathf.Min(before, stats.MaxHealth) - stats.Health;
+			Player.HealthComponent.ShowLoss(lost);
+			Player.HealthComponent.ReportDamage(new DamageContext { Credit = DamageCredit.OfCurse(blight), Amount = lost }, lost);
+		}
 		if (clamping && stats.Health < before && CombatTrace.Enabled)
 			CombatTrace.Write(Player, "curse.clamp", ("family", blight.Curse.Id), ("variant", blight.IsBargain ? "bargain" : "ordinary"), ("instance", blight.InstanceId),
 				("before", before), ("after", stats.Health), ("max_health", stats.MaxHealth));

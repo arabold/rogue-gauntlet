@@ -19,7 +19,8 @@ public class RunSummaryTest
 	public void ATotalLeavesNoStatisticOut()
 	{
 		var floor = new FloorStatistics();
-		foreach (var property in typeof(FloorStatistics).GetProperties().Where(property => property.Name != nameof(FloorStatistics.EnteredRoomIds)))
+		foreach (var property in typeof(FloorStatistics).GetProperties()
+			.Where(property => property.Name is not (nameof(FloorStatistics.EnteredRoomIds) or nameof(FloorStatistics.OpenedSecretIds))))
 			switch (property.GetValue(floor))
 			{
 				case int: property.SetValue(floor, 7); break;
@@ -46,7 +47,7 @@ public class RunSummaryTest
 	private static string Json(FloorStatistics floor) => System.Text.Json.JsonSerializer.Serialize(floor);
 
 	/// <summary>
-	/// The favorites are what was used most, two weapons of a kind apart; a monster and its summoned form are one foe;
+	/// The favorites are what was used most, a weapon as its share of the attacks, however many weapons each swung; two weapons of a kind apart; a monster and its summoned form are one foe;
 	/// nests are not monsters slain.
 	/// </summary>
 	[TestCase]
@@ -55,7 +56,7 @@ public class RunSummaryTest
 		var first = new FloorStatistics
 		{
 			Seconds = 100, Distance = 1609.344, Attacks = 8, AttacksLanded = 5, GoldFound = 30, GoldSold = 20, GoldRecovered = 9, Secrets = 2, SecretsFound = 1,
-			MonsterDealt = { [Rat] = new() { Kills = 3, Total = 90 }, ["res://scenes/levels/encounters/bone_nest.tscn"] = new() { Kills = 1, Total = 1200 } },
+			MonsterDealt = { [Rat] = new() { Kills = 3, Total = 90, Max = 60 }, ["res://scenes/levels/encounters/bone_nest.tscn"] = new() { Kills = 1, Total = 1200 } },
 			MonsterTaken = { [Rat] = new() { Total = 50 }, ["skeleton_minion"] = new() { Total = 30 }, ["skeleton_summoned"] = new() { Total = 30 } },
 			Weapons = { ["one"] = new() { Definition = Dagger, Uses = 3 }, ["two"] = new() { Definition = Dagger, Uses = 2, Max = 40 } },
 			Spells = { [Fireball] = new() { Uses = 1, Max = 60 } },
@@ -113,13 +114,10 @@ public class RunSummaryTest
 	[TestCase]
 	public void EveryMonsterIsFoundByItsId()
 	{
-		int found = 0;
-		foreach (string path in ResourceFiles.Under("res://scenes/enemies", "_definition.tres"))
-		{
-			string id = path[(path.LastIndexOf('/') + 1)..].Replace("_definition.tres", "");
-			AssertString(StatisticsNames.Monster(id)?.Id).OverrideFailureMessage($"{path} is not named for its Id").IsEqual(id);
-			found++;
-		}
-		AssertInt(found).IsGreater(40);
+		var found = ResourceCacheGuard.LoadProtected(() => ResourceFiles.Under("res://scenes/enemies", "_definition.tres")
+			.Select(path => (Path: path, Name: path[(path.LastIndexOf('/') + 1)..].Replace("_definition.tres", "")))
+			.Select(file => (file.Path, file.Name, StatisticsNames.Monster(file.Name)?.Id)).ToList());
+		foreach (var (path, name, id) in found) AssertString(id).OverrideFailureMessage($"{path} is not named for its Id").IsEqual(name);
+		AssertInt(found.Count).IsGreater(40);
 	}
 }
