@@ -333,7 +333,7 @@
    "names": [
     "Crypt Crossbowman"
    ],
-   "fingerprint": "186a6f1c283fa001",
+   "fingerprint": "d93b2171e97c68b5",
    "phases": [
     {
      "below": 1.0,
@@ -362,14 +362,14 @@
      "speed": 0.5,
      "taken": 221.81,
      "error": 0.036,
-     "seconds": 7.1,
+     "seconds": 7.5,
      "finished": 1.0
     },
     {
      "speed": 1.0,
      "taken": 113.02,
      "error": 0.117,
-     "seconds": 3.5,
+     "seconds": 3.8,
      "finished": 1.0
     },
     {
@@ -385,7 +385,7 @@
    "names": [
     "Crypt Minion"
    ],
-   "fingerprint": "d13fcd8a4b14b478",
+   "fingerprint": "b9da111e4c7d18d6",
    "phases": [
     {
      "below": 1.0,
@@ -437,7 +437,7 @@
    "names": [
     "Crypt Warrior"
    ],
-   "fingerprint": "efb0e21fd96cff75",
+   "fingerprint": "f158c1d04dcbb3f1",
    "phases": [
     {
      "below": 1.0,
@@ -1075,7 +1075,7 @@
    "names": [
     "Evil Sorceress"
    ],
-   "fingerprint": "89a6bf1e0ae2c810",
+   "fingerprint": "65e26cbaf6cd38b4",
    "phases": [
     {
      "below": 1.0,
@@ -1131,7 +1131,7 @@
    "names": [
     "sorceress_court"
    ],
-   "fingerprint": "1573b4ea630248a7",
+   "fingerprint": "3620df44439e3663",
    "phases": [
     {
      "below": 1.0,
@@ -1183,7 +1183,7 @@
      "speed": 1.0,
      "taken": 3162.07,
      "error": 0.032,
-     "seconds": 20.5,
+     "seconds": 20.8,
      "finished": 1.0
     },
     {

@@ -74,10 +74,12 @@ def parties() -> dict[str, dict]:
             entry["owners"].append(owner)
 
     for definition, scenes in C._monster_scenes().items():
-        if R.load(definition).script_class != "MonsterDefinition":
-            continue  # a monster's spell scene, which has a definition of its own
-        # Summoned variants cost no budget; they count for whoever summons them.
-        for scene in [s for s in scenes if not s.stem.endswith("_summoned")]:
+        file = R.load(definition)
+        # A monster's spell scene has a definition of its own. Summoned variants cost no budget; they count for whoever
+        # summons them.
+        if file.script_class != "MonsterDefinition" or file.get(file.main, "VariantOf"):
+            continue
+        for scene in scenes:
             add(_title(R.to_res(scene)), [R.to_res(scene)], definition)
     catalog = R.load(C.ENCOUNTER_CATALOG)
     for ref in catalog.get(catalog.main, "Packs", []):

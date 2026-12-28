@@ -24,16 +24,10 @@ public partial class MonsterSpellAction : MonsterTimedAction
 	/// </summary>
 	[Export] public bool BurstsAroundCaster { get; set; }
 
-	/// <summary>
-	/// Creates the spell as the monster enters play instead of at its first check, for one that answers events, such as an
-	/// ally's death before the monster has noticed the hero.
-	/// </summary>
-	[Export] public bool ReadyFromStart { get; set; }
-
-	/// <summary>Creates the spell of a cast that is <see cref="ReadyFromStart"/>.</summary>
+	/// <summary>Creates a spell that is <see cref="SpellDefinition.ReadyFromStart"/>.</summary>
 	public void Prepare(SpellCaster caster)
 	{
-		if (ReadyFromStart) caster.TryResolve(Spell, this, Level, out _);
+		if (Spell?.ReadyFromStart == true) caster.TryResolve(Spell, this, Level, out _);
 	}
 
 	protected override AttackDefinition Definition => Cast ?? Spell?.Cast;

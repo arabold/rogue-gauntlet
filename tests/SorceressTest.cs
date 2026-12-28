@@ -53,9 +53,10 @@ public partial class SorceressTest
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		harness.Player.HurtBoxComponent.Invulnerable = true;
-		var guard = Spawn(harness, CryptWarrior, new(3, 0, -7));
-		var minion = Spawn(harness, CryptMinion, new(-2, 0, -6));
-		var sorceress = Spawn(harness, SorceressScene, new(0, 0, -8));
+		var minionScene = TestFactories.Load<PackedScene>(CryptMinion);
+		var guard = Spawn(harness, TestFactories.Load<PackedScene>(CryptWarrior), new(3, 0, -7));
+		var minion = Spawn(harness, minionScene, new(-2, 0, -6));
+		var sorceress = Spawn(harness, TestFactories.Load<PackedScene>(SorceressScene), new(0, 0, -8));
 		await TestFactories.AwaitPhysicsFrames(runner);
 		sorceress.EnemyBehaviorComponent.SetTarget(harness.Player);
 		sorceress.EnemyBehaviorComponent.AIEnabled = true;
@@ -73,7 +74,7 @@ public partial class SorceressTest
 		}
 
 		// Her death takes the risen with her and lets a waiting body go; one that never fell fights on.
-		var waiting = Spawn(harness, CryptMinion, new(-3, 0, -8));
+		var waiting = Spawn(harness, minionScene, new(-3, 0, -8));
 		await TestFactories.AwaitPhysicsFrames(runner);
 		Kill(waiting);
 		Kill(sorceress);
@@ -90,9 +91,10 @@ public partial class SorceressTest
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		harness.Player.HurtBoxComponent.Invulnerable = true;
-		var minion = Spawn(harness, CryptMinion, new(-2, 0, -6));
-		var held = Spawn(harness, CryptMinion, new(2, 0, -6));
-		var sorceress = Spawn(harness, SorceressScene, new(0, 0, -8));
+		var minionScene = TestFactories.Load<PackedScene>(CryptMinion);
+		var minion = Spawn(harness, minionScene, new(-2, 0, -6));
+		var held = Spawn(harness, minionScene, new(2, 0, -6));
+		var sorceress = Spawn(harness, TestFactories.Load<PackedScene>(SorceressScene), new(0, 0, -8));
 		await TestFactories.AwaitPhysicsFrames(runner);
 		// A body the hero's curse already claimed is not hers.
 		held.DeathComponent.HoldBody();
@@ -113,10 +115,10 @@ public partial class SorceressTest
 		AssertBool(GodotObject.IsInstanceValid(held) && held.IsDead).IsTrue();
 	}
 
-	private static EnemyBase Spawn(CombatHarness harness, string scene, Vector3 offset)
+	private static EnemyBase Spawn(CombatHarness harness, PackedScene scene, Vector3 offset)
 	{
 		// The harness's own spawn command clears the monsters before it.
-		var monster = (EnemyBase)TestFactories.Tool<MonsterTool>(harness.Owner).SpawnParty([TestFactories.Load<PackedScene>(scene)]);
+		var monster = (EnemyBase)harness.Monsters.Spawn(scene);
 		TestFactories.PlaceAt(monster, harness.Player.GlobalPosition + offset);
 		return monster;
 	}

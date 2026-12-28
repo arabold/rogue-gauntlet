@@ -20,14 +20,12 @@ script = ExtResource("self_target")
 resource_name = "Raise the Fallen"
 script = ExtResource("spell_action")
 Spell = ExtResource("raise_spell")
-ReadyFromStart = true
 Style = &"staff.nova"
 Duration = 2.0
 MinDamage = 0.0
 MaxDamage = 0.0
 Priority = 2
 Cooldown = 0.5
-UsesAttackSlot = false
 Target = SubResource("self")
 
 [sub_resource type="Resource" id="lance_cast"]

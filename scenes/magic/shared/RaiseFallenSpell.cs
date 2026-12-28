@@ -21,9 +21,6 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 	public int LevelCount => 1;
 	public IEnumerable<string> DescribeLevel(in SpellPower power) => ["Raises fallen allies"];
 
-	// Raising harms nobody. Only the risen actors' own attacks mark danger.
-	public AttackWarning Warning(int level) => default;
-
 	public override void _EnterTree()
 	{
 		_caster = this.GetAncestorOrNull<EnemyBase>();
@@ -64,7 +61,6 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 	{
 		if (random == null || !CanCast(in context)) return false;
 		var world = context.Caster.GetAncestorOrNull<IActorSpawnWorld>();
-		_risen.RemoveAll(risen => !IsPresent(risen) || risen.IsDead);
 		foreach (var entry in _bodies.ToArray())
 		{
 			// One still falling waits for the next cast.
@@ -73,7 +69,7 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 			entry.Glow?.QueueFree();
 			if (RisenActor.Raise(world, entry.Body, Profile.ReturnHealth, random, Profile.RisenEffect) is not { } risen) continue;
 			_risen.Add(risen);
-			if (CombatTrace.Enabled) CombatTrace.Write(context.Caster, "spell.raised", ("monster", risen.Definition.Id));
+			if (CombatTrace.Enabled) CombatTrace.Write(context.Caster, "spell.raised", ("monster", risen.Definition.DebugName));
 		}
 		return true;
 	}
@@ -101,11 +97,8 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 		risen.HealthComponent.TakeDamage(risen.HealthComponent.MaxHealth);
 		if (risen.IsDead) return;
 		// Caught still getting up, which nothing can kill: it stops there and fades.
-		risen.StopActing();
-		risen.CollisionLayer = 0;
-		foreach (var child in risen.GetChildren())
-			if (child is ReviveComponent revive) revive.SetPhysicsProcess(false);
-		FadeOutComponent.FadeOutAndFree(risen, CrumbleSeconds);
+		if (risen.HealthComponent.DeathGuard is ReviveComponent revive) revive.SetPhysicsProcess(false);
+		risen.DeathComponent.Leave(null, CrumbleSeconds);
 	}
 
 	private static bool IsPresent(EnemyBase actor) => IsInstanceValid(actor) && !actor.IsQueuedForDeletion();

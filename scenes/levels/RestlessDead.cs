@@ -20,12 +20,8 @@ internal static class RestlessDead
 		{
 			if (!GodotObject.IsInstanceValid(level) || !level.IsInsideTree() || !GodotObject.IsInstanceValid(original)) return;
 			using var random = GenerationRandom.Create(level.Seed, "echo", id);
-			if (RisenActor.Raise(level, original, curse.ReturnHealth, random, hero.Curses.EchoEffect) == null)
-			{
-				CombatTrace.Write(hero, "curse.return_blocked", ("instance", instance), ("original", id));
-				return;
-			}
-			CombatTrace.Write(hero, "curse.return", ("instance", instance), ("original", id));
+			var echo = RisenActor.Raise(level, original, curse.ReturnHealth, random, hero.Curses.EchoEffect);
+			CombatTrace.Write(hero, echo != null ? "curse.return" : "curse.return_blocked", ("instance", instance), ("original", id));
 		});
 		return reward;
 	}

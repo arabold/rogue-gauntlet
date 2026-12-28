@@ -8,12 +8,12 @@
 script = ExtResource("attack")
 HitWindowStart = 0.2
 IsRanged = true
-Range = 16.0
 PoiseDamage = 0.0
 
 [resource]
 script = ExtResource("spell")
 DisplayName = "Raise the Fallen"
 SpellScene = ExtResource("scene")
+ReadyFromStart = true
 ManaCostByLevel = PackedFloat32Array(0)
 Cast = SubResource("cast")

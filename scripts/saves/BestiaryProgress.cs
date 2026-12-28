@@ -84,7 +84,10 @@ public sealed class BestiaryProgress
 	/// <summary>Reads what no page can: a sighting whose page was removed would otherwise keep the star lit for good.</summary>
 	public void MarkMissingRead(IEnumerable<string> pages)
 	{
-		foreach (string id in _entries.Keys.Except(pages).Where(IsUnread).ToArray()) MarkRead(id);
+		string[] missing = [.. _entries.Keys.Except(pages).Where(IsUnread)];
+		if (missing.Length == 0) return;
+		foreach (string id in missing) _entries[id] = true;
+		Save();
 	}
 
 	private void Save()

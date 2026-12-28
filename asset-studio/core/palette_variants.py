@@ -93,6 +93,17 @@ def retint(pixel, base, target) -> tuple:
     return round(r * 255), round(g * 255), round(b * 255)
 
 
+def _retint_box(pixels, xs: range, ys: range, base, target, skip=None) -> None:
+    """Retints every pixel of a box in place, except the color `skip`."""
+    shades = {skip: skip}
+    for x in xs:
+        for y in ys:
+            pixel = pixels[x, y]
+            if pixel not in shades:
+                shades[pixel] = retint(pixel, base, target)
+            pixels[x, y] = shades[pixel]
+
+
 def recolor(atlas: Image.Image, slots: list[tuple[str, tuple]], colors: dict) -> Image.Image:
     """`atlas` with each slot named in `colors` retinted; unknown slot names are an error."""
     names = [slot for slot, _ in slots]
@@ -106,11 +117,7 @@ def recolor(atlas: Image.Image, slots: list[tuple[str, tuple]], colors: dict) ->
             continue
         # The last slot's column runs on to the atlas padding, which stays black either way.
         right = SLOT_WIDTH * (index + 1) if index < len(slots) - 1 else min(out.width, SLOT_WIDTH * (index + 1) + 4)
-        target = tuple(colors[slot])
-        for x in range(SLOT_WIDTH * index, right):
-            for y in range(out.height):
-                if pixels[x, y] != (0, 0, 0):
-                    pixels[x, y] = retint(pixels[x, y], base, target)
+        _retint_box(pixels, range(SLOT_WIDTH * index, right), range(out.height), base, tuple(colors[slot]), skip=(0, 0, 0))
     return out
 
 
@@ -125,13 +132,7 @@ def recolor_cells(texture: Image.Image, grid: tuple[int, int], cells: dict) -> I
             raise SystemExit(f"cell {cell} lies outside the {grid[0]} x {grid[1]} grid")
         left, top = column * width, row * height
         base = pixels[left + width // 4, top + height // 2]
-        shades = {}
-        for x in range(left, left + width):
-            for y in range(top, top + height):
-                pixel = pixels[x, y]
-                if pixel not in shades:
-                    shades[pixel] = retint(pixel, base, target)
-                pixels[x, y] = shades[pixel]
+        _retint_box(pixels, range(left, left + width), range(top, top + height), base, target)
     return out
 
 

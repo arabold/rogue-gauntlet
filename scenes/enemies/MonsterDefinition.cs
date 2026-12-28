@@ -23,6 +23,8 @@ public partial class MonsterDefinition : Resource
 	/// with a page of its own.
 	/// </summary>
 	[Export] public string VariantOf { get; set; } = "";
+	/// <summary>The name for tools and combat traces, which keep a summoned variant apart from its monster; players see <see cref="DisplayName"/>.</summary>
+	public string DebugName => string.IsNullOrEmpty(VariantOf) ? DisplayName : $"{DisplayName} (summoned)";
 	/// <summary>The journal's ID for a sighting of this monster.</summary>
 	public string BestiaryId => string.IsNullOrEmpty(VariantOf) ? Id : VariantOf;
 
