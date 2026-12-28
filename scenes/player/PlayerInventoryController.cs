@@ -389,7 +389,7 @@ public partial class PlayerInventoryController : Node
 	public ItemOperationResult TryDestroy(InventoryItemSlot source)
 	{
 		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) { return Report(ItemFailure.Busy); }
-		ItemOperationResult removable = Inventory.CanRemove(source, source.Quantity);
+		ItemOperationResult removable = Inventory.CanRemove(source, source?.Quantity ?? 0);
 		if (removable.Failure == ItemFailure.Cursed) { return Report(removable); }
 		if (!removable.Success) { return Report(ItemFailure.NotOwned); }
 		if (source.Item.IsQuestItem) { return Report(ItemFailure.ProtectedItem); }
