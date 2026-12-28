@@ -613,12 +613,13 @@ def sync_tres_files(
     specs_by_id: dict[str, ClipSpec],
     results: dict[str, dict],
 ) -> None:
-    beat_max_end: dict[tuple[Path, str], float] = {}
-    for cid, res in results.items():
-        spec = specs_by_id[cid]
-        key = (spec.sequence_path, spec.beat_sub_id)
-        vo_end = res["sentence_ends"][-1]
-        beat_max_end[key] = max(beat_max_end.get(key, 0.0), vo_end)
+    affected_beats: set[tuple[Path, str]] = {
+        (specs_by_id[cid].sequence_path, specs_by_id[cid].beat_sub_id)
+        for cid in results
+    }
+    specs_by_beat: dict[tuple[Path, str], list[ClipSpec]] = {}
+    for spec in specs_by_id.values():
+        specs_by_beat.setdefault((spec.sequence_path, spec.beat_sub_id), []).append(spec)
 
     for seq_path, doc in docs.items():
         updated_bodies: dict[str, str] = {}
@@ -633,25 +634,30 @@ def sync_tres_files(
             body = replace_section_prop(body, "SentenceEndTimes", f"PackedFloat32Array({fmt_float_array(res['sentence_ends'])})")
             updated_bodies[vt_sec.attrs["id"]] = body
 
-        for (p, beat_id), new_vo_end in beat_max_end.items():
+        for p, beat_id in affected_beats:
             if p != seq_path:
                 continue
+            beat_specs = specs_by_beat.get((seq_path, beat_id), [])
+            old_vo_ends = [s.existing_vo_end for s in beat_specs if s.existing_vo_end is not None]
+            old_vo = max(old_vo_ends) if old_vo_ends else None
+            new_vo_ends = [
+                results[s.clip_id]["sentence_ends"][-1]
+                if s.clip_id in results
+                else s.existing_vo_end
+                for s in beat_specs
+            ]
+            resolved_vo_ends = [v for v in new_vo_ends if v is not None]
+            if not resolved_vo_ends:
+                continue
+            new_vo_end = max(resolved_vo_ends)
+
             beat_sec = doc.sub_resources[beat_id]
             body = updated_bodies.get(beat_id, beat_sec.body)
             floats = {k: float(v) for k, v in KV_FLOAT_RE.findall(body)}
             old_dur = floats.get("Duration", 0.0)
             is_slide = "Slide =" in body
             min_pad = 1.15 if is_slide else 0.65
-            ref_spec = next(
-                (
-                    specs_by_id[c]
-                    for c in results
-                    if specs_by_id[c].sequence_path == seq_path and specs_by_id[c].beat_sub_id == beat_id
-                ),
-                None,
-            )
-            old_vo = ref_spec.existing_vo_end if ref_spec and ref_spec.existing_vo_end else None
-            pad = max(min_pad, old_dur - old_vo) if old_vo and old_dur > old_vo else min_pad
+            pad = max(min_pad, old_dur - old_vo) if old_vo is not None and old_dur > old_vo else min_pad
             new_dur = round(new_vo_end + pad, 2)
             body = replace_section_prop(body, "Duration", fmt_float(new_dur, 2))
             if "CameraTweenSeconds" in floats:
