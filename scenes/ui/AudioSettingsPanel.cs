@@ -1,10 +1,12 @@
 using Godot;
 
-/// <summary>Applies live audio changes and saves them independently from run save slots.</summary>
+/// <summary>
+/// Applies live audio changes and saves them independently from run save slots. The title's page and the run menu's System
+/// tab host it and own Back; opening and closing it here keeps the sliders and the save file in step.
+/// </summary>
 [GlobalClass]
 public partial class AudioSettingsPanel : Control
 {
-	[Signal] public delegate void ClosedEventHandler();
 	[Export] public HSlider MasterSlider { get; set; }
 	[Export] public HSlider MusicSlider { get; set; }
 	[Export] public HSlider EffectsSlider { get; set; }
@@ -16,8 +18,8 @@ public partial class AudioSettingsPanel : Control
 	[Export] public Label UiValue { get; set; }
 	[Export] public Label VoiceValue { get; set; }
 	[Export] public CheckButton MonoToggle { get; set; }
+	/// <summary>Reports settings that could not be saved; the changes still apply until the game closes.</summary>
 	[Export] public Label StatusLabel { get; set; }
-	[Export] public Button CloseButton { get; set; }
 
 	private bool _initializing;
 	private bool _dirty;
@@ -27,9 +29,9 @@ public partial class AudioSettingsPanel : Control
 	{
 		if (MasterSlider == null || MusicSlider == null || EffectsSlider == null || UiSlider == null || VoiceSlider == null
 			|| MasterValue == null || MusicValue == null || EffectsValue == null || UiValue == null || VoiceValue == null
-			|| MonoToggle == null || StatusLabel == null || CloseButton == null)
+			|| MonoToggle == null || StatusLabel == null)
 		{
-			GD.PushError("AudioSettingsPanel requires all sliders, readouts, MonoToggle, StatusLabel and CloseButton.");
+			GD.PushError("AudioSettingsPanel requires all sliders, readouts, MonoToggle and StatusLabel.");
 			return;
 		}
 
@@ -40,8 +42,6 @@ public partial class AudioSettingsPanel : Control
 		BindSlider(UiSlider, UiValue, AudioChannel.UI);
 		BindSlider(VoiceSlider, VoiceValue, AudioChannel.Voice);
 		MonoToggle.Toggled += OnMonoToggled;
-		CloseButton.Pressed += Close;
-		StatusLabel.Text = "Changes apply immediately and save automatically.";
 		Visible = false;
 	}
 
@@ -50,6 +50,7 @@ public partial class AudioSettingsPanel : Control
 	{
 		if (!_valid) return;
 		_initializing = true;
+		StatusLabel.Text = "";
 		SetSlider(MasterSlider, MasterValue, AudioChannel.Master);
 		SetSlider(MusicSlider, MusicValue, AudioChannel.Music);
 		SetSlider(EffectsSlider, EffectsValue, AudioChannel.Effects);
@@ -61,21 +62,11 @@ public partial class AudioSettingsPanel : Control
 		MasterSlider.GrabFocus();
 	}
 
-	/// <summary>Saves pending slider changes and returns to the owning menu.</summary>
+	/// <summary>Saves pending slider changes and hides; the owning menu shows what comes next.</summary>
 	public void Close()
 	{
 		SaveIfDirty();
 		Visible = false;
-		EmitSignalClosed();
-	}
-
-	public override void _UnhandledInput(InputEvent @event)
-	{
-		if (Visible && (@event.IsActionReleased("ui_cancel") || @event.IsActionReleased("pause")))
-		{
-			Close();
-			GetViewport().SetInputAsHandled();
-		}
 	}
 
 	public override void _ExitTree()
@@ -99,7 +90,6 @@ public partial class AudioSettingsPanel : Control
 
 		AudioPreferences.SetGain(channel, gain);
 		_dirty = true;
-		StatusLabel.Text = "Unsaved changes.";
 	}
 
 	private void OnMonoToggled(bool enabled)
@@ -126,8 +116,8 @@ public partial class AudioSettingsPanel : Control
 
 		Error error = AudioPreferences.Save();
 		StatusLabel.Text = error == Error.Ok
-			? "Audio settings saved."
-			: "Could not save audio settings; current changes remain active.";
+			? ""
+			: "Could not save audio settings; they apply until the game closes.";
 		_dirty = error != Error.Ok;
 	}
 }

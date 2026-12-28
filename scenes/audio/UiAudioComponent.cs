@@ -3,7 +3,8 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Sends UI activation cues before the owning screen handles navigation or scene changes.
+/// Clicks for every button under <see cref="ButtonRoot"/>, before the owning screen handles navigation or scene changes.
+/// Buttons a screen makes as it goes, such as an item's actions or the bestiary's slots, are bound as they enter the tree.
 /// </summary>
 [GlobalClass]
 public partial class UiAudioComponent : Node
@@ -11,7 +12,8 @@ public partial class UiAudioComponent : Node
 	[Export] public Control ButtonRoot { get; set; }
 	[Export] public SoundCueProfile PressedCue { get; set; }
 
-	private readonly Dictionary<BaseButton, Action> _pressedHandlers = [];
+	/// <summary>How to unhook each watched control, buttons and containers alike.</summary>
+	private readonly Dictionary<Node, Action> _watched = [];
 
 	public override void _Ready()
 	{
@@ -21,34 +23,43 @@ public partial class UiAudioComponent : Node
 			return;
 		}
 
-		BindButtons(ButtonRoot);
+		Watch(ButtonRoot);
 	}
 
 	public override void _ExitTree()
 	{
-		foreach (KeyValuePair<BaseButton, Action> binding in _pressedHandlers)
+		foreach (var (node, unhook) in _watched)
 		{
-			if (GodotObject.IsInstanceValid(binding.Key))
-			{
-				binding.Key.Pressed -= binding.Value;
-			}
+			if (IsInstanceValid(node)) unhook();
 		}
-		_pressedHandlers.Clear();
-		base._ExitTree();
+		_watched.Clear();
 	}
 
-	private void BindButtons(Node node)
+	/// <summary>Follows <paramref name="node"/> and its children, once each however often they are announced.</summary>
+	private void Watch(Node node)
 	{
-		if (node is BaseButton button && !_pressedHandlers.ContainsKey(button))
-		{
-			Action handler = () => SignalBus.EmitUiSoundEmitted(PressedCue, button);
-			_pressedHandlers.Add(button, handler);
-			button.Pressed += handler;
-		}
+		if (node is not Control || _watched.ContainsKey(node)) return;
 
-		foreach (Node child in node.GetChildren())
+		Action press = null;
+		if (node is BaseButton button)
 		{
-			BindButtons(child);
+			press = () => SignalBus.EmitUiSoundEmitted(PressedCue, button);
+			button.Pressed += press;
 		}
+		node.ChildEnteredTree += Watch;
+		node.ChildExitingTree += Unwatch;
+		_watched.Add(node, () =>
+		{
+			if (press != null) ((BaseButton)node).Pressed -= press;
+			node.ChildEnteredTree -= Watch;
+			node.ChildExitingTree -= Unwatch;
+		});
+
+		foreach (Node child in node.GetChildren()) Watch(child);
+	}
+
+	private void Unwatch(Node node)
+	{
+		if (_watched.Remove(node, out Action unhook)) unhook();
 	}
 }

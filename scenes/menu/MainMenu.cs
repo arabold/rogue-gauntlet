@@ -11,9 +11,6 @@ using System.Linq;
 /// </summary>
 public partial class MainMenu : Control
 {
-	[Export] public Button AudioSettingsButton { get; set; }
-	[Export] public AudioSettingsPanel AudioSettings { get; set; }
-
 	[Export] public MenuStage Stage { get; set; }
 	[Export] public CharacterCatalog Catalog { get; set; }
 
@@ -25,10 +22,14 @@ public partial class MainMenu : Control
 	[Export] public Button NewRunButton { get; set; }
 	[Export] public Button RunsButton { get; set; }
 	[Export] public Button BestiaryButton { get; set; }
+	[Export] public Button AudioSettingsButton { get; set; }
 	[Export] public Button QuitButton { get; set; }
 
 	[Export] public MenuPage BestiaryScreen { get; set; }
 	[Export] public BestiaryTab Journal { get; set; }
+
+	[Export] public MenuPage AudioScreen { get; set; }
+	[Export] public AudioSettingsPanel AudioSettings { get; set; }
 
 	[Export] public MenuPage RunsScreen { get; set; }
 	/// <summary>Holds one <see cref="RunCard"/> per save slot, in slot order.</summary>
@@ -68,14 +69,10 @@ public partial class MainMenu : Control
 		BestiaryScreen.Left += LeaveBestiary;
 		AudioSettingsButton.Pressed += () =>
 		{
-			Show(null);
+			Show(AudioScreen);
 			AudioSettings.Open();
 		};
-		AudioSettings.Closed += () =>
-		{
-			Show(TitleScreen);
-			AudioSettingsButton.GrabFocus();
-		};
+		AudioScreen.Left += LeaveAudio;
 		QuitButton.Pressed += () => GetTree().Quit();
 		RunsScreen.Left += LeaveRuns;
 		foreach (RunCard card in _cards)
@@ -102,6 +99,13 @@ public partial class MainMenu : Control
 		Journal.Close();
 		Show(TitleScreen);
 		BestiaryButton.GrabFocus();
+	}
+
+	private void LeaveAudio()
+	{
+		AudioSettings.Close();
+		Show(TitleScreen);
+		AudioSettingsButton.GrabFocus();
 	}
 
 	private void ShowTitle()
@@ -209,6 +213,7 @@ public partial class MainMenu : Control
 		HeroScreen.Close();
 		TitleScreen.Visible = screen == TitleScreen;
 		BestiaryScreen.Visible = screen == BestiaryScreen;
+		AudioScreen.Visible = screen == AudioScreen;
 		if (TitleScreen.Visible) BestiaryButton.Icon = Journal.TabIcon;
 		RunsScreen.Visible = screen == RunsScreen;
 	}

@@ -316,9 +316,46 @@ public partial class CombatAudioTest
 		AssertBool(menu.AudioSettings.IsVisibleInTree()).IsTrue();
 		AssertBool(menu.TitleScreen.IsVisibleInTree()).IsFalse();
 
-		menu.AudioSettings.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+		menu.AudioScreen.BackButton.EmitSignal(BaseButton.SignalName.Pressed);
 		AssertBool(menu.AudioSettings.IsVisibleInTree()).IsFalse();
 		AssertBool(menu.TitleScreen.IsVisibleInTree()).IsTrue();
+		AssertBool(menu.AudioSettingsButton.HasFocus()).IsTrue();
+	}
+
+	/// <summary>Buttons a screen makes while it runs click like authored ones, once each, and not after they are gone.</summary>
+	[TestCase]
+	public async Task ButtonsAddedLaterClickOnce()
+	{
+		var screen = new Control();
+		var row = new HBoxContainer();
+		screen.AddChild(row);
+		screen.AddChild(new UiAudioComponent { ButtonRoot = screen, PressedCue = TestFactories.Load<SoundCueProfile>("res://scenes/audio/sound_cue_profiles/ui_click.tres") });
+		TestFactories.AddToSceneTree(screen);
+		int clicks = 0;
+		void Count(SoundCueProfile cue, Node source) => clicks++;
+		SignalBus.Instance.UiSoundEmitted += Count;
+		try
+		{
+			var button = new Button();
+			var holder = new MarginContainer();
+			holder.AddChild(button);
+			row.AddChild(holder);
+			button.EmitSignal(BaseButton.SignalName.Pressed);
+			AssertInt(clicks).IsEqual(1);
+
+			row.RemoveChild(holder);
+			button.EmitSignal(BaseButton.SignalName.Pressed);
+			AssertInt(clicks).IsEqual(1);
+			row.AddChild(holder);
+			button.EmitSignal(BaseButton.SignalName.Pressed);
+			AssertInt(clicks).IsEqual(2);
+		}
+		finally
+		{
+			SignalBus.Instance.UiSoundEmitted -= Count;
+			screen.QueueFree();
+		}
+		await ((SceneTree)Engine.GetMainLoop()).ToSignal(Engine.GetMainLoop(), SceneTree.SignalName.ProcessFrame);
 	}
 
 	[TestCase]
@@ -337,8 +374,14 @@ public partial class CombatAudioTest
 
 			menu._UnhandledInput(new InputEventAction { Action = "ui_cancel", Pressed = true });
 			AssertBool(system.AudioSettings.IsVisibleInTree()).IsFalse();
-			AssertBool(system.ResumeButton.IsVisibleInTree()).IsTrue();
+			AssertBool(system.AudioSettingsButton.HasFocus()).IsTrue();
 			AssertBool(menu.GetTree().Paused).IsTrue();
+
+			// Android's Back leaves the settings too, instead of saving and quitting the run behind them.
+			system.AudioSettingsButton.EmitSignal(BaseButton.SignalName.Pressed);
+			menu.Notification((int)Node.NotificationWMGoBackRequest);
+			AssertBool(system.AudioSettings.IsVisibleInTree()).IsFalse();
+			AssertBool(menu.IsOpen && menu.GetTree().Paused).IsTrue();
 
 			system.ResumeButton.EmitSignal(BaseButton.SignalName.Pressed);
 			AssertBool(menu.IsOpen).IsFalse();

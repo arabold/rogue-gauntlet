@@ -85,8 +85,39 @@ public class GatekeeperEntranceTest
 
 		boss.HealthComponent.TakeDamage(boss.HealthComponent.MaxHealth);
 		AssertString(music.CurrentContext).IsEqual("Exploration");
+
+		// Back on the cleared floor, the room it died in seals nobody in and starts no battle.
 		level.Generate();
+		hero = level.GetTree().GetNodesInGroup("player").OfType<Player>().Single(player => !player.IsQueuedForDeletion());
+		hero.InputController.SetPhysicsProcess(false);
+		WalkIn(level, hero);
+		await TestFactories.AwaitPhysicsSeconds(runner, 1);
+		AssertBool(tree.Paused).IsFalse();
 		AssertString(music.CurrentContext).IsEqual("Exploration");
+	}
+
+	/// <summary>A gatekeeper with a theme of its own fights to it, and one without, or with a broken one, to the shared battle track.</summary>
+	[TestCase]
+	public async Task EachGatekeeperFightsToItsOwnTheme()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		var music = GameSession.Instance.GetNode<MusicController>("AudioController/MusicController");
+		var theme = new MusicProfile { Stream = (AudioStream)music.BossMusic.Stream.Duplicate() };
+		foreach (var (own, expected) in new[]
+			{ (theme, theme.Stream), (null, music.BossMusic.Stream), (new MusicProfile(), music.BossMusic.Stream) })
+		{
+			var (boss, hero, tree) = Stage(level, 5);
+			boss.Definition = (MonsterDefinition)boss.Definition.Duplicate();
+			boss.Definition.BossMusic = own;
+			WalkIn(level, hero);
+			await TestFactories.AwaitPhysicsUntil(runner, () => tree.Paused, 2);
+			await TestFactories.AwaitPhysicsUntil(runner, () => Playing().SequenceEqual([expected]), music.TransitionSeconds + 1);
+			AssertArray(Playing().ToArray()).ContainsExactly(expected);
+			level.Encounters.Entrance.Free();
+		}
+
+		IEnumerable<AudioStream> Playing() => new[] { music.DeckA, music.DeckB }.Where(deck => deck.Playing).Select(deck => deck.Stream);
 	}
 
 	/// <summary>A button held since before the cutscene, or merely tapped, changes nothing; a hold skips to the end, company included.</summary>
@@ -119,6 +150,8 @@ public class GatekeeperEntranceTest
 		Input.ActionPress(Attack);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !tree.Paused, entrance.SkipPrompt.HoldSeconds + entrance.SkippedReturnSeconds + .2f);
 		AssertBool(boss.IsOffstage).IsFalse();
+		AssertString(GameSession.Instance.GetNode<MusicController>("AudioController/MusicController").CurrentContext)
+			.OverrideFailureMessage("the skip ended the battle music").IsEqual("Boss");
 		AssertInt(Monsters(level).Count).OverrideFailureMessage("the skip left the company out").IsEqual(all);
 		AssertBool(Input.IsActionPressed(Attack)).OverrideFailureMessage("the hold that skipped would also swing").IsFalse();
 		AssertLandmarkIsSpent(stage);

@@ -16,7 +16,7 @@ public partial class RealmEncounterController : Node
 	private Level _level;
 	private ArenaDoors _doors;
 	private bool _inBattle;
-	private MusicProfile _theme;
+	private EnemyBase _gatekeeper;
 
 	public void Initialize(Level level, EncounterPlan plan)
 	{
@@ -45,7 +45,7 @@ public partial class RealmEncounterController : Node
 	private void OnGatekeeperSpawned(Node3D node)
 	{
 		if (node is not EnemyBase enemy) return;
-		_theme = enemy.Definition.BossMusic;
+		_gatekeeper = enemy;
 		_doors.HeroSealedIn += BeginBattle;
 		this.SubscribeUntilExit(enemy.HealthComponent, h => h.Died += OnGatekeeperDied, h => h.Died -= OnGatekeeperDied);
 		Opening = _level.WayOutOpeningScene.Instantiate<WayOutOpening>();
@@ -68,7 +68,7 @@ public partial class RealmEncounterController : Node
 	{
 		if (_inBattle) return;
 		_inBattle = true;
-		SignalBus.EmitBossEncounterChanged(_level, true, _theme);
+		SignalBus.EmitBossEncounterChanged(_level, true, _gatekeeper.Definition.BossMusic);
 	}
 
 	private void OnGatekeeperDied()

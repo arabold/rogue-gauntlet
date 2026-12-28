@@ -7,7 +7,6 @@ A player should hear the difference between a missed slash, a blade caught in a 
 ## Integration checks
 
 - Preserve main's combat timing, animation, resource inheritance, level generation, startup guard and shared debug tools. Keep existing settings, voice limits and the camera listener intact.
-- Finish fitting the shared audio settings panel to the title's `MenuPage` and the run menu's System tab. Preserve focus, Back, touch, trade and save-and-quit behavior. Bind UI feedback once, including dynamically populated controls.
 - Verify that placeholders still play in the arena and game as the sound assignments change. Test the title, System tab and audio harness alongside them.
 
 Keep the existing recordings playable during migration. Missing cues are silent. Invalid profiles warn and skip. Audio cannot invalidate a monster, change a hit, consume gameplay randomness or delay a cutscene. No save changes or replay of one-shots on load. Update the [system guide](../audio-system.md), authoring guides and roadmap as each change lands.
@@ -34,7 +33,7 @@ The phone is a target, so check it before the contact pilot and again before sig
 
 The baseline, counted on `86d2038ee`, contains **56 monster definitions**, **53 enemy combat profiles** and **149 action slots** (101 attack, 24 spell, 18 pursuit, 4 blink, 2 dive). It also has 109 weapon resources (81 melee weapons, 9 ranged weapons and 19 magical focuses) under `scenes/items/weapons/`, seven special bolts, 32 spell definitions across all owners and eight curse families. These counts overlap. A slot, a gameplay definition and a recording are different units of work.
 
-Build a coverage report from the actual Resources. Traverse each monster's `Definition.Behavior.Combat.Actions`, including inherited, summoned and shared variants. Include hero weapon/step/technique combinations, missiles, bolts, crystal spells, class actions, immediate casts, effects and encounters. Identify each row by owning asset and action or sub-resource, with timing event, resolved profile, variants and origin. Include world, UI and debug-only references when auditing the branch's 33 cue profiles. This is a generated review list. Godot Resources remain the only runtime catalog.
+The [coverage report](../audio-system.md#coverage-report) lists these from the actual Resources. As new cue fields land, extend it to them: curses, statuses, traps, triggers, encounters and phases have no rows yet. Its "no hook" rows are moments that need a field first, such as a pursuit, a blink or a spell's effect. It is a review list. Godot Resources remain the only runtime catalog.
 
 - Every attack and cast resolves to an approved sound. Gatekeeper moves, signature moves, combo finishers and visible phase variations need their own. A different pitch on the same generic swish does not count.
 - Ordinary attacks use a named family for their motion and hits, such as small bite, large bite, claw, light blade, heavy blade, blunt, thrust, bow, thrown and slam. A creature's identity then comes from its effort voice and death. Give a monster its own motion only when the family sounds wrong on it in play. Approved sharing is recorded by the shared profile itself.
@@ -247,7 +246,7 @@ Each slice leaves a playable build. Run the [listening checks](audio-combat-inte
 
 | Slice | Deliverable and proof | Remaining limit |
 | --- | --- | --- |
-| 1 · Settle the mix (started) | Built: Voice bus, ducking, limiter, and music that follows the story and stops on victory. Still to do: finish menu integration, test distinct theme assignments and fallback, verify skips and cleared-floor reload, run the first phone check and produce the coverage report. | Shared battle recording and provisional effects. |
+| 1 · Settle the mix (phone check left) | Built: Voice bus, ducking, limiter, story and victory music, both audio menus, gatekeeper theme checks and the coverage report. Still to do: run the first phone check. | Shared battle recording and provisional effects. |
 | 2 · Prove the sound of contact | Implement the attack and impact contracts, including wards and critical hits. Pilot one rat bite, one sword slash, clothing, flesh, plate, parry and a plain crossbow. Compare miss, early/late hit, interruption and crowded playback with original takes, on the phone too. Approve the source, timing and recording budget before volume production. | Other actions retain mapped prototype cues or appear as gaps. |
 | 3 · One complete boss | Finish Warden entrance, seal, slash, overhead, chain, pursuit, phases, death and exit in the real room. Verify pause, skip, timeout, camera return and teardown. | Other bosses use the same music hooks and await custom recordings. |
 | 4 · Expand by kit | Complete hero attacks, bolts, crystal spells and class moves. Build the ordinary attack families, then work realm by realm through monsters, spells and the other five bosses. Prove a pooled projectile, delayed spell, split, transformation, revival and summon. | Noncombat and curse work remains. |

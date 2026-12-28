@@ -43,6 +43,7 @@ The pieces are rendered at 1× for a 1080p canvas, so they soften slightly when 
 - **Label:** cream body text with a thin ink outline and a soft drop shadow.
 - **Button:** the wooden plaque; hover brightens it and its gold rim, pressing sinks it, and keyboard focus draws the white selection glow.
 - **PanelContainer / Panel:** a quiet translucent backing without margins, because most panels here are layout wrappers (item slots, HUD groups).
+- **HSlider, CheckButton:** a gold fill up to a brass knob, brighter while focused; a stud that lights up when on.
 - **PopupMenu, tooltips:** the inset card, padded clear of its corner rivets, with a lit bronze bar on the entry under the pointer or the keys; **embedded dialogs** (Window/AcceptDialog): the carved frame around title and content; **ProgressBar, scroll bars:** flat wood and bronze tones.
 
 | Variation | Base | Use |
@@ -57,7 +58,7 @@ The pieces are rendered at 1× for a 1080p canvas, so they soften slightly when 
 | `CardButton` | Button | card-sized choices such as run slots |
 | `FramePanel`, `DangerPanel` | PanelContainer | carved frame with 96 px of padding; the death screen's red-stained frame |
 | `ShadePanel`, `OutlinePanel` | PanelContainer | structure over the live game, kept for the touch HUD and unused so far: a feathered dark area with 56 px of padding; a thin carved outline |
-| `VeilPanel`, `DimPanel` | Panel | backdrops in the theme's ink: the veil (84%) under full-screen pages (the run menu, the title's Runs and Bestiary), the dim (60%) under a dialog, which keeps the page it asks about readable |
+| `VeilPanel`, `DimPanel` | Panel | backdrops in the theme's ink: the veil (84%) under full-screen pages (the run menu, the title's Runs, Bestiary and Audio), the dim (60%) under a dialog, which keeps the page it asks about readable |
 | `CardPanel` | PanelContainer | a translucent inset card inside or over other UI |
 | `SlotPanel`, `FilledSlotPanel` | PanelContainer | item niches: empty, and lit ochre for what is worn |
 | `SlotButton`, `SlotGlowPanel` | Button, Panel | the button over a niche, which draws nothing; the white selection glow, which the slot shows behind its item |

@@ -21,11 +21,6 @@ public partial class SystemTab : RunMenuTab
 			Menu.Hide();
 			AudioSettings.Open();
 		};
-		AudioSettings.Closed += () =>
-		{
-			Menu.Show();
-			if (IsVisibleInTree()) AudioSettingsButton.GrabFocus();
-		};
 		ResumeButton.Pressed += () => EmitSignalCloseRequested();
 		SaveAndQuitButton.Pressed += SaveAndQuit;
 	}
@@ -42,14 +37,21 @@ public partial class SystemTab : RunMenuTab
 	public override bool Cancel()
 	{
 		if (!AudioSettings.Visible) return false;
-		AudioSettings.Close();
+		CloseAudioSettings();
+		AudioSettingsButton.GrabFocus();
 		return true;
 	}
 
 	public override void Close()
 	{
-		if (AudioSettings.Visible) AudioSettings.Close();
+		if (AudioSettings.Visible) CloseAudioSettings();
 		base.Close();
+	}
+
+	private void CloseAudioSettings()
+	{
+		AudioSettings.Close();
+		Menu.Show();
 	}
 
 	private void SaveAndQuit()

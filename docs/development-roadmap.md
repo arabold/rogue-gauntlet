@@ -97,7 +97,7 @@ Gaps found while balancing combat, kept here until each gets a decision or an is
 
 The [audio system](audio-system.md) on the [audio branch](https://github.com/arabold/rogue-gauntlet/pull/96) supports positional effects, separate volume controls, saved mono settings and adaptive music. The branch now follows the current combat and encounter systems. Each gatekeeper has a theme slot. All six use the shared battle loop until their tracks are ready.
 
-Narration has its own volume and lowers the music while it speaks, and music stops when the World-Anchor shatters. Next, [settle the mix](specs/audio-system-plan.md#mix-foundation): loudness, menu checks, cue coverage and a first phone check. Then [audition misses and impacts](specs/audio-combat-integration-plan.md) and verify the Warden's complete encounter before expanding effects to the rest of the roster, curses, interactions and UI. [Original music](specs/audio-system-plan.md#music) for the menu, realms, gatekeepers and story can proceed beside the effects. Realm ambience and the final mix come last.
+Narration has its own volume and lowers the music while it speaks, and music stops when the World-Anchor shatters. A [coverage report](audio-system.md#coverage-report) lists what still needs a sound. Next comes the [first phone check](specs/audio-system-plan.md#android). Then [audition misses and impacts](specs/audio-combat-integration-plan.md) and verify the Warden's complete encounter before expanding effects to the rest of the roster, curses, interactions and UI. [Original music](specs/audio-system-plan.md#music) for the menu, realms, gatekeepers and story can proceed beside the effects. Realm ambience and the final mix come last.
 
 ## Later delivery
 

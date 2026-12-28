@@ -17,7 +17,7 @@ Audio is presentation over committed gameplay events. Actors, props and UI choos
 | Voice | Spoken cutscene narration. Creature vocals stay on Effects. |
 | Ambience | Reserved child of Effects; environmental loop coverage remains planned |
 
-Master, Music, Effects, Voice and UI sliders plus mono output are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure.
+Master, Music, Effects, Voice and UI sliders plus mono output are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure. Both menus host the same `AudioSettingsPanel` and own Back, so Escape, a controller's cancel and Android's Back all leave the settings before anything behind them.
 
 A compressor on Music listens to the Voice bus and lowers the music by about 8 dB while the narrator speaks, holding through short pauses. Muting Voice also ends the ducking. The limiter only catches rare peaks.
 
@@ -31,7 +31,7 @@ The mix aims for about -18 LUFS over a normal fight. With the provisional record
 
 Two decks crossfade between loops. Menu entry and level load select exploration and keep an already playing stream running. Assign a looping `MusicProfile` to `MonsterDefinition.BossMusic` in the Inspector to customize a gatekeeper. A missing or invalid theme uses the shared MintoDog battle track.
 
-`RealmEncounterController` reads the designated gatekeeper's theme at spawn. The boss can wait offstage during exploration. When `ArenaDoors.HeroSealedIn` fires, the controller sends `SignalBus.BossEncounterChanged(level, true, theme)` once, even without an entrance cutscene. The theme continues during the shot and through a skip. The gatekeeper's final `HealthComponent.Died` or encounter teardown ends the battle. `MusicController` accepts changes for the loaded level only. Player death clears that level and fades both decks to silence.
+`RealmEncounterController` reads the designated gatekeeper's theme when its room seals. The boss can wait offstage during exploration. When `ArenaDoors.HeroSealedIn` fires, the controller sends `SignalBus.BossEncounterChanged(level, true, theme)` once, even without an entrance cutscene. The theme continues during the shot and through a skip. The gatekeeper's final `HealthComponent.Died` or encounter teardown ends the battle. `MusicController` accepts changes for the loaded level only. Player death clears that level and fades both decks to silence.
 
 ## Cue authoring
 
@@ -52,7 +52,15 @@ Null cues are silent. Invalid profiles warn and skip playback without changing g
 | Monster dash | `DashProfile.TravelCue` | First actual override displacement after dash acceptance |
 | Door/chest/fountain | Prop's optional `OpenCue`, `CloseCue` or `DrinkCue` | Successful operation commits and its motion starts |
 | Item pickup/drop | `PlayerInventoryController.PickupCue` / `DropCue` | Inventory operation commits |
-| Menu buttons | `UiAudioComponent` | Bound UI activation/navigation |
+| Menu buttons | `UiAudioComponent` | Any button under its root is pressed, including buttons the screen adds later |
+
+### Coverage report
+
+`scripts/audio_coverage.gd` lists every attack, cast, death, impact, step, prop and menu beat with the profile it resolves to, and marks it original, provisional, quiet, missing or without a cue field. It reads the authored resources with the game's own fallbacks. Run it after assigning cues:
+
+```bash
+scripts/godot.sh --headless --path "$PWD" --script scripts/audio_coverage.gd -- /tmp/audio_coverage.csv
+```
 
 ## Attack preparation and release
 
