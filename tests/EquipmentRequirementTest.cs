@@ -18,6 +18,7 @@ using static GdUnit4.Assertions;
 public class EquipmentRequirementTest
 {
 	private const string Longsword = "res://scenes/items/weapons/longsword.tres";
+	private const string TwoHanded = "res://scenes/items/weapons/arbalest.tres";
 	private const string Dagger = "res://scenes/items/weapons/dagger.tres";
 	private const string Helmet = "res://scenes/items/armor/helmet/ironward_cathedral_helm.tres";
 	private const string Brittleness = "res://scenes/items/curse_profiles/brittleness.tres";
@@ -164,6 +165,42 @@ public class EquipmentRequirementTest
 	}
 
 	[TestCase]
+	public async Task GearNeverHoldsItselfUpInACircle()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
+		Inventory inventory = player.Inventory;
+		if (inventory.EquippedItems[EquipmentSlot.Head] is { } worn) inventory.Unequip(worn);
+		int strength = player.Stats.RequirementPoints(StatType.Strength);
+
+		// The helmet leans on the first sword, so it cannot carry the sword that replaces it.
+		Weapon first = Pack(player, Longsword, strength, Strength(5)), next = Pack(player, Longsword, strength + 3);
+		Armor helmet = Pack<Armor>(player, Helmet, strength + 5, Strength(3));
+		AssertInt((int)Wear(player, first)).IsEqual((int)ItemFailure.None);
+		AssertInt((int)Wear(player, helmet)).IsEqual((int)ItemFailure.None);
+		AssertInt((int)Wear(player, next)).IsEqual((int)ItemFailure.RequirementsUnmet);
+		AssertBool(inventory.WornGear.Contains(first) && inventory.WornGear.Contains(helmet)).IsTrue();
+
+		// Cursed items one point short each lend the other enough. Loading them must not wake them up.
+		inventory.Unequip(Entry(player, helmet));
+		AskFor(first, strength);
+		AskFor(helmet, strength);
+		foreach (EquipableItem item in new EquipableItem[] { first, helmet })
+			item.Curse = TestFactories.Load<CurseProfile>(Brittleness);
+		AssertInt((int)Wear(player, helmet)).IsEqual((int)ItemFailure.None);
+		player.Stats.RaiseAttribute(StatType.Strength, -1);
+		AssertBool(inventory.IsDisabled(first) && inventory.IsDisabled(helmet)).IsTrue();
+
+		using (inventory.DeferChanges())
+		{
+			inventory.ReleaseAll();
+			foreach (EquipableItem item in new EquipableItem[] { first, helmet })
+				inventory.Equip(Entry(player, item));
+		}
+		AssertBool(inventory.IsDisabled(first) && inventory.IsDisabled(helmet)).IsTrue();
+	}
+
+	[TestCase]
 	public async Task SlotsMarkGearTheHeroCannotWearAndGearThatBeatsTheWornPiece()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -185,6 +222,16 @@ public class EquipmentRequirementTest
 		AssertObject(Mark(better)).IsSame(panel.BetterMark);
 		AssertObject(Mark(tooHeavy)).IsSame(panel.UnwearableMark);
 		AssertObject(Mark(worse)).IsNull();
+
+		// A shield would cost the hero a two-handed weapon, so nothing calls it better.
+		Weapon arbalest = Pack(player, TwoHanded, 0);
+		var shield = Create<Armor>("res://scenes/items/armor/shield/shield_badge.tres");
+		AskFor(shield, 0);
+		AssertBool(player.Inventory.TryAdd(shield).Success).IsTrue();
+		if (player.Inventory.EquippedItems[EquipmentSlot.ShieldHand] is { } held) player.Inventory.Unequip(held);
+		AssertObject(Mark(shield)).IsSame(panel.BetterMark);
+		AssertInt((int)Wear(player, arbalest)).IsEqual((int)ItemFailure.None);
+		AssertObject(Mark(shield)).IsNull();
 
 		// Cursed and too heavy, it stays on under the cross, and anything beats it.
 		worn.Curse = TestFactories.Load<CurseProfile>(Brittleness);

@@ -91,6 +91,8 @@ public class AttackAnimationTest
 				AssertBool(_profile.TryGetBinding(binding.DualWieldStyle, out var dual) && dual.IsValid)
 					.OverrideFailureMessage($"{binding.Style}: no valid '{binding.DualWieldStyle}' binding").IsTrue();
 		}
+		AssertBool(_profile.TryGetBinding("crossbow.shoot", out var shot)).IsTrue();
+		AssertFloat(new RangedWeapon().SustainedShare).IsEqualApprox(shot.RefireStart, .001f);
 		var meleeGrip = TestFactories.Load<WeaponGrip>("res://scenes/items/grips/kaykit_melee.tres");
 		var crossbowGrip = TestFactories.Load<WeaponGrip>("res://scenes/items/grips/kaykit_crossbow.tres");
 		foreach (string id in new[] { "barbarian", "knight", "rogue", "mage" })

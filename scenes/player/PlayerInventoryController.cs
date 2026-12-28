@@ -401,7 +401,8 @@ public partial class PlayerInventoryController : Node
 			&& ShortfallsIn(item, EquipmentSlot.ShieldHand).Length == 0 ? [] : shortfalls;
 	}
 
-	private RequirementShortfall[] ShortfallsIn(EquipableItem item, EquipmentSlot slot) =>
+	/// <summary>The attributes the hero lacks to put <paramref name="item"/> into <paramref name="slot"/>.</summary>
+	public RequirementShortfall[] ShortfallsIn(EquipableItem item, EquipmentSlot slot) =>
 		Player.Stats.Shortfalls(item, Inventory.DisplacedBy(item, slot));
 
 	/// <summary>

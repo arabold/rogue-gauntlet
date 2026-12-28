@@ -28,6 +28,9 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 		}
 	}
 
+	/// <summary>Share of an attack's duration after which the next one starts when the hero keeps attacking.</summary>
+	public virtual float SustainedShare => 1;
+
 	/// <summary>
 	/// Damage per second of its primary attack swung without pause, before the wielder's attributes: the average hit with
 	/// its element and critical hits, over a whole combo. A wand or staff counts its missiles, all of them landing, and
@@ -48,7 +51,7 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 				damage = combo.Steps.Average(step => step.DamageScale);
 				duration = combo.Steps.Average(step => step.DurationScale);
 			}
-			return hit * (1 + element) * (1 + critical) * volley * damage / (Mathf.Max(0.05f, PerformDuration) * duration);
+			return hit * (1 + element) * (1 + critical) * volley * damage / (Mathf.Max(0.05f, PerformDuration * SustainedShare) * duration);
 		}
 	}
 

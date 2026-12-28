@@ -41,15 +41,15 @@ public sealed class StatModifierLedger
 	}
 
 	/// <summary>
-	/// <see cref="Resolve"/> from worn gear alone, without <paramref name="excluding"/> and <paramref name="displaced"/>:
-	/// what the hero's attributes come to with every passing effect left out.
+	/// <see cref="Resolve"/> from <paramref name="gear"/> alone: what the hero's attributes come to with it and with every
+	/// passing effect left out.
 	/// </summary>
-	public float ResolveGear(StatType stat, float baseValue, EquipableItem excluding, IReadOnlyCollection<EquipableItem> displaced)
+	public float ResolveGear(StatType stat, float baseValue, IReadOnlySet<EquipableItem> gear)
 	{
-		var gear = new StatModifierLedger();
-		CopyTo(gear, entry => entry.Modifier.Stat == stat && entry.Source is EquipableItem item && !ReferenceEquals(item, excluding)
-			&& displaced?.Contains(item) != true);
-		return gear.Resolve(stat, baseValue);
+		if (gear.Count == 0) return baseValue;
+		var worn = new StatModifierLedger();
+		CopyTo(worn, entry => entry.Modifier.Stat == stat && entry.Source is EquipableItem item && gear.Contains(item));
+		return worn.Resolve(stat, baseValue);
 	}
 
 	public void CopyTo(StatModifierLedger destination, Func<Entry, bool> include)

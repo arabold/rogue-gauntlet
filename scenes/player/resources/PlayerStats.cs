@@ -184,11 +184,28 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 
 	/// <summary>
 	/// The whole points of <paramref name="attribute"/> that count toward <paramref name="item"/>'s requirements: the
-	/// hero's own (levels, attribute potions) and those of the other gear it wears, less <paramref name="displaced"/>.
-	/// Effects that pass, such as Weakness, neither carry gear nor cost it.
+	/// hero's own (levels, attribute potions) and those of the other gear it carries (<see cref="CarriedGear"/>), less
+	/// <paramref name="displaced"/>. Effects that pass, such as Weakness, neither carry gear nor cost it.
 	/// </summary>
 	public int RequirementPoints(StatType attribute, EquipableItem item = null, IReadOnlyCollection<EquipableItem> displaced = null) =>
-		WholeAttribute(_modifiers.ResolveGear(attribute, BaseAttribute(attribute), item, displaced));
+		PointsWith(attribute, CarriedGear(item, displaced));
+
+	private int PointsWith(StatType attribute, HashSet<EquipableItem> gear) =>
+		WholeAttribute(_modifiers.ResolveGear(attribute, BaseAttribute(attribute), gear));
+
+	/// <summary>
+	/// The working gear the hero carries without <paramref name="item"/> and <paramref name="displaced"/>, built up from
+	/// its own attributes: each piece needs only pieces already carried. Two items can so never hold each other up, and the
+	/// answer depends on what is worn, not on the order it was put on or loaded in.
+	/// </summary>
+	private HashSet<EquipableItem> CarriedGear(EquipableItem item, IReadOnlyCollection<EquipableItem> displaced)
+	{
+		var waiting = _modifiers.Entries.Select(entry => entry.Source).OfType<EquipableItem>()
+			.Where(gear => gear != item && displaced?.Contains(gear) != true).ToHashSet();
+		var carried = new HashSet<EquipableItem>();
+		while (waiting.RemoveWhere(gear => ShortfallsWith(gear, carried).Length == 0 && carried.Add(gear)) > 0) { }
+		return carried;
+	}
 
 	private float BaseAttribute(StatType attribute) => attribute switch
 	{
@@ -212,14 +229,21 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	public RequirementShortfall[] Shortfalls(EquipableItem item, IReadOnlyCollection<EquipableItem> displaced = null)
 	{
 		if (item == null || !item.HasRequirements) return [];
-		var shortfalls = new List<RequirementShortfall>();
+		// Runs on every stat change. No gear lowers an attribute, so a hero who suffices alone needs no look at its gear.
+		return ShortfallsWith(item, []).Length == 0 ? [] : ShortfallsWith(item, CarriedGear(item, displaced));
+	}
+
+	private RequirementShortfall[] ShortfallsWith(EquipableItem item, HashSet<EquipableItem> gear)
+	{
+		if (!item.HasRequirements) return [];
+		List<RequirementShortfall> shortfalls = null;
 		foreach (StatType attribute in EquipmentRequirements.Attributes)
 		{
 			int required = EquipmentRequirements.Required(item, attribute);
-			int have = required > 0 ? RequirementPoints(attribute, item, displaced) : 0;
-			if (have < required) shortfalls.Add(new RequirementShortfall(attribute, required, have));
+			int have = required > 0 ? PointsWith(attribute, gear) : 0;
+			if (have < required) (shortfalls ??= []).Add(new RequirementShortfall(attribute, required, have));
 		}
-		return [.. shortfalls];
+		return shortfalls?.ToArray() ?? [];
 	}
 
 	// Resolved secondary stats: base + attribute derivation + active modifiers.

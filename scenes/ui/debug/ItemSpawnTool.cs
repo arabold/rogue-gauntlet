@@ -235,7 +235,9 @@ public partial class ItemSpawnTool : DebugTool
 		}
 
 		InventoryItemSlot entry = player.Inventory.Items.First(slot => ReferenceEquals(slot.Item, item));
-		foreach (RequirementShortfall shortfall in player.InventoryController.Shortfalls((EquipableItem)item))
+		var gear = (EquipableItem)item;
+		RequirementShortfall[] shortfalls = player.Inventory.PreferredSlot(gear) is { } slot ? player.InventoryController.ShortfallsIn(gear, slot) : [];
+		foreach (RequirementShortfall shortfall in shortfalls)
 		{
 			player.Stats.RaiseAttribute(shortfall.Attribute, shortfall.Required - shortfall.Have);
 			GD.Print($"Raised {shortfall.Attribute} to {shortfall.Required} for {item.Name}.");

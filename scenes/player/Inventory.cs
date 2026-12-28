@@ -61,7 +61,7 @@ public partial class Inventory : Resource
 	/// </summary>
 	public bool IsDisabled(EquipableItem item) => item != null && _disabled.Contains(item);
 
-	/// <summary>Disables or restores a worn item; <see cref="PlayerStatsController"/> decides which.</summary>
+	/// <summary>Disables or restores a worn item; <see cref="PlayerInventoryController"/> decides which.</summary>
 	internal void SetDisabled(EquipableItem item, bool disabled)
 	{
 		if (EquippedItems.FirstOrDefault(pair => pair.Value?.Item == item) is not { Value: not null } worn) return;
@@ -464,6 +464,8 @@ public partial class Inventory : Resource
 	/// Whether <paramref name="item"/> beats what it would replace by at least a whole point of
 	/// <see cref="EquipableItem.KnownRating"/>. An empty slot and a disabled item count as nothing; a shield and an
 	/// off-hand weapon do not compare, nor does an item already worn.
+	/// Gear that also takes something working off another slot, as a two-handed weapon does a shield, does not compare
+	/// either: the trade is the player's to judge.
 	/// </summary>
 	public bool IsBetterThanWorn(EquipableItem item)
 	{
@@ -471,6 +473,7 @@ public partial class Inventory : Resource
 		var worn = EquippedItems[slot]?.Item as EquipableItem;
 		float? current = IsDisabled(worn) ? null : worn?.KnownRating;
 		if (current != null && worn is Weapon != item is Weapon) return false;
+		if (DisplacedBy(item, slot).Any(other => other != worn && !IsDisabled(other))) return false;
 		return rating >= (current ?? 0) + 1;
 	}
 
