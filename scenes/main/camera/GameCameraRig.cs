@@ -24,7 +24,6 @@ public partial class GameCameraRig : Node
 	private bool _isMouseRotating;
 	private bool _overrideActive;
 	private Tween _overrideTween;
-	private float _overrideDistance;
 	private float _preOverrideSize;
 	/// <summary>The view to come back to once a staged shot ends; null while the rig simply follows the hero.</summary>
 	private (Basis Basis, float Size)? _own;
@@ -64,58 +63,6 @@ public partial class GameCameraRig : Node
 		_player = player;
 		CenterOnPlayer();
 		PhantomCamera.ResetPhysicsInterpolation();
-	}
-
-	/// <summary>
-	/// <summary>
-	/// Smoothly frames an in-scene dramatic moment (such as shattering the World-Anchor), suspending manual orbit, zoom,
-	/// and player follow until <see cref="ReleaseOverride"/> is called.
-	/// </summary>
-	public void TransitionToPose(Vector3 focus, float pitchDegrees, float size, float durationSeconds, float? yawDegrees = null)
-	{
-		if (Profile == null || Camera == null || PhantomCamera == null)
-		{
-			return;
-		}
-
-		if (!_overrideActive)
-		{
-			_preOverrideSize = Camera.Size;
-		}
-
-		Basis currentBasis = PhantomCamera.GlobalBasis.Orthonormalized();
-		Vector3 forward = -currentBasis.Z;
-		float startYaw = Mathf.Atan2(-forward.X, -forward.Z);
-		float startPitch = Mathf.Asin(Mathf.Clamp(-forward.Y, -1f, 1f));
-		float startDist = _overrideActive && _overrideDistance > 0f ? _overrideDistance : Profile.Distance;
-		Vector3 startFocus = PhantomCamera.GlobalPosition - currentBasis.Z * startDist;
-		float startSize = Camera.Size;
-
-		float targetYaw = yawDegrees.HasValue ? Mathf.DegToRad(yawDegrees.Value) : startYaw;
-		float targetPitch = Mathf.DegToRad(Mathf.Clamp(pitchDegrees, 10f, 89f));
-		float targetSize = Mathf.Clamp(size, 4f, Profile.MaxSize);
-		float targetDist = Mathf.Max(Profile.Distance, targetSize * 1.5f);
-
-		_overrideActive = true;
-		_overrideTween?.Kill();
-		Camera.Projection = Camera3D.ProjectionType.Orthogonal;
-		if (durationSeconds <= 0f)
-		{
-			ApplyOverridePose(focus, targetYaw, targetPitch, targetSize, targetDist);
-			PhantomCamera.ResetPhysicsInterpolation();
-			return;
-		}
-
-		_overrideTween = CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-		_overrideTween.TweenMethod(Callable.From<float>(t =>
-		{
-			Vector3 f = startFocus.Lerp(focus, t);
-			float yaw = Mathf.LerpAngle(startYaw, targetYaw, t);
-			float pitch = Mathf.Lerp(startPitch, targetPitch, t);
-			float sz = Mathf.Lerp(startSize, targetSize, t);
-			float dist = Mathf.Lerp(startDist, targetDist, t);
-			ApplyOverridePose(f, yaw, pitch, sz, dist);
-		}), 0f, 1f, durationSeconds);
 	}
 
 	/// <summary>
@@ -164,25 +111,29 @@ public partial class GameCameraRig : Node
 		}), 0f, 1f, durationSeconds);
 	}
 
-	private void ApplyPerspectivePose(Vector3 pos, Vector3 lookAt, float fov)
+	/// <summary>Applies perspective FOV and look-at transform onto <paramref name="transformTarget"/>.</summary>
+	public static void ApplyPerspective(Camera3D camera, Node3D transformTarget, Vector3 pos, Vector3 lookAt, float fov, Vector3? fallbackDirection = null)
 	{
 		Vector3 dir = lookAt - pos;
 		if (dir.LengthSquared() < 0.0001f)
 		{
-			dir = Vector3.Forward;
+			dir = fallbackDirection ?? Vector3.Forward;
 		}
 
 		Basis basis = Transform3D.Identity.LookingAt(dir.Normalized(), Vector3.Up).Basis;
-		Camera.Fov = Mathf.Clamp(fov, 15f, 100f);
-		PhantomCamera.GlobalTransform = new Transform3D(basis, pos);
+		camera.Projection = Camera3D.ProjectionType.Perspective;
+		camera.Fov = Mathf.Clamp(fov, 15f, 100f);
+		transformTarget.GlobalTransform = new Transform3D(basis, pos);
 	}
+
+	private void ApplyPerspectivePose(Vector3 pos, Vector3 lookAt, float fov) =>
+		ApplyPerspective(Camera, PhantomCamera, pos, lookAt, fov);
 
 	/// <summary>Restores normal player follow, orthogonal projection, and manual camera controls.</summary>
 	public void ReleaseOverride()
 	{
 		_overrideTween?.Kill();
 		_overrideActive = false;
-		_overrideDistance = 0f;
 		if (Camera != null)
 		{
 			Camera.Projection = Camera3D.ProjectionType.Orthogonal;
@@ -196,14 +147,6 @@ public partial class GameCameraRig : Node
 			CenterOnPlayer();
 			PhantomCamera.ResetPhysicsInterpolation();
 		}
-	}
-
-	private void ApplyOverridePose(Vector3 focus, float yawRadians, float pitchRadians, float size, float distance)
-	{
-		_overrideDistance = distance;
-		Basis basis = (new Basis(Vector3.Up, yawRadians) * new Basis(Vector3.Right, -pitchRadians)).Orthonormalized();
-		Camera.Size = size;
-		PhantomCamera.GlobalTransform = new Transform3D(basis, focus + basis.Z * distance);
 	}
 
 	/// <summary>

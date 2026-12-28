@@ -18,12 +18,13 @@ def _stone_pit_and_gear(a):
     a.add(lathe([(2.18, 0.0), (2.18, 0.14)], 20), 'stone_dark')
     fountains.ring(a, 2.08, 0.56, 0.08, 0.44, 16)
 
-    # Fortified +Z stone causeway bridge leading onto the lower clamp housing, with iron-bolted curb rails.
-    a.add(box((1.50, 0.46, 1.92), (0.0, 0.23, 1.72), bevel=0.055), 'stone')
-    for sx in (-0.64, 0.64):
-        a.add(box((0.22, 0.16, 1.78), (sx, 0.50, 1.76), bevel=0.035), 'stone_dark')
-        a.add(box((0.26, 0.34, 0.26), (sx, 0.64, 2.52), bevel=0.04), 'iron_dark')
-        a.add(mf.Manifold.sphere(0.085, 8).translate((sx, 0.84, 2.52)), 'bolt')
+    # Fortified +Z stone causeway deck & front approach step, leading onto the lower clamp housing at hero strike height.
+    a.add(box((1.56, 0.12, 1.94), (0.0, 0.06, 1.72), bevel=0.03), 'stone')
+    a.add(box((1.62, 0.06, 0.36), (0.0, 0.03, 2.70), bevel=0.02), 'stone_dark')
+    for sx in (-0.66, 0.66):
+        a.add(box((0.20, 0.10, 1.76), (sx, 0.15, 1.78), bevel=0.025), 'stone_dark')
+        a.add(box((0.22, 0.22, 0.22), (sx, 0.22, 2.52), bevel=0.03), 'iron_dark')
+        a.add(mf.Manifold.sphere(0.065, 8).translate((sx, 0.36, 2.52)), 'bolt')
 
     # Massive central forged-iron anchor shaft plunging down into the magma well.
     a.add(lathe([(0.72, 0.04), (0.72, 1.65)], 14), 'iron_dark')
@@ -52,11 +53,11 @@ def _stone_pit_and_gear(a):
         )
         a.add(mf.Manifold.sphere(0.08, 8).translate((rx * 1.26, 1.38, rz * 1.26)), 'bolt')
 
-    # +Z Keystone Clamp Housing framing the crystal socket at hero strike height.
-    for sx in (-0.42, 0.42):
-        a.add(box((0.22, 0.96, 0.46), (sx, 1.10, 1.48), bevel=0.035), 'iron_dark')
-        a.add(mf.Manifold.sphere(0.075, 8).translate((sx, 1.56, 1.66)), 'bolt')
-    a.add(box((1.06, 0.24, 0.50), (0.0, 0.72, 1.50), bevel=0.035), 'band')
+    # +Z Keystone Clamp Housing framing the crystal socket on the front rim at hero weapon strike height.
+    for sx in (-0.48, 0.48):
+        a.add(box((0.18, 0.48, 0.34), (sx, 0.46, 1.76), bevel=0.03), 'iron_dark')
+        a.add(mf.Manifold.sphere(0.06, 8).translate((sx, 0.72, 1.90)), 'bolt')
+    a.add(box((1.14, 0.16, 0.42), (0.0, 0.20, 1.88), bevel=0.03), 'band')
 
 
 def _add_capstan_beams(a, y_height, reach, radius, angle_offset_deg):
@@ -136,14 +137,14 @@ def _magma_pool():
 
 
 def _crystal_core():
-    """Oversized faceted cyan-teal crystal keystone wedged into the +Z clamp housing."""
+    """Oversized faceted cyan-teal crystal keystone wedged into the front +Z clamp at hero strike height."""
     gem = crystals._cut_gem('liquid')
     slots = np.where(gem.slots == 'deep', 'ore_crystal', 'liquid').astype(object)
-    verts = gem.verts * np.array([1.95, 1.85, 1.95])
-    tilt = np.radians(28.0)
+    verts = gem.verts * np.array([1.30, 1.25, 1.30])
+    tilt = np.radians(24.0)
     c, s = np.cos(tilt), np.sin(tilt)
     rot_x = np.array([[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]])
-    verts = verts @ rot_x.T + np.array([0.0, 1.38, 1.54])
+    verts = verts @ rot_x.T + np.array([0.0, 0.58, 1.96])
     return kit.Piece(verts, gem.faces, slots)
 
 

@@ -15,6 +15,9 @@
 [ext_resource type="Resource" path="res://scenes/cutscenes/sequences/closing_dawn_cutscene.tres" id="closing_seq"]
 [ext_resource type="Shader" path="res://scenes/cutscenes/sun_shaft.gdshader" id="sun_shaft_shader"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="hole_noise"]
+[ext_resource type="Shader" path="res://scenes/props/world_anchor/wisp_ribbon.gdshader" id="wisp_ribbon_shader"]
+[ext_resource type="Texture2D" path="res://scenes/props/world_anchor/world_anchor_wisp_ramp.tres" id="wisp_ramp"]
+[ext_resource type="Texture2D" path="res://scenes/props/world_anchor/world_anchor_gold_ramp.tres" id="gold_ramp"]
 
 [sub_resource type="Gradient" id="Gradient_embers"]
 offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
@@ -94,6 +97,16 @@ shader_parameter/dust_noise = ExtResource("hole_noise")
 material = SubResource("ShaderMaterial_sun_shaft")
 size = Vector2(4.2, 13.0)
 
+[sub_resource type="Gradient" id="Gradient_wisp_flare"]
+offsets = PackedFloat32Array(0, 0.28, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.96, 0.85, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_wisp_flare"]
+gradient = SubResource("Gradient_wisp_flare")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [node name="CutscenePlayer" type="Control" node_paths=PackedStringArray("Stage", "VoicePlayer", "TopBar", "CaptionPanel", "CaptionLabel", "SkipButton", "Curtain", "EndScreen")]
 process_mode = 3
 layout_mode = 3
@@ -115,7 +128,7 @@ SkipButton = NodePath("HUD/BottomBar/SkipButton")
 Curtain = NodePath("HUD/Curtain")
 EndScreen = NodePath("EndScreen")
 
-[node name="CutsceneStage" type="Node3D" parent="." node_paths=PackedStringArray("Lighting", "Camera", "Hero", "HeroLight", "Embers", "Sunbeams", "SunShafts", "OpeningRimLight", "AbyssLight", "DawnSunLight")]
+[node name="CutsceneStage" type="Node3D" parent="." node_paths=PackedStringArray("Lighting", "Camera", "Hero", "HeroLight", "Embers", "Sunbeams", "SunShafts", "OpeningRimLight", "AbyssLight", "DawnSunLight", "HealingWaveLight")]
 script = ExtResource("stage_script")
 Lighting = NodePath("WorldLighting")
 RoomType = ExtResource("descent_hall")
@@ -129,6 +142,16 @@ SunShafts = NodePath("SunShafts")
 OpeningRimLight = NodePath("OpeningRimLight")
 AbyssLight = NodePath("AbyssLight")
 DawnSunLight = NodePath("DawnSunLight")
+HealingWaveLight = NodePath("HealingWaveLight")
+WispRibbonShader = ExtResource("wisp_ribbon_shader")
+WispNoiseTexture = ExtResource("hole_noise")
+CyanWispRamp = ExtResource("wisp_ramp")
+GoldWispRamp = ExtResource("gold_ramp")
+WispFlareTexture = SubResource("GradientTexture2D_wisp_flare")
+WispCoreColor = Color(1, 0.96, 0.78, 1)
+CyanWispLightColor = Color(0.28, 0.92, 1, 1)
+GoldWispLightColor = Color(1, 0.76, 0.32, 1)
+RubbleColor = Color(0.32, 0.30, 0.28, 1)
 
 [node name="WorldLighting" parent="CutsceneStage" instance=ExtResource("lighting")]
 
@@ -164,6 +187,12 @@ visible = false
 light_color = Color(1, 0.86, 0.56, 1)
 light_energy = 2.05
 shadow_enabled = true
+
+[node name="HealingWaveLight" type="OmniLight3D" parent="CutsceneStage"]
+visible = false
+light_color = Color(0.82, 0.96, 0.88, 1)
+light_energy = 0.0
+omni_range = 28.0
 
 [node name="SunShafts" type="Node3D" parent="CutsceneStage"]
 visible = false

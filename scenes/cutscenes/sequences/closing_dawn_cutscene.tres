@@ -2,32 +2,159 @@
 
 [ext_resource type="Script" uid="uid://wxlpkl8g0nhx" path="res://scenes/cutscenes/CutsceneBeat.cs" id="beat"]
 [ext_resource type="Script" uid="uid://cuemu4avp2qqq" path="res://scenes/cutscenes/CutsceneSequence.cs" id="sequence"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/chain_hall.tres" id="room_sanctum"]
+[ext_resource type="Resource" uid="uid://b8g0njdpvnjum" path="res://scenes/levels/rooms/room_types/nave.tres" id="room_nave"]
+[ext_resource type="Resource" uid="uid://csyeke26qfr0y" path="res://scenes/levels/rooms/room_types/crystal_cavern.tres" id="room_mines"]
+[ext_resource type="Resource" uid="uid://cp5hydwp4hrki" path="res://scenes/levels/rooms/room_types/cistern_hall.tres" id="room_sewer"]
+[ext_resource type="Resource" uid="uid://cxs5dfx4hdag4" path="res://scenes/levels/rooms/room_types/prison.tres" id="room_prison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="look_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="look_jungle"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="look_garrison"]
 
 [sub_resource type="Resource" id="Beat_1"]
 script = ExtResource("beat")
-Duration = 4.8
-Caption = "Six buried ages conquered — and the realm above still stands."
+Duration = 2.8
+Caption = "From the molten Sanctum, the freed light tears past the anchor's great chains."
 CutToStart = true
-StartOffset = Vector3(1.55, 1.15, 3.1)
-EndOffset = Vector3(2.15, 1.45, 5.2)
-StartLookAtOffset = Vector3(0, 0.35, -1.4)
-EndLookAtOffset = Vector3(0, 1.15, 0.25)
-StartFov = 44.0
-EndFov = 40.0
-CameraTweenSeconds = 4.6
-DofBlurAmount = 0.14
-DofFarTransition = 5.5
-HasHeroSnap = true
-SnapHeroOffset = Vector3(0, -1.15, -2.2)
-SnapHeroYawDegrees = 180.0
-HeroClip = &"Walking_A"
-LoopHeroClip = true
-HeroMoveOffset = Vector3(0, 1.15, 2.2)
-HeroMoveSeconds = 2.6
+StartOffset = Vector3(2.4, 2.3, 5.0)
+EndOffset = Vector3(-1.6, 3.1, 2.2)
+StartLookAtOffset = Vector3(0, 1.8, -1.5)
+EndLookAtOffset = Vector3(0, 2.4, -2.5)
+StartFov = 52.0
+EndFov = 46.0
+CameraTweenSeconds = 2.8
+DofBlurAmount = 0.08
+DofFarTransition = 8.0
+StageRoomType = ExtResource("room_sanctum")
+StageLook = ExtResource("look_cathedral")
+StageSeed = 17
+HideHero = true
+PlayHealingWisps = true
+PlayLightFlood = true
+PlayFallingRocks = true
+TriggerTremor = true
 
 [sub_resource type="Resource" id="Beat_2"]
 script = ExtResource("beat")
+Duration = 2.8
+Caption = "Through the drowned Cathedral, radiant spirits race upward along every nave."
+CutToStart = true
+StartOffset = Vector3(2.2, 2.4, 5.4)
+EndOffset = Vector3(-1.4, 3.2, 1.8)
+StartLookAtOffset = Vector3(0, 1.8, -4.5)
+EndLookAtOffset = Vector3(0, 2.2, -5.0)
+StartFov = 52.0
+EndFov = 46.0
+CameraTweenSeconds = 2.8
+DofBlurAmount = 0.08
+DofFarTransition = 8.0
+StageRoomType = ExtResource("room_nave")
+StageLook = ExtResource("look_cathedral")
+StageSeed = 42
+HideHero = true
+PlayHealingWisps = true
+PlayLightFlood = true
+PlayFallingRocks = true
+TriggerTremor = true
+
+[sub_resource type="Resource" id="Beat_3"]
+script = ExtResource("beat")
+Duration = 2.8
+Caption = "Through shattered mines and crystal vaults, the sinking stone shudders — and holds."
+CutToStart = true
+StartOffset = Vector3(-2.8, 2.6, 4.6)
+EndOffset = Vector3(2.2, 3.4, 3.4)
+OrbitDegrees = 18.0
+StartLookAtOffset = Vector3(0, 1.4, -0.8)
+EndLookAtOffset = Vector3(0, 1.8, -1.2)
+StartFov = 52.0
+EndFov = 46.0
+CameraTweenSeconds = 2.8
+DofBlurAmount = 0.08
+DofFarTransition = 8.0
+StageRoomType = ExtResource("room_mines")
+StageLook = ExtResource("look_jungle")
+StageSeed = 19
+HideHero = true
+PlayHealingWisps = true
+PlayLightFlood = true
+PlayFallingRocks = true
+TriggerTremor = true
+
+[sub_resource type="Resource" id="Beat_4"]
+script = ExtResource("beat")
+Duration = 2.8
+Caption = "Across drowned cisterns and ancient vaults, the dark recedes."
+CutToStart = true
+StartOffset = Vector3(2.6, 2.5, 5.2)
+EndOffset = Vector3(0.4, 3.2, 2.4)
+StartLookAtOffset = Vector3(-0.4, 1.3, -2.5)
+EndLookAtOffset = Vector3(0.2, 1.9, -3.5)
+StartFov = 52.0
+EndFov = 46.0
+CameraTweenSeconds = 2.8
+DofBlurAmount = 0.08
+DofFarTransition = 8.0
+StageRoomType = ExtResource("room_sewer")
+StageLook = ExtResource("look_sewer")
+StageSeed = 31
+HideHero = true
+PlayHealingWisps = true
+PlayLightFlood = true
+PlayFallingRocks = true
+
+[sub_resource type="Resource" id="Beat_5"]
+script = ExtResource("beat")
+Duration = 2.8
+Caption = "Age by buried age, the mountain stops falling — and the world begins to heal."
+CutToStart = true
+StartOffset = Vector3(-2.4, 2.3, 4.8)
+EndOffset = Vector3(1.6, 2.8, 2.6)
+StartLookAtOffset = Vector3(0, 1.4, -2.2)
+EndLookAtOffset = Vector3(0, 1.8, -2.8)
+StartFov = 50.0
+EndFov = 45.0
+CameraTweenSeconds = 2.8
+DofBlurAmount = 0.08
+DofFarTransition = 8.0
+StageRoomType = ExtResource("room_prison")
+StageLook = ExtResource("look_garrison")
+StageSeed = 23
+HideHero = true
+PlayHealingWisps = true
+PlayLightFlood = true
+PlayFallingRocks = true
+
+[sub_resource type="Resource" id="Beat_6"]
+script = ExtResource("beat")
 Duration = 4.6
+Caption = "At last, the stolen light breaks into morning."
+CutToStart = true
+StartOffset = Vector3(1.85, 1.22, 2.15)
+EndOffset = Vector3(2.25, 1.48, 5.15)
+StartLookAtOffset = Vector3(0, 0.15, -2.6)
+EndLookAtOffset = Vector3(0, 1.15, 0.2)
+StartFov = 46.0
+EndFov = 40.0
+CameraTweenSeconds = 4.4
+DofBlurAmount = 0.12
+DofFarTransition = 5.5
+PlayHealingWisps = true
+HasHeroSnap = true
+SnapHeroOffset = Vector3(0, -1.5, -4.7)
+SnapHeroYawDegrees = 180.0
+HeroClip = &"Walking_A"
+LoopHeroClip = true
+HeroMoveOffset = Vector3(0, 1.5, 4.7)
+HeroMoveSeconds = 3.2
+ClimbStairs = true
+HeroEyeBlink = true
+HeroEyeCueDelay = 3.4
+
+[sub_resource type="Resource" id="Beat_7"]
+script = ExtResource("beat")
+Duration = 4.2
 Caption = "The stolen light returns — and the realm above still stands."
 ClassCaptions = {
 "barbarian": "A demon felled, a mountain saved — and a tale worth a hundred flagons.",
@@ -43,7 +170,7 @@ StartLookAtOffset = Vector3(0, 1.18, 0)
 EndLookAtOffset = Vector3(0, 1.25, 0)
 StartFov = 38.0
 EndFov = 33.0
-CameraTweenSeconds = 4.6
+CameraTweenSeconds = 4.2
 DofBlurAmount = 0.24
 DofFarTransition = 3.8
 HasHeroSnap = true
@@ -51,8 +178,10 @@ SnapHeroOffset = Vector3(0, 0, 0)
 SnapHeroYawDegrees = 180.0
 HeroClip = &"Cheer"
 LoopHeroClip = true
+HeroEyeBlink = true
+HeroEyeCueDelay = 1.5
 
-[sub_resource type="Resource" id="Beat_3"]
+[sub_resource type="Resource" id="Beat_8"]
 script = ExtResource("beat")
 Duration = 2.8
 Caption = "Torch out. Morning comes."
@@ -74,4 +203,4 @@ script = ExtResource("sequence")
 Id = "closing_dawn"
 IsDawnMood = true
 HideWeapons = true
-Beats = [SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3")]
+Beats = [SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3"), SubResource("Beat_4"), SubResource("Beat_5"), SubResource("Beat_6"), SubResource("Beat_7"), SubResource("Beat_8")]

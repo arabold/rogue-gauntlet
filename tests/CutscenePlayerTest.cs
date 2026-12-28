@@ -31,13 +31,7 @@ public class CutscenePlayerTest
 
 		foreach (CharacterClass characterClass in catalog.Classes)
 		{
-			var fast = (CutsceneSequence)authored.Duplicate(true);
-			foreach (CutsceneBeat beat in fast.Beats)
-			{
-				beat.Duration = 0.14f;
-				beat.CameraTweenSeconds = 0.08f;
-				beat.HeroMoveSeconds = 0.08f;
-			}
+			var fast = FastCopy(authored);
 
 			int finishedCount = 0;
 			player.Finished += OnFinished;
@@ -95,7 +89,7 @@ public class CutscenePlayerTest
 	{
 		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 		CutsceneSequence authored = TestFactories.Load<CutsceneSequence>(ClosingPath);
-		AssertInt(authored.Beats.Length).IsEqual(3);
+		AssertInt(authored.Beats.Length).IsEqual(8);
 
 		var plate = TestFactories.Load<Item>("res://scenes/items/armor/body/gilded_full_plate.tres");
 		var helm = TestFactories.Load<Item>("res://scenes/items/armor/helmet/blacksteel_cathedral_helm.tres");
@@ -118,13 +112,7 @@ public class CutscenePlayerTest
 			}.CreateRuntimeCopy();
 			endgame.EquipAll();
 
-			var fast = (CutsceneSequence)authored.Duplicate(true);
-			foreach (CutsceneBeat beat in fast.Beats)
-			{
-				beat.Duration = 0.14f;
-				beat.CameraTweenSeconds = 0.08f;
-				beat.HeroMoveSeconds = 0.08f;
-			}
+			var fast = FastCopy(authored);
 
 			int finishedCount = 0;
 			player.Finished += OnFinished;
@@ -132,23 +120,98 @@ public class CutscenePlayerTest
 
 			player.Start(fast, characterClass, endgame);
 			AssertBool(player.Stage.IsDawnMood).IsTrue();
-			AssertBool(player.Stage.DawnSunLight.Visible).IsTrue();
-			AssertBool(player.Stage.OpeningRimLight.Visible).IsFalse();
-			AssertBool(player.Stage.AbyssLight.Visible).IsFalse();
-			AssertBool(player.Stage.SunShafts.Visible).IsTrue();
+			AssertBool(player.Stage.Hero.Visible).IsFalse();
+			AssertBool(player.Stage.DawnSunLight.Visible).IsFalse();
+			AssertString(player.Stage.AssembledRoom.Type.Id).IsEqual("chain_hall");
 			AssertObject(player.Stage.Hero.Inventory.EquippedItems[EquipmentSlot.Chest]?.Item).IsEqual(endgame.EquippedItems[EquipmentSlot.Chest]?.Item);
 			AssertObject(player.Stage.Hero.Inventory.EquippedItems[EquipmentSlot.Head]?.Item).IsEqual(endgame.EquippedItems[EquipmentSlot.Head]?.Item);
 			AssertObject(player.Stage.Hero.Inventory.EquippedItems[EquipmentSlot.WeaponHand]).IsNull();
 			AssertObject(player.Stage.Hero.Inventory.EquippedItems[EquipmentSlot.ShieldHand]).IsNull();
 			AssertObject(endgame.EquippedWeapon).IsNotNull();
-			AssertBool(player.Stage.AssembledRoom.FindChildren("*", "", true, false).OfType<LightFixture>().All(f => !f.IsLit)).IsTrue();
 
 			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 1, 2);
-			AssertString(player.CaptionLabel.Text).IsEqual(authored.Beats[1].ResolveCaption(characterClass.Id));
+			AssertString(player.Stage.AssembledRoom.Type.Id).IsEqual("nave");
+			AssertBool(player.Stage.Hero.Visible).IsFalse();
+			AssertBool(player.Stage.DawnSunLight.Visible).IsFalse();
 
-			await TestFactories.AwaitPhysicsUntil(runner, () => finishedCount == 1, 2);
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 2, 2);
+			AssertString(player.Stage.AssembledRoom.Type.Id).IsEqual("crystal_cavern");
+			AssertBool(player.Stage.DawnSunLight.Visible).IsFalse();
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 3, 2);
+			AssertString(player.Stage.AssembledRoom.Type.Id).IsEqual("cistern_hall");
+			AssertBool(player.Stage.DawnSunLight.Visible).IsFalse();
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 4, 2);
+			AssertString(player.Stage.AssembledRoom.Type.Id).IsEqual("prison");
+			AssertBool(player.Stage.DawnSunLight.Visible).IsFalse();
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 5, 2);
+			AssertString(player.Stage.AssembledRoom.Type.Id).IsEqual("cutscene_descent_hall");
+			AssertBool(player.Stage.Hero.Visible).IsTrue();
+			AssertBool(player.Stage.DawnSunLight.Visible).IsTrue();
+			AssertBool(player.Stage.OpeningRimLight.Visible).IsFalse();
+			AssertBool(player.Stage.AbyssLight.Visible).IsFalse();
+			AssertBool(player.Stage.SunShafts.Visible).IsTrue();
+			AssertBool(player.Stage.AssembledRoom.FindChildren("*", "", true, false).OfType<LightFixture>().All(f => !f.IsLit)).IsTrue();
+			AssertBool(player.Stage.Hero.GlobalPosition.Y >= -1.55f).IsTrue();
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 6, 2);
+			AssertString(player.CaptionLabel.Text).IsEqual(authored.Beats[6].ResolveCaption(characterClass.Id));
+			AssertFloat(Mathf.Abs(player.Stage.Hero.GlobalPosition.Y)).IsLess(0.05f);
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => finishedCount == 1, 3);
 			player.Finished -= OnFinished;
 			AssertBool(player.IsPlaying).IsFalse();
+			AssertInt(player.CurrentBeatIndex).IsEqual(8);
 		}
+	}
+
+	[TestCase]
+	public async Task HeroShowcaseEyesBlinkAndSquintAcrossAllClasses()
+	{
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
+		CutsceneSequence authored = TestFactories.Load<CutsceneSequence>(OpeningPath);
+
+		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
+		var player = (CutscenePlayer)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		foreach (CharacterClass characterClass in catalog.Classes)
+		{
+			var fast = FastCopy(authored, duration: 0.08f, move: 0.05f);
+			fast.Beats[2].Duration = 1.6f;
+			fast.Beats[2].CameraTweenSeconds = 0.5f;
+			fast.Beats[2].HeroEyeCueDelay = 0.25f;
+			fast.Beats[3].Duration = 0.1f;
+
+			player.Start(fast, characterClass);
+			AssertBool(player.Stage.Hero.Eyes.HasEyes).IsTrue();
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 2, 2);
+			AssertFloat(player.Stage.Hero.Eyes.CurrentSquint).IsLess(0.05f);
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.Stage.Hero.Eyes.CurrentSquint > 0.7f, 2);
+			AssertFloat(player.Stage.Hero.Eyes.CurrentLookDown).IsGreater(0.6f);
+
+			player.Stage.Hero.TriggerBlink(0.18f);
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.Stage.Hero.Eyes.CurrentBlink > 0.7f, 1);
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.Stage.Hero.Eyes.CurrentBlink < 0.05f, 1);
+
+			player.Skip();
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+		}
+	}
+
+	private static CutsceneSequence FastCopy(CutsceneSequence authored, float duration = 0.14f, float move = 0.08f)
+	{
+		var fast = (CutsceneSequence)authored.Duplicate(true);
+		foreach (CutsceneBeat beat in fast.Beats)
+		{
+			beat.Duration = duration;
+			beat.CameraTweenSeconds = move;
+			beat.HeroMoveSeconds = move;
+		}
+		return fast;
 	}
 }

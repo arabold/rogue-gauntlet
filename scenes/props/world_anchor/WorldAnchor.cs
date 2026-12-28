@@ -13,6 +13,7 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 	private Level _level;
 	private Tween _shatterTween;
 	private Tween _climaxTimeline;
+	private Tween _poseTween;
 
 	[Export] public InteractiveComponent Interactive { get; set; }
 	[Export] public Node3D CrystalCore { get; set; }
@@ -106,37 +107,49 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 	{
 		LockPlayerForClimax(player);
 
-		GameCameraRig cameraRig = GetTree()?.CurrentScene?.FindChildren("*", nameof(GameCameraRig), true, false)
-			.OfType<GameCameraRig>()
-			.FirstOrDefault();
-		if (cameraRig != null)
-		{
-			Vector3 forward = GlobalTransform.Basis.Z.Normalized();
-			Vector3 right = GlobalTransform.Basis.X.Normalized();
-			Vector3 startPos = GlobalPosition + forward * 10.6f + right * 6.4f + Vector3.Up * 2.8f;
-			Vector3 endPos = GlobalPosition + forward * 10.8f - right * 6.4f + Vector3.Up * 3.8f;
-			Vector3 startLookAt = GlobalPosition + forward * 1.8f + Vector3.Up * 3.8f;
-			Vector3 endLookAt = GlobalPosition + forward * 0.8f + Vector3.Up * 5.2f;
-			cameraRig.TransitionToCinematicPerspective(
-				startPos,
-				endPos,
-				startLookAt,
-				endLookAt,
-				startFov: 68f,
-				endFov: 74f,
-				durationSeconds: 3.4f);
-		}
+		GameCameraRig cameraRig = GameCameraRig.Of(this);
+		Vector3 forward = GlobalTransform.Basis.Z.Normalized();
+		Vector3 right = GlobalTransform.Basis.X.Normalized();
+		cameraRig?.TransitionToCinematicPerspective(
+			GlobalPosition + forward * 5.75f + right * 3.15f + Vector3.Up * 1.72f,
+			GlobalPosition + forward * 6.25f + right * 3.45f + Vector3.Up * 1.92f,
+			GlobalPosition + forward * 4.55f + Vector3.Up * 1.18f,
+			GlobalPosition + forward * 4.45f + Vector3.Up * 1.25f,
+			startFov: 48f,
+			endFov: 44f,
+			durationSeconds: 1.35f);
 
 		float contactDelay = PlayHeroSwing(player);
+		float beat2Delay = Mathf.Max(0.25f, 1.45f - contactDelay);
 		_climaxTimeline?.Kill();
 		_climaxTimeline = CreateTween();
 		_climaxTimeline.TweenInterval(contactDelay);
 		_climaxTimeline.TweenCallback(Callable.From(() => TriggerImpact(player)));
-		_climaxTimeline.TweenInterval(0.65);
-		_climaxTimeline.TweenCallback(Callable.From(() => PlayVictoryPose(player)));
+		_climaxTimeline.TweenInterval(beat2Delay);
+		_climaxTimeline.TweenCallback(Callable.From(() => BeginVortexBeat(player, cameraRig)));
 	}
 
-	private static void LockPlayerForClimax(Player player)
+	private void BeginVortexBeat(Player player, GameCameraRig cameraRig)
+	{
+		PlayVictoryPose(player);
+		if (cameraRig == null || !GodotObject.IsInstanceValid(cameraRig))
+		{
+			return;
+		}
+
+		Vector3 forward = GlobalTransform.Basis.Z.Normalized();
+		Vector3 right = GlobalTransform.Basis.X.Normalized();
+		cameraRig.TransitionToCinematicPerspective(
+			GlobalPosition + forward * 10.6f + right * 6.4f + Vector3.Up * 2.8f,
+			GlobalPosition + forward * 10.8f - right * 6.4f + Vector3.Up * 3.8f,
+			GlobalPosition + forward * 1.8f + Vector3.Up * 3.8f,
+			GlobalPosition + forward * 0.8f + Vector3.Up * 5.2f,
+			startFov: 68f,
+			endFov: 74f,
+			durationSeconds: 3.4f);
+	}
+
+	private void LockPlayerForClimax(Player player)
 	{
 		player.PointerController?.CancelOrder(clearHolds: true);
 		player.ActionGate?.CancelCurrent(ActionInterruptReason.Invalidated);
@@ -144,18 +157,17 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 		player.PointerController?.SetPhysicsProcess(false);
 		player.InputComponent?.SetPhysicsProcess(false);
 		player.MovementComponent?.Stop();
+		player.SetPhysicsProcess(false);
 		if (player.HurtBoxComponent != null)
 		{
 			player.HurtBoxComponent.Invulnerable = true;
 		}
-		if (player.MovementComponent != null && GodotObject.IsInstanceValid(player))
+		if (GodotObject.IsInstanceValid(player))
 		{
-			Vector3 toAnchor = (player.GetAncestorOrNull<Level>()?.Floor?.WorldAnchor?.GlobalPosition ?? player.GlobalPosition) - player.GlobalPosition;
-			toAnchor.Y = 0f;
-			if (toAnchor.LengthSquared() > 0.001f)
-			{
-				player.MovementComponent.FaceDirection(toAnchor.Normalized());
-			}
+			Vector3 forward = GlobalTransform.Basis.Z.Normalized();
+			player.GlobalPosition = GlobalPosition + forward * 5.18f + Vector3.Up * 0.24f;
+			player.ResetPhysicsInterpolation();
+			player.MovementComponent?.SetLookAtDirection(-forward);
 		}
 	}
 
@@ -167,17 +179,17 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 			return ContactDelaySeconds;
 		}
 
-		Weapon weapon = player.Inventory?.EquippedItems[EquipmentSlot.WeaponHand]?.Item as Weapon;
+		Weapon weapon = player.Inventory?.EquippedWeapon;
 		if (weapon != null && anim.TryResolve(weapon.AttackStyle, out AttackPlayback playback))
 		{
-			anim.BeginPose(this, playback.Clip, blend: 0.08, loop: false);
+			DrivePose(anim, playback.Clip, blend: 0.08, loop: false, durationSeconds: playback.ClipLength);
 			float contactSeconds = playback.ContactStart > 0f
 				? playback.ContactStart * (float)playback.ClipLength
 				: ContactDelaySeconds;
 			return Mathf.Clamp(contactSeconds, 0.18f, 0.45f);
 		}
 
-		anim.BeginPose(this, FallbackSwingClip, blend: 0.08, loop: false);
+		DrivePose(anim, FallbackSwingClip, blend: 0.08, loop: false, durationSeconds: 0.85);
 		return ContactDelaySeconds;
 	}
 
@@ -189,9 +201,8 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 		SignalBus.EmitCameraImpulseRequested(in impulse);
 
 		Vector3 burstOrigin = CrystalCore is MeshInstance3D crystalMesh
-			? ToLocal(crystalMesh.GlobalTransform * crystalMesh.GetAabb().GetCenter())
-			: CrystalCore != null ? CrystalCore.Position + new Vector3(0f, 2.76f, 3.08f)
-			: new Vector3(0f, 2.76f, 3.08f);
+			? ToLocal(crystalMesh.GlobalTransform * crystalMesh.GetAabb().GetCenter()) + new Vector3(0f, 0.04f, 0.34f)
+			: (CrystalCore?.Position ?? Vector3.Zero) + new Vector3(0f, 1.20f, 4.26f);
 		ClimaxVfx?.PlayRelease(burstOrigin, GodotObject.IsInstanceValid(player) ? player : null);
 	}
 
@@ -202,7 +213,31 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 			return;
 		}
 
-		player.AttackController?.AnimationComponent?.BeginPose(this, VictoryPoseClip, blend: 0.15, loop: true);
+		CombatAnimationComponent anim = player.AttackController?.AnimationComponent;
+		if (anim != null)
+		{
+			DrivePose(anim, VictoryPoseClip, blend: 0.15, loop: true, durationSeconds: 4.5);
+		}
+	}
+
+	private void DrivePose(CombatAnimationComponent anim, StringName clip, double blend, bool loop, double durationSeconds)
+	{
+		if (!anim.BeginPose(this, clip, blend, loop))
+		{
+			return;
+		}
+
+		double length = anim.PoseLength(this);
+		double span = loop ? durationSeconds : (length > 0 ? length : durationSeconds);
+		_poseTween?.Kill();
+		_poseTween = CreateTween();
+		_poseTween.TweenMethod(Callable.From<float>(t =>
+		{
+			if (GodotObject.IsInstanceValid(anim))
+			{
+				anim.SamplePose(this, t);
+			}
+		}), 0f, (float)span, (float)span);
 	}
 
 	private void ApplyVisualState(bool animate)
@@ -231,7 +266,7 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 			}
 			if (CoreLight != null)
 			{
-				_shatterTween.TweenProperty(CoreLight, "light_energy", 0f, 0.75f);
+				_shatterTween.TweenProperty(CoreLight, "light_energy", 0f, 0.12f);
 			}
 			if (MagmaLight != null)
 			{

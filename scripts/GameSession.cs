@@ -602,37 +602,9 @@ public partial class GameSession : Node
 	{
 		if (!IsRunOver)
 		{
-			VictoryInventory = SnapshotShowcaseInventory(player?.Inventory);
+			VictoryInventory = player?.Inventory?.CopyEquipped(includeHeld: true, duplicateItems: true);
 		}
 		RecordEndedRun(player, RunOutcome.Won);
-	}
-
-	private static Inventory SnapshotShowcaseInventory(Inventory source)
-	{
-		if (source == null)
-		{
-			return null;
-		}
-
-		var snapshot = new Inventory { Pack = source.Pack, BaseCapacity = source.BaseCapacity };
-		var clonedSlots = new Dictionary<InventoryItemSlot, InventoryItemSlot>();
-		foreach (var pair in source.EquippedItems)
-		{
-			if (pair.Value?.Item is not EquipableItem item)
-			{
-				continue;
-			}
-
-			if (!clonedSlots.TryGetValue(pair.Value, out InventoryItemSlot slotCopy))
-			{
-				var itemCopy = (EquipableItem)item.Duplicate(true);
-				slotCopy = new InventoryItemSlot { Item = itemCopy, Quantity = 1 };
-				clonedSlots[pair.Value] = slotCopy;
-				snapshot.Items.Add(slotCopy);
-			}
-			snapshot.EquippedItems[pair.Key] = slotCopy;
-		}
-		return snapshot;
 	}
 
 	/// <summary>

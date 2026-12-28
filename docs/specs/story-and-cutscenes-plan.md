@@ -68,21 +68,20 @@ Plays when starting a new run from the Main Menu (before Depth 1's depth card).
 - **Beat 4 — Descent (~3.5 s):** The hero marches resolutely down into the dark as the camera tracks and fades cleanly into Depth 1.
   > *"Torch lit. Blade drawn. Time to run the gauntlet."*
 
-### Closing Beat 1 — *Breaking the Anchor* (~12–15 s)
+### Closing Beat 1 — *Breaking the Anchor* (~5.3 s)
 Plays in the Depth 25 Anchor Chamber right after the player interacts with the World-Anchor.
 
-- **Beat 1 — The Blow (~4.5 s):** Low heroic camera in the Anchor Chamber. The hero — wearing their **actual Depth 25 armor, helmet, and weapon** — delivers their default swing or cast onto the Crystal Keystone → blinding cyan-gold flash, shards scatter, capstan spins free.
+- **Beat 1 — Front-Side Shatter (~1.45 s):** Front-right 3/4 action camera in front of the hero across the Crystal Keystone, capturing the hero's face and weapon swing smashing directly into the glowing stone → cyan-gold flash and faceted glowing chunks bursting outward across the foreground.
   > *"One final blow — and the World-Anchor breaks."*
-- **Beat 2 — The Release (~8 s):** Luminous golden-cyan wisps stream out of the shattered core, spiraling around the capstan and the hero's raised-weapon triumph pose before shooting straight up the shaft as the magma dims to cooled embers.
-  > *"The stolen light of six sunken ages rushes back to the surface. Through cathedral and cavern, cistern and tomb, the trembling finally stops."*
+- **Beat 2 — The Release (~3.85 s):** Sweeping wide pull-back around the colossal spinning capstan as 20 dual-tone golden-cyan wisps orbit the capstan and the hero before soaring skyward as the magma cools.
 
-### Closing Beat 2 — *Emerging into Morning Light* (~10–12 s)
-Visual bookend mirroring the Opening Cutscene's exact Garrison archway and stairwell.
+### Closing Beat 2 — *Healing the Sinking Keep & Emerging into Morning Light* (~25.6 s, 8 beats)
+Bridges the shattered World-Anchor in Depth 25 back up to the Garrison Dawn bookend through an all-6-realms healing montage:
 
-- **Stage:** Same Garrison entrance archway and stairs as the Opening, transformed: wall torches extinguished, warm golden morning sunbeams and dust motes pouring diagonally down the stone steps.
-- **Beat 3 — Dawn Threshold (~6 s):** The hero climbs out of the receding dungeon shadow into the sunlight, clad in their actual Depth 25 endgame gear, and strikes a solemn heroic silhouette against the morning sky.
-  > *"Six buried ages conquered — and the realm above still stands."*
-- **Beat 4 — Class Kicker (~3.5 s, before transitioning to the Victory Record screen):**
+- **Beats 1–5 — All-Realms Healing Montage (`Sanctum Chain Hall` → `Cathedral Nave` → `Crystal Mines` → `Sewer Cistern` → `Deep Prison`):** Each underground realm remains plunged in darkness lit dynamically by escaping cyan-gold wisp lights casting moving shadows as loose ceiling stones tumble to rest.
+- **Beats 6–8 — Garrison Descent Hall in Morning Light:** Torches extinguished, volumetric golden morning sunbeams and wisps erupting straight up out of the stairwell.
+- **Beat 6 — Dawn Stair Climb:** The unarmed hero (wearing endgame chest/head armor) steps cleanly along the stair treads into the morning sun and settles into idle stance on the landing.
+- **Beats 7–8 — Class Kicker & Crane Pull-Back:** Orbiting celebration with class-specific caption followed by a wide sunlit pull-back into the Victory Record screen (`"Torch out. Morning comes."`):
   - **Knight:** *"The oath is kept. Let the bells ring out."*
   - **Barbarian:** *"A demon felled, a mountain saved — and a tale worth a hundred flagons."*
   - **Rogue:** *"Saved the world and kept the loot. Not a bad day's work."*

@@ -13,6 +13,8 @@ using Godot;
 [GlobalClass]
 public partial class HeroShowcase : Node3D
 {
+	private static readonly StringName WeaponFlourishClip = "weapon_flourish";
+
 	/// <summary>Dresses the model from the inventory, with the game's own grips and mounts.</summary>
 	[Export] public PackedScene AttachmentManagerScene { get; set; }
 	/// <summary>Maps a weapon's attack style to the rig's clip, as the player's attacks do.</summary>
@@ -36,6 +38,8 @@ public partial class HeroShowcase : Node3D
 	public Inventory Inventory { get; private set; }
 	/// <summary>The clip playing now: the idle, or the current flourish.</summary>
 	public StringName CurrentClip => _animation?.CurrentAnimation ?? "";
+	/// <summary>Runtime blend-shape eye animator bound to the shown character model.</summary>
+	public HeroEyeAnimator Eyes { get; } = new();
 
 	private CharacterClass _class;
 	private Node3D _model;
@@ -63,6 +67,7 @@ public partial class HeroShowcase : Node3D
 		_model = CharacterModel.Instantiate(characterClass);
 		AddChild(_model);
 		_animation = CharacterModel.FindAnimationPlayer(_model);
+		Eyes.Attach(_model);
 		var attachments = AttachmentManagerScene.Instantiate<BoneAttachmentManager>();
 		attachments.Subject = _model;
 		attachments.Inventory = inventory;
@@ -81,6 +86,7 @@ public partial class HeroShowcase : Node3D
 	/// </summary>
 	public void Clear()
 	{
+		Eyes.Clear();
 		_unsubscribe();
 		_unsubscribe = () => { };
 		_poseClips.Clear();
@@ -113,9 +119,9 @@ public partial class HeroShowcase : Node3D
 
 		_poseClips.Clear();
 		_loopClip = "";
-		if (clip == "weapon_flourish")
+		if (clip == WeaponFlourishClip)
 		{
-			if (Inventory?.EquippedItems[EquipmentSlot.WeaponHand]?.Item is Weapon weapon && AttackOf(weapon) is { } attack)
+			if (Inventory?.EquippedWeapon is { } weapon && AttackOf(weapon) is { } attack)
 			{
 				Flourish(attack.Clip, attack.Speed);
 			}
@@ -148,8 +154,16 @@ public partial class HeroShowcase : Node3D
 	/// <summary>Returns the hero to its default idle clip.</summary>
 	public void PlayIdlePose() => PlayIdle();
 
+	/// <summary>Sets the hero's eye squint and downward gaze weights in <c>[0, 1]</c>.</summary>
+	public void SetEyeExpression(float squint, float lookDown, bool immediate = false) =>
+		Eyes.SetExpression(squint, lookDown, immediate);
+
+	/// <summary>Triggers a crisp button-eye blink cycle.</summary>
+	public void TriggerBlink(float duration = 0.16f) => Eyes.TriggerBlink(duration);
+
 	public override void _Process(double delta)
 	{
+		Eyes.Update(delta);
 		if (_animation == null)
 		{
 			return;
@@ -215,7 +229,7 @@ public partial class HeroShowcase : Node3D
 	private List<(StringName Clip, float Speed)> Flourishes()
 	{
 		var flourishes = new List<(StringName, float)>();
-		if (Inventory.EquippedItems[EquipmentSlot.WeaponHand]?.Item is Weapon weapon && AttackOf(weapon) is { } attack)
+		if (Inventory.EquippedWeapon is { } weapon && AttackOf(weapon) is { } attack)
 		{
 			flourishes.Add(attack);
 		}

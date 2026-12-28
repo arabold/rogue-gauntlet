@@ -9,23 +9,16 @@ using Godot;
 [GlobalClass]
 public partial class WorldAnchorClimaxVfx : Node3D
 {
-	private struct WispState
+	private struct WispProfile
 	{
-		public Node3D Carrier;
-		public MeshInstance3D HeadFlare;
-		public StandardMaterial3D HeadFlareMaterial;
-		public OmniLight3D Light;
 		public float Phase;
-		public float PhaseSeed;
 		public float Direction;
 		public float OrbitRadius;
 		public float VerticalWave;
 		public float BaseHeight;
 		public float Speed;
-		public float Width;
 		public float AscentDelay;
 		public bool TargetsHero;
-		public bool IsGold;
 	}
 
 	private const int RibbonSamples = 36;
@@ -36,6 +29,8 @@ public partial class WorldAnchorClimaxVfx : Node3D
 	private static readonly StringName ShaderParamNoise = "noise_texture";
 	private static readonly StringName ShaderParamColorRamp = "color_ramp";
 	private static readonly StringName ShaderParamBrightness = "brightness";
+	private static readonly StringName ShaderParamTwistSpeed = "twist_speed";
+	private static readonly StringName ShaderParamRiseSpeed = "rise_speed";
 
 	[Export] public Color FlashColor { get; set; } = Colors.White;
 	[Export] public Color WispCoreColor { get; set; } = Colors.White;
@@ -51,16 +46,15 @@ public partial class WorldAnchorClimaxVfx : Node3D
 	[Export] public Texture2D GoldColorRamp { get; set; }
 	[Export] public Texture2D HeadFlareTexture { get; set; }
 	[Export(PropertyHint.Range, "8,28,1")] public int WispCount { get; set; } = 20;
-	[Export(PropertyHint.Range, "1.5,8,0.1")] public float DurationSeconds { get; set; } = 3.9f;
+	[Export(PropertyHint.Range, "1.5,8,0.1")] public float DurationSeconds { get; set; } = 4.5f;
 
 	public bool IsPlaying { get; private set; }
 
-	private WispState[] _wisps = [];
-	private readonly Vector3[] _samplePts = new Vector3[RibbonSamples];
-	private ImmediateMesh _cyanRibbonMesh;
-	private ImmediateMesh _goldRibbonMesh;
-	private MeshInstance3D _cyanRibbonsNode;
-	private MeshInstance3D _goldRibbonsNode;
+	private WispProfile[] _wispProfiles = [];
+	private WispRibbonRig _ribbonRig;
+	private FacetedDebrisBurst _debrisBurst;
+	private Func<int, float, Vector3> _sampleWispPos;
+	private Action<int, OmniLight3D, float> _updateWispLight;
 	private MeshInstance3D _flashOrb;
 	private StandardMaterial3D _flashOrbMat;
 	private MeshInstance3D _runeRing;
@@ -73,15 +67,18 @@ public partial class WorldAnchorClimaxVfx : Node3D
 	private Tween _columnTween;
 	private Node3D _hero;
 	private Vector3 _originLocal;
+	private Vector3 _heroLocalCache;
 	private float _elapsed;
 
 	public override void _Ready()
 	{
 		SetProcess(false);
+		_sampleWispPos = SampleWispPosition;
+		_updateWispLight = UpdateWispLight;
 		BuildFlashMeshes();
 		BuildVortexColumns();
-		BuildRibbonBatches();
 		BuildWisps();
+		BuildDebrisBurst();
 		if (FlashLight != null)
 		{
 			FlashLight.LightEnergy = 0f;
@@ -100,6 +97,7 @@ public partial class WorldAnchorClimaxVfx : Node3D
 
 		PlayContactFlash(burstLocalOrigin);
 		PlayVortexColumns();
+		SpawnShatterChunks(burstLocalOrigin);
 
 		if (ShardBurst != null)
 		{
@@ -114,21 +112,7 @@ public partial class WorldAnchorClimaxVfx : Node3D
 			VortexSparks.Emitting = true;
 		}
 
-		for (int i = 0; i < _wisps.Length; i++)
-		{
-			ref WispState wisp = ref _wisps[i];
-			wisp.Carrier.Visible = true;
-			wisp.Carrier.Position = burstLocalOrigin;
-			wisp.HeadFlareMaterial.AlbedoColor = WispCoreColor;
-			if (wisp.Light != null)
-			{
-				wisp.Light.Visible = true;
-				wisp.Light.LightEnergy = 3.2f;
-			}
-		}
-
-		_cyanRibbonsNode.Visible = true;
-		_goldRibbonsNode.Visible = true;
+		_ribbonRig?.SetActive(true, burstLocalOrigin);
 	}
 
 	public override void _Process(double delta)
@@ -138,14 +122,16 @@ public partial class WorldAnchorClimaxVfx : Node3D
 			return;
 		}
 
-		_elapsed += (float)delta;
+		float dt = (float)delta;
+		_elapsed += dt;
+		UpdateShatterChunks(dt);
 		if (_elapsed >= DurationSeconds)
 		{
 			StopAll();
 			return;
 		}
 
-		Vector3 heroLocal = GodotObject.IsInstanceValid(_hero)
+		_heroLocalCache = GodotObject.IsInstanceValid(_hero)
 			? ToLocal(_hero.GlobalPosition) + Vector3.Up * 1.0f
 			: new Vector3(0f, 1.0f, 5.4f);
 
@@ -159,120 +145,20 @@ public partial class WorldAnchorClimaxVfx : Node3D
 			? ToLocal(cam.GlobalPosition)
 			: new Vector3(0f, 5f, 10f);
 
-		_cyanRibbonMesh.ClearSurfaces();
-		_goldRibbonMesh.ClearSurfaces();
-
-		EmitRibbonBatch(_cyanRibbonMesh, isGoldBatch: false, heroLocal, camLocal, alpha);
-		EmitRibbonBatch(_goldRibbonMesh, isGoldBatch: true, heroLocal, camLocal, alpha);
-
-		for (int i = 0; i < _wisps.Length; i++)
-		{
-			ref WispState wisp = ref _wisps[i];
-			wisp.Carrier.Position = EvaluateWispPosition(in wisp, heroLocal, _elapsed);
-
-			Color core = WispCoreColor;
-			core.A *= alpha;
-			wisp.HeadFlareMaterial.AlbedoColor = core;
-
-			if (wisp.Light != null)
-			{
-				float pulse = 2.6f + Mathf.Sin(_elapsed * 7.5f + wisp.Phase) * 1.0f;
-				wisp.Light.LightEnergy = pulse * alpha;
-			}
-		}
+		_ribbonRig?.Update(camLocal, _elapsed, alpha, _sampleWispPos, _updateWispLight);
 	}
 
-	private void EmitRibbonBatch(ImmediateMesh mesh, bool isGoldBatch, Vector3 heroLocal, Vector3 camLocal, float alpha)
+	private Vector3 SampleWispPosition(int index, float sampleTime) =>
+		sampleTime <= 0.002f ? _originLocal : EvaluateWispPosition(in _wispProfiles[index], _heroLocalCache, sampleTime);
+
+	private void UpdateWispLight(int index, OmniLight3D light, float alpha)
 	{
-		if (alpha <= 0.002f)
-		{
-			return;
-		}
-
-		mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
-		float dtStep = RibbonWindowSeconds / (RibbonSamples - 1);
-
-		for (int i = 0; i < _wisps.Length; i++)
-		{
-			ref WispState wisp = ref _wisps[i];
-			if (wisp.IsGold != isGoldBatch)
-			{
-				continue;
-			}
-
-			for (int s = 0; s < RibbonSamples; s++)
-			{
-				float sampleTime = Mathf.Max(0f, _elapsed - s * dtStep);
-				_samplePts[s] = sampleTime <= 0.002f
-					? _originLocal
-					: EvaluateWispPosition(in wisp, heroLocal, sampleTime);
-			}
-
-			Color vertColor = Colors.White;
-			vertColor.R = wisp.PhaseSeed;
-			vertColor.A = alpha;
-			mesh.SurfaceSetColor(vertColor);
-
-			Vector3 prevLeft = Vector3.Zero;
-			Vector3 prevRight = Vector3.Zero;
-			float prevU = 0f;
-
-			for (int s = 0; s < RibbonSamples; s++)
-			{
-				Vector3 p = _samplePts[s];
-				Vector3 tangent = s == 0
-					? _samplePts[1] - p
-					: s == RibbonSamples - 1
-						? p - _samplePts[s - 1]
-						: _samplePts[s + 1] - _samplePts[s - 1];
-
-				Vector3 viewDir = camLocal - p;
-				Vector3 side = tangent.Cross(viewDir);
-				if (side.LengthSquared() < 0.00001f)
-				{
-					side = Vector3.Right;
-				}
-				else
-				{
-					side = side.Normalized();
-				}
-
-				float u = (float)s / (RibbonSamples - 1);
-				float profile = u < 0.14f
-					? Mathf.Lerp(0.12f, 1.0f, u / 0.14f)
-					: Mathf.Pow(Mathf.Clamp(1.0f - (u - 0.14f) / 0.86f, 0f, 1f), 0.85f);
-				float halfWidth = wisp.Width * profile;
-
-				Vector3 left = p + side * halfWidth;
-				Vector3 right = p - side * halfWidth;
-
-				if (s > 0)
-				{
-					mesh.SurfaceSetUV(new Vector2(prevU, 0f));
-					mesh.SurfaceAddVertex(prevLeft);
-					mesh.SurfaceSetUV(new Vector2(prevU, 1f));
-					mesh.SurfaceAddVertex(prevRight);
-					mesh.SurfaceSetUV(new Vector2(u, 0f));
-					mesh.SurfaceAddVertex(left);
-
-					mesh.SurfaceSetUV(new Vector2(prevU, 1f));
-					mesh.SurfaceAddVertex(prevRight);
-					mesh.SurfaceSetUV(new Vector2(u, 1f));
-					mesh.SurfaceAddVertex(right);
-					mesh.SurfaceSetUV(new Vector2(u, 0f));
-					mesh.SurfaceAddVertex(left);
-				}
-
-				prevLeft = left;
-				prevRight = right;
-				prevU = u;
-			}
-		}
-
-		mesh.SurfaceEnd();
+		float lightRamp = Mathf.Clamp(_elapsed / 0.45f, 0f, 1f);
+		float pulse = 2.6f + Mathf.Sin(_elapsed * 7.5f + _wispProfiles[index].Phase) * 1.0f;
+		light.LightEnergy = pulse * alpha * lightRamp;
 	}
 
-	private Vector3 EvaluateWispPosition(in WispState wisp, Vector3 heroLocal, float sampleElapsed)
+	private Vector3 EvaluateWispPosition(in WispProfile wisp, Vector3 heroLocal, float sampleElapsed)
 	{
 		float progress = Mathf.Clamp(sampleElapsed / DurationSeconds, 0f, 1f);
 		float burstBlend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(progress / 0.18f, 0f, 1f));
@@ -311,10 +197,10 @@ public partial class WorldAnchorClimaxVfx : Node3D
 			FlashLight.LightEnergy = 0f;
 			FlashLight.Visible = true;
 			Tween lightSeq = CreateTween();
-			lightSeq.TweenProperty(FlashLight, "light_energy", 14.0f, 0.04f);
-			lightSeq.TweenInterval(0.08);
-			lightSeq.TweenProperty(FlashLight, "light_energy", 2.8f, 0.55f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-			lightSeq.TweenProperty(FlashLight, "light_energy", 0f, Mathf.Max(0.5f, DurationSeconds - 0.8f));
+			lightSeq.TweenProperty(FlashLight, "light_energy", 1.15f, 0.03f);
+			lightSeq.TweenInterval(0.03);
+			lightSeq.TweenProperty(FlashLight, "light_energy", 0.30f, 0.14f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+			lightSeq.TweenProperty(FlashLight, "light_energy", 0f, Mathf.Max(0.35f, DurationSeconds - 0.5f));
 			lightSeq.TweenCallback(Callable.From(() =>
 			{
 				if (GodotObject.IsInstanceValid(FlashLight)) FlashLight.Visible = false;
@@ -324,13 +210,15 @@ public partial class WorldAnchorClimaxVfx : Node3D
 		if (_flashOrb != null && _flashOrbMat != null)
 		{
 			_flashOrb.Position = origin;
-			_flashOrb.Scale = Vector3.One * 0.4f;
+			_flashOrb.Scale = Vector3.One * 0.20f;
 			_flashOrb.Visible = true;
-			_flashOrbMat.AlbedoColor = FlashColor;
-			_flashTween.TweenProperty(_flashOrb, "scale", Vector3.One * 4.6f, 0.32f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+			Color orbStart = FlashColor;
+			orbStart.A = 0.45f;
+			_flashOrbMat.AlbedoColor = orbStart;
+			_flashTween.TweenProperty(_flashOrb, "scale", Vector3.One * 0.72f, 0.14f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
 			Color orbClear = FlashColor;
 			orbClear.A = 0f;
-			_flashTween.TweenProperty(_flashOrbMat, "albedo_color", orbClear, 0.36f);
+			_flashTween.TweenProperty(_flashOrbMat, "albedo_color", orbClear, 0.16f);
 		}
 
 		if (_runeRing != null && _runeRingMat != null)
@@ -373,36 +261,83 @@ public partial class WorldAnchorClimaxVfx : Node3D
 		}), 0.45f, 0f, 1.0f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
 	}
 
+	private void SpawnShatterChunks(Vector3 origin)
+	{
+		if (_debrisBurst == null)
+		{
+			return;
+		}
+
+		_debrisBurst.BeginBurst();
+		var rng = new RandomNumberGenerator { Seed = 0xA4C0725u };
+		for (int i = 0; i < _debrisBurst.Count; i++)
+		{
+			bool cameraWard = (i & 1) == 0;
+			float yaw = cameraWard
+				? rng.RandfRange(-0.15f, Mathf.Pi * 0.52f)
+				: i * (Mathf.Tau / _debrisBurst.Count) + rng.RandfRange(-0.22f, 0.22f);
+			float horiz = rng.RandfRange(2.4f, 5.6f);
+			float up = rng.RandfRange(3.0f, 6.8f);
+			float scale = rng.RandfRange(0.85f, 1.38f);
+			Vector3 spawnOffset = new(
+				rng.RandfRange(-0.34f, 0.38f),
+				rng.RandfRange(-0.22f, 0.42f),
+				rng.RandfRange(-0.20f, 0.34f));
+
+			_debrisBurst.ConfigurePiece(i, new FacetedDebrisBurst.SpawnPiece
+			{
+				Position = origin + spawnOffset,
+				Rotation = new Vector3(rng.RandfRange(0f, Mathf.Tau), rng.RandfRange(0f, Mathf.Tau), rng.RandfRange(0f, Mathf.Tau)),
+				Velocity = new Vector3(Mathf.Sin(yaw) * horiz, up, Mathf.Cos(yaw) * horiz + (cameraWard ? 0.65f : 0f)),
+				AngularVelocity = new Vector3(rng.RandfRange(-9f, 9f), rng.RandfRange(-9f, 9f), rng.RandfRange(-9f, 9f)),
+				Scale = scale,
+				FloorHeight = 0.25f,
+				MaterialIndex = i % 3 == 0 ? 0 : 1,
+			});
+		}
+	}
+
+	private void UpdateShatterChunks(float dt)
+	{
+		if (_debrisBurst == null)
+		{
+			return;
+		}
+
+		const float chunkLife = 1.65f;
+		if (_elapsed >= chunkLife)
+		{
+			_debrisBurst.Hide();
+			return;
+		}
+
+		float alpha = _elapsed < 1.05f ? 1f : Mathf.Clamp((chunkLife - _elapsed) / (chunkLife - 1.05f), 0f, 1f);
+		_debrisBurst.Update(dt, _elapsed, alpha);
+	}
+
 	private void StopAll()
 	{
 		IsPlaying = false;
 		SetProcess(false);
-		_cyanRibbonMesh.ClearSurfaces();
-		_goldRibbonMesh.ClearSurfaces();
-		_cyanRibbonsNode.Visible = false;
-		_goldRibbonsNode.Visible = false;
+		_debrisBurst?.Hide();
+		_ribbonRig?.SetActive(false);
 		if (_flashOrb != null) _flashOrb.Visible = false;
 		if (_runeRing != null) _runeRing.Visible = false;
 		if (_innerColumn != null) _innerColumn.Visible = false;
 		if (_outerColumn != null) _outerColumn.Visible = false;
 		if (VortexSparks != null) VortexSparks.Emitting = false;
-		for (int i = 0; i < _wisps.Length; i++)
-		{
-			_wisps[i].Carrier.Visible = false;
-			if (_wisps[i].Light != null) _wisps[i].Light.Visible = false;
-		}
 	}
 
 	private void BuildFlashMeshes()
 	{
-		_flashOrbMat = CreateAdditiveBillboardMaterial(FlashColor, HeadFlareTexture);
+		_flashOrbMat = WispRibbonRig.CreateAdditiveBillboardMaterial(FlashColor, HeadFlareTexture);
 		_flashOrb = new MeshInstance3D
 		{
 			Name = "FlashOrb",
 			Visible = false,
 			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
 			MaterialOverride = _flashOrbMat,
-			Mesh = new QuadMesh { Size = new Vector2(2.6f, 2.6f) },
+			Mesh = new QuadMesh { Size = new Vector2(0.85f, 0.85f) },
 		};
 		AddChild(_flashOrb);
 
@@ -460,8 +395,8 @@ public partial class WorldAnchorClimaxVfx : Node3D
 		_outerColumnMat.SetShaderParameter(ShaderParamNoise, NoiseTexture);
 		_outerColumnMat.SetShaderParameter(ShaderParamColorRamp, ColorRamp);
 		_outerColumnMat.SetShaderParameter(ShaderParamBrightness, 0.25f);
-		_outerColumnMat.SetShaderParameter("twist_speed", -0.42f);
-		_outerColumnMat.SetShaderParameter("rise_speed", 0.58f);
+		_outerColumnMat.SetShaderParameter(ShaderParamTwistSpeed, -0.42f);
+		_outerColumnMat.SetShaderParameter(ShaderParamRiseSpeed, 0.58f);
 		_outerColumnMat.SetShaderParameter(ShaderParamEffectFade, 0f);
 		_outerColumn = new MeshInstance3D
 		{
@@ -484,60 +419,19 @@ public partial class WorldAnchorClimaxVfx : Node3D
 		AddChild(_outerColumn);
 	}
 
-	private void BuildRibbonBatches()
-	{
-		_cyanRibbonMesh = new ImmediateMesh();
-		var cyanMat = new ShaderMaterial { Shader = WispRibbonShader };
-		cyanMat.SetShaderParameter(ShaderParamNoise, NoiseTexture);
-		cyanMat.SetShaderParameter(ShaderParamColorRamp, ColorRamp);
-		cyanMat.SetShaderParameter(ShaderParamBrightness, 2.35f);
-
-		_cyanRibbonsNode = new MeshInstance3D
-		{
-			Name = "CyanWispRibbons",
-			Visible = false,
-			Mesh = _cyanRibbonMesh,
-			MaterialOverride = cyanMat,
-			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-		};
-		AddChild(_cyanRibbonsNode);
-
-		_goldRibbonMesh = new ImmediateMesh();
-		var goldMat = new ShaderMaterial { Shader = WispRibbonShader };
-		goldMat.SetShaderParameter(ShaderParamNoise, NoiseTexture);
-		goldMat.SetShaderParameter(ShaderParamColorRamp, GoldColorRamp ?? ColorRamp);
-		goldMat.SetShaderParameter(ShaderParamBrightness, 2.15f);
-
-		_goldRibbonsNode = new MeshInstance3D
-		{
-			Name = "GoldWispRibbons",
-			Visible = false,
-			Mesh = _goldRibbonMesh,
-			MaterialOverride = goldMat,
-			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-		};
-		AddChild(_goldRibbonsNode);
-	}
-
 	private void BuildWisps()
 	{
+		if (WispRibbonShader == null)
+		{
+			return;
+		}
+
 		int count = Mathf.Max(8, WispCount);
-		_wisps = new WispState[count];
-		var flareMesh = new QuadMesh { Size = new Vector2(0.32f, 0.32f) };
+		_wispProfiles = new WispProfile[count];
+		var configs = new WispRibbonRig.SlotConfig[count];
 
 		for (int i = 0; i < count; i++)
 		{
-			var carrier = new Node3D { Name = $"WispCarrier_{i}", Visible = false };
-			var flareMat = CreateAdditiveBillboardMaterial(WispCoreColor, HeadFlareTexture);
-			var flare = new MeshInstance3D
-			{
-				Name = $"WispHeadFlare_{i}",
-				Mesh = flareMesh,
-				MaterialOverride = flareMat,
-				CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-			};
-			carrier.AddChild(flare);
-
 			OmniLight3D light = null;
 			if (i < 3)
 			{
@@ -549,42 +443,79 @@ public partial class WorldAnchorClimaxVfx : Node3D
 					LightEnergy = 4.2f,
 					OmniRange = 14.0f,
 				};
-				carrier.AddChild(light);
 			}
 
-			AddChild(carrier);
-
-			_wisps[i] = new WispState
+			_wispProfiles[i] = new WispProfile
 			{
-				Carrier = carrier,
-				HeadFlare = flare,
-				HeadFlareMaterial = flareMat,
-				Light = light,
 				Phase = i * (Mathf.Tau / count),
-				PhaseSeed = (float)i / count,
 				Direction = i % 2 == 0 ? 1f : -1f,
 				OrbitRadius = 4.65f + (i % 5) * 0.45f,
 				VerticalWave = 2.7f + (i % 3) * 0.85f,
 				BaseHeight = 2.0f + (i % 4) * 1.85f,
 				Speed = 3.6f + (i % 5) * 0.48f,
-				Width = 0.24f + (i % 3) * 0.05f,
 				AscentDelay = (i % 4) * 0.04f,
 				TargetsHero = i % 3 == 0,
-				IsGold = i % 2 == 1,
 			};
+			configs[i] = new WispRibbonRig.SlotConfig(
+				phaseSeed: (float)i / count,
+				width: 0.24f + (i % 3) * 0.05f,
+				isGold: i % 2 == 1,
+				light: light);
 		}
+
+		_ribbonRig = new WispRibbonRig(
+			this,
+			WispRibbonShader,
+			NoiseTexture,
+			ColorRamp,
+			GoldColorRamp,
+			HeadFlareTexture,
+			WispCoreColor,
+			new Vector2(0.32f, 0.32f),
+			cyanBrightness: 2.35f,
+			goldBrightness: 2.15f,
+			headStartScale: 0.12f,
+			samples: RibbonSamples,
+			ribbonWindowSeconds: RibbonWindowSeconds,
+			namePrefix: "Wisp",
+			configs);
 	}
 
-	private static StandardMaterial3D CreateAdditiveBillboardMaterial(Color color, Texture2D texture) => new()
+	private void BuildDebrisBurst()
 	{
-		ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-		BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+		(Vector3, int)[] shapeSpecs =
+		[
+			(new Vector3(0.26f, 0.34f, 0.22f), 101),
+			(new Vector3(0.22f, 0.28f, 0.24f), 202),
+			(new Vector3(0.22f, 0.34f, 0.22f), 303),
+			(new Vector3(0.30f, 0.24f, 0.24f), 404),
+		];
+		StandardMaterial3D[] materials =
+		[
+			CreateChunkMaterial(WispCoreColor),
+			CreateChunkMaterial(WispTrailColor),
+		];
+		_debrisBurst = new FacetedDebrisBurst(
+			this,
+			count: 16,
+			shapeSpecs,
+			materials,
+			gravity: 15.5f,
+			bounceFactor: 0.36f,
+			horizDamping: 0.72f,
+			angularDamping: 0.65f,
+			settleThreshold: 0f,
+			namePrefix: "ShatterChunk",
+			shadowCasting: GeometryInstance3D.ShadowCastingSetting.Off);
+	}
+
+	private static StandardMaterial3D CreateChunkMaterial(Color tint) => new()
+	{
 		Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-		CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-		DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
-		BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled,
-		BillboardKeepScale = true,
-		AlbedoColor = color,
-		AlbedoTexture = texture,
+		AlbedoColor = tint,
+		EmissionEnabled = true,
+		Emission = tint,
+		EmissionEnergyMultiplier = 2.6f,
+		Roughness = 0.28f,
 	};
 }

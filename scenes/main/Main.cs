@@ -22,7 +22,7 @@ public partial class Main : Node
 	[Export(PropertyHint.Range, "0,10,0.1")] public float DeathScreenDelay { get; set; } = 2.5f;
 
 	/// <summary>Seconds the Anchor shatter plays out before leaving for the closing dawn cutscene or victory screen.</summary>
-	[Export(PropertyHint.Range, "0,10,0.1")] public float VictoryScreenDelay { get; set; } = 4.2f;
+	[Export(PropertyHint.Range, "0,10,0.1")] public float VictoryScreenDelay { get; set; } = 5.3f;
 
 	/// <summary>When true in an active game, victory transitions to the Closing Dawn bookend before the victory record.</summary>
 	[Export] public bool PlayClosingCutsceneOnVictory { get; set; } = true;
@@ -92,7 +92,13 @@ public partial class Main : Node
 		ScreenEffects?.Bind(player);
 	}
 
-	private void OnPlayerDeath(Player player)
+	private void OnPlayerDeath(Player player) =>
+		ScheduleEndScreen(DeathScreenDelay, () => ShowDeathScreen(player));
+
+	private void OnRunVictory(Player player) =>
+		ScheduleEndScreen(VictoryScreenDelay, ShowVictoryScreen);
+
+	private void ScheduleEndScreen(float delaySeconds, System.Action onElapsed)
 	{
 		if (DeathScreen == null)
 		{
@@ -101,21 +107,8 @@ public partial class Main : Node
 
 		_endScreenDelay?.Kill();
 		_endScreenDelay = CreateTween();
-		_endScreenDelay.TweenInterval(DeathScreenDelay);
-		_endScreenDelay.TweenCallback(Callable.From(() => ShowDeathScreen(player)));
-	}
-
-	private void OnRunVictory(Player player)
-	{
-		if (DeathScreen == null)
-		{
-			return;
-		}
-
-		_endScreenDelay?.Kill();
-		_endScreenDelay = CreateTween();
-		_endScreenDelay.TweenInterval(VictoryScreenDelay);
-		_endScreenDelay.TweenCallback(Callable.From(ShowVictoryScreen));
+		_endScreenDelay.TweenInterval(delaySeconds);
+		_endScreenDelay.TweenCallback(Callable.From(onElapsed));
 	}
 
 	private void ShowDeathScreen(Player player)
@@ -126,11 +119,7 @@ public partial class Main : Node
 			return;
 		}
 
-		_pausedForEndScreen = true;
-		GetTree().Paused = true;
-		// The heart stops as the screen fades in; the near-death red stays.
-		ScreenEffects?.StopMotion(DeathScreen.FadeInSeconds);
-		DeathScreen.Open(run, GameSession.Instance.ActiveCharacterClass?.DisplayName);
+		OpenEndScreen(run);
 	}
 
 	private void ShowVictoryScreen()
@@ -146,8 +135,14 @@ public partial class Main : Node
 			return;
 		}
 
+		OpenEndScreen(run);
+	}
+
+	private void OpenEndScreen(SaveSlotMetadata run)
+	{
 		_pausedForEndScreen = true;
 		GetTree().Paused = true;
+		// The heart stops as the screen fades in; the near-death red stays.
 		ScreenEffects?.StopMotion(DeathScreen.FadeInSeconds);
 		DeathScreen.Open(run, GameSession.Instance.ActiveCharacterClass?.DisplayName);
 	}

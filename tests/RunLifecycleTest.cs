@@ -117,6 +117,14 @@ public class RunLifecycleTest
 		TestFactories.Tool<MonsterTool>(main).KillAll();
 		await TestFactories.AwaitPhysicsUntil(runner, () => level.Run.IsCleared(gatekeeperId), 3);
 
+		var plate = TestFactories.Load<Item>("res://scenes/items/armor/body/gilded_full_plate.tres");
+		var helm = TestFactories.Load<Item>("res://scenes/items/armor/helmet/blacksteel_cathedral_helm.tres");
+		player.Inventory.AddItem(plate);
+		player.Inventory.AddItem(helm);
+		player.Inventory.EquipAll();
+		string wornChestName = player.Inventory.EquippedItems[EquipmentSlot.Chest]?.Item?.Name;
+		string wornHeadName = player.Inventory.EquippedItems[EquipmentSlot.Head]?.Item?.Name;
+
 		player.Stats.Gold = 123;
 		main.PlayClosingCutsceneOnVictory = false;
 		main.DeathScreen.FadeInSeconds = 0.1f;
@@ -133,6 +141,9 @@ public class RunLifecycleTest
 		SaveGame record = SaveService.Load(Slot);
 		AssertObject(record).IsNotNull();
 		AssertObject(record.Outcome).IsEqual(RunOutcome.Won);
+		AssertObject(GameSession.Instance.VictoryInventory).IsNotNull();
+		AssertString(GameSession.Instance.VictoryInventory.EquippedItems[EquipmentSlot.Chest]?.Item?.Name).IsEqual(wornChestName);
+		AssertString(GameSession.Instance.VictoryInventory.EquippedItems[EquipmentSlot.Head]?.Item?.Name).IsEqual(wornHeadName);
 		AssertInt((int)record.DungeonDepth).IsEqual(25);
 		AssertBool(record.Seed == Seed).IsTrue();
 		AssertString(record.CharacterClassId).IsEqual("knight");

@@ -29,6 +29,6 @@ Connector = SubResource("BasinCorridorConnector")
 Access = ExtResource("access")
 Basin = ExtResource("basin")
 RoomCount = 8
-MapSize = Vector2i(46, 46)
+MapSize = Vector2i(58, 58)
 AllowSecretDoors = false
 GoalOverride = ExtResource("boss_anchor")

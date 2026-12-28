@@ -28,20 +28,35 @@ public partial class CutsceneBeat : Resource
 	[Export(PropertyHint.Range, "0,1,0.01")] public float DofBlurAmount { get; set; } = 0.16f;
 	[Export(PropertyHint.Range, "1,25,0.5,suffix:m")] public float DofFarTransition { get; set; } = 6.0f;
 
+	[ExportGroup("Stage")]
+	[Export] public RoomType StageRoomType { get; set; }
+	[Export] public WorldTag StageLook { get; set; }
+	[Export] public ulong StageSeed { get; set; }
+	[Export] public bool HideHero { get; set; }
+	[Export] public bool PlayHealingWisps { get; set; }
+	[Export] public bool PlayLightFlood { get; set; }
+	[Export] public bool PlayFallingRocks { get; set; }
+
 	[ExportGroup("Hero")]
 	[Export] public bool HasHeroSnap { get; set; }
 	[Export] public Vector3 SnapHeroOffset { get; set; } = Vector3.Zero;
 	[Export(PropertyHint.Range, "-180,180,1,suffix:°")] public float SnapHeroYawDegrees { get; set; }
 	[Export] public StringName HeroClip { get; set; } = "";
+	[Export] public StringName HeroArrivalClip { get; set; } = "";
 	[Export] public bool LoopHeroClip { get; set; }
 	[Export] public Vector3 HeroMoveOffset { get; set; } = Vector3.Zero;
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float HeroMoveSeconds { get; set; }
+	[Export] public bool ClimbStairs { get; set; }
 	[Export(PropertyHint.Range, "-180,180,1,suffix:°")] public float HeroTurnDeltaDegrees { get; set; }
+	[Export(PropertyHint.Range, "0,1,0.05")] public float HeroEyeSquint { get; set; }
+	[Export(PropertyHint.Range, "0,1,0.05")] public float HeroEyeLookDown { get; set; }
+	[Export] public bool HeroEyeBlink { get; set; }
+	[Export(PropertyHint.Range, "0,10,0.05,suffix:s")] public float HeroEyeCueDelay { get; set; }
 	[Export] public bool TriggerTremor { get; set; }
 
 	/// <summary>Returns the class-specific caption if authored for <paramref name="classId"/>, else <see cref="Caption"/>.</summary>
 	public string ResolveCaption(string classId) =>
-		!string.IsNullOrEmpty(classId) && ClassCaptions != null && ClassCaptions.TryGetValue(classId, out string line) && !string.IsNullOrEmpty(line)
+		!string.IsNullOrEmpty(classId) && ClassCaptions.TryGetValue(classId, out string line) && !string.IsNullOrEmpty(line)
 			? line
 			: Caption;
 }

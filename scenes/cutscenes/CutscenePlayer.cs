@@ -79,22 +79,9 @@ public partial class CutscenePlayer : Control
 		if (CaptionPanel != null) CaptionPanel.Visible = true;
 		if (SkipButton != null) SkipButton.Visible = true;
 
-		Stage.Configure(characterClass, inventory, sequence.IsDawnMood, sequence.HideWeapons);
+		Stage.Configure(characterClass, inventory, sequence.IsDawnMood, sequence.HideWeapons, sequence.Beats[0]);
 
-		if (Curtain != null)
-		{
-			_curtainTween?.Kill();
-			Color startColor = Curtain.Color;
-			startColor.A = 1f;
-			Curtain.Color = startColor;
-			Curtain.Visible = true;
-			_curtainTween = CreateTween();
-			_curtainTween.TweenProperty(Curtain, "color:a", 0f, 0.45f);
-			_curtainTween.TweenCallback(Callable.From(() =>
-			{
-				if (GodotObject.IsInstanceValid(Curtain)) Curtain.Visible = false;
-			}));
-		}
+		FadeCurtain(startAlpha: 1f, duration: 0.45f);
 
 		AdvanceBeat();
 	}
@@ -163,7 +150,32 @@ public partial class CutscenePlayer : Control
 				VoicePlayer.Play();
 			}
 		}
-		Stage.ApplyBeat(beat, immediate: CurrentBeatIndex == 0);
+		bool switchingRoom = CurrentBeatIndex > 0 && Stage.WillSwitchRoom(beat);
+		Stage.ApplyBeat(beat, immediate: CurrentBeatIndex == 0 || switchingRoom);
+		if (switchingRoom)
+		{
+			FadeCurtain(startAlpha: 0.85f, duration: 0.24f);
+		}
+	}
+
+	private void FadeCurtain(float startAlpha, float duration)
+	{
+		if (Curtain == null)
+		{
+			return;
+		}
+
+		_curtainTween?.Kill();
+		Color startColor = Curtain.Color;
+		startColor.A = startAlpha;
+		Curtain.Color = startColor;
+		Curtain.Visible = true;
+		_curtainTween = CreateTween();
+		_curtainTween.TweenProperty(Curtain, "color:a", 0f, duration);
+		_curtainTween.TweenCallback(Callable.From(() =>
+		{
+			if (GodotObject.IsInstanceValid(Curtain)) Curtain.Visible = false;
+		}));
 	}
 
 	private void Complete()
@@ -171,6 +183,7 @@ public partial class CutscenePlayer : Control
 		IsPlaying = false;
 		SetProcess(false);
 		VoicePlayer?.Stop();
+		Stage?.StopEffects();
 		if (TopBar != null) TopBar.Visible = false;
 		if (CaptionPanel != null) CaptionPanel.Visible = false;
 		if (SkipButton != null) SkipButton.Visible = false;
