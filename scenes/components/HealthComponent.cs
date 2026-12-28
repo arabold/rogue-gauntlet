@@ -8,6 +8,12 @@ public partial class HealthComponent : Node
 	/// <summary>A heal gave back <paramref name="amount"/> health, without what went past the maximum.</summary>
 	[Signal] public delegate void HealedEventHandler(float amount);
 	[Signal] public delegate void DiedEventHandler();
+	public delegate void DamageTakenHandler(in DamageContext hit, float lost);
+	/// <summary>
+	/// Health really went, without overkill, and to what: a hit or a curse's price. A lethal loss is reported before
+	/// <see cref="Died"/>. A plain event because a hit is no Variant.
+	/// </summary>
+	public event DamageTakenHandler DamageTaken;
 
 	private float _maxHealth = 50;
 	private float _currentHealth = 50;
@@ -77,8 +83,8 @@ public partial class HealthComponent : Node
 	}
 
 	/// <summary>Takes <paramref name="amount"/> damage that no contact dealt; true when it was lethal.</summary>
-	public bool TakeDamage(float amount, Node source = null, DamageCredit credit = default) =>
-		TakeDamage(amount, new DamageContext { OwnerNode = source, Credit = credit, Amount = amount });
+	public bool TakeDamage(float amount, Node source = null) =>
+		TakeDamage(amount, new DamageContext { OwnerNode = source, Amount = amount });
 
 	/// <summary>Takes <paramref name="amount"/> damage from <paramref name="hit"/>; true when the blow was lethal, even when the death guard caught it.</summary>
 	public bool TakeDamage(float amount, in DamageContext hit)
@@ -92,7 +98,9 @@ public partial class HealthComponent : Node
 			lethal = remaining <= 0;
 			if (lethal && DeathGuard?.TryCatchLethalBlow() == true) remaining = CaughtHealth;
 			CurrentHealth = remaining;
-			ShowLoss(before - Mathf.Max(CurrentHealth, 0));
+			float lost = before - Mathf.Max(CurrentHealth, 0);
+			ShowLoss(lost);
+			ReportDamage(in hit, lost);
 			if (!IsNodeReady())
 			{
 				EmitSignalHealthChanged(CurrentHealth, MaxHealth);
@@ -132,6 +140,12 @@ public partial class HealthComponent : Node
 	public void ShowLoss(float amount)
 	{
 		if (amount > 0 && IsNodeReady()) EmitSignalHpLost(amount);
+	}
+
+	/// <summary>Raises <see cref="DamageTaken"/> for health already taken, for a price paid without a hit.</summary>
+	public void ReportDamage(in DamageContext hit, float lost)
+	{
+		if (lost > 0) DamageTaken?.Invoke(in hit, lost);
 	}
 
 	/// <summary>

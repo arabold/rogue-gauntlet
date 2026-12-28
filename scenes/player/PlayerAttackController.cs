@@ -168,7 +168,7 @@ public partial class PlayerAttackController : AttackController
 		duration *= step?.DurationScale ?? 1;
 		var contact = ResolveMeleeContact(weapon, isSpecial);
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
-		if (weapon != null) attack = attack with { MeansId = weapon.DefinitionPath, MeansInstanceId = weapon.InstanceId };
+		if (weapon != null) attack = attack with { Credit = DamageCredit.Of(Player, weapon.DefinitionPath, weapon.InstanceId) };
 		if (weapon?.HitEffects is { Length: > 0 } weaponEffects)
 		{
 			if (!Effect.AreValid(weaponEffects)) return false;

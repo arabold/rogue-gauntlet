@@ -120,19 +120,8 @@ public partial class TargetedSpell : Node, ICombatSpell
 	}
 
 	/// <summary>The contact one pending hit's damage shares; a focused strike can be dodged, a strike on a point only escaped.</summary>
-	private DamageContext Contact(PendingHit hit, bool dodgeable) => new()
-	{
-		ExecutionId = hit.Identity,
-		Parent = hit.Volley.Cast.Parent,
-		SourceNode = this,
-		OwnerNode = hit.Caster,
-		Credit = hit.Volley.Cast.Credit,
-		Faction = HurtBoxComponent.GetDamageSource(hit.Caster),
-		Random = hit.Volley.Cast.Random,
-		DefenseTraits = dodgeable ? AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable : Definition.Delivery.PointDefenseTraits,
-		DeliveryKind = DamageDeliveryKind.AreaImpact,
-		Element = Definition.Element
-	};
+	private DamageContext Contact(PendingHit hit, bool dodgeable) => hit.Volley.Cast.CreateDamageContext(hit.Identity, Definition.Element,
+		dodgeable ? AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable : Definition.Delivery.PointDefenseTraits);
 
 	/// <summary>The flat direction from where the hit left to where it lands, forward when they coincide.</summary>
 	private static Vector3 Heading(PendingHit hit) =>

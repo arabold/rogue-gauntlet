@@ -35,6 +35,7 @@ public sealed class GeneratedFloor
 	private readonly Dictionary<string, (Door Door, DoorAccessSaveData Baseline)> _doorBaselines = new();
 	private List<PressurePlate> _plates;
 	private List<LightFixture> _lightFixtures;
+	private List<Chest> _chests;
 	/// <summary>The tiles of every trap gauntlet room, kept free of spawns and loot.</summary>
 	private readonly HashSet<Vector2I> _gauntletTiles = [];
 	private HashSet<Vector2I> _decoratedTiles;
@@ -103,6 +104,8 @@ public sealed class GeneratedFloor
 	public IReadOnlyList<PressurePlate> Plates => _plates ?? [];
 	/// <summary>Torches, braziers and other fixtures, collected when the floor freezes.</summary>
 	public IReadOnlyList<LightFixture> LightFixtures => _lightFixtures ?? [];
+	/// <summary>The chests placed on the floor.</summary>
+	public IReadOnlyList<Chest> Chests => _chests ?? [];
 	/// <summary>The slot of the trap gauntlet room in its approach group (<c>gauntlet_exit.tres</c>).</summary>
 	public const string GauntletSlot = "gauntlet";
 	/// <summary>World XZ outlines of the solid wall pieces, from their mesh footprints rather than collision hulls: a corner
@@ -342,6 +345,7 @@ public sealed class GeneratedFloor
 		var nodes = _world.FindChildren("*", "", true, false).Where(node => !node.IsQueuedForDeletion()).ToList();
 		_plates = nodes.OfType<PressurePlate>().ToList();
 		_lightFixtures = nodes.OfType<LightFixture>().ToList();
+		_chests = nodes.OfType<Chest>().ToList();
 		IsFrozen = true;
 	}
 

@@ -182,10 +182,8 @@ public sealed class AreaCastLifecycle
 	{
 		var cast = pending.Cast;
 		ulong generation = _generation;
-		var contact = pending.Payload.Carry(new DamageContext { ExecutionId = pending.Identity, Parent = cast.Parent, Credit = cast.Credit, SourceNode = cast.Owner,
-			OwnerNode = cast.Caster, Faction = HurtBoxComponent.GetDamageSource(cast.Caster), Random = cast.Random,
-			DefenseTraits = pending.Traits, DeliveryKind = DamageDeliveryKind.AreaImpact, Element = pending.Element,
-			GroundBorne = pending.GroundBorne });
+		var contact = pending.Payload.Carry(cast.CreateDamageContext(pending.Identity, pending.Element, pending.Traits)
+			with { GroundBorne = pending.GroundBorne });
 		AreaSpellTargets.Resolve(targets, cast.World, cast.Origin, cast.Facing, contact, pending.Hit,
 			() => _generation == generation && cast.Owner.IsInsideTree(), pending.AfterContact, cover: pending.Cover);
 	}

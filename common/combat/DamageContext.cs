@@ -124,6 +124,8 @@ public readonly record struct DamageContext
 	public bool SuppressHitReaction { get; init; }
 	/// <summary>Ongoing field damage has no new impact, even when it uses area defenses.</summary>
 	public bool IsLingering { get; init; }
+	/// <summary>A lasting effect's or field's repeated damage rather than a blow of its own.</summary>
+	public bool IsTick => IsLingering || DeliveryKind == DamageDeliveryKind.Status;
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
 	/// <summary>The contact travelled through the ground, a tremor's wave: the struck body is thrown off its feet. Presentation only.</summary>

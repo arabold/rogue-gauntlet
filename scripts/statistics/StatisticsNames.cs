@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -23,13 +24,14 @@ public static class StatisticsNames
 		["wall_launcher_gargoyle"] = "Gargoyle Trap",
 	};
 
-	/// <summary>Definition paths by monster ID, each named <c>ID_definition.tres</c>, so finding one loads no other.</summary>
+	/// <summary>Definition paths by monster ID, each named <c>ID_definition.tres</c>, so finding one loads no other monster.</summary>
 	private static Dictionary<string, string> _definitions;
 
 	/// <summary>The definition of the monster with <paramref name="id"/>; null when there is none.</summary>
 	public static MonsterDefinition Monster(string id)
 	{
-		_definitions ??= FindDefinitions();
+		_definitions ??= ResourceFiles.Under(EnemyDirectory, DefinitionSuffix)
+			.ToDictionary(path => path.GetFile()[..^DefinitionSuffix.Length]);
 		return _definitions.TryGetValue(id, out string path) ? ResourceLoader.Load<MonsterDefinition>(path) : null;
 	}
 
@@ -42,14 +44,15 @@ public static class StatisticsNames
 	/// <summary>The name of the monster with <paramref name="id"/>, which a summoned variant shares; a nest goes by its scene.</summary>
 	public static string OfMonster(string id) => Monster(id)?.DisplayName ?? Readable(id);
 
-	/// <summary>What the hero took damage from or was killed by, such as "Plague Rat", "Spike Trap" or "Volatility".</summary>
-	public static string OfSource(DamageCause cause, string id) => cause switch
-	{
-		DamageCause.Monster => OfMonster(id),
-		DamageCause.Trap => Traps.GetValueOrDefault(id.GetFile().GetBaseName()) ?? Readable(id),
-		DamageCause.Curse => OfCurse(id),
-		_ => OfDefinition(id),
-	};
+	/// <summary>
+	/// What the hero took damage from or was killed by, such as "Plague Rat", "Spike Trap" or "Volatility". The form of a
+	/// <see cref="DamageCredit.SourceId"/> tells its kind: a trap goes by its scene, an item by its definition, a monster
+	/// and a curse by a plain ID.
+	/// </summary>
+	public static string OfSource(string id) =>
+		id.EndsWith(".tscn", StringComparison.Ordinal) ? Traps.GetValueOrDefault(id.GetFile().GetBaseName()) ?? Readable(id)
+		: id.StartsWith("res://", StringComparison.Ordinal) ? OfDefinition(id)
+		: Monster(id)?.DisplayName ?? OfCurse(id);
 
 	/// <summary>The name of the curse with <paramref name="id"/>, whose profile is named for it.</summary>
 	private static string OfCurse(string id)
@@ -67,23 +70,11 @@ public static class StatisticsNames
 		{
 			Item item => item.Name,
 			SpellDefinition spell => spell.DisplayName,
+			ClassAction move => move.DisplayName,
 			_ => Readable(path),
 		};
 	}
 
 	/// <summary><paramref name="id"/> as words: "bone_nest.tscn" reads "Bone Nest".</summary>
 	private static string Readable(string id) => id.GetFile().GetBaseName().Capitalize();
-
-	private static Dictionary<string, string> FindDefinitions()
-	{
-		var found = new Dictionary<string, string>();
-		foreach (string folder in ResourceLoader.ListDirectory(EnemyDirectory))
-		{
-			if (!folder.EndsWith('/')) continue;
-			foreach (string file in ResourceLoader.ListDirectory($"{EnemyDirectory}/{folder}"))
-				if (file.EndsWith(DefinitionSuffix, StringComparison.Ordinal))
-					found[file[..^DefinitionSuffix.Length]] = $"{EnemyDirectory}/{folder}{file}";
-		}
-		return found;
-	}
 }

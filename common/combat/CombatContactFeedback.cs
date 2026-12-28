@@ -10,8 +10,7 @@ public readonly record struct CombatContactFeedback(DamageContext Context, HurtB
 	CombatFeedbackSettings Settings)
 {
 	/// <summary>Status ticks and lingering fields keep their local feedback without shaking the camera.</summary>
-	public float CameraImpulse => Context.IsLingering || Context.DeliveryKind == DamageDeliveryKind.Status
-		? 0 : Settings.CameraImpulse;
+	public float CameraImpulse => Context.IsTick ? 0 : Settings.CameraImpulse;
 }
 
 public delegate void CombatContactFeedbackHandler(in CombatContactFeedback feedback);

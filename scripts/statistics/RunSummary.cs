@@ -17,8 +17,6 @@ public sealed class RunSummary
 
 	/// <summary>Who killed the hero and how: "Slain by a Skeleton Archer". Empty for a hero who lived or an unknown cause.</summary>
 	public string Cause { get; private init; } = "";
-	/// <summary>What wore the hero down before, when most of it was someone else's work; empty otherwise.</summary>
-	public string Contribution { get; private init; } = "";
 	public IReadOnlyList<StatisticLine> Combat { get; private init; } = [];
 	public IReadOnlyList<StatisticLine> Journey { get; private init; } = [];
 
@@ -28,8 +26,7 @@ public sealed class RunSummary
 		FloorStatistics total = run.Total();
 		return new RunSummary
 		{
-			Cause = CauseOf(run.Death), Contribution = ContributionTo(run.Death),
-			Combat = [.. CombatLines(total)], Journey = [.. JourneyLines(run, total)],
+			Cause = CauseOf(run.Death), Combat = [.. CombatLines(total)], Journey = [.. JourneyLines(run, total)],
 		};
 	});
 
@@ -79,18 +76,11 @@ public sealed class RunSummary
 		return death.Cause != DamageCause.Monster ? $"Killed by {source}" : means.Length > 0 ? $"Slain by {source}'s {means}" : $"Slain by {source}";
 	}
 
-	private static string ContributionTo(DeathReport death)
-	{
-		if (death?.Recent is not [{ } worst, _, ..] || (worst.Cause, worst.SourceId) == (death.Cause, death.SourceId)
-			|| worst.Cause == DamageCause.Unknown || worst.SourceId.Length == 0) return "";
-		return $"{Share(worst.Damage, death.Recent.Sum(share => share.Damage))} of the last damage came from {Phrase(worst.Cause, worst.SourceId)}";
-	}
-
 	/// <summary>A source of damage as a sentence names it: "an Orc Captain", "the curse of Volatility", "your own Fire Potion".</summary>
 	private static string Phrase(DamageCause cause, string id)
 	{
 		if (cause == DamageCause.Hero) return "your own hand";
-		string source = StatisticsNames.OfSource(cause, id);
+		string source = StatisticsNames.OfSource(id);
 		return cause switch
 		{
 			DamageCause.Curse => $"the curse of {source}",

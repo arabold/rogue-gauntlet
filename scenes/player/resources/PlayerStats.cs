@@ -608,7 +608,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		return true;
 	}
 
-	/// <summary>Gold came in (positive) or went out (negative), and why. Restoring a save stays silent.</summary>
+	/// <summary><paramref name="amount"/> gold came in or went out, as <paramref name="reason"/> tells. Restoring a save stays silent.</summary>
 	[Signal] public delegate void GoldChangedEventHandler(int amount, GoldReason reason);
 
 	public void AddGold(int gold, GoldReason reason)
@@ -631,7 +631,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		}
 		Gold -= gold;
 		GD.Print($"Gold Updated: {Gold}");
-		EmitSignalGoldChanged(-gold, reason);
+		EmitSignalGoldChanged(gold, reason);
 		EmitChanged();
 	}
 }

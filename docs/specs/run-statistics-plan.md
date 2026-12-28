@@ -81,7 +81,7 @@ public readonly record struct DamageCredit(DamageCause Cause, string SourceId, s
 - `ActiveBuff` keeps the credit of whoever set it, and `ActiveBuffSaveData` saves it. A stronger repeat takes over the credit, as it already takes over the effect.
 - Acid trails and lingering fields pass their maker's credit to the effect they hold on the hero.
 - `CombatContactFeedback.HealthLost` is what the hit really took; `Damage` includes overkill.
-- Curse costs set health directly, so `CurseCost.Pay` reports what it took as `CurseComponent.HealthPaid`. Costs never go below 1 health; of the curses, only a Volatility blast can kill.
+- Curse costs set health directly, so `CurseCost.Pay` reports what it took through the same `HealthComponent.DamageTaken` as a hit. Costs never go below 1 health; of the curses, only a Volatility blast can kill.
 - A hit without credit is recorded as `Unknown` and warned about once per kind of source in debug builds. It is never guessed from a node name.
 
 ### Recording
@@ -90,7 +90,7 @@ public readonly record struct DamageCredit(DamageCause Cause, string SourceId, s
 RunState.Statistics : RunStatistics            plain C#, saved
 └─ Floors[depth] : FloorStatistics
    ├─ MonsterDealt / MonsterTaken / OtherTaken   id → DamageTally(Hits, Total, Max, Kills)
-   ├─ Weapons / Spells / ClassMoves              id → UseTally(Uses, Landed, Damage, Kills)
+   ├─ Weapons / Spells / ClassMoves              id → UseTally: a DamageTally with Definition, Uses, Landed
    └─ gold, secrets, time, distance, dodges, …
    Death : DeathReport                         null while alive
 ```
@@ -99,11 +99,11 @@ RunState.Statistics : RunStatistics            plain C#, saved
 
 | Source | Feeds |
 | --- | --- |
-| `SignalBus.CombatContactResolved` | Damage both ways, kills, landed attacks, defense, highlights, dodge results |
+| `SignalBus.CombatContactResolved` | Damage dealt, kills, landed attacks, defense, highlights, dodge results |
 | Hero's `AttackController.ContactReached` | Attacks per weapon; one cut short in its wind-up is none |
 | Hero's `SpellCaster.Released` | Casts |
 | Hero's `DodgeComponent.DodgeStarted`, `DodgePerfected` | Dodges, and the threats at that moment |
-| Hero's `CurseComponent.HealthPaid` | Health paid to curses |
+| Hero's `HealthComponent.DamageTaken` | Damage taken by source, the lethal hit and the price of curses included |
 | `PlayerStats.GoldChanged(amount, reason)` | Gold. A thief carries coins of its own (`stolen_gold.tres`), so they count as recovered even after a save |
 | Item signals | Items picked up, used and identified. One the hero dropped is not acquired again |
 | Hero's `HealthComponent.Healed` | Health restored |
@@ -111,14 +111,15 @@ RunState.Statistics : RunStatistics            plain C#, saved
 | `RunState.StatisticsCapturing`, on departure, save, death and victory | Secrets, chests, rooms and the hero's level: read from the floor and hero, not counted, so they cannot drift |
 | `DebugMenu.NoteRunChanged`, called by the debug tools | Validity; the only writer besides the observer |
 
-Order at death: the lethal contact is reported only after `HealthComponent.Died` has already made `GameSession` write the fallen run, so the observer reads the hit from the health component instead:
+Order at death: the lethal contact is reported only after `HealthComponent.Died` has already made `GameSession` write the fallen run, so the observer takes the hero's losses from the health component instead:
 
 ```text
 HurtBoxComponent.ResolveDamage
 └─ HealthComponent.TakeDamage(amount, hit)               sets LethalHit
+   ├─ DamageTaken                                        the observer records the loss
    └─ Died → SignalBus.PlayerDeath
       └─ GameSession.OnPlayerDeath
-         ├─ RunState.CaptureStatistics                   the observer adds the lethal hit and the DeathReport
+         ├─ RunState.CaptureStatistics                   the observer adds the DeathReport from LethalHit
          └─ SaveService.Save(record with Statistics)
 └─ CombatContactResolved                                 ignored: the hero is dead
 ```
@@ -133,7 +134,7 @@ Victory ends the recording: what happens while the Anchor breaks is not part of 
 
 ### End screen
 
-`RunSummary` turns the totals into the lines of `DeathScreen`, the same for a death, a victory and a run opened from the menu: how the hero fought on the left, how far they came on the right. A death adds who killed the hero and how, and what else did most of the last 10 seconds' damage. Lines with nothing to tell are left out. `StatisticsNames` finds names from IDs: a monster's definition is the file `<Id>_definition.tres`, everything else goes by its path.
+`RunSummary` turns the totals into the Statistics page of `DeathScreen`, the same for a death, a victory and a run opened from the menu: how the hero fought on the left, how far they came on the right. For a death, the line under the title says who killed the hero and how. Lines with nothing to tell are left out. `StatisticsNames` finds names from IDs: a monster's definition is the file `<Id>_definition.tres`, everything else goes by its path.
 
 ## Slices
 

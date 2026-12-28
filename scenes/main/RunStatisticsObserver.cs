@@ -43,8 +43,6 @@ public partial class RunStatisticsObserver : Node
 	private FloorStatistics _floor;
 	private double _clock;
 	private double _combatRemaining;
-	/// <summary>The hero's last loss of health, which at a death is what the lethal hit took: its contact is reported too late.</summary>
-	private float _lastLoss;
 	/// <summary>The hero is below <see cref="CloseCallHealth"/>, which already counts as survived.</summary>
 	private bool _inDanger;
 	/// <summary>Items the hero dropped, by <see cref="Item.InstanceId"/>: picking one up again acquires nothing.</summary>
@@ -97,14 +95,13 @@ public partial class RunStatisticsObserver : Node
 		this.SubscribeUntilExit(hero.SpellCaster, c => c.Released += OnSpellReleased, c => c.Released -= OnSpellReleased);
 		this.SubscribeUntilExit(hero.HealthComponent, h =>
 		{
-			h.HpLost += OnHealthLost;
+			h.DamageTaken += OnDamageTaken;
 			h.Healed += OnHealed;
 		}, h =>
 		{
-			h.HpLost -= OnHealthLost;
+			h.DamageTaken -= OnDamageTaken;
 			h.Healed -= OnHealed;
 		});
-		this.SubscribeUntilExit(hero.Curses, c => c.HealthPaid += OnHealthPaid, c => c.HealthPaid -= OnHealthPaid);
 		this.SubscribeUntilExit(hero.Stats, s => s.GoldChanged += OnGoldChanged, s => s.GoldChanged -= OnGoldChanged);
 		this.SubscribeUntilExit(hero.DodgeComponent, d =>
 		{
@@ -172,19 +169,18 @@ public partial class RunStatisticsObserver : Node
 		CaptureFloor();
 		if (!_hero.IsDead || _run.Statistics.Death != null) return;
 		DamageContext hit = _hero.HealthComponent.LethalHit;
-		RecordTaken(in hit, _lastLoss, lethal: true);
 		_floor.LowestHealth = 0;
 		if (_inDanger) _floor.CloseCalls = Mathf.Max(0, _floor.CloseCalls - 1);
 		_run.Statistics.Death = new DeathReport
 		{
 			Cause = hit.Credit.Cause,
-			SourceId = hit.Credit.SourceId ?? "",
-			MeansId = hit.Credit.MeansId ?? "",
+			SourceId = hit.Credit.SourceId,
+			MeansId = hit.Credit.MeansId,
 			ByLastingEffect = hit.DeliveryKind == DamageDeliveryKind.Status,
 			Element = hit.Element,
 			Depth = Level.Depth,
 			HealingItemsLeft = _hero.Inventory?.Items.Where(slot => Heals(slot?.Item)).Sum(slot => slot.Quantity) ?? 0,
-			Recent = _recent.GroupBy(loss => (loss.Credit.Cause, SourceId: loss.Credit.SourceId ?? ""))
+			Recent = _recent.GroupBy(loss => (loss.Credit.Cause, loss.Credit.SourceId))
 				.Select(group => new DamageShare { Cause = group.Key.Cause, SourceId = group.Key.SourceId, Damage = group.Sum(loss => (double)loss.Lost) })
 				.OrderByDescending(share => share.Damage).ToList(),
 		};
@@ -196,7 +192,7 @@ public partial class RunStatisticsObserver : Node
 		_floor.LevelOnDeparture = _hero.Stats.XpLevel;
 		if (Level.Floor == null) return;
 		_floor.Rooms = Level.Floor.Rooms.Count;
-		var chests = Level.FindChildren("*", "", true, false).OfType<Chest>().ToList();
+		var chests = Level.Floor.Chests.Where(IsInstanceValid).ToList();
 		_floor.Chests = chests.Count;
 		_floor.ChestsOpened = chests.Count(chest => chest.IsOpen);
 		var secrets = Level.Floor.DoorBaselines.Values.Select(pair => pair.Door)
@@ -209,13 +205,12 @@ public partial class RunStatisticsObserver : Node
 
 	private void OnContactResolved(in CombatContactFeedback contact)
 	{
-		// The lethal hit is already in the death report by the time its contact arrives.
+		// A lethal hit's contact arrives after the run is written.
 		if (_hero == null || !IsInstanceValid(_hero) || _hero.IsDead) return;
 		if (contact.Target == _hero.HurtBoxComponent)
 		{
 			if (contact.Context.Credit.Cause == DamageCause.Monster) NoteCombat(in contact);
-			if (!IsTick(contact.Context)) RecordDefense(contact.Outcome);
-			if (contact.HealthLost > 0) RecordTaken(contact.Context, contact.HealthLost, lethal: false);
+			if (!contact.Context.IsTick) RecordDefense(contact.Outcome);
 		}
 		else if (contact.Context.Credit.Cause is DamageCause.Hero or DamageCause.Curse or DamageCause.Item
 			&& MonsterId(contact.Target) is { } monster)
@@ -229,22 +224,13 @@ public partial class RunStatisticsObserver : Node
 	private static string MonsterId(HurtBoxComponent target) => target.GetParent() switch
 	{
 		DestructibleNest nest => nest.SceneFilePath,
-		Node node when (node as EnemyBase ?? node.GetAncestorOrNull<EnemyBase>()) is { Definition: { } definition } => definition.Id,
-		_ => null
+		_ => target.GetAncestorOrNull<EnemyBase>()?.Definition?.Id
 	};
 
 	private void NoteCombat(in CombatContactFeedback contact)
 	{
 		if (contact.Context.DeliveryKind != DamageDeliveryKind.Status
 			&& contact.Outcome is not (DamageOutcome.Filtered or DamageOutcome.Dodged)) _combatRemaining = CombatSeconds;
-	}
-
-	private static bool IsTick(in DamageContext hit) => hit.DeliveryKind == DamageDeliveryKind.Status || hit.IsLingering;
-
-	private static T Entry<T>(Dictionary<string, T> tallies, string id) where T : new()
-	{
-		if (!tallies.TryGetValue(id, out var tally)) tallies[id] = tally = new T();
-		return tally;
 	}
 
 	private void RecordDefense(DamageOutcome outcome)
@@ -266,47 +252,33 @@ public partial class RunStatisticsObserver : Node
 		if (contact.HealthLost <= 0) return;
 		// A blow a death guard caught is lethal too, but its victim gets up again.
 		bool killed = contact.Lethal && contact.Target.HealthComponent?.IsDead == true;
-		Entry(_floor.MonsterDealt, monster).Add(contact.HealthLost, IsTick(contact.Context), killed);
+		bool isTick = contact.Context.IsTick;
+		FloorStatistics.Entry(_floor.MonsterDealt, monster).Add(contact.HealthLost, isTick, killed);
 		if (credit.Cause != DamageCause.Hero) return;
-		var use = TallyOf(credit);
-		use.Damage += contact.HealthLost;
-		if (killed) use.Kills++;
-		if (IsTick(contact.Context)) return;
-		use.Max = Mathf.Max(use.Max, contact.HealthLost);
-		if (contact.Context.Critical) _floor.CriticalHits++;
+		TallyOf(credit).Add(contact.HealthLost, isTick, killed);
+		if (!isTick && contact.Context.Critical) _floor.CriticalHits++;
 	}
 
-	private void RecordTaken(in DamageContext hit, float lost, bool lethal)
+	/// <summary>Every loss of the hero's health, the lethal one included, which arrives before the run is written.</summary>
+	private void OnDamageTaken(in DamageContext hit, float lost)
 	{
-		string source = string.IsNullOrEmpty(hit.Credit.SourceId) ? FloorStatistics.UnknownSource : hit.Credit.SourceId;
+		if (_hero == null) return;
+		string source = hit.Credit.SourceId.Length > 0 ? hit.Credit.SourceId : FloorStatistics.UnknownSource;
 		var tallies = hit.Credit.Cause == DamageCause.Monster ? _floor.MonsterTaken : _floor.OtherTaken;
-		Entry(tallies, source).Add(lost, IsTick(in hit), lethal);
-		AddRecent(hit.Credit, lost);
+		FloorStatistics.Entry(tallies, source).Add(lost, hit.IsTick, _hero.IsDead);
+		_recent.Enqueue((_clock, hit.Credit, lost));
+		while (_recent.Peek().Time < _clock - RecentSeconds) _recent.Dequeue();
 		AttackIdentity attack = hit.AttackId;
 		if (attack != default) _floor.DodgesSuccessful -= _dodges.RemoveAll(dodge => dodge.Threats.Contains(attack));
-	}
-
-	private void AddRecent(DamageCredit credit, float lost)
-	{
-		_recent.Enqueue((_clock, credit, lost));
-		while (_recent.Peek().Time < _clock - RecentSeconds) _recent.Dequeue();
-	}
-
-	private void OnHealthLost(float amount) => _lastLoss = amount;
-
-	private void OnHealthPaid(DamageCredit credit, float amount)
-	{
-		Entry(_floor.OtherTaken, credit.SourceId).Add(amount, isTick: false, lethal: false);
-		AddRecent(credit, amount);
 	}
 
 	/// <summary>The weapon, class move or spell a hero's hit or use is credited to.</summary>
 	private UseTally TallyOf(DamageCredit credit)
 	{
-		if (string.IsNullOrEmpty(credit.MeansId)) return Entry(_floor.Weapons, FloorStatistics.Unarmed);
-		if (string.IsNullOrEmpty(credit.InstanceId))
-			return Entry(IsClassMove(credit) ? _floor.ClassMoves : _floor.Spells, credit.MeansId);
-		var weapon = Entry(_floor.Weapons, credit.InstanceId);
+		if (credit.MeansId.Length == 0) return FloorStatistics.Entry(_floor.Weapons, FloorStatistics.Unarmed);
+		if (credit.InstanceId.Length == 0)
+			return FloorStatistics.Entry(IsClassMove(credit) ? _floor.ClassMoves : _floor.Spells, credit.MeansId);
+		var weapon = FloorStatistics.Entry(_floor.Weapons, credit.InstanceId);
 		weapon.Definition = credit.MeansId;
 		return weapon;
 	}
@@ -416,14 +388,13 @@ public partial class RunStatisticsObserver : Node
 
 	private void OnGoldChanged(int amount, GoldReason reason)
 	{
-		int coins = Mathf.Abs(amount);
 		switch (reason)
 		{
-			case GoldReason.Found: _floor.GoldFound += coins; break;
-			case GoldReason.Sold: _floor.GoldSold += coins; break;
-			case GoldReason.Spent: _floor.GoldSpent += coins; break;
-			case GoldReason.Stolen: _floor.GoldStolen += coins; break;
-			case GoldReason.Recovered: _floor.GoldRecovered += coins; break;
+			case GoldReason.Found: _floor.GoldFound += amount; break;
+			case GoldReason.Sold: _floor.GoldSold += amount; break;
+			case GoldReason.Spent: _floor.GoldSpent += amount; break;
+			case GoldReason.Stolen: _floor.GoldStolen += amount; break;
+			case GoldReason.Recovered: _floor.GoldRecovered += amount; break;
 		}
 	}
 }

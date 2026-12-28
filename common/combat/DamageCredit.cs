@@ -15,6 +15,11 @@ public readonly record struct DamageCredit(DamageCause Cause, string SourceId, s
 {
 	public const string HeroId = "hero";
 
+	// An uncredited hit's default value never ran the constructor; its IDs read empty like any other missing one.
+	public string SourceId { get => field ?? ""; init; } = SourceId;
+	public string MeansId { get => field ?? ""; init; } = MeansId;
+	public string InstanceId { get => field ?? ""; init; } = InstanceId;
+
 	public bool IsKnown => Cause != DamageCause.Unknown;
 
 	/// <summary>What <paramref name="actor"/> causes with <paramref name="meansId"/>; uncredited for anything but the hero, a monster or a trap.</summary>

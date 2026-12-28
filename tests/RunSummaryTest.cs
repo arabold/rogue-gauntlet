@@ -26,7 +26,7 @@ public class RunSummaryTest
 				case float: property.SetValue(floor, 0.5f); break;
 				case double: property.SetValue(floor, 7d); break;
 				case Dictionary<string, DamageTally> tallies: tallies["a"] = new() { Hits = 1, Total = 2, Max = 3, Kills = 4 }; break;
-				case Dictionary<string, UseTally> uses: uses["a"] = new() { Definition = "d", Uses = 1, Landed = 2, Damage = 3, Max = 4, Kills = 5 }; break;
+				case Dictionary<string, UseTally> uses: uses["a"] = new() { Definition = "d", Uses = 1, Landed = 2, Hits = 6, Total = 3, Max = 4, Kills = 5 }; break;
 				case Dictionary<string, int> counts: counts["a"] = 7; break;
 				default: AssertBool(false).OverrideFailureMessage($"Fill {property.Name} here").IsTrue(); break;
 			}
@@ -78,28 +78,21 @@ public class RunSummaryTest
 		AssertString(summary.Cause).IsEmpty();
 	}
 
-	/// <summary>The killer is named with how they did it, and whoever did most of the damage before, if someone else.</summary>
+	/// <summary>The killer is named with how they did it.</summary>
 	[TestCase]
 	public void TheCauseOfDeathReadsAsASentence()
 	{
-		RunSummary Of(DamageCause cause, string source, string means = "", bool lasting = false, DamageElement element = DamageElement.None, string helper = null)
-		{
-			var recent = new List<DamageShare> { new() { Cause = cause, SourceId = source, Damage = 20 } };
-			if (helper != null) recent.Insert(0, new() { Cause = DamageCause.Monster, SourceId = helper, Damage = 60 });
-			return RunSummary.Of(new RunStatistics
+		RunSummary Of(DamageCause cause, string source, string means = "", bool lasting = false, DamageElement element = DamageElement.None) =>
+			RunSummary.Of(new RunStatistics
 			{
-				Death = new() { Cause = cause, SourceId = source, MeansId = means, ByLastingEffect = lasting, Element = element, Recent = recent },
+				Death = new() { Cause = cause, SourceId = source, MeansId = means, ByLastingEffect = lasting, Element = element },
 			});
-		}
 		AssertString(Of(DamageCause.Monster, Rat).Cause).IsEqual("Slain by a Plague Rat");
 		AssertString(Of(DamageCause.Monster, "imp", Fireball).Cause).IsEqual("Slain by an Imp's Fireball");
 		AssertString(Of(DamageCause.Monster, "imp", lasting: true, element: DamageElement.Fire).Cause).IsEqual("Slain by an Imp's flames");
 		AssertString(Of(DamageCause.Curse, "restlessdead").Cause).IsEqual("Killed by the curse of Restless Dead");
 		AssertString(Of(DamageCause.Unknown, "").Cause).IsEmpty();
-		var trap = Of(DamageCause.Trap, "res://scenes/props/traps/pressure_plate_spikes.tscn", helper: "orc_captain");
-		AssertString(trap.Cause).IsEqual("Killed by a Spike Trap");
-		AssertString(trap.Contribution).IsEqual("75% of the last damage came from an Orc Captain");
-		AssertString(Of(DamageCause.Monster, Rat, helper: Rat).Contribution).IsEmpty();
+		AssertString(Of(DamageCause.Trap, "res://scenes/props/traps/pressure_plate_spikes.tscn").Cause).IsEqual("Killed by a Spike Trap");
 	}
 
 	/// <summary>A monster's definition is found by its ID alone, so its file must be named for it.</summary>
@@ -107,13 +100,12 @@ public class RunSummaryTest
 	public void EveryMonsterIsFoundByItsId()
 	{
 		int found = 0;
-		foreach (string folder in Godot.ResourceLoader.ListDirectory("res://scenes/enemies").Where(entry => entry.EndsWith('/')))
-			foreach (string file in Godot.ResourceLoader.ListDirectory($"res://scenes/enemies/{folder}").Where(entry => entry.EndsWith("_definition.tres")))
-			{
-				string id = file.Replace("_definition.tres", "");
-				AssertString(StatisticsNames.Monster(id)?.Id).OverrideFailureMessage($"{file} is not named for its Id").IsEqual(id);
-				found++;
-			}
+		foreach (string path in ResourceFiles.Under("res://scenes/enemies", "_definition.tres"))
+		{
+			string id = path[(path.LastIndexOf('/') + 1)..].Replace("_definition.tres", "");
+			AssertString(StatisticsNames.Monster(id)?.Id).OverrideFailureMessage($"{path} is not named for its Id").IsEqual(id);
+			found++;
+		}
 		AssertInt(found).IsGreater(40);
 	}
 }

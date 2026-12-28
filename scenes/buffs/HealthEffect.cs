@@ -75,13 +75,10 @@ public partial class HealthEffect : Effect
 		DamageCredit credit, Node source = null)
 	{
 		if (amount <= 0 || target?.Health is not { IsDead: false } health) return;
-		if (target is ICombatDamageable damageable)
-		{
-			var contact = new DamageContext { SourceNode = source, OwnerNode = GodotObject.IsInstanceValid(origin) ? origin : null, Credit = credit,
-				Faction = faction != DamageSourceFlags.None ? faction : DamageSourceFlags.Environment, Amount = amount,
-				DeliveryKind = DamageDeliveryKind.Status, Element = element, BypassArmor = true, SuppressHitReaction = true };
-			damageable.ResolveDamage(in contact);
-		}
-		else health.TakeDamage(amount, credit: credit);
+		var contact = new DamageContext { SourceNode = source, OwnerNode = GodotObject.IsInstanceValid(origin) ? origin : null, Credit = credit,
+			Faction = faction != DamageSourceFlags.None ? faction : DamageSourceFlags.Environment, Amount = amount,
+			DeliveryKind = DamageDeliveryKind.Status, Element = element, BypassArmor = true, SuppressHitReaction = true };
+		if (target is ICombatDamageable damageable) damageable.ResolveDamage(in contact);
+		else health.TakeDamage(amount, in contact);
 	}
 }

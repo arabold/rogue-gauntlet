@@ -119,8 +119,6 @@ public partial class AttackController : Node, IParryInterruptible
 	private float _elapsedTime => _execution.Elapsed;
 	private AttackDefinition _currentAttack;
 	private AttackStats _currentHit;
-	/// <summary>What the running attack's contacts and projectiles are credited to, captured as it starts.</summary>
-	private DamageCredit _credit;
 	/// <summary>Mean damage of the running attack's hit, before the target's armor.</summary>
 	public float CurrentMeanDamage => IsAttacking ? (_currentHit.MinDamage + _currentHit.MaxDamage) / 2 : 0;
 	private uint _targetMask;
@@ -202,7 +200,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (!float.IsFinite(copy.ProjectileAimLockDuration) || copy.ProjectileAimLockDuration < 0) return false;
 		if (copy.ProjectileAimLockDuration > 0 && (!copy.IsRanged || copy.ProjectileAimLockDuration > copy.HitWindowStart)) return false;
 		var feedback = copy.FeedbackProfile?.Capture();
-		attack = new PreparedAttack(copy, playback, duration, Feedback: feedback, Effects: copy.Effects ?? []);
+		attack = new PreparedAttack(copy, playback, duration, Feedback: feedback, Effects: copy.Effects ?? [], Credit: DamageCredit.Of(_actor));
 		return true;
 	}
 
@@ -266,7 +264,6 @@ public partial class AttackController : Node, IParryInterruptible
 			: default;
 		_lane = null;
 		_currentHit = hit;
-		_credit = DamageCredit.Of(_actor, attack.MeansId, attack.MeansInstanceId);
 		_targetMask = targetMask;
 
 		HasCommittedFacing = false;
@@ -448,7 +445,7 @@ public partial class AttackController : Node, IParryInterruptible
 				if (!_releaseStarted)
 				{
 					_releaseStarted = true;
-					ContactReached?.Invoke(CurrentExecutionId, _credit);
+					ContactReached?.Invoke(CurrentExecutionId, _preparedAttack.Credit);
 					BeginRelease();
 				}
 				ReleaseDueProjectiles();
@@ -463,7 +460,7 @@ public partial class AttackController : Node, IParryInterruptible
 			var frame = new Transform3D(_contactBasis, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight);
 			var execution = _preparedAttack;
 			if (!_contactEvaluated && CombatTrace.Enabled && _actor is Player) TraceCrowd(profile.Reach);
-			if (!_contactEvaluated) ContactReached?.Invoke(CurrentExecutionId, _credit);
+			if (!_contactEvaluated) ContactReached?.Invoke(CurrentExecutionId, _preparedAttack.Credit);
 			Node3D touched = null;
 			foreach (var target in MeleeDetector.Sample(frame).OrderBy(node =>
 				(node is HurtBoxComponent ? node.GetParent() : node).GetInstanceId()))
@@ -806,7 +803,7 @@ public partial class AttackController : Node, IParryInterruptible
 			Payment = _currentHit.Payment,
 			SourceNode = this,
 			OwnerNode = _actor,
-			Credit = _credit,
+			Credit = _preparedAttack.Credit,
 			Faction = HurtBoxComponent.GetDamageSource(_actor),
 			Amount = damage,
 			Random = _random,
@@ -993,7 +990,7 @@ public partial class AttackController : Node, IParryInterruptible
 			_currentAttack.Range,
 			_currentHit.Scaled(_currentAttack.ProjectileDamageScale),
 				_actor, _currentAttack.DefenseTraits, _currentAttack.AreaDefenseTraits, _random.Randi(), CurrentExecutionId,
-				_preparedAttack.Feedback, new ContactPayload(_preparedAttack.Effects), credit: _credit);
+				_preparedAttack.Feedback, new ContactPayload(_preparedAttack.Effects), credit: _preparedAttack.Credit);
 		projectile.ConfigureFlight(_currentAttack.Flight, target);
 
 		GameDebug.Combat($"{_actor.Name} spawned projectile flying {direction}");

@@ -12,9 +12,6 @@ public readonly record struct WornCurses(float BlockedHealth, float LowHealthDam
 public partial class CurseComponent : Node
 {
 	[Signal] public delegate void DarknessChangedEventHandler(float coverage);
-	/// <summary>A curse took its price in health, which no hit reports: what for, and how much really went.</summary>
-	public event System.Action<DamageCredit, float> HealthPaid;
-	internal void ReportPaid(DamageCredit credit, float amount) => HealthPaid?.Invoke(credit, amount);
 	public float DarknessCoverage => Player?.Stats?.Curses.DarknessCoverage ?? 0;
 
 	[Export] public Player Player { get; set; }
@@ -210,7 +207,7 @@ public readonly record struct CurseCost(DamageCredit Credit, bool Bargain, float
 		if (before > 1) health.CurrentHealth = Mathf.Max(1, before - Amount);
 		float paid = before - health.CurrentHealth;
 		if (display) health.ShowLoss(paid);
-		if (paid > 0) player.Curses?.ReportPaid(Credit, paid);
+		health.ReportDamage(new DamageContext { Credit = Credit, Amount = Amount }, paid);
 		if (CombatTrace.Enabled)
 			CombatTrace.Write(player, "curse.hp_cost", ("family", Credit.SourceId), ("variant", Bargain ? "bargain" : "ordinary"),
 				("instance", Credit.InstanceId), ("execution", action.Sequence), ("execution_source", action.SourceInstanceId),

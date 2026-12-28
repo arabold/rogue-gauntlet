@@ -73,10 +73,7 @@ public partial class StatisticsTool : DebugTool
 		Row("Health restored · healing items used", s => $"{s.HealthRestored:0} · {s.HealingItemsUsed}");
 		Table("Damage to monsters (total · hits · largest · kills)", s => s.MonsterDealt, (id, _) => MonsterName(id), Describe);
 		Table("Damage from monsters", s => s.MonsterTaken, (id, _) => MonsterName(id), Describe);
-		// The tally does not keep the kind of source, but a trap goes by its scene, an item by its definition and a curse by an ID.
-		Table("Other damage taken", s => s.OtherTaken,
-			(id, _) => StatisticsNames.OfSource(id.EndsWith(".tscn", StringComparison.Ordinal) ? DamageCause.Trap
-				: id.StartsWith("res://", StringComparison.Ordinal) ? DamageCause.Item : DamageCause.Curse, id), Describe);
+		Table("Other damage taken", s => s.OtherTaken, (id, _) => StatisticsNames.OfSource(id), Describe);
 		Table("Weapons (damage · landed · uses · largest · kills)", s => s.Weapons, RunSummary.WeaponName, DescribeUse);
 		Table("Spells", s => s.Spells, (id, _) => StatisticsNames.OfDefinition(id), DescribeUse);
 		Table("Class moves", s => s.ClassMoves, (id, _) => StatisticsNames.OfDefinition(id), DescribeUse);
@@ -86,7 +83,7 @@ public partial class StatisticsTool : DebugTool
 
 	private static string Describe(DamageTally tally) => $"{tally.Total:0} · {tally.Hits} · {tally.Max:0} · {tally.Kills}";
 
-	private static string DescribeUse(UseTally tally) => $"{tally.Damage:0} · {tally.Landed} · {tally.Uses} · {tally.Max:0} · {tally.Kills}";
+	private static string DescribeUse(UseTally tally) => $"{tally.Total:0} · {tally.Landed} · {tally.Uses} · {tally.Max:0} · {tally.Kills}";
 
 	/// <summary>The name for tools, which tells a summoned variant from its monster.</summary>
 	private static string MonsterName(string id) => StatisticsNames.Monster(id)?.DebugName ?? StatisticsNames.OfMonster(id);

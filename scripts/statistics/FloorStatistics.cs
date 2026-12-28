@@ -102,12 +102,12 @@ public sealed class FloorStatistics
 	/// </summary>
 	public void Add(FloorStatistics floor)
 	{
-		Merge(MonsterDealt, floor.MonsterDealt, (sum, tally) => sum.Add(tally));
-		Merge(MonsterTaken, floor.MonsterTaken, (sum, tally) => sum.Add(tally));
-		Merge(OtherTaken, floor.OtherTaken, (sum, tally) => sum.Add(tally));
-		Merge(Weapons, floor.Weapons, (sum, tally) => sum.Add(tally));
-		Merge(Spells, floor.Spells, (sum, tally) => sum.Add(tally));
-		Merge(ClassMoves, floor.ClassMoves, (sum, tally) => sum.Add(tally));
+		Merge(MonsterDealt, floor.MonsterDealt);
+		Merge(MonsterTaken, floor.MonsterTaken);
+		Merge(OtherTaken, floor.OtherTaken);
+		Merge(Weapons, floor.Weapons);
+		Merge(Spells, floor.Spells);
+		Merge(ClassMoves, floor.ClassMoves);
 		foreach (var (item, count) in floor.ItemsUsed) ItemsUsed[item] = ItemsUsed.GetValueOrDefault(item) + count;
 		Attacks += floor.Attacks;
 		AttacksLanded += floor.AttacksLanded;
@@ -145,18 +145,21 @@ public sealed class FloorStatistics
 		Distance += floor.Distance;
 	}
 
-	private static void Merge<T>(Dictionary<string, T> sums, Dictionary<string, T> tallies, Action<T, T> add) where T : new()
+	/// <summary>The tally under <paramref name="id"/>, started when there is none yet.</summary>
+	public static T Entry<T>(Dictionary<string, T> tallies, string id) where T : new()
 	{
-		foreach (var (id, tally) in tallies)
-		{
-			if (!sums.TryGetValue(id, out var sum)) sums[id] = sum = new T();
-			add(sum, tally);
-		}
+		if (!tallies.TryGetValue(id, out var tally)) tallies[id] = tally = new T();
+		return tally;
+	}
+
+	private static void Merge<T>(Dictionary<string, T> sums, Dictionary<string, T> tallies) where T : DamageTally, new()
+	{
+		foreach (var (id, tally) in tallies) Entry(sums, id).Add(tally);
 	}
 }
 
 /// <summary>Health lost to one source, or by one kind of monster: what really went, without overkill.</summary>
-public sealed class DamageTally
+public class DamageTally
 {
 	/// <summary>Hits that took health. Ticks of a burn, venom or field only add to <see cref="Total"/>, or they would drag the average down.</summary>
 	public int Hits { get; set; }
@@ -174,7 +177,7 @@ public sealed class DamageTally
 		if (healthLost > Max) Max = healthLost;
 	}
 
-	public void Add(DamageTally other)
+	public virtual void Add(DamageTally other)
 	{
 		Hits += other.Hits;
 		Total += other.Total;
@@ -183,8 +186,8 @@ public sealed class DamageTally
 	}
 }
 
-/// <summary>How often the hero used one weapon, spell or class move, and what it did.</summary>
-public sealed class UseTally
+/// <summary>How often the hero used one weapon, spell or class move, and the damage it did.</summary>
+public sealed class UseTally : DamageTally
 {
 	/// <summary>The definition of a weapon, which is counted per instance; empty for spells and class moves, whose key names them.</summary>
 	public string Definition { get; set; } = "";
@@ -192,18 +195,13 @@ public sealed class UseTally
 	public int Uses { get; set; }
 	/// <summary>Uses that hit at least one monster or nest.</summary>
 	public int Landed { get; set; }
-	public double Damage { get; set; }
-	/// <summary>The largest single hit.</summary>
-	public float Max { get; set; }
-	public int Kills { get; set; }
 
-	public void Add(UseTally other)
+	public override void Add(DamageTally other)
 	{
-		if (Definition.Length == 0) Definition = other.Definition;
-		Uses += other.Uses;
-		Landed += other.Landed;
-		Damage += other.Damage;
-		Max = Math.Max(Max, other.Max);
-		Kills += other.Kills;
+		base.Add(other);
+		if (other is not UseTally use) return;
+		if (Definition.Length == 0) Definition = use.Definition;
+		Uses += use.Uses;
+		Landed += use.Landed;
 	}
 }

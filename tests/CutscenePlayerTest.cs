@@ -332,7 +332,7 @@ public class CutscenePlayerTest
 	[TestCase]
 	public async Task SessionDrivenOpeningSkipPauseAndAndroidBackWork()
 	{
-		using var sessionGuard = new SessionTestScope();
+		using var sessionGuard = new ScratchSaves();
 		var sceneChanges = new System.Collections.Generic.List<string>();
 		GameSession.Instance.SceneChangeOverride = path => sceneChanges.Add(path);
 		bool originalQuitOnBack = ((SceneTree)Engine.GetMainLoop()).QuitOnGoBack;
@@ -381,26 +381,5 @@ public class CutscenePlayerTest
 			beat.HeroMoveSeconds = move;
 		}
 		return fast;
-	}
-
-	private sealed class SessionTestScope : System.IDisposable
-	{
-		private readonly string _previousSaveDir = SaveService.SaveDirectory;
-		private readonly string _saveDir = $"user://test-saves-{System.Guid.NewGuid():N}";
-		private readonly bool _previousQuitOnBack = ((SceneTree)Engine.GetMainLoop()).QuitOnGoBack;
-
-		public SessionTestScope() => SaveService.SaveDirectory = _saveDir;
-
-		public void Dispose()
-		{
-			GameSession.Instance.SceneChangeOverride = null;
-			GameSession.Instance.ClearSession();
-			var tree = (SceneTree)Engine.GetMainLoop();
-			tree.Paused = false;
-			tree.QuitOnGoBack = _previousQuitOnBack;
-			SaveService.SaveDirectory = _previousSaveDir;
-			string path = ProjectSettings.GlobalizePath(_saveDir);
-			if (System.IO.Directory.Exists(path)) System.IO.Directory.Delete(path, true);
-		}
 	}
 }

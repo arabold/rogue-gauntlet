@@ -84,11 +84,17 @@ public class RunLifecycleTest
 		AssertFloat(nearDeath.Intensity).IsEqual(1f);
 	}
 
+	/// <summary>The record opens on its summary, and its toggle button turns to the statistics and back.</summary>
 	private static void AssertStatisticsShown(DeathScreen screen)
 	{
-		AssertBool(screen.Statistics.Visible).IsTrue();
+		AssertBool(screen.Summary.Visible && screen.StatisticsButton.Visible && !screen.Statistics.Visible).IsTrue();
+		screen.StatisticsButton.ButtonPressed = true;
+		AssertBool(screen.Statistics.Visible && !screen.Summary.Visible).IsTrue();
+		AssertBool(screen.GetRect().Encloses(screen.Frame.GetRect())).IsTrue();
 		AssertInt(screen.CombatRows.GetChildCount()).IsGreater(0);
 		AssertInt(screen.JourneyRows.GetChildCount()).IsGreater(0);
+		screen.StatisticsButton.ButtonPressed = false;
+		AssertBool(screen.Summary.Visible && !screen.Statistics.Visible).IsTrue();
 	}
 
 	/// <summary>
@@ -173,10 +179,10 @@ public class RunLifecycleTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => screen.Visible, 3);
 		AssertBool(main.GetTree().Paused).IsTrue();
 		AssertString(screen.TitleLabel.Text).IsEqual("Victory");
-		AssertString(screen.EpitaphLabel.Text).IsEqual("Knight · World-Anchor Shattered");
+		AssertString(screen.EpitaphLabel.Text).IsEqual("Knight · Depth 25");
 		AssertString(screen.GoldLabel.Text).IsEqual("123");
 		AssertStatisticsShown(screen);
-		AssertBool(screen.CauseLabel.Visible).IsFalse();
+		AssertString(screen.CauseLabel.Text).IsEqual("World-Anchor Shattered");
 
 		GameSession.Instance.LoadGame(Slot);
 		AssertBool(GameSession.Instance.IsRunOver).IsTrue();
@@ -233,7 +239,7 @@ public class RunLifecycleTest
 			AssertBool(cutscene.IsPlaying).IsFalse();
 			AssertBool(cutscene.EndScreen.Visible).IsTrue();
 			AssertString(cutscene.EndScreen.TitleLabel.Text).IsEqual("Victory");
-			AssertString(cutscene.EndScreen.EpitaphLabel.Text).IsEqual("Rogue · World-Anchor Shattered");
+			AssertString(cutscene.EndScreen.EpitaphLabel.Text).IsEqual("Rogue · Depth 25");
 			AssertStatisticsShown(cutscene.EndScreen);
 
 			cutscene.EndScreen.DismissButton.EmitSignal(BaseButton.SignalName.Pressed);
@@ -266,9 +272,11 @@ public class RunLifecycleTest
 		card.EmitSignal(BaseButton.SignalName.Pressed);
 		AssertBool(menu.DeathScreen.Visible).IsTrue();
 		AssertString(menu.DeathScreen.TitleLabel.Text).IsEqual("Victory");
-		AssertString(menu.DeathScreen.EpitaphLabel.Text).IsEqual("Knight · World-Anchor Shattered");
+		AssertString(menu.DeathScreen.EpitaphLabel.Text).IsEqual("Knight · Depth 25");
 		AssertString(menu.DeathScreen.LevelLabel.Text).IsEqual("14");
 		AssertString(menu.DeathScreen.GoldLabel.Text).IsEqual("450");
+		// Without statistics the record is a summary alone.
+		AssertBool(menu.DeathScreen.StatisticsButton.Visible || menu.DeathScreen.Statistics.Visible).IsFalse();
 		AssertBool(GameSession.Instance.IsGameActive).IsFalse();
 
 		menu.DeathScreen.DismissButton.EmitSignal(BaseButton.SignalName.Pressed);

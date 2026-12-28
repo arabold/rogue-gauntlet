@@ -106,7 +106,7 @@ public class RunStatisticsTest
 		var main = floor.Weapons[sword.InstanceId];
 		AssertString(main.Definition).IsEqual(Longsword);
 		AssertObject((main.Uses, main.Landed, main.Kills)).IsEqual((3, 2, 1));
-		AssertFloat(main.Damage).IsEqualApprox(first + 1, 0.01);
+		AssertFloat(main.Total).IsEqualApprox(first + 1, 0.01);
 		AssertObject((floor.Weapons[dagger.InstanceId].Uses, floor.Weapons[dagger.InstanceId].Landed)).IsEqual((1, 1));
 		AssertObject((floor.Attacks, floor.AttacksLanded)).IsEqual((3, 2));
 		var dealt = floor.MonsterDealt[Rat];
@@ -119,7 +119,7 @@ public class RunStatisticsTest
 		GameSession.Instance.Notification((int)Node.NotificationWMCloseRequest);
 		var saved = SaveService.Load(Slot);
 		AssertString(Json(saved.Statistics)).IsEqual(Json(level.Run.Statistics));
-		AssertFloat(SaveService.ToMetadata(Slot, saved).PlayTimeSeconds).IsEqualApprox(floor.Seconds, 0.001);
+		AssertFloat(SaveService.ToMetadata(Slot, saved).Statistics.TotalSeconds()).IsEqualApprox(floor.Seconds, 0.001);
 	}
 
 	/// <summary>

@@ -18,7 +18,7 @@ public partial class ChargeClassAction : ClassAction
 	public override bool TryPrepare(Player player, out PreparedAttack attack)
 	{
 		if (!player.AttackController.TryPrepareAttack(Attack, "", Duration, out attack)) return false;
-		attack = attack with { DamageScale = DamageScale, MeansId = MeansId };
+		attack = attack with { DamageScale = DamageScale, Credit = DamageCredit.Of(player, MeansId) };
 		return true;
 	}
 

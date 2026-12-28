@@ -199,8 +199,8 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "damage.resolved", ("source", CombatTrace.Identity(snapshot.SourceNode)),
 				("owner", CombatTrace.Identity(snapshot.OwnerNode)), ("cause", snapshot.Credit.Cause.ToString()),
-				("source_id", snapshot.Credit.SourceId ?? ""), ("means", snapshot.Credit.MeansId ?? ""),
-				("target_id", (GetParent() as EnemyBase ?? this.GetAncestorOrNull<EnemyBase>())?.Definition?.Id), ("execution", snapshot.ExecutionId.Sequence),
+				("source_id", snapshot.Credit.SourceId), ("means", snapshot.Credit.MeansId),
+				("target_id", this.GetAncestorOrNull<EnemyBase>()?.Definition?.Id), ("execution", snapshot.ExecutionId.Sequence),
 				("execution_source", snapshot.ExecutionId.SourceInstanceId), ("parent_execution", snapshot.Parent.Sequence),
 				("parent_source", snapshot.Parent.SourceInstanceId), ("delivery", snapshot.DeliveryKind.ToString()),
 				("traits", snapshot.DefenseTraits.ToString()), ("incoming", CombatTrace.Vector(snapshot.IncomingDirection)),

@@ -85,7 +85,6 @@ public sealed class SaveSlotMetadata
 	public uint DungeonDepth { get; set; }
 	public int XpLevel { get; set; }
 	public int Gold { get; set; }
-	public double PlayTimeSeconds { get; set; }
 	/// <summary>What the run recorded about itself, for the end screen.</summary>
 	public RunStatistics Statistics { get; set; }
 }
