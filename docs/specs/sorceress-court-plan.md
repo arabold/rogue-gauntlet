@@ -20,11 +20,12 @@ The pack fought by the measured hero costs about what a cultist coven does (191%
 
 ## Rules
 
-- **Who rises:** any ally with `MonsterDefinition.CanRise` that dies within 14 m of her, in any pack. The risen can be raised again, without limit. Gatekeepers, thieves, summons, the Skeleton Mage, Medusa and she herself never rise.
+- **Who rises:** any ally with `MonsterDefinition.CanRise` that dies within 14 m of her, in any pack. The risen can be raised again, without limit. Gatekeepers, thieves, summons, the Skeleton Mage, Medusa and she herself never rise, nor do monsters that lie in wait, such as gargoyle statues and buried zombies: a fresh one would start in hiding again.
 - **When:** at once. Raising outranks her other moves, and one cast lifts every body in reach. She finishes a move already under way first. A body stands about 2.5 s after the kill: 1.4 s of cast, 1.2 s of getting up.
 - **Bodies wait** where they fell while she lives, and fade as usual when she dies. One pushed off the floor stays dead.
 - **Health:** half. Nothing hurts the risen until they stand.
 - **When she dies,** everything she raised falls with her. Members never killed fight on.
+- **Possessed,** she raises nobody; bodies she already claimed wait until she turns back.
 - **Seen and stopped:** she raises her staff over a long wind-up, and the bodies stay where they fell instead of fading. The risen look like any other monster, at half health. The cast never commits, so any hit that makes her flinch stops it; she tries again half a second later. No ground warning: the cast harms nobody by itself.
 - **Rewards:** the first kill pays XP and loot; the risen pay nothing.
 - **Restless Dead:** a body the hero's curse claims rises through the curse and is not hers. If that echo dies near her, she may raise it. The curse never rolls for the risen.

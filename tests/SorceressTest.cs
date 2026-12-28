@@ -115,6 +115,36 @@ public partial class SorceressTest
 		AssertBool(GodotObject.IsInstanceValid(held) && held.IsDead).IsTrue();
 	}
 
+	[TestCase]
+	public async Task PossessedSheRaisesNobodyAndRemovedSheTakesTheRisenAlong()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		harness.Player.HurtBoxComponent.Invulnerable = true;
+		var minion = Spawn(harness, TestFactories.Load<PackedScene>(CryptMinion), new(-2, 0, -6));
+		var sorceress = Spawn(harness, TestFactories.Load<PackedScene>(SorceressScene), new(0, 0, -8));
+		await TestFactories.AwaitPhysicsFrames(runner);
+		Kill(minion);
+		// On the hero's side she fights the court's warrior instead.
+		var foe = Spawn(harness, TestFactories.Load<PackedScene>(CryptWarrior), new(3, 0, -7));
+		foe.HurtBoxComponent.Invulnerable = true;
+		sorceress.Possessed = true;
+		await TestFactories.AwaitPhysicsFrames(runner);
+		sorceress.EnemyBehaviorComponent.SetTarget(foe);
+		sorceress.EnemyBehaviorComponent.AIEnabled = true;
+		await TestFactories.AwaitPhysicsUntil(runner, () => sorceress.AttackController.IsAttacking, 4);
+		await TestFactories.AwaitPhysicsSeconds(runner, 4);
+		AssertObject(Risen(harness)).IsNull();
+
+		sorceress.Possessed = false;
+		await TestFactories.AwaitPhysicsFrames(runner);
+		sorceress.EnemyBehaviorComponent.SetTarget(harness.Player);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Risen(harness) != null, 6);
+		harness.Monsters.Clear();
+		await TestFactories.AwaitPhysicsFrames(runner);
+		AssertObject(Risen(harness)).IsNull();
+	}
+
 	private static EnemyBase Spawn(CombatHarness harness, PackedScene scene, Vector3 offset)
 	{
 		// The harness's own spawn command clears the monsters before it.

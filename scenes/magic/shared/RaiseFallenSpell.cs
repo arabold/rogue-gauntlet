@@ -48,7 +48,8 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 	public bool CanCast(in SpellCastContext context)
 	{
 		_bodies.RemoveAll(entry => !IsPresent(entry.Body));
-		return _bodies.Count > 0;
+		// While possessed she fights for the hero, and the risen would not. The bodies wait until she turns back.
+		return _bodies.Count > 0 && !_caster.IsPossessed;
 	}
 
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
@@ -67,22 +68,28 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 		return true;
 	}
 
-	/// <summary>The caster is gone: bodies stay down, and its death takes everything it raised with it.</summary>
+	/// <summary>
+	/// The caster is gone: bodies stay down, and everything it raised goes with it. The risen fall when it died, and simply
+	/// disappear when it was removed, as with its floor.
+	/// </summary>
 	public void Cancel()
 	{
 		RemoveFromGroup(Group);
 		foreach (var (body, _) in _bodies)
 			if (IsPresent(body)) body.DeathComponent.ReleaseBody();
 		_bodies.Clear();
-		// A floor being torn down cancels its casters too, and must not kill anyone.
-		if (IsInstanceValid(_caster) && _caster.IsDead)
-			foreach (var risen in _risen) Fell(risen);
+		bool died = IsInstanceValid(_caster) && _caster.IsDead;
+		foreach (var risen in _risen)
+		{
+			if (!IsPresent(risen) || risen.IsDead) continue;
+			if (died) Fell(risen);
+			else risen.QueueFree();
+		}
 		_risen.Clear();
 	}
 
 	private static void Fell(EnemyBase risen)
 	{
-		if (!IsPresent(risen) || risen.IsDead) return;
 		risen.HealthComponent.TakeDamage(risen.HealthComponent.MaxHealth);
 		if (risen.IsDead) return;
 		// Caught still getting up, which nothing can kill: it stops there and fades.
