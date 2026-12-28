@@ -1,6 +1,6 @@
 # Story, Ending Climax and Cutscenes
 
-Status: not started. This plan turns the premise in [Realms and monster design](../realms-and-monster-design.md) and the Depth 25 victory objective in the [Game Design Document](../game-design.md) into a complete narrative arc, a playable climax behind the Horned Demon, and in-engine 3D opening and closing cutscenes leading into the [run lifecycle](../run-lifecycle.md) victory record (`RunOutcome.Won`, tracked in the [roadmap](../development-roadmap.md) under `#40`).
+Status: implemented (see [Cutscenes](../cutscenes.md)); only the open future decisions in §6 remain. This plan turns the premise in [Realms and monster design](../realms-and-monster-design.md) and the Depth 25 victory objective in the [Game Design Document](../game-design.md) into a complete narrative arc, a playable climax behind the Horned Demon, and in-engine 3D opening and closing cutscenes leading into the [run lifecycle](../run-lifecycle.md) victory record (`RunOutcome.Won`, tracked in the [roadmap](../development-roadmap.md) under `#40`).
 
 ---
 
@@ -55,18 +55,22 @@ Rather than ending the run on the Demon's death frame, the player walks onto the
 
 Both cutscenes run **in-engine in 3D** using the player's chosen class and worn equipment, timed on simulated delta time with subtitle captions, a one-button **Skip** (`ui_cancel`), and optional `AudioStream` voiceover slots ready for spoken narration once the audio system lands.
 
-### Opening — *Entering the Sinking Keep* (~15–20 s, skippable)
+### Opening — *Storybook Chronicle & Entering the Sinking Keep* (~54 s, skippable)
 Plays when starting a new run from the Main Menu (before Depth 1's depth card).
 
+- **Intro Storybook Slides 1–3 (~38.5 s):** Full-bleed hand-inked sepia chronicle plates (`StorybookSlideStage` with smooth pan & zoom, deterministic 2D animated embers/water glints/lantern halos/storm ash via `StorybookAtmosphereLayer`, and spoken-cadence word-by-word sentence reveals in `Alegreya` serif; `ui_accept` advances pages early without skipping):
+  1. **The Falling (12.5 s):** City splitting into the abyss — *"In an age long turned to ash, the world fell into darkness. / Something ancient stirred beneath the stone — and dragged the kingdoms down into the abyss. / Tower, temple, and throne were swallowed whole."*
+  2. **Forgotten Ruins (Single Cutaway, 13.0 s):** Sunlit hill town over two shallow buried ruin layers vanishing into black mist — *"When the trembling ceased, mankind returned to the quiet earth. / Upon the graves of the fallen, new walls were raised to meet the sun. / Age followed age... and the living forgot what slept beneath their feet."*
+  3. **The Awakening (Surface & People, 13.0 s):** Townsfolk with carts and lanterns fleeing the cracking Garrison road past one lone knight — *"Now, the dark has woken once more. / The ground splits open, and the people flee before the coming night. / Yet one lone soul turns back toward the sinking keep... to face what waits below."*
 - **Stage:** Live 3D Garrison entrance archway and stairwell (same stage architecture as `scenes/menu/stage/MenuStage.cs`, with `HeroShowcase` dressed in `HeroShowcase.StartingGear(characterClass)`).
-- **Beat 1 — Establishing (~4 s):** Low-angle view of the cracked Garrison archway, warm flickering wall torches, drifting ash, and a faint tremor shaking dust from the masonry.
-  > *"Every age builds its towers on this rock — and sooner or later, the earth drags them under."*
-- **Beat 2 — The Crisis (~4.5 s):** Camera eases toward the shadowed descending stairs.
-  > *"Now the Garrison is sinking too. Its dead walk the halls, buried realms bleed together below, and every sensible soul has packed up and run."*
-- **Beat 3 — Deadpan Hero Entry (~5 s):** The chosen hero marches onto the top step in starting gear and stares gravely into the pitch-black stairwell — **parody beat:** a brief, deadpan glance back over their shoulder toward the safe exit behind them, followed by a solemn head-shake and an overly proud little flourish of their worn starting weapon.
-  > *"Not you. Somewhere at the bottom of the dark sits the Anchor pulling the world down — and the fiend guarding it."*
-- **Beat 4 — Descent (~3.5 s):** The hero marches resolutely down into the dark as the camera tracks and fades cleanly into Depth 1.
-  > *"Torch lit. Blade drawn. Time to run the gauntlet."*
+- **Beat 1 — Establishing (~3.6 s):** Low-angle view of the cracked Garrison archway, warm flickering wall torches, drifting ash, and a faint tremor shaking dust from the masonry.
+  > *"Beneath these cold stones, an ancient malice pulls the realm into the dark."*
+- **Beat 2 — The Crisis (~3.6 s):** Camera eases toward the shadowed descending stairs.
+  > *"The dead walk its halls, and the ruins of forgotten ages stir below."*
+- **Beat 3 — Deadpan Hero Entry (~4.8 s):** The chosen hero marches onto the top step in starting gear and stares gravely into the pitch-black stairwell — **parody beat:** centered skeptical squint, blink, downward stair gaze, and an overly proud little flourish of their worn starting weapon.
+  > *"Deep in the abyss lies the Anchor that drags the world down — and the fiend that guards it."*
+- **Beat 4 — Descent (~3.6 s):** The hero marches resolutely down into the dark as the camera tracks and fades cleanly into Depth 1.
+  > *"By torch and steel, the descent begins."*
 
 ### Closing Beat 1 — *Breaking the Anchor* (~5.3 s)
 Plays in the Depth 25 Anchor Chamber right after the player interacts with the World-Anchor.
@@ -81,11 +85,12 @@ Bridges the shattered World-Anchor in Depth 25 back up to the Garrison Dawn book
 - **Beats 1–5 — All-Realms Healing Montage (`Sanctum Chain Hall` → `Cathedral Nave` → `Crystal Mines` → `Sewer Cistern` → `Deep Prison`):** Each underground realm remains plunged in darkness lit dynamically by escaping cyan-gold wisp lights casting moving shadows as loose ceiling stones tumble to rest.
 - **Beats 6–8 — Garrison Descent Hall in Morning Light:** Torches extinguished, volumetric golden morning sunbeams and wisps erupting straight up out of the stairwell.
 - **Beat 6 — Dawn Stair Climb:** The unarmed hero (wearing endgame chest/head armor) steps cleanly along the stair treads into the morning sun and settles into idle stance on the landing.
-- **Beats 7–8 — Class Kicker & Crane Pull-Back:** Orbiting celebration with class-specific caption followed by a wide sunlit pull-back into the Victory Record screen (`"Torch out. Morning comes."`):
+- **Beats 7–8 — Class Kicker & Crane Pull-Back:** Orbiting celebration with class-specific caption followed by a wide sunlit pull-back (`"Torch out. Morning comes."`):
   - **Knight:** *"The oath is kept. Let the bells ring out."*
   - **Barbarian:** *"A demon felled, a mountain saved — and a tale worth a hundred flagons."*
   - **Rogue:** *"Saved the world and kept the loot. Not a bad day's work."*
   - **Mage:** *"The stolen light returns — and the deep's secrets are yours alone."*
+- **Beat 9 — Outro Storybook Epilogue Slide (~13.5 s):** Surface dawn mirror plate showing the unbroken keep, sunlit wisps ascending skyward, chimney smoke, and townsfolk returning home with spoken-cadence word-by-word text before opening the Victory Record screen (*"The Anchor is shattered. The abyss has loosed its hold. / Across the silent hills, the light returns to a world that did not fall. / And the people walk home at last... beneath an unbroken dawn."*).
 
 ---
 
