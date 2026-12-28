@@ -12,11 +12,11 @@ internal static class RestlessDead
 		string instance = binding.InstanceId;
 		int reward = binding.IsBargain ? Mathf.RoundToInt(xp * (1 + curse.Benefit)) : xp;
 		using var roll = GenerationRandom.Create(level.Seed, "restless", id);
-		bool rises = roll.Randf() < curse.Drawback && hero.Curses.MissingWiring == null;
+		bool rises = roll.Randf() < curse.Drawback;
 		CombatTrace.Write(hero, "curse.restless", ("instance", instance), ("original", id), ("rises", rises), ("bonus_xp", reward - xp));
 		if (!rises) return reward;
 		original.DeathComponent.HoldBody();
-		hero.Curses.Warn(original.GlobalPosition, original.BodyRadius, curse.Seconds, () =>
+		hero.Curses.After(curse.Seconds, () =>
 		{
 			if (!GodotObject.IsInstanceValid(level) || !level.IsInsideTree() || !GodotObject.IsInstanceValid(original)) return;
 			using var random = GenerationRandom.Create(level.Seed, "echo", id);
