@@ -11,7 +11,7 @@ internal static class RisenActor
 	/// The risen monster, or null when <paramref name="body"/> has no floor under it, having been pushed off it or into a
 	/// doorway; the body is then released to fade as usual.
 	/// </summary>
-	internal static EnemyBase Raise(IActorSpawnWorld world, EnemyBase body, float healthShare, RandomNumberGenerator random, WorldEffectDefinition look)
+	internal static EnemyBase Raise(IActorSpawnWorld world, EnemyBase body, float healthShare, RandomNumberGenerator random)
 	{
 		var layer = body.IsFlying ? NavigationLayer.Air : NavigationLayer.Ground;
 		// It lay down here, so any floor under it will do.
@@ -41,7 +41,6 @@ internal static class RisenActor
 		// The pose already stands, so the bodies trade places within the same frame.
 		risen.Visible = true;
 		body.QueueFree();
-		risen.WorldEffects?.SetSustained(risen, look, true, random.Randi());
 		return risen;
 	}
 }

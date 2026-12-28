@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://scenes/components/contact_shadow.tscn" id="contact_shadow"]
 [ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="loss_script"]
 [ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="loss_scene"]
-[ext_resource type="Resource" path="res://scenes/effects/world/cursed_item/cursed_item.tres" id="echo_effect"]
 [ext_resource type="PackedScene" path="res://scenes/combat/strike_landing_marker.tscn" id="curse_warning"]
 [ext_resource type="PackedScene" path="res://scenes/magic/fireball/fireball_impact.tscn" id="curse_impact"]
 [ext_resource type="Script" path="res://scenes/player/CurseComponent.cs" id="curse_component"]
@@ -556,7 +555,6 @@ NumberScene = ExtResource("loss_scene")
 
 [node name="CurseComponent" type="Node" parent="." node_paths=PackedStringArray("Player")]
 script = ExtResource("curse_component")
-EchoEffect = ExtResource("echo_effect")
 Warning = ExtResource("curse_warning")
 Impact = ExtResource("curse_impact")
 Player = NodePath("..")

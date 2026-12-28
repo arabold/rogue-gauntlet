@@ -67,7 +67,7 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 			if (FrameClock.Seconds - entry.FellAt < Profile.SettleTime) continue;
 			_bodies.Remove(entry);
 			entry.Glow?.QueueFree();
-			if (RisenActor.Raise(world, entry.Body, Profile.ReturnHealth, random, Profile.RisenEffect) is not { } risen) continue;
+			if (RisenActor.Raise(world, entry.Body, Profile.ReturnHealth, random) is not { } risen) continue;
 			_risen.Add(risen);
 			if (CombatTrace.Enabled) CombatTrace.Write(context.Caster, "spell.raised", ("monster", risen.Definition.DebugName));
 		}

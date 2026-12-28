@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Whom a <see cref="RaiseFallenSpell"/> raises and how they look and return.</summary>
+/// <summary>Whom a <see cref="RaiseFallenSpell"/> raises, and how they return.</summary>
 [Tool, GlobalClass]
 public partial class RaiseProfile : Resource
 {
@@ -11,8 +11,6 @@ public partial class RaiseProfile : Resource
 	[Export(PropertyHint.Range, "0,3,0.05,suffix:s")] public float SettleTime { get; set; } = 1;
 	/// <summary>Plays on a body for as long as it waits to rise: the hero's warning that it is not over.</summary>
 	[Export] public PackedScene BodyEffect { get; set; }
-	/// <summary>Worn by the risen until they fall again.</summary>
-	[Export] public WorldEffectDefinition RisenEffect { get; set; }
 
 	public bool IsValid => float.IsFinite(Radius) && Radius > 0 && ReturnHealth is > 0 and <= 1
 		&& float.IsFinite(SettleTime) && SettleTime >= 0;

@@ -18,7 +18,6 @@ public partial class CurseComponent : Node
 	/// <summary>Seeds the armor rolls of Volatility blasts, apart from every other stream, so a run replays the same way.</summary>
 	public void ConfigureRandom(ulong seed) => _random.Seed = seed;
 
-	[Export] public WorldEffectDefinition EchoEffect { get; set; }
 	[Export] public PackedScene Warning { get; set; }
 	[Export] public PackedScene Impact { get; set; }
 	/// <summary>The radius <see cref="Impact"/> is drawn at, so a blast can be scaled to exactly the circle it warned of.</summary>
@@ -32,8 +31,8 @@ public partial class CurseComponent : Node
 	{
 		get
 		{
-			string missing = string.Join(", ", new (string Name, Resource Value)[]
-				{ (nameof(Warning), Warning), (nameof(Impact), Impact), (nameof(EchoEffect), EchoEffect) }
+			string missing = string.Join(", ", new (string Name, PackedScene Value)[]
+				{ (nameof(Warning), Warning), (nameof(Impact), Impact) }
 				.Where(export => export.Value == null).Select(export => export.Name));
 			return missing == "" ? null : missing;
 		}

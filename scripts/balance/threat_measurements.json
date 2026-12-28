@@ -1075,7 +1075,7 @@
    "names": [
     "Evil Sorceress"
    ],
-   "fingerprint": "65e26cbaf6cd38b4",
+   "fingerprint": "d37664e28928c182",
    "phases": [
     {
      "below": 1.0,
@@ -1131,7 +1131,7 @@
    "names": [
     "sorceress_court"
    ],
-   "fingerprint": "3620df44439e3663",
+   "fingerprint": "4d4150f28fff63c2",
    "phases": [
     {
      "below": 1.0,
@@ -1183,7 +1183,7 @@
      "speed": 1.0,
      "taken": 3162.07,
      "error": 0.032,
-     "seconds": 20.8,
+     "seconds": 20.5,
      "finished": 1.0
     },
     {
