@@ -129,7 +129,8 @@ public partial class Main : Node
 			return;
 		}
 
-		if (PlayClosingCutsceneOnVictory && GameSession.Instance.IsGameActive && GetTree().CurrentScene == this)
+		if (PlayClosingCutsceneOnVictory && GameSession.Instance.IsGameActive
+			&& (GetTree().CurrentScene == this || GameSession.Instance.SceneChangeOverride != null))
 		{
 			GameSession.Instance.EnterClosingCutscene();
 			return;

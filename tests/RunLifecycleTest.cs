@@ -137,6 +137,13 @@ public class RunLifecycleTest
 		AssertBool(anchor.IsShattered).IsTrue();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => anchor.ClimaxVfx.IsPlaying, 2);
+		AssertBool(player.ActionGate.Disabled).IsTrue();
+		AssertBool(player.InputComponent.DeviceEnabled).IsFalse();
+		AssertBool(player.MovementComponent.IsPhysicsProcessing()).IsFalse();
+		AssertBool(player.InputController.TryUseQuickSlot(0)).IsFalse();
+		float stagedY = player.GlobalPosition.Y;
+		await TestFactories.AwaitPhysicsFrames(runner, 10);
+		AssertFloat(Mathf.Abs(player.GlobalPosition.Y - stagedY)).IsLess(0.01f);
 
 		SaveGame record = SaveService.Load(Slot);
 		AssertObject(record).IsNotNull();
@@ -163,6 +170,67 @@ public class RunLifecycleTest
 
 		GameSession.Instance.LoadGame(Slot);
 		AssertBool(GameSession.Instance.IsRunOver).IsTrue();
+	}
+
+	/// <summary>
+	/// Shattering the Depth 25 World-Anchor during a run hands off via <see cref="GameSession"/> into the Closing
+	/// Dawn cutscene, opens the Victory Record when finished or skipped, and returns cleanly to the main menu.
+	/// </summary>
+	[TestCase]
+	public async Task VictoryHandoffPlaysClosingDawnOpensVictoryRecordAndReturnsToMenu()
+	{
+		using var saves = new ScratchSaves();
+		var sceneChanges = new System.Collections.Generic.List<string>();
+		GameSession.Instance.SceneChangeOverride = path => sceneChanges.Add(path);
+
+		GameSession.Instance.BeginRun(Slot, "rogue", Seed, depth: 25);
+		using (ISceneRunner mainRunner = TestFactories.LoadScene(MainScene))
+		{
+			await TestFactories.AwaitPhysicsFrames(mainRunner, 5);
+			var main = (Main)mainRunner.Scene();
+			var level = main.GetNode<Level>("Level");
+			var player = main.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
+			player.HurtBoxComponent.Invulnerable = true;
+
+			string gatekeeperId = level.Encounters?.GatekeeperId;
+			TestFactories.Tool<MonsterTool>(main).KillAll();
+			await TestFactories.AwaitPhysicsUntil(mainRunner, () => level.Run.IsCleared(gatekeeperId), 3);
+
+			main.VictoryScreenDelay = 0.05f;
+			WorldAnchor anchor = level.Floor.WorldAnchor;
+			var context = new ActorInteractionContext(player, Inventory: player.Inventory);
+			InteractionOffer readyOffer = anchor.Interactive.GetOffer(in context);
+			AssertBool(anchor.Interactive.TryReserve(in readyOffer, player, out InteractionReservation reservation)).IsTrue();
+			AssertObject(anchor.Interactive.TryCommit(in reservation, in context)).IsEqual(InteractionCommitResult.Success);
+
+			await TestFactories.AwaitPhysicsUntil(mainRunner, () => sceneChanges.Contains(GameSession.CutsceneScenePath), 3);
+			AssertObject(GameSession.Instance.PendingCutscene).IsEqual(GameSession.PendingCutsceneKind.ClosingDawn);
+			AssertObject(GameSession.Instance.EndedRun.Outcome).IsEqual(RunOutcome.Won);
+		}
+
+		using (ISceneRunner cutsceneRunner = TestFactories.LoadScene(GameSession.CutsceneScenePath))
+		{
+			var cutscene = (CutscenePlayer)cutsceneRunner.Scene();
+			await TestFactories.AwaitPhysicsFrames(cutsceneRunner, 2);
+
+			AssertBool(cutscene.IsPlaying).IsTrue();
+			AssertObject(cutscene.ActiveSequence).IsEqual(cutscene.ClosingDawnSequence);
+			AssertBool(cutscene.EndScreen.Visible).IsFalse();
+
+			cutscene.Skip();
+			await TestFactories.AwaitPhysicsFrames(cutsceneRunner, 1);
+
+			AssertBool(cutscene.IsPlaying).IsFalse();
+			AssertBool(cutscene.EndScreen.Visible).IsTrue();
+			AssertString(cutscene.EndScreen.TitleLabel.Text).IsEqual("Victory");
+			AssertString(cutscene.EndScreen.EpitaphLabel.Text).IsEqual("Rogue · World-Anchor Shattered");
+
+			cutscene.EndScreen.DismissButton.EmitSignal(BaseButton.SignalName.Pressed);
+			await TestFactories.AwaitPhysicsFrames(cutsceneRunner, 1);
+
+			AssertString(sceneChanges.LastOrDefault() ?? "").IsEqual(GameSession.MenuScenePath);
+			AssertBool(GameSession.Instance.IsGameActive).IsFalse();
+		}
 	}
 
 	/// <summary>The menu's card marks a won run brightly and, pressed, opens its victory record instead of loading it.</summary>
@@ -371,6 +439,7 @@ public class RunLifecycleTest
 
 		public void Dispose()
 		{
+			GameSession.Instance.SceneChangeOverride = null;
 			GameSession.Instance.ClearSession();
 			((SceneTree)Engine.GetMainLoop()).Paused = false;
 			SaveService.SaveDirectory = _previous;

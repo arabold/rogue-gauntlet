@@ -56,6 +56,10 @@ public class CutscenePlayerTest
 			AssertString(player.CaptionBand.ActiveText).IsEqual(authored.Beats[3].Caption);
 
 			Vector3 beat3CamStart = player.Stage.Camera.GlobalPosition;
+			await TestFactories.AwaitPhysicsFrames(runner, 3);
+			AssertInt(player.CurrentBeatIndex).IsEqual(3);
+			AssertBool(beat3CamStart.DistanceTo(player.Stage.Camera.GlobalPosition) > 0.15f).IsTrue();
+
 			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 4, 2);
 			Vector3 beat4Cam = player.Stage.Camera.GlobalPosition;
 			AssertBool(beat3CamStart.DistanceTo(beat4Cam) > 0.5f).IsTrue();
@@ -325,6 +329,48 @@ public class CutscenePlayerTest
 		}
 	}
 
+	[TestCase]
+	public async Task SessionDrivenOpeningSkipPauseAndAndroidBackWork()
+	{
+		using var sessionGuard = new SessionTestScope();
+		var sceneChanges = new System.Collections.Generic.List<string>();
+		GameSession.Instance.SceneChangeOverride = path => sceneChanges.Add(path);
+		bool originalQuitOnBack = ((SceneTree)Engine.GetMainLoop()).QuitOnGoBack;
+
+		GameSession.Instance.StartNewGame(1, "mage", 9001);
+		AssertString(sceneChanges.LastOrDefault() ?? "").IsEqual(GameSession.CutsceneScenePath);
+		AssertObject(GameSession.Instance.PendingCutscene).IsEqual(GameSession.PendingCutsceneKind.Opening);
+
+		using (ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath))
+		{
+			var player = (CutscenePlayer)runner.Scene();
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+			AssertBool(player.IsPlaying).IsTrue();
+			AssertObject(player.ActiveSequence).IsEqual(player.OpeningSequence);
+			AssertBool(player.GetTree().QuitOnGoBack).IsFalse();
+
+			float beforePause = player.SlideStage.SlideElapsed;
+			GameSession.Instance.Notification((int)Node.NotificationApplicationPaused);
+			AssertBool(player.GetTree().Paused).IsTrue();
+			await TestFactories.AwaitPhysicsFrames(runner, 5);
+			AssertFloat(player.SlideStage.SlideElapsed).IsEqual(beforePause);
+
+			GameSession.Instance.Notification((int)Node.NotificationApplicationResumed);
+			AssertBool(player.GetTree().Paused).IsFalse();
+			await TestFactories.AwaitPhysicsFrames(runner, 3);
+			AssertBool(player.SlideStage.SlideElapsed > beforePause).IsTrue();
+
+			player.Notification((int)Node.NotificationWMGoBackRequest);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertBool(player.IsPlaying).IsFalse();
+			AssertObject(GameSession.Instance.PendingCutscene).IsEqual(GameSession.PendingCutsceneKind.None);
+			AssertString(sceneChanges.LastOrDefault() ?? "").IsEqual(GameSession.GameplayScenePath);
+		}
+
+		AssertBool(((SceneTree)Engine.GetMainLoop()).QuitOnGoBack).IsEqual(originalQuitOnBack);
+	}
+
 	private static CutsceneSequence FastCopy(CutsceneSequence authored, float duration = 0.14f, float move = 0.08f)
 	{
 		var fast = (CutsceneSequence)authored.Duplicate(true);
@@ -335,5 +381,26 @@ public class CutscenePlayerTest
 			beat.HeroMoveSeconds = move;
 		}
 		return fast;
+	}
+
+	private sealed class SessionTestScope : System.IDisposable
+	{
+		private readonly string _previousSaveDir = SaveService.SaveDirectory;
+		private readonly string _saveDir = $"user://test-saves-{System.Guid.NewGuid():N}";
+		private readonly bool _previousQuitOnBack = ((SceneTree)Engine.GetMainLoop()).QuitOnGoBack;
+
+		public SessionTestScope() => SaveService.SaveDirectory = _saveDir;
+
+		public void Dispose()
+		{
+			GameSession.Instance.SceneChangeOverride = null;
+			GameSession.Instance.ClearSession();
+			var tree = (SceneTree)Engine.GetMainLoop();
+			tree.Paused = false;
+			tree.QuitOnGoBack = _previousQuitOnBack;
+			SaveService.SaveDirectory = _previousSaveDir;
+			string path = ProjectSettings.GlobalizePath(_saveDir);
+			if (System.IO.Directory.Exists(path)) System.IO.Directory.Delete(path, true);
+		}
 	}
 }

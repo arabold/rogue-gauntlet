@@ -121,7 +121,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		StopHealingEffects();
 
 		var (roomType, look, seed) = ResolveStageTarget(initialBeat);
-		AssembleStageRoom(roomType, look, seed, settleCache: true);
+		AssembleStageRoom(roomType, look, seed);
 		ApplyRoomLighting(isMontage: initialBeat?.PlayLightFlood == true);
 
 		_baseYaw = YawForStageAngle(isDawn ? 180f : 0f);
@@ -174,7 +174,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		if (WillSwitchRoom(beat))
 		{
 			var (targetRoom, targetLook, targetSeed) = ResolveStageTarget(beat);
-			AssembleStageRoom(targetRoom, targetLook, targetSeed, settleCache: false);
+			AssembleStageRoom(targetRoom, targetLook, targetSeed);
 			ApplyRoomLighting(isMontage: beat.PlayLightFlood);
 		}
 		else if (beat.PlayLightFlood)
@@ -272,7 +272,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		}
 	}
 
-	private void AssembleStageRoom(RoomType roomType, WorldTag look, ulong seed, bool settleCache)
+	private void AssembleStageRoom(RoomType roomType, WorldTag look, ulong seed)
 	{
 		if (GodotObject.IsInstanceValid(AssembledRoom))
 		{
@@ -280,10 +280,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 			AssembledRoom.QueueFree();
 		}
 
-		if (settleCache)
-		{
-			ResourceCacheGuard.Settle();
-		}
+		ResourceCacheGuard.Settle();
 
 		AssembledRoom = RoomAssembler.Assemble(roomType, seed, look);
 		AddChild(AssembledRoom);
@@ -437,20 +434,21 @@ public partial class CutsceneStage : Node3D, ILitWorld
 
 	private void TransitionCamera(CutsceneBeat beat, bool immediate)
 	{
+		bool snapToStart = immediate || beat.CutToStart;
 		Vector3 currentPosOffset = _stageBasis.Inverse() * (Camera.GlobalPosition - _stand);
 
-		_camStartOffset = (immediate || beat.CutToStart) ? beat.StartOffset : currentPosOffset;
+		_camStartOffset = snapToStart ? beat.StartOffset : currentPosOffset;
 		_camEndOffset = beat.EndOffset;
-		_camStartLookAt = (immediate || beat.CutToStart) ? beat.StartLookAtOffset : _camStartLookAt.Lerp(_camEndLookAt, _camProgress);
+		_camStartLookAt = snapToStart ? beat.StartLookAtOffset : _camStartLookAt.Lerp(_camEndLookAt, _camProgress);
 		_camEndLookAt = beat.EndLookAtOffset;
-		_camStartFov = (immediate || beat.CutToStart) ? beat.StartFov : Camera.Fov;
+		_camStartFov = snapToStart ? beat.StartFov : Camera.Fov;
 		_camEndFov = beat.EndFov;
 		_camOrbitDeg = beat.OrbitDegrees;
 		_dofBlurAmount = beat.DofBlurAmount;
 		_dofFarTransition = beat.DofFarTransition;
 
 		_cameraTween?.Kill();
-		float tweenTime = immediate ? 0f : beat.CameraTweenSeconds;
+		float tweenTime = beat.CameraTweenSeconds;
 		if (tweenTime <= 0f)
 		{
 			_camProgress = 1f;
@@ -461,7 +459,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 
 		_camProgress = 0f;
 		ApplyCamera(0f);
-		if (beat.CutToStart)
+		if (snapToStart)
 		{
 			Camera.ResetPhysicsInterpolation();
 		}

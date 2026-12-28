@@ -1,6 +1,6 @@
 # Runs, saving and permadeath
 
-A run starts from the menu in one of four save slots with a chosen [class](character-classes.md), descends floor by floor through six realms over 25 depths, with a [shop](shops.md) on the first floor of each realm after the first, and ends when the hero dies. The dungeon has no victory yet: below the deepest realm's band, that realm carries on without gatekeepers or shops, so the descent is endless. [Game design](game-design.md#core-gameplay-loop) owns the intended full run and its World-Anchor victory.
+A run starts from the menu in one of four save slots with a chosen [class](character-classes.md), opens with the [storybook and 3D entrance cutscenes](cutscenes.md), descends floor by floor through six realms over 25 depths with a [shop](shops.md) on the first floor of each realm after the first, and ends either when the hero dies or when they defeat the Horned Demon on Depth 25 and shatter the [World-Anchor](cutscenes.md). [Game design](game-design.md#core-gameplay-loop) owns the full run structure.
 
 ## When a run saves
 
@@ -23,6 +23,14 @@ After a short delay (`Main.DeathScreenDelay`) the gameplay scene pauses under th
 In the menu's Runs screen, a fallen run's card reads "Fell on Depth N". Pressing it opens the same death screen instead of the run; `GameSession.LoadGame` refuses any save that is not in progress. A new run takes the first free slot; when all four hold runs, the player picks one to replace after a confirmation ([front end](user-interface.md#front-end)). Because the record keeps the seed and class, restarting the same run from depth 1 (`StartNewGame(slot, classId, seed)`) is possible without new save data.
 
 Running `main.tscn` directly, without a game, shows the same death screen but writes nothing. The debug **Restore health** revives the hero before the screen appears; in a real game the run stays over.
+
+## Victory
+
+Defeating the Horned Demon on Depth 25 unseals the Anchor Chamber (`anchor_chamber`), where interacting with the `WorldAnchor` emits `SignalBus.RunVictory` and freezes gameplay for the shatter climax. `GameSession` handles `RunVictory` identically to death's non-resumable persistence:
+
+- it snapshots the hero's worn armor for the Closing Dawn bookend (`VictoryInventory`) and overwrites the slot with `SaveGame.Outcome = RunOutcome.Won` (depth 25, seed, class, stats, play time), setting `IsRunOver` so nothing can resume or overwrite it;
+- after the chamber climax delay, an active run plays `closing_dawn_cutscene.tres` and presents the Victory Record on `DeathScreen`, whose dismissal returns to the main menu;
+- in the menu's Runs screen, a victorious slot displays `"Conquered Depth 25"` and opens its Victory Record when selected.
 
 ## Saves and versions
 

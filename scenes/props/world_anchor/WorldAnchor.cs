@@ -162,11 +162,21 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 	private void LockPlayerForClimax(Player player)
 	{
 		player.PointerController?.CancelOrder(clearHolds: true);
-		player.ActionGate?.CancelCurrent(ActionInterruptReason.Invalidated);
+		player.ActionGate?.Disable();
+		player.InputController?.RequireFreshInput();
 		player.InputController?.SetPhysicsProcess(false);
 		player.PointerController?.SetPhysicsProcess(false);
-		player.InputComponent?.SetPhysicsProcess(false);
-		player.MovementComponent?.Stop();
+		if (player.InputComponent != null)
+		{
+			player.InputComponent.DeviceEnabled = false;
+			player.InputComponent.InputDirection = Vector3.Zero;
+			player.InputComponent.SetPhysicsProcess(false);
+		}
+		if (player.MovementComponent != null)
+		{
+			player.MovementComponent.HaltLocomotion();
+			player.MovementComponent.SetPhysicsProcess(false);
+		}
 		player.SetPhysicsProcess(false);
 		if (player.HurtBoxComponent != null)
 		{
@@ -176,8 +186,15 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 		{
 			Vector3 forward = GlobalTransform.Basis.Z.Normalized();
 			player.GlobalPosition = GlobalPosition + forward * 5.18f + Vector3.Up * 0.24f;
+			if (player.MovementComponent != null)
+			{
+				player.MovementComponent.SnapLookAtDirection(-forward);
+			}
+			else
+			{
+				player.LookAt(player.GlobalPosition - forward, Vector3.Up);
+			}
 			player.ResetPhysicsInterpolation();
-			player.MovementComponent?.SetLookAtDirection(-forward);
 		}
 	}
 

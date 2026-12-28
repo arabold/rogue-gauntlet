@@ -31,11 +31,36 @@ public partial class CutscenePlayer : Control
 	private double _beatRemaining;
 	private Tween _curtainTween;
 	private bool _wasSlideBeat;
+	private bool _restoreQuitOnBack;
 	private GameSession.PendingCutsceneKind _sessionKind;
+
+	public override void _EnterTree()
+	{
+		_restoreQuitOnBack = GetTree().QuitOnGoBack;
+		GetTree().QuitOnGoBack = false;
+	}
+
+	public override void _ExitTree() => GetTree().QuitOnGoBack = _restoreQuitOnBack;
+
+	/// <summary>Handles Android's system Back gesture by skipping an active cutscene or closing the Victory Record.</summary>
+	public override void _Notification(int what)
+	{
+		if (what != NotificationWMGoBackRequest || !IsNodeReady() || LoadingScreen.Instance?.IsCovering == true)
+		{
+			return;
+		}
+		if (IsPlaying && EndScreen?.Visible != true)
+		{
+			Skip();
+		}
+		else if (EndScreen?.Visible == true)
+		{
+			OnEndScreenDismissed();
+		}
+	}
 
 	public override void _Ready()
 	{
-		ProcessMode = ProcessModeEnum.Always;
 		SetProcess(false);
 
 		if (SkipButton != null)

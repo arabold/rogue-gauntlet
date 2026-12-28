@@ -26,6 +26,8 @@ public partial class GameSession : Node
 
 	public PendingCutsceneKind PendingCutscene { get; private set; }
 	public Inventory VictoryInventory { get; private set; }
+	/// <summary>Test hook: intercepts full-tree scene changes while running under the GdUnit4 scene runner.</summary>
+	internal Action<string> SceneChangeOverride { get; set; }
 
 	public int ActiveSlotId { get; private set; }
 	public uint ActiveDungeonDepth { get; private set; } = 1;
@@ -195,6 +197,11 @@ public partial class GameSession : Node
 		GetTree().Paused = false;
 		SignalBus.EmitGamePaused(false);
 		LoadingScreen.Instance?.Dismiss();
+		if (SceneChangeOverride != null)
+		{
+			SceneChangeOverride(CutsceneScenePath);
+			return;
+		}
 		_isSceneTransitioning = true;
 		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(CutsceneScenePath));
 		_isSceneTransitioning = false;
@@ -240,9 +247,14 @@ public partial class GameSession : Node
 	private async void EnterGameplay()
 	{
 		GetTree().Paused = false;
-		_isSceneTransitioning = true;
 		// The menu stays up under the card until the scene changes; nothing on it may act meanwhile.
 		GetViewport().GuiReleaseFocus();
+		if (SceneChangeOverride != null)
+		{
+			SceneChangeOverride(GameplayScenePath);
+			return;
+		}
+		_isSceneTransitioning = true;
 		await CoverScreen();
 		// Keep drawing the depth card while resources load. Instantiate on the main thread. The load spans frames, so it
 		// cannot run without collections; settling first keeps the menu's dropped wrappers from racing it.
@@ -676,6 +688,11 @@ public partial class GameSession : Node
 		// The menu should not keep a run active just because this autoload survives
 		// scene changes. Clearing here releases save data and prevents stale state reuse.
 		ClearSession();
+		if (SceneChangeOverride != null)
+		{
+			SceneChangeOverride(MenuScenePath);
+			return;
+		}
 		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(MenuScenePath));
 	}
 
