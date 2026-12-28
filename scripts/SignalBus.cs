@@ -85,8 +85,8 @@ public partial class SignalBus : Node
     public static void EmitItemAttributesLearned(Player player, EquipableItem item) => Instance?.EmitSignalItemAttributesLearned(player, item);
     public static void EmitItemUnequipped(Player player, EquipableItem item) => Instance?.EmitSignalItemUnequipped(player, item);
     /// <summary>
-    /// Whether the hero handles a worn item well changed (<see cref="PlayerStats.MeetsRequirements"/>): a level, a potion, a
-    /// buff, a curse or other gear moved an attribute across what the item asks, or the hero put on an item it cannot handle.
+    /// The hero lost an attribute a worn item asks for (<see cref="PlayerStats.MeetsRequirements"/>), so it is about to come
+    /// off or, cursed, to stop working; or a cursed item that had stopped works again.
     /// </summary>
     [Signal] public delegate void EquipmentRequirementChangedEventHandler(Player player, EquipableItem item, bool met);
     public static void EmitEquipmentRequirementChanged(Player player, EquipableItem item, bool met) =>

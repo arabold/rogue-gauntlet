@@ -140,8 +140,9 @@ public partial class GameNarrator : Node
 	}
 
 	/// <summary>
-	/// A worn item the hero came to handle, or one it cannot: what it asks for and the word that fits its first missing
-	/// attribute, too heavy for Strength, too unwieldy for Dexterity, beyond the hero's skill for Intelligence.
+	/// A worn item the hero no longer handles, or a cursed one it handles again: what it asks for and the word that fits its
+	/// first missing attribute, too heavy for Strength, too unwieldy for Dexterity, beyond the hero's skill for Intelligence.
+	/// It comes off next; a curse keeps it on, without effect.
 	/// </summary>
 	private void OnEquipmentRequirementChanged(Player player, EquipableItem item, bool met)
 	{
@@ -149,28 +150,20 @@ public partial class GameNarrator : Node
 		string name = ItemIdentity.ResolveDisplayName(item);
 		if (met)
 		{
-			GameLog.Player($"You can handle [b]{name}[/b] now", LogSeverity.Equipment);
+			GameLog.Player($"You can handle [b]{name}[/b] again", LogSeverity.Equipment);
 			return;
 		}
 		RequirementShortfall[] shortfalls = player?.Stats?.Shortfalls(item) ?? [];
 		if (shortfalls.Length == 0) return;
 		string verdict = shortfalls[0].Attribute switch
 		{
-			StatType.Strength => "is too heavy for you",
-			StatType.Dexterity => "is too unwieldy for you",
-			_ => "is beyond your skill",
+			StatType.Strength => "is too heavy for you now",
+			StatType.Dexterity => "is too unwieldy for you now",
+			_ => "is beyond your skill now",
 		};
-		string needs = string.Join(" and ", shortfalls.Select(s => $"{s.Required} {AttributeName(s.Attribute)}"));
-		GameLog.Player($"[b]{name}[/b] {verdict}: it needs {needs}", LogSeverity.Warning);
+		string stuck = item.IsCursed ? ". Its curse keeps it on you, useless" : "";
+		GameLog.Player($"[b]{name}[/b] {verdict}: it needs {EquipmentRequirements.Describe(shortfalls)}{stuck}", LogSeverity.Warning);
 	}
-
-	private static string AttributeName(StatType attribute) => attribute switch
-	{
-		StatType.Strength => "Strength",
-		StatType.Dexterity => "Dexterity",
-		StatType.Intelligence => "Intelligence",
-		_ => attribute.ToString(),
-	};
 
 	private void OnItemEquipped(Player player, EquipableItem item, string priorName)
 	{

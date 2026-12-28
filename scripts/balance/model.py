@@ -94,7 +94,6 @@ class Hero:
     spell_level: int = 1       # the focus's tier
     spell_hit: float = 0.0     # the hit of the focus that casts it (with crystal rarity applied)
     crystal_scale: float = 1.0 # expected SpellCrystal PowerScale (Normal/Magic/Rare) for the hero's spell element
-    mana_scale: float = 1.0    # the cast's price over the spell's: more through an off-hand wand the hero cannot handle
     avoid_bonus: dict = field(default_factory=dict)
     speed: float = P.ENGAGEMENT["hero_speed"]   # movement speed in the class's armor
     opener: str | None = None  # the weapon kind of a ranged opener before closing in
@@ -117,7 +116,7 @@ class Hero:
     @functools.cached_property
     def spell_mana(self) -> float:
         """Mana one cast of the class spell costs at the focus's level, priced once (`hero` sets the spell)."""
-        return self.spell.mana(self.spell_level) * self.mana_scale if self.spell else 0.0
+        return self.spell.mana(self.spell_level) if self.spell else 0.0
 
     @property
     def heavy(self) -> float:
@@ -228,6 +227,18 @@ def meets(name: str, needs: dict[str, int], depth: float, ring: bool = True) -> 
     return all(math.floor(expected_attribute(name, attr, depth, ring) + 1e-9) >= value for attr, value in needs.items())
 
 
+def wearable_depth(name: str, family: str, depth: float) -> float:
+    """
+    The depth whose `family` gear class `name` wears on `depth`: its own, or the last floor of the newest tier it can
+    handle there, as it keeps the older piece until it can. 0 if it cannot handle any.
+    """
+    bands = W.tier_bands()
+    for tier in range(tier_at(depth), 0, -1):
+        if meets(name, requirements(family, tier), depth):
+            return depth if tier == tier_at(depth) else bands[tier][0] - 1
+    return 0
+
+
 def weapon_family(kind: str, base: str) -> str:
     """The requirement family of a weapon base: its kind, or the family its grade names (GRADES `family`)."""
     return P.GRADES.get(base, {}).get("family", kind)
@@ -289,7 +300,6 @@ def _best(kinds: frozenset, depth: int, name: str, worn: float) -> WeaponPower:
     of no stronger drop times the chance of at least one such drop (Poisson). Split ties by their supply, keeping
     the winning roll's physical and elemental damage separate for armor, weaknesses and immunities.
     """
-    keep = (1 - P.REQUIREMENTS["penalty"]) ** 2
     found = {}
     for floor in range(1, depth + 1):
         share = 1.0 if floor < depth else 0.5
@@ -299,7 +309,7 @@ def _best(kinds: frozenset, depth: int, name: str, worn: float) -> WeaponPower:
             power = mean / P.WEAPONS[kind]["hit"]
             needs = requirements(weapon_family(kind, base), tier, P.GRADES.get(base, {}).get("power", 1.0))
             if not meets(name, needs, depth):
-                power *= keep
+                continue
             total = power * (1 + fraction)
             if total > worn:
                 found.setdefault(total, []).append((power, element, fraction, count * share))
@@ -350,7 +360,7 @@ def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = Non
     """
     The weapon kind the expected hero of class `name` wields on `depth` (its opener with `opener`) and that weapon's
     expected sword-equivalent power: the better of the worn starter and the best weapon of the class's `uses` found
-    so far, after the penalty for one it cannot handle. A class that starts with a kind of other hands than its main one
+    so far that it can handle. A class that starts with a kind of other hands than its main one
     (the barbarian's one-handed axe) wields whichever hands' weapons do more in its fight (`fight_value`). A `kind` in
     place of the class's own weapon (the Mage's staff) is found among the class's `uses` of its hands only.
     """
@@ -551,21 +561,22 @@ def hero(name: str, depth: float) -> Hero:
         raise ValueError(f"{build}: a two-handed {kind} leaves no hand for an off hand")
     level = level_at(depth)
     a = attributes(cls, level, depth)
-    armor = slot_armor("body", cls["armor"], depth) + slot_armor("helmet", cls["armor"], depth)
+    suit = wearable_depth(name, cls["armor"], depth)
+    armor = slot_armor("body", cls["armor"], suit) + slot_armor("helmet", cls["armor"], suit) if suit else 0.0
+    # An off-hand piece the hero cannot handle at any tier leaves the hand empty.
+    held = wearable_depth(name, "shield" if offhand == "shield" else "wand", depth) if offhand else 0
+    if not held:
+        offhand = ""
     if offhand == "shield":
-        armor += slot_armor("shield", "medium", depth)
+        armor += slot_armor("shield", "medium", held)
     weight_avoid = P.GEAR["weight"][cls["armor"]]["avoid"]
     bonus = {k: weight_avoid for k in ("melee", "ranged", "homing", "area")}
     weapon, best = expected_weapon(name, round(depth), kind=kind or None)
     power = best.physical
-    # The newest tier's armor, helmet and shield: each the hero cannot handle slows it by the penalty (EquipmentRequirements.cs).
-    tier, penalty = tier_at(depth), P.REQUIREMENTS["penalty"]
-    pieces = [cls["armor"], cls["armor"]] + (["shield"] if offhand == "shield" else [])
-    unmet = sum(not meets(name, requirements(piece, tier), depth) for piece in pieces)
     h = Hero(name=build, depth=depth, level=level, hp=hero_hp(cls, level, depth),
              armor=armor, weapon=weapon, hit=weapon_hit(weapon, power, cls, depth), elements=best.elements,
              crit=_profile(cls, "crit_per_dex") * a["DEX"], cycle=P.WEAPONS[weapon]["cycle"], avoid_bonus=bonus,
-             speed=P.ENGAGEMENT["hero_speed"] * (P.GEAR["weight"][cls["armor"]]["speed"] - penalty * unmet),
+             speed=P.ENGAGEMENT["hero_speed"] * P.GEAR["weight"][cls["armor"]]["speed"],
              offhand=offhand or None, move=cls.get("move") if offhand in (None, "", "shield") else None)
     h.mana = P.ATTRIBUTES["mana_base"] + _profile(cls, "mana_per_int") * a["INT"]
     h.mana_regen = h.mana * P.ATTRIBUTES["mana_regen"]
@@ -574,13 +585,12 @@ def hero(name: str, depth: float) -> Hero:
     spell = offhand if offhand and offhand != "shield" else cls.get("spell") if focus else None
     if spell:
         h.spell = SP.catalog()[spell]
-        h.spell_level = focus_level(depth)
+        h.spell_level = focus_level(depth if spell != offhand else held)
         h.crystal_scale = crystal_bonus(round(depth), h.spell.element)
-        # An off-hand wand casts off its own hit, found alongside the main weapon at the same power.
-        base_hit = h.hit if spell != offhand else weapon_hit("wand", power, cls, depth)
+        # An off-hand wand casts off its own hit, as far on the curve as the main weapon, or as the last wand it can handle.
+        base_hit = h.hit if spell != offhand else weapon_hit(
+            "wand", power * reference_weapon_hit(held) / reference_weapon_hit(depth), cls, depth)
         h.spell_hit = base_hit * h.crystal_scale
-        if spell == offhand and not meets(name, requirements("wand", tier), depth):
-            h.mana_scale = 1 + penalty
     if "opener" in cls:
         h.opener = cls["opener"]
         _, opener = expected_weapon(name, round(depth), opener=True)

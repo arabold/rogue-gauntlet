@@ -88,11 +88,11 @@ public partial class GearFamiliarityComponent : Node
 		}
 	}
 
-	/// <summary>Whether the worn <paramref name="entry"/> still hides its numbers and learns by <paramref name="kind"/>.</summary>
-	private static bool Learns(InventoryItemSlot entry, FamiliarityKind kind, out EquipableItem item)
+	/// <summary>Whether the worn <paramref name="entry"/> works, still hides its numbers and learns by <paramref name="kind"/>.</summary>
+	private bool Learns(InventoryItemSlot entry, FamiliarityKind kind, out EquipableItem item)
 	{
 		item = entry?.Item as EquipableItem;
-		return item is { HasHiddenNumbers: true } && item.LearnsBy == kind;
+		return item is { HasHiddenNumbers: true } && item.LearnsBy == kind && !Player.Inventory.IsDisabled(item);
 	}
 
 	private void Learn(InventoryItemSlot entry, EquipableItem item, float progress)

@@ -341,7 +341,7 @@ BOLTS = dict(
 # strengths keep their proportion at every depth. `growth` = attribute points gained per level.
 # `offhand` = what its off hand holds, a shield or a spell's wand by its SpellDefinition stem (`model.hero` names
 # other builds). `move` = its class move (MOVES); the reference has none. `uses` = the weapon kinds the class's fight plays: the expected hero wields the strongest of them it
-# has found, a weapon it cannot handle (REQUIREMENTS) at the penalty's cost.
+# has found and can handle (REQUIREMENTS).
 CLASSES = {
     # The yardstick monsters are derived from; tuned to sit at the class mean.
     "reference": dict(attrs=dict(STR=12, DEX=11, VIT=12, INT=10),
@@ -384,15 +384,12 @@ RESISTANCE = dict(base_per_tier=0.05, bases={
     "frosthorn_skull": "Water",
     "windstag_hood": "Air", "hermit_robe": "Air", "regal_vestments": "Air", "astrologer_robe": "Air"})
 # Gear requirements (docs/specs/gear-requirements-plan.md): an item asks what the classes it suits have where its power is
-# on the curve, and one the hero cannot handle does `penalty` of its job worse (EquipmentRequirements.cs). Per family
+# on the curve, and a hero with less cannot wear it (EquipmentRequirements.cs). Per family
 # and attribute, the class an item is meant for at tier 1 and at tier 5, blended a quarter of the way per tier; a
 # class's `own` attribute counts `jewelry` of a ring of the tier before, as a ring it may or may not have found. Weapon
-# families are the weapon kinds, armor families the weights, and a base may name another (GRADES' `family`). Gear's
-# slowdown of `root_slowdown` roots the hero.
+# families are the weapon kinds, armor families the weights, and a base may name another (GRADES' `family`).
 REQUIREMENTS = dict(
-    penalty=0.2,
     jewelry=0.5,
-    root_slowdown=0.75,
     own=dict(knight="STR", barbarian="STR", rogue="DEX", mage="INT"),
     families=dict(
         dagger=dict(DEX=("mage", "mage")),

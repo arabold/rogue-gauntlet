@@ -7,6 +7,8 @@ public enum ItemFailure
 	NoFittingWeapon,
 	/// <summary>The item would replace something at least as good: a backpack no larger than the worn one.</summary>
 	NotAnUpgrade,
+	/// <summary>The hero lacks an attribute the item asks for (<see cref="EquipmentRequirements"/>).</summary>
+	RequirementsUnmet,
 }
 
 /// <summary>

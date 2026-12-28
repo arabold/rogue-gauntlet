@@ -207,8 +207,9 @@ public partial class ItemSpawnTool : DebugTool
 
 	/// <summary>
 	/// Picks <paramref name="item"/> up into the player's backpack and, with <paramref name="equip"/>, equips it, through the
-	/// player's own inventory controller as a pickup and an equip from the inventory would. False when it does not fit or
-	/// cannot be equipped.
+	/// player's own inventory controller as a pickup and an equip from the inventory would. A hero that lacks attributes the
+	/// item asks for is first raised to them, as attribute potions would, so any item can be tried on any hero. False when it
+	/// does not fit or cannot be equipped.
 	/// </summary>
 	public bool Give(Item item, bool equip)
 	{
@@ -234,6 +235,13 @@ public partial class ItemSpawnTool : DebugTool
 		}
 
 		InventoryItemSlot entry = player.Inventory.Items.First(slot => ReferenceEquals(slot.Item, item));
+		var gear = (EquipableItem)item;
+		RequirementShortfall[] shortfalls = player.Inventory.PreferredSlot(gear) is { } slot ? player.InventoryController.ShortfallsIn(gear, slot) : [];
+		foreach (RequirementShortfall shortfall in shortfalls)
+		{
+			player.Stats.RaiseAttribute(shortfall.Attribute, shortfall.Required - shortfall.Have);
+			GD.Print($"Raised {shortfall.Attribute} to {shortfall.Required} for {item.Name}.");
+		}
 		if (player.InventoryController.TryEquip(entry).Success)
 		{
 			return true;

@@ -348,7 +348,7 @@ public partial class InventoryTab : ItemGridTab
 		Inspector.Visible = Selected != null;
 		base.Describe();
 		if (Selected?.Slot is not { } entry) return;
-		if (Player.Inventory.IsEquipped(entry)) Inspector.Details.ShowEquipped(SideOf(entry));
+		if (Player.Inventory.IsEquipped(entry)) Inspector.Details.ShowEquipped(SideOf(entry), Player.Inventory.IsDisabled(entry.Item as EquipableItem));
 	}
 
 	/// <summary>The hidden hero stops posing too: its viewport no longer draws, but its animation would still play on.</summary>
@@ -376,7 +376,7 @@ public partial class InventoryTab : ItemGridTab
 		}
 
 		// Only what the player knows: gear with hidden numbers adds "(+?)" in their place.
-		PlayerStats stats = Player.Stats.KnownView(Player.Inventory.WornGear, out var hidden);
+		PlayerStats stats = Player.Stats.KnownView(Player.Inventory.WorkingGear, out var hidden);
 		using var basis = stats.Baseline(Player.Class);
 		Strength.Display(basis.BaseStrength, stats.Strength, hidden.Contains(StatType.Strength));
 		Dexterity.Display(basis.BaseDexterity, stats.Dexterity, hidden.Contains(StatType.Dexterity));

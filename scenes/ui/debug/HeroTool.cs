@@ -138,8 +138,12 @@ public partial class HeroTool : DebugTool
 			GD.PushWarning("Upgrade to match floor needs a player on a floor, an expected hero, a creation policy and a class.");
 			return false;
 		}
-		MatchStats(player.Stats, heroClass, place.Depth);
-		EquipFloorGear(player, place);
+		// Worn gear is held to its requirements after the whole step, not on the way through level 1.
+		using (player.Inventory.DeferChanges())
+		{
+			MatchStats(player.Stats, heroClass, place.Depth);
+			EquipFloorGear(player, place);
+		}
 		Reset();
 		return true;
 	}
@@ -213,7 +217,7 @@ public partial class HeroTool : DebugTool
 
 	/// <summary>
 	/// The best usable piece up to <paramref name="tier"/> of the same kind as <paramref name="worn"/>: the highest
-	/// armor, paired off-hand hit contribution (when <paramref name="pairedOffhand"/> holds), or standalone DPS the
+	/// armor, paired off-hand hit contribution (when <paramref name="pairedOffhand"/> holds), or damage per second (<see cref="EquipableItem.KnownRating"/>) the
 	/// hero meets requirements for, breaking ties by resistance or per-hit damage, tier, and keeping the worn item's
 	/// base definition on an exact tie.
 	/// </summary>
@@ -231,12 +235,12 @@ public partial class HeroTool : DebugTool
 				.FirstOrDefault(),
 			Weapon when pairedOffhand => candidates.OfType<Weapon>()
 				.OrderByDescending(WeaponOffhandHit)
-				.ThenByDescending(WeaponDps)
+				.ThenByDescending(weapon => weapon.KnownRating)
 				.ThenByDescending(weapon => weapon.Tier)
 				.ThenByDescending(weapon => weapon.ResourcePath == worn.DefinitionPath ? 1 : 0)
 				.FirstOrDefault(),
 			Weapon => candidates.OfType<Weapon>()
-				.OrderByDescending(WeaponDps)
+				.OrderByDescending(weapon => weapon.KnownRating)
 				.ThenByDescending(WeaponAverageHit)
 				.ThenByDescending(weapon => weapon.Tier)
 				.ThenByDescending(weapon => weapon.ResourcePath == worn.DefinitionPath ? 1 : 0)
@@ -250,9 +254,6 @@ public partial class HeroTool : DebugTool
 
 	private static float WeaponOffhandHit(Weapon weapon) =>
 		WeaponAverageHit(weapon) * weapon.OffhandDamageScale;
-
-	private static float WeaponDps(Weapon weapon) =>
-		WeaponAverageHit(weapon) / Mathf.Max(0.05f, weapon.PerformDuration);
 
 	private static bool IsSameKind(EquipableItem piece, EquipableItem worn) => (piece, worn) switch
 	{

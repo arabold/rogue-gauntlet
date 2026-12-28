@@ -18,9 +18,8 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 		? hero.Inventory.EquippedOffhandWeapon : null;
 
 	private bool HealthHidden => hidden.Overlaps([StatType.MaxHealth, StatType.Vitality]);
-	private bool RequirementsHidden => hidden.Overlaps(EquipmentRequirements.Attributes);
 
-	private bool DamageHidden => hidden.Overlaps(DamageInputs(_weapon, _offhand))
+	private bool DamageHidden => hidden.Overlaps(DamageInputs(_weapon))
 		|| PlayerStats.HiddenAttackStats(_weapon).Concat(PlayerStats.HiddenAttackStats(_offhand)).Any(stat => stat is StatType.MinDamage or StatType.MaxDamage)
 		// Both bargains switch on health thresholds, which an unknown maximum moves.
 		|| HealthHidden && (known.Curses.LowHealthDamage > 0 || IsBloodBargain(_weapon) || IsBloodBargain(_offhand));
@@ -33,17 +32,14 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 	private static bool IsBloodBargain(Weapon weapon) => weapon is { IsBargain: true, CurseStatusKnown: true, Curse.Family: CurseFamily.Bloodthirst };
 
 	/// <summary>
-	/// The hero-wide stats an attack's damage depends on (<see cref="PlayerStats.ResolveAttack"/>): the damage range, the
-	/// attribute that scales it, and every attribute either attacking hand asks for, since missing one softens its hits.
+	/// The hero-wide stats an attack's damage depends on (<see cref="PlayerStats.ResolveAttack"/>): the damage range and the
+	/// attribute that scales it.
 	/// </summary>
-	private static IEnumerable<StatType> DamageInputs(Weapon weapon, Weapon pairedOffhand)
+	private static IEnumerable<StatType> DamageInputs(Weapon weapon)
 	{
 		yield return StatType.MinDamage;
 		yield return StatType.MaxDamage;
 		yield return weapon is MagicStaff ? StatType.Intelligence : StatType.Strength;
-		foreach (Weapon hand in new[] { weapon, pairedOffhand })
-			foreach (StatType attribute in EquipmentRequirements.Attributes)
-				if (hand != null && EquipmentRequirements.Required(hand, attribute) > 0) yield return attribute;
 	}
 
 	/// <summary>The hero's damage range, with how far both ends moved from the unarmed hero's.</summary>
@@ -166,7 +162,7 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 		Row("Mana / s", $"{known.ManaRegenPerSecond:0.##}", known.ManaRegenPerSecond - basis.ManaRegenPerSecond, manaHidden, null, [], always: true);
 
 		Stat(StatType.Speed, "Speed", known.Speed * hero.MovementComponent.StatusSpeedFactor,
-			RequirementsHidden || hidden.Contains(StatType.Speed), more: Slowdowns(), always: true);
+			hidden.Contains(StatType.Speed), more: Slowdowns(), always: true);
 		Stat(StatType.DodgeDistance, "Dodge distance", known.DodgeDistanceScale, hidden.Contains(StatType.DodgeDistance), scale: 100, unit: "%");
 		if (known.Curses.DodgeDelay is > 0 and var delay)
 			Row("Dodge recovery", $"{(1 + delay) * 100:0.##}%", delay * 100, false, null, [Piece("Burden", delay * 100, "%", false)], "%", false);
@@ -174,9 +170,6 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 
 	private IEnumerable<string> Slowdowns()
 	{
-		foreach (var armor in hero.Inventory.WornGear.OfType<Armor>())
-			if (!known.MeetsRequirements(armor)) yield return Piece($"{SourceName(armor)} requirements", -EquipmentRequirements.Penalty * 100, "%");
-		if (hero.Stats.IsOverburdened) yield return Piece("Overburdened", -100, "%");
 		if (hero.SlowStatus.IsRooted) yield return Piece("Rooted", -100, "%");
 		else if (hero.SlowStatus.IsSlowed) yield return Piece("Slowed", (hero.SlowStatus.SpeedFactor - 1) * 100, "%");
 	}
@@ -206,23 +199,13 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 			Row("Critical damage", $"{(AttackStats.CriticalMultiplier + critical) * 100:0.##}%", critical * 100, false, null,
 				[Piece("Darkness", critical * 100, "%")], "%");
 
-		foreach (var gear in hero.Inventory.WornGear)
+		foreach (var focus in hero.Inventory.WorkingGear.OfType<MagicStaff>())
 		{
-			bool unmet = !known.MeetsRequirements(gear);
-			if (gear is MagicStaff focus)
-			{
-				float scale = SpellCastAction.ManaScale(known, focus, focus);
-				var costs = new List<string>();
-				if (unmet) costs.Add(Piece("Requirements", EquipmentRequirements.Penalty * 100, "%", false));
-				if (scale < known.ManaCostScale(focus)) costs.Add(Piece("Backlash", -focus.Curse.Benefit * 100, "%", false));
-				Row($"Mana cost · {Plain(SourceName(focus))}", $"{scale * 100:0.##}%", (scale - 1) * 100,
-					RequirementsHidden || HealthHidden && IsBacklashBargain(focus), null, costs, "%", false);
-			}
-			else if (gear is Weapon && unmet)
-				Row($"Attack rate · {Plain(SourceName(gear))}", $"{(1 - EquipmentRequirements.Penalty) * 100:0.##}%", -EquipmentRequirements.Penalty * 100,
-					RequirementsHidden, null, [Piece("Requirements", -EquipmentRequirements.Penalty * 100, "%")], "%");
+			float scale = SpellCastAction.ManaScale(known, focus);
+			Row($"Mana cost · {Plain(SourceName(focus))}", $"{scale * 100:0.##}%", (scale - 1) * 100, HealthHidden && IsBacklashBargain(focus),
+				null, scale < 1 ? [Piece("Backlash", -focus.Curse.Benefit * 100, "%", false)] : [], "%", false);
 		}
-		if (hero.Curses.Restless is { IsBargain: true, CurseStatusKnown: true } restless)
+		if (hero.Curses.Restless is { CurseStatusKnown: true } restless && hero.Curses.PaysBargain(restless))
 			Row("Kill XP", $"{(1 + restless.Curse.Benefit) * 100:0.##}%", restless.Curse.Benefit * 100, false, null,
 				[Piece(restless.Curse.DisplayName, restless.Curse.Benefit * 100, "%")], "%");
 	}
@@ -246,7 +229,6 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 		}
 		float attribute = (known.DamageMultiplier(_weapon) - 1) * 100;
 		if (Mathf.Abs(attribute) >= .005f) yield return Piece(_weapon is MagicStaff ? "Intelligence" : "Strength", attribute, "%");
-		if (_weapon != null && !known.MeetsRequirements(_weapon)) yield return Piece("Requirements", -EquipmentRequirements.Penalty * 100, "%");
 		bool funded = known.CanPayBlood(_weapon, _offhand);
 		if (funded && IsBloodBargain(_weapon)) yield return Piece("Bloodthirst", _weapon.Curse.Benefit * 100, "%");
 		if (attack.OffhandMax > 0)
@@ -298,18 +280,21 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 			if (effect.Look?.PreventsDash == true) line = (line ?? label) + " · " + Paint("− Dodge", false);
 			if (line != null) _lines.Add(line + Timed(active));
 		}
-		if (hero.Stats.IsOverburdened) _lines.Add($"Overburdened · {Paint("− Dodge", false)}");
+		foreach (var gear in hero.Inventory.WornGear.Where(hero.Inventory.IsDisabled))
+			_lines.Add($"{Plain(SourceName(gear))} · {Paint($"− No effect, needs {EquipmentRequirements.Describe(hero.Stats.Shortfalls(gear))}", false)}");
 	}
 
 	/// <summary>What a binding does now and then: costs, triggers and benefits waiting for their condition.</summary>
 	private void Curses()
 	{
 		var shared = new HashSet<CurseFamily>();
-		foreach (var gear in hero.Inventory.WornGear.OrderByDescending(item => item.IsBargain))
+		foreach (var gear in hero.Inventory.WornGear.OrderByDescending(hero.Curses.PaysBargain))
 		{
 			if (!gear.CurseStatusKnown || gear.Curse is not { } curse) continue;
 			bool ownCost = curse.Family is CurseFamily.Bloodthirst or CurseFamily.Backlash or CurseFamily.Volatility;
-			if (!ownCost && !shared.Add(curse.Family)) continue;
+			// A weapon that does not work never strikes or casts, so its price never comes up.
+			if (ownCost ? hero.Inventory.IsDisabled(gear) : !shared.Add(curse.Family)) continue;
+			bool pays = hero.Curses.PaysBargain(gear);
 			void Trigger(string text, bool helps, string note = "") =>
 				_lines.Add($"{curse.DisplayName} · {Paint($"{(helps ? "+" : "−")} {text}", helps)}{note} · {Plain(SourceName(gear))}");
 			string percent = $"{curse.Benefit * 100:0.##}%";
@@ -317,15 +302,15 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 			{
 				case CurseFamily.Bloodthirst:
 					Trigger($"{curse.Drawback * 100:0.##}% HP per damaging attack", false);
-					if (gear.IsBargain && !HealthHidden && !known.CanPayBlood(_weapon, _offhand)) Trigger($"{percent} weapon damage", true, " · Inactive, too little HP");
+					if (pays && !HealthHidden && !known.CanPayBlood(_weapon, _offhand)) Trigger($"{percent} weapon damage", true, " · Inactive, too little HP");
 					break;
 				case CurseFamily.Backlash:
 					Trigger($"{curse.Drawback * 100:0.##}% HP per paid cast", false);
-					if (gear.IsBargain && !HealthHidden && gear is MagicStaff focus && SpellCastAction.ManaScale(known, focus, focus) >= known.ManaCostScale(focus))
+					if (pays && !HealthHidden && SpellCastAction.ManaScale(known, gear) >= 1)
 						Trigger($"{percent} cheaper casts", true, " · Inactive, too little HP");
 					break;
 				case CurseFamily.Blight:
-					if (gear.IsBargain && (HealthHidden || !known.IsBlightBonusActive))
+					if (pays && (HealthHidden || !known.IsBlightBonusActive))
 						Trigger($"{percent} damage below half HP", true, HealthHidden ? "" : " · Inactive");
 					break;
 				case CurseFamily.Brittleness:
@@ -337,7 +322,7 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 				case CurseFamily.Volatility:
 					int left = curse.Count - ((Weapon)gear).VolatilityHits;
 					Trigger($"Blast in {left} {(left == 1 ? "hit" : "hits")}", false);
-					if (gear.IsBargain) Trigger("Blast hurts enemies", true);
+					if (pays) Trigger("Blast hurts enemies", true);
 					break;
 				case CurseFamily.RestlessDead:
 					Trigger($"{curse.Drawback * 100:0.##}% of kills rise again", false);

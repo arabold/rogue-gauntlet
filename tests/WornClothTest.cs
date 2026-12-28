@@ -60,12 +60,9 @@ public class WornClothTest
 
 	private static async Task<InventoryItemSlot> Wear(Player player, string path)
 	{
-		Item item = ItemFactory.Create(TestFactories.Load<Item>(path));
-		AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
-		var entry = player.Inventory.Items.Single(slot => slot.Item == item);
-		AssertBool(player.InventoryController.TryEquip(entry, EquipmentSlot.Chest).Success).IsTrue();
+		TestFactories.Equip(player, TestFactories.Load<Item>(path), EquipmentSlot.Chest);
 		await TestFactories.AwaitPhysicsFrames(player);
-		return entry;
+		return player.Inventory.EquippedItems[EquipmentSlot.Chest];
 	}
 
 	private static WornCloth[] Cloths(Skeleton3D rig) => [.. rig.GetChildren().OfType<WornCloth>().Where(cloth => !cloth.IsQueuedForDeletion())];

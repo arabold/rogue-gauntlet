@@ -18,10 +18,9 @@ public partial class BuyTab : TradeTab
 		{
 			Item offer = offers[i];
 			ItemSlotPanel panel = List.Panel(i);
-			if (panel.Slot?.Item != offer)
-			{
-				panel.SetItem(new InventoryItemSlot { Item = offer, Quantity = Shop.OfferQuantity(offer) }, false);
-			}
+			// The same offer again keeps its entry, so the selection stays on it; what the hero wears may have changed.
+			panel.SetItem(panel.Slot?.Item == offer ? panel.Slot
+				: new InventoryItemSlot { Item = offer, Quantity = Shop.OfferQuantity(offer) }, false, Player);
 			panel.Selectable = true;
 			panel.Dimmed = Shop.IsSold(offer);
 		}

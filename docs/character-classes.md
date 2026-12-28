@@ -47,7 +47,7 @@ any class's `.tres` can add `StartingItems`/`PreIdentifiedTypeIds` entries the s
 their spell; any class can equip and cast any of them, so the Mage simply casts more often. Classes do not lock
 elements or spells.
 
-Classes lock no gear either, but gear asks for attributes and gear the hero cannot handle does its job 20% worse
+Classes lock no gear either, but gear asks for attributes and the hero cannot wear what it lacks them for
 ([equipment requirements](stats-and-itemization.md#equipment-requirements)). Requirements follow the classes'
 attributes, so each class can use its own kind of weapons and armor at every tier: the Knight its swords, axes, maces,
 shields and heavy armor; the Barbarian two-handed weapons; the Rogue daggers, swords and crossbows; the Mage wands and

@@ -308,7 +308,7 @@ def fight(h, state, members, skill, rng):
         if base_spell:
             crystal = max(carried, key=lambda e: gatekeeper.share(e) * _boss_spell_efficiency(e, spell_level))
             spell = by_element[crystal]
-            spell_mana = spell.mana(spell_level) * h.mana_scale
+            spell_mana = spell.mana(spell_level)
             effect_scale = M.crystal_bonus(round(h.depth), crystal)
             spell_hit = (h.spell_hit / h.crystal_scale) * effect_scale
         else:
