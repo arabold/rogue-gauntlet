@@ -82,8 +82,12 @@ public readonly record struct DamageContext
 	/// no attack released. Traces credit the contact to it.
 	/// </summary>
 	public AttackIdentity Parent { get; init; }
+	/// <summary>The attack the contact counts for: the one that released its projectile or spell, or else its own.</summary>
+	public AttackIdentity AttackId => Parent == default ? ExecutionId : Parent;
 	public Node SourceNode { get; init; }
 	public Node OwnerNode { get; init; }
+	/// <summary>Who caused the contact and with what, for records; it outlives <see cref="OwnerNode"/>, which acts and is alive.</summary>
+	public DamageCredit Credit { get; init; }
 	public DamageSourceFlags Faction { get; init; }
 	public float Amount { get; init; }
 	public RandomNumberGenerator Random { get; init; }

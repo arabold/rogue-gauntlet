@@ -100,6 +100,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Curse playtests](specs/curses-plan.md) | Natural encounters, cure access, feedback and tuning questions for the eight families. |
 | [Item knowledge and loot variety](specs/item-knowledge-plan.md) | Slices 1–3 built: affix names on drop with numbers learned by use or Identify, Detect Magic naming unknown properties, earlier Magic and Rare with finer rungs, Rare double names; later named artifacts and new effects by realm |
 | [Shop rooms and future merchants](specs/shop-design.md) | A dedicated shop room with a safe threshold, a shelf for every depth, later merchants |
+| [Run statistics](specs/run-statistics-plan.md) | All slices built: what a run records per floor (cause of death, damage by monster, weapon and spell use, gold, secrets, time, distance, hit and dodge rates and more), saved for the death and victory screen, the debug menu and playtest logs. Later: PostHog |
 | [Logging](specs/logging-plan.md) | Internal and Debug channels replacing the Combat/AI log toggles, settings, command-line switches and JSONL output |
 | [Landscape touch HUD](specs/hud-touch-plan.md) | Reviewed layout, virtual joystick, thumb actions and phone verification |
 | [UI redesign](specs/ui-system-plan.md) | Gamepad glyphs, readable item lines, credits and settings |

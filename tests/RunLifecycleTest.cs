@@ -77,10 +77,18 @@ public class RunLifecycleTest
 		AssertBool(main.GetTree().Paused).IsTrue();
 		AssertString(screen.EpitaphLabel.Text).IsEqual("Barbarian · Depth 1");
 		AssertString(screen.GoldLabel.Text).IsEqual("77");
+		AssertStatisticsShown(screen);
 
 		// Under the screen the heartbeat stops while the near-death red holds.
 		await TestFactories.AwaitPhysicsUntil(runner, () => nearDeath.Motion == 0, 3);
 		AssertFloat(nearDeath.Intensity).IsEqual(1f);
+	}
+
+	private static void AssertStatisticsShown(DeathScreen screen)
+	{
+		AssertBool(screen.Statistics.Visible).IsTrue();
+		AssertInt(screen.CombatRows.GetChildCount()).IsGreater(0);
+		AssertInt(screen.JourneyRows.GetChildCount()).IsGreater(0);
 	}
 
 	/// <summary>
@@ -167,6 +175,8 @@ public class RunLifecycleTest
 		AssertString(screen.TitleLabel.Text).IsEqual("Victory");
 		AssertString(screen.EpitaphLabel.Text).IsEqual("Knight · World-Anchor Shattered");
 		AssertString(screen.GoldLabel.Text).IsEqual("123");
+		AssertStatisticsShown(screen);
+		AssertBool(screen.CauseLabel.Visible).IsFalse();
 
 		GameSession.Instance.LoadGame(Slot);
 		AssertBool(GameSession.Instance.IsRunOver).IsTrue();
@@ -224,6 +234,7 @@ public class RunLifecycleTest
 			AssertBool(cutscene.EndScreen.Visible).IsTrue();
 			AssertString(cutscene.EndScreen.TitleLabel.Text).IsEqual("Victory");
 			AssertString(cutscene.EndScreen.EpitaphLabel.Text).IsEqual("Rogue · World-Anchor Shattered");
+			AssertStatisticsShown(cutscene.EndScreen);
 
 			cutscene.EndScreen.DismissButton.EmitSignal(BaseButton.SignalName.Pressed);
 			await TestFactories.AwaitPhysicsFrames(cutsceneRunner, 1);
@@ -272,6 +283,8 @@ public class RunLifecycleTest
 		using var saves = new ScratchSaves();
 		var fallen = new SaveGame { SlotId = 2, Outcome = RunOutcome.Died, CharacterClassId = "barbarian", Seed = Seed, DungeonDepth = 4 };
 		fallen.Player.Stats.XpLevel = 3;
+		fallen.Statistics.Floor(4).MonsterDealt["rat"] = new() { Kills = 12 };
+		fallen.Statistics.Death = new() { Cause = DamageCause.Monster, SourceId = "rat" };
 		AssertBool(SaveService.Save(fallen)).IsTrue();
 
 		using ISceneRunner runner = TestFactories.LoadScene("res://scenes/menu/main_menu.tscn");
@@ -286,6 +299,9 @@ public class RunLifecycleTest
 		AssertBool(menu.DeathScreen.Visible).IsTrue();
 		AssertString(menu.DeathScreen.EpitaphLabel.Text).IsEqual("Barbarian · Depth 4");
 		AssertString(menu.DeathScreen.LevelLabel.Text).IsEqual("3");
+		AssertString(menu.DeathScreen.CauseLabel.Text).IsEqual("Slain by a Plague Rat");
+		AssertStatisticsShown(menu.DeathScreen);
+		AssertString(menu.DeathScreen.CombatRows.GetChildren().OfType<StatisticRow>().First().Value.Text).IsEqual("12");
 		AssertBool(GameSession.Instance.IsGameActive).IsFalse();
 
 		menu.DeathScreen.DismissButton.EmitSignal(BaseButton.SignalName.Pressed);
@@ -427,24 +443,5 @@ public class RunLifecycleTest
 		new BestiaryProgress(BestiaryProgress.FilePath).Discover("rat");
 		AssertBool(new BestiaryProgress(BestiaryProgress.FilePath).IsUnread("rat")).IsTrue();
 		AssertString(File.ReadAllText(file + ".corrupt")).IsEqual("{ \"rat\": tru");
-	}
-
-	/// <summary>Points saves at a scratch folder, then ends any run and removes the folder, so no state leaks into later suites.</summary>
-	private sealed class ScratchSaves : IDisposable
-	{
-		private readonly string _previous = SaveService.SaveDirectory;
-		private readonly string _directory = $"user://test-saves-{Guid.NewGuid():N}";
-
-		public ScratchSaves() => SaveService.SaveDirectory = _directory;
-
-		public void Dispose()
-		{
-			GameSession.Instance.SceneChangeOverride = null;
-			GameSession.Instance.ClearSession();
-			((SceneTree)Engine.GetMainLoop()).Paused = false;
-			SaveService.SaveDirectory = _previous;
-			string path = ProjectSettings.GlobalizePath(_directory);
-			if (Directory.Exists(path)) Directory.Delete(path, true);
-		}
 	}
 }

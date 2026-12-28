@@ -31,7 +31,8 @@ public partial class ProjectileDelivery : FanDelivery
 		// A splash is escaped like any spell area, not dodged through, but a raised guard still holds it.
 		projectile.Initialize(start, displacement.Normalized(), ProjectileSpeed, displacement.Length() + .5f, shotHit,
 			volley.Cast.Caster, areaDefenseTraits: AttackDefenseTraits.Guardable, randomSeed: volley.Cast.Random.Randi(),
-			parentExecution: volley.Cast.Parent, payload: volley.Payload, launchDelay: index * ShotInterval);
+			parentExecution: volley.Cast.Parent, payload: volley.Payload, launchDelay: index * ShotInterval,
+			credit: volley.Cast.Credit);
 		// The spell's entries, not a weapon's default poise; the projectile's splash carries none.
 		projectile.Impact = new AttackImpact(0, 0);
 		if (definition.Ground != null)

@@ -39,7 +39,9 @@ public sealed record SpellRelease(SpellCaster Caster, SpellDefinition Definition
 /// <summary>
 /// One actor-owned execution snapshot; never writes timing back into authored Resources. A player combo step
 /// records its index and damage scale; other attacks keep -1 and 1. A spell cast carries its <see cref="SpellRelease"/>.
+/// <paramref name="MeansId"/> and <paramref name="MeansInstanceId"/> name the weapon or class move behind it for its
+/// <see cref="DamageCredit"/>; a monster's blow has neither.
 /// </summary>
 public sealed record PreparedAttack(AttackDefinition Definition, AttackPlayback Playback, double Duration,
 	int ComboStep = -1, float DamageScale = 1, SpellRelease Spell = null, CombatFeedbackSettings? Feedback = null,
-	Effect[] Effects = null);
+	Effect[] Effects = null, string MeansId = "", string MeansInstanceId = "");

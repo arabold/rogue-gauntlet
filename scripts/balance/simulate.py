@@ -1485,10 +1485,11 @@ def read_fights(path):
     What each monster in a playtest log took and dealt: the hero's contacts on it (blocked ones included) from the first
     to its death, and its damage to the hero; plus the damage of floor traps and of gauntlets (each as damage and hits)
     and the first weapon the hero picked up. A
-    monster is named by its death, else by its node's name when that is a monster's (pooled rats and minions get
-    generated node names, so one of those that never died is unidentified).
+    monster is named by the ID its hits carry, else by its death; in logs from before hits named their source, one that
+    never died goes by its node's name when that is a monster's.
     """
     fights, names = defaultdict(lambda: dict(contacts=0, first=None, died=None, dealt=0.0, hits=0)), {}
+    by_id = C.monster_names()
     hazards, first_weapon, depth = dict(traps=[0.0, 0], gauntlets=[0.0, 0]), None, 0
     for record in T.records(path):
         event, data, time = record["event"], record["data"], record["time"]
@@ -1505,6 +1506,8 @@ def read_fights(path):
                 fight = fights[target]
                 fight["contacts"] += 1
                 fight["first"] = time if fight["first"] is None else fight["first"]
+                if data.get("target_id") in by_id:
+                    names[target] = by_id[data["target_id"]]
             elif T.is_hero(record["actor"]):
                 if "/FloorContent/" in owner:
                     hazard = hazards["gauntlets" if "/Gauntlet/" in owner else "traps"]
@@ -1512,6 +1515,8 @@ def read_fights(path):
                     hazard[1] += 1
                 else:
                     fight = fights[_actor_root(owner)]
+                    if data.get("source_id") in by_id:
+                        names[_actor_root(owner)] = by_id[data["source_id"]]
                     fight["dealt"] += damage
                     fight["hits"] += 1
     by_node = T.monsters_by_node()

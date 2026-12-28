@@ -15,9 +15,10 @@ public readonly record struct SpellPower(int Level, AttackStats Hit, bool ApplyD
 /// <summary>
 /// One accepted spell's actor, intent, explicit target and already captured power, and the attack execution that
 /// releases it, if any; the spell's contacts name that execution as their <see cref="DamageContext.Parent"/>.
+/// <paramref name="Credit"/> names the caster and the spell, or the item it was used from; <see cref="SpellCaster.TryPrepare"/> sets it.
 /// </summary>
 public readonly record struct SpellCastContext(Node3D Caster, Node3D Target, SpellTargetIntent Intent, SpellPower Power,
-	AttackIdentity Parent = default);
+	AttackIdentity Parent = default, DamageCredit Credit = default);
 
 /// <summary>Target relationship requested by the cast source; each effect still validates its own legal recipients.</summary>
 public enum SpellTargetIntent { Hostile, Self, Ally }

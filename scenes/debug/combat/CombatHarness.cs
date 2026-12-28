@@ -401,7 +401,7 @@ public partial class CombatHarness : CanvasLayer
 		foreach (EnemyBase monster in Monsters.SpawnedMonsters)
 		{
 			if (!(monster.GlobalPosition - Player.GlobalPosition).TryNormalizeHorizontal(out Vector3 away)) away = -Player.GlobalBasis.Z;
-			monster.HurtBoxComponent.ResolveDamage(new DamageContext { SourceNode = this, OwnerNode = Player,
+			monster.HurtBoxComponent.ResolveDamage(new DamageContext { SourceNode = this, OwnerNode = Player, Credit = DamageCredit.Of(Player),
 				Faction = HurtBoxComponent.GetDamageSource(Player), Random = _effectRandom, Amount = TokenHit,
 				IncomingDirection = away, DeliveryKind = DamageDeliveryKind.AreaImpact, PoiseDamage = poise, ForcedPush = metres });
 			struck = true;

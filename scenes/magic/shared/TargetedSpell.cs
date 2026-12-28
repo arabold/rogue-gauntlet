@@ -126,6 +126,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 		Parent = hit.Volley.Cast.Parent,
 		SourceNode = this,
 		OwnerNode = hit.Caster,
+		Credit = hit.Volley.Cast.Credit,
 		Faction = HurtBoxComponent.GetDamageSource(hit.Caster),
 		Random = hit.Volley.Cast.Random,
 		DefenseTraits = dodgeable ? AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable : Definition.Delivery.PointDefenseTraits,

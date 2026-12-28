@@ -40,6 +40,7 @@ public partial class HeroTool : DebugTool
 		{
 			_invulnerable = value;
 			if (Menu?.Player?.HurtBoxComponent is { } hurtBox) hurtBox.Invulnerable = value;
+			if (value) Menu?.NoteRunChanged();
 		}
 	}
 
@@ -52,6 +53,7 @@ public partial class HeroTool : DebugTool
 		{
 			_unlimitedMana = value;
 			if (Menu?.Player?.ManaComponent is { } mana) mana.Unlimited = value;
+			if (value) Menu?.NoteRunChanged();
 		}
 	}
 
@@ -103,6 +105,7 @@ public partial class HeroTool : DebugTool
 	public void SetLootMagnet(bool enabled)
 	{
 		if (Menu?.Player is { } player) player.InventoryController.AttractsLoot = enabled;
+		Menu?.NoteRunChanged();
 	}
 
 	/// <summary>Whether this tool holds <paramref name="look"/> on the player; the same look from a monster or item does not count.</summary>
@@ -116,6 +119,7 @@ public partial class HeroTool : DebugTool
 	public void SetStatus(StatusCondition look, bool enabled)
 	{
 		if (look == null || Menu?.Player?.BuffController is not { } statuses) return;
+		Menu.NoteRunChanged();
 		if (StatusEffects.FirstOrDefault(effect => effect?.Look == look) is { } held) statuses.Hold(held, this, enabled);
 		else statuses.HoldLook(look, this, enabled);
 	}
@@ -306,6 +310,7 @@ public partial class HeroTool : DebugTool
 			return;
 		}
 
+		Menu.NoteRunChanged();
 		player.ActionGate.ResetForSimulation();
 		player.AttackController.CancelAttack();
 		player.MovementComponent.Stop();
@@ -323,5 +328,9 @@ public partial class HeroTool : DebugTool
 	}
 
 	/// <summary>Kills the player through its health, as lethal damage would.</summary>
-	public void Kill() => Kill(Menu?.Player?.HealthComponent);
+	public void Kill()
+	{
+		Menu?.NoteRunChanged();
+		Kill(Menu?.Player?.HealthComponent);
+	}
 }

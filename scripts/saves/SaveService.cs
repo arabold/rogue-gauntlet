@@ -160,7 +160,8 @@ public static class SaveService
 			DungeonDepth = saveGame.DungeonDepth,
 			XpLevel = saveGame.Player?.Stats?.XpLevel ?? 1,
 			Gold = saveGame.Player?.Stats?.Gold ?? 0,
-			PlayTimeSeconds = saveGame.PlayTimeSeconds,
+			PlayTimeSeconds = saveGame.Statistics?.TotalSeconds() ?? 0,
+			Statistics = saveGame.Statistics,
 		};
 	}
 

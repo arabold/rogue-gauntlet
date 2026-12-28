@@ -194,6 +194,7 @@ public partial class ItemSpawnTool : DebugTool
 			return false;
 		}
 
+		Menu.NoteRunChanged();
 		var pickup = player.LootableItemScene.Instantiate<LootableItem>();
 		pickup.Item = item;
 		pickup.Quantity = SpawnQuantity(item);
@@ -224,6 +225,7 @@ public partial class ItemSpawnTool : DebugTool
 			GD.PrintErr($"{item.Name} cannot be equipped.");
 			return false;
 		}
+		Menu.NoteRunChanged();
 		if (!player.InventoryController.PickupItem(item, SpawnQuantity(item)))
 		{
 			GD.PrintErr($"{item.Name} does not fit in the backpack.");
@@ -263,6 +265,7 @@ public partial class ItemSpawnTool : DebugTool
 			return 0;
 		}
 
+		Menu.NoteRunChanged();
 		// Bounded by the capacity: a stackable item merges into one entry and never fills the backpack.
 		int packed = 0;
 		while (packed < player.Inventory.Capacity && !player.Inventory.IsFull && player.InventoryController.PickupItem(Create(definition)))

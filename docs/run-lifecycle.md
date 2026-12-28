@@ -15,10 +15,10 @@ Between leaving a floor and arriving on the next, a save writes the hero as capt
 
 The hero's death (`HealthComponent.Died`) emits `SignalBus.PlayerDeath`. The session then, at once:
 
-- replaces the slot's save with a record of the fallen run: `SaveGame.Outcome` becomes `RunOutcome.Died`, keeping the seed, class, depth reached, the hero's final stats (level, gold) and time played, and dropping the floors and inventory. If that write fails, the slot is deleted instead, so the run can never resume;
+- replaces the slot's save with a record of the fallen run: `SaveGame.Outcome` becomes `RunOutcome.Died`, keeping the seed, class, depth reached, the hero's final stats (level, gold) and the run's [statistics](specs/run-statistics-plan.md) (what killed the hero, time played in unpaused game time, tallies per floor), and dropping the floors and inventory. If that write fails, the slot is deleted instead, so the run can never resume;
 - marks the run over (`IsRunOver`), after which nothing saves it and stairs no longer travel. A death while the depth card comes up for the stairs stays on the floor it left.
 
-After a short delay (`Main.DeathScreenDelay`) the gameplay scene pauses under the death screen, which reports the record and returns to the menu. The near-death red stays behind it but its heartbeat stops ([screen effects](screen-effects.md#gameplay-wiring)). The run menu cannot open over a dead hero.
+After a short delay (`Main.DeathScreenDelay`) the gameplay scene pauses under the death screen, which reports the record, its cause of death and [statistics](specs/run-statistics-plan.md#end-screen), and returns to the menu. The near-death red stays behind it but its heartbeat stops ([screen effects](screen-effects.md#gameplay-wiring)). The run menu cannot open over a dead hero.
 
 In the menu's Runs screen, a fallen run's card reads "Fell on Depth N". Pressing it opens the same death screen instead of the run; `GameSession.LoadGame` refuses any save that is not in progress. A new run takes the first free slot; when all four hold runs, the player picks one to replace after a confirmation ([front end](user-interface.md#front-end)). Because the record keeps the seed and class, restarting the same run from depth 1 (`StartNewGame(slot, classId, seed)`) is possible without new save data.
 
@@ -28,8 +28,8 @@ Running `main.tscn` directly, without a game, shows the same death screen but wr
 
 Defeating the Horned Demon on Depth 25 unseals the Anchor Chamber (`anchor_chamber`), where interacting with the `WorldAnchor` emits `SignalBus.RunVictory` and freezes gameplay for the shatter climax. `GameSession` handles `RunVictory` identically to death's non-resumable persistence:
 
-- it snapshots the hero's worn armor for the Closing Dawn bookend (`VictoryInventory`) and overwrites the slot with `SaveGame.Outcome = RunOutcome.Won` (depth 25, seed, class, stats, play time), setting `IsRunOver` so nothing can resume or overwrite it;
-- after the chamber climax delay, an active run plays `closing_dawn_cutscene.tres` and presents the Victory Record on `DeathScreen`, whose dismissal returns to the main menu;
+- it snapshots the hero's worn armor for the Closing Dawn bookend (`VictoryInventory`) and overwrites the slot with `SaveGame.Outcome = RunOutcome.Won` (depth 25, seed, class, stats and the run's statistics), setting `IsRunOver` so nothing can resume or overwrite it;
+- after the chamber climax delay, an active run plays `closing_dawn_cutscene.tres` and presents the Victory Record, with the same statistics, on `DeathScreen`, whose dismissal returns to the main menu;
 - in the menu's Runs screen, a victorious slot displays `"Conquered Depth 25"` and opens its Victory Record when selected.
 
 ## Saves and versions

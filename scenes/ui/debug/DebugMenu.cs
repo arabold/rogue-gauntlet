@@ -22,6 +22,15 @@ public partial class DebugMenu : HBoxContainer
 	/// <summary>The current player; null while there is none.</summary>
 	public Player Player => IsInsideTree() ? GetTree().GetNodesInGroup("player").OfType<Player>().FirstOrDefault() : null;
 
+	/// <summary>
+	/// Marks the run in play as changed by a debug tool, so its statistics are never taken for a player's. A tool calls it
+	/// whenever it helps, hurts or moves the hero or changes the floor; showing, logging and copying change nothing.
+	/// </summary>
+	public void NoteRunChanged()
+	{
+		if (Level?.Run is { } run) run.Statistics.DebugChanged = true;
+	}
+
 	/// <summary>Optional gameplay focus effect for visual diagnostics.</summary>
 	[Export] public ScreenEffect FocusBlur { get; set; }
 

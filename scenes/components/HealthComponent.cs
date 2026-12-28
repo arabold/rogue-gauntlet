@@ -5,6 +5,8 @@ public partial class HealthComponent : Node
 {
 	[Signal] public delegate void HealthChangedEventHandler(float currentHealth, float maxHealth);
 	[Signal] public delegate void HpLostEventHandler(float amount);
+	/// <summary>A heal gave back <paramref name="amount"/> health, without what went past the maximum.</summary>
+	[Signal] public delegate void HealedEventHandler(float amount);
 	[Signal] public delegate void DiedEventHandler();
 
 	private float _maxHealth = 50;
@@ -74,8 +76,12 @@ public partial class HealthComponent : Node
 		EmitSignalHealthChanged(_currentHealth, _maxHealth);
 	}
 
-	/// <summary>Take <paramref name="amount"/> damage; true when the blow was lethal, even when the death guard caught it.</summary>
-	public bool TakeDamage(float amount, Node source = null)
+	/// <summary>Takes <paramref name="amount"/> damage that no contact dealt; true when it was lethal.</summary>
+	public bool TakeDamage(float amount, Node source = null, DamageCredit credit = default) =>
+		TakeDamage(amount, new DamageContext { OwnerNode = source, Credit = credit, Amount = amount });
+
+	/// <summary>Takes <paramref name="amount"/> damage from <paramref name="hit"/>; true when the blow was lethal, even when the death guard caught it.</summary>
+	public bool TakeDamage(float amount, in DamageContext hit)
 	{
 		bool lethal = false;
 		if (CurrentHealth > 0)
@@ -94,9 +100,9 @@ public partial class HealthComponent : Node
 
 			if (CurrentHealth <= 0)
 			{
-				LethalSource = source;
+				LethalHit = hit;
 				try { Die(); }
-				finally { LethalSource = null; }
+				finally { LethalHit = default; }
 			}
 		}
 		return lethal;
@@ -114,6 +120,7 @@ public partial class HealthComponent : Node
 			float before = CurrentHealth;
 			CurrentHealth = Mathf.Clamp(CurrentHealth + amount, 0, RecoverableMaxHealth);
 			CombatTrace.Write(this, "health.healed", ("amount", CurrentHealth - before), ("health", CurrentHealth), ("max_health", MaxHealth));
+			if (CurrentHealth > before) EmitSignalHealed(CurrentHealth - before);
 			if (!IsNodeReady())
 			{
 				EmitSignalHealthChanged(CurrentHealth, MaxHealth);
@@ -127,7 +134,11 @@ public partial class HealthComponent : Node
 		if (amount > 0 && IsNodeReady()) EmitSignalHpLost(amount);
 	}
 
-	internal Node LethalSource { get; private set; }
+	/// <summary>
+	/// The hit that dealt the lethal blow, readable while <see cref="Died"/> is emitted: the hurtbox publishes the contact only
+	/// afterwards, when a fallen run is already written.
+	/// </summary>
+	public DamageContext LethalHit { get; private set; }
 
 	private void Die()
 	{

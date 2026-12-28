@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using System.Linq;
+
+/// <summary>
+/// What a run records about itself, one bucket per depth, so returning to a floor adds to it. It belongs to the
+/// <see cref="RunState"/> and is saved with it, also in a fallen run's record. Only <see cref="RunStatisticsObserver"/>
+/// writes it, but for the debug tools' own mark. It keeps counts, totals and maxima; whoever shows it works out averages and
+/// shares, which then stay right when floors are combined.
+/// </summary>
+public sealed class RunStatistics
+{
+	public Dictionary<uint, FloorStatistics> Floors { get; set; } = [];
+	/// <summary>How the hero died; null while they live.</summary>
+	public DeathReport Death { get; set; }
+	/// <summary>Whether a debug tool changed the run, which makes its numbers worthless as evidence.</summary>
+	public bool DebugChanged { get; set; }
+
+	/// <summary>The bucket of <paramref name="depth"/>, created on its first visit.</summary>
+	public FloorStatistics Floor(uint depth)
+	{
+		if (!Floors.TryGetValue(depth, out var floor)) Floors[depth] = floor = new FloorStatistics();
+		return floor;
+	}
+
+	/// <summary>The whole run as one record, floors in order of depth.</summary>
+	public FloorStatistics Total()
+	{
+		var total = new FloorStatistics();
+		foreach (var (_, floor) in Floors.OrderBy(pair => pair.Key)) total.Add(floor);
+		return total;
+	}
+
+	/// <summary>The run's play time: unpaused, without loading.</summary>
+	public double TotalSeconds() => Floors.Values.Sum(floor => floor.Seconds);
+}

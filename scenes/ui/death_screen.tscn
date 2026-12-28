@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://b3a2awaxh4qto"]
 
 [ext_resource type="Script" uid="uid://brshnuv10ff2p" path="res://scenes/ui/DeathScreen.cs" id="1_death"]
+[ext_resource type="PackedScene" path="res://scenes/ui/statistic_row.tscn" id="2_row"]
 
-[node name="DeathScreen" type="Control" node_paths=PackedStringArray("Dim", "Frame", "TitleLabel", "EpitaphLabel", "LevelLabel", "GoldLabel", "TimeLabel", "DismissButton")]
+[node name="DeathScreen" type="Control" node_paths=PackedStringArray("Dim", "Frame", "TitleLabel", "EpitaphLabel", "CauseLabel", "ContributionLabel", "LevelLabel", "GoldLabel", "TimeLabel", "Statistics", "CombatRows", "JourneyRows", "DismissButton")]
 process_mode = 3
 z_index = 50
 layout_mode = 3
@@ -16,9 +17,15 @@ Dim = NodePath("Dim")
 Frame = NodePath("Frame")
 TitleLabel = NodePath("Frame/Content/Title")
 EpitaphLabel = NodePath("Frame/Content/Epitaph")
+CauseLabel = NodePath("Frame/Content/Cause")
+ContributionLabel = NodePath("Frame/Content/Contribution")
 LevelLabel = NodePath("Frame/Content/Stats/Level/Value")
 GoldLabel = NodePath("Frame/Content/Stats/Gold/Value")
 TimeLabel = NodePath("Frame/Content/Stats/Time/Value")
+Statistics = NodePath("Frame/Content/Record")
+CombatRows = NodePath("Frame/Content/Record/Combat")
+JourneyRows = NodePath("Frame/Content/Record/Journey")
+RowScene = ExtResource("2_row")
 DismissButton = NodePath("Frame/Content/DismissButton")
 
 [node name="Dim" type="ColorRect" parent="."]
@@ -55,6 +62,17 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 text = "Barbarian · Depth 1"
+horizontal_alignment = 1
+
+[node name="Cause" type="Label" parent="Frame/Content"]
+layout_mode = 2
+text = "Slain by a Plague Rat"
+horizontal_alignment = 1
+
+[node name="Contribution" type="Label" parent="Frame/Content"]
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text = "80% of the damage before came from an Orc Captain"
 horizontal_alignment = 1
 
 [node name="Divider" type="HSeparator" parent="Frame/Content"]
@@ -120,6 +138,21 @@ layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = "0"
 horizontal_alignment = 1
+
+[node name="Record" type="HBoxContainer" parent="Frame/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 72
+
+[node name="Combat" type="VBoxContainer" parent="Frame/Content/Record"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Journey" type="VBoxContainer" parent="Frame/Content/Record"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_constants/separation = 0
 
 [node name="Gap" type="Control" parent="Frame/Content"]
 custom_minimum_size = Vector2(0, 24)

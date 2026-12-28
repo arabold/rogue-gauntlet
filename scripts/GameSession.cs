@@ -86,7 +86,6 @@ public partial class GameSession : Node
 
 	private SaveGame _activeSave;
 	private SaveGame _pendingLoadedSave;
-	private double _sessionStartedAtMsec;
 	private bool _isSceneTransitioning;
 	private bool _saveAfterNextSpawn;
 	private FloorProfile _pendingDebugProfileOverride;
@@ -221,7 +220,6 @@ public partial class GameSession : Node
 		_run = new RunState(seed ?? RunState.CreateSeed(), startingGear: ActiveCharacterClass?.StartingGear);
 		GD.Print($"Starting run with seed {Run.RunSeed}.");
 		PendingTravelDirection = LevelTravelDirection.Down;
-		_sessionStartedAtMsec = Time.GetTicksMsec();
 		_saveAfterNextSpawn = true;
 
 		// The hero knows their own supplies: class starting consumables are never disguised.
@@ -280,7 +278,6 @@ public partial class GameSession : Node
 		_run = new RunState(runSeed);
 		ActiveDungeonDepth = Math.Max(1u, depth);
 		_pendingDebugProfileOverride = profileOverride;
-		_sessionStartedAtMsec = Time.GetTicksMsec();
 	}
 
 	/// <summary>
@@ -362,13 +359,12 @@ public partial class GameSession : Node
 		ActiveSlotId = slotId;
 		ResolveCharacterClass(saveGame.CharacterClassId);
 		_run = new RunState(saveGame.Seed, saveGame.LootRollsConsumed, saveGame.World.ClearedEntityIds, identification,
-			ActiveCharacterClass?.StartingGear);
+			ActiveCharacterClass?.StartingGear, saveGame.Statistics);
 		ActiveDungeonDepth = saveGame.DungeonDepth;
 		PendingTravelDirection = null;
 		_activeSave = saveGame;
 		_pendingLoadedSave = saveGame;
 		_saveAfterNextSpawn = false;
-		_sessionStartedAtMsec = Time.GetTicksMsec();
 		RestoreNotes(saveGame.Notes);
 		EnterGameplay();
 	}
@@ -452,6 +448,7 @@ public partial class GameSession : Node
 		{
 			StoreFloorDeltas();
 			_activeSave.Player = PlayerSaveCodec.Capture(player, includeTransform: false);
+			Run.CaptureStatistics();
 		}
 		catch (Exception error)
 		{
@@ -561,7 +558,6 @@ public partial class GameSession : Node
 
 		EnsureActiveSave();
 		SaveGame saveGame = _activeSave;
-		double previousPlayTime = saveGame.PlayTimeSeconds;
 		try
 		{
 			StampRun(saveGame, ActiveDungeonDepth);
@@ -577,18 +573,15 @@ public partial class GameSession : Node
 
 			if (!SaveService.Save(saveGame))
 			{
-				saveGame.PlayTimeSeconds = previousPlayTime;
 				return false;
 			}
 		}
 		catch (Exception error)
 		{
-			saveGame.PlayTimeSeconds = previousPlayTime;
 			GD.PushError($"Cannot capture player or floor state: {error.Message}");
 			return false;
 		}
 
-		_sessionStartedAtMsec = Time.GetTicksMsec();
 		GD.Print($"Saved game to slot {ActiveSlotId}.");
 		return true;
 	}
@@ -636,7 +629,6 @@ public partial class GameSession : Node
 			Outcome = outcome,
 			RunId = _activeSave?.RunId ?? string.Empty,
 			CreatedAtUtc = _activeSave?.CreatedAtUtc ?? string.Empty,
-			PlayTimeSeconds = _activeSave?.PlayTimeSeconds ?? 0,
 		};
 		StampRun(record, player?.GetAncestorOrNull<Level>()?.Depth ?? ActiveDungeonDepth);
 		if (player?.Stats != null)
@@ -661,7 +653,7 @@ public partial class GameSession : Node
 		GD.Print($"The run in slot {ActiveSlotId} ended in {status} at depth {record.DungeonDepth}.");
 	}
 
-	/// <summary>Writes the run's identity, <paramref name="depth"/> and the play time since the last write into <paramref name="save"/>.</summary>
+	/// <summary>Writes the run's identity, <paramref name="depth"/> and statistics into <paramref name="save"/>.</summary>
 	private void StampRun(SaveGame save, uint depth)
 	{
 		save.Version = SaveGame.CurrentVersion;
@@ -670,7 +662,7 @@ public partial class GameSession : Node
 		save.SavedAtUtc = DateTime.UtcNow.ToString("O");
 		save.Seed = Run.RunSeed;
 		save.DungeonDepth = depth;
-		save.PlayTimeSeconds += GetSessionElapsedSeconds();
+		save.Statistics = Run.CaptureStatistics();
 	}
 
 	private Player FindPlayer() => GetTree().GetNodesInGroup("player").OfType<Player>().FirstOrDefault();
@@ -731,16 +723,10 @@ public partial class GameSession : Node
 		PendingTravelDirection = null;
 		_activeSave = null;
 		_pendingLoadedSave = null;
-		_sessionStartedAtMsec = 0;
 		_stairUnlockAt = 0;
 		_isSceneTransitioning = false;
 		_saveAfterNextSpawn = false;
 		_pendingDebugProfileOverride = null;
-	}
-
-	private double GetSessionElapsedSeconds()
-	{
-		return Math.Max(0, (Time.GetTicksMsec() - _sessionStartedAtMsec) / 1000.0);
 	}
 
 	private static List<NoteEntrySaveData> CaptureNotes()

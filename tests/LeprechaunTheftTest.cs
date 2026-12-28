@@ -23,8 +23,8 @@ public class LeprechaunTheftTest
 		harness.Player.InputController.SetPhysicsProcess(false);
 		GameLog.ClearPlayerHistory();
 		var stats = harness.Player.Stats;
-		stats.PayGold(stats.Gold);
-		stats.AddGold(120);
+		stats.PayGold(stats.Gold, GoldReason.Spent);
+		stats.AddGold(120, GoldReason.Found);
 		var pack = harness.Player.Inventory.Items.ToList();
 		var leprechaun = TestFactories.SpawnHarnessMonster(harness, Leprechaun, 2.5f);
 		harness.ExecuteCommand("automation", value: 1);
@@ -37,5 +37,12 @@ public class LeprechaunTheftTest
 		TestFactories.Tool<MonsterTool>(runner.Scene()).KillAll();
 		await TestFactories.AwaitPhysicsUntil(runner, () => runner.Scene().FindChildren("*", "", true, false)
 			.OfType<LootableItem>().Any(pickup => pickup.Item is Gold && pickup.Quantity == 60), 3);
+
+		// The coins count as taken back, not found, however they return to the purse.
+		(int Coins, GoldReason Reason) gained = default;
+		stats.GoldChanged += (coins, reason) => gained = (coins, reason);
+		var coins = runner.Scene().FindChildren("*", "", true, false).OfType<LootableItem>().Single(pickup => pickup.Item is Gold);
+		coins.Item.OnPickup(harness.Player, coins.Quantity);
+		AssertObject(gained).IsEqual((60, GoldReason.Recovered));
 	}
 }

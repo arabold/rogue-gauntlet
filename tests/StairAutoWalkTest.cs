@@ -156,23 +156,4 @@ public class StairAutoWalkTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => GameSession.Instance.ActiveDungeonDepth != 1, 1);
 		AssertInt((int)GameSession.Instance.ActiveDungeonDepth).IsEqual(2);
 	}
-
-	private sealed class ScratchSaves : IDisposable
-	{
-		private readonly string _previous = SaveService.SaveDirectory;
-		private readonly string _directory = $"user://test-stair-saves-{Guid.NewGuid():N}";
-
-		public ScratchSaves() => SaveService.SaveDirectory = _directory;
-
-		public void Dispose()
-		{
-			GameSession.Instance?.ClearSession();
-			LoadingScreen.Instance?.Dismiss();
-			GameLog.ResetToDefaults();
-			((SceneTree)Engine.GetMainLoop()).Paused = false;
-			SaveService.SaveDirectory = _previous;
-			string path = ProjectSettings.GlobalizePath(_directory);
-			if (Directory.Exists(path)) Directory.Delete(path, true);
-		}
-	}
 }

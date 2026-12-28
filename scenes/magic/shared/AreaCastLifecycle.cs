@@ -5,9 +5,12 @@ using System.Collections.Generic;
 /// <summary>Shared capture, contact identity and visual lifetime for one area-spell node.</summary>
 public sealed class AreaCastLifecycle
 {
-	/// <summary>One captured cast; <paramref name="Parent"/> is the attack execution that released it.</summary>
+	/// <summary>
+	/// One captured cast; <paramref name="Parent"/> is the attack execution that released it and <paramref name="Credit"/>
+	/// what its contacts and standing ground are credited to.
+	/// </summary>
 	public readonly record struct Cast(Node Owner, Node3D Caster, Vector3 Origin, Vector3 Facing,
-		World3D World, float Radius, Node3D[] Targets, RandomNumberGenerator Random, AttackIdentity Parent)
+		World3D World, float Radius, Node3D[] Targets, RandomNumberGenerator Random, AttackIdentity Parent, DamageCredit Credit)
 	{
 		public bool IsCasterAlive(bool checkHealth = false) =>
 			GodotObject.IsInstanceValid(Owner) && Owner.IsInsideTree()
@@ -23,6 +26,7 @@ public sealed class AreaCastLifecycle
 			Parent = Parent,
 			SourceNode = Owner,
 			OwnerNode = Caster,
+			Credit = Credit,
 			Faction = HurtBoxComponent.GetDamageSource(Caster),
 			Random = Random,
 			DefenseTraits = traits,
@@ -59,7 +63,7 @@ public sealed class AreaCastLifecycle
 		// Every consumer aims along the ground, so the facing is captured flat and normalized.
 		Vector3 origin = caster.GlobalPosition;
 		Vector3 facing = (-caster.GlobalBasis.Z).TryNormalizeHorizontal(out var flat) ? flat : Vector3.Forward;
-		cast = new Cast(owner, caster, origin, facing, caster.GetWorld3D(), 0f, [], random, context.Parent);
+		cast = new Cast(owner, caster, origin, facing, caster.GetWorld3D(), 0f, [], random, context.Parent, context.Credit);
 		return true;
 	}
 
@@ -178,7 +182,7 @@ public sealed class AreaCastLifecycle
 	{
 		var cast = pending.Cast;
 		ulong generation = _generation;
-		var contact = pending.Payload.Carry(new DamageContext { ExecutionId = pending.Identity, Parent = cast.Parent, SourceNode = cast.Owner,
+		var contact = pending.Payload.Carry(new DamageContext { ExecutionId = pending.Identity, Parent = cast.Parent, Credit = cast.Credit, SourceNode = cast.Owner,
 			OwnerNode = cast.Caster, Faction = HurtBoxComponent.GetDamageSource(cast.Caster), Random = cast.Random,
 			DefenseTraits = pending.Traits, DeliveryKind = DamageDeliveryKind.AreaImpact, Element = pending.Element,
 			GroundBorne = pending.GroundBorne });
