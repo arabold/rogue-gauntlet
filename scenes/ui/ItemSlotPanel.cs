@@ -24,9 +24,16 @@ public partial class ItemSlotPanel : PanelContainer
 	/// <summary>Fades the slot back without disabling it, e.g. gear that does not fit the slot being filled.</summary>
 	public bool Dimmed { get; set { field = value; ApplyModulate(); } }
 
+	/// <summary>Marks a worn item, in the lower left.</summary>
+	[Export] public Texture2D EquippedMark { get; set; }
+	/// <summary>Takes <see cref="EquippedMark"/>'s place on gear the hero cannot wear, in the refusal color.</summary>
+	[Export] public Texture2D UnwearableMark { get; set; }
+	/// <summary>Takes the same place on gear that beats what the hero wears and that it can wear.</summary>
+	[Export] public Texture2D BetterMark { get; set; }
+
 	private static readonly StringName Empty = "SlotPanel", Worn = "FilledSlotPanel";
 	private Button _button;
-	private TextureRect _equipped;
+	private TextureRect _mark;
 	/// <summary>The selection glow, drawn behind the item so the model stands on it rather than under it.</summary>
 	private Panel _glow;
 	private SlotTargetingState _targeting;
@@ -40,6 +47,8 @@ public partial class ItemSlotPanel : PanelContainer
 	private bool _isPointedAt;
 
 	public bool IsEquipped { get; private set; }
+	private bool _isUnwearable;
+	private bool _isBetter;
 	public InventoryItemSlot Slot { get; private set; }
 
 	public override void _Ready()
@@ -76,7 +85,7 @@ public partial class ItemSlotPanel : PanelContainer
 	private void CacheNodes()
 	{
 		_button ??= GetNode<Button>("%Button");
-		_equipped ??= GetNode<TextureRect>("%Equipped");
+		_mark ??= GetNode<TextureRect>("%Mark");
 		_glow ??= GetNode<Panel>("%Glow");
 		_colorRect ??= GetNode<ColorRect>("%ColorRect");
 		_icon ??= GetNode<ItemIcon>("%Icon");
@@ -107,13 +116,20 @@ public partial class ItemSlotPanel : PanelContainer
 		}
 	} = true;
 
-	public void SetItem(InventoryItemSlot slot, bool isEquipped)
+	/// <summary>
+	/// Shows <paramref name="slot"/>, and how its gear suits <paramref name="viewer"/>: whether they can wear it, and
+	/// whether it beats what they wear.
+	/// </summary>
+	public void SetItem(InventoryItemSlot slot, bool isEquipped, Player viewer = null)
 	{
 		_unsubscribeSlot();
 		_unsubscribeSlot = () => { };
 
 		Slot = slot;
 		IsEquipped = isEquipped;
+		var gear = slot?.Item as EquipableItem;
+		_isUnwearable = viewer?.InventoryController.Shortfalls(gear).Length > 0;
+		_isBetter = viewer?.Inventory.IsBetterThanWorn(gear) == true;
 
 		_unsubscribeSlot = this.SubscribeUntilExit(
 			Slot,
@@ -181,7 +197,9 @@ public partial class ItemSlotPanel : PanelContainer
 			Overlay.ShowItem(Slot.Item, Slot.Quantity);
 			// A worn item's niche is lit gold.
 			ThemeTypeVariation = IsEquipped ? Worn : Empty;
-			_equipped.Visible = IsEquipped;
+			_mark.Texture = _isUnwearable ? UnwearableMark : IsEquipped ? EquippedMark : _isBetter ? BetterMark : null;
+			_mark.Visible = _mark.Texture != null;
+			_mark.SelfModulate = _isUnwearable ? GamePalette.Refusal : Colors.White;
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
 			_colorRect.Color = Slot.Item is IQualityItem { Quality: >= ItemQuality.Magic } qualityItem
@@ -194,7 +212,7 @@ public partial class ItemSlotPanel : PanelContainer
 			_icon.Filled = false;
 			Overlay.ShowItem(null, 0);
 			ThemeTypeVariation = Empty;
-			_equipped.Visible = false;
+			_mark.Visible = false;
 			_colorRect.Color = DefaultColor;
 		}
 	}

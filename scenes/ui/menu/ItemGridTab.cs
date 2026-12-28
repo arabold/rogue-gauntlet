@@ -80,7 +80,7 @@ public abstract partial class ItemGridTab : RunMenuTab
 		if (count > 0 && GetViewport().GuiGetFocusOwner() == null) List.Panel(count - 1).FocusSlot();
 	}
 
-	/// <summary>Shows the pack in the list: one niche per place in it, worn items lit; an empty niche cannot be selected.</summary>
+	/// <summary>Shows the pack in the list: one niche per place in it, worn items lit and gear the hero cannot wear marked; an empty niche cannot be selected.</summary>
 	protected void ShowPack()
 	{
 		Inventory inventory = Player.Inventory;
@@ -90,7 +90,7 @@ public abstract partial class ItemGridTab : RunMenuTab
 		{
 			InventoryItemSlot entry = i < inventory.Items.Count ? inventory.Items[i] : null;
 			ItemSlotPanel panel = List.Panel(i);
-			panel.SetItem(entry, entry != null && (inventory.IsEquipped(entry) || entry == inventory.LoadedBolts));
+			panel.SetItem(entry, entry != null && (inventory.IsEquipped(entry) || entry == inventory.LoadedBolts), Player);
 			panel.Selectable = entry != null;
 		}
 		List.CountLabel.Text = $"{inventory.Items.Count} / {inventory.Capacity}";

@@ -58,8 +58,8 @@ public partial class Armor : EquipableItem
 	/// <summary>Share of the dodge's distance this armor allows, as a multiplier (0.5 halves it). Quality does not scale it.</summary>
 	[Export] public float DodgeDistanceModifier { get; set => SetValue(ref field, value); } = 1.0f;
 
-	/// <summary>The armor points over the base's.</summary>
-	public override int? BonusOverBase => BonusOver(ArmorPoints, StatType.Armor);
+	/// <summary>The armor points it gives.</summary>
+	public override float? KnownRating => KnownLedger().Resolve(StatType.Armor, 0);
 
 	/// <summary>Armor and shields learn their numbers by the blows their wearer takes.</summary>
 	public override FamiliarityKind LearnsBy => FamiliarityKind.Blows;

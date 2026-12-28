@@ -52,10 +52,15 @@ public static class PlayerSaveCodec
 
 		player.BuffController.ClearBuffs();
 		if (player.Curses != null) player.Curses.Restoring = true;
-		try { ApplyInventory(player, restored, data.Inventory); }
-		finally { if (player.Curses != null) player.Curses.Restoring = false; }
-		ApplyActions(player, data.Actions);
-		player.Stats.ApplySaveData(data.Stats);
+		// Gear is held to its requirements only once the saved attributes are back, and quietly.
+		using (player.InventoryController?.SuppressEquipmentBroadcasts())
+		using (player.Inventory.DeferChanges())
+		{
+			try { ApplyInventory(player, restored, data.Inventory); }
+			finally { if (player.Curses != null) player.Curses.Restoring = false; }
+			ApplyActions(player, data.Actions);
+			player.Stats.ApplySaveData(data.Stats);
+		}
 		foreach (var buff in buffs) player.BuffController.RestoreBuff(buff.Effect, buff.Source, buff.Remaining, buff.TickProgress, buff.Hit);
 		// After equipment and buffs, so saved health and mana meet their final maximums.
 		player.Curses?.RestoreArmor(data.ArmorCracks, data.ArmorRecovery);
@@ -161,7 +166,6 @@ public static class PlayerSaveCodec
 
 	private static void ApplyInventory(Player player, Inventory restored, InventorySaveData saveData)
 	{
-		using var _ = player.InventoryController?.SuppressEquipmentBroadcasts();
 		Inventory inventory = player.Inventory;
 		player.ActionManager.ClearActions();
 		inventory.ReleaseAll();

@@ -12,7 +12,7 @@ internal static class RestlessDead
 		var scene = original.DeathComponent.ReturnScene;
 		var layer = original.IsFlying ? NavigationLayer.Air : NavigationLayer.Ground;
 		string instance = binding.InstanceId;
-		int reward = binding.IsBargain ? Mathf.RoundToInt(xp * (1 + curse.Benefit)) : xp;
+		int reward = hero.Curses.PaysBargain(binding) ? Mathf.RoundToInt(xp * (1 + curse.Benefit)) : xp;
 		using var roll = GenerationRandom.Create(level.Seed, "restless", id);
 		bool rises = roll.Randf() < curse.Drawback && hero.Curses.MissingWiring == null;
 		CombatTrace.Write(hero, "curse.restless", ("instance", instance), ("original", id), ("rises", rises), ("bonus_xp", reward - xp));

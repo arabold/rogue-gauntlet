@@ -178,17 +178,17 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 
 	/// <summary>
 	/// Whole points of an attribute, rounded down with a small float tolerance so accumulated fractional growth never
-	/// falls just short of a whole point. Shared by <see cref="AttributePoints"/> and UI readouts so displayed values
-	/// and item requirements always agree.
+	/// falls just short of a whole point. Shared by <see cref="RequirementPoints"/> and UI readouts, so both count alike.
 	/// </summary>
 	public static int WholeAttribute(float value) => Mathf.FloorToInt(value + 1e-4f);
 
 	/// <summary>
-	/// <paramref name="attribute"/> in whole points, rounded down as the game counts and shows attributes, from every
-	/// modifier but <paramref name="without"/>'s. What an attribute does (damage, mana, critical chance) keeps the fraction.
+	/// The whole points of <paramref name="attribute"/> that count toward <paramref name="item"/>'s requirements: the
+	/// hero's own (levels, attribute potions) and those of the other gear it wears, less <paramref name="displaced"/>.
+	/// Effects that pass, such as Weakness, neither carry gear nor cost it.
 	/// </summary>
-	public int AttributePoints(StatType attribute, object without = null) =>
-		WholeAttribute(_modifiers.Resolve(attribute, BaseAttribute(attribute), excluding: without));
+	public int RequirementPoints(StatType attribute, EquipableItem item = null, IReadOnlyCollection<EquipableItem> displaced = null) =>
+		WholeAttribute(_modifiers.ResolveGear(attribute, BaseAttribute(attribute), item, displaced));
 
 	private float BaseAttribute(StatType attribute) => attribute switch
 	{
@@ -200,79 +200,30 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	};
 
 	/// <summary>
-	/// Whether the hero handles <paramref name="item"/> well: every attribute it asks for, counted from levels, potions,
-	/// buffs, curses and every other worn item but not the item's own bonuses, so an axe "of the Ox" cannot carry itself
-	/// while a ring of Strength can. Penalties never change attributes, so the check has no loop. Null meets nothing to meet.
+	/// Whether the hero has every attribute <paramref name="item"/> asks for (<see cref="RequirementPoints"/>), so an axe
+	/// "of the Ox" cannot carry itself while a ring of Strength can.
 	/// </summary>
-	public bool MeetsRequirements(EquipableItem item)
-	{
-		if (item == null || !item.HasRequirements) return true;
-		foreach (StatType attribute in EquipmentRequirements.Attributes)
-		{
-			int required = EquipmentRequirements.Required(item, attribute);
-			if (required > 0 && AttributePoints(attribute, item) < required) return false;
-		}
-		return true;
-	}
+	public bool MeetsRequirements(EquipableItem item) => Shortfalls(item).Length == 0;
 
-	/// <summary>The attributes <paramref name="item"/> asks more of than the hero has (see <see cref="MeetsRequirements"/>).</summary>
-	public RequirementShortfall[] Shortfalls(EquipableItem item)
+	/// <summary>
+	/// The attributes <paramref name="item"/> asks more of than the hero has (<see cref="MeetsRequirements"/>), or would
+	/// have once <paramref name="displaced"/> made room for it.
+	/// </summary>
+	public RequirementShortfall[] Shortfalls(EquipableItem item, IReadOnlyCollection<EquipableItem> displaced = null)
 	{
 		if (item == null || !item.HasRequirements) return [];
 		var shortfalls = new List<RequirementShortfall>();
 		foreach (StatType attribute in EquipmentRequirements.Attributes)
 		{
 			int required = EquipmentRequirements.Required(item, attribute);
-			int have = required > 0 ? AttributePoints(attribute, item) : 0;
+			int have = required > 0 ? RequirementPoints(attribute, item, displaced) : 0;
 			if (have < required) shortfalls.Add(new RequirementShortfall(attribute, required, have));
 		}
 		return [.. shortfalls];
 	}
 
-	/// <summary>Share of its damage and of its attack rate <paramref name="weapon"/> keeps: 1, or less when unmet.</summary>
-	public float AttackRate(Weapon weapon) => MeetsRequirements(weapon) ? 1 : 1 - EquipmentRequirements.Penalty;
-
-	/// <summary>What the spells of <paramref name="focus"/> cost over their price: 1, or more when the focus is unmet.</summary>
-	public float ManaCostScale(MagicStaff focus) => MeetsRequirements(focus) ? 1 : 1 + EquipmentRequirements.Penalty;
-
-	/// <summary>Body armor, helmets and shields the hero wears whose requirements it misses.</summary>
-	public int UnmetArmorPieces
-	{
-		get
-		{
-			int unmet = 0;
-			foreach (object source in _modifiers.Sources)
-				if (source is Armor armor && !MeetsRequirements(armor)) unmet++;
-			return unmet;
-		}
-	}
-
-	/// <summary>
-	/// How much gear slows the hero as a share of its speed: each worn piece's weight (heavy armor 15%, light armor
-	/// quickens by 5%) and <see cref="EquipmentRequirements.Penalty"/> for every piece it cannot handle. Buffs and
-	/// affixes are not gear's weight and stay out.
-	/// </summary>
-	public float GearSlowdown
-	{
-		get
-		{
-			float slowdown = 0;
-			foreach (object source in _modifiers.Sources)
-			{
-				if (source is not Armor armor) continue;
-				slowdown += 1 - armor.SpeedModifier;
-				if (!MeetsRequirements(armor)) slowdown += EquipmentRequirements.Penalty;
-			}
-			return slowdown;
-		}
-	}
-
-	/// <summary>Gear so heavy for the hero that it cannot walk or dodge (<see cref="EquipmentRequirements.RootSlowdown"/>).</summary>
-	public bool IsOverburdened => GearSlowdown >= EquipmentRequirements.RootSlowdown - 1e-4f;
-
-	// Resolved secondary stats: base + attribute derivation + active modifiers. Every unmet armor piece takes its penalty
-	// off the speed's percent sum, beside the armor's own weight.
-	public float Speed => _modifiers.Resolve(StatType.Speed, BaseSpeed, extraPercent: -EquipmentRequirements.Penalty * UnmetArmorPieces);
+	// Resolved secondary stats: base + attribute derivation + active modifiers.
+	public float Speed => ResolveStat(StatType.Speed, BaseSpeed);
 	/// <summary>Share of the dodge's full distance the hero covers: medium body armor cuts it by a third, heavy halves it.</summary>
 	public float DodgeDistanceScale => Mathf.Max(0.1f, ResolveStat(StatType.DodgeDistance, 1f));
 	internal WornCurses Curses { get; set => SetValue(ref field, value); }
@@ -349,18 +300,16 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// <summary>
 	/// Damage range and crit chance for an attack made with <paramref name="weapon"/> (and optional paired
 	/// <paramref name="offhand"/> weapon), or unarmed when null: the weapon's attack stats folded into the character's,
-	/// then scaled by the attribute the weapon uses (<see cref="DamageMultiplier"/>) and, for a weapon the hero cannot
-	/// handle, by <see cref="AttackRate"/>. The base damage is the bare hands' hit, so a weapon replaces it.
+	/// then scaled by the attribute the weapon uses (<see cref="DamageMultiplier"/>). The base damage is the bare hands'
+	/// hit, so a weapon replaces it.
 	/// </summary>
 	public AttackStats ResolveAttack(Weapon weapon, Weapon offhand = null)
 	{
-		// A weapon the hero cannot handle hits softer; in a pair each hand pays for its own.
 		bool paired = IsEligibleMeleePair(weapon, offhand);
 		var main = weapon?.Curse?.Family == CurseFamily.Bloodthirst ? weapon.Curse : null;
 		var second = paired && offhand.Curse?.Family == CurseFamily.Bloodthirst ? offhand.Curse : null;
 		bool funded = CanPayBlood(weapon, paired ? offhand : null);
-		float rate = AttackRate(weapon);
-		if (funded && main != null && weapon.IsBargain && weapon.CurseStatusKnown) rate *= 1 + main.Benefit;
+		float rate = funded && main != null && weapon.IsBargain && weapon.CurseStatusKnown ? 1 + main.Benefit : 1;
 		float min = ResolveStat(StatType.MinDamage, weapon == null ? BaseMinDamage : 0, weapon) * rate;
 		float max = ResolveStat(StatType.MaxDamage, weapon == null ? BaseMaxDamage : 0, weapon) * rate;
 		float crit = ResolveStat(StatType.CritChance, DerivedBase(StatType.CritChance), weapon);
@@ -369,7 +318,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		WeaponElement secondary = default;
 		if (paired)
 		{
-			float scale = offhand.OffhandDamageScale * AttackRate(offhand);
+			float scale = offhand.OffhandDamageScale;
 			if (funded && second != null && offhand.IsBargain && offhand.CurseStatusKnown) scale *= 1 + second.Benefit;
 			ResolveWeaponDamageContribution(offhand, out offMin, out offMax);
 			offMin *= scale;

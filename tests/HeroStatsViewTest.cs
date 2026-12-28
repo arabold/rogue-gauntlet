@@ -247,15 +247,19 @@ public class HeroStatsViewTest
 	});
 
 	[TestCase]
-	public async Task PairedHandsAndUnmetRequirementsShowTheirOwnShare() => await WithEffects((_, hero, tab) =>
+	public async Task PairedHandsShowTheirOwnShareAndDisabledGearWhatItNeeds() => await WithEffects((_, hero, tab) =>
 	{
-		var main = Wear<Weapon>(hero, Sword, EquipmentSlot.WeaponHand, item => item.RequiredStrength = 90);
+		var main = Wear<Weapon>(hero, Sword, EquipmentSlot.WeaponHand, item => item.RequiredStrength = 0);
 		var second = Wear<Weapon>(hero, Dagger, EquipmentSlot.ShieldHand, item => item.RequiredStrength = item.RequiredDexterity = 0);
 		var hit = hero.Stats.ResolveDirectAttack(main, second);
 		var (line, sources) = Row(tab, "Damage");
 		AssertString(line).StartsWith($"Damage  {AttackStats.FormatRange(hit.MinDamage, hit.MaxDamage)} ");
-		AssertString(sources).Contains("Requirements −20%").Contains($"+{AttackStats.FormatRange(hit.OffhandMin, hit.OffhandMax)}");
-		AssertString(Shown(tab)).Contains("Attack rate · ").Contains("80% (−20%)");
+		AssertString(sources).Contains($"+{AttackStats.FormatRange(hit.OffhandMin, hit.OffhandMax)}");
+
+		main.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
+		main.RequiredStrength = 90;
+		hero.Stats.RaiseAttribute(StatType.Strength, -1);
+		AssertString(Shown(tab)).Contains("No effect").Contains("90 Strength");
 		return Task.CompletedTask;
 	});
 

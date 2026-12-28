@@ -1,7 +1,10 @@
 using System.Linq;
 using Godot;
 
-/// <summary>Wearer-wide effects. An ordinary duplicate never overwrites a bargain. All values are rebuilt from gear.</summary>
+/// <summary>
+/// Wearer-wide effects. An ordinary duplicate never overwrites a bargain, and a worn item that stopped working
+/// (<see cref="Inventory.IsDisabled"/>) keeps its drawback but pays no bargain. All values are rebuilt from gear.
+/// </summary>
 public readonly record struct WornCurses(float BlockedHealth, float LowHealthDamage, float DodgeDelay, float Armor, float DarknessCoverage, float CriticalDamage, float BrittleBonus, float ArmorLoss);
 
 /// <summary>Applies equipment changes before the stat controller publishes the new sheet.</summary>
@@ -93,6 +96,9 @@ public partial class CurseComponent : Node
 	public EquipableItem Brittle { get; private set; }
 	public EquipableItem Restless { get; private set; }
 
+	/// <summary>Whether worn <paramref name="item"/> pays its bargain: it holds one and works.</summary>
+	internal bool PaysBargain(EquipableItem item) => item is { IsBargain: true } && !Player.Inventory.IsDisabled(item);
+
 	public override void _Ready()
 	{
 		SetPhysicsProcess(Recovery > 0);
@@ -132,14 +138,15 @@ public partial class CurseComponent : Node
 		foreach (var slot in Player.Inventory.EquippedItems.Values)
 		{
 			if (slot?.Item is not EquipableItem { Curse: { } curse } item) continue;
-			float bonus = item.IsBargain ? curse.Benefit : 0;
+			bool pays = PaysBargain(item);
+			float bonus = pays ? curse.Benefit : 0;
 			switch (curse.Family)
 			{
 				case CurseFamily.Brittleness:
-					if (Brittle == null || item.IsBargain) Brittle = item;
+					if (Brittle == null || pays) Brittle = item;
 					break;
 				case CurseFamily.RestlessDead:
-					if (Restless == null || item.IsBargain) Restless = item;
+					if (Restless == null || pays) Restless = item;
 					break;
 				case CurseFamily.Blight:
 					blight = item;
@@ -160,7 +167,7 @@ public partial class CurseComponent : Node
 			Recovery = 0;
 			SetPhysicsProcess(false);
 		}
-		else effects = effects with { BrittleBonus = Brittle.IsBargain ? Brittle.Curse.Benefit : 0, ArmorLoss = Cracks * Brittle.Curse.Drawback };
+		else effects = effects with { BrittleBonus = PaysBargain(Brittle) ? Brittle.Curse.Benefit : 0, ArmorLoss = Cracks * Brittle.Curse.Drawback };
 
 		var stats = Player.Stats;
 		if (effects == stats.Curses)

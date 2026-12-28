@@ -582,13 +582,24 @@ def icons(out):
     c.save(out / 'coin.png')
 
 
-def equipped_check(out):
-    """An outlined check that stays legible on bright and dark item models."""
+def slot_marks(out):
+    """
+    The outlined check and cross of an item slot's corner, legible on bright and dark item models. The cross is white too:
+    the slot tints it with the palette's refusal color.
+    """
+    for name, strokes in {'icon_equipped': [[(7, 16), (14, 23), (27, 8)]],
+                          'icon_unwearable': [[(8, 7), (26, 25)], [(26, 7), (8, 25)]]}.items():
+        c = Canvas(34, 32)
+        mark = np.minimum.reduce([polyline(c.x, c.y, stroke) for stroke in strokes])
+        c.over(color('#000000'), fill(mark - 6))
+        c.over(color('#ffffff'), fill(mark - 3))
+        c.save(out / f'{name}.png')
+    # The carved gold triangle on gear that beats what the hero wears.
     c = Canvas(34, 32)
-    mark = polyline(c.x, c.y, [(7, 16), (14, 23), (27, 8)])
-    c.over(color('#000000'), fill(mark - 6))
-    c.over(color('#ffffff'), fill(mark - 3))
-    c.save(out / 'icon_equipped.png')
+    mark = polygon(c.x, c.y, [(17, 9), (26, 23), (8, 23)]) - 3
+    c.over(color('#000000'), fill(mark - 2.5))
+    raised(c, mark, 4, GOLD_DARK, GOLD_LIGHT, outline=0)
+    c.save(out / 'icon_better.png')
 
 
 def backdrop(out):
@@ -632,7 +643,7 @@ def main():
     tab_pennant(out)
     arrow(out)
     icons(out)
-    equipped_check(out)
+    slot_marks(out)
     backdrop(out)
 
 

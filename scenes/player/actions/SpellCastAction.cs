@@ -27,24 +27,22 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 	/// <summary>Mana per cast at the focus's level, or 0 when the focus cannot cast its spell.</summary>
 	public float ManaCost => _focus?.CanBind(Spell) == true ? Spell.ManaCost(_focus.SpellLevel) : 0;
 
-	/// <summary>What a cast costs <paramref name="stats"/>' hero: more from a focus it cannot handle (<see cref="PlayerStats.ManaCostScale"/>).</summary>
+	/// <summary>What a cast costs <paramref name="stats"/>' hero: less from a focus whose Backlash bargain it can pay (<see cref="ManaScale"/>).</summary>
 	public float ManaCostFor(PlayerStats stats) => Quote(stats).Mana;
 
 	/// <summary>Use the incoming crystal for a socket preview and the bound focus for a real cast.</summary>
-	public static float ManaScale(PlayerStats stats, MagicStaff focus, ICursable source)
+	public static float ManaScale(PlayerStats stats, ICursable source)
 	{
-		if (stats == null) return 1;
-		float scale = stats.ManaCostScale(focus);
-		if (source is { CurseStatusKnown: true, IsBargain: true, Curse: { Family: CurseFamily.Backlash } curse }
+		if (stats != null && source is { CurseStatusKnown: true, IsBargain: true, Curse: { Family: CurseFamily.Backlash } curse }
 			&& stats.Health - 1 >= stats.MaxHealth * curse.Drawback)
-			scale *= 1 - curse.Benefit;
-		return scale;
+			return 1 - curse.Benefit;
+		return 1;
 	}
 
 	private (float Mana, CurseCost Health) Quote(PlayerStats stats)
 	{
 		if (stats == null || ManaCost <= 0) return (ManaCost, default);
-		return (ManaCost * ManaScale(stats, _focus, _focus), CurseCost.Quote(_focus, CurseFamily.Backlash, stats.MaxHealth));
+		return (ManaCost * ManaScale(stats, _focus), CurseCost.Quote(_focus, CurseFamily.Backlash, stats.MaxHealth));
 	}
 
 	/// <summary>

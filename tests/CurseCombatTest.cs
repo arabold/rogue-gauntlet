@@ -239,7 +239,6 @@ public class CurseCombatTest
 		var hero = harness.Player;
 		TestFactories.Equip(hero, TestFactories.Load<Item>("res://scenes/items/weapons/battleaxe_steel.tres"), EquipmentSlot.WeaponHand);
 		var axe = hero.Inventory.EquippedWeapon;
-		axe.RequiredStrength = 0;
 		axe.Curse = Volatile;
 		using var log = new BlastLog(hero);
 		var target = TestFactories.ResetPracticeTarget(harness);

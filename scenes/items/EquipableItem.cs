@@ -123,9 +123,9 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// </summary>
 	[Export] public int Tier { get; protected set => SetValue(ref field, value); } = 1;
 
-	// The attributes the hero needs to handle the item well, as whole points; 0 asks for nothing. The balance model writes
+	// The attributes the hero needs to wear the item, as whole points; 0 asks for nothing. The balance model writes
 	// them (`simulate.py derive`) from the classes each kind of gear suits and the item's power, and the hero is checked
-	// without the item's own bonuses (PlayerStats.MeetsRequirements). Missing one costs the item a share of its job
+	// without the item's own bonuses (PlayerStats.MeetsRequirements). Without one it cannot be worn
 	// (EquipmentRequirements); quality and affixes leave them alone, and jewelry asks for none.
 	[Export] public int RequiredStrength { get; set => SetValue(ref field, value); }
 	[Export] public int RequiredDexterity { get; set => SetValue(ref field, value); }
@@ -160,24 +160,18 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 		.SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null) ?? [];
 
 	/// <summary>
-	/// Whole points this item's main number stands above its plain base's, negative below: a weapon's average hit, an
-	/// armor's points. Quality and permanent damage or armor bonuses count. Slots show it where a
-	/// stack shows its count ("+2"), as roguelikes show upgrades. Null for gear without such a number and while the
-	/// attributes are hidden, so it never gives an unidentified affix away.
+	/// The one number that says how much the item does: a weapon's damage per second, an armor piece's points, as far as
+	/// the player knows them (<see cref="KnownModifiers"/>), so an unidentified bonus stays out until it is learned. Gear
+	/// is compared by it (<see cref="Inventory.IsBetterThanWorn"/>). Null for gear without such a number.
 	/// </summary>
-	public virtual int? BonusOverBase => null;
+	public virtual float? KnownRating => null;
 
-	/// <summary>
-	/// <see cref="BonusOverBase"/> of the mean of <paramref name="stats"/> over <paramref name="baseValue"/>: the item's
-	/// own modifiers as it grants them (<see cref="OnBase"/>), independent of curse status.
-	/// </summary>
-	protected int? BonusOver(float baseValue, params StatType[] stats)
+	/// <summary>What the item is known to grant, folded once for a rating that reads several stats.</summary>
+	protected StatModifierLedger KnownLedger()
 	{
-		if (!AttributesKnown) return null;
 		var ledger = new StatModifierLedger();
-		ledger.Register(this, StatModifiers);
-		float mean = stats.Average(stat => ledger.Resolve(stat, 0));
-		return (int)MathF.Round(mean - baseValue, MidpointRounding.AwayFromZero);
+		ledger.Register(this, KnownModifiers);
+		return ledger;
 	}
 
 	/// <summary>

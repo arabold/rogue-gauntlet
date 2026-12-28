@@ -181,7 +181,7 @@ make up most of it. Rings and amulets drop about one floor in two, rarer than ge
 Shattered Pixel Dungeon's rings. The hero's weapon is what the floors actually drop (`model.expected_weapon`): every class
 starts with worn (Poor) weapons at 70% of a tier 1 weapon's damage and wields the expected best of that and the
 weapons of the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included,
-each at its [requirement penalty](#gear-requirements) where the class cannot handle it on that depth.
+leaving out those the class cannot handle on that depth ([requirements](#gear-requirements)).
 Each found weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so
 the best one beats a damage `x` with chance `1 − exp(−count above x)`. The model ranks weapons by total damage
 against a neutral target, then keeps the expected physical hit and the contribution of each element separate.
@@ -339,9 +339,9 @@ of its own kit's bases would.
 The Unique sets are the exception: what each piece asks is authored (`UNIQUES`), their amounts are derived at
 `UNIQUE_POWER` (1.2), and they count neither as a class's own kit nor in the supply, since a run holds one set.
 
-The expected hero counts the penalty (`penalty`, 20%) where it falls short: a found weapon it cannot handle hits 20%
-softer and as much less often, an off-hand wand's spells cost 20% more, and each armor piece or shield it cannot handle
-slows it by 20%. Its attributes leave affixes out, which leans conservative. `uses` still names the kinds a class's
+The expected hero wears nothing it cannot handle, as in the game: it leaves such a weapon lying, and keeps the last tier
+of armor, shield or off-hand wand it can carry until it grows into the next (`model.wearable_depth`), so a Knight's
+off-hand wand stays at tier 1. Its attributes leave affixes out, which leans conservative. `uses` still names the kinds a class's
 fight plays, rather than every weapon scored by its damage a second, since the model has one fight per kind.
 
 ## Monsters
