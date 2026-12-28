@@ -74,14 +74,15 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// <summary>Harmful types such as the Ring of Frailty are always created cursed (authored).</summary>
 	[Export] public bool AlwaysCursed { get; protected set => SetValue(ref field, value); }
 
-	/// <summary>
-	/// The hidden penalty a cursed item applies while worn, rolled at creation; empty when uncursed. Definitions and
-	/// fixed creation are never cursed.
-	/// </summary>
-	[Export] public StatModifier[] CursePenalty { get; set => SetValue(ref field, value); } = [];
+	[Export] public CurseProfile Curse { get; set => SetValue(ref field, value); }
+	[Export] public bool IsBargain { get; set => SetValue(ref field, value); }
 
 	/// <summary>A cursed item cannot be removed once worn until the curse is lifted.</summary>
-	public bool IsCursed => CursePenalty is { Length: > 0 };
+	public bool IsCursed => Curse != null;
+
+	/// <summary>Short announcement for a newly revealed binding, including a socketed crystal.</summary>
+	public string CurseAnnouncement => Curse == null ? "" :
+		$"{(IsBargain ? "Dark bargain" : "Curse")} · {Curse.DisplayName} — {Curse.BindingMessage}";
 
 	/// <summary>
 	/// Whether the player knows if this item is cursed. Rolled items start unknown; wearing, Identify,
@@ -149,7 +150,7 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// The stats the item grants once identified: its intrinsic stats, then its rolled affixes as it grants them
 	/// (<see cref="OnBase"/>).
 	/// </summary>
-	public IEnumerable<StatModifier> AttributeModifiers => BaseModifiers.Concat(OnBase(AffixModifiers));
+	public IEnumerable<StatModifier> StatModifiers => BaseModifiers.Concat(OnBase(AffixModifiers));
 
 	/// <summary>The stats the item has before any affix: a weapon's damage and crit, armor's points, a ring's own bonus.</summary>
 	public IEnumerable<StatModifier> BaseModifiers => BuildIntrinsicModifiers();
@@ -160,7 +161,7 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 
 	/// <summary>
 	/// Whole points this item's main number stands above its plain base's, negative below: a weapon's average hit, an
-	/// armor's points. Quality's scale, rolled damage or armor bonuses and a revealed curse all count. Slots show it where a
+	/// armor's points. Quality and permanent damage or armor bonuses count. Slots show it where a
 	/// stack shows its count ("+2"), as roguelikes show upgrades. Null for gear without such a number and while the
 	/// attributes are hidden, so it never gives an unidentified affix away.
 	/// </summary>
@@ -168,13 +169,13 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 
 	/// <summary>
 	/// <see cref="BonusOverBase"/> of the mean of <paramref name="stats"/> over <paramref name="baseValue"/>: the item's
-	/// own modifiers as it grants them (<see cref="OnBase"/>), and a curse only once it is known.
+	/// own modifiers as it grants them (<see cref="OnBase"/>), independent of curse status.
 	/// </summary>
 	protected int? BonusOver(float baseValue, params StatType[] stats)
 	{
 		if (!AttributesKnown) return null;
 		var ledger = new StatModifierLedger();
-		ledger.Register(this, CurseStatusKnown ? StatModifiers : AttributeModifiers);
+		ledger.Register(this, StatModifiers);
 		float mean = stats.Average(stat => ledger.Resolve(stat, 0));
 		return (int)MathF.Round(mean - baseValue, MidpointRounding.AwayFromZero);
 	}
@@ -194,19 +195,12 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 			: modifier);
 	}
 
-	/// <summary>The curse penalty's stats while cursed; hidden from the item's lines until the curse is revealed.</summary>
-	public IEnumerable<StatModifier> CurseModifiers => CursePenalty?.Where(modifier => modifier != null) ?? [];
-
-	/// <summary>Everything this item grants while equipped: its attributes and any curse penalty, as it grants them.</summary>
-	public IEnumerable<StatModifier> StatModifiers => AttributeModifiers.Concat(OnBase(CurseModifiers));
-
 	/// <summary>
-	/// What the player knows the item grants: its base stats, its affix numbers once known and a curse penalty once known.
+	/// What the player knows the item grants: its base stats, its affix numbers once known.
 	/// The run menu's stat sheet counts only these (<see cref="PlayerStats.KnownView"/>), so it never gives a number away.
 	/// </summary>
 	public IEnumerable<StatModifier> KnownModifiers => BaseModifiers
-		.Concat(AttributesKnown ? OnBase(AffixModifiers) : [])
-		.Concat(CurseStatusKnown ? OnBase(CurseModifiers) : []);
+		.Concat(AttributesKnown ? OnBase(AffixModifiers) : []);
 
 	/// <summary>
 	/// Whether <paramref name="affix"/> shows its name, and so the stats it raises: the first prefix and first suffix
@@ -293,7 +287,9 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// </summary>
 	public void LiftCurse()
 	{
-		CursePenalty = [];
+		IsBargain = false;
+		if (this is Weapon weapon) weapon.VolatilityHits = 0;
+		Curse = null;
 		RevealCurseStatus();
 	}
 

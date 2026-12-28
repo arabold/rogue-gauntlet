@@ -6,6 +6,7 @@
 
 [resource]
 script = ExtResource("script")
+CanRise = false
 Id = "skeleton_mage"
 DisplayName = "Skeleton Mage"
 Archetype = 6

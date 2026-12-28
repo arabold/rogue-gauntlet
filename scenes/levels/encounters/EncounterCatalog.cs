@@ -159,7 +159,7 @@ public partial class EncounterCatalog : MobFactory
 			bool inWater = LivesInWater(loaded.MembersOf(drawn.Pack));
 			result.Add(new EncounterPack([.. drawn.Party.Select(loaded.Scene)], inWater, drawn.SpawnProfiles, lairRoomId,
 				string.IsNullOrEmpty(drawn.Pack.AmbushScene) ? null : loaded.Scene(drawn.Pack.AmbushScene),
-				string.IsNullOrEmpty(drawn.Pack.BuriedScene) ? null : loaded.Scene(drawn.Pack.BuriedScene)));
+				string.IsNullOrEmpty(drawn.Pack.BuriedScene) ? null : loaded.Scene(drawn.Pack.BuriedScene), drawn.Cost));
 			Count(drawn, spawned, loaded);
 			if (inWater) waterSites--;
 			monsters += drawn.Party.Length;

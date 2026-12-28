@@ -22,6 +22,11 @@ public partial class SpellDefinition : Resource
 	public static DamageElement ShownElement(DamageElement element) => element == DamageElement.None ? DamageElement.Arcane : element;
 	/// <summary>A self-contained scene whose root implements <see cref="ICombatSpell"/>.</summary>
 	[Export] public PackedScene SpellScene { get; set; }
+	/// <summary>
+	/// A monster creates the spell as it enters play instead of at its first check: for one that answers events, such as
+	/// an ally's death before the monster has noticed the hero.
+	/// </summary>
+	[Export] public bool ReadyFromStart { get; set; }
 	/// <summary>Optional bespoke burst at the casting socket in place of the generic elemental flare.</summary>
 	[Export] public PackedScene CastFlare { get; set; }
 	/// <summary>Whether a cast flashes at all; off for what is no magic, such as a smoke bomb or a rage.</summary>
@@ -52,11 +57,11 @@ public partial class SpellDefinition : Resource
 	/// the spell scene says a cast with <paramref name="hit"/> does, which a null hit (unknown stats) leaves out. The
 	/// scene is instantiated briefly, outside the tree, to read its definition.
 	/// </summary>
-	public List<string> Describe(int level, AttackStats? hit, float effectScale = 1f)
+	public List<string> Describe(int level, AttackStats? hit, float effectScale = 1f, float manaScale = 1f)
 	{
 		List<string> lines = [$"{DisplayName} (Level {level})"];
 		if (!IsValidLevel(level)) return lines;
-		lines.Add($"{ManaCost(level):0} mana per cast");
+		lines.Add($"{ManaCost(level) * manaScale:0.##} mana per cast");
 		if (hit is { } known && Instantiate() is { } spell)
 		{
 			lines.AddRange(spell.DescribeLevel(new SpellPower(level, known, EffectScale: effectScale)));

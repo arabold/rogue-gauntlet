@@ -408,13 +408,12 @@ public class ItemQualityTest
 		sword.AttributesKnown = true;
 		AssertString(Shown(sword)).IsEqual("+3");
 
-		// A curse counts only once revealed, here dropping the hit to 5, below the base's.
-		sword.CursePenalty = [Flat(StatType.MinDamage, -4), Flat(StatType.MaxDamage, -6)];
+		// Conditional effects leave the permanent item bonus intact.
+		sword.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
 		sword.CurseStatusKnown = false;
 		AssertString(Shown(sword)).IsEqual("+3");
 		sword.CurseStatusKnown = true;
-		AssertString(Shown(sword)).IsEqual("-3");
-		AssertString(overlay.CornerLabel.ThemeTypeVariation).IsEqual("CountPenaltyLabel");
+		AssertString(Shown(sword)).IsEqual("+3");
 
 		// Armor counts its points: +3 armor on a 2-point vest.
 		var vest = new Armor { ArmorPoints = 2, Affixes = [new RolledAffix { Modifiers = [Flat(StatType.Armor, 3)] }] };

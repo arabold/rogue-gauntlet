@@ -7,6 +7,7 @@ using System.Linq;
 [GlobalClass]
 public partial class Weapon : EquipableItem, ICombatAttackAction
 {
+	public int VolatilityHits { get; internal set; }
 	/// <summary>Element built into the base weapon. An affix can reinforce it but cannot change it.</summary>
 	[Export] public DamageElement InnateElement { get; set => SetValue(ref field, value); }
 	[Export(PropertyHint.Range, "0,1,0.01")] public float BaseElementalDamage { get; set => SetValue(ref field, value); }
@@ -20,7 +21,7 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 		get
 		{
 			WeaponElement total = default;
-			foreach (var modifier in AttributeModifiers)
+			foreach (var modifier in StatModifiers)
 				if (ResistanceRules.DamageElementOf(modifier.Stat) is { } element)
 					total = new(element, total.Fraction + modifier.Value);
 			return total;
@@ -175,7 +176,7 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 			yield return new StatModifier { Stat = stat, Value = BaseElementalDamage };
 	}
 
-	/// <summary>Damage and crit modifiers, including rolled affixes and curse penalties, apply only to this weapon's attacks.</summary>
+	/// <summary>Damage and crit modifiers, including rolled affixes, apply only to this weapon's attacks.</summary>
 	protected override void Register(PlayerStats stats, IEnumerable<StatModifier> modifiers) => stats.AddWeaponModifiers(this, modifiers);
 
 	public virtual void PerformAction(Player player)

@@ -99,9 +99,9 @@ public partial class GameNarratorTest
 		var ring = new TestFactories.TestEquipableItem("Gold Ring", ValidSlots.LeftRing);
 		var armor = new TestFactories.TestEquipableItem("Plate Armor", ValidSlots.Chest);
 
-		SignalBus.EmitItemEquipped(null, sword);
-		SignalBus.EmitItemEquipped(null, ring);
-		SignalBus.EmitItemEquipped(null, armor);
+		SignalBus.EmitItemEquipped(null, sword, ItemIdentity.ResolveDisplayName(sword));
+		SignalBus.EmitItemEquipped(null, ring, ItemIdentity.ResolveDisplayName(ring));
+		SignalBus.EmitItemEquipped(null, armor, ItemIdentity.ResolveDisplayName(armor));
 		SignalBus.EmitItemUnequipped(null, sword);
 
 		AssertInt(sink.Entries.Count).IsEqual(4);
@@ -173,10 +173,15 @@ public partial class GameNarratorTest
 			AssertString(sink.Entries[^1].Message).IsEqual("You reached [b]floor level 3[/b]");
 
 			var sword = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/broadsword.tres"));
-			sword.CursePenalty = [new StatModifier { Stat = StatType.Strength, Value = -3 }];
+			sword.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
 			sword.CurseStatusKnown = false;
-			SignalBus.EmitItemEquipped(player, sword);
-			AssertString(sink.Entries[^1].Message).IsEqual("A dark curse saps your strength — you suddenly feel weak and exhausted.");
+			SignalBus.EmitItemEquipped(player, sword, ItemIdentity.ResolveDisplayName(sword));
+			AssertString(sink.Entries[^1].Message).IsEqual("Curse · Bloodthirst — Drawing blood costs you health.");
+			var ring = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/jewelry/ring/ring_strength_1.tres"));
+			ring.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/blight.tres");
+			ring.IsBargain = true;
+			SignalBus.EmitItemEquipped(player, ring, ItemIdentity.ResolveDisplayName(ring));
+			AssertString(sink.Entries[^1].Message).IsEqual("Dark bargain · Blight — You feel frail. You can no longer heal fully.");
 			AssertInt((int)sink.Entries[^1].Severity).IsEqual((int)LogSeverity.Warning);
 
 			int beforeFood = sink.Entries.Count;

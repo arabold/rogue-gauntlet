@@ -59,7 +59,7 @@ public static class DebugCatalog
 					continue;
 				}
 				var actor = scene.Instantiate<EnemyBase>();
-				found.Add((scene, actor.Definition?.DisplayName ?? path.GetFile().GetBaseName()));
+				found.Add((scene, actor.Definition?.DebugName ?? path.GetFile().GetBaseName()));
 				actor.Free();
 			}
 			MonstersByDirectory[directory] = monsters = found

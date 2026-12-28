@@ -11,6 +11,10 @@ public partial class InventoryTab : ItemGridTab
 	[Export] public HeroShowcase Hero { get; set; }
 	/// <summary>The hero shown when the run has no class, as when the gameplay scene runs on its own.</summary>
 	[Export] public CharacterClass FallbackClass { get; set; }
+	[Export] public ScrollContainer Effects { get; set; }
+	[Export] public Button EffectsToggle { get; set; }
+	[Export] public RichTextLabel EffectLines { get; set; }
+	[Export] public Control Model { get; set; }
 	[Export] public Control HeroView { get; set; }
 	[ExportGroup("Stats")]
 	[Export] public AttributeReadout Strength { get; set; }
@@ -45,6 +49,7 @@ public partial class InventoryTab : ItemGridTab
 
 	/// <summary>The scroll waiting for the player to choose what it acts on; null outside such a choice.</summary>
 	private InventoryItemSlot _reading;
+	private PlayerInventoryController.CleanseConsent? _pendingCleanse;
 	/// <summary>What was inspected when the pointer went down: the pointer moves the focus on press, before the niche
 	/// reports the click on release.</summary>
 	private ItemSlotPanel _pressedSelection;
@@ -52,6 +57,7 @@ public partial class InventoryTab : ItemGridTab
 	public override void _Ready()
 	{
 		base._Ready();
+		EffectsToggle.Pressed += ToggleEffects;
 		ActionContainer[] quickSlots = [.. QuickRow.GetChildren().OfType<ActionContainer>()];
 		for (int i = 0; i < Mathf.Min(quickSlots.Length, QuickActions.Length); i++)
 		{
@@ -70,6 +76,8 @@ public partial class InventoryTab : ItemGridTab
 	{
 		base.Open(player);
 		Watch(player.Inventory, Refresh);
+		Watch(player.Inventory, RefreshStats);
+		player.BuffController.BuffsChanged += RefreshStats;
 		// Worn gear and buffs register their modifiers with the stats, so this covers every change of gear too.
 		Watch(player.Stats, RefreshStats);
 		Hero.Show(GameSession.Instance?.ActiveCharacterClass ?? FallbackClass, player.Inventory);
@@ -80,9 +88,22 @@ public partial class InventoryTab : ItemGridTab
 	public override void Close()
 	{
 		_reading = null;
+		_pendingCleanse = null;
 		_pressedSelection = null;
+		if (Player != null) Player.BuffController.BuffsChanged -= RefreshStats;
+		if (Effects.Visible) ToggleEffects();
 		Hero.Clear();
 		base.Close();
+	}
+
+	private void ToggleEffects()
+	{
+		Effects.Visible = !Effects.Visible;
+		Model.Visible = !Effects.Visible;
+		EffectsToggle.Text = Effects.Visible ? "Hero" : "Effects";
+		if (Effects.Visible) RefreshStats();
+		RestHiddenHero();
+		EmitSignalPromptsChanged();
 	}
 
 	public override void FocusDefault()
@@ -106,7 +127,9 @@ public partial class InventoryTab : ItemGridTab
 	{
 		if (Player == null || Selected != null || !(input.IsActionPressed(Left) || input.IsActionPressed(Right)
 			|| input.IsActionPressed(Down) || input.IsActionPressed(Up) || input.IsActionPressed(Accept))) return;
-		if (Player.Inventory.Items.Count > 0) base.FocusDefault();
+		if (Effects.Visible && (input.IsActionPressed(Down) || input.IsActionPressed(Up)))
+			Effects.ScrollVertical += input.IsActionPressed(Down) ? 96 : -96;
+		else if (Player.Inventory.Items.Count > 0) base.FocusDefault();
 
 		GetViewport().SetInputAsHandled();
 	}
@@ -146,11 +169,16 @@ public partial class InventoryTab : ItemGridTab
 	{
 		get
 		{
-			if (Player == null || Selected == null) yield break;
+			if (Player == null) yield break;
+			if (Selected == null)
+			{
+				yield return new MenuPrompt(EffectsToggle.Text, Alternate);
+				yield break;
+			}
 			InventoryItemSlot entry = Selected.Slot;
 			if (_reading != null)
 			{
-				if (IsTarget(entry)) yield return new MenuPrompt("Choose", Accept);
+				if (IsTarget(entry)) yield return new MenuPrompt(_pendingCleanse == null ? "Choose" : "Cleanse", Accept);
 				yield break;
 			}
 			if (entry == null) yield break;
@@ -172,7 +200,12 @@ public partial class InventoryTab : ItemGridTab
 
 	public override void Invoke(StringName action)
 	{
-		if (Player == null || Selected == null) return;
+		if (Player == null) return;
+		if (Selected == null)
+		{
+			if (action == Alternate) ToggleEffects();
+			return;
+		}
 		InventoryItemSlot entry = Selected.Slot;
 
 		if (_reading != null)
@@ -180,8 +213,16 @@ public partial class InventoryTab : ItemGridTab
 			if (action == Accept && IsTarget(entry))
 			{
 				InventoryItemSlot source = _reading;
+				var consent = Player.InventoryController.PreviewRemoval(source, entry);
+				if (consent is { } preview && consent != _pendingCleanse)
+				{
+					_pendingCleanse = preview;
+					EmitSignalNotified(preview.Warning, true);
+					EmitSignalPromptsChanged();
+					return;
+				}
 				EndTargeting();
-				Use(source, entry);
+				Use(source, entry, consent);
 			}
 			return;
 		}
@@ -199,6 +240,11 @@ public partial class InventoryTab : ItemGridTab
 
 	public override bool Cancel()
 	{
+		if (_reading == null && Selected == null && Effects.Visible)
+		{
+			ToggleEffects();
+			return true;
+		}
 		if (_reading == null)
 		{
 			return false;
@@ -208,7 +254,7 @@ public partial class InventoryTab : ItemGridTab
 		return true;
 	}
 
-	private void Use(InventoryItemSlot entry, InventoryItemSlot target = null)
+	private void Use(InventoryItemSlot entry, InventoryItemSlot target = null, PlayerInventoryController.CleanseConsent? consent = null)
 	{
 		if (target == null && entry.Item is Scroll { RequiresTarget: true })
 		{
@@ -217,7 +263,7 @@ public partial class InventoryTab : ItemGridTab
 		}
 
 		PlayerInventoryController controller = Player.InventoryController;
-		ItemOperationResult result = controller.TryUse(entry, target);
+		ItemOperationResult result = controller.TryBeginItemUse(entry, target, consent);
 		Report(result);
 		// Drinking takes a moment the paused game cannot play: back to the world, where the hero does it.
 		if (result.Success && controller.IsItemUseChannelActive)
@@ -254,6 +300,7 @@ public partial class InventoryTab : ItemGridTab
 	private void EndTargeting()
 	{
 		_reading = null;
+		_pendingCleanse = null;
 		EmitSignalNotified("", false);
 		ApplyTargeting();
 		EmitSignalPromptsChanged();
@@ -271,6 +318,11 @@ public partial class InventoryTab : ItemGridTab
 
 	protected override void Select(ItemSlotPanel panel)
 	{
+		if (_pendingCleanse != null && panel != Selected)
+		{
+			_pendingCleanse = null;
+			if (_reading?.Item is Scroll scroll) EmitSignalNotified(scroll.Effect.TargetPrompt, true);
+		}
 		base.Select(panel);
 		Describe();
 		EmitSignalPromptsChanged();
@@ -291,13 +343,17 @@ public partial class InventoryTab : ItemGridTab
 	protected override void Describe()
 	{
 		HeroView.Visible = Selected == null;
-		// The hidden hero stops posing too: its viewport no longer draws, but its animation would still play on.
-		Hero.ProcessMode = Selected == null ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
+		if (Selected == null) RefreshStats();
+		RestHiddenHero();
 		Inspector.Visible = Selected != null;
 		base.Describe();
 		if (Selected?.Slot is not { } entry) return;
 		if (Player.Inventory.IsEquipped(entry)) Inspector.Details.ShowEquipped(SideOf(entry));
 	}
+
+	/// <summary>The hidden hero stops posing too: its viewport no longer draws, but its animation would still play on.</summary>
+	private void RestHiddenHero() =>
+		Hero.ProcessMode = Selected == null && !Effects.Visible ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
 
 	/// <summary>The hand or finger <paramref name="entry"/> is on while its pair is full; null when it needs no telling.</summary>
 	private string SideOf(InventoryItemSlot entry)
@@ -321,39 +377,21 @@ public partial class InventoryTab : ItemGridTab
 
 		// Only what the player knows: gear with hidden numbers adds "(+?)" in their place.
 		PlayerStats stats = Player.Stats.KnownView(Player.Inventory.WornGear, out var hidden);
-		Strength.Display(stats.BaseStrength, stats.Strength, hidden.Contains(StatType.Strength));
-		Dexterity.Display(stats.BaseDexterity, stats.Dexterity, hidden.Contains(StatType.Dexterity));
-		Vitality.Display(stats.BaseVitality, stats.Vitality, hidden.Contains(StatType.Vitality));
-		Intelligence.Display(stats.BaseIntelligence, stats.Intelligence, hidden.Contains(StatType.Intelligence));
+		using var basis = stats.Baseline(Player.Class);
+		Strength.Display(basis.BaseStrength, stats.Strength, hidden.Contains(StatType.Strength));
+		Dexterity.Display(basis.BaseDexterity, stats.Dexterity, hidden.Contains(StatType.Dexterity));
+		Vitality.Display(basis.BaseVitality, stats.Vitality, hidden.Contains(StatType.Vitality));
+		Intelligence.Display(basis.BaseIntelligence, stats.Intelligence, hidden.Contains(StatType.Intelligence));
 
-		Weapon weapon = Player.Inventory.EquippedWeapon, offhand = Player.Inventory.EquippedOffhandWeapon;
-		AttackStats attack = stats.ResolveAttack(weapon, offhand);
-		// A weapon's own attack stats count only where its hand attacks: both hands' damage in a pair, the weapon hand's crit.
-		Weapon pairedOffhand = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
-		HashSet<StatType> attackHidden = [.. PlayerStats.HiddenAttackStats(weapon)];
-		bool damageHidden = hidden.Overlaps(DamageInputs(weapon, pairedOffhand))
-			|| attackHidden.Concat(PlayerStats.HiddenAttackStats(pairedOffhand)).Any(stat => stat is StatType.MinDamage or StatType.MaxDamage);
-		DamageLabel.Text = AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage) + HiddenMark(damageHidden);
-		ArmorLabel.Text = $"{stats.Armor:F0}{HiddenMark(hidden.Contains(StatType.Armor))}";
-		CritLabel.Text = $"{attack.CritChance * 100:F0}%{HiddenMark(hidden.Overlaps([StatType.CritChance, StatType.Dexterity]) || attackHidden.Contains(StatType.CritChance))}";
+		var view = new HeroStatsView(Player, stats, basis, hidden, GetThemeColor("font_color", "BonusLabel"), GetThemeColor("font_color", "PenaltyLabel"));
+		DamageLabel.Text = view.Damage;
+		ArmorLabel.Text = view.Armor;
+		CritLabel.Text = view.Crit;
 		foreach (ResistanceReadout resistance in Resistances)
 			resistance.Display(stats, ResistanceRules.Stat(resistance.Element) is { } stat && hidden.Contains(stat));
-	}
-
-	private static string HiddenMark(bool hidden) => hidden ? " (+?)" : "";
-
-	/// <summary>
-	/// The hero-wide stats an attack's damage depends on (<see cref="PlayerStats.ResolveAttack"/>): the damage range, the
-	/// attribute that scales it, and every attribute either attacking hand asks for, since missing one softens its hits.
-	/// </summary>
-	private static IEnumerable<StatType> DamageInputs(Weapon weapon, Weapon pairedOffhand)
-	{
-		yield return StatType.MinDamage;
-		yield return StatType.MaxDamage;
-		yield return weapon is MagicStaff ? StatType.Intelligence : StatType.Strength;
-		foreach (Weapon hand in new[] { weapon, pairedOffhand })
-			foreach (StatType attribute in EquipmentRequirements.Attributes)
-				if (hand != null && EquipmentRequirements.Required(hand, attribute) > 0) yield return attribute;
+		// Setting the same text again would lay it out anew and lose the scroll position.
+		if (Effects.Visible && view.Render() is var lines && lines != EffectLines.Text) EffectLines.Text = lines;
+		if (stats != Player.Stats) stats.Dispose();
 	}
 
 	/// <summary>

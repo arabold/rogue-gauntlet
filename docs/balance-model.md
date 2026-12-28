@@ -267,10 +267,7 @@ through a standard monster's armor, with the crowd a swing strikes).
   (Barbarian) and 25 (Knight). Body armor sets the hero's movement: light moves 5% faster with the full dodge; medium shortens the
   dodge by a third; heavy halves it and moves 15% slower (`SpeedModifier`, `DodgeDistanceModifier`). The model counts
   the speed through footwork and the dodge as a share of landed hits (unmeasured).
-- **Curses:** a quarter of dropped equipment is cursed. A curse's hidden penalty takes points, like the bonuses beside
-  it (damage, armor, health, Strength, Dexterity), in tiers 1–5 like the gear, each up to twice what a ring of its tier
-  gives (Dread, on damage, three times); the speed penalty is a percentage, since speed is a percentage everywhere on
-  gear. The model does not count curses, since a careful player avoids most of them.
+- **[Curses](stats-and-itemization.md#ordinary-curses-and-dark-bargains)** use a shared drawback for both variants. The survival model omits curses. Use normal playtest runs to assess HP costs, cure access and the choice to keep a bargain.
 - **Jewelry** comes in tiers 1–5 that drop in the same depth bands. At its tier's on-curve depth a ring adds a quarter of
   the reference sword's mean hit as armor (Protection), 10% of the hero's health (Health), 20% of the reference
   weapon's range to both ends of the hero's damage (Savagery), or attribute points. Amulets give 1.5 times as much; a
@@ -623,8 +620,8 @@ After changing a monster or a pack, run `measure`, then `derive --only threat`. 
 ### Hero bot
 
 `HeroBot` plays the real hero through its input against the same parties: it walks up, swings its weapon, steps back and
-dodges the attacks it notices, after a human reaction time. It drinks nothing and never changes weapons. How it
-plays (reaction, attention, caution, misjudged reach) is in [`hero_bot.json`](../scripts/balance/hero_bot.json), beside
+dodges the attacks worth avoiding that it notices, after a human reaction time. It drinks nothing and never changes weapons. How it
+plays (reaction, attention, concern, caution, misjudged reach) is in [`hero_bot.json`](../scripts/balance/hero_bot.json), beside
 what it avoided in every party.
 
 ```bash
@@ -641,18 +638,17 @@ K and L ready and allows two special bolts. The report gives the health lost per
 Both sets make the bot's mistakes, so a move's worth to one kit is surer than one kit against another: the arena has no
 walls to be cornered against, which favors the ranged kits. Without `--classes` the bot uses neither K nor L.
 
-**It is not validated, so nothing derives from its numbers.** It failed both checks on recordings it had not been tuned on; the
-latest, a melee run to floor 17 (2026-12-23), it missed by more than one flat guess for every monster does. The reason
-is how players avoid attacks:
+What it dodges follows three rules, the same for every monster (`HeroBot`): shots and spells always, melee blows that
+cost at least `Concern` (8%) of its full health after armor, and the attacks of a monster whose armor blocks much of its
+own blows, which it uses to get behind it. It trades blows with anything weaker.
 
-- **Weak monsters are not dodged.** Players stop their attacks by killing or staggering them first and take the rest:
-  they evade about 5% of rat and skeleton melee attacks, the bot about 20%.
-- **Big or ranged attacks are.** Players evade more than half of the Forsaken Warden's attacks, and a third to half of
-  the crossbowman's and mage's.
-
-The bot tries to dodge everything alike. Making it choose what is worth dodging comes first; its settings and design have
-now seen every recording since the 2026-11-14 rules, so only a new playtest can test the result. It also never enters a
-price: prices stay flat.
+**Read it as a rough guide; nothing derives from its numbers.** It misses recorded players' avoidance by 12% on average,
+where dodging everything missed by 13% and one flat guess for every monster by 10.5%, and its settings were fitted on those
+same recordings, so only a new playtest can test it. The first one (2026-12-27, crossbow and wand) it failed on rats: 61%
+of 23 Plague Rat attacks landed on the player, 25% of 16 on the bot. In the fitted
+recordings, the melee monsters met most often are close (skeletons, the Warden, rats within about 13 points). It avoids far more zombie attacks than players do, and fewer of the acid blob's, mage's,
+crossbowman's and tentacle's, so discount those. Compare `of flat` between monsters to find ones worth more or less than
+their price, and distrust rows with few attacks. Prices stay flat.
 
 ### Game content
 
@@ -697,8 +693,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   body piece also gets its weight's `SpeedModifier`.
 - **Jewelry** gets its stat from its type (`ring.protection`) and its values from `Tier`. Each type with points has
   one definition per tier (`ring_protection_1.tres` to `_5`); percentage types get tier 0.
-- **Curses** get their penalty range from their tier and the stat they lower (`weakness_3.tres`), and their tier's gear
-  band as their `Placement`; the speed penalty is untiered and rolls everywhere.
+- **Curses** derive the ordinary and bargain chances, starting tier, profile amounts and dedicated Remove Curse pity chances from `CURSES`. Profiles own text, gear compatibility, family weights, stack and trigger counts, timings and blast radius. The model also sets the health fraction of returning enemies.
 - **Supplies:** healing potions (`TypeId` `potion.healing`) get the points of their size (`AppearanceForm`) and food
   those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight. Attribute potions get their size's points and weight, and drop at every depth.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
@@ -816,9 +811,9 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
 9. **Measure cleave.** Fit `WEAPONS` `cleave` from the next melee playtests' traced crowds; its 0.6 is estimated from
    older traces. Per-neighbour cleave raised melee survival by 3–8 points and lowered the class-mean realm cost by
    about 3%, leaving the Mage, which does not cleave, a little further behind the melee classes in survival.
-10. **Validate the [hero bot](#hero-bot).** Make it dodge only what players dodge, then run `bot --check` on a playtest
-    recorded afterwards, before any retuning. Once it beats a flat guess it can give the share of a pack's damage a
-    player takes, in place of the simulator's fights.
+10. **Validate the [hero bot](#hero-bot).** Run `bot --check` on a playtest recorded after 2026-12-27, before any
+    retuning. Once it beats a flat guess it can give the share of a pack's damage a player takes, in place of the
+    simulator's fights.
 
 ## Not modeled yet
 

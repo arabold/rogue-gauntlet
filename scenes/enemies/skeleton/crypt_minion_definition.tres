@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/crypt_minion_behavior.tres" id="behavior"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+
+[resource]
+script = ExtResource("definition")
+Id = "crypt_minion"
+DisplayName = "Crypt Minion"
+Archetype = 1
+BalanceDepth = 22.0
+ThreatLevel = 15.45
+MaxHealth = 303.0
+MoveSpeed = 5.0
+EarthResistance = -0.25
+Loot = ExtResource("loot")
+Behavior = ExtResource("behavior")

@@ -29,6 +29,19 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 
 	/// <summary>Seconds left of the minimum interval between dodges.</summary>
 	public float IntervalRemaining { get; private set; }
+
+	/// <summary>Preserve progress as Burden comes and goes, including an in-flight charge refill.</summary>
+	public float CooldownScale
+	{
+		get;
+		set
+		{
+			float ratio = value / field;
+			IntervalRemaining *= ratio;
+			RechargeRemaining *= ratio;
+			field = value;
+		}
+	} = 1;
 	/// <summary>Charges available now; spent charges refill one at a time.</summary>
 	public int ChargesRemaining => Mathf.Max(0, (DodgeDef?.MaxCharges ?? 1) - _spentCharges);
 	/// <summary>Seconds until the next spent charge refills; zero while every charge is available.</summary>
@@ -146,11 +159,11 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 		MovementComponent?.SetInputDirection(Vector3.Zero);
 		MovementComponent?.SetLocomotionOverride(this, _dodgeDirection, _dodgeSpeed);
 		MovementComponent?.SetFixedFacing(this, _dodgeFacing);
-		IntervalRemaining = EffectiveDefinition.CooldownDuration;
+		IntervalRemaining = EffectiveDefinition.CooldownDuration * CooldownScale;
 		_perfectRefunded = false;
 		if (EffectiveDefinition.ChargeRechargeDuration > 0)
 		{
-			if (_spentCharges == 0) RechargeRemaining = EffectiveDefinition.ChargeRechargeDuration;
+			if (_spentCharges == 0) RechargeRemaining = EffectiveDefinition.ChargeRechargeDuration * CooldownScale;
 			_spentCharges++;
 		}
 		BeginPassThrough();
@@ -299,7 +312,7 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 	/// <summary>Refill spent charges one at a time; a removed recharge duration refills them at once.</summary>
 	private void UpdateRecharge(float dt)
 	{
-		float duration = DodgeDef?.ChargeRechargeDuration ?? 0;
+		float duration = (DodgeDef?.ChargeRechargeDuration ?? 0) * CooldownScale;
 		_spentCharges = Mathf.Min(_spentCharges, DodgeDef?.MaxCharges ?? 0);
 		if (_spentCharges == 0 || !(duration > 0)) { _spentCharges = 0; RechargeRemaining = 0; return; }
 		RechargeRemaining -= dt;
@@ -463,8 +476,8 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 	{
 		int max = DodgeDef?.MaxCharges ?? 1;
 		_spentCharges = DodgeDef?.ChargeRechargeDuration > 0 ? Mathf.Clamp(max - chargesRemaining, 0, max) : 0;
-		RechargeRemaining = _spentCharges > 0 ? Mathf.Clamp(rechargeRemaining, 0, DodgeDef.ChargeRechargeDuration) : 0;
-		IntervalRemaining = Mathf.Max(0, intervalRemaining);
+		RechargeRemaining = _spentCharges > 0 ? Mathf.Clamp(rechargeRemaining, 0, DodgeDef.ChargeRechargeDuration * CooldownScale) : 0;
+		IntervalRemaining = Mathf.Clamp(intervalRemaining, 0, (DodgeDef?.CooldownDuration ?? 0) * CooldownScale);
 		if (IsTimerRunning) SetPhysicsProcess(true);
 	}
 

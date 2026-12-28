@@ -18,7 +18,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 213;
+	public const int CurrentVersion = 216;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -89,6 +89,8 @@ public sealed class SaveSlotMetadata
 
 public sealed class PlayerSaveData
 {
+	public int ArmorCracks { get; set; }
+	public double ArmorRecovery { get; set; }
 	public bool ApplyTransform { get; set; } = true;
 	public Vector3SaveData Position { get; set; } = new();
 	public Vector3SaveData Rotation { get; set; } = new();
@@ -192,7 +194,9 @@ public sealed class ItemEntrySaveData
 	public int Quality { get; set; } = -1;
 	public string QualityAdjective { get; set; } = string.Empty;
 	public bool AttributesKnown { get; set; } = true;
-	public List<StatModifierSaveData> CursePenalty { get; set; } = [];
+	public int VolatilityHits { get; set; }
+	public string CurseId { get; set; }
+	public bool IsBargain { get; set; }
 	public bool CurseStatusKnown { get; set; } = true;
 	/// <summary>Whether Detect Magic sensed the equipment's magic, so every property shows its name.</summary>
 	public bool MagicSensed { get; set; }

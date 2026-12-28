@@ -53,7 +53,8 @@ public partial class MagicStaff : RangedWeapon
 		Crystal = crystal.Definition;
 		CrystalQuality = crystal.Quality;
 		if (!crystal.IsCursed) return;
-		CursePenalty = crystal.CursePenalty;
+		Curse = crystal.Curse;
+		IsBargain = crystal.IsBargain;
 		RevealCurseStatus();
 	}
 

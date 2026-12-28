@@ -21,14 +21,31 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 	private SpellDefinition Spell => _focus?.BoundSpell;
 	public float Delay => 0;
 	public float PerformDuration => _focus?.SecondaryPerformDuration ?? 0;
-	/// <summary>Spells are limited by mana alone.</summary>
+	/// <summary>Casting has no separate cooldown.</summary>
 	public float CooldownDuration => 0;
 	public string CooldownKey => "spell.cast";
 	/// <summary>Mana per cast at the focus's level, or 0 when the focus cannot cast its spell.</summary>
 	public float ManaCost => _focus?.CanBind(Spell) == true ? Spell.ManaCost(_focus.SpellLevel) : 0;
 
 	/// <summary>What a cast costs <paramref name="stats"/>' hero: more from a focus it cannot handle (<see cref="PlayerStats.ManaCostScale"/>).</summary>
-	public float ManaCostFor(PlayerStats stats) => ManaCost * (stats?.ManaCostScale(_focus) ?? 1);
+	public float ManaCostFor(PlayerStats stats) => Quote(stats).Mana;
+
+	/// <summary>Use the incoming crystal for a socket preview and the bound focus for a real cast.</summary>
+	public static float ManaScale(PlayerStats stats, MagicStaff focus, ICursable source)
+	{
+		if (stats == null) return 1;
+		float scale = stats.ManaCostScale(focus);
+		if (source is { CurseStatusKnown: true, IsBargain: true, Curse: { Family: CurseFamily.Backlash } curse }
+			&& stats.Health - 1 >= stats.MaxHealth * curse.Drawback)
+			scale *= 1 - curse.Benefit;
+		return scale;
+	}
+
+	private (float Mana, CurseCost Health) Quote(PlayerStats stats)
+	{
+		if (stats == null || ManaCost <= 0) return (ManaCost, default);
+		return (ManaCost * ManaScale(stats, _focus, _focus), CurseCost.Quote(_focus, CurseFamily.Backlash, stats.MaxHealth));
+	}
 
 	/// <summary>
 	/// Validates its assigned hand, spell instance and mana, then captures the cast using the shared spell runtime.
@@ -49,7 +66,7 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 		if (player.ManaComponent?.CheckCost(ManaCostFor(player.Stats)) != true || !player.AttackController.CanHandoffSpell(_focus)) return false;
 
 		if (!player.AttackController.TryPrepareAttack(Spell.Cast, _focus.AttackStyle, 0, out attack)) return false;
-		var power = new SpellPower(_focus.SpellLevel, player.Stats.ResolveAttack(_focus).Scaled(_focus.CrystalPowerScale),
+		var power = new SpellPower(_focus.SpellLevel, player.Stats.ResolveDirectAttack(_focus).Scaled(_focus.CrystalPowerScale),
 			EffectScale: _focus.CrystalPowerScale);
 		var context = new SpellCastContext(player, null, SpellTargetIntent.Hostile, power);
 		if (!player.SpellCaster.TryPrepare(Spell, _focus, in context, out var release))
@@ -66,9 +83,11 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 	{
 		if (attack?.Spell == null || player.SpellCaster?.TryGetSpell(_focus, out var combatSpell) != true
 			|| !ReferenceEquals(combatSpell, attack.Spell.Spell)) return false;
-		if (!player.AttackController.StartPreparedSpellCast(attack, _focus, lease)) return false;
+		var quote = Quote(player.Stats);
+		if (!player.ManaComponent.CheckCost(quote.Mana) || !player.AttackController.StartPreparedSpellCast(attack, _focus, lease)) return false;
 		// Preparation checked the cost and nothing else spends mana, so this cannot fail.
-		player.ManaComponent.TrySpend(ManaCostFor(player.Stats));
+		player.ManaComponent.TrySpend(quote.Mana);
+		if (!player.ManaComponent.Unlimited) quote.Health.Pay(player, player.AttackController.CurrentExecutionId);
 		return true;
 	}
 

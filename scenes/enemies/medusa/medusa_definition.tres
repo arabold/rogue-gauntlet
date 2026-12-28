@@ -18,6 +18,7 @@ HitActionDuration = 0.28
 
 [resource]
 script = ExtResource("definition")
+CanRise = false
 Id = "medusa"
 DisplayName = "Medusa"
 Archetype = 6

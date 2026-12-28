@@ -18,7 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_inspector.tscn" id="inspector"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="pack_icon"]
 
-[node name="Inventory" type="Control" node_paths=PackedStringArray("Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "Resistances", "QuickRow", "PackIcon", "HeroView", "List", "Inspector")]
+[node name="Inventory" type="Control" node_paths=PackedStringArray("Effects", "EffectsToggle", "EffectLines", "Model", "Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "Resistances", "QuickRow", "PackIcon", "HeroView", "List", "Inspector")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,6 +28,10 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 MenuZIndex = 21
+Effects = NodePath("Columns/HeroView/Effects")
+EffectLines = NodePath("Columns/HeroView/Effects/Lines")
+EffectsToggle = NodePath("Columns/HeroView/EffectsToggle")
+Model = NodePath("Columns/HeroView/Model")
 Hero = NodePath("Columns/HeroView/Model/Viewport/SubViewport/Hero")
 FallbackClass = ExtResource("5_class")
 Strength = NodePath("Columns/HeroView/Readouts/Attributes/Strength")
@@ -56,7 +60,7 @@ offset_bottom = -76.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 80
+theme_override_constants/separation = 36
 
 [node name="Items" parent="Columns" instance=ExtResource("list")]
 layout_mode = 2
@@ -159,12 +163,32 @@ transform = Transform3D(0.815939, -0.0041906, -0.578122, 0.434696, 0.663717, 0.6
 transform = Transform3D(-1, 0, 0, 0, 0.825, 0.564, 0, 0.564, -0.825, 0, 0, 0)
 light_energy = 0.4
 
+[node name="Effects" type="ScrollContainer" parent="Columns/HeroView"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Lines" type="RichTextLabel" parent="Columns/HeroView/Effects"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="EffectsToggle" type="Button" parent="Columns/HeroView"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+text = "Effects"
+
 [node name="Readouts" type="HBoxContainer" parent="Columns/HeroView"]
 custom_minimum_size = Vector2(680, 0)
 size_flags_horizontal = 4
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 80
+theme_override_constants/separation = 36
 
 [node name="Attributes" type="VBoxContainer" parent="Columns/HeroView/Readouts"]
 layout_mode = 2

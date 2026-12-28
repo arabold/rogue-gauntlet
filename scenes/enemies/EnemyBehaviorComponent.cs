@@ -69,6 +69,10 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	[Export] public SpawnAnimationComponent SpawnAnimation { get; set; }
 	/// <summary>The rig's locomotion tree. A ground arrival follows its spawn clip when it has one.</summary>
 	[Export] public AnimationTree Locomotion { get; set; }
+	/// <summary>The clip the rig dies through, from its locomotion tree; empty without one.</summary>
+	public StringName DeathClip => Locomotion?.TreeRoot is AnimationNodeStateMachine states && states.HasNode(DyingState)
+		&& states.GetNode(DyingState) is AnimationNodeAnimation dying ? dying.Animation : "";
+	private static readonly StringName DyingState = "Dying";
 	[Export] public PackedScene GroundEntrance { get; set; }
 	[Export] public SurfaceAppearanceController SpawnSurface { get; set; }
 	[Export] public SurfaceAppearanceProfile SpawnFade { get; set; }

@@ -130,12 +130,18 @@ public partial class ItemDetailsView : VBoxContainer
 		AddLine(progress > 0 ? $"{how} to learn its numbers · {progress}%" : $"{how} to learn its numbers");
 	}
 
-	/// <summary>The curse status once known, with the penalty only after the curse itself is revealed.</summary>
+	/// <summary>Show the family and any bargain only after discovery.</summary>
 	private void AddCurseLines(ICursable item)
 	{
 		if (!item.CurseStatusKnown) return;
-		AddLine(item.IsCursed ? "Cursed" : "Uncursed", item.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
-		AddModifierLines(item.CurseModifiers, GamePalette.CursedText);
+		if (item.Curse is not { } curse)
+		{
+			AddLine("Uncursed", GamePalette.UncursedText);
+			return;
+		}
+		string effect = string.IsNullOrEmpty(curse.DrawbackText) ? "" : $" · {curse.DrawbackText}";
+		AddLine($"{curse.DisplayName}{effect}", GamePalette.CursedText);
+		if (item.IsBargain) AddLine($"Dark bargain · {curse.BenefitText}", GamePalette.UncursedText);
 	}
 
 	private void AddCrystalPowerLine(ItemQuality quality, string suffix)
@@ -179,19 +185,6 @@ public partial class ItemDetailsView : VBoxContainer
 	};
 
 	/// <summary>
-	/// The hit a spell weapon's damage lines quote, from what the player knows of the hero and the weapon
-	/// (<see cref="PlayerStats.KnownView"/>): the wielded weapon's hit, or for another the hit it would deal in its place.
-	/// Null, leaving damage out, without a viewer, so the numbers never reveal hidden affixes or curses.
-	/// </summary>
-	private static AttackStats? SpellHit(MagicStaff staff, Player viewer)
-	{
-		if (viewer?.Stats == null) return null;
-		PlayerStats known = viewer.Inventory == null ? viewer.Stats : viewer.Stats.KnownView(viewer.Inventory.WornGear, out _);
-		if (ReferenceEquals(viewer.Inventory?.EquippedWeapon, staff)) return known.ResolveAttack(staff);
-		return known.PreviewAttack(staff, staff.KnownModifiers);
-	}
-
-	/// <summary>
 	/// What the crystal's spell does at the level and with the hit of the first wielded wand or staff that takes it,
 	/// the weapon hand's first. Without one, the spell's name and what the crystal is for; a known curse follows.
 	/// </summary>
@@ -210,7 +203,11 @@ public partial class ItemDetailsView : VBoxContainer
 		}
 		else
 		{
-			foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer)?.Scaled(scale), scale))
+			// A preview uses only revealed bonuses, including the incoming crystal's own bargain.
+			var known = viewer.Stats?.KnownView(viewer.Inventory.WornGear, out _);
+			var hit = known?.ResolveDirectAttack(focus).Scaled(scale);
+			float manaScale = SpellCastAction.ManaScale(known, focus, crystal);
+			foreach (string line in spell.Describe(focus.SpellLevel, hit, scale, manaScale))
 				AddLine(line, GamePalette.ManaText);
 			AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
 		}

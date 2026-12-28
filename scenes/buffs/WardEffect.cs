@@ -14,6 +14,8 @@ public partial class WardEffect : LastingEffect
 	/// <summary>A saved ward's remaining pool, in place of the share; none for an authored ward.</summary>
 	private float? _savedPool;
 
+	internal static float Remaining(ActiveBuff active) => active.State is Pool pool ? pool.Remaining : 0;
+
 	public override bool IsValid => base.IsValid && float.IsFinite(HealthShare) && HealthShare > 0
 		&& (_savedPool is not { } pool || (float.IsFinite(pool) && pool > 0));
 

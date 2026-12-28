@@ -7,7 +7,7 @@ using Godot;
 /// (<see cref="Lair.RoomId"/>, -1 for every other pack).
 /// </summary>
 public sealed record EncounterPack(PackedScene[] Members, bool InWater, MonsterSpawnProfile[] SpawnProfiles, int LairRoomId = -1, PackedScene AmbushScene = null,
-	PackedScene BuriedScene = null)
+	PackedScene BuriedScene = null, float Cost = 0)
 {
 	/// <summary>Whether <paramref name="member"/> lies in a grave: <see cref="BuriedScene"/> is a variant that inherits its scene.</summary>
 	public bool Buries(PackedScene member) => member != null && IsVariantOf(BuriedScene, member.ResourcePath);

@@ -22,9 +22,9 @@ public partial class BestiaryObserver : Node
 		var journal = BestiaryProgress.Current;
 		foreach (Node node in GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup))
 		{
-			if (node is not EnemyBase enemy || !enemy.DefinitionValid || journal.HasSeen(enemy.Definition.Id)) continue;
+			if (node is not EnemyBase enemy || !enemy.DefinitionValid || journal.HasSeen(enemy.Definition.BestiaryId)) continue;
 			if (Level.IsAncestorOf(enemy) && CanSee(enemy, camera, Level.Discovery))
-				journal.Discover(enemy.Definition.Id);
+				journal.Discover(enemy.Definition.BestiaryId);
 		}
 	}
 

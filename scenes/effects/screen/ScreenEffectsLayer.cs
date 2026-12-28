@@ -14,6 +14,8 @@ public partial class ScreenEffectsLayer : CanvasLayer
 	/// <summary>Effect whose remaining sight is centered on the bound player. Optional.</summary>
 	[Export] public BlindnessScreenEffect Blindness { get; set; }
 
+	[Export] public DarknessCurseDriver DarknessCurse { get; set; }
+
 	/// <summary>Player-centered sight on unlit dark floors. Optional.</summary>
 	[Export] public BlindnessScreenEffect Darkness { get; set; }
 	[Export] public DarknessScreenEffectDriver DarknessDriver { get; set; }
@@ -54,6 +56,8 @@ public partial class ScreenEffectsLayer : CanvasLayer
 		{
 			Darkness.Focus = player;
 		}
+
+		if (DarknessCurse != null) DarknessCurse.Curses = player?.Curses;
 
 		if (DarknessDriver != null)
 		{

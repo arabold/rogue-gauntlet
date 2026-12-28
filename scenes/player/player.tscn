@@ -2,6 +2,11 @@
 
 [ext_resource type="PackedScene" path="res://scenes/components/buff_appearance.tscn" id="buff_appearance"]
 [ext_resource type="PackedScene" path="res://scenes/components/contact_shadow.tscn" id="contact_shadow"]
+[ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="loss_script"]
+[ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="loss_scene"]
+[ext_resource type="PackedScene" path="res://scenes/combat/strike_landing_marker.tscn" id="curse_warning"]
+[ext_resource type="PackedScene" path="res://scenes/magic/fireball/fireball_impact.tscn" id="curse_impact"]
+[ext_resource type="Script" path="res://scenes/player/CurseComponent.cs" id="curse_component"]
 [ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="Script" uid="uid://cdixyxoip67xq" path="res://scenes/player/Player.cs" id="1_5y8vd"]
@@ -284,7 +289,7 @@ script = ExtResource("held_profile")
 Condition = ExtResource("paralyzed_condition")
 Appearance = ExtResource("paralyzed_effect")
 
-[node name="Player" type="CharacterBody3D" unique_id=1814290365 node_paths=PackedStringArray("WorldEffects", "ItemUseEffects", "Lighting", "Invisibility", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "ActionGate", "QuickItemController", "InteractionComponent", "DodgeComponent", "ClassAction", "AttackSlots", "HealthComponent", "ManaComponent", "SpellCaster", "HurtBoxComponent", "MovementComponent", "InputComponent", "ActionManager", "BuffController", "InteractionController", "StatsController", "InventoryController", "InputController", "PointerController", "PointerFeedback", "AttackController", "InteractionArea", "Pivot", "CharacterModelNode", "AnimationTree", "AttachmentManager") groups=["player"]]
+[node name="Player" type="CharacterBody3D" unique_id=1814290365 node_paths=PackedStringArray("WorldEffects", "ItemUseEffects", "Curses", "Lighting", "Invisibility", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "ActionGate", "QuickItemController", "InteractionComponent", "DodgeComponent", "ClassAction", "AttackSlots", "HealthComponent", "ManaComponent", "SpellCaster", "HurtBoxComponent", "MovementComponent", "InputComponent", "ActionManager", "BuffController", "InteractionController", "StatsController", "InventoryController", "InputController", "PointerController", "PointerFeedback", "AttackController", "InteractionArea", "Pivot", "CharacterModelNode", "AnimationTree", "AttachmentManager") groups=["player"]]
 collision_layer = 4
 collision_mask = 763
 platform_floor_layers = 4294901761
@@ -292,6 +297,7 @@ platform_wall_layers = 2
 script = ExtResource("1_5y8vd")
 WorldEffects = NodePath("WorldEffects")
 ItemUseEffects = NodePath("ItemUseEffects")
+Curses = NodePath("CurseComponent")
 Lighting = NodePath("Pivot/PlayerLight")
 Invisibility = NodePath("InvisibilityComponent")
 FrozenStatus = NodePath("FrozenStatusComponent")
@@ -540,6 +546,18 @@ Buffs = NodePath("../BuffController")
 script = ExtResource("13_0dcb4")
 Player = NodePath("..")
 InteractionArea = NodePath("../InteractionArea")
+
+[node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("Losses")]
+position = Vector3(0, 1.8, 0)
+script = ExtResource("loss_script")
+Losses = NodePath("../HealthComponent")
+NumberScene = ExtResource("loss_scene")
+
+[node name="CurseComponent" type="Node" parent="." node_paths=PackedStringArray("Player")]
+script = ExtResource("curse_component")
+Warning = ExtResource("curse_warning")
+Impact = ExtResource("curse_impact")
+Player = NodePath("..")
 
 [node name="PlayerStatsController" type="Node" parent="." unique_id=2034814739 node_paths=PackedStringArray("Player", "MovementComponent", "DodgeComponent", "HurtBoxComponent", "HealthComponent", "ManaComponent")]
 script = ExtResource("14_ilumj")

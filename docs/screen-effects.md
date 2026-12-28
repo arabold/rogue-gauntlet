@@ -6,13 +6,14 @@ Full-screen overlays cover the play focus, darkness, blindness, poison, near dea
 
 - `ScreenEffect` (`Control`) owns `Intensity` and `FadeTo`/`FadeIn`/`FadeOut`. At zero it hides itself, so an idle effect costs nothing. `Motion` scales a shader's `motion` uniform (the near-death heartbeat); `StopMotion` fades it to zero and keeps the look, even while the game is paused, since shader time keeps running then. Its exported `Surface` is a full-rect `ColorRect` whose `ShaderMaterial` is local to scene, so each instance has its own parameters.
 - Each effect scene has a `BackBufferCopy` before its surface, so stacked effects see the output of the effects drawn before them.
-- `screen_effects.tscn` is a `CanvasLayer` with `layer = -1` and the `ScreenEffectsLayer` script. It draws over the 3D world but under the default canvas (HUD, menus), so the UI stays readable. The order is focus blur → darkness → blindness → poison → near death → curse.
+- `screen_effects.tscn` is a `CanvasLayer` with `layer = -1` and the `ScreenEffectsLayer` script. It draws over the 3D world but under the default canvas (HUD, menus), so the UI stays readable. The order is focus blur → Darkness curse → unlit floor → blindness → poison → near death → curse.
 - Look parameters (tint, tilt, heartbeat rate, …) are shader uniforms, tuned on each effect scene's material in the Inspector. Code only drives intensity and runtime context.
 
 | Effect | Scene | Driven by |
 | --- | --- | --- |
 | Focus blur | `focus_blur_effect.tscn` | Off by default (`Intensity = 0.0`) across all environments (desktop and mobile) to avoid the per-frame `BackBufferCopy` and blur pass. Can be enabled via `VisualEffectsTool` (**Visual effects → Focus blur**, which sets `Intensity` to `0.5`) or by setting `Intensity` directly to apply a mild blur outside a clear ellipse around the play area. |
-| Darkness | `blindness_effect.tscn` (`BlindnessScreenEffect`) | `DarknessScreenEffectDriver`: an unlit dark floor, where the hero holds no torch or lamp. It shares the blindness sight radius, keeps a little more color, and closes at once when the light goes out and opens over `FadeOutTime` when one is equipped. Blindness still applies with a light. |
+| Darkness curse | `darkness_vignette.tscn` | Jewelry darkens the edges of the world view. Coverage follows the viewport and stays independent of lighting and zoom. |
+| Unlit floor | `blindness_effect.tscn` (`BlindnessScreenEffect`) | `DarknessScreenEffectDriver`: an unlit dark floor, where the hero holds no torch or lamp. It shares the blindness sight radius, keeps a little more color, and closes at once when the light goes out and opens over `FadeOutTime` when one is equipped. Blindness still applies with a light. |
 | Blindness | `blindness_effect.tscn` (`BlindnessScreenEffect`) | `StatusScreenEffectDriver` on `blinded`. `Focus` is the bound player; `SightRadius` is set in world units and re-projected every frame. |
 | Poison | `poison_effect.tscn` | `StatusScreenEffectDriver` on `poisoned` at full intensity and `confused` at a faint one |
 | Near death | `near_death_effect.tscn` | `HealthScreenEffectDriver` |

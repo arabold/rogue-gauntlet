@@ -14,6 +14,23 @@ using static GdUnit4.Assertions;
 [TestSuite, RequireGodotRuntime]
 public class ShopTest
 {
+	[TestCase]
+	public void StockRejectsEitherCurseRollEvenBeforeTheBargainTier()
+	{
+		var policy = new ItemCreationPolicy();
+		var shop = new ShopProfile { CreationPolicy = policy, Pricing = new ShopPricingProfile() };
+		AssertArray(shop.Validate()).IsEmpty();
+		foreach (float chance in new[] { 0.05f, float.NaN, float.PositiveInfinity })
+		{
+			policy.OrdinaryCurseChance = chance;
+			AssertBool(shop.Validate().Any()).IsTrue();
+			policy.OrdinaryCurseChance = 0;
+			policy.BargainChance = chance;
+			AssertBool(shop.Validate().Any()).IsTrue();
+			policy.BargainChance = 0;
+		}
+	}
+
 	/// <summary>
 	/// Generation stands the Quartermaster as a solid prop the hero can walk up to: monsters cannot path through the
 	/// counter and nothing spawns or drops into it. Its shelf holds only sound, fully revealed goods, and what the hero
@@ -322,7 +339,7 @@ public class ShopTest
 		sword.CurseStatusKnown = false;
 		int unknownGear = pricing.RetailPrice(sword, run.Identification);
 		sword.Affixes = [new RolledAffix { Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 3 }] }];
-		sword.CursePenalty = [new StatModifier { Stat = StatType.Strength, Value = -5 }];
+		sword.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
 		AssertInt(pricing.RetailPrice(sword, run.Identification)).IsEqual(unknownGear);
 		sword.RevealAttributes();
 		AssertInt(pricing.RetailPrice(sword, run.Identification)).IsGreater(unknownGear);

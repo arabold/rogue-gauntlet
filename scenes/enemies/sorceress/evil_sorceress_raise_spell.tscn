@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/RaiseFallenSpell.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/magic/shared/RaiseProfile.cs" id="profile"]
+
+[sub_resource type="Resource" id="court"]
+script = ExtResource("profile")
+
+[node name="RaiseFallen" type="Node"]
+script = ExtResource("spell")
+Profile = SubResource("court")

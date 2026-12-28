@@ -139,7 +139,7 @@ public partial class PlaytestRecorder : Node
 
 	private void OnItemPickedUp(Player player, Item item, int quantity) => CombatTrace.Write(player, "item.picked_up", ("item", Describe(item, quantity)));
 	private void OnItemConsumed(Player player, ConsumableItem item) => CombatTrace.Write(player, "item.consumed", ("item", Describe(item, 1)));
-	private void OnItemEquipped(Player player, EquipableItem item) => CombatTrace.Write(player, "item.equipped", ("item", Describe(item, 1)));
+	private void OnItemEquipped(Player player, EquipableItem item, string priorName) => CombatTrace.Write(player, "item.equipped", ("item", Describe(item, 1)));
 	private void OnItemUnequipped(Player player, EquipableItem item) => CombatTrace.Write(player, "item.unequipped", ("item", Describe(item, 1)));
 	private void OnItemDropped(Player player, Item item, int quantity) => CombatTrace.Write(player, "item.dropped", ("item", Describe(item, quantity)));
 	private void OnItemDestroyed(Player player, Item item, int quantity) => CombatTrace.Write(player, "item.destroyed", ("item", Describe(item, quantity)));
@@ -161,7 +161,7 @@ public partial class PlaytestRecorder : Node
 		if (!IsInstanceValid(_hero) || _hero.Stats == null) return;
 		var stats = _hero.Stats;
 		var inventory = _hero.Inventory;
-		var attack = stats.ResolveAttack(inventory?.EquippedWeapon, inventory?.EquippedOffhandWeapon);
+		var attack = stats.ResolveDirectAttack(inventory?.EquippedWeapon, inventory?.EquippedOffhandWeapon);
 		CombatTrace.Write(_hero, "hero.snapshot", ("reason", reason), ("class", _hero.Class?.Id),
 			("level", stats.XpLevel), ("xp", stats.Xp), ("health", _hero.HealthComponent?.CurrentHealth), ("max_health", stats.MaxHealth),
 			("mana", stats.Mana), ("max_mana", stats.MaxMana), ("armor", stats.Armor), ("speed", stats.Speed),
@@ -184,5 +184,7 @@ public partial class PlaytestRecorder : Node
 		["identified"] = item is IIdentifiable { HasIdentity: true } identifiable ? _run?.Identification.IsIdentified(identifiable) : null,
 		["tier"] = (item as EquipableItem)?.Tier, ["quality"] = (item as IQualityItem)?.Quality.ToString(),
 		["cursed"] = (item as ICursable)?.IsCursed,
+		["instance"] = item.InstanceId, ["family"] = (item as ICursable)?.Curse?.Id,
+		["variant"] = item is ICursable { IsCursed: true } cursed ? (cursed.IsBargain ? "bargain" : "ordinary") : null,
 	};
 }

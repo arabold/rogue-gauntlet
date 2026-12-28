@@ -17,7 +17,8 @@ DyingActionDuration = 1.0
 [resource]
 script = ExtResource("definition")
 Id = "imp_summoned"
-DisplayName = "Summoned Imp"
+DisplayName = "Imp"
+VariantOf = "imp"
 MaxHealth = 60.0
 MoveSpeed = 5.0
 FireResistance = 0.5

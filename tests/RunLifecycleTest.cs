@@ -303,6 +303,8 @@ public class RunLifecycleTest
 		using var saves = new ScratchSaves();
 		var progress = BestiaryProgress.Current;
 		progress.Discover("skeleton_minion");
+		// Sighted before its page was removed: it must not keep the star lit.
+		progress.Discover("gone");
 		string path = BestiaryProgress.FilePath;
 		AssertBool(new BestiaryProgress(path).IsUnread("skeleton_minion")).IsTrue();
 		using ISceneRunner runner = TestFactories.LoadScene("res://scenes/menu/main_menu.tscn");

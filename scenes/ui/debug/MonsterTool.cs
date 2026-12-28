@@ -245,6 +245,7 @@ public partial class MonsterTool : DebugTool
 			{
 				break;
 			}
+			if (target is EnemyBase enemy) DeathComponent.AllowReturn(enemy, party[index]);
 
 			Vector3 position = positionFor(target, index);
 			world.AddWorldNode(target, target is EnemyBase { Definition.Habitat: MonsterHabitat.Water } lurker

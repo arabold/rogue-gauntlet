@@ -172,7 +172,7 @@ public partial class GameNarrator : Node
 		_ => attribute.ToString(),
 	};
 
-	private void OnItemEquipped(Player player, EquipableItem item)
+	private void OnItemEquipped(Player player, EquipableItem item, string priorName)
 	{
 		if (item == null)
 		{
@@ -188,11 +188,12 @@ public partial class GameNarrator : Node
 			_ => "Equipped"
 		};
 
-		string name = ItemIdentity.ResolveDisplayName(item);
-		GameLog.Player($"{verb} [b]{name}[/b]", LogSeverity.Equipment);
+		GameLog.Player($"{verb} [b]{priorName}[/b]", LogSeverity.Equipment);
+		if (item.HiddenType?.TypeId is { } typeId && _pendingReveals.Remove(typeId, out var reveal))
+			AnnounceReveal(reveal.DisguisedName, reveal.TrueName);
 		if (item.IsCursed)
 		{
-			GameLog.Player(DescribeCurseEffect(item), LogSeverity.Warning);
+			GameLog.Player(item.CurseAnnouncement, LogSeverity.Warning);
 		}
 	}
 
@@ -201,22 +202,6 @@ public partial class GameNarrator : Node
 	{
 		if (item == null) return;
 		GameLog.Player($"You know your [b]{ItemIdentity.ResolveDisplayName(item)}[/b] well now", LogSeverity.Discovery);
-	}
-
-	private static string DescribeCurseEffect(EquipableItem item)
-	{
-		StatModifier primary = item.CurseModifiers.FirstOrDefault();
-		return primary?.Stat switch
-		{
-			StatType.Strength => "A dark curse saps your strength — you suddenly feel weak and exhausted.",
-			StatType.Dexterity => "A dark curse stiffens your hands — you suddenly feel clumsy and awkward.",
-			StatType.Vitality or StatType.MaxHealth => "A dark curse drains your vitality — you suddenly feel frail and hollow.",
-			StatType.Intelligence or StatType.MaxMana => "A dark curse clouds your thoughts — your mind feels dull and drained.",
-			StatType.Speed or StatType.DodgeDistance => "A dark curse drags at your limbs — you suddenly feel sluggish and exhausted.",
-			StatType.MinDamage or StatType.MaxDamage or StatType.CritChance => "A dark curse numbs your grip — your strikes feel hesitant and weak.",
-			StatType.Armor => "A dark curse weakens your defenses — you feel dangerously exposed.",
-			_ => "A malevolent chill grips you — you suddenly feel weak and exhausted.",
-		};
 	}
 
 	private void OnItemUnequipped(Player player, EquipableItem item)

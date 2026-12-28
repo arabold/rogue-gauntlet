@@ -19,7 +19,8 @@ public partial class MessageSystemIntegrationTest
 		var feed = hud.GetNode<HudMessageFeed>("HudMessageFeed");
 		int before = feed.ActiveMessageCount;
 
-		SignalBus.EmitItemEquipped(null, new TestFactories.TestEquipableItem("Steel Longsword", ValidSlots.WeaponHand));
+		var sword = new TestFactories.TestEquipableItem("Steel Longsword", ValidSlots.WeaponHand);
+		SignalBus.EmitItemEquipped(null, sword, ItemIdentity.ResolveDisplayName(sword));
 
 		var active = feed.GetActiveMessages();
 		AssertInt(active.Count).IsEqual(before + 1);
