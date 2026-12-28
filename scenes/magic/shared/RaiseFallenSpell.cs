@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Raises every ally that falls near the caster, from its own body and as often as it falls, for as long as the caster
-/// lives. A dying ally is claimed on the spot, so its body lies there glowing until a cast lifts it. When the caster dies,
+/// lives. A dying ally is claimed on the spot, so its body lies there until a cast lifts it. When the caster dies,
 /// the waiting bodies fade and everything it raised falls with it.
 /// </summary>
 public partial class RaiseFallenSpell : Node, ICombatSpell
@@ -13,7 +13,7 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 
 	[Export] public RaiseProfile Profile { get; set; }
 
-	private readonly List<(EnemyBase Body, double FellAt, Node3D Glow)> _bodies = [];
+	private readonly List<(EnemyBase Body, double FellAt)> _bodies = [];
 	private readonly List<EnemyBase> _risen = [];
 	private EnemyBase _caster;
 
@@ -41,13 +41,7 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 			|| body.GlobalPosition.HorizontalDistanceTo(_caster.GlobalPosition) > Profile.Radius
 			|| !ReferenceEquals(body.GetAncestorOrNull<IActorSpawnWorld>(), _caster.GetAncestorOrNull<IActorSpawnWorld>())) return false;
 		body.DeathComponent.HoldBody();
-		var glow = Profile.BodyEffect?.Instantiate<Node3D>();
-		if (glow != null)
-		{
-			VisualHelper.Mark(glow);
-			body.AddChild(glow);
-		}
-		_bodies.Add((body, FrameClock.Seconds, glow));
+		_bodies.Add((body, FrameClock.Seconds));
 		return true;
 	}
 
@@ -66,7 +60,6 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 			// One still falling waits for the next cast.
 			if (FrameClock.Seconds - entry.FellAt < Profile.SettleTime) continue;
 			_bodies.Remove(entry);
-			entry.Glow?.QueueFree();
 			if (RisenActor.Raise(world, entry.Body, Profile.ReturnHealth, random) is not { } risen) continue;
 			_risen.Add(risen);
 			if (CombatTrace.Enabled) CombatTrace.Write(context.Caster, "spell.raised", ("monster", risen.Definition.DebugName));
@@ -78,12 +71,8 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 	public void Cancel()
 	{
 		RemoveFromGroup(Group);
-		foreach (var (body, _, glow) in _bodies)
-		{
-			if (!IsPresent(body)) continue;
-			glow?.QueueFree();
-			body.DeathComponent.ReleaseBody();
-		}
+		foreach (var (body, _) in _bodies)
+			if (IsPresent(body)) body.DeathComponent.ReleaseBody();
 		_bodies.Clear();
 		// A floor being torn down cancels its casters too, and must not kill anyone.
 		if (IsInstanceValid(_caster) && _caster.IsDead)

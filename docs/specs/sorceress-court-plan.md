@@ -25,7 +25,7 @@ The pack fought by the measured hero costs about what a cultist coven does (191%
 - **Bodies wait** where they fell while she lives, and fade as usual when she dies. One pushed off the floor stays dead.
 - **Health:** half. Nothing hurts the risen until they stand.
 - **When she dies,** everything she raised falls with her. Members never killed fight on.
-- **Seen and stopped:** she raises her staff over a long wind-up while the bodies glow from the moment she claims them. The risen look like any other monster, at half health. The cast never commits, so any hit that makes her flinch stops it; she tries again half a second later. No ground warning: the cast harms nobody by itself.
+- **Seen and stopped:** she raises her staff over a long wind-up, and the bodies stay where they fell instead of fading. The risen look like any other monster, at half health. The cast never commits, so any hit that makes her flinch stops it; she tries again half a second later. No ground warning: the cast harms nobody by itself.
 - **Rewards:** the first kill pays XP and loot; the risen pay nothing.
 - **Restless Dead:** a body the hero's curse claims rises through the curse and is not hers. If that echo dies near her, she may raise it. The curse never rolls for the risen.
 - **Saving:** a member counts as cleared from its first death. A reloaded floor brings back her, if she lives, and the members never killed; the risen are gone.
