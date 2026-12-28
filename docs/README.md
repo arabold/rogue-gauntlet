@@ -55,7 +55,7 @@ These documents explain code that exists today. Proposed extensions are marked s
 
 | Document | Coverage |
 | --- | --- |
-| [Audio system](audio-system.md) | Playback/mixing, cue ownership, combat releases, per-action monster voices, either-hand casts, props and listener authoring |
+| [Audio system](audio-system.md) | Mixing and preferences, cue ownership, combat timing, gatekeeper music and the camera listener |
 | [User interface](user-interface.md) | Visual language and layout rules, fonts, the generated UI kit, the theme and its variations, the front end on its 3D stage, depth card, HUD and message feed, floor map, run menu (Inventory, Notes, System; Buy and Sell for trades), death and confirmation |
 | [Cutscenes](cutscenes.md) | Opening and closing cutscenes, 2.5D storybook chronicle slides, unified word-synced voiceover captions, direct 2D↔3D cross-fades, Depth 25 World-Anchor climax and repeatable VO/plate authoring workflow |
 | [Actor and item world effects](world-effects.md) | Reusable burst/sustained VFX, status looks (frozen, chilled, burning, goo, invisibility), shared cloak/skin ownership, item auras (curse, spell element), glowing weapons, item-use and level-up bursts, fountains, teleports and the workbench |
@@ -103,8 +103,8 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Shop rooms and future merchants](specs/shop-design.md) | A dedicated shop room with a safe threshold, a shelf for every depth, later merchants |
 | [Logging](specs/logging-plan.md) | Internal and Debug channels replacing the Combat/AI log toggles, settings, command-line switches and JSONL output |
 | [Landscape touch HUD](specs/hud-touch-plan.md) | Reviewed layout, virtual joystick, thumb actions and phone verification |
-| [Audio direction and content](specs/audio-system-plan.md) | Remaining listening/mix acceptance, spell/material identities, items, ambience and music choices |
-| [Audio combat acceptance](specs/audio-combat-integration-plan.md) | Architecture integration delivered; production combat and stereo listening exercises remain |
+| [Original sound design](specs/audio-system-plan.md) | Attack outcomes and materials, six gatekeepers, spells, curses, cutscenes and original effect production |
+| [Audio listening and acceptance](specs/audio-combat-integration-plan.md) | Bite and slash timing pilot, encounter and content checks, stereo and voice limits |
 | [UI redesign](specs/ui-system-plan.md) | Gamepad glyphs, readable item lines, credits and settings |
 | [Story, ending and cutscenes](specs/story-and-cutscenes-plan.md) | Implemented (see [Cutscenes](cutscenes.md)); open decisions remain on optional post-victory Ascent mode and repeat-run auto-skip |
 | [Color scheme](specs/color-scheme-plan.md) | Slices 1–3 done (the `GamePalette` source and audit script; the combat read: warning tiers, Vulnerable numbers and fill, steel poise meter; the elements: ochre earth, teal air, deep water, arcane teleport, element tints on badges, bolts and crystals); lightning waits for the effects rework; next: statuses and text. One meaning per color family for gameplay feedback, the audit of today's colors and their conflicts, and the recoloring slices |

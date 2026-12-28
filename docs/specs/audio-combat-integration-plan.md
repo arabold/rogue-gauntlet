@@ -1,28 +1,39 @@
-# Audio combat listening acceptance
+# Audio listening and acceptance
 
-The architecture rework is implemented. [Audio system](../audio-system.md) owns current components, snapshots, release semantics, Inspector fields and scene wiring; [audio direction and remaining work](audio-system-plan.md) owns further sound acquisition and content. The original integration design is retained in Git history.
+Use this checklist with the [sound design plan](audio-system-plan.md). The [current system](../audio-system.md) has provisional cues and room-triggered music. The checks below describe the intended result as each slice lands.
 
-The remaining acceptance is a listening pass through production scenes. Automated checks cover emitted cue requests, rejected/fizzled actions, missed swings, either-hand handoff, paired contacts, dash displacement and shared listener placement. They do not establish mix quality or audibility.
+## First listening session
 
-## Combat arena
+Use the [combat arena](../combat-harness.md) and its shared debug menu. Start with music muted, repeat with music enabled, and listen at normal speed. Use slow motion to locate a timing problem, then return to normal speed to judge it. Listen once without watching the screen and identify the outcome before checking the trace.
 
-Use the shared debug menu to equip weapons/spells and spawn production monsters. Its action diagnostics identify the selected move; adjust health/phase/targets to create the relevant opportunity.
-
-| Exercise | Listening criteria |
+| Exercise | Pass condition |
 | --- | --- |
-| Single weapon, primary combo and secondary | Airy release follows contact timing; a miss swishes without a hit noise. Canceling before release stays silent. |
-| Two one-handed melee weapons | One paired swing sound and one combined hit per defender; no doubled off-hand impact. |
-| Two different wands, then two with the same spell | K/L select the acting focus; recovery handoff plays the new release once and preserves the first spell's effects. J has one sound per missile volley. |
-| Melee/wand, staff, crossbow | Distinct physical/magic release roles, correct unavailable inputs and no generic melee fallback on spell casting. |
-| Warden phases | Slash, heavier overhead and ground Tremor remain identifiable without masking their visual warnings. Boss music begins on first sight/acquisition, not spawning. |
-| Mage volley/Fireball and support | A volley has one cast sound. Healing/Rage do not roar like attacks; invalidating a heal before release produces no success sound. |
-| Rat bite/rush/retreat | A bite has its vocal/contact; rush sounds only after actual displacement. Ordinary retreat is not a dash. |
-| Guard, parry, stagger, death and equipment removal | Canceled wind-ups do not release; defense impacts and death are single committed events. |
+| Rat bites empty space, then a dodging hero | The dry snap coincides with jaw closure. No impact. |
+| Rat bites cloth, flesh and plate | The jaws close into a muffled tug, crunch or scrape. No dry snap underneath or after the impact. |
+| Slash misses, connects early, connects late | The full pass is longest. An early solid hit cuts it short. A late hit preserves more motion. A soft cut can follow through. No delayed second hit. |
+| Block, parry, guard break, full ward | One distinct response, including when a parry interrupts the attacker. No body hit under a clash. Ordinary absorption cannot sound like a ward. |
+| Cancel before motion, interrupt mid-swing, cross the window in one tick | No motion on early cancellation. A started pass fades on interruption without a miss ending. A large tick cannot lose or repeat an ending. |
+| Hit several targets in a spin | One motion. The first contact changes its tail once. A group can sound heavier without six identical impacts. Every defender still takes its own resolved result. |
+| Crossbow misses, hits a wall, hits armor | The string is independent of flight time. Only a real collision gets a landing sound. The shooter can switch gear before impact. |
 
-Turn VFX/debug drawing off, rotate and zoom the camera, pause, then review at normal speed. Exercise floors and save/load with an active ward: no synthetic cast/death feedback on restore, no doubled subscriptions, and expected music/voice cleanup at scene exit.
+Record the owner, move, outcome, material, contact frame and what sounded early, late, loud or unclear. Approve this set before generating the rest of the roster.
 
-## Audio harness and mix
+## Regression passes
 
-Use `scenes/debug/audio/audio_harness.tscn` for the exported cue audition list, distance/stereo placement, voice pressure and music transitions. Tune the provisional missile, spell, support, overhead and Tremor profiles in the Inspector. Verify headphones/speakers/mono, category volume persistence, exact mute and quiet listening before accepting the mix.
+| Exercise | Listen and observe |
+| --- | --- |
+| Hero equipment | Empty hands, combos, paired weapons, hand swap, slam, spin, special bolts and class moves. Denied gear makes no equip sound. A disabled primary uses bare hands while a disabled but visible breastplate still sounds like metal. Test off-hand casting separately with its existing switch enabled. |
+| Spell delivery | Try missile fans, all four crystals, a beam, a lob, a delayed strike, a summon and a support cast. One release per successful cast, including immediate use. No success on failed revalidation. No cosmetic bounce hits, phantom pooled sounds or extra cast per wave. |
+| All six gatekeepers | Use generated rooms. Approach from outside, enter, watch, skip during approach and again during performance on a fresh run. Check entrance beats with a paused world, phase changes, final death, way-out shot and seal release. Try both a custom theme assignment and shared fallback. |
+| Encounter interruptions | Test threshold death, missing landmark, timeout, teardown, save and return before and after the kill. Expect silence after player death, no hallway theme, no stale shot voices, and one transition per encounter. A golem rising, a vampire transforming or a cube splitting keeps its theme. |
+| Other monsters | Check pursuit, retreat, blink interruption, ambush, dive, flight, support, summons and possession. Try the Sorceress with fallen allies and Restless Dead. Distinguish real deaths, downed actors, successful returns and silent removals. |
+| Curses and conditions | Exercise each ordinary binding and bargain, a cursed crystal, an unknown clean and cursed Remove Curse target, paired payment, Volatility after cleansing and restored cracks or wards. No secret information from audio. No replay on load or every status tick. |
+| World and UI | Compare floor boundaries, rush, standstill, doors, chest, fountain, traps, pickup, drop, trade and item use. Check mouse, controller and touch navigation, title menu and System settings. A paused transaction sounds once and stays quiet on resume. |
 
-Record remaining content needs in the audio direction document, rather than adding special gameplay paths or a duplicate monster/weapon picker to the audio harness.
+## Mix and automation
+
+Use `scenes/debug/audio/audio_harness.tscn` for direct audition, panning, distance, voice pressure and music fades. Keep loadouts and monster selection in the combat arena. Verify headphone, speaker and mono listening at low volume. Rotate, zoom and stage the camera. Direction follows the shot and returns to the hero. Zoom alone leaves levels constant. Verify mute, persisted levels, rapid transitions and scene release.
+
+Repeat crowded combat with four world voices, then the normal 24. Fill them with low-priority motion, force an incoming hit and parry, then reuse a stolen voice immediately. Verify the critical cue wins, no rejected hit turns into a miss, an old fade cannot stop a new sound, and music and UI retain their own budgets.
+
+Extend `CombatAudioTest` with observed requests and outcomes, including a late contact after an empty tick, synchronous interruption and pooled reuse. Add `EncounterAudioTest` for the room, music and cutscene lifecycle and `AudioCoverageTest` for missing production assignments. Run alongside the relevant main suites, including `GatekeeperEntranceTest`, `GolemReviveTest`, `ClassActionTest`, `SpellWandTest`, `EquipmentRequirementTest`, `CurseCombatTest` and `ItemCurseTest`. Headless event counts cannot establish audible timing or mix quality.

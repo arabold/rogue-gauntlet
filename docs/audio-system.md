@@ -1,5 +1,7 @@
 # Audio system
 
+The audio branch uses provisional recordings. The [sound design plan](specs/audio-system-plan.md) covers original effects, class moves, cutscenes and outcome-specific melee sounds.
+
 Audio is presentation over committed gameplay events. Actors, props and UI choose cues; the session's audio scene admits and plays them. [Combat](combat-system.md), [weapon attacks](weapon-attack-system.md) and [monster actions](monster-authoring-design.md) retain execution authority.
 
 ## Components and mix
@@ -16,7 +18,11 @@ Audio is presentation over committed gameplay events. Actors, props and UI choos
 
 Master, Music, Effects and UI sliders plus mono output are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure.
 
-Music uses two decks to crossfade without abrupt stops. Main-menu entry and level load select exploration music; the same stream continues instead of restarting. A gatekeeper's first screen entry or first acquisition of the player starts boss music through the encounter's one-shot guard. Boss death restores exploration; player death fades music out. Pause gain and transition envelopes are separate. Realm-specific tracks and target-loss grace behavior remain planned.
+### Gatekeeper music
+
+Two decks crossfade between loops. Menu entry and level load select exploration and keep an already playing stream running. Assign a looping `MusicProfile` to `MonsterDefinition.BossMusic` in the Inspector to customize a gatekeeper. A missing or invalid theme uses the shared MintoDog battle track.
+
+`RealmEncounterController` reads the designated gatekeeper's theme at spawn. The boss can wait offstage during exploration. When `ArenaDoors.HeroSealedIn` fires, the controller sends `SignalBus.BossEncounterChanged(level, true, theme)` once, even without an entrance cutscene. The theme continues during the shot and through a skip. The gatekeeper's final `HealthComponent.Died` or encounter teardown ends the battle. `MusicController` accepts changes for the loaded level only. Player death clears that level and fades both decks to silence.
 
 ## Cue authoring
 
@@ -58,13 +64,13 @@ These signals do not depend on VFX, trails, warning visibility or debug drawing.
 
 Paired melee uses one main-weapon execution and one main-weapon release cue. The off-hand damage contribution creates no additional swing or impact. Each combo step and secondary technique keeps its ordinary execution boundary.
 
-`SpellCastAction` resolves cues from its own focus in either hand. K and L can therefore use different fallback cues. Recovery handoff starts a new execution without replaying the old release or ending the old focus's released effects. J fires the main focus's free missile volley. Hand choice does not impose artificial left/right panning on personal cues.
+`SpellCastAction` resolves cues from its own focus. J fires the main focus's free missile volley and K casts its crystal spell. L normally performs the class action. With `Inventory.AllowsOffhandWands` enabled, an off-hand wand can use L and its own fallback cue. Recovery handoff starts a new execution without replaying the old release. Hand choice does not impose left/right panning.
 
 ### Monster actions
 
 Author mechanical cues on the definitions referenced by `MonsterAttackAction.Attack`, including sub-resources inside `*_combat.tres`. Shared spell mechanics live on `SpellDefinition.Cast`. Author an optional creature voice on each `MonsterTimedAction`; healing and buffs do not inherit a generic attack vocal.
 
-The Warden's slash, overhead and Tremor use their own definitions/cues. The Mage's volley and Fireball have attack vocals; regeneration, self healing and Rage use quiet support releases. The rat's bite uses its creature vocal and confirmed target impact, while its rush uses `DashProfile.TravelCue`. The Orc Warrior’s chop, diagonal cut and sweep use melee release cues and a creature vocal. Ordinary retreat locomotion is not a dash. A dash canceled or blocked before displacement remains silent, and dash completion/exit clears pending travel feedback.
+The Warden has a slash, an overhead with a distinct wind-up and a projectile release for Jailer's Chain. The skeleton mage's Death Coil has a vocal. Raise Minion and Enfeeble use their spell releases. The rat's bite uses its creature vocal and the target's confirmed impact. Its rush is a travelling attack with a release cue. The Vampire Overlord's retreat is a dash. Its `DashProfile.TravelCue` plays only on actual movement, so cancellation or a blocked dash can stay silent.
 
 ## Contacts, movement and positioning
 
@@ -72,7 +78,7 @@ The Warden's slash, overhead and Tremor use their own definitions/cues. The Mage
 
 Player steps accumulate actual grounded locomotion distance. Pushing into walls, teleports, falling, knockback and override travel do not earn steps. A generated floor supplies the local `FloorMaterial.FootstepCue`; other worlds use the actor's generic fallback. The current floor palette maps stone to concrete, wood to wooden steps and earth/dirt to grass-like steps. Monster footsteps remain unauthored.
 
-`GameCameraRig` explicitly owns an `AudioListener3D`, with an exported listening height. It follows the hero's position and the view's orientation in both gameplay and the combat arena. Rotation changes stereo direction; zoom leaves source distance/loudness unchanged. Personal cues use narrow panning, world sources retain positional attenuation, and exploration gating avoids revealing unknown dungeon content. Music and UI remain non-positional.
+`GameCameraRig` explicitly owns an `AudioListener3D`, with an exported listening height. It follows the hero and the view's orientation in gameplay and the combat arena. During a staged shot it moves with the interpolated focus. Rotation changes stereo direction. Zoom leaves source distance and loudness unchanged. Personal cues use narrow panning, world sources retain positional attenuation, and exploration gating avoids revealing unknown dungeon content. Music and UI remain non-positional.
 
 ## Audition and tuning
 
@@ -80,4 +86,4 @@ Use the [combat arena](combat-harness.md) and its shared debug menu for weapon, 
 
 All current recordings come from the acquired packs recorded in [asset attributions](../assets/ATTRIBUTIONS.json). New missile/spell, support-bubble and Tremor-thud mappings are provisional. The Warden overhead uses lower-pitched, stronger swishes. These defaults establish distinct editable roles; they need listening at normal speed and combat density.
 
-The [audio concept and remaining work](specs/audio-system-plan.md) owns the creative direction and content backlog. The [combat listening acceptance](specs/audio-combat-integration-plan.md) lists the remaining integration playthrough. Automated regression tests observe cue requests and execution behavior; they do not establish audibility or final mix quality.
+The [implementation plan](specs/audio-system-plan.md) covers remaining integration and original recordings. The [listening checklist](specs/audio-combat-integration-plan.md) pairs automated timing checks with in-game auditions.

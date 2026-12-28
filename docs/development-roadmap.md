@@ -95,9 +95,9 @@ Gaps found while balancing combat, kept here until each gets a decision or an is
 
 ## Audio
 
-The [audio system](audio-system.md) provides pooled positional cues, separate music/effects/UI mixing, saved volume/mono settings, looping exploration music and boss crossfades. It follows the shared combat executor, multi-action monster profiles, paired melee and either-hand spell casting; the production camera rig supplies the listener in gameplay and the arena. Footsteps follow authored floor materials, defense contacts use distinct impacts, and deaths/doors/chests/item pickup/drop have committed cues.
+The [audio system](audio-system.md) on the [audio branch](https://github.com/arabold/rogue-gauntlet/pull/96) supports positional effects, separate volume controls, saved mono settings and adaptive music. The branch now follows the current combat and encounter systems. Each gatekeeper has a theme slot. All six use the shared battle loop until their tracks are ready.
 
-The [combat listening pass](specs/audio-combat-integration-plan.md) remains outstanding, including new spell/volley/support/Tremor defaults, Warden overhead weight, stereo and crowd clarity. [Remaining content](specs/audio-system-plan.md) covers material/element impacts, more spell/item signatures, ambience and realm music. Automated event/resource checks do not establish the final mix.
+Next, [audit cue coverage](specs/audio-system-plan.md), finish menu and theme checks and [audition misses and impacts](specs/audio-combat-integration-plan.md). Verify the Warden's complete encounter before expanding original effects to the rest of the roster, curses, interactions and UI.
 
 ## Later delivery
 
