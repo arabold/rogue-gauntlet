@@ -21,6 +21,8 @@ public partial class CurseComponent : Node
 	[Export] public WorldEffectDefinition EchoEffect { get; set; }
 	[Export] public PackedScene Warning { get; set; }
 	[Export] public PackedScene Impact { get; set; }
+	/// <summary>The radius <see cref="Impact"/> is drawn at, so a blast can be scaled to exactly the circle it warned of.</summary>
+	[Export(PropertyHint.Range, "0.1,10,0.1,suffix:m")] public float ImpactRadius { get; set; } = 2.4f;
 
 	/// <summary>
 	/// The scenes Volatility and Restless Dead cannot work without, or null when all are assigned. Without them neither
@@ -61,8 +63,11 @@ public partial class CurseComponent : Node
 		var visibility = AreaVisibility.Capture(Player.GetWorld3D(), center, curse.Radius, AreaVisibility.SmallPatchSamples);
 		Warn(center, curse.Radius, curse.Seconds, () =>
 		{
-			var burst = ScenePool.Spawn<FireballImpact>(Impact, this);
+			// Not pooled: a scaled burst must not leak its size into the shared effect.
+			var burst = Impact.Instantiate<FireballImpact>();
+			AddChild(burst);
 			burst.GlobalPosition = center;
+			burst.Scale = Vector3.One * (curse.Radius / ImpactRadius);
 			burst.ResetPhysicsInterpolation();
 			var world = Player.GetWorld3D();
 			bool Exposed(Node3D actor) => visibility.ContainsFootprint(actor.GlobalPosition, AreaSpellTargets.BodyRadius(actor));

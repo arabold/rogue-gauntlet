@@ -39,7 +39,7 @@ public partial class CurseProfile : Resource
 
 	public static CurseGear GearOf(ICursable item) => item switch
 	{
-		EquipableItem { Quality: ItemQuality.Unique } or PortableLightItem => 0,
+		PortableLightItem => 0,
 		MagicStaff or SpellCrystal => CurseGear.Magic,
 		Weapon => CurseGear.Martial,
 		Armor => CurseGear.Armor,

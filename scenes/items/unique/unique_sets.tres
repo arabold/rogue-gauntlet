@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UniqueSetProfile" format=3]
 
 [ext_resource type="Script" path="res://scenes/items/unique/UniqueSetProfile.cs" id="script"]
-[ext_resource type="Resource" uid="uid://ckxmbd0bg4phi" path="res://scenes/items/gatekeeper_item_policy.tres" id="policy"]
+[ext_resource type="Resource" uid="uid://dgjlh01ek6mn5" path="res://scenes/items/dungeon_item_policy.tres" id="policy"]
 [ext_resource type="Resource" path="res://scenes/items/armor/body/raven_mantle.tres" id="raven_mantle"]
 [ext_resource type="Resource" path="res://scenes/items/armor/body/bonehunter_harness.tres" id="bonehunter_harness"]
 [ext_resource type="Resource" path="res://scenes/items/armor/body/dread_plate.tres" id="dread_plate"]

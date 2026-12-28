@@ -176,7 +176,7 @@ public partial class GameNarratorTest
 			sword.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
 			sword.CurseStatusKnown = false;
 			SignalBus.EmitItemEquipped(player, sword, ItemIdentity.ResolveDisplayName(sword));
-			AssertString(sink.Entries[^1].Message).IsEqual("Curse · Bloodthirst — Each strike that draws blood costs you health.");
+			AssertString(sink.Entries[^1].Message).IsEqual("Curse · Bloodthirst — Drawing blood costs you health.");
 			var ring = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/jewelry/ring/ring_strength_1.tres"));
 			ring.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/blight.tres");
 			ring.IsBargain = true;

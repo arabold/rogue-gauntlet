@@ -6,7 +6,7 @@
 script = ExtResource("profile")
 Family = 1
 Gear = 2
-BindingMessage = "Your limbs feel heavy. You recover more slowly after dodging."
+BindingMessage = "Your limbs feel heavy after each dodge."
 DrawbackText = "Dodges recover slowly"
 BenefitText = "Stronger armor"
 Drawback = 0.35

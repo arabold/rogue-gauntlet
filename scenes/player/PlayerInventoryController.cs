@@ -317,7 +317,7 @@ public partial class PlayerInventoryController : Node
 	/// <summary>
 	/// Loads <paramref name="source"/> at once (<see cref="Inventory.Load"/>), into <paramref name="hand"/>'s weapon when it
 	/// takes it: bolts become the loaded stack, and a crystal goes into a wielded wand or staff, whose new spell the hero
-	/// casts and knows from then on. A cursed crystal curses the weapon it goes into, unless that takes no curses.
+	/// casts and knows from then on. A cursed crystal curses the weapon it goes into.
 	/// </summary>
 	public ItemOperationResult TryLoad(InventoryItemSlot source, EquipmentSlot? hand = null)
 	{
@@ -327,7 +327,7 @@ public partial class PlayerInventoryController : Node
 		{
 			bool cursing = source?.Item is SpellCrystal { IsCursed: true };
 			ItemOperationResult loaded = Inventory.Load(source, hand);
-			if (loaded.Success && cursing && loaded.Subject is MagicStaff { IsCursed: true } staff) { OnCursedCrystalSocketed(staff); }
+			if (loaded.Success && cursing && loaded.Subject is MagicStaff staff) { OnCursedCrystalSocketed(staff); }
 			return Report(loaded);
 		}
 		finally { IsCommittingItemOperation = false; }

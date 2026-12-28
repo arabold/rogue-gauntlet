@@ -6,8 +6,8 @@
 script = ExtResource("profile")
 Family = 6
 Gear = 1
-BindingMessage = "Your blows leave smoldering marks. Move clear!"
-DrawbackText = "Every fifth hit leaves a delayed blast"
+BindingMessage = "Your blows leave smoldering marks."
+DrawbackText = "Some hits leave a delayed blast"
 BenefitText = "Blasts also hurt enemies"
 Drawback = 0.1
 Benefit = 1.0

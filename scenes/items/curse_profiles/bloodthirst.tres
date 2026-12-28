@@ -6,7 +6,7 @@
 script = ExtResource("profile")
 Family = 0
 Gear = 1
-BindingMessage = "Each strike that draws blood costs you health."
+BindingMessage = "Drawing blood costs you health."
 DrawbackText = "Hits cost health"
 BenefitText = "This weapon hits harder"
 Drawback = 0.005
