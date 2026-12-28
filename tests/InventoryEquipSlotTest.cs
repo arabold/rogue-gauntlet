@@ -198,7 +198,7 @@ public class InventoryEquipSlotTest
 
 			// With empty hands everything just goes where it belongs.
 			foreach (Item item in new[] { sword, wand, twoHanded, shield, torch })
-				AssertArray(Offers(item)).ContainsExactly("Equip", "Drop");
+				AssertArray(Offers(item)).ContainsExactly("Equip", "Drop", "Destroy");
 			Choose(shield, "Equip");
 			Choose(sword, "Equip");
 			Holds(sword, shield);
@@ -206,8 +206,8 @@ public class InventoryEquipSlotTest
 			AssertBool(Says("Equipped")).IsTrue();
 
 			// A second melee weapon replaces the first or joins it, in the shield's place; a wand only replaces it.
-			AssertArray(Offers(wand)).ContainsExactly("Equip", "Drop");
-			AssertArray(Offers(axe)).ContainsExactly("Equip", "Dual Wield", "Drop");
+			AssertArray(Offers(wand)).ContainsExactly("Equip", "Drop", "Destroy");
+			AssertArray(Offers(axe)).ContainsExactly("Equip", "Dual Wield", "Drop", "Destroy");
 			Choose(axe, "Dual Wield");
 			Holds(sword, axe);
 
@@ -218,7 +218,7 @@ public class InventoryEquipSlotTest
 			Choose(sword, "Swap");
 			Holds(axe, sword);
 			AssertObject(player.ActionManager.PrimaryAttackSlot.AssignedAction).IsSame(axe);
-			AssertArray(Offers(dagger)).ContainsExactly("Replace (L)", "Replace (R)", "Drop");
+			AssertArray(Offers(dagger)).ContainsExactly("Replace (L)", "Replace (R)", "Drop", "Destroy");
 			Choose(dagger, "Replace (L)");
 			Holds(axe, dagger);
 			Choose(sword, "Replace (R)");
@@ -231,7 +231,7 @@ public class InventoryEquipSlotTest
 			Choose(axe, "Dual Wield");
 			Choose(wand, "Equip");
 			Holds(wand, null);
-			AssertArray(Offers(axe)).ContainsExactly("Equip", "Drop");
+			AssertArray(Offers(axe)).ContainsExactly("Equip", "Drop", "Destroy");
 		}
 		finally
 		{
@@ -270,7 +270,7 @@ public class InventoryEquipSlotTest
 
 			AssertBool(Panel(fire.Item).IsEquipped).IsTrue();
 			Panel(frost.Item).FocusSlot();
-			AssertArray(Offers()).ContainsExactly("Load", "Drop");
+			AssertArray(Offers()).ContainsExactly("Load", "Drop", "Destroy");
 			gear.Invoke("ui_accept");
 			AssertObject(inventory.LoadedBolts).IsSame(frost);
 			AssertBool(Panel(frost.Item).IsEquipped).IsTrue();
@@ -283,7 +283,7 @@ public class InventoryEquipSlotTest
 			Wield(main, EquipmentSlot.WeaponHand);
 			Wield(off, EquipmentSlot.ShieldHand);
 			Panel(flashFreeze).FocusSlot();
-			AssertArray(Offers()).ContainsExactly("Socket (L)", "Socket (R)", "Drop");
+			AssertArray(Offers()).ContainsExactly("Socket (L)", "Socket (R)", "Drop", "Destroy");
 			gear.Invoke("ui_accept");
 			AssertString(off.BoundSpell.DisplayName).IsEqual("Flash Freeze");
 			AssertString(main.BoundSpell.DisplayName).IsEqual("Fireball");
@@ -327,7 +327,7 @@ public class InventoryEquipSlotTest
 			AssertObject(Worn(EquipmentSlot.RightRing)).IsSame(second);
 			Item third = Carry(player, "res://scenes/items/jewelry/ring/ring_health_2.tres");
 			Inspect(third);
-			AssertArray(Offers()).ContainsExactly("Replace (L)", "Replace (R)", "Drop");
+			AssertArray(Offers()).ContainsExactly("Replace (L)", "Replace (R)", "Drop", "Destroy");
 			Press("Replace (R)");
 			AssertObject(Worn(EquipmentSlot.LeftRing)).IsSame(ring);
 			AssertObject(Worn(EquipmentSlot.RightRing)).IsSame(third);

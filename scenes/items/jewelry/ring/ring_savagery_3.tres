@@ -26,5 +26,5 @@ ValidSlots = 192
 RollTable = ExtResource("roll_table")
 Tier = 3
 Name = "Ring of Savagery"
-Value = 2700
+Value = 540
 metadata/_custom_type_script = ExtResource("1_item")

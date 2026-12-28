@@ -20,5 +20,5 @@ IntrinsicModifiers = [SubResource("Modifier_0")]
 ValidSlots = 32
 RollTable = ExtResource("roll_table")
 Name = "Amulet of Strength"
-Value = 1000
+Value = 200
 metadata/_custom_type_script = ExtResource("1_item")

@@ -145,7 +145,7 @@ dotnet test "Rogue Gauntlet.csproj" --settings .runsettings
 
 ## Controls
 
-The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus, `Space` or `A` accepts, `Esc` or `B` goes back, `Q` / `E` or `LB` / `RB` switch tabs, `F` or `X` takes the alternate action (a controller's quick-slot picker for a consumable, since the D-pad navigates), and `X` or `Y` drops; number keys assign the quick slots.
+The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus, `Space` or `A` accepts, `Esc` or `B` goes back, `Q` / `E` or `LB` / `RB` switch tabs, `F` or `X` takes the alternate action (a controller's quick-slot picker for a consumable, since the D-pad navigates), `X` or `Y` drops, and `Delete` (or `Backspace`) or pressing the right stick destroys, after a second press to confirm; number keys assign the quick slots.
 
 | Action | Keyboard | Mouse | Gamepad |
 | :--- | :--- | :--- | :--- |

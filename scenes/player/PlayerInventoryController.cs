@@ -385,6 +385,23 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
+	/// <summary>Destroys the whole stack in <paramref name="source"/> for good: nothing lands on the floor and nothing is paid.</summary>
+	public ItemOperationResult TryDestroy(InventoryItemSlot source)
+	{
+		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) { return Report(ItemFailure.Busy); }
+		ItemOperationResult removable = Inventory.CanRemove(source, source?.Quantity ?? 0);
+		if (removable.Failure == ItemFailure.Cursed) { return Report(removable); }
+		if (!removable.Success) { return Report(ItemFailure.NotOwned); }
+		if (source.Item.IsQuestItem) { return Report(ItemFailure.ProtectedItem); }
+		IsCommittingItemOperation = true;
+		try
+		{
+			Inventory.DestroyItem(source);
+			return Report(ItemFailure.None);
+		}
+		finally { IsCommittingItemOperation = false; }
+	}
+
 	/// <summary>
 	/// The attributes the hero lacks to wear <paramref name="item"/>, none when it can: a worn item as it is, any other
 	/// with what it would displace gone. An item that fits several slots needs only one that works; when none does, the
