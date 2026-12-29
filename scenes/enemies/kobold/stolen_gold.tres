@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Gold" format=3]
+
+[ext_resource type="PackedScene" uid="uid://c3qy5hoelwn6j" path="res://scenes/items/gold/coin_stack.tscn" id="1_03cx5"]
+[ext_resource type="Script" uid="uid://d26opwlmd45uo" path="res://scenes/items/gold/Gold.cs" id="2_fe4b1"]
+
+[resource]
+script = ExtResource("2_fe4b1")
+Name = "Gold"
+Scene = ExtResource("1_03cx5")
+Value = 1
+Reason = 4
+ShowInInventory = false
+IsStackable = true
+MaxStackSize = 999
+metadata/_custom_type_script = ExtResource("2_fe4b1")

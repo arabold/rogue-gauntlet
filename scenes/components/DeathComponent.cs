@@ -55,7 +55,7 @@ public partial class DeathComponent : Node
 		if (!IsEcho) MarkCleared(owner);
 		int reward = RewardsEnabled ? Xp : 0;
 		if (RewardsEnabled && ReturnScene != null && _level != null && owner is EnemyBase original
-			&& HealthComponent.LethalSource is Player hero && IsInstanceValid(hero) && !hero.IsDead
+			&& HealthComponent.LethalHit.OwnerNode is Player hero && IsInstanceValid(hero) && !hero.IsDead
 			&& hero.Curses?.Restless is { } binding && owner.HasMeta(PersistentIdMeta))
 			reward = RestlessDead.OnKill(_level, hero, original, binding, owner.GetMeta(PersistentIdMeta).AsString(), reward);
 		if (owner is EnemyBase fallen) RaiseFallenSpell.Offer(fallen);
@@ -73,6 +73,7 @@ public partial class DeathComponent : Node
 		{
 			var effect = ScenePool.Spawn<Node3D>(DeathEffect, GetTree().CurrentScene ?? GetTree().Root);
 			effect.GlobalPosition = owner.GlobalPosition + Vector3.Up * DeathEffectHeight;
+			if (effect is LingeringAreaField cloud) cloud.HoldCredit = DamageCredit.Of(owner);
 			effect.ResetPhysicsInterpolation();
 		}
 

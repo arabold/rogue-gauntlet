@@ -237,6 +237,7 @@ public partial class MonsterTool : DebugTool
 	/// <summary>Adds a configured target from each of <paramref name="party"/>'s scenes, each where <paramref name="positionFor"/> puts it.</summary>
 	private Node3D Place(IReadOnlyList<PackedScene> party, Player player, IDebugWorld world, System.Func<Node3D, int, Vector3> positionFor, bool animate)
 	{
+		Menu.NoteRunChanged();
 		Node3D first = null;
 		for (int index = 0; index < party.Count; index++)
 		{
@@ -320,6 +321,7 @@ public partial class MonsterTool : DebugTool
 	/// <summary>Kills every living enemy through its health, as lethal damage would.</summary>
 	public void KillAll()
 	{
+		Menu?.NoteRunChanged();
 		foreach (Node enemy in GetTree().GetNodesInGroup("enemy"))
 		{
 			Kill(enemy.GetNodeOrNull<HealthComponent>("HealthComponent"));

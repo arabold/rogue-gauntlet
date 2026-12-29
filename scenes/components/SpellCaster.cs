@@ -20,6 +20,12 @@ public partial class SpellCaster : Node
 
 	public void ConfigureRandom(ulong seed) => _random.Seed = seed;
 
+	/// <summary>
+	/// A spell was really cast, by the attack that released it, if any, and credited as given: to the caster and the spell,
+	/// or to the item it came from. An instant spell's contacts have already landed by then.
+	/// </summary>
+	public event System.Action<AttackIdentity, DamageCredit> Released;
+
 	public bool IsBoundTo(GodotObject focus) => focus != null && _boundSpells.ContainsKey(focus);
 
 	/// <summary>Whether <paramref name="focus"/> is bound to its own instance of <paramref name="spell"/>.</summary>
@@ -70,7 +76,10 @@ public partial class SpellCaster : Node
 	{
 		release = null;
 		if (!TryResolve(definition, source, context.Power.Level, out var spell) || !spell.CanCast(in context)) return false;
-		release = new SpellRelease(this, definition, spell, context);
+		release = new SpellRelease(this, definition, spell, context with
+		{
+			Credit = source is ConsumableItem item ? DamageCredit.Of(item) : DamageCredit.Of(context.Caster, definition.ResourcePath)
+		});
 		return true;
 	}
 
@@ -88,6 +97,7 @@ public partial class SpellCaster : Node
 		Vector3? flareOrigin = null)
 	{
 		if (!release.Spell.Cast(in context, random)) return false;
+		Released?.Invoke(context.Parent, context.Credit);
 		if (showFlare && release.Definition.ShowsCastFlare) PlayCastFlare(in context, release.Definition, flareOrigin);
 		return true;
 	}

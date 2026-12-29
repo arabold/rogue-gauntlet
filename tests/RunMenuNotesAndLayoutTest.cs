@@ -413,22 +413,4 @@ public class RunMenuNotesAndLayoutTest
 			GameLog.ResetToDefaults();
 		}
 	}
-
-	private sealed class ScratchSaves : IDisposable
-	{
-		private readonly string _previous = SaveService.SaveDirectory;
-		private readonly string _directory = $"user://test-notes-saves-{Guid.NewGuid():N}";
-
-		public ScratchSaves() => SaveService.SaveDirectory = _directory;
-
-		public void Dispose()
-		{
-			GameSession.Instance?.ClearSession();
-			GameLog.ResetToDefaults();
-			((SceneTree)Engine.GetMainLoop()).Paused = false;
-			SaveService.SaveDirectory = _previous;
-			string path = ProjectSettings.GlobalizePath(_directory);
-			if (Directory.Exists(path)) Directory.Delete(path, true);
-		}
-	}
 }

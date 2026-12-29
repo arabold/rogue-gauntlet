@@ -18,6 +18,9 @@ public abstract partial class ClassAction : Resource
 	/// <summary>Seconds the move takes; its animation clip stretches to fit.</summary>
 	[Export(PropertyHint.Range, "0.1,3,0.05,suffix:s")] public float Duration { get; set; } = 0.6f;
 
+	/// <summary>What the move's hits and casts are credited to (<see cref="DamageCredit.MeansId"/>), so it is told from weapons and crystal spells.</summary>
+	public virtual string MeansId => ResourcePath;
+
 	/// <summary>Metres within which the move catches monsters; 0 for one that only strengthens the hero.</summary>
 	public virtual float Reach => 0;
 

@@ -76,8 +76,12 @@ public class HeroDamageNumbersTest
 		var first = hero.Inventory.EquippedItems[EquipmentSlot.LeftRing];
 		hero.Inventory.ChangeItem<EquipableItem>(first, ring => ring.LiftCurse());
 		hp.CurrentHealth = hp.MaxHealth * .9f;
+		(string Source, float Lost) taken = default;
+		hp.DamageTaken += (in DamageContext hit, float lost) => taken = (hit.Credit.SourceId, lost);
 		WearBlight(hero, EquipmentSlot.RightRing);
 		AssertArray(shown.ToArray()).ContainsExactly($"−{hp.MaxHealth * .1f:0}");
+		AssertString(taken.Source).IsEqual("blight");
+		AssertFloat(taken.Lost).IsEqualApprox(hp.MaxHealth * .1f, .01f);
 		return Task.CompletedTask;
 	});
 

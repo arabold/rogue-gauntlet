@@ -10,10 +10,11 @@ using Godot;
 /// which scales a lasting effect's seconds and a health entry's points; none (as in <c>default</c>) is the full dose, and
 /// <paramref name="PowerScale"/> from crystal rarity for opt-in <see cref="Effect.ScalesWithPower"/> entries, and
 /// <paramref name="Dealt"/> post-mitigation contact damage for <see cref="HealthEffect.HealsAttacker"/>.
+/// <paramref name="Credit"/> names what set it and every loss of health it causes.
 /// </summary>
 public readonly record struct EffectContext(int Level = 0, float Hit = 0, Node Origin = null,
 	DamageSourceFlags Faction = DamageSourceFlags.None, RandomNumberGenerator Random = null, float? Dose = null,
-	float PowerScale = 1f, float Dealt = 0)
+	float PowerScale = 1f, float Dealt = 0, DamageCredit Credit = default)
 {
 	/// <summary><paramref name="amount"/> through the <see cref="Dose"/>.</summary>
 	public float Dosed(float amount) => amount * (Dose ?? 1);

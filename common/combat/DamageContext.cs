@@ -82,8 +82,12 @@ public readonly record struct DamageContext
 	/// no attack released. Traces credit the contact to it.
 	/// </summary>
 	public AttackIdentity Parent { get; init; }
+	/// <summary>The attack the contact counts for: the one that released its projectile or spell, or else its own.</summary>
+	public AttackIdentity AttackId => Parent == default ? ExecutionId : Parent;
 	public Node SourceNode { get; init; }
 	public Node OwnerNode { get; init; }
+	/// <summary>Who caused the contact and with what, for records; it outlives <see cref="OwnerNode"/>, which acts and is alive.</summary>
+	public DamageCredit Credit { get; init; }
 	public DamageSourceFlags Faction { get; init; }
 	public float Amount { get; init; }
 	public RandomNumberGenerator Random { get; init; }
@@ -120,6 +124,8 @@ public readonly record struct DamageContext
 	public bool SuppressHitReaction { get; init; }
 	/// <summary>Ongoing field damage has no new impact, even when it uses area defenses.</summary>
 	public bool IsLingering { get; init; }
+	/// <summary>A lasting effect's or field's repeated damage rather than a blow of its own.</summary>
+	public bool IsTick => IsLingering || DeliveryKind == DamageDeliveryKind.Status;
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
 	/// <summary>The contact travelled through the ground, a tremor's wave: the struck body is thrown off its feet. Presentation only.</summary>

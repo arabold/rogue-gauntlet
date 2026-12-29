@@ -43,6 +43,8 @@ public partial class PlayerAttackController : AttackController
 	private Weapon _activeWeapon;
 	public Weapon ActiveWeapon => _activeWeapon;
 	private Weapon _activeOffhandWeapon;
+	/// <summary>The second weapon of a running dual-wield swing; null for any other attack.</summary>
+	public Weapon ActiveOffhandWeapon => _activeOffhandWeapon;
 
 	/// <summary>Index of the last started step of the current primary combo; -1 when no combo is in progress.</summary>
 	public int ComboStep { get; private set; } = -1;
@@ -166,6 +168,7 @@ public partial class PlayerAttackController : AttackController
 		duration *= step?.DurationScale ?? 1;
 		var contact = ResolveMeleeContact(weapon, isSpecial);
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
+		if (weapon != null) attack = attack with { Credit = DamageCredit.Of(Player, weapon.DefinitionPath, weapon.InstanceId) };
 		if (weapon?.HitEffects is { Length: > 0 } weaponEffects)
 		{
 			if (!Effect.AreValid(weaponEffects)) return false;

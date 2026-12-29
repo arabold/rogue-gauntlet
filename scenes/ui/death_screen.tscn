@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://b3a2awaxh4qto"]
 
 [ext_resource type="Script" uid="uid://brshnuv10ff2p" path="res://scenes/ui/DeathScreen.cs" id="1_death"]
+[ext_resource type="PackedScene" path="res://scenes/ui/statistic_row.tscn" id="2_row"]
 
-[node name="DeathScreen" type="Control" node_paths=PackedStringArray("Dim", "Frame", "TitleLabel", "EpitaphLabel", "LevelLabel", "GoldLabel", "TimeLabel", "DismissButton")]
+[node name="DeathScreen" type="Control" node_paths=PackedStringArray("Dim", "Frame", "TitleLabel", "EpitaphLabel", "CauseLabel", "LevelLabel", "GoldLabel", "TimeLabel", "Summary", "Statistics", "CombatRows", "JourneyRows", "StatisticsButton", "DismissButton")]
 process_mode = 3
 z_index = 50
 layout_mode = 3
@@ -15,11 +16,18 @@ script = ExtResource("1_death")
 Dim = NodePath("Dim")
 Frame = NodePath("Frame")
 TitleLabel = NodePath("Frame/Content/Title")
-EpitaphLabel = NodePath("Frame/Content/Epitaph")
-LevelLabel = NodePath("Frame/Content/Stats/Level/Value")
-GoldLabel = NodePath("Frame/Content/Stats/Gold/Value")
-TimeLabel = NodePath("Frame/Content/Stats/Time/Value")
-DismissButton = NodePath("Frame/Content/DismissButton")
+EpitaphLabel = NodePath("Frame/Content/Summary/Epitaph")
+CauseLabel = NodePath("Frame/Content/Cause")
+LevelLabel = NodePath("Frame/Content/Summary/Stats/Level/Value")
+GoldLabel = NodePath("Frame/Content/Summary/Stats/Gold/Value")
+TimeLabel = NodePath("Frame/Content/Summary/Stats/Time/Value")
+Summary = NodePath("Frame/Content/Summary")
+Statistics = NodePath("Frame/Content/Statistics")
+CombatRows = NodePath("Frame/Content/Statistics/Padding/Columns/Combat")
+JourneyRows = NodePath("Frame/Content/Statistics/Padding/Columns/Journey")
+RowScene = ExtResource("2_row")
+StatisticsButton = NodePath("Frame/Content/Buttons/StatisticsButton")
+DismissButton = NodePath("Frame/Content/Buttons/DismissButton")
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
@@ -51,82 +59,151 @@ theme_type_variation = &"DangerTitleLabel"
 text = "You Died"
 horizontal_alignment = 1
 
-[node name="Epitaph" type="Label" parent="Frame/Content"]
+[node name="Cause" type="Label" parent="Frame/Content"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
+text = "Slain by a Plague Rat"
+horizontal_alignment = 1
+
+[node name="Summary" type="VBoxContainer" parent="Frame/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Epitaph" type="Label" parent="Frame/Content/Summary"]
+layout_mode = 2
 text = "Barbarian · Depth 1"
 horizontal_alignment = 1
 
-[node name="Divider" type="HSeparator" parent="Frame/Content"]
+[node name="Divider" type="HSeparator" parent="Frame/Content/Summary"]
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="Stats" type="HBoxContainer" parent="Frame/Content"]
+[node name="Stats" type="HBoxContainer" parent="Frame/Content/Summary"]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 16
 
-[node name="Level" type="VBoxContainer" parent="Frame/Content/Stats"]
+[node name="Level" type="VBoxContainer" parent="Frame/Content/Summary/Stats"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Frame/Content/Stats/Level"]
+[node name="Caption" type="Label" parent="Frame/Content/Summary/Stats/Level"]
 layout_mode = 2
 theme_type_variation = &"SmallCapsLabel"
 text = "Level"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Value" type="Label" parent="Frame/Content/Stats/Level"]
+[node name="Value" type="Label" parent="Frame/Content/Summary/Stats/Level"]
 layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = "0"
 horizontal_alignment = 1
 
-[node name="Gold" type="VBoxContainer" parent="Frame/Content/Stats"]
+[node name="Gold" type="VBoxContainer" parent="Frame/Content/Summary/Stats"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Frame/Content/Stats/Gold"]
+[node name="Caption" type="Label" parent="Frame/Content/Summary/Stats/Gold"]
 layout_mode = 2
 theme_type_variation = &"SmallCapsLabel"
 text = "Gold"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Value" type="Label" parent="Frame/Content/Stats/Gold"]
+[node name="Value" type="Label" parent="Frame/Content/Summary/Stats/Gold"]
 layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = "0"
 horizontal_alignment = 1
 
-[node name="Time" type="VBoxContainer" parent="Frame/Content/Stats"]
+[node name="Time" type="VBoxContainer" parent="Frame/Content/Summary/Stats"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Frame/Content/Stats/Time"]
+[node name="Caption" type="Label" parent="Frame/Content/Summary/Stats/Time"]
 layout_mode = 2
 theme_type_variation = &"SmallCapsLabel"
 text = "Time"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Value" type="Label" parent="Frame/Content/Stats/Time"]
+[node name="Value" type="Label" parent="Frame/Content/Summary/Stats/Time"]
 layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = "0"
 horizontal_alignment = 1
 
+[node name="Statistics" type="ScrollContainer" parent="Frame/Content"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="Padding" type="MarginContainer" parent="Frame/Content/Statistics"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 32
+
+[node name="Columns" type="HBoxContainer" parent="Frame/Content/Statistics/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 72
+
+[node name="Combat" type="VBoxContainer" parent="Frame/Content/Statistics/Padding/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Frame/Content/Statistics/Padding/Columns/Combat"]
+layout_mode = 2
+theme_type_variation = &"SmallCapsLabel"
+text = "Combat"
+uppercase = true
+
+[node name="Journey" type="VBoxContainer" parent="Frame/Content/Statistics/Padding/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Frame/Content/Statistics/Padding/Columns/Journey"]
+layout_mode = 2
+theme_type_variation = &"SmallCapsLabel"
+text = "Journey"
+uppercase = true
+
 [node name="Gap" type="Control" parent="Frame/Content"]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 
-[node name="DismissButton" type="Button" parent="Frame/Content"]
-custom_minimum_size = Vector2(320, 64)
+[node name="Buttons" type="HBoxContainer" parent="Frame/Content"]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_constants/separation = 16
+
+[node name="StatisticsButton" type="Button" parent="Frame/Content/Buttons"]
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+focus_neighbor_left = NodePath("../DismissButton")
+focus_neighbor_right = NodePath("../DismissButton")
+focus_next = NodePath("../DismissButton")
+focus_previous = NodePath("../DismissButton")
+toggle_mode = true
+text = "Statistics"
+
+[node name="DismissButton" type="Button" parent="Frame/Content/Buttons"]
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+focus_neighbor_left = NodePath("../StatisticsButton")
+focus_neighbor_right = NodePath("../StatisticsButton")
+focus_next = NodePath("../StatisticsButton")
+focus_previous = NodePath("../StatisticsButton")
 text = "Main Menu"

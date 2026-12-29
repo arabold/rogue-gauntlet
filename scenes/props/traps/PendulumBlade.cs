@@ -107,6 +107,7 @@ public partial class PendulumBlade : TrapHazard
 				ExecutionId = new AttackIdentity(GetInstanceId(), unchecked((ulong)swing)),
 				SourceNode = this,
 				OwnerNode = this,
+				Credit = DamageCredit.Of(this),
 				Faction = DamageSourceFlags.Trap,
 				Amount = damage,
 				Random = _random,

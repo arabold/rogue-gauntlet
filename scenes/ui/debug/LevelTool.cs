@@ -107,20 +107,31 @@ public partial class LevelTool : DebugTool
 	public void SetDark(bool isDark)
 	{
 		if (Menu?.DebugWorld?.Lighting is { } lighting) { lighting.IsDark = isDark; }
+		Menu?.NoteRunChanged();
 	}
 
 	/// <summary>Reveals the whole floor in the fog of war.</summary>
-	public void RevealMap() => Menu?.Level?.Discovery?.RevealAll();
+	public void RevealMap()
+	{
+		Menu?.NoteRunChanged();
+		Menu?.Level?.Discovery?.RevealAll();
+	}
 
 	/// <summary>Forgets this floor's saved changes and reloads the scene, regenerating the floor from its seed.</summary>
 	public void RestartLevel()
 	{
+		Menu?.NoteRunChanged();
 		GameSession.Instance?.ResetCurrentLevelDebugState();
 		GameSession.Instance?.ReloadSceneDeferred();
 	}
 
 	/// <summary>Jumps directly to a floor using the session's normal hero and floor-state capture, without stair requirements.</summary>
-	public bool ChangeFloor(uint depth) => Menu?.Level != null && GameSession.Instance?.ChangeDungeonDepthDebug(depth) == true;
+	public bool ChangeFloor(uint depth)
+	{
+		if (Menu?.Level == null || GameSession.Instance?.ChangeDungeonDepthDebug(depth) != true) return false;
+		Menu.NoteRunChanged();
+		return true;
+	}
 
 	private void OpenFloorDialog()
 	{

@@ -120,7 +120,7 @@ public partial class ShopComponent : Node
 		return Report(player, player.InventoryController.TryAcquire(offer, quote.Quantity, () =>
 		{
 			_level.Run.MarkCleared(offer.InstanceId);
-			player.Stats.PayGold(quote.Gold);
+			player.Stats.PayGold(quote.Gold, GoldReason.Spent);
 		}));
 	}
 
@@ -130,7 +130,7 @@ public partial class ShopComponent : Node
 		var quote = QuoteSale(player, entry, displayed.Quantity);
 		if (!quote.IsAvailable) return quote.Reason;
 		if (quote != displayed) return PriceChanged;
-		return Report(player, player.InventoryController.TryHandOver(entry, quote.Quantity, () => player.Stats.AddGold(quote.Gold)));
+		return Report(player, player.InventoryController.TryHandOver(entry, quote.Quantity, () => player.Stats.AddGold(quote.Gold, GoldReason.Sold)));
 	}
 
 	private static string Report(Player player, ItemOperationResult result) =>

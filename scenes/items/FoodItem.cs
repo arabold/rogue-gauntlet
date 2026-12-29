@@ -29,6 +29,6 @@ public partial class FoodItem : ConsumableItem
 	public override void PerformAction(Player player)
 	{
 		base.PerformAction(player);
-		if (IsPoisoned) Effect.ApplyAll(Spoiled, player, default);
+		if (IsPoisoned) Effect.ApplyAll(Spoiled, player, new EffectContext(Credit: DamageCredit.Of(this)));
 	}
 }
