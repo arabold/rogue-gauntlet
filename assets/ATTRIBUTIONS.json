@@ -301,7 +301,7 @@
 		},
 		{
 			"id": "custom-cutscenes",
-			"name": "Storybook chronicle cutscene plates",
+			"name": "Storybook chronicle cutscene plates, narration, and SFX",
 			"dir": "assets/custom-cutscenes",
 			"author": "Rogue Gauntlet project",
 			"source": "assets/custom-cutscenes/",
@@ -314,7 +314,7 @@
 			],
 			"compatibility_group": "game-ui",
 			"acquired": "2026-12-28",
-			"notes": "Four 16:9 hand-inked dark-sepia storybook chronicle plates for opening intro slides 1-3 and closing epilogue slide 4 generated via Nano Banana 3 (gemini-3-pro-image), plus British narrator voiceover Ogg clips under voices/ synthesized via Gemini gemini-3.8-flash-tts (en-gb-storyteller-4)."
+			"notes": "Ten 16:9 hand-inked dark-sepia storybook chronicle plates (opening standalone slides 0, 0b, 0c, 1a, 1, 1d, 2, 2b, 3 and closing epilogue slide 4) generated via Nano Banana 3 (gemini-3-pro-image), British narrator voiceover Ogg clips under voices/ synthesized via Gemini gemini-3.8-flash-tts (en-gb-storyteller-4), and stereo cutscene/Depth-1 door SFX beds under sfx/ mixed by mix_cutscene_sfx.py from CC0-1.0 packs (kenney-impact-sounds, kenney-rpg-audio, kenney-scifi-explosions, artisticdude-rpg-sound-pack, lentikula-spell-impacts, opengameart-swishes, comigo-breaking-glass, pauliuw-beasts) plus deterministic DSP."
 		},
 		{
 			"id": "kenney-rpg-audio",
@@ -491,7 +491,7 @@
 			],
 			"compatibility_group": "game-music",
 			"acquired": "2026-12-29",
-			"notes": "Exploration and battle loops of the project's own theme (tracks/theme.json), arranged by Google Lyria 4 (lyria-4) from a synth sketch, then cut to a seamless loop, leveled to -16 LUFS and encoded as Ogg Vorbis; the exploration drum is softened. Each track file records its prompt, date and interaction id. Generated audio: carries a SynthID watermark and must be disclosed in credits and store forms."
+			"notes": "Exploration and battle loops and the opening and closing story music (opening_chronicle.ogg, closing_dawn.ogg), all of the project's own theme (tracks/theme.json), arranged by Google Lyria 4 (lyria-4) from a synth sketch, then cut to a seamless loop, leveled to -16 LUFS and encoded as Ogg Vorbis; the exploration drum is softened. Each track file records its prompt, date and interaction id. Generated audio: carries a SynthID watermark and must be disclosed in credits and store forms."
 		},
 
 

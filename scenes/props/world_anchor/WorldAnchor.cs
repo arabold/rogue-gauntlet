@@ -107,7 +107,6 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 		}
 
 		BeginClimaxSequence(player);
-		SignalBus.EmitPlayerStatusMessage("The World-Anchor shatters! The stolen light of six ages surges upward.");
 		SignalBus.EmitRunVictory(player);
 		return InteractionCommitResult.Success;
 	}

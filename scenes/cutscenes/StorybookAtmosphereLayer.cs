@@ -92,6 +92,16 @@ public partial class StorybookAtmosphereLayer : Control
 			case StorybookSlideMood.DawnReturn:
 				DrawDawnReturn(size);
 				break;
+			case StorybookSlideMood.PeacefulDaylight:
+				DrawPeacefulDaylight(size);
+				break;
+			case StorybookSlideMood.DyingDusk:
+			case StorybookSlideMood.EndlessDark:
+				DrawDyingDusk(size);
+				break;
+			case StorybookSlideMood.ReturningLight:
+				DrawReturningLight(size);
+				break;
 		}
 	}
 
@@ -290,6 +300,89 @@ public partial class StorybookAtmosphereLayer : Control
 				prev = next;
 			}
 			DrawGlow(WispPoint(xBase, cycle, 0f, i, size), 18f * (size.Y / 1080f), headColor, 0.45f * envelope);
+		}
+	}
+
+	private void DrawPeacefulDaylight(Vector2 size)
+	{
+		// 4 soft diagonal golden sunbeams gently breathing across the upper sky.
+		Vector2 origin = new(size.X * 0.30f, -size.Y * 0.06f);
+		for (int i = 0; i < 4; i++)
+		{
+			float breath = 0.70f + 0.30f * Mathf.Sin(_elapsed * (0.50f + i * 0.12f) + i * 1.5f);
+			float endX = Mathf.Lerp(0.20f, 0.78f, i / 3f) * size.X;
+			float endY = size.Y * 0.58f;
+			float halfW = size.X * (0.048f + 0.01f * (i % 2));
+			Vector2[] beam =
+			[
+				origin + new Vector2(-halfW * 0.25f, 0f),
+				origin + new Vector2(halfW * 0.25f, 0f),
+				new(endX + halfW, endY),
+				new(endX - halfW, endY),
+			];
+			DrawTintedPolygon(beam, SunbeamColor, 0.06f * breath);
+		}
+
+		// 20 slow golden sunlit dust/pollen motes drifting gently over the town.
+		for (int i = 0; i < 20; i++)
+		{
+			float cycle = Wrap01(Hash01(i, 121) + _elapsed * (0.028f + 0.018f * Hash01(i, 122)));
+			float envelope = Mathf.Sin(cycle * Mathf.Pi);
+			float xNorm = Mathf.Lerp(0.08f, 0.92f, Hash01(i, 123)) + Mathf.Sin(_elapsed * 0.55f + i) * 0.014f;
+			float yNorm = Mathf.Lerp(0.62f, 0.10f, cycle);
+			float radius = Mathf.Lerp(6f, 13f, Hash01(i, 124)) * (size.Y / 1080f);
+			DrawGlow(new Vector2(xNorm * size.X, yNorm * size.Y), radius, SunbeamColor, 0.28f * envelope);
+		}
+
+		// 6 gentle rising warm chimney smoke puffs.
+		for (int i = 0; i < 6; i++)
+		{
+			float cycle = Wrap01(Hash01(i, 131) + _elapsed * (0.036f + 0.014f * Hash01(i, 132)));
+			float envelope = Mathf.Sin(cycle * Mathf.Pi);
+			float xBase = Mathf.Lerp(0.18f, 0.72f, (i % 3) / 2f);
+			float xNorm = xBase + Mathf.Sin(_elapsed * 0.75f + i * 1.9f) * 0.012f;
+			float yNorm = Mathf.Lerp(0.42f, 0.14f, cycle);
+			float radius = Mathf.Lerp(24f, 56f, cycle) * (size.Y / 1080f);
+			DrawGlow(new Vector2(xNorm * size.X, yNorm * size.Y), radius, MistColor, 0.10f * envelope);
+		}
+	}
+
+	private void DrawDyingDusk(Vector2 size)
+	{
+		// 12 slow cold twilight mist wisps drifting across the hills and foreground.
+		for (int i = 0; i < 12; i++)
+		{
+			float cycle = Wrap01(Hash01(i, 141) + _elapsed * (0.032f + 0.015f * Hash01(i, 142)));
+			float envelope = Mathf.Sin(cycle * Mathf.Pi);
+			float xNorm = Mathf.Lerp(0.08f, 0.92f, Hash01(i, 143)) - cycle * 0.05f;
+			float yNorm = Mathf.Lerp(0.80f, 0.38f, Hash01(i, 144));
+			float radius = Mathf.Lerp(48f, 104f, cycle) * (size.Y / 1080f);
+			DrawGlow(new Vector2(xNorm * size.X, yNorm * size.Y), radius, MistColor, 0.11f * envelope);
+		}
+	}
+
+	private void DrawReturningLight(Vector2 size)
+	{
+		// 10 slow quiet ash/mist drifts across the ruins.
+		for (int i = 0; i < 10; i++)
+		{
+			float cycle = Wrap01(Hash01(i, 151) + _elapsed * (0.026f + 0.012f * Hash01(i, 152)));
+			float envelope = Mathf.Sin(cycle * Mathf.Pi);
+			float xNorm = Mathf.Lerp(0.08f, 0.92f, Hash01(i, 153)) + cycle * 0.04f;
+			float yNorm = Mathf.Lerp(0.76f, 0.42f, Hash01(i, 154));
+			float radius = Mathf.Lerp(44f, 92f, cycle) * (size.Y / 1080f);
+			DrawGlow(new Vector2(xNorm * size.X, yNorm * size.Y), radius, MistColor, 0.10f * envelope);
+		}
+
+		// 10 faint pale dust motes drifting upward over the horizon.
+		for (int i = 0; i < 10; i++)
+		{
+			float cycle = Wrap01(Hash01(i, 161) + _elapsed * (0.030f + 0.016f * Hash01(i, 162)));
+			float envelope = Mathf.Sin(cycle * Mathf.Pi);
+			float xNorm = Mathf.Lerp(0.22f, 0.78f, Hash01(i, 163)) + Mathf.Sin(_elapsed * 0.45f + i) * 0.012f;
+			float yNorm = Mathf.Lerp(0.56f, 0.22f, cycle);
+			float radius = Mathf.Lerp(6f, 12f, Hash01(i, 164)) * (size.Y / 1080f);
+			DrawGlow(new Vector2(xNorm * size.X, yNorm * size.Y), radius, SunbeamColor, 0.16f * envelope);
 		}
 	}
 

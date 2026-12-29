@@ -15,6 +15,8 @@ public partial class CutsceneBeat : Resource
 	[Export] public Dictionary<string, string> ClassCaptions { get; set; } = [];
 	[Export] public CutsceneVoiceTrack VoiceTrack { get; set; }
 	[Export] public Dictionary<string, CutsceneVoiceTrack> ClassVoiceTracks { get; set; } = [];
+	[Export] public AudioStream SoundTrack { get; set; }
+	[Export(PropertyHint.Range, "-36,6,0.5")] public float SoundGainDb { get; set; } = -2f;
 
 	[ExportGroup("Storybook Slide")]
 	[Export] public StorybookSlideProfile Slide { get; set; }
@@ -39,6 +41,7 @@ public partial class CutsceneBeat : Resource
 	[Export] public WorldTag StageLook { get; set; }
 	[Export] public ulong StageSeed { get; set; }
 	[Export] public bool HideHero { get; set; }
+	[Export] public bool EnterDarkness { get; set; }
 	[Export] public bool PlayHealingWisps { get; set; }
 	[Export] public bool PlayLightFlood { get; set; }
 	[Export] public bool PlayFallingRocks { get; set; }
@@ -47,6 +50,8 @@ public partial class CutsceneBeat : Resource
 	[Export] public bool HasHeroSnap { get; set; }
 	[Export] public Vector3 SnapHeroOffset { get; set; } = Vector3.Zero;
 	[Export(PropertyHint.Range, "-180,180,1,suffix:°")] public float SnapHeroYawDegrees { get; set; }
+	[Export] public bool HeroStandoffPose { get; set; }
+	[Export] public bool SuppressHeroLight { get; set; }
 	[Export] public StringName HeroClip { get; set; } = "";
 	[Export] public StringName HeroArrivalClip { get; set; } = "";
 	[Export] public bool LoopHeroClip { get; set; }

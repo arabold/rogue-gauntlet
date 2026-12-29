@@ -84,6 +84,7 @@ MaximumFloors = 2
 [resource]
 script = ExtResource("realm")
 Id = "mines"
+DisplayName = "The Mines"
 Tag = ExtResource("tag_realm_mines")
 Look = ExtResource("tag_look_jungle")
 MinimumRoomTypes = 6

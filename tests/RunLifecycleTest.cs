@@ -220,6 +220,7 @@ public class RunLifecycleTest
 			InteractionOffer readyOffer = anchor.Interactive.GetOffer(in context);
 			AssertBool(anchor.Interactive.TryReserve(in readyOffer, player, out InteractionReservation reservation)).IsTrue();
 			AssertObject(anchor.Interactive.TryCommit(in reservation, in context)).IsEqual(InteractionCommitResult.Success);
+			AssertBool(main.Hud.Visible).IsFalse();
 
 			AssertString(music.CurrentContext).IsEqual("Silent");
 			await TestFactories.AwaitPhysicsUntil(mainRunner, () => sceneChanges.Contains(GameSession.CutsceneScenePath), 3);
