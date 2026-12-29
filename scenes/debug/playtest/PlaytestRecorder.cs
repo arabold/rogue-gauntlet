@@ -113,6 +113,12 @@ public partial class PlaytestRecorder : Node
 	/// <summary>The trace's clock counts unpaused play time.</summary>
 	public override void _PhysicsProcess(double delta) => _trace?.AdvanceClock(delta);
 
+	/// <summary>Quitting ends the recording while the floor in play can still be written: its nodes leave the tree before this one hears of it.</summary>
+	public override void _Notification(int what)
+	{
+		if (what == NotificationWMCloseRequest && Current == this) Stop();
+	}
+
 	public override void _ExitTree()
 	{
 		if (Current == this) Current = null;

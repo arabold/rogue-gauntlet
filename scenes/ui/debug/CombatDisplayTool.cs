@@ -205,7 +205,11 @@ public partial class CombatDisplayTool : DebugTool
 		{
 			return;
 		}
-		if (SlowMotionEnabled) { _normalTimeScale = Engine.TimeScale; }
+		if (SlowMotionEnabled)
+		{
+			_normalTimeScale = Engine.TimeScale;
+			Menu?.NoteRunChanged();
+		}
 		Engine.TimeScale = SlowMotionEnabled ? _normalTimeScale * SlowMotionScale : _normalTimeScale;
 		_slowed = SlowMotionEnabled;
 	}

@@ -1488,7 +1488,7 @@ def read_fights(path):
     monster is named by the ID its hits carry, else by its death; in logs from before hits named their source, one that
     never died goes by its node's name when that is a monster's.
     """
-    fights, names = defaultdict(lambda: dict(contacts=0, first=None, died=None, dealt=0.0, hits=0)), {}
+    fights, names = defaultdict(lambda: dict(contacts=0, first=None, died=None, dealt=0.0, hits=0, lingering=False)), {}
     by_id = C.monster_names()
     hazards, first_weapon, depth = dict(traps=[0.0, 0], gauntlets=[0.0, 0]), None, 0
     for record in T.records(path):
@@ -1514,9 +1514,11 @@ def read_fights(path):
                     hazard[0] += damage
                     hazard[1] += 1
                 else:
-                    # A lasting effect outlives its maker: without an owner, its ticks go by what it came from.
+                    # A lasting effect outlives its maker: without an owner, its ticks go by what it came from, and are
+                    # no monster of their own.
                     source = _actor_root(owner) or data.get("source_id") or ""
                     fight = fights[source]
+                    fight["lingering"] = not owner
                     if data.get("source_id") in by_id:
                         names[source] = by_id[data["source_id"]]
                     fight["dealt"] += damage
@@ -1552,7 +1554,7 @@ def report_fights(paths):
         rows.append([name, archetypes.get(name, "-"), len(killed),
                      f"{sum(contacts) / len(contacts):.1f} ({min(contacts)}-{max(contacts)})" if contacts else "-",
                      sum(1 for n in contacts if n == 1), f"{sum(seconds) / len(seconds):.1f}" if seconds else "-",
-                     sum(f["hits"] for f in fights), f"{dealt:.1f}", f"{dealt / max(len(fights), 1):.1f}"])
+                     sum(f["hits"] for f in fights), f"{dealt:.1f}", f"{dealt / max(sum(not f['lingering'] for f in fights), 1):.1f}"])
     print("Monsters the hero fought: hero contacts to kill (blocked ones count), seconds from the first contact, and the "
           "damage they dealt\n")
     table(["monster", "archetype", "killed", "hits to kill", "one-hit kills", "seconds", "hits on hero", "damage dealt",

@@ -24,7 +24,8 @@ class PlaytestTest(unittest.TestCase):
     def test_effects_that_outlive_their_makers_stay_apart(self):
         hits = [dict(actor=f"{HERO}/HurtBox", data=dict(owner="", source_id=source, target_id=None, damage=damage))
                 for source, damage in (("rat", 2), ("imp", 5), ("rat", 2))]
-        self.assertEqual([(f["name"], f["dealt"]) for f in self.read(hits)], [("Plague Rat", 4), ("Imp", 5)])
+        self.assertEqual([(f["name"], f["dealt"], f["lingering"]) for f in self.read(hits)],
+                         [("Plague Rat", 4, True), ("Imp", 5, True)])
 
 
 if __name__ == "__main__":

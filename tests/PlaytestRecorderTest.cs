@@ -40,7 +40,7 @@ public class PlaytestRecorderTest
 		using (ISceneRunner runner = TestFactories.LoadScene(MainScene))
 		{
 			await TestFactories.AwaitPhysicsFrames(runner, 5);
-			PlaytestRecorder.Stop();
+			PlaytestRecorder.Current.Notification((int)Node.NotificationWMCloseRequest);
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 		}
 
@@ -60,7 +60,7 @@ public class PlaytestRecorderTest
 			AssertInt(Data(floors[0]).GetProperty("monsters").GetArrayLength()).IsGreater(0);
 			AssertBool(Events("hero.snapshot").Any(r => Data(r).GetProperty("reason").GetString() == "spawned")).IsTrue();
 
-			// One per floor, that of the second written as the recording stopped.
+			// One per floor, that of the second written as the game was closed.
 			var statistics = Events("floor.statistics").Select(Data).ToArray();
 			AssertInt(statistics.Length).IsEqual(2);
 			AssertBool(statistics[0].GetProperty("depth").GetUInt32() == depth && statistics[0].GetProperty("debug_changed").GetBoolean()).IsTrue();
