@@ -47,6 +47,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 	[Export] public Color RubbleColor { get; set; } = Colors.DimGray;
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float OpeningFillScale { get; set; } = 0.25f;
 	[Export(PropertyHint.Range, "0.01,2,0.01")] public float DescentGateFillScale { get; set; } = 0.05f;
+	[Export(PropertyHint.Range, "0.05,2,0.05")] public float DescentGateRimEnergyScale { get; set; } = 0.28f;
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float DawnFillScale { get; set; } = 0.65f;
 	[Export(PropertyHint.Range, "0.02,2,0.02")] public float MontageDarkFillScale { get; set; } = 0.06f;
 	[Export(PropertyHint.Range, "0.02,2.5,0.02")] public float MontageBrightFillScale { get; set; } = 0.28f;
@@ -60,6 +61,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 	private WorldTag _activeLook;
 	private ulong _activeSeed;
 	private bool _hasStairsInRoom;
+	private float _defaultOpeningRimEnergy = 1.25f;
 	private float _defaultDawnSunEnergy = 2.05f;
 	private Vector3 _stand;
 	private Basis _stageBasis = Basis.Identity;
@@ -103,6 +105,10 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		SetProcess(false);
 		_sampleWispPos = SampleMontageWispPosition;
 		_updateWispLight = UpdateMontageWispLight;
+		if (OpeningRimLight != null)
+		{
+			_defaultOpeningRimEnergy = OpeningRimLight.LightEnergy;
+		}
 		if (DawnSunLight != null)
 		{
 			_defaultDawnSunEnergy = DawnSunLight.LightEnergy;
@@ -118,14 +124,15 @@ public partial class CutsceneStage : Node3D, ILitWorld
 	/// <summary>Assembles the initial stage hall (or Garrison Descent Gate), configures Opening vs. Dawn lighting, and stages <see cref="Hero"/>.</summary>
 	public void Configure(CharacterClass characterClass, Inventory inventory, bool isDawn, bool hideWeapons = false, CutsceneBeat initialBeat = null, bool useDescentGate = false)
 	{
-		if (Camera == null || Hero == null || (!useDescentGate && RoomType == null))
+		bool resolveDescentGate = useDescentGate && DescentGateScene != null;
+		if (Camera == null || Hero == null || (!resolveDescentGate && RoomType == null))
 		{
-			GD.PushError($"{Name}: assign RoomType, Camera, and Hero.");
+			GD.PushError($"{Name}: assign Camera, Hero, and either DescentGateScene (when UseDescentGateStage is enabled) or RoomType.");
 			return;
 		}
 
 		IsDawnMood = isDawn;
-		IsDescentGateStage = useDescentGate && DescentGateScene != null;
+		IsDescentGateStage = resolveDescentGate;
 		KillActiveTweens();
 		RestoreHeroLightEnergy();
 		StopHealingEffects();
@@ -436,7 +443,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		if (OpeningRimLight != null)
 		{
 			OpeningRimLight.Visible = !IsDawnMood && !isMontage;
-			OpeningRimLight.LightEnergy = IsDescentGateStage ? 0.35f : 1.25f;
+			OpeningRimLight.LightEnergy = IsDescentGateStage ? _defaultOpeningRimEnergy * DescentGateRimEnergyScale : _defaultOpeningRimEnergy;
 			OpeningRimLight.GlobalBasis = _stageBasis * new Basis(Vector3.Up, Mathf.DegToRad(-145f)) * new Basis(Vector3.Right, Mathf.DegToRad(-32f));
 		}
 		if (AbyssLight != null)

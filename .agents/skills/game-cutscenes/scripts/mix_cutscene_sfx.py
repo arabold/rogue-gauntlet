@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
 """Mix 48 kHz stereo Ogg Vorbis SFX beds for Opening/Closing cutscenes and Depth-1 door closing.
 
-Uses ONLY CC0-1.0 source packs (from --audio-packs-dir or ./assets/) plus deterministic stereo DSP
-(wind, fire crackle, owl calls, birdsong, chimes). Never prints or modifies external pack trees.
+Requires --audio-packs-dir pointing to a folder containing these 8 CC0-1.0 packs
+(see assets/ATTRIBUTIONS.json for upstream URLs and pack origins):
+  - kenney-impact-sounds
+  - kenney-rpg-audio
+  - kenney-scifi-explosions
+  - artisticdude-rpg-sound-pack
+  - lentikula-spell-impacts
+  - opengameart-swishes
+  - comigo-breaking-glass
+  - pauliuw-beasts
+
+Example:
+  python .agents/skills/game-cutscenes/scripts/mix_cutscene_sfx.py \\
+    --audio-packs-dir /path/to/audio-packs
 """
 
 from __future__ import annotations
@@ -19,9 +31,6 @@ from scipy.signal import butter, sosfiltfilt
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 OUT_DIR = REPO_ROOT / "assets" / "custom-cutscenes" / "sfx"
-DEFAULT_SIBLING_ASSETS = Path(
-    "/Users/andrerabold/Projects/Personal/rogue-gauntlet/.claude/worktrees/eloquent-turing-a2822a/assets"
-)
 RATE = 48000
 
 _CACHE: dict[str, np.ndarray] = {}
@@ -582,8 +591,8 @@ def main() -> None:
     parser.add_argument(
         "--audio-packs-dir",
         type=Path,
-        default=DEFAULT_SIBLING_ASSETS if DEFAULT_SIBLING_ASSETS.is_dir() else REPO_ROOT / "assets",
-        help="Directory containing the CC0 source audio packs.",
+        required=True,
+        help="Directory containing the 8 required CC0-1.0 source audio packs.",
     )
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
     args = parser.parse_args()

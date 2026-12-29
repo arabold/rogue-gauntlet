@@ -207,10 +207,10 @@ public partial class GameSession : Node
 	private void EnterCutscene(PendingCutsceneKind kind)
 	{
 		PendingCutscene = kind;
-		GetTree().Paused = false;
-		SignalBus.EmitGamePaused(false);
 		if (SceneChangeOverride != null)
 		{
+			GetTree().Paused = false;
+			SignalBus.EmitGamePaused(false);
 			LoadingScreen.Instance?.Dismiss();
 			SceneChangeOverride(CutsceneScenePath);
 			return;
@@ -226,7 +226,11 @@ public partial class GameSession : Node
 		}
 
 		_isSceneTransitioning = true;
-		if (kind == PendingCutsceneKind.Opening && LoadingScreen.Instance != null)
+		GetTree().Paused = true;
+		SignalBus.EmitGamePaused(true);
+		GetViewport()?.GuiReleaseFocus();
+		bool fadeFromMenu = kind == PendingCutsceneKind.Opening && LoadingScreen.Instance != null && FindPlayer() == null;
+		if (fadeFromMenu)
 		{
 			await LoadingScreen.Instance.CoverBlack(0.75f);
 		}
@@ -235,6 +239,8 @@ public partial class GameSession : Node
 			LoadingScreen.Instance?.Dismiss();
 		}
 		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(CutsceneScenePath));
+		GetTree().Paused = false;
+		SignalBus.EmitGamePaused(false);
 		_isSceneTransitioning = false;
 	}
 
@@ -564,7 +570,7 @@ public partial class GameSession : Node
 	/// </summary>
 	private bool SaveRun(bool interrupt = false)
 	{
-		if (!IsGameActive || IsRunOver)
+		if (!IsGameActive || IsRunOver || PendingCutscene != PendingCutsceneKind.None)
 		{
 			return true;
 		}

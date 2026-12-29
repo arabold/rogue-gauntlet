@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 
 #include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
 
@@ -17,7 +17,7 @@ void fragment() {
 	float half_span = max(0.002, open_amount);
 	float dist_x = abs(UV.x - 0.5) * 2.0;
 	float slit_x = 1.0 - smoothstep(half_span * 0.62, half_span, dist_x);
-	float fade_y = smoothstep(0.0, 0.22, UV.y) * smoothstep(1.0, 0.24, UV.y);
+	float fade_y = smoothstep(0.0, 0.22, UV.y) * (1.0 - smoothstep(0.24, 1.0, UV.y));
 	float n = texture(dust_noise, UV * 2.2 + vec2(0.0, TIME * 0.02)).r;
 	float shut_fade = smoothstep(0.0, 0.05, open_amount);
 	float alpha = slit_x * fade_y * intensity * (0.85 + 0.25 * n) * shut_fade;

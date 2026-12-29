@@ -11,7 +11,7 @@ void fragment() {
 	float half_span = max(0.002, open_amount);
 	float dist = abs(UV.x - 0.5) * 2.0;
 	float slit = 1.0 - smoothstep(half_span * 0.45, half_span, dist);
-	float fade_y = smoothstep(0.0, 0.05, UV.y) * smoothstep(1.0, 0.24, UV.y);
+	float fade_y = smoothstep(0.0, 0.05, UV.y) * (1.0 - smoothstep(0.24, 1.0, UV.y));
 	float n = texture(dust_noise, vec2(UV.x * 1.4 + TIME * 0.025, UV.y * 1.6 - TIME * 0.04)).r;
 	float streaks = 0.78 + 0.22 * sin(UV.x * 16.0 + n * 2.2);
 	float shut_fade = smoothstep(0.0, 0.05, open_amount);
