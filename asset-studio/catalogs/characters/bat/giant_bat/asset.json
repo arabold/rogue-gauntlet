@@ -3,18 +3,18 @@
   "joints": 23,
   "bounds": [
     [
-      -1.0608812570823145,
+      -1.0650113362345583,
       -1.0909856564309646,
       -1.4654734891128705
     ],
     [
       1.4185031351374882,
       0.8939470565909193,
-      0.8667223281674842
+      0.7362508814281021
     ]
   ],
   "clips": [
-    "Attack",
+    "Bite",
     "Dead",
     "Death",
     "Fly",
@@ -25,7 +25,7 @@
   "roles": {
     "Idle": "Fly",
     "Walk": "Fly",
-    "Attack": "Attack",
+    "Attack": "Bite",
     "Hit": "Hit",
     "Death": "Death"
   },
@@ -33,7 +33,7 @@
     "Fly"
   ],
   "scale": 0.4,
-  "source_inputs": "beca0ddaa4af208a63781a8457690e2bba91aacc10260c317eadf14f77d0d899",
+  "source_inputs": "13152fb0f641bb05048e81ebc1121938767701da2bfa40b67817acd282b1c0cb",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

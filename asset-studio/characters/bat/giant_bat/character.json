@@ -7,14 +7,14 @@
   "roles": {
     "Idle": "Fly",
     "Walk": "Fly",
-    "Attack": "Attack",
+    "Attack": "Bite",
     "Hit": "Hit",
     "Death": "Death"
   },
   "animation_fps": 60,
   "clips": [
     "Fly",
-    "Attack",
+    "Bite",
     "Hit",
     "Death",
     "Dead"

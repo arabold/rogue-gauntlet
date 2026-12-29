@@ -87,7 +87,7 @@ Each triangle gets one color from the sheet, so an eye bleeds into the triangle 
 }
 ```
 
-Applied edits stay in the `.blend`, and removing a rule does not undo them: commit the source before `--apply` and restore it to try again. `reconstruct palette` recolors the saved source without touching anything else. `reconstruct clips` adds template clips newly listed in `reconstruction.json` (`rig.clips`) the same way; list them in `character.json` too, or the export leaves them out.
+Applied edits stay in the `.blend`, and removing a rule does not undo them: commit the source before `--apply` and restore it to try again. `reconstruct palette` recolors the saved source without touching anything else. `reconstruct clips` adds clips newly listed in `reconstruction.json` (template clips in `rig.clips`, new ones in `rig.actions`) the same way; list them in `character.json` too, or the export leaves them out.
 
 ## 6. Material kinds
 

@@ -319,7 +319,7 @@ def bind(arm, config):
 
 
 def author_actions(arm, config):
-    """Key the clips a rig lacks from `rig.actions`: `{name: {"keys": [[frame, {bone: pose}], ...]}}` at the scene's
+    """Key the clips a rig still lacks from `rig.actions`: `{name: {"keys": [[frame, {bone: pose}], ...]}}` at the scene's
     24 fps. A pose gives `location` and `scale` (bone-local, like Blender's pose channels) and `rotation` (bone-local
     XYZ Euler degrees); a bone or channel a key leaves out is at rest there. The blob glides and melts this way, since
     its donor clips only hop and tip over.
@@ -331,9 +331,12 @@ def author_actions(arm, config):
 
     `base` names one of the rig's clips to build on instead of the rest pose, as the minotaur's charge leans over the
     run: the keys become offsets on that clip (`repeat` times end to end), each bone turning by its key's rotation after
-    the clip's own, moving by its location and scaling by its scale, eased the same way.
+    the clip's own, moving by its location and scaling by its scale, eased the same way. Bones named in `still` drop
+    the clip's own rotation, as the bat's bite keeps the donor's kick without its whirl.
     """
     for name, spec in config["rig"].get("actions", {}).items():
+        if name in bpy.data.actions:
+            continue
         base = _sample_clip(arm, bpy.data.actions[spec["base"]]) if "base" in spec else None
         action = bpy.data.actions.new(name)
         action.use_fake_user = True
@@ -357,7 +360,7 @@ def author_actions(arm, config):
             for f, value in enumerate(values):
                 curve.keyframe_points.insert(f, value).interpolation = "LINEAR"
         if base:
-            _compose_on(curves, base, end)
+            _compose_on(curves, base, end, spec.get("still", ()))
         for wave in spec.get("waves", []):
             _add_wave(curves, wave, end)
     arm.animation_data.action = None
@@ -378,7 +381,7 @@ def _sample_clip(arm, clip):
     return poses
 
 
-def _compose_on(curves, base, end):
+def _compose_on(curves, base, end, still=()):
     """Turn the baked per-frame keys into offsets on the looping `base` poses (from `_sample_clip`)."""
     span = len(base) - 1
     for bone in base[0]:
@@ -387,6 +390,8 @@ def _compose_on(curves, base, end):
         scale = [curves.find(f'pose.bones["{bone}"].scale', index=k) for k in range(3)]
         for f in range(end + 1):
             base_location, base_rotation, base_scale = base[span if f == end else f % span][bone]
+            if bone in still:
+                base_rotation = Quaternion()
             turn = Quaternion([c.keyframe_points[f].co.y for c in rotation])
             for c, value in zip(location, base_location + Vector([c.keyframe_points[f].co.y for c in location])):
                 c.keyframe_points[f].co.y = value

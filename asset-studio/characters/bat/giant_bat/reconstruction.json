@@ -210,6 +210,19 @@
       "Death"
     ],
     "idle": "Fly",
+    "actions": {
+      "Bite": {
+        "base": "Attack",
+        "still": ["BodyRoot"],
+        "keys": [
+          [0, {}],
+          [6, {"BodyRoot": {"rotation": [-14, 0, 0]}}],
+          [10, {"BodyRoot": {"rotation": [26, 0, 0]}}],
+          [13, {"BodyRoot": {"rotation": [20, 0, 0]}}],
+          [21, {}]
+        ]
+      }
+    },
     "fit": {
       "Neck": [
         0,
