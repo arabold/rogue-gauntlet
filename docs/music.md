@@ -1,6 +1,6 @@
 # Music
 
-Rogue Gauntlet's score is one short theme of our own, arranged differently for each place and fight. Two arrangements exist and play everywhere for now. The [game-music skill](../.agents/skills/game-music/SKILL.md) holds the commands and prompt rules, and the [audio system](audio-system.md#components-and-mix) describes playback.
+Rogue Gauntlet's score is one short theme of our own, arranged differently for each place and fight. The title and the story have their own arrangements; one exploration and one battle track cover every floor for now. The [game-music skill](../.agents/skills/game-music/SKILL.md) holds the commands and prompt rules, and the [audio system](audio-system.md#components-and-mix) describes playback.
 
 ## Theme
 
@@ -16,10 +16,12 @@ D – A – | G – A – | C – – B | A – – – | D – A – | G – F 
 
 | Track | Sound | Plays |
 | --- | --- | --- |
-| [Exploration](../.agents/skills/game-music/tracks/theme_exploration.json) (2:54) | Quiet organ, low strings, distant wordless choir, one soft deep drum. 88 BPM. | Menu, opening and every floor |
+| [Opening](../.agents/skills/game-music/tracks/opening_chronicle.json) (3:12) | Solo cello, low strings, soft harp, distant wordless choir. 80 BPM. | The opening story, until the first floor loads |
+| [Closing](../.agents/skills/game-music/tracks/closing_dawn.json) (3:03) | Warm solo horn, strings, soft harp, wordless choir. 84 BPM. | The ending story and the Victory Record |
+| [Exploration](../.agents/skills/game-music/tracks/theme_exploration.json) (2:54) | Quiet organ, low strings, distant wordless choir, one soft deep drum. 88 BPM. | Every floor |
 | [Battle](../.agents/skills/game-music/tracks/theme_battle.json) (1:47) | Organ and choir over fast low strings and war drums. 144 BPM. | Every gatekeeper |
 
-Both were made with Google Lyria 4 from our own notes. The exploration track is the Cathedral arrangement with its drum turned down by up to 8 dB. The closing stays silent, as before.
+All were made with Google Lyria 4 from our own notes. The exploration track is the Cathedral arrangement with its drum turned down by up to 8 dB. The story tracks leave open space for the narrator, and the mix dips them further while the narrator speaks.
 
 ## Direction
 
@@ -30,7 +32,7 @@ Settled:
 - Wordless choir is welcome, lyrics are not.
 - Boss fights are fast and pressing.
 
-Open: whether this is the final style. The maintainer picked the Cathedral version as the most interesting so far and is still looking for the right sound. Judge both tracks over ten minutes of play before making more.
+Open: whether this is the final style. The maintainer picked the Cathedral version as the most interesting so far and is still looking for the right sound. Judge the exploration and battle tracks over ten minutes of play before making more.
 
 Ideas for later arrangements:
 
