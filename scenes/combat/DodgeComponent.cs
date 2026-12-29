@@ -6,6 +6,8 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 {
 	[Signal] public delegate void DodgeStartedEventHandler(Vector3 direction);
 	[Signal] public delegate void DodgeEndedEventHandler();
+	/// <summary>The dodge evaded a contact inside its perfect window; at most once per dodge.</summary>
+	[Signal] public delegate void DodgePerfectedEventHandler();
 
 	[Export] public CharacterBody3D Actor { get; set; }
 	[Export] public MovementComponent MovementComponent { get; set; }
@@ -328,6 +330,7 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 		_perfectRefunded = true;
 		if (_spentCharges > 0 && --_spentCharges == 0) RechargeRemaining = 0;
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "defense.perfect_dodge", ("elapsed", _dodgeElapsed), ("charges", ChargesRemaining));
+		EmitSignalDodgePerfected();
 	}
 
 	private void FinishDodge()

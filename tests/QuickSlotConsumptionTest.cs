@@ -82,7 +82,7 @@ public class QuickSlotConsumptionTest
 		AssertBool(player.InventoryController.TryUse(NextApple()).Success).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		// The path every lasting effect's tick takes (ActiveBuff.Strike).
-		HealthEffect.Strike(player, 1, DamageElement.None, null, DamageSourceFlags.Environment);
+		HealthEffect.Strike(player, 1, DamageElement.None, null, DamageSourceFlags.Environment, default);
 		await TestFactories.AwaitPhysicsUntil(runner, () => eaten == 1, 2);
 		AssertInt(eaten).IsEqual(1);
 

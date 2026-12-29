@@ -34,7 +34,7 @@ public partial class TrapShotComponent : Node
 		shot.Element = Element;
 		shot.Impact = new AttackImpact(damage, 0);
 		shot.Initialize(Muzzle.GlobalPosition, FireDirection, Speed, Range, new AttackStats(damage, damage, 0), attacker,
-			DefenseTraits, AttackDefenseTraits.None, seed, identity);
+			DefenseTraits, AttackDefenseTraits.None, seed, identity, credit: DamageCredit.Of(attacker));
 		if (FireCue != null) SignalBus.EmitWorldSoundEmitted(FireCue, attacker, Muzzle.GlobalPosition);
 		return shot;
 	}

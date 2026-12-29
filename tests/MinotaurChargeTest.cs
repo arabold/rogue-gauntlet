@@ -40,7 +40,7 @@ public partial class MinotaurChargeTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var (harness, monster) = await TestFactories.StageMonsterWithAction(runner, scene, action, distance);
 		var player = harness.Player;
-		var crash = TestFactories.Load<LandedBlow>($"res://scenes/effects/combat/landed_blows/{crashName}_crash.tres");
+		var crash = TestFactories.Load<LandedBlow>($"res://scenes/enemies/{crashName}/{crashName}_crash.tres");
 		float gap = float.PositiveInfinity;
 		int crashes = 0;
 		void Land(in CombatContactFeedback contact)

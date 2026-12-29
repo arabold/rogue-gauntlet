@@ -72,7 +72,7 @@ public class ShopTest
 			}
 
 			Player player = FindPlayer(level);
-			player.Stats.AddGold(5000);
+			player.Stats.AddGold(5000, GoldReason.Found);
 			Item gear = shop.Offers.First(offer => offer is EquipableItem);
 			// A trade clinks once, as a menu sound: the game is paused around it. A refused one stays silent.
 			int coins = 0;
@@ -107,7 +107,7 @@ public class ShopTest
 			AssertInt(packs.Length).IsEqual(2);
 			var apple = TestFactories.Load<Item>("res://scenes/items/food/food/food_apple_red.tres");
 			while (!player.Inventory.IsFull) AssertBool(player.InventoryController.PickupItem(ItemFactory.Create(apple))).IsTrue();
-			player.Stats.AddGold(5000);
+			player.Stats.AddGold(5000, GoldReason.Found);
 			int gold = player.Stats.Gold;
 			var quote = shop.QuotePurchase(player, packs[0]);
 			AssertString(quote.Reason).IsEmpty();
@@ -236,7 +236,7 @@ public class ShopTest
 				var buy = (BuyTab)menu.BuyTab;
 				int potionIndex = shop.Offers.ToList().FindIndex(offer => offer is ConsumableItem { HasIdentity: true });
 				var potion = shop.Offers[potionIndex];
-				player.Stats.PayGold(player.Stats.Gold);
+				player.Stats.PayGold(player.Stats.Gold, GoldReason.Spent);
 				Panel(buy, potionIndex).FocusSlot();
 				AssertString(buy.PriceLabel.Text).EndsWith("Not enough gold");
 				AssertBool(buy.Inspector.Actions.IsVisibleInTree()).IsFalse();
@@ -244,7 +244,7 @@ public class ShopTest
 				buy.Invoke("ui_accept");
 				AssertBool(shop.IsSold(potion)).IsFalse();
 
-				player.Stats.AddGold(5000);
+				player.Stats.AddGold(5000, GoldReason.Found);
 				int gold = player.Stats.Gold;
 				int price = shop.QuotePurchase(player, potion).Gold;
 				// The shelf only selects. The priced button confirms the quote.

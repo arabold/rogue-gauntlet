@@ -18,7 +18,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 218;
+	public const int CurrentVersion = 219;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -33,7 +33,8 @@ public sealed class SaveGame
 	public string CharacterClassId { get; set; } = DefaultCharacterClassId;
 	public ulong Seed { get; set; }
 	public uint DungeonDepth { get; set; } = 1;
-	public double PlayTimeSeconds { get; set; }
+	/// <summary>What the run recorded about itself, its play time included; a fallen run's record keeps it.</summary>
+	public RunStatistics Statistics { get; set; } = new();
 	/// <summary>Loot rolls drawn this run; persisted so the seeded drop sequence resumes.</summary>
 	public uint LootRollsConsumed { get; set; }
 	public PlayerSaveData Player { get; set; } = new();
@@ -84,7 +85,8 @@ public sealed class SaveSlotMetadata
 	public uint DungeonDepth { get; set; }
 	public int XpLevel { get; set; }
 	public int Gold { get; set; }
-	public double PlayTimeSeconds { get; set; }
+	/// <summary>What the run recorded about itself, for the end screen.</summary>
+	public RunStatistics Statistics { get; set; }
 }
 
 public sealed class PlayerSaveData
@@ -117,6 +119,8 @@ public sealed class ActiveBuffSaveData
 	public double TickProgress { get; set; }
 	/// <summary>The hit that set it, before armor (<see cref="ActiveBuff.Hit"/>): a burn deals its share of it.</summary>
 	public float Hit { get; set; }
+	/// <summary>What set it (<see cref="ActiveBuff.Credit"/>), so a loaded poison still names its monster.</summary>
+	public DamageCredit Credit { get; set; }
 }
 
 public sealed class PlayerActionSaveData

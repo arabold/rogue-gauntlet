@@ -197,6 +197,11 @@ def monster_archetypes() -> dict[str, str]:
     return {name: archetype for _, name, archetype in _definitions() if archetype != "none"}
 
 
+def monster_names() -> dict[str, str]:
+    """Each monster's name in traces by its ID; a summoned variant is told apart from its monster, as `MonsterDefinition.DebugName` does."""
+    return {d.get(d.main, "Id"): f"{name} (summoned)" if d.get(d.main, "VariantOf") else name for d, name, _ in _definitions()}
+
+
 def monsters(match=None) -> Group:
     """
     Each monster's health, armor, damage and poise for its archetype and depth. Its timing, movement and moves are

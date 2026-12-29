@@ -60,6 +60,8 @@ public partial class CurseComponent : Node
 		if (MissingWiring != null) return;
 		var curse = weapon.Curse;
 		string instance = weapon.InstanceId;
+		// Now, not at the blast: the weapon may be cleansed by then.
+		var credit = DamageCredit.OfCurse(weapon);
 		CombatTrace.Write(Player, "curse.armed", ("instance", instance), ("power", power));
 		var visibility = AreaVisibility.Capture(Player.GetWorld3D(), center, curse.Radius, AreaVisibility.SmallPatchSamples);
 		ScenePool.Spawn<StrikeLandingMarker>(Warning, this)
@@ -76,7 +78,7 @@ public partial class CurseComponent : Node
 			bool Exposed(Node3D actor) => visibility.ContainsFootprint(actor.GlobalPosition, AreaSpellTargets.BodyRadius(actor));
 			var hit = new DamageContext
 			{
-				SourceNode = this, DeliveryKind = DamageDeliveryKind.AreaImpact, Faction = DamageSourceFlags.Environment,
+				SourceNode = this, Credit = credit, DeliveryKind = DamageDeliveryKind.AreaImpact, Faction = DamageSourceFlags.Environment,
 				Amount = Player.HealthComponent.MaxHealth * curse.Drawback, BypassArmor = true, Random = _random,
 			};
 			bool caught = AreaSpellTargets.Reaches(Player, center, curse.Radius) && Exposed(Player);
@@ -183,7 +185,12 @@ public partial class CurseComponent : Node
 		if (darknessChanged) EmitSignalDarknessChanged(effects.DarknessCoverage);
 		Player.StatsController.SyncStats();
 		if (Restoring || !Player.IsNodeReady()) return;
-		if (clamping) Player.HealthComponent.ShowLoss(Mathf.Min(before, stats.MaxHealth) - stats.Health);
+		if (clamping)
+		{
+			float lost = Mathf.Min(before, stats.MaxHealth) - stats.Health;
+			Player.HealthComponent.ShowLoss(lost);
+			Player.HealthComponent.ReportDamage(new DamageContext { Credit = DamageCredit.OfCurse(blight), Amount = lost }, lost);
+		}
 		if (clamping && stats.Health < before && CombatTrace.Enabled)
 			CombatTrace.Write(Player, "curse.clamp", ("family", blight.Curse.Id), ("variant", blight.IsBargain ? "bargain" : "ordinary"), ("instance", blight.InstanceId),
 				("before", before), ("after", stats.Health), ("max_health", stats.MaxHealth));
@@ -191,11 +198,11 @@ public partial class CurseComponent : Node
 }
 
 /// <summary>Immutable price at commitment. Cleansing or switching weapons during flight cannot change a shot's cost.</summary>
-public readonly record struct CurseCost(string Family, string Instance, bool Bargain, float Amount)
+public readonly record struct CurseCost(DamageCredit Credit, bool Bargain, float Amount)
 {
 	public static CurseCost Quote(EquipableItem item, CurseFamily family, float maximum) =>
 		item?.Curse is { } curse && curse.Family == family
-			? new(curse.Id, item.InstanceId, item.IsBargain, maximum * curse.Drawback) : default;
+			? new(DamageCredit.OfCurse(item), item.IsBargain, maximum * curse.Drawback) : default;
 
 	public void Pay(Player player, AttackIdentity action, bool display = true)
 	{
@@ -203,11 +210,13 @@ public readonly record struct CurseCost(string Family, string Instance, bool Bar
 		var health = player.HealthComponent;
 		float before = health.CurrentHealth;
 		if (before > 1) health.CurrentHealth = Mathf.Max(1, before - Amount);
-		if (display) health.ShowLoss(before - health.CurrentHealth);
+		float paid = before - health.CurrentHealth;
+		if (display) health.ShowLoss(paid);
+		health.ReportDamage(new DamageContext { Credit = Credit, Amount = Amount }, paid);
 		if (CombatTrace.Enabled)
-			CombatTrace.Write(player, "curse.hp_cost", ("family", Family), ("variant", Bargain ? "bargain" : "ordinary"),
-				("instance", Instance), ("execution", action.Sequence), ("execution_source", action.SourceInstanceId),
-				("before", before), ("after", health.CurrentHealth), ("max_health", health.MaxHealth), ("amount", before - health.CurrentHealth));
+			CombatTrace.Write(player, "curse.hp_cost", ("family", Credit.SourceId), ("variant", Bargain ? "bargain" : "ordinary"),
+				("instance", Credit.InstanceId), ("execution", action.Sequence), ("execution_source", action.SourceInstanceId),
+				("before", before), ("after", health.CurrentHealth), ("max_health", health.MaxHealth), ("amount", paid));
 	}
 }
 

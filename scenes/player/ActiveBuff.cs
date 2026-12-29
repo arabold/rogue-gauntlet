@@ -16,8 +16,10 @@ public partial class ActiveBuff : Node
 	public float Hit { get; private set; }
 	/// <summary>Level that applied the current effect, used by its appearance. Untiered effects use the base look.</summary>
 	public int Level { get; private set; }
-	/// <summary>Who set it, credited with its ticks while it lives; null for none (a potion, a restored save).</summary>
+	/// <summary>Who set it and deals its ticks while it lives; null for none (a potion, a restored save).</summary>
 	public Node Origin { get; private set; }
+	/// <summary>What its ticks are credited to, also once <see cref="Origin"/> is gone or the run was loaded.</summary>
+	public DamageCredit Credit { get; private set; }
 	/// <summary>The faction its ticks strike as: the setter's, the environment's for none.</summary>
 	public DamageSourceFlags Faction { get; private set; } = DamageSourceFlags.Environment;
 
@@ -91,6 +93,7 @@ public partial class ActiveBuff : Node
 		Hit = context.Hit;
 		Level = context.Level;
 		Origin = context.Origin;
+		Credit = context.Credit;
 		Faction = context.Faction != DamageSourceFlags.None ? context.Faction : DamageSourceFlags.Environment;
 	}
 
@@ -107,7 +110,7 @@ public partial class ActiveBuff : Node
 	{
 		if (amount <= 0 || Target?.Health == null || Target.Health.IsDead) return;
 		float before = Target.Health.CurrentHealth;
-		HealthEffect.Strike(Target, amount, element, Origin, Faction, this);
+		HealthEffect.Strike(Target, amount, element, Origin, Faction, Credit, this);
 		if (CombatTrace.Enabled && IsInstanceValid(Target.Health))
 			CombatTrace.Write(Target.Health, "status.tick", ("buff", Effect.DisplayName), ("amount", before - Target.Health.CurrentHealth),
 				("health", Target.Health.CurrentHealth));
