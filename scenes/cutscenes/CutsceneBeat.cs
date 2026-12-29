@@ -15,8 +15,8 @@ public partial class CutsceneBeat : Resource
 	[Export] public Dictionary<string, string> ClassCaptions { get; set; } = [];
 	[Export] public CutsceneVoiceTrack VoiceTrack { get; set; }
 	[Export] public Dictionary<string, CutsceneVoiceTrack> ClassVoiceTracks { get; set; } = [];
-	[Export] public AudioStream SoundTrack { get; set; }
-	[Export(PropertyHint.Range, "-36,6,0.5")] public float SoundGainDb { get; set; } = -2f;
+	/// <summary>What the scene itself sounds like, a Story cue under the narration. Unset leaves the beat to music and voice.</summary>
+	[Export] public SoundCueProfile SoundCue { get; set; }
 
 	[ExportGroup("Storybook Slide")]
 	[Export] public StorybookSlideProfile Slide { get; set; }

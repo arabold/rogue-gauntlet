@@ -4,8 +4,8 @@
 [ext_resource type="Shader" path="res://scenes/effects/shaders/closing_door_light.gdshader" id="shaft_shader"]
 [ext_resource type="Shader" path="res://scenes/effects/shaders/closing_door_floor_patch.gdshader" id="patch_shader"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="hole_noise"]
-[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/depth1_door_creak.ogg" id="creak_sfx"]
-[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/depth1_door_slam.ogg" id="slam_sfx"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/great_door_swing.tres" id="close_cue"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/great_door_slam.tres" id="slam_cue"]
 
 [sub_resource type="ShaderMaterial" id="Mat_shaft"]
 render_priority = 2
@@ -50,16 +50,15 @@ albedo_color = Color(0.1, 0.1, 0.1, 1)
 material = SubResource("Mat_door_leaf")
 size = Vector3(1.2, 1.4, 0.06)
 
-[node name="ClosingDoorLightBeam" type="Node3D" node_paths=PackedStringArray("ShaftMeshes", "FloorPatch", "DoorSpotLight", "LeftDoorLeaf", "RightDoorLeaf", "CloseSoundPlayer")]
+[node name="ClosingDoorLightBeam" type="Node3D" node_paths=PackedStringArray("ShaftMeshes", "FloorPatch", "DoorSpotLight", "LeftDoorLeaf", "RightDoorLeaf")]
 script = ExtResource("script")
 ShaftMeshes = [NodePath("ShaftA"), NodePath("DoorSlit")]
 FloorPatch = NodePath("FloorPatch")
 DoorSpotLight = NodePath("DoorSpotLight")
 LeftDoorLeaf = NodePath("DoorSpotLight/LeftDoorLeaf")
 RightDoorLeaf = NodePath("DoorSpotLight/RightDoorLeaf")
-CloseCreakSound = ExtResource("creak_sfx")
-CloseSlamSound = ExtResource("slam_sfx")
-CloseSoundPlayer = NodePath("CloseSoundPlayer")
+CloseCue = ExtResource("close_cue")
+SlamCue = ExtResource("slam_cue")
 
 [node name="ShaftA" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.530, 0.848, 0, -0.848, 0.530, 0, 3.65, -0.55)
@@ -98,5 +97,3 @@ mesh = SubResource("Box_door_leaf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, -0.55)
 cast_shadow = 3
 mesh = SubResource("Box_door_leaf")
-
-[node name="CloseSoundPlayer" type="AudioStreamPlayer" parent="."]

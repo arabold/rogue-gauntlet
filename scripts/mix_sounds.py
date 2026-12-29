@@ -6,10 +6,13 @@ the mix's take N, so the mixes vary as their sources do. Run it after changing a
 
   .venv/bin/python scripts/mix_sounds.py [name...]
 
-Needs ffmpeg and numpy (the main checkout's .venv has it).
+The scenes behind the story slides (STORY) are longer: one stereo take each, assets/mixed-sounds/story_<name>.ogg.
+
+Needs ffmpeg and numpy (the main checkout's .venv has it), and Blender for the story scenes' Ogg files.
 """
 import subprocess
 import sys
+import tempfile
 import wave
 from functools import partial
 from pathlib import Path
@@ -22,6 +25,8 @@ RATE = 44100
 TAKES = 5
 PEAK = 0.7
 """Every take peaks here, so its cue profile alone sets how loud it plays."""
+BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
+"""Its FFmpeg carries the real Vorbis encoder that Homebrew's lacks."""
 
 
 def impact(name):
@@ -300,6 +305,11 @@ RECIPES = {
 	# A door swings on squeaking hinges; a chest is the same wood, smaller, with a latch and no squeak.
 	"door_open": [layer(rpg("door_open_1", "door_open_2")), layer(rpg("creak_1", "creak_2", "creak_3"), 0.7, -3, 0.15)],
 	"door_close": [layer(rpg("creak_2", "creak_1"), 0.85, -9), layer(rpg("door_close_1", "door_close_2", "door_close_3", "door_close_4"), 1, 0, 0.12)],
+	# The keep's great double doors: old hinges groaning for as long as the leaves swing, then their weight meeting.
+	"great_door_swing": [layer(rpg("creak_1", "creak_2", "creak_3"), 0.5, 0, 0, 0.9), layer(rpg("creak_3", "creak_1", "creak_2"), 0.42, -2, 0.6, 0.9),
+		layer(impact("footstep_wood"), 0.5, -12, 0.1, 0.3)],
+	"great_door_slam": [layer(rpg("door_close_1", "door_close_2", "door_close_3", "door_close_4"), 0.55), layer(impact("impactWood_heavy"), 0.5, -1, 0.01),
+		layer(impact("impactPunch_heavy"), 0.4, 0, 0.02, 0.5), layer(rpg("metal_latch"), 0.6, -9, 0.3)],
 	"chest_open": [layer(rpg("metal_latch"), 0.85, -5), layer(rpg("door_open_1", "door_open_2"), 1.2, 0, 0.06)],
 	"item_pickup": [layer(rpg("handle_small_leather", "handle_small_leather_2")), layer(impact("impactSoft_medium"), 1.2, -3, 0.03, 0.15)],
 	# Something hidden shows itself: the same glimmer for both, over a trap's mechanism or a wall's stones.
@@ -489,6 +499,70 @@ RECIPES = {
 	"spikes": [layer(rpg("draw_knife_1", "draw_knife_2", "draw_knife_3"), 1.2), layer(impact("impactMetal_medium"), 1, -3, 0.06), layer(medieval("blade_clash", 10), 1.1, -6, 0.06)],
 	"dart": [layer(rpg("metal_click"), 1.1, -4), layer(medieval("bolt_pass", 3), 1.4, 0, 0.02, 0.2)],
 }
+
+def bed(name, start, seconds, level, at=0.0, fade=1.0, pan=0.0):
+	"""A stretch of a stereo place recording, `level` dB loud on average, fading in and out over `fade` seconds."""
+	return "bed", f"freesound-ambience/audio/{name}.mp3", start, seconds, level, at, fade, pan
+
+
+def one(clip, at, level, pitch=1.0, pan=0.0, length=None):
+	"""One recording, its loudest moment at `level` dB, starting `at` seconds in; `pan` runs from -1 (left) to 1 (right)."""
+	return "one", clip, at, level, pitch, pan, length
+
+
+def steps(times, level, fade=0.0, clip="footstep_concrete", mail=True):
+	"""Boots on stone, each `fade` dB quieter than the last, with the armor above them."""
+	walk = [one(impact(clip)[step % 5], at, level - fade * step, 0.85) for step, at in enumerate(times)]
+	return walk + [one(inventory("armor-light")[0], at + 0.02, level - 9 - fade * step, 0.95, length=0.22) for step, at in enumerate(times) if mail]
+
+
+def rubble(times, level, pitch=0.7):
+	"""Stones coming down left and right, each a little quieter."""
+	return [one(impact("impactMining")[stone % 5], at, level - stone, pitch + 0.07 * (stone % 3), -0.5 if stone % 2 else 0.5, 0.5)
+		for stone, at in enumerate(times)]
+
+
+def owl(at, level, pan):
+	return ("bed", "freesound-ambience/audio/tawny_owl.mp3", 1.4, 1.6, level, at, 0.1, pan)
+
+
+# Name: seconds and layers. Levels are absolute, so a quiet village stays quiet beside the earth splitting open. They leave room for the
+# narrator, who speaks at about -22 dB. Places are recordings; nothing here is generated, sweeps past or rings like a bell.
+STORY = {
+	"opening_slide_0": (9.4, [bed("wheat_field_breeze", 6, 9.4, -36), bed("morning_birds", 24, 9.4, -33)]),
+	"opening_slide_0b": (9.3, [bed("wheat_field_breeze", 40, 9.3, -36), bed("winter_wind", 4, 9.3, -36, fade=4), owl(0.6, -33, 0.5), owl(6.3, -37, -0.5)]),
+	"opening_slide_0c": (9.4, [bed("winter_wind", 14, 9.4, -31), owl(0.5, -38, -0.6), one(spell("earth", 2), 5.6, -20, 0.5),
+		one("pauliuw-beasts/audio/demon_growl.wav", 6.2, -22, 0.55)]),
+	# The ground tears open on the first frame, then stones and fire.
+	"opening_slide_1a": (8.9, [one("kenney-scifi-explosions/audio/explosion_crunch_0.wav", 0.02, -16, 0.65), one(spell("earth", 3), 0.03, -16, 0.75),
+		one(impact("impactPunch_heavy")[0], 0.02, -15, 0.42), bed("outdoor_fire", 8, 8.6, -30, 0.3)] + rubble((0.4, 0.7, 1.1, 1.6, 2.3, 3.3, 4.6), -20, 0.55)),
+	"opening_slide_1": (12.2, [bed("outdoor_fire", 5, 12.2, -28), one(spell("earth", 1), 0.3, -17, 0.65),
+		one(fight("inventory", "chainmail", 1)[0], 1.0, -20, 0.5, -0.45), one(spell("earth", 2), 4.6, -18, 0.6), one(fight("inventory", "chainmail", 2)[0], 5.0, -21, 0.48, 0.45),
+		one(spell("earth", 1), 9.2, -21, 0.55)] + rubble((0.8, 2.6, 5.4, 7.4, 9.8), -18, 0.55)),
+	"opening_slide_1d": (12.2, [bed("winter_wind", 28, 12.2, -32, fade=2.5), bed("wheat_field_breeze", 20, 5.5, -36, 6.7, 3)]),
+	# From the drowned crypts up to the living village.
+	"opening_slide_2": (14.5, [bed("cave_drips", 10, 7.6, -31), bed("wheat_field_breeze", 6, 7.8, -36, 6.7, 1.5), bed("morning_birds", 42, 7.6, -34, 6.9, 1.5)]),
+	"opening_slide_2b": (9.3, [bed("winter_wind", 44, 9.3, -31), one(spell("earth", 2), 0.45, -16, 0.6), one(impact("impactPunch_heavy")[2], 0.45, -17, 0.42),
+		one(spell("earth", 1), 5.8, -15, 0.55), one(impact("impactPunch_heavy")[4], 5.8, -16, 0.4)] + rubble((1.6, 2.2, 6.4, 7.1), -24)),
+	# The crowd runs past and thins out; one pair of boots walks the other way.
+	"opening_slide_3": (8.9, [bed("winter_wind", 56, 8.9, -34)]
+		+ [one(rpg(f"footstep_0{step % 10}")[0], 0.2 + 0.31 * step + 0.05 * (step % 3), -21 - 0.8 * step, 1.05 + 0.06 * (step % 3), -0.7 if step % 2 else 0.6) for step in range(13)]
+		+ steps((4.7, 5.5, 6.3, 7.1, 7.9), -20)),
+	"opening_3d_1": (4.9, [bed("winter_wind", 2, 4.9, -36), bed("outdoor_fire", 7, 4.9, -33)]),
+	"opening_3d_2": (4.9, [bed("winter_wind", 7, 4.9, -36), bed("outdoor_fire", 12, 4.9, -33), one(rpg("cloth_1")[0], 0.85, -25, 0.9), one(inventory("armor-light")[0], 0.92, -27, 0.9)]),
+	"opening_3d_3": (4.8, [bed("outdoor_fire", 27, 4.8, -31), one(rpg("draw_knife_2")[0], 1.15, -19, 0.8, 0.2)] + steps((0.4, 1.0, 1.6, 2.2, 2.8, 3.4, 4.0), -19, 1.2)),
+	# The Anchor bursts like the game's crystals; its light is the recorded magic of a healing, never a rush of air.
+	"closing_3d_1": (6.3, [one(GLASS[0], 0.04, -17, 0.8, -0.2), one(GLASS[1], 0.08, -19, 1, 0.2), one(impact("impactPunch_heavy")[1], 0.04, -17, 0.45),
+		one(spell("healing", 14), 0.2, -16, 0.9), one(spell("healing", 3), 2.4, -21, 0.8)] + rubble((1.5, 2.4, 3.8, 4.9), -23)),
+	"closing_3d_2": (6.4, [one(spell("healing", 4), 0.3, -19, 0.8), one(spell("healing", 14), 2.8, -23, 0.75)] + rubble((1.1, 2.6, 4.3, 5.2), -24)),
+	"closing_3d_3": (6.3, [one(spell("earth", 1), 0.1, -15, 0.65), one(impact("impactPunch_heavy")[1], 0.15, -16, 0.45), one(spell("healing", 3), 2.6, -23, 0.8)] + rubble((1.0, 1.6, 2.7, 4.4), -21)),
+	"closing_3d_4": (5.8, [bed("cave_drips", 11, 5.8, -30), one(spell("healing", 12), 0.6, -20, 0.8), one(spell("healing", 4), 3.0, -24, 0.75)]),
+	"closing_3d_5": (5.2, [one(rpg("metal_latch")[0], 0.2, -20, 0.75, -0.35), one(fight("inventory", "chainmail", 2)[0], 0.35, -19, 0.6, -0.3), one(impact("impactPlate_medium")[1], 0.9, -23, 0.6, -0.3, 0.3),
+		one(spell("healing", 14), 1.4, -22, 0.8)] + rubble((3.6,), -24)),
+	"closing_3d_6": (4.5, [bed("wheat_field_breeze", 28, 4.5, -34), bed("morning_birds", 44, 3.6, -36, 0.9)] + steps((0.25, 0.9, 1.55, 2.2, 2.85), -20)),
+	"closing_3d_7": (5.8, [bed("wheat_field_breeze", 34, 5.8, -35), bed("morning_birds", 34, 5.8, -33), one(inventory("armor-light")[0], 0.25, -22, 0.95)]),
+	"closing_outro_4": (15.3, [bed("wheat_field_breeze", 14, 15.3, -35, fade=1.5), bed("morning_birds", 32, 15.3, -32, fade=1.5)]),
+}
 _loaded = {}
 
 
@@ -532,16 +606,75 @@ def render(recipe, take):
 	return mix[:heard[-1] + 400] * PEAK / np.abs(mix).max()
 
 
+def place(clip, start, seconds):
+	"""A stretch of a recording in stereo, at 1 on average. A lone snap or drop far above the rest is rounded off, so none startles."""
+	raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(start), "-t", str(seconds), "-i", str(ROOT / "assets" / clip), "-ac", "2", "-ar", str(RATE),
+		"-f", "f32le", "-"], capture_output=True, check=True).stdout
+	samples = np.frombuffer(raw, np.float32).astype(float).reshape(-1, 2)
+	samples = np.tanh(samples / np.sqrt(np.mean(samples ** 2)) / 5)
+	return samples / np.sqrt(np.mean(samples ** 2))
+
+
+def scene(name):
+	"""One story scene in stereo, at the levels its recipe names."""
+	seconds, layers = STORY[name]
+	mix = np.zeros((int(seconds * RATE), 2))
+	for kind, clip, *values in layers:
+		if kind == "bed":
+			start, length, level, at, fade, pan = values
+			voice = place(clip, start, length)
+			ramp = np.minimum(np.arange(len(voice)), np.arange(len(voice))[::-1]) / (fade * RATE)
+			voice = voice * np.minimum(1, ramp)[:, None]
+		else:
+			at, level, pitch, pan, length = values
+			source = load(clip)
+			voice = np.interp(np.arange(0, len(source) - 1, pitch), np.arange(len(source)), source)
+			voice = voice[:int(length * RATE)] if length else voice
+			tail = min(len(voice), int(0.08 * RATE))
+			voice[-tail:] *= np.linspace(1, 0, tail)
+			voice = np.stack([voice, voice], 1)
+		voice = voice * 10 ** (level / 20) * (min(1, 1 - pan), min(1, 1 + pan))
+		first = int(at * RATE)
+		voice = voice[:len(mix) - first]
+		mix[first:first + len(voice)] += voice
+	tail = int(0.3 * RATE)
+	mix[-tail:] *= np.linspace(1, 0, tail)[:, None]
+	# Rounds off the peaks of a crash and leaves everything quieter as it is.
+	return np.tanh(mix / 0.9) * 0.9
+
+
+def write(path, samples):
+	with wave.open(str(path), "wb") as out:
+		out.setnchannels(1 if samples.ndim == 1 else 2)
+		out.setsampwidth(2)
+		out.setframerate(RATE)
+		out.writeframes((samples * 32767).astype("<i2").tobytes())
+
+
+def encode(names):
+	"""Writes the story scenes as Ogg Vorbis, in one start of Blender."""
+	with tempfile.TemporaryDirectory() as folder:
+		for name in names:
+			write(Path(folder) / f"{name}.wav", scene(name))
+		pairs = [(f"{folder}/{name}.wav", str(OUT / f"story_{name}.ogg")) for name in names]
+		code = (f"import aud\nfor source, target in {pairs!r}: aud.Sound(source).write(target, {RATE}, aud.CHANNELS_STEREO, aud.FORMAT_FLOAT32, "
+			"aud.CONTAINER_OGG, aud.CODEC_VORBIS, 128000)")
+		subprocess.run([BLENDER, "--background", "--factory-startup", "--python-exit-code", "1", "--python-expr", code], check=True, capture_output=True)
+
+
 def main():
 	OUT.mkdir(exist_ok=True)
-	for name in sys.argv[1:] or RECIPES:
+	names = sys.argv[1:] or [*RECIPES, *STORY]
+	for name in names:
+		if name in STORY:
+			continue
 		for take in range(TAKES):
-			with wave.open(str(OUT / f"{name}_{take}.wav"), "wb") as out:
-				out.setnchannels(1)
-				out.setsampwidth(2)
-				out.setframerate(RATE)
-				out.writeframes((render(RECIPES[name], take) * 32767).astype("<i2").tobytes())
-		print(name, TAKES, "takes")
+			write(OUT / f"{name}_{take}.wav", render(RECIPES[name], take))
+		print(f"{name} {TAKES} takes")
+	scenes = [name for name in names if name in STORY]
+	if scenes:
+		encode(scenes)
+		print("story:", *scenes)
 
 
 if __name__ == "__main__":

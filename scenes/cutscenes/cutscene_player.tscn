@@ -121,7 +121,7 @@ gradient = SubResource("Gradient_scrim")
 fill_from = Vector2(0.5, 0)
 fill_to = Vector2(0.5, 1)
 
-[node name="CutscenePlayer" type="Control" node_paths=PackedStringArray("Stage", "SlideStage", "CaptionBand", "VoicePlayer", "MusicPlayer", "SfxPlayer", "SkipButton", "Curtain", "EndScreen")]
+[node name="CutscenePlayer" type="Control" node_paths=PackedStringArray("Stage", "SlideStage", "CaptionBand", "VoicePlayer", "SkipButton", "Curtain", "EndScreen")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -136,8 +136,6 @@ OpeningSequence = ExtResource("opening_seq")
 ClosingDawnSequence = ExtResource("closing_seq")
 FallbackCatalog = ExtResource("catalog")
 VoicePlayer = NodePath("VoicePlayer")
-MusicPlayer = NodePath("MusicPlayer")
-SfxPlayer = NodePath("SfxPlayer")
 SkipButton = NodePath("HUD/SkipButton")
 Curtain = NodePath("HUD/Curtain")
 EndScreen = NodePath("EndScreen")
@@ -253,10 +251,6 @@ draw_pass_1 = SubResource("QuadMesh_sun_mote")
 
 [node name="VoicePlayer" type="AudioStreamPlayer" parent="."]
 bus = &"Voice"
-
-[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
-
-[node name="SfxPlayer" type="AudioStreamPlayer" parent="."]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10

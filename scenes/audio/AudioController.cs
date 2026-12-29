@@ -17,6 +17,10 @@ public partial class AudioController : Node
 	[Export] public Node UiVoicesRoot { get; set; }
 	[Export(PropertyHint.Range, "1,64,1")] public int MaxWorldVoices { get; set; } = 24;
 	[Export(PropertyHint.Range, "1,16,1")] public int MaxUiVoices { get; set; } = 4;
+	/// <summary>Two voices, so one story scene fades out under the next.</summary>
+	[Export] public AudioStreamPlayer StoryVoiceA { get; set; }
+	[Export] public AudioStreamPlayer StoryVoiceB { get; set; }
+	[Export(PropertyHint.Range, "0.05,4,0.05,suffix:s")] public float StoryFadeSeconds { get; set; } = 0.8f;
 
 	private readonly List<WorldVoice> _worldVoices = [];
 	private readonly Stack<WorldSound> _idleWorldVoices = [];
@@ -28,12 +32,16 @@ public partial class AudioController : Node
 	private readonly RandomNumberGenerator _random = new();
 	/// <summary>The running scene, whose world sounds end with it.</summary>
 	private Node _scene;
+	private AudioStreamPlayer _storyVoice;
+	private Tween _storyFade;
 	private long _voiceSequence;
 	private bool _warnedMissingListener;
 	private bool _hasEffectsBus;
 	private bool _hasUiBus;
 
 	public int ActiveWorldVoiceCount => _worldVoices.Count;
+	/// <summary>The scene sound of the current story slide, without one still fading out.</summary>
+	public AudioStream StorySound => _storyVoice?.Playing == true ? _storyVoice.Stream : null;
 	public int ActiveUiVoiceCount => _uiVoices.Count(voice => GodotObject.IsInstanceValid(voice) && voice.Playing);
 
 	public override void _Ready()
@@ -63,6 +71,10 @@ public partial class AudioController : Node
 			bus => bus.UiSoundEmitted += OnUiSoundEmitted,
 			bus => bus.UiSoundEmitted -= OnUiSoundEmitted);
 		this.SubscribeUntilExit(signalBus, bus => bus.GamePaused += OnGamePaused, bus => bus.GamePaused -= OnGamePaused);
+		this.SubscribeUntilExit(
+			signalBus,
+			bus => bus.StorySoundEmitted += OnStorySoundEmitted,
+			bus => bus.StorySoundEmitted -= OnStorySoundEmitted);
 		this.SubscribeUntilExit(
 			signalBus,
 			_ => SignalBus.CombatContactResolved += OnCombatContactResolved,
@@ -181,6 +193,33 @@ public partial class AudioController : Node
 		player.PitchScale = _random.RandfRange(cue.PitchMinimum, cue.PitchMaximum);
 		player.Play();
 		RecordPlayed(cue, source);
+	}
+
+	private void OnStorySoundEmitted(SoundCueProfile cue, Node source)
+	{
+		AudioStreamPlayer previous = _storyVoice;
+		_storyVoice = null;
+		if (previous?.Playing == true)
+		{
+			_storyFade?.Kill();
+			_storyFade = CreateTween();
+			_storyFade.TweenProperty(previous, "volume_db", -60f, StoryFadeSeconds).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Quad);
+			_storyFade.TweenCallback(Callable.From(previous.Stop));
+		}
+		if (cue == null || !_hasEffectsBus || !IsFromRunningScene(cue, source) || !IsValid(cue, SoundCueCategory.Story)) return;
+
+		AudioStreamPlayer next = previous == StoryVoiceA ? StoryVoiceB : StoryVoiceA;
+		if (next == null)
+		{
+			GD.PushError("AudioController requires two explicitly wired story voices.");
+			return;
+		}
+		next.Stop();
+		next.Stream = SelectVariant(cue);
+		next.VolumeDb = cue.GainDb;
+		next.PitchScale = _random.RandfRange(cue.PitchMinimum, cue.PitchMaximum);
+		next.Play();
+		_storyVoice = next;
 	}
 
 	/// <summary>Plays one target-authored cue for a completed damaging or defended contact.</summary>

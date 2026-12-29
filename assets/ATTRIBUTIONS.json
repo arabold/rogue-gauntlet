@@ -301,7 +301,7 @@
 		},
 		{
 			"id": "custom-cutscenes",
-			"name": "Storybook chronicle cutscene plates, narration, and SFX",
+			"name": "Storybook chronicle cutscene plates and narration",
 			"dir": "assets/custom-cutscenes",
 			"author": "Rogue Gauntlet project",
 			"source": "assets/custom-cutscenes/",
@@ -314,7 +314,7 @@
 			],
 			"compatibility_group": "game-ui",
 			"acquired": "2026-12-28",
-			"notes": "Ten 16:9 hand-inked dark-sepia storybook chronicle plates (opening standalone slides 0, 0b, 0c, 1a, 1, 1d, 2, 2b, 3 and closing epilogue slide 4) generated via Nano Banana 3 (gemini-3-pro-image), British narrator voiceover Ogg clips under voices/ synthesized via Gemini gemini-3.8-flash-tts (en-gb-storyteller-4), and stereo cutscene/Depth-1 door SFX beds under sfx/ mixed by mix_cutscene_sfx.py from CC0-1.0 packs (kenney-impact-sounds, kenney-rpg-audio, kenney-scifi-explosions, artisticdude-rpg-sound-pack, lentikula-spell-impacts, opengameart-swishes, comigo-breaking-glass, pauliuw-beasts) plus deterministic DSP."
+			"notes": "Ten 16:9 hand-inked dark-sepia storybook chronicle plates (opening standalone slides 0, 0b, 0c, 1a, 1, 1d, 2, 2b, 3 and closing epilogue slide 4) generated via Nano Banana 3 (gemini-3-pro-image), British narrator voiceover Ogg clips under voices/ synthesized via Gemini gemini-3.8-flash-tts (en-gb-storyteller-4)."
 		},
 		{
 			"id": "kenney-rpg-audio",
@@ -474,7 +474,7 @@
 			],
 			"compatibility_group": "kenney-audio",
 			"acquired": "2026-12-29",
-			"notes": "Weapon swings, clashes, hits, guard, death falls, footsteps, spells, class moves, traps and other layered effects: generated noise and recordings from kenney-impact-sounds, kenney-rpg-audio, artisticdude-rpg-sound-pack and the packs stillnorth-medieval-weapons, vehicle-weapons-apparel, starninjas-sword, starninjas-shield-blocks, zanelittle-bone-breaks, congusbongus-bones-rattle, qubodup-squeaky-rat, lentikula-spell-impacts, comigo-breaking-glass, comigo-bleeps and kenney-scifi-explosions (all CC0) and, for the fire, arcane and teleport spells, ahtu20-magic-sampler (its own terms), layered by the script's recipes."
+			"notes": "Weapon swings, clashes, hits, guard, death falls, footsteps, spells, class moves, traps and other layered effects, and the scenes behind the story slides (story_*.ogg, recordings only): generated noise and recordings from kenney-impact-sounds, kenney-rpg-audio, artisticdude-rpg-sound-pack and the packs stillnorth-medieval-weapons, vehicle-weapons-apparel, starninjas-sword, starninjas-shield-blocks, zanelittle-bone-breaks, congusbongus-bones-rattle, qubodup-squeaky-rat, lentikula-spell-impacts, comigo-breaking-glass, comigo-bleeps, pauliuw-beasts, freesound-ambience and kenney-scifi-explosions (all CC0) and, for the fire, arcane and teleport spells, ahtu20-magic-sampler (its own terms), layered by the script's recipes."
 		},
 		{
 			"id": "custom-music",
@@ -623,6 +623,22 @@
 			"compatibility_group": "opengameart-audio",
 			"acquired": "2026-12-29",
 			"notes": "Unchanged recordings. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-9), which name the OpenGameArt page as source."
+		},
+		{
+			"id": "freesound-ambience",
+			"name": "Freesound ambience: breeze, winter wind, birds, owl, cave drips, fire",
+			"dir": "assets/freesound-ambience",
+			"author": "florianreichelt, lwdickens, HighPeakEmma, sound368, nomadas, SMKoski02",
+			"source": "https://freesound.org/",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "freesound-audio",
+			"acquired": "2026-12-29",
+			"notes": "Six place recordings, Freesound's own MP3 previews, renamed and otherwise unchanged: 447810, 259968, 562249, 864872, 609161 and 868895. provenance.txt links each to its author. Sources of the story scenes in scripts/mix_sounds.py."
 		},
 		{
 			"id": "qubodup-squeaky-rat",

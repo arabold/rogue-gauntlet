@@ -5,17 +5,27 @@
 [ext_resource type="Script" path="res://scenes/audio/MusicController.cs" id="3_music_script"]
 [ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_exploration.tres" id="4_exploration"]
 [ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_battle.tres" id="5_boss"]
-[node name="AudioController" type="Node" node_paths=PackedStringArray("WorldVoicesRoot", "UiVoicesRoot")]
+
+[node name="AudioController" type="Node" node_paths=PackedStringArray("WorldVoicesRoot", "UiVoicesRoot", "StoryVoiceA", "StoryVoiceB")]
 process_mode = 3
 script = ExtResource("1_script")
 WorldSoundScene = ExtResource("2_world_sound")
 WorldVoicesRoot = NodePath("WorldVoicesRoot")
 UiVoicesRoot = NodePath("UiVoicesRoot")
+StoryVoiceA = NodePath("StoryVoiceA")
+StoryVoiceB = NodePath("StoryVoiceB")
+
 [node name="WorldVoicesRoot" type="Node3D" parent="."]
 process_mode = 1
 
 [node name="UiVoicesRoot" type="Node" parent="."]
 process_mode = 3
+
+[node name="StoryVoiceA" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+
+[node name="StoryVoiceB" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 
 [node name="MusicController" type="Node" parent="." node_paths=PackedStringArray("DeckA", "DeckB")]
 process_mode = 3

@@ -16,8 +16,6 @@ public partial class CutscenePlayer : Control
 	[Export] public CutsceneSequence ClosingDawnSequence { get; set; }
 	[Export] public CharacterCatalog FallbackCatalog { get; set; }
 	[Export] public AudioStreamPlayer VoicePlayer { get; set; }
-	[Export] public AudioStreamPlayer MusicPlayer { get; set; }
-	[Export] public AudioStreamPlayer SfxPlayer { get; set; }
 	[Export] public Button SkipButton { get; set; }
 	[Export] public ColorRect Curtain { get; set; }
 	[Export] public DeathScreen EndScreen { get; set; }
@@ -29,14 +27,11 @@ public partial class CutscenePlayer : Control
 	public int CurrentBeatIndex { get; private set; } = -1;
 	public bool IsPlaying { get; private set; }
 	public bool IsVoicePending => _pendingVoiceStream != null;
-	public bool IsMusicDucked => _musicDuckFactor > 0.25f;
 
 	private CharacterClass _activeClass;
 	private double _beatRemaining;
 	private AudioStream _pendingVoiceStream;
 	private double _voiceDelayRemaining;
-	private float _musicFadeIn;
-	private float _musicDuckFactor;
 	private Tween _curtainTween;
 	private bool _wasSlideBeat;
 	private bool _restoreQuitOnBack;
@@ -107,23 +102,9 @@ public partial class CutscenePlayer : Control
 		ActiveSequence = sequence;
 		CurrentBeatIndex = -1;
 		_wasSlideBeat = false;
-		_musicFadeIn = 0f;
-		_musicDuckFactor = 0f;
 		IsPlaying = true;
 		SetProcess(true);
 		SignalBus.EmitStorySequenceStarted(sequence);
-
-		SfxPlayer?.Stop();
-		if (MusicPlayer != null)
-		{
-			MusicPlayer.Stop();
-			if (sequence.MusicTrack != null)
-			{
-				MusicPlayer.Stream = sequence.MusicTrack;
-				MusicPlayer.VolumeDb = -40f;
-				MusicPlayer.Play();
-			}
-		}
 
 		SlideStage?.HideStage(immediate: true);
 		CaptionBand?.HideBand(immediate: true);
@@ -202,8 +183,6 @@ public partial class CutscenePlayer : Control
 			}
 		}
 
-		UpdateMusicMix((float)delta);
-
 		_beatRemaining -= delta;
 		if (_beatRemaining <= 0d)
 		{
@@ -254,16 +233,7 @@ public partial class CutscenePlayer : Control
 		float captionDelay = voiceTrack?.Clip != null ? voiceDelay : (beat.Slide?.TextDelaySeconds ?? 0.25f);
 		CaptionBand?.ShowCaption(caption, beat.Duration, voiceTrack, beat.Slide?.Heading ?? "", captionDelay);
 
-		if (SfxPlayer != null)
-		{
-			SfxPlayer.Stop();
-			if (beat.SoundTrack != null)
-			{
-				SfxPlayer.Stream = beat.SoundTrack;
-				SfxPlayer.VolumeDb = beat.SoundGainDb;
-				SfxPlayer.Play();
-			}
-		}
+		SignalBus.EmitStorySoundEmitted(beat.SoundCue, this);
 
 		if (beat.IsSlide)
 		{
@@ -323,29 +293,6 @@ public partial class CutscenePlayer : Control
 		}));
 	}
 
-	private void UpdateMusicMix(float dt)
-	{
-		if (MusicPlayer == null || !MusicPlayer.Playing || ActiveSequence == null)
-		{
-			return;
-		}
-
-		_musicFadeIn = Mathf.Min(1f, _musicFadeIn + dt / 1.4f);
-		if (VoicePlayer?.Playing == true)
-		{
-			_musicDuckFactor = Mathf.Min(1f, _musicDuckFactor + dt / 0.12f);
-		}
-		else
-		{
-			_musicDuckFactor = Mathf.Max(0f, _musicDuckFactor - dt / 0.85f);
-		}
-
-		bool isFinalBeat = ActiveSequence.Beats != null && CurrentBeatIndex == ActiveSequence.Beats.Length - 1;
-		float tailFade = isFinalBeat ? Mathf.Clamp((float)_beatRemaining / 1.4f, 0f, 1f) : 1f;
-		float targetDb = ActiveSequence.MusicGainDb + ActiveSequence.MusicDuckDb * _musicDuckFactor;
-		MusicPlayer.VolumeDb = Mathf.Lerp(-40f, targetDb, _musicFadeIn * tailFade);
-	}
-
 	private void Complete()
 	{
 		IsPlaying = false;
@@ -358,8 +305,7 @@ public partial class CutscenePlayer : Control
 			LoadingScreen.Instance.Dismiss();
 		}
 		VoicePlayer?.Stop();
-		MusicPlayer?.Stop();
-		SfxPlayer?.Stop();
+		SignalBus.EmitStorySoundEmitted(null, this);
 		Stage?.StopEffects();
 		SlideStage?.HideStage(immediate: true);
 		CaptionBand?.HideBand(immediate: true);

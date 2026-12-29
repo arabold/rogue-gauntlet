@@ -243,6 +243,8 @@ public class RunLifecycleTest
 			AssertBool(cutscene.IsPlaying).IsFalse();
 			AssertBool(cutscene.EndScreen.Visible).IsTrue();
 			AssertString(cutscene.EndScreen.TitleLabel.Text).IsEqual("Victory");
+			AssertObject(GameSession.Instance.GetNode<MusicController>("AudioController/MusicController").CurrentMusic)
+				.IsEqual(cutscene.ClosingDawnSequence.Music);
 			AssertString(cutscene.EndScreen.EpitaphLabel.Text).IsEqual("Rogue · Depth 25");
 			AssertStatisticsShown(cutscene.EndScreen);
 

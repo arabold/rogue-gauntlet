@@ -128,6 +128,7 @@ TMPDIR=/tmp/gdu-cutscene/ \
 ## Pitfalls Checklist
 
 - **`project.godot` diff noise:** `godot.sh --headless --import` strips `positional_shadow/atlas_size.mobile` and reorders `.mobile` subdiv entries; always run `git checkout -- project.godot` afterward.
+- **Slide sounds and music belong to the audio system:** give a beat a Story `SoundCueProfile` (`scenes/cutscenes/sounds/`) mixed by a `STORY` recipe in `scripts/mix_sounds.py`, and the sequence a `MusicProfile`. Never add players to `cutscene_player.tscn`. Use recordings only: no generated wind or birds, swooshes or bells.
 - **No `-an` on final captures:** Movie Maker records audio directly into the `.avi`; omitting `-c:a aac` strips narration, whereas copying raw MJPEG PCM fails QuickTime/browser playback.
 - **Keep takes out of Git:** Movie Maker `.avi` files are multiple GBs; stage them in `/tmp` or the conversation scratch directory.
 - **Verify cross-fades visually:** Extract stills around Slide 3 → 3D Garrison (`~54–56 s`) and 3D Dawn → Outro Slide 4 (`~56–58 s`) to confirm smooth blends with no black frames.

@@ -24,10 +24,10 @@ public partial class ClosingDoorLightBeam : Node3D
 	[Export(PropertyHint.Range, "0.02,1.0,0.01")] public float OpenLeafHalfGap { get; set; } = 0.26f;
 	[Export(PropertyHint.Range, "0,1,0.02")] public float ShakeStrength { get; set; } = 0.14f;
 	[Export(PropertyHint.Range, "1,40,1")] public float ShakeRadius { get; set; } = 24f;
-	[Export] public AudioStream CloseCreakSound { get; set; }
-	[Export] public AudioStream CloseSlamSound { get; set; }
-	[Export(PropertyHint.Range, "-36,6,0.5")] public float SoundGainDb { get; set; } = -2f;
-	[Export] public AudioStreamPlayer CloseSoundPlayer { get; set; }
+	/// <summary>The leaves starting to swing shut.</summary>
+	[Export] public SoundCueProfile CloseCue { get; set; }
+	/// <summary>The leaves meeting.</summary>
+	[Export] public SoundCueProfile SlamCue { get; set; }
 
 	public float OpenAmount { get; private set; } = 1f;
 	public bool HasClosed { get; private set; }
@@ -69,12 +69,7 @@ public partial class ClosingDoorLightBeam : Node3D
 		if (!_closeSoundStarted)
 		{
 			_closeSoundStarted = true;
-			if (CloseSoundPlayer != null && CloseCreakSound != null)
-			{
-				CloseSoundPlayer.Stream = CloseCreakSound;
-				CloseSoundPlayer.VolumeDb = SoundGainDb;
-				CloseSoundPlayer.Play();
-			}
+			CloseCue?.EmitFrom(this);
 		}
 
 		float closeProgress = Mathf.Clamp((float)((_elapsed - HoldSeconds) / Mathf.Max(0.05f, CloseSeconds)), 0f, 1f);
@@ -90,18 +85,7 @@ public partial class ClosingDoorLightBeam : Node3D
 			{
 				DoorSpotLight.Visible = false;
 			}
-			CloseSoundPlayer?.Stop();
-			if (CloseSlamSound != null && GetParent() is Node parent)
-			{
-				var slam = new AudioStreamPlayer
-				{
-					Stream = CloseSlamSound,
-					VolumeDb = SoundGainDb,
-				};
-				parent.AddChild(slam);
-				slam.Finished += slam.QueueFree;
-				slam.Play();
-			}
+			SlamCue?.EmitFrom(this);
 			if (ShakeStrength > 0f)
 			{
 				var impulse = new CameraImpulseRequest(ShakeStrength, ShakeRadius, GlobalPosition, 0.02f, 0.06f, 0.25f);

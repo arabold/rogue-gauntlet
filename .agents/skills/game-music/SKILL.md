@@ -65,7 +65,7 @@ Work files stay in `/tmp/rg-music/<track>/`. Pass `--work <dir>` to keep them so
    scripts/godot.sh --headless --path "$PWD" --import
    ```
 2. Add a `MusicProfile` under `scenes/audio/music_profiles/`. Exported loops sit at -16 LUFS, so start with `GainDb` -8 for exploration and -7 for battle.
-3. Assign it: `MusicController.ExplorationMusic` or `BossMusic` in `audio_controller.tscn` for everyone, `MonsterDefinition.BossMusic` for one gatekeeper, or `CutsceneSequence.Music` for a story sequence.
+3. Assign it: `MusicController.MenuMusic`, `ExplorationMusic` or `BossMusic` in `audio_controller.tscn` for everyone, `MonsterDefinition.BossMusic` for one gatekeeper, or `CutsceneSequence.Music` for a story sequence.
 4. Update [ATTRIBUTIONS.json](../../../assets/ATTRIBUTIONS.json) and the tables in [docs/music.md](../../../docs/music.md).
 5. Build, then run `CombatAudioTest`, `GatekeeperEntranceTest` and `CutscenePlayerTest`.
 

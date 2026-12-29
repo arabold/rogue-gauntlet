@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Keeps exploration and boss music alive across scene changes and crossfades between two decks.</summary>
+/// <summary>Keeps title, story, exploration and boss music alive across scene changes and crossfades between two decks.</summary>
 [GlobalClass]
 public partial class MusicController : Node
 {
@@ -9,6 +9,8 @@ public partial class MusicController : Node
 
 	[Export] public AudioStreamPlayer DeckA { get; set; }
 	[Export] public AudioStreamPlayer DeckB { get; set; }
+	/// <summary>The title screen's theme; unset, the title plays the exploration loop.</summary>
+	[Export] public MusicProfile MenuMusic { get; set; }
 	[Export] public MusicProfile ExplorationMusic { get; set; }
 	[Export] public MusicProfile BossMusic { get; set; }
 	[Export(PropertyHint.Range, "0.1,8,0.1")] public float TransitionSeconds { get; set; } = 1.5f;
@@ -20,8 +22,9 @@ public partial class MusicController : Node
 	private Level _level;
 
 	/// <summary>The target context, exposed for the audio workbench.</summary>
-	public string CurrentContext => _currentProfile == null ? "Silent"
-		: _currentProfile == ExplorationMusic ? "Exploration" : "Boss";
+	public string CurrentContext { get; private set; } = "Silent";
+	/// <summary>The profile the decks are playing or fading to, null when silent.</summary>
+	public MusicProfile CurrentMusic => _currentProfile;
 
 	public override void _Ready()
 	{
@@ -68,8 +71,15 @@ public partial class MusicController : Node
 			});
 	}
 
-	/// <summary>Plays the shared menu/exploration loop without restarting it across scene or floor changes.</summary>
-	public void PlayExploration() => TransitionTo(ExplorationMusic);
+	/// <summary>Plays the title theme.</summary>
+	public void PlayMenu()
+	{
+		if (MenuMusic == null) PlayExploration();
+		else TransitionTo(MenuMusic, "Menu");
+	}
+
+	/// <summary>Plays the exploration loop without restarting it across floor changes.</summary>
+	public void PlayExploration() => TransitionTo(ExplorationMusic, "Exploration");
 
 	/// <summary>Plays the pressure context for a live boss encounter.</summary>
 	public void PlayBoss(MusicProfile theme = null)
@@ -79,11 +89,11 @@ public partial class MusicController : Node
 			GD.PushWarning($"Skipping invalid gatekeeper theme '{theme.ResourcePath}': {error}");
 			theme = null;
 		}
-		if ((theme ?? BossMusic) is { } profile) TransitionTo(profile);
+		if ((theme ?? BossMusic) is { } profile) TransitionTo(profile, "Boss");
 	}
 
 	/// <summary>Fades both decks to silence, for the workbench and the end of a run.</summary>
-	public void StopMusic() => TransitionTo(null);
+	public void StopMusic() => TransitionTo(null, "Silent");
 
 	private void OnLevelLoaded(Level level)
 	{
@@ -91,7 +101,11 @@ public partial class MusicController : Node
 		PlayExploration();
 	}
 
-	private void OnMainMenuEntered() => OnLevelLoaded(null);
+	private void OnMainMenuEntered()
+	{
+		_level = null;
+		PlayMenu();
+	}
 
 	private void OnBossEncounterChanged(Level level, bool active, MusicProfile theme)
 	{
@@ -111,10 +125,10 @@ public partial class MusicController : Node
 	private void OnStorySequenceStarted(CutsceneSequence sequence)
 	{
 		_level = null;
-		TransitionTo(sequence?.Music);
+		TransitionTo(sequence?.Music, "Story");
 	}
 
-	private void TransitionTo(MusicProfile profile)
+	private void TransitionTo(MusicProfile profile, string context)
 	{
 		if (DeckA == null || DeckB == null || _warnedMissingBus) return;
 		if (profile != null && !profile.Validate(out string error))
@@ -122,6 +136,7 @@ public partial class MusicController : Node
 			GD.PushWarning($"Skipping invalid music profile '{profile.ResourcePath}': {error}");
 			return;
 		}
+		CurrentContext = profile == null ? "Silent" : context;
 		if (profile == _currentProfile && (_targetDeck?.Playing == true || profile == null)) return;
 
 		_transition?.Kill();

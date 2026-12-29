@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/opening_chronicle.ogg-cae44c21e2981c3ba7b6d4e
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
-bpm=0
+bpm=80
 beat_count=0
 bar_beats=4

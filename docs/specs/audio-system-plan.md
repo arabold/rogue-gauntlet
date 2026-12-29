@@ -33,7 +33,7 @@ The phone is a target, so check it before the contact pilot and again before sig
 
 The baseline, counted on `86d2038ee`, contains **56 monster definitions**, **53 enemy combat profiles** and **149 action slots** (101 attack, 24 spell, 18 pursuit, 4 blink, 2 dive). It also has 109 weapon resources (81 melee weapons, 9 ranged weapons and 19 magical focuses) under `scenes/items/weapons/`, seven special bolts, 32 spell definitions across all owners and eight curse families. These counts overlap. A slot, a gameplay definition and a recording are different units of work.
 
-The [coverage report](../audio-system.md#coverage-report) lists these from the actual Resources. As new cue fields land, extend it to them. Its "no hook" rows are moments that need a field first: today the slides of the story cutscenes. It is a review list. Godot Resources remain the only runtime catalog.
+The [coverage report](../audio-system.md#coverage-report) lists these from the actual Resources. As new cue fields land, extend it to them. It is a review list. Godot Resources remain the only runtime catalog.
 
 - Every attack and cast resolves to an approved sound. Gatekeeper moves, signature moves, combo finishers and visible phase variations need their own. A different pitch on the same generic swish does not count.
 - Ordinary attacks use a named family for their motion and hits, such as small bite, large bite, claw, light blade, heavy blade, blunt, thrust, bow, thrown and slam. A creature's identity then comes from its effort voice and death. Give a monster its own motion only when the family sounds wrong on it in play. Approved sharing is recorded by the shared profile itself.
@@ -89,7 +89,7 @@ DeathComponent.PlayedOut → WayOutOpening.Play → seal breaks → door swings
 
 Check duplicate seals, stale ends and non-encounter spawns, including previews, echoes and summons. Player death must win over a simultaneous boss kill. A resumed uncleared floor starts outside and can stage a fresh entrance. Cleared rooms stay quiet.
 
-The [story music hooks](../audio-system.md#story-music) are built, but no original track exists yet. The full set of contexts:
+The [story music hooks](../audio-system.md#story-music) are built, and the title, opening and closing have their own tracks. The full set of contexts:
 
 | Context | Music |
 | --- | --- |
@@ -108,11 +108,7 @@ The [story music hooks](../audio-system.md#story-music) are built, but no origin
 - Verify the listener follows the shot and returns to the hero in `EndShot`. Keep camera distance and zoom out of attenuation. Emit entrance cues at the visible model or landmark, using existing time crossings such as `Reaches` and `StrikeContact`. Never schedule a second timeline.
 - Stop accepting shot beats and retire remaining shot voices on skip or timeout **before** `Complete` fast-forwards actors and doors. Normal completion allows tails through the return, then releases them. Make teardown idempotent on cancellation and tree exit. Fast-forward, initial seals and restore apply state silently. Give actual slams, seal breaks and leaf swings one owner each in the door path. Suppress ordinary close/open duplicates. Skipping preserves the live boss theme.
 
-**Story cutscenes.** `CutscenePlayer` is a separate scene with its own camera and no `AudioListener3D`, so world cues are dropped there. Do not route its sounds through world voices.
-
-- Add an optional `CutsceneBeat.SoundTrack`, one stereo clip per beat with its effects already mixed to the beat's timing. Play it on Effects from a second `AudioStreamPlayer` in `cutscene_player.tscn`, started and stopped beside the narration. Slides need little more than a page or ambience texture. The 3D beats carry steps, settling stone, wisps and the dawn.
-- Advancing a slide early cuts its narration and sound together with a short fade, never into the next beat. **Skip** ends both at once.
-- Captions and beat durations stay the timing authority. Missing or muted audio changes nothing on screen.
+**Story cutscenes.** Built: each slide's [scene sound](../audio-system.md#story-music), mixed from recordings.
 
 **World-Anchor finale.** Add cues to `WorldAnchor` for the crystal's shatter in `TriggerImpact`, the rising vortex in `BeginVortexBeat` and the cooling magma. The hero's swing keeps its own sound. A sealed anchor may answer with a dull refusal. Restoring the shattered state is silent. World voices end with the scene, so the vortex has to fade within `Main.VictoryScreenDelay`.
 
@@ -219,9 +215,9 @@ Keep generation offline in Asset Studio. The [asset rules](../../assets/AGENTS.m
 
 ### Music
 
-Built: a [theme of our own](../music.md), an exploration track and a battle track that play everywhere for now, and the [game-music skill](../../.agents/skills/game-music/SKILL.md) that made them. The theme goes to Lyria as a sketch to arrange, so tracks share a melody.
+Built: a [theme of our own](../music.md), title, opening and closing tracks, an exploration track and a battle track that play on every floor for now, and the [game-music skill](../../.agents/skills/game-music/SKILL.md) that made them. The theme goes to Lyria as a sketch to arrange, so tracks share a melody.
 
-Remaining, up to fifteen loops and one closing phrase: menu, six realms, six gatekeepers, opening, closing and death. The [direction](../music.md#direction) lists instruments for each realm and boss.
+Remaining, up to twelve loops and one closing phrase: six realms, six gatekeepers and death. The [direction](../music.md#direction) lists instruments for each realm and boss.
 
 1. Judge both tracks over ten minutes of play, on the phone too. Check the crossfade, the balance under combat and the ducking under narration. Settle the style before making more.
 2. Then work one realm at a time. Allow about ten takes per track, roughly $16 for the full set. Confirm the spending before each batch.
@@ -244,7 +240,7 @@ Each slice leaves a playable build. Run the [listening checks](audio-combat-inte
 | 3 · One complete boss | Finish Warden entrance, seal, slash, overhead, chain, pursuit, phases, death and exit in the real room. Verify pause, skip, timeout, camera return and teardown. | Other bosses use the same music hooks and await custom recordings. |
 | 4 · Expand by kit | Complete hero attacks, bolts, crystal spells and class moves. Build the ordinary attack families, then work realm by realm through monsters, spells and the other five bosses. Prove a pooled projectile, delayed spell, split, transformation, revival and summon. | Noncombat and curse work remains. |
 | 5 · Cover the rest of the dungeon | Cover curses, statuses, near death, movement, interactions, traps and UI. | Music and story may still be provisional. |
-| 6 · Music, story and finale | Add the realm and one-shot music hooks. The shared exploration and battle tracks are in. Confirm them in play, then produce the others. Add beat sound tracks and the World-Anchor cues, and play the ending through to the menu. | Realm ambience. |
+| 6 · Music, story and finale | Add the realm and one-shot music hooks. The shared exploration and battle tracks are in. Confirm them in play, then produce the others. The title and story have their music and slide sounds. Add the World-Anchor cues, and play the ending through to the menu. | Realm ambience. |
 | 7 · Ambience and final mix | Add the six realm beds. Remove provisional audio, enforce coverage, recheck loudness and the phone, and run the complete listening pass. | Positional and other sustained loops remain separate work. |
 
 Slices 2–5 build on each other. Slice 6 needs only slice 1 and can run beside them.
@@ -256,7 +252,6 @@ Slices 2–5 build on each other. Slice 6 needs only slice 1 and can run beside 
 ~ scenes/audio/{ActorAudioComponent,AudioController,WorldSound,MusicController}.cs
 + scenes/audio/{AttackSoundProfile,HitSoundProfile}.cs and matching profile folders
 ~ scenes/audio/MusicProfile.cs, the realm Resource and scenes/levels/realms/
-~ scenes/cutscenes/{CutscenePlayer,CutsceneBeat}.cs, cutscene_player.tscn
 ~ scenes/props/world_anchor/, scenes/effects/screen/
 ~ scenes/main/camera/, scenes/menu/, scenes/ui/, scenes/debug/{audio,combat}/
 ~ scenes/levels/{encounters,generators}/, scenes/levels/{RestlessDead,RisenActor}.cs

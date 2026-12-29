@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/closing_dawn.ogg-6c86fdea3915f50c2a30bdd42131
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
-bpm=0
+bpm=84
 beat_count=0
 bar_beats=4

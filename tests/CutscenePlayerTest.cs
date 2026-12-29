@@ -105,22 +105,28 @@ public class CutscenePlayerTest
 		var player = (CutscenePlayer)runner.Scene();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 
+		// The audio system plays only what belongs to the running scene.
+		SceneTree tree = player.GetTree();
+		Node running = tree.CurrentScene;
+		tree.CurrentScene = player;
+
 		int finishedCount = 0;
 		player.Finished += () => finishedCount++;
 		player.Start(opening, catalog.DefaultClass);
 		AssertBool(player.IsPlaying).IsTrue();
-		AssertBool(player.MusicPlayer.Playing).IsTrue();
+		var audio = GameSession.Instance.GetNode<AudioController>("AudioController");
+		AssertObject(audio.StorySound).IsEqual(opening.Beats[0].SoundCue.Variants[0]);
 
 		var cancel = new InputEventAction { Action = "ui_cancel", Pressed = false };
 		player.GetViewport().PushInput(cancel);
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 
 		AssertBool(player.IsPlaying).IsFalse();
-		AssertBool(player.MusicPlayer.Playing).IsFalse();
-		AssertBool(player.SfxPlayer.Playing).IsFalse();
+		AssertObject(audio.StorySound).IsNull();
 		AssertBool(player.SlideStage.IsShowing).IsFalse();
 		AssertBool(player.CaptionBand.IsShowing).IsFalse();
 		AssertInt(finishedCount).IsEqual(1);
+		tree.CurrentScene = running;
 	}
 
 	[TestCase]
@@ -195,12 +201,12 @@ public class CutscenePlayerTest
 
 		foreach (CutsceneSequence seq in new[] { opening, closing })
 		{
-			AssertObject(seq.MusicTrack).IsNotNull();
+			AssertBool(seq.Music.Validate(out string musicError)).OverrideFailureMessage(musicError).IsTrue();
 			foreach (CutsceneBeat beat in seq.Beats)
 			{
 				AssertString(beat.Caption).IsNotEmpty();
 				AssertObject(beat.VoiceTrack?.Clip).IsNotNull();
-				AssertObject(beat.SoundTrack).IsNotNull();
+				AssertBool(beat.SoundCue.Validate(out string soundError)).OverrideFailureMessage(soundError).IsTrue();
 				string[] lines = beat.Caption.Split('\n', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
 				int words = lines.Sum(l => l.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).Length);
 				AssertInt(beat.VoiceTrack.WordStartTimes.Length).IsEqual(words);
@@ -446,7 +452,7 @@ public class CutscenePlayerTest
 	[TestCase]
 	public async Task RealmBannerShowsOnRealmFirstFloorDescentAndStaysHiddenOtherwise()
 	{
-		using var sessionGuard = new SessionTestScope();
+		using var sessionGuard = new ScratchSaves();
 		GameSession.Instance.SceneChangeOverride = _ => { };
 		GameSession.Instance.BeginRun(1, "knight", 7001, depth: 1);
 		GameSession.Instance.FinishOpeningCutscene();
