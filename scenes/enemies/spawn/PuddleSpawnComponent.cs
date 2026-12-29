@@ -47,7 +47,7 @@ public partial class PuddleSpawnComponent : SpawnAnimationComponent
 
 	public override bool Advance(double delta)
 	{
-		if (_elapsed == 0) Sound(GatherCue);
+		if (_elapsed == 0) GatherCue?.EmitFrom(this);
 		float previous = _elapsed;
 		_elapsed += (float)delta;
 		Pose.SamplePose(this, _elapsed);
@@ -55,7 +55,7 @@ public partial class PuddleSpawnComponent : SpawnAnimationComponent
 		if (previous < SlapSeconds && _elapsed >= SlapSeconds)
 		{
 			Slap?.EmitAt(GlobalPosition);
-			Sound(SlapCue);
+			SlapCue?.EmitFrom(this);
 		}
 		return _elapsed >= Pose.PoseLength(this);
 	}

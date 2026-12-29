@@ -18,8 +18,6 @@ const CRYSTAL_SPELLS := "res://scenes/magic/spells/"
 ## Cues live in the shared library and in a `sounds` folder beside each monster family.
 const PROFILES := "/sound_cue_profiles/"
 const MONSTER_SOUNDS := "/sounds/"
-## DamageElement, apart from None: a hit without an element is a surface's plain damage.
-const ELEMENTS := {"Fire": 1, "Earth": 2, "Air": 3, "Water": 4, "Arcane": 5}
 ## The capability each optional ActorAudioComponent cue belongs to.
 const NEEDS := {"UnlockCue": "Lock", "FootstepCue": "Movement", "RushCue": "Dodge", "GuardCue": "Guard"}
 const STATUSES := ["original", "provisional", "quiet", "missing", "no hook", "invalid"]
@@ -140,10 +138,6 @@ func _world(resources: Dictionary) -> void:
 			"ImpactSurfaceProfile":
 				for beat in ["Damage", "Guard", "Parry", "GuardBreak"]:
 					_row("Impact", owner, "", beat, resource.get(beat + "Sound"), "missing", path)
-				var by_element: Dictionary = resource.get("ElementDamageSounds")
-				for element: String in ELEMENTS:
-					var cue: Resource = by_element.get(ELEMENTS[element])
-					_row("Impact", owner, element, "Damage", cue if cue else resource.get("DamageSound"), "missing", path)
 			"WorldEffectDefinition":
 				_row("Actor effect", owner, "", "start", resource.get("StartCue"), "quiet", path)
 				if resource.get("EndCue"): _row("Actor effect", owner, "", "end", resource.get("EndCue"), "quiet", path)

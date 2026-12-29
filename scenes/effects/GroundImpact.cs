@@ -29,7 +29,7 @@ public partial class GroundImpact : Resource
 		// Only what a cutscene keeps running strikes while the game is paused, and its effects have to run on with it.
 		Node host = tree.Paused ? source : tree.CurrentScene ?? tree.Root;
 		Shake.EmitAt(position);
-		if (Cue != null) SignalBus.EmitWorldSoundEmitted(Cue, source, position);
+		Cue?.EmitAt(source, position);
 		var ring = ScenePool.Spawn<GroundDustRing>(Dust, host);
 		ring.GlobalPosition = position;
 		ring.ResetPhysicsInterpolation();

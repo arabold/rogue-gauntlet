@@ -255,6 +255,12 @@ public static partial class TestFactories
 	{
 		var item = ItemFactory.Create(definition);
 		if (item is EquipableItem gear) gear.RequiredStrength = gear.RequiredDexterity = gear.RequiredIntelligence = 0;
+		EquipItem(player, item, hand);
+	}
+
+	/// <summary>Puts this very <paramref name="item"/> in the hero's pack and equips it in <paramref name="hand"/>.</summary>
+	public static void EquipItem(Player player, Item item, EquipmentSlot hand)
+	{
 		Assertions.AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
 		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, item)), hand);
 	}

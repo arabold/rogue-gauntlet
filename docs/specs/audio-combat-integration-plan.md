@@ -1,6 +1,6 @@
 # Audio listening and acceptance
 
-Use this checklist with the [sound and music plan](audio-system-plan.md). The [current system](../audio-system.md) has provisional cues and room-triggered music. The checks below describe the intended result as each slice lands.
+Use this checklist with the [sound and music plan](audio-system-plan.md). The [current system](../audio-system.md) has provisional cues. The checks below describe the intended result as each slice lands.
 
 ## First listening session
 

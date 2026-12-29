@@ -43,7 +43,7 @@ public partial class UiAudioComponent : Node
 		Action press = null;
 		if (node is BaseButton button)
 		{
-			press = () => SignalBus.EmitUiSoundEmitted(PressedCue, button);
+			press = () => PressedCue?.EmitFrom(button);
 			button.Pressed += press;
 		}
 		node.ChildEnteredTree += Watch;

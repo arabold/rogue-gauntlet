@@ -124,7 +124,7 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 	{
 		if (Owner is not EnemyBase { Definition: { StepDistance: > 0 } walker }) return;
 		int steps = Mathf.FloorToInt(_from.Horizontal().Length() * t / walker.StepDistance);
-		if (steps > _steps) Sound(walker.FootstepCue);
+		if (steps > _steps) walker.FootstepCue?.EmitFrom(this);
 		_steps = steps;
 	}
 

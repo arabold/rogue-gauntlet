@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-/// <summary>The volumes a player can set. Voice is spoken narration; creature vocals are effects.</summary>
+/// <summary>The volumes a player can set, each named after its audio bus. Voice is spoken narration; creature vocals are effects.</summary>
 public enum AudioChannel { Master, Music, Effects, UI, Voice }
 
 /// <summary>Loads and saves user audio preferences, applying them to the authored Godot buses.</summary>
@@ -121,29 +121,12 @@ public static class AudioPreferences
 
 	private static int GetBusIndex(AudioChannel channel)
 	{
-		string busName = channel switch
-		{
-			AudioChannel.Master => "Master",
-			AudioChannel.Music => "Music",
-			AudioChannel.Effects => "Effects",
-			AudioChannel.UI => "UI",
-			AudioChannel.Voice => "Voice",
-			_ => throw new ArgumentOutOfRangeException(nameof(channel))
-		};
-		int index = AudioServer.GetBusIndex(busName);
-		if (index < 0) GD.PushError($"Audio preferences require the '{busName}' audio bus.");
+		int index = AudioServer.GetBusIndex(channel.ToString());
+		if (index < 0) GD.PushError($"Audio preferences require the '{channel}' audio bus.");
 		return index;
 	}
 
-	private static string GetKey(AudioChannel channel) => channel switch
-	{
-		AudioChannel.Master => "master_gain",
-		AudioChannel.Music => "music_gain",
-		AudioChannel.Effects => "effects_gain",
-		AudioChannel.UI => "ui_gain",
-		AudioChannel.Voice => "voice_gain",
-		_ => throw new ArgumentOutOfRangeException(nameof(channel))
-	};
+	private static string GetKey(AudioChannel channel) => $"{channel.ToString().ToLowerInvariant()}_gain";
 
 	private static bool TryFindMonoEffect(out int bus, out int effect)
 	{

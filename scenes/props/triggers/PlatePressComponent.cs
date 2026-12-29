@@ -32,7 +32,7 @@ public partial class PlatePressComponent : Node
 
 	private void OnSwitched(bool on, Node3D activator)
 	{
-		if (on && PressCue != null) SignalBus.EmitWorldSoundEmitted(PressCue, Target, Target.GlobalPosition);
+		if (on) PressCue?.EmitFrom(Target);
 		_tween?.Kill();
 		_tween = CreateTween();
 		_tween.TweenProperty(Target, "position:y", on ? _rest - Depth : _rest, on ? SinkSeconds : RiseSeconds)

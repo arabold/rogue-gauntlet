@@ -18,7 +18,7 @@ public partial class ActorAudioComponent : Node
 	[Export(PropertyHint.Range, "0.1,4,0.05")] public float StepDistance { get; set; } = 2.5f;
 	[Export(PropertyHint.Range, "0,12,0.1")] public float StepSpeed { get; set; } = 2.5f;
 
-	private SoundCueProfile _ownStepCue;
+	private bool _ignoresFloor;
 	private Vector3 _previousPosition;
 	private float _distanceSinceStep;
 	private bool _stepsEnabled;
@@ -47,7 +47,8 @@ public partial class ActorAudioComponent : Node
 		// A monster's weight is heard on any floor.
 		if (Actor is EnemyBase { Definition: { FootstepCue: { } own } definition })
 		{
-			_ownStepCue = FootstepCue = own;
+			FootstepCue = own;
+			_ignoresFloor = true;
 			StepDistance = definition.StepDistance;
 		}
 		_stepsEnabled = Movement != null && FootstepCue != null && float.IsFinite(StepDistance) && StepDistance > 0
@@ -73,7 +74,7 @@ public partial class ActorAudioComponent : Node
 		Vector3 position = Actor.GlobalPosition;
 		if (IsInstanceValid(Movement)) SampleTravel(position);
 		bool guarding = IsInstanceValid(Guard) && Guard.IsGuarding;
-		if (guarding && !_wasGuarding) EmitCue(GuardCue);
+		if (guarding && !_wasGuarding) GuardCue?.EmitFrom(Actor);
 		_wasGuarding = guarding;
 		_previousPosition = position;
 	}
@@ -88,8 +89,7 @@ public partial class ActorAudioComponent : Node
 			return;
 		}
 
-		Vector3 displacement = position - _previousPosition;
-		displacement.Y = 0;
+		Vector3 displacement = (position - _previousPosition).Horizontal();
 		bool moved = displacement.LengthSquared() > 0.0001f;
 		bool locomoting = _stepsEnabled && moved && Actor.IsOnFloor() && !Movement.IsFalling
 			&& Movement.LastMotionKind == MovementMotionKind.Locomotion && Movement.GroundSpeed >= StepSpeed
@@ -99,7 +99,8 @@ public partial class ActorAudioComponent : Node
 			_distanceSinceStep += displacement.Length();
 			if (_distanceSinceStep >= StepDistance)
 			{
-				EmitCue(_ownStepCue ?? (IsInstanceValid(_level) ? _level.Floor?.FootstepCueAt(position) : null) ?? FootstepCue);
+				var floorCue = !_ignoresFloor && IsInstanceValid(_level) ? _level.Floor?.FootstepCueAt(position) : null;
+				(floorCue ?? FootstepCue).EmitFrom(Actor);
 				_distanceSinceStep %= StepDistance;
 			}
 		}
@@ -108,12 +109,12 @@ public partial class ActorAudioComponent : Node
 		if (!moved || Movement.LastMotionKind != MovementMotionKind.Override) return;
 		if (_rushPending && IsInstanceValid(Dodge) && Dodge.IsDodging)
 		{
-			EmitCue(RushCue);
+			RushCue?.EmitFrom(Actor);
 			_rushPending = false;
 		}
 		if (_pendingDashCue != null && IsInstanceValid(Dash) && Dash.IsDashing)
 		{
-			EmitCue(_pendingDashCue);
+			_pendingDashCue?.EmitFrom(Actor);
 			_pendingDashCue = null;
 		}
 	}
@@ -122,20 +123,14 @@ public partial class ActorAudioComponent : Node
 
 	private void OnAttackStarted(AttackDefinition definition, SoundCueProfile voiceCue)
 	{
-		EmitCue(definition?.WindUpCue);
-		EmitCue(voiceCue);
+		definition?.WindUpCue?.EmitFrom(Actor);
+		voiceCue?.EmitFrom(Actor);
 	}
-	private void OnAttackReleased(AttackDefinition definition) => EmitCue(definition?.ReleaseCue);
+	private void OnAttackReleased(AttackDefinition definition) => definition?.ReleaseCue?.EmitFrom(Actor);
 	private void OnDodgeStarted(Vector3 direction) => _rushPending = true;
 	private void OnDodgeEnded() => _rushPending = false;
 	private void OnDashStarted(Vector3 direction) => _pendingDashCue = Dash.ActiveProfile?.TravelCue;
 	private void OnDashEnded() => _pendingDashCue = null;
-
-	private void EmitCue(SoundCueProfile cue)
-	{
-		if (cue != null && IsInstanceValid(Actor) && Actor.IsInsideTree())
-			SignalBus.EmitWorldSoundEmitted(cue, Actor, Actor.GlobalPosition);
-	}
 
 	private void ClearTravel()
 	{

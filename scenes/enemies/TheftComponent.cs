@@ -75,7 +75,7 @@ public partial class TheftComponent : Node
 		_victim = player;
 		_unseen = 0;
 		CarriedSeconds = 0;
-		if (StealCue != null) SignalBus.EmitWorldSoundEmitted(StealCue, Actor, Actor.GlobalPosition);
+		StealCue?.EmitFrom(Actor);
 		SignalBus.EmitItemStolen(player, _loot, _quantity, ThiefName);
 		if (CombatTrace.Enabled) CombatTrace.Write(Actor, "theft.stole", ("item", _loot.DefinitionPath), ("quantity", _quantity));
 		SetPhysicsProcess(true);

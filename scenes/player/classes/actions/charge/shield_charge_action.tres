@@ -9,6 +9,9 @@
 [ext_resource type="Resource" uid="uid://cygp554mp5n65" path="res://scenes/magic/earth/tremor_shake.tres" id="shake"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_charge.png" id="glyph"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/heavy_charge.tres" id="cue_heavy_charge"]
+[ext_resource type="Script" path="res://scenes/effects/GroundImpact.cs" id="impact"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ground_slam.tres" id="cue_ground_slam"]
 
 [sub_resource type="Resource" id="throw"]
 script = ExtResource("push_effect")
@@ -19,6 +22,12 @@ script = ExtResource("state")
 State = 2
 Seconds = 2.0
 Look = ExtResource("exposed")
+
+[sub_resource type="Resource" id="wall_impact"]
+script = ExtResource("impact")
+Shake = ExtResource("shake")
+Dust = ExtResource("dust")
+Cue = ExtResource("cue_ground_slam")
 
 [sub_resource type="Resource" id="rush"]
 script = ExtResource("attack")
@@ -31,7 +40,7 @@ PoiseDamage = 20.0
 HyperArmorEnd = 1.0
 TravelDistance = 5.0
 ThrowsAside = true
-WallImpactShake = ExtResource("shake")
+WallImpact = SubResource("wall_impact")
 
 [resource]
 script = ExtResource("action")

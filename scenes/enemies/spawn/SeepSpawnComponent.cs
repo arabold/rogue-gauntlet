@@ -26,7 +26,7 @@ public partial class SeepSpawnComponent : SpawnAnimationComponent
 
 	public override bool Advance(double delta)
 	{
-		if (_elapsed == 0) Sound(SeepCue);
+		if (_elapsed == 0) SeepCue?.EmitFrom(this);
 		_elapsed += (float)delta;
 		Sample();
 		return _elapsed - SeepSeconds >= Pose.PoseLength(this);

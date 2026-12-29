@@ -56,7 +56,7 @@ public partial class RockBurst : Node3D
 			});
 		}
 		foreach (var dust in Dust) dust.Restart();
-		if (BurstCue != null) SignalBus.EmitWorldSoundEmitted(BurstCue, this, GlobalPosition);
+		BurstCue?.EmitFrom(this);
 		SetProcess(true);
 	}
 

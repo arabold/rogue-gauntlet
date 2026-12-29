@@ -123,11 +123,16 @@ def crackle(rate, seconds, low=1500):
 	return [partial(snaps, rate, seconds, low, take) for take in range(TAKES)]
 
 
+def resampled(source, positions):
+	"""The recording read at `positions` in samples, which sets its pitch."""
+	return np.interp(positions, np.arange(len(source)), source)
+
+
 def placed(clip, peak, tail, pitch, backwards, take):
 	"""The recording behind `hit`."""
 	pitch *= (1, 1.05, 0.95, 1.03, 0.97)[take]
 	source = load(clip)[::-1] if backwards else load(clip)
-	voice = np.interp(np.arange(0, len(source) - 1, pitch), np.arange(len(source)), source)
+	voice = resampled(source, np.arange(0, len(source) - 1, pitch))
 	loudest, wanted = envelope(voice, 0.02).argmax(), int(peak * RATE)
 	if loudest > wanted:
 		voice = voice[loudest - wanted:].copy()
@@ -147,7 +152,7 @@ def drawn(clip, start, length, pitch, take):
 	source = load(clip)[int(start * RATE):]
 	count = int(length * RATE)
 	along = np.linspace(0, 1, count)
-	voice = np.interp(np.cumsum(pitch * (1.06 - 0.2 * along)), np.arange(len(source)), source)
+	voice = resampled(source, np.cumsum(pitch * (1.06 - 0.2 * along)))
 	return voice * np.minimum(1, along / 0.3) ** 1.2 * np.minimum(1, (1 - along) / 0.55) ** 1.3
 
 
@@ -162,7 +167,7 @@ def cried(clip, seconds, pitch, sink, fade, take):
 	pitch *= (1, 1.06, 0.95, 1.03, 0.98)[take]
 	along = np.linspace(0, 1, int(seconds / pitch * RATE))
 	source = load(clip)
-	voice = np.interp(np.cumsum(pitch * (1 - sink * along)), np.arange(len(source)), source)
+	voice = resampled(source, np.cumsum(pitch * (1 - sink * along)))
 	# The voice nearly drops out as it climbs; lift the quiet part so it survives a fight.
 	voice /= np.maximum(envelope(voice, 0.05), 0.02) ** 0.5
 	return voice * np.minimum(1, along / 0.03) * np.minimum(1, (1 - along) / fade)
@@ -185,7 +190,7 @@ def cut(clip, start, length, pitch, press, take):
 	"""The recording behind `warning`."""
 	source = load(clip)[int(start * RATE):]
 	count = int(length * RATE)
-	voice = np.interp(np.arange(count) * pitch, np.arange(len(source)), source)
+	voice = resampled(source, np.arange(count) * pitch)
 	voice /= np.abs(voice).max()
 	if press:
 		voice = np.tanh(voice * press)
@@ -204,7 +209,7 @@ def exhale(clip, start, length, fall, pitch):
 	"""The recording behind `hiss`."""
 	source, count = load(clip)[int(start * RATE):], int(length * RATE)
 	count = min(count, int((len(source) - 2) / pitch))
-	voice = np.interp(np.arange(count) * pitch, np.arange(len(source)), source)
+	voice = resampled(source, np.arange(count) * pitch)
 	time = np.arange(count) / RATE
 	return voice / np.abs(voice).max() * np.minimum(1, time / 0.015) * np.exp(-np.maximum(0, time - 0.015) / fall) * np.minimum(1, (time[-1] - time) / 0.03)
 
@@ -289,7 +294,6 @@ RECIPES = {
 		layer(medieval("bolt_pass", 3), 1.2, -10, 0.03, 0.25)],
 	# Small quick claws.
 	"rat_rush": [layer(inventory("wood-small"), 1.6 + 0.15 * (step % 3), -3 * (step % 2), step * 0.06, 0.05) for step in range(6)],
-	# Frozen crystals breaking apart: the crack, then splinters landing.
 	# Nothing but breaking glass: the crystals burst, then their shards patter down, ever smaller.
 	"ice_shatter": [layer(GLASS), layer(GLASS, 1.25, -3, 0.03)] + [layer(GLASS, 1.5 + 0.35 * (shard % 3), -6 - 1.2 * shard, at, 0.09)
 		for shard, at in enumerate((0.09, 0.14, 0.17, 0.25, 0.29, 0.37, 0.48, 0.55, 0.7))],
@@ -302,7 +306,6 @@ RECIPES = {
 	"reveal_trap": [hit(spell("healing", 6), 0.12, 0, 0.9, 0.5), layer(rpg("metal_latch"), 0.7, -4, 0.1), layer(impact("impactMining"), 0.8, -8, 0.12, 0.2)],
 	"reveal_secret": [hit(spell("healing", 6), 0.2, 0, 0.75, 0.8)]
 		+ [layer(impact("impactMining"), 0.55 + 0.05 * stone, -4 - 2 * stone, 0.08 + 0.13 * stone, 0.25) for stone in range(4)] + [layer(impact("impactPunch_heavy"), 0.5, -6, 0.5, 0.3)],
-	# Two beasts at once and slowed down, so neither reads as a grunt.
 	# A bull's bellow, nearly as recorded, over a deeper throat.
 	"minotaur_roar": [layer([(f"{GROWL}beast_growl_3.wav", pitch) for pitch in (0.95, 0.9, 1, 0.92, 0.98)], length=2.4),
 		layer([(f"{GROWL}beast_growl_4.wav", pitch) for pitch in (1, 0.95, 1.05, 0.97, 1.03)], gain=-7, length=2.2)],
@@ -404,7 +407,6 @@ RECIPES = {
 	"bite_hit_large": deeper(0.75, BITE),
 	# Two quick cuts through the air, one claw after the other, with no blade in them; the hit has its own sound.
 	"claw_swipe": [layer(medieval("swing_dagger", 5), 0.72), layer(medieval("swing_seax", 5), 0.75, -4, 0.045)],
-	# What strikes the hero may be a claw, a tooth or a mace: a body blow and torn cloth, never a blade.
 	# The hero's voice, as recorded but a little deeper: one cry a take, never layered.
 	"hero_ouch": [layer(pack("haeldb-yells", "", "3grunt3.wav", "3grunt5.wav", "1yell9.wav", "3grunt4.wav", "1yell16.wav"), 0.88)],
 	"hero_strain": [layer(pack("qubodup-strain", "strain_", "01.wav", "03.wav", "06.wav", "09.wav", "14.wav"), 0.86)],
@@ -421,6 +423,7 @@ RECIPES = {
 	# A cursed item takes hold: it crackles, and a ghost's howl rises out of it.
 	"curse": [layer(crackle(55, 0.7, 900), gain=-3), layer([spark("electro")], 0.8, -10, 0, 0.2),
 		layer(HOWLS, 0.62, 0, 0.1)],
+	# What strikes the hero may be a claw, a tooth or a mace: a body blow and torn cloth, never a blade.
 	"hit_hero": [layer(BREAKS, 0.95, length=0.18), layer(impact("impactPunch_medium"), 1.05, 0, length=0.2),
 		layer(rpg("cloth_4"), 1.2, -8, 0.01, 0.15)],
 	"zombie_moan": [moan(f"{GROWL}demon_call_one_voice.wav", (3, 5.5, 8, 10, 12), 1.5, 1.15)],
@@ -518,7 +521,7 @@ def render(recipe, take):
 			clip, own_pitch = clip
 			pitch *= own_pitch
 		source = load(clip)
-		voice = np.interp(np.arange(0, len(source) - 1, pitch), np.arange(len(source)), source)
+		voice = resampled(source, np.arange(0, len(source) - 1, pitch))
 		if length:
 			voice = voice[:int(length * RATE)] * np.linspace(1, 0, int(length * RATE))[:len(voice)]
 		parts.append((int(at * RATE), voice * 10 ** (gain / 20)))

@@ -6,7 +6,7 @@ Audio is presentation over committed gameplay events. Actors, props and UI choos
 
 ## Components and mix
 
-`game_session.tscn` composes `AudioController` and its `MusicController` child into the existing session autoload. Gameplay emits `SignalBus` presentation requests without finding a global audio service. The controller owns pooled positional `WorldSound` voices, centered UI voices, cosmetic randomness, admission limits and scene cleanup.
+`game_session.tscn` composes `AudioController` and its `MusicController` child into the existing session autoload. Gameplay asks a cue to play with `cue?.EmitFrom(source)` or `cue?.EmitAt(source, position)`, which reach the controller over `SignalBus`; the cue's own `Category` decides whether it sounds in the world or centered. The controller owns a fixed set of positional `WorldSound` voices, centered UI voices, cosmetic randomness, admission limits and scene cleanup.
 
 | Bus | Current use |
 | --- | --- |
@@ -42,7 +42,7 @@ Every sound is an exported field on the object that makes it, so it can be swapp
 
 A cue holds clip variants, random pitch range, gain, category, panning strength, attenuation, priority, voice limits, minimum retrigger interval and `Chance`, how often it is heard at all. Variants avoid immediate repetition when there is more than one. Shared profiles have no per-source timers, variant history or gameplay RNG state; the controller owns those.
 
-Null cues are silent. Invalid profiles warn and skip playback without changing gameplay acceptance or outcomes. Short-lived world voices are pooled, respect gameplay pause, and are retired with their owning scene. Admission and per-cue limits keep crowds and repeated contacts bounded.
+Null cues are silent. Invalid profiles warn and skip playback without changing gameplay acceptance or outcomes. World voices are used again and again, respect gameplay pause, and stop with their scene. Admission and per-cue limits keep crowds and repeated contacts bounded.
 
 | Event | Inspector owner | Timing |
 | --- | --- | --- |
@@ -65,8 +65,9 @@ Null cues are silent. Invalid profiles warn and skip playback without changing g
 | Handling an item: pickup, drop, equip, use | `Item.Sounds`, an `ItemSoundProfile` items of one make share (`scenes/items/sound_profiles/`); an empty cue falls back to `PlayerInventoryController.DefaultSounds` | The inventory operation commits; a use sounds as it starts |
 | What a scroll does | `Scroll.EffectCue`; empty where the effect sounds by itself (ward, rage, teleport, invisibility, summoning) | The scroll takes effect; reading makes no sound, so nothing covers this one |
 | Theft | `TheftComponent.StealCue` | The loot changes hands |
-| Buying and selling | `ShopComponent.TradeCue`, a UI cue, because trading pauses the game and a pause holds world sounds | The trade commits |
-| Hero's death | `Player.DeathCue` | The hero goes down |
+| Buying and selling | `ShopComponent.TradeCue`, a UI cue, because a deal is not tied to a place | The trade commits |
+| Hero's death | `HeroVoiceComponent.DeathCue`, `FallCue` | The hero cries out and goes down |
+| Rush into a wall | `AttackDefinition.WallImpact` (a `GroundImpact`) | A charge ends at a wall or solid prop |
 | Traps | `PlatePressComponent.PressCue`, `SpikeBurst.SpringCue`, `PendulumBlade.SwingCue`, `TrapShotComponent.FireCue` | The part moves or fires |
 | Monster dash | `DashProfile.TravelCue` | First actual override displacement after dash acceptance |
 | Door/chest/fountain | Prop's optional `OpenCue`, `CloseCue` or `DrinkCue` | Successful operation commits and its motion starts |
@@ -122,11 +123,11 @@ Player steps accumulate actual grounded locomotion distance. Pushing into walls,
 
 Use the [combat arena](combat-harness.md) and its shared debug menu for weapon, either-hand spell, monster action, contact and interruption timing. Use `scenes/debug/audio/audio_harness.tscn` for individual clips, stereo/distance, pause, music and voice limits. It finds every cue in the shared folder and the monsters' `sounds/` folders by itself.
 
-Most current sound effects come from the acquired packs recorded in [asset attributions](../assets/ATTRIBUTIONS.json) and are provisional. Sounds that need several recordings at once, such as a shield block or collapsing bones, are layered by `scripts/mix_sounds.py` into `assets/mixed-sounds/`; change its recipes, never the files. Spells, class moves and the level-up are built from recorded spells (`assets/lentikula-spell-impacts/`, `assets/ahtu20-magic-sampler/`); the sampler's originals stay out of Git, so read its `provenance.txt` before rebuilding the mixes that use it. Swings, clashes, shield blocks and the crossbow start from recordings of real weapons (`assets/stillnorth-medieval-weapons/` and the smaller packs beside it), trimmed to single strikes. The older Kenney and RPG recordings have almost nothing above 4 kHz and sound muffled alone, so a recipe that uses them adds noise or a bright recording for the edge. For the same reason `world_sound.tscn` turns off Godot's distance low-pass filter: distance only lowers the volume.
+Most current sound effects come from the acquired packs recorded in [asset attributions](../assets/ATTRIBUTIONS.json) and are provisional. Sounds that need several recordings at once, such as a shield block or collapsing bones, are layered by `scripts/mix_sounds.py` into `assets/mixed-sounds/`; change its recipes, never the files. A pack only the recipes use carries a `.gdignore`, so Godot neither imports nor ships it; remove that file before a cue points at one of its recordings directly. Spells, class moves and the level-up are built from recorded spells (`assets/lentikula-spell-impacts/`, `assets/ahtu20-magic-sampler/`); the sampler's originals stay out of Git, so read its `provenance.txt` before rebuilding the mixes that use it. Swings, clashes, shield blocks and the crossbow start from recordings of real weapons (`assets/stillnorth-medieval-weapons/` and the smaller packs beside it), trimmed to single strikes. The older Kenney and RPG recordings have almost nothing above 4 kHz and sound muffled alone, so a recipe that uses them adds noise or a bright recording for the edge. For the same reason `world_sound.tscn` turns off Godot's distance low-pass filter: distance only lowers the volume.
 
 Fit an effect's sound to its picture:
 
-- A pause holds world sounds, except from a source that keeps processing, such as a boss in its entrance cutscene.
+- A pause holds the world sounds already playing, except from a source that keeps processing, such as a boss or the slamming doors in an entrance cutscene. A sound asked for during a pause, such as equipping an item in the menu, plays at once.
 - `EffectSoundComponent` sounds on the first frame of its scene. An effect that is placed ahead and set off later needs a cue of its own, played when it starts.
 - Look at the effect frame by frame first. The recipe helper `hit` puts a recording's loudest moment where the picture has its own: healing swells until the energy reaches the hero.
 - No swooshes: no air or wind noise on blows, throws, charges or casts. A monster's blow is heard through its growl, stone or cloth and through its `GroundImpact.Cue`, which sounds whenever it strikes the floor, also on a miss.
@@ -147,6 +148,6 @@ Remove Curse is a ghost's cry, long and dying away (`curse_lifted`). Enchantment
 
 Near death a quiet heartbeat (`heartbeat`) sounds in time with the red pulse on screen (see [screen effects](screen-effects.md#gameplay-wiring)). It stops when the hero heals, dies or pauses. A change to the pulse's two peaks in `near_death.gdshader` needs the same change in the recipe.
 
-Melee weapons share three swings by weight: `attack_release_light` for daggers and fists, `attack_release` for one-handed swords and spears, and `attack_release_heavy` for axes, blunt weapons and two-handed blades. Hits follow the target's `ImpactSurfaceProfile`: flesh, bone, goo, stone or armor. Steel rings only where there is steel: on armor (the Warden, orc warrior, orc captain and cultist bulwark), a guard and a parry; give a new monster in metal the armor surface. Only solid blows sound on the surface: status ticks and lingering fields are silent there, and a spell is heard through its own impact unless `ElementDamageSounds` names one. Keep `MaxVoicesPerSource` above 1 on a contact cue with a long tail, or quick repeated hits on one target are dropped while the first still rings.
+Melee weapons share three swings by weight: `attack_release_light` for daggers and fists, `attack_release` for one-handed swords and spears, and `attack_release_heavy` for axes, blunt weapons and two-handed blades. Hits follow the target's `ImpactSurfaceProfile`: flesh, bone, goo, stone or armor. Steel rings only where there is steel: on armor (the Warden, orc warrior, orc captain and cultist bulwark), a guard and a parry; give a new monster in metal the armor surface. Only solid blows sound on the surface: status ticks and lingering fields are silent there, and a spell is heard through its own impact. Keep `MaxVoicesPerSource` above 1 on a contact cue with a long tail, or quick repeated hits on one target are dropped while the first still rings.
 
 The [implementation plan](specs/audio-system-plan.md) covers remaining integration and original recordings. The [listening checklist](specs/audio-combat-integration-plan.md) pairs automated timing checks with in-game auditions.

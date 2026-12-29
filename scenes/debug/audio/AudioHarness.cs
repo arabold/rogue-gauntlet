@@ -158,20 +158,12 @@ public partial class AudioHarness : Node3D
 
 	private void PlayUi(Button source)
 	{
-		SoundCueProfile cue = SelectedCue;
-		if (cue != null && cue.Category == SoundCueCategory.Ui)
-		{
-			SignalBus.EmitUiSoundEmitted(cue, source);
-		}
+		if (SelectedCue is { Category: SoundCueCategory.Ui } cue) cue.EmitFrom(source);
 	}
 
 	private void PlayWorld(Node3D source)
 	{
-		SoundCueProfile cue = SelectedCue;
-		if (cue != null && cue.Category == SoundCueCategory.World)
-		{
-			SignalBus.EmitWorldSoundEmitted(cue, source, source.GlobalPosition);
-		}
+		if (SelectedCue is { Category: SoundCueCategory.World } cue) cue.EmitFrom(source);
 	}
 
 	private void StressWorldVoices()
@@ -188,7 +180,7 @@ public partial class AudioHarness : Node3D
 			Vector3 position = _listener.GlobalPosition + _listener.GlobalBasis * new Vector3(side, -1.8f, -remainingDistance);
 			Node3D source = new() { Name = $"StressSource{i + 1}", Position = position };
 			GetTree().CurrentScene.AddChild(source);
-			SignalBus.EmitWorldSoundEmitted(StressCue, source, position);
+			StressCue.EmitAt(source, position);
 			source.QueueFree();
 		}
 	}

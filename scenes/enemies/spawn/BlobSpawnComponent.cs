@@ -31,7 +31,7 @@ public partial class BlobSpawnComponent : SpawnAnimationComponent
 		float previous = _elapsed;
 		_elapsed += (float)delta;
 		if (_elapsed <= 0) return false;
-		if (previous <= 0) Sound(SplitCue);
+		if (previous <= 0) SplitCue?.EmitFrom(this);
 		if (_elapsed >= Duration) return true;
 		float t = _elapsed / Duration;
 		if (t >= Landing && previous < Duration * Landing) Droplets.Emitting = true;

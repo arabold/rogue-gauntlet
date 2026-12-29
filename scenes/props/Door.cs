@@ -268,7 +268,7 @@ public partial class Door : Node3D
 		IsOpen = true;
 		RefreshAccessPresentation(); // Blocks interaction and hides the indicator while the leaf swings.
 		SignalBus.EmitDoorOpened(this);
-		if (OpenCue != null) SignalBus.EmitWorldSoundEmitted(OpenCue, this, GlobalPosition);
+		OpenCue?.EmitFrom(this);
 		Swing(OpenRotationDegrees, SwingSeconds);
 	}
 
@@ -280,7 +280,7 @@ public partial class Door : Node3D
 		IsOpen = false;
 		RefreshAccessPresentation(); // The shader decides when the indicator actually appears.
 		SignalBus.EmitDoorClosed(this);
-		if (CloseCue != null) SignalBus.EmitWorldSoundEmitted(CloseCue, this, GlobalPosition);
+		CloseCue?.EmitFrom(this);
 		Swing(0, seconds);
 	}
 
@@ -336,7 +336,7 @@ public partial class Door : Node3D
 		if (Lock?.IsLocked == true)
 		{
 			if (!Lock.TryUnlock(actor, reservation.OperationId)) return InteractionCommitResult.PrerequisitesFailed;
-			if (UnlockCue != null) SignalBus.EmitWorldSoundEmitted(UnlockCue, this, GlobalPosition);
+			UnlockCue?.EmitFrom(this);
 		}
 		OpenDoor();
 		return InteractionCommitResult.Success;

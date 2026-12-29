@@ -42,7 +42,7 @@ public partial class BuffAppearanceComponent : Node
 		}
 	}
 
-	private void OnBuffsChanged() => Sync(burst: true);
+	private void OnBuffsChanged() => Sync(burst: !Statuses.IsRestoring);
 
 	private void Sync(bool burst)
 	{
@@ -54,7 +54,7 @@ public partial class BuffAppearanceComponent : Node
 			if (active && _shown.TryAdd(appearance, 0))
 			{
 				if (burst) Burst(appearance);
-				if (appearance.Sustained != null) Host.SetSustained(this, appearance.Sustained, true, Seed);
+				if (appearance.Sustained != null) Host.SetSustained(this, appearance.Sustained, true, Seed, immediate: !burst);
 			}
 			else if (!active && _shown.Remove(appearance) && appearance.Sustained != null)
 			{

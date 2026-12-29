@@ -54,6 +54,8 @@ public partial class AttackController : Node, IParryInterruptible
 	private const float RunBlockShare = .6f;
 	/// <summary>Metres from the runner's centre to such a body's edge at which the run ends: the runner's own radius and a hand's width.</summary>
 	private const float RunBlockerGap = .7f;
+	/// <summary>How wide dust rolls away where a run meets a wall, in metres.</summary>
+	private const float WallImpactRadius = 2f;
 	private Vector2[] _lane;
 	private float _laneLength;
 	/// <summary>The actor's action gate. Unassigned runs attacks without action ownership, phases or hyper-armor.</summary>
@@ -582,7 +584,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (_travelling && (MetWallHeadOn() || MetBlocker()))
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.wall_impact", ("execution", _executionSequence));
-			attack.WallImpactShake?.EmitAt(_actor.GlobalPosition);
+			attack.WallImpact?.Play(_actor, _actor.GlobalPosition, WallImpactRadius);
 			CancelAttack();
 			if (attack.WallImpactStagger > 0)
 			{

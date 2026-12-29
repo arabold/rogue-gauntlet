@@ -57,7 +57,7 @@ public sealed class GeneratedFloor
 	}
 
 	public MapData Map { get; }
-	/// <summary>Registers corridor floor pieces using their material's shared whole-tile library.</summary>
+	/// <summary>Registers a floor material's pieces, whose steps then sound like it.</summary>
 	internal void RegisterFootstepMaterial(FloorMaterial material)
 	{
 		if (material?.FootstepCue == null || FloorGrid?.MeshLibrary == null) return;
@@ -65,7 +65,7 @@ public sealed class GeneratedFloor
 		foreach (string item in material.Large.Keys.Concat(material.Small.Keys).Concat(material.Wear.Keys))
 		{
 			int itemId = FloorGrid.MeshLibrary.FindItemByName(item);
-			RegisterFootstepCue(itemId, material.FootstepCue);
+			if (itemId >= 0) _footstepCuesByFloorItem.TryAdd(itemId, material.FootstepCue);
 		}
 	}
 
@@ -84,18 +84,12 @@ public sealed class GeneratedFloor
 			var cell = center + new Vector3I(dx, 0, dz);
 			int itemId = FloorGrid.GetCellItem(cell);
 			if (!_footstepCuesByFloorItem.TryGetValue(itemId, out var cue)) continue;
-			Vector3 cellPosition = FloorGrid.ToGlobal(FloorGrid.MapToLocal(cell));
-			float distance = new Vector2(cellPosition.X - worldPosition.X, cellPosition.Z - worldPosition.Z).LengthSquared();
+			float distance = FloorGrid.ToGlobal(FloorGrid.MapToLocal(cell)).HorizontalDistanceTo(worldPosition);
 			if (distance >= nearestDistance) continue;
 			nearestDistance = distance;
 			nearestCue = cue;
 		}
 		return nearestCue;
-	}
-
-	private void RegisterFootstepCue(int itemId, SoundCueProfile cue)
-	{
-		if (itemId >= 0 && cue != null) _footstepCuesByFloorItem.TryAdd(itemId, cue);
 	}
 
 	/// <summary>Full floor regions, including connector thresholds, indexed by room id.</summary>

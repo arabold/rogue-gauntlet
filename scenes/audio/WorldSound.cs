@@ -2,9 +2,9 @@ using Godot;
 using System;
 
 /// <summary>
-/// One short positional voice that returns to the shared scene pool when finished.
+/// One positional voice, which the audio controller uses again and again.
 /// </summary>
-public partial class WorldSound : AudioStreamPlayer3D, IPooledNode
+public partial class WorldSound : AudioStreamPlayer3D
 {
 	private Action<WorldSound> _finishedCallback;
 
@@ -17,7 +17,6 @@ public partial class WorldSound : AudioStreamPlayer3D, IPooledNode
 	public void PlayCue(AudioStream stream, SoundCueProfile profile, Vector3 position, float pitch, Action<WorldSound> finishedCallback)
 	{
 		Stream = stream;
-		Bus = "Effects";
 		VolumeDb = profile.GainDb;
 		PitchScale = pitch;
 		PanningStrength = profile.PanningStrength;
@@ -28,14 +27,13 @@ public partial class WorldSound : AudioStreamPlayer3D, IPooledNode
 		Play();
 	}
 
-	public void OnSpawnedFromPool() => ResetVoice();
-	public void OnDespawnedToPool() => ResetVoice();
-
-	private void ResetVoice()
+	/// <summary>Silences the voice for its next use; a pause holds it again.</summary>
+	public void Reset()
 	{
 		Stop();
 		Stream = null;
 		_finishedCallback = null;
+		ProcessMode = ProcessModeEnum.Inherit;
 	}
 
 	private void OnFinished()

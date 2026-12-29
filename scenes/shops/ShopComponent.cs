@@ -22,7 +22,7 @@ public partial class ShopComponent : Node
 {
 	[Export] public ShopProfile Profile { get; set; }
 	[Export] public InteractiveComponent Interaction { get; set; }
-	/// <summary>Coins changing hands, either way. A UI cue: trading pauses the game, which holds world sounds.</summary>
+	/// <summary>Coins changing hands, either way. A UI cue: a deal is not tied to a place.</summary>
 	[Export] public SoundCueProfile TradeCue { get; set; }
 
 	private const string PriceChanged = "Price changed. Confirm the new price.";
@@ -138,7 +138,7 @@ public partial class ShopComponent : Node
 	private string Report(Player player, ItemOperationResult result)
 	{
 		if (!result.Success) return player.InventoryController.LastOperationMessage;
-		if (TradeCue != null) SignalBus.EmitUiSoundEmitted(TradeCue, this);
+		TradeCue?.EmitFrom(this);
 		return "";
 	}
 }

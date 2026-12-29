@@ -130,7 +130,7 @@ public partial class MusicController : Node
 		{
 			_currentProfile = null;
 			_targetDeck = null;
-			FadeOutBothDecks();
+			FadeTo(null);
 			return;
 		}
 
@@ -148,30 +148,23 @@ public partial class MusicController : Node
 
 		_currentProfile = profile;
 		_targetDeck = incoming;
+		FadeTo(incoming, profile.GainDb);
+	}
+
+	/// <summary>Brings one deck up and fades the other out, or both when <paramref name="incoming"/> is null.</summary>
+	private void FadeTo(AudioStreamPlayer incoming, float gainDb = 0)
+	{
 		var transition = CreateTween();
 		transition.SetParallel(true);
-		transition.TweenProperty(incoming, "volume_db", profile.GainDb, TransitionSeconds)
-			.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+		if (incoming != null)
+			transition.TweenProperty(incoming, "volume_db", gainDb, TransitionSeconds)
+				.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
 		TweenPropertyToSilence(transition, DeckA, incoming);
 		TweenPropertyToSilence(transition, DeckB, incoming);
 		transition.Finished += () =>
 		{
 			StopIfNotTarget(DeckA, incoming);
 			StopIfNotTarget(DeckB, incoming);
-		};
-		_transition = transition;
-	}
-
-	private void FadeOutBothDecks()
-	{
-		var transition = CreateTween();
-		transition.SetParallel(true);
-		TweenPropertyToSilence(transition, DeckA, null);
-		TweenPropertyToSilence(transition, DeckB, null);
-		transition.Finished += () =>
-		{
-			DeckA.Stop();
-			DeckB.Stop();
 		};
 		_transition = transition;
 	}

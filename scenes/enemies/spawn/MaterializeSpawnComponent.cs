@@ -38,7 +38,7 @@ public partial class MaterializeSpawnComponent : SpawnAnimationComponent
 		if (_elapsed == 0)
 		{
 			if (Omen != null) Effects.PlayBurst(Omen, Seed);
-			Sound(GatherCue);
+			GatherCue?.EmitFrom(this);
 		}
 		_elapsed += (float)delta;
 		if (_elapsed < OmenSeconds) return false;

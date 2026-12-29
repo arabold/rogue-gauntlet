@@ -28,7 +28,7 @@ public partial class StatusAppearanceComponent : Node
 	{
 		bool active = IsActive;
 		if (Host == null || Effect == null || !Host.IsNodeReady() || _shown == active) return;
-		if (Host.SetSustained(this, Effect, active, 0) != WorldEffectResult.Rejected) _shown = active;
+		if (Host.SetSustained(this, Effect, active, 0, immediate: active && Statuses.IsRestoring) != WorldEffectResult.Rejected) _shown = active;
 	}
 
 	/// <summary>Toggle this component's own look without disturbing other sources of it.</summary>

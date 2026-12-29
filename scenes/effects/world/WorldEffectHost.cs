@@ -103,7 +103,7 @@ public partial class WorldEffectHost : Node3D
 		if (!active)
 		{
 			if (!_sustained.TryGetValue(definition, out var entry) || !entry.Sources.Remove(source)) return WorldEffectResult.Unchanged;
-			if (entry.Sources.Count == 0) { _sustained.Remove(definition); entry.Instance?.Stop(false); }
+			if (entry.Sources.Count == 0) { _sustained.Remove(definition); entry.Instance?.Stop(immediate: silent); }
 			return WorldEffectResult.Started;
 		}
 		if (!Valid(definition, WorldEffectLifetime.Sustained)) return WorldEffectResult.Rejected;
@@ -144,8 +144,7 @@ public partial class WorldEffectHost : Node3D
 		instance.Position = InstancesRoot.ToLocal(AnchorFor(definition).GlobalPosition);
 		instance.Start(this, seed);
 		instance.SetSuppressed(IsSuppressed && definition.SuppressWhileInvisible);
-		if (!silent && !instance.IsSuppressed && definition.StartCue != null)
-			SignalBus.EmitWorldSoundEmitted(definition.StartCue, this, instance.GlobalPosition);
+		if (!silent && !instance.IsSuppressed) definition.StartCue?.EmitAt(this, instance.GlobalPosition);
 	}
 	/// <summary>Propagated explicitly from an equipped item's actor; no global actor lookup.</summary>
 	public void SetOwnerSuppressed(bool suppressed)

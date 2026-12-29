@@ -364,10 +364,8 @@ public partial class SpellWandTest
 
 	private static void EquipBoth(Player player, Item main, Item offhand)
 	{
-		player.Inventory.TryAdd(main);
-		player.Inventory.TryAdd(offhand);
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, main)), EquipmentSlot.WeaponHand);
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, offhand)), EquipmentSlot.ShieldHand);
+		TestFactories.EquipItem(player, main, EquipmentSlot.WeaponHand);
+		TestFactories.EquipItem(player, offhand, EquipmentSlot.ShieldHand);
 		AssertBool(player.SpellCaster.IsBoundTo(offhand as MagicStaff)).IsTrue();
 	}
 
@@ -382,8 +380,7 @@ public partial class SpellWandTest
 		// No regeneration, so mana assertions read only what casting spent.
 		player.Stats.ManaRegenRate = 0;
 		var wand = Wand(spellPath);
-		AssertBool(player.Inventory.TryAdd(wand).Success).IsTrue();
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, wand)), EquipmentSlot.WeaponHand);
+		TestFactories.EquipItem(player, wand, EquipmentSlot.WeaponHand);
 		AssertBool(player.SpellCaster.IsBoundTo(wand)).IsTrue();
 		return (harness, wand);
 	}

@@ -209,16 +209,10 @@ public partial class PlayerInventoryController : Node
 			item.OnPickup(Player, quantity);
 			Player?.QuickItemController?.OnItemAcquired(item, quantity);
 			SignalBus.EmitItemPickedUp(Player, item, quantity);
-			if (onCommit == null) PlayItemCue(item.Sounds?.PickupCue ?? DefaultSounds?.PickupCue);
+			if (onCommit == null) (item.Sounds?.PickupCue ?? DefaultSounds?.PickupCue)?.EmitFrom(Player);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
-	}
-
-	private void PlayItemCue(SoundCueProfile cue)
-	{
-		if (cue != null && IsInstanceValid(Player) && Player.IsInsideTree())
-			SignalBus.EmitWorldSoundEmitted(cue, Player, Player.GlobalPosition);
 	}
 
 	public readonly record struct CleanseConsent(Item Target, string Warning);
@@ -269,7 +263,7 @@ public partial class PlayerInventoryController : Node
 			Player?.QuickItemController?.StartVarietyCooldown(consumable.DefinitionPath, consumable.CooldownDuration);
 		}
 
-		PlayItemCue(consumable.Sounds?.UseCue ?? DefaultSounds?.UseCue);
+		(consumable.Sounds?.UseCue ?? DefaultSounds?.UseCue)?.EmitFrom(Player);
 		ulong generation = ++_itemUseGeneration;
 		double duration = consumable.Delay + consumable.PerformDuration;
 
@@ -334,7 +328,7 @@ public partial class PlayerInventoryController : Node
 			SignalBus.EmitItemConsumed(Player, consumable);
 			if (scroll?.RequiresTarget == true) { scroll.Effect.ApplyToTarget(Player, target); }
 			else { consumable.PerformAction(Player); }
-			PlayItemCue(scroll?.EffectCue);
+			scroll?.EffectCue?.EmitFrom(Player);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
@@ -366,7 +360,7 @@ public partial class PlayerInventoryController : Node
 	private void TakeHold(EquipableItem item)
 	{
 		EmitSignalCursedItemEquipped(item);
-		PlayItemCue(CurseCue);
+		CurseCue?.EmitFrom(Player);
 	}
 
 	/// <summary>The curse a socketed crystal carried now holds the weapon.</summary>
@@ -401,7 +395,7 @@ public partial class PlayerInventoryController : Node
 			item.OnDropped(Player, quantity);
 			Inventory.NotifyDropped(item, quantity);
 			SignalBus.EmitItemDropped(Player, item, quantity);
-			PlayItemCue(item.Sounds?.DropCue ?? DefaultSounds?.DropCue);
+			(item.Sounds?.DropCue ?? DefaultSounds?.DropCue)?.EmitFrom(Player);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
@@ -537,7 +531,7 @@ public partial class PlayerInventoryController : Node
 		if (_suppressBroadcastDepth == 0)
 		{
 			SignalBus.EmitItemEquipped(Player, item, priorName);
-			PlayItemCue(item.Sounds?.EquipCue ?? DefaultSounds?.EquipCue);
+			(item.Sounds?.EquipCue ?? DefaultSounds?.EquipCue)?.EmitFrom(Player);
 			if (item.IsCursed) TakeHold(item);
 		}
 

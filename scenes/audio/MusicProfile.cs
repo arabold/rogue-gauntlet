@@ -10,14 +10,7 @@ public partial class MusicProfile : Resource
 	/// <summary>Rejects tracks that cannot sustain a seamless loop before a deck starts them.</summary>
 	public bool Validate(out string error)
 	{
-		bool loops = Stream switch
-		{
-			AudioStreamOggVorbis ogg => ogg.Loop,
-			AudioStreamMP3 mp3 => mp3.Loop,
-			AudioStreamWav wav => wav.LoopMode != AudioStreamWav.LoopModeEnum.Disabled,
-			_ => false
-		};
-		if (Stream == null || !loops || !float.IsFinite(GainDb))
+		if (!Stream.Loops() || !float.IsFinite(GainDb))
 		{
 			error = "A loopable music stream and finite track gain are required.";
 			return false;

@@ -50,14 +50,14 @@ public partial class RiseSpawnComponent : StagedSpawnComponent
 		if (Reaches(StirMoment))
 		{
 			Shed(Trickle);
-			Sound(StirCue);
+			StirCue?.EmitFrom(this);
 		}
 		float shaking = Elapsed - ShakeMoment;
 		if (Reaches(ShakeMoment))
 		{
 			Shed(Cloud);
 			ShakeOff?.EmitAt(GlobalPosition);
-			Sound(ShakeCue);
+			ShakeCue?.EmitFrom(this);
 		}
 		if (shaking > 0) Surface.SetAmount(this, 1 - shaking / ShakeSeconds);
 		if (shaking >= ShakeSeconds) Surface.Release(this);

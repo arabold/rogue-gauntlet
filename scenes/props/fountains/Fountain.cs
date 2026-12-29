@@ -78,7 +78,7 @@ public partial class Fountain : Node3D
 		if (Blessing.DrinkMessage is { Length: > 0 } line) SignalBus.EmitPlayerStatusMessage(line);
 		Blessing.Grant(drinker);
 		_isDrained = true;
-		if (DrinkCue != null) SignalBus.EmitWorldSoundEmitted(DrinkCue, this, GlobalPosition);
+		DrinkCue?.EmitFrom(this);
 		if (!string.IsNullOrEmpty(SourceId)) _level?.Run?.MarkCleared(SourceId);
 		if (Blessing.DrinkEffect != null)
 			drinker.WorldEffects?.PlayBurst(Blessing.DrinkEffect, (uint)GenerationRandom.DeriveSeed(_level?.Seed ?? 0, GenerationRandom.Cosmetic, SourceId));

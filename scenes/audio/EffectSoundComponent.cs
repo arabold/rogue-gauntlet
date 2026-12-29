@@ -21,6 +21,6 @@ public partial class EffectSoundComponent : Node, IPooledNode
 	{
 		if (Timeline is { Started: false }) return;
 		SetProcess(false);
-		if (GetParent() is Node3D effect) SignalBus.EmitWorldSoundEmitted(Cue, effect, effect.GlobalPosition);
+		Cue?.EmitFrom(GetParent());
 	}
 }

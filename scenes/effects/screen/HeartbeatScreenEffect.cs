@@ -30,6 +30,6 @@ public partial class HeartbeatScreenEffect : ScreenEffect
 		EffectMaterial?.SetShaderParameter(PhaseParameter, _phase);
 		// Heard at the listener itself, so it stays centered. A stopping heart falls silent at once.
 		if (beats && BeatCue != null && Motion >= 1 && Intensity >= AudibleFrom && GetViewport().GetAudioListener3D() is { } listener)
-			SignalBus.EmitWorldSoundEmitted(BeatCue, this, listener.GlobalPosition);
+			BeatCue.EmitAt(this, listener.GlobalPosition);
 	}
 }

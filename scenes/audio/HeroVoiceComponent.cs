@@ -13,6 +13,8 @@ public partial class HeroVoiceComponent : Node
 	[Export] public SoundCueProfile TrapCue { get; set; }
 	[Export] public SoundCueProfile StaggerCue { get; set; }
 	[Export] public SoundCueProfile DeathCue { get; set; }
+	/// <summary>The hero's body and gear going down, under the last cry.</summary>
+	[Export] public SoundCueProfile FallCue { get; set; }
 
 	public override void _Ready()
 	{
@@ -23,8 +25,8 @@ public partial class HeroVoiceComponent : Node
 	private void OnContact(in CombatContactFeedback contact)
 	{
 		if (contact.Outcome != DamageOutcome.Damaged || contact.Lethal) return;
-		if (IsTrapStrike(contact.Context)) Cry(TrapCue);
-		else if (contact.Reaction == HitReaction.Staggered) Cry(StaggerCue);
+		if (IsTrapStrike(contact.Context)) TrapCue?.EmitFrom(Actor);
+		else if (contact.Reaction == HitReaction.Staggered) StaggerCue?.EmitFrom(Actor);
 	}
 
 	/// <summary>A trap's own steel or stone, not what it shoots or breathes.</summary>
@@ -35,10 +37,9 @@ public partial class HeroVoiceComponent : Node
 			&& contact.DeliveryKind is DamageDeliveryKind.DirectMelee or DamageDeliveryKind.Hazard;
 	}
 
-	private void OnDied() => Cry(DeathCue);
-
-	private void Cry(SoundCueProfile cue)
+	private void OnDied()
 	{
-		if (cue != null && IsInstanceValid(Actor)) SignalBus.EmitWorldSoundEmitted(cue, Actor, Actor.GlobalPosition);
+		FallCue?.EmitFrom(Actor);
+		DeathCue?.EmitFrom(Actor);
 	}
 }

@@ -65,7 +65,7 @@ public partial class Chest : Node3D
 		// Commit the reward with opening, rather than after the animation: a save
 		// during the tween must not restore an empty opened chest.
 		LootTable?.DropLoot(inventory?.Capacity ?? 0);
-		if (OpenCue != null) SignalBus.EmitWorldSoundEmitted(OpenCue, this, GlobalPosition);
+		OpenCue?.EmitFrom(this);
 
 		_activeTween?.Kill();
 		_activeTween = CreateTween();

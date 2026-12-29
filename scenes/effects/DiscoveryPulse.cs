@@ -53,7 +53,7 @@ public partial class DiscoveryPulse : Node3D
 		foreach (var mesh in meshes.Where(m => !VisualHelper.IsHelper(m))) AddSurface(mesh, false);
 		if (_original != null) AddSurface(_original, true);
 		IsPlaying = Visible = true;
-		if (RevealCue != null) SignalBus.EmitWorldSoundEmitted(RevealCue, this, GlobalPosition);
+		RevealCue?.EmitFrom(this);
 		ApplyProgress(0);
 		_tween = CreateTween();
 		_tween.TweenMethod(Callable.From<float>(ApplyProgress), 0f, 1f, Mathf.Max(0.2f, Duration));

@@ -254,8 +254,8 @@ public partial class AttackDefinition : Resource
 	[Export] public bool SuppressWarning { get; set; }
 	/// <summary>A run that meets a wall or solid prop head-on ends there; it staggers the attacker this long.</summary>
 	[Export(PropertyHint.Range, "0,5,0.05,suffix:s")] public float WallImpactStagger { get; set; }
-	/// <summary>Optional camera shake where a run meets a wall.</summary>
-	[Export] public CameraShakeProfile WallImpactShake { get; set; }
+	/// <summary>Optional: what is seen, felt and heard where a run meets a wall.</summary>
+	[Export] public GroundImpact WallImpact { get; set; }
 
 	public bool Travels => TravelDistance > 0;
 

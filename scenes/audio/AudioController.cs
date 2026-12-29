@@ -11,7 +11,6 @@ public partial class AudioController : Node
 {
 	private const string EffectsBus = "Effects";
 	private const string UiBus = "UI";
-	private const int MaximumUiVoiceSlots = 16;
 
 	[Export] public PackedScene WorldSoundScene { get; set; }
 	[Export] public Node3D WorldVoicesRoot { get; set; }
@@ -20,18 +19,19 @@ public partial class AudioController : Node
 	[Export(PropertyHint.Range, "1,16,1")] public int MaxUiVoices { get; set; } = 4;
 
 	private readonly List<WorldVoice> _worldVoices = [];
-	private readonly Dictionary<WorldSound, WorldVoice> _worldVoicesByNode = [];
+	private readonly Stack<WorldSound> _idleWorldVoices = [];
+	/// <summary>Every UI voice, the one that started longest ago first.</summary>
 	private readonly List<AudioStreamPlayer> _uiVoices = [];
+	private readonly HashSet<ulong> _validCues = [];
 	private readonly Dictionary<SoundKey, double> _lastPlayedAt = [];
 	private readonly Dictionary<ulong, int> _lastVariantByCue = [];
-	private readonly Dictionary<Node, Action> _sceneExitCallbacks = [];
-	private readonly Dictionary<ulong, ulong> _sourceSceneIds = [];
 	private readonly RandomNumberGenerator _random = new();
+	/// <summary>The running scene, whose world sounds end with it.</summary>
+	private Node _scene;
 	private long _voiceSequence;
 	private bool _warnedMissingListener;
-	private bool _warnedMissingPool;
-	private bool _warnedMissingWorldBus;
-	private bool _warnedMissingUiBus;
+	private bool _hasEffectsBus;
+	private bool _hasUiBus;
 
 	public int ActiveWorldVoiceCount => _worldVoices.Count;
 	public int ActiveUiVoiceCount => _uiVoices.Count(voice => GodotObject.IsInstanceValid(voice) && voice.Playing);
@@ -40,12 +40,12 @@ public partial class AudioController : Node
 	{
 		ProcessMode = ProcessModeEnum.Always;
 		MaxWorldVoices = Mathf.Clamp(MaxWorldVoices, 1, 128);
-		MaxUiVoices = Mathf.Clamp(MaxUiVoices, 1, MaximumUiVoiceSlots);
+		MaxUiVoices = Mathf.Clamp(MaxUiVoices, 1, 16);
 		_random.Randomize();
 		AudioPreferences.LoadAndApply();
 		CreateUiVoiceSlots();
-		ValidateBus(EffectsBus, ref _warnedMissingWorldBus);
-		ValidateBus(UiBus, ref _warnedMissingUiBus);
+		_hasEffectsBus = HasBus(EffectsBus);
+		_hasUiBus = HasBus(UiBus);
 
 		SignalBus signalBus = SignalBus.Instance;
 		if (signalBus == null)
@@ -62,6 +62,7 @@ public partial class AudioController : Node
 			signalBus,
 			bus => bus.UiSoundEmitted += OnUiSoundEmitted,
 			bus => bus.UiSoundEmitted -= OnUiSoundEmitted);
+		this.SubscribeUntilExit(signalBus, bus => bus.GamePaused += OnGamePaused, bus => bus.GamePaused -= OnGamePaused);
 		this.SubscribeUntilExit(
 			signalBus,
 			_ => SignalBus.CombatContactResolved += OnCombatContactResolved,
@@ -70,60 +71,22 @@ public partial class AudioController : Node
 
 	public override void _ExitTree()
 	{
-		foreach (KeyValuePair<Node, Action> binding in _sceneExitCallbacks.ToArray())
-		{
-			if (GodotObject.IsInstanceValid(binding.Key))
-			{
-				binding.Key.TreeExiting -= binding.Value;
-			}
-		}
-		_sceneExitCallbacks.Clear();
-
-		foreach (WorldVoice voice in _worldVoices.ToArray())
-		{
-			ReleaseWorldVoice(voice.Player);
-		}
+		TrackScene(null);
+		StopWorldSounds();
 		base._ExitTree();
 	}
 
 	/// <summary>Returns a concise counter line for the audio workbench.</summary>
 	public string GetVoiceSummary()
 	{
-		return $"World {_worldVoices.Count}/{MaxWorldVoices} · UI {ActiveUiVoiceCount}/{MaxUiVoices} · {ScenePool.GetDebugSummary()}";
+		return $"World {_worldVoices.Count}/{MaxWorldVoices} · UI {ActiveUiVoiceCount}/{MaxUiVoices}";
 	}
 
-	/// <summary>Stops world voices tied to a scene before its nodes are freed.</summary>
-	public void ReleaseScene(Node scene)
+	/// <summary>Silences the world, as its scene ends.</summary>
+	public void StopWorldSounds()
 	{
-		if (scene == null || !GodotObject.IsInstanceValid(scene))
-		{
-			return;
-		}
-
-		ulong sceneId = scene.GetInstanceId();
-		if (_sceneExitCallbacks.Remove(scene, out Action callback))
-		{
-			scene.TreeExiting -= callback;
-		}
-
-		foreach (WorldVoice voice in _worldVoices.Where(voice => voice.SceneId == sceneId).ToArray())
-		{
-			ReleaseWorldVoice(voice.Player);
-		}
-
-		HashSet<ulong> expiredSources = _sourceSceneIds
-			.Where(pair => pair.Value == sceneId)
-			.Select(pair => pair.Key)
-			.ToHashSet();
-		foreach (ulong sourceId in expiredSources)
-		{
-			_sourceSceneIds.Remove(sourceId);
-		}
-
-		foreach (SoundKey key in _lastPlayedAt.Keys.Where(key => expiredSources.Contains(key.SourceId)).ToArray())
-		{
-			_lastPlayedAt.Remove(key);
-		}
+		foreach (WorldVoice voice in _worldVoices.ToArray()) ReleaseWorldVoice(voice.Player);
+		_lastPlayedAt.Clear();
 	}
 
 	private void CreateUiVoiceSlots()
@@ -149,10 +112,7 @@ public partial class AudioController : Node
 
 	private void OnWorldSoundEmitted(SoundCueProfile cue, Node source, Vector3 position)
 	{
-		if (!TryValidate(cue, source, SoundCueCategory.World, out Node scene))
-		{
-			return;
-		}
+		if (!_hasEffectsBus || !IsFromRunningScene(cue, source)) return;
 
 		AudioListener3D listener = GetViewport().GetAudioListener3D();
 		if (listener == null || !GodotObject.IsInstanceValid(listener))
@@ -165,21 +125,9 @@ public partial class AudioController : Node
 			return;
 		}
 
+		// Most requests of a crowded floor come from out of earshot, so the distance is asked first.
 		float distance = listener.GlobalPosition.DistanceTo(position);
-		if (distance > cue.MaxDistance || !CanPlayNow(cue, source))
-		{
-			return;
-		}
-
-		if (ScenePool.Instance == null)
-		{
-			if (!_warnedMissingPool)
-			{
-				GD.PushWarning("World audio needs ScenePool; the cue was skipped instead of playing outside the pool.");
-				_warnedMissingPool = true;
-			}
-			return;
-		}
+		if (distance > cue.MaxDistance || !IsValid(cue, SoundCueCategory.World) || !CanPlayNow(cue, source)) return;
 
 		if (WorldSoundScene == null || WorldVoicesRoot == null)
 		{
@@ -187,58 +135,52 @@ public partial class AudioController : Node
 			return;
 		}
 
-		if (!TryAdmitWorldVoice(cue, source, distance))
-		{
-			return;
-		}
+		if (!TryAdmitWorldVoice(cue, source, distance)) return;
 
-		EnsureSceneRelease(scene);
-		ulong sourceId = source.GetInstanceId();
-		ulong cueId = cue.GetInstanceId();
-		_sourceSceneIds[sourceId] = scene.GetInstanceId();
-		RecordPlayed(cue, sourceId);
-		AudioStream stream = SelectVariant(cue, cueId);
+		TrackScene(GetTree().CurrentScene);
+		RecordPlayed(cue, source);
+		AudioStream stream = SelectVariant(cue);
 		float pitch = _random.RandfRange(cue.PitchMinimum, cue.PitchMaximum);
-		WorldSound voice = ScenePool.Spawn<WorldSound>(WorldSoundScene, WorldVoicesRoot);
-		WorldVoice record = new(voice, cue, sourceId, scene.GetInstanceId(), distance, ++_voiceSequence);
-		_worldVoices.Add(record);
-		_worldVoicesByNode[voice] = record;
-		// A paused game holds its sounds, except those of what a cutscene keeps moving through the pause.
-		if (GetTree().Paused && source.CanProcess()) voice.ProcessMode = ProcessModeEnum.Always;
-		voice.PlayCue(stream, cue, position, pitch, OnWorldVoiceFinished);
+		WorldSound voice = TakeWorldVoice();
+		_worldVoices.Add(new(voice, cue, source, distance, ++_voiceSequence));
+		// A pause holds what was already sounding. What is asked for during one belongs to what runs on through it: a menu
+		// that equips an item, or a cutscene.
+		if (GetTree().Paused) voice.ProcessMode = ProcessModeEnum.Always;
+		voice.PlayCue(stream, cue, position, pitch, ReleaseWorldVoice);
+	}
+
+	/// <summary>
+	/// A pause holds the sounds of what it stops, but a cutscene keeps some things running, and those ring out. It says
+	/// which only after it has paused the game, hence the wait.
+	/// </summary>
+	private void OnGamePaused(bool paused)
+	{
+		if (paused) Callable.From(KeepRunningSourcesAudible).CallDeferred();
+	}
+
+	private void KeepRunningSourcesAudible()
+	{
+		if (!GetTree().Paused) return;
+		foreach (WorldVoice voice in _worldVoices)
+			if (GodotObject.IsInstanceValid(voice.Source) && voice.Source.IsInsideTree() && voice.Source.CanProcess())
+				voice.Player.ProcessMode = ProcessModeEnum.Always;
 	}
 
 	private void OnUiSoundEmitted(SoundCueProfile cue, Node source)
 	{
-		if (!TryValidate(cue, source, SoundCueCategory.Ui, out _)
-			|| !CanPlayNow(cue, source)
-			|| _uiVoices.Count == 0)
-		{
-			return;
-		}
+		if (!_hasUiBus || _uiVoices.Count == 0 || !IsFromRunningScene(cue, source)
+			|| !IsValid(cue, SoundCueCategory.Ui) || !CanPlayNow(cue, source)) return;
 
-		int selectedIndex = _uiVoices.FindIndex(voice => !voice.Playing);
-		if (selectedIndex < 0)
-		{
-			selectedIndex = 0;
-			for (int i = 1; i < _uiVoices.Count; i++)
-			{
-				if (_uiSequence[i] < _uiSequence[selectedIndex])
-				{
-					selectedIndex = i;
-				}
-			}
-		}
-
-		AudioStreamPlayer player = _uiVoices[selectedIndex];
+		int index = Mathf.Max(_uiVoices.FindIndex(voice => !voice.Playing), 0);
+		AudioStreamPlayer player = _uiVoices[index];
+		_uiVoices.RemoveAt(index);
+		_uiVoices.Add(player);
 		player.Stop();
-		player.Stream = SelectVariant(cue, cue.GetInstanceId());
+		player.Stream = SelectVariant(cue);
 		player.VolumeDb = cue.GainDb;
 		player.PitchScale = _random.RandfRange(cue.PitchMinimum, cue.PitchMaximum);
-		player.Bus = UiBus;
 		player.Play();
-		_uiSequence[selectedIndex] = ++_voiceSequence;
-		RecordPlayed(cue, source.GetInstanceId());
+		RecordPlayed(cue, source);
 	}
 
 	/// <summary>Plays one target-authored cue for a completed damaging or defended contact.</summary>
@@ -255,11 +197,7 @@ public partial class AudioController : Node
 			return;
 		}
 
-		SoundCueProfile cue = SelectContactCue(in feedback, surface);
-		if (cue != null)
-		{
-			SignalBus.EmitWorldSoundEmitted(cue, feedback.Target, feedback.Position);
-		}
+		SelectContactCue(in feedback, surface)?.EmitAt(feedback.Target, feedback.Position);
 	}
 
 	private static SoundCueProfile SelectContactCue(in CombatContactFeedback feedback, ImpactSurfaceProfile surface) =>
@@ -280,66 +218,39 @@ public partial class AudioController : Node
 	{
 		if (contact.DeliveryKind == DamageDeliveryKind.Status || contact.IsLingering) return null;
 		if (contact.LandedBlow?.Cue != null) return contact.LandedBlow.Cue;
-		if (contact.Element == DamageElement.None) return surface.DamageSound;
-		if (surface.ElementDamageSounds != null
-			&& surface.ElementDamageSounds.TryGetValue(contact.Element, out SoundCueProfile elementCue) && elementCue != null)
-			return elementCue;
-		return contact.DeliveryKind is DamageDeliveryKind.Projectile or DamageDeliveryKind.AreaImpact ? null : surface.DamageSound;
+		bool magic = contact.Element != DamageElement.None
+			&& contact.DeliveryKind is DamageDeliveryKind.Projectile or DamageDeliveryKind.AreaImpact;
+		return magic ? null : surface.DamageSound;
 	}
 
-	private readonly long[] _uiSequence = new long[MaximumUiVoiceSlots];
+	/// <summary>Only what stands in the running scene is heard.</summary>
+	private bool IsFromRunningScene(SoundCueProfile cue, Node source) =>
+		cue != null && GodotObject.IsInstanceValid(source) && source.IsInsideTree()
+		&& GetTree().CurrentScene is { } scene && (source == scene || scene.IsAncestorOf(source));
 
-	private bool TryValidate(SoundCueProfile cue, Node source, SoundCueCategory expectedCategory, out Node scene)
+	/// <summary>Checks a cue the first time it is heard; authored cues do not change while the game runs.</summary>
+	private bool IsValid(SoundCueProfile cue, SoundCueCategory category)
 	{
-		scene = null;
-		if (cue == null || source == null || !GodotObject.IsInstanceValid(source) || !source.IsInsideTree())
-		{
-			return false;
-		}
-
-		if (!cue.Validate(out string error))
-		{
-			GD.PushWarning($"Skipping invalid sound cue '{cue.ResourcePath}': {error}");
-			return false;
-		}
-
-		if (cue.Category != expectedCategory)
+		if (cue.Category != category)
 		{
 			GD.PushWarning($"Skipping sound cue '{cue.ResourcePath}' routed through the wrong presentation category.");
 			return false;
 		}
 
-		if (expectedCategory == SoundCueCategory.World && !ValidateBus(EffectsBus, ref _warnedMissingWorldBus))
+		if (_validCues.Contains(cue.GetInstanceId())) return true;
+		if (!cue.Validate(out string error))
 		{
+			GD.PushWarning($"Skipping invalid sound cue '{cue.ResourcePath}': {error}");
 			return false;
 		}
-		if (expectedCategory == SoundCueCategory.Ui && !ValidateBus(UiBus, ref _warnedMissingUiBus))
-		{
-			return false;
-		}
-
-		Node currentScene = GetTree().CurrentScene;
-		if (currentScene == null || !(source == currentScene || currentScene.IsAncestorOf(source)))
-		{
-			return false;
-		}
-
-		scene = currentScene;
+		_validCues.Add(cue.GetInstanceId());
 		return true;
 	}
 
-	private bool ValidateBus(string busName, ref bool warned)
+	private static bool HasBus(string busName)
 	{
-		if (AudioServer.GetBusIndex(busName) >= 0)
-		{
-			return true;
-		}
-
-		if (!warned)
-		{
-			GD.PushError($"Audio bus '{busName}' is missing. Cues will be skipped instead of routed to Master.");
-			warned = true;
-		}
+		if (AudioServer.GetBusIndex(busName) >= 0) return true;
+		GD.PushError($"Audio bus '{busName}' is missing. Cues will be skipped instead of routed to Master.");
 		return false;
 	}
 
@@ -360,11 +271,11 @@ public partial class AudioController : Node
 		return true;
 	}
 
-	private void RecordPlayed(SoundCueProfile cue, ulong sourceId)
+	private void RecordPlayed(SoundCueProfile cue, Node source)
 	{
 		if (cue.MinIntervalSeconds > 0f)
 		{
-			_lastPlayedAt[new SoundKey(cue.GetInstanceId(), sourceId)] = FrameClock.Seconds;
+			_lastPlayedAt[new SoundKey(cue.GetInstanceId(), source.GetInstanceId())] = FrameClock.Seconds;
 		}
 
 		if (_lastPlayedAt.Count > 512)
@@ -380,14 +291,13 @@ public partial class AudioController : Node
 	private bool TryAdmitWorldVoice(SoundCueProfile cue, Node source, float distance)
 	{
 		ulong cueId = cue.GetInstanceId();
-		ulong sourceId = source.GetInstanceId();
 		int sourceCount = 0;
 		int cueCount = 0;
 		foreach (WorldVoice voice in _worldVoices)
 		{
 			if (voice.Cue.GetInstanceId() != cueId) continue;
 			cueCount++;
-			if (voice.SourceId == sourceId) sourceCount++;
+			if (voice.Source == source) sourceCount++;
 		}
 
 		bool sourceLimited = sourceCount >= cue.MaxVoicesPerSource;
@@ -403,7 +313,7 @@ public partial class AudioController : Node
 		{
 			WorldVoice voice = _worldVoices[i];
 			bool isCandidate = sourceLimited
-				? voice.Cue.GetInstanceId() == cueId && voice.SourceId == sourceId
+				? voice.Cue.GetInstanceId() == cueId && voice.Source == source
 				: cueLimited ? voice.Cue.GetInstanceId() == cueId : true;
 			if (!isCandidate || !(cue.Priority > voice.Cue.Priority
 				|| (cue.Priority == voice.Cue.Priority && distance < voice.Distance))) continue;
@@ -427,8 +337,9 @@ public partial class AudioController : Node
 		return true;
 	}
 
-	private AudioStream SelectVariant(SoundCueProfile cue, ulong cueId)
+	private AudioStream SelectVariant(SoundCueProfile cue)
 	{
+		ulong cueId = cue.GetInstanceId();
 		int count = cue.Variants.Length;
 		int selected = _random.RandiRange(0, count - 1);
 		if (count > 1 && _lastVariantByCue.TryGetValue(cueId, out int last) && selected == last)
@@ -439,32 +350,37 @@ public partial class AudioController : Node
 		return cue.Variants[selected];
 	}
 
-	private void EnsureSceneRelease(Node scene)
+	/// <summary>Follows the running scene, to stop its sounds before its nodes are freed.</summary>
+	private void TrackScene(Node scene)
 	{
-		if (_sceneExitCallbacks.ContainsKey(scene))
-		{
-			return;
-		}
-
-		Action callback = () => ReleaseScene(scene);
-		_sceneExitCallbacks[scene] = callback;
-		scene.TreeExiting += callback;
+		if (_scene == scene) return;
+		if (GodotObject.IsInstanceValid(_scene)) _scene.TreeExiting -= OnSceneExiting;
+		_scene = scene;
+		if (scene != null) scene.TreeExiting += OnSceneExiting;
 	}
 
-	private void OnWorldVoiceFinished(WorldSound voice)
+	private void OnSceneExiting()
 	{
-		ReleaseWorldVoice(voice);
+		TrackScene(null);
+		StopWorldSounds();
+	}
+
+	/// <summary>A finished voice to use again, or a new one: there are never more than <see cref="MaxWorldVoices"/>.</summary>
+	private WorldSound TakeWorldVoice()
+	{
+		if (_idleWorldVoices.TryPop(out WorldSound voice)) return voice;
+		voice = WorldSoundScene.Instantiate<WorldSound>();
+		WorldVoicesRoot.AddChild(voice);
+		return voice;
 	}
 
 	private void ReleaseWorldVoice(WorldSound voice)
 	{
-		if (voice == null || !GodotObject.IsInstanceValid(voice) || !_worldVoicesByNode.Remove(voice, out WorldVoice record))
-		{
-			return;
-		}
-
-		_worldVoices.Remove(record);
-		ScenePool.Despawn(voice);
+		int index = _worldVoices.FindIndex(record => record.Player == voice);
+		if (index < 0) return;
+		_worldVoices.RemoveAt(index);
+		voice.Reset();
+		_idleWorldVoices.Push(voice);
 	}
 
 	private readonly record struct SoundKey(ulong CueId, ulong SourceId);
@@ -472,8 +388,7 @@ public partial class AudioController : Node
 	private sealed record WorldVoice(
 		WorldSound Player,
 		SoundCueProfile Cue,
-		ulong SourceId,
-		ulong SceneId,
+		Node Source,
 		float Distance,
 		long Sequence);
 }

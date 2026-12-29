@@ -113,7 +113,7 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 	private void OnDestroyed()
 	{
 		_level?.Run.MarkCleared(SourceId);
-		if (DestroyedCue != null) SignalBus.EmitWorldSoundEmitted(DestroyedCue, this, GlobalPosition);
+		DestroyedCue?.EmitFrom(this);
 		QueueFree();
 	}
 }

@@ -61,7 +61,7 @@ public partial class DeathComponent : Node
 		if (owner is EnemyBase fallen) RaiseFallenSpell.Offer(fallen);
 
 		var definition = (owner as EnemyBase)?.Definition;
-		if (definition?.DeathCue is { } cue) SignalBus.EmitWorldSoundEmitted(cue, owner, owner.GlobalPosition);
+		definition?.DeathCue?.EmitFrom(owner);
 		CombatTrace.Write(owner, "actor.died", ("monster", definition?.DebugName ?? owner.Name.ToString()),
 			("threat", definition?.ThreatLevel), ("xp", reward));
 		GD.Print($"{owner.Name} died!");

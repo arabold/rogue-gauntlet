@@ -36,7 +36,7 @@ public partial class DescentSpawnComponent : SpawnAnimationComponent
 		bool waiting = _elapsed <= 0;
 		_elapsed += (float)delta;
 		if (_elapsed <= 0) return false;
-		if (waiting) Sound(DiveCue);
+		if (waiting) DiveCue?.EmitFrom(this);
 		if (_elapsed >= Duration) return true;
 		float t = _elapsed / Duration;
 		Pose(t);

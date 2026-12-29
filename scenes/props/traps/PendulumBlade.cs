@@ -73,7 +73,7 @@ public partial class PendulumBlade : TrapHazard
 		{
 			_swing = swing;
 			_struck.Clear();
-			if (SwingCue != null) SignalBus.EmitWorldSoundEmitted(SwingCue, this, GlobalPosition);
+			SwingCue?.EmitFrom(this);
 		}
 		// Only a hero within reach of the swing can be cut; the body's width is the margin.
 		if (DangerBounds.Grow(1).HasPoint(hero.GlobalPosition + Vector3.Up)) Cut(swing);

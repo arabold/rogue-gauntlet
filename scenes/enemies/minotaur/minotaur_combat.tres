@@ -10,7 +10,7 @@
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_bellow_spell.tres" id="bellow_spell"]
 [ext_resource type="Resource" uid="uid://bli5gye0udg8i" path="res://scenes/attacks/melee_profiles/minotaur_charge.tres" id="charge_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/earth/tremor_shake.tres" id="impact_shake"]
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/heavy.tres" id="wall_impact"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="modifier"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://drp50rsmlj6er" path="res://scenes/enemies/actions/HealthPhaseCondition.cs" id="phase"]
@@ -111,7 +111,7 @@ FacingLockLead = 0.25
 WindUpTurnRate = 90.0
 TravelDistance = 12.7
 WallImpactStagger = 1.8
-WallImpactShake = ExtResource("impact_shake")
+WallImpact = ExtResource("wall_impact")
 
 [sub_resource type="Resource" id="chained"]
 script = ExtResource("phase")
@@ -154,7 +154,7 @@ FacingLockLead = 0.2
 WindUpTurnRate = 140.0
 TravelDistance = 12.3
 WallImpactStagger = 1.4
-WallImpactShake = ExtResource("impact_shake")
+WallImpact = ExtResource("wall_impact")
 
 [sub_resource type="Resource" id="frenzy_charge"]
 resource_name = "frenzy_charge"

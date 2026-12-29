@@ -57,7 +57,7 @@ public partial class SpikeBurst : Trap, ITriggerable
 	/// <summary>The spikes shoot up through whoever set them off.</summary>
 	private void Hurt(Node3D body)
 	{
-		if (SpringCue != null) SignalBus.EmitWorldSoundEmitted(SpringCue, this, GlobalPosition);
+		SpringCue?.EmitFrom(this);
 		if (body is IDamageable damageable) damageable.TakeDamage(CurrentDamage, body.Basis.Z, this);
 	}
 }

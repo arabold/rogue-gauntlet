@@ -4,6 +4,8 @@
 
 [node name="WorldSound" type="AudioStreamPlayer3D"]
 max_distance = 24.0
+bus = &"Effects"
+area_mask = 0
 unit_size = 3.0
 panning_strength = 0.5
 attenuation_filter_cutoff_hz = 20500.0

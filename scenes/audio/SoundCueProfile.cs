@@ -28,6 +28,19 @@ public partial class SoundCueProfile : Resource
 	[Export(PropertyHint.Range, "1,32,1")] public int MaxVoicesGlobal { get; set; } = 6;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float MinIntervalSeconds { get; set; } = 0.06f;
 
+	/// <summary>Asks for this cue at <paramref name="position"/>, or centered when it is a <see cref="SoundCueCategory.Ui"/> cue.</summary>
+	public void EmitAt(Node source, Vector3 position)
+	{
+		if (Category == SoundCueCategory.Ui) SignalBus.EmitUiSoundEmitted(this, source);
+		else SignalBus.EmitWorldSoundEmitted(this, source, position);
+	}
+
+	/// <summary>Asks for this cue where <paramref name="source"/> stands; a source that is gone or outside the tree stays silent.</summary>
+	public void EmitFrom(Node source)
+	{
+		if (IsInstanceValid(source) && source.IsInsideTree()) EmitAt(source, (source as Node3D)?.GlobalPosition ?? Vector3.Zero);
+	}
+
 	/// <summary>Checks the authored values before the controller admits playback.</summary>
 	public bool Validate(out string error)
 	{
@@ -45,14 +58,7 @@ public partial class SoundCueProfile : Resource
 				return false;
 			}
 
-			bool loops = stream switch
-			{
-				AudioStreamOggVorbis ogg => ogg.Loop,
-				AudioStreamMP3 mp3 => mp3.Loop,
-				AudioStreamWav wav => wav.LoopMode != AudioStreamWav.LoopModeEnum.Disabled,
-				_ => false
-			};
-			if (loops)
+			if (stream.Loops())
 			{
 				error = "One-shot cue variants cannot loop.";
 				return false;

@@ -16,32 +16,6 @@ public partial class CombatAudioTest
 	private static SoundCueProfile Cue(string name) => TestFactories.Load<SoundCueProfile>($"res://scenes/audio/sound_cue_profiles/{name}.tres");
 
 	/// <summary>Records presentation requests without relying on an installed audio device.</summary>
-	private sealed class CueLog : IDisposable
-	{
-		private readonly List<(SoundCueProfile Cue, Node Source)> _requests = [];
-		private readonly SignalBus _bus = SignalBus.Instance;
-		private readonly Node _attacker;
-		public int Contacts { get; private set; }
-		public CueLog(Node attacker)
-		{
-			_attacker = attacker;
-			_bus.WorldSoundEmitted += Record;
-			SignalBus.CombatContactResolved += Contact;
-		}
-		private void Record(SoundCueProfile cue, Node source, Vector3 position) => _requests.Add((cue, source));
-		private void Contact(in CombatContactFeedback contact)
-		{
-			if (contact.Context.OwnerNode == _attacker && contact.Outcome == DamageOutcome.Damaged) Contacts++;
-		}
-		public int Count(SoundCueProfile cue) => _requests.Count(r => r.Cue == cue);
-		public int Count(SoundCueProfile cue, Node source) => _requests.Count(r => r.Cue == cue && r.Source == source);
-		public void Dispose()
-		{
-			_bus.WorldSoundEmitted -= Record;
-			SignalBus.CombatContactResolved -= Contact;
-		}
-	}
-
 	private partial class ProbeSpell : Node, ICombatSpell
 	{
 		public string DisplayName => "Audio probe";
@@ -175,7 +149,7 @@ public partial class CombatAudioTest
 		using var sounds = new CueLog(actor);
 		var windUp = TestFactories.Load<SoundCueProfile>("res://scenes/enemies/forsaken_warden/sounds/warden_windup.tres");
 		var release = Cue("attack_release");
-		var voice = Cue("undead_attack_voice");
+		var voice = Cue("curse");
 		var definition = new AttackDefinition { HitWindowStart = .03f, HitWindowEnd = .06f, WindUpCue = windUp, ReleaseCue = release };
 		AssertBool(attack.TryPrepareAttack(definition, "", .15, out var prepared)).IsTrue();
 		prepared = prepared with { VoiceCue = voice };
@@ -242,12 +216,6 @@ public partial class CombatAudioTest
 		AssertInt(sounds.Count(cue, actor)).IsEqual(scenario >= 2 ? 1 : 0);
 	}
 
-	private static void Equip(Player player, Item item, EquipmentSlot hand)
-	{
-		AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, item)), hand);
-	}
-
 	private static MagicStaff Wand(SoundCueProfile release)
 	{
 		var wand = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/wand.tres"));
@@ -295,37 +263,48 @@ public partial class CombatAudioTest
 		AssertInt(sounds.Count(burst.BurstCue, burst)).IsEqual(1);
 	}
 
-	/// <summary>A cutscene pauses the game around a boss that keeps moving, so the boss is heard and the rest waits.</summary>
+	/// <summary>
+	/// A pause holds what was sounding, except from what a cutscene keeps moving, and what is asked for during it is heard at
+	/// once: the menu equips items while the game stands still.
+	/// </summary>
 	[TestCase]
-	public async Task APausedGameHoldsItsSoundsButNotThoseOfWhatStillMoves()
+	public async Task APauseHoldsSoundsButNotThoseOfWhatStillMovesOrOfTheMenu()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var cue = TestFactories.Load<SoundCueProfile>("res://scenes/enemies/forsaken_warden/sounds/dust_stir.tres");
-		var moving = new Node3D { ProcessMode = Node.ProcessModeEnum.Always };
+		var asked = Cue("equip");
+		var moving = new Node3D();
 		var held = new Node3D();
 		harness.AddChild(moving);
 		harness.AddChild(held);
-		var ear = harness.GetViewport().GetAudioListener3D().GlobalPosition;
-		var voices = GameSession.Instance.GetNode("AudioController/WorldVoicesRoot");
-		bool[] Playing() => voices.GetChildren().OfType<WorldSound>().Where(v => v.Stream != null && cue.Variants.Contains(v.Stream))
-			.Select(v => v.CanProcess()).ToArray();
+		held.GlobalPosition = moving.GlobalPosition = harness.GetViewport().GetAudioListener3D().GlobalPosition;
+		var audio = GameSession.Instance.GetNode<AudioController>("AudioController");
+		int Heard(SoundCueProfile sound) => audio.WorldVoicesRoot.GetChildren().OfType<WorldSound>()
+			.Count(voice => voice.Stream != null && sound.Variants.Contains(voice.Stream) && voice.CanProcess());
 		// World sounds only play for the running scene, which the test runner does not set.
 		var tree = harness.GetTree();
 		var running = tree.CurrentScene;
 		tree.CurrentScene = runner.Scene();
-		tree.Paused = true;
 		try
 		{
-			SignalBus.EmitWorldSoundEmitted(cue, held, ear);
-			AssertArray(Playing()).ContainsExactly(false);
-			SignalBus.EmitWorldSoundEmitted(cue, moving, ear);
-			AssertInt(Playing().Count(on => on)).IsEqual(1);
+			cue.EmitFrom(held);
+			cue.EmitFrom(moving);
+			AssertInt(Heard(cue)).IsEqual(2);
+			// As a cutscene does it: the pause first, then what runs on through it.
+			tree.Paused = true;
+			SignalBus.EmitGamePaused(true);
+			moving.ProcessMode = Node.ProcessModeEnum.Always;
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+			AssertInt(Heard(cue)).IsEqual(1);
+			asked.EmitFrom(held);
+			AssertInt(Heard(asked)).IsEqual(1);
 		}
 		finally
 		{
 			tree.Paused = false;
-			GameSession.Instance.GetNode<AudioController>("AudioController").ReleaseScene(runner.Scene());
+			SignalBus.EmitGamePaused(false);
+			audio.StopWorldSounds();
 			tree.CurrentScene = running;
 		}
 	}
@@ -359,8 +338,8 @@ public partial class CombatAudioTest
 		var offCue = Cue("cast_dark");
 		var main = Wand(mainCue);
 		var off = Wand(offCue);
-		Equip(player, main, EquipmentSlot.WeaponHand);
-		Equip(player, off, EquipmentSlot.ShieldHand);
+		TestFactories.EquipItem(player, main, EquipmentSlot.WeaponHand);
+		TestFactories.EquipItem(player, off, EquipmentSlot.ShieldHand);
 		using var sounds = new CueLog(player);
 		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
 		AssertBool(player.ActionManager.TryPerformSecondary()).IsFalse();
@@ -389,8 +368,8 @@ public partial class CombatAudioTest
 		target.ResetPhysicsInterpolation();
 		var main = missiles ? (Weapon)Wand(Cue("cast_arcane"))
 			: (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/shortsword.tres"));
-		Equip(player, main, EquipmentSlot.WeaponHand);
-		if (!missiles) Equip(player, ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/shortsword.tres")), EquipmentSlot.ShieldHand);
+		TestFactories.EquipItem(player, main, EquipmentSlot.WeaponHand);
+		if (!missiles) TestFactories.EquipItem(player, ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/shortsword.tres")), EquipmentSlot.ShieldHand);
 		using var sounds = new CueLog(player);
 		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
 		if (!missiles) AssertString(player.AttackController.CurrentStyle).StartsWith("dualwield.");
@@ -504,17 +483,16 @@ public partial class CombatAudioTest
 	{
 		// Keep the managed wrappers alive as well as the engine's native cache while walking shared references.
 		var retained = new List<Resource>();
-		foreach (string path in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/audio/sound_cue_profiles"), "*.tres")
-			.Concat(Directory.EnumerateDirectories(ProjectSettings.GlobalizePath("res://scenes/enemies"), "sounds", SearchOption.AllDirectories)
-				.SelectMany(folder => Directory.EnumerateFiles(folder, "*.tres"))))
+		foreach (string path in ResourceFiles.Under("res://scenes/audio/sound_cue_profiles", ".tres")
+			.Concat(ResourceFiles.Under("res://scenes/enemies", ".tres").Where(path => path.Contains("/sounds/"))))
 		{
-			var cue = TestFactories.Load<SoundCueProfile>(ProjectSettings.LocalizePath(path));
+			var cue = TestFactories.Load<SoundCueProfile>(path);
 			AssertBool(cue.Validate(out string error)).OverrideFailureMessage($"{path}: {error}").IsTrue();
 			retained.Add(cue);
 		}
-		foreach (string path in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/items/weapons"), "*.tres", SearchOption.AllDirectories))
+		foreach (string path in ResourceFiles.Under("res://scenes/items/weapons", ".tres"))
 		{
-			var resource = TestFactories.Load<Resource>(ProjectSettings.LocalizePath(path));
+			var resource = TestFactories.Load<Resource>(path);
 			retained.Add(resource);
 			if (resource is not Weapon weapon) continue;
 			foreach (var cue in new[] { weapon.PrimaryReleaseCue, weapon.SecondaryReleaseCue })
@@ -572,9 +550,7 @@ public partial class CombatAudioTest
 		screen.AddChild(row);
 		screen.AddChild(new UiAudioComponent { ButtonRoot = screen, PressedCue = TestFactories.Load<SoundCueProfile>("res://scenes/audio/sound_cue_profiles/ui_click.tres") });
 		TestFactories.AddToSceneTree(screen);
-		int clicks = 0;
-		void Count(SoundCueProfile cue, Node source) => clicks++;
-		SignalBus.Instance.UiSoundEmitted += Count;
+		using var sounds = new CueLog();
 		try
 		{
 			var button = new Button();
@@ -582,18 +558,17 @@ public partial class CombatAudioTest
 			holder.AddChild(button);
 			row.AddChild(holder);
 			button.EmitSignal(BaseButton.SignalName.Pressed);
-			AssertInt(clicks).IsEqual(1);
+			AssertInt(sounds.CountFrom(button)).IsEqual(1);
 
 			row.RemoveChild(holder);
 			button.EmitSignal(BaseButton.SignalName.Pressed);
-			AssertInt(clicks).IsEqual(1);
+			AssertInt(sounds.CountFrom(button)).IsEqual(1);
 			row.AddChild(holder);
 			button.EmitSignal(BaseButton.SignalName.Pressed);
-			AssertInt(clicks).IsEqual(2);
+			AssertInt(sounds.CountFrom(button)).IsEqual(2);
 		}
 		finally
 		{
-			SignalBus.Instance.UiSoundEmitted -= Count;
 			screen.QueueFree();
 		}
 		await ((SceneTree)Engine.GetMainLoop()).ToSignal(Engine.GetMainLoop(), SceneTree.SignalName.ProcessFrame);
@@ -604,8 +579,7 @@ public partial class CombatAudioTest
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
-		var menu = TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>();
-		runner.Scene().AddChild(menu);
+		var menu = TestFactories.AddRunMenu(runner.Scene());
 		var system = (SystemTab)menu.SystemTab;
 		try
 		{

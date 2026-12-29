@@ -33,7 +33,7 @@ public partial class BreakOutSpawnComponent : StagedSpawnComponent
 		{
 			if (!Reaches(Knocks[i])) continue;
 			KnockShake?.EmitAt(GlobalPosition);
-			Sound(KnockCue);
+			KnockCue?.EmitFrom(this);
 			Stage.Wall.ShedDust(i, (i + 1f) / Knocks.Length);
 		}
 		if (Reaches(RumbleSeconds))

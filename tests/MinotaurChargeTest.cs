@@ -42,15 +42,13 @@ public partial class MinotaurChargeTest
 		var player = harness.Player;
 		var crash = TestFactories.Load<LandedBlow>($"res://scenes/enemies/{crashName}/{crashName}_crash.tres");
 		float gap = float.PositiveInfinity;
-		int crashes = 0;
+		using var sounds = new CueLog();
 		void Land(in CombatContactFeedback contact)
 		{
 			if (contact.Context.OwnerNode == monster && float.IsInfinity(gap))
-				gap = new Vector2(player.GlobalPosition.X - monster.GlobalPosition.X, player.GlobalPosition.Z - monster.GlobalPosition.Z).Length();
+				gap = player.GlobalPosition.HorizontalDistanceTo(monster.GlobalPosition);
 		}
-		void Hear(SoundCueProfile cue, Node source, Vector3 position) => crashes += cue == crash.Cue ? 1 : 0;
 		SignalBus.CombatContactResolved += Land;
-		SignalBus.Instance.WorldSoundEmitted += Hear;
 		try
 		{
 			AssertBool(monster.EnemyBehaviorComponent.TryAttack()).OverrideFailureMessage("the rush must start").IsTrue();
@@ -59,10 +57,9 @@ public partial class MinotaurChargeTest
 		finally
 		{
 			SignalBus.CombatContactResolved -= Land;
-			SignalBus.Instance.WorldSoundEmitted -= Hear;
 		}
 		AssertFloat(gap).IsLess(touching);
-		AssertInt(crashes).IsEqual(1);
+		AssertInt(sounds.Count(crash.Cue)).IsEqual(1);
 	}
 
 	[TestCase]
@@ -81,10 +78,12 @@ public partial class MinotaurChargeTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => minotaur.AttackController.Phase == ActorActionPhase.Active, 3);
 		player.GlobalPosition += Vector3.Right * 5;
 		player.ResetPhysicsInterpolation();
-		// A charge into a wall staggers the minotaur.
+		using var sounds = new CueLog();
+		// A charge into a wall staggers the minotaur, and is heard.
 		await TestFactories.AwaitPhysicsUntil(runner, () => minotaur.ActionGate.IsStaggered, 3);
 		AssertBool(minotaur.AttackController.IsAttacking).IsFalse();
 		AssertFloat(player.HealthComponent.CurrentHealth).IsEqual(health);
 		AssertFloat(minotaur.GlobalPosition.Z - wall.GlobalPosition.Z).IsLess(2);
+		AssertInt(sounds.Count(TestFactories.Load<GroundImpact>("res://scenes/effects/ground_impacts/heavy.tres").Cue, minotaur)).IsEqual(1);
 	}
 }

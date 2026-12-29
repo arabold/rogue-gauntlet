@@ -47,19 +47,19 @@ public partial class TearFreeSpawnComponent : StagedSpawnComponent
 		{
 			if (!Reaches(lunge)) continue;
 			LungeShake?.EmitAt(GlobalPosition);
-			Sound(LungeCue);
+			LungeCue?.EmitFrom(this);
 		}
 		for (int i = 0; i < Snaps.Length; i++)
 		{
 			if (!Reaches(Snaps[i])) continue;
 			Stage.Chains[i].Snap();
 			SnapShake?.EmitAt(GlobalPosition);
-			Sound(SnapCue);
+			SnapCue?.EmitFrom(this);
 		}
 		if (Reaches(RoarMoment))
 		{
 			LungeShake?.EmitAt(GlobalPosition);
-			Sound(RoarCue);
+			RoarCue?.EmitFrom(this);
 		}
 	}
 

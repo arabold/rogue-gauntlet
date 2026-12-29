@@ -31,14 +31,14 @@ public partial class GateBlaze : Node3D
 			fire.AmountRatio = .15f;
 			fire.Restart();
 		}
-		if (KindleCue != null) SignalBus.EmitWorldSoundEmitted(KindleCue, this, GlobalPosition);
+		KindleCue?.EmitFrom(this);
 	}
 
 	public void Erupt()
 	{
 		_sinceEruption = 0;
 		foreach (var burst in Eruption) burst.Restart();
-		if (EruptionCue != null) SignalBus.EmitWorldSoundEmitted(EruptionCue, this, GlobalPosition);
+		EruptionCue?.EmitFrom(this);
 	}
 
 	/// <summary>Lets the fire burn down; it is gone a few seconds later.</summary>
