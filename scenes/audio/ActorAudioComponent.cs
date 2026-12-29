@@ -11,12 +11,14 @@ public partial class ActorAudioComponent : Node
 	[Export] public DodgeComponent Dodge { get; set; }
 	[Export] public DashComponent Dash { get; set; }
 	[Export] public GuardComponent Guard { get; set; }
+	/// <summary>The hero's step where the floor has none of its own; a monster's comes from its <see cref="MonsterDefinition"/>.</summary>
 	[Export] public SoundCueProfile FootstepCue { get; set; }
 	[Export] public SoundCueProfile RushCue { get; set; }
 	[Export] public SoundCueProfile GuardCue { get; set; }
 	[Export(PropertyHint.Range, "0.1,4,0.05")] public float StepDistance { get; set; } = 2.5f;
 	[Export(PropertyHint.Range, "0,12,0.1")] public float StepSpeed { get; set; } = 2.5f;
 
+	private SoundCueProfile _ownStepCue;
 	private Vector3 _previousPosition;
 	private float _distanceSinceStep;
 	private bool _stepsEnabled;
@@ -42,6 +44,12 @@ public partial class ActorAudioComponent : Node
 			return;
 		}
 
+		// A monster's weight is heard on any floor.
+		if (Actor is EnemyBase { Definition: { FootstepCue: { } own } definition })
+		{
+			_ownStepCue = FootstepCue = own;
+			StepDistance = definition.StepDistance;
+		}
 		_stepsEnabled = Movement != null && FootstepCue != null && float.IsFinite(StepDistance) && StepDistance > 0
 			&& float.IsFinite(StepSpeed) && StepSpeed >= 0;
 		if (Movement != null && FootstepCue != null && !_stepsEnabled)
@@ -91,7 +99,7 @@ public partial class ActorAudioComponent : Node
 			_distanceSinceStep += displacement.Length();
 			if (_distanceSinceStep >= StepDistance)
 			{
-				EmitCue((IsInstanceValid(_level) ? _level.Floor?.FootstepCueAt(position) : null) ?? FootstepCue);
+				EmitCue(_ownStepCue ?? (IsInstanceValid(_level) ? _level.Floor?.FootstepCueAt(position) : null) ?? FootstepCue);
 				_distanceSinceStep %= StepDistance;
 			}
 		}

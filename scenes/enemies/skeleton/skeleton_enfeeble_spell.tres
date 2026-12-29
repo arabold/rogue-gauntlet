@@ -7,11 +7,11 @@
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/spell_release.tres" id="audio_spell_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_dark.tres" id="audio_spell_cast"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")
-ReleaseCue = ExtResource("audio_spell_release")
+ReleaseCue = ExtResource("audio_spell_cast")
 AttackStyle = &"staff.cast"
 HitWindowStart = 0.25
 DefenseTraits = 3

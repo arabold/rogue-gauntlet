@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/goo_bound/goo_bound.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
 
 [resource]
 resource_name = "Goo-bound"
 script = ExtResource("script")
+StartCue = ExtResource("cue_goo_splash")
 Id = &"goo_bound"
 Scene = ExtResource("scene")
 Lifetime = 1

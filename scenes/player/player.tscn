@@ -65,7 +65,7 @@
 [ext_resource type="Script" path="res://scenes/player/classes/actions/ClassActionComponent.cs" id="class_action_script"]
 [ext_resource type="Script" uid="uid://ce70gfcd4sf5o" path="res://scenes/components/HeldStatusProfile.cs" id="held_profile"]
 [ext_resource type="Resource" uid="uid://o3wj5ie3g83k" path="res://scenes/combat/definitions/hero_vulnerability.tres" id="hero_vulnerability"]
-[ext_resource type="Resource" uid="uid://bapily5ey623a" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="impact_surface_profile"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/hero.tres" id="impact_surface_profile"]
 [ext_resource type="PackedScene" uid="uid://tpnmb7pnwuw6" path="res://scenes/components/incapacitated_indicator.tscn" id="incapacitated_indicator"]
 [ext_resource type="Script" uid="uid://dgiq0d302k3ul" path="res://scenes/interactions/ActorInteractionComponent.cs" id="interaction_script"]
 [ext_resource type="PackedScene" uid="uid://dnrsalkhsesad" path="res://scenes/components/invisibility_component.tscn" id="invisibility"]
@@ -104,11 +104,16 @@
 [ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 [ext_resource type="Script" path="res://scenes/audio/ActorAudioComponent.cs" id="audio_component_script"]
+[ext_resource type="Script" path="res://scenes/audio/HeroVoiceComponent.cs" id="hero_voice_script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/hero_ouch.tres" id="cue_hero_ouch"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/hero_strain.tres" id="cue_hero_strain"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/hero_death.tres" id="cue_hero_death"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/footstep.tres" id="audio_footstep"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="audio_rush"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/item_pickup.tres" id="audio_item_pickup"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/item_drop.tres" id="audio_item_drop"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_light.tres" id="audio_attack_release_light"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/default.tres" id="item_sounds"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/curse.tres" id="cue_curse"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
 
 [sub_resource type="Resource" id="Resource_3j4b4"]
 script = ExtResource("3_uf5tr")
@@ -301,6 +306,7 @@ collision_mask = 763
 platform_floor_layers = 4294901761
 platform_wall_layers = 2
 script = ExtResource("1_5y8vd")
+DeathCue = ExtResource("cue_body_fall")
 WorldEffects = NodePath("WorldEffects")
 ItemUseEffects = NodePath("ItemUseEffects")
 Curses = NodePath("CurseComponent")
@@ -577,8 +583,8 @@ LevelUpEffect = ExtResource("level_up_effect")
 
 [node name="PlayerInventoryController" type="Node" parent="." unique_id=1371302877 node_paths=PackedStringArray("Player", "ActionManager", "StatsController")]
 script = ExtResource("15_gknh4")
-PickupCue = ExtResource("audio_item_pickup")
-DropCue = ExtResource("audio_item_drop")
+CurseCue = ExtResource("cue_curse")
+DefaultSounds = ExtResource("item_sounds")
 Player = NodePath("..")
 ActionManager = NodePath("../ActionManager")
 StatsController = NodePath("../PlayerStatsController")
@@ -603,8 +609,8 @@ DodgeDirectionMemoryDuration = 0.08
 
 [node name="PlayerAttackController" type="Node" parent="." unique_id=648653454 node_paths=PackedStringArray("AnimationComponent", "ActionGate", "MeleeDetector", "VisualMotion", "Movement")]
 script = ExtResource("17_sh3lf")
-UnarmedPrimaryReleaseCue = ExtResource("audio_attack_release")
-UnarmedSecondaryReleaseCue = ExtResource("audio_attack_release")
+UnarmedPrimaryReleaseCue = ExtResource("audio_attack_release_light")
+UnarmedSecondaryReleaseCue = ExtResource("audio_attack_release_light")
 Movement = NodePath("../MovementComponent")
 SpecialMeleeContact = ExtResource("melee_slam")
 AnimationComponent = NodePath("../CombatAnimationComponent")
@@ -806,5 +812,14 @@ Attack = NodePath("../PlayerAttackController")
 Dodge = NodePath("../DodgeComponent")
 FootstepCue = ExtResource("audio_footstep")
 RushCue = ExtResource("audio_rush")
+
+[node name="HeroVoiceComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "Health")]
+script = ExtResource("hero_voice_script")
+Actor = NodePath("..")
+HurtBox = NodePath("../HurtBoxComponent")
+Health = NodePath("../HealthComponent")
+TrapCue = ExtResource("cue_hero_ouch")
+StaggerCue = ExtResource("cue_hero_strain")
+DeathCue = ExtResource("cue_hero_death")
 
 [editable path="Pivot/Character"]

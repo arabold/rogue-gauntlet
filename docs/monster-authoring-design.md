@@ -50,7 +50,17 @@ Components execute capabilities; strategies and actions request them; the [share
 
 ### Actions
 
-Audio follows the selected action: mechanical wind-up/release cues belong to its attack definition or shared spell cast, and `MonsterTimedAction.VoiceCue` supplies an optional creature vocal. Death stays on `MonsterDefinition.DeathCue`. See [audio authoring](audio-system.md#cue-authoring) for component wiring and committed-release rules.
+Audio follows the selected action: mechanical wind-up/release cues belong to its attack definition or shared spell cast, and `MonsterTimedAction.VoiceCue` supplies an optional creature vocal. Death, footsteps and a gatekeeper's music are in the definition's **Sound** group, and an entrance's sounds are on its spawn component.
+
+To give a new monster its sounds:
+
+1. In its definition, set **Death Cue**, and **Footstep Cue** with **Step Distance** if it walks. `MonsterAuthoringTest` fails without a death sound.
+2. On its hurt box, choose the **Impact Surface** it is made of: flesh, bone, goo, stone or armor.
+3. On each action, set a **Voice Cue** if it growls or howls, and on the attack a **Release Cue** and, for a bite or a crash, a **Landed Blow**.
+4. Reuse shared cues from `scenes/audio/sound_cue_profiles/` first. Save a sound of its own in a `sounds/` folder beside its scene.
+5. Run `scripts/audio_coverage.gd` to see what is still silent.
+
+See [audio authoring](audio-system.md#cue-authoring) for component wiring and committed-release rules.
 
 An `EnemyCombatProfile` lists its actions in order. Each action is a Resource that knows when it may start and how: a new kind of action is a new `MonsterAction` subclass, never an edit to the behavior host. Monster-only actions live as sub-resources inside the monster's `*_combat.tres`; shared strategies, spells, buffs and contact profiles stay separate files.
 
@@ -119,7 +129,7 @@ Each capability is a reusable component, action, strategy or attack field, autho
 - **Blink.** A `MonsterBlinkAction` fades its actor out in its `Departure` effect while holding the action gate, then lands at a spot it could have walked to, `MinimumDistance` to `MaximumDistance` from the target on its own side (within `Spread` degrees), and plays its `Arrival`. A stagger during the fade cancels it. It deals no damage, so it may start while the actor retreats.
 - **Revive.** A `ReviveComponent` registers as its `HealthComponent`'s death guard. A blow that would kill instead leaves a sliver of health and lands like a kill (no hit reaction, push or on-hit statuses); the monster cancels its action, takes an action-gate status lock, turns its hurtbox invulnerable and plays its `CollapseClip`, so the revive cannot be skipped. After `DownedDuration` it plays the clip backwards, heals to `ReviveHealthShare` and fights on, `Revives` times; the next lethal blow is the ordinary death, which alone pays experience and loot and records it cleared. Restless Dead raises any ordinary monster through the same component: the echo starts down in the clip of its rig's `Dying` state, which every monster with `CanRise` needs.
 - **Raising the fallen.** A caster whose action casts a `RaiseFallenSpell` claims each `CanRise` monster that dies within its `RaiseProfile`'s radius, unless the hero's curse already holds the body. A claimed body lies there, without fading, until a cast raises it at a share of its health, without rewards and as often as it falls. The caster's death fells everything it raised and lets waiting bodies go. The spell sets `ReadyFromStart`, so it exists before the first death.
-- **Leaving and death effects.** A `DeathComponent` can play a one-shot `DeathEffect` where the actor dies; `Delay` and `FadeDuration` set how long the corpse lies. A `DisintegrationComponent` in its `Disintegration` slot replaces both: once the death clip has laid the body down (`Delay`), it dissolves it among its own particles and light, and leaves remains that vanish with the monster. The Vampire Overlord crumbles to a heap of ash (`vampire_ashes.tscn`) and the Horned Demon burns away to a scorch mark (`demon_pyre.tscn`). `Leave` takes a monster out without a death: no experience or loot, and it stops acting, moving and taking hits at once. Dying or leaving records the spawn's `persistent_id` as cleared, so a reloaded floor does not bring it back.
+- **Leaving and death effects.** A `DeathComponent` can play a one-shot `DeathEffect` where the actor dies; `Delay` and `FadeDuration` set how long the corpse lies. The state machine stays in `Dying`, whose clip holds its last frame; a `Dead` state after it needs a still pose clip, since replaying the death clip makes the body fall twice. A `DisintegrationComponent` in its `Disintegration` slot replaces both: once the death clip has laid the body down (`Delay`), it dissolves it among its own particles and light, and leaves remains that vanish with the monster. The Vampire Overlord crumbles to a heap of ash (`vampire_ashes.tscn`) and the Horned Demon burns away to a scorch mark (`demon_pyre.tscn`). `Leave` takes a monster out without a death: no experience or loot, and it stops acting, moving and taking hits at once. Dying or leaving records the spawn's `persistent_id` as cleared, so a reloaded floor does not bring it back.
 
 ### Bodies, movement and flight
 

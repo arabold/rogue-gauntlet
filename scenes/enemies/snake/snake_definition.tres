@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://2xcrsx75hs5w" path="res://scenes/enemies/snake/snake_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -18,6 +19,7 @@ DyingActionDuration = 1.8
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_body_fall")
 Id = "snake"
 DisplayName = "Snake"
 Archetype = 2

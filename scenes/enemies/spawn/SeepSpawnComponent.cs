@@ -11,6 +11,8 @@ public partial class SeepSpawnComponent : SpawnAnimationComponent
 	/// <summary>How long the flat body spreads before it rises.</summary>
 	[Export(PropertyHint.Range, "0.05,3,0.05,suffix:s")] public float SeepSeconds { get; set; } = .6f;
 
+	[Export] public SoundCueProfile SeepCue { get; set; }
+
 	private Transform3D _rest;
 	private float _elapsed;
 
@@ -24,6 +26,7 @@ public partial class SeepSpawnComponent : SpawnAnimationComponent
 
 	public override bool Advance(double delta)
 	{
+		if (_elapsed == 0) Sound(SeepCue);
 		_elapsed += (float)delta;
 		Sample();
 		return _elapsed - SeepSeconds >= Pose.PoseLength(this);

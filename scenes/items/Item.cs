@@ -11,6 +11,8 @@ public partial class Item : ObservableResource
 	/// show their run appearance, so read the shown model through <see cref="ItemIdentity.ResolveScene"/>.
 	/// </summary>
 	[Export] public PackedScene Scene { get; protected set => SetValue(ref field, value); }
+	/// <summary>What it sounds like to handle; empty uses the inventory's default sounds.</summary>
+	[Export] public ItemSoundProfile Sounds { get; set => SetValue(ref field, value); }
 	[Export] public int Value { get; protected set => SetValue(ref field, value); } = 0;
 	[Export] public bool ShowInInventory { get; protected set => SetValue(ref field, value); } = true;
 	[Export] public bool IsStackable { get; protected set => SetValue(ref field, value); } = false;

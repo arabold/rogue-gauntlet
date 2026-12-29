@@ -16,15 +16,16 @@
 [ext_resource type="Script" uid="uid://cv7flbela5v2w" path="res://scenes/buffs/PullEffect.cs" id="pull_effect"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 [ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="stunned"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/warden_attack_voice.tres" id="audio_warden_attack_voice"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_heavy.tres" id="audio_attack_release_heavy"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/armor_windup.tres" id="audio_armor_windup"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/warden_overhead_release.tres" id="audio_warden_overhead_release"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/warden_windup.tres" id="audio_warden_windup"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/projectile_release.tres" id="audio_projectile_release"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/sounds/warden_windup.tres" id="audio_warden_windup"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/sounds/warden_chain_release.tres" id="audio_warden_chain_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/heavy_charge.tres" id="cue_heavy_charge"]
 
 [sub_resource type="Resource" id="swing"]
 script = ExtResource("attack_definition")
-ReleaseCue = ExtResource("audio_attack_release")
+ReleaseCue = ExtResource("audio_attack_release_heavy")
 MeleeContact = ExtResource("swing_contact")
 PoiseDamage = 30.0
 Knockback = 2.1
@@ -47,7 +48,7 @@ Multiplier = 0.4
 [sub_resource type="Resource" id="slash"]
 resource_name = "slash"
 script = ExtResource("attack_action")
-VoiceCue = ExtResource("audio_warden_attack_voice")
+VoiceCue = ExtResource("audio_armor_windup")
 Attack = SubResource("swing")
 RiposteEligible = true
 Duration = 1.6
@@ -92,7 +93,7 @@ Multiplier = 3.0
 [sub_resource type="Resource" id="overhead"]
 resource_name = "overhead"
 script = ExtResource("attack_action")
-VoiceCue = ExtResource("audio_warden_attack_voice")
+VoiceCue = ExtResource("audio_armor_windup")
 Attack = SubResource("overhead_swing")
 RiposteEligible = true
 Style = &"overhead"
@@ -118,7 +119,7 @@ Look = ExtResource("stunned")
 
 [sub_resource type="Resource" id="chain_throw"]
 script = ExtResource("attack_definition")
-ReleaseCue = ExtResource("audio_projectile_release")
+ReleaseCue = ExtResource("audio_warden_chain_release")
 DefenseTraits = 3
 Effects = [SubResource("chain_pull"), SubResource("chain_stun")]
 IsRanged = true
@@ -132,7 +133,7 @@ Commit = 0.5
 [sub_resource type="Resource" id="jailers_chain"]
 resource_name = "Jailer's Chain"
 script = ExtResource("attack_action")
-VoiceCue = ExtResource("audio_warden_attack_voice")
+VoiceCue = ExtResource("audio_armor_windup")
 Attack = SubResource("chain_throw")
 Style = &"chain"
 Duration = 1.6
@@ -147,6 +148,7 @@ UsesAttackSlot = false
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_heavy_charge")
 Speed = 7.5
 StartDistance = 0.0
 StopDistance = 2.4

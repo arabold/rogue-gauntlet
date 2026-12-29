@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://ccltoxuycom37" path="res://scenes/items/lootable_item.tscn" id="lootable_item"]
 [ext_resource type="Script" uid="uid://dlsf6ii87qm2e" path="res://scenes/enemies/TheftComponent.cs" id="theft_script"]
 [ext_resource type="Resource" uid="uid://cgevfjw15fuda" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="vanish_effect"]
+[ext_resource type="Resource" path="res://scenes/enemies/nymph/sounds/nymph_laugh.tres" id="laugh"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.65
@@ -61,5 +62,6 @@ AttackController = NodePath("../AttackController")
 Health = NodePath("../HealthComponent")
 LootableItemScene = ExtResource("lootable_item")
 VanishEffect = ExtResource("vanish_effect")
+StealCue = ExtResource("laugh")
 
 [editable path="Pivot/Model"]

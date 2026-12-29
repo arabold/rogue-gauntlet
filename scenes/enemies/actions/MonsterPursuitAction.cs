@@ -14,6 +14,8 @@ using Godot;
 public partial class MonsterPursuitAction : MonsterAction
 {
 	[ExportGroup("Pursuit")]
+	/// <summary>Plays as it breaks into the dash or takes off.</summary>
+	[Export] public SoundCueProfile TravelCue { get; set; }
 	[Export(PropertyHint.Range, "1,20,0.5,suffix:m/s")] public float Speed { get; set; } = 10;
 	/// <summary>Distance from which it starts against a target in sight; 0 starts it only against one out of sight.</summary>
 	[Export(PropertyHint.Range, "0,30,0.5,suffix:m")] public float StartDistance { get; set; } = 7;

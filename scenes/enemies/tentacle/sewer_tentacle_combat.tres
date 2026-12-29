@@ -13,9 +13,11 @@
 [ext_resource type="Resource" path="res://scenes/enemies/tentacle/tentacle_slam.tres" id="slam_contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/tentacle/tentacle_sweep.tres" id="sweep_contact"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_goo_splash")
 MeleeContact = ExtResource("sweep_contact")
 Knockback = 1.6
 Commit = 0.5
@@ -37,6 +39,7 @@ UsesAttackSlot = false
 
 [sub_resource type="Resource" id="slam_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_goo_splash")
 MeleeContact = ExtResource("slam_contact")
 PoiseDamage = 15.0
 Knockback = 1.0
@@ -62,6 +65,7 @@ UsesAttackSlot = false
 
 [sub_resource type="Resource" id="erupt_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_goo_splash")
 MeleeContact = ExtResource("slam_contact")
 PoiseDamage = 15.0
 Knockback = 1.0
@@ -90,6 +94,7 @@ script = ExtResource("self_target")
 [sub_resource type="Resource" id="dive"]
 resource_name = "Dive"
 script = ExtResource("dive_action")
+TravelCue = ExtResource("cue_goo_splash")
 Cooldown = 0.0
 Target = SubResource("dive_target")
 
@@ -101,6 +106,7 @@ Fraction = 0.35
 [sub_resource type="Resource" id="flee"]
 resource_name = "Flee"
 script = ExtResource("dive_action")
+TravelCue = ExtResource("cue_goo_splash")
 MinimumHuntingTime = 0.0
 Flees = true
 Priority = 2

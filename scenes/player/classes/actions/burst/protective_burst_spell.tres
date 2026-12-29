@@ -4,9 +4,11 @@
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/player/classes/actions/burst/protective_burst_effect.tres" id="effect"]
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_boon.tres" id="cue_cast_boon"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_cast_boon")
 AttackStyle = &"class.burst"
 HitWindowStart = 0.25
 IsRanged = true

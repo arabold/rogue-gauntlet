@@ -19,6 +19,13 @@ public partial class TearFreeSpawnComponent : StagedSpawnComponent
 	[Export] public float[] Snaps { get; set; } = [];
 	[Export] public CameraShakeProfile SnapShake { get; set; }
 
+	/// <summary>When it roars at its freedom, in the clip.</summary>
+	[Export(PropertyHint.Range, "0,6,0.01,suffix:s")] public float RoarMoment { get; set; }
+
+	[Export] public SoundCueProfile LungeCue { get; set; }
+	[Export] public SoundCueProfile SnapCue { get; set; }
+	[Export] public SoundCueProfile RoarCue { get; set; }
+
 	private float _struggleSeconds = 1;
 
 	protected override float OpeningSeconds => _struggleSeconds;
@@ -37,12 +44,22 @@ public partial class TearFreeSpawnComponent : StagedSpawnComponent
 			foreach (var chain in Stage.Chains) chain.Wake();
 		Pose.SamplePose(this, Elapsed);
 		foreach (float lunge in Lunges)
-			if (Reaches(lunge)) LungeShake?.EmitAt(GlobalPosition);
+		{
+			if (!Reaches(lunge)) continue;
+			LungeShake?.EmitAt(GlobalPosition);
+			Sound(LungeCue);
+		}
 		for (int i = 0; i < Snaps.Length; i++)
 		{
 			if (!Reaches(Snaps[i])) continue;
 			Stage.Chains[i].Snap();
 			SnapShake?.EmitAt(GlobalPosition);
+			Sound(SnapCue);
+		}
+		if (Reaches(RoarMoment))
+		{
+			LungeShake?.EmitAt(GlobalPosition);
+			Sound(RoarCue);
 		}
 	}
 

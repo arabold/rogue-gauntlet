@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_poise.tres" id="poise_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
+[ext_resource type="Resource" uid="uid://d2cilbyfmuv7f" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="bone"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_fv4r8"]
 radius = 0.75
@@ -26,6 +27,7 @@ tree_root = ExtResource("locomotion")
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
+ImpactSurface = ExtResource("bone")
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("CapsuleShape3D_fv4r8")

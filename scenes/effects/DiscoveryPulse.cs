@@ -14,6 +14,8 @@ public partial class DiscoveryPulse : Node3D
 	[Export(PropertyHint.Range, "0,4")] public float GlowStrength { get; set; } = 1.8f;
 	[Export] public Color GlowColor { get; set; } = new(1, 0.78f, 0.08f);
 	[Export] public bool Blend { get; set; } = true;
+	/// <summary>Heard as the hidden thing shows itself.</summary>
+	[Export] public SoundCueProfile RevealCue { get; set; }
 	public bool IsPlaying { get; private set; }
 	private static readonly StringName RevealParameter = "reveal", RevealGlowParameter = "reveal_glow";
 	// Material alpha works on Mobile too; GeometryInstance3D.Transparency only works on Forward+.
@@ -51,6 +53,7 @@ public partial class DiscoveryPulse : Node3D
 		foreach (var mesh in meshes.Where(m => !VisualHelper.IsHelper(m))) AddSurface(mesh, false);
 		if (_original != null) AddSurface(_original, true);
 		IsPlaying = Visible = true;
+		if (RevealCue != null) SignalBus.EmitWorldSoundEmitted(RevealCue, this, GlobalPosition);
 		ApplyProgress(0);
 		_tween = CreateTween();
 		_tween.TweenMethod(Callable.From<float>(ApplyProgress), 0f, 1f, Mathf.Max(0.2f, Duration));

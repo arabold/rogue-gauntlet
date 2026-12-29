@@ -11,7 +11,6 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/projectile_release.tres" id="audio_projectile_release"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/crossbow_windup.tres" id="audio_crossbow_windup"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/undead_attack_voice.tres" id="audio_undead_attack_voice"]
 
 [sub_resource type="Resource" id="shot_attack"]
 script = ExtResource("attack_definition")
@@ -29,7 +28,6 @@ Commit = 0.5
 [sub_resource type="Resource" id="shot"]
 resource_name = "shot"
 script = ExtResource("attack_action")
-VoiceCue = ExtResource("audio_undead_attack_voice")
 Attack = SubResource("shot_attack")
 RiposteEligible = true
 Style = &"ranged"

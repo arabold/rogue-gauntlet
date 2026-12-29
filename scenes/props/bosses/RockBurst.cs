@@ -21,6 +21,8 @@ public partial class RockBurst : Node3D
 	/// <summary>One-shot dust, started with the burst.</summary>
 	[Export] public GpuParticles3D[] Dust { get; set; } = [];
 
+	[Export] public SoundCueProfile BurstCue { get; set; }
+
 	private const float Gravity = 17f, SinkSeconds = 1.6f;
 	private readonly List<Rock> _rocks = [];
 	private float _age;
@@ -54,6 +56,7 @@ public partial class RockBurst : Node3D
 			});
 		}
 		foreach (var dust in Dust) dust.Restart();
+		if (BurstCue != null) SignalBus.EmitWorldSoundEmitted(BurstCue, this, GlobalPosition);
 		SetProcess(true);
 	}
 

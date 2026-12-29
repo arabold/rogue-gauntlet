@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 [ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/caverns_spawn.tres" id="habitat"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -17,6 +18,7 @@ DyingActionDuration = 1.6
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_body_fall")
 Id = "giant_bat"
 DisplayName = "Giant Bat"
 Archetype = 2

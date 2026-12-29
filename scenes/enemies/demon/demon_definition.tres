@@ -4,6 +4,8 @@
 [ext_resource type="Resource" uid="uid://cosi2bfwahodc" path="res://scenes/enemies/demon/demon_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_drop.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/giant_fall.tres" id="cue_giant_fall"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_giant.tres" id="cue_step_giant"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -20,6 +22,9 @@ DyingActionDuration = 1.667
 
 [resource]
 script = ExtResource("definition")
+StepDistance = 1.9
+FootstepCue = ExtResource("cue_step_giant")
+DeathCue = ExtResource("cue_giant_fall")
 Id = "demon"
 DisplayName = "Horned Demon"
 Archetype = 7

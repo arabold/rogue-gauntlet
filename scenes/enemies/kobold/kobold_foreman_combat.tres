@@ -12,9 +12,12 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" uid="uid://br6wqyuiwkspb" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="slash_contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_heavy.tres" id="cue_attack_release_heavy"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/shield_bash.tres" id="cue_shield_bash"]
 
 [sub_resource type="Resource" id="chop_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release_heavy")
 MeleeContact = ExtResource("chop_contact")
 PoiseDamage = 18.0
 Commit = 0.5
@@ -36,6 +39,7 @@ MaximumRange = 2.6
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release_heavy")
 MeleeContact = ExtResource("slash_contact")
 PoiseDamage = 20.0
 Commit = 0.5
@@ -56,6 +60,7 @@ MaximumRange = 2.6
 
 [sub_resource type="Resource" id="bash_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_shield_bash")
 MeleeContact = ExtResource("bash_contact")
 PoiseDamage = 28.0
 Knockback = 2.8

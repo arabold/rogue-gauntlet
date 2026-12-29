@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/level_up/level_up.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/level_up.tres" id="cue_level_up"]
 
 [resource]
 resource_name = "Level Up"
 script = ExtResource("script")
+StartCue = ExtResource("cue_level_up")
 Id = &"level_up"
 Scene = ExtResource("scene")
 Retrigger = 1

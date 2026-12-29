@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://cn8uxoq0p0j85" path="res://scenes/enemies/demon/imp_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -17,6 +18,7 @@ DyingActionDuration = 1.0
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_body_fall")
 Id = "imp"
 DisplayName = "Imp"
 Archetype = 2

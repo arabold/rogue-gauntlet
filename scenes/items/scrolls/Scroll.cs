@@ -11,6 +11,12 @@ public partial class Scroll : ConsumableItem
 {
 	[Export] public ScrollEffect Effect { get; protected set => SetValue(ref field, value); }
 
+	/// <summary>
+	/// Heard as the scroll takes effect; reading itself is silent. Leave it empty when what the scroll causes sounds by
+	/// itself, such as a ward, a rage, a teleport or rising monsters.
+	/// </summary>
+	[Export] public SoundCueProfile EffectCue { get; set; }
+
 	public bool RequiresTarget => Effect?.RequiresTarget == true;
 
 	public override void PerformAction(Player player)

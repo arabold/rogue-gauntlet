@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Script" uid="uid://blntjn0qlbul8" path="res://scenes/enemies/spawn/GroundSpawnComponent.cs" id="entrance"]
 [ext_resource type="Shader" uid="uid://c5qsie7hgvseo" path="res://scenes/enemies/spawn/spawn_fracture.gdshader" id="fracture"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/earth_rise.tres" id="cue_earth_rise"]
 
 [sub_resource type="ShaderMaterial" id="CrackMaterial"]
 shader = ExtResource("fracture")
@@ -69,3 +71,7 @@ initial_velocity_max = 1.25
 scale_amount_min = 0.55
 scale_amount_max = 1.2
 color_ramp = SubResource("DustFade")
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_earth_rise")

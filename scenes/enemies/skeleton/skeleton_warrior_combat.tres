@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/undead_attack_voice.tres" id="audio_undead_attack_voice"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="cue_rush"]
 
 [sub_resource type="Resource" id="strike_attack"]
 script = ExtResource("attack_definition")
@@ -29,7 +29,6 @@ WindUpTurnRate = 300.0
 [sub_resource type="Resource" id="strike"]
 resource_name = "strike"
 script = ExtResource("attack_action")
-VoiceCue = ExtResource("audio_undead_attack_voice")
 Attack = SubResource("strike_attack")
 RiposteEligible = true
 Duration = 0.67
@@ -53,7 +52,6 @@ SuppressWarning = true
 [sub_resource type="Resource" id="lunge"]
 resource_name = "Lunging strike"
 script = ExtResource("attack_action")
-VoiceCue = ExtResource("audio_undead_attack_voice")
 Attack = SubResource("lunge_attack")
 Style = &"melee.lunge"
 Duration = 0.95
@@ -66,6 +64,7 @@ MaximumRange = 4.8
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_rush")
 Speed = 9.5
 StartDistance = 7.0
 StopDistance = 1.7

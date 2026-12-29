@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://7fyi2eb2x7kp"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/beast_growl.tres" id="cue_beast_growl"]
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_renyu"]
 [ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_8t3kg"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_x5sfi"]
@@ -13,9 +14,11 @@
 [ext_resource type="Script" uid="uid://bobjwjhxmjxim" path="res://scenes/enemies/actions/SelfTargetSelector.cs" id="self_target"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
 
 [sub_resource type="Resource" id="club_swing"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_fist_heavy")
 DefenseTraits = 15
 MeleeContact = ExtResource("club_contact")
 PoiseDamage = 35.0
@@ -30,6 +33,7 @@ resource_name = "club"
 script = ExtResource("attack_action")
 Attack = SubResource("club_swing")
 Style = &"club"
+VoiceCue = ExtResource("cue_beast_growl")
 Duration = 1.47
 MinDamage = 91.0
 MaxDamage = 188.5
@@ -60,6 +64,7 @@ Conditions = Array[ExtResource("4_8t3kg")]([SubResource("self_below_70")])
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_fist_heavy")
 DefenseTraits = 15
 MeleeContact = ExtResource("club_contact")
 PoiseDamage = 35.0
@@ -75,6 +80,7 @@ resource_name = "Stepping sweep"
 script = ExtResource("attack_action")
 Attack = SubResource("sweep_attack")
 Style = &"club.step"
+VoiceCue = ExtResource("cue_beast_growl")
 Duration = 1.7
 MinDamage = 91.0
 MaxDamage = 188.5

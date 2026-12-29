@@ -24,6 +24,8 @@ public partial class ReviveComponent : Node, IDeathGuard
 	/// <summary>The clip the actor collapses through, held at its end while down and played backwards to rise.</summary>
 	[Export] public StringName CollapseClip { get; set; } = "Death_A";
 	/// <summary>How many times it gets back up; the lethal blow after the last one kills it.</summary>
+	/// <summary>Its body pulling itself together as it starts to rise.</summary>
+	[Export] public SoundCueProfile RiseCue { get; set; }
 	[Export(PropertyHint.Range, "0,5,1")] public int Revives { get; set; } = 1;
 	[Export(PropertyHint.Range, "0.5,20,0.1,suffix:s")] public float DownedDuration { get; set; } = 3;
 	[Export(PropertyHint.Range, "0.2,5,0.05,suffix:s")] public float RiseDuration { get; set; } = 1.2f;
@@ -75,8 +77,14 @@ public partial class ReviveComponent : Node, IDeathGuard
 	{
 		if (IsDowned || !Animation.HasClip(CollapseClip)) return false;
 		LieDown(State.Rising, 0);
+		PlayRise();
 		Animation.SamplePose(this, _clipLength);
 		return true;
+	}
+
+	private void PlayRise()
+	{
+		if (RiseCue != null) SignalBus.EmitWorldSoundEmitted(RiseCue, Actor, Actor.GlobalPosition);
 	}
 
 	private void LieDown(State state, double blend)
@@ -100,6 +108,7 @@ public partial class ReviveComponent : Node, IDeathGuard
 			if (_elapsed < DownedDuration) return;
 			_state = State.Rising;
 			_elapsed = 0;
+			PlayRise();
 		}
 		double progress = Mathf.Min(_elapsed / RiseDuration, 1);
 		Animation.SamplePose(this, _clipLength * (1 - progress));

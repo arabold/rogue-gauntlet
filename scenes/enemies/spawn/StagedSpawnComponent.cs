@@ -36,6 +36,7 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 	private Vector3 _from;
 	private bool _walking, _arrived;
 	private float _before;
+	private int _steps;
 
 	protected EntranceStage Stage { get; private set; }
 	public override Node Landmark => Stage;
@@ -69,6 +70,7 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 		_from = GlobalBasis.Inverse() * (Stage.GlobalPosition - GlobalPosition);
 		_rest = Model.Transform;
 		Elapsed = 0;
+		_steps = 0;
 		_walking = _arrived = false;
 		StandAt(Along(0));
 		Model.ResetPhysicsInterpolation();
@@ -95,6 +97,7 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 		if (walking < WalkSeconds)
 		{
 			StandAt(Along(walking / WalkSeconds));
+			Step(walking / WalkSeconds);
 			Pose.SamplePose(this, walking * WalkClipSpeed);
 			return false;
 		}
@@ -114,6 +117,15 @@ public abstract partial class StagedSpawnComponent : SpawnAnimationComponent
 		if (Reaches(OpeningSeconds + WalkSeconds + StrikeContact / StrikeClipSpeed))
 			StrikeImpact?.Play(this, GlobalPosition - GlobalBasis.Z.Normalized() * 1.5f, StrikeRadius);
 		return strike >= Pose.PoseLength(this);
+	}
+
+	/// <summary>Only the rig walks, so the monster's own footfalls are counted off along the way here.</summary>
+	private void Step(float t)
+	{
+		if (Owner is not EnemyBase { Definition: { StepDistance: > 0 } walker }) return;
+		int steps = Mathf.FloorToInt(_from.Horizontal().Length() * t / walker.StepDistance);
+		if (steps > _steps) Sound(walker.FootstepCue);
+		_steps = steps;
 	}
 
 	public override void Finish()

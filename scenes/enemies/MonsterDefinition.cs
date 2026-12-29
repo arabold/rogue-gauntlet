@@ -17,9 +17,6 @@ public partial class MonsterDefinition : Resource
 {
 	[Export] public string Id { get; set; } = "";
 	[Export] public string DisplayName { get; set; } = "";
-	[Export] public SoundCueProfile DeathCue { get; set; }
-	/// <summary>Optional theme for this monster when it seals a gatekeeper room.</summary>
-	[Export] public MusicProfile BossMusic { get; set; }
 	/// <summary>
 	/// The <see cref="Id"/> of the monster this is a summoned variant of. It carries that monster's name, and sighting it
 	/// fills that monster's bestiary page: players meet one kind of creature, however it got there. Empty for a monster
@@ -30,6 +27,16 @@ public partial class MonsterDefinition : Resource
 	public string DebugName => string.IsNullOrEmpty(VariantOf) ? DisplayName : $"{DisplayName} (summoned)";
 	/// <summary>The journal's ID for a sighting of this monster.</summary>
 	public string BestiaryId => string.IsNullOrEmpty(VariantOf) ? Id : VariantOf;
+
+	[ExportGroup("Sound")]
+	/// <summary>Its body, or spirit, giving out. What it sounds like as it attacks belongs to its actions.</summary>
+	[Export] public SoundCueProfile DeathCue { get; set; }
+	/// <summary>Its own footfall, whatever the floor: plate, claws, bare bone. Unassigned, it walks silently.</summary>
+	[Export] public SoundCueProfile FootstepCue { get; set; }
+	/// <summary>How far one step carries it; longer for longer legs.</summary>
+	[Export(PropertyHint.Range, "0.4,4,0.05,suffix:m")] public float StepDistance { get; set; } = 1.6f;
+	/// <summary>Optional theme for this monster when it seals a gatekeeper room.</summary>
+	[Export] public MusicProfile BossMusic { get; set; }
 
 	[ExportGroup("Balance")]
 	/// <summary>Whether its body may be raised, by Restless Dead or the Evil Sorceress. Disable for enemies that can produce additional actors or rewards.</summary>

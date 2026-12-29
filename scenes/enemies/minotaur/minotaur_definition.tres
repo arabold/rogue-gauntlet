@@ -3,14 +3,19 @@
 [ext_resource type="Resource" uid="uid://cy7ghgonw7wvu" path="res://scenes/enemies/minotaur/minotaur_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_drop.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/giant_fall.tres" id="cue_giant_fall"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_giant.tres" id="cue_step_giant"]
 
 [resource]
 script = ExtResource("script")
+StepDistance = 1.9
+FootstepCue = ExtResource("cue_step_giant")
+DeathCue = ExtResource("cue_giant_fall")
 Id = "minotaur"
 DisplayName = "The Minotaur"
 Archetype = 7
 BalanceDepth = 10.0
-ThreatLevel = 17.93
+ThreatLevel = 18.2
 Escort = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_warrior.tscn")
 MaxHealth = 750.0
 MoveSpeed = 3.5

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fire_kindle.tres" id="cue_fire_kindle"]
 [ext_resource type="Script" path="res://scenes/props/bosses/GateBlaze.cs" id="script"]
 [ext_resource type="Material" path="res://scenes/effects/blaze_fire.tres" id="fire"]
 [ext_resource type="Texture2D" path="res://scenes/effects/blaze_heat.tres" id="blaze_heat"]
@@ -8,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://scenes/effects/blaze_embers.tres" id="blaze_embers"]
 [ext_resource type="Material" path="res://scenes/effects/ember.tres" id="ember"]
 [ext_resource type="Resource" path="res://scenes/effects/flicker_profiles/blaze.tres" id="flicker"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fire_blast.tres" id="cue_fire_blast"]
 
 [sub_resource type="QuadMesh" id="EmberQuad"]
 material = ExtResource("ember")
@@ -101,6 +103,8 @@ script = ExtResource("script")
 Kindling = [NodePath("Flames"), NodePath("Embers")]
 Eruption = [NodePath("Pillar"), NodePath("Spill"), NodePath("BurstEmbers")]
 Light = NodePath("Light")
+EruptionCue = ExtResource("cue_fire_blast")
+KindleCue = ExtResource("cue_fire_kindle")
 Flicker = ExtResource("flicker")
 
 [node name="Flames" type="GPUParticles3D" parent="."]

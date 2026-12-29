@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://458jcyg1lmxb"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/orc/sounds/orc_roar.tres" id="cue_orc_roar"]
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_eilk6"]
 [ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_qdmtt"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_jo4x7"]
@@ -15,12 +16,13 @@
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/orc_attack_voice.tres" id="audio_orc_attack_voice"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_heavy.tres" id="audio_attack_release_heavy"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/armor_windup.tres" id="audio_armor_windup"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="cue_rush"]
 
 [sub_resource type="Resource" id="chop_attack"]
 script = ExtResource("attack")
-ReleaseCue = ExtResource("audio_attack_release")
+ReleaseCue = ExtResource("audio_attack_release_heavy")
 MeleeContact = ExtResource("chop_contact")
 PoiseDamage = 15.0
 Commit = 0.5
@@ -31,7 +33,7 @@ WindUpTurnRate = 300.0
 [sub_resource type="Resource" id="chop"]
 resource_name = "Overhead chop"
 script = ExtResource("action")
-VoiceCue = ExtResource("audio_orc_attack_voice")
+VoiceCue = ExtResource("audio_armor_windup")
 Attack = SubResource("chop_attack")
 Style = &"axe.1h.chop"
 Duration = 0.7
@@ -42,7 +44,7 @@ MaximumRange = 2.7
 
 [sub_resource type="Resource" id="diagonal_attack"]
 script = ExtResource("attack")
-ReleaseCue = ExtResource("audio_attack_release")
+ReleaseCue = ExtResource("audio_attack_release_heavy")
 MeleeContact = ExtResource("slash_contact")
 PoiseDamage = 13.0
 Commit = 0.5
@@ -53,7 +55,7 @@ WindUpTurnRate = 300.0
 [sub_resource type="Resource" id="diagonal"]
 resource_name = "Diagonal cut"
 script = ExtResource("action")
-VoiceCue = ExtResource("audio_orc_attack_voice")
+VoiceCue = ExtResource("audio_armor_windup")
 Attack = SubResource("diagonal_attack")
 Style = &"axe.1h.combo2"
 Duration = 0.95
@@ -64,7 +66,7 @@ MaximumRange = 2.7
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack")
-ReleaseCue = ExtResource("audio_attack_release")
+ReleaseCue = ExtResource("audio_attack_release_heavy")
 MeleeContact = ExtResource("slash_contact")
 PoiseDamage = 18.0
 Commit = 0.5
@@ -75,7 +77,7 @@ WindUpTurnRate = 300.0
 [sub_resource type="Resource" id="sweep"]
 resource_name = "Horizontal sweep"
 script = ExtResource("action")
-VoiceCue = ExtResource("audio_orc_attack_voice")
+VoiceCue = ExtResource("audio_armor_windup")
 Attack = SubResource("sweep_attack")
 Style = &"axe.1h.special"
 Duration = 1.35
@@ -96,6 +98,7 @@ resource_name = "Bloodlust"
 script = ExtResource("spell_action")
 Spell = ExtResource("bloodlust_spell")
 Style = &"orc.bloodlust"
+VoiceCue = ExtResource("cue_orc_roar")
 Duration = 0.85
 MinDamage = 0.0
 MaxDamage = 0.0
@@ -108,7 +111,7 @@ Conditions = Array[ExtResource("4_qdmtt")]([SubResource("self_below_35")])
 
 [sub_resource type="Resource" id="lunge_attack"]
 script = ExtResource("attack")
-ReleaseCue = ExtResource("audio_attack_release")
+ReleaseCue = ExtResource("audio_attack_release_heavy")
 MeleeContact = ExtResource("chop_contact")
 PoiseDamage = 15.0
 Commit = 0.5
@@ -121,7 +124,7 @@ SuppressWarning = true
 [sub_resource type="Resource" id="lunge"]
 resource_name = "Lunging chop"
 script = ExtResource("action")
-VoiceCue = ExtResource("audio_orc_attack_voice")
+VoiceCue = ExtResource("audio_armor_windup")
 Attack = SubResource("lunge_attack")
 Style = &"axe.1h.lunge"
 Duration = 0.95
@@ -134,6 +137,7 @@ MaximumRange = 4.8
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_rush")
 Speed = 9.5
 StartDistance = 7.0
 StopDistance = 1.5

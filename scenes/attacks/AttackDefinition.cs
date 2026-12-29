@@ -16,6 +16,18 @@ public partial class AttackDefinition : Resource
 	[Export] public SoundCueProfile WindUpCue { get; set; }
 	[Export] public SoundCueProfile ReleaseCue { get; set; }
 
+	/// <summary>
+	/// Melee only: seconds before contact at which the release cue plays, so a swing is heard before the hit that ends it.
+	/// Zero plays it as contact starts.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,0.5,0.01,suffix:s")] public float ReleaseCueLead { get; set; }
+
+	/// <summary>
+	/// Melee only: how a landed blow looks and sounds when the attack matters more than what it strikes, a charging bull's
+	/// crash or a bite; null leaves it to the target's <see cref="ImpactSurfaceProfile"/>.
+	/// </summary>
+	[Export] public LandedBlow LandedBlow { get; set; }
+
 	/// <summary>Poise damage of an attack that does not author its own, matching the property default.</summary>
 	public const float DefaultPoiseDamage = 10f;
 

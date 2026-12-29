@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scenes/audio/AudioController.cs" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/audio/world_sound.tscn" id="2_world_sound"]
 [ext_resource type="Script" path="res://scenes/audio/MusicController.cs" id="3_music_script"]
-[ext_resource type="Resource" path="res://scenes/audio/music_profiles/heavy_dungeon.tres" id="4_exploration"]
-[ext_resource type="Resource" path="res://scenes/audio/music_profiles/heavy_battle_1.tres" id="5_boss"]
+[ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_exploration.tres" id="4_exploration"]
+[ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_battle.tres" id="5_boss"]
 [node name="AudioController" type="Node" node_paths=PackedStringArray("WorldVoicesRoot", "UiVoicesRoot")]
 process_mode = 3
 script = ExtResource("1_script")

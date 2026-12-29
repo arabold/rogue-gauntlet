@@ -15,11 +15,13 @@ extends SceneTree
 
 const ORIGINAL_DIRS := ["res://assets/custom-"]
 const CRYSTAL_SPELLS := "res://scenes/magic/spells/"
-const PROFILES := "res://scenes/audio/sound_cue_profiles"
+## Cues live in the shared library and in a `sounds` folder beside each monster family.
+const PROFILES := "/sound_cue_profiles/"
+const MONSTER_SOUNDS := "/sounds/"
 ## DamageElement, apart from None: a hit without an element is a surface's plain damage.
 const ELEMENTS := {"Fire": 1, "Earth": 2, "Air": 3, "Water": 4, "Arcane": 5}
 ## The capability each optional ActorAudioComponent cue belongs to.
-const NEEDS := {"FootstepCue": "Movement", "RushCue": "Dodge", "GuardCue": "Guard"}
+const NEEDS := {"UnlockCue": "Lock", "FootstepCue": "Movement", "RushCue": "Dodge", "GuardCue": "Guard"}
 const STATUSES := ["original", "provisional", "quiet", "missing", "no hook", "invalid"]
 const COLUMNS := ["group", "owner", "action", "beat", "status", "cue", "takes", "source"]
 
@@ -40,8 +42,8 @@ func _init() -> void:
 	var resources := {}
 	for path in _files("res://scenes", ".tres"):
 		var script := _script_of(path)
-		if script in ["MonsterDefinition", "Weapon", "MagicStaff", "MeleeWeapon", "RangedWeapon", "CrossbowBolt", "CharacterClass",
-				"SpellDefinition", "ImpactSurfaceProfile", "FloorMaterial", "CutsceneSequence"] or path.begins_with("res://scenes/items/weapons/"):
+		if script in ["MonsterDefinition", "Weapon", "MagicStaff", "MeleeWeapon", "RangedWeapon", "CharacterClass",
+				"SpellDefinition", "MissileSet", "ImpactSurfaceProfile", "WorldEffectDefinition", "FloorMaterial", "GroundImpact", "CutsceneSequence", "ItemSoundProfile"] or path.begins_with("res://scenes/items/weapons/"):
 			resources[path] = _load(path)
 
 	_monsters(resources)
@@ -60,7 +62,8 @@ func _monsters(resources: Dictionary) -> void:
 		var group := "Gatekeeper" if boss else "Monster"
 		var owner := path.get_file().get_basename()
 		_row(group, owner, "", "death", monster.get("DeathCue"), "missing", path)
-		_gap(group, owner, "", "rise", path)
+		# A monster of the air, or one that glides or slithers, has no footfall.
+		_row(group, owner, "", "step", monster.get("FootstepCue"), "quiet", path)
 		if boss: _music(group, owner, "battle theme", monster.get("BossMusic"), path)
 		var behavior: Resource = monster.get("Behavior")
 		var combat: Resource = behavior.get("Combat") if behavior else null
@@ -79,11 +82,12 @@ func _monsters(resources: Dictionary) -> void:
 						_owned_spells[spell] = true
 						if definition == null: definition = spell.get("Cast")
 				_:
-					_gap(group, owner, title, "travel", path)
+					# A blink sounds through the world effects it leaves and arrives in.
+					if "TravelCue" in action: _row(group, owner, title, "travel", action.get("TravelCue"), "missing", path)
 					continue
-			_attack(group, owner, title, definition, null, path)
+			# A move that is all voice needs no second sound at its release.
+			_attack(group, owner, title, definition, action.get("VoiceCue"), path)
 			_row(group, owner, title, "voice", action.get("VoiceCue"), "quiet", path)
-			if type == "MonsterSpellAction": _gap(group, owner, title, "effect", path)
 			var retreat: Resource = action.get("Retreat")
 			if retreat: _row(group, owner, title, "retreat", retreat.get("TravelCue"), "missing", path)
 
@@ -111,8 +115,8 @@ func _heroes(resources: Dictionary) -> void:
 		var resource: Resource = resources[path]
 		var owner := path.get_file().get_basename()
 		match _type(resource):
-			# A bolt reshapes its crossbow's shot and keeps the crossbow's cue.
-			"CrossbowBolt": _gap("Bolt", owner, "", "release", path)
+			"MissileSet":
+				for element in ["Fire", "Water", "Earth", "Air"]: _attack("Magic missile", owner, element, resource.get(element), null, path)
 			"CharacterClass":
 				var move: Resource = resource.get("Action")
 				if move == null: continue
@@ -126,10 +130,6 @@ func _heroes(resources: Dictionary) -> void:
 		var owner := path.get_file().get_basename()
 		if path.begins_with(CRYSTAL_SPELLS):
 			_attack("Crystal spell", owner, "", spell.get("Cast"), spell_fallback, path)
-			_gap("Crystal spell", owner, "", "effect", path)
-		else:
-			# A consumable takes effect at once, without the attack that sounds a cast.
-			_gap("Consumable", owner, "", "use", path)
 
 
 func _world(resources: Dictionary) -> void:
@@ -144,6 +144,13 @@ func _world(resources: Dictionary) -> void:
 				for element: String in ELEMENTS:
 					var cue: Resource = by_element.get(ELEMENTS[element])
 					_row("Impact", owner, element, "Damage", cue if cue else resource.get("DamageSound"), "missing", path)
+			"WorldEffectDefinition":
+				_row("Actor effect", owner, "", "start", resource.get("StartCue"), "quiet", path)
+				if resource.get("EndCue"): _row("Actor effect", owner, "", "end", resource.get("EndCue"), "quiet", path)
+			"ItemSoundProfile":
+				for beat in ["Pickup", "Drop", "Equip", "Use"]:
+					if resource.get(beat + "Cue"): _row("Item", owner, "", beat, resource.get(beat + "Cue"), "quiet", path)
+			"GroundImpact": _row("Ground impact", owner, "", "blow", resource.get("Cue"), "quiet", path)
 			"FloorMaterial": _row("Footstep", owner, "", "step", resource.get("FootstepCue"), "quiet", path)
 			"CutsceneSequence":
 				_music("Story", owner, "music", resource.get("Music"), path)
@@ -158,7 +165,7 @@ func _scenes() -> void:
 	for path in _files("res://scenes", ".cs"):
 		var text := FileAccess.get_file_as_string(path)
 		if text.contains("[Export] public SoundCueProfile") and text.contains(": Node") or path.get_file() in \
-				["Chest.cs", "Door.cs", "Fountain.cs", "PlayerAttackController.cs", "PlayerInventoryController.cs"]:
+				["Chest.cs", "DestructibleNest.cs", "Door.cs", "Fountain.cs", "Player.cs", "PlayerAttackController.cs", "SpikeBurst.cs", "PendulumBlade.cs", "HeartbeatScreenEffect.cs"]:
 			scripts[path] = true
 	var roots := {}
 	var parents := {}
@@ -188,13 +195,22 @@ func _scenes() -> void:
 
 
 func _nodes(path: String, top: Node, node: Node, base: Node) -> void:
-	if node != top and node.scene_file_path != "": return
+	if node != top and node.scene_file_path != "":
+		# A nested scene lists its own cues; here only one this scene sets on it counts.
+		var nested: Node = _load(node.scene_file_path).instantiate()
+		for field in _cue_fields(node):
+			if node.get(field) and node.get(field) != nested.get(field):
+				_row("Scene", path.trim_prefix("res://scenes/").get_basename(), str(top.get_path_to(node)), field, node.get(field), "missing", path)
+		nested.free()
+		return
 	var inherited := base.get_node_or_null(top.get_path_to(node)) if base else null
 	for field in _cue_fields(node):
 		if NEEDS.has(field) and node.get(NEEDS[field]) == null: continue
+		# A monster's footfall is its definition's, already listed with it.
+		if field == "FootstepCue" and "Definition" in top: continue
 		if inherited and inherited.get(field) == node.get(field) \
 				and (not NEEDS.has(field) or inherited.get(NEEDS[field]) != null): continue
-		_row("Scene", path.trim_prefix("res://scenes/").get_basename(), str(top.get_path_to(node)), field, node.get(field), "missing", path)
+		_row("Scene", path.trim_prefix("res://scenes/").get_basename(), str(top.get_path_to(node)), field, node.get(field), "quiet" if field == "RevealCue" else "missing", path)
 	for child in node.get_children(): _nodes(path, top, child, base)
 
 
@@ -209,7 +225,9 @@ func _cue_fields(object: Object) -> Array[String]:
 func _attack(group: String, owner: String, action: String, definition: Resource, fallback: Resource, path: String) -> void:
 	_row(group, owner, action, "wind-up", definition.get("WindUpCue") if definition else null, "quiet", path)
 	var release: Resource = definition.get("ReleaseCue") if definition else null
-	_row(group, owner, action, "release", release if release else fallback, "missing", path)
+	var blow: Resource = definition.get("LandedBlow") if definition else null
+	_row(group, owner, action, "release", release if release else fallback, "quiet" if blow else "missing", path)
+	if blow: _row(group, owner, action, "landed blow", blow.get("Cue"), "missing", path)
 
 
 func _row(group: String, owner: String, action: String, beat: String, cue: Resource, unassigned: String, path: String) -> void:
@@ -260,7 +278,8 @@ func _write(path: String) -> void:
 	for group: String in totals:
 		print("%-14s" % group + "".join(STATUSES.map(func(status: String) -> String: return "%13d" % totals[group].get(status, 0))))
 	print("\nOwners sharing each cue:")
-	for cue_path in _files(PROFILES, ".tres"):
+	for cue_path in _files("res://scenes", ".tres"):
+		if not (cue_path.contains(PROFILES) or cue_path.contains(MONSTER_SOUNDS)): continue
 		var cue := cue_path.get_file().get_basename()
 		print("  %-28s%d" % [cue, uses[cue].size()] if uses.has(cue) else "  %-28sunused in play" % cue)
 	print("\n%d rows written to %s" % [_rows.size(), path])

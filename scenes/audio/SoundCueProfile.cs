@@ -14,6 +14,8 @@ public enum SoundCueCategory
 public partial class SoundCueProfile : Resource
 {
 	[Export] public AudioStream[] Variants { get; set; } = [];
+	/// <summary>How often the cue is heard at all, for a flourish that would wear out if it came every time.</summary>
+	[Export(PropertyHint.Range, "0,1,0.05")] public float Chance { get; set; } = 1f;
 	[Export] public SoundCueCategory Category { get; set; } = SoundCueCategory.World;
 	[Export(PropertyHint.Range, "-48,12,0.5")] public float GainDb { get; set; } = -6f;
 	[Export(PropertyHint.Range, "0.5,1.5,0.01")] public float PitchMinimum { get; set; } = 0.96f;

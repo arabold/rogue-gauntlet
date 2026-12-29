@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://clrj1wyufyeu0"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/sounds/mist_gather.tres" id="cue_mist_gather"]
 [ext_resource type="Resource" path="res://scenes/effects/world/mist_step/mist_arrival.tres" id="mist_arrival"]
 [ext_resource type="Resource" path="res://scenes/effects/world/mist_step/mist_wake.tres" id="mist_wake"]
 [ext_resource type="Script" path="res://scenes/enemies/spawn/MaterializeSpawnComponent.cs" id="entrance"]
@@ -227,6 +228,7 @@ script = ExtResource("entrance")
 Model = NodePath("../Pivot/Model")
 Effects = NodePath("../WorldEffects")
 Omen = ExtResource("mist_wake")
+GatherCue = ExtResource("cue_mist_gather")
 Arrival = ExtResource("mist_arrival")
 Pose = NodePath("../CombatAnimationComponent")
 Clip = &"Cast"

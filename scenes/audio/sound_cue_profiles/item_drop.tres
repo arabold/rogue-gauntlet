@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Variants = Array[AudioStream]([ExtResource("sample")])
 Category = 0
-GainDb = -10.0
+GainDb = -7.0
 PitchMinimum = 0.96
 PitchMaximum = 1.04
 PanningStrength = 0.4

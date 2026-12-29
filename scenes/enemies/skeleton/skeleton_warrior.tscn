@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_guard.tres" id="shield_guard_def"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/guard_raise.tres" id="audio_guard_raise"]
+[ext_resource type="Resource" uid="uid://d2cilbyfmuv7f" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="bone"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5rbcv"]
 radius = 0.75
@@ -176,6 +177,7 @@ GuardComponent = NodePath("../GuardComponent")
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
+ImpactSurface = ExtResource("bone")
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
 script = ExtResource("poise_script")

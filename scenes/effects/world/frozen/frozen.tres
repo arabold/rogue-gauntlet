@@ -2,10 +2,15 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/frozen/frozen.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ice_burst.tres" id="cue_ice_burst"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ice_shatter.tres" id="cue_ice_shatter"]
 
 [resource]
 resource_name = "Frozen"
 script = ExtResource("script")
+StartCue = ExtResource("cue_ice_burst")
+EndCue = ExtResource("cue_ice_shatter")
+LetsGoOnDeath = true
 Id = &"frozen"
 Scene = ExtResource("scene")
 Lifetime = 1

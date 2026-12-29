@@ -22,6 +22,8 @@ public partial class ShopComponent : Node
 {
 	[Export] public ShopProfile Profile { get; set; }
 	[Export] public InteractiveComponent Interaction { get; set; }
+	/// <summary>Coins changing hands, either way. A UI cue: trading pauses the game, which holds world sounds.</summary>
+	[Export] public SoundCueProfile TradeCue { get; set; }
 
 	private const string PriceChanged = "Price changed. Confirm the new price.";
 
@@ -133,6 +135,10 @@ public partial class ShopComponent : Node
 		return Report(player, player.InventoryController.TryHandOver(entry, quote.Quantity, () => player.Stats.AddGold(quote.Gold)));
 	}
 
-	private static string Report(Player player, ItemOperationResult result) =>
-		result.Success ? "" : player.InventoryController.LastOperationMessage;
+	private string Report(Player player, ItemOperationResult result)
+	{
+		if (!result.Success) return player.InventoryController.LastOperationMessage;
+		if (TradeCue != null) SignalBus.EmitUiSoundEmitted(TradeCue, this);
+		return "";
+	}
 }

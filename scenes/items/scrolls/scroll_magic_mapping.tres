@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://1up3ya3y20jc" path="res://scenes/items/scrolls/icons/magic_mapping.svg" id="badge"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
 [ext_resource type="Script" path="res://scenes/items/scrolls/MagicMappingScrollEffect.cs" id="2_effect"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/reveal_secret.tres" id="effect_cue"]
 
 [sub_resource type="Resource" id="Resource_mapping"]
 script = ExtResource("2_effect")
@@ -10,6 +11,7 @@ Message = "A map of this floor unfolds in your mind."
 
 [resource]
 script = ExtResource("1_scroll")
+EffectCue = ExtResource("effect_cue")
 Effect = SubResource("Resource_mapping")
 Badge = ExtResource("badge")
 TypeId = "scroll.magic_mapping"

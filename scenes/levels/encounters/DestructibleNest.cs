@@ -17,6 +17,8 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 	/// <summary>Seconds between releases while the hero is near and the nest revealed.</summary>
 	[Export] public double SpawnInterval { get; set; } = 5;
 	[Export] public float ActivationRange { get; set; } = 18;
+	/// <summary>The nest breaking apart when it is destroyed.</summary>
+	[Export] public SoundCueProfile DestroyedCue { get; set; }
 	public int SummonsReleased { get; private set; }
 	public int LivingMinions => _minions.Count(m => GodotObject.IsInstanceValid(m) && !m.IsQueuedForDeletion() && !m.IsDead);
 	private readonly List<EnemyBase> _minions = [];
@@ -111,6 +113,7 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 	private void OnDestroyed()
 	{
 		_level?.Run.MarkCleared(SourceId);
+		if (DestroyedCue != null) SignalBus.EmitWorldSoundEmitted(DestroyedCue, this, GlobalPosition);
 		QueueFree();
 	}
 }

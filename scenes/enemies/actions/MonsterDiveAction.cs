@@ -17,6 +17,8 @@ public partial class MonsterDiveAction : MonsterAction
 	private const int CompetingSites = 3;
 
 	[ExportGroup("Dive")]
+	/// <summary>Plays as it sinks away.</summary>
+	[Export] public SoundCueProfile TravelCue { get; set; }
 	/// <summary>Seconds the actor fights in the open before it may dive.</summary>
 	[Export(PropertyHint.Range, "0,30,0.5,suffix:s")] public float MinimumHuntingTime { get; set; } = 4;
 	/// <summary>

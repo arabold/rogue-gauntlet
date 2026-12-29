@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://c3m20xigl2522"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/sounds/goo_slap.tres" id="cue_goo_slap"]
+[ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/sounds/goo_gather.tres" id="cue_goo_gather"]
 [ext_resource type="Script" path="res://scenes/enemies/spawn/PuddleSpawnComponent.cs" id="entrance"]
 [ext_resource type="PackedScene" path="res://assets/custom-props/sewer/goo_puddle_large.glb" id="puddle_large"]
 [ext_resource type="PackedScene" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="puddle_small"]
@@ -517,6 +519,8 @@ script = ExtResource("entrance")
 Puddles = [NodePath("Puddle1"), NodePath("Puddle2"), NodePath("Puddle3"), NodePath("Puddle4"), NodePath("Puddle5"), NodePath("Puddle6"), NodePath("Puddle7")]
 Pose = NodePath("../CombatAnimationComponent")
 Slap = SubResource("slap")
+SlapCue = ExtResource("cue_goo_slap")
+GatherCue = ExtResource("cue_goo_gather")
 
 [node name="Puddle1" parent="Entrance" instance=ExtResource("puddle_large")]
 transform = Transform3D(2.819, 0, 1.573, 0, 0.8, 0, -1.026, 0, 4.323, -0.25, 0, -0.1)

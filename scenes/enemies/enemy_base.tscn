@@ -292,6 +292,7 @@ Health = NodePath("../HealthComponent")
 
 [node name="ActorAudioComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Movement", "Attack")]
 script = ExtResource("audio_component_script")
+StepSpeed = 0.5
 Actor = NodePath("..")
 Movement = NodePath("../MovementComponent")
 Attack = NodePath("../AttackController")

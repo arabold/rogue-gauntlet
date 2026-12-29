@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_claws.tres" id="cue_step_claws"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior_script")
@@ -15,13 +17,15 @@ RoamPauseMax = 2.5
 
 [resource]
 script = ExtResource("definition")
+FootstepCue = ExtResource("cue_step_claws")
+DeathCue = ExtResource("cue_body_fall")
 Id = "werewolf"
 DisplayName = "Werewolf"
 Archetype = 4
 BalanceDepth = 22.0
 MaximumPerFloor = 1
 FloorsPerRun = 2
-ThreatLevel = 24.62
+ThreatLevel = 24.59
 MaxHealth = 600.0
 MoveSpeed = 4.4
 Armor = 27.5

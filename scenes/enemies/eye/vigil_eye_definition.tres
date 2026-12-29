@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
 [ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/shrine_spawn.tres" id="habitat"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -17,6 +18,7 @@ DyingActionDuration = 1.4
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_goo_splash")
 Id = "vigil_eye"
 DisplayName = "Vigil Eye"
 Archetype = 5

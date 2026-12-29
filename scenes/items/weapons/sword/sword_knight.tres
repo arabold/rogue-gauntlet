@@ -8,9 +8,11 @@
 [ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
 [ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/weapon.tres" id="sounds"]
 
 [resource]
 script = ExtResource("2_script")
+Sounds = ExtResource("sounds")
 PrimaryReleaseCue = ExtResource("audio_attack_release")
 SecondaryReleaseCue = ExtResource("audio_attack_release")
 RequiredStrength = 14

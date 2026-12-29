@@ -24,4 +24,10 @@ public abstract partial class SpawnAnimationComponent : Node3D
 	/// <summary>Returns true when the monster can start making decisions.</summary>
 	public abstract bool Advance(double delta);
 	public abstract void Finish();
+
+	/// <summary>Plays one of the entrance's sounds where the monster arrives.</summary>
+	protected void Sound(SoundCueProfile cue)
+	{
+		if (cue != null) SignalBus.EmitWorldSoundEmitted(cue, this, GlobalPosition);
+	}
 }

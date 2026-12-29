@@ -18,6 +18,9 @@ public partial class GateBlaze : Node3D
 	/// <summary>How long the kindled fire burns on after the eruption.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float BurnSeconds { get; set; } = 1.6f;
 
+	[Export] public SoundCueProfile KindleCue { get; set; }
+	[Export] public SoundCueProfile EruptionCue { get; set; }
+
 	private float _age, _kindleSeconds = 1, _sinceEruption = -1, _dying = -1;
 
 	public void Kindle(float seconds)
@@ -28,12 +31,14 @@ public partial class GateBlaze : Node3D
 			fire.AmountRatio = .15f;
 			fire.Restart();
 		}
+		if (KindleCue != null) SignalBus.EmitWorldSoundEmitted(KindleCue, this, GlobalPosition);
 	}
 
 	public void Erupt()
 	{
 		_sinceEruption = 0;
 		foreach (var burst in Eruption) burst.Restart();
+		if (EruptionCue != null) SignalBus.EmitWorldSoundEmitted(EruptionCue, this, GlobalPosition);
 	}
 
 	/// <summary>Lets the fire burn down; it is gone a few seconds later.</summary>

@@ -21,7 +21,8 @@ public partial class WorldEffectHost : Node3D
 	/// <summary>Visual-only effects started at runtime; they do not apply conditions or preview in the editor.</summary>
 	[Export] public WorldEffectDefinition[] InitialEffects { get; set; } = [];
 	public bool IsStopped { get; private set; }
-	public bool IsSuppressed => IsStopped || SurfaceController?.HasCloak == true || _ownerSuppressed;
+	public bool IsSuppressed => IsStopped || IsCloaked;
+	private bool IsCloaked => SurfaceController?.HasCloak == true || _ownerSuppressed;
 	public int ActiveInstanceCount => _instances.Count;
 	public int LeaseCount => _sustained.Values.Sum(s => s.Sources.Count);
 	public float PlaybackSpeed { get; set; } = 1;
@@ -82,12 +83,13 @@ public partial class WorldEffectHost : Node3D
 		return WorldEffectResult.Started;
 	}
 	/// <summary>
-	/// Own a sustained effect by source; immediate requests finish entry or an unowned exit through this host.
+	/// Own a sustained effect by source; immediate requests, such as a restored save, finish entry or an unowned exit
+	/// through this host, without the sound of it taking hold.
 	/// <paramref name="secondsLeft"/> lets an effect that <see cref="WorldEffectInstance.FadesBeforeRelease"/> see its end coming.
 	/// </summary>
 	public WorldEffectResult SetSustained(object source, WorldEffectDefinition definition, bool active, uint cosmeticSeed, Func<WorldEffectInstance, bool> configure = null, bool immediate = false, Func<double> secondsLeft = null)
 	{
-		var result = SetSustainedCore(source, definition, active, cosmeticSeed, configure);
+		var result = SetSustainedCore(source, definition, active, cosmeticSeed, configure, immediate);
 		if (active && secondsLeft != null && _sustained.TryGetValue(definition, out var timed)) timed.Instance.SecondsLeft = secondsLeft;
 		if (!immediate || result == WorldEffectResult.Rejected) return result;
 		if (active && _sustained.TryGetValue(definition, out var state)) state.Instance.EnterImmediately();
@@ -95,7 +97,7 @@ public partial class WorldEffectHost : Node3D
 			foreach (var instance in _instances.Where(i => i.Definition == definition && i.IsEnding).ToArray()) instance.Stop(true);
 		return result;
 	}
-	private WorldEffectResult SetSustainedCore(object source, WorldEffectDefinition definition, bool active, uint cosmeticSeed, Func<WorldEffectInstance, bool> configure)
+	private WorldEffectResult SetSustainedCore(object source, WorldEffectDefinition definition, bool active, uint cosmeticSeed, Func<WorldEffectInstance, bool> configure, bool silent)
 	{
 		if (source == null || definition == null) return WorldEffectResult.Rejected;
 		if (!active)
@@ -118,7 +120,7 @@ public partial class WorldEffectHost : Node3D
 		// A sustained restart can truncate its old tail, but cannot accumulate unbounded retiring instances.
 		foreach (var old in _instances.Where(i => i.Definition == definition && i.IsEnding).ToArray()) old.Stop(true);
 		state = new Sustained() { Instance = instance }; state.Sources.Add(source);
-		_sustained.Add(definition, state); Start(instance, definition, cosmeticSeed);
+		_sustained.Add(definition, state); Start(instance, definition, cosmeticSeed, silent);
 		return WorldEffectResult.Started;
 	}
 	private bool Valid(WorldEffectDefinition definition, WorldEffectLifetime lifetime)
@@ -134,7 +136,7 @@ public partial class WorldEffectHost : Node3D
 	}
 	private Node3D AnchorFor(WorldEffectDefinition definition) => definition.Anchor switch
 	{ WorldEffectAnchor.Body => BodyAnchor, WorldEffectAnchor.Ground => GroundAnchor, WorldEffectAnchor.Overhead => OverheadAnchor, _ => OriginAnchor };
-	private void Start(WorldEffectInstance instance, WorldEffectDefinition definition, uint seed)
+	private void Start(WorldEffectInstance instance, WorldEffectDefinition definition, uint seed, bool silent = false)
 	{
 		_instances.Add(instance); instance.Definition = definition;
 		instance.Finished += () => _instances.Remove(instance);
@@ -142,6 +144,8 @@ public partial class WorldEffectHost : Node3D
 		instance.Position = InstancesRoot.ToLocal(AnchorFor(definition).GlobalPosition);
 		instance.Start(this, seed);
 		instance.SetSuppressed(IsSuppressed && definition.SuppressWhileInvisible);
+		if (!silent && !instance.IsSuppressed && definition.StartCue != null)
+			SignalBus.EmitWorldSoundEmitted(definition.StartCue, this, instance.GlobalPosition);
 	}
 	/// <summary>Propagated explicitly from an equipped item's actor; no global actor lookup.</summary>
 	public void SetOwnerSuppressed(bool suppressed)
@@ -151,7 +155,8 @@ public partial class WorldEffectHost : Node3D
 	}
 	private void RefreshGate()
 	{
-		foreach (var instance in _instances.ToArray()) instance.SetSuppressed(IsSuppressed && instance.Definition.SuppressWhileInvisible);
+		foreach (var instance in _instances.ToArray())
+			instance.SetSuppressed((IsCloaked || IsStopped && !instance.Definition.LetsGoOnDeath) && instance.Definition.SuppressWhileInvisible);
 		EmitSignalGateChanged();
 	}
 	/// <summary>Finish committed relocation callbacks before saving; temporary presentation needs no saved state.</summary>
@@ -163,11 +168,16 @@ public partial class WorldEffectHost : Node3D
 	{
 		_sustained.Clear(); foreach (var instance in _instances.ToArray()) instance.Stop(immediate);
 	}
-	/// <summary>Terminal handoff: later cues cannot replace materials used by a corpse fade.</summary>
+	/// <summary>
+	/// Terminal handoff: later cues cannot replace materials used by a corpse fade. Effects that
+	/// <see cref="WorldEffectDefinition.LetsGoOnDeath"/> play their ending, without their skin.
+	/// </summary>
 	public void StopForDeath()
 	{
 		if (IsStopped) return;
-		IsStopped = true; Clear(); SurfaceController?.ClearAndRestore(true);
+		IsStopped = true; _sustained.Clear();
+		foreach (var instance in _instances.ToArray()) instance.Stop(!instance.Definition.LetsGoOnDeath);
+		SurfaceController?.ClearAndRestore(true);
 		EmitSignalGateChanged();
 	}
 	public override void _ExitTree() => Clear();

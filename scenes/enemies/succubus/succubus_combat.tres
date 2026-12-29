@@ -18,6 +18,9 @@
 [ext_resource type="Resource" uid="uid://dkmbau7gyx4kl" path="res://scenes/attacks/melee_profiles/dagger.tres" id="stab_contact"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_light.tres" id="cue_attack_release_light"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_dark.tres" id="cue_cast_dark"]
 
 [sub_resource type="Resource" id="stab_drain"]
 script = ExtResource("health_effect")
@@ -27,6 +30,7 @@ HitShare = 0.5
 
 [sub_resource type="Resource" id="stab_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release_light")
 MeleeContact = ExtResource("stab_contact")
 Effects = [SubResource("stab_drain")]
 Commit = 0.5
@@ -69,6 +73,7 @@ Look = ExtResource("weakened")
 
 [sub_resource type="Resource" id="kiss_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_cast_dark")
 DefenseTraits = 3
 Effects = [SubResource("kiss_attack_push"), SubResource("kiss_enfeeble")]
 IsRanged = true
@@ -94,6 +99,7 @@ MaximumRange = 9.0
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_fist_heavy")
 Speed = 10.0
 StartDistance = 7.0
 StopDistance = 1.1

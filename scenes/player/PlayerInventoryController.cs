@@ -8,8 +8,10 @@ using System.Linq;
 /// </summary>
 public partial class PlayerInventoryController : Node
 {
-	[Export] public SoundCueProfile PickupCue { get; set; }
-	[Export] public SoundCueProfile DropCue { get; set; }
+	/// <summary>Heard for whatever an item's own <see cref="Item.Sounds"/> leaves empty.</summary>
+	[Export] public ItemSoundProfile DefaultSounds { get; set; }
+	/// <summary>Plays on top of the equip sound as a cursed item takes hold.</summary>
+	[Export] public SoundCueProfile CurseCue { get; set; }
 
 	[Signal] public delegate void CursedItemEquippedEventHandler(EquipableItem item);
 
@@ -207,7 +209,7 @@ public partial class PlayerInventoryController : Node
 			item.OnPickup(Player, quantity);
 			Player?.QuickItemController?.OnItemAcquired(item, quantity);
 			SignalBus.EmitItemPickedUp(Player, item, quantity);
-			if (onCommit == null) PlayItemCue(PickupCue);
+			if (onCommit == null) PlayItemCue(item.Sounds?.PickupCue ?? DefaultSounds?.PickupCue);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
@@ -267,6 +269,7 @@ public partial class PlayerInventoryController : Node
 			Player?.QuickItemController?.StartVarietyCooldown(consumable.DefinitionPath, consumable.CooldownDuration);
 		}
 
+		PlayItemCue(consumable.Sounds?.UseCue ?? DefaultSounds?.UseCue);
 		ulong generation = ++_itemUseGeneration;
 		double duration = consumable.Delay + consumable.PerformDuration;
 
@@ -331,6 +334,7 @@ public partial class PlayerInventoryController : Node
 			SignalBus.EmitItemConsumed(Player, consumable);
 			if (scroll?.RequiresTarget == true) { scroll.Effect.ApplyToTarget(Player, target); }
 			else { consumable.PerformAction(Player); }
+			PlayItemCue(scroll?.EffectCue);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
@@ -358,11 +362,18 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
+	/// <summary>A curse makes itself known: the screen flashes and the item howls.</summary>
+	private void TakeHold(EquipableItem item)
+	{
+		EmitSignalCursedItemEquipped(item);
+		PlayItemCue(CurseCue);
+	}
+
 	/// <summary>The curse a socketed crystal carried now holds the weapon.</summary>
 	private void OnCursedCrystalSocketed(MagicStaff staff)
 	{
 		SignalBus.EmitPlayerStatusMessage(staff.CurseAnnouncement, LogSeverity.Warning);
-		EmitSignalCursedItemEquipped(staff);
+		TakeHold(staff);
 	}
 
 	public ItemOperationResult TryDrop(InventoryItemSlot source, int quantity)
@@ -390,7 +401,7 @@ public partial class PlayerInventoryController : Node
 			item.OnDropped(Player, quantity);
 			Inventory.NotifyDropped(item, quantity);
 			SignalBus.EmitItemDropped(Player, item, quantity);
-			PlayItemCue(DropCue);
+			PlayItemCue(item.Sounds?.DropCue ?? DefaultSounds?.DropCue);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
@@ -526,10 +537,8 @@ public partial class PlayerInventoryController : Node
 		if (_suppressBroadcastDepth == 0)
 		{
 			SignalBus.EmitItemEquipped(Player, item, priorName);
-			if (item.IsCursed)
-			{
-				EmitSignalCursedItemEquipped(item);
-			}
+			PlayItemCue(item.Sounds?.EquipCue ?? DefaultSounds?.EquipCue);
+			if (item.IsCursed) TakeHold(item);
 		}
 
 		AssignHandActions(item, slot);

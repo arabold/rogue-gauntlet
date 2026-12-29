@@ -353,6 +353,151 @@
 			"notes": "51 OGG audio effects copied from the locally supplied Downloads pack. Original recordings are under audio/ with a filename-map.csv mapping from upstream names. License.txt is preserved as license.txt; Preview.ogg, URLs and archives are excluded."
 		},
 		{
+			"id": "lentikula-spell-impacts",
+			"name": "lentikula - Basic, Healing and Druid Spell Impacts",
+			"dir": "assets/lentikula-spell-impacts",
+			"author": "lentikula",
+			"source": "https://lentikula.itch.io/healing-spell-impacts",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "The recordings the mixes use, converted to 16-bit/44.1 kHz mono and renamed by kind and upstream number. Fire, ice, lightning and water are from https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx; wind, earth and plant from https://lentikula.itch.io/druid-spell-impacts. Taken from untamedpixels' CC0 compilation (https://opengameart.org/content/150-combat-sound-effects), whose LICENSES.txt names this source."
+		},
+		{
+			"id": "kenney-scifi-explosions",
+			"name": "Kenney - Sci-fi Sounds (one explosion)",
+			"dir": "assets/kenney-scifi-explosions",
+			"author": "Kenney Vleugels (Kenney.nl)",
+			"source": "https://kenney.nl/assets/sci-fi-sounds",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "kenney-audio",
+			"acquired": "2026-12-29",
+			"notes": "explosionCrunch_000 only, converted to 16-bit/44.1 kHz mono. Taken from untamedpixels' CC0 compilation (https://opengameart.org/content/150-combat-sound-effects), whose LICENSES.txt names this source."
+		},
+		{
+			"id": "ogrebane-monster-sounds",
+			"name": "Monster sound effects 2 (selection)",
+			"dir": "assets/ogrebane-monster-sounds",
+			"author": "Ogrebane",
+			"source": "https://opengameart.org/content/monster-sound-effects-2",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "ogrebane-audio",
+			"acquired": "2026-12-29",
+			"notes": "Seven of its 17 files, converted to 16-bit/44.1 kHz mono; the source of the large beasts' and the gargoyle's growls."
+		},
+		{
+			"id": "pauliuw-beasts",
+			"name": "Monster or beast sounds (selection)",
+			"dir": "assets/pauliuw-beasts",
+			"author": "pauliuw",
+			"source": "https://opengameart.org/content/monster-or-beast-sounds",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "pauliuw-audio",
+			"acquired": "2026-12-29",
+			"notes": "Its beast, demon and yucky beast growls but Beast Growl 2, and Demon Call One Voice (14 of 21 files), as 16-bit/44.1 kHz mono; the source of the Minotaur's roar, of several monsters' growls and of the zombie's moan."
+		},
+		{
+			"id": "comigo-bleeps",
+			"name": "CoMiGo's Bleeps and Bloops (two sparks)",
+			"dir": "assets/comigo-bleeps",
+			"author": "Cosmo Myzrail Gorynych",
+			"source": "https://comigo.itch.io/bleeps-n-bloops",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "comigo-audio",
+			"acquired": "2026-12-29",
+			"notes": "HeavyZap and ElectroZap only, converted to 16-bit/44.1 kHz mono. Taken from untamedpixels' CC0 compilation (https://opengameart.org/content/150-combat-sound-effects), whose LICENSES.txt names this source."
+		},
+		{
+			"id": "ahtu20-magic-sampler",
+			"name": "AHTu20 - Magic Spells SFX, free sampler",
+			"dir": "assets/ahtu20-magic-sampler",
+			"author": "AHTu20",
+			"source": "https://ahtu20.itch.io/magic-spells-sfx-free",
+			"license": "Free for commercial and non-commercial projects; no resale as a sound pack",
+			"license_url": "https://ahtu20.itch.io/magic-spells-sfx-free",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Only finished mixes made from it are in the repository; the originals are ignored by Git because the terms do not mention passing them on. provenance.txt says how to restore them."
+		},
+		{
+			"id": "comigo-breaking-glass",
+			"name": "CoMiGo's Bleeps and Bloops (breaking glass)",
+			"dir": "assets/comigo-breaking-glass",
+			"author": "Cosmo Myzrail Gorynych",
+			"source": "https://comigo.itch.io/bleeps-n-bloops",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "BreakGlass_01 to 03 only, converted to 16-bit/44.1 kHz mono. Taken from untamedpixels' CC0 compilation (https://opengameart.org/content/150-combat-sound-effects), whose LICENSES.txt names this source."
+		},
+		{
+			"id": "mixed-sounds",
+			"name": "Rogue Gauntlet - Layered Sound Effects",
+			"dir": "assets/mixed-sounds",
+			"author": "Rogue Gauntlet project",
+			"source": "scripts/mix_sounds.py",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "kenney-audio",
+			"acquired": "2026-12-29",
+			"notes": "Weapon swings, clashes, hits, guard, death falls, footsteps, spells, class moves, traps and other layered effects: generated noise and recordings from kenney-impact-sounds, kenney-rpg-audio, artisticdude-rpg-sound-pack and the packs stillnorth-medieval-weapons, vehicle-weapons-apparel, starninjas-sword, starninjas-shield-blocks, zanelittle-bone-breaks, congusbongus-bones-rattle, qubodup-squeaky-rat, lentikula-spell-impacts, comigo-breaking-glass, comigo-bleeps and kenney-scifi-explosions (all CC0) and, for the fire, arcane and teleport spells, ahtu20-magic-sampler (its own terms), layered by the script's recipes."
+		},
+		{
+			"id": "custom-music",
+			"name": "Rogue Gauntlet - Original Music",
+			"dir": "assets/custom-music",
+			"author": "Rogue Gauntlet project",
+			"source": ".agents/skills/game-music/tracks/",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio",
+				"music"
+			],
+			"compatibility_group": "game-music",
+			"acquired": "2026-12-29",
+			"notes": "Exploration and battle loops of the project's own theme (tracks/theme.json), arranged by Google Lyria 4 (lyria-4) from a synth sketch, then cut to a seamless loop, leveled to -16 LUFS and encoded as Ogg Vorbis; the exploration drum is softened. Each track file records its prompt, date and interaction id. Generated audio: carries a SynthID watermark and must be disclosed in credits and store forms."
+		},
+		{
 			"id": "mintodog-rpg-music",
 			"name": "MintoDog - RPG Metal Music",
 			"dir": "assets/mintodog-rpg-music",
@@ -416,6 +561,198 @@
 			"compatibility_group": "opengameart-audio",
 			"acquired": "2026-11-08",
 			"notes": "The supplied WAV collection is copied with its category folders and original filenames. The OpenGameArt listing identifies this pack as CC0; see provenance.txt because the download did not include a license file."
+		},
+		{
+			"id": "stillnorth-medieval-weapons",
+			"name": "Still North Media - Medieval Weapon Impacts and Textures",
+			"dir": "assets/stillnorth-medieval-weapons",
+			"author": "Ben Jaszczak and Brian Nelson (Still North Media)",
+			"source": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Single strikes, swings and crossbow shots cut from 23 studio recordings of the Weapon Impacts and Weapon Textures packs, converted from 24-bit/192 kHz to 16-bit/44.1 kHz mono; the swings lose their rumble below 250 Hz. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-8), which name the OpenGameArt page as source."
+		},
+		{
+			"id": "zanelittle-bone-breaks",
+			"name": "Zane Little Music - Fleshy Bone Break/Snap SFX",
+			"dir": "assets/zanelittle-bone-breaks",
+			"author": "Zane Little Music",
+			"source": "https://opengameart.org/content/fleshy-bone-breaksnap-sfx",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "The ten breaks, trimmed to their loudest moment and converted to 16-bit/44.1 kHz mono. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-8), which name the OpenGameArt page as source."
+		},
+		{
+			"id": "vehicle-weapons-apparel",
+			"name": "Weapons and Apparel SFX Library",
+			"dir": "assets/vehicle-weapons-apparel",
+			"author": "Jan Schupke (Vehicle)",
+			"source": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Twenty sword and knife clashes and one metal hit, trimmed to single strikes and converted to 16-bit/44.1 kHz mono. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-11), which name the OpenGameArt page as source."
+		},
+		{
+			"id": "starninjas-shield-blocks",
+			"name": "10 Impact/Shield Blocks",
+			"dir": "assets/starninjas-shield-blocks",
+			"author": "StarNinjas",
+			"source": "https://opengameart.org/content/10-impactshield-blocks",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Unchanged recordings, renamed. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-9), which name the OpenGameArt page as source."
+		},
+		{
+			"id": "starninjas-sword",
+			"name": "20 Sword Sound Effects (Attacks and Clashes)",
+			"dir": "assets/starninjas-sword",
+			"author": "StarNinjas",
+			"source": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Unchanged recordings, renamed. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-9), which name the OpenGameArt page as source."
+		},
+		{
+			"id": "congusbongus-bones-rattle",
+			"name": "Bones Rattle",
+			"dir": "assets/congusbongus-bones-rattle",
+			"author": "congusbongus",
+			"source": "https://opengameart.org/content/bones-rattle",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Unchanged recordings. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-9), which name the OpenGameArt page as source."
+		},
+		{
+			"id": "qubodup-squeaky-rat",
+			"name": "Squeaky Rat",
+			"dir": "assets/qubodup-squeaky-rat",
+			"author": "Iwan Gabovitch (qubodup)",
+			"source": "https://opengameart.org/content/squeaky-rat",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Unchanged recordings. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-11), which name the OpenGameArt page as source."
+		},
+		{
+			"id": "spookymodem-spider",
+			"name": "Spider Chattering",
+			"dir": "assets/spookymodem-spider",
+			"author": "spookymodem",
+			"source": "https://opengameart.org/content/spider-chattering",
+			"license": "CC-BY-3.0",
+			"license_url": "https://creativecommons.org/licenses/by/3.0/",
+			"attribution_required": true,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "spookymodem-spider",
+			"acquired": "2026-12-29",
+			"notes": "Changed: converted to 16-bit/44.1 kHz mono, low rumble cut and 8 dB louder; the game plays it at about a third of its speed. The author must be credited in the game's credits."
+		},
+		{
+			"id": "qubodup-strain",
+			"name": "15 vocal male strain/hurt/pain/jump sounds",
+			"dir": "assets/qubodup-strain",
+			"author": "Iwan Gabovitch (qubodup)",
+			"source": "https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Changed: five of its files, converted to 16-bit/44.1 kHz mono and trimmed."
+		},
+		{
+			"id": "haeldb-yells",
+			"name": "Male Grunt/Yelling sounds",
+			"dir": "assets/haeldb-yells",
+			"author": "HaelDB",
+			"source": "https://opengameart.org/content/male-gruntyelling-sounds",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "opengameart-audio",
+			"acquired": "2026-12-29",
+			"notes": "Offered under CC0 or OGA-BY 3.0; used under CC0. Changed: ten of its files, converted to 16-bit/44.1 kHz mono and trimmed."
+		},
+		{
+			"id": "brainclaim-ghost",
+			"name": "Sad Lonely Ghost Crying",
+			"dir": "assets/brainclaim-ghost",
+			"author": "BrainClaim",
+			"source": "https://freesound.org/people/BrainClaim/sounds/267197/",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "freesound-audio",
+			"acquired": "2026-12-29",
+			"notes": "Changed: the site's MP3 preview, converted to 16-bit/44.1 kHz mono."
+		},
+		{
+			"id": "splicesound-laugh",
+			"name": "Girl, female, laughing, giggling",
+			"dir": "assets/splicesound-laugh",
+			"author": "SpliceSound",
+			"source": "https://freesound.org/people/SpliceSound/sounds/218308/",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "freesound-audio",
+			"acquired": "2026-12-29",
+			"notes": "Changed: the site's MP3 preview; only its third laugh, louder, as 16-bit/44.1 kHz mono."
 		}
 	]
 }

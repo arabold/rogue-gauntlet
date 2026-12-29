@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
 [ext_resource type="Resource" uid="uid://cygp554mp5n65" path="res://scenes/magic/earth/tremor_shake.tres" id="shake"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_charge.png" id="glyph"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/heavy_charge.tres" id="cue_heavy_charge"]
 
 [sub_resource type="Resource" id="throw"]
 script = ExtResource("push_effect")
@@ -21,6 +22,7 @@ Look = ExtResource("exposed")
 
 [sub_resource type="Resource" id="rush"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_heavy_charge")
 AttackStyle = &"class.charge"
 DefenseTraits = 1
 MeleeContact = ExtResource("contact")

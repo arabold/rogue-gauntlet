@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/orc/orc_captain_poise.tres" id="poise_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/guard_raise.tres" id="audio_guard_raise"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/armor.tres" id="armor"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.95
@@ -62,6 +63,7 @@ tree_root = ExtResource("locomotion")
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 1.45, 0)
+ImpactSurface = ExtResource("armor")
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")

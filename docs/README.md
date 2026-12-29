@@ -56,6 +56,7 @@ These documents explain code that exists today. Proposed extensions are marked s
 | Document | Coverage |
 | --- | --- |
 | [Audio system](audio-system.md) | Mixing and preferences, cue ownership, combat timing, gatekeeper music and the camera listener |
+| [Music](music.md) | The shared theme, current tracks, musical direction and what was tried |
 | [User interface](user-interface.md) | Visual language and layout rules, fonts, the generated UI kit, the theme and its variations, the front end on its 3D stage, depth card, HUD and message feed, floor map, run menu (Inventory, Notes, System; Buy and Sell for trades), death and confirmation |
 | [Cutscenes](cutscenes.md) | Opening and closing cutscenes, 2.5D storybook chronicle slides, unified word-synced voiceover captions, direct 2D↔3D cross-fades, Depth 25 World-Anchor climax and repeatable VO/plate authoring workflow |
 | [Actor and item world effects](world-effects.md) | Reusable burst/sustained VFX, status looks (frozen, chilled, burning, goo, invisibility), shared cloak/skin ownership, item auras (curse, spell element), glowing weapons, item-use and level-up bursts, fountains, teleports and the workbench |

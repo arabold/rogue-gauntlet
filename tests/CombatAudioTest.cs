@@ -33,6 +33,7 @@ public partial class CombatAudioTest
 		{
 			if (contact.Context.OwnerNode == _attacker && contact.Outcome == DamageOutcome.Damaged) Contacts++;
 		}
+		public int Count(SoundCueProfile cue) => _requests.Count(r => r.Cue == cue);
 		public int Count(SoundCueProfile cue, Node source) => _requests.Count(r => r.Cue == cue && r.Source == source);
 		public void Dispose()
 		{
@@ -74,13 +75,105 @@ public partial class CombatAudioTest
 	}
 
 	[TestCase]
+	public async Task AFrozenEnemysCrystalsBreakApartWhenItDies()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var orc = TestFactories.SpawnHarnessMonster(harness, "res://scenes/enemies/orc/orc_warrior.tscn");
+		using var sounds = new CueLog(null);
+		var host = orc.GetChildren().OfType<WorldEffectHost>().Single();
+		host.SetSustained(this, TestFactories.Load<WorldEffectDefinition>("res://scenes/effects/world/frozen/frozen.tres"), true, 42);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var ice = host.FindChildren("*", owned: false).OfType<FrozenEffect>().Single();
+
+		orc.HealthComponent.TakeDamage(orc.HealthComponent.MaxHealth * 10);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(GodotObject.IsInstanceValid(ice) && ice.IsVisibleInTree() && ice.IsEnding).IsTrue();
+		AssertInt(sounds.Count(Cue("ice_shatter"))).IsEqual(1);
+	}
+
+	[TestCase]
+	public async Task TheHeroCriesOutAtTrapSteelHeavyBlowsAndDeathOnly()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var hero = harness.Player;
+		SoundCueProfile ouch = Cue("hero_ouch"), strain = Cue("hero_strain"), death = Cue("hero_death");
+		using var sounds = new CueLog(null);
+		void Strike(DamageSourceFlags from, DamageDeliveryKind delivery, float poise) => hero.HurtBoxComponent.ResolveDamage(new DamageContext
+		{
+			Amount = 1, Faction = from, DeliveryKind = delivery, PoiseDamage = poise, IncomingDirection = Vector3.Back,
+		});
+		void Expect(int ouches, int strains, int deaths) =>
+			AssertThat((sounds.Count(ouch, hero), sounds.Count(strain, hero), sounds.Count(death, hero))).IsEqual((ouches, strains, deaths));
+
+		Strike(DamageSourceFlags.Enemy, DamageDeliveryKind.DirectMelee, 0);
+		Strike(DamageSourceFlags.Trap, DamageDeliveryKind.Projectile, 0);
+		Expect(0, 0, 0);
+		Strike(DamageSourceFlags.Trap, DamageDeliveryKind.Hazard, 0);
+		Expect(1, 0, 0);
+		Strike(DamageSourceFlags.Enemy, DamageDeliveryKind.DirectMelee, 10000);
+		Expect(1, 1, 0);
+		hero.HealthComponent.TakeDamage(hero.HealthComponent.MaxHealth * 10);
+		Expect(1, 1, 1);
+	}
+
+	[TestCase]
+	public void OnlyALockedDoorSoundsItsLock()
+	{
+		var scene = TestFactories.Load<PackedScene>("res://scenes/props/door.tscn");
+		var key = TestFactories.Load<KeyItem>("res://scenes/items/keys/key/key_gold_treasury.tres");
+		var unlock = Cue("unlock");
+		var actor = TestFactories.AddToSceneTree(new CharacterBody3D { Position = new Vector3(0, 0, -1) });
+		var execution = new ActorInteractionComponent { Actor = actor };
+		actor.AddChild(execution);
+		var inventory = new Inventory();
+		inventory.AddItem(key, 1);
+		var context = new ActorInteractionContext(actor, new ActorCapabilities { CanOpenDoors = true }, inventory);
+		using var sounds = new CueLog(null);
+		foreach (bool locked in new[] { true, false })
+		{
+			var door = scene.Instantiate<Door>();
+			TestFactories.AddToSceneTree(door);
+			if (locked) door.Lock.Initialize(new DoorLockDefinition { RequiredKey = key, Methods = [new KeyUnlockMethod()] });
+			var offer = door.GetNode<InteractiveComponent>("InteractiveComponent").GetOffer(context);
+			AssertBool(execution.TryBegin(offer, context) == InteractionRequestResult.Success).IsTrue();
+			execution._PhysicsProcess(10);
+			AssertBool(door.IsOpen).IsTrue();
+			AssertInt(sounds.Count(unlock, door)).IsEqual(locked ? 1 : 0);
+			door.Free();
+		}
+	}
+
+	[TestCase]
+	public async Task OnlySolidBlowsClangOnArmor()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		await TestFactories.SettleCombatHarness(runner);
+		var orc = TestFactories.SpawnHarnessMonster(await TestFactories.SettleCombatHarness(runner), "res://scenes/enemies/orc/orc_warrior.tscn");
+		using var sounds = new CueLog(null);
+		var armor = Cue("hit_armor");
+		void Land(DamageDeliveryKind delivery, DamageElement element) => orc.HurtBoxComponent.ResolveDamage(new DamageContext
+		{
+			Amount = 1, Faction = DamageSourceFlags.Player, DeliveryKind = delivery, Element = element, SuppressHitReaction = true,
+		});
+
+		Land(DamageDeliveryKind.Status, DamageElement.Fire);
+		Land(DamageDeliveryKind.Status, DamageElement.None);
+		Land(DamageDeliveryKind.AreaImpact, DamageElement.Fire);
+		AssertInt(sounds.Count(armor)).IsEqual(0);
+		Land(DamageDeliveryKind.DirectMelee, DamageElement.None);
+		AssertInt(sounds.Count(armor)).IsEqual(1);
+	}
+
+	[TestCase]
 	public async Task MissedMeleeSoundsOnceAcrossCancellationSkippedIntervalsAndReentry()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		await TestFactories.SettleCombatHarness(runner);
 		var (actor, attack) = CombatOnlyActor(runner.Scene());
 		using var sounds = new CueLog(actor);
-		var windUp = Cue("warden_windup");
+		var windUp = TestFactories.Load<SoundCueProfile>("res://scenes/enemies/forsaken_warden/sounds/warden_windup.tres");
 		var release = Cue("attack_release");
 		var voice = Cue("undead_attack_voice");
 		var definition = new AttackDefinition { HitWindowStart = .03f, HitWindowEnd = .06f, WindUpCue = windUp, ReleaseCue = release };
@@ -105,6 +198,25 @@ public partial class CombatAudioTest
 		AssertInt(sounds.Count(voice, actor)).IsEqual(3);
 	}
 
+	[TestCase]
+	public async Task ASwingWithALeadSoundsOnceBeforeItsContact()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		await TestFactories.SettleCombatHarness(runner);
+		var (actor, attack) = CombatOnlyActor(runner.Scene());
+		using var sounds = new CueLog(actor);
+		var release = Cue("claw_swipe");
+		var definition = new AttackDefinition { HitWindowStart = .3f, HitWindowEnd = .35f, ReleaseCue = release, ReleaseCueLead = .1f };
+		AssertBool(attack.TryPrepareAttack(definition, "", .5, out var prepared)).IsTrue();
+		AssertBool(attack.StartAttack(prepared, new(1, 1, 0), 0)).IsTrue();
+		attack._PhysicsProcess(.15);
+		AssertInt(sounds.Count(release, actor)).IsEqual(0);
+		attack._PhysicsProcess(.08);
+		AssertInt(sounds.Count(release, actor)).IsEqual(1);
+		attack._PhysicsProcess(.1);
+		AssertInt(sounds.Count(release, actor)).IsEqual(1);
+	}
+
 	[TestCase(0)] // Release revalidation rejects without calling the spell.
 	[TestCase(1)] // Cast itself fizzles.
 	[TestCase(2)] // Successful cast.
@@ -115,7 +227,7 @@ public partial class CombatAudioTest
 		await TestFactories.SettleCombatHarness(runner);
 		var (actor, attack) = CombatOnlyActor(runner.Scene());
 		using var sounds = new CueLog(actor);
-		var cue = Cue("spell_release");
+		var cue = Cue("cast_arcane");
 		var spell = new ProbeSpell { Succeeds = scenario >= 2, OnCast = scenario == 3 ? attack.CancelAttack : null };
 		actor.AddChild(spell);
 		var caster = new SpellCaster();
@@ -153,6 +265,87 @@ public partial class CombatAudioTest
 	public void ResetOffhandWands() => Inventory.AllowsOffhandWands = false;
 
 	[TestCase]
+	public void ASpottedTrapSoundsItsRevealButARestoredOneDoesNot()
+	{
+		var scene = TestFactories.Load<PackedScene>("res://scenes/props/traps/pressure_plate_spikes.tscn");
+		var spotted = TestFactories.AddToSceneTree(scene.Instantiate<PressurePlate>());
+		var restored = TestFactories.AddToSceneTree(scene.Instantiate<PressurePlate>());
+		using var spottedSounds = new CueLog(spotted.DiscoveryEffect);
+		using var restoredSounds = new CueLog(restored.DiscoveryEffect);
+		spotted.Reveal();
+		restored.RestoreDiscovered(true);
+		AssertInt(spottedSounds.Count(Cue("reveal_trap"), spotted.DiscoveryEffect)).IsEqual(1);
+		AssertInt(restoredSounds.Count(Cue("reveal_trap"), restored.DiscoveryEffect)).IsEqual(0);
+		spotted.QueueFree();
+		restored.QueueFree();
+	}
+
+	/// <summary>The rocks stand ready from the moment the floor loads, long before anything breaks out of them.</summary>
+	[TestCase]
+	public async Task ARockBurstSoundsWhenItBurstsAndNotWhenItLoads()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var burst = TestFactories.Load<PackedScene>("res://scenes/props/bosses/rock_burst.tscn").Instantiate<RockBurst>();
+		using var sounds = new CueLog(burst);
+		harness.AddChild(burst);
+		await runner.SimulateFrames(5);
+		AssertInt(sounds.Count(burst.BurstCue)).IsEqual(0);
+		burst.Play();
+		AssertInt(sounds.Count(burst.BurstCue, burst)).IsEqual(1);
+	}
+
+	/// <summary>A cutscene pauses the game around a boss that keeps moving, so the boss is heard and the rest waits.</summary>
+	[TestCase]
+	public async Task APausedGameHoldsItsSoundsButNotThoseOfWhatStillMoves()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var cue = TestFactories.Load<SoundCueProfile>("res://scenes/enemies/forsaken_warden/sounds/dust_stir.tres");
+		var moving = new Node3D { ProcessMode = Node.ProcessModeEnum.Always };
+		var held = new Node3D();
+		harness.AddChild(moving);
+		harness.AddChild(held);
+		var ear = harness.GetViewport().GetAudioListener3D().GlobalPosition;
+		var voices = GameSession.Instance.GetNode("AudioController/WorldVoicesRoot");
+		bool[] Playing() => voices.GetChildren().OfType<WorldSound>().Where(v => v.Stream != null && cue.Variants.Contains(v.Stream))
+			.Select(v => v.CanProcess()).ToArray();
+		// World sounds only play for the running scene, which the test runner does not set.
+		var tree = harness.GetTree();
+		var running = tree.CurrentScene;
+		tree.CurrentScene = runner.Scene();
+		tree.Paused = true;
+		try
+		{
+			SignalBus.EmitWorldSoundEmitted(cue, held, ear);
+			AssertArray(Playing()).ContainsExactly(false);
+			SignalBus.EmitWorldSoundEmitted(cue, moving, ear);
+			AssertInt(Playing().Count(on => on)).IsEqual(1);
+		}
+		finally
+		{
+			tree.Paused = false;
+			GameSession.Instance.GetNode<AudioController>("AudioController").ReleaseScene(runner.Scene());
+			tree.CurrentScene = running;
+		}
+	}
+
+	/// <summary>The Minotaur's slam in a fight sounds like the one that ends his entrance.</summary>
+	[TestCase]
+	public async Task AMinotaursSmashSlamsTheGroundEvenWhenItMisses()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var minotaur = TestFactories.SpawnHarnessMonster(harness, "res://scenes/enemies/minotaur/minotaur.tscn");
+		var slam = TestFactories.Load<GroundImpact>("res://scenes/effects/ground_impacts/entrance.tres").Cue;
+		var smash = TestFactories.Load<AttackAnimationProfile>("res://scenes/attacks/animation_profiles/minotaur.tres").Bindings
+			.Single(binding => binding.Style == "smash");
+		using var sounds = new CueLog(minotaur);
+		smash.Ground.Play(minotaur, minotaur.GlobalPosition, smash.GroundRadius);
+		AssertInt(sounds.Count(slam, minotaur)).IsEqual(1);
+	}
+
+	[TestCase]
 	public async Task EitherHandUsesItsOwnFocusAndRecoveryHandoffNeverReplaysTheOldRelease()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -162,8 +355,8 @@ public partial class CombatAudioTest
 		Inventory.AllowsOffhandWands = true;
 		player.Stats.BaseMaxMana = 200;
 		player.ManaComponent.CurrentMana = 200;
-		var mainCue = Cue("spell_release");
-		var offCue = Cue("spell_support_release");
+		var mainCue = Cue("cast_arcane");
+		var offCue = Cue("cast_dark");
 		var main = Wand(mainCue);
 		var off = Wand(offCue);
 		Equip(player, main, EquipmentSlot.WeaponHand);
@@ -194,7 +387,7 @@ public partial class CombatAudioTest
 		var target = (CombatPracticeTarget)harness.PracticeTarget;
 		target.GlobalPosition = player.GlobalPosition + Vector3.Forward * 1.3f;
 		target.ResetPhysicsInterpolation();
-		var main = missiles ? (Weapon)Wand(Cue("spell_release"))
+		var main = missiles ? (Weapon)Wand(Cue("cast_arcane"))
 			: (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/shortsword.tres"));
 		Equip(player, main, EquipmentSlot.WeaponHand);
 		if (!missiles) Equip(player, ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/shortsword.tres")), EquipmentSlot.ShieldHand);
@@ -202,7 +395,8 @@ public partial class CombatAudioTest
 		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
 		if (!missiles) AssertString(player.AttackController.CurrentStyle).StartsWith("dualwield.");
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.AttackController.IsAttacking);
-		AssertInt(sounds.Count(main.PrimaryReleaseCue, player)).IsEqual(1);
+		// A missile leaves with the sound of its element, here the ice of the wand's crystal, instead of the weapon's own.
+		AssertInt(sounds.Count(missiles ? Cue("cast_ice") : main.PrimaryReleaseCue, player)).IsEqual(1);
 		if (!missiles) AssertInt(sounds.Contacts).IsEqual(1);
 	}
 
@@ -215,17 +409,15 @@ public partial class CombatAudioTest
 		using var sounds = new CueLog(mage);
 		var context = TestFactories.EnemyContextFor(mage, harness.Player);
 		AssertObject(action.TryStart(context, harness.Player, out _)).IsEqual(ActorActionRequestResult.Success);
-		AssertInt(sounds.Count(action.VoiceCue, mage)).IsEqual(1);
 		await runner.SimulateFrames(2);
 		AssertInt(sounds.Count(action.Attack.ReleaseCue, mage)).IsEqual(0);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !mage.AttackController.IsAttacking, 3);
 		AssertInt(sounds.Count(action.Attack.ReleaseCue, mage)).IsEqual(1);
-		AssertInt(sounds.Count(action.VoiceCue, mage)).IsEqual(1);
 	}
 
 	[TestCase(false)]
 	[TestCase(true)]
-	public async Task RaiseMinionSoundsOnlyOnReleaseWithoutAnAttackVocal(bool interrupt)
+	public async Task RaiseMinionSoundsOnlyOnRelease(bool interrupt)
 	{
 		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 7, ai: false);
 		using var scope = runner;
@@ -236,7 +428,6 @@ public partial class CombatAudioTest
 		if (interrupt) mage.AttackController.CancelAttack();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !mage.AttackController.IsAttacking, 3);
 		AssertInt(sounds.Count(action.Spell.Cast.ReleaseCue, mage)).IsEqual(interrupt ? 0 : 1);
-		AssertInt(sounds.Count(Cue("undead_attack_voice"), mage)).IsEqual(0);
 	}
 
 	[TestCase(0)] // Canceled during wind-up.
@@ -261,11 +452,61 @@ public partial class CombatAudioTest
 	}
 
 	[TestCase]
+	public async Task AChasingMonsterIsHeardByItsOwnFootfall()
+	{
+		var (runner, harness, warden) = await TestFactories.StageHarnessMonster("res://scenes/enemies/forsaken_warden/forsaken_warden.tscn", 9, ai: false);
+		using var scope = runner;
+		using var sounds = new CueLog(warden);
+		var step = Cue("step_plate");
+		await TestFactories.AwaitPhysicsSeconds(runner, .5f);
+		AssertInt(sounds.Count(step, warden)).IsEqual(0);
+		warden.EnemyBehaviorComponent.AIEnabled = true;
+		await TestFactories.AwaitPhysicsUntil(runner, () => sounds.Count(step, warden) >= 2, 8);
+	}
+
+	[TestCase]
+	public async Task ALevelUpSoundsOnceAndSilentlyRestoredEffectsDoNot()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		using var sounds = new CueLog(harness.Player);
+		harness.Player.Stats.LevelUp();
+		await runner.SimulateFrames(3);
+		AssertInt(sounds.Count(Cue("level_up"))).IsEqual(1);
+
+		var definition = TestFactories.Load<WorldEffectDefinition>("res://scenes/effects/world/rage/rage.tres");
+		harness.Player.WorldEffects.SetSustained(this, definition, true, 1, immediate: true);
+		AssertInt(sounds.Count(definition.StartCue)).IsEqual(0);
+		harness.Player.WorldEffects.SetSustained(this, definition, false, 1, immediate: true);
+		harness.Player.WorldEffects.SetSustained(harness, definition, true, 1);
+		AssertInt(sounds.Count(definition.StartCue)).IsEqual(1);
+	}
+
+	[TestCase]
+	public async Task APooledBlastSoundsOncePerSpawn()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		using var sounds = new CueLog(harness.Player);
+		var scene = TestFactories.Load<PackedScene>("res://scenes/magic/water/ice_impact.tscn");
+		for (int spawn = 1; spawn <= 2; spawn++)
+		{
+			var blast = ScenePool.Spawn<Node3D>(scene, harness);
+			await runner.SimulateFrames(4);
+			AssertInt(sounds.Count(Cue("ice_burst"))).IsEqual(spawn);
+			if (GodotObject.IsInstanceValid(blast)) ScenePool.Despawn(blast);
+			await runner.SimulateFrames(2);
+		}
+	}
+
+	[TestCase]
 	public void AuthoredCuesAndWeaponReferencesLoadThroughTheGuardedResourcePath()
 	{
 		// Keep the managed wrappers alive as well as the engine's native cache while walking shared references.
 		var retained = new List<Resource>();
-		foreach (string path in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/audio/sound_cue_profiles"), "*.tres"))
+		foreach (string path in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/audio/sound_cue_profiles"), "*.tres")
+			.Concat(Directory.EnumerateDirectories(ProjectSettings.GlobalizePath("res://scenes/enemies"), "sounds", SearchOption.AllDirectories)
+				.SelectMany(folder => Directory.EnumerateFiles(folder, "*.tres"))))
 		{
 			var cue = TestFactories.Load<SoundCueProfile>(ProjectSettings.LocalizePath(path));
 			AssertBool(cue.Validate(out string error)).OverrideFailureMessage($"{path}: {error}").IsTrue();

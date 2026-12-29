@@ -6,14 +6,14 @@
 [ext_resource type="PackedScene" uid="uid://3ugloxuqsw6i" path="res://scenes/effects/combat/weapon_hit_flash.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://hf28ilexwc36" path="res://scenes/effects/combat/guard_spark_flash.tscn" id="5"]
 [ext_resource type="PackedScene" uid="uid://68l5flq36x8j" path="res://scenes/effects/combat/parry_spark_flash.tscn" id="parry_flash"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/damage_hit.tres" id="audio_damage_hit"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/hit_bone.tres" id="audio_hit_bone"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/guard_block.tres" id="audio_guard_block"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/parry.tres" id="audio_parry"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/guard_break.tres" id="audio_guard_break"]
 
 [resource]
 script = ExtResource("1")
-DamageSound = ExtResource("audio_damage_hit")
+DamageSound = ExtResource("audio_hit_bone")
 GuardSound = ExtResource("audio_guard_block")
 ParrySound = ExtResource("audio_parry")
 GuardBreakSound = ExtResource("audio_guard_break")

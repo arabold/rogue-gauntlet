@@ -6,4 +6,5 @@
 max_distance = 24.0
 unit_size = 3.0
 panning_strength = 0.5
+attenuation_filter_cutoff_hz = 20500.0
 script = ExtResource("1_script")

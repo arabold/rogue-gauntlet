@@ -1,0 +1,8 @@
+Spider Chattering
+
+Source: https://opengameart.org/content/spider-chattering
+Author: spookymodem
+License: CC-BY-3.0
+License URL: https://creativecommons.org/licenses/by/3.0/
+
+Changed: converted to 16-bit/44.1 kHz mono, low rumble cut and 8 dB louder; the game plays it at about a third of its speed. The author must be credited in the game's credits.

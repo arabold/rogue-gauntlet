@@ -4,6 +4,8 @@
 [ext_resource type="Resource" uid="uid://ceab3l57udy0w" path="res://scenes/enemies/mimic/chest_mimic_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/chest_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_goo.tres" id="cue_step_goo"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -18,6 +20,9 @@ DyingActionDuration = 1.5
 
 [resource]
 script = ExtResource("definition")
+StepDistance = 1.5
+FootstepCue = ExtResource("cue_step_goo")
+DeathCue = ExtResource("cue_body_fall")
 Id = "chest_mimic"
 DisplayName = "Mimic"
 Archetype = 4

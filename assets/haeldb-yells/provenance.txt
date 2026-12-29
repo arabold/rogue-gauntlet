@@ -1,0 +1,8 @@
+Male Grunt/Yelling sounds
+
+Source: https://opengameart.org/content/male-gruntyelling-sounds
+Author: HaelDB
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Offered under CC0 or OGA-BY 3.0; used under CC0. Changed: ten of its files, converted to 16-bit/44.1 kHz mono and trimmed.

@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="bite"]
 script = ExtResource("binding")
 Style = &"bite"
-Clip = &"Attack"
+Clip = &"Bite"
 ContactStart = 0.42
 ContactEnd = 0.62
 

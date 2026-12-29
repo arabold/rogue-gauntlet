@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Script" uid="uid://bpjtlou7q4rfa" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
 [ext_resource type="Shader" path="res://scenes/enemies/slime/acid_spatter.gdshader" id="acid"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
 
 [sub_resource type="ShaderMaterial" id="sheet"]
 shader = ExtResource("acid")
@@ -97,3 +99,8 @@ Emitters = [NodePath("../Droplets")]
 Duration = 0.6
 FadeIn = 0.03
 FadeOutStart = 0.45
+
+[node name="Sound" type="Node" parent="." node_paths=PackedStringArray("Timeline")]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_goo_splash")
+Timeline = NodePath("../Timeline")

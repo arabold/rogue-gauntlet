@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/sorceress/evil_sorceress_raise_spell.tres" id="raise_spell"]
 [ext_resource type="Script" uid="uid://bobjwjhxmjxim" path="res://scenes/enemies/actions/SelfTargetSelector.cs" id="self_target"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_ice.tres" id="cue_cast_ice"]
 
 [sub_resource type="Resource" id="self"]
 script = ExtResource("self_target")
@@ -30,6 +31,7 @@ Target = SubResource("self")
 
 [sub_resource type="Resource" id="lance_cast"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_cast_ice")
 DefenseTraits = 3
 IsRanged = true
 Range = 12.0

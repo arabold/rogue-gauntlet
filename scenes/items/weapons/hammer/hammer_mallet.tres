@@ -7,12 +7,14 @@
 [ext_resource type="Resource" uid="uid://j8bikeper7td" path="res://scenes/attacks/combos/blunt_1h.tres" id="primary_combo"]
 [ext_resource type="Resource" uid="uid://bcmrc80lychg0" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
 [ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_heavy.tres" id="audio_attack_release_heavy"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/weapon.tres" id="sounds"]
 
 [resource]
 script = ExtResource("2_script")
-PrimaryReleaseCue = ExtResource("audio_attack_release")
-SecondaryReleaseCue = ExtResource("audio_attack_release")
+Sounds = ExtResource("sounds")
+PrimaryReleaseCue = ExtResource("audio_attack_release_heavy")
+SecondaryReleaseCue = ExtResource("audio_attack_release_heavy")
 RequiredStrength = 9
 DamageMin = 3
 DamageMax = 8

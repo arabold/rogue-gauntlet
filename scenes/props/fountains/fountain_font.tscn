@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="interactive"]
 [ext_resource type="Script" uid="uid://ddqim1hlm744m" path="res://scenes/props/fountains/Fountain.cs" id="script"]
 [ext_resource type="PackedScene" uid="uid://csk7hdo842o1i" path="res://scenes/effects/fountain_sparkles.tscn" id="sparkles"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/drink.tres" id="cue_drink"]
 
 [sub_resource type="BoxShape3D" id="Shape0"]
 size = Vector3(1.56, 0.26, 1.56)
@@ -14,6 +15,7 @@ radius = 0.7
 
 [node name="FountainFont" type="Node3D" node_paths=PackedStringArray("Interactive", "Pools") groups=["prop"]]
 script = ExtResource("script")
+DrinkCue = ExtResource("cue_drink")
 Interactive = NodePath("InteractiveComponent")
 Pools = [NodePath("Pools/Sparkles")]
 

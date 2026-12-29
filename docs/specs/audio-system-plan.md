@@ -207,7 +207,7 @@ Keep generation offline in Asset Studio. The [asset rules](../../assets/AGENTS.m
 | --- | --- |
 | [Stable Audio 3 Small SFX](https://huggingface.co/stabilityai/stable-audio-3-small-sfx) | **Effects.** Open weights that run locally. The [Community License](https://stability.ai/community-license-agreement) gives you the output and allows commercial use below $1M annual revenue including affiliates, after registering. The maintainer confirms eligibility, registers and accepts the model gate before the pilot. The gate also names the Stable Audio Open license and Gemma terms, so read those too. Credit Stability AI in the game's credits. Commit approved audio only. Contributors need no model or account to build. |
 | CC0 recordings ([Kenney](https://kenney.nl), [Freesound](https://freesound.org) filtered to CC0) | **Effects and ambience** where generation falls short, especially cloth, wood, doors, coins and UI. An approved CC0 recording is a final sound, including one already on the branch. Record each file's page and author. |
-| [Google Lyria 4](https://aistudio.google.com/docs/music-generation) (`lyria-4`) | **Music.** $0.10 per song or edit, paid tier only, 45 s to 5 min, 48 kHz WAV. Google [claims no ownership](https://aistudio.google.com/docs/terms) of the output. It carries a SynthID watermark and C2PA metadata, and Google asks for AI content to be disclosed. The docs do not promise instrumental output from text alone or seamless loops, so the music pilot proves both. `lyria-3.5` is the fallback. |
+| [Google Lyria 4](https://aistudio.google.com/docs/music-generation) (`lyria-4`) | **Music.** $0.10 per song or edit, paid tier only, 45 s to 5 min, 48 kHz WAV. Google [claims no ownership](https://aistudio.google.com/docs/terms) of the output. It carries a SynthID watermark and C2PA metadata, and Google asks for AI content to be disclosed. It does not loop by itself, so the skill cuts the loops. `lyria-3.5` is the fallback. |
 | Not used | [ElevenLabs effects](https://elevenlabs.io/creative-terms) (Exhibit 4) and the [Sonniss GDC bundles](https://sonniss.com/gdc-bundle-license/) forbid distributing isolated files. Google has no dedicated sound-effects model, and its video models only return sound inside a video. |
 
 ### Effects
@@ -219,22 +219,15 @@ Keep generation offline in Asset Studio. The [asset rules](../../assets/AGENTS.m
 
 ### Music
 
-Fifteen loops and one closing phrase: menu, six realms, six gatekeepers, opening, closing and death. Keep today's dark, spacious, metal-inspired identity, instrumental throughout.
+Built: a [theme of our own](../music.md), an exploration track and a battle track that play everywhere for now, and the [game-music skill](../../.agents/skills/game-music/SKILL.md) that made them. The theme goes to Lyria as a sketch to arrange, so tracks share a melody.
 
-| Realm | Exploration | Gatekeeper |
-| --- | --- | --- |
-| Garrison | Sparse low strings, distant drums, worn iron | Warden: slow, armored march |
-| Prison | Chains, hollow percussion, restless pulse | Minotaur: charging, uneven riff |
-| Sewer | Dripping, detuned, close | Cube: heavy, sticky groove |
-| Mines | Hammered metal, deep drones | Golem: grinding, massive downbeats |
-| Cathedral | Organ and low choir texture without words | Vampire: fast, elegant minor-key metal |
-| Sanctum | The other realms' motif, distorted and burning | Demon: full intensity, the motif at its largest |
+Remaining, up to fifteen loops and one closing phrase: menu, six realms, six gatekeepers, opening, closing and death. The [direction](../music.md#direction) lists instruments for each realm and boss.
 
-1. Write one brief per track with tempo, key, instruments, intensity and exclusions. Never name an artist or an existing song. Compose a short shared motif first and pass it as Lyria's instrumental reference, so sixteen generations still sound like one score.
-2. Pilot the Garrison pair in the game before the rest: it must loop, crossfade, sit under combat and duck under narration. Allow about ten generations or edits per track, roughly $16 for the set. Confirm the spending before each batch.
-3. Ask for a steady piece without an intro build-up or a final ending. Cut a two- to three-minute section on bar lines, blend the seam offline, and set the loop offset in the Ogg import. Listen across the seam at least three times.
-4. Judge each loop over ten minutes of play, not alone. Leave space where combat cues live, and avoid lead melodies that tire on repeat. Exploration must stay calmer than its gatekeeper.
-5. Commit approved Ogg files under `assets/custom-music/` with their profiles and attributions. Expect about 3 MB per track and 50 MB for the set, and check the Android package. Record the prompt, model, date and edits, since re-encoding can drop the C2PA data. Disclose generated music in the credits and store forms. Remove the MintoDog tracks only once every context has a replacement, and keep a shared exploration and battle fallback.
+1. Judge both tracks over ten minutes of play, on the phone too. Check the crossfade, the balance under combat and the ducking under narration. Settle the style before making more.
+2. Then work one realm at a time. Allow about ten takes per track, roughly $16 for the full set. Confirm the spending before each batch.
+3. Exploration stays calmer than its gatekeeper and leaves space where combat cues live.
+4. Commit approved Ogg files with their track files, profiles and attributions. Expect 2–4 MB per track and 50 MB for the set, and check the Android package. Disclose generated music in the credits and store forms.
+5. Remove the unused MintoDog tracks once the new ones are confirmed.
 
 ### Ambience
 
@@ -251,7 +244,7 @@ Each slice leaves a playable build. Run the [listening checks](audio-combat-inte
 | 3 · One complete boss | Finish Warden entrance, seal, slash, overhead, chain, pursuit, phases, death and exit in the real room. Verify pause, skip, timeout, camera return and teardown. | Other bosses use the same music hooks and await custom recordings. |
 | 4 · Expand by kit | Complete hero attacks, bolts, crystal spells and class moves. Build the ordinary attack families, then work realm by realm through monsters, spells and the other five bosses. Prove a pooled projectile, delayed spell, split, transformation, revival and summon. | Noncombat and curse work remains. |
 | 5 · Cover the rest of the dungeon | Cover curses, statuses, near death, movement, interactions, traps and UI. | Music and story may still be provisional. |
-| 6 · Music, story and finale | Add the realm and one-shot music hooks. Pilot the Garrison pair, then produce the other tracks. Add beat sound tracks and the World-Anchor cues, and play the ending through to the menu. | Realm ambience. |
+| 6 · Music, story and finale | Add the realm and one-shot music hooks. The shared exploration and battle tracks are in. Confirm them in play, then produce the others. Add beat sound tracks and the World-Anchor cues, and play the ending through to the menu. | Realm ambience. |
 | 7 · Ambience and final mix | Add the six realm beds. Remove provisional audio, enforce coverage, recheck loudness and the phone, and run the complete listening pass. | Positional and other sustained loops remain separate work. |
 
 Slices 2–5 build on each other. Slice 6 needs only slice 1 and can run beside them.

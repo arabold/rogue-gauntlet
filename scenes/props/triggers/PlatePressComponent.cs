@@ -10,6 +10,8 @@ public partial class PlatePressComponent : Node
 	[Export] public TriggerOutputComponent Output { get; set; }
 	/// <summary>The part that moves: the plate's slab.</summary>
 	[Export] public Node3D Target { get; set; }
+	/// <summary>The click of the plate giving way.</summary>
+	[Export] public SoundCueProfile PressCue { get; set; }
 	[Export(PropertyHint.Range, "0,0.3,0.005,suffix:m")] public float Depth { get; set; } = .1f;
 	[Export(PropertyHint.Range, "0.01,1,0.01,suffix:s")] public float SinkSeconds { get; set; } = .08f;
 	[Export(PropertyHint.Range, "0.01,2,0.01,suffix:s")] public float RiseSeconds { get; set; } = .3f;
@@ -30,6 +32,7 @@ public partial class PlatePressComponent : Node
 
 	private void OnSwitched(bool on, Node3D activator)
 	{
+		if (on && PressCue != null) SignalBus.EmitWorldSoundEmitted(PressCue, Target, Target.GlobalPosition);
 		_tween?.Kill();
 		_tween = CreateTween();
 		_tween.TweenProperty(Target, "position:y", on ? _rest - Depth : _rest, on ? SinkSeconds : RiseSeconds)

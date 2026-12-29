@@ -1,0 +1,8 @@
+10 Impact/Shield Blocks
+
+Source: https://opengameart.org/content/10-impactshield-blocks
+Author: StarNinjas
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Unchanged recordings, renamed. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-9), which name the OpenGameArt page as source.

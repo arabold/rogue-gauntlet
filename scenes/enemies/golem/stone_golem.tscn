@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dek5jiruabu52"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/golem/sounds/rock_knock.tres" id="cue_rock_knock"]
 [ext_resource type="Resource" path="res://scenes/effects/ground_impacts/entrance.tres" id="ground_entrance"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://c82kiqawnuvqq" path="res://assets/custom-monsters/golem/stone_golem.glb" id="2_glb"]
@@ -13,11 +14,12 @@
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_poise.tres" id="poise_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Script" uid="uid://bc7xob6hdcw4v" path="res://scenes/components/ReviveComponent.cs" id="revive_script"]
-[ext_resource type="Resource" uid="uid://d2cilbyfmuv7f" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="stone"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/stone.tres" id="stone"]
 [ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
 [ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
 [ext_resource type="Script" path="res://scenes/enemies/spawn/BreakOutSpawnComponent.cs" id="entrance"]
 [ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/earth_rise.tres" id="cue_earth_rise"]
 
 [sub_resource type="Resource" id="knock"]
 script = ExtResource("shake")
@@ -115,6 +117,7 @@ Target = NodePath("../Pivot")
 
 [node name="ReviveComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Health", "HurtBox", "ActionGate", "Animation")]
 script = ExtResource("revive_script")
+RiseCue = ExtResource("cue_earth_rise")
 Actor = NodePath("..")
 Health = NodePath("../HealthComponent")
 HurtBox = NodePath("../HurtBoxComponent")
@@ -131,6 +134,7 @@ script = ExtResource("entrance")
 Model = NodePath("../Pivot/Model")
 Pose = NodePath("../CombatAnimationComponent")
 KnockShake = SubResource("knock")
+KnockCue = ExtResource("cue_rock_knock")
 BurstShake = SubResource("burst")
 WalkClip = &"Walking_A"
 StrikeClip = &"Melee_Unarmed_Smash"

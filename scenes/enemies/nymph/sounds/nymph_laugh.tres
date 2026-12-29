@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SoundCueProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/audio/SoundCueProfile.cs" id="script"]
+[ext_resource type="AudioStream" path="res://assets/splicesound-laugh/audio/girl_laugh.wav" id="clip"]
+
+[resource]
+script = ExtResource("script")
+Variants = [ExtResource("clip")]
+Category = 0
+GainDb = -4.0
+PitchMinimum = 0.98
+PitchMaximum = 1.05
+PanningStrength = 0.6
+UnitSize = 4.0
+MaxDistance = 28.0
+Priority = 5
+MaxVoicesPerSource = 1
+MaxVoicesGlobal = 2

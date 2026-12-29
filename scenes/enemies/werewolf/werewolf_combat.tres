@@ -1,5 +1,9 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
 
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_crash.tres" id="crash"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_pounce_contact.tres" id="pounce_contact"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/sounds/werewolf_roar.tres" id="cue_werewolf_roar"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/sounds/werewolf_growl.tres" id="cue_werewolf_growl"]
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_action"]
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
@@ -11,9 +15,15 @@
 [ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_smash_contact.tres" id="smash_contact"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="cue_rush"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/claw_swipe.tres" id="cue_claw_swipe"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/large_bite.tres" id="large_bite"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
 
 [sub_resource type="Resource" id="claw_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_claw_swipe")
+ReleaseCueLead = 0.1
 MeleeContact = ExtResource("claw_contact")
 PoiseDamage = 26.0
 Knockback = 2.2
@@ -27,6 +37,7 @@ resource_name = "Claw swipe"
 script = ExtResource("attack_action")
 Attack = SubResource("claw_attack")
 Style = &"werewolf.claw"
+VoiceCue = ExtResource("cue_werewolf_growl")
 Duration = 1.22
 MinDamage = 104.0
 MaxDamage = 216.5
@@ -36,6 +47,8 @@ MaximumStartAngle = 50.0
 
 [sub_resource type="Resource" id="rake_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_claw_swipe")
+ReleaseCueLead = 0.1
 MeleeContact = ExtResource("rake_contact")
 PoiseDamage = 26.0
 Knockback = 2.2
@@ -49,6 +62,7 @@ resource_name = "Double rake"
 script = ExtResource("attack_action")
 Attack = SubResource("rake_attack")
 Style = &"werewolf.rake"
+VoiceCue = ExtResource("cue_werewolf_growl")
 Duration = 1.22
 MinDamage = 104.0
 MaxDamage = 216.5
@@ -58,6 +72,7 @@ MaximumStartAngle = 50.0
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
+LandedBlow = ExtResource("large_bite")
 MeleeContact = ExtResource("bite_contact")
 PoiseDamage = 26.0
 Knockback = 2.2
@@ -71,6 +86,7 @@ resource_name = "Grab and bite"
 script = ExtResource("attack_action")
 Attack = SubResource("bite_attack")
 Style = &"werewolf.bite"
+VoiceCue = ExtResource("cue_werewolf_growl")
 Duration = 1.35
 MinDamage = 104.0
 MaxDamage = 216.5
@@ -80,6 +96,7 @@ MaximumStartAngle = 50.0
 
 [sub_resource type="Resource" id="smash_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_fist_heavy")
 DefenseTraits = 15
 MeleeContact = ExtResource("smash_contact")
 PoiseDamage = 36.0
@@ -95,6 +112,7 @@ resource_name = "Rending smash"
 script = ExtResource("attack_action")
 Attack = SubResource("smash_attack")
 Style = &"werewolf.smash"
+VoiceCue = ExtResource("cue_werewolf_roar")
 Duration = 2.0
 MinDamage = 158.5
 MaxDamage = 273.5
@@ -105,20 +123,24 @@ MaximumStartAngle = 55.0
 
 [sub_resource type="Resource" id="pounce_attack"]
 script = ExtResource("attack_definition")
-MeleeContact = ExtResource("claw_contact")
+ReleaseCue = ExtResource("cue_claw_swipe")
+LandedBlow = ExtResource("crash")
+ReleaseCueLead = 0.1
+MeleeContact = ExtResource("pounce_contact")
 PoiseDamage = 26.0
 Knockback = 2.2
 Commit = 0.5
-HitStopDuration = 0.05
+HitStopDuration = 0.1
 FacingLockLead = 0.22
 WindUpTurnRate = 240.0
-TravelDistance = 6.5
+TravelDistance = 8.4
 
 [sub_resource type="Resource" id="pounce"]
 resource_name = "Pounce"
 script = ExtResource("attack_action")
 Attack = SubResource("pounce_attack")
 Style = &"werewolf.pounce"
+VoiceCue = ExtResource("cue_werewolf_growl")
 Duration = 1.05
 MinDamage = 104.5
 MaxDamage = 216.0
@@ -130,6 +152,7 @@ MaximumRange = 9.0
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_rush")
 Speed = 11.0
 StartDistance = 9.0
 StopDistance = 2.2

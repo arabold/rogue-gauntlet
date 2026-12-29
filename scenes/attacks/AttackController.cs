@@ -90,6 +90,7 @@ public partial class AttackController : Node, IParryInterruptible
 	public float SecondsToContact => IsAttacking ? Mathf.Max(0, (float)_currentAttack.HitWindowStart - _elapsedTime) : 0;
 	private Basis _contactBasis;
 	private bool _contactEvaluated;
+	private bool _swingReleased;
 	private bool _blockedContact;
 	private MeleeSwoosh _swoosh;
 	[Export] public PackedScene DefaultProjectileScene { get; set; }
@@ -265,7 +266,7 @@ public partial class AttackController : Node, IParryInterruptible
 		_targetMask = targetMask;
 
 		HasCommittedFacing = false;
-		_contactEvaluated = _blockedContact = false;
+		_contactEvaluated = _blockedContact = _swingReleased = false;
 		ContactCount = 0;
 		LastDamage = 0;
 		LastResult = "Preparing";
@@ -396,6 +397,14 @@ public partial class AttackController : Node, IParryInterruptible
 		// A positive lead commits melee facing before contact, so a defender can step out of the swing.
 		if (!_currentAttack.IsRanged && !HasCommittedFacing && _elapsedTime >= _currentAttack.HitWindowStart - _currentAttack.FacingLockLead)
 			CommitMeleeFacing();
+		if (_preparedAttack.Spell == null && !_currentAttack.IsRanged && !_swingReleased
+			&& _elapsedTime >= _currentAttack.HitWindowStart - _currentAttack.ReleaseCueLead)
+		{
+			_swingReleased = true;
+			var swing = _preparedAttack;
+			EmitSignalAttackReleased(swing.Definition);
+			if (!ReferenceEquals(swing, _preparedAttack)) return;
+		}
 		if (_currentAttack.Travels && !Travel()) return;
 		if (EffectsEnabled && _preparedAttack.Playback is { Ground: not null } cue)
 		{
@@ -457,11 +466,6 @@ public partial class AttackController : Node, IParryInterruptible
 			var profile = _currentAttack.MeleeContact;
 			var frame = new Transform3D(_contactBasis, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight);
 			var execution = _preparedAttack;
-			if (!_contactEvaluated)
-			{
-				EmitSignalAttackReleased(execution.Definition);
-				if (!ReferenceEquals(execution, _preparedAttack)) return;
-			}
 			if (!_contactEvaluated && CombatTrace.Enabled && _actor is Player) TraceCrowd(profile.Reach);
 			Node3D touched = null;
 			foreach (var target in MeleeDetector.Sample(frame).OrderBy(node =>
@@ -816,7 +820,8 @@ public partial class AttackController : Node, IParryInterruptible
 			Impact = _currentAttack.Impact,
 			PushDirection = _currentAttack.ThrowsAside ? ThrowAside(incomingDir) : null,
 			Critical = critical,
-			Feedback = _preparedAttack.Feedback
+			Feedback = _preparedAttack.Feedback,
+			LandedBlow = _currentAttack.LandedBlow
 		};
 		context = new ContactPayload(_preparedAttack.Effects).Carry(context);
 

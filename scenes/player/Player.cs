@@ -11,6 +11,8 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	HurtBoxComponent IBuffTarget.HurtBox => HurtBoxComponent;
 	IStatModifierTarget IBuffTarget.Modifiers => Stats;
 	HurtBoxComponent IShieldOwner.ShieldHurtBox => HurtBoxComponent;
+	/// <summary>The hero going down.</summary>
+	[Export] public SoundCueProfile DeathCue { get; set; }
 	[Export] public WorldEffectHost WorldEffects { get; set; }
 	[Export] public ItemUseWorldEffectDriver ItemUseEffects { get; set; }
 	[Export] public CurseComponent Curses { get; set; }
@@ -181,6 +183,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		HealthComponent.Died += () =>
 		{
 			ActionGate.Disable();
+			if (DeathCue != null) SignalBus.EmitWorldSoundEmitted(DeathCue, this, GlobalPosition);
 			// The session ends the run and the death screen reports it.
 			SignalBus.EmitPlayerDeath(this);
 		};

@@ -74,7 +74,15 @@ public class ShopTest
 			Player player = FindPlayer(level);
 			player.Stats.AddGold(5000);
 			Item gear = shop.Offers.First(offer => offer is EquipableItem);
+			// A trade clinks once, as a menu sound: the game is paused around it. A refused one stays silent.
+			int coins = 0;
+			SignalBus.UiSoundEmittedEventHandler heard = (cue, source) => coins += cue == shop.TradeCue && source == shop ? 1 : 0;
+			AssertBool(shop.TradeCue is { Category: SoundCueCategory.Ui }).IsTrue();
+			SignalBus.Instance.UiSoundEmitted += heard;
 			AssertString(shop.Buy(player, gear, shop.QuotePurchase(player, gear))).IsEmpty();
+			AssertBool(shop.Buy(player, gear, shop.QuotePurchase(player, gear)).Length > 0).IsTrue();
+			SignalBus.Instance.UiSoundEmitted -= heard;
+			AssertInt(coins).IsEqual(1);
 			AssertBool(player.Inventory.Items.Any(entry => entry.Item == gear)).IsTrue();
 			string[] shelf = [.. shop.Offers.Select(offer => offer.InstanceId)];
 

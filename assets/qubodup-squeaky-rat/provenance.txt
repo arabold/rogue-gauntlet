@@ -1,0 +1,8 @@
+Squeaky Rat
+
+Source: https://opengameart.org/content/squeaky-rat
+Author: Iwan Gabovitch (qubodup)
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Unchanged recordings. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-11), which name the OpenGameArt page as source.

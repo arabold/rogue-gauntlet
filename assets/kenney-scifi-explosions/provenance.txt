@@ -1,0 +1,8 @@
+Kenney - Sci-fi Sounds (one explosion)
+
+Source: https://kenney.nl/assets/sci-fi-sounds
+Author: Kenney Vleugels (Kenney.nl)
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+explosionCrunch_000 only, converted to 16-bit/44.1 kHz mono. Taken from untamedpixels' CC0 compilation (https://opengameart.org/content/150-combat-sound-effects), whose LICENSES.txt names this source.

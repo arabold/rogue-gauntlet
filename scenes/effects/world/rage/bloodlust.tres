@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/rage/bloodlust.tscn" id="scene"]
 [ext_resource type="Script" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rage.tres" id="cue_rage"]
 
 [resource]
 resource_name = "Bloodlust"
 script = ExtResource("script")
+StartCue = ExtResource("cue_rage")
 Id = &"bloodlust"
 Scene = ExtResource("scene")
 Lifetime = 1

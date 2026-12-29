@@ -171,6 +171,7 @@ public partial class WorldEffectInstance : Node3D
 			_attached = Transform; TopLevel = true; ResetPhysicsInterpolation();
 		}
 		foreach (var emitter in Emitters) emitter.Emitting = false;
+		if (!IsSuppressed && Definition.EndCue != null) SignalBus.EmitWorldSoundEmitted(Definition.EndCue, _host, GlobalPosition);
 	}
 	private void Finish()
 	{

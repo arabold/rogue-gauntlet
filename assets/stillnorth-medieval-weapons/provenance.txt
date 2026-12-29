@@ -1,0 +1,8 @@
+Still North Media - Medieval Weapon Impacts and Textures
+
+Source: https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+Author: Ben Jaszczak and Brian Nelson (Still North Media)
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Single strikes, swings and crossbow shots cut from 23 studio recordings of the Weapon Impacts and Weapon Textures packs, converted from 24-bit/192 kHz to 16-bit/44.1 kHz mono; the swings lose their rumble below 250 Hz. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-8), which name the OpenGameArt page as source.

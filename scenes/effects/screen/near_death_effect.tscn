@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dmxd0eqdyifvg"]
 
-[ext_resource type="Script" uid="uid://cw6xruw6ensx0" path="res://scenes/effects/screen/ScreenEffect.cs" id="1_script"]
+[ext_resource type="Script" path="res://scenes/effects/screen/HeartbeatScreenEffect.cs" id="1_script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/heartbeat.tres" id="cue_heartbeat"]
 [ext_resource type="Shader" uid="uid://bk3co6vlbht7c" path="res://scenes/effects/screen/shaders/near_death.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_near_death"]
@@ -11,7 +12,7 @@ shader_parameter/blood_color = Color(0.45, 0, 0.02, 1)
 shader_parameter/wash_color = Color(1, 0.3, 0.3, 1)
 shader_parameter/wash_strength = 0.55
 shader_parameter/desaturation = 0.5
-shader_parameter/heartbeat_rate = 1.1
+shader_parameter/beat_phase = 0.0
 shader_parameter/pulse_strength = 0.5
 shader_parameter/motion = 1.0
 shader_parameter/vignette_inner = 0.25
@@ -26,6 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
+BeatCue = ExtResource("cue_heartbeat")
 Surface = NodePath("Surface")
 
 [node name="BackBufferCopy" type="BackBufferCopy" parent="."]

@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://dbns86sg2gnll"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/reveal_secret.tres" id="cue_reveal_secret"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/unlock.tres" id="cue_unlock"]
 [ext_resource type="Script" uid="uid://bbavd8jl8n263" path="res://scenes/props/Door.cs" id="1_rychn"]
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_yt2ch"]
 [ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="3_0wdxa"]
@@ -94,6 +96,7 @@ size = Vector3(2, 2.75, 0.5)
 
 [node name="Door" type="Node3D" node_paths=PackedStringArray("Lock", "Secret", "Interactive", "KeyMarker", "DoorVisual", "Leaf", "Collision") groups=["door", "prop"]]
 script = ExtResource("1_rychn")
+UnlockCue = ExtResource("cue_unlock")
 OpenCue = ExtResource("audio_door_open")
 CloseCue = ExtResource("audio_door_close")
 Lock = NodePath("DoorLock")
@@ -161,5 +164,6 @@ visible = false
 position = Vector3(0, 4.7, 0)
 
 [node name="DiscoveryEffect" parent="." instance=ExtResource("discovery_effect")]
+RevealCue = ExtResource("cue_reveal_secret")
 position = Vector3(0, 2, 0)
 rotation = Vector3(1.5707963, 0, 0)

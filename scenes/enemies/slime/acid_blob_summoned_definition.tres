@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://dmk851dgp1x4s" path="res://scenes/enemies/slime/acid_blob_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_goo.tres" id="cue_step_goo"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -15,6 +17,9 @@ HitActionDuration = 0.3
 
 [resource]
 script = ExtResource("definition")
+StepDistance = 1.5
+FootstepCue = ExtResource("cue_step_goo")
+DeathCue = ExtResource("cue_goo_splash")
 Id = "acid_blob_summoned"
 DisplayName = "Acid Blob"
 VariantOf = "acid_blob"

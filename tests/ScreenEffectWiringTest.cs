@@ -47,6 +47,9 @@ public class ScreenEffectWiringTest
 		ScreenEffect blindness = blindnessDriver.Effect;
 		ScreenEffect curse = curseDriver.Effect;
 		HealthComponent health = player.HealthComponent;
+		int beats = 0;
+		SignalBus.WorldSoundEmittedEventHandler listen = (_, source, _) => beats += source == nearDeath ? 1 : 0;
+		SignalBus.Instance.WorldSoundEmitted += listen;
 		try
 		{
 			// Near death stays off above the threshold and ramps in below it.
@@ -56,9 +59,14 @@ public class ScreenEffectWiringTest
 			health.SetHealth(health.MaxHealth * 0.1f, health.MaxHealth);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(nearDeath.Intensity).IsGreater(0.5f);
+			// The heart is heard while it beats on screen, and falls silent once healed.
+			await TestFactories.AwaitPhysicsUntil(runner, () => beats >= 2, 3);
 			health.SetHealth(health.MaxHealth, health.MaxHealth);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(nearDeath.Intensity).IsEqual(0f);
+			beats = 0;
+			await TestFactories.AwaitPhysicsSeconds(runner, 1.5f);
+			AssertInt(beats).IsEqual(0);
 
 			// Confusion shows a faint poison overlay; real poison takes it to full.
 			Drink(player, "confusion");
@@ -134,6 +142,7 @@ public class ScreenEffectWiringTest
 		}
 		finally
 		{
+			SignalBus.Instance.WorldSoundEmitted -= listen;
 			if (GodotObject.IsInstanceValid(player)) player.BuffController.ClearBuffs();
 		}
 	}

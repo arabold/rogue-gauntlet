@@ -1,14 +1,19 @@
 using Godot;
 using System;
+using System.Linq;
 
 /// <summary>
 /// Lets designers replay production cues at fixed world positions and watch live voice counts.
 /// </summary>
 public partial class AudioHarness : Node3D
 {
-	[Export] public SoundCueProfile[] Cues { get; set; } = [];
 	[Export] public SoundCueProfile StressCue { get; set; }
 
+	/// <summary>Where cues live: the shared library, and a <c>sounds</c> folder beside each monster family.</summary>
+	private const string SharedCues = "res://scenes/audio/sound_cue_profiles";
+	private const string MonsterFamilies = "res://scenes/enemies/";
+
+	private SoundCueProfile[] _cues;
 	private AudioController _controller;
 	private MusicController _musicController;
 	private AudioListener3D _listener;
@@ -23,6 +28,10 @@ public partial class AudioHarness : Node3D
 
 	public override void _Ready()
 	{
+		_cues = [.. ResourceLoader.ListDirectory(MonsterFamilies).Where(name => name.EndsWith('/'))
+			.Select(family => $"{MonsterFamilies}{family}sounds").Prepend(SharedCues)
+			.SelectMany(DebugCatalog.Resources<SoundCueProfile>).Select(entry => entry.Resource)
+			.OrderBy(cue => cue.ResourcePath.GetFile(), StringComparer.Ordinal)];
 		_controller = GetNode<AudioController>("/root/GameSession/AudioController");
 		_musicController = _controller.GetNode<MusicController>("MusicController");
 		_listener = GetNode<AudioListener3D>("AudioListener");
@@ -101,12 +110,12 @@ public partial class AudioHarness : Node3D
 		Label title = new() { Text = "Audio Playback Workbench" };
 		layout.AddChild(title);
 		_cuePicker = new OptionButton();
-		for (int i = 0; i < Cues.Length; i++)
+		for (int i = 0; i < _cues.Length; i++)
 		{
-			string cueName = string.IsNullOrEmpty(Cues[i].ResourceName)
-				? System.IO.Path.GetFileNameWithoutExtension(Cues[i].ResourcePath)
-				: Cues[i].ResourceName;
-			_cuePicker.AddItem($"{cueName} · {Cues[i].Category}", i);
+			string cueName = string.IsNullOrEmpty(_cues[i].ResourceName)
+				? System.IO.Path.GetFileNameWithoutExtension(_cues[i].ResourcePath)
+				: _cues[i].ResourceName;
+			_cuePicker.AddItem($"{cueName} · {_cues[i].Category}", i);
 		}
 		_cuePicker.ItemSelected += index => _selectedCueIndex = (int)index;
 		layout.AddChild(_cuePicker);
@@ -190,7 +199,7 @@ public partial class AudioHarness : Node3D
 		button.Text = GetTree().Paused ? "Resume" : "Pause";
 	}
 
-	private SoundCueProfile SelectedCue => _selectedCueIndex >= 0 && _selectedCueIndex < Cues.Length
-		? Cues[_selectedCueIndex]
+	private SoundCueProfile SelectedCue => _selectedCueIndex >= 0 && _selectedCueIndex < _cues.Length
+		? _cues[_selectedCueIndex]
 		: null;
 }

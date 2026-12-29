@@ -12,12 +12,11 @@
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_raise_minion_spell.tres" id="raise_spell"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/spell_release.tres" id="audio_spell_release"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/undead_attack_voice.tres" id="audio_undead_attack_voice"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_dark.tres" id="audio_spell_cast"]
 
 [sub_resource type="Resource" id="death_coil_attack"]
 script = ExtResource("attack_definition")
-ReleaseCue = ExtResource("audio_spell_release")
+ReleaseCue = ExtResource("audio_spell_cast")
 DefenseTraits = 3
 IsRanged = true
 ProjectileScene = ExtResource("death_coil")
@@ -30,7 +29,6 @@ Commit = 0.5
 [sub_resource type="Resource" id="death_coil_action"]
 resource_name = "Death Coil"
 script = ExtResource("attack_action")
-VoiceCue = ExtResource("audio_undead_attack_voice")
 Attack = SubResource("death_coil_attack")
 RiposteEligible = true
 Style = &"staff.cast"

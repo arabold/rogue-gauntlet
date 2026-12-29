@@ -32,6 +32,39 @@ public partial class MinotaurChargeTest
 		AssertBool(minotaur.ActionGate.IsStaggered).IsFalse();
 	}
 
+	/// <summary>A rush strikes with the body: the blow lands once the runner is on the hero, not at an arm's reach ahead of it.</summary>
+	[TestCase(Minotaur, "charge", 9f, "minotaur", 2.4f)]
+	[TestCase("res://scenes/enemies/werewolf/werewolf.tscn", "Pounce", 6f, "werewolf", 2.2f)]
+	public async Task ARushCrashesIntoTheHeroWhenTheBodiesMeet(string scene, string action, float distance, string crashName, float touching)
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var (harness, monster) = await TestFactories.StageMonsterWithAction(runner, scene, action, distance);
+		var player = harness.Player;
+		var crash = TestFactories.Load<LandedBlow>($"res://scenes/effects/combat/landed_blows/{crashName}_crash.tres");
+		float gap = float.PositiveInfinity;
+		int crashes = 0;
+		void Land(in CombatContactFeedback contact)
+		{
+			if (contact.Context.OwnerNode == monster && float.IsInfinity(gap))
+				gap = new Vector2(player.GlobalPosition.X - monster.GlobalPosition.X, player.GlobalPosition.Z - monster.GlobalPosition.Z).Length();
+		}
+		void Hear(SoundCueProfile cue, Node source, Vector3 position) => crashes += cue == crash.Cue ? 1 : 0;
+		SignalBus.CombatContactResolved += Land;
+		SignalBus.Instance.WorldSoundEmitted += Hear;
+		try
+		{
+			AssertBool(monster.EnemyBehaviorComponent.TryAttack()).OverrideFailureMessage("the rush must start").IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => !monster.AttackController.IsAttacking, 4);
+		}
+		finally
+		{
+			SignalBus.CombatContactResolved -= Land;
+			SignalBus.Instance.WorldSoundEmitted -= Hear;
+		}
+		AssertFloat(gap).IsLess(touching);
+		AssertInt(crashes).IsEqual(1);
+	}
+
 	[TestCase]
 	public async Task SidesteppedChargeRunsIntoTheWallAndStaggers()
 	{

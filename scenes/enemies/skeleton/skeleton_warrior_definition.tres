@@ -3,11 +3,13 @@
 [ext_resource type="Resource" uid="uid://3fpex72q8n3i" path="res://scenes/enemies/skeleton/skeleton_warrior_behavior.tres" id="behavior"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/undead_death.tres" id="audio_undead_death"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/armor_fall.tres" id="audio_armor_fall"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/sounds/step_bone.tres" id="cue_step_bone"]
 
 [resource]
 script = ExtResource("definition")
-DeathCue = ExtResource("audio_undead_death")
+FootstepCue = ExtResource("cue_step_bone")
+DeathCue = ExtResource("audio_armor_fall")
 Id = "skeleton_warrior"
 DisplayName = "Skeleton Warrior"
 Archetype = 3

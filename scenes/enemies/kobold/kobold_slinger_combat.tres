@@ -7,9 +7,11 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/kobold/sling_stone.tscn" id="stone"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/throw.tres" id="cue_throw"]
 
 [sub_resource type="Resource" id="throw_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_throw")
 HitWindowStart = 0.5
 DefenseTraits = 3
 IsRanged = true

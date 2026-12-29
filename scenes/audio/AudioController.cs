@@ -203,6 +203,8 @@ public partial class AudioController : Node
 		WorldVoice record = new(voice, cue, sourceId, scene.GetInstanceId(), distance, ++_voiceSequence);
 		_worldVoices.Add(record);
 		_worldVoicesByNode[voice] = record;
+		// A paused game holds its sounds, except those of what a cutscene keeps moving through the pause.
+		if (GetTree().Paused && source.CanProcess()) voice.ProcessMode = ProcessModeEnum.Always;
 		voice.PlayCue(stream, cue, position, pitch, OnWorldVoiceFinished);
 	}
 
@@ -263,16 +265,27 @@ public partial class AudioController : Node
 	private static SoundCueProfile SelectContactCue(in CombatContactFeedback feedback, ImpactSurfaceProfile surface) =>
 		feedback.Outcome switch
 		{
-			DamageOutcome.Damaged => feedback.Context.Element != DamageElement.None
-				&& surface.ElementDamageSounds != null
-				&& surface.ElementDamageSounds.TryGetValue(feedback.Context.Element, out SoundCueProfile elementCue)
-				? elementCue ?? surface.DamageSound
-				: surface.DamageSound,
+			DamageOutcome.Damaged => SelectDamageCue(feedback.Context, surface),
 			DamageOutcome.Blocked => surface.GuardSound,
 			DamageOutcome.Parried => surface.ParrySound,
 			DamageOutcome.GuardBroken => surface.GuardBreakSound,
 			_ => null
 		};
+
+	/// <summary>
+	/// The target's material sounds only when something solid strikes it. A burn's ticks and lingering fields are silent, and
+	/// a spell is heard through its own impact, so magic never clangs on armor.
+	/// </summary>
+	private static SoundCueProfile SelectDamageCue(in DamageContext contact, ImpactSurfaceProfile surface)
+	{
+		if (contact.DeliveryKind == DamageDeliveryKind.Status || contact.IsLingering) return null;
+		if (contact.LandedBlow?.Cue != null) return contact.LandedBlow.Cue;
+		if (contact.Element == DamageElement.None) return surface.DamageSound;
+		if (surface.ElementDamageSounds != null
+			&& surface.ElementDamageSounds.TryGetValue(contact.Element, out SoundCueProfile elementCue) && elementCue != null)
+			return elementCue;
+		return contact.DeliveryKind is DamageDeliveryKind.Projectile or DamageDeliveryKind.AreaImpact ? null : surface.DamageSound;
+	}
 
 	private readonly long[] _uiSequence = new long[MaximumUiVoiceSlots];
 
@@ -332,6 +345,7 @@ public partial class AudioController : Node
 
 	private bool CanPlayNow(SoundCueProfile cue, Node source)
 	{
+		if (cue.Chance < 1f && _random.Randf() >= cue.Chance) return false;
 		if (cue.MinIntervalSeconds <= 0f)
 		{
 			return true;

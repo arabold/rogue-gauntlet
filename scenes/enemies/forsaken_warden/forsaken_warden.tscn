@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://c0ieemmqiy57u"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/sounds/dust_shake.tres" id="cue_dust_shake"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/sounds/dust_stir.tres" id="cue_dust_stir"]
 [ext_resource type="Script" path="res://scenes/enemies/spawn/RiseSpawnComponent.cs" id="entrance"]
 [ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/dust_coat.tres" id="dust_coat"]
@@ -22,6 +24,7 @@
 [ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
 [ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/guard_raise.tres" id="audio_guard_raise"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/armor.tres" id="armor"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 1.6
@@ -143,6 +146,7 @@ tree_root = ExtResource("locomotion")
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 2.25, 0)
+ImpactSurface = ExtResource("armor")
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")
@@ -220,6 +224,8 @@ Model = NodePath("../Pivot/Model")
 Pose = NodePath("../CombatAnimationComponent")
 RiseClip = &"entrance/Rise"
 ShakeOff = SubResource("shake_off")
+ShakeCue = ExtResource("cue_dust_shake")
+StirCue = ExtResource("cue_dust_stir")
 Surface = NodePath("../SurfaceAppearanceController")
 DustCoat = ExtResource("dust_coat")
 Trickle = [NodePath("Trickle")]

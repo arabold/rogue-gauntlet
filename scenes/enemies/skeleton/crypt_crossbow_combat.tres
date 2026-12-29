@@ -7,9 +7,11 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="projectile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/projectile_release.tres" id="cue_projectile_release"]
 
 [sub_resource type="Resource" id="shot_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_projectile_release")
 HitWindowStart = 1.1
 DefenseTraits = 3
 IsRanged = true
