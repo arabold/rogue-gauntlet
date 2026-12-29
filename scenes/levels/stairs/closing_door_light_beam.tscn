@@ -43,11 +43,20 @@ shader_parameter/dust_noise = ExtResource("hole_noise")
 material = SubResource("Mat_floor_patch")
 size = Vector2(3.0, 4.2)
 
-[node name="ClosingDoorLightBeam" type="Node3D" node_paths=PackedStringArray("ShaftMeshes", "FloorPatch", "DoorSpotLight", "CloseSoundPlayer")]
+[sub_resource type="StandardMaterial3D" id="Mat_door_leaf"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="Box_door_leaf"]
+material = SubResource("Mat_door_leaf")
+size = Vector3(1.2, 1.4, 0.06)
+
+[node name="ClosingDoorLightBeam" type="Node3D" node_paths=PackedStringArray("ShaftMeshes", "FloorPatch", "DoorSpotLight", "LeftDoorLeaf", "RightDoorLeaf", "CloseSoundPlayer")]
 script = ExtResource("script")
 ShaftMeshes = [NodePath("ShaftA"), NodePath("DoorSlit")]
 FloorPatch = NodePath("FloorPatch")
 DoorSpotLight = NodePath("DoorSpotLight")
+LeftDoorLeaf = NodePath("DoorSpotLight/LeftDoorLeaf")
+RightDoorLeaf = NodePath("DoorSpotLight/RightDoorLeaf")
 CloseCreakSound = ExtResource("creak_sfx")
 CloseSlamSound = ExtResource("slam_sfx")
 CloseSoundPlayer = NodePath("CloseSoundPlayer")
@@ -79,5 +88,15 @@ spot_range = 18.0
 spot_attenuation = 0.75
 spot_angle = 48.0
 spot_angle_attenuation = 0.35
+
+[node name="LeftDoorLeaf" type="MeshInstance3D" parent="DoorSpotLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, -0.55)
+cast_shadow = 3
+mesh = SubResource("Box_door_leaf")
+
+[node name="RightDoorLeaf" type="MeshInstance3D" parent="DoorSpotLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, -0.55)
+cast_shadow = 3
+mesh = SubResource("Box_door_leaf")
 
 [node name="CloseSoundPlayer" type="AudioStreamPlayer" parent="."]

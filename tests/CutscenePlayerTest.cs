@@ -430,8 +430,16 @@ public class CutscenePlayerTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		AssertFloat(beam.OpenAmount).IsEqual(1f);
 		AssertBool(beam.HasClosed).IsFalse();
+		AssertObject(beam.LeftDoorLeaf).IsNotNull();
+		AssertObject(beam.RightDoorLeaf).IsNotNull();
+		float openLeftX = beam.LeftDoorLeaf.Position.X;
+		float openRightX = beam.RightDoorLeaf.Position.X;
+		AssertFloat(openLeftX).IsLess(-0.7f);
+		AssertFloat(openRightX).IsGreater(0.7f);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => beam.OpenAmount < 0.85f && beam.OpenAmount > 0.05f, 2);
+		await TestFactories.AwaitPhysicsUntil(runner, () => beam.OpenAmount < 0.6f && beam.OpenAmount > 0.05f, 2);
+		AssertFloat(beam.LeftDoorLeaf.Position.X).IsGreater(openLeftX);
+		AssertFloat(beam.RightDoorLeaf.Position.X).IsLess(openRightX);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !GodotObject.IsInstanceValid(beam), 2);
 	}
 
@@ -550,6 +558,38 @@ public class CutscenePlayerTest
 		await TestFactories.AwaitPhysicsSeconds(runner, 0.85f);
 		AssertBool(player.IsVoicePending).IsFalse();
 		AssertInt(player.CaptionBand.VisibleWordCount).IsGreater(0);
+	}
+
+	[TestCase]
+	public async Task LoadingScreenCoverBlackBlocksInputWhilePausedAndRevealBlackReleasesIt()
+	{
+		LoadingScreen loading = LoadingScreen.Instance;
+		AssertObject(loading).IsNotNull();
+
+		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		SceneTree tree = loading.GetTree();
+		bool wasPaused = tree.Paused;
+		try
+		{
+			tree.Paused = true;
+			Task coverTask = loading.CoverBlack(0.08f);
+			AssertBool(loading.IsBlockingInput).IsTrue();
+			AssertObject(loading.BlackCurtain.MouseFilter).IsEqual(Control.MouseFilterEnum.Stop);
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => coverTask.IsCompleted, 2);
+			await coverTask;
+
+			loading.RevealBlack(0.15f, 0.0f);
+			AssertBool(loading.IsBlockingInput).IsFalse();
+			AssertObject(loading.BlackCurtain.MouseFilter).IsEqual(Control.MouseFilterEnum.Ignore);
+		}
+		finally
+		{
+			tree.Paused = wasPaused;
+			loading.Dismiss();
+		}
 	}
 
 	private static CutsceneSequence FastCopy(CutsceneSequence authored, float duration = 0.14f, float move = 0.08f)

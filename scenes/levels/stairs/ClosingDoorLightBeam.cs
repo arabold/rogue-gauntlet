@@ -15,10 +15,13 @@ public partial class ClosingDoorLightBeam : Node3D
 	[Export] public MeshInstance3D[] ShaftMeshes { get; set; } = [];
 	[Export] public MeshInstance3D FloorPatch { get; set; }
 	[Export] public SpotLight3D DoorSpotLight { get; set; }
+	[Export] public MeshInstance3D LeftDoorLeaf { get; set; }
+	[Export] public MeshInstance3D RightDoorLeaf { get; set; }
 	[Export(PropertyHint.Range, "0.05,4,0.05,suffix:s")] public float HoldSeconds { get; set; } = 1.65f;
 	[Export(PropertyHint.Range, "0.1,5,0.05,suffix:s")] public float CloseSeconds { get; set; } = 1.5f;
 	[Export(PropertyHint.Range, "0.05,0.45,0.01")] public float OpenProjectorHalfWidth { get; set; } = 0.20f;
-	[Export(PropertyHint.Range, "0.005,0.1,0.005")] public float ClosedProjectorHalfWidth { get; set; } = 0.012f;
+	[Export(PropertyHint.Range, "0.1,2.0,0.02")] public float LeafHalfWidth { get; set; } = 0.60f;
+	[Export(PropertyHint.Range, "0.02,1.0,0.01")] public float OpenLeafHalfGap { get; set; } = 0.26f;
 	[Export(PropertyHint.Range, "0,1,0.02")] public float ShakeStrength { get; set; } = 0.14f;
 	[Export(PropertyHint.Range, "1,40,1")] public float ShakeRadius { get; set; } = 24f;
 	[Export] public AudioStream CloseCreakSound { get; set; }
@@ -30,8 +33,6 @@ public partial class ClosingDoorLightBeam : Node3D
 	public bool HasClosed { get; private set; }
 
 	private readonly List<ShaderMaterial> _materials = [];
-	private Image _projectorImage;
-	private ImageTexture _projectorTexture;
 	private float _baseSpotEnergy = 7.2f;
 	private double _elapsed;
 	private bool _closeSoundStarted;
@@ -47,9 +48,7 @@ public partial class ClosingDoorLightBeam : Node3D
 		if (DoorSpotLight != null)
 		{
 			_baseSpotEnergy = DoorSpotLight.LightEnergy;
-			_projectorImage = Image.CreateEmpty(ProjectorSize, ProjectorSize, false, Image.Format.Rgba8);
-			_projectorTexture = ImageTexture.CreateFromImage(_projectorImage);
-			DoorSpotLight.LightProjector = _projectorTexture;
+			DoorSpotLight.LightProjector = CreateOpenProjectorTexture();
 		}
 		ApplyOpenAmount(1f);
 	}
@@ -64,7 +63,6 @@ public partial class ClosingDoorLightBeam : Node3D
 		_elapsed += delta;
 		if (_elapsed <= HoldSeconds)
 		{
-			ApplyOpenAmount(1f);
 			return;
 		}
 
@@ -137,22 +135,30 @@ public partial class ClosingDoorLightBeam : Node3D
 		{
 			mat.SetShaderParameter(OpenAmountParam, amount);
 		}
+		float leafCenterX = LeafHalfWidth + OpenLeafHalfGap * amount;
+		if (LeftDoorLeaf != null)
+		{
+			Vector3 pos = LeftDoorLeaf.Position;
+			pos.X = -leafCenterX;
+			LeftDoorLeaf.Position = pos;
+		}
+		if (RightDoorLeaf != null)
+		{
+			Vector3 pos = RightDoorLeaf.Position;
+			pos.X = leafCenterX;
+			RightDoorLeaf.Position = pos;
+		}
 		if (DoorSpotLight != null)
 		{
-			UpdateProjector(amount);
 			DoorSpotLight.LightEnergy = _baseSpotEnergy * Mathf.SmoothStep(0f, 0.12f, amount) * Mathf.Lerp(0.35f, 1.0f, amount);
 			DoorSpotLight.Visible = amount > 0.001f;
 		}
 	}
 
-	private void UpdateProjector(float amount)
+	private ImageTexture CreateOpenProjectorTexture()
 	{
-		if (_projectorImage == null || _projectorTexture == null)
-		{
-			return;
-		}
-
-		float halfW = Mathf.Lerp(ClosedProjectorHalfWidth, OpenProjectorHalfWidth, amount);
+		Image img = Image.CreateEmpty(ProjectorSize, ProjectorSize, false, Image.Format.Rgba8);
+		float halfW = OpenProjectorHalfWidth;
 		float featherX = Mathf.Max(0.015f, halfW * 0.25f);
 		float invMax = 1f / (ProjectorSize - 1);
 		for (int y = 0; y < ProjectorSize; y++)
@@ -164,9 +170,9 @@ public partial class ClosingDoorLightBeam : Node3D
 				float u = x * invMax;
 				float mx = 1f - Mathf.SmoothStep(Mathf.Max(0f, halfW - featherX), halfW, Mathf.Abs(u - 0.5f));
 				float lum = mx * my;
-				_projectorImage.SetPixel(x, y, new Color(lum, lum, lum, 1f));
+				img.SetPixel(x, y, new Color(lum, lum, lum, 1f));
 			}
 		}
-		_projectorTexture.Update(_projectorImage);
+		return ImageTexture.CreateFromImage(img);
 	}
 }

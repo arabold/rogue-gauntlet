@@ -34,6 +34,7 @@ DEFAULT_WORK_DIR = Path("/tmp/rg-cutscenes-vo")
 DEFAULT_VOICE = "en-gb-storyteller-4"
 TTS_MODEL = "gemini-3.8-flash-tts"
 ALIGN_MODEL = "gemini-2.5-flash"
+DEFAULT_SLIDE_TEXT_DELAY = 0.35
 
 PEACE_STYLE = (
     "Natural, grounded British storybook narrator telling an ancient legend. "
@@ -679,12 +680,12 @@ def sync_tres_files(
             subs = dict(KV_SUB_RE.findall(body))
             old_dur = floats.get("Duration", 0.0)
             is_slide = "Slide" in subs
-            text_delay = 0.0
+            text_delay = DEFAULT_SLIDE_TEXT_DELAY if is_slide else 0.0
             if is_slide:
                 slide_sec = doc.sub_resources.get(subs["Slide"])
                 if slide_sec is not None:
                     slide_floats = {k: float(v) for k, v in KV_FLOAT_RE.findall(slide_sec.body)}
-                    text_delay = max(0.0, slide_floats.get("TextDelaySeconds", 0.0))
+                    text_delay = max(0.0, slide_floats.get("TextDelaySeconds", DEFAULT_SLIDE_TEXT_DELAY))
             min_pad = 1.45 if is_slide else 0.75
             if old_vo is not None and old_dur > text_delay + old_vo:
                 pad = max(min_pad, old_dur - text_delay - old_vo)

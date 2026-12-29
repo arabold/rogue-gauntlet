@@ -53,7 +53,7 @@ public partial class CutscenePlayer : Control
 	/// <summary>Handles Android's system Back gesture by skipping an active cutscene or closing the Victory Record.</summary>
 	public override void _Notification(int what)
 	{
-		if (what != NotificationWMGoBackRequest || !IsNodeReady() || LoadingScreen.Instance?.IsCovering == true)
+		if (what != NotificationWMGoBackRequest || !IsNodeReady() || LoadingScreen.Instance?.IsBlockingInput == true)
 		{
 			return;
 		}
