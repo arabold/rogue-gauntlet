@@ -12,8 +12,8 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="look_garrison"]
 [ext_resource type="Script" path="res://scenes/cutscenes/StorybookSlideProfile.cs" id="slide_profile"]
-[ext_resource type="Script" path="res://scenes/cutscenes/CutsceneVoiceTrack.cs" id="voice_track"]
 [ext_resource type="Texture2D" path="res://assets/custom-cutscenes/chronicle_plate_4_dawn_return.jpg" id="plate_4"]
+[ext_resource type="Script" uid="uid://dhmrgfolxrku5" path="res://scenes/cutscenes/CutsceneVoiceTrack.cs" id="voice_track"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_3d_1.ogg" id="vo_3d_1"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_3d_2.ogg" id="vo_3d_2"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_3d_3.ogg" id="vo_3d_3"]
@@ -25,99 +25,100 @@
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_3d_7_knight.ogg" id="vo_3d_7_knight"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_3d_7_mage.ogg" id="vo_3d_7_mage"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_3d_7_rogue.ogg" id="vo_3d_7_rogue"]
-[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_3d_8.ogg" id="vo_3d_8"]
-[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_outro_slide_4.ogg" id="vo_slide_4"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_outro_slide_4.ogg" id="vo_outro_4"]
+[ext_resource type="AudioStream" path="res://assets/custom-music/closing_dawn.ogg" id="music_closing"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/closing_sfx_3d_1.ogg" id="sfx_3d_1"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/closing_sfx_3d_2.ogg" id="sfx_3d_2"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/closing_sfx_3d_3.ogg" id="sfx_3d_3"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/closing_sfx_3d_4.ogg" id="sfx_3d_4"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/closing_sfx_3d_5.ogg" id="sfx_3d_5"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/closing_sfx_3d_6.ogg" id="sfx_3d_6"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/closing_sfx_3d_7.ogg" id="sfx_3d_7"]
+[ext_resource type="AudioStream" path="res://assets/custom-cutscenes/sfx/closing_sfx_outro_4.ogg" id="sfx_outro_4"]
 
-[sub_resource type="Resource" id="VoiceTrack_3d1"]
+[sub_resource type="Resource" id="VT_3d_1"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_1")
-WordStartTimes = PackedFloat32Array(0, 0.61, 0.81, 1.25, 2.21, 2.37, 2.82, 3.32, 3.82, 4.19, 4.38, 5.16, 5.48)
-WordEndTimes = PackedFloat32Array(0.61, 0.81, 1.25, 2.03, 2.37, 2.82, 3.32, 3.82, 4.19, 4.38, 5.16, 5.48, 6.29)
-SentenceEndTimes = PackedFloat32Array(6.29)
+WordStartTimes = PackedFloat32Array(0, 0.435, 1.255, 2.025, 2.275, 2.765, 3.195, 3.735, 4.105, 4.395, 4.545, 5.175)
+WordEndTimes = PackedFloat32Array(0.435, 1.255, 1.835, 2.275, 2.765, 3.195, 3.735, 4.105, 4.395, 4.545, 5.175, 5.63)
+SentenceEndTimes = PackedFloat32Array(5.63)
 
-[sub_resource type="Resource" id="VoiceTrack_3d2"]
+[sub_resource type="Resource" id="VT_3d_2"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_2")
-WordStartTimes = PackedFloat32Array(0, 0.5, 0.65, 1.25, 2.25, 3.05, 3.75, 4.15, 4.75, 5.25, 5.75)
-WordEndTimes = PackedFloat32Array(0.5, 0.65, 1.25, 2.25, 3.05, 3.75, 4.15, 4.75, 5.25, 5.75, 6.59)
-SentenceEndTimes = PackedFloat32Array(6.59)
+WordStartTimes = PackedFloat32Array(0, 0.95, 1.34, 2.45, 3.16, 3.75, 4.71, 5.4)
+WordEndTimes = PackedFloat32Array(0.82, 1.25, 2.14, 3.03, 3.39, 4.29, 5.25, 5.71)
+SentenceEndTimes = PackedFloat32Array(5.71)
 
-[sub_resource type="Resource" id="VoiceTrack_3d3"]
+[sub_resource type="Resource" id="VT_3d_3"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_3")
-WordStartTimes = PackedFloat32Array(0, 0.8, 1.48, 2.21, 2.47, 3.01, 3.97, 4.14, 4.9, 5.92, 6.86, 7.37, 7.56)
-WordEndTimes = PackedFloat32Array(0.8, 1.48, 2.21, 2.47, 3.01, 3.69, 4.14, 4.69, 5.48, 6.84, 6.96, 7.56, 8.589)
-SentenceEndTimes = PackedFloat32Array(8.589)
+WordStartTimes = PackedFloat32Array(0, 0.535, 1.255, 1.955, 2.275, 2.825, 3.325, 4.215, 4.615, 4.905)
+WordEndTimes = PackedFloat32Array(0.535, 1.255, 1.765, 2.275, 2.825, 3.325, 4.195, 4.315, 4.905, 5.677)
+SentenceEndTimes = PackedFloat32Array(5.677)
 
-[sub_resource type="Resource" id="VoiceTrack_3d4"]
+[sub_resource type="Resource" id="VT_3d_4"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_4")
-WordStartTimes = PackedFloat32Array(0, 0.96, 1.55, 2.47, 2.92, 3.49, 4.31, 4.9, 5.75)
-WordEndTimes = PackedFloat32Array(0.96, 1.55, 2.47, 2.92, 3.49, 4.19, 4.67, 5.46, 6.55)
-SentenceEndTimes = PackedFloat32Array(6.55)
+WordStartTimes = PackedFloat32Array(0, 0.695, 0.905, 1.495, 2.625, 2.965, 3.735, 4.395, 4.795)
+WordEndTimes = PackedFloat32Array(0.585, 0.905, 1.495, 2.225, 2.875, 3.485, 4.145, 4.795, 5.14)
+SentenceEndTimes = PackedFloat32Array(5.14)
 
-[sub_resource type="Resource" id="VoiceTrack_3d5"]
+[sub_resource type="Resource" id="VT_3d_5"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_5")
-WordStartTimes = PackedFloat32Array(0, 0.54, 0.84, 1.34, 1.84, 2.22, 2.82, 3.49, 4.43, 5.16, 5.48, 5.67, 6.34, 6.94, 7.21)
-WordEndTimes = PackedFloat32Array(0.54, 0.84, 1.34, 1.84, 2.22, 2.82, 3.49, 4.41, 4.53, 5.48, 5.67, 6.34, 6.94, 7.21, 8.04)
-SentenceEndTimes = PackedFloat32Array(8.04)
+WordStartTimes = PackedFloat32Array(0, 0.52, 0.82, 1.41, 2.22, 2.47, 3.08, 3.7, 3.99)
+WordEndTimes = PackedFloat32Array(0.52, 0.82, 1.41, 1.86, 2.47, 3.08, 3.7, 3.99, 4.51)
+SentenceEndTimes = PackedFloat32Array(4.51)
 
-[sub_resource type="Resource" id="VoiceTrack_3d6"]
+[sub_resource type="Resource" id="VT_3d_6"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_6")
-WordStartTimes = PackedFloat32Array(0, 0.3, 1.25, 1.85, 2.45, 3.05, 3.6, 4)
-WordEndTimes = PackedFloat32Array(0.3, 1.1, 1.65, 2.35, 2.95, 3.5, 3.9, 4.59)
-SentenceEndTimes = PackedFloat32Array(4.59)
+WordStartTimes = PackedFloat32Array(0, 0.3, 0.8, 1.1, 1.7, 2.3, 2.7)
+WordEndTimes = PackedFloat32Array(0.3, 0.8, 1.1, 1.7, 2.3, 2.7, 3.4)
+SentenceEndTimes = PackedFloat32Array(3.4)
 
-[sub_resource type="Resource" id="VoiceTrack_3d7_default"]
+[sub_resource type="Resource" id="VT_3d_7_default"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_7_default")
-WordStartTimes = PackedFloat32Array(0, 0.3, 0.8, 1.25, 2.27, 2.85, 3.05, 3.25, 3.7, 4.55, 4.95)
-WordEndTimes = PackedFloat32Array(0.3, 0.8, 1.25, 2.25, 2.37, 3.05, 3.25, 3.7, 4.4, 4.95, 5.65)
-SentenceEndTimes = PackedFloat32Array(5.65)
+WordStartTimes = PackedFloat32Array(0, 0.38, 1.34, 1.74)
+WordEndTimes = PackedFloat32Array(0.3, 1.14, 1.62, 2.22)
+SentenceEndTimes = PackedFloat32Array(2.22)
 
-[sub_resource type="Resource" id="VoiceTrack_3d7_barbarian"]
+[sub_resource type="Resource" id="VT_3d_7_barbarian"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_7_barbarian")
-WordStartTimes = PackedFloat32Array(0, 0.44, 0.94, 1.83, 2.13, 2.76, 3.65, 3.73, 4.02, 4.41, 4.96, 5.31, 5.76, 6.13)
-WordEndTimes = PackedFloat32Array(0.28, 0.94, 1.7, 2, 2.59, 3.63, 3.73, 3.96, 4.14, 4.79, 5.25, 5.43, 6.13, 6.386)
-SentenceEndTimes = PackedFloat32Array(6.386)
+WordStartTimes = PackedFloat32Array(0, 0.175, 0.775, 1.765, 1.955, 2.405, 3.125, 3.325, 3.735, 3.915, 4.545)
+WordEndTimes = PackedFloat32Array(0.175, 0.775, 1.485, 1.955, 2.405, 3.105, 3.225, 3.735, 3.915, 4.545, 5.175)
+SentenceEndTimes = PackedFloat32Array(5.175)
 
-[sub_resource type="Resource" id="VoiceTrack_3d7_knight"]
+[sub_resource type="Resource" id="VT_3d_7_knight"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_7_knight")
-WordStartTimes = PackedFloat32Array(0, 0.59, 1.44, 1.94, 2.76, 3.09, 3.65, 4.38, 4.77)
-WordEndTimes = PackedFloat32Array(0.45, 1.15, 1.84, 2.54, 3.01, 3.32, 4.14, 4.69, 5.08)
-SentenceEndTimes = PackedFloat32Array(5.08)
+WordStartTimes = PackedFloat32Array(0, 0.4, 1.15, 1.55, 2.35, 2.9, 3.35, 3.8, 4.15)
+WordEndTimes = PackedFloat32Array(0.35, 0.95, 1.45, 2.25, 2.85, 3.1, 3.75, 4.1, 4.47)
+SentenceEndTimes = PackedFloat32Array(4.47)
 
-[sub_resource type="Resource" id="VoiceTrack_3d7_mage"]
+[sub_resource type="Resource" id="VT_3d_7_mage"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_7_mage")
-WordStartTimes = PackedFloat32Array(0, 0.3, 0.82, 1.3, 2.24, 2.37, 2.64, 2.82, 3.65, 4.29, 4.54, 5.12)
-WordEndTimes = PackedFloat32Array(0.3, 0.8, 1.3, 2.22, 2.34, 2.64, 2.82, 3.42, 4.19, 4.54, 5.12, 5.92)
-SentenceEndTimes = PackedFloat32Array(5.92)
+WordStartTimes = PackedFloat32Array(0, 0.3, 1.05, 1.45, 2.22, 2.45, 2.65, 2.75, 3.5, 4.25, 4.45)
+WordEndTimes = PackedFloat32Array(0.3, 0.8, 1.45, 2.2, 2.32, 2.65, 2.75, 3.25, 4.1, 4.45, 4.99)
+SentenceEndTimes = PackedFloat32Array(4.99)
 
-[sub_resource type="Resource" id="VoiceTrack_3d7_rogue"]
+[sub_resource type="Resource" id="VT_3d_7_rogue"]
 script = ExtResource("voice_track")
 Clip = ExtResource("vo_3d_7_rogue")
-WordStartTimes = PackedFloat32Array(0, 0.38, 0.81, 1.63, 1.83, 2.14, 2.37, 3.49, 3.73, 3.96, 4.29, 4.67)
-WordEndTimes = PackedFloat32Array(0.38, 0.81, 1.63, 1.83, 2.14, 2.37, 2.92, 3.73, 3.96, 4.29, 4.67, 5.11)
-SentenceEndTimes = PackedFloat32Array(5.11)
+WordStartTimes = PackedFloat32Array(0, 0.45, 0.75, 1.5, 1.7, 2.05, 2.25, 3.4, 3.65, 3.85, 4.15)
+WordEndTimes = PackedFloat32Array(0.45, 0.75, 1.25, 1.7, 2.05, 2.25, 2.85, 3.65, 3.85, 4.15, 4.55)
+SentenceEndTimes = PackedFloat32Array(4.55)
 
-[sub_resource type="Resource" id="VoiceTrack_3d8"]
+[sub_resource type="Resource" id="VT_OutroSlide"]
 script = ExtResource("voice_track")
-Clip = ExtResource("vo_3d_8")
-WordStartTimes = PackedFloat32Array(0, 0.6, 1.66, 2.27)
-WordEndTimes = PackedFloat32Array(0.6, 1.1, 2.27, 2.94)
-SentenceEndTimes = PackedFloat32Array(2.94)
-
-[sub_resource type="Resource" id="VoiceTrack_Slide4"]
-script = ExtResource("voice_track")
-Clip = ExtResource("vo_slide_4")
-WordStartTimes = PackedFloat32Array(0, 0.52, 0.81, 1.48, 2.14, 2.51, 2.84, 3.25, 3.49, 3.99, 5.09, 5.37, 5.76, 6.13, 6.46, 6.78, 7.37, 7.57, 7.7, 8.19, 8.46, 8.7, 8.97, 9.42, 10.7, 10.89, 11.23, 11.58, 12, 12.33, 12.94, 13.88, 14.1, 14.73, 15.22)
-WordEndTimes = PackedFloat32Array(0.17, 0.74, 1.03, 1.7, 2.36, 2.73, 3.06, 3.47, 3.71, 4.21, 5.31, 5.59, 5.98, 6.35, 6.68, 7, 7.59, 7.79, 7.92, 8.41, 8.68, 8.92, 9.19, 9.64, 10.92, 11.11, 11.45, 11.8, 12.22, 12.55, 13.16, 14.1, 14.32, 14.95, 15.44)
-SentenceEndTimes = PackedFloat32Array(4.21, 9.64, 15.44)
+Clip = ExtResource("vo_outro_4")
+WordStartTimes = PackedFloat32Array(0, 0.59, 1.09, 2.05, 2.82, 3.32, 4.04, 4.79, 5.48, 5.96, 6.57, 7.62, 8.16, 8.87, 9.61, 10.15, 10.97, 11.68, 11.83, 12.11, 12.56, 13, 13.12, 13.14)
+WordEndTimes = PackedFloat32Array(0.5, 0.84, 1.55, 2.6, 3.01, 3.65, 4.39, 5.17, 5.86, 6.13, 7.15, 7.92, 8.42, 9.27, 9.94, 10.36, 11.66, 11.78, 12.01, 12.23, 12.78, 13.12, 13.18, 13.19)
+SentenceEndTimes = PackedFloat32Array(7.92, 13.19)
 
 [sub_resource type="Resource" id="SlideProfile_4"]
 script = ExtResource("slide_profile")
@@ -127,20 +128,22 @@ StartZoom = 1.05
 EndZoom = 1.13
 StartPan = Vector2(0, 0.018)
 EndPan = Vector2(0, -0.018)
+TextDelaySeconds = 0.85
 
 [sub_resource type="Resource" id="Beat_1"]
 script = ExtResource("beat")
-Duration = 7.18
-Caption = "From the molten Sanctum, the freed light tears past the anchor's great chains."
-VoiceTrack = SubResource("VoiceTrack_3d1")
+Duration = 6.38
+Caption = "The Anchor shatters. The stolen light bursts free from the Sanctum's depths."
+VoiceTrack = SubResource("VT_3d_1")
+SoundTrack = ExtResource("sfx_3d_1")
 CutToStart = true
-StartOffset = Vector3(2.4, 2.3, 5.0)
+StartOffset = Vector3(2.4, 2.3, 5)
 EndOffset = Vector3(-1.6, 3.1, 2.2)
 StartLookAtOffset = Vector3(0, 1.8, -1.5)
 EndLookAtOffset = Vector3(0, 2.4, -2.5)
 StartFov = 52.0
 EndFov = 46.0
-CameraTweenSeconds = 7.18
+CameraTweenSeconds = 6.38
 DofBlurAmount = 0.08
 DofFarTransition = 8.0
 StageRoomType = ExtResource("room_sanctum")
@@ -154,17 +157,18 @@ TriggerTremor = true
 
 [sub_resource type="Resource" id="Beat_2"]
 script = ExtResource("beat")
-Duration = 7.24
-Caption = "Through the drowned Cathedral, radiant spirits race upward along every nave."
-VoiceTrack = SubResource("VoiceTrack_3d2")
+Duration = 6.46
+Caption = "Upward it surges, waking the silent Cathedral nave."
+VoiceTrack = SubResource("VT_3d_2")
+SoundTrack = ExtResource("sfx_3d_2")
 CutToStart = true
 StartOffset = Vector3(2.2, 2.4, 5.4)
 EndOffset = Vector3(-1.4, 3.2, 1.8)
 StartLookAtOffset = Vector3(0, 1.8, -4.5)
-EndLookAtOffset = Vector3(0, 2.2, -5.0)
+EndLookAtOffset = Vector3(0, 2.2, -5)
 StartFov = 52.0
 EndFov = 46.0
-CameraTweenSeconds = 7.24
+CameraTweenSeconds = 6.46
 DofBlurAmount = 0.08
 DofFarTransition = 8.0
 StageRoomType = ExtResource("room_nave")
@@ -178,9 +182,10 @@ TriggerTremor = true
 
 [sub_resource type="Resource" id="Beat_3"]
 script = ExtResource("beat")
-Duration = 9.24
-Caption = "Through shattered mines and crystal vaults, the sinking stone shudders — and holds."
-VoiceTrack = SubResource("VoiceTrack_3d3")
+Duration = 6.43
+Caption = "Through fractured mines, the sinking stone shudders — and holds."
+VoiceTrack = SubResource("VT_3d_3")
+SoundTrack = ExtResource("sfx_3d_3")
 CutToStart = true
 StartOffset = Vector3(-2.8, 2.6, 4.6)
 EndOffset = Vector3(2.2, 3.4, 3.4)
@@ -189,7 +194,7 @@ StartLookAtOffset = Vector3(0, 1.4, -0.8)
 EndLookAtOffset = Vector3(0, 1.8, -1.2)
 StartFov = 52.0
 EndFov = 46.0
-CameraTweenSeconds = 9.24
+CameraTweenSeconds = 6.43
 DofBlurAmount = 0.08
 DofFarTransition = 8.0
 StageRoomType = ExtResource("room_mines")
@@ -203,9 +208,10 @@ TriggerTremor = true
 
 [sub_resource type="Resource" id="Beat_4"]
 script = ExtResource("beat")
-Duration = 7.3
-Caption = "Across drowned cisterns and ancient vaults, the dark recedes."
-VoiceTrack = SubResource("VoiceTrack_3d4")
+Duration = 5.89
+Caption = "Across the drowned cisterns, the old dark breaks apart."
+VoiceTrack = SubResource("VT_3d_4")
+SoundTrack = ExtResource("sfx_3d_4")
 CutToStart = true
 StartOffset = Vector3(2.6, 2.5, 5.2)
 EndOffset = Vector3(0.4, 3.2, 2.4)
@@ -213,7 +219,7 @@ StartLookAtOffset = Vector3(-0.4, 1.3, -2.5)
 EndLookAtOffset = Vector3(0.2, 1.9, -3.5)
 StartFov = 52.0
 EndFov = 46.0
-CameraTweenSeconds = 7.3
+CameraTweenSeconds = 5.89
 DofBlurAmount = 0.08
 DofFarTransition = 8.0
 StageRoomType = ExtResource("room_sewer")
@@ -226,9 +232,10 @@ PlayFallingRocks = true
 
 [sub_resource type="Resource" id="Beat_5"]
 script = ExtResource("beat")
-Duration = 9.19
-Caption = "Age by buried age, the mountain stops falling — and the world begins to heal."
-VoiceTrack = SubResource("VoiceTrack_3d5")
+Duration = 5.26
+Caption = "Age by buried age, the abyss loses its grip."
+VoiceTrack = SubResource("VT_3d_5")
+SoundTrack = ExtResource("sfx_3d_5")
 CutToStart = true
 StartOffset = Vector3(-2.4, 2.3, 4.8)
 EndOffset = Vector3(1.6, 2.8, 2.6)
@@ -236,7 +243,7 @@ StartLookAtOffset = Vector3(0, 1.4, -2.2)
 EndLookAtOffset = Vector3(0, 1.8, -2.8)
 StartFov = 50.0
 EndFov = 45.0
-CameraTweenSeconds = 9.19
+CameraTweenSeconds = 5.26
 DofBlurAmount = 0.08
 DofFarTransition = 8.0
 StageRoomType = ExtResource("room_prison")
@@ -249,9 +256,10 @@ PlayFallingRocks = true
 
 [sub_resource type="Resource" id="Beat_6"]
 script = ExtResource("beat")
-Duration = 5.24
-Caption = "At last, the stolen light breaks into morning."
-VoiceTrack = SubResource("VoiceTrack_3d6")
+Duration = 4.6
+Caption = "At last, the keep rises into morning."
+VoiceTrack = SubResource("VT_3d_6")
+SoundTrack = ExtResource("sfx_3d_6")
 CutToStart = true
 StartOffset = Vector3(1.85, 1.22, 2.15)
 EndOffset = Vector3(2.25, 1.48, 5.15)
@@ -259,7 +267,7 @@ StartLookAtOffset = Vector3(0, 0.15, -2.6)
 EndLookAtOffset = Vector3(0, 1.15, 0.2)
 StartFov = 46.0
 EndFov = 40.0
-CameraTweenSeconds = 5.04
+CameraTweenSeconds = 4.4
 DofBlurAmount = 0.12
 DofFarTransition = 5.5
 PlayHealingWisps = true
@@ -276,32 +284,32 @@ HeroEyeCueDelay = 3.4
 
 [sub_resource type="Resource" id="Beat_7"]
 script = ExtResource("beat")
-Duration = 7.04
-Caption = "The stolen light returns — and the realm above still stands."
+Duration = 5.92
+Caption = "The hunger is ended."
 ClassCaptions = {
-"barbarian": "A demon felled, a mountain saved — and a tale worth a hundred flagons.",
+"barbarian": "A demon felled, a keep saved — worth a hundred flagons.",
 "knight": "The oath is kept. Let the bells ring out.",
-"mage": "The stolen light returns — and the deep's secrets are yours alone.",
-"rogue": "Saved the world and kept the loot. Not a bad day's work."
+"mage": "The Anchor is dust — and the deep's secrets are yours.",
+"rogue": "Saved the world and kept the loot. Not a bad day."
 }
-VoiceTrack = SubResource("VoiceTrack_3d7_default")
+VoiceTrack = SubResource("VT_3d_7_default")
 ClassVoiceTracks = {
-"barbarian": SubResource("VoiceTrack_3d7_barbarian"),
-"knight": SubResource("VoiceTrack_3d7_knight"),
-"mage": SubResource("VoiceTrack_3d7_mage"),
-"rogue": SubResource("VoiceTrack_3d7_rogue")
+"barbarian": SubResource("VT_3d_7_barbarian"),
+"knight": SubResource("VT_3d_7_knight"),
+"mage": SubResource("VT_3d_7_mage"),
+"rogue": SubResource("VT_3d_7_rogue")
 }
+SoundTrack = ExtResource("sfx_3d_7")
 CutToStart = true
-StartOffset = Vector3(-2.35, 1.35, 3.15)
-EndOffset = Vector3(-1.95, 1.55, 2.85)
-OrbitDegrees = -42.0
+StartOffset = Vector3(2.3, 1.35, 2.55)
+EndOffset = Vector3(0.55, 2.85, 4.15)
 StartLookAtOffset = Vector3(0, 1.18, 0)
-EndLookAtOffset = Vector3(0, 1.25, 0)
+EndLookAtOffset = Vector3(0, 1.25, -0.4)
 StartFov = 38.0
-EndFov = 33.0
-CameraTweenSeconds = 7.04
-DofBlurAmount = 0.24
-DofFarTransition = 3.8
+EndFov = 46.0
+CameraTweenSeconds = 5.92
+DofBlurAmount = 0.14
+DofFarTransition = 6.5
 HasHeroSnap = true
 SnapHeroOffset = Vector3(0, 0, 0)
 SnapHeroYawDegrees = 180.0
@@ -310,31 +318,13 @@ LoopHeroClip = true
 HeroEyeBlink = true
 HeroEyeCueDelay = 1.5
 
-[sub_resource type="Resource" id="Beat_8"]
-script = ExtResource("beat")
-Duration = 3.83
-Caption = "Torch out. Morning comes."
-VoiceTrack = SubResource("VoiceTrack_3d8")
-CutToStart = true
-StartOffset = Vector3(0.8, 2.0, 4.1)
-EndOffset = Vector3(1.5, 3.5, 6.7)
-StartLookAtOffset = Vector3(0, 1.25, 0)
-EndLookAtOffset = Vector3(0, 1.15, -0.8)
-StartFov = 42.0
-EndFov = 50.0
-CameraTweenSeconds = 3.83
-DofBlurAmount = 0.06
-DofFarTransition = 9.0
-HeroClip = &"Cheer"
-LoopHeroClip = true
-
 [sub_resource type="Resource" id="Beat_OutroSlide"]
 script = ExtResource("beat")
-Duration = 17.16
-Caption = "The Anchor is shattered. The abyss has loosed its hold.
-Across the silent hills, the light returns to a world that did not fall.
-And the people walk home at last... beneath an unbroken dawn."
-VoiceTrack = SubResource("VoiceTrack_Slide4")
+Duration = 15.49
+Caption = "Across the quiet hills, the people walk home beneath an unbroken sky.
+The stolen light has returned — and the Long Night is over."
+VoiceTrack = SubResource("VT_OutroSlide")
+SoundTrack = ExtResource("sfx_outro_4")
 Slide = SubResource("SlideProfile_4")
 
 [resource]
@@ -342,4 +332,7 @@ script = ExtResource("sequence")
 Id = "closing_dawn"
 IsDawnMood = true
 HideWeapons = true
-Beats = [SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3"), SubResource("Beat_4"), SubResource("Beat_5"), SubResource("Beat_6"), SubResource("Beat_7"), SubResource("Beat_8"), SubResource("Beat_OutroSlide")]
+MusicTrack = ExtResource("music_closing")
+MusicGainDb = -10.0
+MusicDuckDb = -7.0
+Beats = [SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3"), SubResource("Beat_4"), SubResource("Beat_5"), SubResource("Beat_6"), SubResource("Beat_7"), SubResource("Beat_OutroSlide")]

@@ -38,6 +38,8 @@ public partial class HeroShowcase : Node3D
 	public Inventory Inventory { get; private set; }
 	/// <summary>The clip playing now: the idle, or the current flourish.</summary>
 	public StringName CurrentClip => _animation?.CurrentAnimation ?? "";
+	/// <summary>True while a scripted skeleton pose override (such as <see cref="ApplyStandoffPose"/>) owns the bones.</summary>
+	public bool IsCustomPoseActive { get; private set; }
 	/// <summary>Runtime blend-shape eye animator bound to the shown character model.</summary>
 	public HeroEyeAnimator Eyes { get; } = new();
 
@@ -86,6 +88,7 @@ public partial class HeroShowcase : Node3D
 	/// </summary>
 	public void Clear()
 	{
+		ClearCustomPose();
 		Eyes.Clear();
 		_unsubscribe();
 		_unsubscribe = () => { };
@@ -117,6 +120,7 @@ public partial class HeroShowcase : Node3D
 			return;
 		}
 
+		ClearCustomPose();
 		_poseClips.Clear();
 		_loopClip = "";
 		if (clip == WeaponFlourishClip)
@@ -152,7 +156,50 @@ public partial class HeroShowcase : Node3D
 	}
 
 	/// <summary>Returns the hero to its default idle clip.</summary>
-	public void PlayIdlePose() => PlayIdle();
+	public void PlayIdlePose()
+	{
+		ClearCustomPose();
+		PlayIdle();
+	}
+
+	/// <summary>Applies the shared 43-joint low-angle standoff pose across all hero classes.</summary>
+	public void ApplyStandoffPose()
+	{
+		if (_model == null)
+		{
+			return;
+		}
+
+		_poseClips.Clear();
+		_loopClip = "";
+		_flourishRemaining = 0;
+		if (_animation != null)
+		{
+			_animation.Stop(true);
+			_animation.Active = false;
+		}
+		HeroStandoffPose.Apply(CharacterModel.FindSkeleton(_model));
+		IsCustomPoseActive = true;
+	}
+
+	/// <summary>Restores normal AnimationPlayer bone driving after a custom pose override.</summary>
+	public void ClearCustomPose()
+	{
+		if (!IsCustomPoseActive)
+		{
+			return;
+		}
+
+		IsCustomPoseActive = false;
+		if (_model != null)
+		{
+			CharacterModel.FindSkeleton(_model)?.ResetBonePoses();
+		}
+		if (_animation != null)
+		{
+			_animation.Active = true;
+		}
+	}
 
 	/// <summary>Sets the hero's eye squint and downward gaze weights in <c>[0, 1]</c>.</summary>
 	public void SetEyeExpression(float squint, float lookDown, bool immediate = false) =>

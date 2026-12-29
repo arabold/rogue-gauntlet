@@ -11,8 +11,9 @@
 [ext_resource type="Texture2D" uid="uid://bos60mdgph4ml" path="res://assets/ui-kit/icon_menu.png" id="9_menu"]
 [ext_resource type="Script" uid="uid://beeaqj8y6cm1d" path="res://scenes/ui/widgets/RoundSlot.cs" id="10_slot"]
 [ext_resource type="Resource" path="res://scenes/ui/interaction_glyphs.tres" id="11_interaction_glyphs"]
+[ext_resource type="PackedScene" path="res://scenes/ui/realm_banner.tscn" id="12_realm_banner"]
 
-[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "ClassMove", "QuickItems") groups=["interface"]]
+[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "RealmBanner", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "ClassMove", "QuickItems") groups=["interface"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,6 +30,7 @@ LevelBadge = NodePath("Vitals/LevelBadge")
 LevelLabel = NodePath("Vitals/LevelBadge/LevelLabel")
 GoldLabel = NodePath("Run/Gold/GoldLabel")
 DepthLabel = NodePath("Run/DepthLabel")
+RealmBanner = NodePath("RealmBanner")
 InteractionContainer = NodePath("Interaction")
 InteractionProgressBar = NodePath("Interaction/InteractionProgressBar")
 Vitals = NodePath("Vitals")
@@ -277,3 +279,6 @@ grow_horizontal = 2
 
 [node name="GameNarrator" type="Node" parent="."]
 script = ExtResource("6_narrator")
+
+[node name="RealmBanner" parent="." instance=ExtResource("12_realm_banner")]
+layout_mode = 1

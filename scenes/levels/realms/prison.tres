@@ -37,6 +37,7 @@ MaximumFloors = 3
 [resource]
 script = ExtResource("realm")
 Id = "prison"
+DisplayName = "The Prison"
 Tag = ExtResource("tag_realm_prison")
 Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")

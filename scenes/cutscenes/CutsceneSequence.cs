@@ -10,5 +10,9 @@ public partial class CutsceneSequence : Resource
 	[Export] public string Id { get; set; } = "";
 	[Export] public bool IsDawnMood { get; set; }
 	[Export] public bool HideWeapons { get; set; }
+	[Export] public bool UseDescentGateStage { get; set; }
+	[Export] public AudioStream MusicTrack { get; set; }
+	[Export(PropertyHint.Range, "-48,6,0.5")] public float MusicGainDb { get; set; } = -10f;
+	[Export(PropertyHint.Range, "-24,0,0.5")] public float MusicDuckDb { get; set; } = -7f;
 	[Export] public CutsceneBeat[] Beats { get; set; } = [];
 }

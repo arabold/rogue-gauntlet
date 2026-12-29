@@ -19,11 +19,13 @@ public partial class CutsceneStage : Node3D, ILitWorld
 
 	private const int RibbonSamples = 30;
 	private const float RibbonWindowSeconds = 0.68f;
+	private const float WalkNaturalSpeed = 1.5f;
 
 	[Export] public WorldLighting Lighting { get; set; }
 	[Export] public RoomType RoomType { get; set; }
 	[Export] public WorldTag Look { get; set; }
 	[Export] public ulong Seed { get; set; } = 17;
+	[Export] public PackedScene DescentGateScene { get; set; }
 	[Export] public Camera3D Camera { get; set; }
 	[Export] public HeroShowcase Hero { get; set; }
 	[Export] public Node3D HeroLight { get; set; }
@@ -44,12 +46,15 @@ public partial class CutsceneStage : Node3D, ILitWorld
 	[Export] public Color GoldWispLightColor { get; set; } = Colors.White;
 	[Export] public Color RubbleColor { get; set; } = Colors.DimGray;
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float OpeningFillScale { get; set; } = 0.25f;
+	[Export(PropertyHint.Range, "0.01,2,0.01")] public float DescentGateFillScale { get; set; } = 0.05f;
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float DawnFillScale { get; set; } = 0.65f;
 	[Export(PropertyHint.Range, "0.02,2,0.02")] public float MontageDarkFillScale { get; set; } = 0.06f;
 	[Export(PropertyHint.Range, "0.02,2.5,0.02")] public float MontageBrightFillScale { get; set; } = 0.28f;
 
 	public bool IsDawnMood { get; private set; }
+	public bool IsDescentGateStage { get; private set; }
 	public Room AssembledRoom { get; private set; }
+	public CutsceneDescentGate ActiveDescentGate { get; private set; }
 
 	private RoomType _activeRoomType;
 	private WorldTag _activeLook;
@@ -66,6 +71,9 @@ public partial class CutsceneStage : Node3D, ILitWorld
 	private Tween _eyeCueTween;
 	private Tween _tremorTween;
 	private Tween _lightFloodTween;
+	private Tween _heroDarknessTween;
+	private float _heroLightBaseEnergy = -1f;
+	private float _heroHighlightBaseEnergy = -1f;
 	private Vector3 _camStartOffset;
 	private Vector3 _camEndOffset;
 	private Vector3 _camStartLookAt;
@@ -107,21 +115,30 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		BuildHealingVfxRig();
 	}
 
-	/// <summary>Assembles the initial stage hall, configures Opening vs. Dawn chiaroscuro lighting, and stages <see cref="Hero"/>.</summary>
-	public void Configure(CharacterClass characterClass, Inventory inventory, bool isDawn, bool hideWeapons = false, CutsceneBeat initialBeat = null)
+	/// <summary>Assembles the initial stage hall (or Garrison Descent Gate), configures Opening vs. Dawn lighting, and stages <see cref="Hero"/>.</summary>
+	public void Configure(CharacterClass characterClass, Inventory inventory, bool isDawn, bool hideWeapons = false, CutsceneBeat initialBeat = null, bool useDescentGate = false)
 	{
-		if (RoomType == null || Camera == null || Hero == null)
+		if (Camera == null || Hero == null || (!useDescentGate && RoomType == null))
 		{
 			GD.PushError($"{Name}: assign RoomType, Camera, and Hero.");
 			return;
 		}
 
 		IsDawnMood = isDawn;
+		IsDescentGateStage = useDescentGate && DescentGateScene != null;
 		KillActiveTweens();
+		RestoreHeroLightEnergy();
 		StopHealingEffects();
 
-		var (roomType, look, seed) = ResolveStageTarget(initialBeat);
-		AssembleStageRoom(roomType, look, seed);
+		if (IsDescentGateStage)
+		{
+			AssembleDescentGate();
+		}
+		else
+		{
+			var (roomType, look, seed) = ResolveStageTarget(initialBeat);
+			AssembleStageRoom(roomType, look, seed);
+		}
 		ApplyRoomLighting(isMontage: initialBeat?.PlayLightFlood == true);
 
 		_baseYaw = YawForStageAngle(isDawn ? 180f : 0f);
@@ -154,6 +171,10 @@ public partial class CutsceneStage : Node3D, ILitWorld
 	/// <summary>True when advancing to <paramref name="beat"/> requires assembling a different stage room or seed.</summary>
 	public bool WillSwitchRoom(CutsceneBeat beat)
 	{
+		if (IsDescentGateStage && beat?.StageRoomType == null)
+		{
+			return false;
+		}
 		var (targetRoom, targetLook, targetSeed) = ResolveStageTarget(beat);
 		return !GodotObject.IsInstanceValid(AssembledRoom)
 			|| targetRoom != _activeRoomType
@@ -170,9 +191,12 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		}
 
 		StopHealingEffects();
+		_heroDarknessTween?.Kill();
+		RestoreHeroLightEnergy();
 
 		if (WillSwitchRoom(beat))
 		{
+			IsDescentGateStage = false;
 			var (targetRoom, targetLook, targetSeed) = ResolveStageTarget(beat);
 			AssembleStageRoom(targetRoom, targetLook, targetSeed);
 			ApplyRoomLighting(isMontage: beat.PlayLightFlood);
@@ -186,10 +210,19 @@ public partial class CutsceneStage : Node3D, ILitWorld
 			ApplyRoomLighting(isMontage: false);
 		}
 
+		ActiveDescentGate?.SetDarkThreshold(beat.EnterDarkness);
+		if (IsDescentGateStage && !beat.PlayLightFlood)
+		{
+			bool darkThreshold = beat.EnterDarkness;
+			if (AbyssLight != null) AbyssLight.Visible = !darkThreshold;
+			if (OpeningRimLight != null) OpeningRimLight.Visible = !darkThreshold;
+			if (Embers != null) Embers.Visible = !darkThreshold;
+		}
+
 		Hero.Visible = !beat.HideHero;
 		if (HeroLight != null)
 		{
-			HeroLight.Visible = !beat.HideHero;
+			HeroLight.Visible = !beat.HideHero && !beat.SuppressHeroLight;
 		}
 
 		if (beat.HasHeroSnap)
@@ -206,14 +239,38 @@ public partial class CutsceneStage : Node3D, ILitWorld
 
 		TransitionCamera(beat, immediate);
 
-		if (!beat.HeroClip.IsEmpty)
+		if (beat.HeroStandoffPose)
 		{
-			Hero.PlayClip(beat.HeroClip, beat.LoopHeroClip);
+			Hero.ApplyStandoffPose();
+		}
+		else if (!beat.HeroClip.IsEmpty)
+		{
+			float clipSpeed = 1f;
+			if (beat.LoopHeroClip && beat.HeroMoveOffset != Vector3.Zero && beat.HeroMoveSeconds > 0f)
+			{
+				float groundSpeed = new Vector2(beat.HeroMoveOffset.X, beat.HeroMoveOffset.Z).Length() / beat.HeroMoveSeconds;
+				clipSpeed = Mathf.Clamp(groundSpeed / WalkNaturalSpeed, 0.5f, 2.5f);
+			}
+			Hero.PlayClip(beat.HeroClip, beat.LoopHeroClip, clipSpeed);
+		}
+		else if (Hero.IsCustomPoseActive)
+		{
+			Hero.PlayIdlePose();
 		}
 		if (beat.HeroMoveOffset != Vector3.Zero)
 		{
 			bool stopToIdle = beat.LoopHeroClip && beat.HeroMoveSeconds > 0f && beat.HeroMoveSeconds < beat.Duration - 0.05f;
 			MoveHero(beat.HeroMoveOffset, beat.HeroMoveSeconds, beat.ClimbStairs, beat.HeroArrivalClip, stopToIdle);
+		}
+		if (IsDescentGateStage && beat.EnterDarkness && !immediate && beat.Duration > 0f && !beat.HideHero && !beat.SuppressHeroLight
+			&& HeroLight is PlayerLight playerLight && playerLight.Light != null && playerLight.Highlight != null)
+		{
+			_heroDarknessTween = CreateTween();
+			_heroDarknessTween.TweenInterval(beat.Duration * 0.28f);
+			_heroDarknessTween.TweenProperty(playerLight.Light, "Energy", 0f, beat.Duration * 0.44f)
+				.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+			_heroDarknessTween.Parallel().TweenProperty(playerLight.Highlight, "light_energy", 0f, beat.Duration * 0.44f)
+				.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
 		}
 		if (!Mathf.IsZeroApprox(beat.HeroTurnDeltaDegrees))
 		{
@@ -272,13 +329,43 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		}
 	}
 
-	private void AssembleStageRoom(RoomType roomType, WorldTag look, ulong seed)
+	private void ClearStageGeometry()
 	{
 		if (GodotObject.IsInstanceValid(AssembledRoom))
 		{
 			RemoveChild(AssembledRoom);
 			AssembledRoom.QueueFree();
 		}
+		AssembledRoom = null;
+
+		if (GodotObject.IsInstanceValid(ActiveDescentGate))
+		{
+			RemoveChild(ActiveDescentGate);
+			ActiveDescentGate.QueueFree();
+		}
+		ActiveDescentGate = null;
+	}
+
+	private void AssembleDescentGate()
+	{
+		ClearStageGeometry();
+		ResourceCacheGuard.Settle();
+
+		ActiveDescentGate = DescentGateScene.Instantiate<CutsceneDescentGate>();
+		AddChild(ActiveDescentGate);
+		_stand = ActiveDescentGate.HeroStandMarker?.GlobalPosition ?? new Vector3(0f, 0f, 3.4f);
+		_stageBasis = Basis.Identity;
+		_hasStairsInRoom = false;
+
+		if (_vfxRoot != null)
+		{
+			_vfxRoot.GlobalTransform = new Transform3D(_stageBasis, _stand);
+		}
+	}
+
+	private void AssembleStageRoom(RoomType roomType, WorldTag look, ulong seed)
+	{
+		ClearStageGeometry();
 
 		ResourceCacheGuard.Settle();
 
@@ -344,17 +431,20 @@ public partial class CutsceneStage : Node3D, ILitWorld
 			Lighting.IsDark = false;
 			Lighting.FillScale = isMontage
 				? MontageDarkFillScale
-				: (IsDawnMood ? DawnFillScale : OpeningFillScale);
+				: (IsDescentGateStage ? DescentGateFillScale : (IsDawnMood ? DawnFillScale : OpeningFillScale));
 		}
 		if (OpeningRimLight != null)
 		{
 			OpeningRimLight.Visible = !IsDawnMood && !isMontage;
+			OpeningRimLight.LightEnergy = IsDescentGateStage ? 0.35f : 1.25f;
 			OpeningRimLight.GlobalBasis = _stageBasis * new Basis(Vector3.Up, Mathf.DegToRad(-145f)) * new Basis(Vector3.Right, Mathf.DegToRad(-32f));
 		}
 		if (AbyssLight != null)
 		{
 			AbyssLight.Visible = !IsDawnMood && !isMontage;
-			AbyssLight.GlobalPosition = _stand + _stageBasis * new Vector3(0f, -2.0f, -3.6f);
+			AbyssLight.GlobalPosition = IsDescentGateStage
+				? _stand + new Vector3(0f, 2.2f, -5.0f)
+				: _stand + _stageBasis * new Vector3(0f, -2.0f, -3.6f);
 		}
 		bool showDawnSun = IsDawnMood && !isMontage;
 		if (DawnSunLight != null)
@@ -555,7 +645,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		}
 		else
 		{
-			_heroMoveTween = CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+			_heroMoveTween = CreateTween().SetTrans(Tween.TransitionType.Linear);
 			_heroMoveTween.TweenMethod(Callable.From<float>(t =>
 			{
 				Vector3 pos = startPos.Lerp(endPos, t);
@@ -890,6 +980,23 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		_eyeCueTween?.Kill();
 		_tremorTween?.Kill();
 		_lightFloodTween?.Kill();
+		_heroDarknessTween?.Kill();
 		_shakeOffset = Vector3.Zero;
+	}
+
+	private void RestoreHeroLightEnergy()
+	{
+		if (HeroLight is not PlayerLight playerLight || playerLight.Light == null || playerLight.Highlight == null)
+		{
+			return;
+		}
+
+		if (_heroLightBaseEnergy < 0f)
+		{
+			_heroLightBaseEnergy = playerLight.Light.Energy;
+			_heroHighlightBaseEnergy = playerLight.Highlight.LightEnergy;
+		}
+		playerLight.Light.Energy = _heroLightBaseEnergy;
+		playerLight.Highlight.LightEnergy = _heroHighlightBaseEnergy;
 	}
 }

@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scenes/cutscenes/StorybookAtmosphereLayer.cs" id="atmosphere_script"]
 [ext_resource type="Script" path="res://scenes/cutscenes/CutsceneCaptionBand.cs" id="caption_band_script"]
 [ext_resource type="Shader" path="res://scenes/cutscenes/storybook_slide.gdshader" id="storybook_slide_shader"]
+[ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_descent_gate.tscn" id="descent_gate"]
 
 [sub_resource type="Gradient" id="Gradient_embers"]
 offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
@@ -120,7 +121,7 @@ gradient = SubResource("Gradient_scrim")
 fill_from = Vector2(0.5, 0)
 fill_to = Vector2(0.5, 1)
 
-[node name="CutscenePlayer" type="Control" node_paths=PackedStringArray("Stage", "SlideStage", "CaptionBand", "VoicePlayer", "SkipButton", "Curtain", "EndScreen")]
+[node name="CutscenePlayer" type="Control" node_paths=PackedStringArray("Stage", "SlideStage", "CaptionBand", "VoicePlayer", "MusicPlayer", "SfxPlayer", "SkipButton", "Curtain", "EndScreen")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -135,6 +136,8 @@ OpeningSequence = ExtResource("opening_seq")
 ClosingDawnSequence = ExtResource("closing_seq")
 FallbackCatalog = ExtResource("catalog")
 VoicePlayer = NodePath("VoicePlayer")
+MusicPlayer = NodePath("MusicPlayer")
+SfxPlayer = NodePath("SfxPlayer")
 SkipButton = NodePath("HUD/SkipButton")
 Curtain = NodePath("HUD/Curtain")
 EndScreen = NodePath("EndScreen")
@@ -144,6 +147,7 @@ script = ExtResource("stage_script")
 Lighting = NodePath("WorldLighting")
 RoomType = ExtResource("descent_hall")
 Look = ExtResource("garrison_look")
+DescentGateScene = ExtResource("descent_gate")
 Camera = NodePath("Camera3D")
 Hero = NodePath("Hero")
 HeroLight = NodePath("HeroLight")
@@ -248,6 +252,10 @@ process_material = SubResource("ParticleProcessMaterial_sun")
 draw_pass_1 = SubResource("QuadMesh_sun_mote")
 
 [node name="VoicePlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="."]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10

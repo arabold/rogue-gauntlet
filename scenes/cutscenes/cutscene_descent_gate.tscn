@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/cutscenes/CutsceneDescentGate.cs" id="script"]
+[ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="walls_lib"]
+[ext_resource type="PackedScene" uid="uid://c0p2mcougn8yx" path="res://scenes/debug/stage/sample_floor.tscn" id="sample_floor"]
+[ext_resource type="PackedScene" path="res://scenes/props/bosses/warden_door.tscn" id="warden_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/furnishings/brazier_lit.tscn" id="brazier"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark_stone"]
+albedo_color = Color(0.015, 0.018, 0.024, 1)
+roughness = 0.96
+
+[sub_resource type="BoxMesh" id="Box_tunnel_wall"]
+material = SubResource("Mat_dark_stone")
+size = Vector3(0.8, 8, 9)
+
+[sub_resource type="BoxMesh" id="Box_tunnel_back"]
+material = SubResource("Mat_dark_stone")
+size = Vector3(6.8, 8, 0.8)
+
+[sub_resource type="BoxMesh" id="Box_tunnel_ceiling"]
+material = SubResource("Mat_dark_stone")
+size = Vector3(20, 0.8, 9.5)
+
+[sub_resource type="BoxMesh" id="Box_flank_backing"]
+material = SubResource("Mat_dark_stone")
+size = Vector3(17.5, 12, 0.6)
+
+[sub_resource type="BoxMesh" id="Box_lintel_backing"]
+material = SubResource("Mat_dark_stone")
+size = Vector3(6, 5, 1.2)
+
+[sub_resource type="BoxMesh" id="Box_abyss_pit"]
+material = SubResource("Mat_dark_stone")
+size = Vector3(4.2, 0.2, 5.5)
+
+[sub_resource type="Gradient" id="Grad_mist_ramp"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.45, 0.62, 0.88, 0, 0.45, 0.62, 0.88, 0.09, 0.35, 0.5, 0.78, 0)
+
+[sub_resource type="GradientTexture1D" id="Tex_mist_ramp"]
+gradient = SubResource("Grad_mist_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="Mat_mist_particles"]
+emission_shape = 3
+emission_box_extents = Vector3(1.5, 0.8, 1.4)
+direction = Vector3(0, 0.25, 1)
+spread = 35.0
+initial_velocity_min = 0.08
+initial_velocity_max = 0.25
+gravity = Vector3(0, 0.04, 0)
+scale_min = 1.6
+scale_max = 2.8
+color_ramp = SubResource("Tex_mist_ramp")
+
+[sub_resource type="Gradient" id="Grad_mist_puff"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0.25, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_mist_puff"]
+gradient = SubResource("Grad_mist_puff")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_mist_quad"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Tex_mist_puff")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Quad_mist"]
+material = SubResource("Mat_mist_quad")
+size = Vector2(1.8, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_veil_1"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.008, 0.009, 0.014, 0.36)
+
+[sub_resource type="QuadMesh" id="Quad_veil_1"]
+material = SubResource("Mat_veil_1")
+size = Vector2(5.6, 7.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_veil_2"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.008, 0.009, 0.014, 0.5)
+
+[sub_resource type="QuadMesh" id="Quad_veil_2"]
+material = SubResource("Mat_veil_2")
+size = Vector2(5.6, 7.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_veil_3"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.008, 0.009, 0.014, 0.72)
+
+[sub_resource type="QuadMesh" id="Quad_veil_3"]
+material = SubResource("Mat_veil_3")
+size = Vector2(5.6, 7.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_veil_4"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.006, 0.007, 0.011, 0.96)
+
+[sub_resource type="QuadMesh" id="Quad_veil_4"]
+material = SubResource("Mat_veil_4")
+size = Vector2(5.6, 7.6)
+
+[node name="CutsceneDescentGate" type="Node3D" node_paths=PackedStringArray("GateDoor", "HeroStandMarker", "DoorGlowLight", "RimLight", "BackGlowLight", "ThresholdMist", "DarknessVeils")]
+script = ExtResource("script")
+GateDoor = NodePath("WardenDoor")
+HeroStandMarker = NodePath("HeroStand")
+WallsMeshLibrary = ExtResource("walls_lib")
+DoorGlowLight = NodePath("DoorGlowLight")
+RimLight = NodePath("RimLight")
+BackGlowLight = NodePath("BackGlowLight")
+ThresholdMist = NodePath("ThresholdMist")
+DarknessVeils = NodePath("DarknessVeils")
+
+[node name="SampleFloor" parent="." instance=ExtResource("sample_floor")]
+Tile = "floor_flagstones_large_A"
+HalfExtent = 16
+
+[node name="WardenDoor" parent="." instance=ExtResource("warden_door")]
+
+[node name="LeftBrazier" parent="." instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 0.5)
+
+[node name="RightBrazier" parent="." instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 0.5)
+
+[node name="TunnelLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4, -4.5)
+mesh = SubResource("Box_tunnel_wall")
+
+[node name="TunnelRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4, -4.5)
+mesh = SubResource("Box_tunnel_wall")
+
+[node name="TunnelBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -8.8)
+mesh = SubResource("Box_tunnel_back")
+
+[node name="TunnelCeiling" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.9, -4.5)
+mesh = SubResource("Box_tunnel_ceiling")
+
+[node name="BackingLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 5, -0.55)
+mesh = SubResource("Box_flank_backing")
+
+[node name="BackingRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 5, -0.55)
+mesh = SubResource("Box_flank_backing")
+
+[node name="BackingLintel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, -0.6)
+mesh = SubResource("Box_lintel_backing")
+
+[node name="AbyssPit" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -4.4)
+mesh = SubResource("Box_abyss_pit")
+
+[node name="DoorGlowLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.903577, 0.428426, 0, -0.428426, 0.903577, 0, 3.6, -3.2)
+light_color = Color(0.45, 0.66, 0.94, 1)
+light_energy = 8.5
+light_specular = 0.15
+shadow_enabled = true
+spot_range = 22.0
+spot_attenuation = 1.6
+spot_angle = 62.0
+
+[node name="BackGlowLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -1.6)
+light_color = Color(0.55, 0.72, 0.95, 1)
+light_energy = 6.0
+light_specular = 0.2
+omni_range = 13.0
+
+[node name="RimLight" type="SpotLight3D" parent="."]
+transform = Transform3D(0.974684, -0.145683, 0.16952, 0, 0.758272, 0.651938, -0.223585, -0.635433, 0.739076, 1.2, 5.2, -1.8)
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 12.0
+light_specular = 0.35
+shadow_enabled = true
+spot_range = 18.0
+spot_angle = 55.0
+
+[node name="ThresholdMist" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -1.2)
+amount = 28
+lifetime = 4.5
+preprocess = 4.5
+visibility_aabb = AABB(-4, -2, -5, 8, 6, 9)
+process_material = SubResource("Mat_mist_particles")
+draw_pass_1 = SubResource("Quad_mist")
+
+[node name="HeroStand" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.4)
+
+[node name="DarknessVeils" type="Node3D" parent="."]
+visible = false
+
+[node name="Veil1" type="MeshInstance3D" parent="DarknessVeils"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -0.55)
+mesh = SubResource("Quad_veil_1")
+
+[node name="Veil2" type="MeshInstance3D" parent="DarknessVeils"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -1.25)
+mesh = SubResource("Quad_veil_2")
+
+[node name="Veil3" type="MeshInstance3D" parent="DarknessVeils"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -1.95)
+mesh = SubResource("Quad_veil_3")
+
+[node name="Veil4" type="MeshInstance3D" parent="DarknessVeils"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -2.65)
+mesh = SubResource("Quad_veil_4")

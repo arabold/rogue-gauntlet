@@ -6,6 +6,10 @@ public enum StorybookSlideMood
 	BuriedAges = 1,
 	SurfaceAwakening = 2,
 	DawnReturn = 3,
+	PeacefulDaylight = 4,
+	DyingDusk = 5,
+	ReturningLight = 6,
+	EndlessDark = 7,
 }
 
 /// <summary>
@@ -27,5 +31,6 @@ public partial class StorybookSlideProfile : Resource
 
 	[ExportGroup("Timing")]
 	[Export(PropertyHint.Range, "0,3,0.05,suffix:s")] public float CrossfadeSeconds { get; set; } = 0.75f;
+	[Export(PropertyHint.Range, "0,1.5,0.02,suffix:s")] public float DipToBlackSeconds { get; set; } = 0f;
 	[Export(PropertyHint.Range, "0,3,0.05,suffix:s")] public float TextDelaySeconds { get; set; } = 0.35f;
 }

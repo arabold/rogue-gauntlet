@@ -15,6 +15,12 @@ public partial class Main : Node
 	/// <summary>Full-screen effects bound to the player when it spawns. Optional.</summary>
 	[Export] public ScreenEffectsLayer ScreenEffects { get; set; }
 
+	/// <summary>In-run HUD hidden during the Depth 25 World-Anchor climax so exit overlays never mix.</summary>
+	[Export] public Hud Hud { get; set; }
+
+	/// <summary>One-time Depth 1 closing-door light beam played above the arrival stairs on a fresh run.</summary>
+	[Export] public PackedScene ClosingDoorLightBeamScene { get; set; }
+
 	/// <summary>Reports the ended run and leaves for the menu. Optional: unassigned, the scene carries on.</summary>
 	[Export] public DeathScreen DeathScreen { get; set; }
 
@@ -84,6 +90,31 @@ public partial class Main : Node
 		{
 			OnPlayerSpawned(player);
 		}
+		SpawnFirstDescentDoorLight(level);
+	}
+
+	private void SpawnFirstDescentDoorLight(Level level)
+	{
+		if (level?.Depth != 1
+			|| GameSession.Instance?.ConsumeFirstDescentDoorClose() != true
+			|| ClosingDoorLightBeamScene == null
+			|| level.Floor?.Arrival is not { } arrival)
+		{
+			return;
+		}
+
+		Vector3 walkDir = (arrival.WorldAutoWalkDirection with { Y = 0f }).Normalized();
+		if (walkDir.LengthSquared() < 0.001f)
+		{
+			walkDir = Vector3.Back;
+		}
+		Vector3 xAxis = Vector3.Up.Cross(walkDir).Normalized();
+		var beamBasis = new Basis(xAxis, Vector3.Up, walkDir).Orthonormalized();
+		// Arrival.Landing sits 5 m downrange of the stair scene origin along walkDir.
+		Vector3 stairOrigin = (arrival.Landing != null ? arrival.LandingPosition : arrival.GlobalPosition with { Y = 0f }) - walkDir * 5f;
+		var beam = ClosingDoorLightBeamScene.Instantiate<Node3D>();
+		beam.Transform = new Transform3D(beamBasis, stairOrigin);
+		level.AddWorldNode(beam);
 	}
 
 	private void OnPlayerSpawned(Player player)
@@ -95,8 +126,14 @@ public partial class Main : Node
 	private void OnPlayerDeath(Player player) =>
 		ScheduleEndScreen(DeathScreenDelay, () => ShowDeathScreen(player));
 
-	private void OnRunVictory(Player player) =>
+	private void OnRunVictory(Player player)
+	{
+		if (Hud != null)
+		{
+			Hud.Visible = false;
+		}
 		ScheduleEndScreen(VictoryScreenDelay, ShowVictoryScreen);
+	}
 
 	private void ScheduleEndScreen(float delaySeconds, System.Action onElapsed)
 	{

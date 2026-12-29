@@ -25,6 +25,7 @@ public partial class GameSession : Node
 	}
 
 	public PendingCutsceneKind PendingCutscene { get; private set; }
+	public bool PendingFirstDescentDoorClose { get; private set; }
 	public Inventory VictoryInventory { get; private set; }
 	/// <summary>Test hook: intercepts full-tree scene changes while running under the GdUnit4 scene runner.</summary>
 	internal Action<string> SceneChangeOverride { get; set; }
@@ -185,7 +186,19 @@ public partial class GameSession : Node
 	public void FinishOpeningCutscene()
 	{
 		PendingCutscene = PendingCutsceneKind.None;
+		PendingFirstDescentDoorClose = true;
 		EnterGameplay();
+	}
+
+	/// <summary>Consumes the one-time Depth 1 closing-door beam trigger set when finishing the opening cutscene.</summary>
+	public bool ConsumeFirstDescentDoorClose()
+	{
+		if (!PendingFirstDescentDoorClose)
+		{
+			return false;
+		}
+		PendingFirstDescentDoorClose = false;
+		return true;
 	}
 
 	/// <summary>Transitions from Depth 25's World-Anchor climax to the Closing Dawn bookend cutscene.</summary>
@@ -196,13 +209,31 @@ public partial class GameSession : Node
 		PendingCutscene = kind;
 		GetTree().Paused = false;
 		SignalBus.EmitGamePaused(false);
-		LoadingScreen.Instance?.Dismiss();
 		if (SceneChangeOverride != null)
 		{
+			LoadingScreen.Instance?.Dismiss();
 			SceneChangeOverride(CutsceneScenePath);
 			return;
 		}
+		TransitionToCutsceneAsync(kind);
+	}
+
+	private async void TransitionToCutsceneAsync(PendingCutsceneKind kind)
+	{
+		if (_isSceneTransitioning)
+		{
+			return;
+		}
+
 		_isSceneTransitioning = true;
+		if (kind == PendingCutsceneKind.Opening && LoadingScreen.Instance != null)
+		{
+			await LoadingScreen.Instance.CoverBlack(0.75f);
+		}
+		else
+		{
+			LoadingScreen.Instance?.Dismiss();
+		}
 		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(CutsceneScenePath));
 		_isSceneTransitioning = false;
 	}
@@ -724,6 +755,7 @@ public partial class GameSession : Node
 		EndedRun = null;
 		VictoryInventory = null;
 		PendingCutscene = PendingCutsceneKind.None;
+		PendingFirstDescentDoorClose = false;
 		_run = null;
 		ActiveDungeonDepth = 1;
 		ActiveCharacterClassId = "";
