@@ -129,6 +129,42 @@ public class CutscenePlayerTest
 		tree.CurrentScene = running;
 	}
 
+	/// <summary>The soundtrack stays with its story: a pause holds it, and nothing of it is left once the player skips on.</summary>
+	[TestCase]
+	public async Task SoundtrackPausesWithTheStoryAndNoVoiceOutlivesIt()
+	{
+		CutsceneSequence opening = TestFactories.Load<CutsceneSequence>(OpeningPath);
+		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
+		var player = (CutscenePlayer)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		SceneTree tree = player.GetTree();
+		Node running = tree.CurrentScene;
+		tree.CurrentScene = player;
+		try
+		{
+			var audio = GameSession.Instance.GetNode<AudioController>("AudioController");
+			SignalBus.EmitStorySoundEmitted(opening.Soundtrack, player);
+			AudioStreamPlayer first = audio.StoryVoiceA.Playing ? audio.StoryVoiceA : audio.StoryVoiceB;
+			tree.Paused = true;
+			AssertBool(first.StreamPaused).IsTrue();
+			tree.Paused = false;
+			AssertBool(first.StreamPaused).IsFalse();
+
+			// The player moves on early and skips the rest before the first voice has faded out.
+			SignalBus.EmitStorySoundEmitted(opening.Soundtrack, player, 30f);
+			await TestFactories.AwaitPhysicsSeconds(runner, audio.StoryFadeSeconds * 0.25f);
+			AssertBool(audio.StoryVoiceA.Playing && audio.StoryVoiceB.Playing).IsTrue();
+			SignalBus.EmitStorySoundEmitted(null, player);
+			await TestFactories.AwaitPhysicsSeconds(runner, audio.StoryFadeSeconds + 0.1f);
+			AssertBool(audio.StoryVoiceA.Playing || audio.StoryVoiceB.Playing).IsFalse();
+		}
+		finally
+		{
+			tree.Paused = false;
+			tree.CurrentScene = running;
+		}
+	}
+
 	/// <summary>A story is cut like a film: its soundtrack is one piece, and a blow may shake the picture before the one it belongs to.</summary>
 	[TestCase]
 	public async Task SoundAndShakesFollowTheStoryAcrossItsPictures()

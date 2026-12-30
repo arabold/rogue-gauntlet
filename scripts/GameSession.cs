@@ -225,16 +225,18 @@ public partial class GameSession : Node
 		}
 
 		_isSceneTransitioning = true;
-		GetTree().Paused = true;
 		SignalBus.EmitGamePaused(true);
 		GetViewport()?.GuiReleaseFocus();
 		bool fadeFromMenu = kind == PendingCutsceneKind.Opening && LoadingScreen.Instance != null && FindPlayer() == null;
 		if (fadeFromMenu)
 		{
+			GetTree().Paused = true;
 			await LoadingScreen.Instance.CoverBlack(0.75f);
 		}
 		else
 		{
+			// Not paused: the scene changes within this frame, and a pause would tear a gap into the soundtrack that
+			// carries the World-Anchor's shatter into the ending.
 			LoadingScreen.Instance?.Dismiss();
 		}
 		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(CutsceneScenePath));

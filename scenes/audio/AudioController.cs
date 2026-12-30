@@ -35,7 +35,8 @@ public partial class AudioController : Node
 	/// <summary>The running scene, whose world sounds end with it.</summary>
 	private Node _scene;
 	private AudioStreamPlayer _storyVoice;
-	private Tween _storyFade;
+	/// <summary>One fade per voice, so a second jump within a fade lets the first voice finish its own.</summary>
+	private readonly Dictionary<AudioStreamPlayer, Tween> _storyFades = [];
 	private long _voiceSequence;
 	private bool _warnedMissingListener;
 	private bool _hasEffectsBus;
@@ -204,13 +205,7 @@ public partial class AudioController : Node
 			&& Mathf.Abs(previous.GetPlaybackPosition() - position) < StoryDriftSeconds) return;
 
 		_storyVoice = null;
-		if (previous?.Playing == true)
-		{
-			_storyFade?.Kill();
-			_storyFade = CreateTween();
-			_storyFade.TweenProperty(previous, "volume_db", -60f, StoryFadeSeconds).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Quad);
-			_storyFade.TweenCallback(Callable.From(previous.Stop));
-		}
+		if (previous?.Playing == true) FadeOutStory(previous);
 		if (cue == null || !_hasEffectsBus || !IsFromRunningScene(cue, source) || !IsValid(cue, SoundCueCategory.Story)) return;
 
 		AudioStreamPlayer next = previous == StoryVoiceA ? StoryVoiceB : StoryVoiceA;
@@ -219,12 +214,26 @@ public partial class AudioController : Node
 			GD.PushError("AudioController requires two explicitly wired story voices.");
 			return;
 		}
+		if (_storyFades.Remove(next, out Tween fade)) fade.Kill();
 		next.Stop();
+		// Held by a pause together with its pictures and narrator, so they are still in step afterwards.
+		next.ProcessMode = ProcessModeEnum.Pausable;
 		next.Stream = SelectVariant(cue);
 		next.VolumeDb = cue.GainDb;
 		next.PitchScale = _random.RandfRange(cue.PitchMinimum, cue.PitchMaximum);
 		next.Play(position);
 		_storyVoice = next;
+	}
+
+	/// <summary>Fades out a voice whose story has moved on, also while the next scene loads with the game paused.</summary>
+	private void FadeOutStory(AudioStreamPlayer voice)
+	{
+		if (_storyFades.Remove(voice, out Tween running)) running.Kill();
+		voice.ProcessMode = ProcessModeEnum.Always;
+		Tween fade = CreateTween();
+		fade.TweenProperty(voice, "volume_db", -60f, StoryFadeSeconds).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Quad);
+		fade.TweenCallback(Callable.From(voice.Stop));
+		_storyFades[voice] = fade;
 	}
 
 	/// <summary>Plays one target-authored cue for a completed damaging or defended contact.</summary>
