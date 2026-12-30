@@ -115,7 +115,7 @@ public class CutscenePlayerTest
 		player.Start(opening, catalog.DefaultClass);
 		AssertBool(player.IsPlaying).IsTrue();
 		var audio = GameSession.Instance.GetNode<AudioController>("AudioController");
-		AssertObject(audio.StorySound).IsEqual(opening.Beats[0].SoundCue.Variants[0]);
+		AssertObject(audio.StorySound).IsEqual(opening.Soundtrack.Variants[0]);
 
 		var cancel = new InputEventAction { Action = "ui_cancel", Pressed = false };
 		player.GetViewport().PushInput(cancel);
@@ -127,6 +127,46 @@ public class CutscenePlayerTest
 		AssertBool(player.CaptionBand.IsShowing).IsFalse();
 		AssertInt(finishedCount).IsEqual(1);
 		tree.CurrentScene = running;
+	}
+
+	/// <summary>A story is cut like a film: its soundtrack is one piece, and a blow may shake the picture before the one it belongs to.</summary>
+	[TestCase]
+	public async Task SoundAndShakesFollowTheStoryAcrossItsPictures()
+	{
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
+		CutsceneSequence opening = TestFactories.Load<CutsceneSequence>(OpeningPath);
+		var blow = new CutsceneShake { At = -0.5f, Strength = 0.01f, Seconds = 0.4f };
+		CutsceneBeat first = (CutsceneBeat)opening.Beats[0].Duplicate(), second = (CutsceneBeat)opening.Beats[1].Duplicate();
+		first.Duration = 1f;
+		second.Shakes = [blow];
+		var story = new CutsceneSequence { Beats = [first, second], Soundtrack = opening.Soundtrack };
+
+		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
+		var player = (CutscenePlayer)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		SceneTree tree = player.GetTree();
+		Node running = tree.CurrentScene;
+		tree.CurrentScene = player;
+		try
+		{
+			player.Start(story, catalog.DefaultClass);
+			var audio = GameSession.Instance.GetNode<AudioController>("AudioController");
+			await TestFactories.AwaitPhysicsSeconds(runner, 0.4f);
+			AssertVector(player.SlideStage.ShakeOffset).IsEqual(Vector2.Zero);
+			await TestFactories.AwaitPhysicsSeconds(runner, 0.2f);
+			AssertInt(player.CurrentBeatIndex).IsEqual(0);
+			AssertFloat(player.SlideStage.ShakeOffset.Length()).IsGreater(0f);
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 1, 2f);
+			AssertObject(audio.StorySound).IsEqual(opening.Soundtrack.Variants[0]);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertVector(player.SlideStage.ShakeOffset).IsEqual(Vector2.Zero);
+			player.Skip();
+		}
+		finally
+		{
+			tree.CurrentScene = running;
+		}
 	}
 
 	[TestCase]
@@ -202,11 +242,13 @@ public class CutscenePlayerTest
 		foreach (CutsceneSequence seq in new[] { opening, closing })
 		{
 			AssertBool(seq.Music.Validate(out string musicError)).OverrideFailureMessage(musicError).IsTrue();
+			AssertBool(seq.Soundtrack.Validate(out string soundError)).OverrideFailureMessage(soundError).IsTrue();
+			// A soundtrack mixed for other durations would drift off its pictures.
+			AssertFloat(seq.Soundtrack.Variants[0].GetLength()).IsEqualApprox(seq.Beats.Sum(beat => beat.Duration), 0.1);
 			foreach (CutsceneBeat beat in seq.Beats)
 			{
 				AssertString(beat.Caption).IsNotEmpty();
 				AssertObject(beat.VoiceTrack?.Clip).IsNotNull();
-				AssertBool(beat.SoundCue.Validate(out string soundError)).OverrideFailureMessage(soundError).IsTrue();
 				string[] lines = beat.Caption.Split('\n', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
 				int words = lines.Sum(l => l.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).Length);
 				AssertInt(beat.VoiceTrack.WordStartTimes.Length).IsEqual(words);

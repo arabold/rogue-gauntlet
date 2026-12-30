@@ -26,18 +26,8 @@
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_3d_2.ogg" id="vo_3d_2"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_3d_3.ogg" id="vo_3d_3"]
 [ext_resource type="Resource" path="res://scenes/audio/music_profiles/opening_chronicle.tres" id="music_opening"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_0.tres" id="sfx_slide_0"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_0b.tres" id="sfx_slide_0b"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_0c.tres" id="sfx_slide_0c"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_1a.tres" id="sfx_slide_1a"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_1.tres" id="sfx_slide_1"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_1d.tres" id="sfx_slide_1d"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_2.tres" id="sfx_slide_2"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_2b.tres" id="sfx_slide_2b"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_slide_3.tres" id="sfx_slide_3"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_3d_1.tres" id="sfx_3d_1"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_3d_2.tres" id="sfx_3d_2"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_3d_3.tres" id="sfx_3d_3"]
+[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/opening_story.tres" id="soundtrack"]
+[ext_resource type="Script" path="res://scenes/cutscenes/CutsceneShake.cs" id="shake"]
 
 [sub_resource type="Resource" id="VT_Slide0"]
 script = ExtResource("voice_track")
@@ -169,7 +159,7 @@ StartPan = Vector2(0, 0.01)
 EndPan = Vector2(0, -0.015)
 CrossfadeSeconds = 0.0
 DipToBlackSeconds = 0.0
-TextDelaySeconds = 0.35
+TextDelaySeconds = 0.9
 
 [sub_resource type="Resource" id="SlideProfile_1"]
 script = ExtResource("slide_profile")
@@ -236,7 +226,6 @@ script = ExtResource("beat")
 Duration = 9.53
 Caption = "In ages past, the kingdoms dwelt in peace and plenty."
 VoiceTrack = SubResource("VT_Slide0")
-SoundCue = ExtResource("sfx_slide_0")
 Slide = SubResource("SlideProfile_0")
 
 [sub_resource type="Resource" id="Beat_Slide0b"]
@@ -244,7 +233,6 @@ script = ExtResource("beat")
 Duration = 9.46
 Caption = "At first, none marked the shortening days — nor the chill creeping into the dusk."
 VoiceTrack = SubResource("VT_Slide0b")
-SoundCue = ExtResource("sfx_slide_0b")
 Slide = SubResource("SlideProfile_0b")
 
 [sub_resource type="Resource" id="Beat_Slide0c"]
@@ -252,31 +240,59 @@ script = ExtResource("beat")
 Duration = 9.58
 Caption = "Then came an eve when the sun sank low, and dawn never rose again."
 VoiceTrack = SubResource("VT_Slide0c")
-SoundCue = ExtResource("sfx_slide_0c")
 Slide = SubResource("SlideProfile_0c")
+
+[sub_resource type="Resource" id="Shake_Slide1a_1"]
+script = ExtResource("shake")
+At = -1.1
+Strength = 0.007
+Seconds = 1.1
+
+[sub_resource type="Resource" id="Shake_Slide1a_2"]
+script = ExtResource("shake")
+At = 0
+Strength = 0.012
+Seconds = 1.6
 
 [sub_resource type="Resource" id="Beat_Slide1a"]
 script = ExtResource("beat")
 Duration = 9.02
 Caption = "The earth split wide — and an ancient hunger rose to swallow the world."
 VoiceTrack = SubResource("VT_Slide1a")
-SoundCue = ExtResource("sfx_slide_1a")
 Slide = SubResource("SlideProfile_1a")
+Shakes = [SubResource("Shake_Slide1a_1"), SubResource("Shake_Slide1a_2")]
+
+[sub_resource type="Resource" id="Shake_Slide1_1"]
+script = ExtResource("shake")
+At = -0.5
+Strength = 0.007
+Seconds = 1.1
+
+[sub_resource type="Resource" id="Shake_Slide1_3"]
+script = ExtResource("shake")
+At = 4.6
+Strength = 0.006
+Seconds = 1
+
+[sub_resource type="Resource" id="Shake_Slide1_4"]
+script = ExtResource("shake")
+At = 9.2
+Strength = 0.004
+Seconds = 1
 
 [sub_resource type="Resource" id="Beat_Slide1"]
 script = ExtResource("beat")
 Duration = 12.4
 Caption = "Stone and spire were dragged into the abyss, until the evil had fed its fill and sank back into slumber."
 VoiceTrack = SubResource("VT_Slide1")
-SoundCue = ExtResource("sfx_slide_1")
 Slide = SubResource("SlideProfile_1")
+Shakes = [SubResource("Shake_Slide1_1"), SubResource("Shake_Slide1_3"), SubResource("Shake_Slide1_4")]
 
 [sub_resource type="Resource" id="Beat_Slide1d"]
 script = ExtResource("beat")
 Duration = 12.45
 Caption = "For ages the land lay silent in shadow — until, at last, light slowly returned."
 VoiceTrack = SubResource("VT_Slide1d")
-SoundCue = ExtResource("sfx_slide_1d")
 Slide = SubResource("SlideProfile_1d")
 
 [sub_resource type="Resource" id="Beat_Slide2"]
@@ -285,31 +301,41 @@ Duration = 14.72
 Caption = "Men built anew upon the graves of forgotten ancestors.
 Centuries turned, until the Long Night faded into little more than a fireside tale."
 VoiceTrack = SubResource("VT_Slide2")
-SoundCue = ExtResource("sfx_slide_2")
 Slide = SubResource("SlideProfile_2")
+
+[sub_resource type="Resource" id="Shake_Slide2b_1"]
+script = ExtResource("shake")
+At = -0.7
+Strength = 0.003
+Seconds = 1
 
 [sub_resource type="Resource" id="Beat_Slide2b"]
 script = ExtResource("beat")
 Duration = 9.48
 Caption = "Yet now the sun dims once more, and the earth begins to tremble."
 VoiceTrack = SubResource("VT_Slide2b")
-SoundCue = ExtResource("sfx_slide_2b")
 Slide = SubResource("SlideProfile_2b")
+Shakes = [SubResource("Shake_Slide2b_1")]
+
+[sub_resource type="Resource" id="Shake_Slide3_1"]
+script = ExtResource("shake")
+At = -1.35
+Strength = 0.009
+Seconds = 1.3
 
 [sub_resource type="Resource" id="Beat_Slide3"]
 script = ExtResource("beat")
 Duration = 9
 Caption = "While the townsfolk flee the hills, one soul turns toward the keep."
 VoiceTrack = SubResource("VT_Slide3")
-SoundCue = ExtResource("sfx_slide_3")
 Slide = SubResource("SlideProfile_3")
+Shakes = [SubResource("Shake_Slide3_1")]
 
 [sub_resource type="Resource" id="Beat_1"]
 script = ExtResource("beat")
 Duration = 5
 Caption = "Behind the Garrison gate lie the buried ages."
 VoiceTrack = SubResource("VT_3d_1")
-SoundCue = ExtResource("sfx_3d_1")
 CutToStart = true
 StartOffset = Vector3(0, 0.52, 4.8)
 EndOffset = Vector3(0, 0.56, 4.25)
@@ -331,7 +357,6 @@ script = ExtResource("beat")
 Duration = 5.02
 Caption = "Whatever drags the world below waits at the bottom."
 VoiceTrack = SubResource("VT_3d_2")
-SoundCue = ExtResource("sfx_3d_2")
 CutToStart = true
 StartOffset = Vector3(-1.85, 1.15, -1.65)
 EndOffset = Vector3(-1.45, 1.32, -1.25)
@@ -355,7 +380,6 @@ script = ExtResource("beat")
 Duration = 4.89
 Caption = "Torch lit. Steel drawn. Down we go."
 VoiceTrack = SubResource("VT_3d_3")
-SoundCue = ExtResource("sfx_3d_3")
 CutToStart = true
 StartOffset = Vector3(-2.35, 1.65, 2.4)
 EndOffset = Vector3(-1.55, 1.35, -0.4)
@@ -383,4 +407,5 @@ Id = "opening"
 IsDawnMood = false
 UseDescentGateStage = true
 Music = ExtResource("music_opening")
+Soundtrack = ExtResource("soundtrack")
 Beats = [SubResource("Beat_Slide0"), SubResource("Beat_Slide0b"), SubResource("Beat_Slide0c"), SubResource("Beat_Slide1a"), SubResource("Beat_Slide1"), SubResource("Beat_Slide1d"), SubResource("Beat_Slide2"), SubResource("Beat_Slide2b"), SubResource("Beat_Slide3"), SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3")]

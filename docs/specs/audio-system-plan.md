@@ -108,7 +108,7 @@ The [story music hooks](../audio-system.md#story-music) are built, and the title
 - Verify the listener follows the shot and returns to the hero in `EndShot`. Keep camera distance and zoom out of attenuation. Emit entrance cues at the visible model or landmark, using existing time crossings such as `Reaches` and `StrikeContact`. Never schedule a second timeline.
 - Stop accepting shot beats and retire remaining shot voices on skip or timeout **before** `Complete` fast-forwards actors and doors. Normal completion allows tails through the return, then releases them. Make teardown idempotent on cancellation and tree exit. Fast-forward, initial seals and restore apply state silently. Give actual slams, seal breaks and leaf swings one owner each in the door path. Suppress ordinary close/open duplicates. Skipping preserves the live boss theme.
 
-**Story cutscenes.** Built: each slide's [scene sound](../audio-system.md#story-music), mixed from recordings.
+**Story cutscenes.** Built: each story's [soundtrack](../audio-system.md#story-music), mixed from recordings.
 
 **World-Anchor finale.** Add cues to `WorldAnchor` for the crystal's shatter in `TriggerImpact`, the rising vortex in `BeginVortexBeat` and the cooling magma. The hero's swing keeps its own sound. A sealed anchor may answer with a dull refusal. Restoring the shattered state is silent. World voices end with the scene, so the vortex has to fade within `Main.VictoryScreenDelay`.
 
@@ -240,7 +240,7 @@ Each slice leaves a playable build. Run the [listening checks](audio-combat-inte
 | 3 · One complete boss | Finish Warden entrance, seal, slash, overhead, chain, pursuit, phases, death and exit in the real room. Verify pause, skip, timeout, camera return and teardown. | Other bosses use the same music hooks and await custom recordings. |
 | 4 · Expand by kit | Complete hero attacks, bolts, crystal spells and class moves. Build the ordinary attack families, then work realm by realm through monsters, spells and the other five bosses. Prove a pooled projectile, delayed spell, split, transformation, revival and summon. | Noncombat and curse work remains. |
 | 5 · Cover the rest of the dungeon | Cover curses, statuses, near death, movement, interactions, traps and UI. | Music and story may still be provisional. |
-| 6 · Music, story and finale | Add the realm and one-shot music hooks. The shared exploration and battle tracks are in. Confirm them in play, then produce the others. The title and story have their music and slide sounds. Add the World-Anchor cues, and play the ending through to the menu. | Realm ambience. |
+| 6 · Music, story and finale | Add the realm and one-shot music hooks. The shared exploration and battle tracks are in. Confirm them in play, then produce the others. The title and story have their music and soundtracks. Add the World-Anchor cues, and play the ending through to the menu. | Realm ambience. |
 | 7 · Ambience and final mix | Add the six realm beds. Remove provisional audio, enforce coverage, recheck loudness and the phone, and run the complete listening pass. | Positional and other sustained loops remain separate work. |
 
 Slices 2–5 build on each other. Slice 6 needs only slice 1 and can run beside them.

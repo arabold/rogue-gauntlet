@@ -30,6 +30,8 @@ public partial class StorybookSlideStage : Control
 	public bool IsFadingOut { get; private set; }
 	public bool IsDippingToBlack { get; private set; }
 	public float SlideElapsed => _slideElapsed;
+	/// <summary>Moves the picture, but not the captions, by a share of its size.</summary>
+	public Vector2 ShakeOffset { get; set; }
 
 	private ShaderMaterial _backMaterial;
 	private ShaderMaterial _frontMaterial;
@@ -37,6 +39,8 @@ public partial class StorybookSlideStage : Control
 	private float _slideDuration = 4.0f;
 	private float _slideElapsed;
 	private float _backElapsed;
+	private Vector2 _frontPan;
+	private Vector2 _backPan;
 	private float _crossfadeDuration;
 	private float _dipToBlackDuration;
 	private float _fadeInDuration;
@@ -112,6 +116,7 @@ public partial class StorybookSlideStage : Control
 		_activeProfile = profile;
 		_slideDuration = Mathf.Max(0.05f, duration);
 		_slideElapsed = 0f;
+		_frontPan = profile.StartPan;
 		IsShowing = true;
 		Visible = true;
 		SetProcess(true);
@@ -124,7 +129,7 @@ public partial class StorybookSlideStage : Control
 			_frontMaterial.SetShaderParameter(ParamElapsed, 0f);
 			_frontMaterial.SetShaderParameter(ParamProgress, 0f);
 			_frontMaterial.SetShaderParameter(ParamZoom, profile.StartZoom);
-			_frontMaterial.SetShaderParameter(ParamPan, profile.StartPan);
+			_frontMaterial.SetShaderParameter(ParamPan, _frontPan + ShakeOffset);
 			_frontMaterial.SetShaderParameter(ParamOpacity, _currentFrontOpacity);
 			_frontMaterial.SetShaderParameter(ParamViewportSize, GetViewportRect().Size);
 		}
@@ -170,6 +175,7 @@ public partial class StorybookSlideStage : Control
 		_fadeInDuration = 0f;
 		_fadeOutDuration = 0f;
 		_currentFrontOpacity = 0f;
+		ShakeOffset = Vector2.Zero;
 		if (Background != null) Background.Visible = false;
 		if (BackPlate != null) BackPlate.Visible = false;
 		AtmosphereLayer?.Clear();
@@ -191,7 +197,7 @@ public partial class StorybookSlideStage : Control
 		float eased = progress * progress * (3f - 2f * progress);
 
 		float zoom = Mathf.Lerp(_activeProfile.StartZoom, _activeProfile.EndZoom, eased);
-		Vector2 pan = _activeProfile.StartPan.Lerp(_activeProfile.EndPan, eased);
+		_frontPan = _activeProfile.StartPan.Lerp(_activeProfile.EndPan, eased);
 
 		if (_fadeInDuration > 0f)
 		{
@@ -253,7 +259,7 @@ public partial class StorybookSlideStage : Control
 			_frontMaterial.SetShaderParameter(ParamElapsed, _slideElapsed);
 			_frontMaterial.SetShaderParameter(ParamProgress, progress);
 			_frontMaterial.SetShaderParameter(ParamZoom, zoom);
-			_frontMaterial.SetShaderParameter(ParamPan, pan);
+			_frontMaterial.SetShaderParameter(ParamPan, _frontPan + ShakeOffset);
 			_frontMaterial.SetShaderParameter(ParamOpacity, _currentFrontOpacity);
 		}
 
@@ -268,6 +274,7 @@ public partial class StorybookSlideStage : Control
 		{
 			_backMaterial.SetShaderParameter(ParamViewportSize, viewportSize);
 			_backMaterial.SetShaderParameter(ParamElapsed, _backElapsed);
+			_backMaterial.SetShaderParameter(ParamPan, _backPan + ShakeOffset);
 		}
 	}
 
@@ -295,7 +302,8 @@ public partial class StorybookSlideStage : Control
 		_backMaterial.SetShaderParameter(ParamElapsed, _frontMaterial.GetShaderParameter(ParamElapsed));
 		_backMaterial.SetShaderParameter(ParamProgress, _frontMaterial.GetShaderParameter(ParamProgress));
 		_backMaterial.SetShaderParameter(ParamZoom, _frontMaterial.GetShaderParameter(ParamZoom));
-		_backMaterial.SetShaderParameter(ParamPan, _frontMaterial.GetShaderParameter(ParamPan));
+		_backPan = _frontPan;
+		_backMaterial.SetShaderParameter(ParamPan, _backPan + ShakeOffset);
 		_backMaterial.SetShaderParameter(ParamViewportSize, GetViewportRect().Size);
 		_backMaterial.SetShaderParameter(ParamOpacity, 1f);
 	}

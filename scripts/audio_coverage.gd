@@ -147,8 +147,7 @@ func _world(resources: Dictionary) -> void:
 			"FloorMaterial": _row("Footstep", owner, "", "step", resource.get("FootstepCue"), "quiet", path)
 			"CutsceneSequence":
 				_music("Story", owner, "music", resource.get("Music"), path)
-				var beats: Array = resource.get("Beats")
-				for index in beats.size(): _row("Story", owner, "slide %d" % (index + 1), "scene sound", beats[index].get("SoundCue"), "missing", path)
+				_row("Story", owner, "", "soundtrack", resource.get("Soundtrack"), "missing", path)
 
 
 ## Every cue field of the nodes in actor, prop and menu scenes. A scene is looked at when it uses a script with such a

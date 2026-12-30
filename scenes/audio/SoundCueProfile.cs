@@ -5,7 +5,7 @@ public enum SoundCueCategory
 {
 	World,
 	Ui,
-	/// <summary>The scene behind a storybook slide: unpositioned, one at a time, faded out when the next begins.</summary>
+	/// <summary>The soundtrack of a whole story: unpositioned, one at a time, following the story's own clock.</summary>
 	Story
 }
 

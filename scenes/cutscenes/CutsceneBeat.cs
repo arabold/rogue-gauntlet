@@ -15,11 +15,11 @@ public partial class CutsceneBeat : Resource
 	[Export] public Dictionary<string, string> ClassCaptions { get; set; } = [];
 	[Export] public CutsceneVoiceTrack VoiceTrack { get; set; }
 	[Export] public Dictionary<string, CutsceneVoiceTrack> ClassVoiceTracks { get; set; } = [];
-	/// <summary>What the scene itself sounds like, a Story cue under the narration. Unset leaves the beat to music and voice.</summary>
-	[Export] public SoundCueProfile SoundCue { get; set; }
 
 	[ExportGroup("Storybook Slide")]
 	[Export] public StorybookSlideProfile Slide { get; set; }
+	/// <summary>Shakes of the picture, on the hits of the soundtrack.</summary>
+	[Export] public CutsceneShake[] Shakes { get; set; } = [];
 
 	public bool IsSlide => Slide?.Plate != null;
 

@@ -27,14 +27,7 @@
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_3d_7_rogue.ogg" id="vo_3d_7_rogue"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/closing_outro_slide_4.ogg" id="vo_outro_4"]
 [ext_resource type="Resource" path="res://scenes/audio/music_profiles/closing_dawn.tres" id="music_closing"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_3d_1.tres" id="sfx_3d_1"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_3d_2.tres" id="sfx_3d_2"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_3d_3.tres" id="sfx_3d_3"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_3d_4.tres" id="sfx_3d_4"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_3d_5.tres" id="sfx_3d_5"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_3d_6.tres" id="sfx_3d_6"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_3d_7.tres" id="sfx_3d_7"]
-[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_outro_4.tres" id="sfx_outro_4"]
+[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/closing_story.tres" id="soundtrack"]
 
 [sub_resource type="Resource" id="VT_3d_1"]
 script = ExtResource("voice_track")
@@ -135,7 +128,6 @@ script = ExtResource("beat")
 Duration = 6.38
 Caption = "The Anchor shatters. The stolen light bursts free from the Sanctum's depths."
 VoiceTrack = SubResource("VT_3d_1")
-SoundCue = ExtResource("sfx_3d_1")
 CutToStart = true
 StartOffset = Vector3(2.4, 2.3, 5)
 EndOffset = Vector3(-1.6, 3.1, 2.2)
@@ -160,7 +152,6 @@ script = ExtResource("beat")
 Duration = 6.46
 Caption = "Upward it surges, waking the silent Cathedral nave."
 VoiceTrack = SubResource("VT_3d_2")
-SoundCue = ExtResource("sfx_3d_2")
 CutToStart = true
 StartOffset = Vector3(2.2, 2.4, 5.4)
 EndOffset = Vector3(-1.4, 3.2, 1.8)
@@ -185,7 +176,6 @@ script = ExtResource("beat")
 Duration = 6.43
 Caption = "Through fractured mines, the sinking stone shudders — and holds."
 VoiceTrack = SubResource("VT_3d_3")
-SoundCue = ExtResource("sfx_3d_3")
 CutToStart = true
 StartOffset = Vector3(-2.8, 2.6, 4.6)
 EndOffset = Vector3(2.2, 3.4, 3.4)
@@ -211,7 +201,6 @@ script = ExtResource("beat")
 Duration = 5.89
 Caption = "Across the drowned cisterns, the old dark breaks apart."
 VoiceTrack = SubResource("VT_3d_4")
-SoundCue = ExtResource("sfx_3d_4")
 CutToStart = true
 StartOffset = Vector3(2.6, 2.5, 5.2)
 EndOffset = Vector3(0.4, 3.2, 2.4)
@@ -235,7 +224,6 @@ script = ExtResource("beat")
 Duration = 5.26
 Caption = "Age by buried age, the abyss loses its grip."
 VoiceTrack = SubResource("VT_3d_5")
-SoundCue = ExtResource("sfx_3d_5")
 CutToStart = true
 StartOffset = Vector3(-2.4, 2.3, 4.8)
 EndOffset = Vector3(1.6, 2.8, 2.6)
@@ -259,7 +247,6 @@ script = ExtResource("beat")
 Duration = 4.6
 Caption = "At last, the keep rises into morning."
 VoiceTrack = SubResource("VT_3d_6")
-SoundCue = ExtResource("sfx_3d_6")
 CutToStart = true
 StartOffset = Vector3(1.85, 1.22, 2.15)
 EndOffset = Vector3(2.25, 1.48, 5.15)
@@ -299,7 +286,6 @@ ClassVoiceTracks = {
 "mage": SubResource("VT_3d_7_mage"),
 "rogue": SubResource("VT_3d_7_rogue")
 }
-SoundCue = ExtResource("sfx_3d_7")
 CutToStart = true
 StartOffset = Vector3(2.3, 1.35, 2.55)
 EndOffset = Vector3(0.55, 2.85, 4.15)
@@ -324,7 +310,6 @@ Duration = 15.49
 Caption = "Across the quiet hills, the people walk home beneath an unbroken sky.
 The stolen light has returned — and the Long Night is over."
 VoiceTrack = SubResource("VT_OutroSlide")
-SoundCue = ExtResource("sfx_outro_4")
 Slide = SubResource("SlideProfile_4")
 
 [resource]
@@ -333,4 +318,5 @@ Id = "closing_dawn"
 IsDawnMood = true
 HideWeapons = true
 Music = ExtResource("music_closing")
+Soundtrack = ExtResource("soundtrack")
 Beats = [SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3"), SubResource("Beat_4"), SubResource("Beat_5"), SubResource("Beat_6"), SubResource("Beat_7"), SubResource("Beat_OutroSlide")]

@@ -17,10 +17,12 @@ public partial class AudioController : Node
 	[Export] public Node UiVoicesRoot { get; set; }
 	[Export(PropertyHint.Range, "1,64,1")] public int MaxWorldVoices { get; set; } = 24;
 	[Export(PropertyHint.Range, "1,16,1")] public int MaxUiVoices { get; set; } = 4;
-	/// <summary>Two voices, so one story scene fades out under the next.</summary>
+	/// <summary>Two voices, so a soundtrack that jumps along with its story fades out where it was.</summary>
 	[Export] public AudioStreamPlayer StoryVoiceA { get; set; }
 	[Export] public AudioStreamPlayer StoryVoiceB { get; set; }
 	[Export(PropertyHint.Range, "0.05,4,0.05,suffix:s")] public float StoryFadeSeconds { get; set; } = 0.8f;
+	/// <summary>How far the soundtrack may be off its pictures before it jumps back to them.</summary>
+	[Export(PropertyHint.Range, "0.05,1,0.05,suffix:s")] public float StoryDriftSeconds { get; set; } = 0.25f;
 
 	private readonly List<WorldVoice> _worldVoices = [];
 	private readonly Stack<WorldSound> _idleWorldVoices = [];
@@ -40,7 +42,7 @@ public partial class AudioController : Node
 	private bool _hasUiBus;
 
 	public int ActiveWorldVoiceCount => _worldVoices.Count;
-	/// <summary>The scene sound of the current story slide, without one still fading out.</summary>
+	/// <summary>The soundtrack of the running story, without one still fading out.</summary>
 	public AudioStream StorySound => _storyVoice?.Playing == true ? _storyVoice.Stream : null;
 	public int ActiveUiVoiceCount => _uiVoices.Count(voice => GodotObject.IsInstanceValid(voice) && voice.Playing);
 
@@ -195,9 +197,12 @@ public partial class AudioController : Node
 		RecordPlayed(cue, source);
 	}
 
-	private void OnStorySoundEmitted(SoundCueProfile cue, Node source)
+	private void OnStorySoundEmitted(SoundCueProfile cue, Node source, float position)
 	{
 		AudioStreamPlayer previous = _storyVoice;
+		if (cue != null && previous?.Playing == true && cue.Variants?.Contains(previous.Stream) == true
+			&& Mathf.Abs(previous.GetPlaybackPosition() - position) < StoryDriftSeconds) return;
+
 		_storyVoice = null;
 		if (previous?.Playing == true)
 		{
@@ -218,7 +223,7 @@ public partial class AudioController : Node
 		next.Stream = SelectVariant(cue);
 		next.VolumeDb = cue.GainDb;
 		next.PitchScale = _random.RandfRange(cue.PitchMinimum, cue.PitchMaximum);
-		next.Play();
+		next.Play(position);
 		_storyVoice = next;
 	}
 

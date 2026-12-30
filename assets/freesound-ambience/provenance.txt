@@ -11,4 +11,4 @@ cave_drips.mp3          Many drops of water in a big cave, nomadas       https:/
 outdoor_fire.mp3        Fireplace_Outside_Fire_3, SMKoski02              https://freesound.org/s/868895/
 
 Freesound's own high-quality MP3 previews, renamed and otherwise unchanged. Downloaded 2026-12-29. They are the sources of the story
-scenes in scripts/mix_sounds.py, not played by the game directly.
+soundtracks in scripts/mix_sounds.py, not played by the game directly.

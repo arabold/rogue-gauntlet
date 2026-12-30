@@ -12,7 +12,7 @@ Audio is presentation over committed gameplay events. Actors, props and UI choos
 | --- | --- |
 | Master | Overall volume, optional mono downmix and a peak limiter at -1 dB |
 | Music | Non-positional title, story, exploration and boss decks, ducked by the Voice bus |
-| Effects | Positional gameplay cues and the scenes behind story slides |
+| Effects | Positional gameplay cues and the soundtracks of the stories |
 | UI | Title and run menu feedback |
 | Voice | Spoken cutscene narration. Creature vocals stay on Effects. |
 | Ambience | Reserved child of Effects; environmental loop coverage remains planned |
@@ -27,7 +27,7 @@ The mix aims for about -18 LUFS over a normal fight. With the provisional record
 
 `CutscenePlayer` announces each opening or closing with `SignalBus.StorySequenceStarted`, and `MusicController` plays that `CutsceneSequence.Music`. A sequence without music fades to silence. The music holds after the last slide or a skip: the opening's until the first level loads, the closing's under the Victory Record until the title. Shattering the World-Anchor (`SignalBus.RunVictory`) fades the music out before the closing begins.
 
-Each slide's `CutsceneBeat.SoundCue` goes out as `SignalBus.StorySoundEmitted`. Its category is Story: one stereo clip as long as the beat, without a position, because the story has no `AudioListener3D`. `AudioController` plays one at a time and fades it out (`StoryFadeSeconds`) when the next slide begins or the story ends.
+Everything else a story sounds like is one cue, `CutsceneSequence.Soundtrack`, so sounds can cross from one picture to the next. Its category is Story: one stereo clip as long as the story, without a position in the world, because the story has no `AudioListener3D`. `CutscenePlayer` sends it with the story's time at every beat (`SignalBus.StorySoundEmitted`). `AudioController` lets it run on while it matches, jumps along with a short crossfade when the player moves on early, and fades it out when the story ends.
 
 ### Gatekeeper music
 
@@ -40,7 +40,7 @@ Two decks crossfade between loops. The title selects `MenuMusic` and level load 
 Every sound is an exported field on the object that makes it, so it can be swapped in the Inspector; no code names a sound. `SoundCueProfile` is an editor-enabled configuration Resource. Where its file lives follows from who uses it:
 
 - A sound only one monster family makes sits in a `sounds/` folder beside that family's scenes (`scenes/enemies/minotaur/sounds/`), so a monster folder carries everything the monster needs.
-- The scenes behind story slides are in `scenes/cutscenes/sounds/`.
+- The soundtracks of the stories are in `scenes/cutscenes/sounds/`.
 - Sounds several owners share, and those of the hero, spells and props, are in `scenes/audio/sound_cue_profiles/`. Move a monster's sound there once something else uses it.
 
 A cue holds clip variants, random pitch range, gain, category, panning strength, attenuation, priority, voice limits, minimum retrigger interval and `Chance`, how often it is heard at all. Variants avoid immediate repetition when there is more than one. Shared profiles have no per-source timers, variant history or gameplay RNG state; the controller owns those.
@@ -127,7 +127,7 @@ Player steps accumulate actual grounded locomotion distance. Pushing into walls,
 
 Use the [combat arena](combat-harness.md) and its shared debug menu for weapon, either-hand spell, monster action, contact and interruption timing. Use `scenes/debug/audio/audio_harness.tscn` for individual clips, stereo/distance, pause, music and voice limits. It finds every cue in the shared folder, the story's and the monsters' `sounds/` folders by itself.
 
-Most current sound effects come from the acquired packs recorded in [asset attributions](../assets/ATTRIBUTIONS.json) and are provisional. Sounds that need several recordings at once, such as a shield block or collapsing bones, are layered by `scripts/mix_sounds.py` into `assets/mixed-sounds/`; change its recipes, never the files. Its `STORY` recipes lay out a story slide's scene over time from place recordings (`assets/freesound-ambience/`). A pack only the recipes use carries a `.gdignore`, so Godot neither imports nor ships it; remove that file before a cue points at one of its recordings directly. Spells, class moves and the level-up are built from recorded spells (`assets/lentikula-spell-impacts/`, `assets/ahtu20-magic-sampler/`); the sampler's originals stay out of Git, so read its `provenance.txt` before rebuilding the mixes that use it. Swings, clashes, shield blocks and the crossbow start from recordings of real weapons (`assets/stillnorth-medieval-weapons/` and the smaller packs beside it), trimmed to single strikes. The older Kenney and RPG recordings have almost nothing above 4 kHz and sound muffled alone, so a recipe that uses them adds noise or a bright recording for the edge. For the same reason `world_sound.tscn` turns off Godot's distance low-pass filter: distance only lowers the volume.
+Most current sound effects come from the acquired packs recorded in [asset attributions](../assets/ATTRIBUTIONS.json) and are provisional. Sounds that need several recordings at once, such as a shield block or collapsing bones, are layered by `scripts/mix_sounds.py` into `assets/mixed-sounds/`; change its recipes, never the files. Its `STORY` recipes lay out a whole story over time, with place recordings from `assets/freesound-ambience/`. A pack only the recipes use carries a `.gdignore`, so Godot neither imports nor ships it; remove that file before a cue points at one of its recordings directly. Spells, class moves and the level-up are built from recorded spells (`assets/lentikula-spell-impacts/`, `assets/ahtu20-magic-sampler/`); the sampler's originals stay out of Git, so read its `provenance.txt` before rebuilding the mixes that use it. Swings, clashes, shield blocks and the crossbow start from recordings of real weapons (`assets/stillnorth-medieval-weapons/` and the smaller packs beside it), trimmed to single strikes. The older Kenney and RPG recordings have almost nothing above 4 kHz and sound muffled alone, so a recipe that uses them adds noise or a bright recording for the edge. For the same reason `world_sound.tscn` turns off Godot's distance low-pass filter: distance only lowers the volume.
 
 Fit an effect's sound to its picture:
 

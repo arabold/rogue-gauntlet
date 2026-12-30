@@ -6,10 +6,11 @@ the mix's take N, so the mixes vary as their sources do. Run it after changing a
 
   .venv/bin/python scripts/mix_sounds.py [name...]
 
-The scenes behind the story slides (STORY) are longer: one stereo take each, assets/mixed-sounds/story_<name>.ogg.
+The soundtracks of the stories (STORY) are longer: one stereo take each, assets/mixed-sounds/story_<name>.ogg.
 
 Needs ffmpeg and numpy (the main checkout's .venv has it), and Blender for the story scenes' Ogg files.
 """
+import re
 import subprocess
 import sys
 import tempfile
@@ -500,69 +501,113 @@ RECIPES = {
 	"dart": [layer(rpg("metal_click"), 1.1, -4), layer(medieval("bolt_pass", 3), 1.4, 0, 0.02, 0.2)],
 }
 
-def bed(name, start, seconds, level, at=0.0, fade=1.0, pan=0.0):
-	"""A stretch of a stereo place recording, `level` dB loud on average, fading in and out over `fade` seconds."""
-	return "bed", f"freesound-ambience/audio/{name}.mp3", start, seconds, level, at, fade, pan
+def bed(name, start, at, until, level, rise=1.0, fall=1.0, pan=0.0):
+	"""A stretch of a stereo place recording from `at` to `until`, `level` dB loud on average."""
+	return "bed", f"freesound-ambience/audio/{name}.mp3", start, at, until - at, level, rise, fall, pan
 
 
-def one(clip, at, level, pitch=1.0, pan=0.0, length=None):
-	"""One recording, its loudest moment at `level` dB, starting `at` seconds in; `pan` runs from -1 (left) to 1 (right)."""
-	return "one", clip, at, level, pitch, pan, length
+def one(clip, at, level, pitch=1.0, pan=0.0, length=None, rise=0.0):
+	"""One recording, its loudest moment at `level` dB, starting at `at`; `pan` runs from -1 (left) to 1 (right)."""
+	return "one", clip, at, level, pitch, pan, length, rise
 
 
-def steps(times, level, fade=0.0, clip="footstep_concrete", mail=True):
+def steps(at, times, level, fade=0.0):
 	"""Boots on stone, each `fade` dB quieter than the last, with the armor above them."""
-	walk = [one(impact(clip)[step % 5], at, level - fade * step, 0.85) for step, at in enumerate(times)]
-	return walk + [one(inventory("armor-light")[0], at + 0.02, level - 9 - fade * step, 0.95, length=0.22) for step, at in enumerate(times) if mail]
+	walk = [one(impact("footstep_concrete")[step % 5], at + time, level - fade * step, 0.85) for step, time in enumerate(times)]
+	return walk + [one(inventory("armor-light")[0], at + time + 0.02, level - 9 - fade * step, 0.95, length=0.22) for step, time in enumerate(times)]
 
 
-def rubble(times, level, pitch=0.7):
+def rubble(at, times, level, pitch=0.7):
 	"""Stones coming down left and right, each a little quieter."""
-	return [one(impact("impactMining")[stone % 5], at, level - stone, pitch + 0.07 * (stone % 3), -0.5 if stone % 2 else 0.5, 0.5)
-		for stone, at in enumerate(times)]
+	return [one(impact("impactMining")[stone % 5], at + time, level - stone, pitch + 0.07 * (stone % 3), -0.5 if stone % 2 else 0.5, 0.5)
+		for stone, time in enumerate(times)]
+
+
+def tremble(at, until, start, middle, end):
+	"""The ground rolling on: slowed earth recordings that swell into each other, from `start` over `middle` to `end` dB."""
+	times = np.arange(at, until, 1.7)
+	levels = np.interp(times, (at, (at + until) / 2, until), (start, middle, end))
+	return [one(spell("earth", 1 + roll % 3), time, level, 0.4 + 0.03 * (roll % 4), 0.35 if roll % 2 else -0.35, 4.5, 1.6)
+		for roll, (time, level) in enumerate(zip(times, levels))]
 
 
 def owl(at, level, pan):
-	return ("bed", "freesound-ambience/audio/tawny_owl.mp3", 1.4, 1.6, level, at, 0.1, pan)
+	return bed("tawny_owl", 1.4, at, at + 1.6, level, 0.1, 0.1, pan)
 
 
-# Name: seconds and layers. Levels are absolute, so a quiet village stays quiet beside the earth splitting open. They leave room for the
-# narrator, who speaks at about -22 dB. Places are recordings; nothing here is generated, sweeps past or rings like a bell.
-STORY = {
-	"opening_slide_0": (9.4, [bed("wheat_field_breeze", 6, 9.4, -36), bed("morning_birds", 24, 9.4, -33)]),
-	"opening_slide_0b": (9.3, [bed("wheat_field_breeze", 40, 9.3, -36), bed("winter_wind", 4, 9.3, -36, fade=4), owl(0.6, -33, 0.5), owl(6.3, -37, -0.5)]),
-	"opening_slide_0c": (9.4, [bed("winter_wind", 14, 9.4, -31), owl(0.5, -38, -0.6), one(spell("earth", 2), 5.6, -20, 0.5),
-		one("pauliuw-beasts/audio/demon_growl.wav", 6.2, -22, 0.55)]),
-	# The ground tears open on the first frame, then stones and fire.
-	"opening_slide_1a": (8.9, [one("kenney-scifi-explosions/audio/explosion_crunch_0.wav", 0.02, -16, 0.65), one(spell("earth", 3), 0.03, -16, 0.75),
-		one(impact("impactPunch_heavy")[0], 0.02, -15, 0.42), bed("outdoor_fire", 8, 8.6, -30, 0.3)] + rubble((0.4, 0.7, 1.1, 1.6, 2.3, 3.3, 4.6), -20, 0.55)),
-	"opening_slide_1": (12.2, [bed("outdoor_fire", 5, 12.2, -28), one(spell("earth", 1), 0.3, -17, 0.65),
-		one(fight("inventory", "chainmail", 1)[0], 1.0, -20, 0.5, -0.45), one(spell("earth", 2), 4.6, -18, 0.6), one(fight("inventory", "chainmail", 2)[0], 5.0, -21, 0.48, 0.45),
-		one(spell("earth", 1), 9.2, -21, 0.55)] + rubble((0.8, 2.6, 5.4, 7.4, 9.8), -18, 0.55)),
-	"opening_slide_1d": (12.2, [bed("winter_wind", 28, 12.2, -32, fade=2.5), bed("wheat_field_breeze", 20, 5.5, -36, 6.7, 3)]),
-	# From the drowned crypts up to the living village.
-	"opening_slide_2": (14.5, [bed("cave_drips", 10, 7.6, -31), bed("wheat_field_breeze", 6, 7.8, -36, 6.7, 1.5), bed("morning_birds", 42, 7.6, -34, 6.9, 1.5)]),
-	"opening_slide_2b": (9.3, [bed("winter_wind", 44, 9.3, -31), one(spell("earth", 2), 0.45, -16, 0.6), one(impact("impactPunch_heavy")[2], 0.45, -17, 0.42),
-		one(spell("earth", 1), 5.8, -15, 0.55), one(impact("impactPunch_heavy")[4], 5.8, -16, 0.4)] + rubble((1.6, 2.2, 6.4, 7.1), -24)),
-	# The crowd runs past and thins out; one pair of boots walks the other way.
-	"opening_slide_3": (8.9, [bed("winter_wind", 56, 8.9, -34)]
-		+ [one(rpg(f"footstep_0{step % 10}")[0], 0.2 + 0.31 * step + 0.05 * (step % 3), -21 - 0.8 * step, 1.05 + 0.06 * (step % 3), -0.7 if step % 2 else 0.6) for step in range(13)]
-		+ steps((4.7, 5.5, 6.3, 7.1, 7.9), -20)),
-	"opening_3d_1": (4.9, [bed("winter_wind", 2, 4.9, -36), bed("outdoor_fire", 7, 4.9, -33)]),
-	"opening_3d_2": (4.9, [bed("winter_wind", 7, 4.9, -36), bed("outdoor_fire", 12, 4.9, -33), one(rpg("cloth_1")[0], 0.85, -25, 0.9), one(inventory("armor-light")[0], 0.92, -27, 0.9)]),
-	"opening_3d_3": (4.8, [bed("outdoor_fire", 27, 4.8, -31), one(rpg("draw_knife_2")[0], 1.15, -19, 0.8, 0.2)] + steps((0.4, 1.0, 1.6, 2.2, 2.8, 3.4, 4.0), -19, 1.2)),
-	# The Anchor bursts like the game's crystals; its light is the recorded magic of a healing, never a rush of air.
-	"closing_3d_1": (6.3, [one(GLASS[0], 0.04, -17, 0.8, -0.2), one(GLASS[1], 0.08, -19, 1, 0.2), one(impact("impactPunch_heavy")[1], 0.04, -17, 0.45),
-		one(spell("healing", 14), 0.2, -16, 0.9), one(spell("healing", 3), 2.4, -21, 0.8)] + rubble((1.5, 2.4, 3.8, 4.9), -23)),
-	"closing_3d_2": (6.4, [one(spell("healing", 4), 0.3, -19, 0.8), one(spell("healing", 14), 2.8, -23, 0.75)] + rubble((1.1, 2.6, 4.3, 5.2), -24)),
-	"closing_3d_3": (6.3, [one(spell("earth", 1), 0.1, -15, 0.65), one(impact("impactPunch_heavy")[1], 0.15, -16, 0.45), one(spell("healing", 3), 2.6, -23, 0.8)] + rubble((1.0, 1.6, 2.7, 4.4), -21)),
-	"closing_3d_4": (5.8, [bed("cave_drips", 11, 5.8, -30), one(spell("healing", 12), 0.6, -20, 0.8), one(spell("healing", 4), 3.0, -24, 0.75)]),
-	"closing_3d_5": (5.2, [one(rpg("metal_latch")[0], 0.2, -20, 0.75, -0.35), one(fight("inventory", "chainmail", 2)[0], 0.35, -19, 0.6, -0.3), one(impact("impactPlate_medium")[1], 0.9, -23, 0.6, -0.3, 0.3),
-		one(spell("healing", 14), 1.4, -22, 0.8)] + rubble((3.6,), -24)),
-	"closing_3d_6": (4.5, [bed("wheat_field_breeze", 28, 4.5, -34), bed("morning_birds", 44, 3.6, -36, 0.9)] + steps((0.25, 0.9, 1.55, 2.2, 2.85), -20)),
-	"closing_3d_7": (5.8, [bed("wheat_field_breeze", 34, 5.8, -35), bed("morning_birds", 34, 5.8, -33), one(inventory("armor-light")[0], 0.25, -22, 0.95)]),
-	"closing_outro_4": (15.3, [bed("wheat_field_breeze", 14, 15.3, -35, fade=1.5), bed("morning_birds", 32, 15.3, -32, fade=1.5)]),
-}
+def starts(sequence):
+	"""When each beat of a story begins, by its name, and when the last one ends, as authored in the sequence."""
+	text = (ROOT / f"scenes/cutscenes/sequences/{sequence}.tres").read_text()
+	times, clock = {}, 0.0
+	for beat in re.findall(r'"Beat_(\w+)"', text[text.index("\nBeats = "):]):
+		times[beat] = clock
+		clock += float(re.search(rf'id="Beat_{beat}"\][^\[]*?\nDuration = ([\d.]+)', text)[1])
+	return times, clock
+
+
+def opening(at):
+	"""
+	Cut like a film: a sound may begin before its picture (the quake, the birds, the running crowd, the torches) and one place
+	runs on under several pictures.
+	"""
+	dusk, dark, split, fall, ages, anew, again, flee = (at[f"Slide{name}"] for name in ("0b", "0c", "1a", "1", "1d", "2", "2b", "3"))
+	gate, stare, down = at["1"], at["2"], at["3"]
+	return [
+		# Peace. The birds fall silent one after another as the dusk begins, and the wind is there before it.
+		bed("wheat_field_breeze", 6, 0, dusk + 6, -36, 1, 5), bed("morning_birds", 24, 0, dusk + 3.5, -33, 1, 5),
+		bed("winter_wind", 4, dusk - 2.5, split + 0.5, -32, 6, 1.2), owl(dusk + 0.6, -33, 0.5), owl(dusk + 6.3, -36, -0.5), owl(dark - 0.9, -34, -0.6),
+		# The thing in the dark wakes, the ground starts to roll, and the first crash falls while the picture is still black.
+		one("pauliuw-beasts/audio/demon_growl.wav", dark + 5.4, -22, 0.55), *tremble(dark + 5.6, split, -34, -29, -23), *rubble(dark, (7.3, 7.9), -26),
+		one("kenney-scifi-explosions/audio/explosion_crunch_0.wav", split - 1.1, -18, 0.55), one(impact("impactPunch_heavy")[1], split - 1.1, -17, 0.42),
+		*rubble(split, (-0.8, -0.55, -0.3), -21, 0.55),
+		# The earth opens with the picture. The rolling and the fire run on under both pictures and die in the wasteland.
+		one("kenney-scifi-explosions/audio/explosion_crunch_0.wav", split, -15, 0.65), one(spell("earth", 3), split + 0.01, -15, 0.75),
+		one(impact("impactPunch_heavy")[0], split, -14, 0.42), *rubble(split, (0.4, 0.7, 1.1, 1.6, 2.3, 3.3, 4.6), -20, 0.55),
+		*tremble(split, ages + 1, -24, -25, -36), bed("outdoor_fire", 4, split - 0.2, ages + 4, -29, 0.6, 5),
+		# The city goes: the first tower breaks before it is seen.
+		one(spell("earth", 1), fall - 0.5, -16, 0.65), one(impact("impactPunch_heavy")[3], fall - 0.5, -17, 0.45), one(fight("inventory", "chainmail", 1)[0], fall + 0.4, -20, 0.5, -0.45),
+		one(spell("earth", 2), fall + 4.6, -18, 0.6), one(fight("inventory", "chainmail", 2)[0], fall + 5.0, -21, 0.48, 0.45), one(spell("earth", 1), fall + 9.2, -21, 0.55),
+		*rubble(fall, (-0.2, 0.8, 2.6, 5.4, 7.4, 9.8, 11.6), -18, 0.55),
+		# Wind over what is left. The birds come back with the light, before the green land does.
+		bed("winter_wind", 28, fall + 9, ages + 11.5, -32, 4, 4), bed("wheat_field_breeze", 12, ages + 8.5, again - 0.6, -35, 3, 1),
+		bed("morning_birds", 40, ages + 9.4, again - 1.5, -35, 3.5, 0.5), bed("cave_drips", 10, anew + 0.3, anew + 8, -33, 1.5, 3),
+		# They break off, and only then the ground stirs again. From here it does not stop until the gate.
+		bed("winter_wind", 44, again - 1.4, gate + 5, -32, 1, 4), one(spell("earth", 2), again - 0.7, -20, 0.5), *tremble(again - 0.7, gate + 2, -32, -27, -34),
+		*rubble(again, (0.6, 6.7), -26),
+		# The second blow drives the crowd out before it is seen running. One pair of boots goes the other way.
+		one(spell("earth", 1), flee - 1.35, -15, 0.55), one(impact("impactPunch_heavy")[4], flee - 1.35, -16, 0.4), *rubble(flee, (-0.9, -0.3, 0.6), -22),
+		*(one(rpg(f"footstep_0{step % 10}")[0], flee - 0.8 + 0.3 * step + 0.05 * (step % 3), -21 - 0.7 * step, 1.05 + 0.06 * (step % 3), -0.7 if step % 2 else 0.6) for step in range(16)),
+		*steps(flee, (4.7, 5.5, 6.3, 7.1, 7.9, 8.7), -20),
+		# The gate's torches burn before the cut and all the way down. Something answers from below.
+		bed("outdoor_fire", 7, flee + 8, at["end"], -32, 1.2, 0.4), one(rpg("cloth_1")[0], stare + 0.85, -25, 0.9), one(inventory("armor-light")[0], stare + 0.92, -27, 0.9),
+		one("pauliuw-beasts/audio/demon_growl.wav", stare + 3.9, -28, 0.45), one(rpg("draw_knife_2")[0], down + 1.15, -19, 0.8, 0.2),
+		*steps(down, (-0.3, 0.4, 1.0, 1.6, 2.2, 2.8, 3.4, 4.0), -19, 1.2),
+	]
+
+
+def closing(at):
+	"""The light races up through the keep, always a moment ahead of the picture, and the birds call it out into the morning."""
+	anchor, nave, mines, cistern, prison, keep, hero, hills = (at[name] for name in ("1", "2", "3", "4", "5", "6", "7", "OutroSlide"))
+	return [
+		# The Anchor bursts like the game's crystals; its light is the recorded magic of a healing, never a rush of air.
+		one(GLASS[0], anchor + 0.04, -17, 0.8, -0.2), one(GLASS[1], anchor + 0.08, -19, 1, 0.2), one(impact("impactPunch_heavy")[1], anchor + 0.04, -17, 0.45),
+		one(spell("healing", 14), anchor + 0.2, -16, 0.9), one(spell("healing", 3), anchor + 2.4, -21, 0.8), *rubble(anchor, (1.5, 2.4, 3.8, 4.9), -23),
+		*tremble(anchor + 0.3, prison + 3, -26, -29, -38),
+		one(spell("healing", 4), nave - 0.6, -19, 0.8), one(spell("healing", 14), nave + 2.8, -23, 0.75), *rubble(nave, (1.1, 2.6, 4.3), -24),
+		one(spell("earth", 1), mines - 0.5, -15, 0.65), one(impact("impactPunch_heavy")[1], mines - 0.45, -16, 0.45), one(spell("healing", 3), mines + 2.6, -23, 0.8), *rubble(mines, (0.2, 1.0, 1.6, 2.7, 4.4), -21),
+		bed("cave_drips", 11, cistern - 1.2, prison + 1, -30, 1, 1.5), one(spell("healing", 12), cistern - 0.4, -20, 0.8), one(spell("healing", 4), cistern + 3.0, -24, 0.75),
+		one(rpg("metal_latch")[0], prison - 0.35, -20, 0.75, -0.35), one(fight("inventory", "chainmail", 2)[0], prison - 0.2, -19, 0.6, -0.3), one(impact("impactPlate_medium")[1], prison + 0.5, -23, 0.6, -0.3, 0.3),
+		one(spell("healing", 14), prison + 1.2, -22, 0.8), *rubble(prison, (3.2,), -26),
+		# Morning, heard from inside the prison first, then one place until the end.
+		bed("morning_birds", 32, keep - 1.8, at["end"], -34, 2.5, 1), bed("wheat_field_breeze", 14, keep - 1, at["end"], -35, 2, 1), *steps(keep, (0.25, 0.9, 1.55, 2.2, 2.85), -20),
+		one(inventory("armor-light")[0], hero + 0.25, -22, 0.95),
+	]
+
+
+# A story's soundtrack: its sequence and its layers, placed by the starts of the beats. It is as long as the beats together, so render it
+# again after changing a beat's duration. Levels are absolute, so a quiet village stays quiet beside the earth splitting open. They leave room
+# for the narrator, who speaks at about -22 dB. Places are recordings; nothing here is generated, sweeps past or rings like a bell.
+STORY = {"opening": ("opening_cutscene", opening), "closing": ("closing_dawn_cutscene", closing)}
 _loaded = {}
 
 
@@ -616,25 +661,30 @@ def place(clip, start, seconds):
 
 
 def scene(name):
-	"""One story scene in stereo, at the levels its recipe names."""
-	seconds, layers = STORY[name]
+	"""A story's soundtrack in stereo, at the levels its recipe names."""
+	sequence, recipe = STORY[name]
+	at, seconds = starts(sequence)
 	mix = np.zeros((int(seconds * RATE), 2))
-	for kind, clip, *values in layers:
+	for kind, clip, *values in recipe({**at, "end": seconds}):
 		if kind == "bed":
-			start, length, level, at, fade, pan = values
+			start, begin, length, level, rise, fall, pan = values
 			voice = place(clip, start, length)
-			ramp = np.minimum(np.arange(len(voice)), np.arange(len(voice))[::-1]) / (fade * RATE)
-			voice = voice * np.minimum(1, ramp)[:, None]
+			if len(voice) < (length - 0.1) * RATE:
+				sys.exit(f"{name}: {clip} is too short for {length:.1f} s from {start} s.")
+			along = np.arange(len(voice)) / RATE
+			voice = voice * (np.minimum(1, along / rise) * np.minimum(1, along[::-1] / fall))[:, None]
 		else:
-			at, level, pitch, pan, length = values
+			begin, level, pitch, pan, length, rise = values
 			source = load(clip)
-			voice = np.interp(np.arange(0, len(source) - 1, pitch), np.arange(len(source)), source)
+			voice = resampled(source, np.arange(0, len(source) - 1, pitch))
 			voice = voice[:int(length * RATE)] if length else voice
-			tail = min(len(voice), int(0.08 * RATE))
+			tail = min(len(voice), int((1.5 if rise else 0.08) * RATE))
 			voice[-tail:] *= np.linspace(1, 0, tail)
+			if rise:
+				voice *= np.minimum(1, np.arange(len(voice)) / (rise * RATE))
 			voice = np.stack([voice, voice], 1)
 		voice = voice * 10 ** (level / 20) * (min(1, 1 - pan), min(1, 1 + pan))
-		first = int(at * RATE)
+		first = max(0, int(begin * RATE))
 		voice = voice[:len(mix) - first]
 		mix[first:first + len(voice)] += voice
 	tail = int(0.3 * RATE)
@@ -652,7 +702,7 @@ def write(path, samples):
 
 
 def encode(names):
-	"""Writes the story scenes as Ogg Vorbis, in one start of Blender."""
+	"""Writes the story soundtracks as Ogg Vorbis, in one start of Blender."""
 	with tempfile.TemporaryDirectory() as folder:
 		for name in names:
 			write(Path(folder) / f"{name}.wav", scene(name))
