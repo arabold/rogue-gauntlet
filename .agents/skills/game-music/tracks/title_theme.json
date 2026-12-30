@@ -1,0 +1,52 @@
+{
+	"title": "Title theme: choir",
+	"bpm": 88,
+	"pulse": false,
+	"plan": [
+		[
+			"theme",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			-12
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			0
+		]
+	],
+	"loop_bars": 64,
+	"soften_drum_db": 6,
+	"output": "assets/custom-music/title_theme.ogg",
+	"prompt": "Keep this instrumental sketch intact on its exact timeline: the same melody notes, chords, 88 BPM tempo and key of D Dorian. Replace its sketch sounds with a finished arrangement of dark fantasy title screen music for a dungeon-crawling game, for a black gothic keep. Use only these instruments: a wordless choir singing 'ah', quiet pipe organ, low strings, one soft deep drum. Whenever the sketch plays its melody, that melody stays clearly recognizable, carried by the wordless choir, with the organ joining softly. Between those phrases leave calm, open space: no new melody. Mood: grand, ancient and mysterious, the threshold of something huge; not mournful. Few instruments, transparent and spacious. Steady volume throughout, no build-up, no climax, no cymbal crashes, no risers, no ending and no slowing down. No lyrics, no words, no lead singer.",
+	"source": {
+		"model": "lyria-4",
+		"date": "2026-12-29",
+		"interaction_id": "v1_ChdxU3cwYTZpN0MtT2RrZFVQd3JDNGtBbxIXcVN3MGE2aTdDLU9ka2RVUHdyQzRrQW8"
+	}
+}

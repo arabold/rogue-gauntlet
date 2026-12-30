@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/audio/AudioController.cs" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/audio/world_sound.tscn" id="2_world_sound"]
 [ext_resource type="Script" path="res://scenes/audio/MusicController.cs" id="3_music_script"]
 [ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_exploration.tres" id="4_exploration"]
 [ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_battle.tres" id="5_boss"]
+[ext_resource type="Resource" path="res://scenes/audio/music_profiles/title_theme.tres" id="6_menu"]
 
 [node name="AudioController" type="Node" node_paths=PackedStringArray("WorldVoicesRoot", "UiVoicesRoot", "StoryVoiceA", "StoryVoiceB")]
 process_mode = 3
@@ -32,6 +33,7 @@ process_mode = 3
 script = ExtResource("3_music_script")
 DeckA = NodePath("DeckA")
 DeckB = NodePath("DeckB")
+MenuMusic = ExtResource("6_menu")
 ExplorationMusic = ExtResource("4_exploration")
 BossMusic = ExtResource("5_boss")
 

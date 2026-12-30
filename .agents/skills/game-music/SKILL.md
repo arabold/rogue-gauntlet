@@ -36,17 +36,19 @@ $PY $S export theme_battle             # only after approval: writes assets/cust
 
 Work files stay in `/tmp/rg-music/<track>/`. Pass `--work <dir>` to keep them somewhere durable. `loop`, `check` and `page` need the take or loop there, and a cleaned temp folder loses it.
 
-1. **Copy a track file** and change `title`, `bpm`, `output` and the prompt. Name files subject first, such as `sewer_exploration`.
-2. **Get the user's OK for the cost**, then generate. `--spend` stands for that OK. A take cannot be reproduced: Lyria has no seed.
-3. **Let the user judge by ear.** An agent cannot hear the result, so say what was measured and what was only requested. Ask about the tune and the instruments separately, and accept plain words such as "too sad" or "the drum annoys me".
-4. **Fix small things without a new take** where possible: `soften_drum_db` turns down hits below 110 Hz by up to that many dB, then run `loop` again.
-5. **Export, then wire it in** (below).
+1. **Look in the library first:** [docs/music.md](../../../docs/music.md#library) lists finished takes the game does not use yet.
+2. **Copy a track file** and change `title`, `bpm`, `output` and the prompt. Name files subject first, such as `sewer_exploration`.
+3. **Get the user's OK for the cost**, then generate. `--spend` stands for that OK. A take cannot be reproduced: Lyria has no seed.
+4. **Let the user judge by ear.** An agent cannot hear the result, so say what was measured and what was only requested. Ask about the tune and the instruments separately, and accept plain words such as "too sad" or "the drum annoys me".
+5. **Fix small things without a new take** where possible: `soften_drum_db` turns down hits below 110 Hz by up to that many dB, then run `loop` again.
+6. **Export, then wire it in** (below). Export a good take that has no place yet too, with `output` in `assets/custom-music/library/`, and add it to the library table: the work folder does not last.
 
 ## Track file
 
 - `plan`: 8-bar blocks. `theme` plays the whole melody, `head` its first half, `rest` only chords. The number shifts the melody in semitones. The rests keep a looping track from getting tiring.
 - `loop_bars`: 64 of the 72 bars. The last block must repeat the first, because the loop joins them.
 - `pulse`: driving eighth notes instead of held chords, for battle.
+- `tracks/early_takes.json` only records the prompts of six older takes; the stages cannot run it.
 - `source`: written by `generate`. Commit it with the approved audio.
 
 ## Prompt rules
@@ -74,4 +76,4 @@ Work files stay in `/tmp/rg-music/<track>/`. Pass `--work <dir>` to keep them so
 - **Length must match exactly.** `export` fails if encoding changed the sample count, since padding is heard as a gap. Homebrew's native `vorbis` encoder is experimental, so do not use it for music.
 - **`check` finds notes, not beauty.** It compares the melody's notes with shuffled versions of themselves. Above about 90% at most entries means the theme is there. Plucked instruments with long echoes score lower.
 - **Lyria edits by `previous_interaction_id`** expire after 55 days. After that, start from the track file.
-- **Keep takes and pages out of Git.** Commit only approved `.ogg` files.
+- **Keep raw takes and pages out of Git.** Commit only exported `.ogg` files: the tracks in use and the library, whose `.gdignore` keeps it out of the game.

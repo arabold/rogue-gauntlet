@@ -492,7 +492,7 @@
 			],
 			"compatibility_group": "game-music",
 			"acquired": "2026-12-29",
-			"notes": "Exploration and battle loops and the opening and closing story music (opening_chronicle.ogg, closing_dawn.ogg), all of the project's own theme (tracks/theme.json), arranged by Google Lyria 4 (lyria-4) from a synth sketch, then cut to a seamless loop, leveled to -16 LUFS and encoded as Ogg Vorbis; the exploration drum is softened. Each track file records its prompt, date and interaction id. Generated audio: carries a SynthID watermark and must be disclosed in credits and store forms."
+			"notes": "Title, exploration and battle loops and the opening and closing story music (opening_chronicle.ogg, closing_dawn.ogg), all of the project's own theme (tracks/theme.json), arranged by Google Lyria 4 (lyria-4) from a synth sketch, then cut to a seamless loop, leveled to -16 LUFS and encoded as Ogg Vorbis; the exploration drum is softened. library/ keeps unused takes, which do not ship; those in tracks/early_takes.json were composed by Lyria from a prompt alone. Each track file records its prompt, date and interaction id. Generated audio: carries a SynthID watermark and must be disclosed in credits and store forms."
 		},
 
 
