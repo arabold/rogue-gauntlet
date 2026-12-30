@@ -15,6 +15,8 @@
 [ext_resource type="Texture2D" uid="uid://d1jrcu88qg0t1" path="res://assets/kenny-input-prompts/keyboard/keyboard_f.svg" id="22_f"]
 [ext_resource type="Texture2D" uid="uid://do2utcfltbhxi" path="res://assets/kenny-input-prompts/keyboard/keyboard_space.svg" id="23_space"]
 [ext_resource type="Texture2D" uid="uid://hh6llkh6pabv" path="res://assets/kenny-input-prompts/keyboard/keyboard_escape.svg" id="24_escape"]
+[ext_resource type="Texture2D" uid="uid://dpklgcd7ovfcv" path="res://assets/kenny-input-prompts/keyboard/keyboard_delete.svg" id="25_delete"]
+[ext_resource type="Texture2D" uid="uid://d3qydjpf2rkv" path="res://assets/kenny-input-prompts/xbox/xbox_stick_r_press.svg" id="pad_rs"]
 [ext_resource type="Texture2D" uid="uid://w0qsrd5twegd" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_b.svg" id="pad_b"]
 [ext_resource type="Texture2D" uid="uid://dr1dsn00sae84" path="res://assets/kenny-input-prompts/xbox/xbox_lb.svg" id="pad_lb"]
 [ext_resource type="Texture2D" uid="uid://bx5ffxd8f76wt" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_y.svg" id="pad_class_action"]
@@ -34,6 +36,7 @@ KeyboardDict = Dictionary[String, Texture2D]({
 "interact": ExtResource("11_interact"),
 "inventory": ExtResource("10_04ok3"),
 "menu_alternate": ExtResource("22_f"),
+"menu_destroy": ExtResource("25_delete"),
 "menu_drop": ExtResource("21_x"),
 "menu_next_tab": ExtResource("11_interact"),
 "menu_previous_tab": ExtResource("20_q"),
@@ -49,6 +52,7 @@ KeyboardDict = Dictionary[String, Texture2D]({
 })
 XboxDict = Dictionary[String, Texture2D]({
 "menu_alternate": ExtResource("pad_secondary_action"),
+"menu_destroy": ExtResource("pad_rs"),
 "menu_drop": ExtResource("pad_class_action"),
 "menu_next_tab": ExtResource("pad_rb"),
 "menu_previous_tab": ExtResource("pad_lb"),

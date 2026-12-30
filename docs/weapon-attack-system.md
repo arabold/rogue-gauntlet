@@ -104,6 +104,10 @@ Bolts and crystals are one concept, a weapon's **load**: what feeds a weapon's s
 
 The [run menu](user-interface.md#in-run-screens) shows each hand's load above it and fills it with **Load** (bolts) or **Socket** (crystals).
 
+## Attack audio
+
+The prepared attack captures its audio cues. Explicit attack or spell cues take priority over the acting weapon's primary or secondary fallback. Paired melee has one release. Spell casts use the focus in the acting hand. See [attack audio](audio-system.md#attack-preparation-and-release).
+
 ## Authoring attacks
 
 A weapon supplies stats, timing, poise damage and knockback (both derived from its kind), an attack style, a grip and an optional custom attack definition. `AttackDefinition` describes delivery, projectile pattern, targeting and effects without depending on quality, a particular rig or session state. Its impact fields cover poise damage, knockback, push, a hyper-armor interval, a commit share and hit-stop (see [poise](combat-system.md#poise-and-hit-reactions)); the `BreaksGuard` defense trait makes it [Heavy](combat-system.md#threat-tiers-and-telegraphs). Its tracking fields cover facing lock lead and wind-up turn rate. Preparation and monster validation share the same rules: they reject negative or non-finite values, a reversed armor interval, and a lead that is ranged or longer than the wind-up. Runtime attacks snapshot definitions rather than mutate shared Resources.
@@ -177,7 +181,7 @@ The next step chains when the player attacks again within the combo's `ChainWind
 
 Melee uses horizontal reach and one shared vertical contact envelope, so visual height, crouching or blade position never create safe pockets, including beside the attacker's own body. Stacked combat floors and height-based dodging are unsupported.
 
-During the contact window, stationary and moving overlaps resolve to one damage owner and one result per swing, and crossing a whole window in one physics step still counts. Walls and blocking props obstruct damage. Facing commits at contact, or `FacingLockLead` seconds earlier when a melee attack authors a lead; an AI attacker tracks its target until then, no faster than `WindUpTurnRate`. Interruption stops further queries. Forward reach and engagement settings must agree with the visible attack.
+During the contact window, stationary and moving overlaps resolve to one damage owner and one result per swing, and crossing a whole window in one physics step still counts. Walls and blocking props obstruct damage; low railings, such as those along a bank, do not, for either side. Facing commits at contact, or `FacingLockLead` seconds earlier when a melee attack authors a lead; an AI attacker tracks its target until then, no faster than `WindUpTurnRate`. Interruption stops further queries. Forward reach and engagement settings must agree with the visible attack.
 
 Optional swooshes follow `TrailBase`/`TrailTip` markers on the equipped weapon or, for a monster whose weapon is baked into its model, on the node its `AttackController.BakedWeapon` names. A monster can also hold one of the game's weapon or shield scenes on a hand-slot `BoneAttachment3D` through the KayKit grip transform, and a `Muzzle` marker under its `BakedWeapon` is where its projectiles leave (the orc spearman's javelins). Natural attacks can use a generic arc; thrusts can omit effects. A ring (`MeleeSwoosh.Ring`) is a shockwave instead of a trail: it spreads all around over its contact's footprint (the slam). Fading or disabling the visual never extends or removes damage.
 

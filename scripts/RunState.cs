@@ -18,8 +18,8 @@ public enum IdentificationSource
 }
 
 /// <summary>
-/// State every floor of one run shares: the run seed, the gameplay loot counter, the cleared-entity set and item
-/// identification. Plain C#: <see cref="GameSession"/> owns the active run and hands it to each <see cref="Level"/>, whose
+/// State every floor of one run shares: the run seed, the gameplay loot counter, the cleared-entity set, item
+/// identification and statistics. Plain C#: <see cref="GameSession"/> owns the active run and hands it to each <see cref="Level"/>, whose
 /// components read it from there. A level played on its own builds a default run.
 /// </summary>
 public sealed class RunState
@@ -37,16 +37,33 @@ public sealed class RunState
 	private IdentificationService _identification;
 
 	public RunState(ulong runSeed, uint lootRollsConsumed = 0, IEnumerable<string> clearedIds = null,
-		IdentificationService identification = null, IEnumerable<string> startingGear = null)
+		IdentificationService identification = null, IEnumerable<string> startingGear = null, RunStatistics statistics = null)
 	{
 		RunSeed = runSeed;
 		LootRollsConsumed = lootRollsConsumed;
 		_cleared = new HashSet<string>(clearedIds ?? []);
 		_identification = identification;
 		StartingGear = new HashSet<string>(startingGear ?? [], StringComparer.Ordinal);
+		Statistics = statistics ?? new RunStatistics();
 	}
 
 	public ulong RunSeed { get; }
+
+	/// <summary>What the run has recorded about itself; call <see cref="CaptureStatistics"/> for a current copy to save.</summary>
+	public RunStatistics Statistics { get; }
+	/// <summary>
+	/// Raised before the statistics are written, on leaving a floor, a save and the hero's death, so their observer adds what
+	/// it reads from the floor and the lethal hit in time.
+	/// </summary>
+	public event Action StatisticsCapturing;
+
+	/// <summary>The statistics, brought up to date for a save or record.</summary>
+	public RunStatistics CaptureStatistics()
+	{
+		StatisticsCapturing?.Invoke();
+		return Statistics;
+	}
+
 	/// <summary>
 	/// Definition paths of the equipment the run's hero started with, which no loot or shop of the run repeats
 	/// (<see cref="FloorPlace.StartingGear"/>). Empty for a run without a class.
@@ -109,9 +126,9 @@ public sealed class RunState
 	/// with no hidden type or a type already discovered. Shared by consuming, wearing and the scroll of identify; what
 	/// one item reveals about itself is the item's own business (<see cref="EquipableItem.RevealAttributes"/>).
 	/// </summary>
-	public bool IdentifyItemType(Item item, IdentificationSource source)
+	public bool IdentifyItemType(Item item, IdentificationSource source, string priorName = null)
 	{
-		// The names read before and after are the item's own, so a wand's spell reads "Wand of Unknown Fire Magic is Wand of Fireball".
+		// Equipping can reveal a curse before the type, so use the original label for both discoveries.
 		if (item?.HiddenType is { HasIdentity: true } identifiable)
 		{
 			if (Identification.IsIdentified(identifiable))
@@ -119,7 +136,7 @@ public sealed class RunState
 				return false;
 			}
 
-			string disguisedName = ItemIdentity.ComposeDisplayName(item, Identification);
+			string disguisedName = priorName ?? ItemIdentity.ComposeDisplayName(item, Identification);
 			if (Identification.Identify(identifiable.TypeId))
 			{
 				string trueName = ItemIdentity.ComposeDisplayName(item, Identification);

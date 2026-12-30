@@ -12,9 +12,12 @@
 [ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_lightning.tres" id="cue_cast_lightning"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_light.tres" id="cue_attack_release_light"]
 
 [sub_resource type="Resource" id="lightning_cast"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_cast_lightning")
 DefenseTraits = 3
 IsRanged = true
 Range = 12.0
@@ -40,6 +43,7 @@ Metres = 3.5
 
 [sub_resource type="Resource" id="jab_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_attack_release_light")
 MeleeContact = ExtResource("jab_contact")
 Effects = [SubResource("jab_attack_push")]
 PoiseDamage = 6.0

@@ -22,5 +22,5 @@ RollTable = ExtResource("roll_table")
 AlwaysCursed = true
 Tier = 0
 Name = "Ring of Lethargy"
-Value = 200
+Value = 40
 metadata/_custom_type_script = ExtResource("1_item")

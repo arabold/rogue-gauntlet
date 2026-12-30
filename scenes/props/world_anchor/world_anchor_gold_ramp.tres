@@ -1,0 +1,9 @@
+[gd_resource type="GradientTexture1D" format=3]
+
+[sub_resource type="Gradient" id="wisp_gold_ramp"]
+offsets = PackedFloat32Array(0, 0.34, 0.72, 1)
+colors = PackedColorArray(0.91, 0.48, 0.11, 1, 1, 0.82, 0.33, 1, 1, 0.97, 0.84, 1, 1, 1, 1, 1)
+
+[resource]
+gradient = SubResource("wisp_gold_ramp")
+width = 64

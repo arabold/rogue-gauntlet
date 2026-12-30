@@ -39,6 +39,8 @@ public class ScrollConsumptionEffectsTest
 		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_clarity.tres"));
 		scroll.UseCue = "healing"; scroll.Set("PerformDuration", 0f); player.Inventory.TryAdd(scroll, 2);
 		var slot = player.Inventory.Items.First(s => s.Item == scroll);
+		using var sounds = new CueLog();
+		AssertObject(scroll.EffectCue).IsNotNull();
 		AssertBool(player.InventoryController.TryUse(slot).Success).IsTrue();
 		AssertInt(player.WorldEffects.ActiveInstanceCount).IsEqual(2);
 		AssertBool(player.WorldEffects.InstancesRoot.GetChildren().OfType<RuneRingEffect>().Any()).IsTrue();
@@ -47,6 +49,7 @@ public class ScrollConsumptionEffectsTest
 		player.InventoryController.CancelItemUse(ActionInterruptReason.Damage);
 		await TestFactories.AwaitPhysicsSeconds(runner, 1.1f); // Past the 1 s read, when an uncancelled use would commit.
 		AssertInt(player.WorldEffects.ActiveInstanceCount).IsEqual(0);
+		AssertInt(sounds.Count(scroll.EffectCue, player)).IsEqual(1);
 		// The completed read spent one scroll; the cancelled one spent nothing.
 		AssertBool(player.Inventory.Items.Contains(slot)).IsTrue();
 		AssertInt(slot.Quantity).IsEqual(1);

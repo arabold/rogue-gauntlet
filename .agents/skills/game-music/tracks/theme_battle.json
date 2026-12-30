@@ -1,0 +1,52 @@
+{
+	"title": "Boss battle",
+	"bpm": 144,
+	"pulse": true,
+	"plan": [
+		[
+			"theme",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			0
+		]
+	],
+	"loop_bars": 64,
+	"soften_drum_db": 0,
+	"output": "assets/custom-music/theme_battle.ogg",
+	"source": {
+		"model": "lyria-4",
+		"date": "2026-12-29",
+		"interaction_id": "v1_Chd4R0F6YTRfa0NOeW8yOG9QX3NuU21RTRIXeEdBemE0X2tDTnlvMjhvUF9zblNtUU0"
+	},
+	"prompt": "Keep this instrumental sketch intact on its exact timeline: the same melody notes, chords, 144 BPM tempo and key of D Dorian. Replace its sketch sounds with a finished arrangement of boss battle music for a dark fantasy game, for a deadly fight in a black gothic cathedral. Use only these instruments: pipe organ, low strings playing fast, short, driving eighth notes, war drums, a wordless choir singing powerful 'ah' and 'oh' vowels. Whenever the sketch plays its melody, that melody stays clearly recognizable, played by the pipe organ and the choir together. Between those phrases the driving strings and drums carry on alone: no new melody. Mood: urgent, dangerous, relentless and heroic. Fast and pressing from the first bar. Tight, punchy and clear, not muddy. The same high intensity throughout: no build-up, no breakdown, no quiet section, no cymbal crashes, no risers, no ending and no slowing down. No lyrics, no words, no lead singer."
+}

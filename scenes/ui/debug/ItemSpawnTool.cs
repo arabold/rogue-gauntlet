@@ -2,6 +2,9 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 
+/// <summary>Which variant to request when spawning eligible gear. Its family always rolls at random.</summary>
+public enum SpawnCurse { None, Ordinary, Bargain }
+
 /// <summary>Where a spawned item goes.</summary>
 public enum ItemDelivery
 {
@@ -16,7 +19,7 @@ public enum ItemDelivery
 /// <summary>
 /// Spawns authored items for the player, dropped, packed or equipped as <see cref="Delivery"/> says. Every item under the
 /// <see cref="Categories"/> folders is listed. Equipment is rolled like a drop at the world's depth, at
-/// <see cref="Quality"/> and with <see cref="Cursed"/>, and each wand or staff lists the spells its crystals can bind.
+/// <see cref="Quality"/> and with <see cref="Curse"/>, and each wand or staff lists the spells its crystals can bind.
 /// </summary>
 [GlobalClass]
 public partial class ItemSpawnTool : DebugTool
@@ -51,7 +54,7 @@ public partial class ItemSpawnTool : DebugTool
 	};
 
 	/// <summary>
-	/// Quality ladder and curse penalties for rolling spawned equipment. Without it the quality picker is unavailable and
+	/// Quality ladder and curse profiles for rolling spawned equipment. Without it the quality picker is unavailable and
 	/// equipment spawns exactly as saved, apart from a picked spell. Affixes come from each definition's roll table.
 	/// </summary>
 	[Export] public ItemCreationPolicy CreationPolicy { get; set; }
@@ -59,8 +62,8 @@ public partial class ItemSpawnTool : DebugTool
 	/// <summary>Quality forced onto spawned equipment; null rolls it like a drop at the world's depth.</summary>
 	public ItemQuality? Quality { get; set; }
 
-	/// <summary>Whether spawned equipment and crystals are cursed, with their curse status still unknown.</summary>
-	public bool Cursed { get; set; }
+	/// <summary>Variant for eligible items. Curse status stays hidden until discovery.</summary>
+	public SpawnCurse Curse { get; set; }
 
 	/// <summary>Where menu spawns go; an arena without an inventory screen equips them.</summary>
 	[Export] public ItemDelivery Delivery { get; set; } = ItemDelivery.Drop;
@@ -116,31 +119,28 @@ public partial class ItemSpawnTool : DebugTool
 		{
 			AddRadio(qualities, quality.ToString(), () => Quality == quality, () => Quality = quality);
 		}
-		qualities.AddSeparator();
-		AddToggle(qualities, "Cursed", () => Cursed, value => Cursed = value);
+		var curses = AddSubmenu(menu, "Curse", "CurseMenu");
+		AddRadio(curses, "None", () => Curse == SpawnCurse.None, () => Curse = SpawnCurse.None);
+		AddRadio(curses, "Random curse", () => Curse == SpawnCurse.Ordinary, () => Curse = SpawnCurse.Ordinary);
+		AddRadio(curses, "Random dark bargain", () => Curse == SpawnCurse.Bargain, () => Curse = SpawnCurse.Bargain);
 	}
 
 	/// <summary>
 	/// A runtime copy of <paramref name="definition"/>: equipment is rolled like a drop at the world's depth with
-	/// <see cref="Quality"/> (rolled too when null) and <see cref="Cursed"/> forced, and a wand or staff then holds
+	/// <see cref="Quality"/> (rolled too when null) and <see cref="Curse"/> forced, and a wand or staff then holds
 	/// <paramref name="crystal"/>, which the roll would otherwise redraw from its crystals. Null when the item cannot take it.
 	/// </summary>
 	public Item Create(Item definition, SpellCrystal crystal = null)
 	{
 		var rng = new RandomNumberGenerator();
 		rng.Randomize();
-		return Create(definition, crystal, Quality, Cursed, rng);
+		return Create(definition, crystal, rng);
 	}
 
-	internal Item Create(Item definition, SpellCrystal crystal, RandomNumberGenerator rng) =>
-		Create(definition, crystal, Quality, Cursed, rng);
-
-	/// <summary>
-	/// A runtime copy of <paramref name="definition"/> rolled from <paramref name="rng"/>. Without a creation policy,
-	/// equipment is copied exactly as authored.
-	/// </summary>
-	private Item Create(Item definition, SpellCrystal crystal, ItemQuality? quality, bool cursed, RandomNumberGenerator rng)
+	/// <summary>Roll only compatible families using the same pool as dungeon loot.</summary>
+	internal Item Create(Item definition, SpellCrystal crystal, RandomNumberGenerator rng)
 	{
+		bool cursed = Curse != SpawnCurse.None;
 		if (definition == null)
 		{
 			GD.PrintErr("Cannot spawn an item without a definition.");
@@ -155,7 +155,7 @@ public partial class ItemSpawnTool : DebugTool
 		Item item = ItemFactory.Create(definition);
 		if (CreationPolicy?.QualityLadder != null && item is EquipableItem { RollTable: not null } equipment)
 		{
-			if (Menu?.DebugWorld?.Place is { } place) { LootRoller.ApplyRoll(equipment, place, rng, CreationPolicy, quality, cursed); }
+			if (Menu?.DebugWorld?.Place is { } place) { LootRoller.ApplyRoll(equipment, place, rng, CreationPolicy, Quality, cursed); }
 			else { GD.PushWarning($"{definition.Name}: the debug world has no floor to roll on; spawned unrolled."); }
 		}
 		if (item is MagicStaff staff && crystal != null)
@@ -165,7 +165,7 @@ public partial class ItemSpawnTool : DebugTool
 		}
 		if (item is SpellCrystal spawnedCrystal)
 		{
-			ItemQuality? resolvedQuality = quality is { } q
+			ItemQuality? resolvedQuality = Quality is { } q
 				? (SpellCrystal.IsAllowedQuality(q) ? q : ItemQuality.Normal)
 				: null;
 			if (CreationPolicy?.QualityLadder != null && Menu?.DebugWorld?.Place is { } crystalPlace)
@@ -173,6 +173,8 @@ public partial class ItemSpawnTool : DebugTool
 			else if (resolvedQuality is { } fq)
 				spawnedCrystal.Quality = fq;
 		}
+		if (Curse == SpawnCurse.Bargain && item is ICursable { IsCursed: true } rolled && item is not EquipableItem { AlwaysCursed: true })
+			rolled.IsBargain = true;
 		return item;
 	}
 
@@ -192,6 +194,7 @@ public partial class ItemSpawnTool : DebugTool
 			return false;
 		}
 
+		Menu.NoteRunChanged();
 		var pickup = player.LootableItemScene.Instantiate<LootableItem>();
 		pickup.Item = item;
 		pickup.Quantity = SpawnQuantity(item);
@@ -205,8 +208,9 @@ public partial class ItemSpawnTool : DebugTool
 
 	/// <summary>
 	/// Picks <paramref name="item"/> up into the player's backpack and, with <paramref name="equip"/>, equips it, through the
-	/// player's own inventory controller as a pickup and an equip from the inventory would. False when it does not fit or
-	/// cannot be equipped.
+	/// player's own inventory controller as a pickup and an equip from the inventory would. A hero that lacks attributes the
+	/// item asks for is first raised to them, as attribute potions would, so any item can be tried on any hero. False when it
+	/// does not fit or cannot be equipped.
 	/// </summary>
 	public bool Give(Item item, bool equip)
 	{
@@ -221,6 +225,7 @@ public partial class ItemSpawnTool : DebugTool
 			GD.PrintErr($"{item.Name} cannot be equipped.");
 			return false;
 		}
+		Menu.NoteRunChanged();
 		if (!player.InventoryController.PickupItem(item, SpawnQuantity(item)))
 		{
 			GD.PrintErr($"{item.Name} does not fit in the backpack.");
@@ -232,6 +237,13 @@ public partial class ItemSpawnTool : DebugTool
 		}
 
 		InventoryItemSlot entry = player.Inventory.Items.First(slot => ReferenceEquals(slot.Item, item));
+		var gear = (EquipableItem)item;
+		RequirementShortfall[] shortfalls = player.Inventory.PreferredSlot(gear) is { } slot ? player.InventoryController.ShortfallsIn(gear, slot) : [];
+		foreach (RequirementShortfall shortfall in shortfalls)
+		{
+			player.Stats.RaiseAttribute(shortfall.Attribute, shortfall.Required - shortfall.Have);
+			GD.Print($"Raised {shortfall.Attribute} to {shortfall.Required} for {item.Name}.");
+		}
 		if (player.InventoryController.TryEquip(entry).Success)
 		{
 			return true;
@@ -253,6 +265,7 @@ public partial class ItemSpawnTool : DebugTool
 			return 0;
 		}
 
+		Menu.NoteRunChanged();
 		// Bounded by the capacity: a stackable item merges into one entry and never fills the backpack.
 		int packed = 0;
 		while (packed < player.Inventory.Capacity && !player.Inventory.IsFull && player.InventoryController.PickupItem(Create(definition)))

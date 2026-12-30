@@ -50,6 +50,7 @@ MaximumFloors = 2
 [resource]
 script = ExtResource("realm")
 Id = "garrison"
+DisplayName = "The Garrison"
 Tag = ExtResource("tag_realm_garrison")
 Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")

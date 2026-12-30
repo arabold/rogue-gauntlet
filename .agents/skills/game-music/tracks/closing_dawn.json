@@ -1,0 +1,52 @@
+{
+	"title": "Closing Dawn (Unbroken Sky)",
+	"bpm": 84,
+	"pulse": false,
+	"plan": [
+		[
+			"theme",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			-12
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			0
+		]
+	],
+	"loop_bars": 64,
+	"soften_drum_db": 6,
+	"output": "assets/custom-music/closing_dawn.ogg",
+	"prompt": "Keep this instrumental sketch intact on its exact timeline: the same melody notes, chords, 84 BPM tempo and key of D Dorian. Replace its sketch sounds with a finished dawn-epilogue fantasy arrangement for a game's victory ending cutscene. Use only these instruments: warm solo French horn, lyrical strings, gentle medieval harp, and a soft radiant wordless choir singing 'ah'. Whenever the sketch plays its melody, that melody stays clearly recognizable, carried warmly by the solo French horn and strings with the choir lifting gently behind it. Between those phrases leave calm, open space for spoken narration: no new melody. Mood: quiet hard-won dawn relief, noble, hopeful, and mythic after a long night — not sad or bombastic. Few instruments, warm and spacious with room for spoken narration. Steady volume throughout, no build-up, no climax, no cymbal crashes, no risers, no ending and no slowing down. No lyrics, no words, no lead singer.",
+	"source": {
+		"model": "lyria-4",
+		"date": "2026-12-29",
+		"interaction_id": "v1_Chc5c296YTR1WkNPT2RrZFVQd3JDNGtBbxIXOXNvemE0dVpDT09ka2RVUHdyQzRrQW8"
+	}
+}

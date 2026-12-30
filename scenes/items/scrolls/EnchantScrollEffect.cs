@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// Scroll of Enchantment: adds one affix eligible at the current depth to the chosen equipable via
-/// <see cref="LootRoller.Enchant"/>, making it Magic or Rare and lifting any curse. Runs through
+/// <see cref="LootRoller.Enchant"/>, making it Magic or Rare and lifting ordinary curses while preserving bargains. Runs through
 /// <see cref="Inventory.ChangeItem"/>, so a worn item's stats are re-registered after the change.
 /// </summary>
 [Tool]

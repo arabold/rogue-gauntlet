@@ -1,11 +1,11 @@
 {
   "key": "bat/giant_bat",
-  "inputs": "beca0ddaa4af208a63781a8457690e2bba91aacc10260c317eadf14f77d0d899",
+  "inputs": "13152fb0f641bb05048e81ebc1121938767701da2bfa40b67817acd282b1c0cb",
   "files": {
-    "model.glb": "ff43f77534eb46ab1711d8aa41869d25f9d0da3149bf43c819ccfb69af7a8b90",
-    "lineup.png": "b8cebe075fb62d362f2dfa4414dd3a35bf4f7edf320d2a5ab2bd2103be0a1970",
-    "lineup.gif": "bbe1f5dc174df837be8cb38595ed2cb7abed03e56fdeb3843b09ef2aad315b14",
-    "asset.json": "6644d9569561a470f55227017f05644d269cf6cc8f41df17c3733d9bc38f042b"
+    "model.glb": "a4b65f4702bb55461e22913e6255613499b9471aa33b3bfbd525edbaf2996dd5",
+    "lineup.png": "9f8108b967fb213c2750e8e031a1046e041475c84a7d20cac588bb5c54de5845",
+    "lineup.gif": "dd858e5fc8552cd02b5087742362d82fca18df4bb173f2a5fab6f0910c2e51ab",
+    "asset.json": "ab7e9a7eb8c92781f23c03ca638de0df65e8464e54ae53d692f1f545369410e8"
   },
   "metadata": {
     "engine_import_verified": true

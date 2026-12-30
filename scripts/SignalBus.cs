@@ -38,17 +38,33 @@ public partial class SignalBus : Node
     [Signal] public delegate void GamePausedEventHandler(bool isPaused);
     public static void EmitGamePaused(bool isPaused) => Instance?.EmitSignalGamePaused(isPaused);
 
+	[Signal] public delegate void WorldSoundEmittedEventHandler(SoundCueProfile cue, Node source, Vector3 position);
+	[Signal] public delegate void UiSoundEmittedEventHandler(SoundCueProfile cue, Node source);
+	public static void EmitWorldSoundEmitted(SoundCueProfile cue, Node source, Vector3 position) =>
+		Instance?.EmitSignalWorldSoundEmitted(cue, source, position);
+	public static void EmitUiSoundEmitted(SoundCueProfile cue, Node source) =>
+		Instance?.EmitSignalUiSoundEmitted(cue, source);
+	/// <summary>
+	/// A story's soundtrack and how many seconds into it the story is. One already playing there runs on, one that is elsewhere
+	/// jumps along, and a null cue fades it out.
+	/// </summary>
+	[Signal] public delegate void StorySoundEmittedEventHandler(SoundCueProfile cue, Node source, float position);
+	public static void EmitStorySoundEmitted(SoundCueProfile cue, Node source, float position = 0f) =>
+		Instance?.EmitSignalStorySoundEmitted(cue, source, position);
+
     [Signal] public delegate void PlayerStatsChangedEventHandler(PlayerStats stats);
     [Signal] public delegate void PlayerActionSlotChangedEventHandler(int slotIndex, ActionSlot action);
     [Signal] public delegate void CooldownUpdatedEventHandler(int actionIndex, float remainingTime, float totalTime);
     [Signal] public delegate void PlayerSpawnedEventHandler(Player player);
     [Signal] public delegate void PlayerDeathEventHandler(Player player);
+    [Signal] public delegate void RunVictoryEventHandler(Player player);
     [Signal] public delegate void XpRewardedEventHandler(int xp);
     public static void EmitPlayerStatsChanged(PlayerStats stats) => Instance?.EmitSignalPlayerStatsChanged(stats);
     public static void EmitPlayerActionSlotChanged(int slotIndex, ActionSlot action) => Instance?.EmitSignalPlayerActionSlotChanged(slotIndex, action);
     public static void EmitCooldownUpdated(int actionIndex, float remainingTime, float totalTime) => Instance?.EmitSignalCooldownUpdated(actionIndex, remainingTime, totalTime);
     public static void EmitPlayerSpawned(Player player) => Instance?.EmitSignalPlayerSpawned(player);
     public static void EmitPlayerDeath(Player player) => Instance?.EmitSignalPlayerDeath(player);
+    public static void EmitRunVictory(Player player) => Instance?.EmitSignalRunVictory(player);
     public static void EmitXpRewarded(int xp) => Instance?.EmitSignalXpRewarded(xp);
     /// <summary>A monster died; <c>name</c> is what the hero knows it as (its nameplate).</summary>
     [Signal] public delegate void MonsterDefeatedEventHandler(string name);
@@ -58,7 +74,8 @@ public partial class SignalBus : Node
     public static void EmitPlayerLeveledUp(int level) => Instance?.EmitSignalPlayerLeveledUp(level);
 
     [Signal] public delegate void ItemConsumedEventHandler(Player player, ConsumableItem item);
-    [Signal] public delegate void ItemEquippedEventHandler(Player player, EquipableItem item);
+    /// <summary>The label the hero saw before wearing the item revealed its type or curse.</summary>
+    [Signal] public delegate void ItemEquippedEventHandler(Player player, EquipableItem item, string priorName);
     [Signal] public delegate void ItemUnequippedEventHandler(Player player, EquipableItem item);
     [Signal] public delegate void ItemDestroyedEventHandler(Player player, Item item, int quantity);
     [Signal] public delegate void ItemDroppedEventHandler(Player player, Item item, int quantity);
@@ -78,14 +95,14 @@ public partial class SignalBus : Node
     public static void EmitItemIdentified(string typeId) => Instance?.EmitSignalItemIdentified(typeId);
     public static void EmitItemIdentityRevealed(string typeId, string disguisedName, string trueName, string source) =>
         Instance?.EmitSignalItemIdentityRevealed(typeId, disguisedName, trueName, source);
-    public static void EmitItemEquipped(Player player, EquipableItem item) => Instance?.EmitSignalItemEquipped(player, item);
+    public static void EmitItemEquipped(Player player, EquipableItem item, string priorName) => Instance?.EmitSignalItemEquipped(player, item, priorName);
     /// <summary>Wearing <c>item</c> taught the hero its hidden numbers (<see cref="EquipableItem.Learn"/>).</summary>
     [Signal] public delegate void ItemAttributesLearnedEventHandler(Player player, EquipableItem item);
     public static void EmitItemAttributesLearned(Player player, EquipableItem item) => Instance?.EmitSignalItemAttributesLearned(player, item);
     public static void EmitItemUnequipped(Player player, EquipableItem item) => Instance?.EmitSignalItemUnequipped(player, item);
     /// <summary>
-    /// Whether the hero handles a worn item well changed (<see cref="PlayerStats.MeetsRequirements"/>): a level, a potion, a
-    /// buff, a curse or other gear moved an attribute across what the item asks, or the hero put on an item it cannot handle.
+    /// The hero lost an attribute a worn item asks for (<see cref="PlayerStats.MeetsRequirements"/>), so it is about to come
+    /// off or, cursed, to stop working; or a cursed item that had stopped works again.
     /// </summary>
     [Signal] public delegate void EquipmentRequirementChangedEventHandler(Player player, EquipableItem item, bool met);
     public static void EmitEquipmentRequirementChanged(Player player, EquipableItem item, bool met) =>
@@ -101,6 +118,14 @@ public partial class SignalBus : Node
     [Signal] public delegate void LevelLoadedEventHandler(Level level);
     public static void EmitLevelChanged(int level) => Instance?.EmitSignalLevelChanged(level);
     public static void EmitLevelLoaded(Level level) => Instance?.EmitSignalLevelLoaded(level);
+	[Signal] public delegate void BossEncounterChangedEventHandler(Level level, bool active, MusicProfile theme);
+	public static void EmitBossEncounterChanged(Level level, bool active, MusicProfile theme) =>
+		Instance?.EmitSignalBossEncounterChanged(level, active, theme);
+	/// <summary>The opening or closing cutscene began, bringing its own music (<see cref="CutsceneSequence.Music"/>).</summary>
+	[Signal] public delegate void StorySequenceStartedEventHandler(CutsceneSequence sequence);
+	public static void EmitStorySequenceStarted(CutsceneSequence sequence) => Instance?.EmitSignalStorySequenceStarted(sequence);
+	[Signal] public delegate void MainMenuEnteredEventHandler();
+	public static void EmitMainMenuEntered() => Instance?.EmitSignalMainMenuEntered();
 
     [Signal] public delegate void RoomEnteredEventHandler(int roomId);
     public static void EmitRoomEntered(int roomId) => Instance?.EmitSignalRoomEntered(roomId);

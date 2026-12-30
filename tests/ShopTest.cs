@@ -14,6 +14,23 @@ using static GdUnit4.Assertions;
 [TestSuite, RequireGodotRuntime]
 public class ShopTest
 {
+	[TestCase]
+	public void StockRejectsEitherCurseRollEvenBeforeTheBargainTier()
+	{
+		var policy = new ItemCreationPolicy();
+		var shop = new ShopProfile { CreationPolicy = policy, Pricing = new ShopPricingProfile() };
+		AssertArray(shop.Validate()).IsEmpty();
+		foreach (float chance in new[] { 0.05f, float.NaN, float.PositiveInfinity })
+		{
+			policy.OrdinaryCurseChance = chance;
+			AssertBool(shop.Validate().Any()).IsTrue();
+			policy.OrdinaryCurseChance = 0;
+			policy.BargainChance = chance;
+			AssertBool(shop.Validate().Any()).IsTrue();
+			policy.BargainChance = 0;
+		}
+	}
+
 	/// <summary>
 	/// Generation stands the Quartermaster as a solid prop the hero can walk up to: monsters cannot path through the
 	/// counter and nothing spawns or drops into it. Its shelf holds only sound, fully revealed goods, and what the hero
@@ -55,9 +72,14 @@ public class ShopTest
 			}
 
 			Player player = FindPlayer(level);
-			player.Stats.AddGold(5000);
+			player.Stats.AddGold(5000, GoldReason.Found);
 			Item gear = shop.Offers.First(offer => offer is EquipableItem);
+			// A trade clinks once, as a menu sound: the game is paused around it. A refused one stays silent.
+			using var sounds = new CueLog();
+			AssertBool(shop.TradeCue is { Category: SoundCueCategory.Ui }).IsTrue();
 			AssertString(shop.Buy(player, gear, shop.QuotePurchase(player, gear))).IsEmpty();
+			AssertBool(shop.Buy(player, gear, shop.QuotePurchase(player, gear)).Length > 0).IsTrue();
+			AssertInt(sounds.Count(shop.TradeCue, shop)).IsEqual(1);
 			AssertBool(player.Inventory.Items.Any(entry => entry.Item == gear)).IsTrue();
 			string[] shelf = [.. shop.Offers.Select(offer => offer.InstanceId)];
 
@@ -82,7 +104,7 @@ public class ShopTest
 			AssertInt(packs.Length).IsEqual(2);
 			var apple = TestFactories.Load<Item>("res://scenes/items/food/food/food_apple_red.tres");
 			while (!player.Inventory.IsFull) AssertBool(player.InventoryController.PickupItem(ItemFactory.Create(apple))).IsTrue();
-			player.Stats.AddGold(5000);
+			player.Stats.AddGold(5000, GoldReason.Found);
 			int gold = player.Stats.Gold;
 			var quote = shop.QuotePurchase(player, packs[0]);
 			AssertString(quote.Reason).IsEmpty();
@@ -211,7 +233,7 @@ public class ShopTest
 				var buy = (BuyTab)menu.BuyTab;
 				int potionIndex = shop.Offers.ToList().FindIndex(offer => offer is ConsumableItem { HasIdentity: true });
 				var potion = shop.Offers[potionIndex];
-				player.Stats.PayGold(player.Stats.Gold);
+				player.Stats.PayGold(player.Stats.Gold, GoldReason.Spent);
 				Panel(buy, potionIndex).FocusSlot();
 				AssertString(buy.PriceLabel.Text).EndsWith("Not enough gold");
 				AssertBool(buy.Inspector.Actions.IsVisibleInTree()).IsFalse();
@@ -219,7 +241,7 @@ public class ShopTest
 				buy.Invoke("ui_accept");
 				AssertBool(shop.IsSold(potion)).IsFalse();
 
-				player.Stats.AddGold(5000);
+				player.Stats.AddGold(5000, GoldReason.Found);
 				int gold = player.Stats.Gold;
 				int price = shop.QuotePurchase(player, potion).Gold;
 				// The shelf only selects. The priced button confirms the quote.
@@ -280,6 +302,25 @@ public class ShopTest
 				AssertBool(player.Inventory.Items.Contains(bought)).IsFalse();
 				AssertInt(player.Stats.Gold).IsEqual(gold + each * 3);
 
+				// The keeper buys jewelry and spell crystals too, though none known to be cursed.
+				foreach (string path in new[] { "res://scenes/items/jewelry/ring/ring_mind_1.tres", "res://scenes/items/crystals/crystal_tremor.tres" })
+				{
+					Item spare = ItemFactory.Create(TestFactories.Load<Item>(path));
+					AssertBool(player.InventoryController.PickupItem(spare)).IsTrue();
+					InventoryItemSlot entry = player.Inventory.Items.Single(slot => slot.Item == spare);
+					gold = player.Stats.Gold;
+					ShopQuote quote = shop.QuoteSale(player, entry, 1);
+					AssertInt(quote.Gold).IsGreater(0);
+					AssertString(shop.Sell(player, entry, quote)).IsEmpty();
+					AssertInt(player.Stats.Gold).IsEqual(gold + quote.Gold);
+					AssertBool(player.Inventory.Items.Contains(entry)).IsFalse();
+				}
+				var cursed = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/crystals/crystal_tremor.tres"));
+				cursed.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
+				cursed.RevealCurseStatus();
+				AssertBool(player.InventoryController.PickupItem(cursed)).IsTrue();
+				AssertBool(shop.QuoteSale(player, player.Inventory.Items.Single(slot => slot.Item == cursed), 1).IsAvailable).IsFalse();
+
 				menu.Close();
 				AssertBool(level.GetTree().Paused).IsFalse();
 				// The trade paused the game from inside the interaction's commit; the finished channel must not come back.
@@ -322,7 +363,7 @@ public class ShopTest
 		sword.CurseStatusKnown = false;
 		int unknownGear = pricing.RetailPrice(sword, run.Identification);
 		sword.Affixes = [new RolledAffix { Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 3 }] }];
-		sword.CursePenalty = [new StatModifier { Stat = StatType.Strength, Value = -5 }];
+		sword.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
 		AssertInt(pricing.RetailPrice(sword, run.Identification)).IsEqual(unknownGear);
 		sword.RevealAttributes();
 		AssertInt(pricing.RetailPrice(sword, run.Identification)).IsGreater(unknownGear);

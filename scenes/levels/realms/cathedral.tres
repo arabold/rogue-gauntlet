@@ -52,6 +52,7 @@ Tag = ExtResource("tag_motif_molten")
 [resource]
 script = ExtResource("realm")
 Id = "cathedral"
+DisplayName = "The Cathedral"
 Tag = ExtResource("tag_realm_cathedral")
 Look = ExtResource("tag_look_cathedral")
 FloorCount = 3

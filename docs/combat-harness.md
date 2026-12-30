@@ -10,7 +10,7 @@ Items, spells, monsters, the hero and display settings come from the HUD's [debu
 - **Monsters → Spawn** lists the dummy and every valid monster scene under `scenes/enemies/` and scatters them at random free spots within the Monsters tool's `ScatterRadius` of the hero, each at least its `ScatterSeparation` from the hero and every other target, so they spawn in view; use **Clear spawned** first to replace the target. Scripted `spawn` commands place straight ahead of the hero.
 - **Monster AI**, **Riposte** and **Rewards** start off. With AI off, monsters still react to hits and defend themselves; turn it on to let them move, chase and attack. **Defense** forces monster default, no defense, always dodge or always guard/parry, and **Invulnerable** is a separate switch. With **Rewards** on, kills award experience; loot still needs a dungeon floor to land on.
 - **Hero → Statuses** puts any look on the hero, with its rules, until switched off (see the [debug menu](../scenes/debug/README.md#in-game-debug-menu)).
-- **Level → Walls** switches the stage's wall arrangements and **Level → Dark level** darkens the arena as a dark floor does.
+- **Level → Walls** switches the stage's arrangements: walls, or a **Pool** or **Railed pool** ahead of the arena's center, built from the same pieces as a room's. Water monsters spawn in it. Switch before spawning them, since they look for their water once. **Level → Dark level** darkens the arena as a dark floor does.
 - **Combat** covers slow motion, hit-volume and hurtbox drawing, hit effects, movement dust and dash trails, camera shake, plain swing warnings and logs. The settings authored on the arena's `CombatDisplayTool` apply on startup and to every monster spawned later. Hit volumes appear only during an attack's contact window, so use slow motion to inspect them.
 
 The harness panel on the right keeps what only the arena has: hero attack, class move and dodge buttons, **Restore health**, the status line, the spawned monster's action list and the combat log. It is mouse-operated, so the keys stay free to control the hero.
@@ -22,6 +22,8 @@ For ranged warning practice, spawn the **Skeleton Crossbowman**, move sideways o
 Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, he rises and dissolves into blood mist, and his winged form condenses from it with folded wings, then spreads them; it starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Flash Freeze up close.
 
 Spawn **Medusa** and enable Monster AI to see her call two small snakes and follow with Petrifying Gaze. Turn the hero away while the red sector is visible, or use the wall layout to break line of sight. Facing her at release turns the hero to stone for two seconds. The snakes can bite during the hold.
+
+For the **Sewer Tentacle**, pick **Level → Walls → Pool** or **Railed pool**, spawn it and enable Monster AI. It follows you along the bank under water, strikes, dives to another spot, and flees once when badly hurt. On the open floor it only dives and rises in place.
 
 ## Capture a scripted run
 

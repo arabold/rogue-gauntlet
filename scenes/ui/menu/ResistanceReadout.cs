@@ -10,6 +10,9 @@ public partial class ResistanceReadout : HBoxContainer
 	public override void _Ready() => Icon.SelfModulate = GamePalette.Element(Element);
 
 	/// <summary>Shows the share <paramref name="stats"/> resists, "(+?)" after it while worn gear hides a number that adds to it.</summary>
-	public void Display(PlayerStats stats, bool hidden = false) =>
-		ValueLabel.Text = $"{Mathf.RoundToInt(stats.Resistance(Element) * 100)}%{(hidden ? " (+?)" : "")}";
+	public void Display(PlayerStats stats, bool hidden = false)
+	{
+		float points = stats.Resistance(Element) * 100;
+		ValueLabel.Text = $"{points:+0.##;-0.##;0}%{(hidden ? " (+?)" : "")}";
+	}
 }

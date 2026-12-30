@@ -5,7 +5,7 @@ using Godot;
 /// and its lighting, whose darkness the tools toggle. A generated <see cref="Level"/> is one, so the tools never assume a
 /// particular scene layout.
 /// </summary>
-public interface IDebugWorld : ILitWorld, IActorSpawnWorld
+public interface IDebugWorld : ILitWorld, IActorSpawnWorld, IFloorWorld
 {
 	/// <summary>The floor spawned equipment is rolled on; null when the world has no atlas to place it in.</summary>
 	FloorPlace Place { get; }

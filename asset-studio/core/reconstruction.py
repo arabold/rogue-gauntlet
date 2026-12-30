@@ -426,7 +426,7 @@ def add_clips(src):
     if problems := check_config(config):
         raise SystemExit(f"{src.key}: reconstruction.json: " + "; ".join(problems))
     blend = src.dir / recipe["source"]
-    added = blender.run({"blend": str(blend), "arm": recipe["blender"]["rig_object"], "clips": config["rig"]["clips"],
+    added = blender.run({"blend": str(blend), "arm": recipe["blender"]["rig_object"], "clips": config["rig"]["clips"], "config": config,
                          "template": str(character_workflow.rig_template(recipe["rig"])),
                          "report": str(src.work / "clips.json")},
                         src.work, JOBS / "clips.py", source=blend, outputs=("blend",))["added"]

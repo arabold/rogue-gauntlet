@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://cosi2bfwahodc"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/demon/sounds/demon_growl.tres" id="cue_demon_growl"]
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_g8dlh"]
 [ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="7_20rbw"]
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
@@ -16,6 +17,9 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/demon/hellfire_wave.tscn" id="wave"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/warden_overhead_release.tres" id="cue_warden_overhead_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_fire.tres" id="cue_cast_fire"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -27,6 +31,7 @@ Look = ExtResource("fx_1")
 
 [sub_resource type="Resource" id="cleave_swing"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_warden_overhead_release")
 Element = 1
 MeleeContact = ExtResource("cleave_contact")
 Effects = [SubResource("effect_3")]
@@ -42,6 +47,7 @@ resource_name = "Cleave"
 script = ExtResource("attack_action")
 Attack = SubResource("cleave_swing")
 Style = &"cleave"
+VoiceCue = ExtResource("cue_demon_growl")
 Duration = 1.5
 MinDamage = 90.0
 MaxDamage = 187.5
@@ -90,6 +96,7 @@ Look = ExtResource("fx_1")
 
 [sub_resource type="Resource" id="wave_swing"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_cast_fire")
 Element = 1
 DefenseTraits = 3
 Effects = [SubResource("wave_burn")]
@@ -109,6 +116,7 @@ resource_name = "Hellfire Wave"
 script = ExtResource("attack_action")
 Attack = SubResource("wave_swing")
 Style = &"wave"
+VoiceCue = ExtResource("cue_demon_growl")
 Duration = 1.7
 MinDamage = 67.5
 MaxDamage = 140.5
@@ -120,6 +128,7 @@ UsesAttackSlot = false
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_fist_heavy")
 Speed = 9.0
 StartDistance = 0.0
 StopDistance = 3.6

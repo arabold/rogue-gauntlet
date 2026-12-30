@@ -23,7 +23,7 @@ public static class DebugCatalog
 		if (!ResourcesByDirectory.TryGetValue((typeof(T), directory), out object cached))
 		{
 			SettleOncePerFrame();
-			ResourcesByDirectory[(typeof(T), directory)] = cached = FilesUnder(directory, ".tres")
+			ResourcesByDirectory[(typeof(T), directory)] = cached = ResourceFiles.Under(directory, ".tres")
 				.Select(path => (Resource: ResourceLoader.Load(path) as T, Path: path))
 				.Where(entry => entry.Resource != null)
 				.OrderBy(entry => entry.Path, StringComparer.Ordinal).ToList();
@@ -42,7 +42,7 @@ public static class DebugCatalog
 		{
 			SettleOncePerFrame();
 			var found = new List<(PackedScene Scene, string Name)>();
-			foreach (string path in FilesUnder(directory, ".tscn", skipFolder: "templates"))
+			foreach (string path in ResourceFiles.Under(directory, ".tscn", skipFolder: "templates"))
 			{
 				if (ResourceLoader.Load(path) is not PackedScene scene)
 				{
@@ -59,7 +59,7 @@ public static class DebugCatalog
 					continue;
 				}
 				var actor = scene.Instantiate<EnemyBase>();
-				found.Add((scene, actor.Definition?.DisplayName ?? path.GetFile().GetBaseName()));
+				found.Add((scene, actor.Definition?.DebugName ?? path.GetFile().GetBaseName()));
 				actor.Free();
 			}
 			MonstersByDirectory[directory] = monsters = found
@@ -82,27 +82,5 @@ public static class DebugCatalog
 		}
 		_settledFrame = frame;
 		ResourceCacheGuard.Settle();
-	}
-
-	/// <summary>Every file ending in <paramref name="extension"/> under <paramref name="directory"/>, skipping folders named <paramref name="skipFolder"/>.</summary>
-	private static IEnumerable<string> FilesUnder(string directory, string extension, string skipFolder = null)
-	{
-		directory = directory.TrimEnd('/');
-		if (!DirAccess.DirExistsAbsolute(directory))
-		{
-			yield break;
-		}
-		foreach (string name in ResourceLoader.ListDirectory(directory))
-		{
-			string path = directory + "/" + name.TrimEnd('/');
-			if (!name.EndsWith('/'))
-			{
-				if (name.EndsWith(extension, StringComparison.Ordinal)) { yield return path; }
-			}
-			else if (name.TrimEnd('/') != skipFolder)
-			{
-				foreach (string nested in FilesUnder(path, extension, skipFolder)) { yield return nested; }
-			}
-		}
 	}
 }

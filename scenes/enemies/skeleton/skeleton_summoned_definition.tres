@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://bhnjh8fbf2i3g" path="res://scenes/enemies/skeleton/skeleton_minion_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/sounds/step_bone.tres" id="cue_step_bone"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -16,8 +18,11 @@ DyingActionDuration = 1.0
 
 [resource]
 script = ExtResource("definition")
+FootstepCue = ExtResource("cue_step_bone")
+DeathCue = ExtResource("cue_body_fall")
 Id = "skeleton_summoned"
-DisplayName = "Risen Skeleton"
+DisplayName = "Skeleton Minion"
+VariantOf = "skeleton_minion"
 MaxHealth = 50.0
 MoveSpeed = 5.0
 EarthResistance = -0.25

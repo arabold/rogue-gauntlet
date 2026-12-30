@@ -7,6 +7,10 @@ using System.Linq;
 [GlobalClass]
 public partial class Weapon : EquipableItem, ICombatAttackAction
 {
+	[Export] public SoundCueProfile PrimaryReleaseCue { get; set => SetValue(ref field, value); }
+	[Export] public SoundCueProfile SecondaryReleaseCue { get; set => SetValue(ref field, value); }
+
+	public int VolatilityHits { get; internal set; }
 	/// <summary>Element built into the base weapon. An affix can reinforce it but cannot change it.</summary>
 	[Export] public DamageElement InnateElement { get; set => SetValue(ref field, value); }
 	[Export(PropertyHint.Range, "0,1,0.01")] public float BaseElementalDamage { get; set => SetValue(ref field, value); }
@@ -20,15 +24,39 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 		get
 		{
 			WeaponElement total = default;
-			foreach (var modifier in AttributeModifiers)
+			foreach (var modifier in StatModifiers)
 				if (ResistanceRules.DamageElementOf(modifier.Stat) is { } element)
 					total = new(element, total.Fraction + modifier.Value);
 			return total;
 		}
 	}
 
-	/// <summary>The average hit over the base's; extra elemental damage shows as the badge instead.</summary>
-	public override int? BonusOverBase => BonusOver((DamageMin + DamageMax) / 2, StatType.MinDamage, StatType.MaxDamage);
+	/// <summary>Share of an attack's duration after which the next one starts when the hero keeps attacking.</summary>
+	public virtual float SustainedShare => 1;
+
+	/// <summary>
+	/// Damage per second of its primary attack swung without pause, before the wielder's attributes: the average hit with
+	/// its element and critical hits, over a whole combo. A wand or staff counts its missiles, all of them landing, and
+	/// not its spell. A single hit would rank a slow hammer above a fast dagger that deals more.
+	/// </summary>
+	public override float? KnownRating
+	{
+		get
+		{
+			var known = KnownLedger();
+			float hit = (known.Resolve(StatType.MinDamage, 0) + known.Resolve(StatType.MaxDamage, 0)) / 2;
+			float element = ResistanceRules.Elements.Sum(kind => ResistanceRules.DamageStat(kind) is { } stat ? known.Resolve(stat, 0) : 0);
+			float critical = Mathf.Clamp(known.Resolve(StatType.CritChance, 0), 0, 1) * (AttackStats.CriticalMultiplier - 1);
+			float volley = PrimaryAttackDefinition is { IsRanged: true } shot ? shot.ProjectileCount * shot.ProjectileDamageScale : 1;
+			float damage = 1, duration = 1;
+			if (PrimaryCombo is { IsValid: true } combo)
+			{
+				damage = combo.Steps.Average(step => step.DamageScale);
+				duration = combo.Steps.Average(step => step.DurationScale);
+			}
+			return hit * (1 + element) * (1 + critical) * volley * damage / (Mathf.Max(0.05f, PerformDuration * SustainedShare) * duration);
+		}
+	}
 
 	/// <summary>
 	/// The element its hits carry as far as the player knows it: the base's own, or an elemental affix once named
@@ -175,7 +203,7 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 			yield return new StatModifier { Stat = stat, Value = BaseElementalDamage };
 	}
 
-	/// <summary>Damage and crit modifiers, including rolled affixes and curse penalties, apply only to this weapon's attacks.</summary>
+	/// <summary>Damage and crit modifiers, including rolled affixes, apply only to this weapon's attacks.</summary>
 	protected override void Register(PlayerStats stats, IEnumerable<StatModifier> modifiers) => stats.AddWeaponModifiers(this, modifiers);
 
 	public virtual void PerformAction(Player player)

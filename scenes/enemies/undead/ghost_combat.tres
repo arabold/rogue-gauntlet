@@ -11,6 +11,7 @@
 [ext_resource type="Resource" uid="uid://c1v36ep4sovou" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/undead/sounds/ghost_howl.tres" id="cue_ghost_howl"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -41,6 +42,7 @@ resource_name = "Chill Touch"
 script = ExtResource("attack_action")
 Attack = SubResource("touch_attack")
 Style = &"ghost.chill_touch"
+VoiceCue = ExtResource("cue_ghost_howl")
 Duration = 0.9
 MinDamage = 25.5
 MaxDamage = 52.5

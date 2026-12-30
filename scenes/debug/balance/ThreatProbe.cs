@@ -238,7 +238,7 @@ public partial class ThreatProbe : Node
 		if (Nearest() is not { } monster) return;
 		monster.HurtBoxComponent.ResolveDamage(new DamageContext
 		{
-			SourceNode = this, OwnerNode = _hero, Faction = DamageSourceFlags.Player, Amount = hit,
+			SourceNode = this, OwnerNode = _hero, Credit = DamageCredit.Of(_hero), Faction = DamageSourceFlags.Player, Amount = hit,
 			IncomingDirection = _hero.GlobalPosition.DirectionTo(monster.GlobalPosition),
 			DeliveryKind = DamageDeliveryKind.AreaImpact, SuppressHitReaction = true,
 		});

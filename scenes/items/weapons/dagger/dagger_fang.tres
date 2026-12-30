@@ -8,9 +8,14 @@
 [ext_resource type="Resource" uid="uid://c25b0a3tunr1e" path="res://scenes/attacks/combos/dagger_1h.tres" id="primary_combo"]
 [ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
 [ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_light.tres" id="audio_attack_release_light"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/weapon.tres" id="sounds"]
 
 [resource]
 script = ExtResource("2_script")
+Sounds = ExtResource("sounds")
+PrimaryReleaseCue = ExtResource("audio_attack_release_light")
+SecondaryReleaseCue = ExtResource("audio_attack_release_light")
 DamageMin = 23
 DamageMax = 47
 AttackStyle = &"dagger.1h.thrust"

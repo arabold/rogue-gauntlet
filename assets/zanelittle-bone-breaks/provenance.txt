@@ -1,0 +1,8 @@
+Zane Little Music - Fleshy Bone Break/Snap SFX
+
+Source: https://opengameart.org/content/fleshy-bone-breaksnap-sfx
+Author: Zane Little Music
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+The ten breaks, trimmed to their loudest moment and converted to 16-bit/44.1 kHz mono. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-8), which name the OpenGameArt page as source.

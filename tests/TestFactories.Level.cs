@@ -85,9 +85,9 @@ public static partial class TestFactories
 	/// <summary>Simulates collecting reachable keys to unlock matching doors; returns an error message or null when solvable.</summary>
 	public static string CheckKeyLockSolvability(MapGenerator generator, IReadOnlyList<(Door Door, Vector2I Connector)> lockedDoors)
 	{
-		if (generator.Floor.Arrival == null || generator.Floor.Descent == null) return "missing arrival/descent";
+		if (generator.Floor.Arrival == null || generator.Floor.Goal == null) return "missing arrival/goal";
 		var entry = generator.Map.WorldToTile(generator.Floor.Arrival.GlobalPosition);
-		int exitRoom = generator.RoomRegionFor(generator.Floor.Descent);
+		int exitRoom = generator.RoomRegionFor(generator.Floor.Goal);
 		var keys = generator.FloorContent.GetChildren().OfType<LootableItem>()
 			.Where(p => !p.IsQueuedForDeletion() && p.Item is KeyItem)
 			.Select(p => (Tile: generator.Map.WorldToTile(p.GlobalPosition), Path: p.Item.DefinitionPath, Qty: p.Quantity))
@@ -189,4 +189,8 @@ public static partial class TestFactories
 		if (rooms < 3) failures.Add($"only {rooms} rooms were placed");
 		return failures;
 	}
+
+	/// <summary>The loose items the floor was generated with, not its gold piles or what sources dropped since.</summary>
+	public static LootableItem[] LooseItems(Level level) => level.FindChildren("*", "", true, false).OfType<LootableItem>()
+			.Where(p => !p.IsQueuedForDeletion() && p.GetMeta("persistent_id", "").AsString().Contains(":loose:")).ToArray();
 }

@@ -127,6 +127,7 @@ func _init() -> void:
 	_panels(theme)
 	_bars(theme)
 	_scrollbars(theme)
+	_settings(theme)
 	_popups(theme)
 	_windows(theme)
 	for entry: String in PALETTE:
@@ -190,11 +191,6 @@ func _labels(theme: Theme) -> void:
 	theme.set_color("font_color", "PenaltyLabel", PALETTE.harm_text)
 	# Numbers on the game: bar values, stack counts and costs.
 	_label_variation(theme, "CountLabel", body_strong, 22, PALETTE.ui_cream, 5)
-	# Gear's bonus over its plain base in a slot's count corner ("+2"): gold above the base, red below.
-	theme.set_type_variation("CountBonusLabel", "CountLabel")
-	theme.set_color("font_color", "CountBonusLabel", PALETTE.ui_gold)
-	theme.set_type_variation("CountPenaltyLabel", "CountLabel")
-	theme.set_color("font_color", "CountPenaltyLabel", PALETTE.harm_text)
 	# Floating world text in the menu buttons' serif. All of it, item and enemy names, prompts, notices and objectives,
 	# shares one size; combat numbers are larger because they vanish within a second.
 	_world_label_variation(theme, "WorldLabel", 32, 8)
@@ -465,6 +461,42 @@ func _scrollbars(theme: Theme) -> void:
 			grabber.bg_color = state[1]
 			grabber.set_corner_radius_all(8)
 			theme.set_stylebox(state[0], type, grabber)
+
+
+## Settings rows: a slider's gold fill runs up to a brass knob, and a toggle is a stud that lights up when on.
+func _settings(theme: Theme) -> void:
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("18110b")
+	track.set_border_width_all(2)
+	track.border_color = Color("6b4a22")
+	track.set_corner_radius_all(8)
+	track.set_content_margin_all(8)
+	theme.set_stylebox("slider", "HSlider", track)
+	for state in [["grabber_area", Color("c99a42")], ["grabber_area_highlight", PALETTE.ui_gold]]:
+		var fill := _bar_fill(state[1])
+		fill.set_content_margin_all(8)
+		theme.set_stylebox(state[0], "HSlider", fill)
+	theme.set_icon("grabber", "HSlider", _knob(Color("c99a42")))
+	theme.set_icon("grabber_highlight", "HSlider", _knob(PALETTE.gold_glint))
+	theme.set_icon("grabber_disabled", "HSlider", _knob(Color("6b4a22")))
+	for state in [["checked", PALETTE.ui_gold], ["unchecked", Color("18110b")]]:
+		theme.set_icon(state[0], "CheckButton", _knob(state[1]))
+		theme.set_icon(state[0] + "_disabled", "CheckButton", _knob(Color("6b4a22")))
+
+
+## A round stud with a dark rim, drawn as a radial gradient so it needs no art of its own.
+func _knob(color: Color) -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.66, 0.72, 0.92, 1.0])
+	gradient.colors = PackedColorArray([color.lightened(0.15), color, PALETTE.gold_edge, PALETTE.gold_edge, Color(PALETTE.gold_edge, 0.0)])
+	var knob := GradientTexture2D.new()
+	knob.gradient = gradient
+	knob.width = 36
+	knob.height = 36
+	knob.fill = GradientTexture2D.FILL_RADIAL
+	knob.fill_from = Vector2(0.5, 0.5)
+	knob.fill_to = Vector2(1.0, 0.5)
+	return knob
 
 
 func _popups(theme: Theme) -> void:

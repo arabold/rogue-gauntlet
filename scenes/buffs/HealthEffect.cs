@@ -46,7 +46,7 @@ public partial class HealthEffect : Effect
 		if (target.Health is not { IsDead: false } health) return false;
 		float points = AmountFor(in context) * (OfMaxHealth ? health.MaxHealth : 1);
 		if (points > 0) health.Heal(points);
-		else Strike(target, -points, Element, context.Origin, context.Faction);
+		else Strike(target, -points, Element, context.Origin, context.Faction, context.Credit);
 		return true;
 	}
 
@@ -68,19 +68,17 @@ public partial class HealthEffect : Effect
 	/// <summary>
 	/// Lands <paramref name="amount"/> on <paramref name="target"/> like any hit, past armor and without a hit reaction:
 	/// through its hurtbox (<see cref="DamageDeliveryKind.Status"/>), so a ward absorbs it and Vulnerable raises it, or
-	/// straight off the health of a target without one. <paramref name="origin"/> is credited with it.
+	/// straight off the health of a target without one. <paramref name="origin"/> deals it while it lives;
+	/// <paramref name="credit"/> names what caused it for good.
 	/// </summary>
 	public static void Strike(IBuffTarget target, float amount, DamageElement element, Node origin, DamageSourceFlags faction,
-		Node source = null)
+		DamageCredit credit, Node source = null)
 	{
 		if (amount <= 0 || target?.Health is not { IsDead: false } health) return;
-		if (target is ICombatDamageable damageable)
-		{
-			var contact = new DamageContext { SourceNode = source, OwnerNode = GodotObject.IsInstanceValid(origin) ? origin : null,
-				Faction = faction != DamageSourceFlags.None ? faction : DamageSourceFlags.Environment, Amount = amount,
-				DeliveryKind = DamageDeliveryKind.Status, Element = element, BypassArmor = true, SuppressHitReaction = true };
-			damageable.ResolveDamage(in contact);
-		}
-		else health.TakeDamage(amount);
+		var contact = new DamageContext { SourceNode = source, OwnerNode = GodotObject.IsInstanceValid(origin) ? origin : null, Credit = credit,
+			Faction = faction != DamageSourceFlags.None ? faction : DamageSourceFlags.Environment, Amount = amount,
+			DeliveryKind = DamageDeliveryKind.Status, Element = element, BypassArmor = true, SuppressHitReaction = true };
+		if (target is ICombatDamageable damageable) damageable.ResolveDamage(in contact);
+		else health.TakeDamage(amount, in contact);
 	}
 }

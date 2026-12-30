@@ -17,6 +17,9 @@ public abstract partial class MonsterTimedAction : MonsterAction
 	protected static uint TargetMaskFor(EnemyBase actor, Node3D target) =>
 		actor?.IsPossessed == true ? EnemyMask : target is EnemyBase { IsPossessed: true } ? HostileMask | EnemyMask : HostileMask;
 
+	/// <summary>Optional creature vocal layered on this action's accepted wind-up.</summary>
+	[Export] public SoundCueProfile VoiceCue { get; set; }
+
 	[ExportGroup("Timing and power")]
 	/// <summary>Animation style bound in the actor's attack animation profile; the definition's own style wins.</summary>
 	[Export] public StringName Style { get; set; } = "melee";

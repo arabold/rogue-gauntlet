@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://3qmfcv5kjmk3" path="res://scenes/shops/ShopComponent.cs" id="shop"]
 [ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/trade.tres" id="trade_cue"]
 
 [sub_resource type="CylinderShape3D" id="Body"]
 height = 1.8
@@ -47,6 +48,7 @@ shape = SubResource("Body")
 [node name="Shop" type="Node" parent="." node_paths=PackedStringArray("Interaction")]
 script = ExtResource("shop")
 Profile = ExtResource("profile")
+TradeCue = ExtResource("trade_cue")
 Interaction = NodePath("../Interaction")
 
 [node name="Interaction" parent="." node_paths=PackedStringArray("IdleMarker") instance=ExtResource("interactive")]

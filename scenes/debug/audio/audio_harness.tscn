@@ -1,0 +1,22 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scenes/debug/audio/AudioHarness.cs" id="1_script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/harness_stress.tres" id="7_stress"]
+
+
+
+
+
+
+
+[node name="AudioHarness" type="Node3D"]
+process_mode = 3
+script = ExtResource("1_script")
+StressCue = ExtResource("7_stress")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+position = Vector3(0, 8, 13)
+
+[node name="AudioListener" type="AudioListener3D" parent="."]
+position = Vector3(0, 2, 10)

@@ -49,6 +49,7 @@ public partial class SpellCastTool : DebugTool
 			return false;
 		}
 
+		Menu.NoteRunChanged();
 		var power = new SpellPower(level, player.Stats.ResolveAttack(player.Inventory?.EquippedWeapon));
 		var context = new SpellCastContext(player, null, SpellTargetIntent.Hostile, power);
 		if (player.SpellCaster.CastImmediate(spell, this, in context))

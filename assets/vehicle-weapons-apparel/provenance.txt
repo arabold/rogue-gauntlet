@@ -1,0 +1,8 @@
+Weapons and Apparel SFX Library
+
+Source: https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+Author: Jan Schupke (Vehicle)
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Twenty sword and knife clashes and one metal hit, trimmed to single strikes and converted to 16-bit/44.1 kHz mono. Downloaded from the CC0 copies of github.com/zuujis-cc0 (repository opengameart-sound-effect-11), which name the OpenGameArt page as source.

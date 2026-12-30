@@ -1,0 +1,162 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/AudioSettingsPanel.cs" id="1_script"]
+
+[node name="AudioSettingsPanel" type="CenterContainer" node_paths=PackedStringArray("MasterSlider", "MusicSlider", "EffectsSlider", "VoiceSlider", "UiSlider", "MasterValue", "MusicValue", "EffectsValue", "VoiceValue", "UiValue", "MonoToggle", "StatusLabel")]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+MasterSlider = NodePath("Content/MasterRow/MasterSlider")
+MusicSlider = NodePath("Content/MusicRow/MusicSlider")
+EffectsSlider = NodePath("Content/EffectsRow/EffectsSlider")
+VoiceSlider = NodePath("Content/VoiceRow/VoiceSlider")
+UiSlider = NodePath("Content/UiRow/UiSlider")
+MasterValue = NodePath("Content/MasterRow/MasterValue")
+MusicValue = NodePath("Content/MusicRow/MusicValue")
+EffectsValue = NodePath("Content/EffectsRow/EffectsValue")
+VoiceValue = NodePath("Content/VoiceRow/VoiceValue")
+UiValue = NodePath("Content/UiRow/UiValue")
+MonoToggle = NodePath("Content/MonoToggle")
+StatusLabel = NodePath("Content/StatusLabel")
+
+[node name="Content" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(960, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MasterRow" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="MasterName" type="Label" parent="Content/MasterRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Master"
+
+[node name="MasterSlider" type="HSlider" parent="Content/MasterRow"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MasterValue" type="Label" parent="Content/MasterRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="MusicName" type="Label" parent="Content/MusicRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="Content/MusicRow"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MusicValue" type="Label" parent="Content/MusicRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "100%"
+horizontal_alignment = 2
+
+[node name="EffectsRow" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="EffectsName" type="Label" parent="Content/EffectsRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Effects"
+
+[node name="EffectsSlider" type="HSlider" parent="Content/EffectsRow"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="EffectsValue" type="Label" parent="Content/EffectsRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "100%"
+horizontal_alignment = 2
+
+[node name="VoiceRow" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="VoiceName" type="Label" parent="Content/VoiceRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Voice"
+
+[node name="VoiceSlider" type="HSlider" parent="Content/VoiceRow"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="VoiceValue" type="Label" parent="Content/VoiceRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "100%"
+horizontal_alignment = 2
+
+[node name="UiRow" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="UiName" type="Label" parent="Content/UiRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Interface"
+
+[node name="UiSlider" type="HSlider" parent="Content/UiRow"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="UiValue" type="Label" parent="Content/UiRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MonoToggle" type="CheckButton" parent="Content"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "Mono output"
+
+[node name="StatusLabel" type="Label" parent="Content"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_type_variation = &"WarningLabel"
+horizontal_alignment = 1

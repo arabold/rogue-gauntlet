@@ -31,7 +31,7 @@ public partial class BurstSpellEffect : SpellEffect
 		if (!CanCast(in context) || !AreaCastLifecycle.TryCapture(context.Caster, in context, context.Caster, random, Radius, out var cast)) return false;
 		var faction = HurtBoxComponent.GetDamageSource(cast.Caster);
 		Effect.ApplyAll(CasterEffects, (IBuffTarget)cast.Caster,
-			new EffectContext(context.Power.Level, Origin: cast.Caster, Faction: faction, Random: random));
+			new EffectContext(context.Power.Level, Origin: cast.Caster, Faction: faction, Random: random, Credit: context.Credit));
 		Ground?.Play(cast.Caster, cast.Origin, Radius);
 		var contact = new ContactPayload(Effects, context.Power.Level).Carry(
 			cast.CreateDamageContext(context.Parent, traits: AttackDefenseTraits.None));

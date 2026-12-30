@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/webbed/webbed.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/web_bind.tres" id="cue_web_bind"]
 
 [resource]
 resource_name = "Webbed"
 script = ExtResource("script")
+StartCue = ExtResource("cue_web_bind")
 Id = &"webbed"
 Scene = ExtResource("scene")
 Lifetime = 1

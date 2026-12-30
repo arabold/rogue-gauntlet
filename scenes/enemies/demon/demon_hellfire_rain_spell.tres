@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/demon/demon_hellfire_rain_spell.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_fire.tres" id="cue_cast_fire"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_cast_fire")
 AttackStyle = &"summon"
 HitWindowStart = 0.25
 DefenseTraits = 3

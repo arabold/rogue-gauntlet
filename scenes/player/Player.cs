@@ -13,6 +13,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	HurtBoxComponent IShieldOwner.ShieldHurtBox => HurtBoxComponent;
 	[Export] public WorldEffectHost WorldEffects { get; set; }
 	[Export] public ItemUseWorldEffectDriver ItemUseEffects { get; set; }
+	[Export] public CurseComponent Curses { get; set; }
 	[Export] public PlayerLight Lighting { get; set; }
 	[Export] public InvisibilityComponent Invisibility { get; set; }
 	[Export] public FrozenStatusComponent FrozenStatus { get; set; }
@@ -212,6 +213,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		AttackController.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.attack", "player"));
 		SpellCaster.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.spell", "player"));
 		BuffController.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.effects", "player"));
+		Curses?.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.curse", "player"));
 	}
 
 	/// <summary>

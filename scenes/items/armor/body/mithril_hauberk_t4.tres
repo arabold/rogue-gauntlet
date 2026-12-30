@@ -4,9 +4,11 @@
 [ext_resource type="PackedScene" path="res://scenes/items/armor/body/mithril_hauberk_t4.tscn" id="scene"]
 [ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/mithril_hauberk_t4.glb" id="worn"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/metal_armor.tres" id="sounds"]
 
 [resource]
 script = ExtResource("script")
+Sounds = ExtResource("sounds")
 Weight = 1
 Tier = 4
 ValidSlots = 2

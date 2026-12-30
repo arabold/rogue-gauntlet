@@ -11,14 +11,22 @@
 [ext_resource type="Script" uid="uid://cc6w6kwght6ef" path="res://scenes/ui/map/FloorMap.cs" id="14_map"]
 
 [ext_resource type="Script" path="res://scenes/main/BestiaryObserver.cs" id="observer"]
+[ext_resource type="Script" path="res://scenes/main/RunStatisticsObserver.cs" id="statistics"]
+[ext_resource type="PackedScene" path="res://scenes/levels/stairs/closing_door_light_beam.tscn" id="closing_beam"]
 
-[node name="Main" type="Node" unique_id=488156596 node_paths=PackedStringArray("ScreenEffects", "DeathScreen")]
+[node name="Main" type="Node" unique_id=488156596 node_paths=PackedStringArray("ScreenEffects", "Hud", "DeathScreen")]
 script = ExtResource("1_dl2xl")
 ScreenEffects = NodePath("ScreenEffects")
+Hud = NodePath("HUD")
+ClosingDoorLightBeamScene = ExtResource("closing_beam")
 DeathScreen = NodePath("DeathScreen")
 
 [node name="BestiaryObserver" type="Node" parent="." node_paths=PackedStringArray("Level")]
 script = ExtResource("observer")
+Level = NodePath("../Level")
+
+[node name="RunStatisticsObserver" type="Node" parent="." node_paths=PackedStringArray("Level")]
+script = ExtResource("statistics")
 Level = NodePath("../Level")
 
 [node name="FloorMapOverlay" type="Control" parent="." node_paths=PackedStringArray("Level", "Map")]

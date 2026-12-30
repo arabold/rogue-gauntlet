@@ -8,6 +8,11 @@ using System.Linq;
 /// </summary>
 public partial class PlayerInventoryController : Node
 {
+	/// <summary>Heard for whatever an item's own <see cref="Item.Sounds"/> leaves empty.</summary>
+	[Export] public ItemSoundProfile DefaultSounds { get; set; }
+	/// <summary>Plays on top of the equip sound as a cursed item takes hold.</summary>
+	[Export] public SoundCueProfile CurseCue { get; set; }
+
 	[Signal] public delegate void CursedItemEquippedEventHandler(EquipableItem item);
 
 	[Export] public Player Player { get; set; }
@@ -27,6 +32,7 @@ public partial class PlayerInventoryController : Node
 	private readonly HashSet<InventoryItemSlot> _reservedSlots = new();
 	private ulong _itemUseGeneration = 0;
 	private int _suppressBroadcastDepth;
+	private bool _enforcing;
 
 	public bool IsItemUseChannelActive => _reservedSlots.Count > 0;
 
@@ -50,6 +56,19 @@ public partial class PlayerInventoryController : Node
 			Inventory,
 			inventory => inventory.EquippedItemChanged += OnEquippedItemChanged,
 			inventory => inventory.EquippedItemChanged -= OnEquippedItemChanged);
+		this.SubscribeUntilExit(
+			Inventory,
+			inventory => inventory.ItemDisabledChanged += OnItemDisabledChanged,
+			inventory => inventory.ItemDisabledChanged -= OnItemDisabledChanged);
+		// Attributes can fall at any time; a swap settles only once the inventory has.
+		this.SubscribeUntilExit(
+			Player.Stats,
+			stats => stats.Changed += EnforceRequirements,
+			stats => stats.Changed -= EnforceRequirements);
+		this.SubscribeUntilExit(
+			Inventory,
+			inventory => inventory.Changed += EnforceRequirements,
+			inventory => inventory.Changed -= EnforceRequirements);
 	}
 
 	/// <summary>Reading a targeted scroll far enough to pick a target reveals its type, even if the player then cancels.</summary>
@@ -85,7 +104,7 @@ public partial class PlayerInventoryController : Node
 	private void RefreshClassAction()
 	{
 		if (ActionManager == null) return;
-		if (Inventory.AllowsOffhandWands && Inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item is MagicStaff wand)
+		if (Inventory.AllowsOffhandWands && Inventory.EquippedOffhandWeapon is MagicStaff wand)
 			ActionManager.AssignClassAction(new SpellCastAction(wand, EquipmentSlot.ShieldHand), wand.Scene);
 		else
 			ActionManager.AssignClassAction(Player.ClassAction, null);
@@ -109,6 +128,7 @@ public partial class PlayerInventoryController : Node
 		ItemFailure.WorldUnavailable => "Cannot drop an item here.",
 		ItemFailure.InvalidTarget => "That item cannot be used on this target.",
 		ItemFailure.Cursed => "You can't remove it. It is cursed.",
+		ItemFailure.RequirementsUnmet => "You cannot handle it.",
 		ItemFailure.NoFittingWeapon => "Wield a wand or staff that can cast it.",
 		_ => "That item is no longer available for this action.",
 	};
@@ -189,12 +209,25 @@ public partial class PlayerInventoryController : Node
 			item.OnPickup(Player, quantity);
 			Player?.QuickItemController?.OnItemAcquired(item, quantity);
 			SignalBus.EmitItemPickedUp(Player, item, quantity);
+			if (onCommit == null) (item.Sounds?.PickupCue ?? DefaultSounds?.PickupCue)?.EmitFrom(Player);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
 	}
 
-	public ItemOperationResult TryBeginItemUse(InventoryItemSlot source, InventoryItemSlot target = null)
+	public readonly record struct CleanseConsent(Item Target, string Warning);
+
+	/// <summary>Reveal no hidden properties when asking for consent to lose a benefit.</summary>
+	public CleanseConsent? PreviewRemoval(InventoryItemSlot source, InventoryItemSlot target)
+	{
+		if (source?.Item is not Scroll { Effect: RemoveCurseScrollEffect } || target?.Item is not ICursable item) return null;
+		if (!item.CurseStatusKnown)
+			return new(target.Item, "Cleansing also removes any dark bargain.");
+		return item.IsBargain
+			? new(target.Item, $"Lose “{item.Curse.BenefitText}”? Other properties stay.") : null;
+	}
+
+	public ItemOperationResult TryBeginItemUse(InventoryItemSlot source, InventoryItemSlot target = null, CleanseConsent? consent = null)
 	{
 		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) { return Report(ItemFailure.Busy); }
 		if (!Inventory.CanRemove(source, 1).Success || source.Item is not ConsumableItem consumable)
@@ -202,6 +235,7 @@ public partial class PlayerInventoryController : Node
 		Scroll scroll = consumable as Scroll;
 		if (scroll?.RequiresTarget == true && (target == source || !Inventory.Items.Contains(target)
 			|| !scroll.Effect.IsValidTarget(Player, target))) { return Report(ItemFailure.InvalidTarget); }
+		if (PreviewRemoval(source, target) != consent) return Report(ItemFailure.InvalidTarget);
 		if (scroll?.RequiresTarget != true && !consumable.CanPerformAction(Player)) return Report(ItemFailure.InvalidTarget);
 
 		if (Player?.QuickItemController?.IsVarietyOnCooldown(consumable.DefinitionPath) == true)
@@ -229,6 +263,7 @@ public partial class PlayerInventoryController : Node
 			Player?.QuickItemController?.StartVarietyCooldown(consumable.DefinitionPath, consumable.CooldownDuration);
 		}
 
+		(consumable.Sounds?.UseCue ?? DefaultSounds?.UseCue)?.EmitFrom(Player);
 		ulong generation = ++_itemUseGeneration;
 		double duration = consumable.Delay + consumable.PerformDuration;
 
@@ -236,10 +271,10 @@ public partial class PlayerInventoryController : Node
 		{
 			_reservedSlots.Remove(source);
 			if (Player?.ActionGate != null) Player.ActionGate.Release(lease);
-			return TryCommitItemUse(source, consumable, target);
+			return TryCommitItemUse(source, consumable, target, consent);
 		}
 
-		ExecuteItemUseChannel(generation, source, consumable, target, lease, duration);
+		ExecuteItemUseChannel(generation, source, consumable, target, lease, duration, consent);
 		return Report(ItemFailure.None);
 	}
 
@@ -249,7 +284,7 @@ public partial class PlayerInventoryController : Node
 		ConsumableItem consumable,
 		InventoryItemSlot target,
 		ActorActionLease lease,
-		double duration)
+		double duration, CleanseConsent? consent)
 	{
 		await ToSignal(GetTree().CreateTimer(duration, false, true), SceneTreeTimer.SignalName.Timeout);
 
@@ -265,7 +300,7 @@ public partial class PlayerInventoryController : Node
 
 		if (Inventory.CanRemove(source, 1).Success)
 		{
-			TryCommitItemUse(source, consumable, target);
+			TryCommitItemUse(source, consumable, target, consent);
 		}
 	}
 
@@ -275,10 +310,13 @@ public partial class PlayerInventoryController : Node
 		_reservedSlots.Clear();
 	}
 
-	private ItemOperationResult TryCommitItemUse(InventoryItemSlot source, ConsumableItem consumable, InventoryItemSlot target)
+	private ItemOperationResult TryCommitItemUse(InventoryItemSlot source, ConsumableItem consumable, InventoryItemSlot target, CleanseConsent? consent)
 	{
 		if (IsCommittingItemOperation) { return Report(ItemFailure.Busy); }
 		Scroll scroll = consumable as Scroll;
+		if (source.Item != consumable || PreviewRemoval(source, target) != consent
+			|| (scroll?.RequiresTarget == true && (!Inventory.Items.Contains(target) || !scroll.Effect.IsValidTarget(Player, target))))
+			return Report(ItemFailure.InvalidTarget);
 		IsCommittingItemOperation = true;
 		try
 		{
@@ -290,6 +328,7 @@ public partial class PlayerInventoryController : Node
 			SignalBus.EmitItemConsumed(Player, consumable);
 			if (scroll?.RequiresTarget == true) { scroll.Effect.ApplyToTarget(Player, target); }
 			else { consumable.PerformAction(Player); }
+			scroll?.EffectCue?.EmitFrom(Player);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
@@ -317,12 +356,18 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
+	/// <summary>A curse makes itself known: the screen flashes and the item howls.</summary>
+	private void TakeHold(EquipableItem item)
+	{
+		EmitSignalCursedItemEquipped(item);
+		CurseCue?.EmitFrom(Player);
+	}
+
 	/// <summary>The curse a socketed crystal carried now holds the weapon.</summary>
 	private void OnCursedCrystalSocketed(MagicStaff staff)
 	{
-		SignalBus.EmitPlayerStatusMessage(
-			$"A dark curse seeps from the crystal into your {ItemIdentity.ResolveDisplayName(staff)} — it will not let go.", LogSeverity.Warning);
-		EmitSignalCursedItemEquipped(staff);
+		SignalBus.EmitPlayerStatusMessage(staff.CurseAnnouncement, LogSeverity.Warning);
+		TakeHold(staff);
 	}
 
 	public ItemOperationResult TryDrop(InventoryItemSlot source, int quantity)
@@ -350,20 +395,105 @@ public partial class PlayerInventoryController : Node
 			item.OnDropped(Player, quantity);
 			Inventory.NotifyDropped(item, quantity);
 			SignalBus.EmitItemDropped(Player, item, quantity);
+			(item.Sounds?.DropCue ?? DefaultSounds?.DropCue)?.EmitFrom(Player);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
 	}
 
-	/// <summary>Equipment callbacks run under the same save/transfer guard as consumables.</summary>
+	/// <summary>Destroys the whole stack in <paramref name="source"/> for good: nothing lands on the floor and nothing is paid.</summary>
+	public ItemOperationResult TryDestroy(InventoryItemSlot source)
+	{
+		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) { return Report(ItemFailure.Busy); }
+		ItemOperationResult removable = Inventory.CanRemove(source, source?.Quantity ?? 0);
+		if (removable.Failure == ItemFailure.Cursed) { return Report(removable); }
+		if (!removable.Success) { return Report(ItemFailure.NotOwned); }
+		if (source.Item.IsQuestItem) { return Report(ItemFailure.ProtectedItem); }
+		IsCommittingItemOperation = true;
+		try
+		{
+			Inventory.DestroyItem(source);
+			return Report(ItemFailure.None);
+		}
+		finally { IsCommittingItemOperation = false; }
+	}
+
+	/// <summary>
+	/// The attributes the hero lacks to wear <paramref name="item"/>, none when it can: a worn item as it is, any other
+	/// with what it would displace gone. An item that fits several slots needs only one that works; when none does, the
+	/// shortfall is that of the slot it would go to by itself.
+	/// </summary>
+	public RequirementShortfall[] Shortfalls(EquipableItem item)
+	{
+		if (item == null || !item.HasRequirements) return [];
+		if (Inventory.WornGear.Contains(item)) return Player.Stats.Shortfalls(item);
+		if (Inventory.PreferredSlot(item) is not { } preferred) return [];
+		RequirementShortfall[] shortfalls = ShortfallsIn(item, preferred);
+		// Beside the weapon in hand instead of in its place, which keeps that weapon's own bonuses.
+		return shortfalls.Length > 0 && item is Weapon weapon && Inventory.CanDualWield(Inventory.EquippedWeapon, weapon)
+			&& ShortfallsIn(item, EquipmentSlot.ShieldHand).Length == 0 ? [] : shortfalls;
+	}
+
+	/// <summary>The attributes the hero lacks to put <paramref name="item"/> into <paramref name="slot"/>.</summary>
+	public RequirementShortfall[] ShortfallsIn(EquipableItem item, EquipmentSlot slot) =>
+		Player.Stats.Shortfalls(item, Inventory.DisplacedBy(item, slot));
+
+	/// <summary>
+	/// Puts <paramref name="source"/> on, in <paramref name="targetSlot"/> or where it goes by itself. Refused while the
+	/// hero lacks an attribute it asks for, counted without its own bonuses and without what it displaces. Equipment
+	/// callbacks run under the same save/transfer guard as consumables.
+	/// </summary>
 	public ItemOperationResult TryEquip(InventoryItemSlot source, EquipmentSlot? targetSlot = null)
 	{
 		if (IsCommittingItemOperation) { return Report(ItemFailure.Busy); }
-		if (!Inventory.Items.Contains(source) || source.Item is not EquipableItem) { return Report(ItemFailure.NotOwned); }
+		if (!Inventory.Items.Contains(source) || source.Item is not EquipableItem item) { return Report(ItemFailure.NotOwned); }
+		if ((targetSlot ?? Inventory.PreferredSlot(item)) is { } slot && ShortfallsIn(item, slot) is { Length: > 0 } shortfalls)
+		{
+			LastOperationMessage = $"You cannot handle it: it needs {EquipmentRequirements.Describe(shortfalls)}.";
+			return new(ItemFailure.RequirementsUnmet, item);
+		}
 		IsCommittingItemOperation = true;
 		try { using var update = Inventory.DeferChanges(); return Report(targetSlot.HasValue
 			? Inventory.Equip(source, targetSlot.Value) : Inventory.Equip(source)); }
 		finally { IsCommittingItemOperation = false; }
+	}
+
+	/// <summary>
+	/// Takes off worn gear the hero lacks the attributes for (<see cref="PlayerStats.MeetsRequirements"/>), one item at a
+	/// time, since each may have lent another its attributes. A cursed item stays on and stops working instead, and works
+	/// again once the hero meets it; losing its curse meanwhile, it comes off. Restoring comes first and only once, so the
+	/// rest always runs out. A coordinated change is judged when it ends.
+	/// </summary>
+	private void EnforceRequirements()
+	{
+		if (_enforcing || !IsInsideTree()) return;
+		if (Inventory.IsUpdating) { Inventory.NotifyChanged(); return; }
+		_enforcing = true;
+		try
+		{
+			while (FindWorn(item => Inventory.IsDisabled(item) && Player.Stats.MeetsRequirements(item)) is { } recovered)
+			{
+				var item = (EquipableItem)recovered.Item;
+				Inventory.SetDisabled(item, false);
+				AnnounceRequirement(item, true);
+			}
+			while (FindWorn(item => !(Inventory.IsDisabled(item) && item.IsCursed) && !Player.Stats.MeetsRequirements(item)) is { } unmet)
+			{
+				var item = (EquipableItem)unmet.Item;
+				AnnounceRequirement(item, false);
+				if (item.IsCursed) Inventory.SetDisabled(item, true);
+				else Inventory.Unequip(unmet);
+			}
+		}
+		finally { _enforcing = false; }
+	}
+
+	private InventoryItemSlot FindWorn(Func<EquipableItem, bool> matches) =>
+		Inventory.EquippedItems.Values.FirstOrDefault(entry => entry?.Item is EquipableItem { HasRequirements: true } item && matches(item));
+
+	private void AnnounceRequirement(EquipableItem item, bool met)
+	{
+		if (_suppressBroadcastDepth == 0) SignalBus.EmitEquipmentRequirementChanged(Player, item, met);
 	}
 
 	public ItemOperationResult TryUnequip(InventoryItemSlot source)
@@ -384,55 +514,76 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
+	private void SyncEquipment()
+	{
+		if (Player.Curses != null) Player.Curses.Reconcile();
+		else StatsController.SyncStats();
+	}
+
 	private void OnItemEquipped(EquipableItem item, EquipmentSlot slot)
 	{
+		var run = ItemIdentity.RunFor(Level);
+		string priorName = ItemIdentity.ComposeDisplayName(item, run?.Identification);
 		item.OnEquipped(Player);
-		StatsController.SyncStats();
+		SyncEquipment();
 		// Wearing an item reveals its type, auto-equipped starting gear included.
-		IdentifyItemType(item, IdentificationSource.Wear);
+		run?.IdentifyItemType(item, IdentificationSource.Wear, priorName);
 		if (_suppressBroadcastDepth == 0)
 		{
-			SignalBus.EmitItemEquipped(Player, item);
-			if (item.IsCursed)
-			{
-				EmitSignalCursedItemEquipped(item);
-			}
+			SignalBus.EmitItemEquipped(Player, item, priorName);
+			(item.Sounds?.EquipCue ?? DefaultSounds?.EquipCue)?.EmitFrom(Player);
+			if (item.IsCursed) TakeHold(item);
 		}
 
-		if (item is Weapon weapon && slot == EquipmentSlot.WeaponHand)
+		AssignHandActions(item, slot);
+	}
+
+	/// <summary>
+	/// A worn item stopped working, which takes back everything it grants as taking it off would, or works again. It never
+	/// leaves its slot, so its model stays and its curse goes on.
+	/// </summary>
+	private void OnItemDisabledChanged(EquipableItem item, EquipmentSlot slot, bool disabled)
+	{
+		if (disabled) item.OnUnequipped(Player);
+		else item.OnEquipped(Player);
+		SyncEquipment();
+		AssignHandActions(item, slot);
+	}
+
+	/// <summary>Gives the hands what they fight with after <paramref name="item"/> changed in <paramref name="slot"/>: its attacks, or bare fists.</summary>
+	private void AssignHandActions(EquipableItem item, EquipmentSlot slot)
+	{
+		if (item is Weapon && slot == EquipmentSlot.WeaponHand)
 		{
-			ActionManager.AssignPrimary(weapon, weapon.Scene);
-			ActionManager.AssignSecondary(weapon.CreateSecondaryAction(), weapon.Scene);
+			Weapon weapon = Inventory.EquippedWeapon;
+			ActionManager.AssignPrimary(weapon ?? (ICombatAttackAction)UnarmedAttackAction.Instance, weapon?.Scene);
+			ActionManager.AssignSecondary(weapon?.CreateSecondaryAction() ?? new MartialTechniqueAction(null), weapon?.Scene);
 		}
 		RefreshClassAction();
 	}
 
 	/// <summary>
 	/// A worn item changed in place (enchanted, uncursed, a new crystal): it re-registers what it grants, and a new
-	/// crystal's spell is learned as wearing it would be.
+	/// crystal's spell is learned as wearing it would be. One that lost its curse no longer stays on by it.
 	/// </summary>
 	private void OnEquippedItemChanged(EquipableItem item)
 	{
-		item.OnChangedWhileWorn(Player);
-		StatsController.SyncStats();
+		if (!Inventory.IsDisabled(item)) item.OnChangedWhileWorn(Player);
+		SyncEquipment();
 		IdentifyItemType(item, IdentificationSource.Wear);
+		EnforceRequirements();
 	}
 
 	private void OnItemUnequipped(EquipableItem item, EquipmentSlot slot)
 	{
 		item.OnUnequipped(Player);
-		StatsController.SyncStats();
+		SyncEquipment();
 		if (_suppressBroadcastDepth == 0)
 		{
 			SignalBus.EmitItemUnequipped(Player, item);
 		}
 
-		if (item is Weapon && slot == EquipmentSlot.WeaponHand)
-		{
-			ActionManager.AssignPrimary(UnarmedAttackAction.Instance, null);
-			ActionManager.AssignSecondary(new MartialTechniqueAction(null), null);
-		}
-		RefreshClassAction();
+		AssignHandActions(item, slot);
 	}
 
 	private void OnItemDestroyed(Item item, int quantity)

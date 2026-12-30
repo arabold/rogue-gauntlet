@@ -1,4 +1,5 @@
 using Godot;
+using RogueGauntlet;
 using System.Linq;
 
 /// <summary>
@@ -8,17 +9,29 @@ using System.Linq;
 /// </summary>
 public partial class Main : Node
 {
-	private Tween _deathScreenDelay;
-	private bool _pausedForDeath;
+	private Tween _endScreenDelay;
+	private bool _pausedForEndScreen;
 
 	/// <summary>Full-screen effects bound to the player when it spawns. Optional.</summary>
 	[Export] public ScreenEffectsLayer ScreenEffects { get; set; }
 
-	/// <summary>Reports the fallen run and leaves for the menu. Optional: unassigned, the scene carries on after a death.</summary>
+	/// <summary>In-run HUD hidden during the Depth 25 World-Anchor climax so exit overlays never mix.</summary>
+	[Export] public Hud Hud { get; set; }
+
+	/// <summary>One-time Depth 1 closing-door light beam played above the arrival stairs on a fresh run.</summary>
+	[Export] public PackedScene ClosingDoorLightBeamScene { get; set; }
+
+	/// <summary>Reports the ended run and leaves for the menu. Optional: unassigned, the scene carries on.</summary>
 	[Export] public DeathScreen DeathScreen { get; set; }
 
 	/// <summary>Seconds the hero's death plays out before the game pauses under the death screen.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1")] public float DeathScreenDelay { get; set; } = 2.5f;
+
+	/// <summary>Seconds the Anchor shatter plays out before leaving for the closing dawn cutscene or victory screen.</summary>
+	[Export(PropertyHint.Range, "0,10,0.1")] public float VictoryScreenDelay { get; set; } = 5.3f;
+
+	/// <summary>When true in an active game, victory transitions to the Closing Dawn bookend before the victory record.</summary>
+	[Export] public bool PlayClosingCutsceneOnVictory { get; set; } = true;
 
 	public override async void _Ready()
 	{
@@ -29,11 +42,13 @@ public partial class Main : Node
 			{
 				signalBus.PlayerSpawned += OnPlayerSpawned;
 				signalBus.PlayerDeath += OnPlayerDeath;
+				signalBus.RunVictory += OnRunVictory;
 			},
 			signalBus =>
 			{
 				signalBus.PlayerSpawned -= OnPlayerSpawned;
 				signalBus.PlayerDeath -= OnPlayerDeath;
+				signalBus.RunVictory -= OnRunVictory;
 			});
 		if (DeathScreen != null)
 		{
@@ -42,7 +57,8 @@ public partial class Main : Node
 
 		var level = GetNode<Level>("Level");
 		GameSession.Instance?.ConfigureLevel(level);
-		if (LoadingScreen.Instance?.IsCovering == true)
+		bool hasLoadingScreen = LoadingScreen.Instance?.IsCovering == true;
+		if (hasLoadingScreen)
 		{
 			// Do not simulate a partially generated floor between loading frames.
 			SceneTree tree = GetTree();
@@ -50,6 +66,11 @@ public partial class Main : Node
 			tree.Paused = true;
 			try
 			{
+				await ShaderPrewarmer.PrewarmAsync(this, GetViewport().GetCamera3D());
+				if (!IsInstanceValid(level) || !level.IsInsideTree())
+				{
+					return;
+				}
 				await level.GenerateAsync(async () =>
 				{
 					await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -59,13 +80,41 @@ public partial class Main : Node
 			catch (System.OperationCanceledException) { return; }
 			finally { if (IsInstanceValid(tree)) tree.Paused = wasPaused; }
 		}
-		else level.Generate();
+		else
+		{
+			level.Generate();
+		}
 
 		var player = GetTree().GetNodesInGroup("player").OfType<Player>().FirstOrDefault();
 		if (player != null)
 		{
 			OnPlayerSpawned(player);
 		}
+		SpawnFirstDescentDoorLight(level);
+	}
+
+	private void SpawnFirstDescentDoorLight(Level level)
+	{
+		if (level?.Depth != 1
+			|| GameSession.Instance?.ConsumeFirstDescentDoorClose() != true
+			|| ClosingDoorLightBeamScene == null
+			|| level.Floor?.Arrival is not { } arrival)
+		{
+			return;
+		}
+
+		Vector3 walkDir = (arrival.WorldAutoWalkDirection with { Y = 0f }).Normalized();
+		if (walkDir.LengthSquared() < 0.001f)
+		{
+			walkDir = Vector3.Back;
+		}
+		Vector3 xAxis = Vector3.Up.Cross(walkDir).Normalized();
+		var beamBasis = new Basis(xAxis, Vector3.Up, walkDir).Orthonormalized();
+		// Arrival.Landing sits 5 m downrange of the stair scene origin along walkDir.
+		Vector3 stairOrigin = (arrival.Landing != null ? arrival.LandingPosition : arrival.GlobalPosition with { Y = 0f }) - walkDir * 5f;
+		var beam = ClosingDoorLightBeamScene.Instantiate<Node3D>();
+		beam.Transform = new Transform3D(beamBasis, stairOrigin);
+		level.AddWorldNode(beam);
 	}
 
 	private void OnPlayerSpawned(Player player)
@@ -74,28 +123,62 @@ public partial class Main : Node
 		ScreenEffects?.Bind(player);
 	}
 
-	private void OnPlayerDeath(Player player)
+	private void OnPlayerDeath(Player player) =>
+		ScheduleEndScreen(DeathScreenDelay, () => ShowDeathScreen(player));
+
+	private void OnRunVictory(Player player)
+	{
+		if (Hud != null)
+		{
+			Hud.Visible = false;
+		}
+		ScheduleEndScreen(VictoryScreenDelay, ShowVictoryScreen);
+	}
+
+	private void ScheduleEndScreen(float delaySeconds, System.Action onElapsed)
 	{
 		if (DeathScreen == null)
 		{
 			return;
 		}
 
-		_deathScreenDelay?.Kill();
-		_deathScreenDelay = CreateTween();
-		_deathScreenDelay.TweenInterval(DeathScreenDelay);
-		_deathScreenDelay.TweenCallback(Callable.From(() => ShowDeathScreen(player)));
+		_endScreenDelay?.Kill();
+		_endScreenDelay = CreateTween();
+		_endScreenDelay.TweenInterval(delaySeconds);
+		_endScreenDelay.TweenCallback(Callable.From(onElapsed));
 	}
 
 	private void ShowDeathScreen(Player player)
 	{
 		// A debug revive during the delay carries on playing.
-		if (GodotObject.IsInstanceValid(player) && !player.IsDead || GameSession.Instance?.FallenRun is not { } run)
+		if (GodotObject.IsInstanceValid(player) && !player.IsDead || GameSession.Instance?.EndedRun is not { } run)
 		{
 			return;
 		}
 
-		_pausedForDeath = true;
+		OpenEndScreen(run);
+	}
+
+	private void ShowVictoryScreen()
+	{
+		if (GameSession.Instance?.EndedRun is not { Outcome: RunOutcome.Won } run)
+		{
+			return;
+		}
+
+		if (PlayClosingCutsceneOnVictory && GameSession.Instance.IsGameActive
+			&& (GetTree().CurrentScene == this || GameSession.Instance.SceneChangeOverride != null))
+		{
+			GameSession.Instance.EnterClosingCutscene();
+			return;
+		}
+
+		OpenEndScreen(run);
+	}
+
+	private void OpenEndScreen(SaveSlotMetadata run)
+	{
+		_pausedForEndScreen = true;
 		GetTree().Paused = true;
 		// The heart stops as the screen fades in; the near-death red stays.
 		ScreenEffects?.StopMotion(DeathScreen.FadeInSeconds);
@@ -104,8 +187,8 @@ public partial class Main : Node
 
 	public override void _ExitTree()
 	{
-		// Whatever runs after this scene must not inherit the death screen's pause.
-		if (_pausedForDeath)
+		// Whatever runs after this scene must not inherit the end screen's pause.
+		if (_pausedForEndScreen)
 		{
 			GetTree().Paused = false;
 		}

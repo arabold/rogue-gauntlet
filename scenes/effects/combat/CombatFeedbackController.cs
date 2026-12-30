@@ -72,7 +72,10 @@ public partial class CombatFeedbackController : Node
 				("triggered", flashTriggered));
 			PackedScene damageParticles = HurtBox.ImpactSurface != null ? HurtBox.ImpactSurface.DamageParticles : HurtBox.HitEffect;
 			PlayParticles(damageParticles, feedback.Position, feedback.IncomingDirection, "damage", feedback.Outcome);
-			PlayVfxBurst(HurtBox.ImpactSurface?.HitFlashEffect, feedback.Position, feedback.IncomingDirection);
+			var blow = feedback.Context.LandedBlow;
+			PlayVfxBurst(blow?.Burst ?? HurtBox.ImpactSurface?.HitFlashEffect, feedback.Position, feedback.IncomingDirection);
+			blow?.Ground?.Play(Actor, Actor.GlobalPosition, blow.GroundRadius);
+			if (blow is { Jolt: > 0 }) VisualMotion?.Jolt(feedback.IncomingDirection, blow.Jolt * scale);
 			// A blow through the ground throws the body off its feet, whatever its reaction.
 			if (feedback.Context.GroundBorne)
 			{

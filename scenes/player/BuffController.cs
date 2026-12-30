@@ -159,24 +159,30 @@ public partial class BuffController : Node
 		return null;
 	}
 
+	/// <summary>True while <see cref="BuffsChanged"/> reports a saved activation coming back, which shows but does not start again.</summary>
+	public bool IsRestoring { get; private set; }
+
 	/// <summary>Restore a prevalidated activation without reapplying its one-time cure.</summary>
-	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, float hit = 0)
+	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, float hit = 0,
+		DamageCredit credit = default)
 	{
-		var active = AddActivation(effect, new EffectContext(Hit: hit), source);
+		var active = AddActivation(effect, new EffectContext(Hit: hit, Credit: credit), source);
 		active.RestoreClock(remaining, tickProgress);
 		Trace("buff.restored", active);
+		IsRestoring = true;
 		EmitSignalBuffsChanged();
+		IsRestoring = false;
 	}
 
 	/// <summary>
 	/// Hold <paramref name="effect"/> on from <paramref name="source"/> until the source lets go, whatever its own seconds:
 	/// a pool's poison ticks for as long as the hero stands in it, equipment's stats last while it is worn. Other sources
-	/// and timed applications of the same look stay independent.
+	/// and timed applications of the same look stay independent. <paramref name="credit"/> names what its ticks come from.
 	/// </summary>
-	public bool Hold(LastingEffect effect, object source, bool enabled, bool narrate = true)
+	public bool Hold(LastingEffect effect, object source, bool enabled, bool narrate = true, DamageCredit credit = default)
 	{
 		if (effect == null || (enabled && (effect.IsValid != true || Target == null || !effect.CanApplyTo(Target)))) return false;
-		return Hold(source, enabled, narrate, active => SameHold(active.Effect, effect), () => effect);
+		return Hold(source, enabled, narrate, active => SameHold(active.Effect, effect), () => effect, credit);
 	}
 
 	/// <summary>
@@ -204,7 +210,8 @@ public partial class BuffController : Node
 	/// lets go. Enabling turns a timed activation from the same source into a hold, or adds one made by
 	/// <paramref name="create"/>; disabling removes the source's matching activations and nothing else.
 	/// </summary>
-	private bool Hold(object source, bool enabled, bool narrate, Func<ActiveBuff, bool> matches, Func<LastingEffect> create)
+	private bool Hold(object source, bool enabled, bool narrate, Func<ActiveBuff, bool> matches, Func<LastingEffect> create,
+		DamageCredit credit = default)
 	{
 		if (source == null || (enabled && Health?.IsDead == true)) return false;
 		if (!enabled)
@@ -220,7 +227,7 @@ public partial class BuffController : Node
 		}
 		var effect = create();
 		bool hadLook = effect.Look != null && HasCondition(effect.Look);
-		Trace("buff.applied", AddActivation(effect, default, source, hold: true));
+		Trace("buff.applied", AddActivation(effect, new EffectContext(Credit: credit), source, hold: true));
 		if (ShouldNarratePlayer(narrate)) SignalBus.EmitPlayerBuffApplied(effect, hadLook);
 		EmitSignalBuffsChanged();
 		return true;

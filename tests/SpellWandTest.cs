@@ -30,6 +30,36 @@ public partial class SpellWandTest
 	public void SwitchOffhandWandsOff() => Inventory.AllowsOffhandWands = false;
 
 	[TestCase]
+	public async Task BacklashCommitsOnlyOnAnAcceptedPaidCast()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var (harness, wand) = await EquipWand(runner, FireNovaPath);
+		var hero = harness.Player;
+		var hp = hero.HealthComponent;
+		var mana = hero.ManaComponent;
+		var cast = new SpellCastAction(wand);
+		float cost = cast.ManaCostFor(hero.Stats);
+		wand.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/backlash.tres");
+		wand.IsBargain = true;
+		hp.CurrentHealth = 1;
+		AssertFloat(cast.ManaCostFor(hero.Stats)).IsEqual(cost);
+		hp.Heal(hp.MaxHealth);
+		float full = hp.CurrentHealth;
+		mana.CurrentMana = 0;
+		AssertBool(hero.ActionManager.TryPerformSecondary()).IsFalse();
+		AssertFloat(hp.CurrentHealth).IsEqual(full);
+		harness.Attack();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.AttackController.IsAttacking);
+		AssertFloat(hp.CurrentHealth).IsEqual(full);
+		mana.CurrentMana = 50;
+		AssertBool(hero.ActionManager.TryPerformSecondary()).IsTrue();
+		AssertFloat(mana.CurrentMana).IsEqualApprox(50 - cost * .75f, .001f);
+		AssertFloat(hp.CurrentHealth).IsEqualApprox(full - hp.MaxHealth * .015f, .001f);
+		AssertBool(hero.ActionManager.TryPerformSecondary()).IsFalse();
+		AssertFloat(hp.CurrentHealth).IsEqualApprox(full - hp.MaxHealth * .015f, .001f);
+	}
+
+	[TestCase]
 	public async Task SecondaryCastsTheBoundSpellOnceForItsManaCostAndNothingWhenUnaffordable()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -312,11 +342,21 @@ public partial class SpellWandTest
 			SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
 		AssertBool(TooltipLines(crystalSlot.Item, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
 
-		// The same crystal changes nothing, and a cursed wand refuses.
-		var sameSpell = Pack(ItemFactory.Create(flashFreeze));
+		// An identical spell still exchanges crystals and binds the wand.
+		var incoming = (SpellCrystal)ItemFactory.Create(flashFreeze);
+		incoming.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/backlash.tres");
+		incoming.IsBargain = true;
+		incoming.CurseStatusKnown = false;
+		float baseCost = incoming.Spell.ManaCost(wand.SpellLevel);
+		AssertArray(TooltipLines(incoming, player)).Contains($"{baseCost:0} mana per cast");
+		incoming.RevealCurseStatus();
+		AssertArray(TooltipLines(incoming, player)).Contains($"{baseCost * .75f:0.##} mana per cast");
+		incoming.CurseStatusKnown = false;
+		var sameSpell = Pack(incoming);
 		AssertBool(player.InventoryController.TryLoad(sameSpell).Success).IsTrue();
 		AssertString(((SpellCrystal)sameSpell.Item).Spell.DisplayName).IsEqual("Flash Freeze");
-		inventory.ChangeItem<EquipableItem>(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
+		AssertBool(wand.IsBargain && wand.IsCursed && wand.CurseStatusKnown).IsTrue();
+		AssertBool(((SpellCrystal)sameSpell.Item).IsCursed).IsFalse();
 		AssertObject(player.InventoryController.TryLoad(crystalSlot).Failure).IsEqual(ItemFailure.Cursed);
 		AssertString(wand.BoundSpell.DisplayName).IsEqual("Flash Freeze");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
@@ -324,10 +364,8 @@ public partial class SpellWandTest
 
 	private static void EquipBoth(Player player, Item main, Item offhand)
 	{
-		player.Inventory.TryAdd(main);
-		player.Inventory.TryAdd(offhand);
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, main)), EquipmentSlot.WeaponHand);
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, offhand)), EquipmentSlot.ShieldHand);
+		TestFactories.EquipItem(player, main, EquipmentSlot.WeaponHand);
+		TestFactories.EquipItem(player, offhand, EquipmentSlot.ShieldHand);
 		AssertBool(player.SpellCaster.IsBoundTo(offhand as MagicStaff)).IsTrue();
 	}
 
@@ -342,8 +380,7 @@ public partial class SpellWandTest
 		// No regeneration, so mana assertions read only what casting spent.
 		player.Stats.ManaRegenRate = 0;
 		var wand = Wand(spellPath);
-		AssertBool(player.Inventory.TryAdd(wand).Success).IsTrue();
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, wand)), EquipmentSlot.WeaponHand);
+		TestFactories.EquipItem(player, wand, EquipmentSlot.WeaponHand);
 		AssertBool(player.SpellCaster.IsBoundTo(wand)).IsTrue();
 		return (harness, wand);
 	}

@@ -25,6 +25,7 @@ public partial class GameNarrator : Node
 				bus.ItemUnequipped += OnItemUnequipped;
 				bus.EquipmentRequirementChanged += OnEquipmentRequirementChanged;
 				bus.ItemDropped += OnItemDropped;
+				bus.ItemDestroyed += OnItemDestroyed;
 				bus.ItemPickedUp += OnItemPickedUp;
 				bus.ItemStolen += OnItemStolen;
 				bus.ThiefEscaped += OnThiefEscaped;
@@ -46,6 +47,7 @@ public partial class GameNarrator : Node
 				bus.ItemUnequipped -= OnItemUnequipped;
 				bus.EquipmentRequirementChanged -= OnEquipmentRequirementChanged;
 				bus.ItemDropped -= OnItemDropped;
+				bus.ItemDestroyed -= OnItemDestroyed;
 				bus.ItemPickedUp -= OnItemPickedUp;
 				bus.ItemStolen -= OnItemStolen;
 				bus.ThiefEscaped -= OnThiefEscaped;
@@ -140,8 +142,9 @@ public partial class GameNarrator : Node
 	}
 
 	/// <summary>
-	/// A worn item the hero came to handle, or one it cannot: what it asks for and the word that fits its first missing
-	/// attribute, too heavy for Strength, too unwieldy for Dexterity, beyond the hero's skill for Intelligence.
+	/// A worn item the hero no longer handles, or a cursed one it handles again: what it asks for and the word that fits its
+	/// first missing attribute, too heavy for Strength, too unwieldy for Dexterity, beyond the hero's skill for Intelligence.
+	/// It comes off next; a curse keeps it on, without effect.
 	/// </summary>
 	private void OnEquipmentRequirementChanged(Player player, EquipableItem item, bool met)
 	{
@@ -149,30 +152,22 @@ public partial class GameNarrator : Node
 		string name = ItemIdentity.ResolveDisplayName(item);
 		if (met)
 		{
-			GameLog.Player($"You can handle [b]{name}[/b] now", LogSeverity.Equipment);
+			GameLog.Player($"You can handle [b]{name}[/b] again", LogSeverity.Equipment);
 			return;
 		}
 		RequirementShortfall[] shortfalls = player?.Stats?.Shortfalls(item) ?? [];
 		if (shortfalls.Length == 0) return;
 		string verdict = shortfalls[0].Attribute switch
 		{
-			StatType.Strength => "is too heavy for you",
-			StatType.Dexterity => "is too unwieldy for you",
-			_ => "is beyond your skill",
+			StatType.Strength => "is too heavy for you now",
+			StatType.Dexterity => "is too unwieldy for you now",
+			_ => "is beyond your skill now",
 		};
-		string needs = string.Join(" and ", shortfalls.Select(s => $"{s.Required} {AttributeName(s.Attribute)}"));
-		GameLog.Player($"[b]{name}[/b] {verdict}: it needs {needs}", LogSeverity.Warning);
+		string stuck = item.IsCursed ? ". Its curse keeps it on you, useless" : "";
+		GameLog.Player($"[b]{name}[/b] {verdict}: it needs {EquipmentRequirements.Describe(shortfalls)}{stuck}", LogSeverity.Warning);
 	}
 
-	private static string AttributeName(StatType attribute) => attribute switch
-	{
-		StatType.Strength => "Strength",
-		StatType.Dexterity => "Dexterity",
-		StatType.Intelligence => "Intelligence",
-		_ => attribute.ToString(),
-	};
-
-	private void OnItemEquipped(Player player, EquipableItem item)
+	private void OnItemEquipped(Player player, EquipableItem item, string priorName)
 	{
 		if (item == null)
 		{
@@ -188,11 +183,12 @@ public partial class GameNarrator : Node
 			_ => "Equipped"
 		};
 
-		string name = ItemIdentity.ResolveDisplayName(item);
-		GameLog.Player($"{verb} [b]{name}[/b]", LogSeverity.Equipment);
+		GameLog.Player($"{verb} [b]{priorName}[/b]", LogSeverity.Equipment);
+		if (item.HiddenType?.TypeId is { } typeId && _pendingReveals.Remove(typeId, out var reveal))
+			AnnounceReveal(reveal.DisguisedName, reveal.TrueName);
 		if (item.IsCursed)
 		{
-			GameLog.Player(DescribeCurseEffect(item), LogSeverity.Warning);
+			GameLog.Player(item.CurseAnnouncement, LogSeverity.Warning);
 		}
 	}
 
@@ -201,22 +197,6 @@ public partial class GameNarrator : Node
 	{
 		if (item == null) return;
 		GameLog.Player($"You know your [b]{ItemIdentity.ResolveDisplayName(item)}[/b] well now", LogSeverity.Discovery);
-	}
-
-	private static string DescribeCurseEffect(EquipableItem item)
-	{
-		StatModifier primary = item.CurseModifiers.FirstOrDefault();
-		return primary?.Stat switch
-		{
-			StatType.Strength => "A dark curse saps your strength — you suddenly feel weak and exhausted.",
-			StatType.Dexterity => "A dark curse stiffens your hands — you suddenly feel clumsy and awkward.",
-			StatType.Vitality or StatType.MaxHealth => "A dark curse drains your vitality — you suddenly feel frail and hollow.",
-			StatType.Intelligence or StatType.MaxMana => "A dark curse clouds your thoughts — your mind feels dull and drained.",
-			StatType.Speed or StatType.DodgeDistance => "A dark curse drags at your limbs — you suddenly feel sluggish and exhausted.",
-			StatType.MinDamage or StatType.MaxDamage or StatType.CritChance => "A dark curse numbs your grip — your strikes feel hesitant and weak.",
-			StatType.Armor => "A dark curse weakens your defenses — you feel dangerously exposed.",
-			_ => "A malevolent chill grips you — you suddenly feel weak and exhausted.",
-		};
 	}
 
 	private void OnItemUnequipped(Player player, EquipableItem item)
@@ -230,7 +210,11 @@ public partial class GameNarrator : Node
 		GameLog.Player($"Unequipped [b]{name}[/b]", LogSeverity.Equipment);
 	}
 
-	private void OnItemDropped(Player player, Item item, int quantity)
+	private void OnItemDropped(Player player, Item item, int quantity) => TellLoss("Dropped", item, quantity);
+	private void OnItemDestroyed(Player player, Item item, int quantity) => TellLoss("Destroyed", item, quantity);
+
+	/// <summary>Tells that the hero parted with an item by choice, in one word for how.</summary>
+	private static void TellLoss(string verb, Item item, int quantity)
 	{
 		if (item == null || quantity <= 0)
 		{
@@ -238,7 +222,7 @@ public partial class GameNarrator : Node
 		}
 
 		string name = ItemIdentity.ResolveDisplayName(item);
-		string text = quantity > 1 ? $"Dropped [b]{quantity} {name}[/b]" : $"Dropped [b]{name}[/b]";
+		string text = quantity > 1 ? $"{verb} [b]{quantity} {name}[/b]" : $"{verb} [b]{name}[/b]";
 		GameLog.Player(text, LogSeverity.ItemPickup);
 	}
 

@@ -22,10 +22,14 @@ public partial class MainMenu : Control
 	[Export] public Button NewRunButton { get; set; }
 	[Export] public Button RunsButton { get; set; }
 	[Export] public Button BestiaryButton { get; set; }
+	[Export] public Button AudioSettingsButton { get; set; }
 	[Export] public Button QuitButton { get; set; }
 
 	[Export] public MenuPage BestiaryScreen { get; set; }
 	[Export] public BestiaryTab Journal { get; set; }
+
+	[Export] public MenuPage AudioScreen { get; set; }
+	[Export] public AudioSettingsPanel AudioSettings { get; set; }
 
 	[Export] public MenuPage RunsScreen { get; set; }
 	/// <summary>Holds one <see cref="RunCard"/> per save slot, in slot order.</summary>
@@ -50,6 +54,7 @@ public partial class MainMenu : Control
 	{
 		ProcessMode = ProcessModeEnum.Always;
 		GetTree().Paused = false;
+		SignalBus.EmitMainMenuEntered();
 		_cards = CardRow.GetChildren().OfType<RunCard>().ToArray();
 
 		ContinueButton.Pressed += () => GameSession.Instance.LoadGame(_latest.SlotId);
@@ -62,6 +67,12 @@ public partial class MainMenu : Control
 			Journal.FocusDefault();
 		};
 		BestiaryScreen.Left += LeaveBestiary;
+		AudioSettingsButton.Pressed += () =>
+		{
+			Show(AudioScreen);
+			AudioSettings.Open();
+		};
+		AudioScreen.Left += LeaveAudio;
 		QuitButton.Pressed += () => GetTree().Quit();
 		RunsScreen.Left += LeaveRuns;
 		foreach (RunCard card in _cards)
@@ -88,6 +99,13 @@ public partial class MainMenu : Control
 		Journal.Close();
 		Show(TitleScreen);
 		BestiaryButton.GrabFocus();
+	}
+
+	private void LeaveAudio()
+	{
+		AudioSettings.Close();
+		Show(TitleScreen);
+		AudioSettingsButton.GrabFocus();
 	}
 
 	private void ShowTitle()
@@ -168,9 +186,9 @@ public partial class MainMenu : Control
 		{
 			ChooseHero(slot.SlotId, ShowRuns);
 		}
-		else if (slot.Outcome == RunOutcome.Died)
+		else if (slot.Outcome != RunOutcome.InProgress)
 		{
-			// A fallen run cannot be continued; its card shows how it ended.
+			// An ended run (fallen or victorious) cannot be continued; its card shows how it ended.
 			Show(null);
 			DeathScreen.Open(slot, ClassOf(slot)?.DisplayName);
 		}
@@ -195,6 +213,7 @@ public partial class MainMenu : Control
 		HeroScreen.Close();
 		TitleScreen.Visible = screen == TitleScreen;
 		BestiaryScreen.Visible = screen == BestiaryScreen;
+		AudioScreen.Visible = screen == AudioScreen;
 		if (TitleScreen.Visible) BestiaryButton.Icon = Journal.TabIcon;
 		RunsScreen.Visible = screen == RunsScreen;
 	}

@@ -148,6 +148,7 @@ public partial class MapGenerator : Node3D
 	{
 		foreach (var cell in room.DividerCells) _dividerCells.Add(cell + offset);
 		_inlayItems.UnionWith(room.InlayItems);
+		foreach (var material in room.FootstepMaterials) Floor.RegisterFootstepMaterial(material);
 		foreach (var (center, horizontal) in room.FramedEdges) _framedEdges.Add((center + offset, horizontal));
 		foreach (var (source, target) in new[] { (room.FloorGridMap, FloorGridMap), (room.WallGridMap, WallGridMap), (room.DecorationGridMap, DecorationGridMap) })
 		{
@@ -407,7 +408,7 @@ public partial class MapGenerator : Node3D
 		if (Floor.Rooms.Count < 2 || !Floor.Rooms.Any(r => r.MustTraverse)) return true;
 
 		int arrivalRoomId = RoomRegionFor(Floor.Arrival);
-		int exitRoomId = RoomRegionFor(Floor.Descent);
+		int exitRoomId = RoomRegionFor(Floor.Goal);
 		if (arrivalRoomId < 0 || exitRoomId < 0 || arrivalRoomId == exitRoomId) return true;
 
 		var arrivalTile = Floor.Rooms[arrivalRoomId].Tiles.FirstOrDefault(t => Map.IsWalkable(t.X, t.Y));
@@ -437,6 +438,8 @@ public partial class MapGenerator : Node3D
 	{
 		GD.Print("Placing corridors...");
 		var islandFloor = CurrentProfile?.Basin?.IslandFloor;
+		Floor.RegisterFootstepMaterial(Corridors.Floor);
+		Floor.RegisterFootstepMaterial(islandFloor);
 		var floorLibrary = FloorGridMap.MeshLibrary;
 		var islandItemIds = islandFloor is { Large.Count: > 0 } ? new Dictionary<string, int>() : null;
 		var shore = islandItemIds != null ? BasinTiling.ShoreCorridors(Map) : null;
@@ -594,6 +597,7 @@ public partial class MapGenerator : Node3D
 			.FirstOrDefault(point => point.SpawnAfterTravelDirection == GameSession.LevelTravelDirection.Up);
 		Floor.Descent = nodes.OfType<LevelTransitionTrigger>()
 			.FirstOrDefault(trigger => trigger.Direction == GameSession.LevelTravelDirection.Down);
+		Floor.WorldAnchor = nodes.OfType<WorldAnchor>().FirstOrDefault();
 		Floor.StairLandings = nodes.OfType<PlayerSpawnPoint>().Select(point => point.LandingPosition).ToList();
 		Floor.SpawnAnchors = nodes.Where(node => node is IProgressionAnchor || node.IsInGroup("stairs"))
 			.Select(node => node.GlobalPosition).Concat(Floor.StairLandings).ToList();
@@ -619,7 +623,7 @@ public partial class MapGenerator : Node3D
 			Floor.GatekeeperSite = new Transform3D(marker.GlobalBasis, marker.GlobalPosition);
 			return true;
 		}
-		if (!Floor.TryFindLargeEncounterPosition(Floor.Descent?.GlobalPosition ?? Vector3.Zero,
+		if (!Floor.TryFindLargeEncounterPosition(Floor.Goal?.GlobalPosition ?? Vector3.Zero,
 			plan.GatekeeperFit.MinimumClearance, plan.GatekeeperFit.PreferredClearance, out var position)) return false;
 		Floor.GatekeeperSite = new Transform3D(Basis.Identity, position);
 		return true;
@@ -627,18 +631,25 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>Pack members stand within this distance of their pack's first member.</summary>
 	internal const float PackRadius = 3.5f;
-	/// <summary>Nests a floor with a nest plan places, each in place of one pack.</summary>
+	/// <summary>Nests a floor with a nest plan places (<see cref="ReplacedByNests"/>).</summary>
 	internal const int NestsPerFloor = 2;
+	/// <summary>
+	/// The draw indices of the roaming <paramref name="packs"/> a floor's <paramref name="nests"/> replace: the cheapest, one
+	/// each, but never more than half, as shallow floors draw only a few. Of equally cheap ones the last drawn goes.
+	/// </summary>
+	internal static HashSet<int> ReplacedByNests(IReadOnlyCollection<(EncounterPack Pack, int Index)> packs, int nests) =>
+		[.. packs.OrderBy(entry => entry.Pack.Cost).ThenByDescending(entry => entry.Index).Take(Math.Min(nests, packs.Count / 2)).Select(entry => entry.Index)];
 	/// <summary>Distance between members of one pack.</summary>
 	private const float PackSpacing = 1.3f;
 
 	/// <summary>
 	/// Places the floor's packs and applies its plan. Each pack's first member takes a spawn point spaced from every
-	/// other pack; the rest stand around it in the same room. Residents move in first, each into the lair the factory
-	/// gave it (<see cref="Lairs"/>), and their rooms take no other pack, nest or pool lurker. Of the other land packs,
-	/// the gatekeeper takes the first one's place at its resolved site (or at the first picked point when it has neither
-	/// a marker nor a fit), its escort around it once the packs stand (<see cref="PlaceGatekeeperEscort"/>), and the next
-	/// two packs of a nest floor become nests. Water packs lurk in the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
+	/// other pack; the rest stand around it in the same room. The gatekeeper comes first, at its resolved site and beside
+	/// the floor's packs, not in place of one: no pack stands in its room, and its escort surrounds it once the packs
+	/// stand (<see cref="PlaceGatekeeperEscort"/>). Then residents move in, each into the lair the factory gave it
+	/// (<see cref="Lairs"/>), and their rooms take no other pack, nest or pool lurker. Nests
+	/// replace a nest floor's cheapest packs (<see cref="ReplacedByNests"/>), so the big ones stay. Water packs lurk in
+	/// the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
 	/// </summary>
 	private void GenerateEnemySpawnPoints()
 	{
@@ -666,10 +677,7 @@ public partial class MapGenerator : Node3D
 		var packs = byHabitat[false].Where(entry => entry.Pack.LairRoomId < 0).ToList();
 
 		if (Floor.GatekeeperSite is Transform3D site)
-		{
 			Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, site);
-			packs = packs.Skip(1).ToList(); // It takes the first pack's place.
-		}
 
 		if (candidates.Count == 0)
 		{
@@ -699,23 +707,20 @@ public partial class MapGenerator : Node3D
 			pools = pools.Where(pool => pool.All(site => Open(site.Origin))).ToList();
 		}
 
-		int nests = plan?.Nest == null ? 0 : NestsPerFloor;
-		foreach (var (pack, p) in packs)
+		// Nests need the most room, so they pick their spots before the packs. One without a clear spot replaces nothing.
+		int nests = 0;
+		while (plan?.Nest != null && nests < NestsPerFloor)
+		{
+			var turn = RandomHeading();
+			if (!TryPickSpawn(NestSpots(plan.Nest, turn, candidates), point => point, spawnPoints, out var spot)) break;
+			spawnPoints.Add(spot);
+			AddEnemySpawnPoint(plan.Nest, $"depth:{DungeonDepth}:{nests++}:nest", new Transform3D(turn, spot));
+		}
+
+		var replaced = ReplacedByNests(packs, nests);
+		foreach (var (pack, p) in packs.Where(entry => !replaced.Contains(entry.Index)))
 		{
 			string id = $"depth:{DungeonDepth}:pack:{p}";
-			if (nests > 0)
-			{
-				var turn = RandomHeading();
-				if (TryPickSpawn(NestSpots(plan.Nest, turn, candidates), point => point, spawnPoints, out var spot))
-				{
-					nests--;
-					spawnPoints.Add(spot);
-					AddEnemySpawnPoint(plan.Nest, id + ":nest", new Transform3D(turn, spot));
-					continue;
-				}
-				// No clear spot for a nest: this slot and the rest hold their ordinary packs.
-				nests = 0;
-			}
 			if (pack.AmbushScene != null && TryPlaceGuards(pack, id, candidates, spawnPoints)) continue;
 			if (!TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out var anchor)
 				&& !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
@@ -878,7 +883,7 @@ public partial class MapGenerator : Node3D
 			// Enemy scenes are loaded lazily by the factory to keep unused variants out of memory.
 			var stand = new Transform3D(site.Basis, point);
 			if (pack.AmbushScene != null) AddAmbushSpawnPoint(pack.AmbushScene, $"{id}:{m}", stand, formation);
-			else if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", stand);
+			else if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", stand).OrdinaryEnemy = true;
 		}
 	}
 
@@ -908,7 +913,12 @@ public partial class MapGenerator : Node3D
 			}
 			spawnPoints.Add(spot.Origin);
 			if (disguised) AddAmbushSpawnPoint(scene, id, spot, formation);
-			else if (AddEnemySpawnPoint(scene, id, spot) is var member && !lurks) Floor.AddGatekeeperCompany(member);
+			else
+			{
+				var spawn = AddEnemySpawnPoint(scene, id, spot);
+				if (lurks) GiveLurkSites(spawn, pool);
+				else Floor.AddGatekeeperCompany(spawn);
+			}
 		}
 
 		Transform3D? InPool() => TryPickSpawn(pool, bank => bank.Origin, spawnPoints, out var bank) ? bank : null;
@@ -1009,22 +1019,6 @@ public partial class MapGenerator : Node3D
 		return true;
 	}
 
-	/// <summary>How far inside a pool a water monster lurks from the bank it faces.</summary>
-	internal const float WaterSiteInset = .9f;
-
-	private void AddWaterSitesForTile(Vector2I tile, HashSet<Vector2I> hidden, Func<int, int, bool> isBank, List<Transform3D> sites)
-	{
-		foreach (var offset in MapData.CardinalOffsets)
-		{
-			var bank = tile + offset;
-			if (!Map.IsWithinBounds(bank.X, bank.Y) || !isBank(bank.X, bank.Y) || hidden.Contains(bank)) continue;
-			var toward = new Vector3(offset.X, 0, offset.Y);
-			Vector3 at = Map.TileToWorld(tile) + toward * (Room.TileSize / 2f - WaterSiteInset);
-			if (!Floor.IsReachable(at + toward * (WaterSiteInset + 1)) || Floor.IsInSpawnClearance(at)) continue;
-			sites.Add(new Transform3D(Basis.LookingAt(toward, Vector3.Up), at));
-		}
-	}
-
 	/// <summary>
 	/// Where water monsters may lurk, grouped by room: just inside each pool tile beside a bank the arrival reaches,
 	/// facing that bank, outside rooms behind secrets and the spawn clearances. A room's water holds at most one lurker.
@@ -1034,15 +1028,21 @@ public partial class MapGenerator : Node3D
 		var pools = new List<List<Transform3D>>();
 		foreach (var region in Floor.Rooms)
 		{
-			var sites = new List<Transform3D>();
-			foreach (var tile in region.WaterTiles.Where(tile => !hidden.Contains(tile)).OrderBy(tile => tile.X).ThenBy(tile => tile.Y))
-			{
-				AddWaterSitesForTile(tile, hidden, (bx, bz) => Map.IsRoom(bx, bz), sites);
-			}
+			var sites = Floor.BankSites(region, hidden);
 			if (sites.Count > 0) pools.Add(sites);
 		}
 		pools.AddRange(BasinWaterSites(hidden));
 		return pools;
+	}
+
+	/// <summary>Lets a lurker that dives come up anywhere along the banks of its own water.</summary>
+	private static void GiveLurkSites(SpawnPoint spawn, List<Transform3D> pool)
+	{
+		Transform3D[] sites = GeneratedFloor.LurkSites(pool);
+		spawn.Spawned += node =>
+		{
+			if (node is EnemyBase { AmbushComponent: { } ambush }) ambush.LurkSites = sites;
+		};
 	}
 
 	/// <summary>Puts each water pack in a pool of its own, at a bank spot spaced from the packs already placed.</summary>
@@ -1052,10 +1052,11 @@ public partial class MapGenerator : Node3D
 		foreach (var (pack, p) in packs)
 		{
 			Transform3D spot = default;
+			List<Transform3D> pool = null;
 			bool placed = false;
 			while (!placed && open.Count > 0)
 			{
-				var pool = open[_random.Encounters.RandiRange(0, open.Count - 1)];
+				pool = open[_random.Encounters.RandiRange(0, open.Count - 1)];
 				open.Remove(pool);
 				placed = TryPickSpawn(pool, site => site.Origin, spawnPoints, out spot);
 			}
@@ -1065,7 +1066,8 @@ public partial class MapGenerator : Node3D
 				continue;
 			}
 			spawnPoints.Add(spot.Origin);
-			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
+			var spawn = AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
+			GiveLurkSites(spawn, pool);
 		}
 	}
 
@@ -1148,9 +1150,9 @@ public partial class MapGenerator : Node3D
 		await renderFrame();
 		if (plan.Placements.Count == 0) return false;
 
-		// Gameplay needs both stairs. A crowded layout without an exit must be retried, never delivered as a dead end.
+		// Gameplay needs an arrival and a goal (stairs or World-Anchor). A crowded layout without one must be retried, never delivered as a dead end.
 		FindProgressionAnchors();
-		if (includeGameplay && (Floor.Arrival == null || Floor.Descent == null)) return false;
+		if (includeGameplay && (Floor.Arrival == null || Floor.Goal == null)) return false;
 
 		// Step 2: Connect the rooms
 		if (!ConnectRooms(plan)) return false;
@@ -1324,12 +1326,11 @@ public partial class MapGenerator : Node3D
 		_inlayItems.Clear();
 		_dividerCells.Clear();
 		_framedEdges.Clear();
-		_dockTiles.Clear();
 
 		// Initialize the map with empty tiles and a walled border
 		Map = new MapData(FloorSize.X, FloorSize.Y);
 		Map.ResetToBorderedEmpty();
-		Floor = new GeneratedFloor(Map, this, DecorationGridMap) { Encounter = _encounter };
+		Floor = new GeneratedFloor(Map, this, DecorationGridMap) { Encounter = _encounter, FloorGrid = FloorGridMap };
 
 		FloorGridMap?.Clear();
 		WallGridMap?.Clear();

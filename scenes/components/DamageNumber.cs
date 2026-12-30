@@ -1,7 +1,7 @@
 using Godot;
 
 /// <summary>Visual category of a floating combat number; each has its own color (<see cref="GamePalette"/>) and size.</summary>
-public enum DamageNumberKind { Damage, Critical, Emphasized, Defended, Evaded }
+public enum DamageNumberKind { Damage, HeroLoss, Critical, Emphasized, Defended, Evaded }
 
 /// <summary>
 /// One floating combat number above a hit actor: it pops in, rises while drifting sideways on screen, fades
@@ -32,13 +32,13 @@ public partial class DamageNumber : Node3D, IPooledNode
 
 	/// <summary>
 	/// The number or word a resolved contact shows, or false when it shows nothing (filtered and harmless contacts).
-	/// Damage rounds to whole points and never shows 0 for a hit that did damage; a hit with the Vulnerable bonus or on a
+	/// Damage shows as <see cref="Points"/>; a hit with the Vulnerable bonus or on a
 	/// weakness reads Vulnerable orange; an element the defender is weak to or resists names itself after the number
 	/// ("12 Weak"), and a resisted hit reads muted unless it was critical.
 	/// </summary>
 	public static bool TryDescribe(DamageOutcome outcome, float amount, DamageEmphasis emphasis, out string text, out DamageNumberKind kind)
 	{
-		string points = Mathf.Max(1, Mathf.RoundToInt(amount)).ToString();
+		string points = Points(amount);
 		(text, kind) = outcome switch
 		{
 			DamageOutcome.Damaged => (Elemental(points, emphasis), (emphasis & DamageEmphasis.Critical) != 0 ? DamageNumberKind.Critical
@@ -55,6 +55,12 @@ public partial class DamageNumber : Node3D, IPooledNode
 		return text != null;
 	}
 
+	/// <summary>
+	/// Damage as every number shows it, over heroes and monsters alike. Health is counted in fractions, so this rounds to
+	/// whole points and shows at least 1 for damage that was done.
+	/// </summary>
+	public static string Points(float amount) => Mathf.Max(1, Mathf.RoundToInt(amount)).ToString();
+
 	private static string Elemental(string points, DamageEmphasis emphasis) =>
 		(emphasis & DamageEmphasis.Weak) != 0 ? $"{points} Weak"
 		: (emphasis & DamageEmphasis.Resisted) != 0 ? $"{points} Resisted" : points;
@@ -70,6 +76,7 @@ public partial class DamageNumber : Node3D, IPooledNode
 	{
 		(_color, _scale) = kind switch
 		{
+			DamageNumberKind.HeroLoss => (GamePalette.FeedError, 1f),
 			DamageNumberKind.Critical => (GamePalette.NumberCritical, CriticalScale),
 			DamageNumberKind.Emphasized => (GamePalette.NumberVulnerable, EmphasizedScale),
 			DamageNumberKind.Defended => (GamePalette.NumberDefended, MutedScale),

@@ -6,6 +6,9 @@ using System.Linq;
 /// </summary>
 public partial class PlayerAttackController : AttackController
 {
+	[Export] public SoundCueProfile UnarmedPrimaryReleaseCue { get; set; }
+	[Export] public SoundCueProfile UnarmedSecondaryReleaseCue { get; set; }
+
 	[Export] public Player Player { get; set; }
 	/// <summary>The bare hands' heavy attack contact (a <see cref="MartialTechniqueAction"/> without a weapon); weapons bring their own.</summary>
 	[Export] public MeleeAttackProfile SpecialMeleeContact { get; set; }
@@ -43,6 +46,8 @@ public partial class PlayerAttackController : AttackController
 	private Weapon _activeWeapon;
 	public Weapon ActiveWeapon => _activeWeapon;
 	private Weapon _activeOffhandWeapon;
+	/// <summary>The second weapon of a running dual-wield swing; null for any other attack.</summary>
+	public Weapon ActiveOffhandWeapon => _activeOffhandWeapon;
 
 	/// <summary>Index of the last started step of the current primary combo; -1 when no combo is in progress.</summary>
 	public int ComboStep { get; private set; } = -1;
@@ -164,10 +169,13 @@ public partial class PlayerAttackController : AttackController
 			duration = isSpecial ? (weapon?.SecondaryPerformDuration ?? 0.9) : (weapon?.PerformDuration ?? 0.5);
 		}
 		duration *= step?.DurationScale ?? 1;
-		// A weapon the hero cannot handle swings slower; the clip and its contact window stretch with the duration.
-		duration /= Player?.Stats?.AttackRate(weapon) ?? 1;
 		var contact = ResolveMeleeContact(weapon, isSpecial);
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
+		// Freeze the acting hand's cue on the private execution copy.
+		attack.Definition.ReleaseCue ??= weapon == null
+			? isSpecial ? UnarmedSecondaryReleaseCue : UnarmedPrimaryReleaseCue
+			: isSpecial ? weapon.SecondaryReleaseCue : weapon.PrimaryReleaseCue;
+		if (weapon != null) attack = attack with { Credit = DamageCredit.Of(Player, weapon.DefinitionPath, weapon.InstanceId) };
 		if (weapon?.HitEffects is { Length: > 0 } weaponEffects)
 		{
 			if (!Effect.AreValid(weaponEffects)) return false;
@@ -202,7 +210,7 @@ public partial class PlayerAttackController : AttackController
 		_activeOffhandWeapon = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
 		_aimAssistTarget = FindMeleeAimAssistTarget(attack?.Definition?.MeleeContact?.Reach ?? 0f);
 		float multiplier = (isSpecial ? (weapon?.SecondaryDamageMultiplier ?? 2.5f) : 1.0f) * (attack?.DamageScale ?? 1);
-		if (!StartAttack(attack, Player.Stats.ResolveAttack(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
+		if (!StartAttack(attack, Player.Stats.WeaponStrike(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
 		ResetCombo();
 		if (attack.ComboStep >= 0)
 		{
@@ -224,7 +232,7 @@ public partial class PlayerAttackController : AttackController
 		_activeWeapon = null;
 		_activeOffhandWeapon = null;
 		_aimAssistTarget = null;
-		var hit = Player.Stats.ResolveAttack(Player.Inventory?.EquippedWeapon, Player.Inventory?.EquippedOffhandWeapon);
+		var hit = Player.Stats.WeaponStrike(Player.Inventory?.EquippedWeapon, Player.Inventory?.EquippedOffhandWeapon);
 		if (!StartAttack(attack, hit.Scaled(attack.DamageScale), 24, lease)) return false;
 		ResetCombo();
 		return true;
@@ -333,7 +341,7 @@ public partial class PlayerAttackController : AttackController
 		if (weapon != null)
 		{
 			def.AttackStyle = isSpecial ? weapon.GetEffectiveSecondaryStyle() : weapon.AttackStyle;
-			float duration = (isSpecial ? weapon.SecondaryPerformDuration : weapon.PerformDuration) / (Player?.Stats?.AttackRate(weapon) ?? 1);
+			float duration = isSpecial ? weapon.SecondaryPerformDuration : weapon.PerformDuration;
 			def.HitWindowStart = (isSpecial ? 0.25f : 0.3f) * duration;
 			def.HitWindowEnd = (isSpecial ? 0.75f : 0.7f) * duration;
 			def.Range = weapon is RangedWeapon ranged ? ranged.Range : 20.0f;

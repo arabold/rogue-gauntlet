@@ -32,6 +32,12 @@ public partial class DeathComponent : Node
 	[Export] public DisintegrationComponent Disintegration { get; set; }
 	private static readonly StringName PersistentIdMeta = "persistent_id";
 	private Level _level;
+	/// <summary>The scene a fresh instance of this monster rises from; null for one that never rises (<see cref="AllowReturn"/>).</summary>
+	internal PackedScene ReturnScene { get; set; }
+	internal bool IsEcho { get; set; }
+	/// <summary>The body lies there past its time because it is about to rise again.</summary>
+	internal bool IsHeld { get; private set; }
+	private bool _playedOut;
 
 	public override void _EnterTree() => _level = this.GetAncestorOrNull<Level>();
 
@@ -46,11 +52,18 @@ public partial class DeathComponent : Node
 	private void OnDied()
 	{
 		var owner = GetOwner<CharacterBody3D>();
-		MarkCleared(owner);
+		if (!IsEcho) MarkCleared(owner);
+		int reward = RewardsEnabled ? Xp : 0;
+		if (RewardsEnabled && ReturnScene != null && _level != null && owner is EnemyBase original
+			&& HealthComponent.LethalHit.OwnerNode is Player hero && IsInstanceValid(hero) && !hero.IsDead
+			&& hero.Curses?.Restless is { } binding && owner.HasMeta(PersistentIdMeta))
+			reward = RestlessDead.OnKill(_level, hero, original, binding, owner.GetMeta(PersistentIdMeta).AsString(), reward);
+		if (owner is EnemyBase fallen) RaiseFallenSpell.Offer(fallen);
 
 		var definition = (owner as EnemyBase)?.Definition;
-		CombatTrace.Write(owner, "actor.died", ("monster", definition?.DisplayName ?? owner.Name.ToString()),
-			("threat", definition?.ThreatLevel), ("xp", RewardsEnabled ? Xp : 0));
+		definition?.DeathCue?.EmitFrom(owner);
+		CombatTrace.Write(owner, "actor.died", ("monster", definition?.DebugName ?? owner.Name.ToString()),
+			("threat", definition?.ThreatLevel), ("xp", reward));
 		GD.Print($"{owner.Name} died!");
 		// Disable collision detection for character
 		owner.CollisionLayer = 0;
@@ -61,15 +74,16 @@ public partial class DeathComponent : Node
 		{
 			var effect = ScenePool.Spawn<Node3D>(DeathEffect, GetTree().CurrentScene ?? GetTree().Root);
 			effect.GlobalPosition = owner.GlobalPosition + Vector3.Up * DeathEffectHeight;
+			if (effect is LingeringAreaField cloud) cloud.HoldCredit = DamageCredit.Of(owner);
 			effect.ResetPhysicsInterpolation();
 		}
 
-		if (definition != null) SignalBus.EmitMonsterDefeated(definition.DisplayName);
+		if (!IsEcho && definition != null) SignalBus.EmitMonsterDefeated(definition.DisplayName);
 		// Drop loot and announce rewards without depending on a specific player lookup.
 		if (RewardsEnabled)
 		{
 			LootTableComponent?.DropLoot();
-			SignalBus.EmitXpRewarded(Xp);
+			SignalBus.EmitXpRewarded(reward);
 		}
 
 		if (Disintegration != null)
@@ -89,24 +103,44 @@ public partial class DeathComponent : Node
 			}
 
 			GD.Print($"{owner.Name} is destroyed!");
+			_playedOut = true;
 			EmitSignalPlayedOut();
-			if (FadeDuration > 0f)
-			{
-				FadeOutComponent.FadeOutAndFree(owner, FadeDuration);
-			}
-			else
-			{
-				owner.QueueFree();
-			}
+			if (!IsHeld) RemoveBody();
 		}));
 	}
 
 	/// <summary>
-	/// Removes the monster without killing it: no death, experience or loot. It stops acting, thinking, moving and taking
-	/// hits at once, then fades through <paramref name="effect"/> on its effect host and is removed when that ends, or at once
-	/// without one. A thief escaping with its loot leaves this way.
+	/// Lets <paramref name="enemy"/>, spawned from <paramref name="scene"/>, rise after its death, by Restless Dead or a
+	/// caster that raises the fallen. Bosses, thieves and monsters that call others never do.
 	/// </summary>
-	public void Leave(WorldEffectDefinition effect)
+	internal static void AllowReturn(EnemyBase enemy, PackedScene scene)
+	{
+		if (enemy is { TheftComponent: null, Definition: { CanRise: true, Archetype: not MonsterArchetype.Boss } }) enemy.DeathComponent.ReturnScene = scene;
+	}
+
+	private void RemoveBody()
+	{
+		var owner = GetOwner<Node3D>();
+		if (FadeDuration > 0f) FadeOutComponent.FadeOutAndFree(owner, FadeDuration);
+		else owner.QueueFree();
+	}
+
+	/// <summary>Keeps the body lying where it fell until it rises or <see cref="ReleaseBody"/> lets it go.</summary>
+	internal void HoldBody() => IsHeld = true;
+
+	/// <summary>The body stays dead after all and goes the ordinary way.</summary>
+	internal void ReleaseBody()
+	{
+		IsHeld = false;
+		if (_playedOut) RemoveBody();
+	}
+
+	/// <summary>
+	/// Removes the monster without killing it: no death, experience or loot. It stops acting, thinking, moving and taking
+	/// hits at once, then fades through <paramref name="effect"/> on its effect host and is removed when that ends; without
+	/// one it fades out over <paramref name="fade"/> seconds. A thief escaping with its loot leaves this way.
+	/// </summary>
+	public void Leave(WorldEffectDefinition effect, float fade = 0)
 	{
 		var owner = GetOwner<EnemyBase>();
 		MarkCleared(owner);
@@ -128,7 +162,9 @@ public partial class DeathComponent : Node
 
 		void Remove()
 		{
-			if (GodotObject.IsInstanceValid(owner)) owner.QueueFree();
+			if (!GodotObject.IsInstanceValid(owner)) return;
+			if (fade > 0) FadeOutComponent.FadeOutAndFree(owner, fade);
+			else owner.QueueFree();
 		}
 	}
 

@@ -25,6 +25,8 @@ public partial class SceneDebugBootstrap : Node
 	private bool _isOrbiting;
 	private bool _isPanning;
 
+	private const string PerfBenchmarkScenePath = "res://scenes/debug/perf/perf_benchmark.tscn";
+
 	public override void _Ready()
 	{
 		if (!OS.IsDebugBuild())
@@ -38,6 +40,13 @@ public partial class SceneDebugBootstrap : Node
 	private void SetupDebugEnvironment()
 	{
 		Node currentScene = GetTree().CurrentScene;
+		bool isTestRunner = currentScene?.SceneFilePath?.Contains("gdunit4", System.StringComparison.OrdinalIgnoreCase) == true;
+		if (!isTestRunner && FileAccess.FileExists(PerfBenchmarkRunner.ConfigPath) && currentScene?.SceneFilePath != PerfBenchmarkScenePath)
+		{
+			ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(PerfBenchmarkScenePath));
+			return;
+		}
+
 		if (currentScene == null || ShouldSkip(currentScene))
 		{
 			return;

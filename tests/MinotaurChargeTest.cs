@@ -32,6 +32,36 @@ public partial class MinotaurChargeTest
 		AssertBool(minotaur.ActionGate.IsStaggered).IsFalse();
 	}
 
+	/// <summary>A rush strikes with the body: the blow lands once the runner is on the hero, not at an arm's reach ahead of it.</summary>
+	[TestCase(Minotaur, "charge", 9f, "minotaur", 2.4f)]
+	[TestCase("res://scenes/enemies/werewolf/werewolf.tscn", "Pounce", 6f, "werewolf", 2.2f)]
+	public async Task ARushCrashesIntoTheHeroWhenTheBodiesMeet(string scene, string action, float distance, string crashName, float touching)
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var (harness, monster) = await TestFactories.StageMonsterWithAction(runner, scene, action, distance);
+		var player = harness.Player;
+		var crash = TestFactories.Load<LandedBlow>($"res://scenes/enemies/{crashName}/{crashName}_crash.tres");
+		float gap = float.PositiveInfinity;
+		using var sounds = new CueLog();
+		void Land(in CombatContactFeedback contact)
+		{
+			if (contact.Context.OwnerNode == monster && float.IsInfinity(gap))
+				gap = player.GlobalPosition.HorizontalDistanceTo(monster.GlobalPosition);
+		}
+		SignalBus.CombatContactResolved += Land;
+		try
+		{
+			AssertBool(monster.EnemyBehaviorComponent.TryAttack()).OverrideFailureMessage("the rush must start").IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => !monster.AttackController.IsAttacking, 4);
+		}
+		finally
+		{
+			SignalBus.CombatContactResolved -= Land;
+		}
+		AssertFloat(gap).IsLess(touching);
+		AssertInt(sounds.Count(crash.Cue)).IsEqual(1);
+	}
+
 	[TestCase]
 	public async Task SidesteppedChargeRunsIntoTheWallAndStaggers()
 	{
@@ -48,10 +78,12 @@ public partial class MinotaurChargeTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => minotaur.AttackController.Phase == ActorActionPhase.Active, 3);
 		player.GlobalPosition += Vector3.Right * 5;
 		player.ResetPhysicsInterpolation();
-		// A charge into a wall staggers the minotaur.
+		using var sounds = new CueLog();
+		// A charge into a wall staggers the minotaur, and is heard.
 		await TestFactories.AwaitPhysicsUntil(runner, () => minotaur.ActionGate.IsStaggered, 3);
 		AssertBool(minotaur.AttackController.IsAttacking).IsFalse();
 		AssertFloat(player.HealthComponent.CurrentHealth).IsEqual(health);
 		AssertFloat(minotaur.GlobalPosition.Z - wall.GlobalPosition.Z).IsLess(2);
+		AssertInt(sounds.Count(TestFactories.Load<GroundImpact>("res://scenes/effects/ground_impacts/heavy.tres").Cue, minotaur)).IsEqual(1);
 	}
 }

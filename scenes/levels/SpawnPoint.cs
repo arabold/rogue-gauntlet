@@ -16,6 +16,8 @@ public partial class SpawnPoint : Node3D
 	/// <summary>The level this point spawns into: runtime context, resolved from the tree on entry.</summary>
 	public Level Level { get; private set; }
 	[Export] public string PersistentId { get; set; } = string.Empty;
+	/// <summary>Set by generation for ordinary pack members, the only monsters Restless Dead may return.</summary>
+	internal bool OrdinaryEnemy { get; set; }
 	/// <summary>
 	/// Whether to spawn immediately on scene load
 	/// </summary>
@@ -83,6 +85,7 @@ public partial class SpawnPoint : Node3D
 			node.SetMeta("persistent_id", PersistentId);
 		}
 
+		if (OrdinaryEnemy && node is EnemyBase enemy) DeathComponent.AllowReturn(enemy, scene);
 		Level.AddWorldNode(node);
 		node.ResetPhysicsInterpolation();
 		if (animate && node is EnemyBase actor) actor.EnemyBehaviorComponent.PlayEntrance();

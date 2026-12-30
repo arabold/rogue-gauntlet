@@ -103,7 +103,7 @@ public partial class AcidTrailComponent : MultiMeshInstance3D
 		if (buffs == _occupant) return;
 		if (IsInstanceValid(_occupant)) _occupant.Hold(Poison, this, false, narrate: false);
 		_occupant = buffs;
-		_occupant?.Hold(Poison, this, true, narrate: false);
+		_occupant?.Hold(Poison, this, true, narrate: false, DamageCredit.Of(Movement.Actor));
 	}
 
 	public override void _ExitTree() => SetOccupant(null);

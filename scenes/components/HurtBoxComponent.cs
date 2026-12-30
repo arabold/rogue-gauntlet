@@ -20,6 +20,8 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	public event CombatContactFeedbackHandler ContactResolved;
 	private readonly System.Collections.Generic.Dictionary<CollisionShape3D, MeshInstance3D> _debugMeshes = [];
 	private bool _debugDrawEnabled;
+	/// <summary>A hit took health. Status ticks and fully prevented hits stay silent.</summary>
+	[Signal] public delegate void ImpactLostHealthEventHandler();
 	/// <summary>Every resolved contact: its <see cref="DamageOutcome"/>, final damage and <see cref="DamageEmphasis"/> flags.</summary>
 	[Signal] public delegate void DamageResolvedEventHandler(int outcome, float amount, int emphasis);
 	[Signal]
@@ -171,6 +173,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			IncomingDirection = attackDirection,
 			SourceNode = attacker,
 			OwnerNode = attacker,
+			Credit = DamageCredit.Of(attacker),
 			Faction = attackerFaction != DamageSourceFlags.None ? attackerFaction : GetDamageSource(attacker),
 			DefenseTraits = AttackDefenseTraits.None,
 			DeliveryKind = DamageDeliveryKind.DirectMelee,
@@ -191,10 +194,13 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		float hitStopScale = 1;
 		bool reactionSuppressed = false;
 		bool lethal = false;
+		float healthLost = 0;
 		DamageResolution Resolved(DamageOutcome outcome, float amount = 0)
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "damage.resolved", ("source", CombatTrace.Identity(snapshot.SourceNode)),
-				("owner", CombatTrace.Identity(snapshot.OwnerNode)), ("execution", snapshot.ExecutionId.Sequence),
+				("owner", CombatTrace.Identity(snapshot.OwnerNode)), ("cause", snapshot.Credit.Cause.ToString()),
+				("source_id", snapshot.Credit.SourceId), ("means", snapshot.Credit.MeansId),
+				("target_id", this.GetAncestorOrNull<EnemyBase>()?.Definition?.Id), ("execution", snapshot.ExecutionId.Sequence),
 				("execution_source", snapshot.ExecutionId.SourceInstanceId), ("parent_execution", snapshot.Parent.Sequence),
 				("parent_source", snapshot.Parent.SourceInstanceId), ("delivery", snapshot.DeliveryKind.ToString()),
 				("traits", snapshot.DefenseTraits.ToString()), ("incoming", CombatTrace.Vector(snapshot.IncomingDirection)),
@@ -206,7 +212,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 				: (snapshot.Critical ? DamageEmphasis.Critical : 0) | (exposed ? DamageEmphasis.Vulnerable : 0)
 					| ResistanceRules.Emphasis(resistance);
 			EmitSignalDamageResolved((int)outcome, amount, (int)emphasis);
-			var feedback = new CombatContactFeedback(snapshot, this, outcome, amount, emphasis, reaction,
+			var feedback = new CombatContactFeedback(snapshot, this, outcome, amount, healthLost, emphasis, reaction,
 				reactionSuppressed, lethal || HealthComponent?.IsDead == true, GlobalPosition, snapshot.IncomingDirection,
 				snapshot.Feedback ?? FeedbackProfile?.Capture() ?? default);
 			PublishContactResolved(in feedback);
@@ -321,7 +327,17 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		bool statusLocked = MovementComponent?.ActionGate?.IsStatusLocked == true;
 		EmitSignalDamageTaken(finalDamage, contact.IncomingDirection);
 		// A lethal blow the death guard caught (a golem collapsing) lands like a kill: no reaction, push or statuses.
-		lethal = HealthComponent?.TakeDamage(finalDamage) == true;
+		float beforeHit = HealthComponent?.CurrentHealth ?? 0;
+		// Where the body stands, not this box around its middle: a curse marks the floor there.
+		Vector3 impact = contact.Payment == null ? default : (GetParent() as Node3D ?? this).GlobalPosition;
+		lethal = HealthComponent?.TakeDamage(finalDamage, in contact) == true;
+		healthLost = Mathf.Max(0, beforeHit - Mathf.Max(0, HealthComponent?.CurrentHealth ?? 0));
+		if (healthLost > 0 && !contact.Credit.IsKnown) ReportUncredited(contact.SourceNode);
+		if (contact.DeliveryKind != DamageDeliveryKind.Status && HealthComponent?.CurrentHealth < beforeHit)
+			EmitSignalImpactLostHealth();
+		if (contact.Payment != null && HealthComponent?.CurrentHealth < beforeHit && contact.OwnerNode is Player hero
+			&& GetParent()?.IsInGroup(CombatAllegiance.EnemyGroup) == true)
+			contact.Payment.RecordHit(hero, contact.AttackId, impact);
 		NoticeHit();
 
 		bool caught = lethal && HealthComponent?.IsDead != true;
@@ -335,6 +351,16 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
 
 		return isDefended ? Resolved(defenseEval.Outcome, finalDamage) : Resolved(DamageOutcome.Damaged, finalDamage);
+	}
+
+	private static readonly System.Collections.Generic.HashSet<string> UncreditedReported = [];
+
+	/// <summary>Names a source that hurts without a <see cref="DamageCredit"/> once per session in debug builds, so the gap gets closed.</summary>
+	private static void ReportUncredited(Node source)
+	{
+		if (!OS.IsDebugBuild()) return;
+		string kind = GodotObject.IsInstanceValid(source) ? source.GetType().Name : "no source";
+		if (UncreditedReported.Add(kind)) GD.PushWarning($"A hit from {kind} took health without a DamageCredit; it is recorded as Unknown.");
 	}
 
 	/// <summary>Drag the actor to where the attacker stands now, not where it threw from.</summary>
@@ -355,7 +381,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	{
 		if (Buffs == null || contact.Payload.IsEmpty) return;
 		var context = new EffectContext(contact.Payload.Level, contact.Amount, contact.OwnerNode, attackerFaction, random,
-			PowerScale: contact.Payload.EffectScale, Dealt: finalDamage);
+			PowerScale: contact.Payload.EffectScale, Dealt: finalDamage, Credit: contact.Credit);
 		Effect.ApplyDosed(Buffs.Target, this, in context, contact.Payload.Effects, contact.Element, contact.ExecutionId);
 	}
 

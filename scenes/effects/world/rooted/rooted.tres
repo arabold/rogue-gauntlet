@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/rooted/rooted.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/earth_rise.tres" id="cue_earth_rise"]
 
 [resource]
 resource_name = "Rooted"
 script = ExtResource("script")
+StartCue = ExtResource("cue_earth_rise")
 Id = &"rooted"
 Scene = ExtResource("scene")
 Lifetime = 1

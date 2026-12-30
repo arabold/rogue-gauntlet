@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cvvu87irfmqm1"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/buff_appearance.tscn" id="buff_appearance"]
+[ext_resource type="PackedScene" path="res://scenes/components/contact_shadow.tscn" id="contact_shadow"]
 [ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/spawn/ground_spawn.tscn" id="ground_spawn"]
@@ -53,14 +54,16 @@
 [ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 [ext_resource type="Resource" uid="uid://wawvt3jovbde" path="res://scenes/combat/definitions/humanoid_vulnerability.tres" id="vulnerability"]
+[ext_resource type="Script" path="res://scenes/audio/ActorAudioComponent.cs" id="audio_component_script"]
 
 [sub_resource type="Resource" id="stone_hold"]
 script = ExtResource("held_profile")
 Condition = ExtResource("petrified_condition")
 Appearance = ExtResource("stone_appearance")
 
-[node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ActionGate", "BodyShape", "BuffController", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "WorldEffects", "Invisibility", "AttackController", "MovementEffects", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
+[node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ContactShadow", "ActionGate", "BodyShape", "BuffController", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "WorldEffects", "Invisibility", "AttackController", "MovementEffects", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
 Nameplate = NodePath("Nameplate")
+ContactShadow = NodePath("ContactShadow")
 ActionGate = NodePath("ActorActionGateComponent")
 BodyShape = NodePath("CollisionShape3D")
 BuffController = NodePath("BuffController")
@@ -282,3 +285,14 @@ Attack = NodePath("../AttackController")
 [node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
 script = ExtResource("action_gate_script")
 AnimationComponent = NodePath("../CombatAnimationComponent")
+
+[node name="ContactShadow" parent="." node_paths=PackedStringArray("BodyShape", "Health") instance=ExtResource("contact_shadow")]
+BodyShape = NodePath("../CollisionShape3D")
+Health = NodePath("../HealthComponent")
+
+[node name="ActorAudioComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Movement", "Attack")]
+script = ExtResource("audio_component_script")
+StepSpeed = 0.5
+Actor = NodePath("..")
+Movement = NodePath("../MovementComponent")
+Attack = NodePath("../AttackController")

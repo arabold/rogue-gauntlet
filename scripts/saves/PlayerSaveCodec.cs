@@ -16,6 +16,8 @@ public static class PlayerSaveCodec
 		player.WorldEffects?.CompleteSurfaceTransitions();
 		var data = new PlayerSaveData
 		{
+			ArmorCracks = player.Curses?.Cracks ?? 0,
+			ArmorRecovery = player.Curses?.Recovery ?? 0,
 			ApplyTransform = includeTransform,
 			Stats = player.Stats.CreateSaveData(),
 			Inventory = InventorySaveCodec.Capture(player.Inventory),
@@ -38,15 +40,30 @@ public static class PlayerSaveCodec
 			throw new InvalidOperationException("Incomplete saved player; a new run is required.");
 		}
 		Inventory restored = InventorySaveCodec.Restore(data.Inventory);
+		// Restore validates slots but equips them only after the whole save passes preflight.
+		var worn = data.Inventory.EquippedItems.Select(slot => slot.ItemInstanceId).ToHashSet();
+		var brittle = restored.Items.Select(slot => slot.Item).OfType<EquipableItem>()
+			.FirstOrDefault(item => worn.Contains(item.InstanceId) && item.Curse?.Family == CurseFamily.Brittleness)?.Curse;
+		if (data.ArmorCracks < 0 || data.ArmorCracks > (brittle?.Count ?? 0) || !double.IsFinite(data.ArmorRecovery)
+			|| data.ArmorRecovery < 0 || data.ArmorRecovery > (brittle?.Seconds ?? 0) || (data.ArmorCracks == 0) != (data.ArmorRecovery == 0))
+			throw new InvalidOperationException("Invalid armor recovery. A new run is required.");
 		data.Actions?.ValidateCombatTimers();
 		var buffs = BuffSaveCodec.Prepare(player, data.Buffs);
 
 		player.BuffController.ClearBuffs();
-		ApplyInventory(player, restored, data.Inventory);
-		ApplyActions(player, data.Actions);
-		player.Stats.ApplySaveData(data.Stats);
-		foreach (var buff in buffs) player.BuffController.RestoreBuff(buff.Effect, buff.Source, buff.Remaining, buff.TickProgress, buff.Hit);
+		if (player.Curses != null) player.Curses.Restoring = true;
+		// Gear is held to its requirements only once the saved attributes are back, and quietly.
+		using (player.InventoryController?.SuppressEquipmentBroadcasts())
+		using (player.Inventory.DeferChanges())
+		{
+			try { ApplyInventory(player, restored, data.Inventory); }
+			finally { if (player.Curses != null) player.Curses.Restoring = false; }
+			ApplyActions(player, data.Actions);
+			player.Stats.ApplySaveData(data.Stats);
+		}
+		foreach (var buff in buffs) player.BuffController.RestoreBuff(buff.Effect, buff.Source, buff.Remaining, buff.TickProgress, buff.Hit, buff.Credit);
 		// After equipment and buffs, so saved health and mana meet their final maximums.
+		player.Curses?.RestoreArmor(data.ArmorCracks, data.ArmorRecovery);
 		player.StatsController.RestoreHealth(data.Stats.Health);
 		player.StatsController.RestoreMana(data.Stats.Mana);
 		player.StatsController.SyncStats();
@@ -149,7 +166,6 @@ public static class PlayerSaveCodec
 
 	private static void ApplyInventory(Player player, Inventory restored, InventorySaveData saveData)
 	{
-		using var _ = player.InventoryController?.SuppressEquipmentBroadcasts();
 		Inventory inventory = player.Inventory;
 		player.ActionManager.ClearActions();
 		inventory.ReleaseAll();

@@ -4,9 +4,14 @@
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/stores_spawn.tres" id="spawn"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/sounds/rat_death.tres" id="audio_rat_death"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_claws.tres" id="cue_step_claws"]
 
 [resource]
 script = ExtResource("script")
+StepDistance = 1.1
+FootstepCue = ExtResource("cue_step_claws")
+DeathCue = ExtResource("audio_rat_death")
 Id = "rat"
 DisplayName = "Plague Rat"
 Archetype = 2

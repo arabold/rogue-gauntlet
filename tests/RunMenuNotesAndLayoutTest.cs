@@ -102,7 +102,11 @@ public class RunMenuNotesAndLayoutTest
 				new StatModifier { Stat = StatType.AirResistance, Value = -.1f }
 			]);
 			string Resistance(DamageElement element) => tab.Resistances.Single(readout => readout.Element == element).ValueLabel.Text;
-			AssertString(Resistance(DamageElement.Fire)).IsEqual("15%");
+			AssertString(Resistance(DamageElement.Fire)).IsEqual("+15%");
+			tab.Invoke("menu_alternate");
+			AssertBool(tab.Effects.IsVisibleInTree()).IsTrue();
+			AssertString(tab.EffectLines.GetParsedText()).Contains("Fire Resistance");
+			AssertBool(tab.Cancel()).IsTrue();
 			AssertString(Resistance(DamageElement.Water)).IsEqual("0%");
 			AssertString(Resistance(DamageElement.Earth)).IsEqual("0%");
 			AssertString(Resistance(DamageElement.Air)).IsEqual("-10%");
@@ -147,6 +151,61 @@ public class RunMenuNotesAndLayoutTest
 			}
 			AssertBool(tab.HeroView.IsVisibleInTree()).IsTrue();
 			AssertBool(tab.Inspector.IsVisibleInTree()).IsFalse();
+		}
+		finally
+		{
+			menu.Close();
+			menu.QueueFree();
+		}
+	}
+
+	/// <summary>
+	/// Destroying asks first: backing out or moving to another item keeps the item, and only a second press destroys it,
+	/// leaving nothing on the floor and paying nothing. Worn gear offers no such button.
+	/// </summary>
+	[TestCase]
+	public async Task DestroyingAnItemTakesASecondPress()
+	{
+		using ISceneRunner runner = TestFactories.LoadCombatHarness();
+		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
+		RunMenu menu = TestFactories.AddRunMenu();
+		Player player = harness.Player;
+		try
+		{
+			var definition = TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres");
+			Item[] swords = [ItemFactory.Create(definition), ItemFactory.Create(definition)];
+			foreach (Item sword in swords) AssertBool(player.InventoryController.PickupItem(sword)).IsTrue();
+			menu.Open(player, RunMenuPage.Inventory);
+			InventoryTab tab = menu.InventoryTab;
+			ItemSlotPanel PanelOf(Item item) => tab.List.Panels.Single(panel => panel.Slot?.Item == item);
+			bool Carried(Item item) => player.Inventory.Items.Any(entry => entry.Item == item);
+			string[] Labels() => [.. tab.Prompts.Select(prompt => prompt.Label)];
+			int gold = player.Stats.Gold;
+			int lying = runner.Scene().GetTree().GetNodesInGroup(LootableItem.Group).Count;
+
+			PanelOf(swords[0]).FocusSlot();
+			string[] offered = Labels();
+			AssertArray(offered).Contains("Drop", "Destroy");
+			tab.Invoke("menu_destroy");
+			AssertArray(Labels()).ContainsExactly("Confirm?");
+			AssertBool(tab.Cancel()).IsTrue();
+			AssertArray(Labels()).ContainsExactly(offered);
+
+			tab.Invoke("menu_destroy");
+			PanelOf(swords[1]).FocusSlot();
+			tab.Invoke("menu_destroy");
+			AssertBool(Carried(swords[0]) && Carried(swords[1])).IsTrue();
+			var delete = new InputEventKey { PhysicalKeycode = Key.Backspace, Pressed = true };
+			menu._UnhandledInput(delete);
+			AssertBool(Carried(swords[1])).IsFalse();
+			AssertBool(Carried(swords[0])).IsTrue();
+			AssertInt(player.Stats.Gold).IsEqual(gold);
+			AssertInt(runner.Scene().GetTree().GetNodesInGroup(LootableItem.Group).Count).IsEqual(lying);
+
+			InventoryItemSlot worn = player.Inventory.Items.Single(entry => entry.Item == swords[0]);
+			AssertBool(player.InventoryController.TryEquip(worn).Success).IsTrue();
+			PanelOf(swords[0]).FocusSlot();
+			AssertArray(Labels()).NotContains("Destroy");
 		}
 		finally
 		{
@@ -209,18 +268,8 @@ public class RunMenuNotesAndLayoutTest
 			];
 			longStaff.AttributesKnown = true;
 			longStaff.CurseStatusKnown = true;
-			longStaff.CursePenalty =
-			[
-				new StatModifier { Stat = StatType.Strength, Value = -3 },
-				new StatModifier { Stat = StatType.Dexterity, Value = -2 },
-				new StatModifier { Stat = StatType.Vitality, Value = -4 },
-				new StatModifier { Stat = StatType.Intelligence, Value = -5 },
-				new StatModifier { Stat = StatType.Armor, Value = -6 },
-				new StatModifier { Stat = StatType.Speed, Op = ModifierOp.Percent, Value = -0.15f },
-				new StatModifier { Stat = StatType.MinDamage, Value = -4 },
-				new StatModifier { Stat = StatType.MaxDamage, Value = -8 },
-				new StatModifier { Stat = StatType.CritChance, Value = -0.05f },
-			];
+			longStaff.IsBargain = true;
+			longStaff.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/backlash.tres");
 
 			AssertBool(harness.Player.Inventory.TryAdd(shortSword).Success).IsTrue();
 			AssertBool(harness.Player.Inventory.TryAdd(longStaff).Success).IsTrue();
@@ -270,12 +319,31 @@ public class RunMenuNotesAndLayoutTest
 		using ISceneRunner runner = TestFactories.LoadScene("res://scenes/main/main.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 4);
 
+		var player = runner.Scene().GetTree().GetNodesInGroup("player").OfType<Player>().First();
+		var ring = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/jewelry/ring/ring_strength_1.tres"));
+		ring.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/blight.tres");
+		ring.CurseStatusKnown = false;
+		string disguise = ItemIdentity.ResolveDisplayName(ring);
+		AssertBool(player.InventoryController.PickupItem(ring)).IsTrue();
+		var slot = player.Inventory.Items.Single(entry => entry.Item == ring);
+		AssertBool(player.InventoryController.TryEquip(slot, EquipmentSlot.LeftRing).Success).IsTrue();
+		string learned = ItemIdentity.ResolveDisplayName(ring);
+		AssertBool(disguise.Contains("Strength") || disguise.Contains("Cursed")).IsFalse();
+		AssertString(learned).Contains("Cursed Ring of Strength");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
 		GameLog.Player("Ugh — that [b]Crisp Red Apple[/b] was tainted!", LogSeverity.Warning);
 		GameLog.Player("You feel very sick and nauseous.", LogSeverity.Warning);
 		GameSession.Instance.Notification((int)Node.NotificationWMCloseRequest);
 
 		SaveGame saved = SaveService.Load(1);
 		AssertObject(saved).IsNotNull();
+		var messages = saved.Notes.Select(note => note.Message).ToList();
+		int worn = messages.IndexOf($"Put on [b]{disguise}[/b]");
+		AssertBool(worn >= 0).IsTrue();
+		AssertString(messages[worn + 1]).IsEqual($"[b]{disguise}[/b] is [b]{learned}[/b]");
+		AssertString(messages[worn + 2]).Contains("Blight");
+		AssertInt(messages.Count(message => message.Contains($"is [b]{learned}[/b]"))).IsEqual(1);
 		AssertBool(saved.Notes.Any(n => n.Message == "You reached [b]floor level 1[/b]")).IsTrue();
 		AssertBool(saved.Notes.Any(n => n.Message == "Ugh — that [b]Crisp Red Apple[/b] was tainted!"
 			&& n.Severity == (int)LogSeverity.Warning)).IsTrue();
@@ -286,7 +354,6 @@ public class RunMenuNotesAndLayoutTest
 		GameLog.RestorePlayerHistory(roundTripped.Notes.Select(n =>
 			new LogEntry(LogChannel.Player, n.Message, (LogSeverity)n.Severity, LogCategory.General)));
 
-		var player = runner.Scene().GetTree().GetNodesInGroup("player").OfType<Player>().First();
 		RunMenu menu = TestFactories.AddRunMenu();
 		try
 		{
@@ -344,24 +411,6 @@ public class RunMenuNotesAndLayoutTest
 		{
 			menu.Close();
 			GameLog.ResetToDefaults();
-		}
-	}
-
-	private sealed class ScratchSaves : IDisposable
-	{
-		private readonly string _previous = SaveService.SaveDirectory;
-		private readonly string _directory = $"user://test-notes-saves-{Guid.NewGuid():N}";
-
-		public ScratchSaves() => SaveService.SaveDirectory = _directory;
-
-		public void Dispose()
-		{
-			GameSession.Instance?.ClearSession();
-			GameLog.ResetToDefaults();
-			((SceneTree)Engine.GetMainLoop()).Paused = false;
-			SaveService.SaveDirectory = _previous;
-			string path = ProjectSettings.GlobalizePath(_directory);
-			if (Directory.Exists(path)) Directory.Delete(path, true);
 		}
 	}
 }

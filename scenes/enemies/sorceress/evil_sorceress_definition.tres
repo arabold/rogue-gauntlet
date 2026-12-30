@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://ubq4usfc300i" path="res://scenes/enemies/sorceress/evil_sorceress_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -16,14 +17,16 @@ RoamPauseMax = 2.25
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_body_fall")
 Id = "evil_sorceress"
 DisplayName = "Evil Sorceress"
 Archetype = 6
 BalanceDepth = 22.0
+CanRise = false
 MaximumPerFloor = 1
 FloorsPerRun = 2
-ThreatLevel = 13.35
-MaxHealth = 295.0
+ThreatLevel = 14.13
+MaxHealth = 303.0
 MoveSpeed = 3.5
 FireResistance = -0.25
 WaterResistance = 0.25

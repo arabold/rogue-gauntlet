@@ -8,6 +8,8 @@ public enum RunOutcome
 	InProgress = 0,
 	/// <summary>The hero died. The slot keeps the run as a record (seed, class and what it reached) but cannot resume it.</summary>
 	Died = 1,
+	/// <summary>The hero shattered the World-Anchor on Depth 25. Kept as a non-resumable completion record.</summary>
+	Won = 2,
 }
 
 /// <summary>
@@ -16,7 +18,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 208;
+	public const int CurrentVersion = 219;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -31,7 +33,8 @@ public sealed class SaveGame
 	public string CharacterClassId { get; set; } = DefaultCharacterClassId;
 	public ulong Seed { get; set; }
 	public uint DungeonDepth { get; set; } = 1;
-	public double PlayTimeSeconds { get; set; }
+	/// <summary>What the run recorded about itself, its play time included; a fallen run's record keeps it.</summary>
+	public RunStatistics Statistics { get; set; } = new();
 	/// <summary>Loot rolls drawn this run; persisted so the seeded drop sequence resumes.</summary>
 	public uint LootRollsConsumed { get; set; }
 	public PlayerSaveData Player { get; set; } = new();
@@ -82,11 +85,14 @@ public sealed class SaveSlotMetadata
 	public uint DungeonDepth { get; set; }
 	public int XpLevel { get; set; }
 	public int Gold { get; set; }
-	public double PlayTimeSeconds { get; set; }
+	/// <summary>What the run recorded about itself, for the end screen.</summary>
+	public RunStatistics Statistics { get; set; }
 }
 
 public sealed class PlayerSaveData
 {
+	public int ArmorCracks { get; set; }
+	public double ArmorRecovery { get; set; }
 	public bool ApplyTransform { get; set; } = true;
 	public Vector3SaveData Position { get; set; } = new();
 	public Vector3SaveData Rotation { get; set; } = new();
@@ -113,6 +119,8 @@ public sealed class ActiveBuffSaveData
 	public double TickProgress { get; set; }
 	/// <summary>The hit that set it, before armor (<see cref="ActiveBuff.Hit"/>): a burn deals its share of it.</summary>
 	public float Hit { get; set; }
+	/// <summary>What set it (<see cref="ActiveBuff.Credit"/>), so a loaded poison still names its monster.</summary>
+	public DamageCredit Credit { get; set; }
 }
 
 public sealed class PlayerActionSaveData
@@ -190,7 +198,9 @@ public sealed class ItemEntrySaveData
 	public int Quality { get; set; } = -1;
 	public string QualityAdjective { get; set; } = string.Empty;
 	public bool AttributesKnown { get; set; } = true;
-	public List<StatModifierSaveData> CursePenalty { get; set; } = [];
+	public int VolatilityHits { get; set; }
+	public string CurseId { get; set; }
+	public bool IsBargain { get; set; }
 	public bool CurseStatusKnown { get; set; } = true;
 	/// <summary>Whether Detect Magic sensed the equipment's magic, so every property shows its name.</summary>
 	public bool MagicSensed { get; set; }

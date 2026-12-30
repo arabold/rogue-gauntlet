@@ -14,6 +14,27 @@ public class DebugToolkitTest
 	private const string WandPath = "res://scenes/items/weapons/wand.tres";
 	private const string StaffPath = "res://scenes/items/weapons/staff.tres";
 
+	[TestCase]
+	public async Task RandomCursesRespectGearAndSkipIneligibleItems()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		await TestFactories.SettleCombatHarness(runner);
+		var tool = TestFactories.Tool<ItemSpawnTool>(runner.Scene());
+		var curses = tool.Popup.GetNode<PopupMenu>("CurseMenu");
+		TestFactories.Press(curses, "Random dark bargain");
+		var sword = TestFactories.Load<Item>("res://scenes/items/weapons/broadsword.tres");
+		var ring = TestFactories.Load<Item>("res://scenes/items/jewelry/ring/ring_strength_1.tres");
+		var lamp = TestFactories.Load<Item>("res://scenes/items/tools/lamp/tool_lamp_oil.tres");
+		AssertBool(tool.Create(lamp) is PortableLightItem { IsCursed: false, IsBargain: false }).IsTrue();
+		AssertBool(tool.Create(TestFactories.Load<Item>("res://scenes/items/scrolls/scroll_identify.tres")) is Scroll).IsTrue();
+		AssertBool(tool.Create(sword) is Weapon { Curse.Family: CurseFamily.Bloodthirst or CurseFamily.Volatility or CurseFamily.RestlessDead, IsBargain: true }).IsTrue();
+		AssertBool(tool.Create(ring) is EquipableItem { Curse.Family: CurseFamily.Blight or CurseFamily.Darkness or CurseFamily.RestlessDead, IsBargain: true }).IsTrue();
+		TestFactories.Press(curses, "Random curse");
+		AssertBool(tool.Create(sword) is Weapon { IsCursed: true, IsBargain: false }).IsTrue();
+		TestFactories.Press(curses, "None");
+		AssertBool(tool.Create(sword) is Weapon { IsCursed: false }).IsTrue();
+	}
+
 	/// <summary>A forced quality and curse roll the weapon without redrawing the crystal picked for it, on the arena's floor.</summary>
 	[TestCase]
 	public async Task SpawnedSpellWeaponsKeepThePickedCrystalThroughAForcedRoll()
@@ -22,7 +43,7 @@ public class DebugToolkitTest
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 		var tool = TestFactories.Tool<ItemSpawnTool>(runner.Scene());
 		tool.Quality = ItemQuality.Rare;
-		tool.Cursed = true;
+		tool.Curse = SpawnCurse.Ordinary;
 		foreach (string path in new[] { WandPath, StaffPath })
 		{
 			var definition = TestFactories.Load<MagicStaff>(path);

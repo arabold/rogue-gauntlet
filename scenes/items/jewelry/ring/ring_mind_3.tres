@@ -20,5 +20,5 @@ ValidSlots = 192
 RollTable = ExtResource("roll_table")
 Tier = 3
 Name = "Ring of Mind"
-Value = 2250
+Value = 450
 metadata/_custom_type_script = ExtResource("1_item")

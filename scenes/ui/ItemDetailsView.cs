@@ -130,12 +130,18 @@ public partial class ItemDetailsView : VBoxContainer
 		AddLine(progress > 0 ? $"{how} to learn its numbers · {progress}%" : $"{how} to learn its numbers");
 	}
 
-	/// <summary>The curse status once known, with the penalty only after the curse itself is revealed.</summary>
+	/// <summary>Show the family and any bargain only after discovery.</summary>
 	private void AddCurseLines(ICursable item)
 	{
 		if (!item.CurseStatusKnown) return;
-		AddLine(item.IsCursed ? "Cursed" : "Uncursed", item.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
-		AddModifierLines(item.CurseModifiers, GamePalette.CursedText);
+		if (item.Curse is not { } curse)
+		{
+			AddLine("Uncursed", GamePalette.UncursedText);
+			return;
+		}
+		string effect = string.IsNullOrEmpty(curse.DrawbackText) ? "" : $" · {curse.DrawbackText}";
+		AddLine($"{curse.DisplayName}{effect}", GamePalette.CursedText);
+		if (item.IsBargain) AddLine($"Dark bargain · {curse.BenefitText}", GamePalette.UncursedText);
 	}
 
 	private void AddCrystalPowerLine(ItemQuality quality, string suffix)
@@ -157,11 +163,11 @@ public partial class ItemDetailsView : VBoxContainer
 
 	/// <summary>
 	/// One line per attribute the item asks for, in the refusal color when the viewer falls short of it, counted the way
-	/// <see cref="PlayerStats.Shortfalls"/> counts: without the item's own bonuses.
+	/// <see cref="PlayerInventoryController.Shortfalls"/> counts: without its own bonuses or those of what it would replace.
 	/// </summary>
 	private void AddRequirementLines(EquipableItem item, Player viewer)
 	{
-		RequirementShortfall[] shortfalls = viewer?.Stats?.Shortfalls(item) ?? [];
+		RequirementShortfall[] shortfalls = viewer?.InventoryController?.Shortfalls(item) ?? [];
 		foreach (StatType attribute in EquipmentRequirements.Attributes)
 		{
 			int required = EquipmentRequirements.Required(item, attribute);
@@ -177,19 +183,6 @@ public partial class ItemDetailsView : VBoxContainer
 		StatType.Dexterity => "DEX",
 		_ => "INT",
 	};
-
-	/// <summary>
-	/// The hit a spell weapon's damage lines quote, from what the player knows of the hero and the weapon
-	/// (<see cref="PlayerStats.KnownView"/>): the wielded weapon's hit, or for another the hit it would deal in its place.
-	/// Null, leaving damage out, without a viewer, so the numbers never reveal hidden affixes or curses.
-	/// </summary>
-	private static AttackStats? SpellHit(MagicStaff staff, Player viewer)
-	{
-		if (viewer?.Stats == null) return null;
-		PlayerStats known = viewer.Inventory == null ? viewer.Stats : viewer.Stats.KnownView(viewer.Inventory.WornGear, out _);
-		if (ReferenceEquals(viewer.Inventory?.EquippedWeapon, staff)) return known.ResolveAttack(staff);
-		return known.PreviewAttack(staff, staff.KnownModifiers);
-	}
 
 	/// <summary>
 	/// What the crystal's spell does at the level and with the hit of the first wielded wand or staff that takes it,
@@ -210,17 +203,25 @@ public partial class ItemDetailsView : VBoxContainer
 		}
 		else
 		{
-			foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer)?.Scaled(scale), scale))
+			// A preview uses only revealed bonuses, including the incoming crystal's own bargain.
+			var known = viewer.Stats?.KnownView(viewer.Inventory.WorkingGear, out _);
+			var hit = known?.ResolveDirectAttack(focus).Scaled(scale);
+			float manaScale = SpellCastAction.ManaScale(known, crystal);
+			foreach (string line in spell.Describe(focus.SpellLevel, hit, scale, manaScale))
 				AddLine(line, GamePalette.ManaText);
 			AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
 		}
 		AddCurseLines(crystal);
 	}
 
-	/// <summary>Keep the equipment location above the scrolling item description.</summary>
-	public void ShowEquipped(string location = null)
+	/// <summary>
+	/// Keep the equipment location above the scrolling item description. A <paramref name="disabled"/> item
+	/// (<see cref="Inventory.IsDisabled"/>) says that it does nothing.
+	/// </summary>
+	public void ShowEquipped(string location = null, bool disabled = false)
 	{
-		AddLine(location == null ? "Equipped" : $"Equipped · {location}");
+		string where = location == null ? "Equipped" : $"Equipped · {location}";
+		AddLine(disabled ? $"{where} · No effect" : where, disabled ? GamePalette.Refusal : null);
 		MoveChild(GetChild(-1), 0);
 	}
 

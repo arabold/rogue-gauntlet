@@ -1,0 +1,44 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/audio/AudioController.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/audio/world_sound.tscn" id="2_world_sound"]
+[ext_resource type="Script" path="res://scenes/audio/MusicController.cs" id="3_music_script"]
+[ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_exploration.tres" id="4_exploration"]
+[ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_battle.tres" id="5_boss"]
+[ext_resource type="Resource" path="res://scenes/audio/music_profiles/title_theme.tres" id="6_menu"]
+
+[node name="AudioController" type="Node" node_paths=PackedStringArray("WorldVoicesRoot", "UiVoicesRoot", "StoryVoiceA", "StoryVoiceB")]
+process_mode = 3
+script = ExtResource("1_script")
+WorldSoundScene = ExtResource("2_world_sound")
+WorldVoicesRoot = NodePath("WorldVoicesRoot")
+UiVoicesRoot = NodePath("UiVoicesRoot")
+StoryVoiceA = NodePath("StoryVoiceA")
+StoryVoiceB = NodePath("StoryVoiceB")
+
+[node name="WorldVoicesRoot" type="Node3D" parent="."]
+process_mode = 1
+
+[node name="UiVoicesRoot" type="Node" parent="."]
+process_mode = 3
+
+[node name="StoryVoiceA" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+
+[node name="StoryVoiceB" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+
+[node name="MusicController" type="Node" parent="." node_paths=PackedStringArray("DeckA", "DeckB")]
+process_mode = 3
+script = ExtResource("3_music_script")
+DeckA = NodePath("DeckA")
+DeckB = NodePath("DeckB")
+MenuMusic = ExtResource("6_menu")
+ExplorationMusic = ExtResource("4_exploration")
+BossMusic = ExtResource("5_boss")
+
+[node name="DeckA" type="AudioStreamPlayer" parent="MusicController"]
+bus = "Music"
+
+[node name="DeckB" type="AudioStreamPlayer" parent="MusicController"]
+bus = "Music"

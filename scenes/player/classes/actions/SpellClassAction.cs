@@ -9,6 +9,7 @@ using Godot;
 public partial class SpellClassAction : ClassAction
 {
 	[Export] public SpellDefinition Spell { get; set; }
+	public override string MeansId => Spell?.ResourcePath ?? "";
 	public override float Reach => Spell?.Effect?.Reach ?? 0;
 
 	public override bool TryPrepare(Player player, out PreparedAttack attack)

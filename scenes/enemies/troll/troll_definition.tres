@@ -4,9 +4,14 @@
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/caverns_spawn.tres" id="habitat"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/giant_fall.tres" id="cue_giant_fall"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_giant.tres" id="cue_step_giant"]
 
 [resource]
 script = ExtResource("script")
+StepDistance = 1.9
+FootstepCue = ExtResource("cue_step_giant")
+DeathCue = ExtResource("cue_giant_fall")
 Id = "troll"
 DisplayName = "Troll"
 Archetype = 4

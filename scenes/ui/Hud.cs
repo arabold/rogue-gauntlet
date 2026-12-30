@@ -18,6 +18,8 @@ public partial class Hud : Control
 	[Export] public Label GoldLabel { get; set; }
 	/// <summary>The floor's depth; hidden where no floor is loaded, as in the combat arena.</summary>
 	[Export] public Label DepthLabel { get; set; }
+	/// <summary>Optional non-pausing title banner displayed when entering the first floor of a realm.</summary>
+	[Export] public RealmBanner RealmBanner { get; set; }
 	[Export] public Control InteractionContainer { get; set; }
 	[Export] public ProgressBar InteractionProgressBar { get; set; }
 	/// <summary>How long the mana bar takes to fade back from the refusal color after a spell is refused for lack of mana.</summary>
@@ -34,6 +36,7 @@ public partial class Hud : Control
 
 	public override void _Ready()
 	{
+		HealthBar.Draw += DrawBlockedHealth;
 		InteractionContainer.Visible = false;
 		DepthLabel.Visible = false;
 		ConfigureTouchLayout();
@@ -91,6 +94,19 @@ public partial class Hud : Control
 	{
 		DepthLabel.Text = $"Depth {level.Depth}";
 		DepthLabel.Visible = true;
+
+		if (RealmBanner == null
+			|| GameSession.Instance?.IsRestoringSavedFloor == true
+			|| GameSession.Instance?.PendingTravelDirection == GameSession.LevelTravelDirection.Up
+			|| level?.Place is not { Floor: 1, Realm: { DisplayName.Length: > 0 } realm })
+		{
+			return;
+		}
+
+		float delay = GameSession.Instance?.PendingFirstDescentDoorClose == true && level.Depth == 1
+			? RealmBanner.FirstDescentDelaySeconds
+			: RealmBanner.DefaultDelaySeconds;
+		RealmBanner.ShowRealm(realm.DisplayName, delay);
 	}
 
 	private void OnPlayerSpawned(Player player)
@@ -190,6 +206,21 @@ public partial class Hud : Control
 	private void RefreshInteraction() =>
 		InteractionContainer.Visible = !_isPaused && IsInstanceValid(_interaction) && _interaction.IsActive;
 
+	private float _recoveryLimit = 1;
+
+	/// <summary>Hatch the blocked portion so it remains distinct from missing health without relying on color.</summary>
+	private void DrawBlockedHealth()
+	{
+		if (_recoveryLimit >= 1) return;
+		float right = HealthBar.Size.X - 2, left = 2 + (right - 2) * _recoveryLimit;
+		float height = HealthBar.Size.Y - 4;
+		if (right <= left || height < 4) return;
+		Color ink = GamePalette.CursedText;
+		HealthBar.DrawRect(new Rect2(left, 2, right - left, height), new Color(ink, 0.22f));
+		for (float x = left; x + height / 2 < right; x += 6)
+			HealthBar.DrawLine(new(x, height + 2), new(x + height / 2, 2), ink, 2, true);
+	}
+
 	private void OnPlayerStatsChanged(PlayerStats stats)
 	{
 		var (gained, needed) = stats.LevelProgress;
@@ -197,6 +228,12 @@ public partial class Hud : Control
 		LevelBadge.MaxValue = Mathf.Max(1, needed);
 		LevelBadge.Value = needed > 0 ? gained : 0;
 		GoldLabel.Text = stats.Gold.ToString();
+		float limit = stats.RecoveryLimit;
+		if (_recoveryLimit != limit)
+		{
+			_recoveryLimit = limit;
+			HealthBar.QueueRedraw();
+		}
 		HealthBar.MaxValue = stats.MaxHealth;
 		HealthBar.Value = stats.Health;
 		HealthLabel.Text = Mathf.CeilToInt(stats.Health).ToString();

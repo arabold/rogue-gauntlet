@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SoundCueProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/audio/SoundCueProfile.cs" id="script"]
+[ext_resource type="AudioStream" path="res://assets/artisticdude-rpg-sound-pack/inventory/coin.wav" id="clip_0"]
+[ext_resource type="AudioStream" path="res://assets/artisticdude-rpg-sound-pack/inventory/coin3.wav" id="clip_1"]
+[ext_resource type="AudioStream" path="res://assets/kenney-rpg-audio/audio/handle_coins.ogg" id="clip_2"]
+
+[resource]
+script = ExtResource("script")
+Variants = [ExtResource("clip_0"), ExtResource("clip_1"), ExtResource("clip_2")]
+Category = 0
+GainDb = -7.5
+PitchMinimum = 0.95
+PitchMaximum = 1.05
+PanningStrength = 0.4
+UnitSize = 4.0
+MaxDistance = 24.0
+Priority = 1
+MaxVoicesPerSource = 2
+MaxVoicesGlobal = 6
+MinIntervalSeconds = 0.08

@@ -28,7 +28,10 @@ public class NymphTheftTest
 		var worn = inventory.Items.Where(inventory.IsEquipped).ToList();
 		var loose = inventory.Items.Where(entry => !inventory.IsEquipped(entry)).ToList();
 
+		var laugh = nymph.TheftComponent.StealCue = new SoundCueProfile();
+		using var sounds = new CueLog();
 		await TestFactories.AwaitPhysicsUntil(runner, () => nymph.TheftComponent.IsCarrying, 10);
+		AssertInt(sounds.Count(laugh, nymph)).IsEqual(1);
 		var stolen = loose.Where(entry => !inventory.Items.Contains(entry)).ToList();
 		AssertInt(stolen.Count).IsEqual(1);
 		foreach (var entry in worn) AssertBool(inventory.IsEquipped(entry)).IsTrue();

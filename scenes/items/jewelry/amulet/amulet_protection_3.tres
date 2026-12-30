@@ -22,5 +22,5 @@ ValidSlots = 32
 RollTable = ExtResource("roll_table")
 Tier = 3
 Name = "Amulet of Protection"
-Value = 3150
+Value = 630
 metadata/_custom_type_script = ExtResource("1_item")

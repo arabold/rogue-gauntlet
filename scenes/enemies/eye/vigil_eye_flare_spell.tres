@@ -5,9 +5,11 @@
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/eye/vigil_eye_glint.tscn" id="glint"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_arcane.tres" id="cue_cast_arcane"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_cast_arcane")
 HitWindowStart = 0.2
 DefenseTraits = 3
 IsRanged = true

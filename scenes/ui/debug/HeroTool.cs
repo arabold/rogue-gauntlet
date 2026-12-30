@@ -40,6 +40,7 @@ public partial class HeroTool : DebugTool
 		{
 			_invulnerable = value;
 			if (Menu?.Player?.HurtBoxComponent is { } hurtBox) hurtBox.Invulnerable = value;
+			if (value) Menu?.NoteRunChanged();
 		}
 	}
 
@@ -52,6 +53,7 @@ public partial class HeroTool : DebugTool
 		{
 			_unlimitedMana = value;
 			if (Menu?.Player?.ManaComponent is { } mana) mana.Unlimited = value;
+			if (value) Menu?.NoteRunChanged();
 		}
 	}
 
@@ -103,6 +105,7 @@ public partial class HeroTool : DebugTool
 	public void SetLootMagnet(bool enabled)
 	{
 		if (Menu?.Player is { } player) player.InventoryController.AttractsLoot = enabled;
+		Menu?.NoteRunChanged();
 	}
 
 	/// <summary>Whether this tool holds <paramref name="look"/> on the player; the same look from a monster or item does not count.</summary>
@@ -116,6 +119,7 @@ public partial class HeroTool : DebugTool
 	public void SetStatus(StatusCondition look, bool enabled)
 	{
 		if (look == null || Menu?.Player?.BuffController is not { } statuses) return;
+		Menu.NoteRunChanged();
 		if (StatusEffects.FirstOrDefault(effect => effect?.Look == look) is { } held) statuses.Hold(held, this, enabled);
 		else statuses.HoldLook(look, this, enabled);
 	}
@@ -138,8 +142,12 @@ public partial class HeroTool : DebugTool
 			GD.PushWarning("Upgrade to match floor needs a player on a floor, an expected hero, a creation policy and a class.");
 			return false;
 		}
-		MatchStats(player.Stats, heroClass, place.Depth);
-		EquipFloorGear(player, place);
+		// Worn gear is held to its requirements after the whole step, not on the way through level 1.
+		using (player.Inventory.DeferChanges())
+		{
+			MatchStats(player.Stats, heroClass, place.Depth);
+			EquipFloorGear(player, place);
+		}
 		Reset();
 		return true;
 	}
@@ -213,7 +221,7 @@ public partial class HeroTool : DebugTool
 
 	/// <summary>
 	/// The best usable piece up to <paramref name="tier"/> of the same kind as <paramref name="worn"/>: the highest
-	/// armor, paired off-hand hit contribution (when <paramref name="pairedOffhand"/> holds), or standalone DPS the
+	/// armor, paired off-hand hit contribution (when <paramref name="pairedOffhand"/> holds), or damage per second (<see cref="EquipableItem.KnownRating"/>) the
 	/// hero meets requirements for, breaking ties by resistance or per-hit damage, tier, and keeping the worn item's
 	/// base definition on an exact tie.
 	/// </summary>
@@ -231,12 +239,12 @@ public partial class HeroTool : DebugTool
 				.FirstOrDefault(),
 			Weapon when pairedOffhand => candidates.OfType<Weapon>()
 				.OrderByDescending(WeaponOffhandHit)
-				.ThenByDescending(WeaponDps)
+				.ThenByDescending(weapon => weapon.KnownRating)
 				.ThenByDescending(weapon => weapon.Tier)
 				.ThenByDescending(weapon => weapon.ResourcePath == worn.DefinitionPath ? 1 : 0)
 				.FirstOrDefault(),
 			Weapon => candidates.OfType<Weapon>()
-				.OrderByDescending(WeaponDps)
+				.OrderByDescending(weapon => weapon.KnownRating)
 				.ThenByDescending(WeaponAverageHit)
 				.ThenByDescending(weapon => weapon.Tier)
 				.ThenByDescending(weapon => weapon.ResourcePath == worn.DefinitionPath ? 1 : 0)
@@ -250,9 +258,6 @@ public partial class HeroTool : DebugTool
 
 	private static float WeaponOffhandHit(Weapon weapon) =>
 		WeaponAverageHit(weapon) * weapon.OffhandDamageScale;
-
-	private static float WeaponDps(Weapon weapon) =>
-		WeaponAverageHit(weapon) / Mathf.Max(0.05f, weapon.PerformDuration);
 
 	private static bool IsSameKind(EquipableItem piece, EquipableItem worn) => (piece, worn) switch
 	{
@@ -305,6 +310,7 @@ public partial class HeroTool : DebugTool
 			return;
 		}
 
+		Menu.NoteRunChanged();
 		player.ActionGate.ResetForSimulation();
 		player.AttackController.CancelAttack();
 		player.MovementComponent.Stop();
@@ -322,5 +328,9 @@ public partial class HeroTool : DebugTool
 	}
 
 	/// <summary>Kills the player through its health, as lethal damage would.</summary>
-	public void Kill() => Kill(Menu?.Player?.HealthComponent);
+	public void Kill()
+	{
+		Menu?.NoteRunChanged();
+		Kill(Menu?.Player?.HealthComponent);
+	}
 }

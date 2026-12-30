@@ -14,6 +14,7 @@ public partial class LoadingScreen : CanvasLayer
 	[Export] public Control Card { get; set; }
 	[Export] public Label DepthLabel { get; set; }
 	[Export] public Label TipLabel { get; set; }
+	[Export] public ColorRect BlackCurtain { get; set; }
 	/// <summary>One is shown per load, starting at a random tip and then in order, so a session rarely repeats one. A floor
 	/// loads in about a second, so keep each to a glance: ten words at most. They hint rather than explain: no exact numbers or depths.</summary>
 	[Export] public string[] Tips { get; set; } = [];
@@ -22,11 +23,14 @@ public partial class LoadingScreen : CanvasLayer
 
 	/// <summary>True from the start of <see cref="Cover"/> until the screen has faded out or been dismissed.</summary>
 	public bool IsCovering => Visible;
+	/// <summary>True while covering or fading to black before a scene transition (released once <see cref="RevealBlack"/> starts).</summary>
+	public bool IsBlockingInput => Visible && (Card?.Visible == true || _isBlackCovering);
 
 	// Picking a tip is cosmetic: its own generator, never one of the run's seeded streams.
 	private readonly RandomNumberGenerator _tipRandom = new();
 	private int _tipIndex = -1;
 	private Tween _tween;
+	private bool _isBlackCovering;
 
 	public override void _Ready()
 	{
@@ -39,7 +43,17 @@ public partial class LoadingScreen : CanvasLayer
 
 		Instance = this;
 		_tipRandom.Randomize();
+		SetProcessInput(false);
+		if (BlackCurtain != null) BlackCurtain.Visible = false;
 		Hide();
+	}
+
+	public override void _Input(InputEvent @event)
+	{
+		if (_isBlackCovering)
+		{
+			GetViewport()?.SetInputAsHandled();
+		}
 	}
 
 	public override void _ExitTree()
@@ -60,6 +74,14 @@ public partial class LoadingScreen : CanvasLayer
 		TipLabel.Text = NextTip();
 
 		_tween?.Kill();
+		_isBlackCovering = false;
+		SetProcessInput(false);
+		if (BlackCurtain != null)
+		{
+			BlackCurtain.MouseFilter = Control.MouseFilterEnum.Ignore;
+			BlackCurtain.Visible = false;
+		}
+		if (Card != null) Card.Visible = true;
 		if (!Visible)
 		{
 			Card.Modulate = Colors.Transparent;
@@ -106,7 +128,73 @@ public partial class LoadingScreen : CanvasLayer
 	public void Dismiss()
 	{
 		_tween?.Kill();
+		_isBlackCovering = false;
+		SetProcessInput(false);
+		if (BlackCurtain != null)
+		{
+			BlackCurtain.MouseFilter = Control.MouseFilterEnum.Ignore;
+			BlackCurtain.Visible = false;
+		}
 		Hide();
+	}
+
+	/// <summary>Fades the screen smoothly to pure black (used before entering the Opening cutscene).</summary>
+	public async Task CoverBlack(float fadeSeconds = 0.75f)
+	{
+		if (BlackCurtain == null)
+		{
+			return;
+		}
+
+		GetViewport()?.GuiReleaseFocus();
+		_tween?.Kill();
+		_isBlackCovering = true;
+		SetProcessInput(true);
+		if (Card != null) Card.Visible = false;
+		if (!Visible || !BlackCurtain.Visible)
+		{
+			BlackCurtain.Modulate = Colors.Transparent;
+		}
+		BlackCurtain.MouseFilter = Control.MouseFilterEnum.Stop;
+		BlackCurtain.Visible = true;
+		Show();
+		_tween = CreateTween();
+		_tween.TweenProperty(BlackCurtain, "modulate:a", 1f, fadeSeconds)
+			.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+		await Played(_tween);
+		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+	}
+
+	/// <summary>Holds brief black and slowly reveals the newly loaded scene underneath.</summary>
+	public void RevealBlack(float fadeSeconds = 1.8f, float holdSeconds = 0.35f)
+	{
+		_isBlackCovering = false;
+		SetProcessInput(false);
+		if (BlackCurtain != null)
+		{
+			BlackCurtain.MouseFilter = Control.MouseFilterEnum.Ignore;
+		}
+		if (!Visible || BlackCurtain == null || !BlackCurtain.Visible)
+		{
+			return;
+		}
+
+		_tween?.Kill();
+		Tween fade = _tween = CreateTween();
+		if (holdSeconds > 0f)
+		{
+			fade.TweenInterval(holdSeconds);
+		}
+		fade.TweenProperty(BlackCurtain, "modulate:a", 0f, fadeSeconds)
+			.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+		fade.TweenCallback(Callable.From(() =>
+		{
+			if (_tween == fade)
+			{
+				if (GodotObject.IsInstanceValid(BlackCurtain)) BlackCurtain.Visible = false;
+				Hide();
+			}
+		}));
 	}
 
 	private string NextTip()

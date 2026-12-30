@@ -6,7 +6,8 @@ using System.Linq;
 /// Records a whole playtest, across floors, into one JSONL file for <c>simulate.py playtest</c>: the combat trace
 /// (attacks, contacts, damage, defenses, healing, timed effects and poison, monster deaths) plus the game events a balance
 /// review needs — each floor entered with its planned monsters and loot, items picked up, used, equipped, dropped and
-/// identified, XP, level-ups and the hero's death, with a snapshot of the hero on every floor and level-up. It lives under the tree root, so floor
+/// identified, XP, level-ups and the hero's death, with a snapshot of the hero on every floor and level-up, and what the run
+/// recorded on each floor (<see cref="FloorStatistics"/>) as it is left. It lives under the tree root, so floor
 /// changes, which reload the gameplay scene, do not end it. Started from the debug menu's Playtest tool, or with
 /// <c>-- --playtest-log[=PATH]</c>.
 /// </summary>
@@ -31,6 +32,8 @@ public partial class PlaytestRecorder : Node
 	private RunState _run;
 	private CombatTraceRecorder _trace;
 	private Player _hero;
+	/// <summary>The floor in play until its statistics are written.</summary>
+	private Level _floor;
 
 	/// <summary>
 	/// Starts recording <paramref name="level"/> and every floor after it to <paramref name="path"/>, or to a new file under
@@ -53,6 +56,11 @@ public partial class PlaytestRecorder : Node
 	/// <summary>Ends the recording in progress and closes its file.</summary>
 	public static void Stop()
 	{
+		if (IsInstanceValid(Current?._floor))
+		{
+			Current._run.CaptureStatistics();
+			Current.WriteFloor();
+		}
 		Current?.QueueFree();
 		Current = null;
 	}
@@ -78,6 +86,7 @@ public partial class PlaytestRecorder : Node
 			bus.XpRewarded += OnXpRewarded;
 			bus.PlayerLeveledUp += OnPlayerLeveledUp;
 			bus.PlayerDeath += OnPlayerDeath;
+			bus.RunVictory += OnRunVictory;
 		}, bus =>
 		{
 			bus.LevelLoaded -= OnLevelLoaded;
@@ -92,6 +101,7 @@ public partial class PlaytestRecorder : Node
 			bus.XpRewarded -= OnXpRewarded;
 			bus.PlayerLeveledUp -= OnPlayerLeveledUp;
 			bus.PlayerDeath -= OnPlayerDeath;
+			bus.RunVictory -= OnRunVictory;
 		});
 
 		// Started mid-floor (or from the command line, after the first floor loaded): describe the floor and hero in play.
@@ -103,6 +113,12 @@ public partial class PlaytestRecorder : Node
 	/// <summary>The trace's clock counts unpaused play time.</summary>
 	public override void _PhysicsProcess(double delta) => _trace?.AdvanceClock(delta);
 
+	/// <summary>Quitting ends the recording while the floor in play can still be written: its nodes leave the tree before this one hears of it.</summary>
+	public override void _Notification(int what)
+	{
+		if (what == NotificationWMCloseRequest && Current == this) Stop();
+	}
+
 	public override void _ExitTree()
 	{
 		if (Current == this) Current = null;
@@ -111,6 +127,11 @@ public partial class PlaytestRecorder : Node
 	private void OnLevelLoaded(Level level)
 	{
 		_run = level.Run;
+		if (_floor != level)
+		{
+			_floor = level;
+			this.SubscribeUntilExit(level, floor => floor.TreeExiting += WriteFloor, floor => floor.TreeExiting -= WriteFloor);
+		}
 		var monsters = new List<Dictionary<string, object>>();
 		int nests = 0;
 		foreach (var spawn in level.MapGenerator.EnemySpawnPoints)
@@ -139,7 +160,7 @@ public partial class PlaytestRecorder : Node
 
 	private void OnItemPickedUp(Player player, Item item, int quantity) => CombatTrace.Write(player, "item.picked_up", ("item", Describe(item, quantity)));
 	private void OnItemConsumed(Player player, ConsumableItem item) => CombatTrace.Write(player, "item.consumed", ("item", Describe(item, 1)));
-	private void OnItemEquipped(Player player, EquipableItem item) => CombatTrace.Write(player, "item.equipped", ("item", Describe(item, 1)));
+	private void OnItemEquipped(Player player, EquipableItem item, string priorName) => CombatTrace.Write(player, "item.equipped", ("item", Describe(item, 1)));
 	private void OnItemUnequipped(Player player, EquipableItem item) => CombatTrace.Write(player, "item.unequipped", ("item", Describe(item, 1)));
 	private void OnItemDropped(Player player, Item item, int quantity) => CombatTrace.Write(player, "item.dropped", ("item", Describe(item, quantity)));
 	private void OnItemDestroyed(Player player, Item item, int quantity) => CombatTrace.Write(player, "item.destroyed", ("item", Describe(item, quantity)));
@@ -153,7 +174,29 @@ public partial class PlaytestRecorder : Node
 	}
 
 	private void OnPlayerLeveledUp(int level) => Snapshot("leveled_up");
-	private void OnPlayerDeath(Player player) => Snapshot("died");
+	private void OnPlayerDeath(Player player)
+	{
+		Snapshot("died");
+		WriteFloor();
+	}
+
+	private void OnRunVictory(Player player)
+	{
+		Snapshot("won");
+		WriteFloor();
+	}
+
+	/// <summary>
+	/// Writes what the run has recorded on the floor in play, once: as the hero leaves it, dies or wins, or as the recording
+	/// stops, all of which bring the statistics up to date first. A floor visited again is written again, with both visits in it.
+	/// </summary>
+	private void WriteFloor()
+	{
+		if (!IsInstanceValid(_floor)) return;
+		CombatTrace.Write(this, "floor.statistics", ("depth", _floor.Depth), ("statistics", _run.Statistics.Floor(_floor.Depth)),
+			("death", _run.Statistics.Death), ("debug_changed", _run.Statistics.DebugChanged));
+		_floor = null;
+	}
 
 	/// <summary>Writes the hero's level, health, attributes, equipment and pack.</summary>
 	private void Snapshot(string reason)
@@ -161,7 +204,7 @@ public partial class PlaytestRecorder : Node
 		if (!IsInstanceValid(_hero) || _hero.Stats == null) return;
 		var stats = _hero.Stats;
 		var inventory = _hero.Inventory;
-		var attack = stats.ResolveAttack(inventory?.EquippedWeapon, inventory?.EquippedOffhandWeapon);
+		var attack = stats.ResolveDirectAttack(inventory?.EquippedWeapon, inventory?.EquippedOffhandWeapon);
 		CombatTrace.Write(_hero, "hero.snapshot", ("reason", reason), ("class", _hero.Class?.Id),
 			("level", stats.XpLevel), ("xp", stats.Xp), ("health", _hero.HealthComponent?.CurrentHealth), ("max_health", stats.MaxHealth),
 			("mana", stats.Mana), ("max_mana", stats.MaxMana), ("armor", stats.Armor), ("speed", stats.Speed),
@@ -184,5 +227,7 @@ public partial class PlaytestRecorder : Node
 		["identified"] = item is IIdentifiable { HasIdentity: true } identifiable ? _run?.Identification.IsIdentified(identifiable) : null,
 		["tier"] = (item as EquipableItem)?.Tier, ["quality"] = (item as IQualityItem)?.Quality.ToString(),
 		["cursed"] = (item as ICursable)?.IsCursed,
+		["instance"] = item.InstanceId, ["family"] = (item as ICursable)?.Curse?.Id,
+		["variant"] = item is ICursable { IsCursed: true } cursed ? (cursed.IsBargain ? "bargain" : "ordinary") : null,
 	};
 }

@@ -4,9 +4,11 @@
 [ext_resource type="PackedScene" path="res://scenes/items/armor/helmet/cathedral_helm.tscn" id="scene"]
 [ext_resource type="PackedScene" path="res://scenes/items/armor/helmet/cathedral_helm_worn.tscn" id="worn"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/metal_armor.tres" id="sounds"]
 
 [resource]
 script = ExtResource("script")
+Sounds = ExtResource("sounds")
 Weight = 2
 Tier = 3
 ValidSlots = 1

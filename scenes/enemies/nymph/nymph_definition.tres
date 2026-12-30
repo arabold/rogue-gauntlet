@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
 [ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/water_spawn.tres" id="habitat"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -18,6 +19,7 @@ HitActionDuration = 0.3
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_body_fall")
 Id = "nymph"
 DisplayName = "Nymph"
 Archetype = 1

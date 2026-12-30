@@ -3,9 +3,14 @@
 [ext_resource type="Resource" uid="uid://ckp4e4i43opra" path="res://scenes/enemies/golem/stone_golem_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_drop.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/stone_crumble.tres" id="cue_stone_crumble"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_giant.tres" id="cue_step_giant"]
 
 [resource]
 script = ExtResource("script")
+StepDistance = 1.9
+FootstepCue = ExtResource("cue_step_giant")
+DeathCue = ExtResource("cue_stone_crumble")
 Id = "stone_golem"
 DisplayName = "The Stone Golem"
 Archetype = 7

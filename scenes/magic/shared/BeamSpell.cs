@@ -68,6 +68,7 @@ public partial class BeamSpell : Node, ICombatSpell
 				Parent = context.Parent,
 				SourceNode = this,
 				OwnerNode = caster,
+				Credit = context.Credit,
 				Faction = HurtBoxComponent.GetDamageSource(caster),
 				Random = random,
 				DefenseTraits = DefenseTraits,

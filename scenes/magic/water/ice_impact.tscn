@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cj6krbwbwd1uc"]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Texture2D" uid="uid://d0agnied3mlqp" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="Script" uid="uid://cp4yff1er5klp" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
@@ -9,6 +10,7 @@
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Shader" uid="uid://brlyqqlilr68y" path="res://scenes/magic/water/frost_wave.gdshader" id="wave"]
 [ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ice_burst.tres" id="cue_ice_burst"]
 
 [sub_resource type="ShaderMaterial" id="wave_material"]
 render_priority = 0
@@ -110,3 +112,8 @@ Emitters = [NodePath("../IceSplinters")]
 Duration = 0.65
 FadeIn = 0.04
 FadeOutStart = 0.5
+
+[node name="Sound" type="Node" parent="." node_paths=PackedStringArray("Timeline")]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_ice_burst")
+Timeline = NodePath("../Timeline")

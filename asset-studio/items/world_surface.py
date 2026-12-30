@@ -78,7 +78,7 @@ EMISSIVE = {'flame', 'liquid', 'lantern_glow'}
 KINDS = {slot: spec[1] for slot, spec in SLOTS.items()}
 
 
-def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, shared_atlas=None, kinds=None):
+def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, shared_atlas=None, kinds=None, parts=None):
     """Write `piece` as a GLB on the pack's texture: its one material, plus emissive and polished copies where needed.
 
     The ramp spans the piece's own height unless `height_range` fixes it, so parts exported apart (a pendulum's blade
@@ -86,7 +86,8 @@ def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, 
     places; creatures built from these slots, such as the gelatinous cube, export without. A slot may carry its own kind
     (`slot@kind`, `core.material_kinds`) where its swatch is borrowed from another material.
     """
-    slots = [material_kinds.split(s)[0] for s in piece.slots]
+    pieces = [piece, *(parts or {}).values()]
+    slots = [material_kinds.split(s)[0] for p in pieces for s in p.slots]
     missing = sorted(set(slots) - set(SLOTS))
     if missing:
         raise ValueError(f'No dungeon swatch for slots {missing}')
@@ -104,5 +105,5 @@ def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, 
     }
     atlas = shared_atlas if shared_atlas is not None else dungeon_atlas(embed=True)
     # Sampled like the pack's own props.
-    export_static(path, name, piece, materials=materials, crease=crease, height_range=height_range, shared_atlas=atlas,
-                  sampler=KAYKIT_SAMPLER, kinds=kinds)
+    return export_static(path, name, piece, materials=materials, crease=crease, height_range=height_range,
+                         parts=parts, shared_atlas=atlas, sampler=KAYKIT_SAMPLER, kinds=kinds)

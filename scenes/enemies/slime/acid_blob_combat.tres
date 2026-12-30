@@ -13,9 +13,11 @@
 
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime/spit_glob.tscn" id="spit_glob"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_spit.tres" id="cue_goo_spit"]
 
 [sub_resource type="Resource" id="spit_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_goo_spit")
 DefenseTraits = 3
 IsRanged = true
 ProjectileScene = ExtResource("spit_glob")

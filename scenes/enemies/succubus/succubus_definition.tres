@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://dpt15u2dfsle8" path="res://scenes/enemies/succubus/succubus_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -16,6 +17,7 @@ RoamPauseMax = 2.25
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_body_fall")
 Id = "succubus"
 DisplayName = "Succubus"
 Archetype = 3

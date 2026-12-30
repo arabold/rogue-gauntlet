@@ -13,6 +13,8 @@ using Godot;
 [GlobalClass]
 public partial class HeroShowcase : Node3D
 {
+	private static readonly StringName WeaponFlourishClip = "weapon_flourish";
+
 	/// <summary>Dresses the model from the inventory, with the game's own grips and mounts.</summary>
 	[Export] public PackedScene AttachmentManagerScene { get; set; }
 	/// <summary>Maps a weapon's attack style to the rig's clip, as the player's attacks do.</summary>
@@ -24,6 +26,8 @@ public partial class HeroShowcase : Node3D
 	[Export] public StringName GuardClip { get; set; } = "Block";
 	/// <summary>The clip for worn armor, and for a hero with nothing to show off.</summary>
 	[Export] public StringName CheerClip { get; set; } = "Cheer";
+	/// <summary>When false, suppresses automatic idle poses/flourishes so scripted cutscenes own the pose.</summary>
+	[Export] public bool AutoFlourish { get; set; } = true;
 	/// <summary>
 	/// What an idle hero does every <see cref="FlourishInterval"/>, one picked at random and never the same twice
 	/// running. Empty, it shows off its gear in turn instead. Newly equipped gear is shown off either way.
@@ -34,6 +38,10 @@ public partial class HeroShowcase : Node3D
 	public Inventory Inventory { get; private set; }
 	/// <summary>The clip playing now: the idle, or the current flourish.</summary>
 	public StringName CurrentClip => _animation?.CurrentAnimation ?? "";
+	/// <summary>True while a scripted skeleton pose override (such as <see cref="ApplyStandoffPose"/>) owns the bones.</summary>
+	public bool IsCustomPoseActive { get; private set; }
+	/// <summary>Runtime blend-shape eye animator bound to the shown character model.</summary>
+	public HeroEyeAnimator Eyes { get; } = new();
 
 	private CharacterClass _class;
 	private Node3D _model;
@@ -43,6 +51,8 @@ public partial class HeroShowcase : Node3D
 	private double _flourishRemaining;
 	private int _nextFlourish;
 	private ShowcasePose _lastPose;
+	private StringName _loopClip = "";
+	private float _loopSpeed = 1f;
 	/// <summary>The clips still to play of the pose under way.</summary>
 	private readonly Queue<StringName> _poseClips = new();
 
@@ -59,6 +69,7 @@ public partial class HeroShowcase : Node3D
 		_model = CharacterModel.Instantiate(characterClass);
 		AddChild(_model);
 		_animation = CharacterModel.FindAnimationPlayer(_model);
+		Eyes.Attach(_model);
 		var attachments = AttachmentManagerScene.Instantiate<BoneAttachmentManager>();
 		attachments.Subject = _model;
 		attachments.Inventory = inventory;
@@ -77,9 +88,12 @@ public partial class HeroShowcase : Node3D
 	/// </summary>
 	public void Clear()
 	{
+		ClearCustomPose();
+		Eyes.Clear();
 		_unsubscribe();
 		_unsubscribe = () => { };
 		_poseClips.Clear();
+		_loopClip = "";
 		if (_model != null)
 		{
 			RemoveChild(_model);
@@ -98,10 +112,116 @@ public partial class HeroShowcase : Node3D
 		return inventory;
 	}
 
+	/// <summary>Plays a named animation clip (or <c>"weapon_flourish"</c> for the held weapon's attack) on demand.</summary>
+	public void PlayClip(StringName clip, bool loop = false, float speed = 1f)
+	{
+		if (_animation == null || clip.IsEmpty)
+		{
+			return;
+		}
+
+		ClearCustomPose();
+		_poseClips.Clear();
+		_loopClip = "";
+		if (clip == WeaponFlourishClip)
+		{
+			if (Inventory?.EquippedWeapon is { } weapon && AttackOf(weapon) is { } attack)
+			{
+				Flourish(attack.Clip, attack.Speed);
+			}
+			else
+			{
+				Flourish(CheerClip, 1f);
+			}
+			return;
+		}
+
+		if (!_animation.HasAnimation(clip))
+		{
+			return;
+		}
+
+		float playbackSpeed = Mathf.Max(0.1f, speed);
+		_animation.Play(clip, BlendSeconds, playbackSpeed);
+		if (loop)
+		{
+			_loopClip = clip;
+			_loopSpeed = playbackSpeed;
+			_flourishRemaining = float.PositiveInfinity;
+		}
+		else
+		{
+			_flourishRemaining = _animation.GetAnimation(clip).Length / playbackSpeed;
+		}
+	}
+
+	/// <summary>Returns the hero to its default idle clip.</summary>
+	public void PlayIdlePose()
+	{
+		ClearCustomPose();
+		PlayIdle();
+	}
+
+	/// <summary>Applies the shared 43-joint low-angle standoff pose across all hero classes.</summary>
+	public void ApplyStandoffPose()
+	{
+		if (_model == null)
+		{
+			return;
+		}
+
+		_poseClips.Clear();
+		_loopClip = "";
+		_flourishRemaining = 0;
+		if (_animation != null)
+		{
+			_animation.Stop(true);
+			_animation.Active = false;
+		}
+		HeroStandoffPose.Apply(CharacterModel.FindSkeleton(_model));
+		IsCustomPoseActive = true;
+	}
+
+	/// <summary>Restores normal AnimationPlayer bone driving after a custom pose override.</summary>
+	public void ClearCustomPose()
+	{
+		if (!IsCustomPoseActive)
+		{
+			return;
+		}
+
+		IsCustomPoseActive = false;
+		if (_model != null)
+		{
+			CharacterModel.FindSkeleton(_model)?.ResetBonePoses();
+		}
+		if (_animation != null)
+		{
+			_animation.Active = true;
+		}
+	}
+
+	/// <summary>Sets the hero's eye squint and downward gaze weights in <c>[0, 1]</c>.</summary>
+	public void SetEyeExpression(float squint, float lookDown, bool immediate = false) =>
+		Eyes.SetExpression(squint, lookDown, immediate);
+
+	/// <summary>Triggers a crisp button-eye blink cycle.</summary>
+	public void TriggerBlink(float duration = 0.16f) => Eyes.TriggerBlink(duration);
+
 	public override void _Process(double delta)
 	{
+		Eyes.Update(delta);
 		if (_animation == null)
 		{
+			return;
+		}
+
+		if (!_loopClip.IsEmpty)
+		{
+			if (!_animation.IsPlaying() && _animation.HasAnimation(_loopClip))
+			{
+				_animation.Play(_loopClip, BlendSeconds, _loopSpeed);
+			}
 			return;
 		}
 
@@ -112,6 +232,11 @@ public partial class HeroShowcase : Node3D
 			{
 				PlayIdle();
 			}
+			return;
+		}
+
+		if (!AutoFlourish)
+		{
 			return;
 		}
 
@@ -151,7 +276,7 @@ public partial class HeroShowcase : Node3D
 	private List<(StringName Clip, float Speed)> Flourishes()
 	{
 		var flourishes = new List<(StringName, float)>();
-		if (Inventory.EquippedItems[EquipmentSlot.WeaponHand]?.Item is Weapon weapon && AttackOf(weapon) is { } attack)
+		if (Inventory.EquippedWeapon is { } weapon && AttackOf(weapon) is { } attack)
 		{
 			flourishes.Add(attack);
 		}
@@ -224,6 +349,7 @@ public partial class HeroShowcase : Node3D
 	private void PlayIdle()
 	{
 		_poseClips.Clear();
+		_loopClip = "";
 		_flourishRemaining = 0;
 		_untilFlourish = FlourishInterval;
 		if (_animation.HasAnimation(_class.PreviewAnimation))

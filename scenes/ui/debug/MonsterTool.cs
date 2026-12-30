@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Spawns monsters, or the practice dummy, in a ring around the player or scattered across an arena, and tunes what it
-/// spawned: AI, counterattacks,
+/// Spawns monsters, or the practice dummy, in a ring around the player or scattered across an arena, water monsters in
+/// the nearest pool, and tunes what it spawned: AI, counterattacks,
 /// forced defense, invulnerability and kill rewards. By default a spawn plays like a regular monster: it targets the
 /// player at once, attacks, defends and drops its rewards; the combat arena authors the passive settings it needs.
 /// Spawns are the production actor scenes on the world's navigation. They carry no persistent id, so a floor never
@@ -177,6 +177,11 @@ public partial class MonsterTool : DebugTool
 			ahead.Rotated(Vector3.Up, Mathf.Tau * arc * index / party.Count), distance ?? PreferredDistance(target)), animate);
 	}
 
+	/// <summary>How far from its spot a water monster is moved into the nearest pool.</summary>
+	private const float WaterReach = 20f;
+	/// <summary>Room kept between monsters spawned in the same pool.</summary>
+	private const float WaterSpacing = 2f;
+
 	/// <summary>How far a spawn may land from its distance, as a share of it.</summary>
 	private const float SpawnDistanceTolerance = .25f;
 	/// <summary>Height of the sight line from the hero to a spawn: above props, below the walls.</summary>
@@ -232,6 +237,7 @@ public partial class MonsterTool : DebugTool
 	/// <summary>Adds a configured target from each of <paramref name="party"/>'s scenes, each where <paramref name="positionFor"/> puts it.</summary>
 	private Node3D Place(IReadOnlyList<PackedScene> party, Player player, IDebugWorld world, System.Func<Node3D, int, Vector3> positionFor, bool animate)
 	{
+		Menu.NoteRunChanged();
 		Node3D first = null;
 		for (int index = 0; index < party.Count; index++)
 		{
@@ -240,8 +246,11 @@ public partial class MonsterTool : DebugTool
 			{
 				break;
 			}
+			if (target is EnemyBase enemy) DeathComponent.AllowReturn(enemy, party[index]);
 
-			world.AddWorldNode(target, positionFor(target, index));
+			Vector3 position = positionFor(target, index);
+			world.AddWorldNode(target, target is EnemyBase { Definition.Habitat: MonsterHabitat.Water } lurker
+				? PlaceInWater(lurker, world.Floor, position) : position);
 			Prepare(target, player, world, index);
 			if (animate && target is EnemyBase monster) monster.EnemyBehaviorComponent.PlayEntrance(index % 4);
 			_spawned.Add(target);
@@ -249,6 +258,25 @@ public partial class MonsterTool : DebugTool
 			EmitSignalTargetSpawned(target);
 		}
 		return first;
+	}
+
+	/// <summary>
+	/// The bank site nearest to <paramref name="position"/> in a room's pool or the floor's lake, clear of other enemies
+	/// while one is, and gives <paramref name="lurker"/> the banks its dives may lead to; it keeps those of its own water.
+	/// The position itself when no bank is within <see cref="WaterReach"/>.
+	/// </summary>
+	private Vector3 PlaceInWater(EnemyBase lurker, GeneratedFloor floor, Vector3 position)
+	{
+		if (floor == null) return position;
+		var banks = floor.Rooms.SelectMany(room => floor.BankSites(room, [])).ToList();
+		if (floor.BasinKind == BasinKind.Lake) banks.AddRange(floor.ShoreSites([]));
+		var near = banks.Select(site => site.Origin).Where(site => site.HorizontalDistanceTo(position) <= WaterReach).ToList();
+		if (near.Count == 0) return position;
+		var others = GetTree().GetNodesInGroup("enemy").OfType<Node3D>().Select(enemy => enemy.GlobalPosition).ToArray();
+		Vector3 spot = near.OrderBy(site => others.Any(other => other.HorizontalDistanceTo(site) < WaterSpacing))
+			.ThenBy(site => site.HorizontalDistanceTo(position)).First();
+		if (lurker.AmbushComponent is { } ambush) ambush.LurkSites = GeneratedFloor.LurkSites(banks);
+		return spot with { Y = position.Y };
 	}
 
 	/// <summary>
@@ -293,6 +321,7 @@ public partial class MonsterTool : DebugTool
 	/// <summary>Kills every living enemy through its health, as lethal damage would.</summary>
 	public void KillAll()
 	{
+		Menu?.NoteRunChanged();
 		foreach (Node enemy in GetTree().GetNodesInGroup("enemy"))
 		{
 			Kill(enemy.GetNodeOrNull<HealthComponent>("HealthComponent"));

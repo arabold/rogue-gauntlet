@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Rogue Gauntlet music</title>
+<style>body{font:16px/1.5 system-ui;background:#191613;color:#e9e0d2;max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:24px}h2{font-size:19px;margin:0 0 12px}section{border:1px solid #4a4036;border-radius:8px;padding:16px;margin:16px 0}section.on{border-color:#d9a441}button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #6b5c4b;background:#2b2520;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #d9a441}.on .play{background:#d9a441;color:#191613}progress{width:100%;margin-top:12px;height:6px;accent-color:#d9a441}.time{font-variant-numeric:tabular-nums;color:#bfb3a1;margin-left:8px}</style>
+<h1>Rogue Gauntlet music</h1><p>Each track repeats without a gap, as in the game.</p>
+<label>Volume <input type="range" id="volume" min="0" max="1" step=".05" value="1"></label><main></main>
+<script>
+const TRACKS=/*TRACKS*/[];
+let context,gain,source,current=-1,started,offset;const buffers=[],sections=[],volume=document.querySelector("#volume");
+const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function stop(){source?.stop();source=null;current=-1;sections.forEach(s=>{s.classList.remove("on");s.querySelector(".play").textContent="Play"})}
+async function play(i,at){
+	if(!context){context=new AudioContext();gain=context.createGain();gain.gain.value=+volume.value;gain.connect(context.destination)}
+	context.resume();
+	const buffer=buffers[i]??=await context.decodeAudioData(Uint8Array.from(atob(TRACKS[i].audio),c=>c.charCodeAt(0)).buffer);
+	stop();source=context.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(gain);
+	offset=(at+buffer.duration)%buffer.duration;source.start(0,offset);started=context.currentTime;current=i;
+	sections[i].classList.add("on");sections[i].querySelector(".play").textContent="Stop"}
+TRACKS.forEach((track,i)=>{const s=document.createElement("section");
+	s.innerHTML=`<h2>${track.title}</h2><button class="play">Play</button> <button class="join">Hear the loop point</button><span class="time"></span><progress max="1" value="0"></progress>`;
+	s.querySelector(".play").onclick=()=>current===i?stop():play(i,0);s.querySelector(".join").onclick=()=>play(i,track.join-4);
+	document.querySelector("main").append(s);sections.push(s)});
+volume.oninput=()=>{if(gain)gain.gain.value=+volume.value};
+setInterval(()=>{if(current<0)return;const d=buffers[current].duration,p=(context.currentTime-started+offset)%d,left=((TRACKS[current].join-p)%d+d)%d;
+	sections[current].querySelector("progress").value=p/d;
+	sections[current].querySelector(".time").textContent=clock(p)+" / "+clock(d)+(left<5?" · loop point in "+Math.ceil(left):"")},100);
+</script></html>

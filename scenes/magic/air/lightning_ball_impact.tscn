@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b0d3vl3teaqws"]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Shader" uid="uid://b0w0uts02lswh" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
 [ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
 [ext_resource type="Shader" uid="uid://dkajy2qaerdln" path="res://scenes/magic/air/electric_ground_impact.gdshader" id="ground_shader"]
@@ -7,6 +8,7 @@
 [ext_resource type="Script" uid="uid://cp4yff1er5klp" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
 [ext_resource type="Shader" uid="uid://o05cy638w7mi" path="res://scenes/magic/air/electric_orb_shell.gdshader" id="shell_shader"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/lightning_strike.tres" id="cue_lightning_strike"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = 2
@@ -113,3 +115,8 @@ LightCurve = SubResource("light_curve")
 Duration = 0.44
 FadeIn = 0.04
 FadeOutStart = 0.25
+
+[node name="Sound" type="Node" parent="." node_paths=PackedStringArray("Timeline")]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_lightning_strike")
+Timeline = NodePath("../Timeline")

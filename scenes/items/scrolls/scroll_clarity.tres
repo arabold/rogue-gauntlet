@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="item"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attribute_gain.tres" id="effect_cue"]
 
 [sub_resource type="Resource" id="modifier_1"]
 script = ExtResource("mod")
@@ -20,6 +21,7 @@ EndMessage = "Your mental clarity subsides."
 
 [resource]
 script = ExtResource("item")
+EffectCue = ExtResource("effect_cue")
 Badge = ExtResource("badge")
 TypeId = "scroll.clarity"
 IdentityCategory = "scroll"

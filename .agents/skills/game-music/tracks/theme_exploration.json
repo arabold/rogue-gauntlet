@@ -1,0 +1,53 @@
+{
+	"title": "Cathedral exploration",
+	"bpm": 88,
+	"pulse": false,
+	"plan": [
+		[
+			"theme",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			-12
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			0
+		]
+	],
+	"loop_bars": 64,
+	"soften_drum_db": 8,
+	"output": "assets/custom-music/theme_exploration.ogg",
+	"source": {
+		"model": "lyria-4",
+		"date": "2026-12-29",
+		"interaction_id": "v1_ChcxMTB6YS1XSENKMks3TThQcXNQeXdRMBIXMTEwemEtV0hDSjJLN004UHFzUHl3UTA",
+		"note": "Its sketch had the same notes and timing, played by macOS's General MIDI horn and strings instead of music.py's synth."
+	},
+	"prompt": "Keep this instrumental sketch intact on its exact timeline: the same melody notes, chords, 88 BPM tempo and key of D Dorian. Replace its sketch sounds with a finished arrangement of dark fantasy exploration music for a game, for a black gothic cathedral. Use only these instruments: quiet pipe organ, low strings, a distant wordless choir singing 'ooh', one soft deep drum. Whenever the sketch plays its melody, that melody stays clearly recognizable, played by the pipe organ, with the distant choir joining softly. Between those phrases leave calm, open space: no new melody. Mood: mysterious, brave, moving forward; not mournful. Few instruments, transparent and spacious, with room for sound effects. Steady volume throughout, no build-up, no climax, no cymbal crashes, no risers, no ending and no slowing down. No lyrics, no words, no lead singer."
+}

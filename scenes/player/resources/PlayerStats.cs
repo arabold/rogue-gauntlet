@@ -9,6 +9,21 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	// that registered them so each source can be reversed cleanly without float drift.
 	// Hand-local entries are a weapon's attack stats, which count only for attacks made with that weapon.
 	private readonly StatModifierLedger _modifiers = new();
+	internal IReadOnlyList<StatModifierLedger.Entry> ModifierEntries => _modifiers.Entries;
+
+	/// <summary>Same class and level before permanent gains, equipment and active effects.</summary>
+	internal PlayerStats Baseline(CharacterClass heroClass)
+	{
+		var baseline = CreateRuntimeCopy();
+		baseline.Curses = default;
+		if (heroClass != null)
+		{
+			baseline.XpLevel = 1;
+			heroClass.ApplyToStats(baseline);
+			baseline.Grow(XpLevel - 1);
+		}
+		return baseline;
+	}
 	private bool _suppressChanged;
 
 	public override void SetValue<T>(ref T field, T value)
@@ -163,17 +178,34 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 
 	/// <summary>
 	/// Whole points of an attribute, rounded down with a small float tolerance so accumulated fractional growth never
-	/// falls just short of a whole point. Shared by <see cref="AttributePoints"/> and UI readouts so displayed values
-	/// and item requirements always agree.
+	/// falls just short of a whole point. Shared by <see cref="RequirementPoints"/> and UI readouts, so both count alike.
 	/// </summary>
 	public static int WholeAttribute(float value) => Mathf.FloorToInt(value + 1e-4f);
 
 	/// <summary>
-	/// <paramref name="attribute"/> in whole points, rounded down as the game counts and shows attributes, from every
-	/// modifier but <paramref name="without"/>'s. What an attribute does (damage, mana, critical chance) keeps the fraction.
+	/// The whole points of <paramref name="attribute"/> that count toward <paramref name="item"/>'s requirements: the
+	/// hero's own (levels, attribute potions) and those of the other gear it carries (<see cref="CarriedGear"/>), less
+	/// <paramref name="displaced"/>. Effects that pass, such as Weakness, neither carry gear nor cost it.
 	/// </summary>
-	public int AttributePoints(StatType attribute, object without = null) =>
-		WholeAttribute(_modifiers.Resolve(attribute, BaseAttribute(attribute), excluding: without));
+	public int RequirementPoints(StatType attribute, EquipableItem item = null, IReadOnlyCollection<EquipableItem> displaced = null) =>
+		PointsWith(attribute, CarriedGear(item, displaced));
+
+	private int PointsWith(StatType attribute, HashSet<EquipableItem> gear) =>
+		WholeAttribute(_modifiers.ResolveGear(attribute, BaseAttribute(attribute), gear));
+
+	/// <summary>
+	/// The working gear the hero carries without <paramref name="item"/> and <paramref name="displaced"/>, built up from
+	/// its own attributes: each piece needs only pieces already carried. Two items can so never hold each other up, and the
+	/// answer depends on what is worn, not on the order it was put on or loaded in.
+	/// </summary>
+	private HashSet<EquipableItem> CarriedGear(EquipableItem item, IReadOnlyCollection<EquipableItem> displaced)
+	{
+		var waiting = _modifiers.Entries.Select(entry => entry.Source).OfType<EquipableItem>()
+			.Where(gear => gear != item && displaced?.Contains(gear) != true).ToHashSet();
+		var carried = new HashSet<EquipableItem>();
+		while (waiting.RemoveWhere(gear => ShortfallsWith(gear, carried).Length == 0 && carried.Add(gear)) > 0) { }
+		return carried;
+	}
 
 	private float BaseAttribute(StatType attribute) => attribute switch
 	{
@@ -185,84 +217,62 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	};
 
 	/// <summary>
-	/// Whether the hero handles <paramref name="item"/> well: every attribute it asks for, counted from levels, potions,
-	/// buffs, curses and every other worn item but not the item's own bonuses, so an axe "of the Ox" cannot carry itself
-	/// while a ring of Strength can. Penalties never change attributes, so the check has no loop. Null meets nothing to meet.
+	/// Whether the hero has every attribute <paramref name="item"/> asks for (<see cref="RequirementPoints"/>), so an axe
+	/// "of the Ox" cannot carry itself while a ring of Strength can.
 	/// </summary>
-	public bool MeetsRequirements(EquipableItem item)
-	{
-		if (item == null || !item.HasRequirements) return true;
-		foreach (StatType attribute in EquipmentRequirements.Attributes)
-		{
-			int required = EquipmentRequirements.Required(item, attribute);
-			if (required > 0 && AttributePoints(attribute, item) < required) return false;
-		}
-		return true;
-	}
-
-	/// <summary>The attributes <paramref name="item"/> asks more of than the hero has (see <see cref="MeetsRequirements"/>).</summary>
-	public RequirementShortfall[] Shortfalls(EquipableItem item)
-	{
-		if (item == null || !item.HasRequirements) return [];
-		var shortfalls = new List<RequirementShortfall>();
-		foreach (StatType attribute in EquipmentRequirements.Attributes)
-		{
-			int required = EquipmentRequirements.Required(item, attribute);
-			int have = required > 0 ? AttributePoints(attribute, item) : 0;
-			if (have < required) shortfalls.Add(new RequirementShortfall(attribute, required, have));
-		}
-		return [.. shortfalls];
-	}
-
-	/// <summary>Share of its damage and of its attack rate <paramref name="weapon"/> keeps: 1, or less when unmet.</summary>
-	public float AttackRate(Weapon weapon) => MeetsRequirements(weapon) ? 1 : 1 - EquipmentRequirements.Penalty;
-
-	/// <summary>What the spells of <paramref name="focus"/> cost over their price: 1, or more when the focus is unmet.</summary>
-	public float ManaCostScale(MagicStaff focus) => MeetsRequirements(focus) ? 1 : 1 + EquipmentRequirements.Penalty;
-
-	/// <summary>Body armor, helmets and shields the hero wears whose requirements it misses.</summary>
-	public int UnmetArmorPieces
-	{
-		get
-		{
-			int unmet = 0;
-			foreach (object source in _modifiers.Sources)
-				if (source is Armor armor && !MeetsRequirements(armor)) unmet++;
-			return unmet;
-		}
-	}
+	public bool MeetsRequirements(EquipableItem item) => Shortfalls(item).Length == 0;
 
 	/// <summary>
-	/// How much gear slows the hero as a share of its speed: each worn piece's weight (heavy armor 15%, light armor
-	/// quickens by 5%) and <see cref="EquipmentRequirements.Penalty"/> for every piece it cannot handle. Buffs and
-	/// affixes are not gear's weight and stay out.
+	/// The attributes <paramref name="item"/> asks more of than the hero has (<see cref="MeetsRequirements"/>), or would
+	/// have once <paramref name="displaced"/> made room for it.
 	/// </summary>
-	public float GearSlowdown
+	public RequirementShortfall[] Shortfalls(EquipableItem item, IReadOnlyCollection<EquipableItem> displaced = null)
 	{
-		get
-		{
-			float slowdown = 0;
-			foreach (object source in _modifiers.Sources)
-			{
-				if (source is not Armor armor) continue;
-				slowdown += 1 - armor.SpeedModifier;
-				if (!MeetsRequirements(armor)) slowdown += EquipmentRequirements.Penalty;
-			}
-			return slowdown;
-		}
+		if (item == null || !item.HasRequirements) return [];
+		// Runs on every stat change. No gear lowers an attribute, so a hero who suffices alone needs no look at its gear.
+		return ShortfallsWith(item, []).Length == 0 ? [] : ShortfallsWith(item, CarriedGear(item, displaced));
 	}
 
-	/// <summary>Gear so heavy for the hero that it cannot walk or dodge (<see cref="EquipmentRequirements.RootSlowdown"/>).</summary>
-	public bool IsOverburdened => GearSlowdown >= EquipmentRequirements.RootSlowdown - 1e-4f;
+	private RequirementShortfall[] ShortfallsWith(EquipableItem item, HashSet<EquipableItem> gear)
+	{
+		if (!item.HasRequirements) return [];
+		List<RequirementShortfall> shortfalls = null;
+		foreach (StatType attribute in EquipmentRequirements.Attributes)
+		{
+			int required = EquipmentRequirements.Required(item, attribute);
+			int have = required > 0 ? PointsWith(attribute, gear) : 0;
+			if (have < required) (shortfalls ??= []).Add(new RequirementShortfall(attribute, required, have));
+		}
+		return shortfalls?.ToArray() ?? [];
+	}
 
-	// Resolved secondary stats: base + attribute derivation + active modifiers. Every unmet armor piece takes its penalty
-	// off the speed's percent sum, beside the armor's own weight.
-	public float Speed => _modifiers.Resolve(StatType.Speed, BaseSpeed, extraPercent: -EquipmentRequirements.Penalty * UnmetArmorPieces);
+	// Resolved secondary stats: base + attribute derivation + active modifiers.
+	public float Speed => ResolveStat(StatType.Speed, BaseSpeed);
 	/// <summary>Share of the dodge's full distance the hero covers: medium body armor cuts it by a third, heavy halves it.</summary>
 	public float DodgeDistanceScale => Mathf.Max(0.1f, ResolveStat(StatType.DodgeDistance, 1f));
-	public float MaxHealth => ResolveStat(StatType.MaxHealth, (BaseMaxHealth + (Leveling?.HealthPerLevel ?? 0) * (XpLevel - 1))
-		* Mathf.Max(0, 1 + Coefficient(p => p.HealthPercentPerVitality) * (Vitality - StatProfile.AttributeBaseline)));
-	public float MaxMana => ResolveStat(StatType.MaxMana, BaseMaxMana + Intelligence * Coefficient(p => p.ManaPerIntelligence));
+	internal WornCurses Curses { get; set => SetValue(ref field, value); }
+	public float RecoveryLimit => 1 - Curses.BlockedHealth;
+
+	/// <summary>Only direct attacks receive the low-health and critical bonuses. Ward capacity stays unchanged.</summary>
+	public AttackStats ResolveDirectAttack(Weapon weapon, Weapon offhand = null)
+	{
+		var hit = ResolveAttack(weapon, offhand) with { CriticalBonus = Curses.CriticalDamage };
+		return IsBlightBonusActive ? hit.Scaled(1 + Curses.LowHealthDamage) : hit;
+	}
+
+	/// <summary>Only committed martial actions need a receipt. Previews never spend HP.</summary>
+	public AttackStats WeaponStrike(Weapon weapon, Weapon offhand)
+	{
+		var hit = ResolveDirectAttack(weapon, offhand);
+		if (!IsEligibleMeleePair(weapon, offhand)) offhand = null;
+		static bool Participates(Weapon hand) => hand?.Curse?.Family is CurseFamily.Bloodthirst or CurseFamily.Volatility;
+		if (!Participates(weapon) && !Participates(offhand)) return hit;
+		float second = (hit.OffhandMin + hit.OffhandMax) / 2;
+		return hit with { Payment = new WeaponCurseReceipt(weapon, offhand, MaxHealth, hit.Average - second, second) };
+	}
+
+	public float MaxHealth => ResolveStat(StatType.MaxHealth, DerivedBase(StatType.MaxHealth));
+	public float MaxMana => ResolveStat(StatType.MaxMana, DerivedBase(StatType.MaxMana));
 	public float ManaRegenPerSecond => MaxMana * ManaRegenRate;
 
 	// Attack stats of the character alone, as for an unarmed attack; ResolveAttack adds one weapon's own stats.
@@ -314,22 +324,26 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// <summary>
 	/// Damage range and crit chance for an attack made with <paramref name="weapon"/> (and optional paired
 	/// <paramref name="offhand"/> weapon), or unarmed when null: the weapon's attack stats folded into the character's,
-	/// then scaled by the attribute the weapon uses (<see cref="DamageMultiplier"/>) and, for a weapon the hero cannot
-	/// handle, by <see cref="AttackRate"/>. The base damage is the bare hands' hit, so a weapon replaces it.
+	/// then scaled by the attribute the weapon uses (<see cref="DamageMultiplier"/>). The base damage is the bare hands'
+	/// hit, so a weapon replaces it.
 	/// </summary>
 	public AttackStats ResolveAttack(Weapon weapon, Weapon offhand = null)
 	{
-		// A weapon the hero cannot handle hits softer; in a pair each hand pays for its own.
-		float rate = AttackRate(weapon);
+		bool paired = IsEligibleMeleePair(weapon, offhand);
+		var main = weapon?.Curse?.Family == CurseFamily.Bloodthirst ? weapon.Curse : null;
+		var second = paired && offhand.Curse?.Family == CurseFamily.Bloodthirst ? offhand.Curse : null;
+		bool funded = CanPayBlood(weapon, paired ? offhand : null);
+		float rate = funded && main != null && weapon.IsBargain && weapon.CurseStatusKnown ? 1 + main.Benefit : 1;
 		float min = ResolveStat(StatType.MinDamage, weapon == null ? BaseMinDamage : 0, weapon) * rate;
 		float max = ResolveStat(StatType.MaxDamage, weapon == null ? BaseMaxDamage : 0, weapon) * rate;
-		float crit = ResolveStat(StatType.CritChance, BaseCritChance + Dexterity * Coefficient(p => p.CritChancePerDexterity), weapon);
+		float crit = ResolveStat(StatType.CritChance, DerivedBase(StatType.CritChance), weapon);
 
 		float offMin = 0, offMax = 0;
 		WeaponElement secondary = default;
-		if (IsEligibleMeleePair(weapon, offhand))
+		if (paired)
 		{
-			float scale = offhand.OffhandDamageScale * AttackRate(offhand);
+			float scale = offhand.OffhandDamageScale;
+			if (funded && second != null && offhand.IsBargain && offhand.CurseStatusKnown) scale *= 1 + second.Benefit;
 			ResolveWeaponDamageContribution(offhand, out offMin, out offMax);
 			offMin *= scale;
 			offMax *= scale;
@@ -367,19 +381,6 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		? Coefficient(p => p.MagicDamagePercentPerIntelligence) * (Intelligence - StatProfile.AttributeBaseline)
 		: Coefficient(p => p.PhysicalDamagePercentPerStrength) * (Strength - StatProfile.AttributeBaseline)));
 
-	/// <summary>
-	/// The hit <paramref name="weapon"/> would deal wielded in place of the current weapon while granting
-	/// <paramref name="modifiers"/>, for comparing weapons in tooltips. A scratch copy of the sheet, without the current
-	/// weapon's modifiers, resolves it, so this sheet and its listeners never change.
-	/// </summary>
-	public AttackStats PreviewAttack(Weapon weapon, IEnumerable<StatModifier> modifiers)
-	{
-		var preview = CreateRuntimeCopy();
-		_modifiers.CopyTo(preview._modifiers, entry => entry.Source is not Weapon);
-		preview.AddWeaponModifiers(weapon, modifiers);
-		return preview.ResolveAttack(weapon);
-	}
-
 	/// <summary>A scratch copy of this sheet without modifiers from <paramref name="excluded"/>, for evaluating gear replacements.</summary>
 	public PlayerStats CopyWithoutModifiers(IReadOnlySet<object> excluded)
 	{
@@ -415,19 +416,46 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		: [];
 
 	// Defense Stats
-	public float Armor => ResolveStat(StatType.Armor, BaseArmor);
+	public float Armor => ResolveStat(StatType.Armor, BaseArmor) * (1 + Curses.Armor) * (1 + Curses.BrittleBonus) * (1 - Curses.ArmorLoss);
 
 	/// <summary>The resistance to <paramref name="element"/> the hero's gear grants, capped at <see cref="ResistanceRules.Cap"/>.</summary>
 	public float Resistance(DamageElement element) =>
 		ResistanceRules.Stat(element) is { } stat ? ResistanceRules.Clamp(ResolveStat(stat, 0), ResistanceRules.Cap) : 0;
 
 	/// <summary>Reads a derivation coefficient from the profile, or 0 when none is set.</summary>
+	/// <summary>
+	/// What <paramref name="stat"/> starts from before gear and effects touch it: the hero's own value, with the attribute
+	/// it derives from folded in. The Inventory's breakdown reads the same base the stat resolves from.
+	/// </summary>
+	internal float DerivedBase(StatType stat) => stat switch
+	{
+		StatType.MaxHealth => (BaseMaxHealth + (Leveling?.HealthPerLevel ?? 0) * (XpLevel - 1))
+			* Mathf.Max(0, 1 + Coefficient(p => p.HealthPercentPerVitality) * (Vitality - StatProfile.AttributeBaseline)),
+		StatType.MaxMana => BaseMaxMana + Intelligence * Coefficient(p => p.ManaPerIntelligence),
+		StatType.CritChance => BaseCritChance + Dexterity * Coefficient(p => p.CritChancePerDexterity),
+		StatType.Speed => BaseSpeed,
+		StatType.Armor => BaseArmor,
+		StatType.DodgeDistance => 1,
+		_ => BaseAttribute(stat),
+	};
+
+	/// <summary>Whether a worn Blight bargain strengthens attacks right now.</summary>
+	internal bool IsBlightBonusActive => Curses.LowHealthDamage > 0 && Health < MaxHealth * 0.5f;
+
+	/// <summary>Whether a Bloodthirst weapon attacks and the hero can pay for every such hand and live; a bargain gives nothing otherwise.</summary>
+	internal bool CanPayBlood(Weapon weapon, Weapon offhand)
+	{
+		static float Price(Weapon hand) => hand?.Curse is { Family: CurseFamily.Bloodthirst } curse ? curse.Drawback : 0;
+		float price = Price(weapon) + Price(offhand);
+		return price > 0 && Health - 1 >= MaxHealth * price;
+	}
+
 	private float Coefficient(System.Func<StatProfile, float> selector) => Profile != null ? selector(Profile) : 0f;
 
 	/// <summary>An instance-owned copy of this definition, so runtime changes never write back into the authored sheet.</summary>
 	public PlayerStats CreateRuntimeCopy()
 	{
-		var copy = new PlayerStats { Profile = Profile, Leveling = Leveling };
+		var copy = new PlayerStats { Profile = Profile, Leveling = Leveling, Curses = Curses };
 		copy.ApplySaveData(CreateSaveData());
 		return copy;
 	}
@@ -580,8 +608,10 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		return true;
 	}
 
-	// Method to increase the gold
-	public void AddGold(int gold)
+	/// <summary><paramref name="amount"/> gold came in or went out, as <paramref name="reason"/> tells. Restoring a save stays silent.</summary>
+	[Signal] public delegate void GoldChangedEventHandler(int amount, GoldReason reason);
+
+	public void AddGold(int gold, GoldReason reason)
 	{
 		if (gold <= 0)
 		{
@@ -589,10 +619,11 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		}
 		Gold += gold;
 		GD.Print($"Gold Updated: {Gold}");
+		EmitSignalGoldChanged(gold, reason);
 		EmitChanged();
 	}
 
-	public void PayGold(int gold)
+	public void PayGold(int gold, GoldReason reason)
 	{
 		if (gold <= 0)
 		{
@@ -600,6 +631,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		}
 		Gold -= gold;
 		GD.Print($"Gold Updated: {Gold}");
+		EmitSignalGoldChanged(gold, reason);
 		EmitChanged();
 	}
 }

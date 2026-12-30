@@ -30,7 +30,9 @@ public static class ItemSaveCodec
 		}
 		if (item is ICursable cursable)
 		{
-			data.CursePenalty = CaptureModifiers(cursable.CursePenalty);
+			data.CurseId = cursable.Curse?.Id;
+			if (item is Weapon volatileWeapon) data.VolatilityHits = volatileWeapon.VolatilityHits;
+			data.IsBargain = cursable.IsBargain;
 			data.CurseStatusKnown = cursable.CurseStatusKnown;
 		}
 		if (item is MagicStaff staff)
@@ -48,6 +50,8 @@ public static class ItemSaveCodec
 		Item definition = ResourceLoader.Load<Item>(data.ItemPath)
 			?? throw new InvalidOperationException($"Missing item definition: {data.ItemPath}");
 		Item item = ItemFactory.CopyDefinition(definition, data.InstanceId);
+		if ((data.CurseId != null && item is not ICursable) || (data.IsBargain && data.CurseId == null))
+			throw new InvalidOperationException("Invalid saved curse state.");
 		if (item is EquipableItem equipment)
 		{
 			if (!Enum.IsDefined(typeof(ItemQuality), data.Quality) || !float.IsFinite(data.MagnitudeScale) || data.MagnitudeScale <= 0f)
@@ -65,7 +69,15 @@ public static class ItemSaveCodec
 		}
 		if (item is ICursable cursable)
 		{
-			cursable.CursePenalty = BuildModifiers(data.CursePenalty);
+			if (data.CurseId != null)
+			{
+				var policy = ResourceLoader.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
+				var profile = policy.CurseProfiles.SingleOrDefault(p => p.Id == data.CurseId);
+				if (profile == null || !profile.Accepts(cursable) || data.IsBargain && item is EquipableItem { AlwaysCursed: true })
+					throw new InvalidOperationException("Invalid curse for saved gear.");
+				cursable.Curse = profile;
+				cursable.IsBargain = data.IsBargain;
+			}
 			cursable.CurseStatusKnown = data.CurseStatusKnown;
 		}
 		if (item is SpellCrystal crystalEntry)
@@ -82,6 +94,13 @@ public static class ItemSaveCodec
 		}
 		int cap = item.CanStack ? item.MaxStackSize : 1;
 		if (data.Quantity > cap) { throw new InvalidOperationException("Invalid saved stack quantity."); }
+		if (data.VolatilityHits != 0)
+		{
+			if (item is not Weapon { Curse.Family: CurseFamily.Volatility } volatileWeapon
+				|| data.VolatilityHits < 0 || data.VolatilityHits >= volatileWeapon.Curse.Count)
+				throw new InvalidOperationException("Invalid Volatility progress. A new run is required.");
+			volatileWeapon.VolatilityHits = data.VolatilityHits;
+		}
 		return item;
 	}
 

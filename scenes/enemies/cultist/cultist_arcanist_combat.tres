@@ -9,9 +9,11 @@
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" uid="uid://c4dogxs0sc6a6" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_ward_spell.tres" id="ward_spell"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_lightning.tres" id="cue_cast_lightning"]
 
 [sub_resource type="Resource" id="orb_cast"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_cast_lightning")
 DefenseTraits = 3
 IsRanged = true
 Range = 14.0

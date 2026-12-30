@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://cyogh1x3375lk"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/undead/sounds/zombie_moan.tres" id="cue_zombie_moan"]
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_cya2s"]
 [ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_c7e87"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_heyhx"]
@@ -10,9 +11,12 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/zombie_walker_bite_contact.tres" id="bite_contact"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_light.tres" id="cue_attack_release_light"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/large_bite.tres" id="large_bite"]
 
 [sub_resource type="Resource" id="body_blow_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release_light")
 MeleeContact = ExtResource("contact")
 PoiseDamage = 16.0
 Commit = 0.5
@@ -25,6 +29,7 @@ resource_name = "Body Blow"
 script = ExtResource("action")
 Attack = SubResource("body_blow_attack")
 Style = &"unarmed.body_blow"
+VoiceCue = ExtResource("cue_zombie_moan")
 Duration = 1.5
 MinDamage = 43.0
 MaxDamage = 89.0
@@ -33,6 +38,7 @@ MaximumRange = 1.8
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack")
+LandedBlow = ExtResource("large_bite")
 MeleeContact = ExtResource("bite_contact")
 PoiseDamage = 16.0
 Commit = 0.5
@@ -45,6 +51,7 @@ resource_name = "Bite"
 script = ExtResource("action")
 Attack = SubResource("bite_attack")
 Style = &"unarmed.bite"
+VoiceCue = ExtResource("cue_zombie_moan")
 Duration = 1.5
 MinDamage = 43.0
 MaxDamage = 89.0

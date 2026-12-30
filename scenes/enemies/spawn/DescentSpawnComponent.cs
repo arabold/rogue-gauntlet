@@ -14,6 +14,8 @@ public partial class DescentSpawnComponent : SpawnAnimationComponent
 	/// <summary>Phasing creatures coalesce at their destination without diving.</summary>
 	[Export] public bool MaterializeInPlace { get; set; }
 
+	[Export] public SoundCueProfile DiveCue { get; set; }
+
 	private Transform3D _rest;
 	private float _elapsed;
 	private float _side;
@@ -31,8 +33,10 @@ public partial class DescentSpawnComponent : SpawnAnimationComponent
 
 	public override bool Advance(double delta)
 	{
+		bool waiting = _elapsed <= 0;
 		_elapsed += (float)delta;
 		if (_elapsed <= 0) return false;
+		if (waiting) DiveCue?.EmitFrom(this);
 		if (_elapsed >= Duration) return true;
 		float t = _elapsed / Duration;
 		Pose(t);

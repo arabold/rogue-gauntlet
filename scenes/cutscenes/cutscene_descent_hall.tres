@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_Rect"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="w_pillared"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="w_arched"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_bordered_flagstones.tres" id="f_bricks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_bordered.tres" id="f_decorated"]
+[ext_resource type="Script" uid="uid://c3ay8hxk8vnrr" path="res://scenes/levels/generators/assembly/columns/PerimeterColumns.cs" id="perimeter_cols"]
+[ext_resource type="Resource" uid="uid://c1bvuxuwyjhp1" path="res://scenes/levels/rooms/props/structure/pillar_ornate.tres" id="pillar_ornate"]
+[ext_resource type="Script" uid="uid://cyoastdr57ooe" path="res://scenes/levels/generators/assembly/steps/StairsStep.cs" id="stairs_step"]
+[ext_resource type="Resource" uid="uid://b4u1ch2iu88p8" path="res://scenes/levels/rooms/props/structure/stairs_down.tres" id="stairs_down"]
+[ext_resource type="Script" uid="uid://drsgu0kmq4llb" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_step"]
+[ext_resource type="Resource" uid="uid://dfwul7jlin72n" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="brazier"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="along_step"]
+[ext_resource type="Resource" uid="uid://bqai80i43pj4f" path="res://scenes/levels/rooms/props/decor/statue.tres" id="statue"]
+[ext_resource type="Resource" uid="uid://j835le088k1v" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="armor_stand"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="wall_step"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="torch"]
+[ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="banner_red"]
+[ext_resource type="Resource" uid="uid://ddjig7wlk1t7b" path="res://scenes/levels/rooms/props/wall/banner_blue.tres" id="banner_blue"]
+[ext_resource type="Resource" uid="uid://bca7ay47eyed6" path="res://scenes/levels/rooms/interior_profiles/hall.tres" id="hall_interior"]
+[ext_resource type="Resource" uid="uid://c30l5yq4c8np5" path="res://scenes/world/tags/looks/garrison.tres" id="garrison_look"]
+
+[sub_resource type="Resource" id="RectangleShape_hall"]
+script = ExtResource("2_Rect")
+OddWidth = false
+MinimumSize = Vector2i(6, 7)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("2_Rect")
+
+[sub_resource type="Resource" id="PerimeterColumns_hall"]
+script = ExtResource("perimeter_cols")
+Spacing = 2
+Id = "colonnade"
+Column = [ExtResource("pillar_ornate")]
+metadata/_custom_type_script = ExtResource("perimeter_cols")
+
+[sub_resource type="Resource" id="StairsStep_down"]
+script = ExtResource("stairs_step")
+Id = "stairs"
+Content = [ExtResource("stairs_down")]
+MinimumCount = 1
+MaximumCount = 1
+metadata/_custom_type_script = ExtResource("stairs_step")
+
+[sub_resource type="Resource" id="RowsStep_braziers"]
+script = ExtResource("rows_step")
+RowGap = 5.0
+Margin = 2.5
+CenterAisle = 8.0
+Columns = 1
+Id = "light_lines"
+Content = [ExtResource("brazier")]
+MaximumCount = 10
+MinimumWidth = 16.0
+
+[sub_resource type="Resource" id="AlongWallsStep_statues"]
+script = ExtResource("along_step")
+Spacing = 2.5
+Id = "statuary"
+Content = [ExtResource("statue"), ExtResource("armor_stand")]
+MinimumCount = 2
+Density = 0.14
+
+[sub_resource type="Resource" id="WallDecorStep_torches"]
+script = ExtResource("wall_step")
+Spacing = 5.0
+Id = "torches"
+Content = [ExtResource("torch")]
+Density = 0.18
+
+[sub_resource type="Resource" id="WallDecorStep_banners"]
+script = ExtResource("wall_step")
+Spacing = 4.0
+Id = "banners"
+Content = [ExtResource("banner_red"), ExtResource("banner_blue")]
+Density = 0.12
+Uniform = true
+
+[resource]
+script = ExtResource("1_RoomType")
+Shapes = [SubResource("RectangleShape_hall")]
+MinDoorways = 1
+MaxDoorways = 2
+MaxPocketShare = 0.25
+Walls = [ExtResource("w_pillared"), ExtResource("w_arched")]
+Floors = [ExtResource("f_bricks"), ExtResource("f_decorated")]
+Columns = [SubResource("PerimeterColumns_hall")]
+ColumnChance = 1.0
+Steps = [SubResource("StairsStep_down"), SubResource("RowsStep_braziers"), SubResource("AlongWallsStep_statues"), SubResource("WallDecorStep_torches"), SubResource("WallDecorStep_banners")]
+Interior = ExtResource("hall_interior")
+Id = "cutscene_descent_hall"
+Looks = [ExtResource("garrison_look")]
+metadata/_custom_type_script = ExtResource("1_RoomType")

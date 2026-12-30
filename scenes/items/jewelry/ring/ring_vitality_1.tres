@@ -19,5 +19,5 @@ IntrinsicModifiers = [SubResource("Modifier_0")]
 ValidSlots = 192
 RollTable = ExtResource("roll_table")
 Name = "Ring of Vitality"
-Value = 750
+Value = 150
 metadata/_custom_type_script = ExtResource("1_item")

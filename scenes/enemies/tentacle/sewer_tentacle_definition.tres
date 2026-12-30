@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://cyhqikccqehiw" path="res://scenes/enemies/tentacle/sewer_tentacle_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -16,11 +17,12 @@ DyingActionDuration = 1.3
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_goo_splash")
 Id = "sewer_tentacle"
 DisplayName = "Sewer Tentacle"
 Archetype = 3
 BalanceDepth = 13.0
-ThreatLevel = 13.55
+ThreatLevel = 13.26
 Habitat = 1
 MaxHealth = 210.0
 MoveSpeed = 0.0

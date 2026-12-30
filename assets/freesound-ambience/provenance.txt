@@ -1,0 +1,14 @@
+Freesound ambience
+
+License of every recording: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+wheat_field_breeze.mp3  Wheat Field Ambience, florianreichelt            https://freesound.org/s/447810/
+winter_wind.mp3         windy winter day, lwdickens                      https://freesound.org/s/259968/
+morning_birds.mp3       Morning song birds, HighPeakEmma                 https://freesound.org/s/562249/
+tawny_owl.mp3           Tawny Owl in Molkom - Cleaned, sound368          https://freesound.org/s/864872/
+cave_drips.mp3          Many drops of water in a big cave, nomadas       https://freesound.org/s/609161/
+outdoor_fire.mp3        Fireplace_Outside_Fire_3, SMKoski02              https://freesound.org/s/868895/
+
+Freesound's own high-quality MP3 previews, renamed and otherwise unchanged. Downloaded 2026-12-29. They are the sources of the story
+soundtracks in scripts/mix_sounds.py, not played by the game directly.

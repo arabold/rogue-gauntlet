@@ -5,9 +5,14 @@
 [ext_resource type="Script" uid="uid://ddieqpfh5m7w8" path="res://scenes/items/RangedWeapon.cs" id="2_hepbj"]
 [ext_resource type="Resource" uid="uid://bcmrc80lychg0" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
 [ext_resource type="Resource" uid="uid://dov6yuyrigf2x" path="res://scenes/items/grips/kaykit_crossbow.tres" id="weapon_grip"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/projectile_release.tres" id="audio_projectile_release"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/wooden_weapon.tres" id="sounds"]
 
 [resource]
 script = ExtResource("2_hepbj")
+Sounds = ExtResource("sounds")
+PrimaryReleaseCue = ExtResource("audio_projectile_release")
+SecondaryReleaseCue = ExtResource("audio_projectile_release")
 ProjectileSpeed = 24.0
 DamageMin = 24
 DamageMax = 55

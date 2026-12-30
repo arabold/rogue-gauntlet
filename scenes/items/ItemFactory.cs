@@ -39,11 +39,6 @@ public static class ItemFactory
 		}
 		// Crystals roll with equipment: they may be cursed, and pass the curse to the wand or staff they go into.
 		bool rollsEquipment = policy?.RollEquipment == true && definition is EquipableItem or SpellCrystal;
-		if (rollsEquipment && (definition is EquipableItem { AlwaysCursed: true } || policy.CurseChance > 0)
-			&& (policy.CursePenalties?.Length ?? 0) == 0)
-		{
-			throw new ArgumentException("Cursed equipment requires authored curse penalties.", nameof(policy));
-		}
 		if ((rollsEquipment || policy?.RollFoodContamination == true && definition is FoodItem) && rng == null)
 		{
 			throw new ArgumentNullException(nameof(rng));

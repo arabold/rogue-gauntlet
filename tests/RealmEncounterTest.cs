@@ -386,6 +386,7 @@ public class RealmEncounterTest
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/golem/stone_golem.tscn"),
 		("cathedral", [Gargoyle, "res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
 			"res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/werewolf/werewolf.tscn",
+			"res://scenes/enemies/skeleton/crypt_warrior.tscn", "res://scenes/enemies/skeleton/crypt_crossbow.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn",
 			"res://scenes/enemies/cultist/cultist_bulwark.tscn", "res://scenes/enemies/cultist/cultist_arcanist.tscn",
 			"res://scenes/enemies/cultist/cultist_zealot.tscn"], null, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
 		("sanctum", [Gargoyle, "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/succubus/succubus.tscn"], null, "res://scenes/enemies/demon/demon.tscn"),
@@ -454,7 +455,12 @@ public class RealmEncounterTest
 				AssertBool(level.Floor.IsReachable(lurker.GlobalPosition - lurker.GlobalBasis.Z * 2)).OverrideFailureMessage($"depth={depth}: tentacle faces no bank").IsTrue();
 			}
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
-			var placed = level.FindChildren("*", "", true, false).OfType<DestructibleNest>().ToList();
+			// Each may dive and come up elsewhere, always along its own water.
+			var nodes = level.FindChildren("*", "", true, false);
+			foreach (var lurker in nodes.OfType<EnemyBase>().Where(enemy => enemy.SceneFilePath == Tentacle))
+				AssertBool(lurker.AmbushComponent.LurkSites.Any(site => site.Origin.HorizontalDistanceTo(lurker.GlobalPosition) < .1f))
+					.OverrideFailureMessage($"depth={depth}: tentacle has no water to dive in").IsTrue();
+			var placed = nodes.OfType<DestructibleNest>().ToList();
 			AssertBool(placed.Count == nests && placed.All(n => cast.Contains(n.MinionScene.ResourcePath))).OverrideFailureMessage($"depth={depth}").IsTrue();
 			AssertBool(level.Floor.Rooms.Any(room => room.WayOut?.IsSealed == true)).OverrideFailureMessage($"depth={depth}").IsEqual(sealedByGatekeeper);
 			if (sealedByGatekeeper)

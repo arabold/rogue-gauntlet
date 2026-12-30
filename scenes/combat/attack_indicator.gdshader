@@ -5,6 +5,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabled, fog_disabled;
 
 #include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
+#include "res://scenes/magic/area_visibility.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(1.0, 0.25, 0.2, 0.5);
 uniform float fill_progress : hint_range(0.0, 1.0) = 0.0;
@@ -53,6 +54,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (area_is_blocked(VERTEX, INV_VIEW_MATRIX)) discard;
 	if (color.a <= 0.002) discard;
 
 	float edge_t = clamp(UV2.x, 0.0, 1.0);

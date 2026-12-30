@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/crypt_crossbow_behavior.tres" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/crossbowman.tres" id="loot"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/sounds/step_bone.tres" id="cue_step_bone"]
+
+[resource]
+script = ExtResource("script")
+FootstepCue = ExtResource("cue_step_bone")
+DeathCue = ExtResource("cue_body_fall")
+Id = "crypt_crossbow"
+DisplayName = "Crypt Crossbowman"
+Archetype = 5
+BalanceDepth = 22.0
+ThreatLevel = 15.96
+MaxHealth = 296.0
+MoveSpeed = 4.0
+EarthResistance = -0.25
+Loot = ExtResource("loot")
+Behavior = ExtResource("behavior")
+Armor = 4.0

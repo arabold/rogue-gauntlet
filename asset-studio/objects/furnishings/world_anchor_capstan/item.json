@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "World Anchor Capstan",
+  "backend": "procedural",
+  "builder": "world_anchor",
+  "design": {
+    "kind": "capstan",
+    "scale": 2.0
+  },
+  "color_mode": "world",
+  "topology": "closed_assembly",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 28000,
+    "materials": 4,
+    "texture_size": 1024
+  },
+  "crease": 42,
+  "materials": {
+    "iron": {
+      "crease": 40
+    },
+    "iron_dark": {
+      "crease": 40
+    },
+    "band": {
+      "crease": 40
+    },
+    "copper": {
+      "crease": 40
+    },
+    "flame": {
+      "crease": 80
+    },
+    "liquid": {
+      "crease": 0
+    },
+    "ore_crystal": {
+      "crease": 0
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-props/sanctum/world_anchor_capstan.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Colossal 2x multi-story (~21.7 m tall, ~11.6 m wide) Vertical Capstan World-Anchor over an 8.7 m molten pit with fortified +Z causeway, lower gear bed, front keystone clamp, two tiers of capstan bars, and oversized cyan-gold crystal keystone."
+  }
+}

@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/item_slot_overlay.tscn" id="10_overlay"]
 
 [ext_resource type="Texture2D" uid="uid://cdo8rogptps70" path="res://assets/ui-kit/icon_equipped.png" id="11_check"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_unwearable.png" id="12_cross"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_better.png" id="13_better"]
 
 [node name="ItemSlotPanel" type="PanelContainer" node_paths=PackedStringArray("Overlay")]
 custom_minimum_size = Vector2(104, 104)
@@ -13,6 +15,9 @@ theme_type_variation = &"SlotPanel"
 script = ExtResource("1_pe6wt")
 Overlay = NodePath("ItemSlotOverlay")
 DefaultColor = Color(0, 0, 0, 0)
+EquippedMark = ExtResource("11_check")
+UnwearableMark = ExtResource("12_cross")
+BetterMark = ExtResource("13_better")
 
 [node name="ColorRect" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -35,14 +40,13 @@ Overhang = 18.0
 [node name="ItemSlotOverlay" parent="." instance=ExtResource("10_overlay")]
 layout_mode = 2
 
-[node name="Equipped" type="TextureRect" parent="."]
+[node name="Mark" type="TextureRect" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
 mouse_filter = 2
-texture = ExtResource("11_check")
 
 [node name="Button" type="Button" parent="."]
 unique_name_in_owner = true

@@ -43,4 +43,44 @@ public class ItemIconRenderingTest
 		await holder.ToSignal(holder.GetTree(), SceneTree.SignalName.ProcessFrame);
 		AssertThat(icon.Preview.RenderTargetUpdateMode).IsEqual(SubViewport.UpdateMode.Disabled);
 	}
+
+	[TestCase]
+	public async Task PreviewClearedAndHiddenWhileSwayingDrawsTheClearOnReopening()
+	{
+		var scene = TestFactories.Load<PackedScene>("res://scenes/ui/item_icon.tscn");
+		var swordScene = TestFactories.Load<PackedScene>("res://scenes/items/weapons/sword.tscn");
+		var holder = new Control();
+		var icon = scene.Instantiate<ItemIcon>();
+		holder.AddChild(icon);
+		TestFactories.AddToSceneTree(holder);
+		icon.Preview.Scene = swordScene;
+		icon.Preview.Animated = true;
+		for (int i = 0; i < 30; i++) await holder.ToSignal(holder.GetTree(), SceneTree.SignalName.ProcessFrame);
+
+		icon.Preview.ShowItem(null);
+		icon.Preview.Animated = false;
+		holder.Hide();
+		for (int i = 0; i < 30; i++) await holder.ToSignal(holder.GetTree(), SceneTree.SignalName.ProcessFrame);
+		AssertBool(icon.Preview.IsProcessing()).IsFalse();
+
+		holder.Show();
+		icon.Preview.RefreshRendering();
+		AssertThat(icon.Preview.RenderTargetUpdateMode).IsEqual(SubViewport.UpdateMode.Once);
+	}
+
+	[TestCase]
+	public async Task RefreshingAFilledIconDoesNotRenderItAgain()
+	{
+		var scene = TestFactories.Load<PackedScene>("res://scenes/ui/item_icon.tscn");
+		var holder = new Control();
+		var icon = scene.Instantiate<ItemIcon>();
+		holder.AddChild(icon);
+		TestFactories.AddToSceneTree(holder);
+		icon.Preview.Scene = TestFactories.Load<PackedScene>("res://scenes/items/weapons/sword.tscn");
+		await holder.ToSignal(holder.GetTree(), SceneTree.SignalName.ProcessFrame);
+		icon.Preview.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+
+		icon.Filled = true;
+		AssertThat(icon.Preview.RenderTargetUpdateMode).IsEqual(SubViewport.UpdateMode.Disabled);
+	}
 }

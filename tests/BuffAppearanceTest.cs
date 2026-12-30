@@ -37,6 +37,28 @@ public partial class BuffAppearanceTest
 		AssertInt(Showing(orc.WorldEffects, "rage")).IsEqual(0);
 	}
 
+	/// <summary>A loaded save shows what still lasts without starting it again, and a cut-off effect has no ending to hear.</summary>
+	[TestCase]
+	public async Task ARestoredBuffAndACutOffEffectStaySilent()
+	{
+		var (runner, harness, orc) = await TestFactories.StageHarnessMonster(CaptainScene, 5, ai: false);
+		using var scope = runner;
+		var rage = new LookOnlyEffect { Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/raging.tres"), Seconds = 5 };
+		var frozen = TestFactories.Load<WorldEffectDefinition>("res://scenes/effects/world/frozen/frozen.tres");
+		using var sounds = new CueLog();
+		orc.BuffController.RestoreBuff(rage, null, 4, 0);
+		AssertInt(Showing(orc.WorldEffects, "rage")).IsEqual(1);
+		AssertInt(Showing(orc.WorldEffects, "rage_burst")).IsEqual(0);
+		AssertInt(sounds.CountFrom(orc.WorldEffects)).IsEqual(0);
+
+		orc.WorldEffects.SetSustained(this, frozen, true, 0);
+		orc.WorldEffects.SetSustained(this, frozen, false, 0, immediate: true);
+		AssertInt(sounds.Count(frozen.EndCue)).IsEqual(0);
+		orc.WorldEffects.SetSustained(this, frozen, true, 0);
+		orc.WorldEffects.SetSustained(this, frozen, false, 0);
+		AssertInt(sounds.Count(frozen.EndCue)).IsEqual(1);
+	}
+
 	[TestCase]
 	public async Task RegenerationPulsesUntilItEnds()
 	{

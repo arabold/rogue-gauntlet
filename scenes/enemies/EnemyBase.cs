@@ -26,19 +26,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public float BodyRadius => HorizontalRadius(BodyShape) is > 0 and var radius ? radius : DefaultBodyRadius;
 
 	/// <summary>The horizontal radius of an upright capsule, cylinder or sphere body, its node's scale included; 0 for any other shape.</summary>
-	public static float HorizontalRadius(CollisionShape3D body)
-	{
-		float radius = body?.Shape switch
-		{
-			CapsuleShape3D capsule => capsule.Radius,
-			CylinderShape3D cylinder => cylinder.Radius,
-			SphereShape3D sphere => sphere.Radius,
-			_ => 0,
-		};
-		if (radius <= 0) return 0;
-		var scale = body.Transform.Basis.Scale;
-		return radius * Mathf.Max(scale.X, scale.Z);
-	}
+	public static float HorizontalRadius(CollisionShape3D body) => VisualHelper.HorizontalRadius(body);
 	[Export] public WorldEffectHost WorldEffects { get; set; }
 	[Export] public InvisibilityComponent Invisibility { get; set; }
 	[Export] public BuffController BuffController { get; set; }
@@ -86,6 +74,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 
 	/// <summary>Optional: shows <see cref="MonsterDefinition.DisplayName"/> above the monster while the player is near.</summary>
 	[Export] public Nameplate Nameplate { get; set; }
+	[Export] public ContactShadowComponent ContactShadow { get; set; }
 	[Export] public MonsterDefinition Definition { get; set; }
 	public bool DefinitionValid { get; private set; } = true;
 	private Level _level;
@@ -116,6 +105,10 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		{
 			Nameplate.NameLabel.Text = Definition.DisplayName;
 			Nameplate.Subject = this;
+		}
+		if (ContactShadow != null)
+		{
+			ContactShadow.Subject = this;
 		}
 	}
 
@@ -178,6 +171,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public bool IsHiddenFromHero => Invisibility?.IsInvisible == true || IsConcealed;
 
 	public event System.Action HiddenChanged;
+	private void NotifyHiddenChanged() => HiddenChanged?.Invoke();
 
 	/// <summary>The see-through-wall silhouette added when the enemy becomes ready; off while it is hidden from the hero.</summary>
 	public OcclusionXrayComponent Xray { get; private set; }
@@ -209,14 +203,16 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		if (_initialPossessed) SetPossessed(true);
 		if (BuffController != null) BuffController.BuffsChanged += OnBuffsChanged;
 		Pivot = GetNode<Node3D>("Pivot");
-		if (Invisibility != null) Invisibility.Changed += () => HiddenChanged?.Invoke();
+		if (Invisibility != null) Invisibility.Changed += NotifyHiddenChanged;
 		if (AmbushComponent != null)
 		{
-			AmbushComponent.Woke += () => HiddenChanged?.Invoke();
-			AmbushComponent.LaidLow += () => HiddenChanged?.Invoke();
+			AmbushComponent.Woke += NotifyHiddenChanged;
+			AmbushComponent.Hid += NotifyHiddenChanged;
 		}
 
 		HealthComponent.Died += StopActing;
+		foreach (var action in Definition.Behavior?.Combat?.Actions ?? [])
+			if (action is MonsterSpellAction cast) cast.Prepare(SpellCaster);
 
 		// An enemy outside a level (previews, harnesses) plays the default run; each still gets its own combat streams.
 		ConfigureCombatRandom(_level?.Seed ?? RunState.DefaultSeed, GetMeta("persistent_id", GetPath().ToString()).AsString());

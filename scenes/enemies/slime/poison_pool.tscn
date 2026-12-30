@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://d3iyf5l2o0w4m"]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Script" path="res://scenes/magic/shared/LingeringAreaField.cs" id="field"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_pool.tscn" id="pool"]
 [ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -20,3 +22,7 @@ HoldVisual = NodePath("AcidPool")
 
 [node name="AcidPool" parent="." instance=ExtResource("pool")]
 scale = Vector3(0.4, 1, 0.4)
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_goo_splash")

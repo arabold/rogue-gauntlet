@@ -64,6 +64,7 @@ MaximumFloors = 1
 [resource]
 script = ExtResource("realm")
 Id = "sewer"
+DisplayName = "The Sewers"
 Tag = ExtResource("tag_realm_sewer")
 Look = ExtResource("tag_look_sewer")
 MinimumRoomTypes = 7

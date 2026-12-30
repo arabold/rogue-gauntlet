@@ -5,13 +5,14 @@
 [ext_resource type="Resource" path="res://scenes/enemies/kobold/leprechaun_animation.tres" id="attack_animation_profile"]
 [ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/kobold/leprechaun_definition.tres" id="definition"]
-[ext_resource type="Resource" uid="uid://dnxrasu67oe6k" path="res://scenes/items/gold/gold.tres" id="gold"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/stolen_gold.tres" id="gold"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
 [ext_resource type="PackedScene" uid="uid://ccltoxuycom37" path="res://scenes/items/lootable_item.tscn" id="lootable_item"]
 [ext_resource type="Texture2D" path="res://assets/custom-monsters/kobold/leprechaun_palette.png" id="palette"]
 [ext_resource type="Script" uid="uid://dlsf6ii87qm2e" path="res://scenes/enemies/TheftComponent.cs" id="theft_script"]
 [ext_resource type="Resource" uid="uid://cgevfjw15fuda" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="vanish_effect"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/item_pickup_gold.tres" id="steal_cue"]
 
 [sub_resource type="StandardMaterial3D" id="leprechaun_palette"]
 albedo_texture = ExtResource("palette")
@@ -65,6 +66,7 @@ NaturalLocomotionSpeed = 1.8
 
 [node name="TheftComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "AttackController", "Health")]
 script = ExtResource("theft_script")
+StealCue = ExtResource("steal_cue")
 Actor = NodePath("..")
 AttackController = NodePath("../AttackController")
 Health = NodePath("../HealthComponent")

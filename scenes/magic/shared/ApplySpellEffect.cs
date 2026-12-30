@@ -28,7 +28,8 @@ public partial class ApplySpellEffect : SpellEffect
 	{
 		if (random == null || !CanCast(in context)) return false;
 		return Effect.ApplyAll(Effects, (IBuffTarget)Recipient(in context),
-			new EffectContext(context.Power.Level, Origin: context.Caster, Faction: HurtBoxComponent.GetDamageSource(context.Caster), Random: random));
+			new EffectContext(context.Power.Level, Origin: context.Caster, Faction: HurtBoxComponent.GetDamageSource(context.Caster), Random: random,
+				Credit: context.Credit));
 	}
 
 	public override System.Collections.Generic.IEnumerable<string> DescribeLevel(in SpellPower power) =>

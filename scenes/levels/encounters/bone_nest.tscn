@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cqvvoe4c7n7gx"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/nest_break.tres" id="cue_nest_break"]
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
 [ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
 [ext_resource type="Script" uid="uid://dmofbqvrppj87" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
@@ -33,6 +34,7 @@ HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
 collision_layer = 16
 collision_mask = 0
+DestroyedCue = ExtResource("cue_nest_break")
 MinionScene = ExtResource("minion")
 MaximumAlive = 3
 TotalSummons = 5

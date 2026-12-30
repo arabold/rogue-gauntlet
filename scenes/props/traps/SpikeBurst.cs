@@ -10,6 +10,7 @@ public partial class SpikeBurst : Trap, ITriggerable
 	/// <summary>Where the spikes wait: their tips just under the floor plane, below every floor tile, and none show.</summary>
 	private const float Lowered = -2.1f;
 
+	[Export] public SoundCueProfile SpringCue { get; set; }
 	[Export] public MeshInstance3D Spikes { get; set; }
 
 	/// <summary>Up, or on the way up or down.</summary>
@@ -53,8 +54,10 @@ public partial class SpikeBurst : Trap, ITriggerable
 		return _tween;
 	}
 
+	/// <summary>The spikes shoot up through whoever set them off.</summary>
 	private void Hurt(Node3D body)
 	{
+		SpringCue?.EmitFrom(this);
 		if (body is IDamageable damageable) damageable.TakeDamage(CurrentDamage, body.Basis.Z, this);
 	}
 }

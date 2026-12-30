@@ -37,7 +37,7 @@ Potions and scrolls use the same display names, models and knowledge checks as t
 
 Every item's `Value` is its price once the hero knows what it is; that is the only price scale, so a new item is priced where it is authored. Until then, the shared `ShopPricingProfile` prices an unidentified item by what the hero sees: its identity category and appearance form (`potion:small`, `scroll`, `crystal` for a spell not yet learned), else a flat fallback. Equipment adds its visible quality's multiplier and a capped premium for revealed affixes. Hidden attributes never change a price.
 
-A keeper buys the categories its profile accepts (the Quartermaster: unequipped weapons, armor, potions and scrolls) at the profile's `ResalePercent` of the current retail value, a fifth, rounded down per unit. Sales leave the shelf as it was. When tuning a merchant, check price changes against the resale spread so that learning a potion or scroll cannot make a purchase profitable on its own.
+A keeper buys the categories its profile accepts (the Quartermaster: unequipped weapons, armor, jewelry, spell crystals, potions, scrolls and bolts) at the profile's `ResalePercent` of the current retail value, a fifth, rounded down per unit. Sales leave the shelf as it was. When tuning a merchant, check price changes against the resale spread so that learning a potion or scroll cannot make a purchase profitable on its own.
 
 A shop's effect is bounded by its stock, so the [balance model](balance-model.md#shops) does not simulate gold; it compares the gold a hero gathers before a shop with the shelf's price instead.
 

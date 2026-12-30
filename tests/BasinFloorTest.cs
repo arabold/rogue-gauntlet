@@ -324,7 +324,7 @@ public class BasinFloorTest
 			.IsEmpty();
 		AssertBool(floor.Rooms.Count >= 2).OverrideFailureMessage($"{label}: too few rooms").IsTrue();
 		AssertBool(floor.Arrival != null).OverrideFailureMessage($"{label}: missing arrival").IsTrue();
-		AssertBool(floor.Descent != null).OverrideFailureMessage($"{label}: missing descent").IsTrue();
+		AssertBool(floor.Goal != null).OverrideFailureMessage($"{label}: missing goal").IsTrue();
 		AssertBool(floor.StairLandings.Count > 0).OverrideFailureMessage($"{label}: missing stair landings").IsTrue();
 		AssertBool(floor.StairLandings.All(floor.IsReachable)).OverrideFailureMessage($"{label}: stair landing unreachable").IsTrue();
 

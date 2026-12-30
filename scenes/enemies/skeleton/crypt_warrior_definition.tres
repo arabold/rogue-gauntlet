@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/crypt_warrior_behavior.tres" id="behavior"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/armor_fall.tres" id="cue_armor_fall"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/sounds/step_bone.tres" id="cue_step_bone"]
+
+[resource]
+script = ExtResource("definition")
+FootstepCue = ExtResource("cue_step_bone")
+DeathCue = ExtResource("cue_armor_fall")
+Id = "crypt_warrior"
+DisplayName = "Crypt Warrior"
+Archetype = 3
+BalanceDepth = 22.0
+ThreatLevel = 20.55
+MaxHealth = 524.0
+MoveSpeed = 4.5
+Armor = 8.0
+EarthResistance = -0.25
+Loot = ExtResource("loot")
+Behavior = ExtResource("behavior")

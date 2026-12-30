@@ -8,9 +8,15 @@
 [ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
 [ext_resource type="Script" uid="uid://bncpld6hbytsn" path="res://scenes/items/MagicStaff.cs" id="script"]
 [ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/magic_missile_release.tres" id="audio_magic_missile_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_arcane.tres" id="audio_spell_cast"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/wooden_weapon.tres" id="sounds"]
 
 [resource]
 script = ExtResource("script")
+Sounds = ExtResource("sounds")
+PrimaryReleaseCue = ExtResource("audio_magic_missile_release")
+SecondaryReleaseCue = ExtResource("audio_spell_cast")
 Crystal = ExtResource("crystal")
 Crystals = ExtResource("crystals")
 Missiles = ExtResource("missiles")

@@ -239,7 +239,7 @@ public class WorldEffectLifecycleTest
 	public void CurseAuraRequiresKnowledgeAndStopsWhenTheCurseIsLifted()
 	{
 		var model = new Node3D(); model.AddChild(new MeshInstance3D { Mesh = new BoxMesh() });
-		var item = new EquipableItem { CursePenalty = [new StatModifier()], CurseStatusKnown = false };
+		var item = new EquipableItem { Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres"), CurseStatusKnown = false };
 		var aura = TestFactories.Load<PackedScene>("res://scenes/effects/world/item_aura_presenter.tscn").Instantiate<ItemAuraPresenter>();
 		aura.Initialize(item, model); model.AddChild(aura); TestFactories.AddToSceneTree(model);
 		AssertInt(aura.Host.LeaseCount).IsEqual(0); item.RevealCurseStatus();
@@ -258,7 +258,7 @@ public class WorldEffectLifecycleTest
 		wand.Crystal = TestFactories.Load<SpellCrystal>("res://scenes/items/crystals/crystal_frost_nova.tres");
 		AssertString(Showing()).IsEqual("water_aura");
 		// An unknown curse keeps the element; revealing it hands the aura to the curse.
-		wand.CurseStatusKnown = false; wand.CursePenalty = [new StatModifier()];
+		wand.CurseStatusKnown = false; wand.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres");
 		AssertString(Showing()).IsEqual("water_aura");
 		wand.RevealCurseStatus();
 		AssertString(Showing()).IsEqual("cursed_item");
@@ -332,7 +332,7 @@ public class WorldEffectLifecycleTest
 		var statuses = new BuffController(); root.AddChild(statuses); cloak.Statuses = statuses;
 		var host = TestFactories.Load<PackedScene>("res://scenes/effects/world/actor_world_effects.tscn").Instantiate<WorldEffectHost>();
 		host.SurfaceController = surface; cloak.Host = host;
-		var item = new EquipableItem { CursePenalty = [new StatModifier()], CurseStatusKnown = true };
+		var item = new EquipableItem { Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/bloodthirst.tres"), CurseStatusKnown = true };
 		var presenter = TestFactories.Load<PackedScene>("res://scenes/effects/world/item_aura_presenter.tscn").Instantiate<ItemAuraPresenter>();
 		presenter.Initialize(item, model, host); model.AddChild(presenter);
 		root.AddChild(cloak); root.AddChild(surface); root.AddChild(host); TestFactories.AddToSceneTree(root);

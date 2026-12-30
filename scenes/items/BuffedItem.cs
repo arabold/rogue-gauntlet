@@ -10,11 +10,11 @@ public partial class BuffedItem : Item
 	[Export] public Effect[] Effects { get; set => SetValue(ref field, value ?? []); } = [];
 
 	/// <summary>Applies every entry to <paramref name="player"/> once, each rolling its chance on the player's stream.</summary>
-	protected void ApplyEffects(Player player) => Effect.ApplyAll(Effects, player, default);
+	protected void ApplyEffects(Player player) => Effect.ApplyAll(Effects, player, new EffectContext(Credit: DamageCredit.Of(this)));
 
 	/// <summary>Holds the lasting entries on <paramref name="player"/> while the item is worn, or lets them go.</summary>
 	protected void HoldEffects(Player player, bool held)
 	{
-		foreach (var effect in Effects.OfType<LastingEffect>()) player.BuffController?.Hold(effect, this, held);
+		foreach (var effect in Effects.OfType<LastingEffect>()) player.BuffController?.Hold(effect, this, held, credit: DamageCredit.Of(this));
 	}
 }

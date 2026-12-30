@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://assets/custom-props/bosses/hurled_boulder.glb" id="boulder"]
 [ext_resource type="Shader" uid="uid://b4xt81v3klxae" path="res://scenes/magic/shared/volumetric_cloud.gdshader" id="cloud"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rock_burst.tres" id="cue_rock_burst"]
 
 [sub_resource type="ShaderMaterial" id="CloudMaterial"]
 render_priority = 1
@@ -75,6 +76,7 @@ color_ramp = SubResource("Ramp")
 
 [node name="RockBurst" type="Node3D" node_paths=PackedStringArray("Dust")]
 script = ExtResource("script")
+BurstCue = ExtResource("cue_rock_burst")
 RockScene = ExtResource("boulder")
 Dust = [NodePath("WallDust"), NodePath("FloorDust")]
 

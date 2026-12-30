@@ -19,6 +19,10 @@ public partial class PuddleSpawnComponent : SpawnAnimationComponent
 	[Export] public CameraShakeProfile Slap { get; set; }
 	[Export(PropertyHint.Range, "0,5,0.05,suffix:s")] public float SlapSeconds { get; set; } = 1.45f;
 
+	/// <summary>The puddles running together.</summary>
+	[Export] public SoundCueProfile GatherCue { get; set; }
+	[Export] public SoundCueProfile SlapCue { get; set; }
+
 	private Transform3D[] _lying;
 	private float _elapsed;
 
@@ -43,11 +47,16 @@ public partial class PuddleSpawnComponent : SpawnAnimationComponent
 
 	public override bool Advance(double delta)
 	{
+		if (_elapsed == 0) GatherCue?.EmitFrom(this);
 		float previous = _elapsed;
 		_elapsed += (float)delta;
 		Pose.SamplePose(this, _elapsed);
 		Gather(Mathf.Min(1, _elapsed / GatherSeconds));
-		if (previous < SlapSeconds && _elapsed >= SlapSeconds) Slap?.EmitAt(GlobalPosition);
+		if (previous < SlapSeconds && _elapsed >= SlapSeconds)
+		{
+			Slap?.EmitAt(GlobalPosition);
+			SlapCue?.EmitFrom(this);
+		}
 		return _elapsed >= Pose.PoseLength(this);
 	}
 

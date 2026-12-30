@@ -10,6 +10,7 @@
 [ext_resource type="Resource" uid="uid://c6vk02oj3fowj" path="res://scenes/enemies/medusa/medusa_call_snakes_spell.tres" id="summon_spell"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
 
 [sub_resource type="Resource" id="gaze"]
 resource_name = "Petrifying Gaze"
@@ -43,6 +44,7 @@ MaximumDistance = 5.5
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_fist_heavy")
 Speed = 10.0
 StartDistance = 7.0
 StopDistance = 4.0

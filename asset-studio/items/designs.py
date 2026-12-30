@@ -325,6 +325,7 @@ from items.shieldcraft import shieldcraft
 from items.furnishings import furnishing
 from items.creatures import creature
 from items.fountains import fountain
+from items.world_anchor import world_anchor
 from prefabs.outfits import helmets as _helmets
 
 
@@ -338,4 +339,4 @@ WEAPONS = {"axe": axes, "blade": blades, "blunt": blunt, "polearm": polearms, "s
 FAMILIES = {"shieldcraft": shieldcraft, **{name: getattr(module, name) for name, module in WEAPONS.items()},
             "crystal": crystal, "furnishing": furnishing, "creature": creature, "potion": potion, "weapon": weapon, "shield": shield, "scroll": scroll,
             "jewelry": jewelry, "key": key, "food": food, "lamp": lamp, "tool": tool,
-            "backpack": backpack, "fountain": fountain, "kaykit_headgear": kaykit_headgear}
+            "backpack": backpack, "fountain": fountain, "world_anchor": world_anchor, "kaykit_headgear": kaykit_headgear}

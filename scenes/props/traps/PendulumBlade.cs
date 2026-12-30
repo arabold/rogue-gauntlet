@@ -13,6 +13,8 @@ using System.Collections.Generic;
 [Tool, GlobalClass]
 public partial class PendulumBlade : TrapHazard
 {
+	/// <summary>The blade cutting the air, once per swing.</summary>
+	[Export] public SoundCueProfile SwingCue { get; set; }
 	/// <summary>Turns about its own origin, the pivot, around its local Z.</summary>
 	[Export] public Node3D Arm { get; set; }
 	/// <summary>The blade's cutting volume under <see cref="Arm"/>, straight below the pivot: a box overlap query on the
@@ -71,6 +73,7 @@ public partial class PendulumBlade : TrapHazard
 		{
 			_swing = swing;
 			_struck.Clear();
+			SwingCue?.EmitFrom(this);
 		}
 		// Only a hero within reach of the swing can be cut; the body's width is the margin.
 		if (DangerBounds.Grow(1).HasPoint(hero.GlobalPosition + Vector3.Up)) Cut(swing);
@@ -107,6 +110,7 @@ public partial class PendulumBlade : TrapHazard
 				ExecutionId = new AttackIdentity(GetInstanceId(), unchecked((ulong)swing)),
 				SourceNode = this,
 				OwnerNode = this,
+				Credit = DamageCredit.Of(this),
 				Faction = DamageSourceFlags.Trap,
 				Amount = damage,
 				Random = _random,

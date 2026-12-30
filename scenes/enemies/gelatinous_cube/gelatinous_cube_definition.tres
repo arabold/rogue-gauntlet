@@ -4,6 +4,8 @@
 [ext_resource type="Resource" uid="uid://v1vr4n6l5lv1" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_drop.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_goo.tres" id="cue_step_goo"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -19,11 +21,14 @@ DyingActionDuration = 1.6
 
 [resource]
 script = ExtResource("definition")
+StepDistance = 1.5
+FootstepCue = ExtResource("cue_step_goo")
+DeathCue = ExtResource("cue_goo_splash")
 Id = "gelatinous_cube"
 DisplayName = "The Gelatinous Cube"
 Archetype = 7
 BalanceDepth = 15.0
-ThreatLevel = 23.23
+ThreatLevel = 23.24
 Escort = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/tentacle/sewer_tentacle.tscn", "res://scenes/enemies/tentacle/sewer_tentacle.tscn")
 MaxHealth = 1015.0
 MoveSpeed = 2.4

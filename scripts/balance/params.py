@@ -341,7 +341,7 @@ BOLTS = dict(
 # strengths keep their proportion at every depth. `growth` = attribute points gained per level.
 # `offhand` = what its off hand holds, a shield or a spell's wand by its SpellDefinition stem (`model.hero` names
 # other builds). `move` = its class move (MOVES); the reference has none. `uses` = the weapon kinds the class's fight plays: the expected hero wields the strongest of them it
-# has found, a weapon it cannot handle (REQUIREMENTS) at the penalty's cost.
+# has found and can handle (REQUIREMENTS).
 CLASSES = {
     # The yardstick monsters are derived from; tuned to sit at the class mean.
     "reference": dict(attrs=dict(STR=12, DEX=11, VIT=12, INT=10),
@@ -384,15 +384,12 @@ RESISTANCE = dict(base_per_tier=0.05, bases={
     "frosthorn_skull": "Water",
     "windstag_hood": "Air", "hermit_robe": "Air", "regal_vestments": "Air", "astrologer_robe": "Air"})
 # Gear requirements (docs/specs/gear-requirements-plan.md): an item asks what the classes it suits have where its power is
-# on the curve, and one the hero cannot handle does `penalty` of its job worse (EquipmentRequirements.cs). Per family
+# on the curve, and a hero with less cannot wear it (EquipmentRequirements.cs). Per family
 # and attribute, the class an item is meant for at tier 1 and at tier 5, blended a quarter of the way per tier; a
 # class's `own` attribute counts `jewelry` of a ring of the tier before, as a ring it may or may not have found. Weapon
-# families are the weapon kinds, armor families the weights, and a base may name another (GRADES' `family`). Gear's
-# slowdown of `root_slowdown` roots the hero.
+# families are the weapon kinds, armor families the weights, and a base may name another (GRADES' `family`).
 REQUIREMENTS = dict(
-    penalty=0.2,
     jewelry=0.5,
-    root_slowdown=0.75,
     own=dict(knight="STR", barbarian="STR", rogue="DEX", mage="INT"),
     families=dict(
         dagger=dict(DEX=("mage", "mage")),
@@ -587,17 +584,17 @@ SUPPLY = dict(
     # `weight` is its share among the sizes eligible at a depth. Small potions stop once large ones are near, or late
     # floors fill with potions that heal a tenth of the hero. `derive` writes every potion pool entry's window and the
     # healing potions' weights.
-    potion_sizes=dict(small=dict(intro=1, last=12, heal=0.6, weight=4),
-                      medium=dict(intro=9, last=0, heal=0.7, weight=4),
-                      large=dict(intro=17, last=0, heal=1.0, weight=4)),
+    potion_sizes=dict(small=dict(intro=1, last=12, heal=0.6, weight=1.6),
+                      medium=dict(intro=9, last=0, heal=0.7, weight=2.2),
+                      large=dict(intro=17, last=0, heal=1.0, weight=2.6)),
     # Strength, Dexterity, Vitality and Intelligence potions raise their attribute for good, a size by its `points`.
     # Every size drops at every depth, a bigger one rarer (`weight` per attribute among all potions). Not sharing the
     # other potions' size bands, they are commoner on floors where one size of those drops. `per_floor` is all four
-    # together (Poisson), measured with `supply` (about 19 a run); the expected hero drinks every one, each attribute
-    # equally likely. `derive` writes their pool entries' windows and weights and their points.
+    # together (Poisson), measured with `supply` before loot pity (about 19 a run; pity keeps the total but flattens it
+    # to 0.8, so update this with the next full derive); the expected hero drinks every one, each attribute equally likely. `derive` writes their pool entries' windows and weights and their points.
     attribute_potions=dict(per_floor=(1.0, 0.6),
-                           sizes=dict(small=dict(points=1, weight=0.8), medium=dict(points=2, weight=0.4),
-                                      large=dict(points=3, weight=0.2))),
+                           sizes=dict(small=dict(points=1, weight=0.3), medium=dict(points=2, weight=0.15),
+                                      large=dict(points=3, weight=0.075))),
     # Expected food per floor (Poisson), depths 1 to 24; measured with `supply`: about 1.3 in the Garrison, about 2 from
     # depth 8 where floors hold more monsters, some realms more (2026-12-13: 4.5 at depth 11).
     food=(1.3, 2.2),
@@ -638,17 +635,21 @@ JEWELRY = dict(
     frailty=-0.20,             # Frailty (always cursed): health lost
     attribute=(2, 1),          # Strength, Dexterity, Vitality, Mind: points at tier 1 and per tier above
 )
-# Curses: this share of dropped equipment is cursed, carrying a hidden penalty while worn. Penalties take points, like
-# the bonuses beside them (damage, armor, health, Strength, Dexterity), in tiers 1-5 that roll in the gear tier bands,
-# each up to `penalty` times what a ring of that tier gives (see JEWELRY) and at least `floor` of that, so a curse
-# outweighs an item of its tier. Dread, which lowers damage, goes to `damage_penalty` instead, so its strongest roll
-# takes over half of an average hit. Speed is a percentage everywhere on gear, so its penalty is too and needs no tiers.
+# Absolute odds per eligible drop. Each family pairs its drawback with the extra benefit for a bargain.
 CURSES = dict(
-    chance=0.25,
-    penalty=2.0,
-    damage_penalty=3.0,
-    floor=0.67,
-    speed_percent=(0.10, 0.15),    # Lethargy
+    ordinary=0.15, bargain=0.05, bargain_from_tier=2,
+    cleanse_start=0.10, cleanse_step=0.10,
+    return_health=0.50,
+    families=dict(
+        brittleness=(0.20, 0.25),  # armor loss per hit, initial armor bonus
+        volatility=(0.10, 1.00),   # full HP per blast, triggering hand damage
+        restlessdead=(0.15, 0.20), # return chance, original kill XP
+        bloodthirst=(0.005, 0.20),  # full HP per damaging attack, hand damage
+        burden=(0.35, 0.15),        # dodge recovery delay, armor
+        blight=(0.20, 0.25),        # blocked HP, low-health damage
+        darkness=(0.60, 0.30),      # vignette coverage, added crit multiplier
+        backlash=(0.015, 0.25),     # full HP per paid cast, mana discount
+    ),
 )
 XP = dict(
     standard_xp=10.0,          # XP of a threat-level-1 standard monster

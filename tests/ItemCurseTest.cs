@@ -109,14 +109,15 @@ public class ItemCurseTest
 			if (created.IsCursed)
 			{
 				cursed++;
-				AssertBool(created.CurseModifiers.All(modifier => modifier.Value < 0)).IsTrue();
+				AssertBool(created.Curse.Family is CurseFamily.Blight or CurseFamily.Darkness or CurseFamily.RestlessDead).IsTrue();
 			}
 		}
-		AssertInt(cursed).IsBetween((int)(400 * policy.CurseChance * 0.6f), (int)(400 * policy.CurseChance * 1.4f));
+		AssertInt(cursed).IsBetween((int)(400 * (policy.OrdinaryCurseChance + policy.BargainChance) * 0.6f), (int)(400 * (policy.OrdinaryCurseChance + policy.BargainChance) * 1.4f));
 
 		for (int i = 0; i < 20; i++)
 		{
-			AssertBool(((EquipableItem)ItemFactory.Create(frailty, policy, three, rng)).IsCursed).IsTrue();
+			var harmful = (EquipableItem)ItemFactory.Create(frailty, policy, three, rng);
+			AssertBool(harmful.Curse?.Family == CurseFamily.Darkness && !harmful.IsBargain).IsTrue();
 		}
 
 		EquipableItem fixedRing = Create(Frailty);
@@ -124,28 +125,62 @@ public class ItemCurseTest
 	}
 
 	[TestCase]
-	public async Task ThePenaltyLowersWornStatsAndEquipRevealsTheCurse()
+	public void TheTierGateDoesNotTurnBargainsIntoOrdinaryCurses()
+	{
+		var policy = (ItemCreationPolicy)Policy.Duplicate();
+		policy.OrdinaryCurseChance = 0;
+		policy.BargainChance = 1;
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		var sword = TestFactories.Load<Item>(Sword);
+		using var rng = GenerationRandom.Create(42, "bargains");
+		AssertBool(((EquipableItem)ItemFactory.Create(sword, policy, atlas.Place(1, 1), rng)).IsCursed).IsFalse();
+		var drop = (EquipableItem)ItemFactory.Create(sword, policy, atlas.Place(6, 1), rng);
+		AssertBool(drop.IsBargain && drop.Curse?.Accepts(drop) == true && !drop.CurseStatusKnown).IsTrue();
+		var data = ItemSaveCodec.Capture(drop, 1);
+		foreach (string id in new[] { null, "darkness", "unlisted" })
+		{
+			data.CurseId = id;
+			bool rejected = false;
+			try { ItemSaveCodec.Restore(data); } catch (System.InvalidOperationException) { rejected = true; }
+			AssertBool(rejected).IsTrue();
+		}
+	}
+
+	[TestCase]
+	public async Task BurdenDelaysDodgingAndEquipRevealsTheCurse()
 	{
 		EquipableItem shield = Create(Shield);
-		shield.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -3 }];
+		shield.Curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/burden.tres");
 		shield.CurseStatusKnown = false;
 		shield.Quality = ItemQuality.Magic;
 		shield.Affixes = [new RolledAffix { NameFragment = "Sturdy", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.Armor, Value = 2 }] }];
 		shield.AttributesKnown = false;
-		static bool ShowsPenalty(List<string> lines) => lines.Any(line => line.Contains(nameof(StatType.Dexterity)));
+		static bool ShowsPenalty(List<string> lines) => lines.Any(line => line.Contains("Burden"));
 		AssertBool(ShowsPenalty(TooltipLines(shield))).IsFalse();
 
 		using var runner = TestFactories.LoadCombatHarness();
 		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
-		float dexterity = player.Stats.Dexterity;
+		float cooldown = player.DodgeComponent.CooldownScale;
 		InventoryItemSlot entry = Add(player.Inventory, shield);
+		var howl = TestFactories.Load<SoundCueProfile>("res://scenes/audio/sound_cue_profiles/curse.tres");
+		using var sounds = new CueLog();
 		AssertBool(player.Inventory.Equip(entry, EquipmentSlot.ShieldHand).Success).IsTrue();
-		AssertFloat(player.Stats.Dexterity).IsEqualApprox(dexterity - 3, 0.001f);
+		AssertInt(sounds.Count(howl)).IsEqual(1);
+		AssertFloat(player.DodgeComponent.CooldownScale).IsEqualApprox(cooldown * 1.35f, 0.001f);
 		// Equipping reveals whether the item is cursed, never its numbers: those come from use.
 		AssertBool(shield.CurseStatusKnown && !shield.AttributesKnown).IsTrue();
 		List<string> revealed = TooltipLines(shield);
-		AssertBool(revealed.Contains("Cursed") && revealed.Contains("+? Armor")).IsTrue();
+		AssertBool(revealed.Contains("+? Armor")).IsTrue();
 		AssertBool(ShowsPenalty(revealed)).IsTrue();
+		float armor = player.Stats.Armor;
+		player.Inventory.ChangeItem<EquipableItem>(entry, item => item.IsBargain = true);
+		AssertFloat(player.HurtBoxComponent.Armor).IsEqualApprox(armor * 1.15f, .001f);
+		var dodge = player.DodgeComponent;
+		dodge.RestoreCharges(0, 100, 100);
+		AssertFloat(dodge.IntervalRemaining).IsEqualApprox(dodge.DodgeDef.CooldownDuration * 1.35f, .001f);
+		player.Inventory.ChangeItem<EquipableItem>(entry, item => item.LiftCurse());
+		AssertFloat(dodge.IntervalRemaining).IsEqualApprox(dodge.DodgeDef.CooldownDuration, .001f);
+		AssertFloat(player.HurtBoxComponent.Armor).IsEqualApprox(armor, .001f);
 	}
 
 	/// <summary>A curse holds a weapon in its hand: it neither changes hands nor keeps the other weapon from coming off.</summary>
@@ -273,8 +308,8 @@ public class ItemCurseTest
 
 		AssertBool(restored.IsCursed).IsTrue();
 		AssertBool(restored.CurseStatusKnown).IsFalse();
-		AssertInt(restored.CursePenalty.Length).IsEqual(ring.CursePenalty.Length);
-		AssertFloat(restored.CursePenalty[0].Value).IsEqual(ring.CursePenalty[0].Value);
+		AssertString(restored.Curse.Id).IsEqual(ring.Curse.Id);
+		AssertBool(restored.IsBargain).IsEqual(ring.IsBargain);
 	}
 
 	[TestCase]
@@ -315,9 +350,15 @@ public class ItemCurseTest
 		AssertBool(preview.AuraPresenter?.ActiveEffect != null).IsFalse();
 		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Once);
 
-		// 6. Clearing the slot removes the aura
+		// 6. Clearing the slot removes the aura and hides the view
 		panel.SetItem(null, isEquipped: false);
 		AssertObject(preview.AuraPresenter).IsNull();
+		AssertBool(panel.GetNode<ItemIcon>("%Icon").View.Visible).IsFalse();
+		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Disabled);
+
+		// 7. Repopulating the slot restores rendering
+		panel.SetItem(new InventoryItemSlot { Item = Create(Sword) }, isEquipped: false);
+		AssertBool(panel.GetNode<ItemIcon>("%Icon").View.Visible).IsTrue();
 		AssertInt((int)preview.RenderTargetUpdateMode).IsEqual((int)SubViewport.UpdateMode.Once);
 	}
 }

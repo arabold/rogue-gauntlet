@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://caap5ugvoenvf"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/reveal_trap.tres" id="cue_reveal_trap"]
 [ext_resource type="Resource" uid="uid://bf0ldqxbhfb0q" path="res://scenes/levels/access/trap_detection.tres" id="detection"]
 [ext_resource type="PackedScene" uid="uid://dpyskblllfrex" path="res://scenes/effects/discovery_pulse.tscn" id="discovery_effect"]
 [ext_resource type="Script" uid="uid://cgw68vsnlt58" path="res://scenes/levels/access/ProximityDiscoveryComponent.cs" id="discovery_script"]
@@ -10,6 +11,7 @@
 [ext_resource type="Script" uid="uid://b7se16pxqshcx" path="res://scenes/props/triggers/PlatePressComponent.cs" id="press_script"]
 [ext_resource type="Resource" path="res://scenes/props/triggers/modes/pulse.tres" id="pulse"]
 [ext_resource type="PackedScene" uid="uid://d2l47r6atc27d" path="res://scenes/components/trigger_component.tscn" id="trigger"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/plate_click.tres" id="cue_plate_click"]
 
 [sub_resource type="BoxShape3D" id="Shape_plate"]
 size = Vector3(1.6, 1, 1.6)
@@ -35,6 +37,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("Shape_plate")
 
 [node name="DiscoveryEffect" parent="." instance=ExtResource("discovery_effect")]
+RevealCue = ExtResource("cue_reveal_trap")
 position = Vector3(0, 0.75, 0)
 
 [node name="ProximityDiscovery" type="Node" parent="." node_paths=PackedStringArray("Subject")]
@@ -48,5 +51,6 @@ Mode = ExtResource("pulse")
 
 [node name="PlatePress" type="Node" parent="." node_paths=PackedStringArray("Output", "Target")]
 script = ExtResource("press_script")
+PressCue = ExtResource("cue_plate_click")
 Output = NodePath("../TriggerOutput")
 Target = NodePath("../Model/Plate")

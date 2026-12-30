@@ -28,6 +28,10 @@ public partial class RiseSpawnComponent : StagedSpawnComponent
 	/// <summary>The part of the body the dust comes off.</summary>
 	[Export] public Node3D DustAnchor { get; set; }
 
+	[ExportGroup("Sound")]
+	[Export] public SoundCueProfile StirCue { get; set; }
+	[Export] public SoundCueProfile ShakeCue { get; set; }
+
 	private float _riseSeconds = 1;
 
 	protected override float OpeningSeconds => _riseSeconds;
@@ -43,12 +47,17 @@ public partial class RiseSpawnComponent : StagedSpawnComponent
 	protected override void Open()
 	{
 		Pose.SamplePose(this, Elapsed);
-		if (Reaches(StirMoment)) Shed(Trickle);
+		if (Reaches(StirMoment))
+		{
+			Shed(Trickle);
+			StirCue?.EmitFrom(this);
+		}
 		float shaking = Elapsed - ShakeMoment;
 		if (Reaches(ShakeMoment))
 		{
 			Shed(Cloud);
 			ShakeOff?.EmitAt(GlobalPosition);
+			ShakeCue?.EmitFrom(this);
 		}
 		if (shaking > 0) Surface.SetAmount(this, 1 - shaking / ShakeSeconds);
 		if (shaking >= ShakeSeconds) Surface.Release(this);

@@ -14,6 +14,12 @@ public partial class RangedWeapon : Weapon
     [Export] public float Range { get; set => SetValue(ref field, value); } = 20.0f;
     [Export] public float AimingAngle { get; set => SetValue(ref field, value); } = 45.0f;
 
+    /// <summary>
+    /// A crossbow stays raised between shots, so the next one starts where the shot clip allows it
+    /// (<see cref="AttackAnimationBinding.RefireStart"/>, which an item cannot reach; a test keeps the two equal).
+    /// </summary>
+    public override float SustainedShare => 0.7f;
+
     public override void _ValidateProperty(Godot.Collections.Dictionary property)
     {
         StringName name = property["name"].AsStringName();

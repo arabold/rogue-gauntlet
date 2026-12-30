@@ -9,9 +9,11 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/erratic_flight.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/small_bite.tres" id="small_bite"]
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack")
+LandedBlow = ExtResource("small_bite")
 MeleeContact = ExtResource("contact")
 PoiseDamage = 5.0
 Commit = 0.5
@@ -33,6 +35,7 @@ MaximumRange = 1.7
 
 [sub_resource type="Resource" id="swoop_attack"]
 script = ExtResource("attack")
+LandedBlow = ExtResource("small_bite")
 MeleeContact = ExtResource("contact")
 PoiseDamage = 5.0
 Commit = 0.5

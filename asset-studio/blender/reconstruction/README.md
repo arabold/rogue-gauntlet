@@ -47,7 +47,7 @@ Coordinates are metres in the Blender rig frame: the monster faces −Y, its lef
 | `rig.extra_bones` | Bones added to a template: `head`, `tail`, `parent` |
 | `rig.bones` | The whole skeleton of an `authored` rig |
 | `rig.fit`, `rig.chains` | Move a creature rig's joints and bend its limbs onto the mesh |
-| `rig.actions` | New clips: poses per frame at 24 fps (`location`, `scale`, `rotation` in degrees). `waves` runs a sine down a bone chain; `base` (with `repeat`) offsets an existing clip. `author_actions` in [`rig.py`](rig.py) has the fields |
+| `rig.actions` | New clips: poses per frame at 24 fps (`location`, `scale`, `rotation` in degrees). `waves` runs a sine down a bone chain; `base` (with `repeat`) offsets an existing clip, and `still` drops its rotation from the bones it names. `author_actions` in [`rig.py`](rig.py) has the fields |
 | `rig.holds` | `{"Dead": "Death"}`: a clip holding another's last frame |
 
 ## Cleanup

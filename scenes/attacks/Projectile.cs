@@ -73,6 +73,8 @@ public partial class Projectile : Node3D, IPooledNode
 	public AttackIdentity ExecutionId => _executionId;
 	private static ulong _projectileSequence = 0;
 	private Node _attacker;
+	/// <summary>What fired it, kept from launch: the attacker can be gone when it lands.</summary>
+	private DamageCredit _credit;
 	private DamageSourceFlags _attackerFaction = DamageSourceFlags.Environment;
 	private bool _hasResolvedHit;
 	private bool _restrictedTarget;
@@ -89,6 +91,8 @@ public partial class Projectile : Node3D, IPooledNode
 
 	/// <summary>Whether this flight still steers toward its captured target.</summary>
 	public bool IsHoming => _homingTarget != null;
+	/// <summary>Whether the shot can still hit: one that struck stays in the scene a moment longer.</summary>
+	public bool IsInFlight => IsPhysicsProcessing();
 
 	/// <summary>Configures a freshly instantiated spell projectile's flight visuals and returns its impact scale.</summary>
 	public virtual float ConfigureSpellVisual(int level) => 1f;
@@ -142,6 +146,8 @@ public partial class Projectile : Node3D, IPooledNode
 
 	public Node Attacker => GetValidAttacker();
 	public DamageSourceFlags AttackerFaction => _attackerFaction;
+	/// <summary>The attack its hits count for: the one that released it, or its own flight if none did.</summary>
+	public AttackIdentity AttackId => _parentExecution == default ? _executionId : _parentExecution;
 
 	/// <summary>Stop a source-owned projectile immediately without generating an impact.</summary>
 	public void Cancel()
@@ -173,9 +179,11 @@ public partial class Projectile : Node3D, IPooledNode
 
 	public void OnDespawnedToPool()
 	{
+		Hit = default;
 		SetPhysicsProcess(false);
 		HideLandingMarker();
 		_attacker = null;
+		_credit = default;
 		_homingTarget = null;
 		_assignedTarget = null;
 		_restrictedTarget = false;
@@ -188,7 +196,7 @@ public partial class Projectile : Node3D, IPooledNode
 		SetHitBoxMonitoring(false, deferred: true);
 	}
 
-	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, ContactPayload payload = default, float launchDelay = 0)
+	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, ContactPayload payload = default, float launchDelay = 0, DamageCredit credit = default)
 	{
 		_parentExecution = parentExecution;
 		_feedback = feedback;
@@ -202,6 +210,7 @@ public partial class Projectile : Node3D, IPooledNode
 		Range = range;
 		Hit = hit;
 		_attacker = attacker;
+		_credit = credit;
 		_attackerFaction = HurtBoxComponent.GetDamageSource(attacker);
 		DistanceTravelled = 0.0f;
 		_hasResolvedHit = false;
@@ -431,8 +440,10 @@ public partial class Projectile : Node3D, IPooledNode
 			{
 				ExecutionId = _executionId,
 				Parent = _parentExecution,
+				Payment = Hit.Payment,
 				SourceNode = this,
 				OwnerNode = GetValidAttacker(),
+				Credit = _credit,
 				Faction = _attackerFaction,
 				Amount = damage,
 				Random = _random,
@@ -627,6 +638,7 @@ public partial class Projectile : Node3D, IPooledNode
 					Parent = _parentExecution,
 					SourceNode = this,
 					OwnerNode = GetValidAttacker(),
+					Credit = _credit,
 					Faction = _attackerFaction,
 					Amount = damage,
 				Random = _random,
@@ -761,10 +773,15 @@ public partial class Projectile : Node3D, IPooledNode
 	private Node3D SpawnImpactVisual(PackedScene scene)
 	{
 		Node parent = GodotObject.IsInstanceValid(EffectRoot) && EffectRoot.IsInsideTree() ? EffectRoot : GetTree().CurrentScene ?? GetParent();
-		if (!_restrictedTarget && Mathf.IsEqualApprox(_effectScale, 1f)) return ScenePool.Spawn<Node3D>(scene, parent);
-		// Scaled spell impacts must not leak their transform into the shared effect pool.
-		Node3D effect = scene.Instantiate<Node3D>();
-		parent.AddChild(effect);
+		Node3D effect;
+		if (!_restrictedTarget && Mathf.IsEqualApprox(_effectScale, 1f)) effect = ScenePool.Spawn<Node3D>(scene, parent);
+		else
+		{
+			// Scaled spell impacts must not leak their transform into the shared effect pool.
+			effect = scene.Instantiate<Node3D>();
+			parent.AddChild(effect);
+		}
+		if (effect is LingeringAreaField puddle) puddle.HoldCredit = _credit;
 		return effect;
 	}
 

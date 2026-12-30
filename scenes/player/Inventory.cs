@@ -28,6 +28,8 @@ public partial class Inventory : Resource
 	[Signal] public delegate void ItemUnequippedEventHandler(EquipableItem item, EquipmentSlot slot);
 	/// <summary>A worn item changed in place, so listeners re-register its stats; it stays equipped throughout.</summary>
 	[Signal] public delegate void EquippedItemChangedEventHandler(EquipableItem item);
+	/// <summary>A worn item stopped or resumed doing its job while staying in its slot (<see cref="IsDisabled"/>).</summary>
+	[Signal] public delegate void ItemDisabledChangedEventHandler(EquipableItem item, EquipmentSlot slot, bool disabled);
 	[Signal] public delegate void ItemConsumedEventHandler(ConsumableItem item);
 	[Signal] public delegate void ItemDroppedEventHandler(Item item, int quantity);
 	[Signal] public delegate void ItemDestroyedEventHandler(Item item, int quantity);
@@ -42,13 +44,39 @@ public partial class Inventory : Resource
 		{ EquipmentSlot.ShieldHand, null },
 	};
 
-	/// <summary>The weapon in the weapon hand, or null.</summary>
-	public Weapon EquippedWeapon => EquippedItems[EquipmentSlot.WeaponHand]?.Item as Weapon;
-	public Weapon EquippedOffhandWeapon => EquippedItems[EquipmentSlot.ShieldHand]?.Item as Weapon;
+	/// <summary>The weapon the weapon hand fights with, or null; a disabled one (<see cref="IsDisabled"/>) leaves the hand bare.</summary>
+	public Weapon EquippedWeapon => Working(HeldWeapon(EquipmentSlot.WeaponHand));
+	public Weapon EquippedOffhandWeapon => Working(HeldWeapon(EquipmentSlot.ShieldHand));
+
+	/// <summary>The weapon in <paramref name="hand"/>, whether it works or not: what occupies the hand.</summary>
+	private Weapon HeldWeapon(EquipmentSlot hand) => EquippedItems[hand]?.Item as Weapon;
+	private Weapon Working(Weapon weapon) => IsDisabled(weapon) ? null : weapon;
+
+	// Cursed worn items the hero lost the attributes for. Derived from the hero's stats, so it is never saved.
+	private readonly System.Collections.Generic.HashSet<EquipableItem> _disabled = [];
+
+	/// <summary>
+	/// Whether <paramref name="item"/> is worn without effect: the hero no longer meets its requirements and its curse
+	/// keeps it on. It fills its slot and its curse still bites, but otherwise it counts as if it were not worn.
+	/// </summary>
+	public bool IsDisabled(EquipableItem item) => item != null && _disabled.Contains(item);
+
+	/// <summary>Disables or restores a worn item; <see cref="PlayerInventoryController"/> decides which.</summary>
+	internal void SetDisabled(EquipableItem item, bool disabled)
+	{
+		if (EquippedItems.FirstOrDefault(pair => pair.Value?.Item == item) is not { Value: not null } worn) return;
+		if (!(disabled ? _disabled.Add(item) : _disabled.Remove(item))) return;
+		using var update = DeferChanges();
+		EmitSignalItemDisabledChanged(item, worn.Key, disabled);
+		NotifyChanged();
+	}
 
 	/// <summary>Every worn piece of gear once, a two-handed weapon in both hands too.</summary>
 	public System.Collections.Generic.IEnumerable<EquipableItem> WornGear =>
 		EquippedItems.Values.Select(slot => slot?.Item).OfType<EquipableItem>().Distinct();
+
+	/// <summary>The worn gear that does its job (<see cref="IsDisabled"/>).</summary>
+	public System.Collections.Generic.IEnumerable<EquipableItem> WorkingGear => WornGear.Where(item => !IsDisabled(item));
 
 	/// <summary>
 	/// The pack the owner wears: its size is the inventory's <see cref="Capacity"/>. Picking up a larger
@@ -127,8 +155,6 @@ public partial class Inventory : Resource
 				InventoryItemSlot focus = EquippedItems[hand is { } chosen && hands.Contains(chosen) ? chosen : hands[0]];
 				var staff = (MagicStaff)focus.Item;
 				if (staff.IsCursed) return new(ItemFailure.Cursed, staff);
-				if (staff.Crystal.DefinitionPath == crystal.DefinitionPath && staff.CrystalQuality == crystal.Quality)
-					return ItemOperationResult.Ok;
 				using (DeferChanges())
 				{
 					// Crystals do not stack, so the entry is this one crystal: the held one takes its place with its quality.
@@ -146,6 +172,9 @@ public partial class Inventory : Resource
 	private bool _changed;
 	private System.Collections.Generic.HashSet<InventoryItemSlot> _changedQuantities;
 
+	/// <summary>Whether a coordinated change is still under way (<see cref="DeferChanges"/>), so what is worn is not final.</summary>
+	public bool IsUpdating => _updateDepth > 0;
+
 	/// <summary>Holds UI notifications until a coordinated transfer has committed both owners.</summary>
 	public IDisposable DeferChanges()
 	{
@@ -161,7 +190,8 @@ public partial class Inventory : Resource
 		}
 	}
 
-	private void NotifyChanged()
+	/// <summary>Tells observers of a change now, or when the coordinated one under way ends.</summary>
+	internal void NotifyChanged()
 	{
 		_changed = true;
 		if (_updateDepth == 0) PublishChanges();
@@ -197,6 +227,31 @@ public partial class Inventory : Resource
 			}
 		}
 		return inventory;
+	}
+
+	/// <summary>Creates a lightweight display snapshot carrying only equipped gear.</summary>
+	public Inventory CopyEquipped(bool includeHeld = true, bool duplicateItems = false)
+	{
+		var snapshot = new Inventory { Pack = Pack, BaseCapacity = BaseCapacity };
+		var clonedSlots = new System.Collections.Generic.Dictionary<InventoryItemSlot, InventoryItemSlot>();
+		foreach (var pair in EquippedItems)
+		{
+			if ((!includeHeld && pair.Key is EquipmentSlot.WeaponHand or EquipmentSlot.ShieldHand)
+				|| pair.Value?.Item is not EquipableItem item)
+			{
+				continue;
+			}
+
+			if (!clonedSlots.TryGetValue(pair.Value, out InventoryItemSlot slotCopy))
+			{
+				Item copiedItem = duplicateItems ? (EquipableItem)item.Duplicate(true) : item;
+				slotCopy = new InventoryItemSlot { Item = copiedItem, Quantity = duplicateItems ? 1 : pair.Value.Quantity };
+				clonedSlots[pair.Value] = slotCopy;
+				snapshot.Items.Add(slotCopy);
+			}
+			snapshot.EquippedItems[pair.Key] = slotCopy;
+		}
+		return snapshot;
 	}
 
 	public ItemOperationResult CanAdd(Item item, int quantity = 1)
@@ -289,30 +344,33 @@ public partial class Inventory : Resource
 
 	public bool IsEquipped(InventoryItemSlot itemSlot) => SlotsOf(itemSlot).Any();
 
-	/// <summary>
-	/// Equips into the first free valid slot, else the first valid one; two-handed weapons always take the weapon hand.
-	/// The choice ignores curses, so a hidden cursed occupant blocks the swap and reveals itself instead of being skipped.
-	/// </summary>
+	/// <summary>Equips where the item goes by itself (<see cref="PreferredSlot"/>).</summary>
 	public ItemOperationResult Equip(InventoryItemSlot itemSlot)
 	{
 		if (itemSlot == null || !Items.Contains(itemSlot) || itemSlot.Item is not EquipableItem item) { return new(ItemFailure.NotOwned); }
-		var validSlots = (int)item.ValidSlots;
-
-		if (validSlots == 0)
+		if (PreferredSlot(item) is not { } slot)
 		{
 			GD.PrintErr($"{item.Name} cannot be equipped");
 			return new(ItemFailure.InvalidTarget);
 		}
+		return Equip(itemSlot, slot);
+	}
 
-		if (item is Weapon)
-		{
-			return Equip(itemSlot, EquipmentSlot.WeaponHand);
-		}
+	/// <summary>
+	/// Where <paramref name="item"/> goes when nobody says: the first free valid slot, else the first valid one; a weapon
+	/// always takes the weapon hand. Null for an item that fits nowhere. The choice ignores curses, so a hidden cursed
+	/// occupant blocks the swap and reveals itself instead of being skipped.
+	/// </summary>
+	public EquipmentSlot? PreferredSlot(EquipableItem item)
+	{
+		var validSlots = (int)item.ValidSlots;
+		if (validSlots == 0) return null;
+		if (item is Weapon) return EquipmentSlot.WeaponHand;
 
 		EquipmentSlot[] candidates = item is PortableLightItem
 			? new[] { EquipmentSlot.ShieldHand, EquipmentSlot.WeaponHand }.Where(slot => (validSlots & (int)slot) != 0).ToArray()
 			: Enum.GetValues<EquipmentSlot>().Where(slot => (validSlots & (int)slot) != 0).ToArray();
-		return Equip(itemSlot, candidates.FirstOrDefault(slot => EquippedItems[slot] == null, candidates[0]));
+		return candidates.FirstOrDefault(slot => EquippedItems[slot] == null, candidates[0]);
 	}
 
 	/// <summary>Wears everything wearable in the pack, in pack order, as a hero setting out does.</summary>
@@ -390,26 +448,12 @@ public partial class Inventory : Resource
 			return wearable;
 		}
 
-		var isTwoHanded = item is Weapon { IsTwoHanded: true };
-
 		if (EquippedItems[equipSlot] == itemSlot)
 		{
 			return ItemOperationResult.Ok;
 		}
 
-		var displaced = SlotsOf(itemSlot).Append(equipSlot).ToList();
-		if (isTwoHanded || (equipSlot == EquipmentSlot.WeaponHand && EquippedOffhandWeapon is { } offhand
-			&& !CanDualWield(item as Weapon, offhand)))
-		{
-			displaced.Add(EquipmentSlot.ShieldHand);
-		}
-		else if (equipSlot == EquipmentSlot.ShieldHand
-			&& EquippedItems[EquipmentSlot.WeaponHand]?.Item is Weapon equippedWeapon
-			&& equippedWeapon.IsTwoHanded)
-		{
-			displaced.Add(EquipmentSlot.WeaponHand);
-		}
-
+		EquipmentSlot[] displaced = [.. SlotsClearedFor(item, equipSlot)];
 		ItemOperationResult vacate = CanVacate(displaced);
 		if (!vacate.Success)
 		{
@@ -426,6 +470,38 @@ public partial class Inventory : Resource
 		return ItemOperationResult.Ok;
 	}
 
+	/// <summary>The slots that empty when <paramref name="item"/> goes into <paramref name="equipSlot"/> (<see cref="Equip(InventoryItemSlot, EquipmentSlot)"/>).</summary>
+	private System.Collections.Generic.IEnumerable<EquipmentSlot> SlotsClearedFor(EquipableItem item, EquipmentSlot equipSlot)
+	{
+		var cleared = EquippedItems.Where(pair => pair.Value?.Item == item).Select(pair => pair.Key).Append(equipSlot);
+		if (item is Weapon { IsTwoHanded: true } || (equipSlot == EquipmentSlot.WeaponHand
+			&& HeldWeapon(EquipmentSlot.ShieldHand) is { } offhand && !CanDualWield(item as Weapon, offhand)))
+			return cleared.Append(EquipmentSlot.ShieldHand);
+		return equipSlot == EquipmentSlot.ShieldHand && HeldWeapon(EquipmentSlot.WeaponHand) is { IsTwoHanded: true }
+			? cleared.Append(EquipmentSlot.WeaponHand) : cleared;
+	}
+
+	/// <summary>The gear that comes off when <paramref name="item"/> goes into <paramref name="equipSlot"/>.</summary>
+	public EquipableItem[] DisplacedBy(EquipableItem item, EquipmentSlot equipSlot) =>
+		[.. SlotsClearedFor(item, equipSlot).Select(slot => EquippedItems[slot]?.Item).OfType<EquipableItem>().Distinct()];
+
+	/// <summary>
+	/// Whether <paramref name="item"/> beats what it would replace by at least a whole point of
+	/// <see cref="EquipableItem.KnownRating"/>. An empty slot and a disabled item count as nothing; a shield and an
+	/// off-hand weapon do not compare, nor does an item already worn.
+	/// Gear that also takes something working off another slot, as a two-handed weapon does a shield, does not compare
+	/// either: the trade is the player's to judge.
+	/// </summary>
+	public bool IsBetterThanWorn(EquipableItem item)
+	{
+		if (item == null || WornGear.Contains(item) || PreferredSlot(item) is not { } slot || item.KnownRating is not { } rating) return false;
+		var worn = EquippedItems[slot]?.Item as EquipableItem;
+		float? current = IsDisabled(worn) ? null : worn?.KnownRating;
+		if (current != null && worn is Weapon != item is Weapon) return false;
+		if (DisplacedBy(item, slot).Any(other => other != worn && !IsDisabled(other))) return false;
+		return rating >= (current ?? 0) + 1;
+	}
+
 	/// <summary>
 	/// Takes an entry off wherever it is worn; fails without change when it is cursed. Taking the main weapon out of a
 	/// pair moves the other one to the main hand, since it would do nothing alone in the off hand; a curse holds it there.
@@ -436,8 +512,9 @@ public partial class Inventory : Resource
 		if (vacate.Success)
 		{
 			using var update = DeferChanges();
-			InventoryItemSlot remaining = IsDualWielding && EquippedItems[EquipmentSlot.WeaponHand] == itemSlot
-				&& !EquippedOffhandWeapon.IsCursed ? EquippedItems[EquipmentSlot.ShieldHand] : null;
+			InventoryItemSlot remaining = EquippedItems[EquipmentSlot.WeaponHand] == itemSlot
+				&& HeldWeapon(EquipmentSlot.ShieldHand) is { IsCursed: false } offhand
+				&& CanDualWield(HeldWeapon(EquipmentSlot.WeaponHand), offhand) ? EquippedItems[EquipmentSlot.ShieldHand] : null;
 			ReleaseEntry(itemSlot);
 			if (remaining != null)
 			{
@@ -542,6 +619,7 @@ public partial class Inventory : Resource
 		var item = invSlot.Item as EquipableItem;
 		GD.Print($"{item.Name} unequipped from {equipSlot}");
 		EquippedItems[equipSlot] = null;
+		_disabled.Remove(item);
 		EmitSignalItemUnequipped(item, equipSlot);
 		NotifyChanged();
 	}

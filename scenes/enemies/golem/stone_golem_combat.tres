@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://cq53w7yjoqxge"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/golem/sounds/stone_swing.tres" id="cue_stone_swing"]
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_x0ejk"]
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
@@ -14,6 +15,8 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/golem/hurled_boulder.tscn" id="boulder"]
 [ext_resource type="Script" uid="uid://ctcn82bjjsvca" path="res://scenes/enemies/actions/HostileTargetSelector.cs" id="hostile_target"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/throw.tres" id="cue_throw"]
+[ext_resource type="Resource" path="res://scenes/enemies/golem/sounds/earth_burst.tres" id="cue_earth_burst"]
 
 [sub_resource type="Resource" id="unseen_target"]
 script = ExtResource("hostile_target")
@@ -21,6 +24,7 @@ RequireLineOfSight = false
 
 [sub_resource type="Resource" id="punch_swing"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_stone_swing")
 MeleeContact = ExtResource("punch_contact")
 PoiseDamage = 30.0
 Knockback = 2.1
@@ -43,6 +47,7 @@ UsesAttackSlot = false
 
 [sub_resource type="Resource" id="smash_swing"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_stone_swing")
 DefenseTraits = 15
 MeleeContact = ExtResource("smash_contact")
 PoiseDamage = 40.0
@@ -83,6 +88,7 @@ Seconds = 0.8
 
 [sub_resource type="Resource" id="slam_swing"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_earth_burst")
 DefenseTraits = 15
 MeleeContact = ExtResource("seismic_contact")
 Effects = [SubResource("slam_stagger"), SubResource("slam_push"), SubResource("slam_stun")]
@@ -107,6 +113,7 @@ UsesAttackSlot = false
 
 [sub_resource type="Resource" id="boulder_throw"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_throw")
 DefenseTraits = 3
 IsRanged = true
 ProjectileScene = ExtResource("boulder")

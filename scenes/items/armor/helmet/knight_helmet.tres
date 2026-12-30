@@ -5,9 +5,11 @@
 [ext_resource type="PackedScene" path="res://scenes/items/armor/helmet/knight_helmet.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/items/armor/helmet/knight_helmet_worn.tscn" id="worn"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/metal_armor.tres" id="sounds"]
 
 [resource]
 script = ExtResource("script")
+Sounds = ExtResource("sounds")
 Weight = 2
 WornScene = ExtResource("worn")
 HiddenModelParts = PackedStringArray("Hair", "Ears")

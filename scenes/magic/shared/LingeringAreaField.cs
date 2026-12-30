@@ -28,6 +28,9 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	/// </summary>
 	[Export] public GeometryInstance3D HoldCloud { get; set; }
 
+	/// <summary>What left this standalone puddle, set by its spawner; its effects outlive the monster and name it.</summary>
+	public DamageCredit HoldCredit { get; set; }
+
 	private HashSet<BuffController> _inside = [];
 	private HashSet<BuffController> _previous = [];
 	private readonly List<Node3D> _candidates = [];
@@ -87,6 +90,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	{
 		ReleaseHold();
 		_cachedHoldHero = null;
+		HoldCredit = default;
 		ClearSpellState();
 		SetPhysicsProcess(false);
 	}
@@ -163,7 +167,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		{
 			Node3D target = targets[i];
 			if (target is not IBuffTarget { Buffs: { } buffs, HurtBox: not { Invulnerable: true } } || !IsVisibleTarget(target)) continue;
-			if (!_previous.Remove(buffs)) buffs.Hold(state, this, true, narrate: false);
+			if (!_previous.Remove(buffs)) buffs.Hold(state, this, true, narrate: false, Cast.Credit);
 			_inside.Add(buffs);
 		}
 		Release(_previous);
@@ -186,7 +190,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 			if (_nextStatusTick.TryGetValue(target, out double next) && Clock < next) continue;
 			if (!IsVisibleTarget(target)) continue;
 			if (target is not IBuffTarget { Buffs: not null, HurtBox: { Invulnerable: false } hurtBox } buffTarget) continue;
-			var context = new EffectContext(Level, CastHit.Average, casterOrNull, CasterFaction, Cast.Random, PowerScale: EffectScale);
+			var context = new EffectContext(Level, CastHit.Average, casterOrNull, CasterFaction, Cast.Random, PowerScale: EffectScale, Credit: Cast.Credit);
 			Effect.ApplyDosed(buffTarget, hurtBox, in context, effects, Definition.Element);
 			_nextStatusTick[target] = Clock + _profile.TickInterval;
 		}
@@ -277,7 +281,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		if (inside == _holding) return;
 		ReleaseHold();
 		if (inside == null) return;
-		foreach (LastingEffect effect in HeldEffects) inside.Hold(effect, this, true, narrate: false);
+		foreach (LastingEffect effect in HeldEffects) inside.Hold(effect, this, true, narrate: false, HoldCredit);
 		_holding = inside;
 	}
 

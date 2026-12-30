@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="cast"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton/skeleton_raise_minion_spell.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/sounds/raise_undead_release.tres" id="audio_raise_undead_release"]
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("cast")
+ReleaseCue = ExtResource("audio_raise_undead_release")
 AttackStyle = &"staff.cast"
 HitWindowStart = 0.25
 IsRanged = true

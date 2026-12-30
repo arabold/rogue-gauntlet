@@ -75,6 +75,13 @@ public partial class ScreenEffect : Control
 		_stilling.TweenProperty(this, PropertyName.Motion.ToString(), 0f, Mathf.Max(duration, 0f));
 	}
 
+	/// <summary>Undoes <see cref="StopMotion"/> at once.</summary>
+	public void ResumeMotion()
+	{
+		_stilling?.Kill();
+		Motion = 1f;
+	}
+
 	/// <summary>Smoothly animates <see cref="Intensity"/> to <paramref name="target"/>, replacing any running fade.</summary>
 	public void FadeTo(float target, float duration)
 	{

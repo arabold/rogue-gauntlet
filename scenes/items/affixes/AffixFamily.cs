@@ -67,13 +67,6 @@ public sealed class AffixFamily
 		return tier.Roll(kind, through);
 	}
 
-	/// <summary>Rolls the family's modifiers alone, as a curse penalty carries them.</summary>
-	public StatModifier[] RollModifiers(RandomNumberGenerator rng)
-	{
-		var (tier, through) = RollRung(rng);
-		return tier.RollModifiers(through);
-	}
-
 	/// <summary>
 	/// A tier and how far into its ranges a roll lands: anywhere up to one tier below <see cref="Position"/>, the same
 	/// sliding window <see cref="QualityLadder.Lean"/> uses, one tier wide.

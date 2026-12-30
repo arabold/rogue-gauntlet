@@ -9,6 +9,7 @@ using Godot;
 public partial class TrapShotComponent : Node
 {
 	[Export] public PackedScene ProjectileScene { get; set; }
+	[Export] public SoundCueProfile FireCue { get; set; }
 	/// <summary>Where shots leave, in front of the mounting wall, facing out of it.</summary>
 	[Export] public Marker3D Muzzle { get; set; }
 	[Export(PropertyHint.Range, "1,40,0.5,suffix:m/s")] public float Speed { get; set; } = 8f;
@@ -33,7 +34,8 @@ public partial class TrapShotComponent : Node
 		shot.Element = Element;
 		shot.Impact = new AttackImpact(damage, 0);
 		shot.Initialize(Muzzle.GlobalPosition, FireDirection, Speed, Range, new AttackStats(damage, damage, 0), attacker,
-			DefenseTraits, AttackDefenseTraits.None, seed, identity);
+			DefenseTraits, AttackDefenseTraits.None, seed, identity, credit: DamageCredit.Of(attacker));
+		FireCue?.EmitAt(attacker, Muzzle.GlobalPosition);
 		return shot;
 	}
 
