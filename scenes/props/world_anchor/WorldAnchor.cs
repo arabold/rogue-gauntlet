@@ -30,6 +30,11 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 	[Export(PropertyHint.Range, "0.1,1.0,0.02")] public float ContactDelaySeconds { get; set; } = 0.32f;
 	[Export(PropertyHint.Range, "0,3,0.05")] public float ShakeStrength { get; set; } = 0.85f;
 	[Export(PropertyHint.Range, "1,40,0.5")] public float ShakeRadius { get; set; } = 22f;
+	/// <summary>
+	/// The crystal bursting and its pieces and light, a Story cue that rings on into the ending's first picture, whose
+	/// soundtrack continues it.
+	/// </summary>
+	[Export] public SoundCueProfile ShatterCue { get; set; }
 	[Export] public Color CooledMagmaColor { get; set; } = Colors.DimGray;
 	[Export] public StringName FallbackSwingClip { get; set; } = "1H_Melee_Attack_Chop";
 	[Export] public StringName VictoryPoseClip { get; set; } = "Cheer";
@@ -221,6 +226,7 @@ public partial class WorldAnchor : Node3D, IProgressionAnchor
 
 	private void TriggerImpact(Player player)
 	{
+		SignalBus.EmitStorySoundEmitted(ShatterCue, this);
 		ApplyVisualState(animate: true);
 
 		var impulse = new CameraImpulseRequest(ShakeStrength, ShakeRadius, GlobalPosition, 0.03f, 0.12f, 0.45f);

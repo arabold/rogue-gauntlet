@@ -11,12 +11,12 @@
 script = ExtResource("script")
 Variants = [ExtResource("clip_0"), ExtResource("clip_1"), ExtResource("clip_2"), ExtResource("clip_3"), ExtResource("clip_4")]
 Category = 0
-GainDb = -3.0
+GainDb = -5.0
 PitchMinimum = 0.97
 PitchMaximum = 1.03
 PanningStrength = 0.3
-UnitSize = 4.0
-MaxDistance = 22.0
+UnitSize = 10.0
+MaxDistance = 45.0
 Priority = 5
 MaxVoicesPerSource = 1
 MaxVoicesGlobal = 2

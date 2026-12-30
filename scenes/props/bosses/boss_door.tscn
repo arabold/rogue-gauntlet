@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://bbavd8jl8n263" path="res://scenes/props/Door.cs" id="door"]
 [ext_resource type="Script" path="res://scenes/props/DoorSeal.cs" id="seal"]
 [ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="interactive"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/gate_open.tres" id="cue_gate_open"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/gate_close.tres" id="cue_gate_close"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/great_door_open.tres" id="cue_great_open"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/great_door_slam.tres" id="cue_great_slam"]
 
 [sub_resource type="BoxShape3D" id="JambShape"]
 size = Vector3(0.8, 7, 1)
@@ -17,8 +17,8 @@ size = Vector3(2.4, 5.4, 0.4)
 
 [node name="BossDoor" type="Node3D" node_paths=PackedStringArray("Interactive", "DoorVisual", "SealVisual", "Collision") groups=["door", "prop"]]
 script = ExtResource("door")
-CloseCue = ExtResource("cue_gate_close")
-OpenCue = ExtResource("cue_gate_open")
+CloseCue = ExtResource("cue_great_slam")
+OpenCue = ExtResource("cue_great_open")
 Interactive = NodePath("InteractiveComponent")
 DoorVisual = NodePath("Visual")
 SealVisual = NodePath("Visual/Seal")

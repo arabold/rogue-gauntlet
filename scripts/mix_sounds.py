@@ -256,6 +256,9 @@ def later(seconds, layers):
 	return [(clips, pitch, gain, at + seconds, length) for clips, pitch, gain, at, length in layers]
 
 
+GREAT_SLAM = [layer(impact("impactMetal_heavy"), 0.5, -1), layer(impact("impactPunch_heavy"), 0.38, 2), layer(impact("impactPlate_heavy"), 0.5, -4, 0.01),
+	layer(rpg("door_close_1", "door_close_2", "door_close_3", "door_close_4"), 0.55, 0, 0.01), layer(impact("impactWood_heavy"), 0.42, 0, 0.02),
+	layer([spell("earth", 1)], 0.5, -5, 0.02, 1.2), layer(fight("inventory", "chainmail", 1, 2), 0.55, -8, 0.08), layer(rpg("metal_latch"), 0.5, -9, 0.42)]
 BITE = [layer(fight("NPC/beetle", "bite-small", "", 2, 3), 0.9, length=0.16), layer(fight("NPC/slime", "slime", 3, 10, 6, 8, 9), 1, -2, 0.03, 0.2),
 	layer(impact("impactPunch_medium"), 1.3, -8, 0.02, 0.1), hiss(spell("healing", 5), (0.5, 0.56, 0.48, 0.6, 0.52), 0.5, 0.16, 3, 0.02)]
 
@@ -306,11 +309,14 @@ RECIPES = {
 	# A door swings on squeaking hinges; a chest is the same wood, smaller, with a latch and no squeak.
 	"door_open": [layer(rpg("door_open_1", "door_open_2")), layer(rpg("creak_1", "creak_2", "creak_3"), 0.7, -3, 0.15)],
 	"door_close": [layer(rpg("creak_2", "creak_1"), 0.85, -9), layer(rpg("door_close_1", "door_close_2", "door_close_3", "door_close_4"), 1, 0, 0.12)],
-	# The keep's great double doors: old hinges groaning for as long as the leaves swing, then their weight meeting.
-	"great_door_swing": [layer(rpg("creak_1", "creak_2", "creak_3"), 0.5, 0, 0, 0.9), layer(rpg("creak_3", "creak_1", "creak_2"), 0.42, -2, 0.6, 0.9),
-		layer(impact("footstep_wood"), 0.5, -12, 0.1, 0.3)],
-	"great_door_slam": [layer(rpg("door_close_1", "door_close_2", "door_close_3", "door_close_4"), 0.55), layer(impact("impactWood_heavy"), 0.5, -1, 0.01),
-		layer(impact("impactPunch_heavy"), 0.4, 0, 0.02, 0.5), layer(rpg("metal_latch"), 0.6, -9, 0.3)],
+	# The great double doors at the keep's threshold and between the realms, heard with the halls behind them (HALLS): hinges and chains groaning for as
+	# long as the leaves swing, then iron and oak falling shut.
+	"great_door_swing": [layer(rpg("creak_1", "creak_2", "creak_3"), 0.5, 0, 0, 1.5), layer(rpg("creak_3", "creak_1", "creak_2"), 0.42, -2, 0.45, 1.2),
+		layer(fight("inventory", "chainmail", 1, 2), 0.55, -6, 0.15), layer(impact("footstep_wood"), 0.4, -10, 0.1, 0.4)],
+	"great_door_slam": GREAT_SLAM,
+	"great_door_open": [layer(rpg("metal_latch"), 0.5), layer(impact("impactMetal_heavy"), 0.45, -4, 0.06), layer(rpg("creak_1", "creak_2", "creak_3"), 0.5, 0, 0.3, 1.4),
+		layer(rpg("creak_3", "creak_1", "creak_2"), 0.42, -2, 0.7, 1.1), layer(fight("inventory", "chainmail", 1, 2), 0.55, -6, 0.35),
+		layer(impact("impactPunch_heavy"), 0.4, -1, 1.35), layer(impact("impactWood_heavy"), 0.45, -3, 1.36)],
 	"chest_open": [layer(rpg("metal_latch"), 0.85, -5), layer(rpg("door_open_1", "door_open_2"), 1.2, 0, 0.06)],
 	"item_pickup": [layer(rpg("handle_small_leather", "handle_small_leather_2")), layer(impact("impactSoft_medium"), 1.2, -3, 0.03, 0.15)],
 	# Something hidden shows itself: the same glimmer for both, over a trap's mechanism or a wall's stones.
@@ -531,6 +537,11 @@ def tremble(at, until, start, middle, end):
 		for roll, (time, level) in enumerate(zip(times, levels))]
 
 
+def ringing(clip, seconds):
+	"""A recording followed by its long echo through a great hall, louder than itself."""
+	return lambda: echoing(load(clip), seconds, 8)
+
+
 def owl(at, level, pan):
 	return bed("tawny_owl", 1.4, at, at + 1.6, level, 0.1, 0.1, pan)
 
@@ -585,14 +596,28 @@ def opening(at):
 	]
 
 
+# Seconds from the blow that shatters the Anchor to the first picture of the ending: Main.VictoryScreenDelay less the hero's swing.
+ANCHOR_LEAD = 5.0
+
+
 def closing(at):
-	"""The light races up through the keep, always a moment ahead of the picture, and the birds call it out into the morning."""
+	"""The light races up through the keep, always a moment ahead of the picture, and the birds call it out into the morning. It
+	begins before the story, with the hero's blow on the Anchor in the game itself (ANCHOR_LEAD), whose ringing, stones and light run on into the first picture."""
 	anchor, nave, mines, cistern, prison, keep, hero, hills = (at[name] for name in ("1", "2", "3", "4", "5", "6", "7", "OutroSlide"))
+	blow = anchor - ANCHOR_LEAD
 	return [
-		# The Anchor bursts like the game's crystals; its light is the recorded magic of a healing, never a rush of air.
-		one(GLASS[0], anchor + 0.04, -17, 0.8, -0.2), one(GLASS[1], anchor + 0.08, -19, 1, 0.2), one(impact("impactPunch_heavy")[1], anchor + 0.04, -17, 0.45),
-		one(spell("healing", 14), anchor + 0.2, -16, 0.9), one(spell("healing", 3), anchor + 2.4, -21, 0.8), *rubble(anchor, (1.5, 2.4, 3.8, 4.9), -23),
-		*tremble(anchor + 0.3, prison + 3, -26, -29, -38),
+		# The Anchor bursts like the game's crystals and falls in pieces for seconds; its light is the recorded magic of a healing, never a rush of air.
+		one(impact("impactMetal_heavy")[0], blow, -19, 0.6), one(impact("impactPunch_heavy")[1], blow, -16, 0.4), one("kenney-scifi-explosions/audio/explosion_crunch_0.wav", blow + 0.02, -17, 0.5),
+		one(GLASS[0], blow + 0.02, -15, 0.75, -0.3), one(GLASS[1], blow + 0.06, -16, 0.9, 0.3), one(GLASS[2], blow + 0.16, -19, 0.65), one(spell("earth", 1), blow + 0.1, -18, 0.5),
+		one(ringing(GLASS[1], 8), blow + 0.05, -14, 0.7), one(ringing("kenney-scifi-explosions/audio/explosion_crunch_0.wav", 8), blow + 0.05, -15, 0.6),
+		*(one(impact(("impactGlass_heavy", "impactGlass_medium", "impactGlass_light")[shard % 3])[shard % 5], blow + time, -20 - 0.35 * shard, 0.75 + 0.06 * (shard % 4), -0.6 if shard % 2 else 0.5)
+			for shard, time in enumerate((0.45, 0.62, 0.8, 0.93, 1.15, 1.3, 1.6, 1.95, 2.4, 3.0, 3.6, 4.1, 4.45, 4.7))),
+		*rubble(blow, (0.7, 1.2, 1.7, 2.5, 3.3), -19, 0.5), one(fight("inventory", "chainmail", 2)[0], blow + 0.5, -20, 0.45), one(fight("inventory", "chainmail", 1)[0], blow + 1.6, -23, 0.45),
+		one(spell("healing", 14), blow + 0.5, -17, 0.8, 0, None, 0.4), one(spell("healing", 3), blow + 2.0, -18, 0.7, 0, None, 0.6), one(spell("healing", 4), blow + 3.3, -17, 0.6, 0, None, 0.7),
+		# The stones that still fall in the first picture belong to the same blow.
+		one(spell("earth", 2), anchor - 0.75, -17, 0.5), one(impact("impactPunch_heavy")[3], anchor - 0.7, -19, 0.45), *rubble(anchor, (-0.5, -0.25), -20, 0.5),
+		one(spell("healing", 14), anchor + 1.2, -19, 0.75, 0, None, 0.8), *rubble(anchor, (0.9, 1.3, 1.9, 2.6, 3.8, 4.9), -19, 0.55), one(impact("impactGlass_medium")[2], anchor + 1.0, -25, 0.7, 0.4), one(impact("impactGlass_light")[1], anchor + 1.7, -27, 0.8, -0.4),
+		*tremble(blow + 0.3, anchor + 1, -20, -20, -24), *tremble(anchor + 1, prison + 3, -25, -29, -38),
 		one(spell("healing", 4), nave - 0.6, -19, 0.8), one(spell("healing", 14), nave + 2.8, -23, 0.75), *rubble(nave, (1.1, 2.6, 4.3), -24),
 		one(spell("earth", 1), mines - 0.5, -15, 0.65), one(impact("impactPunch_heavy")[1], mines - 0.45, -16, 0.45), one(spell("healing", 3), mines + 2.6, -23, 0.8), *rubble(mines, (0.2, 1.0, 1.6, 2.7, 4.4), -21),
 		bed("cave_drips", 11, cistern - 1.2, prison + 1, -30, 1, 1.5), one(spell("healing", 12), cistern - 0.4, -20, 0.8), one(spell("healing", 4), cistern + 3.0, -24, 0.75),
@@ -607,8 +632,15 @@ def closing(at):
 # A story's soundtrack: its sequence and its layers, placed by the starts of the beats. It is as long as the beats together, so render it
 # again after changing a beat's duration. Levels are absolute, so a quiet village stays quiet beside the earth splitting open. They leave room
 # for the narrator, who speaks at about -22 dB. Places are recordings; nothing here is generated, sweeps past or rings like a bell.
-STORY = {"opening": ("opening_cutscene", opening), "closing": ("closing_dawn_cutscene", closing)}
+# "anchor" is what the closing sounds like before its first picture, with enough of what follows for the two to fade into each other.
+STORY = {"opening": ("opening_cutscene", opening, 0, None), "closing": ("closing_dawn_cutscene", closing, 0, None), "anchor": ("closing_dawn_cutscene", closing, ANCHOR_LEAD, 3.0)}
 _loaded = {}
+
+
+
+
+# The halls a sound rings through: seconds until the echo is gone, and its level in dB beside the sound itself.
+HALLS = {"great_door_swing": (2.2, -9), "great_door_slam": (3.6, -3), "great_door_open": (2.8, -6)}
 
 
 def envelope(samples, seconds):
@@ -651,6 +683,28 @@ def render(recipe, take):
 	return mix[:heard[-1] + 400] * PEAK / np.abs(mix).max()
 
 
+def echoing(samples, seconds, level):
+	"""The sound in a great stone hall: a few answers from far walls, then an echo that darkens as it dies, as stone and air take the high notes first."""
+	along = np.arange(int(seconds * RATE)) / RATE
+	random = np.random.default_rng(7)
+	answers = np.zeros(len(along))
+	for low, high, life in ((60, 400, 1.0), (400, 1200, 0.7), (1200, 3000, 0.4)):
+		spectrum = np.fft.rfft(random.standard_normal(len(along)))
+		tones = np.fft.rfftfreq(len(along), 1 / RATE)
+		band = np.fft.irfft(spectrum * ((tones >= low) & (tones < high)), len(along))
+		answers += band / np.sqrt(np.sum(band ** 2)) * 10 ** (-6.9 * along / (seconds * life) / 2.3) * life
+	answers *= np.minimum(1, along / 0.03)
+	answers /= np.sqrt(np.sum(answers ** 2))
+	for wall, strength in ((0.13, 0.5), (0.29, 0.35), (0.47, 0.22)):
+		answers[int(wall * RATE)] += strength
+	size = len(samples) + len(answers)
+	echo = np.fft.irfft(np.fft.rfft(samples, size) * np.fft.rfft(answers, size), size)
+	mix = echo * 10 ** (level / 20) + np.pad(samples, (0, len(answers)))
+	mix[-RATE // 4:] *= np.linspace(1, 0, RATE // 4)
+	heard = np.nonzero(np.abs(mix) > np.abs(mix).max() * 0.002)[0]
+	return mix[:heard[-1] + 1] * PEAK / np.abs(mix).max()
+
+
 def place(clip, start, seconds):
 	"""A stretch of a recording in stereo, at 1 on average. A lone snap or drop far above the rest is rounded off, so none startles."""
 	raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(start), "-t", str(seconds), "-i", str(ROOT / "assets" / clip), "-ac", "2", "-ar", str(RATE),
@@ -662,9 +716,11 @@ def place(clip, start, seconds):
 
 def scene(name):
 	"""A story's soundtrack in stereo, at the levels its recipe names."""
-	sequence, recipe = STORY[name]
+	sequence, recipe, lead, until = STORY[name]
 	at, seconds = starts(sequence)
-	mix = np.zeros((int(seconds * RATE), 2))
+	# Everything is mixed from the earliest lead on, then cut, so two cuts of one story match where they meet.
+	early = ANCHOR_LEAD
+	mix = np.zeros((int((early + seconds) * RATE), 2))
 	for kind, clip, *values in recipe({**at, "end": seconds}):
 		if kind == "bed":
 			start, begin, length, level, rise, fall, pan = values
@@ -684,10 +740,13 @@ def scene(name):
 				voice *= np.minimum(1, np.arange(len(voice)) / (rise * RATE))
 			voice = np.stack([voice, voice], 1)
 		voice = voice * 10 ** (level / 20) * (min(1, 1 - pan), min(1, 1 + pan))
-		first = max(0, int(begin * RATE))
+		first = max(0, int((begin + early) * RATE))
 		voice = voice[:len(mix) - first]
 		mix[first:first + len(voice)] += voice
-	tail = int(0.3 * RATE)
+	mix = mix[int((early - lead) * RATE):int((early + (until or seconds)) * RATE)]
+	rise = int(0.02 * RATE) if lead or not mix[0].any() else int(0.5 * RATE)
+	mix[:rise] *= np.linspace(0, 1, rise)[:, None]
+	tail = int((2.0 if until else 0.3) * RATE)
 	mix[-tail:] *= np.linspace(1, 0, tail)[:, None]
 	# Rounds off the peaks of a crash and leaves everything quieter as it is.
 	return np.tanh(mix / 0.9) * 0.9
@@ -719,7 +778,8 @@ def main():
 		if name in STORY:
 			continue
 		for take in range(TAKES):
-			write(OUT / f"{name}_{take}.wav", render(RECIPES[name], take))
+			samples = render(RECIPES[name], take)
+			write(OUT / f"{name}_{take}.wav", echoing(samples, *HALLS[name]) if name in HALLS else samples)
 		print(f"{name} {TAKES} takes")
 	scenes = [name for name in names if name in STORY]
 	if scenes:

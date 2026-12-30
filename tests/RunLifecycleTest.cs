@@ -215,6 +215,9 @@ public class RunLifecycleTest
 			var music = GameSession.Instance.GetNode<MusicController>("AudioController/MusicController");
 			AssertString(music.CurrentContext).IsEqual("Exploration");
 			main.VictoryScreenDelay = 0.05f;
+			SoundCueProfile shatter = null;
+			SignalBus.StorySoundEmittedEventHandler hear = (cue, _, _) => shatter = cue;
+			SignalBus.Instance.StorySoundEmitted += hear;
 			WorldAnchor anchor = level.Floor.WorldAnchor;
 			var context = new ActorInteractionContext(player, Inventory: player.Inventory);
 			InteractionOffer readyOffer = anchor.Interactive.GetOffer(in context);
@@ -224,6 +227,10 @@ public class RunLifecycleTest
 
 			AssertString(music.CurrentContext).IsEqual("Silent");
 			await TestFactories.AwaitPhysicsUntil(mainRunner, () => sceneChanges.Contains(GameSession.CutsceneScenePath), 3);
+			// The blow is heard in the game and rings on into the ending.
+			await TestFactories.AwaitPhysicsUntil(mainRunner, () => shatter != null, 2);
+			SignalBus.Instance.StorySoundEmitted -= hear;
+			AssertBool(shatter?.Validate(out _) == true).IsTrue();
 			AssertObject(GameSession.Instance.PendingCutscene).IsEqual(GameSession.PendingCutsceneKind.ClosingDawn);
 			AssertObject(GameSession.Instance.EndedRun.Outcome).IsEqual(RunOutcome.Won);
 		}
