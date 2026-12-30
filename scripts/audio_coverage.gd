@@ -10,17 +10,16 @@ extends SceneTree
 ##   provisional  plays a stand-in from a third-party pack
 ##   quiet        nothing assigned on a beat that may stay silent: a wind-up, an effort voice
 ##   missing      nothing assigned where a sound is expected
-##   no hook      the moment has no cue field yet, so it cannot sound until code adds one
 ##   invalid      the profile has no takes or an empty one, so it is skipped in play
 
 const ORIGINAL_DIRS := ["res://assets/custom-"]
 const CRYSTAL_SPELLS := "res://scenes/magic/spells/"
-## Cues live in the shared library and in a `sounds` folder beside each monster family.
+## Cues live in the shared library and in a `sounds` folder beside each monster family and the story sequences.
 const PROFILES := "/sound_cue_profiles/"
 const MONSTER_SOUNDS := "/sounds/"
 ## The capability each optional ActorAudioComponent cue belongs to.
 const NEEDS := {"UnlockCue": "Lock", "FootstepCue": "Movement", "RushCue": "Dodge", "GuardCue": "Guard"}
-const STATUSES := ["original", "provisional", "quiet", "missing", "no hook", "invalid"]
+const STATUSES := ["original", "provisional", "quiet", "missing", "invalid"]
 const COLUMNS := ["group", "owner", "action", "beat", "status", "cue", "takes", "source"]
 
 var _rows: Array[Dictionary] = []
@@ -148,7 +147,7 @@ func _world(resources: Dictionary) -> void:
 			"FloorMaterial": _row("Footstep", owner, "", "step", resource.get("FootstepCue"), "quiet", path)
 			"CutsceneSequence":
 				_music("Story", owner, "music", resource.get("Music"), path)
-				for index in resource.get("Beats").size(): _gap("Story", owner, "slide %d" % (index + 1), "scene sound", path)
+				_row("Story", owner, "", "soundtrack", resource.get("Soundtrack"), "missing", path)
 
 
 ## Every cue field of the nodes in actor, prop and menu scenes. A scene is looked at when it uses a script with such a
@@ -237,10 +236,6 @@ func _row(group: String, owner: String, action: String, beat: String, cue: Resou
 func _music(group: String, owner: String, beat: String, profile: Resource, path: String) -> void:
 	_add(group, owner, "", beat, _origin([profile.get("Stream")]) if profile else "missing",
 		profile.resource_path.get_file().get_basename() if profile else "", 1 if profile else 0, path)
-
-
-func _gap(group: String, owner: String, action: String, beat: String, path: String) -> void:
-	_add(group, owner, action, beat, "no hook", "", 0, path)
 
 
 func _add(group: String, owner: String, action: String, beat: String, status: String, cue: String, takes: int, path: String) -> void:

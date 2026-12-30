@@ -26,14 +26,14 @@ public partial class CutsceneCaptionBand : Control
 	private static readonly StringName FontSizeThemeItem = "font_size";
 	private static readonly StringName SeparationConstant = "separation";
 
-	private const float NaturalWordStep = 0.21f;
+	private const float NaturalWordStep = 0.22f;
 	private const float NaturalWordFade = 0.34f;
-	private const float NaturalCommaPause = 0.22f;
-	private const float NaturalSentenceEndPause = 0.34f;
-	private const float NaturalHold = 1.00f;
-	private const float NaturalFinalHold = 1.25f;
-	private const float NaturalFadeOut = 0.55f;
-	private const float NaturalInterSentenceGap = 0.22f;
+	private const float NaturalCommaPause = 0.24f;
+	private const float NaturalSentenceEndPause = 0.36f;
+	private const float NaturalHold = 1.15f;
+	private const float NaturalFinalHold = 1.45f;
+	private const float NaturalFadeOut = 0.60f;
+	private const float NaturalInterSentenceGap = 0.26f;
 
 	[Export] public Control Scrim { get; set; }
 	[Export] public Label HeadingLabel { get; set; }
@@ -154,7 +154,7 @@ public partial class CutsceneCaptionBand : Control
 
 		if (voiceTrack?.WordStartTimes != null && voiceTrack.WordStartTimes.Length == totalWords)
 		{
-			return BuildSpeakerAlignedTimeline(voiceTrack, sentenceWords, duration);
+			return BuildSpeakerAlignedTimeline(voiceTrack, sentenceWords, duration, textDelay);
 		}
 
 		return BuildHeuristicTimeline(sentenceWords, textDelay, duration);
@@ -163,7 +163,8 @@ public partial class CutsceneCaptionBand : Control
 	private static SentenceTiming[] BuildSpeakerAlignedTimeline(
 		CutsceneVoiceTrack track,
 		List<(string RawText, string[] Words)> sentenceWords,
-		float duration)
+		float duration,
+		float textDelay)
 	{
 		float[] wordStartsAll = track.WordStartTimes;
 		float[] wordEndsAll = track.WordEndTimes;
@@ -226,10 +227,17 @@ public partial class CutsceneCaptionBand : Control
 			cursor += words.Length;
 		}
 
+		float clampedDelay = Mathf.Max(0f, textDelay);
 		float finalEnd = raw[^1].EndTime;
-		if (finalEnd > 0.001f && duration < finalEnd * 0.85f)
+		float totalWithDelay = clampedDelay + finalEnd;
+		if (totalWithDelay > 0.001f && duration < totalWithDelay * 0.85f)
 		{
-			return ScaleTimeline(raw, scale: duration / finalEnd, offset: 0f);
+			float scale = duration / totalWithDelay;
+			return ScaleTimeline(raw, scale, clampedDelay * scale);
+		}
+		if (clampedDelay > 0.001f)
+		{
+			return ScaleTimeline(raw, 1f, clampedDelay);
 		}
 		return raw;
 	}
@@ -276,10 +284,10 @@ public partial class CutsceneCaptionBand : Control
 			cursor = isLastSentence ? endTime : endTime + NaturalInterSentenceGap;
 		}
 
-		float startDelay = Mathf.Min(textDelay, duration * 0.15f);
-		float usable = Mathf.Max(0.03f, duration - startDelay);
-		float scale = cursor > 0.001f ? usable / cursor : 1f;
-		return ScaleTimeline(raw, scale, startDelay);
+		float clampedDelay = Mathf.Max(0f, textDelay);
+		float totalNatural = clampedDelay + cursor;
+		float scale = totalNatural > 0.001f ? Mathf.Min(1f, duration / totalNatural) : 1f;
+		return ScaleTimeline(raw, scale, clampedDelay * scale);
 	}
 
 	private static SentenceTiming[] ScaleTimeline(SentenceTiming[] raw, float scale, float offset)

@@ -4,7 +4,9 @@ using System;
 public enum SoundCueCategory
 {
 	World,
-	Ui
+	Ui,
+	/// <summary>The soundtrack of a whole story: unpositioned, one at a time, following the story's own clock.</summary>
+	Story
 }
 
 /// <summary>
@@ -28,10 +30,11 @@ public partial class SoundCueProfile : Resource
 	[Export(PropertyHint.Range, "1,32,1")] public int MaxVoicesGlobal { get; set; } = 6;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float MinIntervalSeconds { get; set; } = 0.06f;
 
-	/// <summary>Asks for this cue at <paramref name="position"/>, or centered when it is a <see cref="SoundCueCategory.Ui"/> cue.</summary>
+	/// <summary>Asks for this cue at <paramref name="position"/>, or centered when its category is not <see cref="SoundCueCategory.World"/>.</summary>
 	public void EmitAt(Node source, Vector3 position)
 	{
 		if (Category == SoundCueCategory.Ui) SignalBus.EmitUiSoundEmitted(this, source);
+		else if (Category == SoundCueCategory.Story) SignalBus.EmitStorySoundEmitted(this, source);
 		else SignalBus.EmitWorldSoundEmitted(this, source, position);
 	}
 

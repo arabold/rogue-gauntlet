@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/stairs/ClosingDoorLightBeam.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/closing_door_light.gdshader" id="shaft_shader"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/closing_door_floor_patch.gdshader" id="patch_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="hole_noise"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/great_door_swing.tres" id="close_cue"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/great_door_slam.tres" id="slam_cue"]
+
+[sub_resource type="ShaderMaterial" id="Mat_shaft"]
+render_priority = 2
+shader = ExtResource("shaft_shader")
+shader_parameter/beam_color = Color(0.84, 0.9, 1, 1)
+shader_parameter/open_amount = 1.0
+shader_parameter/intensity = 0.26
+shader_parameter/dust_noise = ExtResource("hole_noise")
+
+[sub_resource type="QuadMesh" id="Quad_shaft"]
+material = SubResource("Mat_shaft")
+size = Vector2(2.3, 9.5)
+
+[sub_resource type="ShaderMaterial" id="Mat_slit"]
+render_priority = 2
+shader = ExtResource("shaft_shader")
+shader_parameter/beam_color = Color(0.84, 0.9, 1, 1)
+shader_parameter/open_amount = 1.0
+shader_parameter/intensity = 0.34
+shader_parameter/dust_noise = ExtResource("hole_noise")
+
+[sub_resource type="QuadMesh" id="Quad_slit"]
+material = SubResource("Mat_slit")
+size = Vector2(2.1, 2.6)
+
+[sub_resource type="ShaderMaterial" id="Mat_floor_patch"]
+render_priority = 1
+shader = ExtResource("patch_shader")
+shader_parameter/patch_color = Color(0.84, 0.9, 1, 1)
+shader_parameter/open_amount = 1.0
+shader_parameter/intensity = 0.06
+shader_parameter/dust_noise = ExtResource("hole_noise")
+
+[sub_resource type="QuadMesh" id="Quad_floor_patch"]
+material = SubResource("Mat_floor_patch")
+size = Vector2(3.0, 4.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_door_leaf"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="Box_door_leaf"]
+material = SubResource("Mat_door_leaf")
+size = Vector3(1.2, 1.4, 0.06)
+
+[node name="ClosingDoorLightBeam" type="Node3D" node_paths=PackedStringArray("ShaftMeshes", "FloorPatch", "DoorSpotLight", "LeftDoorLeaf", "RightDoorLeaf")]
+script = ExtResource("script")
+ShaftMeshes = [NodePath("ShaftA"), NodePath("DoorSlit")]
+FloorPatch = NodePath("FloorPatch")
+DoorSpotLight = NodePath("DoorSpotLight")
+LeftDoorLeaf = NodePath("DoorSpotLight/LeftDoorLeaf")
+RightDoorLeaf = NodePath("DoorSpotLight/RightDoorLeaf")
+CloseCue = ExtResource("close_cue")
+SlamCue = ExtResource("slam_cue")
+
+[node name="ShaftA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.530, 0.848, 0, -0.848, 0.530, 0, 3.65, -0.55)
+cast_shadow = 0
+mesh = SubResource("Quad_shaft")
+
+[node name="DoorSlit" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, -3.75)
+cast_shadow = 0
+mesh = SubResource("Quad_slit")
+
+[node name="FloorPatch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 3.1)
+cast_shadow = 0
+mesh = SubResource("Quad_floor_patch")
+
+[node name="DoorSpotLight" type="SpotLight3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.926, 0.377, 0, 0.377, -0.926, 0, 4.65, -3.9)
+light_color = Color(0.84, 0.9, 1, 1)
+light_energy = 7.2
+light_specular = 0.08
+shadow_enabled = true
+shadow_bias = 0.02
+shadow_blur = 0.8
+spot_range = 18.0
+spot_attenuation = 0.75
+spot_angle = 48.0
+spot_angle_attenuation = 0.35
+
+[node name="LeftDoorLeaf" type="MeshInstance3D" parent="DoorSpotLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, -0.55)
+cast_shadow = 3
+mesh = SubResource("Box_door_leaf")
+
+[node name="RightDoorLeaf" type="MeshInstance3D" parent="DoorSpotLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, -0.55)
+cast_shadow = 3
+mesh = SubResource("Box_door_leaf")

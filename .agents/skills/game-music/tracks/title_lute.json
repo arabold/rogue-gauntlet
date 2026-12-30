@@ -1,0 +1,52 @@
+{
+	"title": "Lute and fiddle",
+	"bpm": 92,
+	"pulse": false,
+	"plan": [
+		[
+			"theme",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			-12
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			0
+		]
+	],
+	"loop_bars": 64,
+	"soften_drum_db": 6,
+	"output": "assets/custom-music/library/title_lute.ogg",
+	"prompt": "Keep this instrumental sketch intact on its exact timeline: the same melody notes, chords, 92 BPM tempo and key of D Dorian. Replace its sketch sounds with a finished arrangement of dark fantasy title screen music for a dungeon-crawling game, with a medieval folk color. Use only these instruments: a plucked lute, a solo fiddle, low strings, a soft frame drum. Whenever the sketch plays its melody, that melody stays clearly recognizable, carried by the solo fiddle over the plucked lute. Between those phrases leave calm, open space: no new melody. Mood: an old tale by firelight, adventurous with a dark edge, moving forward; not mournful, not cheerful. Few instruments, transparent and spacious. Steady volume throughout, no build-up, no climax, no cymbal crashes, no risers, no ending and no slowing down. No lyrics, no words, no lead singer.",
+	"source": {
+		"model": "lyria-4",
+		"date": "2026-12-29",
+		"interaction_id": "v1_ChdxeXcwYTc2bE1wbl92ZElQdElHRjJBMBIXcXl3MGE3NmxNcG5fdmRJUHRJR0YyQTA"
+	}
+}

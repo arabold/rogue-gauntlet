@@ -26,9 +26,14 @@ public partial class CutscenePlayer : Control
 	public CutsceneSequence ActiveSequence { get; private set; }
 	public int CurrentBeatIndex { get; private set; } = -1;
 	public bool IsPlaying { get; private set; }
+	public bool IsVoicePending => _pendingVoiceStream != null;
 
 	private CharacterClass _activeClass;
 	private double _beatRemaining;
+	/// <summary>When each beat begins, on the clock the soundtrack and the shakes follow.</summary>
+	private float[] _beatStarts = [];
+	private AudioStream _pendingVoiceStream;
+	private double _voiceDelayRemaining;
 	private Tween _curtainTween;
 	private bool _wasSlideBeat;
 	private bool _restoreQuitOnBack;
@@ -45,7 +50,7 @@ public partial class CutscenePlayer : Control
 	/// <summary>Handles Android's system Back gesture by skipping an active cutscene or closing the Victory Record.</summary>
 	public override void _Notification(int what)
 	{
-		if (what != NotificationWMGoBackRequest || !IsNodeReady() || LoadingScreen.Instance?.IsCovering == true)
+		if (what != NotificationWMGoBackRequest || !IsNodeReady() || LoadingScreen.Instance?.IsBlockingInput == true)
 		{
 			return;
 		}
@@ -98,6 +103,7 @@ public partial class CutscenePlayer : Control
 		_activeClass = characterClass;
 		ActiveSequence = sequence;
 		CurrentBeatIndex = -1;
+		_beatStarts = BeatStarts(sequence);
 		_wasSlideBeat = false;
 		IsPlaying = true;
 		SetProcess(true);
@@ -108,13 +114,22 @@ public partial class CutscenePlayer : Control
 		if (SkipButton != null) SkipButton.Visible = true;
 
 		bool startsWithSlide = sequence.Beats[0]?.IsSlide == true;
-		Stage.Configure(characterClass, inventory, sequence.IsDawnMood, sequence.HideWeapons, FirstStageBeat(sequence));
+		Stage.Configure(characterClass, inventory, sequence.IsDawnMood, sequence.HideWeapons, FirstStageBeat(sequence), sequence.UseDescentGateStage);
 		if (startsWithSlide)
 		{
 			Stage.StopEffects();
 		}
 
-		FadeCurtain(startAlpha: 1f, duration: 0.45f);
+		if (LoadingScreen.Instance?.IsCovering == true && LoadingScreen.Instance.BlackCurtain?.Visible == true)
+		{
+			LoadingScreen.Instance.RevealBlack(fadeSeconds: 1.8f, holdSeconds: 0.35f);
+			if (Curtain != null) Curtain.Visible = false;
+		}
+		else
+		{
+			float fadeDuration = !sequence.IsDawnMood && startsWithSlide ? 1.6f : 0.45f;
+			FadeCurtain(startAlpha: 1f, duration: fadeDuration);
+		}
 
 		AdvanceBeat();
 	}
@@ -156,11 +171,30 @@ public partial class CutscenePlayer : Control
 			return;
 		}
 
+		if (_pendingVoiceStream != null)
+		{
+			_voiceDelayRemaining -= delta;
+			if (_voiceDelayRemaining <= 0d)
+			{
+				if (VoicePlayer != null)
+				{
+					VoicePlayer.Stream = _pendingVoiceStream;
+					VoicePlayer.Play();
+				}
+				_pendingVoiceStream = null;
+				_voiceDelayRemaining = 0d;
+			}
+		}
+
 		_beatRemaining -= delta;
 		if (_beatRemaining <= 0d)
 		{
+			// What the beat ran over comes off the next, or the picture would fall behind the soundtrack.
+			double overrun = _beatRemaining;
 			AdvanceBeat();
+			_beatRemaining += overrun;
 		}
+		if (IsPlaying && SlideStage != null) SlideStage.ShakeOffset = ShakeAt(StoryTime);
 	}
 
 	private void AdvanceBeat()
@@ -179,20 +213,35 @@ public partial class CutscenePlayer : Control
 			return;
 		}
 
-		_beatRemaining = Mathf.Max(0.05f, beat.Duration);
+		_beatRemaining = Seconds(beat);
 		string caption = beat.ResolveCaption(_activeClass?.Id);
 		CutsceneVoiceTrack voiceTrack = beat.ResolveVoiceTrack(_activeClass?.Id);
+		_pendingVoiceStream = null;
+		_voiceDelayRemaining = 0d;
+		float voiceDelay = beat.IsSlide ? Mathf.Max(0f, beat.Slide?.TextDelaySeconds ?? 0f) : 0f;
 		if (VoicePlayer != null)
 		{
 			VoicePlayer.Stop();
 			if (voiceTrack?.Clip != null)
 			{
-				VoicePlayer.Stream = voiceTrack.Clip;
-				VoicePlayer.Play();
+				if (voiceDelay <= 0.001f)
+				{
+					VoicePlayer.Stream = voiceTrack.Clip;
+					VoicePlayer.Play();
+				}
+				else
+				{
+					_pendingVoiceStream = voiceTrack.Clip;
+					_voiceDelayRemaining = voiceDelay;
+				}
 			}
 		}
 
-		CaptionBand?.ShowCaption(caption, beat.Duration, voiceTrack, beat.Slide?.Heading ?? "", beat.Slide?.TextDelaySeconds ?? 0.25f);
+		float captionDelay = voiceTrack?.Clip != null ? voiceDelay : (beat.Slide?.TextDelaySeconds ?? 0.25f);
+		CaptionBand?.ShowCaption(caption, beat.Duration, voiceTrack, beat.Slide?.Heading ?? "", captionDelay);
+
+		// The soundtrack runs on through a beat that ends on time and jumps along when the player moves on early.
+		SignalBus.EmitStorySoundEmitted(ActiveSequence.Soundtrack, this, _beatStarts[CurrentBeatIndex]);
 
 		if (beat.IsSlide)
 		{
@@ -214,6 +263,28 @@ public partial class CutscenePlayer : Control
 			FadeCurtain(startAlpha: 0.85f, duration: 0.24f);
 		}
 		_wasSlideBeat = false;
+	}
+
+	/// <summary>Seconds since the first beat began, had none been cut short.</summary>
+	private float StoryTime => _beatStarts[CurrentBeatIndex] + Seconds(ActiveSequence.Beats[CurrentBeatIndex]) - (float)_beatRemaining;
+
+	private static float Seconds(CutsceneBeat beat) => beat == null ? 0f : Mathf.Max(0.05f, beat.Duration);
+
+	private static float[] BeatStarts(CutsceneSequence sequence)
+	{
+		var starts = new float[sequence.Beats.Length];
+		for (int i = 1; i < starts.Length; i++) starts[i] = starts[i - 1] + Seconds(sequence.Beats[i - 1]);
+		return starts;
+	}
+
+	/// <summary>Every shake running at <paramref name="time"/>, those of the coming beats included.</summary>
+	private Vector2 ShakeAt(float time)
+	{
+		Vector2 offset = Vector2.Zero;
+		for (int i = 0; i < _beatStarts.Length; i++)
+			foreach (CutsceneShake shake in ActiveSequence.Beats[i]?.Shakes ?? [])
+				if (shake != null) offset += shake.OffsetAt(time - _beatStarts[i] - shake.At);
+		return offset;
 	}
 
 	private static CutsceneBeat FirstStageBeat(CutsceneSequence sequence)
@@ -257,7 +328,14 @@ public partial class CutscenePlayer : Control
 		IsPlaying = false;
 		SetProcess(false);
 		_wasSlideBeat = false;
+		_pendingVoiceStream = null;
+		_voiceDelayRemaining = 0d;
+		if (LoadingScreen.Instance?.BlackCurtain?.Visible == true)
+		{
+			LoadingScreen.Instance.Dismiss();
+		}
 		VoicePlayer?.Stop();
+		SignalBus.EmitStorySoundEmitted(null, this);
 		Stage?.StopEffects();
 		SlideStage?.HideStage(immediate: true);
 		CaptionBand?.HideBand(immediate: true);

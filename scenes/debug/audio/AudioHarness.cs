@@ -9,8 +9,9 @@ public partial class AudioHarness : Node3D
 {
 	[Export] public SoundCueProfile StressCue { get; set; }
 
-	/// <summary>Where cues live: the shared library, and a <c>sounds</c> folder beside each monster family.</summary>
+	/// <summary>Where cues live: the shared library, the story slides', and a <c>sounds</c> folder beside each monster family.</summary>
 	private const string SharedCues = "res://scenes/audio/sound_cue_profiles";
+	private const string StoryCues = "res://scenes/cutscenes/sounds";
 	private const string MonsterFamilies = "res://scenes/enemies/";
 
 	private SoundCueProfile[] _cues;
@@ -29,7 +30,7 @@ public partial class AudioHarness : Node3D
 	public override void _Ready()
 	{
 		_cues = [.. ResourceLoader.ListDirectory(MonsterFamilies).Where(name => name.EndsWith('/'))
-			.Select(family => $"{MonsterFamilies}{family}sounds").Prepend(SharedCues)
+			.Select(family => $"{MonsterFamilies}{family}sounds").Prepend(StoryCues).Prepend(SharedCues)
 			.SelectMany(DebugCatalog.Resources<SoundCueProfile>).Select(entry => entry.Resource)
 			.OrderBy(cue => cue.ResourcePath.GetFile(), StringComparer.Ordinal)];
 		_controller = GetNode<AudioController>("/root/GameSession/AudioController");
@@ -127,8 +128,11 @@ public partial class AudioHarness : Node3D
 		AddButton(playback, "World center", _ => PlayWorld(_centerSource));
 		AddButton(playback, "World right", _ => PlayWorld(_rightSource));
 
+		AddButton(playback, "Story", button => PlayStory(button));
+
 		HBoxContainer music = new();
 		layout.AddChild(music);
+		AddButton(music, "Title music", _ => _musicController.PlayMenu());
 		AddButton(music, "Exploration music", _ => _musicController.PlayExploration());
 		AddButton(music, "Boss music", _ => _musicController.PlayBoss());
 		AddButton(music, "Fade music", _ => _musicController.StopMusic());
@@ -160,6 +164,10 @@ public partial class AudioHarness : Node3D
 	{
 		if (SelectedCue is { Category: SoundCueCategory.Ui } cue) cue.EmitFrom(source);
 	}
+
+	/// <summary>Plays a slide's scene sound; any other cue fades the running one out, as the end of a story does.</summary>
+	private void PlayStory(Button source) =>
+		SignalBus.EmitStorySoundEmitted(SelectedCue?.Category == SoundCueCategory.Story ? SelectedCue : null, source);
 
 	private void PlayWorld(Node3D source)
 	{

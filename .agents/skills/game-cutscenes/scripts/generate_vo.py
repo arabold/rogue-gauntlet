@@ -34,21 +34,37 @@ DEFAULT_WORK_DIR = Path("/tmp/rg-cutscenes-vo")
 DEFAULT_VOICE = "en-gb-storyteller-4"
 TTS_MODEL = "gemini-3.8-flash-tts"
 ALIGN_MODEL = "gemini-2.5-flash"
+DEFAULT_SLIDE_TEXT_DELAY = 0.35
+
+PEACE_STYLE = (
+    "Natural, grounded British storybook narrator telling an ancient legend. "
+    "Speak strictly in your natural, relaxed pitch with clear diction, quiet mythic warmth, "
+    "and a steady unhurried storytelling pace — never force your pitch lower or put on a "
+    "theatrical trailer voice."
+)
 
 DARK_STYLE = (
-    "Dark, somber, threatening British dark-fantasy narrator in the style of Diablo; "
-    "deep gravelly bass-baritone heavy with dread and ancient malice, "
-    "brisk decisive storytelling pace with concise tense pauses between sentences — "
-    "do not draw out vowels or speak overly slowly."
+    "Natural, grounded British storybook narrator telling a solemn dark-fantasy chronicle. "
+    "Speak strictly in your natural, relaxed pitch with clear diction, quiet gravity, "
+    "and a steady decisive storytelling pace — never push your voice artificially lower "
+    "or put on a movie-trailer voice."
+)
+
+THRESHOLD_STYLE = (
+    "Natural, grounded British storybook narrator at the start of a perilous descent. "
+    "Speak strictly in your natural, relaxed pitch with crisp diction, dry adventure poise, "
+    "and a brisk decisive pace — never force your pitch lower or put on a movie-trailer voice."
 )
 
 DAWN_STYLE = (
-    "Deep, resonant, solemn British dark-fantasy narrator in the style of Diablo; "
-    "weathered low baritone softening from grim tension into quiet hard-won dawn gravitas, "
-    "brisk natural storytelling pace without dragging."
+    "Natural, grounded British storybook narrator closing an ancient legend at sunrise. "
+    "Speak strictly in your natural, relaxed pitch with quiet warmth, relief, "
+    "and clear steady phrasing — never force your pitch lower or drag out vowels."
 )
 
-DAWN_CLIP_PREFIXES = ("closing_3d_6", "closing_3d_7", "closing_3d_8", "closing_outro_slide_4")
+DAWN_CLIP_PREFIXES = ("closing_3d_6", "closing_3d_7", "closing_outro_slide_4")
+PEACE_CLIPS = {"opening_slide_0", "opening_slide_2"}
+THRESHOLD_CLIPS = {"opening_3d_1", "opening_3d_2", "opening_3d_3"}
 
 SECTION_HEADER_RE = re.compile(r"^\[([^\]]+)\]\s*$", re.MULTILINE)
 ATTR_RE = re.compile(r'(\w+)="([^"]*)"')
@@ -268,7 +284,14 @@ def build_clip_spec(
     clip_id = Path(ogg_res).stem
     sent_ends = parse_float_array(vt_sec.body, "SentenceEndTimes")
     existing_vo_end = sent_ends[-1] if sent_ends else None
-    style_key = "dawn" if clip_id.startswith(DAWN_CLIP_PREFIXES) else "dark"
+    if clip_id.startswith(DAWN_CLIP_PREFIXES):
+        style_key = "dawn"
+    elif clip_id in PEACE_CLIPS:
+        style_key = "peace"
+    elif clip_id in THRESHOLD_CLIPS:
+        style_key = "threshold"
+    else:
+        style_key = "dark"
     return ClipSpec(
         clip_id=clip_id,
         sequence_path=seq_path,
@@ -499,20 +522,20 @@ def align_words(client, wav_path: Path, caption_text: str, audio_dur: float) -> 
     spoken_words = [expected[i] for i in spoken_indices]
 
     matched: dict[int, tuple[float, float]] = {}
-    for attempt in range(2):
-        raw_arr = call_gemini_word_align(client, wav_path, audio_dur, spoken_words)
-        cleaned = []
-        for item in raw_arr:
-            if not isinstance(item, dict):
-                continue
-            w_norm = norm(str(item.get("w") or item.get("word") or ""))
-            if not w_norm:
-                continue
-            s_val = float(item.get("s") if item.get("s") is not None else item.get("start", 0.0))
-            e_raw = item.get("e") if item.get("e") is not None else item.get("end")
-            e_val = float(e_raw) if e_raw is not None else s_val + 0.22
-            cleaned.append({"norm": w_norm, "s": s_val, "e": e_val})
+    for attempt in range(3):
         try:
+            raw_arr = call_gemini_word_align(client, wav_path, audio_dur, spoken_words)
+            cleaned = []
+            for item in raw_arr:
+                if not isinstance(item, dict):
+                    continue
+                w_norm = norm(str(item.get("w") or item.get("word") or ""))
+                if not w_norm:
+                    continue
+                s_val = float(item.get("s") if item.get("s") is not None else item.get("start", 0.0))
+                e_raw = item.get("e") if item.get("e") is not None else item.get("end")
+                e_val = float(e_raw) if e_raw is not None else s_val + 0.22
+                cleaned.append({"norm": w_norm, "s": s_val, "e": e_val})
             matched.clear()
             wi = 0
             si = 0
@@ -546,10 +569,10 @@ def align_words(client, wav_path: Path, caption_text: str, audio_dur: float) -> 
                         f"({len(cleaned)} vs {len(spoken_indices)})"
                     )
             break
-        except AssertionError as exc:
-            if attempt == 1:
+        except (AssertionError, json.JSONDecodeError, ValueError) as exc:
+            if attempt == 2:
                 raise
-            print(f"Retrying alignment after mismatch: {exc}")
+            print(f"Retrying alignment after error: {exc}")
 
     word_starts = [0.0] * len(expected)
     word_ends = [0.0] * len(expected)
@@ -654,11 +677,21 @@ def sync_tres_files(
             beat_sec = doc.sub_resources[beat_id]
             body = updated_bodies.get(beat_id, beat_sec.body)
             floats = {k: float(v) for k, v in KV_FLOAT_RE.findall(body)}
+            subs = dict(KV_SUB_RE.findall(body))
             old_dur = floats.get("Duration", 0.0)
-            is_slide = "Slide =" in body
-            min_pad = 1.15 if is_slide else 0.65
-            pad = max(min_pad, old_dur - old_vo) if old_vo is not None and old_dur > old_vo else min_pad
-            new_dur = round(new_vo_end + pad, 2)
+            is_slide = "Slide" in subs
+            text_delay = DEFAULT_SLIDE_TEXT_DELAY if is_slide else 0.0
+            if is_slide:
+                slide_sec = doc.sub_resources.get(subs["Slide"])
+                if slide_sec is not None:
+                    slide_floats = {k: float(v) for k, v in KV_FLOAT_RE.findall(slide_sec.body)}
+                    text_delay = max(0.0, slide_floats.get("TextDelaySeconds", DEFAULT_SLIDE_TEXT_DELAY))
+            min_pad = 1.45 if is_slide else 0.75
+            if old_vo is not None and old_dur > text_delay + old_vo:
+                pad = max(min_pad, old_dur - text_delay - old_vo)
+                new_dur = round(text_delay + new_vo_end + pad, 2)
+            else:
+                new_dur = round(max(old_dur, text_delay + new_vo_end + min_pad), 2)
             body = replace_section_prop(body, "Duration", fmt_float(new_dur, 2))
             if "CameraTweenSeconds" in floats:
                 old_cam = floats["CameraTweenSeconds"]
@@ -686,13 +719,20 @@ def sync_tres_files(
         print(f"Synced {seq_path.relative_to(REPO_ROOT)}")
 
 
-def resolve_style(spec: ClipSpec, style_override: str | None) -> str:
-    key = style_override or spec.style_key
-    if key == "dark":
+def resolve_style_key(key: str | None) -> str:
+    if not key or key == "dark":
         return DARK_STYLE
+    if key == "peace":
+        return PEACE_STYLE
+    if key == "threshold":
+        return THRESHOLD_STYLE
     if key == "dawn":
         return DAWN_STYLE
     return key
+
+
+def resolve_style(spec: ClipSpec, style_override: str | None) -> str:
+    return resolve_style_key(style_override or spec.style_key)
 
 
 def load_all_specs() -> tuple[dict[Path, SequenceDoc], list[ClipSpec], dict[str, ClipSpec]]:
@@ -727,7 +767,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Synthesize and align Rogue Gauntlet cutscene VO.")
     parser.add_argument("--list", action="store_true", help="List all cutscene clips discovered in .tres sequences.")
     parser.add_argument("--audition", metavar="CLIP_ID", help="Synthesize one clip to MP3 without editing repo assets.")
-    parser.add_argument("--out-mp3", type=Path, help="Output MP3 path for --audition.")
+    parser.add_argument("--audition-text", metavar="TEXT", help="Synthesize an arbitrary line to MP3 without modifying repo assets.")
+    parser.add_argument("--out-mp3", type=Path, help="Output MP3 path for --audition or --audition-text.")
     parser.add_argument("--clip", nargs="+", metavar="CLIP_ID", help="Target specific clip IDs.")
     parser.add_argument("--all", action="store_true", help="Process all cutscene clips.")
     parser.add_argument("--force", action="store_true", help="Re-synthesize TTS even when .ogg already exists.")
@@ -743,13 +784,29 @@ def main() -> None:
         cmd_list(all_clips)
         return
 
-    if not args.audition and not args.clip and not args.all:
-        parser.error("Pass one of --list, --audition <id>, --clip <id...>, or --all")
+    if not args.audition and not args.audition_text and not args.clip and not args.all:
+        parser.error("Pass one of --list, --audition <id>, --audition-text <text>, --clip <id...>, or --all")
 
     from google import genai
 
     gemini_key = load_gemini_key()
     client = genai.Client(api_key=gemini_key)
+
+    if args.audition_text:
+        style = resolve_style_key(args.style or "dark")
+        audio_bytes, mime = call_gemini_tts(gemini_key, args.audition_text, style, args.voice)
+        wav_path, dur = prepare_audio(audio_bytes, mime, "audition_text", is_slide=True, work_dir=args.work_dir, ogg_out=None)
+        mp3_out = args.out_mp3 or (args.work_dir / "audition_text.mp3")
+        mp3_out.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(wav_path), "-c:a", "libmp3lame", "-q:a", "2", str(mp3_out)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        aligned = align_words(client, wav_path, args.audition_text, dur)
+        print(f"AUDITION text -> {mp3_out} (dur={dur}s, words={aligned['word_count']}, sentence_ends={aligned['sentence_ends']})")
+        return
 
     if args.audition:
         spec = by_id.get(args.audition)

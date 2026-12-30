@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b6i7welrwdsob" path="res://assets/custom-props/sanctum/world_anchor_capstan.glb" id="capstan_model"]
 [ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="interactive"]
+[ext_resource type="Resource" path="res://scenes/cutscenes/sounds/anchor_story.tres" id="shatter_cue"]
 [ext_resource type="Script" uid="uid://c8j2rkyv5l7gn" path="res://scenes/props/world_anchor/WorldAnchor.cs" id="script"]
 [ext_resource type="Script" uid="uid://drwn5dvu700y3" path="res://scenes/props/world_anchor/WorldAnchorClimaxVfx.cs" id="vfx_script"]
 [ext_resource type="Shader" path="res://scenes/props/world_anchor/wisp_ribbon.gdshader" id="wisp_ribbon_shader"]
@@ -130,6 +131,7 @@ shader_parameter/near_fade_start = 3.2
 
 [node name="WorldAnchor" type="Node3D" node_paths=PackedStringArray("Interactive", "CrystalCore", "CapstanHead", "MagmaMesh", "CoreLight", "MagmaLight", "ClimaxVfx") groups=["prop"]]
 script = ExtResource("script")
+ShatterCue = ExtResource("shatter_cue")
 Interactive = NodePath("InteractiveComponent")
 CrystalCore = NodePath("Model/CrystalCore")
 CapstanHead = NodePath("Model/CapstanHead")

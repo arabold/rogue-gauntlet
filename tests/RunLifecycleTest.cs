@@ -215,14 +215,22 @@ public class RunLifecycleTest
 			var music = GameSession.Instance.GetNode<MusicController>("AudioController/MusicController");
 			AssertString(music.CurrentContext).IsEqual("Exploration");
 			main.VictoryScreenDelay = 0.05f;
+			SoundCueProfile shatter = null;
+			SignalBus.StorySoundEmittedEventHandler hear = (cue, _, _) => shatter = cue;
+			SignalBus.Instance.StorySoundEmitted += hear;
 			WorldAnchor anchor = level.Floor.WorldAnchor;
 			var context = new ActorInteractionContext(player, Inventory: player.Inventory);
 			InteractionOffer readyOffer = anchor.Interactive.GetOffer(in context);
 			AssertBool(anchor.Interactive.TryReserve(in readyOffer, player, out InteractionReservation reservation)).IsTrue();
 			AssertObject(anchor.Interactive.TryCommit(in reservation, in context)).IsEqual(InteractionCommitResult.Success);
+			AssertBool(main.Hud.Visible).IsFalse();
 
 			AssertString(music.CurrentContext).IsEqual("Silent");
 			await TestFactories.AwaitPhysicsUntil(mainRunner, () => sceneChanges.Contains(GameSession.CutsceneScenePath), 3);
+			// The blow is heard in the game and rings on into the ending.
+			await TestFactories.AwaitPhysicsUntil(mainRunner, () => shatter != null, 2);
+			SignalBus.Instance.StorySoundEmitted -= hear;
+			AssertBool(shatter?.Validate(out _) == true).IsTrue();
 			AssertObject(GameSession.Instance.PendingCutscene).IsEqual(GameSession.PendingCutsceneKind.ClosingDawn);
 			AssertObject(GameSession.Instance.EndedRun.Outcome).IsEqual(RunOutcome.Won);
 		}
@@ -242,6 +250,8 @@ public class RunLifecycleTest
 			AssertBool(cutscene.IsPlaying).IsFalse();
 			AssertBool(cutscene.EndScreen.Visible).IsTrue();
 			AssertString(cutscene.EndScreen.TitleLabel.Text).IsEqual("Victory");
+			AssertObject(GameSession.Instance.GetNode<MusicController>("AudioController/MusicController").CurrentMusic)
+				.IsEqual(cutscene.ClosingDawnSequence.Music);
 			AssertString(cutscene.EndScreen.EpitaphLabel.Text).IsEqual("Rogue · Depth 25");
 			AssertStatisticsShown(cutscene.EndScreen);
 

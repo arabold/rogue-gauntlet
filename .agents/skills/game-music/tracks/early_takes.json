@@ -1,0 +1,68 @@
+{
+	"epic_choir": {
+		"title": "Epic with choir",
+		"bpm": 66,
+		"output": "assets/custom-music/library/epic_choir.ogg",
+		"source": {
+			"model": "lyria-4",
+			"date": "2026-12-28",
+			"interaction_id": "v1_Chd4bVV5YTR1ekg0dl92ZElQMmJ6cGlBaxIXeG1VeWE0dXpINHZfdmRJUDJienBpQWs"
+		},
+		"prompt": "Background underscore for exploring an abandoned mountain fortress in a dark fantasy adventure game. Key of D minor, steady 66 BPM in 4/4 from the first bar to the last, no tempo changes. About 3 minutes 30 seconds long. Orchestral film-score style with an ancient, noble and melancholic feeling. Low string section holding slow chords, solo French horn playing a short, distant four-note motif now and then, a soft wordless male choir humming low 'mmm' and 'ooh' vowels as a pad far in the background, quiet frame drum and deep taiko heartbeat. Structure: [0:00 - 0:10] the full texture is already established, no build-up. [0:10 - 3:20] one continuous, slowly shifting section that stays at the same low-to-medium intensity, with small changes of color every 8 bars. [3:20 - 3:30] keep playing in the same way, no ending, no final chord, no ritardando. Sparse and spacious, with room for sound effects on top: soft dynamics, long sustained notes, gentle transients, no busy melody, no climax, no drops, no cymbal crashes, no risers. Instrumental only: no lyrics, no words, no lead singer."
+	},
+	"intimate_folk": {
+		"title": "Intimate folk",
+		"bpm": 72,
+		"output": "assets/custom-music/library/intimate_folk.ogg",
+		"source": {
+			"model": "lyria-4",
+			"date": "2026-12-28",
+			"interaction_id": "v1_Chd4bVV5YS1HZUVPem0yOG9QdHBxb21RcxIXeG1VeWEtR2VFT3ptMjhvUHRwcW9tUXM"
+		},
+		"prompt": "Background underscore for exploring an abandoned mountain fortress in a dark fantasy adventure game. Key of D minor, steady 72 BPM in 4/4 from the first bar to the last, no tempo changes. About 3 minutes 30 seconds long. Intimate, mysterious medieval folk chamber style. Solo cello and viola da gamba in a low register, plucked lute and hammered dulcimer playing a sparse repeating pattern, soft low drone, a breathy wordless female vocalise far in the background used like an instrument, very light hand percussion. Structure: [0:00 - 0:10] the full texture is already established, no build-up. [0:10 - 3:20] one continuous, slowly shifting section that stays at the same low-to-medium intensity, with small changes of color every 8 bars. [3:20 - 3:30] keep playing in the same way, no ending, no final chord, no ritardando. Sparse and spacious, with room for sound effects on top: soft dynamics, long sustained notes, gentle transients, no busy melody, no climax, no drops, no cymbal crashes, no risers. Instrumental only: no lyrics, no words, no lead singer."
+	},
+	"gothic_dread": {
+		"title": "Gothic dread",
+		"bpm": 60,
+		"output": "assets/custom-music/library/gothic_dread.ogg",
+		"source": {
+			"model": "lyria-4",
+			"date": "2026-12-28",
+			"interaction_id": "v1_Chd4bVV5YTR1OEg3Ykd4TjhQbk9hXzBBVRIXeG1VeWE0dThIN2JHeE44UG5PYV8wQVU"
+		},
+		"prompt": "Background underscore for exploring an abandoned mountain fortress in a dark fantasy adventure game. Key of D minor, steady 60 BPM in 4/4 from the first bar to the last, no tempo changes. About 3 minutes 30 seconds long. Gothic dark ambient style, lonely and ominous. Reverberant twelve-string acoustic guitar playing slow, sparse arpeggios, deep bowed bass drone, low bowed metal and distant iron clangs as texture, faint wordless choir pad like wind in a crypt, occasional slow deep drum. Structure: [0:00 - 0:10] the full texture is already established, no build-up. [0:10 - 3:20] one continuous, slowly shifting section that stays at the same low-to-medium intensity, with small changes of color every 8 bars. [3:20 - 3:30] keep playing in the same way, no ending, no final chord, no ritardando. Sparse and spacious, with room for sound effects on top: soft dynamics, long sustained notes, gentle transients, no busy melody, no climax, no drops, no cymbal crashes, no risers. Instrumental only: no lyrics, no words, no lead singer."
+	},
+	"vanguard_march": {
+		"title": "Vanguard: horn-led march",
+		"bpm": 88,
+		"output": "assets/custom-music/library/vanguard_march.ogg",
+		"source": {
+			"model": "lyria-4",
+			"date": "2026-12-28",
+			"interaction_id": "v1_ChcwTVF5YTctb0k0NkQ3TThQdEpTSm1RcxIXME1ReWE3LW9JNDZEN004UHRKU0ptUXM"
+		},
+		"prompt": "Orchestral exploration music for a dark fantasy adventure game: a lone hero advances through an old mountain fortress. Key of D Dorian, steady 88 BPM in 4/4 from the first bar to the last, no tempo changes. About 3 minutes 30 seconds long. Mood: determined, adventurous and mysterious, with a sense of forward motion and quiet courage; not sad, not mournful, not sleepy. Rich cinematic orchestra: warm full string section with a gently pulsing cello and viola eighth-note pattern, French horns and low brass in soft noble chords, wordless male choir humming underneath, frame drum and soft low toms keeping a walking pulse. Recurring motif: four notes, D - A - G - A, a rising open fifth that settles, played by unison French horns. It returns about every 8 bars, passed between instruments, clearly recognizable but blended into the orchestra, with calm bars between its appearances. Structure: [0:00 - 0:10] the full ensemble is already playing, no build-up. [0:10 - 3:20] one continuous section at the same medium intensity, with small changes of instrument color every 8 bars. [3:20 - 3:30] keep playing in the same way, no ending, no final chord, no ritardando. It sits behind gameplay: steady volume, soft percussion, no long lead melody, no solos, no climax, no drops, no cymbal crashes, no risers. Instrumental only: no lyrics, no words, no lead singer."
+	},
+	"old_road": {
+		"title": "Old road: folk orchestra",
+		"bpm": 92,
+		"output": "assets/custom-music/library/old_road.ogg",
+		"source": {
+			"model": "lyria-4",
+			"date": "2026-12-28",
+			"interaction_id": "v1_ChcwTVF5YTU2dUlQS0trZFVQbnRidnlBOBIXME1ReWE1NnVJUEtLa2RVUG50YnZ5QTg"
+		},
+		"prompt": "Orchestral exploration music for a dark fantasy adventure game: a lone hero advances through an old mountain fortress. Key of D Dorian, steady 92 BPM in 4/4 from the first bar to the last, no tempo changes. About 3 minutes 30 seconds long. Mood: determined, adventurous and mysterious, with a sense of forward motion and quiet courage; not sad, not mournful, not sleepy. Cinematic orchestra mixed with medieval folk instruments: plucked lute and hammered dulcimer in a light repeating eighth-note pattern, full warm strings beneath, low whistle and viola touches, soft horns, faint wordless mixed choir, light frame drum and hand percussion keeping a travelling pulse. Recurring motif: five notes, D - E - F - A - G, played by lute and dulcimer together and answered by low strings. It returns about every 8 bars, passed between instruments, clearly recognizable but blended into the orchestra, with calm bars between its appearances. Structure: [0:00 - 0:10] the full ensemble is already playing, no build-up. [0:10 - 3:20] one continuous section at the same medium intensity, with small changes of instrument color every 8 bars. [3:20 - 3:30] keep playing in the same way, no ending, no final chord, no ritardando. It sits behind gameplay: steady volume, soft percussion, no long lead melody, no solos, no climax, no drops, no cymbal crashes, no risers. Instrumental only: no lyrics, no words, no lead singer."
+	},
+	"great_halls": {
+		"title": "Great halls: full orchestra and choir",
+		"bpm": 90,
+		"output": "assets/custom-music/library/great_halls.ogg",
+		"source": {
+			"model": "lyria-4",
+			"date": "2026-12-28",
+			"interaction_id": "v1_ChcwTVF5YS11bUdfLUoyOG9QeU5hcThRMBIXME1ReWEtdW1HXy1KMjhvUHlOYXE4UTA"
+		},
+		"prompt": "Orchestral exploration music for a dark fantasy adventure game: a lone hero advances through an old mountain fortress. Key of D Dorian, steady 90 BPM in 4/4 from the first bar to the last, no tempo changes. About 3 minutes 30 seconds long. Mood: determined, adventurous and mysterious, with a sense of forward motion and quiet courage; not sad, not mournful, not sleepy. Large, sweeping cinematic orchestra: layered strings with a restrained short-bow ostinato in violas and cellos, broad horns and trombones, wordless mixed choir singing sustained 'ah' and 'oh' vowels, harp accents, deep taiko and frame drum in a steady, restrained rhythm. Recurring motif: five notes, D - C - A - G - A, a proud falling figure that lifts at the end, played by horns and choir together. It returns about every 8 bars, passed between instruments, clearly recognizable but blended into the orchestra, with calm bars between its appearances. Structure: [0:00 - 0:10] the full ensemble is already playing, no build-up. [0:10 - 3:20] one continuous section at the same medium intensity, with small changes of instrument color every 8 bars. [3:20 - 3:30] keep playing in the same way, no ending, no final chord, no ritardando. It sits behind gameplay: steady volume, soft percussion, no long lead melody, no solos, no climax, no drops, no cymbal crashes, no risers. Instrumental only: no lyrics, no words, no lead singer."
+	}
+}

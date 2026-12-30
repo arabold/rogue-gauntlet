@@ -15,6 +15,7 @@ using Godot;
 public partial class Realm : Resource
 {
 	[Export] public string Id { get; set; } = "";
+	[Export] public string DisplayName { get; set; } = "";
 	/// <summary>The realm's tag: placements that require it put content on this realm's floors.</summary>
 	[Export] public WorldTag Tag { get; set; }
 	/// <summary>The look the realm's rooms, styles and furnishing steps name; realms that share a look share it.</summary>

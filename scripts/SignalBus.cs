@@ -44,6 +44,13 @@ public partial class SignalBus : Node
 		Instance?.EmitSignalWorldSoundEmitted(cue, source, position);
 	public static void EmitUiSoundEmitted(SoundCueProfile cue, Node source) =>
 		Instance?.EmitSignalUiSoundEmitted(cue, source);
+	/// <summary>
+	/// A story's soundtrack and how many seconds into it the story is. One already playing there runs on, one that is elsewhere
+	/// jumps along, and a null cue fades it out.
+	/// </summary>
+	[Signal] public delegate void StorySoundEmittedEventHandler(SoundCueProfile cue, Node source, float position);
+	public static void EmitStorySoundEmitted(SoundCueProfile cue, Node source, float position = 0f) =>
+		Instance?.EmitSignalStorySoundEmitted(cue, source, position);
 
     [Signal] public delegate void PlayerStatsChangedEventHandler(PlayerStats stats);
     [Signal] public delegate void PlayerActionSlotChangedEventHandler(int slotIndex, ActionSlot action);

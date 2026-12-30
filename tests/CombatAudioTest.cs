@@ -504,20 +504,25 @@ public partial class CombatAudioTest
 		GC.KeepAlive(retained);
 	}
 
-	/// <summary>The opening keeps its own music under the narrator, and a sequence without music plays over silence.</summary>
+	/// <summary>The opening plays its own music from the title until a floor loads, skipped or not, and a sequence without music plays over silence.</summary>
 	[TestCase]
 	public async Task StorySequencesChooseTheMusicUnderTheNarration()
 	{
 		using var runner = TestFactories.LoadScene("res://scenes/cutscenes/cutscene_player.tscn");
 		var cutscene = (CutscenePlayer)runner.Scene();
 		var music = GameSession.Instance.GetNode<MusicController>("AudioController/MusicController");
-		music.StopMusic();
+		SignalBus.EmitMainMenuEntered();
+		AssertString(music.CurrentContext).IsEqual("Menu");
 
 		cutscene.Start(cutscene.OpeningSequence, null);
-		AssertString(music.CurrentContext).IsEqual("Exploration");
+		AssertObject(music.CurrentMusic).IsEqual(cutscene.OpeningSequence.Music);
 		AssertString(cutscene.VoicePlayer.Bus.ToString()).IsEqual("Voice");
 		cutscene.Skip();
+		AssertObject(music.CurrentMusic).IsEqual(cutscene.OpeningSequence.Music);
+		SignalBus.EmitLevelLoaded(null);
 		AssertString(music.CurrentContext).IsEqual("Exploration");
+		SignalBus.EmitMainMenuEntered();
+		AssertString(music.CurrentContext).IsEqual("Menu");
 
 		cutscene.Start(new CutsceneSequence { Beats = [new CutsceneBeat { Duration = 1 }] }, null);
 		AssertString(music.CurrentContext).IsEqual("Silent");

@@ -33,7 +33,7 @@ Plates live under [`assets/custom-cutscenes/`](../../../assets/custom-cutscenes/
 1. Read [references/plate-prompts.md](references/plate-prompts.md) for the locked **hand-inked dark-sepia woodcut** style anchor, composition rules, and existing plate briefs.
 2. Keep every generated plate **16:9**, **text-free** (no baked captions or banners), and **dark and uncluttered along the bottom ~22%** so `CutsceneCaptionBand` (`Alegreya` 44 px) remains legible without covering focal art.
 3. Keep later dungeon biomes unspoiled in opening slides (only `chronicle_plate_2_forgotten_ruins.jpg` uses a shallow 2-layer cutaway dissolving into pitch-black abyssal mist).
-4. Keep visual motion subtle (`StartZoom`/`EndZoom` + `StartPan`/`EndPan` Ken Burns in `StorybookSlideProfile`, plus mood layers in `StorybookAtmosphereLayer`) — never re-add nauseating full-screen tremor to 2D slides.
+4. Keep visual motion subtle (`StartZoom`/`EndZoom` + `StartPan`/`EndPan` Ken Burns in `StorybookSlideProfile`, plus mood layers in `StorybookAtmosphereLayer`) — never add a lasting full-screen tremor to 2D slides, which was nauseating. Single jolts of about a second on a crash are fine (`CutsceneBeat.Shakes`).
 
 ---
 
@@ -128,6 +128,7 @@ TMPDIR=/tmp/gdu-cutscene/ \
 ## Pitfalls Checklist
 
 - **`project.godot` diff noise:** `godot.sh --headless --import` strips `positional_shadow/atlas_size.mobile` and reorders `.mobile` subdiv entries; always run `git checkout -- project.godot` afterward.
+- **Slide sounds and music belong to the audio system:** a sequence has one Story `SoundCueProfile` as its `Soundtrack`, mixed by a `STORY` recipe in `scripts/mix_sounds.py`, and a `MusicProfile`. Run the mix again after changing a beat's duration. Let sounds lead their picture and carry over cuts, or the story feels like a slideshow. Never add players to `cutscene_player.tscn`. Use recordings only: no generated wind or birds, swooshes or bells.
 - **No `-an` on final captures:** Movie Maker records audio directly into the `.avi`; omitting `-c:a aac` strips narration, whereas copying raw MJPEG PCM fails QuickTime/browser playback.
 - **Keep takes out of Git:** Movie Maker `.avi` files are multiple GBs; stage them in `/tmp` or the conversation scratch directory.
 - **Verify cross-fades visually:** Extract stills around Slide 3 → 3D Garrison (`~54–56 s`) and 3D Dawn → Outro Slide 4 (`~56–58 s`) to confirm smooth blends with no black frames.

@@ -1,0 +1,52 @@
+{
+	"title": "Solo horn",
+	"bpm": 88,
+	"pulse": false,
+	"plan": [
+		[
+			"theme",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			-12
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"head",
+			0
+		],
+		[
+			"rest",
+			0
+		],
+		[
+			"theme",
+			0
+		]
+	],
+	"loop_bars": 64,
+	"soften_drum_db": 6,
+	"output": "assets/custom-music/library/title_horn.ogg",
+	"prompt": "Keep this instrumental sketch intact on its exact timeline: the same melody notes, chords, 88 BPM tempo and key of D Dorian. Replace its sketch sounds with a finished arrangement of dark fantasy title screen music for a dungeon-crawling game. Use only these instruments: a solo French horn, low strings, a distant wordless choir singing 'ah', one soft deep drum. Whenever the sketch plays its melody, that melody stays clearly recognizable, carried by the solo French horn, with the distant choir joining softly. Between those phrases leave calm, open space: no new melody. Mood: heroic but dark, an old keep at dusk, brave and inviting; not mournful. Few instruments, transparent and spacious. Steady volume throughout, no build-up, no climax, no cymbal crashes, no risers, no ending and no slowing down. No lyrics, no words, no lead singer.",
+	"source": {
+		"model": "lyria-4",
+		"date": "2026-12-29",
+		"interaction_id": "v1_ChdxU3cwYV9ETkRLN3RrZFVQdUptbm1RYxIXcVN3MGFfRE5ESzd0a2RVUHVKbW5tUWM"
+	}
+}

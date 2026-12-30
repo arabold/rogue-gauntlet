@@ -18,6 +18,8 @@ public partial class Hud : Control
 	[Export] public Label GoldLabel { get; set; }
 	/// <summary>The floor's depth; hidden where no floor is loaded, as in the combat arena.</summary>
 	[Export] public Label DepthLabel { get; set; }
+	/// <summary>Optional non-pausing title banner displayed when entering the first floor of a realm.</summary>
+	[Export] public RealmBanner RealmBanner { get; set; }
 	[Export] public Control InteractionContainer { get; set; }
 	[Export] public ProgressBar InteractionProgressBar { get; set; }
 	/// <summary>How long the mana bar takes to fade back from the refusal color after a spell is refused for lack of mana.</summary>
@@ -92,6 +94,19 @@ public partial class Hud : Control
 	{
 		DepthLabel.Text = $"Depth {level.Depth}";
 		DepthLabel.Visible = true;
+
+		if (RealmBanner == null
+			|| GameSession.Instance?.IsRestoringSavedFloor == true
+			|| GameSession.Instance?.PendingTravelDirection == GameSession.LevelTravelDirection.Up
+			|| level?.Place is not { Floor: 1, Realm: { DisplayName.Length: > 0 } realm })
+		{
+			return;
+		}
+
+		float delay = GameSession.Instance?.PendingFirstDescentDoorClose == true && level.Depth == 1
+			? RealmBanner.FirstDescentDelaySeconds
+			: RealmBanner.DefaultDelaySeconds;
+		RealmBanner.ShowRealm(realm.DisplayName, delay);
 	}
 
 	private void OnPlayerSpawned(Player player)

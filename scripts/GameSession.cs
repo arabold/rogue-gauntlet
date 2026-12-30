@@ -25,6 +25,7 @@ public partial class GameSession : Node
 	}
 
 	public PendingCutsceneKind PendingCutscene { get; private set; }
+	public bool PendingFirstDescentDoorClose { get; private set; }
 	public Inventory VictoryInventory { get; private set; }
 	/// <summary>Test hook: intercepts full-tree scene changes while running under the GdUnit4 scene runner.</summary>
 	internal Action<string> SceneChangeOverride { get; set; }
@@ -184,7 +185,19 @@ public partial class GameSession : Node
 	public void FinishOpeningCutscene()
 	{
 		PendingCutscene = PendingCutsceneKind.None;
+		PendingFirstDescentDoorClose = true;
 		EnterGameplay();
+	}
+
+	/// <summary>Consumes the one-time Depth 1 closing-door beam trigger set when finishing the opening cutscene.</summary>
+	public bool ConsumeFirstDescentDoorClose()
+	{
+		if (!PendingFirstDescentDoorClose)
+		{
+			return false;
+		}
+		PendingFirstDescentDoorClose = false;
+		return true;
 	}
 
 	/// <summary>Transitions from Depth 25's World-Anchor climax to the Closing Dawn bookend cutscene.</summary>
@@ -193,16 +206,42 @@ public partial class GameSession : Node
 	private void EnterCutscene(PendingCutsceneKind kind)
 	{
 		PendingCutscene = kind;
-		GetTree().Paused = false;
-		SignalBus.EmitGamePaused(false);
-		LoadingScreen.Instance?.Dismiss();
 		if (SceneChangeOverride != null)
 		{
+			GetTree().Paused = false;
+			SignalBus.EmitGamePaused(false);
+			LoadingScreen.Instance?.Dismiss();
 			SceneChangeOverride(CutsceneScenePath);
 			return;
 		}
+		TransitionToCutsceneAsync(kind);
+	}
+
+	private async void TransitionToCutsceneAsync(PendingCutsceneKind kind)
+	{
+		if (_isSceneTransitioning)
+		{
+			return;
+		}
+
 		_isSceneTransitioning = true;
+		SignalBus.EmitGamePaused(true);
+		GetViewport()?.GuiReleaseFocus();
+		bool fadeFromMenu = kind == PendingCutsceneKind.Opening && LoadingScreen.Instance != null && FindPlayer() == null;
+		if (fadeFromMenu)
+		{
+			GetTree().Paused = true;
+			await LoadingScreen.Instance.CoverBlack(0.75f);
+		}
+		else
+		{
+			// Not paused: the scene changes within this frame, and a pause would tear a gap into the soundtrack that
+			// carries the World-Anchor's shatter into the ending.
+			LoadingScreen.Instance?.Dismiss();
+		}
 		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(CutsceneScenePath));
+		GetTree().Paused = false;
+		SignalBus.EmitGamePaused(false);
 		_isSceneTransitioning = false;
 	}
 
@@ -530,7 +569,7 @@ public partial class GameSession : Node
 	/// </summary>
 	private bool SaveRun(bool interrupt = false)
 	{
-		if (!IsGameActive || IsRunOver)
+		if (!IsGameActive || IsRunOver || PendingCutscene != PendingCutsceneKind.None)
 		{
 			return true;
 		}
@@ -716,6 +755,7 @@ public partial class GameSession : Node
 		EndedRun = null;
 		VictoryInventory = null;
 		PendingCutscene = PendingCutsceneKind.None;
+		PendingFirstDescentDoorClose = false;
 		_run = null;
 		ActiveDungeonDepth = 1;
 		ActiveCharacterClassId = "";

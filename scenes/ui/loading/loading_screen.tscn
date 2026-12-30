@@ -16,7 +16,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.48)
 fill_to = Vector2(1.1, 1.1)
 
-[node name="LoadingScreen" type="CanvasLayer" node_paths=PackedStringArray("Card", "DepthLabel", "TipLabel")]
+[node name="LoadingScreen" type="CanvasLayer" node_paths=PackedStringArray("Card", "DepthLabel", "TipLabel", "BlackCurtain")]
 process_mode = 3
 layer = 128
 visible = false
@@ -24,6 +24,7 @@ script = ExtResource("1_screen")
 Card = NodePath("Card")
 DepthLabel = NodePath("Card/Center/Depth")
 TipLabel = NodePath("Card/Center/Tip")
+BlackCurtain = NodePath("BlackCurtain")
 Tips = PackedStringArray("Death is permanent. Tread carefully.", "Strange potions keep their secrets until tasted.", "Some gear clings to its wearer.", "A certain scroll loosens a cursed grip.", "A well-timed dodge passes through harm.", "What stumbles in smoke cannot strike.", "Armor softens blows. It never stops them.", "Keep a wall at your back.", "Missiles are free. Magic has its price.", "Rage first, regret later.", "Every lock yields to patience.", "Quick slots don\'t wait for peace.", "Beware of snakes! They strike when you pass close.", "Chests may bite!", "Nymphs have quick fingers and quicker feet.", "A shuddering blob is about to burst.", "An eye that blinks up close is about to flash.", "What falls in stone may rise again.", "A charging beast fears only walls.", "Keen minds notice what others miss.", "A revealed trap still bites.", "Every lock guards something worth keeping.", "Some walls hide more than stone.", "In the dark, carry your own flame.")
 
 [node name="Card" type="Control" parent="."]
@@ -105,3 +106,13 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("3_pips")
+
+[node name="BlackCurtain" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
