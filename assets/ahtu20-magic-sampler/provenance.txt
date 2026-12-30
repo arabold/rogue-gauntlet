@@ -1,0 +1,14 @@
+AHTu20 - Magic Spells SFX, free sampler
+
+Source: https://ahtu20.itch.io/magic-spells-sfx-free
+Author: AHTu20
+License: Free for commercial and non-commercial projects; no resale as a sound pack
+License URL: https://ahtu20.itch.io/magic-spells-sfx-free
+
+Only finished mixes made from it are in the repository; the originals are ignored by Git because the terms do not mention passing them on. provenance.txt says how to restore them.
+
+To rebuild the fire, arcane and teleport mixes (scripts/mix_sounds.py), download Magic_Spells_FREE_Sampler.zip from the source and copy
+WAV/01_Fire/fire_blast_02.wav and fire_flame_burst_02.wav, and
+WAV/10_Arcane/arcane_impact_04.wav and arcane_teleport_04.wav into audio/ here.
+
+Its README: "Free for commercial and non-commercial projects. Do not resell as a sound pack."

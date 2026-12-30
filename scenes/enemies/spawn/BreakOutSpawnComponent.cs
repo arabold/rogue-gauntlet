@@ -12,6 +12,8 @@ public partial class BreakOutSpawnComponent : StagedSpawnComponent
 	/// <summary>Each knock from inside, harder than the one before.</summary>
 	[Export] public float[] Knocks { get; set; } = [.05f, .5f, .85f, 1.1f];
 	[Export] public CameraShakeProfile KnockShake { get; set; }
+	/// <summary>The burst sounds from the flying rocks.</summary>
+	[Export] public SoundCueProfile KnockCue { get; set; }
 	[Export] public CameraShakeProfile BurstShake { get; set; }
 	/// <summary>The dust has this long to fill the view before the monster shows in it.</summary>
 	[Export(PropertyHint.Range, "0,2,0.05,suffix:s")] public float HiddenSeconds { get; set; } = .45f;
@@ -31,6 +33,7 @@ public partial class BreakOutSpawnComponent : StagedSpawnComponent
 		{
 			if (!Reaches(Knocks[i])) continue;
 			KnockShake?.EmitAt(GlobalPosition);
+			KnockCue?.EmitFrom(this);
 			Stage.Wall.ShedDust(i, (i + 1f) / Knocks.Length);
 		}
 		if (Reaches(RumbleSeconds))

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundCueProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/audio/SoundCueProfile.cs" id="script"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/cast_arcane_0.wav" id="clip_0"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/cast_arcane_1.wav" id="clip_1"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/cast_arcane_2.wav" id="clip_2"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/cast_arcane_3.wav" id="clip_3"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/cast_arcane_4.wav" id="clip_4"]
+
+[resource]
+script = ExtResource("script")
+Variants = [ExtResource("clip_0"), ExtResource("clip_1"), ExtResource("clip_2"), ExtResource("clip_3"), ExtResource("clip_4")]
+Category = 0
+GainDb = -11.0
+PitchMinimum = 0.94
+PitchMaximum = 1.06
+PanningStrength = 0.3
+UnitSize = 4.0
+MaxDistance = 22.0
+Priority = 4
+MaxVoicesPerSource = 2
+MaxVoicesGlobal = 3
+MinIntervalSeconds = 0.06

@@ -54,6 +54,7 @@
 [ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 [ext_resource type="Resource" uid="uid://wawvt3jovbde" path="res://scenes/combat/definitions/humanoid_vulnerability.tres" id="vulnerability"]
+[ext_resource type="Script" path="res://scenes/audio/ActorAudioComponent.cs" id="audio_component_script"]
 
 [sub_resource type="Resource" id="stone_hold"]
 script = ExtResource("held_profile")
@@ -288,3 +289,10 @@ AnimationComponent = NodePath("../CombatAnimationComponent")
 [node name="ContactShadow" parent="." node_paths=PackedStringArray("BodyShape", "Health") instance=ExtResource("contact_shadow")]
 BodyShape = NodePath("../CollisionShape3D")
 Health = NodePath("../HealthComponent")
+
+[node name="ActorAudioComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Movement", "Attack")]
+script = ExtResource("audio_component_script")
+StepSpeed = 0.5
+Actor = NodePath("..")
+Movement = NodePath("../MovementComponent")
+Attack = NodePath("../AttackController")

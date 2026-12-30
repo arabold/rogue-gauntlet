@@ -1,0 +1,8 @@
+15 vocal male strain/hurt/pain/jump sounds
+
+Source: https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+Author: Iwan Gabovitch (qubodup)
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changed: five of its files, converted to 16-bit/44.1 kHz mono and trimmed.

@@ -18,7 +18,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 217;
+	public const int CurrentVersion = 219;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";

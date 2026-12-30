@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://scenes/enemies/slime/sounds/goo_split.tres" id="cue_goo_split"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_blob.tscn" id="blob"]
 [ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_summoned_definition.tres" id="definition"]
 [ext_resource type="Script" uid="uid://c05kyydj5hr75" path="res://scenes/enemies/spawn/BlobSpawnComponent.cs" id="spawn"]
@@ -45,6 +46,7 @@ script = ExtResource("spawn")
 Model = NodePath("../Pivot/Model")
 Strand = NodePath("Strand")
 Droplets = NodePath("Droplets")
+SplitCue = ExtResource("cue_goo_split")
 
 [node name="Strand" type="MeshInstance3D" parent="Entrance"]
 mesh = SubResource("Bridge")

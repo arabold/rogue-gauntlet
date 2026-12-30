@@ -1,0 +1,8 @@
+Monster sound effects 2 (selection)
+
+Source: https://opengameart.org/content/monster-sound-effects-2
+Author: Ogrebane
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Seven of its 17 files, converted to 16-bit/44.1 kHz mono; the source of the large beasts' and the gargoyle's growls.

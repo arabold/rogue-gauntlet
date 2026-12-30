@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemSoundProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/sound_profiles/ItemSoundProfile.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/item_pickup_potion.tres" id="item_pickup_potion"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/drink.tres" id="drink"]
+
+[resource]
+script = ExtResource("script")
+PickupCue = ExtResource("item_pickup_potion")
+UseCue = ExtResource("drink")

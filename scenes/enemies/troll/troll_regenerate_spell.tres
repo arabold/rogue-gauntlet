@@ -7,9 +7,11 @@
 [ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_boon.tres" id="cue_cast_boon"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_cast_boon")
 AttackStyle = &"troll.regenerate"
 HitWindowStart = 1.8
 IsRanged = true

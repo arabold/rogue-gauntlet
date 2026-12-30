@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://g7d7ohpdyw6o" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="habitat"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="tag_room_caverns"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_claws.tres" id="cue_step_claws"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -22,6 +24,9 @@ OutsideHabitatWeight = 0.45
 
 [resource]
 script = ExtResource("definition")
+StepDistance = 1.1
+FootstepCue = ExtResource("cue_step_claws")
+DeathCue = ExtResource("cue_body_fall")
 Id = "black_ant"
 DisplayName = "Black Ant"
 Archetype = 3

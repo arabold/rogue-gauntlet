@@ -16,6 +16,10 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/spider/web_shot.tscn" id="web_shot"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="weight_modifier"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/small_bite.tres" id="small_bite"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_spit.tres" id="cue_goo_spit"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rat_rush.tres" id="cue_rat_rush"]
+[ext_resource type="Resource" path="res://scenes/enemies/spider/sounds/spider_chatter.tres" id="cue_spider_chatter"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -26,6 +30,7 @@ StartMessage = "You feel sick as venom courses through your veins."
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
+LandedBlow = ExtResource("small_bite")
 MeleeContact = ExtResource("contact")
 Effects = [SubResource("effect_3")]
 PoiseDamage = 8.0
@@ -54,6 +59,7 @@ Look = ExtResource("webbed")
 
 [sub_resource type="Resource" id="web_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_goo_spit")
 DefenseTraits = 3
 Effects = [SubResource("effect_5")]
 IsRanged = true
@@ -84,6 +90,7 @@ Conditions = Array[ExtResource("6_87chv")]([SubResource("target_free")])
 
 [sub_resource type="Resource" id="pounce_attack"]
 script = ExtResource("attack_definition")
+LandedBlow = ExtResource("small_bite")
 MeleeContact = ExtResource("contact")
 Effects = [SubResource("effect_3")]
 PoiseDamage = 8.0
@@ -108,6 +115,7 @@ script = ExtResource("attack_action")
 Attack = SubResource("pounce_attack")
 RiposteEligible = true
 Style = &"spider.pounce"
+VoiceCue = ExtResource("cue_spider_chatter")
 Duration = 0.85
 MinDamage = 28.5
 MaxDamage = 65.5
@@ -120,6 +128,7 @@ WeightModifiers = Array[ExtResource("weight_modifier")]([SubResource("favor_webb
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_rat_rush")
 Speed = 9.5
 StartDistance = 7.0
 StopDistance = 1.5

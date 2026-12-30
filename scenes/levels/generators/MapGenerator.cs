@@ -148,6 +148,7 @@ public partial class MapGenerator : Node3D
 	{
 		foreach (var cell in room.DividerCells) _dividerCells.Add(cell + offset);
 		_inlayItems.UnionWith(room.InlayItems);
+		foreach (var material in room.FootstepMaterials) Floor.RegisterFootstepMaterial(material);
 		foreach (var (center, horizontal) in room.FramedEdges) _framedEdges.Add((center + offset, horizontal));
 		foreach (var (source, target) in new[] { (room.FloorGridMap, FloorGridMap), (room.WallGridMap, WallGridMap), (room.DecorationGridMap, DecorationGridMap) })
 		{
@@ -437,6 +438,8 @@ public partial class MapGenerator : Node3D
 	{
 		GD.Print("Placing corridors...");
 		var islandFloor = CurrentProfile?.Basin?.IslandFloor;
+		Floor.RegisterFootstepMaterial(Corridors.Floor);
+		Floor.RegisterFootstepMaterial(islandFloor);
 		var floorLibrary = FloorGridMap.MeshLibrary;
 		var islandItemIds = islandFloor is { Large.Count: > 0 } ? new Dictionary<string, int>() : null;
 		var shore = islandItemIds != null ? BasinTiling.ShoreCorridors(Map) : null;
@@ -1327,7 +1330,7 @@ public partial class MapGenerator : Node3D
 		// Initialize the map with empty tiles and a walled border
 		Map = new MapData(FloorSize.X, FloorSize.Y);
 		Map.ResetToBorderedEmpty();
-		Floor = new GeneratedFloor(Map, this, DecorationGridMap) { Encounter = _encounter };
+		Floor = new GeneratedFloor(Map, this, DecorationGridMap) { Encounter = _encounter, FloorGrid = FloorGridMap };
 
 		FloorGridMap?.Clear();
 		WallGridMap?.Clear();

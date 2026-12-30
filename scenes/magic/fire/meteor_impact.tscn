@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Script" path="res://scenes/effects/TimedEffect.cs" id="effect"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark"]
 [ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_spark_life.tres" id="life"]
 [ext_resource type="Shader" path="res://scenes/magic/fire/meteor_crust.gdshader" id="crust"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fire_blast.tres" id="cue_fire_blast"]
 
 [sub_resource type="ParticleProcessMaterial" id="spray"]
 particle_flag_align_y = true
@@ -69,3 +71,7 @@ explosiveness = 1.0
 local_coords = true
 process_material = SubResource("shatter")
 draw_pass_1 = SubResource("chip")
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_fire_blast")

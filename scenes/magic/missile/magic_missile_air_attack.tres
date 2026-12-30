@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="AttackDefinition" format=3 uid="uid://bjg4raindpc1o"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_lightning.tres" id="cue_cast_lightning"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="PackedScene" uid="uid://nmlqggkbb4kg" path="res://scenes/effects/staff_muzzle_burst_air.tscn" id="muzzle"]
 [ext_resource type="PackedScene" uid="uid://bsk2g2m2vsbf2" path="res://scenes/magic/missile/magic_missile_air.tscn" id="projectile"]
 
 [resource]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_cast_lightning")
 HitWindowStart = 0.2
 DefenseTraits = 3
 Element = 3

@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://bibf2td6hu837" path="res://scenes/enemies/vampire_overlord/vampire_overlord_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_drop.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/sounds/spirit_fade.tres" id="cue_spirit_fade"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -15,6 +16,7 @@ StayInHomeRoom = true
 
 [resource]
 script = ExtResource("definition")
+DeathCue = ExtResource("cue_spirit_fade")
 Id = "vampire_overlord"
 DisplayName = "Vampire Overlord"
 Archetype = 7

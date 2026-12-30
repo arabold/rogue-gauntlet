@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LandedBlow" format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/combat/LandedBlow.cs" id="blow"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/sounds/werewolf_crash.tres" id="cue"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/crash_flash.tscn" id="burst"]
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/body_crash.tres" id="ground"]
+
+[resource]
+script = ExtResource("blow")
+Cue = ExtResource("cue")
+Burst = ExtResource("burst")
+Ground = ExtResource("ground")
+GroundRadius = 2.0
+Jolt = 1.5

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SoundCueProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/audio/SoundCueProfile.cs" id="script"]
+[ext_resource type="AudioStream" path="res://assets/kenney-impact-sounds/audio/impactWood_light_000.ogg" id="clip_0"]
+[ext_resource type="AudioStream" path="res://assets/kenney-impact-sounds/audio/impactWood_light_001.ogg" id="clip_1"]
+[ext_resource type="AudioStream" path="res://assets/kenney-impact-sounds/audio/impactWood_light_002.ogg" id="clip_2"]
+[ext_resource type="AudioStream" path="res://assets/kenney-impact-sounds/audio/impactWood_light_003.ogg" id="clip_3"]
+[ext_resource type="AudioStream" path="res://assets/kenney-impact-sounds/audio/impactWood_light_004.ogg" id="clip_4"]
+
+[resource]
+script = ExtResource("script")
+Variants = [ExtResource("clip_0"), ExtResource("clip_1"), ExtResource("clip_2"), ExtResource("clip_3"), ExtResource("clip_4")]
+Category = 1
+GainDb = -12.0
+PitchMinimum = 0.93
+PitchMaximum = 0.97
+PanningStrength = 0.0
+MinIntervalSeconds = 0.04

@@ -10,6 +10,8 @@ public partial class BlobSpawnComponent : SpawnAnimationComponent
 	[Export] public float Duration { get; set; } = .95f;
 	[Export] public float Stagger { get; set; } = .13f;
 	[Export] public float ReleaseHeight { get; set; } = 1.35f;
+	/// <summary>The bud tearing off and landing.</summary>
+	[Export] public SoundCueProfile SplitCue { get; set; }
 	private const float Landing = .7f;
 	private Transform3D _rest;
 	private Vector3 _origin;
@@ -29,6 +31,7 @@ public partial class BlobSpawnComponent : SpawnAnimationComponent
 		float previous = _elapsed;
 		_elapsed += (float)delta;
 		if (_elapsed <= 0) return false;
+		if (previous <= 0) SplitCue?.EmitFrom(this);
 		if (_elapsed >= Duration) return true;
 		float t = _elapsed / Duration;
 		if (t >= Landing && previous < Duration * Landing) Droplets.Emitting = true;

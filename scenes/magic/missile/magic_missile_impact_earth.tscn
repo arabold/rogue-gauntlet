@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b57jh23v0kvbi"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/missile_earth.tres" id="cue_missile_earth"]
 [ext_resource type="PackedScene" uid="uid://cpugy0255cr7h" path="res://scenes/magic/missile/magic_missile_impact.tscn" id="base"]
 [ext_resource type="Shader" uid="uid://824etfajneg7" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
 [ext_resource type="Texture2D" uid="uid://cwgfat1587jl8" path="res://scenes/magic/earth/toon_earth_ramp.tres" id="ramp"]
@@ -65,3 +66,6 @@ process_material = SubResource("spark_process")
 
 [node name="ImpactLight" parent="." index="3"]
 light_color = Color(1, 0.88, 0.66, 1)
+
+[node name="Sound" parent="."]
+Cue = ExtResource("cue_missile_earth")

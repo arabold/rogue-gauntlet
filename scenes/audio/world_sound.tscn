@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/audio/WorldSound.cs" id="1_script"]
+
+[node name="WorldSound" type="AudioStreamPlayer3D"]
+max_distance = 24.0
+bus = &"Effects"
+area_mask = 0
+unit_size = 3.0
+panning_strength = 0.5
+attenuation_filter_cutoff_hz = 20500.0
+script = ExtResource("1_script")

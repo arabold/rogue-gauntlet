@@ -162,7 +162,10 @@ public class ItemCurseTest
 		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
 		float cooldown = player.DodgeComponent.CooldownScale;
 		InventoryItemSlot entry = Add(player.Inventory, shield);
+		var howl = TestFactories.Load<SoundCueProfile>("res://scenes/audio/sound_cue_profiles/curse.tres");
+		using var sounds = new CueLog();
 		AssertBool(player.Inventory.Equip(entry, EquipmentSlot.ShieldHand).Success).IsTrue();
+		AssertInt(sounds.Count(howl)).IsEqual(1);
 		AssertFloat(player.DodgeComponent.CooldownScale).IsEqualApprox(cooldown * 1.35f, 0.001f);
 		// Equipping reveals whether the item is cursed, never its numbers: those come from use.
 		AssertBool(shield.CurseStatusKnown && !shield.AttributesKnown).IsTrue();

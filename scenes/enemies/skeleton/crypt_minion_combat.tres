@@ -8,9 +8,11 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_ring.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="cue_attack_release"]
 
 [sub_resource type="Resource" id="strike_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_attack_release")
 HitWindowStart = 0.3
 HitWindowEnd = 0.7
 MeleeContact = ExtResource("contact")

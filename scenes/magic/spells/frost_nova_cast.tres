@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AttackDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/frost_nova_release.tres" id="audio_frost_nova_release"]
+
+[resource]
+script = ExtResource("attack")
+ReleaseCue = ExtResource("audio_frost_nova_release")
+HitWindowStart = 0.2
+DefenseTraits = 3
+IsRanged = true
+Range = 16.0
+PoiseDamage = 0.0
+metadata/_custom_type_script = ExtResource("attack")

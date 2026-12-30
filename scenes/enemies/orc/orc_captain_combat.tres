@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://cf4hb5cy4dipn"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/orc/sounds/orc_roar.tres" id="cue_orc_roar"]
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_4pe1s"]
 [ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_7er25"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_bjsra"]
@@ -15,9 +16,13 @@
 [ext_resource type="Resource" uid="uid://br6wqyuiwkspb" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="slash_contact"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_heavy.tres" id="cue_attack_release_heavy"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/shield_bash.tres" id="cue_shield_bash"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_boon.tres" id="cue_cast_boon"]
 
 [sub_resource type="Resource" id="chop_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release_heavy")
 MeleeContact = ExtResource("chop_contact")
 PoiseDamage = 18.0
 Commit = 0.5
@@ -39,6 +44,7 @@ MaximumRange = 2.9
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release_heavy")
 MeleeContact = ExtResource("slash_contact")
 PoiseDamage = 20.0
 Commit = 0.5
@@ -59,6 +65,7 @@ MaximumRange = 2.9
 
 [sub_resource type="Resource" id="bash_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_shield_bash")
 MeleeContact = ExtResource("bash_contact")
 PoiseDamage = 30.0
 Knockback = 3.0
@@ -80,6 +87,7 @@ MaximumRange = 2.4
 
 [sub_resource type="Resource" id="rally_cast"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_cast_boon")
 AttackStyle = &"captain.rally"
 HitWindowStart = 0.45
 HitWindowEnd = 0.52
@@ -92,6 +100,7 @@ script = ExtResource("ally")
 resource_name = "rally"
 script = ExtResource("spell_action")
 Spell = ExtResource("rage_spell")
+VoiceCue = ExtResource("cue_orc_roar")
 Cast = SubResource("rally_cast")
 Style = &"captain.rally"
 Duration = 1.03

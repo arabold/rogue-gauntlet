@@ -20,6 +20,9 @@ public partial class MaterializeSpawnComponent : SpawnAnimationComponent
 	/// <summary>How long the clip is stretched to; the entrance ends with it.</summary>
 	[Export(PropertyHint.Range, "0.1,5,0.05,suffix:s")] public float ClipSeconds { get; set; } = 1.8f;
 
+	/// <summary>Heard while something gathers on the empty spot; the arrival has its own sound.</summary>
+	[Export] public SoundCueProfile GatherCue { get; set; }
+
 	private float _elapsed;
 	private bool _shown;
 
@@ -32,7 +35,11 @@ public partial class MaterializeSpawnComponent : SpawnAnimationComponent
 
 	public override bool Advance(double delta)
 	{
-		if (_elapsed == 0 && Omen != null) Effects.PlayBurst(Omen, Seed);
+		if (_elapsed == 0)
+		{
+			if (Omen != null) Effects.PlayBurst(Omen, Seed);
+			GatherCue?.EmitFrom(this);
+		}
 		_elapsed += (float)delta;
 		if (_elapsed < OmenSeconds) return false;
 		if (!_shown)

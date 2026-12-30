@@ -343,12 +343,12 @@ public partial class ShotRecorder : Node
 		return new Vector3(toward.X, 0, toward.Y);
 	}
 
-	/// <summary>Plans a walk along the floor's navigation to the middle of <see cref="Step.Room"/>, moved by <see cref="Step.Vector"/>.</summary>
+	/// <summary>Plans a walk along the floor's navigation to the middle of <see cref="Step.Room"/>, moved by <see cref="Step.Vector"/>; without a room, to <see cref="Step.Vector"/> itself.</summary>
 	private void PlanRoute(Player player, Step step)
 	{
 		_route.Clear();
 		_routePace = step.Strength;
-		Vector3 goal = RoomMiddle(step.Room) + Horizontal(step.Vector);
+		Vector3 goal = Horizontal(step.Vector) + (string.IsNullOrEmpty(step.Room) ? Vector3.Zero : RoomMiddle(step.Room));
 		FloorNavigation navigation = player.GetAncestorOrNull<INavigableWorld>()?.NavigationFor(NavigationLayer.Ground);
 		// The arrival stairs and props are not traversable cells; start and end on the nearest ones that are.
 		Vector3 start = player.GlobalPosition;

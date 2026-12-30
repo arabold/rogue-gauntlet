@@ -47,6 +47,7 @@ public class ScreenEffectWiringTest
 		ScreenEffect blindness = blindnessDriver.Effect;
 		ScreenEffect curse = curseDriver.Effect;
 		HealthComponent health = player.HealthComponent;
+		using var sounds = new CueLog();
 		try
 		{
 			// Near death stays off above the threshold and ramps in below it.
@@ -56,9 +57,14 @@ public class ScreenEffectWiringTest
 			health.SetHealth(health.MaxHealth * 0.1f, health.MaxHealth);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(nearDeath.Intensity).IsGreater(0.5f);
+			// The heart is heard while it beats on screen, and falls silent once healed.
+			await TestFactories.AwaitPhysicsUntil(runner, () => sounds.CountFrom(nearDeath) >= 2, 3);
 			health.SetHealth(health.MaxHealth, health.MaxHealth);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(nearDeath.Intensity).IsEqual(0f);
+			int beats = sounds.CountFrom(nearDeath);
+			await TestFactories.AwaitPhysicsSeconds(runner, 1.5f);
+			AssertInt(sounds.CountFrom(nearDeath)).IsEqual(beats);
 
 			// Confusion shows a faint poison overlay; real poison takes it to full.
 			Drink(player, "confusion");

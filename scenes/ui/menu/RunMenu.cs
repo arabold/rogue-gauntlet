@@ -119,6 +119,7 @@ public partial class RunMenu : Control
 			ActionMenu.Hide();
 			return;
 		}
+		if (IsOpen && _tabs[_current].Cancel()) return;
 		if (Page == RunMenuPage.System)
 		{
 			if (GameSession.Instance?.SaveAndExit() != true) Notify("Save failed. Please try again.", false);

@@ -20,6 +20,9 @@
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="Script" uid="uid://cg6m3maih3xdj" path="res://scenes/enemies/strategies/MaintainDistanceStrategy.cs" id="keep_distance"]
 [ext_resource type="PackedScene" path="res://scenes/effects/combat/bite_snap.tscn" id="bite_snap"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="audio_rush"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/large_bite.tres" id="large_bite"]
 
 [sub_resource type="Resource" id="drain_50"]
 script = ExtResource("health_effect")
@@ -69,6 +72,7 @@ ReleaseBurstScale = 1.0
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
+LandedBlow = ExtResource("large_bite")
 MeleeContact = SubResource("fangs")
 Effects = [SubResource("drain_50")]
 PoiseDamage = 18.0
@@ -81,6 +85,7 @@ WallImpactStagger = 0.45
 
 [sub_resource type="Resource" id="wing_backstep"]
 script = ExtResource("dash")
+TravelCue = ExtResource("audio_rush")
 Style = &"vampire.retreat"
 WindUpDuration = 0.0
 Distance = 4.3
@@ -120,6 +125,7 @@ MaximumRange = 3.0
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_fist_heavy")
 Speed = 13.0
 StartDistance = 7.0
 StopDistance = 3.2

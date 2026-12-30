@@ -10,9 +10,12 @@
 [ext_resource type="Resource" uid="uid://br6wqyuiwkspb" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="slash_contact"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="cue_rush"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="cue_attack_release"]
 
 [sub_resource type="Resource" id="chop_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release")
 MeleeContact = ExtResource("chop_contact")
 PoiseDamage = 18.0
 Commit = 0.5
@@ -33,6 +36,7 @@ MaximumRange = 2.6
 
 [sub_resource type="Resource" id="diagonal_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release")
 MeleeContact = ExtResource("slash_contact")
 PoiseDamage = 15.0
 Commit = 0.5
@@ -53,6 +57,7 @@ MaximumRange = 2.6
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release")
 MeleeContact = ExtResource("slash_contact")
 PoiseDamage = 20.0
 Commit = 0.5
@@ -73,6 +78,7 @@ MaximumRange = 2.6
 
 [sub_resource type="Resource" id="lunge_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release")
 MeleeContact = ExtResource("chop_contact")
 PoiseDamage = 18.0
 Commit = 0.5
@@ -97,6 +103,7 @@ MaximumRange = 4.7
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_rush")
 Speed = 9.5
 StartDistance = 7.0
 StopDistance = 1.5

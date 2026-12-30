@@ -49,6 +49,10 @@ public partial class HealthScreenEffectDriver : ScreenEffectDriver
 		float fraction = Mathf.Clamp(currentHealth / maxHealth, 0f, 1f);
 		float target = 1f - Mathf.Clamp(fraction / Threshold, 0f, 1f);
 
+		// A dead hero's heart stops; the look stays.
+		if (target >= 1f && _target < 1f) Effect.StopMotion(ResponseTime);
+		else if (target < 1f && _target >= 1f) Effect.ResumeMotion();
+
 		// An unchanged target (e.g. every hit while healthy) keeps any running fade instead of restarting it.
 		if (Mathf.IsEqualApprox(target, _target))
 		{

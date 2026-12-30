@@ -11,9 +11,12 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="cue_rush"]
 
 [sub_resource type="Resource" id="strike_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("audio_attack_release")
 HitWindowStart = 0.3
 HitWindowEnd = 0.7
 MeleeContact = ExtResource("contact")
@@ -36,6 +39,7 @@ MaximumRange = 2.7
 
 [sub_resource type="Resource" id="lunge_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("audio_attack_release")
 MeleeContact = ExtResource("contact")
 PoiseDamage = 15.0
 Commit = 0.5
@@ -60,6 +64,7 @@ MaximumRange = 4.8
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_rush")
 Speed = 9.5
 StartDistance = 7.0
 StopDistance = 1.7

@@ -1,0 +1,8 @@
+Sad Lonely Ghost Crying
+
+Source: https://freesound.org/people/BrainClaim/sounds/267197/
+Author: BrainClaim
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changed: the site's MP3 preview, converted to 16-bit/44.1 kHz mono.

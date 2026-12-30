@@ -13,9 +13,11 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_arcane.tres" id="cue_cast_arcane"]
 
 [sub_resource type="Resource" id="volley_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_cast_arcane")
 DefenseTraits = 3
 Element = 2
 IsRanged = true

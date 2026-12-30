@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="4_scroll"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_3"]
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/affliction.tres" id="effect_cue"]
 
 [sub_resource type="Resource" id="modifier_1"]
 script = ExtResource("2_mod")
@@ -24,6 +25,7 @@ Look = ExtResource("weakened")
 
 [resource]
 script = ExtResource("4_scroll")
+EffectCue = ExtResource("effect_cue")
 Badge = ExtResource("badge")
 TypeId = "scroll.weakness"
 IdentityCategory = "scroll"

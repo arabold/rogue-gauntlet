@@ -8,11 +8,19 @@ public partial class SystemTab : RunMenuTab
 {
 	[Export] public Button ResumeButton { get; set; }
 	[Export] public Button SaveAndQuitButton { get; set; }
+	[Export] public Control Menu { get; set; }
+	[Export] public Button AudioSettingsButton { get; set; }
+	[Export] public AudioSettingsPanel AudioSettings { get; set; }
 	/// <summary>Reports a save that failed, which keeps the player in the game.</summary>
 	[Export] public Label StatusLabel { get; set; }
 
 	public override void _Ready()
 	{
+		AudioSettingsButton.Pressed += () =>
+		{
+			Menu.Hide();
+			AudioSettings.Open();
+		};
 		ResumeButton.Pressed += () => EmitSignalCloseRequested();
 		SaveAndQuitButton.Pressed += SaveAndQuit;
 	}
@@ -24,6 +32,27 @@ public partial class SystemTab : RunMenuTab
 	}
 
 	public override void FocusDefault() => ResumeButton.GrabFocus();
+
+	/// <summary>Returns to system actions before the cancel input can dismiss the run menu.</summary>
+	public override bool Cancel()
+	{
+		if (!AudioSettings.Visible) return false;
+		CloseAudioSettings();
+		AudioSettingsButton.GrabFocus();
+		return true;
+	}
+
+	public override void Close()
+	{
+		if (AudioSettings.Visible) CloseAudioSettings();
+		base.Close();
+	}
+
+	private void CloseAudioSettings()
+	{
+		AudioSettings.Close();
+		Menu.Show();
+	}
 
 	private void SaveAndQuit()
 	{

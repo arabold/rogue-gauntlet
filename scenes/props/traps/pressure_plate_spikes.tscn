@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://cap6wqfjubqjx"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/reveal_trap.tres" id="cue_reveal_trap"]
 [ext_resource type="Script" uid="uid://ekooisei3wt7" path="res://scenes/props/triggers/PressurePlate.cs" id="1_064fn"]
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_ev4jl"]
 [ext_resource type="PackedScene" uid="uid://d2l47r6atc27d" path="res://scenes/components/trigger_component.tscn" id="3_ny7u4"]
@@ -10,6 +11,7 @@
 [ext_resource type="Script" uid="uid://b15h7o5sqebcr" path="res://scenes/props/triggers/TriggerOutputComponent.cs" id="output_script"]
 [ext_resource type="Resource" path="res://scenes/props/triggers/modes/pulse.tres" id="pulse"]
 [ext_resource type="Script" uid="uid://bmohf71lmuslr" path="res://scenes/props/traps/SpikeBurst.cs" id="spike_script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/spikes.tres" id="cue_spikes"]
 
 [sub_resource type="ShaderMaterial" id="Material_holes"]
 render_priority = 0
@@ -90,6 +92,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_t1utv")
 
 [node name="DiscoveryEffect" parent="." instance=ExtResource("discovery_effect")]
+RevealCue = ExtResource("cue_reveal_trap")
 position = Vector3(0, 0.75, 0)
 
 [node name="ProximityDiscovery" type="Node" parent="." node_paths=PackedStringArray("Subject")]
@@ -104,6 +107,7 @@ Targets = [NodePath("../SpikeBurst")]
 
 [node name="SpikeBurst" type="Node3D" parent="." node_paths=PackedStringArray("Spikes")]
 script = ExtResource("spike_script")
+SpringCue = ExtResource("cue_spikes")
 Spikes = NodePath("../Spikes")
 Damage = 25
 DamagePerDepth = 5.65

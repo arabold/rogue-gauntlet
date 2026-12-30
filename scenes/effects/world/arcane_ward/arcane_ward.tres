@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/arcane_ward/arcane_ward.tscn" id="scene"]
 [ext_resource type="Script" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ward.tres" id="cue_ward"]
 
 [resource]
 resource_name = "Arcane Ward"
 script = ExtResource("script")
+StartCue = ExtResource("cue_ward")
 Id = &"arcane_ward"
 Scene = ExtResource("scene")
 Lifetime = 1

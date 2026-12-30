@@ -43,4 +43,4 @@ public sealed record SpellRelease(SpellCaster Caster, SpellDefinition Definition
 /// </summary>
 public sealed record PreparedAttack(AttackDefinition Definition, AttackPlayback Playback, double Duration,
 	int ComboStep = -1, float DamageScale = 1, SpellRelease Spell = null, CombatFeedbackSettings? Feedback = null,
-	Effect[] Effects = null, DamageCredit Credit = default);
+	Effect[] Effects = null, SoundCueProfile VoiceCue = null, DamageCredit Credit = default);

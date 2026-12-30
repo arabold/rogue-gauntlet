@@ -138,6 +138,8 @@ public readonly record struct DamageContext
 	public ContactPayload Payload { get; init; }
 	/// <summary>Optional source presentation snapshot; null delegates to the defender's authored fallback.</summary>
 	public CombatFeedbackSettings? Feedback { get; init; }
+	/// <summary>The attack's own look and sound for a landed blow (<see cref="AttackDefinition.LandedBlow"/>); null leaves both to the defender's surface. Presentation only.</summary>
+	public LandedBlow LandedBlow { get; init; }
 
 	/// <summary>Both impact values at once, so contact builders copy an attack's impact in one assignment.</summary>
 	public AttackImpact Impact

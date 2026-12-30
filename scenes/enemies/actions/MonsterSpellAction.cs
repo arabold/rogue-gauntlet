@@ -65,7 +65,7 @@ public partial class MonsterSpellAction : MonsterTimedAction
 			}
 		};
 		if (!controller.TryPrepareAttack(Definition, Style, Duration, out var prepared)
-			|| !controller.StartAttack(prepared with { Spell = release }, power, TargetMaskFor(actor, target)))
+			|| !controller.StartAttack(prepared with { Spell = release, VoiceCue = VoiceCue }, power, TargetMaskFor(actor, target)))
 		{
 			slots?.Release(actor, yield: false);
 			return ActorActionRequestResult.InvalidDefinition;

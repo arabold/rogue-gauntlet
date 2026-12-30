@@ -19,8 +19,9 @@ frequency = 30.0
 rotational_noise = false
 positional_noise = true
 
-[node name="GameCamera" type="Node" node_paths=PackedStringArray("Camera", "PhantomCamera")]
+[node name="GameCamera" type="Node" node_paths=PackedStringArray("AudioListener", "Camera", "PhantomCamera")]
 script = ExtResource("1_rig")
+AudioListener = NodePath("AudioListener3D")
 Profile = ExtResource("2_profile")
 Camera = NodePath("Camera3D")
 PhantomCamera = NodePath("PhantomCamera3D")
@@ -54,3 +55,5 @@ noise_emitter_layer = 1
 [node name="CombatCameraFeedbackController" type="Node" parent="." node_paths=PackedStringArray("NoiseEmitter")]
 script = ExtResource("8_feedback")
 NoiseEmitter = NodePath("../HitNoiseEmitter")
+
+[node name="AudioListener3D" type="AudioListener3D" parent="."]

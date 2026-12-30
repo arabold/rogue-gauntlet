@@ -47,6 +47,7 @@ public sealed class MonsterPursuitRun(MonsterPursuitAction action, Node3D target
 		context.ResetPursuit();
 		if (actor.AttackController?.AnimationComponent is { } animation && animation.BeginPose(this, action.Clip, .1)) animation.SamplePose(this, action.ClipTime);
 		actor.MovementEffects?.BeginTravel(context.Target.GlobalPosition - actor.GlobalPosition);
+		action.TravelCue?.EmitFrom(actor);
 		if (CombatTrace.Enabled) CombatTrace.Write(actor, "pursuit.started", ("distance", context.HorizontalTargetDistance), ("flies", action.Flies));
 	}
 

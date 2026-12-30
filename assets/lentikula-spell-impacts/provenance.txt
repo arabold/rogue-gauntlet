@@ -1,0 +1,8 @@
+lentikula - Basic, Healing and Druid Spell Impacts
+
+Source: https://lentikula.itch.io/healing-spell-impacts
+Author: lentikula
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+The recordings the mixes use, converted to 16-bit/44.1 kHz mono and renamed by kind and upstream number. Fire, ice, lightning and water are from https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx; wind, earth and plant from https://lentikula.itch.io/druid-spell-impacts. Taken from untamedpixels' CC0 compilation (https://opengameart.org/content/150-combat-sound-effects), whose LICENSES.txt names this source.

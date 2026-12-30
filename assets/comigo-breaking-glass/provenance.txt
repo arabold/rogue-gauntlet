@@ -1,0 +1,8 @@
+CoMiGo's Bleeps and Bloops (breaking glass)
+
+Source: https://comigo.itch.io/bleeps-n-bloops
+Author: Cosmo Myzrail Gorynych
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+BreakGlass_01 to 03 only, converted to 16-bit/44.1 kHz mono. Taken from untamedpixels' CC0 compilation (https://opengameart.org/content/150-combat-sound-effects), whose LICENSES.txt names this source.

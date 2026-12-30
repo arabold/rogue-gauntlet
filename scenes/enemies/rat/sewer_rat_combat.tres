@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" uid="uid://b0ynmlxhbkgx4" path="res://scenes/enemies/rat/rat_retreat.tres" id="retreat"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/small_bite.tres" id="small_bite"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -24,6 +25,7 @@ Chance = 0.35
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
+LandedBlow = ExtResource("small_bite")
 MeleeContact = ExtResource("contact")
 Effects = [SubResource("effect_3")]
 PoiseDamage = 6.0
@@ -45,6 +47,7 @@ MaximumRange = 1.4
 
 [sub_resource type="Resource" id="rush_attack"]
 script = ExtResource("attack_definition")
+LandedBlow = ExtResource("small_bite")
 MeleeContact = ExtResource("contact")
 Effects = [SubResource("effect_3")]
 PoiseDamage = 6.0

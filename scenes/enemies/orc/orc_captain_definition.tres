@@ -4,6 +4,8 @@
 [ext_resource type="Resource" uid="uid://cf4hb5cy4dipn" path="res://scenes/enemies/orc/orc_captain_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/armor_fall.tres" id="cue_armor_fall"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_plate.tres" id="cue_step_plate"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -14,6 +16,8 @@ RoamPauseMax = 2.75
 
 [resource]
 script = ExtResource("definition")
+FootstepCue = ExtResource("cue_step_plate")
+DeathCue = ExtResource("cue_armor_fall")
 Id = "orc_captain"
 DisplayName = "Orc Captain"
 Archetype = 4

@@ -17,6 +17,10 @@ public partial class Door : Node3D
 	[Export] public InteractiveComponent Interactive { get; set; }
 	[Export] public DoorKeyMarker KeyMarker { get; set; }
 	[Export] public Node3D DoorVisual { get; set; }
+	[Export] public SoundCueProfile OpenCue { get; set; }
+	[Export] public SoundCueProfile CloseCue { get; set; }
+	/// <summary>The lock giving way to a key or a lockpick, just before the door swings open.</summary>
+	[Export] public SoundCueProfile UnlockCue { get; set; }
 	/// <summary>The hinged leaf that swings open and carries the x-ray indicator.</summary>
 	[Export] public MeshInstance3D Leaf { get; set; }
 	/// <summary>The other half of a double door, hinged across from <see cref="Leaf"/>; it swings the opposite way.</summary>
@@ -264,6 +268,7 @@ public partial class Door : Node3D
 		IsOpen = true;
 		RefreshAccessPresentation(); // Blocks interaction and hides the indicator while the leaf swings.
 		SignalBus.EmitDoorOpened(this);
+		OpenCue?.EmitFrom(this);
 		Swing(OpenRotationDegrees, SwingSeconds);
 	}
 
@@ -275,6 +280,7 @@ public partial class Door : Node3D
 		IsOpen = false;
 		RefreshAccessPresentation(); // The shader decides when the indicator actually appears.
 		SignalBus.EmitDoorClosed(this);
+		CloseCue?.EmitFrom(this);
 		Swing(0, seconds);
 	}
 
@@ -327,7 +333,11 @@ public partial class Door : Node3D
 			return InteractionCommitResult.Success;
 		}
 		if (IsOpen || IsSealed) return InteractionCommitResult.TargetInvalidated;
-		if (Lock?.IsLocked == true && !Lock.TryUnlock(actor, reservation.OperationId)) return InteractionCommitResult.PrerequisitesFailed;
+		if (Lock?.IsLocked == true)
+		{
+			if (!Lock.TryUnlock(actor, reservation.OperationId)) return InteractionCommitResult.PrerequisitesFailed;
+			UnlockCue?.EmitFrom(this);
+		}
 		OpenDoor();
 		return InteractionCommitResult.Success;
 	}

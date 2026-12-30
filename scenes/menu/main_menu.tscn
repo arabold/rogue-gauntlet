@@ -10,6 +10,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_dialog.tscn" id="8_confirm"]
 [ext_resource type="Texture2D" uid="uid://cs0nwjyco8hoh" path="res://assets/ui-kit/title_logo.png" id="9_logo"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_tab.tscn" id="book"]
+[ext_resource type="PackedScene" path="res://scenes/ui/audio_settings_panel.tscn" id="audio_settings"]
+[ext_resource type="Script" path="res://scenes/audio/UiAudioComponent.cs" id="ui_audio"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ui_click.tres" id="ui_click"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -20,7 +23,10 @@ gradient = SubResource("Gradient_shade")
 width = 256
 height = 4
 
-[node name="MainMenu" type="Control" node_paths=PackedStringArray("Stage", "TitleScreen", "ContinueRow", "ContinueButton", "ContinueCaption", "NewRunButton", "RunsButton", "BestiaryButton", "BestiaryScreen", "Journal", "QuitButton", "RunsScreen", "CardRow", "HeroScreen", "DeathScreen", "ReplaceDialog")]
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("Stage", "TitleScreen", "ContinueRow", "ContinueButton", "ContinueCaption", "NewRunButton", "RunsButton", "BestiaryButton", "BestiaryScreen", "Journal", "AudioSettingsButton", "AudioScreen", "AudioSettings", "QuitButton", "RunsScreen", "CardRow", "HeroScreen", "DeathScreen", "ReplaceDialog")]
+AudioSettingsButton = NodePath("Title/Column/AudioSettingsButton")
+AudioScreen = NodePath("Audio")
+AudioSettings = NodePath("Audio/AudioSettings")
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -130,6 +136,13 @@ size_flags_horizontal = 0
 focus_mode = 2
 text = "Bestiary"
 
+[node name="AudioSettingsButton" type="Button" parent="Title/Column"]
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 2
+text = "Audio"
+
 [node name="QuitButton" type="Button" parent="Title/Column"]
 custom_minimum_size = Vector2(320, 64)
 layout_mode = 2
@@ -148,6 +161,15 @@ offset_left = 64.0
 offset_top = 184.0
 offset_right = -64.0
 offset_bottom = -32.0
+
+[node name="Audio" parent="." instance=ExtResource("page")]
+visible = false
+layout_mode = 1
+Title = "Audio"
+
+[node name="AudioSettings" parent="Audio" instance=ExtResource("audio_settings")]
+layout_mode = 1
+offset_top = 120.0
 
 [node name="Runs" parent="." instance=ExtResource("page")]
 visible = false
@@ -191,3 +213,8 @@ DismissText = "Back"
 [node name="ReplaceDialog" parent="." instance=ExtResource("8_confirm")]
 visible = false
 layout_mode = 1
+
+[node name="UiAudioComponent" type="Node" parent="." node_paths=PackedStringArray("ButtonRoot")]
+script = ExtResource("ui_audio")
+ButtonRoot = NodePath("..")
+PressedCue = ExtResource("ui_click")

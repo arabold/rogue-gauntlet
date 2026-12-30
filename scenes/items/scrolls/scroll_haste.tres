@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="2_mod"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="4_scroll"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/blessing.tres" id="effect_cue"]
 
 [sub_resource type="Resource" id="modifier_1"]
 script = ExtResource("2_mod")
@@ -21,6 +22,7 @@ EndMessage = "Your burst of speed wears off."
 
 [resource]
 script = ExtResource("4_scroll")
+EffectCue = ExtResource("effect_cue")
 Badge = ExtResource("badge")
 TypeId = "scroll.haste"
 IdentityCategory = "scroll"

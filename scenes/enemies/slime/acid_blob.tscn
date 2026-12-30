@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://60kuy55svbg1"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/slime/sounds/goo_rise.tres" id="cue_goo_rise"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://bkhlo4hlktp64" path="res://assets/custom-monsters/slime/acid_blob.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_animation.tres" id="attack_animation_profile"]
@@ -177,5 +178,6 @@ script = ExtResource("puddle_script")
 Model = NodePath("../Pivot/Model")
 Pose = NodePath("../CombatAnimationComponent")
 MeltClip = &"Melt"
+SeepCue = ExtResource("cue_goo_rise")
 
 [editable path="Pivot/Model"]

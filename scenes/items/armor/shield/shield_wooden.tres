@@ -4,9 +4,11 @@
 [ext_resource type="PackedScene" path="res://scenes/items/armor/shield/shield_wooden.tscn" id="1_shieldcom"]
 [ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="2_shieldcom"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/metal_armor.tres" id="sounds"]
 
 [resource]
 script = ExtResource("2_shieldcom")
+Sounds = ExtResource("sounds")
 RequiredStrength = 6
 ArmorPoints = 11
 ValidSlots = 512

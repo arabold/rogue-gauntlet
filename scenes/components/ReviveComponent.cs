@@ -23,6 +23,8 @@ public partial class ReviveComponent : Node, IDeathGuard
 	[Export] public CombatAnimationComponent Animation { get; set; }
 	/// <summary>The clip the actor collapses through, held at its end while down and played backwards to rise.</summary>
 	[Export] public StringName CollapseClip { get; set; } = "Death_A";
+	/// <summary>Its body pulling itself together as it starts to rise.</summary>
+	[Export] public SoundCueProfile RiseCue { get; set; }
 	/// <summary>How many times it gets back up; the lethal blow after the last one kills it.</summary>
 	[Export(PropertyHint.Range, "0,5,1")] public int Revives { get; set; } = 1;
 	[Export(PropertyHint.Range, "0.5,20,0.1,suffix:s")] public float DownedDuration { get; set; } = 3;
@@ -75,6 +77,7 @@ public partial class ReviveComponent : Node, IDeathGuard
 	{
 		if (IsDowned || !Animation.HasClip(CollapseClip)) return false;
 		LieDown(State.Rising, 0);
+		RiseCue?.EmitFrom(Actor);
 		Animation.SamplePose(this, _clipLength);
 		return true;
 	}
@@ -100,6 +103,7 @@ public partial class ReviveComponent : Node, IDeathGuard
 			if (_elapsed < DownedDuration) return;
 			_state = State.Rising;
 			_elapsed = 0;
+			RiseCue?.EmitFrom(Actor);
 		}
 		double progress = Mathf.Min(_elapsed / RiseDuration, 1);
 		Animation.SamplePose(this, _clipLength * (1 - progress));

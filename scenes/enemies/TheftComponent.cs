@@ -26,6 +26,8 @@ public partial class TheftComponent : Node
 	[Export(PropertyHint.Range, "0.5,20,0.1,suffix:s")] public float EscapeTime { get; set; } = 3;
 	/// <summary>Optional effect the thief vanishes in (<see cref="DeathComponent.Leave"/>).</summary>
 	[Export] public WorldEffectDefinition VanishEffect { get; set; }
+	/// <summary>Heard as it takes the loot: a laugh, or the coins themselves.</summary>
+	[Export] public SoundCueProfile StealCue { get; set; }
 	/// <summary>
 	/// The coin to steal instead of an item: when assigned, the theft takes <see cref="GoldShare"/> of the hero's gold (at
 	/// least one coin, at most one stack) as a stack of it, carried and dropped like any loot. A hero without gold keeps
@@ -73,6 +75,7 @@ public partial class TheftComponent : Node
 		_victim = player;
 		_unseen = 0;
 		CarriedSeconds = 0;
+		StealCue?.EmitFrom(Actor);
 		SignalBus.EmitItemStolen(player, _loot, _quantity, ThiefName);
 		if (CombatTrace.Enabled) CombatTrace.Write(Actor, "theft.stole", ("item", _loot.DefinitionPath), ("quantity", _quantity));
 		SetPhysicsProcess(true);

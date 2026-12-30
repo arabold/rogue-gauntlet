@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LandedBlow" format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/combat/LandedBlow.cs" id="blow"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/bite_hit.tres" id="cue"]
+
+[resource]
+script = ExtResource("blow")
+Cue = ExtResource("cue")

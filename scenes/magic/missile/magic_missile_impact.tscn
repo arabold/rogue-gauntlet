@@ -1,10 +1,12 @@
 [gd_scene format=3 uid="uid://cpugy0255cr7h"]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Texture2D" path="res://scenes/magic/missile/toon_arcane_ramp.tres" id="arcane_ramp"]
 [ext_resource type="Shader" uid="uid://824etfajneg7" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
 [ext_resource type="Script" uid="uid://6nywgx1jbacg" path="res://scenes/magic/fireball/FireballImpact.cs" id="impact"]
 [ext_resource type="Shader" uid="uid://1qp1vp3ac6lu" path="res://scenes/magic/fireball/impact_ring.gdshader" id="ring_shader"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/arcane_hit.tres" id="cue_arcane_hit"]
 
 [sub_resource type="ShaderMaterial" id="flash_material"]
 render_priority = 3
@@ -101,3 +103,7 @@ light_color = Color(0.72, 0.34, 1, 1)
 light_energy = 3.6
 light_specular = 0.85
 omni_range = 4.2
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_arcane_hit")

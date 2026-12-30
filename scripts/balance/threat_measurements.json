@@ -3188,16 +3188,16 @@
    "names": [
     "The Minotaur"
    ],
-   "fingerprint": "8860f26e58df16ff",
+   "fingerprint": "9d508b80a519850e",
    "phases": [
     {
      "below": 1.0,
-     "dps": 40.507,
-     "error": 0.037,
+     "dps": 40.751,
+     "error": 0.034,
      "kinds": {
       "DirectMelee": {
        "hits": 0.4,
-       "dps": 40.507
+       "dps": 40.751
       }
      },
      "closing": {
@@ -3213,12 +3213,12 @@
     },
     {
      "below": 0.5,
-     "dps": 53.237,
-     "error": 0.009,
+     "dps": 54.034,
+     "error": 0.018,
      "kinds": {
       "DirectMelee": {
-       "hits": 0.408,
-       "dps": 53.237
+       "hits": 0.417,
+       "dps": 54.034
       }
      },
      "closing": {
@@ -3236,23 +3236,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 2038.69,
-     "error": 0.028,
+     "taken": 2079.03,
+     "error": 0.02,
      "seconds": 46.7,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 1088.88,
-     "error": 0.033,
-     "seconds": 23.8,
+     "taken": 1096.28,
+     "error": 0.011,
+     "seconds": 23.6,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 634.94,
      "error": 0.076,
-     "seconds": 11.6,
+     "seconds": 11.7,
      "finished": 1.0
     }
    ]
@@ -3261,46 +3261,46 @@
    "names": [
     "gatekeeper: The Minotaur"
    ],
-   "fingerprint": "e58fd47e9604da3e",
+   "fingerprint": "df616e6388ad90fb",
    "phases": [
     {
      "below": 1.0,
-     "dps": 185.673,
-     "error": 0.012,
+     "dps": 187.359,
+     "error": 0.016,
      "kinds": {
       "DirectMelee": {
-       "hits": 2.083,
-       "dps": 185.673
+       "hits": 2.108,
+       "dps": 187.359
       }
      },
      "closing": {
-      "dps": 187.719,
+      "dps": 188.159,
       "error": 0.019,
       "kinds": {
        "DirectMelee": {
-        "hits": 2.092,
-        "dps": 187.719
+        "hits": 2.117,
+        "dps": 188.159
        }
       }
      }
     },
     {
      "below": 0.5,
-     "dps": 197.757,
-     "error": 0.022,
+     "dps": 198.626,
+     "error": 0.016,
      "kinds": {
       "DirectMelee": {
-       "hits": 2.058,
-       "dps": 197.757
+       "hits": 2.075,
+       "dps": 198.626
       }
      },
      "closing": {
-      "dps": 197.903,
+      "dps": 198.07,
       "error": 0.018,
       "kinds": {
        "DirectMelee": {
         "hits": 2.058,
-        "dps": 197.903
+        "dps": 198.07
        }
       }
      }
@@ -3309,23 +3309,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 5223.22,
-     "error": 0.033,
-     "seconds": 66.0,
+     "taken": 5411.26,
+     "error": 0.046,
+     "seconds": 65.6,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 2486.6,
-     "error": 0.036,
-     "seconds": 32.8,
+     "taken": 2697.19,
+     "error": 0.031,
+     "seconds": 33.3,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 1407.17,
-     "error": 0.028,
-     "seconds": 16.3,
+     "taken": 1387.52,
+     "error": 0.027,
+     "seconds": 16.4,
      "finished": 1.0
     }
    ]
@@ -5795,25 +5795,25 @@
     "Werewolf",
     "lone_werewolf"
    ],
-   "fingerprint": "ee33dff039da03fa",
+   "fingerprint": "dee63d772baae6b2",
    "phases": [
     {
      "below": 1.0,
-     "dps": 95.637,
-     "error": 0.028,
+     "dps": 95.698,
+     "error": 0.03,
      "kinds": {
       "DirectMelee": {
        "hits": 0.55,
-       "dps": 95.637
+       "dps": 95.698
       }
      },
      "closing": {
-      "dps": 111.321,
-      "error": 0.032,
+      "dps": 110.207,
+      "error": 0.038,
       "kinds": {
        "DirectMelee": {
-        "hits": 0.633,
-        "dps": 111.321
+        "hits": 0.625,
+        "dps": 110.207
        }
       }
      }
@@ -5822,23 +5822,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 1531.7,
-     "error": 0.055,
-     "seconds": 14.6,
+     "taken": 1433.23,
+     "error": 0.06,
+     "seconds": 14.2,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 809.02,
-     "error": 0.096,
-     "seconds": 7.3,
+     "taken": 738.48,
+     "error": 0.077,
+     "seconds": 6.8,
      "finished": 1.0
     },
     {
      "speed": 2.0,
      "taken": 468.73,
      "error": 0.121,
-     "seconds": 3.7,
+     "seconds": 3.5,
      "finished": 1.0
     }
    ]

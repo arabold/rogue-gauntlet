@@ -7,6 +7,9 @@ using System.Linq;
 [GlobalClass]
 public partial class Weapon : EquipableItem, ICombatAttackAction
 {
+	[Export] public SoundCueProfile PrimaryReleaseCue { get; set => SetValue(ref field, value); }
+	[Export] public SoundCueProfile SecondaryReleaseCue { get; set => SetValue(ref field, value); }
+
 	public int VolatilityHits { get; internal set; }
 	/// <summary>Element built into the base weapon. An affix can reinforce it but cannot change it.</summary>
 	[Export] public DamageElement InnateElement { get; set => SetValue(ref field, value); }

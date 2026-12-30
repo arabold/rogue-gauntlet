@@ -4,10 +4,10 @@ Full-screen overlays cover the play focus, darkness, blindness, poison, near dea
 
 ## Composition
 
-- `ScreenEffect` (`Control`) owns `Intensity` and `FadeTo`/`FadeIn`/`FadeOut`. At zero it hides itself, so an idle effect costs nothing. `Motion` scales a shader's `motion` uniform (the near-death heartbeat); `StopMotion` fades it to zero and keeps the look, even while the game is paused, since shader time keeps running then. Its exported `Surface` is a full-rect `ColorRect` whose `ShaderMaterial` is local to scene, so each instance has its own parameters.
+- `ScreenEffect` (`Control`) owns `Intensity` and `FadeTo`/`FadeIn`/`FadeOut`. At zero it hides itself, so an idle effect costs nothing. `Motion` scales a shader's `motion` uniform (the near-death heartbeat); `StopMotion` fades it to zero and keeps the look, even while the game is paused, since shader time keeps running then; `ResumeMotion` undoes it. Its exported `Surface` is a full-rect `ColorRect` whose `ShaderMaterial` is local to scene, so each instance has its own parameters.
 - Each effect scene has a `BackBufferCopy` before its surface, so stacked effects see the output of the effects drawn before them.
 - `screen_effects.tscn` is a `CanvasLayer` with `layer = -1` and the `ScreenEffectsLayer` script. It draws over the 3D world but under the default canvas (HUD, menus), so the UI stays readable. The order is focus blur → Darkness curse → unlit floor → blindness → poison → near death → curse.
-- Look parameters (tint, tilt, heartbeat rate, …) are shader uniforms, tuned on each effect scene's material in the Inspector. Code only drives intensity and runtime context.
+- Look parameters (tint, tilt, pulse strength, …) are shader uniforms, tuned on each effect scene's material in the Inspector. Code only drives intensity and runtime context.
 
 | Effect | Scene | Driven by |
 | --- | --- | --- |
@@ -23,7 +23,8 @@ Full-screen overlays cover the play focus, darkness, blindness, poison, near dea
 
 `Main` calls `ScreenEffectsLayer.Bind(player)` when the player spawns, and the combat and room harnesses do the same. The layer sets the darkness and blindness focus points and hands the player's health, statuses, light and inventory controller to its drivers, which sync to the new player's state at once.
 
-- `HealthScreenEffectDriver` maps health to an effect. The effect stays off above `Threshold` and reaches full intensity at zero health. It stays on at death. When the [death screen](run-lifecycle.md#death) appears, `Main` calls `ScreenEffectsLayer.StopMotion`: the heartbeat fades out as the screen fades in, and the red holds.
+- `HealthScreenEffectDriver` maps health to an effect. The effect stays off above `Threshold` and reaches full intensity at zero health. It stays on at death, but the heart stops: the pulse fades out and the red holds. When the [death screen](run-lifecycle.md#death) appears, `Main` calls `ScreenEffectsLayer.StopMotion`, which stills whatever still moves.
+- `HeartbeatScreenEffect` (near death) counts the beat itself (`Rate`) and passes it to the shader as `beat_phase`, so its sound (`BeatCue`) falls on the pulse. The beat is heard from `AudibleFrom` on, below which the pulse is too faint to see, and holds while the game is paused.
 - `StatusScreenEffectDriver` maps `Conditions` (condition → intensity) to an effect and follows the strongest active one. It fades up (`FadeInTime`) when a condition starts or a stronger one takes over, and fades down (`FadeOutTime`) after one ends. This is how confusion shows a faint version of the poison overlay without a separate effect.
 - `DarknessScreenEffectDriver` follows `PlayerLight`'s unlit-darkness signal (see [portable lights](stats-and-itemization.md#portable-light-equipment)).
 

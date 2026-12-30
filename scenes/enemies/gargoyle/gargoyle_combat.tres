@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
 
+[ext_resource type="Resource" path="res://scenes/enemies/gargoyle/sounds/gargoyle_growl.tres" id="cue_gargoyle_growl"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_qfrbd"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
@@ -9,9 +10,13 @@
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/claw_swipe.tres" id="cue_claw_swipe"]
 
 [sub_resource type="Resource" id="claw_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_claw_swipe")
+ReleaseCueLead = 0.1
 MeleeContact = ExtResource("claw_contact")
 PoiseDamage = 6.0
 Commit = 0.5
@@ -24,6 +29,7 @@ resource_name = "Claw"
 script = ExtResource("attack_action")
 Attack = SubResource("claw_attack")
 Style = &"claw"
+VoiceCue = ExtResource("cue_gargoyle_growl")
 Duration = 1.3
 MinDamage = 74.5
 MaxDamage = 154.5
@@ -32,6 +38,8 @@ MaximumRange = 1.5
 
 [sub_resource type="Resource" id="lunge_attack"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_claw_swipe")
+ReleaseCueLead = 0.1
 MeleeContact = ExtResource("claw_contact")
 PoiseDamage = 6.0
 Commit = 0.5
@@ -46,6 +54,7 @@ resource_name = "Lunging claws"
 script = ExtResource("attack_action")
 Attack = SubResource("lunge_attack")
 Style = &"claw.lunge"
+VoiceCue = ExtResource("cue_gargoyle_growl")
 Duration = 1.1
 MinDamage = 74.5
 MaxDamage = 154.5
@@ -56,6 +65,7 @@ MaximumRange = 3.8
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_fist_heavy")
 Speed = 9.5
 StartDistance = 4.5
 StopDistance = 1.1

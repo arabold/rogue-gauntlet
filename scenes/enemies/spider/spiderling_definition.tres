@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 [ext_resource type="Resource" uid="uid://o6ol3qqw3tox" path="res://scenes/enemies/spider/ruins_spawn.tres" id="spawn"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_claws.tres" id="cue_step_claws"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -16,6 +18,9 @@ DyingActionDuration = 1.1
 
 [resource]
 script = ExtResource("definition")
+StepDistance = 1.1
+FootstepCue = ExtResource("cue_step_claws")
+DeathCue = ExtResource("cue_body_fall")
 Id = "spiderling"
 DisplayName = "Spiderling"
 Archetype = 2

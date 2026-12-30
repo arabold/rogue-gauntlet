@@ -9,6 +9,9 @@ using System.Linq;
 [GlobalClass]
 public partial class GameCameraRig : Node
 {
+	[Export] public AudioListener3D AudioListener { get; set; }
+	[Export(PropertyHint.Range, "0,4,0.1")] public float ListeningHeight { get; set; } = 1.4f;
+
 	[Export] public GameCameraProfile Profile { get; set; }
 
 	/// <summary>The orthographic camera the Phantom Camera host drives.</summary>
@@ -42,6 +45,7 @@ public partial class GameCameraRig : Node
 			return;
 		}
 
+		AudioListener?.MakeCurrent();
 		SetZoom(UiScale.TouchEnabled ? Profile.TouchSize : Profile.Size);
 		_preOverrideSize = Camera.Size;
 		Basis basis = Profile.ViewBasis;
@@ -168,7 +172,7 @@ public partial class GameCameraRig : Node
 		float turn = Mathf.Sign(off) * Mathf.Max(0, Mathf.Abs(off) - Mathf.DegToRad(shot.MaxAngle));
 		basis = new Basis(Vector3.Up, turn * weight) * basis;
 		Camera.Size = Mathf.Lerp(own, shot.Size, weight);
-		PhantomCamera.GlobalTransform = new Transform3D(basis, Profile.ViewPosition(_player.GlobalPosition.Lerp(shot.Center, weight), basis));
+		CenterView(_player.GlobalPosition.Lerp(shot.Center, weight), basis);
 	}
 
 	/// <summary>Gives the view back to the player as they left it.</summary>
@@ -365,6 +369,13 @@ public partial class GameCameraRig : Node
 	private void CenterOnPlayer()
 	{
 		Basis basis = PhantomCamera.GlobalBasis.Orthonormalized();
-		PhantomCamera.GlobalTransform = new Transform3D(basis, Profile.ViewPosition(_player.GlobalPosition, basis));
+		CenterView(_player.GlobalPosition, basis);
+	}
+
+	/// <summary>Keep sound at the shot's focus, independent of camera distance and zoom.</summary>
+	private void CenterView(Vector3 focus, Basis basis)
+	{
+		PhantomCamera.GlobalTransform = new Transform3D(basis, Profile.ViewPosition(focus, basis));
+		if (AudioListener != null) AudioListener.GlobalTransform = new Transform3D(basis, focus + Vector3.Up * ListeningHeight);
 	}
 }

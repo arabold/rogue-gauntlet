@@ -3,9 +3,14 @@
 [ext_resource type="Resource" uid="uid://cvwl65tswh5xr" path="res://scenes/enemies/forsaken_warden/forsaken_warden_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_drop.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/sounds/warden_death.tres" id="audio_warden_death"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_plate.tres" id="cue_step_plate"]
 
 [resource]
 script = ExtResource("script")
+StepDistance = 1.7
+FootstepCue = ExtResource("cue_step_plate")
+DeathCue = ExtResource("audio_warden_death")
 Id = "forsaken_warden"
 DisplayName = "The Forsaken Warden"
 Archetype = 7

@@ -8,6 +8,10 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class AttackController : Node, IParryInterruptible
 {
+	/// <summary>One accepted wind-up and one committed release, independent of visual feedback.</summary>
+	[Signal] public delegate void AttackStartedEventHandler(AttackDefinition definition, SoundCueProfile voiceCue);
+	[Signal] public delegate void AttackReleasedEventHandler(AttackDefinition definition);
+
 	/// <summary>Scratch list the target searches reuse, so aiming allocates nothing per call.</summary>
 	private readonly List<Node3D> _hostileBuffer = [];
 
@@ -50,6 +54,8 @@ public partial class AttackController : Node, IParryInterruptible
 	private const float RunBlockShare = .6f;
 	/// <summary>Metres from the runner's centre to such a body's edge at which the run ends: the runner's own radius and a hand's width.</summary>
 	private const float RunBlockerGap = .7f;
+	/// <summary>How wide dust rolls away where a run meets a wall, in metres.</summary>
+	private const float WallImpactRadius = 2f;
 	private Vector2[] _lane;
 	private float _laneLength;
 	/// <summary>The actor's action gate. Unassigned runs attacks without action ownership, phases or hyper-armor.</summary>
@@ -92,6 +98,7 @@ public partial class AttackController : Node, IParryInterruptible
 	public float SecondsToContact => IsAttacking ? Mathf.Max(0, (float)_currentAttack.HitWindowStart - _elapsedTime) : 0;
 	private Basis _contactBasis;
 	private bool _contactEvaluated;
+	private bool _swingReleased;
 	private bool _blockedContact;
 	private MeleeSwoosh _swoosh;
 	[Export] public PackedScene DefaultProjectileScene { get; set; }
@@ -267,7 +274,7 @@ public partial class AttackController : Node, IParryInterruptible
 		_targetMask = targetMask;
 
 		HasCommittedFacing = false;
-		_contactEvaluated = _blockedContact = false;
+		_contactEvaluated = _blockedContact = _swingReleased = false;
 		ContactCount = 0;
 		LastDamage = 0;
 		LastResult = "Preparing";
@@ -294,6 +301,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (attack.Playback != null) AnimationComponent.Begin(attack.Playback);
 		UpdateIndicator(AttackIndicatorStage.Aiming);
 		SetPhysicsProcess(true);
+		EmitSignalAttackStarted(def, attack.VoiceCue);
 		return true;
 	}
 
@@ -397,6 +405,14 @@ public partial class AttackController : Node, IParryInterruptible
 		// A positive lead commits melee facing before contact, so a defender can step out of the swing.
 		if (!_currentAttack.IsRanged && !HasCommittedFacing && _elapsedTime >= _currentAttack.HitWindowStart - _currentAttack.FacingLockLead)
 			CommitMeleeFacing();
+		if (_preparedAttack.Spell == null && !_currentAttack.IsRanged && !_swingReleased
+			&& _elapsedTime >= _currentAttack.HitWindowStart - _currentAttack.ReleaseCueLead)
+		{
+			_swingReleased = true;
+			var swing = _preparedAttack;
+			EmitSignalAttackReleased(swing.Definition);
+			if (!ReferenceEquals(swing, _preparedAttack)) return;
+		}
 		if (_currentAttack.Travels && !Travel()) return;
 		if (EffectsEnabled && _preparedAttack.Playback is { Ground: not null } cue)
 		{
@@ -418,7 +434,7 @@ public partial class AttackController : Node, IParryInterruptible
 			{
 				_releaseStarted = true;
 				var execution = _preparedAttack;
-				ReleaseSpell(execution.Spell);
+				if (ReleaseSpell(execution.Spell)) EmitSignalAttackReleased(execution.Definition);
 				if (!ReferenceEquals(execution, _preparedAttack)) return;
 				// The shot replaces its aim lane immediately. Area outlines blend into the burst.
 				if (_warning.Shape == AttackWarningShape.Aimed) Indicator?.Clear();
@@ -568,7 +584,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (_travelling && (MetWallHeadOn() || MetBlocker()))
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.wall_impact", ("execution", _executionSequence));
-			attack.WallImpactShake?.EmitAt(_actor.GlobalPosition);
+			attack.WallImpact?.Play(_actor, _actor.GlobalPosition, WallImpactRadius);
 			CancelAttack();
 			if (attack.WallImpactStagger > 0)
 			{
@@ -815,7 +831,8 @@ public partial class AttackController : Node, IParryInterruptible
 			Impact = _currentAttack.Impact,
 			PushDirection = _currentAttack.ThrowsAside ? ThrowAside(incomingDir) : null,
 			Critical = critical,
-			Feedback = _preparedAttack.Feedback
+			Feedback = _preparedAttack.Feedback,
+			LandedBlow = _currentAttack.LandedBlow
 		};
 		context = new ContactPayload(_preparedAttack.Effects).Carry(context);
 
@@ -911,7 +928,7 @@ public partial class AttackController : Node, IParryInterruptible
 	/// Casts the attack's spell once at its contact time; a spell freed with its focus no longer casts. Like a projectile,
 	/// the cast rolls from its own seeded stream, so its lingering contacts never shift this controller's later draws.
 	/// </summary>
-	private void ReleaseSpell(SpellRelease release)
+	private bool ReleaseSpell(SpellRelease release)
 	{
 		ScenePool.SpawnAt<Node3D>(_currentAttack.CastEffectScene, _actor, _actor.GlobalPosition, GetActorForward());
 		var random = new RandomNumberGenerator { Seed = _random.Randi() };
@@ -922,9 +939,10 @@ public partial class AttackController : Node, IParryInterruptible
 			&& release.Revalidate?.Invoke(context) != false
 			&& release.Caster.Release(release, in context, random, EffectsEnabled, flareOrigin);
 		ReportFeedback(cast ? "Cast" : "Fizzled");
-		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.spell_released", ("execution", _executionSequence),
-			("execution_source", GetInstanceId()), ("spell", release.Spell?.DisplayName ?? ""), ("level", release.Context.Power.Level),
+		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.spell_released", ("execution", context.Parent.Sequence),
+			("execution_source", context.Parent.SourceInstanceId), ("spell", release.Spell?.DisplayName ?? ""), ("level", release.Context.Power.Level),
 			("cast", cast));
+		return cast;
 	}
 
 	/// <summary>
@@ -934,11 +952,14 @@ public partial class AttackController : Node, IParryInterruptible
 	private void ReleaseDueProjectiles()
 	{
 		int before = _projectilesReleased;
+		var execution = _preparedAttack;
 		while (_projectilesReleased < _releaseDirections.Count
 			&& _elapsedTime >= _currentAttack.HitWindowStart + _projectilesReleased * _currentAttack.ProjectileStagger)
 		{
 			SpawnProjectile(_projectilesReleased, _releaseDirections[_projectilesReleased]);
 			_projectilesReleased++;
+			if (_projectilesReleased == 1) EmitSignalAttackReleased(execution.Definition);
+			if (!ReferenceEquals(execution, _preparedAttack)) return;
 		}
 		if (_projectilesReleased == before) return;
 		if (_projectilesReleased == _releaseDirections.Count) Indicator?.Clear();

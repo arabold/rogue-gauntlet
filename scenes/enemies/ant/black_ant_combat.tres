@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="PackedScene" path="res://scenes/effects/combat/pincer_snap.tscn" id="pincer_snap"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/small_bite.tres" id="small_bite"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rat_rush.tres" id="cue_rat_rush"]
 
 [sub_resource type="Resource" id="bite_contact"]
 script = ExtResource("contact")
@@ -23,6 +25,7 @@ ReleaseBurstScale = 1.1
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
+LandedBlow = ExtResource("small_bite")
 MeleeContact = SubResource("bite_contact")
 PoiseDamage = 9.0
 Commit = 0.5
@@ -50,6 +53,7 @@ EngagementMargin = 0.2
 
 [sub_resource type="Resource" id="charge_attack"]
 script = ExtResource("attack_definition")
+LandedBlow = ExtResource("small_bite")
 MeleeContact = SubResource("charge_contact")
 PoiseDamage = 14.0
 Knockback = 1.8
@@ -74,6 +78,7 @@ MaximumStartAngle = 65.0
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_rat_rush")
 Speed = 9.5
 StartDistance = 7.0
 StopDistance = 1.1

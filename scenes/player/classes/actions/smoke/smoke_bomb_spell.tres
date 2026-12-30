@@ -4,9 +4,11 @@
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/player/classes/actions/smoke/smoke_bomb_effect.tres" id="effect"]
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/smoke_bomb.tres" id="cue_smoke_bomb"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_smoke_bomb")
 AttackStyle = &"class.smoke"
 HitWindowStart = 0.25
 IsRanged = true

@@ -4,12 +4,16 @@
 [ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="interactive"]
 [ext_resource type="Script" uid="uid://cp4ttjjgg3orx" path="res://scenes/levels/access/InteriorDoorComponent.cs" id="interior"]
 [ext_resource type="ArrayMesh" path="res://scenes/props/prison/cell_gate_mesh.tres" id="mesh"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/gate_open.tres" id="cue_gate_open"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/gate_close.tres" id="cue_gate_close"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(2.4, 4, 0.3)
 
 [node name="CellGate" type="Node3D" node_paths=PackedStringArray("Interior", "Interactive", "DoorVisual", "Leaf", "Collision") groups=["door", "prop"]]
 script = ExtResource("door")
+CloseCue = ExtResource("cue_gate_close")
+OpenCue = ExtResource("cue_gate_open")
 Interior = NodePath("InteriorDoor")
 Interactive = NodePath("InteractiveComponent")
 DoorVisual = NodePath("Leaf")

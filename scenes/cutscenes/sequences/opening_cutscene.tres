@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/custom-cutscenes/chronicle_plate_1_armageddon.jpg" id="plate_1"]
 [ext_resource type="Texture2D" path="res://assets/custom-cutscenes/chronicle_plate_2_forgotten_ruins.jpg" id="plate_2"]
 [ext_resource type="Texture2D" path="res://assets/custom-cutscenes/chronicle_plate_3_awakening.jpg" id="plate_3"]
+[ext_resource type="Resource" path="res://scenes/audio/music_profiles/theme_exploration.tres" id="music"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_slide_1.ogg" id="vo_slide_1"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_slide_2.ogg" id="vo_slide_2"]
 [ext_resource type="AudioStream" path="res://assets/custom-cutscenes/voices/opening_slide_3.ogg" id="vo_slide_3"]
@@ -207,4 +208,5 @@ HeroEyeLookDown = 0.6
 script = ExtResource("sequence")
 Id = "opening"
 IsDawnMood = false
+Music = ExtResource("music")
 Beats = [SubResource("Beat_Slide1"), SubResource("Beat_Slide2"), SubResource("Beat_Slide3"), SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3"), SubResource("Beat_4")]

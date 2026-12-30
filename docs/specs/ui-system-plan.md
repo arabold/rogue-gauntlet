@@ -18,11 +18,11 @@ The run menu is built ([user interface](../user-interface.md#in-run-screens)). L
 ## Later
 
 - **Credits** generated from `assets/ATTRIBUTIONS.json`: every pack with `attribution_required` or `credited`, and both fonts' OFL notices. Required before any release.
-- **Settings:** audio, display, controls and log preferences. Needs kit pieces and theme styles for `CheckBox`, `HSlider` and `OptionButton`, and a settings store (proposed: a `ConfigFile` at `user://settings.cfg`, shared with the [logging plan](logging-plan.md#settings-and-command-line)).
+- **Settings:** display, controls and log preferences. The title and System menus already expose [audio settings](../audio-system.md#components-and-mix). The remaining screens need kit pieces and theme styles for `CheckBox`, `HSlider` and `OptionButton`, and a settings store (proposed: a `ConfigFile` at `user://settings.cfg`, shared with the [logging plan](logging-plan.md#settings-and-command-line)).
 - **Menu stage:** a more dramatic scene (stronger light and shadow, a grander room, more effects such as torch smoke and light shafts beside the embers); Continue's hero wearing the run's saved gear rather than the class's starting kit; a slow camera drift; the entrance of the run's current realm.
 - **Kit resolution:** render the kit at 2× and draw it at half scale, so frames stay crisp on 1440p and 4K windows.
 - **Threaded first load:** load `main.tscn` with `ResourceLoader.LoadThreadedRequest` so the depth card's pips keep moving; floor generation stays on the main thread. Measure first: a floor builds in well under a second.
-- **Interface sounds:** hover, press, open and close cues from a CC0 pack (Kenney's UI Audio is the candidate), recorded in the manifest.
+- **Interface sounds:** extend the existing Kenney button press cues with deliberate hover, open and close feedback where useful.
 
 ## Asset rules
 

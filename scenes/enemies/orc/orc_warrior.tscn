@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/orc/orc_warrior_definition.tres" id="definition"]
 [ext_resource type="AnimationNodeStateMachine" uid="uid://d3ruwafthjb1y" path="res://scenes/enemies/locomotion/humanoid_walk_locomotion.tres" id="locomotion"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/armor.tres" id="armor"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.85
@@ -32,6 +33,7 @@ tree_root = ExtResource("locomotion")
 
 [node name="HurtBoxComponent" parent="."]
 position = Vector3(0, 1.29, 0)
+ImpactSurface = ExtResource("armor")
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")

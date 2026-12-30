@@ -7,9 +7,14 @@
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/club/club_steel.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="script"]
 [ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_heavy.tres" id="audio_attack_release_heavy"]
+[ext_resource type="Resource" path="res://scenes/items/sound_profiles/weapon.tres" id="sounds"]
 
 [resource]
 script = ExtResource("script")
+Sounds = ExtResource("sounds")
+PrimaryReleaseCue = ExtResource("audio_attack_release_heavy")
+SecondaryReleaseCue = ExtResource("audio_attack_release_heavy")
 RequiredStrength = 13
 DamageMin = 15.0
 DamageMax = 35

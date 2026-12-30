@@ -1,10 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Script" path="res://scenes/attacks/TetheredImpact.cs" id="root"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="ArrayMesh" path="res://scenes/enemies/spider/web_shot.res" id="web"]
 [ext_resource type="Shader" path="res://scenes/enemies/spider/web_shot.gdshader" id="silk"]
 [ext_resource type="Shader" uid="uid://n6jlb6irgaf8" path="res://scenes/magic/shared/toon/toon_spark.gdshader" id="shred"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/web_bind.tres" id="cue_web_bind"]
 
 [sub_resource type="ShaderMaterial" id="silk_material"]
 render_priority = 0
@@ -72,3 +74,8 @@ Emitters = [NodePath("../Shreds")]
 Duration = 1.0
 FadeIn = 0.01
 FadeOutStart = 0.35
+
+[node name="Sound" type="Node" parent="." node_paths=PackedStringArray("Timeline")]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_web_bind")
+Timeline = NodePath("../Timeline")

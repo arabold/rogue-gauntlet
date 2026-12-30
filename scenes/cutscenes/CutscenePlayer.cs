@@ -101,6 +101,7 @@ public partial class CutscenePlayer : Control
 		_wasSlideBeat = false;
 		IsPlaying = true;
 		SetProcess(true);
+		SignalBus.EmitStorySequenceStarted(sequence);
 
 		SlideStage?.HideStage(immediate: true);
 		CaptionBand?.HideBand(immediate: true);

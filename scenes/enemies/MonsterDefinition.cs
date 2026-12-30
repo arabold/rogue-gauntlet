@@ -28,6 +28,16 @@ public partial class MonsterDefinition : Resource
 	/// <summary>The journal's ID for a sighting of this monster.</summary>
 	public string BestiaryId => string.IsNullOrEmpty(VariantOf) ? Id : VariantOf;
 
+	[ExportGroup("Sound")]
+	/// <summary>Its body, or spirit, giving out. What it sounds like as it attacks belongs to its actions.</summary>
+	[Export] public SoundCueProfile DeathCue { get; set; }
+	/// <summary>Its own footfall, whatever the floor: plate, claws, bare bone. Unassigned, it walks silently.</summary>
+	[Export] public SoundCueProfile FootstepCue { get; set; }
+	/// <summary>How far one step carries it; longer for longer legs.</summary>
+	[Export(PropertyHint.Range, "0.4,4,0.05,suffix:m")] public float StepDistance { get; set; } = 1.6f;
+	/// <summary>Optional theme for this monster when it seals a gatekeeper room.</summary>
+	[Export] public MusicProfile BossMusic { get; set; }
+
 	[ExportGroup("Balance")]
 	/// <summary>Whether its body may be raised, by Restless Dead or the Evil Sorceress. Disable for enemies that can produce additional actors or rewards.</summary>
 	[Export] public bool CanRise { get; set; } = true;

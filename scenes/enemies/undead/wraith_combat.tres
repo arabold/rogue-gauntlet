@@ -11,6 +11,9 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
+[ext_resource type="Resource" path="res://scenes/enemies/undead/sounds/wraith_howl.tres" id="cue_wraith_howl"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_heavy.tres" id="cue_attack_release_heavy"]
 
 [sub_resource type="Resource" id="sweep_drain"]
 script = ExtResource("health_effect")
@@ -20,6 +23,7 @@ HitShare = 0.5
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release_heavy")
 MeleeContact = ExtResource("contact")
 Effects = [SubResource("sweep_drain")]
 PoiseDamage = 18.0
@@ -33,6 +37,7 @@ resource_name = "Scythe sweep"
 script = ExtResource("action")
 Attack = SubResource("sweep_attack")
 Style = &"scythe.sweep"
+VoiceCue = ExtResource("cue_wraith_howl")
 Duration = 0.78
 MinDamage = 74.5
 MaxDamage = 154.5
@@ -42,6 +47,7 @@ MaximumRange = 3.1
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_fist_heavy")
 Speed = 10.0
 StartDistance = 7.0
 StopDistance = 2.2

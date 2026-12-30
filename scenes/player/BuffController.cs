@@ -159,6 +159,9 @@ public partial class BuffController : Node
 		return null;
 	}
 
+	/// <summary>True while <see cref="BuffsChanged"/> reports a saved activation coming back, which shows but does not start again.</summary>
+	public bool IsRestoring { get; private set; }
+
 	/// <summary>Restore a prevalidated activation without reapplying its one-time cure.</summary>
 	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, float hit = 0,
 		DamageCredit credit = default)
@@ -166,7 +169,9 @@ public partial class BuffController : Node
 		var active = AddActivation(effect, new EffectContext(Hit: hit, Credit: credit), source);
 		active.RestoreClock(remaining, tickProgress);
 		Trace("buff.restored", active);
+		IsRestoring = true;
 		EmitSignalBuffsChanged();
+		IsRestoring = false;
 	}
 
 	/// <summary>

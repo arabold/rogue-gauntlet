@@ -14,9 +14,11 @@
 [ext_resource type="Script" uid="uid://cs13838w5u25t" path="res://scenes/enemies/strategies/RetreatWhileStrategy.cs" id="retreat_while"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" uid="uid://jk806ggiwrng" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="unarmed_contact"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_light.tres" id="cue_attack_release_light"]
 
 [sub_resource type="Resource" id="snatch_attack"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_attack_release_light")
 MeleeContact = ExtResource("unarmed_contact")
 PoiseDamage = 4.0
 Commit = 0.5

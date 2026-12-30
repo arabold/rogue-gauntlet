@@ -15,6 +15,16 @@ public partial class MonsterAuthoringTest
 	/// <summary>The deliberately unfinished base every monster inherits (see monster authoring).</summary>
 	private const string BaseScene = "res://scenes/enemies/enemy_base.tscn";
 
+	/// <summary>Whether the body falls again after dying: the state that follows Dying plays the same clip, which starts over.</summary>
+	private static bool DiesTwice(EnemyBase enemy)
+	{
+		if (enemy.GetNodeOrNull<AnimationTree>("EnemyBehaviorComponent/AnimationTree")?.TreeRoot is not AnimationNodeStateMachine states
+			|| !states.HasNode("Dying") || states.GetNode("Dying") is not AnimationNodeAnimation dying) return false;
+		return Enumerable.Range(0, states.GetTransitionCount())
+			.Any(i => states.GetTransitionFrom(i) == "Dying" && states.GetTransitionTo(i) != "Dying"
+				&& states.GetNode(states.GetTransitionTo(i)) is AnimationNodeAnimation next && next.Animation == dying.Animation);
+	}
+
 	/// <summary>Every monster scene under scenes/enemies validates; a new monster is covered automatically.</summary>
 	[TestCase]
 	public void EveryAuthoredMonsterHasACompleteDefinition()
@@ -51,7 +61,9 @@ public partial class MonsterAuthoringTest
 					errors.Add($"{path}: Its portrait is not the preview's render; run asset-studio/godot/render_bestiary_portraits.gd.");
 				if (entry?.Scene == path) previews.Add(entry.Monster.Id);
 				validated.Add(path);
+				if (enemy.Definition.DeathCue == null) errors.Add($"{path}: It dies without a sound; give its definition a Death Cue.");
 				errors.AddRange(MonsterSceneValidator.Validate(actor).Select(error => $"{path}: {error}"));
+				if (DiesTwice(enemy)) errors.Add($"{path}: Its dead state plays the death clip again; hold the last pose instead.");
 				if (actor.GetNodeOrNull<CombatAnimationComponent>("CombatAnimationComponent") is { Profile: { } profile } animation)
 					errors.AddRange(GroundStrikes.Unmarked(profile, animation.GetNode<AnimationPlayer>(animation.AnimationPlayerPath))
 						.Select(style => $"{path}: '{style}' comes down on the floor; give its binding a Ground impact."));

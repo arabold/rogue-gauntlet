@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://bpvgexfjkn5jf"]
 
+[ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_crash.tres" id="crash"]
+[ext_resource type="Resource" path="res://scenes/enemies/minotaur/sounds/minotaur_charge.tres" id="cue_minotaur_charge"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/beast_growl.tres" id="cue_beast_growl"]
+[ext_resource type="Resource" path="res://scenes/enemies/minotaur/sounds/minotaur_roar.tres" id="cue_minotaur_roar"]
 [ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_7beqn"]
 [ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_ejacj"]
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_bellow_spell.tres" id="bellow_spell"]
 [ext_resource type="Resource" uid="uid://bli5gye0udg8i" path="res://scenes/attacks/melee_profiles/minotaur_charge.tres" id="charge_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/earth/tremor_shake.tres" id="impact_shake"]
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/heavy.tres" id="wall_impact"]
 [ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="modifier"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://drp50rsmlj6er" path="res://scenes/enemies/actions/HealthPhaseCondition.cs" id="phase"]
@@ -19,9 +23,12 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="Script" uid="uid://totupc3q04xx" path="res://scenes/enemies/actions/TargetDistanceCondition.cs" id="target_distance"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/heavy_charge.tres" id="cue_heavy_charge"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fist_heavy.tres" id="cue_fist_heavy"]
 
 [sub_resource type="Resource" id="punch_swing"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_fist_heavy")
 MeleeContact = ExtResource("punch_contact")
 PoiseDamage = 30.0
 Knockback = 2.1
@@ -36,6 +43,7 @@ WindUpTurnRate = 90.0
 resource_name = "punch"
 script = ExtResource("attack_action")
 Attack = SubResource("punch_swing")
+VoiceCue = ExtResource("cue_beast_growl")
 Duration = 1.38
 MinDamage = 51.5
 MaxDamage = 107.0
@@ -46,6 +54,7 @@ UsesAttackSlot = false
 
 [sub_resource type="Resource" id="smash_swing"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_fist_heavy")
 DefenseTraits = 15
 MeleeContact = ExtResource("smash_contact")
 PoiseDamage = 40.0
@@ -71,6 +80,7 @@ resource_name = "smash"
 script = ExtResource("attack_action")
 Attack = SubResource("smash_swing")
 Style = &"smash"
+VoiceCue = ExtResource("cue_beast_growl")
 Duration = 2.6
 MinDamage = 92.0
 MaxDamage = 146.0
@@ -87,6 +97,8 @@ Metres = 8.3
 
 [sub_resource type="Resource" id="charge_rush"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_heavy_charge")
+LandedBlow = ExtResource("crash")
 DefenseTraits = 11
 MeleeContact = ExtResource("charge_contact")
 Effects = [SubResource("charge_rush_push")]
@@ -94,12 +106,12 @@ PoiseDamage = 45.0
 HyperArmorEnd = 0.9
 Commit = 0.5
 Interruptible = false
-HitStopDuration = 0.06
+HitStopDuration = 0.12
 FacingLockLead = 0.25
 WindUpTurnRate = 90.0
-TravelDistance = 11.6
+TravelDistance = 12.7
 WallImpactStagger = 1.8
-WallImpactShake = ExtResource("impact_shake")
+WallImpact = ExtResource("wall_impact")
 
 [sub_resource type="Resource" id="chained"]
 script = ExtResource("phase")
@@ -110,6 +122,7 @@ resource_name = "charge"
 script = ExtResource("attack_action")
 Attack = SubResource("charge_rush")
 Style = &"charge"
+VoiceCue = ExtResource("cue_minotaur_charge")
 Duration = 2.2
 MinDamage = 104.5
 MaxDamage = 158.5
@@ -127,6 +140,8 @@ Metres = 8.3
 
 [sub_resource type="Resource" id="frenzy_rush"]
 script = ExtResource("attack_definition")
+ReleaseCue = ExtResource("cue_heavy_charge")
+LandedBlow = ExtResource("crash")
 DefenseTraits = 11
 MeleeContact = ExtResource("charge_contact")
 Effects = [SubResource("frenzy_rush_push")]
@@ -134,18 +149,19 @@ PoiseDamage = 45.0
 HyperArmorEnd = 0.9
 Commit = 0.5
 Interruptible = false
-HitStopDuration = 0.06
+HitStopDuration = 0.12
 FacingLockLead = 0.2
 WindUpTurnRate = 140.0
-TravelDistance = 11.2
+TravelDistance = 12.3
 WallImpactStagger = 1.4
-WallImpactShake = ExtResource("impact_shake")
+WallImpact = ExtResource("wall_impact")
 
 [sub_resource type="Resource" id="frenzy_charge"]
 resource_name = "frenzy_charge"
 script = ExtResource("attack_action")
 Attack = SubResource("frenzy_rush")
 Style = &"charge"
+VoiceCue = ExtResource("cue_minotaur_charge")
 Duration = 1.8
 MinDamage = 104.5
 MaxDamage = 158.5
@@ -168,6 +184,7 @@ resource_name = "Bellow"
 script = ExtResource("spell_action")
 Spell = ExtResource("bellow_spell")
 Style = &"minotaur.bellow"
+VoiceCue = ExtResource("cue_minotaur_roar")
 Duration = 1.2
 MinDamage = 0.0
 MaxDamage = 0.0
@@ -181,6 +198,7 @@ Conditions = Array[ExtResource("4_ejacj")]([SubResource("unchained"), SubResourc
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
+TravelCue = ExtResource("cue_heavy_charge")
 Speed = 9.0
 StartDistance = 0.0
 StopDistance = 2.8

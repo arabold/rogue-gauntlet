@@ -15,6 +15,7 @@ public sealed class MonsterDiveRun(MonsterDiveAction action, Node3D target, Enem
 	public void Begin(ActorActionLease lease)
 	{
 		_lease = lease;
+		action.TravelCue?.EmitFrom(actor);
 		var animation = actor.AttackController.AnimationComponent;
 		if (animation == null) return;
 		animation.BeginPose(this, actor.AmbushComponent.WakeClip);

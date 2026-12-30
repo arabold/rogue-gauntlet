@@ -65,6 +65,8 @@ public partial class GatekeeperEntrance : Cutscene
 	{
 		Cast(_gatekeeper);
 		KeepRunning(_animation.Landmark);
+		// The doors that just slammed finish falling shut, and are heard to.
+		foreach (var door in Level.Floor.GatekeeperRoom?.Doors ?? []) KeepRunning(door);
 	}
 
 	protected override void OnPerform() => _gatekeeper.EnemyBehaviorComponent.PlayEntrance();

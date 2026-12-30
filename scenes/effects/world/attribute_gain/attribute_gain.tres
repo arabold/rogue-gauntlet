@@ -2,9 +2,11 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/attribute_gain/attribute_gain.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attribute_gain.tres" id="cue_attribute_gain"]
 
 [resource]
 resource_name = "Attribute gain"
 script = ExtResource("script")
+StartCue = ExtResource("cue_attribute_gain")
 Id = &"attribute_gain"
 Scene = ExtResource("scene")

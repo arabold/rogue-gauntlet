@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://csdvav1wlsbdv"]
 
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
 [ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
 [ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
 [ext_resource type="Texture2D" uid="uid://fktommql2jkt" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
@@ -17,6 +18,7 @@
 [ext_resource type="Shader" uid="uid://dt887fb2uugx8" path="res://scenes/magic/fireball/scorch.gdshader" id="scorch_shader"]
 [ext_resource type="Texture2D" uid="uid://fgd4n0444hoj" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material_res"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/fire_blast.tres" id="cue_fire_blast"]
 
 [sub_resource type="Curve" id="light_curve"]
 _limits = [0.0, 5.0, 0.0, 1.0]
@@ -300,3 +302,7 @@ light_color = Color(1, 0.44, 0.08, 1)
 light_energy = 2.8
 light_specular = 0.75
 omni_range = 6.2
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_fire_blast")

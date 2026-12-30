@@ -212,6 +212,8 @@ public class RunLifecycleTest
 			TestFactories.Tool<MonsterTool>(main).KillAll();
 			await TestFactories.AwaitPhysicsUntil(mainRunner, () => level.Run.IsCleared(gatekeeperId), 3);
 
+			var music = GameSession.Instance.GetNode<MusicController>("AudioController/MusicController");
+			AssertString(music.CurrentContext).IsEqual("Exploration");
 			main.VictoryScreenDelay = 0.05f;
 			WorldAnchor anchor = level.Floor.WorldAnchor;
 			var context = new ActorInteractionContext(player, Inventory: player.Inventory);
@@ -219,6 +221,7 @@ public class RunLifecycleTest
 			AssertBool(anchor.Interactive.TryReserve(in readyOffer, player, out InteractionReservation reservation)).IsTrue();
 			AssertObject(anchor.Interactive.TryCommit(in reservation, in context)).IsEqual(InteractionCommitResult.Success);
 
+			AssertString(music.CurrentContext).IsEqual("Silent");
 			await TestFactories.AwaitPhysicsUntil(mainRunner, () => sceneChanges.Contains(GameSession.CutsceneScenePath), 3);
 			AssertObject(GameSession.Instance.PendingCutscene).IsEqual(GameSession.PendingCutsceneKind.ClosingDawn);
 			AssertObject(GameSession.Instance.EndedRun.Outcome).IsEqual(RunOutcome.Won);

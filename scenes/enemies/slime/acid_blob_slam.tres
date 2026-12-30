@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/corroded.tres" id="corroded"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="stat_change"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
 
 [sub_resource type="Resource" id="corrode_armor"]
 script = ExtResource("modifier")
@@ -20,6 +21,7 @@ Look = ExtResource("corroded")
 
 [resource]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("cue_goo_splash")
 MeleeContact = ExtResource("contact")
 Effects = [SubResource("corrode")]
 PoiseDamage = 6.0

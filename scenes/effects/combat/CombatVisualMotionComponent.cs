@@ -90,7 +90,7 @@ public partial class CombatVisualMotionComponent : Node
 	}
 
 	/// <summary>
-	/// Throws the body off its feet away from a blow through the ground (a tremor's wave): it hops, tips back and lands
+	/// Throws the body off its feet away from a blow through the ground (a tremor's wave) or a body's crash: it hops, tips back and lands
 	/// where it stands. <paramref name="strength"/> scales the throw. Only the visual moves.
 	/// </summary>
 	public bool Jolt(Vector3 worldDirection, float strength = 1)

@@ -2,9 +2,11 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/healing/healing.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/healing.tres" id="cue_healing"]
 
 [resource]
 resource_name = "Healing"
 script = ExtResource("script")
+StartCue = ExtResource("cue_healing")
 Id = &"healing"
 Scene = ExtResource("scene")
