@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ItemSoundProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/sound_profiles/ItemSoundProfile.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/eat_chewy.tres" id="eat"]
+
+[resource]
+script = ExtResource("script")
+UseCue = ExtResource("eat")

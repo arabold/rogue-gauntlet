@@ -57,8 +57,14 @@ public class ScreenEffectWiringTest
 			health.SetHealth(health.MaxHealth * 0.1f, health.MaxHealth);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(nearDeath.Intensity).IsGreater(0.5f);
-			// The heart is heard while it beats on screen, and falls silent once healed.
-			await TestFactories.AwaitPhysicsUntil(runner, () => sounds.CountFrom(nearDeath) >= 2, 3);
+			// The heart is heard while it beats on screen, louder the closer death is, and falls silent once healed.
+			SoundCueProfile beat = ((HeartbeatScreenEffect)nearDeath).BeatCue;
+			await TestFactories.AwaitPhysicsUntil(runner, () => sounds.CountFrom(nearDeath) >= 1, 3);
+			float loud = sounds.LastVolume(beat);
+			health.SetHealth(health.MaxHealth * 0.3f, health.MaxHealth);
+			int before = sounds.CountFrom(nearDeath);
+			await TestFactories.AwaitPhysicsUntil(runner, () => sounds.CountFrom(nearDeath) > before, 3);
+			AssertFloat(sounds.LastVolume(beat)).IsLess(loud / 5);
 			health.SetHealth(health.MaxHealth, health.MaxHealth);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(nearDeath.Intensity).IsEqual(0f);

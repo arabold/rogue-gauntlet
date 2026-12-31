@@ -1,0 +1,10 @@
+Freesound eating
+
+License of every recording: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+toast_bite.mp3          Crunch, qubodup                                  https://freesound.org/s/816237/
+bread_chewing.mp3       Crunching, Ezcah                                 https://freesound.org/s/202145/
+
+Freesound's own high-quality MP3 previews, renamed and otherwise unchanged. Downloaded 2026-12-31. They are the source of the eating
+sound in scripts/mix_sounds.py, not played by the game directly.

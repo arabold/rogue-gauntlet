@@ -38,10 +38,11 @@ public partial class SignalBus : Node
     [Signal] public delegate void GamePausedEventHandler(bool isPaused);
     public static void EmitGamePaused(bool isPaused) => Instance?.EmitSignalGamePaused(isPaused);
 
-	[Signal] public delegate void WorldSoundEmittedEventHandler(SoundCueProfile cue, Node source, Vector3 position);
+	/// <summary>A sound of the world; <c>volume</c> is its share of the cue's own loudness, 0 to 1.</summary>
+	[Signal] public delegate void WorldSoundEmittedEventHandler(SoundCueProfile cue, Node source, Vector3 position, float volume);
 	[Signal] public delegate void UiSoundEmittedEventHandler(SoundCueProfile cue, Node source);
-	public static void EmitWorldSoundEmitted(SoundCueProfile cue, Node source, Vector3 position) =>
-		Instance?.EmitSignalWorldSoundEmitted(cue, source, position);
+	public static void EmitWorldSoundEmitted(SoundCueProfile cue, Node source, Vector3 position, float volume = 1f) =>
+		Instance?.EmitSignalWorldSoundEmitted(cue, source, position, volume);
 	public static void EmitUiSoundEmitted(SoundCueProfile cue, Node source) =>
 		Instance?.EmitSignalUiSoundEmitted(cue, source);
 	/// <summary>

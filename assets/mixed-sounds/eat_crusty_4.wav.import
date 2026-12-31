@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://djlwi17aevm5x"
-path="res://.godot/imported/eat_4.wav-4280ce1335e56b7d56d3e87d16d712c3.sample"
+path="res://.godot/imported/eat_crusty_4.wav-0f63683ccc3cc75f2c04a56ed2ccf072.sample"
 
 [deps]
 
-source_file="res://assets/mixed-sounds/eat_4.wav"
-dest_files=["res://.godot/imported/eat_4.wav-4280ce1335e56b7d56d3e87d16d712c3.sample"]
+source_file="res://assets/mixed-sounds/eat_crusty_4.wav"
+dest_files=["res://.godot/imported/eat_crusty_4.wav-0f63683ccc3cc75f2c04a56ed2ccf072.sample"]
 
 [params]
 

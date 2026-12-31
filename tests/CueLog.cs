@@ -9,7 +9,7 @@ using Godot;
 /// </summary>
 public sealed class CueLog : IDisposable
 {
-	private readonly List<(SoundCueProfile Cue, Node Source)> _requests = [];
+	private readonly List<(SoundCueProfile Cue, Node Source, float Volume)> _requests = [];
 	private readonly SignalBus _bus = SignalBus.Instance;
 	private readonly Node _attacker;
 
@@ -28,8 +28,11 @@ public sealed class CueLog : IDisposable
 	public int Count(SoundCueProfile cue, Node source) => _requests.Count(request => request.Cue == cue && request.Source == source);
 	public int CountFrom(Node source) => _requests.Count(request => request.Source == source);
 
-	private void OnWorldSound(SoundCueProfile cue, Node source, Vector3 position) => _requests.Add((cue, source));
-	private void OnUiSound(SoundCueProfile cue, Node source) => _requests.Add((cue, source));
+	/// <summary>How loud the cue was last asked for, as a share of its own loudness.</summary>
+	public float LastVolume(SoundCueProfile cue) => _requests.Last(request => request.Cue == cue).Volume;
+
+	private void OnWorldSound(SoundCueProfile cue, Node source, Vector3 position, float volume) => _requests.Add((cue, source, volume));
+	private void OnUiSound(SoundCueProfile cue, Node source) => _requests.Add((cue, source, 1f));
 	private void OnContact(in CombatContactFeedback contact)
 	{
 		if (_attacker != null && contact.Context.OwnerNode == _attacker && contact.Outcome == DamageOutcome.Damaged) Contacts++;

@@ -125,7 +125,7 @@ public partial class AudioController : Node
 		}
 	}
 
-	private void OnWorldSoundEmitted(SoundCueProfile cue, Node source, Vector3 position)
+	private void OnWorldSoundEmitted(SoundCueProfile cue, Node source, Vector3 position, float volume)
 	{
 		if (!_hasEffectsBus || !IsFromRunningScene(cue, source)) return;
 
@@ -161,7 +161,7 @@ public partial class AudioController : Node
 		// A pause holds what was already sounding. What is asked for during one belongs to what runs on through it: a menu
 		// that equips an item, or a cutscene.
 		if (GetTree().Paused) voice.ProcessMode = ProcessModeEnum.Always;
-		voice.PlayCue(stream, cue, position, pitch, ReleaseWorldVoice);
+		voice.PlayCue(stream, cue, position, pitch, volume, ReleaseWorldVoice);
 	}
 
 	/// <summary>
