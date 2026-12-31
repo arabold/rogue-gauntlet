@@ -26,6 +26,12 @@ public abstract partial class LastingEffect : Effect
 	/// <summary>What the log says as it ends on the hero, in place of its look's end line. Empty keeps the look's, if any.</summary>
 	[Export] public string EndMessage { get; set; } = "";
 
+	/// <summary>
+	/// The most seconds the bearer's kills may add to one activation at each spell level, one second a kill
+	/// (<see cref="ActiveBuff.ExtendOnKill"/>); empty or 0 for none.
+	/// </summary>
+	[Export] public float[] KillSecondsByLevel { get; set; } = [];
+
 	public override float Amount => Seconds;
 	protected override bool IsValidAmount(float amount) => float.IsFinite(amount) && amount >= 0;
 

@@ -35,14 +35,16 @@ public partial class ActiveBuff : Node
 
 	/// <summary>One overlapping entry with its own clock, as it acts, waits and is saved.</summary>
 	/// <param name="TicksLeft">Ticks it may still deal: as many as fit its own seconds, however the beat it joins falls.</param>
-	public readonly record struct Dose(LastingEffect Effect, EffectContext Context, double Remaining, double TickProgress, int TicksLeft)
+	/// <param name="KillSecondsLeft">Seconds kills may still add to it (<see cref="ExtendOnKill"/>).</param>
+	public readonly record struct Dose(LastingEffect Effect, EffectContext Context, double Remaining, double TickProgress, int TicksLeft,
+		float KillSecondsLeft = 0)
 	{
 		public float Strength => Effect.Strength(Context.Hit);
 	}
 
 	/// <summary>The acting entry, then the weaker ones that outlast it, each for longer than the one before.</summary>
 	public IEnumerable<Dose> Doses => _waiting.Prepend(new Dose(Effect,
-		new EffectContext(Level, Hit, Origin, Faction, Credit: Credit), _remaining, _tickAccumulator, _ticksLeft));
+		new EffectContext(Level, Hit, Origin, Faction, Credit: Credit), _remaining, _tickAccumulator, _ticksLeft, _killSecondsLeft));
 
 	/// <summary>The acting entry ran out and a waiting one took over.</summary>
 	[Signal] public delegate void HandedOverEventHandler();
@@ -53,6 +55,9 @@ public partial class ActiveBuff : Node
 	private double _tickAccumulator = 0;
 	/// <summary>Ticks the acting entry may still deal; not counted while it is permanent.</summary>
 	private int _ticksLeft;
+	/// <summary>Seconds kills may still add to the acting entry.</summary>
+	private float _killSecondsLeft;
+	private const float SecondsPerKill = 1;
 	private const double TickTolerance = 1e-6;
 	private bool _removed;
 	private bool _isPermanent;
@@ -73,6 +78,7 @@ public partial class ActiveBuff : Node
 		_isPermanent = seconds <= 0;
 		_remaining = seconds;
 		_ticksLeft = TicksWithin(effect, seconds);
+		_killSecondsLeft = KillSecondsOf(effect, in context);
 		Take(in context);
 		Effect.OnApply(this);
 	}
@@ -105,7 +111,25 @@ public partial class ActiveBuff : Node
 		if (IsPermanent || seconds <= 0) return;
 		// At one tick rate the beat goes on, so quick repeats cannot keep putting off the next tick.
 		double progress = effect.TicksPerSecond == Effect.TicksPerSecond ? _tickAccumulator : 0;
-		Overlap(new Dose(effect, context, seconds, progress, TicksWithin(effect, seconds)));
+		Overlap(new Dose(effect, context, seconds, progress, TicksWithin(effect, seconds), KillSecondsOf(effect, in context)));
+	}
+
+	private static float KillSecondsOf(LastingEffect effect, in EffectContext context) => SpellLevels.At(effect.KillSecondsByLevel, context.Level);
+
+	/// <summary>
+	/// Keeps the acting entry going a little longer for a kill of its bearer's, until it has added all it may
+	/// (<see cref="LastingEffect.KillSecondsByLevel"/>); false when it added nothing.
+	/// </summary>
+	public bool ExtendOnKill()
+	{
+		float seconds = Mathf.Min(SecondsPerKill, _killSecondsLeft);
+		if (seconds <= 0 || IsPermanent || IsExpired || _removed) return false;
+		_killSecondsLeft -= seconds;
+		_remaining += seconds;
+		_ticksLeft += TicksWithin(Effect, seconds);
+		// A weaker entry it now outlasts would never have its turn.
+		_waiting.RemoveAll(dose => dose.Remaining <= _remaining);
+		return true;
 	}
 
 	/// <summary>The ticks <paramref name="effect"/> deals in <paramref name="seconds"/> on its own.</summary>
@@ -134,6 +158,7 @@ public partial class ActiveBuff : Node
 		if (next.Effect.TicksPerSecond != Effect.TicksPerSecond) _tickAccumulator = next.TickProgress;
 		_remaining = next.Remaining;
 		_ticksLeft = next.TicksLeft;
+		_killSecondsLeft = next.KillSecondsLeft;
 		Become(next.Effect, next.Context);
 	}
 
@@ -159,12 +184,13 @@ public partial class ActiveBuff : Node
 	}
 
 	/// <summary>Restore a prevalidated clock without replaying periodic ticks.</summary>
-	public void RestoreClock(double remaining, double tickProgress, int ticksLeft)
+	public void RestoreClock(double remaining, double tickProgress, int ticksLeft, float killSecondsLeft)
 	{
 		_remaining = remaining;
 		_isPermanent = remaining <= 0;
 		_tickAccumulator = tickProgress;
 		_ticksLeft = ticksLeft;
+		_killSecondsLeft = killSecondsLeft;
 	}
 
 	/// <summary>Lands one tick of <paramref name="amount"/> on the target like any hit (<see cref="HealthEffect.Strike"/>).</summary>

@@ -350,7 +350,7 @@ def fight(h, state, members, skill, rng):
     def rage(start):
         """Works up a rage from `start`, if the move is ready then and a pack or a gatekeeper is worth it; whether it did."""
         nonlocal raging, move_ready
-        if not move or h.move != "rage" or start < move_ready or not (len(alive) >= 2 or any(u.m.boss for u in alive)):
+        if not move or h.move != "war_cry" or start < move_ready or not (len(alive) >= 2 or any(u.m.boss for u in alive)):
             return False
         raging, move_ready = start + move["seconds"] + move["lasts"], start + move["seconds"] + move["recharge"]
         return True
@@ -497,7 +497,7 @@ def fight(h, state, members, skill, rng):
             if rage(t):
                 hero_next = t + move["seconds"]
                 continue
-            if move and t >= move_ready and h.move != "rage" and engaged_melee:
+            if move and t >= move_ready and h.move != "war_cry" and engaged_melee:
                 hero_next = t + move["seconds"]
                 move_ready = hero_next + move["recharge"]
                 if "absorbs" in move:

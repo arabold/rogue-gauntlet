@@ -242,10 +242,10 @@ through a standard monster's armor, with the crowd a swing strikes).
 - **Class moves** (`MOVES`): L is free, on a recharge and the same whatever the hands hold ([class
   moves](weapon-attack-system.md#class-moves)). A player uses it only in some fights (`SKILL` `move`: 30% for a novice,
   measured as 18 of one player's 60 fights played without a strategy; the other tiers are unmeasured). In those the simulator uses it
-  whenever it is ready and has a use: rage at a
+  whenever it is ready and has a use: the war cry at a
   pack or a gatekeeper, as the two sides close in where it can, the others once a melee monster is engaged, on the one
   the hero faces and each other at `reach` odds (unmeasured). The charge lands as often as the hero bot's do (`lands`),
-  well above the hero's swings; the others surround the hero and cannot miss. It prices rage's damage but not its speed or freedom from interruptions, and the seconds a
+  well above the hero's swings; the others surround the hero and cannot miss. It prices the rage's damage but not its speed, armor, freedom from interruptions or the seconds monsters cower, and the seconds a
   monster stays in the smoke as measured in the arena. The reference has no move, so monsters are derived against a
   hero without one, and every class now fares better than the monsters were sized for.
 - **Special bolts** (`BOLTS`): K with a crossbow fires one bolt of the loaded stack ([special

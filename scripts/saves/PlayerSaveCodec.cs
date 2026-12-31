@@ -61,7 +61,7 @@ public static class PlayerSaveCodec
 			ApplyActions(player, data.Actions);
 			player.Stats.ApplySaveData(data.Stats);
 		}
-		foreach (var buff in buffs) player.BuffController.RestoreBuff(buff.Effect, buff.Source, buff.Remaining, buff.TickProgress, buff.TicksLeft, buff.Hit, buff.Credit);
+		foreach (var buff in buffs) player.BuffController.RestoreBuff(buff.Effect, buff.Source, buff.Remaining, buff.TickProgress, buff.TicksLeft, buff.Hit, buff.Credit, buff.KillSecondsLeft);
 		// After equipment and buffs, so saved health and mana meet their final maximums.
 		player.Curses?.RestoreArmor(data.ArmorCracks, data.ArmorRecovery);
 		player.StatsController.RestoreHealth(data.Stats.Health);

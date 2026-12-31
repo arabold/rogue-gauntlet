@@ -7,14 +7,14 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// The class's own move on L, the same whatever the hands hold: the Barbarian's rage, the Mage's protective burst, the
+/// The class's own move on L, the same whatever the hands hold: the Barbarian's war cry, the Mage's protective burst, the
 /// Rogue's smoke bomb and the Knight's shield charge.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public class ClassActionTest
 {
-	private const string Rage = "res://scenes/player/classes/actions/rage/rage_action.tres";
+	private const string WarCry = "res://scenes/player/classes/actions/war_cry/war_cry_action.tres";
 	private const string Burst = "res://scenes/player/classes/actions/burst/protective_burst_action.tres";
 	private const string Smoke = "res://scenes/player/classes/actions/smoke/smoke_bomb_action.tres";
 	private const string Charge = "res://scenes/player/classes/actions/charge/shield_charge_action.tres";
@@ -79,7 +79,7 @@ public class ClassActionTest
 	}
 
 	/// <summary>Changing gear never cuts a class move short, not even one started the moment a swing ended.</summary>
-	[TestCase(Rage)]
+	[TestCase(WarCry)]
 	[TestCase(Burst)]
 	[TestCase(Smoke)]
 	[TestCase(Charge)]
@@ -102,7 +102,7 @@ public class ClassActionTest
 	}
 
 	/// <summary>The weapon's K waits for a class move to finish, while a dodge ends its recovery and leaves nothing of it running.</summary>
-	[TestCase(Rage)]
+	[TestCase(WarCry)]
 	[TestCase(Burst)]
 	[TestCase(Smoke)]
 	[TestCase(Charge)]
@@ -143,18 +143,20 @@ public class ClassActionTest
 		AssertFloat(player.HealthComponent.CurrentHealth).OverrideFailureMessage("The shield outlasted its seconds").IsEqualApprox(health - 5, .01f);
 	}
 
-	/// <summary>Rage hits harder and runs faster for its seconds, no number of blows staggers the hero, and a scroll's rage outlasts it without adding to it.</summary>
+	/// <summary>The cry's rage hits harder, runs faster and wears tougher armor for its seconds, no number of blows staggers the hero, and a scroll's rage outlasts it without adding to it.</summary>
 	[TestCase]
 	public async Task RageHitsHarderRunsFasterAndIgnoresInterruptions()
 	{
-		var (runner, player) = await Load(Rage);
+		var (runner, player) = await Load(WarCry);
 		using var scope = runner;
 		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
-		float damage = player.Stats.MaxDamage, speed = player.Stats.Speed;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
+		float damage = player.Stats.MaxDamage, speed = player.Stats.Speed, armor = player.Stats.Armor;
 		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.Stats.Speed > speed, 1);
 		AssertFloat(player.Stats.MaxDamage / damage).IsGreater(1.1f);
 		AssertFloat(player.Stats.Speed / speed).IsGreater(1.1f);
+		AssertFloat(player.Stats.Armor / armor).IsGreater(1.3f);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2);
 
 		player.HealthComponent.SetHealth(500, 500);
@@ -185,6 +187,106 @@ public class ClassActionTest
 		AssertBool(player.ActionGate.IsStaggered).OverrideFailureMessage("A blow staggered the hero under the scroll").IsFalse();
 		await TestFactories.AwaitPhysicsUntil(runner, () => Mathf.IsEqualApprox(player.Stats.Speed, speed), 11);
 		AssertFloat(player.Stats.Speed).IsEqualApprox(speed, .01f);
+	}
+
+	/// <summary>
+	/// The cry makes a monster near the hero stop and neither attack nor defend, without opening it to harder hits, and it
+	/// fights again afterwards. Brutes and gatekeepers never cower. From its level the cry reaches farther.
+	/// </summary>
+	[TestCase]
+	public async Task TheWarCryMakesMonstersCowerButNoBruteOrGatekeeper()
+	{
+		var (runner, player) = await Load(WarCry, recharge: .5f);
+		using var scope = runner;
+		var pack = await Spawn(runner, new(0, 0, -1.6f), new(0, 0, 5.3f));
+		EnemyBase[] fearless = [TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Brute", "res://scenes/enemies/rat/giant_rat.tscn"),
+			TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 0), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn")];
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		player.HurtBoxComponent.Invulnerable = true;
+		var brain = pack[0].EnemyBehaviorComponent;
+		brain.SetAction(EnemyAction.None);
+		brain.SetTarget(player);
+		player.Stats.SetLevel(7);
+		brain.AIEnabled = true;
+		await TestFactories.AwaitPhysicsUntil(runner, () => pack[0].AttackController.IsAttacking, 8);
+		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => brain.IsCowering, 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(TestFactories.IsMarked(pack[0]) || pack[0].HurtBoxComponent.IsVulnerable).OverrideFailureMessage("Cowering opened the monster to harder hits").IsFalse();
+		AssertBool(pack[1].BuffController.HasState(ActorState.Cowering)).OverrideFailureMessage("The cry reached farther a level early").IsFalse();
+		foreach (var monster in fearless)
+			AssertBool(monster.BuffController.HasState(ActorState.Cowering)).OverrideFailureMessage($"{monster.Name} cowered").IsFalse();
+
+		Vector3 before = pack[0].GlobalPosition;
+		bool fought = false;
+		float cowered = 0;
+		await TestFactories.AwaitPhysicsUntil(runner, () =>
+		{
+			fought |= brain.IsCowering && (pack[0].AttackController.IsAttacking || pack[0].ActionGate.IsBusy);
+			if (brain.IsCowering) cowered += 1 / 60f;
+			return !brain.IsCowering;
+		}, 5);
+		AssertBool(fought).OverrideFailureMessage("A monster acted while cowering").IsFalse();
+		AssertFloat(cowered).IsGreater(1.5f);
+		AssertFloat(pack[0].GlobalPosition.HorizontalDistanceTo(before)).OverrideFailureMessage("The cowering monster moved").IsLess(.1f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => pack[0].AttackController.IsAttacking, 8);
+		AssertBool(pack[0].AttackController.IsAttacking).OverrideFailureMessage("The monster never fought again").IsTrue();
+
+		player.Stats.SetLevel(8);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => pack[1].BuffController.HasState(ActorState.Cowering), 1);
+		AssertBool(pack[1].BuffController.HasState(ActorState.Cowering)).OverrideFailureMessage("The greater cry reached no farther").IsTrue();
+	}
+
+	/// <summary>
+	/// From its last level every kill keeps the hero raging a second longer, up to four seconds a cry, and a saved rage goes
+	/// on with what its kills may still add. The hero stays steadfast for as long.
+	/// </summary>
+	[TestCase]
+	public async Task KillsProlongTheRageOfAnExperiencedBarbarian()
+	{
+		var (runner, player) = await Load(WarCry, recharge: .5f);
+		using var scope = runner;
+
+		double Left(System.Func<LastingEffect, bool> which) =>
+			player.BuffController.ActiveBuffs.Where(buff => which(buff.Effect)).Select(buff => buff.RemainingDuration).DefaultIfEmpty(0).Max();
+		(double Rage, double Steadfast) Clocks() => (Left(effect => effect is StatChange), Left(effect => effect is StateEffect { State: ActorState.Steadfast }));
+		// What the kills added to both clocks, all in one frame.
+		async Task<(double Rage, double Steadfast)> Kill(int count)
+		{
+			var victims = await Spawn(runner, [.. Enumerable.Range(0, count).Select(i => new Vector3(i * 1.5f - 3, 0, -8))]);
+			var before = Clocks();
+			foreach (var victim in victims)
+				victim.HurtBoxComponent.ResolveDamage(new DamageContext { Amount = 9999, OwnerNode = player, SourceNode = player, IncomingDirection = Vector3.Forward,
+					Faction = DamageSourceFlags.Player, BypassArmor = true });
+			AssertBool(victims.All(victim => victim.IsDead)).IsTrue();
+			var after = Clocks();
+			return (after.Rage - before.Rage, after.Steadfast - before.Steadfast);
+		}
+		async Task Cry(int level)
+		{
+			player.Stats.SetLevel(level);
+			player.BuffController.ClearBuffs();
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => Clocks().Rage > 0, 1);
+		}
+
+		await Cry(15);
+		AssertThat(await Kill(1)).OverrideFailureMessage("A kill prolonged the rage a level early").IsEqual((0d, 0d));
+		await Cry(16);
+		var first = await Kill(1);
+		AssertFloat(first.Rage).IsEqualApprox(1, .001);
+		AssertFloat(first.Steadfast).IsEqualApprox(1, .001);
+
+		var saved = System.Text.Json.JsonSerializer.Deserialize<PlayerSaveData>(System.Text.Json.JsonSerializer.Serialize(PlayerSaveCodec.Capture(player, false)));
+		double left = Clocks().Rage;
+		PlayerSaveCodec.Apply(player, saved);
+		AssertFloat(Clocks().Rage).IsEqualApprox(left, .001);
+		var rest = await Kill(5);
+		AssertFloat(rest.Rage).OverrideFailureMessage("A saved rage forgot how much its kills may add").IsEqualApprox(3, .001);
+		AssertFloat(rest.Steadfast).IsEqualApprox(3, .001);
 	}
 
 	/// <summary>

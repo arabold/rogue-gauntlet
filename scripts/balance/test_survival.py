@@ -21,7 +21,7 @@ class RageTest(unittest.TestCase):
                 sim.fight(h, state, [monster] * 3, skill, random.Random(seed))
                 total += 1e6 - state["hp"]
             return total
-        self.assertLess(lost("rage"), 0.97 * lost(None))
+        self.assertLess(lost("war_cry"), 0.97 * lost(None))
 
 
 class SurvivalParityTest(unittest.TestCase):

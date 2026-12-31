@@ -286,8 +286,9 @@ HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5,
 # move itself and `recharge` = from its end until it is ready again, both kept in step by hand with each action's
 # Duration and Recharge. In the share of fights in which the hero thinks of it (SKILL `move`), the simulator uses a move
 # whenever it is ready and has a use:
-# - rage: at a pack or a gatekeeper: `damage` on every hit for `lasts` seconds. Its `seconds` cost no swing while the
-#   hero or the monsters close the distance, and are lost to swings in the middle of a fight. Its speed and its freedom from interruptions are not priced;
+# - war_cry: at a pack or a gatekeeper: `damage` on every hit for `lasts` seconds. Its `seconds` cost no swing while the
+#   hero or the monsters close the distance, and are lost to swings in the middle of a fight. Its speed, armor and freedom from interruptions and
+#   the seconds monsters cower are not priced;
 # - burst: once a melee monster is engaged: pushes each engaged one `push` metres back, as the heavy does, and the ward
 #   takes `absorbs` of the hero's health in damage for `lasts` seconds;
 # - smoke: once a melee monster is engaged: each engaged one is Vulnerable for `lasts` seconds and loses `held` seconds of
@@ -299,7 +300,7 @@ HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5,
 #   its swings, since the rush sweeps five metres (2026-12-25).
 # Each reaches the monster the hero faces and each other engaged one on `reach` (unmeasured for the burst and the charge).
 MOVES = dict(
-    rage=dict(seconds=0.6, recharge=25.0, damage=1.25, lasts=6.0),
+    war_cry=dict(seconds=0.6, recharge=15.0, damage=1.25, lasts=6.0),
     burst=dict(seconds=0.5, recharge=8.0, push=3.0, absorbs=0.10, lasts=3.0, reach=1.0),
     smoke=dict(seconds=0.45, recharge=12.0, held=2.3, lasts=3.0, reach=1.0),
     charge=dict(seconds=0.75, recharge=10.0, scale=0.5, push=2.0, lasts=2.0, reach=0.8, lands=0.93),
@@ -357,7 +358,7 @@ CLASSES = {
                       growth=dict(STR=0.45, DEX=0.1, VIT=0.25, INT=0.15),
                       weapon="axe_2h", alternate="axe_1h", uses=["axe_1h", "sword_1h", "blunt_1h", "axe_2h", "sword_2h", "blunt_2h",
                                                                   "spear_2h"],
-                      armor="medium", move="rage"),
+                      armor="medium", move="war_cry"),
     # Fast dagger crits after crossbow openers; light armor, quick feet.
     "rogue":     dict(attrs=dict(STR=9, DEX=15, VIT=11, INT=8),
                       growth=dict(STR=0.2, DEX=0.5, VIT=0.25, INT=0.15),

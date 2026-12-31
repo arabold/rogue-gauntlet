@@ -1,6 +1,6 @@
 # Class move upgrades
 
-Status: slice 1 (stages, Mage, Rogue) is built and awaits a playtest (2026-12-31); the rest is proposed. The four [class moves](../weapon-attack-system.md#class-moves) gain an effect or a bigger shape at two hero levels, and the Barbarian's Rage opens with a War Cry that scares attackers off.
+Status: slices 1 and 2 (stages, Mage, Rogue, Barbarian) are built and await a playtest (2026-12-31); the rest is proposed. The four [class moves](../weapon-attack-system.md#class-moves) gain an effect or a bigger shape at two hero levels, and the Barbarian's Rage opens with a War Cry that scares attackers off.
 
 ## Why
 
@@ -95,7 +95,7 @@ One press: the hero roars, nearby monsters cower, and Rage follows. The Scroll o
 
 ## Code shape
 
-Stages exist (`ClassAction.StageLevels`; a stage is the spell level the move casts at), and what else exists carries most of the rest: `Effect.AmountByLevel` sets an amount per level and a `0` switches an entry off, area and standing-ground values are already per level, and `BurstSpellEffect` already affects both monsters and caster, so it can carry the War Cry.
+Stages exist (`ClassAction.StageLevels`; a stage is the spell level the move casts at), and what else exists carries most of the rest: `Effect.AmountByLevel` sets an amount per level and a `0` switches an entry off, area and standing-ground values are already per level, and `BurstSpellEffect` already affects both monsters and caster, as the War Cry does.
 
 ```csharp
 // ClassAction
@@ -104,14 +104,8 @@ Stages exist (`ClassAction.StageLevels`; a stage is the spell level the move cas
 // ChargeClassAction: replaces Attack and Duration's single value.
 [Export] public AttackDefinition[] AttackByStage { get; set; } = [];
 [Export] public float[] DurationByStage { get; set; } = [];
-
-// StateEffect: a new state, appended; it incapacitates, and brutes resist it as gatekeepers do.
-ActorState.Cowering
 ```
 
-- `EnemyBehaviorComponent` handles cowering beside `IsDisoriented`, without the stumbling. A `cowering` look carries the crouch and its marker.
-- `ClassActionComponent` lengthens Rage on the hero's kills through a new `ActiveBuff.Extend(seconds)`. The time already added is saved with Rage.
-- `SaveGame.CurrentVersion` rises with the slice that adds the new state and Rage's saved time.
 
 ## Balance
 
@@ -123,7 +117,7 @@ ActorState.Cowering
 ## Slices
 
 1. **Stages, Mage and Rogue (built).** The stage rule, the air burst, the poison smoke, log lines and the button flash. Playable: set a hero to level 7, 8 or 16 with the Hero debug tool.
-2. **War Cry.** Cowering, Rage's armor and the kills that extend it, with a roar and a pose.
+2. **War Cry (built).** Cowering, Rage's armor and the kills that extend it, with a roar and a pose. The roar borrows the orcs' voice.
 3. **Knight.** The longer charge, the stun and the stronger poise break.
 4. **Descriptions and balance.** The Gear tab's text, the model, the bot comparison, and tuning after a playtest of each class.
 
@@ -132,7 +126,6 @@ Each slice ships with tests of what the player gets: the effect is missing one l
 ## To verify while building
 
 - Whether a stunned monster is still thrown aside, or the stun has to start after the throw.
-- Whether every monster has a clip that reads as cowering, flyers above all.
 - Whether a heavy shake every 8 s tires the player; the medium one is the fallback.
 
 ## Open decisions

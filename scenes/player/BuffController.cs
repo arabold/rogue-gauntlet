@@ -140,6 +140,13 @@ public partial class BuffController : Node
 		return BuffApplication.Applied;
 	}
 
+	/// <summary>The actor killed something: every effect that feeds on kills lasts longer (<see cref="ActiveBuff.ExtendOnKill"/>).</summary>
+	public void ExtendOnKill()
+	{
+		foreach (var active in ActiveBuffs)
+			if (active.ExtendOnKill()) Trace("buff.extended", active);
+	}
+
 	/// <summary>Seconds until the last activation showing <paramref name="look"/> ends: infinity while one is held, 0 for none.</summary>
 	public double SecondsLeft(StatusCondition look)
 	{
@@ -164,16 +171,16 @@ public partial class BuffController : Node
 
 	/// <summary>Restore a prevalidated activation without reapplying its one-time cure.</summary>
 	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, int ticksLeft, float hit = 0,
-		DamageCredit credit = default)
+		DamageCredit credit = default, float killSecondsLeft = 0)
 	{
 		var context = new EffectContext(Hit: hit, Credit: credit);
 		// Overlapping entries of one look are saved one by one and come back as the one activation they were.
 		var active = source == null && effect.Look != null ? TimedActivationOf(effect.Look) : null;
-		if (active is { IsPermanent: false } && remaining > 0) active.Overlap(new ActiveBuff.Dose(effect, context, remaining, tickProgress, ticksLeft));
+		if (active is { IsPermanent: false } && remaining > 0) active.Overlap(new ActiveBuff.Dose(effect, context, remaining, tickProgress, ticksLeft, killSecondsLeft));
 		else
 		{
 			active = AddActivation(effect, context, source);
-			active.RestoreClock(remaining, tickProgress, ticksLeft);
+			active.RestoreClock(remaining, tickProgress, ticksLeft, killSecondsLeft);
 		}
 		Trace("buff.restored", active);
 		IsRestoring = true;

@@ -7,7 +7,7 @@
 [ext_resource type="Resource" uid="uid://s7cb00hy20sn" path="res://scenes/items/weapons/battleaxe_starter.tres" id="5_weapon"]
 [ext_resource type="Resource" uid="uid://doac0x7m8ljya" path="res://scenes/items/armor/body/barbarian_harness.tres" id="kit_body"]
 [ext_resource type="Resource" uid="uid://ccnnbgh5xlit5" path="res://scenes/items/armor/helmet/bear_hood.tres" id="kit_helmet"]
-[ext_resource type="Resource" path="res://scenes/player/classes/actions/rage/rage_action.tres" id="class_action"]
+[ext_resource type="Resource" path="res://scenes/player/classes/actions/war_cry/war_cry_action.tres" id="class_action"]
 
 [sub_resource type="Resource" id="Slot_body"]
 script = ExtResource("4_slot")
