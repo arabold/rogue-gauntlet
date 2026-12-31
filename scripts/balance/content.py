@@ -428,6 +428,20 @@ def _placement_weight(file: R.TextResource, section: R.Section, floor: int, floo
     return weight * (after + (1 - after) * (fade - k) / (fade + 1) if k < fade else after)
 
 
+def appears(file: R.TextResource, section: R.Section, realm: dict, depth: int, reach: float) -> bool:
+    """
+    Whether a pack's placement in `realm` can put it on `depth` in some run: its weight reaches there (`_placement_weight`),
+    its band (`UntilTier`) has not ended, and below its realm it is still a threat (`EncounterCatalog.MayReturn`, whose
+    `ReturningReach` is `reach`).
+    """
+    if _placement_weight(file, section, depth - realm["first"] + 1, realm["last"] - realm["first"] + 1) <= 0:
+        return False
+    if (until := int(file.get(section, "UntilTier", 0))) and depth > W.realms()[until - 1]["last"]:
+        return False
+    pack = file.main
+    return depth <= realm["last"] or bool(file.get(pack, "AlwaysReturns")) or float(file.get(pack, "ThreatLevel", 1.0)) >= depth - reach
+
+
 def _mix(weighted) -> dict[str, float]:
     """Each archetype's share of the monsters a floor draws, from one (weight, archetypes) pair per pack."""
     counts = Counter()

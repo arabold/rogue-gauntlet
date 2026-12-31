@@ -51,10 +51,25 @@ def read(paths, melee_only=False) -> list[dict]:
             if not a["hero"] and a["kind"] and not (melee_only and a["shooting"])]
 
 
+def trial(scenes, seed, depth, how, **more) -> dict:
+    """One fight of the bot at `depth`, as `ThreatProbe` reads it; `more` sets its other fields."""
+    return dict(dict(Scenes=scenes, Seed=seed, Approach=False, LeadHealth=1, Warmup=0, Seconds=LIMIT, Hit=0, HitInterval=0,
+                     Bot=how, Depth=depth), **more)
+
+
+def class_trial(scenes, seed, depth, how, kit, move, **more) -> dict:
+    """One fight (`trial`) of a class with its `kit` (KITS), using the class move or not."""
+    return trial(scenes, seed, depth, how, Seconds=CLASS_LIMIT, Class=kit[0], Weapon=_WEAPONS + KITS[kit], ClassMove=move, **more)
+
+
+def fought_at(scenes) -> int:
+    """The depth a party is fought at when nothing else is asked for: the one it is authored for."""
+    return max(1, round(X.balance_depth(scenes)))
+
+
 def trials(keys, seeds, how) -> list[dict]:
     known = X.parties()
-    return [dict(Scenes=known[key]["scenes"], Seed=seed, Approach=False, LeadHealth=1, Warmup=0, Seconds=LIMIT, Hit=0, HitInterval=0,
-                 Bot=how, Depth=max(1, round(X.balance_depth(known[key]["scenes"])))) for key in keys for seed in range(1, seeds + 1)]
+    return [trial(known[key]["scenes"], seed, fought_at(known[key]["scenes"]), how) for key in keys for seed in range(1, seeds + 1)]
 
 
 def _run(todo: list[dict]) -> list[dict]:
@@ -125,35 +140,35 @@ def measure(seeds: int = 4) -> dict[str, dict]:
     return found
 
 
-def _is_gatekeeper(party: dict) -> bool:
+def is_gatekeeper(party: dict) -> bool:
     return any(name.startswith("gatekeeper") for name in party["names"])
 
 
 def encounters(match=None) -> dict[str, dict]:
     """The parties the game's floors field, encounter packs and gatekeepers with their escorts; those matching `match` only."""
     return {key: party for key, party in X.parties().items()
-            if (any("/packs/" in str(owner) for owner in party["owners"]) or _is_gatekeeper(party))
+            if (any("/packs/" in str(owner) for owner in party["owners"]) or is_gatekeeper(party))
             and (not match or any(m in key or m in " ".join(party["names"]) for m in match))}
 
 
 def classes(match=None, seeds: int = 2, mana: float = 1.0, kits=tuple(KITS)) -> list[dict]:
     """
     Every class kit's fights against every encounter, with the class move and without: per kit and encounter the health
-    lost in each fight as a share of the hero's own, the seconds it took and the share finished. An ordinary fight starts
+    lost in each fight as a share of the hero's own and the mean seconds. An ordinary fight starts
     with a `mana` share of the pool, a gatekeeper's with all of it.
     """
     known, how = encounters(match), skill()
     setups = [(key, kit, move) for key in known for kit in kits for move in (True, False)]
-    results = _run([dict(trial, Seconds=CLASS_LIMIT, Class=kit[0], Weapon=_WEAPONS + KITS[kit], ClassMove=move,
-                         Mana=1.0 if _is_gatekeeper(known[key]) else mana)
-                    for key, kit, move in setups for trial in trials([key], seeds, how)])
+    results = _run([class_trial(known[key]["scenes"], seed, fought_at(known[key]["scenes"]), how, kit, move,
+                                Mana=1.0 if is_gatekeeper(known[key]) else mana)
+                    for key, kit, move in setups for seed in range(1, seeds + 1)])
     found = []
     for i, (key, kit, move) in enumerate(setups):
         runs = results[i * seeds:(i + 1) * seeds]
         lost = [run["Lost"] / run["Health"] for run in runs]
-        found.append(dict(party=key, boss=_is_gatekeeper(known[key]),
+        found.append(dict(party=key, boss=is_gatekeeper(known[key]),
                           depth=X.balance_depth(known[key]["scenes"]), kit=kit, move=move, lost=lost,
-                          seconds=sum(run["Seconds"] for run in runs) / seeds, finished=sum(run["Killed"] for run in runs) / seeds))
+                          seconds=sum(run["Seconds"] for run in runs) / seeds))
     return found
 
 

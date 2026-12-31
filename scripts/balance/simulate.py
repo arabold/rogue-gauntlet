@@ -29,6 +29,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bot as B  # noqa: E402
 import content as C  # noqa: E402
+import fights as F  # noqa: E402
 import measured as X  # noqa: E402
 import model as M  # noqa: E402
 import params as P  # noqa: E402
@@ -1259,7 +1260,11 @@ def weapon_supply(report: dict) -> dict:
 
 def report_bot_classes(match, seeds, mana):
     """Every class kit against every encounter, played by the hero bot, and what the class move is worth to it."""
-    fights = B.classes(match, seeds, mana)
+    report_worth(B.classes(match, seeds, mana))
+
+
+def report_worth(fights):
+    """What the class move is worth to each kit over `fights` (`bot.classes`), by floors and against gatekeepers."""
     for title, boss, floors in [("Ordinary packs", False, None), *[(f"Ordinary packs, floors {a}-{b}", False, (a, b)) for a, b in ((1, 5), (6, 15), (16, 25))],
                                 ("Gatekeepers", True, None)]:
         chosen = [f for f in fights if f["boss"] == boss and (not floors or floors[0] <= f["depth"] <= floors[1])]
@@ -1271,6 +1276,30 @@ def report_bot_classes(match, seeds, mana):
                 f"{row['died']:.0%}", f"{row['moved_died']:.0%}", f"{row['seconds']:.1f}", f"{row['moved_seconds']:.1f}"] for row in B.worth(chosen)])
     print("\nLosses over a full bar are deaths. `saved` is health a fight, `margin` its 95% margin over the fights. The bot is not validated"
           " against people: trust the move's worth to a kit more than one kit against another.")
+
+
+def report_class_fights():
+    """What the saved fights cost each class, by realm, and what its class move is worth."""
+    if not (entries := F.load()):
+        print("No fights saved yet; run `fights`.")
+        return
+    names = [kit[0] for kit in F.KITS]
+    for title, boss in (("Ordinary packs", False), ("Gatekeepers", True)):
+        rows = []
+        for realm in W.realms():
+            chosen = [e for e in entries if e["boss"] == boss and e["move"] and realm["first"] <= e["depth"] <= realm["last"]]
+            by_class = {name: [min(1.0, fight[0]) for e in chosen if e["kit"][0] == name for fight in e["fights"]] for name in names}
+            if not all(by_class.values()):
+                continue
+            means = {name: statistics.fmean(lost) for name, lost in by_class.items()}
+            rows.append([realm["id"], len({e["party"] for e in chosen}), f"{statistics.fmean(means.values()):.0%}"]
+                        + [f"{means[name]:.0%} ({statistics.fmean(x >= 1 for x in by_class[name]):.0%})" for name in names])
+        print(f"\n{title}: health lost per fight with the class move, and the share of fights that took a full bar")
+        table(["realm", "encounters", "mean"] + names, rows)
+    print("\nThe class move, where each encounter first appears:")
+    report_worth(F.with_and_without(entries))
+    if outdated := F.missing():
+        print(f"\n{len(outdated)} setups are missing or changed since they were fought; run `fights`.")
 
 
 def report_bot(logs, seeds):
@@ -1715,6 +1744,10 @@ def main():
     bt.add_argument("--mana", type=float, default=1.0, help="with --classes, the share of mana an ordinary fight starts with")
     bt.add_argument("--classes", nargs="*", metavar="ENCOUNTER",
                     help="play every class's kits, with and without the class move, against the encounters matching these texts (all by default)")
+    fg = sub.add_parser("fights", help="let the hero bot fight every encounter as every class and save each fight")
+    fg.add_argument("--all", action="store_true", help="fight everything again, as after changing how anyone fights in C#")
+    fg.add_argument("--match", action="append", help="only encounters whose name or scene contains this text (repeatable)")
+    fg.add_argument("--report", action="store_true", help="only show the saved fights")
     sub.add_parser("threat", help="the measured monsters and packs, and what each is worth")
     for name in ("audit", "derive"):
         c = sub.add_parser(name)
@@ -1761,6 +1794,10 @@ def main():
                 report_bot_classes(args.classes, args.seeds or 2, args.mana)
             else:
                 report_bot(args.check, args.seeds or 6)
+        case "fights":
+            if not args.report:
+                F.measure(args.match, args.all)
+            report_class_fights()
         case "threat":
             report_threat()
         case "audit" | "derive":
