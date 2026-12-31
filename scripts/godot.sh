@@ -3,7 +3,9 @@
 #
 # On macOS a windowed run stays in the background: it renders on the GPU as usual, but its window is invisible and
 # never takes focus, the mouse or the keyboard (see background_window.m), so captures neither interrupt other work nor
-# pick up its keystrokes. The editor always opens normally; set GODOT_FOREGROUND=1 to see or play any other run.
+# pick up its keystrokes. It is also silent, as headless runs already are; movies still record their sound. The editor
+# always opens normally; set GODOT_FOREGROUND=1 to see, hear or play any other run, or pass --audio-driver CoreAudio to
+# only hear it.
 #
 # Usage:
 #   scripts/godot.sh --headless --path "$PWD" --import
@@ -30,6 +32,9 @@ for argument in "$@"; do
 done
 
 if $background; then
+	# First, so that an --audio-driver among the arguments wins.
+	set -- --audio-driver Dummy "$@"
+
 	# Built on first use and again whenever its source changes; the move keeps parallel launches from loading half a file.
 	# Godot runs whatever this file holds, so it lives in the user's own cache folder, never in a shared temp folder.
 	source="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/background_window.m"
