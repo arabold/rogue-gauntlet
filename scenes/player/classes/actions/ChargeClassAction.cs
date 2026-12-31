@@ -13,7 +13,7 @@ public partial class ChargeClassAction : ClassAction
 	/// <summary>Damage as a share of a normal hit with the weapon in hand.</summary>
 	[Export(PropertyHint.Range, "0,3,0.05")] public float DamageScale { get; set; } = 0.5f;
 
-	public override float Reach => Attack?.TravelDistance ?? 0;
+	public override float ReachAt(int stage) => Attack?.TravelDistance ?? 0;
 
 	public override bool TryPrepare(Player player, out PreparedAttack attack)
 	{

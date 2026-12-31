@@ -111,5 +111,6 @@ public partial class PlayerStatsController : Node
 	{
 		if (LevelUpEffect != null) Player.WorldEffects?.PlayBurst(LevelUpEffect, (uint)level);
 		SignalBus.EmitPlayerLeveledUp(level);
+		if (Player.ClassAction?.Action?.UpgradeLineAt(level) is { Length: > 0 } line) SignalBus.EmitClassMoveUpgraded(line);
 	}
 }

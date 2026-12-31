@@ -214,6 +214,12 @@ public partial class ShotRecorder : Node
 				break;
 			case "kill_all": _menu.GetTool<MonsterTool>().KillAll(); break;
 			case "cast": _menu.GetTool<SpellCastTool>().Cast(ResourceLoader.Load<SpellDefinition>(step.Path), step.Level); break;
+			case "class_move": // the move at `path` on L, for a hero of `level`
+				player.ClassAction.Action = ResourceLoader.Load<ClassAction>(step.Path);
+				player.ClassAction.RestoreRecharge(0);
+				player.ActionManager.ClassActionSlot.CancelExecution(ActionInterruptReason.EquipChanged);
+				player.Stats.SetLevel(step.Level);
+				break;
 			case "press":
 				Input.ActionPress(step.Action, step.Strength);
 				_held.Add((_clock + step.Seconds, step.Action));

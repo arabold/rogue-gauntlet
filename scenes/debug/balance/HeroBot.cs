@@ -230,9 +230,10 @@ public partial class HeroBot : Node
 	{
 		if (_hero.ClassAction is not { Action: { } action, RechargeRemaining: <= 0 }
 			|| (_hero.AttackController.IsAttacking && _hero.AttackController.Phase != ActorActionPhase.Recovery)) return false;
-		if (action.Reach <= 0) return _living.Any(monster => AreaSpellTargets.Reaches(monster, _hero.GlobalPosition, ReadyDistance));
+		float reach = action.ReachAt(action.StageAt(_hero.Stats.XpLevel));
+		if (reach <= 0) return _living.Any(monster => AreaSpellTargets.Reaches(monster, _hero.GlobalPosition, ReadyDistance));
 		Vector3 facing = _hero.MovementComponent.LookAtDirection;
-		int caught = _living.Count(monster => AreaSpellTargets.Reaches(monster, _hero.GlobalPosition, action.Reach)
+		int caught = _living.Count(monster => AreaSpellTargets.Reaches(monster, _hero.GlobalPosition, reach)
 			&& (action is not ChargeClassAction || (monster.GlobalPosition - _hero.GlobalPosition).Dot(facing) > 0));
 		return caught >= (shoots ? 1 : Math.Clamp(_living.Length, 1, 2));
 	}

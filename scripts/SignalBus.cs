@@ -73,6 +73,10 @@ public partial class SignalBus : Node
     [Signal] public delegate void PlayerLeveledUpEventHandler(int level);
     public static void EmitPlayerLeveledUp(int level) => Instance?.EmitSignalPlayerLeveledUp(level);
 
+    /// <summary>The hero's class move reached a new stage; <c>line</c> tells the player what it does now.</summary>
+    [Signal] public delegate void ClassMoveUpgradedEventHandler(string line);
+    public static void EmitClassMoveUpgraded(string line) => Instance?.EmitSignalClassMoveUpgraded(line);
+
     [Signal] public delegate void ItemConsumedEventHandler(Player player, ConsumableItem item);
     /// <summary>The label the hero saw before wearing the item revealed its type or curse.</summary>
     [Signal] public delegate void ItemEquippedEventHandler(Player player, EquipableItem item, string priorName);

@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="BurstSpellEffect" format=3]
 
 [ext_resource type="Resource" path="res://scenes/effects/ground_impacts/light.tres" id="ground_light"]
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/medium.tres" id="ground_medium"]
+[ext_resource type="Resource" path="res://scenes/effects/ground_impacts/heavy.tres" id="ground_heavy"]
+[ext_resource type="PackedScene" path="res://scenes/player/classes/actions/burst/air_burst.tscn" id="air_burst"]
 [ext_resource type="Script" path="res://scenes/magic/shared/BurstSpellEffect.cs" id="burst"]
 [ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
 [ext_resource type="Script" path="res://scenes/buffs/WardEffect.cs" id="ward_effect"]
@@ -9,6 +12,7 @@
 [sub_resource type="Resource" id="push"]
 script = ExtResource("push_effect")
 Metres = 3.0
+AmountByLevel = PackedFloat32Array(3, 3, 4)
 
 [sub_resource type="Resource" id="ward"]
 script = ExtResource("ward_effect")
@@ -18,7 +22,10 @@ Look = ExtResource("look")
 
 [resource]
 script = ExtResource("burst")
-Radius = 3.0
+RadiusByLevel = PackedFloat32Array(3, 3, 4)
+DamageScaleByLevel = PackedFloat32Array(0, 0.5, 0.75)
+Element = 3
 Effects = [SubResource("push")]
 CasterEffects = [SubResource("ward")]
-Ground = ExtResource("ground_light")
+GroundByLevel = [ExtResource("ground_light"), ExtResource("ground_medium"), ExtResource("ground_heavy")]
+VisualByLevel = [null, ExtResource("air_burst")]

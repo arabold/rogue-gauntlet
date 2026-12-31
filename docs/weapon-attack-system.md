@@ -46,6 +46,13 @@ L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scene
 | Rogue | **Smoke Bomb** | A blinding flash and a 4 m wide cloud, as wide as melee monsters stand off, that stays for 3 s: monsters inside stumble about unable to attack or defend and are [Vulnerable](combat-system.md#facing-and-sneak-attacks); a gatekeeper is only Vulnerable | 12 s |
 | Knight | **Shield Charge** | Rushes 5 m where the Knight faces, with or without a shield: everything in the half circle ahead takes half a normal hit once, is thrown 2 m to the side it stands on and is Vulnerable for 2 s | 10 s |
 
+The Mage's and the Rogue's moves grow at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage follows from the hero's level alone, so nothing is chosen or saved, and it is the spell level the move casts at. The recharge never changes. Reaching a stage writes a log line and flashes the move's button.
+
+| Move | From level 8 | From level 16 |
+| --- | --- | --- |
+| **Protective Burst** | The air explodes: half a normal hit of air damage, with a heavier impact | Radius and push grow to 4 m, damage to three quarters of a hit |
+| **Smoke Bomb** | The smoke turns green and also poisons: 15% of a hit a second, past armor, until 2 s after leaving it; gatekeepers too | The cloud is 6 m wide and stays 4.5 s |
+
 - **As a spell:** rage, the burst and the smoke are spells without a mana price (`SpellClassAction`): `ApplySpellEffect`, `BurstSpellEffect` and `StandingGroundSpellEffect`.
 - **As an attack:** the charge is a travelling melee attack (`ChargeClassAction`) with `ThrowsAside`. Ordinary hits do not stop it. A wall ends it, and so does a gatekeeper in its way, which cannot be thrown and loses poise instead. Neither armor nor a slow weapon shortens it.
 - **Confusion:** a confused monster drops what it does and staggers at half speed in turning directions, off pits and walls (`EnemyBehaviorComponent.IsDisoriented`). Being carried through an uninterruptible attack, staggered or held comes first.

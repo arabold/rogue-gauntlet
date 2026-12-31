@@ -262,6 +262,107 @@ public class ClassActionTest
 	}
 
 	/// <summary>
+	/// From its level the burst wounds what it throws back, and at the next it reaches, throws and wounds more. The shield
+	/// it leaves stays the same.
+	/// </summary>
+	[TestCase]
+	public async Task TheProtectiveBurstExplodesAndThenGrowsWithTheHerosLevel()
+	{
+		var (runner, player) = await Load(Burst, recharge: .5f);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Wand), EquipmentSlot.WeaponHand);
+		var pack = await Spawn(runner, new(0, 0, -1.4f), new(0, 0, 4));
+
+		async Task<(float Lost, float Thrown, float FarLost)> BurstAt(int level)
+		{
+			player.Stats.SetLevel(level);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+			TestFactories.PlaceAt(pack[0], new Vector3(0, 0, -1.4f));
+			TestFactories.PlaceAt(pack[1], new Vector3(0, 0, 4));
+			foreach (var monster in pack) monster.HealthComponent.SetHealth(500, 500);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => pack[0].MovementComponent.IsPushed, 1);
+			await TestFactories.AwaitPhysicsUntil(runner, () => pack.All(monster => !monster.MovementComponent.IsPushed), 2);
+			AssertBool(player.BuffController.ActiveBuffs.Any(buff => buff.Effect is WardEffect)).IsTrue();
+			return (500 - pack[0].HealthComponent.CurrentHealth, -1.4f - pack[0].GlobalPosition.Z, 500 - pack[1].HealthComponent.CurrentHealth);
+		}
+
+		var before = await BurstAt(7);
+		AssertFloat(before.Lost).OverrideFailureMessage("The burst wounded a level early").IsEqual(0);
+		var second = await BurstAt(8);
+		AssertFloat(second.Lost).OverrideFailureMessage("The burst never exploded").IsGreater(0);
+		AssertFloat(second.Thrown).IsEqualApprox(before.Thrown, .3f);
+		AssertFloat(second.FarLost).IsEqual(0);
+		var third = await BurstAt(16);
+		AssertFloat(third.FarLost).OverrideFailureMessage("The grown burst reached no farther").IsGreater(0);
+		AssertFloat(third.Thrown).IsGreater(second.Thrown + .5f);
+	}
+
+	/// <summary>
+	/// From its level the smoke poisons what stands in it, a gatekeeper too, and the poison lingers after it clears; at the
+	/// next the cloud reaches farther. The hero in the middle of it takes nothing.
+	/// </summary>
+	[TestCase]
+	public async Task TheSmokeTurnsToPoisonAndThenSpreadsWithTheHerosLevel()
+	{
+		var (runner, player) = await Load(Smoke, recharge: .5f);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		var near = (await Spawn(runner, new Vector3(0, 0, -1.4f)))[0];
+		var far = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, 3.2f), "Far");
+		var gatekeeper = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(1.6f, 0, .6f), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		EnemyBase[] all = [near, far, gatekeeper];
+
+		async Task<float[]> SmokeAt(int level)
+		{
+			player.Stats.SetLevel(level);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+			TestFactories.PlaceAt(near, new Vector3(0, 0, -1.4f));
+			TestFactories.PlaceAt(far, new Vector3(0, 0, 3.2f));
+			foreach (var monster in all) monster.HealthComponent.SetHealth(2000, 2000);
+			player.HealthComponent.SetHealth(100, 100);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsSeconds(runner, 7.5f);
+			AssertFloat(player.HealthComponent.CurrentHealth).IsGreaterEqual(100);
+			AssertBool(player.BuffController.ActiveBuffs.Any(buff => buff.Effect is HealthOverTime)).IsFalse();
+			return [.. all.Select(monster => 2000 - monster.HealthComponent.CurrentHealth)];
+		}
+
+		AssertFloat((await SmokeAt(7)).Sum()).OverrideFailureMessage("The smoke poisoned a level early").IsEqual(0);
+		float[] second = await SmokeAt(8);
+		AssertFloat(second[0]).IsGreater(0);
+		AssertFloat(second[1]).IsEqual(0);
+		AssertFloat(second[2]).OverrideFailureMessage("The gatekeeper was not poisoned").IsGreater(0);
+		AssertFloat((await SmokeAt(16))[1]).OverrideFailureMessage("The grown cloud reached no farther").IsGreater(0);
+	}
+
+	/// <summary>Reaching a stage tells the player once, however many levels one kill brings; no other level says anything.</summary>
+	[TestCase]
+	public async Task ReachingAStageAnnouncesTheMovesUpgradeOnce()
+	{
+		var (runner, player) = await Load(Smoke);
+		using var scope = runner;
+		var lines = new System.Collections.Generic.List<string>();
+		void OnUpgraded(string line) => lines.Add(line);
+		SignalBus.Instance.ClassMoveUpgraded += OnUpgraded;
+		try
+		{
+			player.Stats.SetLevel(6);
+			player.Stats.LevelUp();
+			AssertInt(lines.Count).IsEqual(0);
+			player.Stats.LevelUp();
+			AssertInt(lines.Count).IsEqual(1);
+			player.Stats.AddXp(player.Stats.Leveling.XpToReach(17) - player.Stats.Xp);
+			AssertInt(player.Stats.XpLevel).IsEqual(17);
+			AssertInt(lines.Distinct().Count()).IsEqual(2);
+			AssertInt(lines.Count).IsEqual(2);
+		}
+		finally { SignalBus.Instance.ClassMoveUpgraded -= OnUpgraded; }
+	}
+
+	/// <summary>
 	/// The charge runs about five metres in full armor, striking all before it once and throwing each to its own side, open
 	/// to the next blow; neither a hit nor a weapon swap on the way stops it, and what stands behind the Knight is spared.
 	/// </summary>

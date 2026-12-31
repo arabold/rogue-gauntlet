@@ -19,5 +19,5 @@ DisplayName = "Smoke Bomb"
 SpellScene = ExtResource("scene")
 Effect = ExtResource("effect")
 ShowsCastFlare = false
-ManaCostByLevel = PackedFloat32Array(0)
+ManaCostByLevel = PackedFloat32Array(0, 0, 0)
 Cast = SubResource("cast")
