@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bp1mpl2r4pv0y"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/undead_flesh.tres" id="impact_surface"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="enemy_base"]
 [ext_resource type="AnimationNodeStateMachine" uid="uid://bcu5xsjon2uqu" path="res://scenes/enemies/locomotion/unarmed_locomotion.tres" id="locomotion"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
@@ -25,6 +26,7 @@ Definition = ExtResource("m_monster_definition")
 MaxTurnRate = 540.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+ImpactSurface = ExtResource("impact_surface")
 Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 1.02, 0)
 

@@ -213,7 +213,8 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 					| ResistanceRules.Emphasis(resistance);
 			EmitSignalDamageResolved((int)outcome, amount, (int)emphasis);
 			var feedback = new CombatContactFeedback(snapshot, this, outcome, amount, healthLost, emphasis, reaction,
-				reactionSuppressed, lethal || HealthComponent?.IsDead == true, GlobalPosition, snapshot.IncomingDirection,
+				reactionSuppressed, lethal || HealthComponent?.IsDead == true,
+				armorReduction > 0 ? armorReduction / (armorReduction + amount) : 0, ContactPoint(snapshot), snapshot.IncomingDirection,
 				snapshot.Feedback ?? FeedbackProfile?.Capture() ?? default);
 			PublishContactResolved(in feedback);
 			return new DamageResolution(outcome, amount, hitStopScale);
@@ -351,6 +352,45 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
 
 		return isDefended ? Resolved(defenseEval.Outcome, finalDamage) : Resolved(DamageOutcome.Damaged, finalDamage);
+	}
+
+	/// <summary>How far out toward the hurtbox's edge a blow shows; the box stands a little proud of the body.</summary>
+	private const float ContactDepth = .85f;
+	/// <summary>The height above its feet at which an attacker's blow lands, when the target is tall enough.</summary>
+	private const float StrikeHeight = 1.1f;
+	private CollisionShape3D _contactShape;
+
+	/// <summary>
+	/// Where on this body the contact landed: on the side it came from, at the height of the projectile or the attacker's
+	/// arms, so a big body does not hide it.
+	/// </summary>
+	private Vector3 ContactPoint(in DamageContext contact)
+	{
+		if (!IsInstanceValid(_contactShape))
+			_contactShape = System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OfType<CollisionShape3D>(GetChildren()));
+		if (_contactShape?.Shape is not { } shape) return GlobalPosition;
+		Vector3 half = shape switch
+		{
+			SphereShape3D sphere => Vector3.One * sphere.Radius,
+			CapsuleShape3D capsule => new(capsule.Radius, capsule.Height / 2, capsule.Radius),
+			CylinderShape3D cylinder => new(cylinder.Radius, cylinder.Height / 2, cylinder.Radius),
+			BoxShape3D box => box.Size / 2,
+			_ => Vector3.Zero
+		};
+		Vector3 center = _contactShape.GlobalPosition;
+		if (half.X <= 0 || half.Y <= 0 || half.Z <= 0) return center;
+		Basis basis = _contactShape.GlobalBasis;
+		// The body as an ellipsoid: how far its surface lies from the centre along a world direction.
+		float Extent(Vector3 direction) => 1 / Mathf.Max(.0001f, (basis.Inverse() * direction / half).Length());
+		float height = contact.SourceNode is Projectile projectile && IsInstanceValid(projectile) ? projectile.GlobalPosition.Y
+			: contact.OwnerNode is Node3D owner && IsInstanceValid(owner) && owner.IsInsideTree() ? owner.GlobalPosition.Y + StrikeHeight
+			: center.Y;
+		float reach = Extent(Vector3.Up) * .6f;
+		var point = new Vector3(center.X, Mathf.Clamp(height, center.Y - reach, center.Y + reach), center.Z);
+		Vector3 incoming = contact.IncomingDirection.Horizontal();
+		if (incoming.LengthSquared() < .0001f) return point;
+		incoming = incoming.Normalized();
+		return point - incoming * (Extent(incoming) * ContactDepth);
 	}
 
 	private static readonly System.Collections.Generic.HashSet<string> UncreditedReported = [];

@@ -1,45 +1,204 @@
 [gd_scene format=3 uid="uid://bw7g48natcwr1"]
 
 [ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="1"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/liquid_spray.gdshader" id="spray"]
 
-[sub_resource type="StandardMaterial3D" id="GooMaterial"]
-albedo_color = Color(0.66, 0.94, 0.28, 1)
-roughness = 0.35
-
-[sub_resource type="Curve" id="GooShrink"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.85), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="GooShrinkTexture"]
-curve = SubResource("GooShrink")
+[sub_resource type="CurveTexture" id="shrink_texture"]
+curve = SubResource("shrink")
 
-[sub_resource type="ParticleProcessMaterial" id="GooProcess"]
-direction = Vector3(0, 1, 0)
-spread = 70.0
-initial_velocity_min = 2.5
-initial_velocity_max = 4.5
-gravity = Vector3(0, -9, 0)
-scale_min = 0.7
-scale_max = 1.5
-scale_curve = SubResource("GooShrinkTexture")
+[sub_resource type="Curve" id="thin"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 2
 
-[sub_resource type="SphereMesh" id="GooDrop"]
-radius = 0.12
-height = 0.2
-radial_segments = 6
-rings = 3
+[sub_resource type="Curve" id="long"]
+_limits = [0.0, 6.0, 0.0, 1.0]
+_data = [Vector2(0, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 1.5), 0.0, 0.0, 0, 0]
+point_count = 2
 
-[node name="ImpactGoo" type="GPUParticles3D"]
-material_override = SubResource("GooMaterial")
-amount = 14
-lifetime = 0.55
+[sub_resource type="CurveXYZTexture" id="stretch"]
+curve_x = SubResource("thin")
+curve_y = SubResource("long")
+curve_z = SubResource("thin")
+
+[sub_resource type="StandardMaterial3D" id="drop"]
+albedo_color = Color(0.42, 0.75, 0.13, 1)
+metallic_specular = 0.8
+roughness = 0.18
+emission_enabled = true
+emission = Color(0.42, 0.75, 0.13, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="ParticleProcessMaterial" id="drops"]
+scale_over_velocity_min = 2.0
+scale_over_velocity_max = 12.0
+scale_over_velocity_curve = SubResource("stretch")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 0.12, -1)
+spread = 26
+initial_velocity_min = 3.5
+initial_velocity_max = 12.5
+gravity = Vector3(0, -13, 0)
+damping_min = 3
+damping_max = 7
+scale_min = 0.3
+scale_max = 1.25
+scale_curve = SubResource("shrink_texture")
+
+[sub_resource type="ParticleProcessMaterial" id="fine"]
+scale_over_velocity_min = 2.0
+scale_over_velocity_max = 12.0
+scale_over_velocity_curve = SubResource("stretch")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 0.25, -1)
+spread = 52
+initial_velocity_min = 2.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, -13, 0)
+damping_min = 4
+damping_max = 9
+scale_min = 0.3
+scale_max = 1.0
+scale_curve = SubResource("shrink_texture")
+
+[sub_resource type="SphereMesh" id="bead"]
+radius = 0.11779999999999999
+height = 0.247
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="speck"]
+radius = 0.056999999999999995
+height = 0.1254
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Gradient" id="puff_gradient"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff_texture"]
+gradient = SubResource("puff_gradient")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="mist"]
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.42, 0.75, 0.13, 0.3)
+albedo_texture = SubResource("puff_texture")
+emission_enabled = true
+emission = Color(0.42, 0.75, 0.13, 1)
+emission_energy_multiplier = 0.25
+roughness = 1.0
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.35), 0.0, 2.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="grow_texture"]
+curve = SubResource("grow")
+
+[sub_resource type="Gradient" id="fade"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="fade_texture"]
+gradient = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="mist_process"]
+color_ramp = SubResource("fade_texture")
+angle_max = 360.0
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 0.4, -1)
+spread = 40
+initial_velocity_min = 1.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, 0.3, 0)
+damping_min = 7
+damping_max = 10
+scale_min = 0.55
+scale_max = 1.15
+scale_curve = SubResource("grow_texture")
+
+[sub_resource type="QuadMesh" id="puff"]
+
+[sub_resource type="QuadMesh" id="quad"]
+
+[sub_resource type="ShaderMaterial" id="sheet"]
+shader = ExtResource("spray")
+shader_parameter/tint = Color(0.42, 0.75, 0.13, 1)
+shader_parameter/highlight = Color(0.8, 1, 0.45, 1)
+shader_parameter/glow = 0.32
+shader_parameter/fan = 0.75
+shader_parameter/tongues = 6.0
+
+
+[node name="ImpactGoo" type="GPUParticles3D" node_paths=PackedStringArray("Sheets")]
+material_override = SubResource("drop")
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.6
+one_shot = true
 explosiveness = 1.0
-randomness = 0.7
-process_material = SubResource("GooProcess")
-draw_pass_1 = SubResource("GooDrop")
+randomness = 0.5
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+transform_align = 2
+process_material = SubResource("drops")
+draw_pass_1 = SubResource("bead")
 script = ExtResource("1")
+Sheets = [NodePath("Spray")]
+SheetDuration = 0.32
+SheetLength = 2.6
 
 [node name="Timer" type="Timer" parent="."]
-wait_time = 0.6
+wait_time = 0.65
 one_shot = true
 autostart = true
+
+[node name="Fine" type="GPUParticles3D" parent="."]
+material_override = SubResource("drop")
+cast_shadow = 0
+emitting = false
+amount = 34
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+randomness = 0.5
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+transform_align = 2
+process_material = SubResource("fine")
+draw_pass_1 = SubResource("speck")
+
+[node name="Mist" type="GPUParticles3D" parent="."]
+material_override = SubResource("mist")
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.42
+one_shot = true
+explosiveness = 1.0
+randomness = 0.5
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+transform_align = 0
+process_material = SubResource("mist_process")
+draw_pass_1 = SubResource("puff")
+
+[node name="Spray" type="MeshInstance3D" parent="."]
+material_override = SubResource("sheet")
+cast_shadow = 0
+extra_cull_margin = 3.0
+mesh = SubResource("quad")

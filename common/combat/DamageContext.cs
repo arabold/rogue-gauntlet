@@ -92,6 +92,8 @@ public readonly record struct DamageContext
 	public float Amount { get; init; }
 	public RandomNumberGenerator Random { get; init; }
 	public Vector3 IncomingDirection { get; init; }
+	/// <summary>The way the weapon itself moves as it lands, across the body in a slash; zero when unknown. Presentation only.</summary>
+	public Vector3 SwingDirection { get; init; }
 	public AttackDefenseTraits DefenseTraits { get; init; }
 	public DamageDeliveryKind DeliveryKind { get; init; }
 	public DamageElement Element { get; init; }
@@ -126,6 +128,17 @@ public readonly record struct DamageContext
 	public bool IsLingering { get; init; }
 	/// <summary>A lasting effect's or field's repeated damage rather than a blow of its own.</summary>
 	public bool IsTick => IsLingering || DeliveryKind == DamageDeliveryKind.Status;
+	/// <summary>What a magic shot that deals plain physical damage looks like, such as a death coil; None for a solid object. Presentation only.</summary>
+	public DamageElement MagicLook { get; init; }
+	/// <summary>The element of the spell or shot itself, dealt or only shown; None for a solid blow.</summary>
+	public DamageElement SpellElement => Element != DamageElement.None ? Element : MagicLook;
+	/// <summary>The element that bursts from the contact: the spell's, or else the one the weapon carries.</summary>
+	public DamageElement ShownElement => SpellElement != DamageElement.None ? SpellElement
+		: Bonuses.Main.Fraction > 0 ? Bonuses.Main.Element : Bonuses.Offhand.Fraction > 0 ? Bonuses.Offhand.Element : DamageElement.None;
+	/// <summary>A solid object struck the body, so its material shows. Ticks and spells do not: a fireball spills no blood.</summary>
+	public bool IsSolidStrike => !IsTick && (SpellElement == DamageElement.None || DeliveryKind == DamageDeliveryKind.DirectMelee);
+	/// <summary>A hammer, club or fist, or a blast: it crushes rather than cuts, so it spills less. Presentation only.</summary>
+	public bool Blunt { get; init; }
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
 	/// <summary>The contact travelled through the ground, a tremor's wave: the struck body is thrown off its feet. Presentation only.</summary>

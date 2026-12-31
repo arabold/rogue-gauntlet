@@ -56,6 +56,7 @@ scale_max = 2.2
 color_ramp = ExtResource("spark_life")
 
 [node name="SuccubusKiss" instance=ExtResource("base")]
+MagicLook = 5
 ImpactEffectScene = ExtResource("impact")
 
 [node name="Core" parent="Pivot" index="1"]

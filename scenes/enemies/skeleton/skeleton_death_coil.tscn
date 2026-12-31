@@ -49,6 +49,7 @@ subdivide_depth = 71
 
 [node name="SkeletonDeathCoil" node_paths=PackedStringArray("Strands") instance=ExtResource("base")]
 script = ExtResource("script")
+MagicLook = 5
 Strands = [NodePath("Pivot/StrandA"), NodePath("Pivot/StrandB")]
 
 [node name="arrow" parent="Pivot" index="1"]

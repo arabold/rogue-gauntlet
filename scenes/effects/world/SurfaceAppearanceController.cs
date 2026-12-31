@@ -62,7 +62,8 @@ public partial class SurfaceAppearanceController : Node
 	{
 		_flashRemaining = Mathf.Max(0, _flashRemaining - (float)delta);
 		float progress = _flashDuration <= 0 ? 1f : 1f - (_flashRemaining / _flashDuration);
-		float amount = _flashAmount * (1f - progress);
+		// White-hot for the blow's first frames, then gone quickly, so the wound and the pose show.
+		float left = 1f - progress, amount = _flashAmount * left * left * left;
 		foreach (var mesh in _flashMeshes)
 			if (IsInstanceValid(mesh))
 			{
@@ -210,7 +211,8 @@ public partial class SurfaceAppearanceController : Node
 	private bool PrepareFlash(MeshInstance3D mesh, int surface, Material active)
 	{
 		if (active is WallClippedMaterial) return true;
-		if (active is not BaseMaterial3D source) return false;
+		// A nest or prop finished as a dungeon surface flashes as the material it was authored with.
+		if (SurfaceFinishMaterial.SourceOf(active) is not BaseMaterial3D source) return false;
 		if (!_flashMaterials.TryGetValue(source, out var flash))
 		{
 			_flashShader ??= GD.Load<Shader>(FlashShaderPath);

@@ -22,6 +22,8 @@ public partial class Projectile : Node3D, IPooledNode
 	/// <summary>Optional per-cast owner for impacts that must end with their source.</summary>
 	public Node EffectRoot { get; set; }
 	public DamageElement Element { get; set; }
+	/// <summary>The element a magic shot without one looks like when it strikes, so it bursts instead of drawing blood. Its damage stays physical.</summary>
+	[Export] public DamageElement MagicLook { get; set; }
 	[Export(PropertyHint.Layers3DPhysics)] public uint WorldCollisionMask { get; set; } = BlockingCollisionMask;
 	/// <summary>Reach of the splash this flight bursts in on contact, at a wall or at the end of its range; zero has none.</summary>
 	[Export] public float ImpactRadius { get; set; } = 0.0f;
@@ -451,6 +453,7 @@ public partial class Projectile : Node3D, IPooledNode
 				DefenseTraits = _defenseTraits,
 				DeliveryKind = DamageDeliveryKind.Projectile,
 				Element = Element,
+				MagicLook = MagicLook,
 				Bonuses = bonuses,
 				Impact = Impact,
 					Critical = critical,
@@ -646,6 +649,7 @@ public partial class Projectile : Node3D, IPooledNode
 					DefenseTraits = landing ? _defenseTraits : _areaDefenseTraits,
 					DeliveryKind = landing ? DamageDeliveryKind.Projectile : DamageDeliveryKind.AreaImpact,
 					Element = Element,
+					MagicLook = MagicLook,
 					Bonuses = bonuses,
 					// A splash carries no effect: only the struck target is staggered or shoved.
 					Impact = landing ? Impact : Impact with { PoiseDamage = 0 },
