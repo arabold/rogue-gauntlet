@@ -29,7 +29,7 @@ public class PlaytestRecorderTest
 			await TestFactories.AwaitPhysicsFrames(runner, 5);
 			Node main = runner.Scene();
 			depth = main.GetNode<Level>("Level").Depth;
-			TestFactories.Tool<PlaytestTool>(main).Recording = true;
+			TestFactories.Tool<StatisticsTool>(main).Recording = true;
 			path = PlaytestRecorder.Current.OutputPath;
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 

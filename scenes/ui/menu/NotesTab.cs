@@ -16,7 +16,6 @@ public partial class NotesTab : RunMenuTab, ILogSink
 
 	private bool _isOpen;
 	private bool _followNewest = true;
-	private bool _applyingScroll;
 	private int _syncedEpoch = -1;
 	private int _syncedCount;
 
@@ -215,7 +214,7 @@ public partial class NotesTab : RunMenuTab, ILogSink
 
 	private void UpdateFollowFromPosition()
 	{
-		if (_applyingScroll || Scroll == null)
+		if (Scroll == null)
 		{
 			return;
 		}
@@ -246,14 +245,6 @@ public partial class NotesTab : RunMenuTab, ILogSink
 			return;
 		}
 
-		_applyingScroll = true;
-		try
-		{
-			Scroll.ScrollVertical = MaxScroll();
-		}
-		finally
-		{
-			_applyingScroll = false;
-		}
+		Scroll.ScrollVertical = MaxScroll();
 	}
 }

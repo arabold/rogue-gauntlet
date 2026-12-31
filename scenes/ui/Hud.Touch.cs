@@ -75,7 +75,7 @@ public partial class Hud
 		void SetExpanded(bool expanded)
 		{
 			_quickItemsExpanded = quickItems.Visible = expanded;
-			pouch.ThemeTypeVariation = expanded ? "FilledSlotPanel" : "SlotPanel";
+			pouch.ThemeTypeVariation = expanded ? "GildedSlotPanel" : "SlotPanel";
 			pouch.SelfModulate = expanded ? GamePalette.UiGold : Colors.White;
 		}
 

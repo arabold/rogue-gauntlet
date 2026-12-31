@@ -359,23 +359,24 @@ public partial class GameSession : Node
 		ReloadSceneDeferred();
 	}
 
-	public void LoadGame(int slotId)
+	/// <summary>Returns false if the menu needs to stay open because the run could not be resumed.</summary>
+	public bool LoadGame(int slotId)
 	{
 		if (_isSceneTransitioning)
 		{
-			return;
+			return false;
 		}
 
 		SaveGame saveGame = SaveService.Load(slotId);
 		if (saveGame == null)
 		{
 			GD.PrintErr($"No save found in slot {slotId}.");
-			return;
+			return false;
 		}
 		if (saveGame.Outcome != RunOutcome.InProgress)
 		{
 			GD.PrintErr($"The run in slot {slotId} has ended and cannot be continued.");
-			return;
+			return false;
 		}
 
 		try
@@ -389,7 +390,7 @@ public partial class GameSession : Node
 		catch (Exception error)
 		{
 			GD.PushError($"Cannot load item state: {error.Message}");
-			return;
+			return false;
 		}
 
 		var identification = new IdentificationService();
@@ -406,6 +407,7 @@ public partial class GameSession : Node
 		_saveAfterNextSpawn = false;
 		RestoreNotes(saveGame.Notes);
 		EnterGameplay();
+		return true;
 	}
 
 	/// <summary>Hands the level this run and the floor's saved deltas; a generation failure returns to the menu.</summary>

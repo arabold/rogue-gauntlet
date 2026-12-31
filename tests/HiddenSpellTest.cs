@@ -160,8 +160,8 @@ public partial class HiddenSpellTest
 		var slotPanel = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/ui/item_slot_panel.tscn").Instantiate<ItemSlotPanel>());
 		slotPanel.SetItem(new InventoryItemSlot { Item = rareCrystal, Quantity = 1 }, isEquipped: false);
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
-		Color tint = slotPanel.GetNode<ColorRect>("%ColorRect").Color;
-		AssertBool(tint.IsEqualApprox(GamePalette.Quality(ItemQuality.Rare) with { A = slotPanel.QualityTintAlpha })).IsTrue();
+		AssertBool(slotPanel.Tint.Visible).IsTrue();
+		AssertBool(slotPanel.Tint.SelfModulate.IsEqualApprox(GamePalette.Quality(ItemQuality.Rare) with { A = slotPanel.QualityTintAlpha })).IsTrue();
 
 		harness.Arena.Depth = 20;
 		var spawner = TestFactories.Tool<ItemSpawnTool>(harness.Arena);

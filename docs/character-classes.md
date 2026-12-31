@@ -56,11 +56,10 @@ tier 3 wands only with Intelligence to spare.
 
 ## Runtime flow
 
-1. **Menu** (`MainMenu` → `CharacterPanel`): picking a slot for a new game (after the
-   overwrite confirm, which is lossless until the first save) opens the carousel — a
-   `CharacterPreview` SubViewport turntable playing each class's `PreviewAnimation`, plus
-   description and stat readout. The turntable faces each newly shown class toward the camera
-   for a moment before it turns. Confirm calls `GameSession.StartNewGame(slotId, classId)`.
+1. **Menu** (`MainMenu` → `CharacterPanel`): a new run starts with the hero carousel: name, tagline and stats beside
+   the hero, who stands on the menu's stage in the class's starting gear. Confirming calls
+   `GameSession.StartNewGame(slotId, classId)`; with every slot taken, the player first picks the run to replace. A
+   run's card shows its class through `CharacterPreview`, playing the class's `PreviewAnimation`.
 2. **Session** (`GameSession`): resolves the id against the catalog
    (`ResolveCharacterClass`; unknown/empty → default class), pre-identifies the class's item
    types in the run's identification, and stores `CharacterClassId` in the `SaveGame`. `LoadGame`

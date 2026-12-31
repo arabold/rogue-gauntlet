@@ -757,7 +757,7 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   hero, use **Debug → Hero → Upgrade to match floor**: the expected level and attribute potions, and Normal worn gear
   of the floor's tier (found gear's bonus is left out). If not, fix the model's timing (attack cycles, engagement
   gap) first.
-- Record whole playtests of the first floors. **Debug → Playtest → Record playtest** in the game, or launching with
+- Record whole playtests of the first floors. **Debug → Statistics → Record playtest** in the game, or launching with
   `-- --playtest-log[=PATH]`, writes one JSONL file under `user://playtests/` that follows the run across floors: the
   combat trace plus each floor's monsters and loot, pickups, items used, equipped and identified, healing, XP,
   level-ups and deaths, with a snapshot of the hero on every floor. Its first record names the commit and save version

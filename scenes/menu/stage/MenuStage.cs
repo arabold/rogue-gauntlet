@@ -1,95 +1,162 @@
-using System.Linq;
 using Godot;
+using System.Collections.Generic;
 
-/// <summary>
-/// The menu's living backdrop: the dungeon's entrance room, assembled by the game's own room builder, lit and
-/// surfaced like a floor, seen from the game's diagonal but closer and lower, with a hero standing where a run begins. The menu's
-/// screens are laid over it and choose which hero stands there.
-/// </summary>
+/// <summary>The title and hero picker share one set with the opening. The last shot follows the hero
+/// through the gate, handing off at the threshold to the depth card or opening story.</summary>
 public partial class MenuStage : Node3D, ILitWorld
 {
-	[Export] public WorldLighting Lighting { get; set; }
-	/// <summary>The room to build; the entrance room, whose stairs carry the spawn point the hero stands at.</summary>
-	[Export] public RoomType RoomType { get; set; }
-	/// <summary>The look the room is built in.</summary>
-	[Export] public WorldTag Look { get; set; }
-	/// <summary>Picks the room's shape and furnishing; the same seed always builds the same room.</summary>
-	[Export] public ulong Seed { get; set; } = 12;
-	[Export] public Camera3D Camera { get; set; }
-	/// <summary>Heading of the view around the hero, in degrees; 45 looks along the dungeon's diagonal like the game.</summary>
-	[Export(PropertyHint.Range, "-180,180,1,suffix:°")] public float YawDegrees { get; set; } = 45;
-	/// <summary>How far the view looks down, in degrees; flatter than the game's, so the hero reads as a figure.</summary>
-	[Export(PropertyHint.Range, "10,89,1,suffix:°")] public float PitchDegrees { get; set; } = 32;
-	/// <summary>Visible height of the orthographic view in metres.</summary>
-	[Export(PropertyHint.Range, "4,30,0.5,suffix:m")] public float ViewSize { get; set; } = 9;
-	/// <summary>Where the hero appears across the screen, from 0 (left edge) to 1 (right edge); the menu sits on the left.</summary>
-	[Export(PropertyHint.Range, "0,1,0.01")] public float HeroScreenX { get; set; } = 0.62f;
-	/// <summary>The hero on display, dressed in the class's starting kit and showing it off now and then.</summary>
-	[Export] public HeroShowcase Hero { get; set; }
-	/// <summary>The hero's light, moved to wherever the hero stands.</summary>
-	[Export] public Node3D HeroLight { get; set; }
-	/// <summary>Effects that fill the air around the hero, such as drifting embers; moved to wherever the hero stands.</summary>
-	[Export] public Node3D Atmosphere { get; set; }
-	/// <summary>How far the hero turns away from facing the camera, in degrees.</summary>
-	[Export(PropertyHint.Range, "-90,90,1,suffix:°")] public float HeroTurnDegrees { get; set; } = -25;
+	[Signal] public delegate void DescentFinishedEventHandler();
 
-	/// <summary>Camera distance along the view; orthographic, so it only has to clear the room.</summary>
-	private const float ViewDistance = 30;
-	private Basis ViewBasis => new Basis(Vector3.Up, Mathf.DegToRad(YawDegrees)) * new Basis(Vector3.Right, -Mathf.DegToRad(PitchDegrees));
-	private Vector3 _stand;
+	[Export] public WorldLighting Lighting { get; set; }
+	[Export] public CutsceneDescentGate Gate { get; set; }
+	[Export] public Camera3D Camera { get; set; }
+	[Export] public HeroShowcase Hero { get; set; }
+	[Export] public Node3D Stand { get; set; }
+	[Export] public Node3D PortraitLights { get; set; }
+	[Export] public MeshInstance3D Shadow { get; set; }
+
+	[ExportGroup("Framing")]
+	[Export(PropertyHint.Range, "0.5,0.85,0.01")] public float HeroScreenX { get; set; } = 0.675f;
+	[Export(PropertyHint.Range, "2,8,0.1,suffix:m")] public float ViewHeight { get; set; } = 3.54f;
+	[Export(PropertyHint.Range, "0.5,4,0.05,suffix:s")] public float DescentSeconds { get; set; } = 2.1f;
+
+	private static readonly StringName Walk = "Walking_A", Run = "Running_A";
+	private CameraAttributesPractical _lens;
 	private string _heroClassId;
+	private Tween _pan;
+	private float _picker;
+	private float _elapsed;
+	private float _startYaw;
+	private float _doorEnergy, _rimEnergy;
+	private readonly List<(Light3D Light, float Energy)> _portrait = [];
+	private bool _walking, _running;
+	public bool Descending { get; private set; }
 
 	public override void _Ready()
 	{
-		if (RoomType == null || Camera == null || Hero == null)
+		_lens = (CameraAttributesPractical)Camera.Attributes.Duplicate();
+		Camera.Attributes = _lens;
+		foreach (Node child in PortraitLights.GetChildren())
 		{
-			GD.PushError($"{Name}: assign the room type, camera and hero.");
-			return;
+			if (child is Light3D light) _portrait.Add((light, light.LightEnergy));
 		}
-
-		// Assembly loads the room's pieces by path; settle what the previous scene left behind first.
-		ResourceCacheGuard.Settle();
-		Room room = RoomAssembler.Assemble(RoomType, Seed, Look);
-		AddChild(room);
-		// The hero stands where an arrival steps off the stairs.
-		PlayerSpawnPoint arrival = room.FindChildren("*", "", true, false).OfType<PlayerSpawnPoint>().FirstOrDefault();
-		_stand = (arrival?.Landing ?? arrival)?.GlobalPosition ?? Vector3.Zero;
-		if (HeroLight != null)
-		{
-			HeroLight.GlobalPosition = _stand;
-		}
-		if (Atmosphere != null)
-		{
-			Atmosphere.GlobalPosition = _stand + Atmosphere.Position;
-		}
-		FrameHero();
-		this.SubscribeUntilExit(GetViewport(), viewport => viewport.SizeChanged += FrameHero, viewport => viewport.SizeChanged -= FrameHero);
+		_doorEnergy = Gate.DoorGlowLight.LightEnergy;
+		_rimEnergy = Gate.RimLight.LightEnergy;
+		this.SubscribeUntilExit(GetViewport(), view => view.SizeChanged += Reframe, view => view.SizeChanged -= Reframe);
+		ResetStage();
 	}
 
-	/// <summary>Stands <paramref name="characterClass"/>'s hero on the stage in its starting kit; a hero already there stays.</summary>
+	/// <summary>Return to the title pose, including when a save disappeared during the approach.</summary>
+	public void ResetStage()
+	{
+		_pan?.Kill();
+		_picker = _elapsed = 0;
+		Descending = false;
+		SetProcess(false);
+		Hero.AutoFlourish = true;
+		if (_heroClassId != null) Hero.PlayIdlePose();
+		Hero.Position = Stand.Position;
+		Shadow.Position = Hero.Position + Vector3.Up * 0.05f;
+		LightGate(0);
+		Reframe();
+	}
+
+	/// <summary>The figure wears its class's starting kit, independent of the live inventory.</summary>
 	public void ShowHero(CharacterClass characterClass)
 	{
-		if (characterClass == null || characterClass.Id == _heroClassId)
-		{
-			return;
-		}
-
+		if (characterClass == null || characterClass.Id == _heroClassId) return;
 		_heroClassId = characterClass.Id;
-		Vector3 toCamera = ViewBasis.Z with { Y = 0 };
-		Hero.GlobalPosition = _stand;
-		Hero.Rotation = new Vector3(0, Mathf.Atan2(toCamera.X, toCamera.Z) + Mathf.DegToRad(HeroTurnDegrees), 0);
 		Hero.Show(characterClass, HeroShowcase.StartingGear(characterClass));
 	}
 
-	/// <summary>Aims the camera so the hero's stand sits at <see cref="HeroScreenX"/> across the screen, whatever its shape.</summary>
-	private void FrameHero()
+	/// <summary>Orbit to show the kit from a second angle without moving the figure under the controls.</summary>
+	public void FramePicker(bool open)
 	{
-		Basis basis = ViewBasis;
-		Vector2 screen = GetViewport().GetVisibleRect().Size;
-		float width = ViewSize * screen.X / Mathf.Max(1, screen.Y);
-		Vector3 target = _stand + Vector3.Up - basis.X * (HeroScreenX - 0.5f) * width;
-		Camera.Projection = Camera3D.ProjectionType.Orthogonal;
-		Camera.Size = ViewSize;
-		Camera.GlobalTransform = new Transform3D(basis, target + basis.Z * ViewDistance);
+		float target = open ? 1f : 0f;
+		_pan?.Kill();
+		if (Mathf.IsEqualApprox(_picker, target)) return;
+		_pan = CreateTween().SetTrans(Tween.TransitionType.Sine);
+		_pan.TweenMethod(Callable.From<float>(value =>
+		{
+			_picker = value;
+			Reframe();
+		}), _picker, target, 0.32);
+	}
+
+	public void BeginDescent()
+	{
+		_pan?.Kill();
+		Hero.AutoFlourish = false;
+		Hero.PlayIdlePose();
+		_startYaw = Hero.RotationDegrees.Y;
+		_elapsed = 0;
+		_walking = _running = false;
+		Descending = true;
+		SetProcess(true);
+	}
+
+	/// <summary>Game time drives the turn, steps and dolly together even at low frame rates.</summary>
+	public override void _Process(double delta)
+	{
+		_elapsed += (float)delta;
+		float t = Mathf.Min(1f, _elapsed / DescentSeconds);
+		if (!_walking && t >= 0.08f)
+		{
+			_walking = true;
+			Hero.PlayClip(Walk, true);
+		}
+		if (!_running && t >= 0.44f)
+		{
+			_running = true;
+			Hero.PlayClip(Run, true);
+		}
+
+		float turn = Mathf.SmoothStep(0.06f, 0.41f, t);
+		float stride = Mathf.Max(0, t - 0.31f);
+		float distance = 0.46f * turn + stride * Mathf.Min(1f, stride * 6f) * 2.7f + Mathf.Max(0, t - 0.46f) * 4.5f;
+		Hero.Position = Stand.Position + new Vector3(-0.25f * Mathf.Sin(Mathf.Pi * turn), 0, -distance);
+		Hero.RotationDegrees = new Vector3(0, Mathf.Lerp(_startYaw, -180f, turn), 0);
+		Shadow.Position = Hero.Position + Vector3.Up * 0.05f;
+		LightGate(Mathf.SmoothStep(0, 0.72f, t));
+		Reframe();
+		if (t >= 1) FinishDescent();
+	}
+
+	public void FinishDescent()
+	{
+		if (!Descending) return;
+		Descending = false;
+		SetProcess(false);
+		EmitSignalDescentFinished();
+	}
+
+	private void LightGate(float approach)
+	{
+		Gate.DoorGlowLight.LightEnergy = Mathf.Lerp(_doorEnergy * 0.53f, _doorEnergy, approach);
+		Gate.RimLight.LightEnergy = Mathf.Lerp(_rimEnergy * 0.42f, _rimEnergy, approach);
+		foreach (var (light, energy) in _portrait) light.LightEnergy = energy * (1f - approach);
+	}
+
+	/// <summary>Use the visible height at the hero's plane so landscape and tablet shots keep the same framing.</summary>
+	private void Reframe()
+	{
+		float approach = Mathf.SmoothStep(0, 0.72f, _elapsed / DescentSeconds);
+		float travel = Stand.Position.Z - Hero.Position.Z;
+		float yaw = Mathf.Lerp(Mathf.Lerp(15, -6, _picker), 1.9f, approach);
+		float pitch = Mathf.Lerp(9 + 4 * _picker, -5.75f, approach);
+		float distance = Mathf.Lerp(5.4f + 1.2f * _picker, 4.4f, approach) + travel * 0.68f;
+		float height = Mathf.Lerp(ViewHeight + 0.11f * _picker, 4.57f, approach) + travel * 0.31f;
+		float x = Mathf.Lerp(HeroScreenX + 0.025f * _picker, 0.49f, approach);
+		float lift = Mathf.Lerp(1.27f, 1.66f, approach);
+		var basis = new Basis(Vector3.Up, Mathf.DegToRad(yaw)) * new Basis(Vector3.Right, -Mathf.DegToRad(pitch));
+		Vector2 size = GetViewport().GetVisibleRect().Size;
+		float width = height * size.X / Mathf.Max(size.Y, 1);
+		Vector3 target = Hero.Position + Vector3.Up * lift - basis.X * ((x - 0.5f) * width);
+		Camera.Fov = Mathf.RadToDeg(2 * Mathf.Atan(height / (2 * distance)));
+		Camera.Transform = new Transform3D(basis, target + basis.Z * distance);
+		_lens.DofBlurFarDistance = distance + 1.1f;
+		_lens.DofBlurNearDistance = distance - 1.6f;
+		_lens.DofBlurAmount = Mathf.Lerp(0.32f, 0.048f, approach);
+		if (_elapsed == 0) Hero.RotationDegrees = new Vector3(0, -27 - 13 * _picker, 0);
 	}
 }

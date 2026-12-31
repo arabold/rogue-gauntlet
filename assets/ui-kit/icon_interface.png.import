@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbia7v5lo3glx"
-path="res://.godot/imported/ribbon.png-9e6d8287239cbb2afa81b8f504114b62.ctex"
+uid="uid://b8ih6ptyxm7km"
+path="res://.godot/imported/icon_interface.png-1349e2b379f90c36e360a21a8633ebed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui-kit/ribbon.png"
-dest_files=["res://.godot/imported/ribbon.png-9e6d8287239cbb2afa81b8f504114b62.ctex"]
+source_file="res://assets/ui-kit/icon_interface.png"
+dest_files=["res://.godot/imported/icon_interface.png-1349e2b379f90c36e360a21a8633ebed.ctex"]
 
 [params]
 

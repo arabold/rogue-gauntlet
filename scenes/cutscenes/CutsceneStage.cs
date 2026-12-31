@@ -28,6 +28,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 	[Export] public PackedScene DescentGateScene { get; set; }
 	[Export] public Camera3D Camera { get; set; }
 	[Export] public HeroShowcase Hero { get; set; }
+	[Export] public Node3D PortraitLights { get; set; }
 	[Export] public Node3D HeroLight { get; set; }
 	[Export] public Node3D Embers { get; set; }
 	[Export] public Node3D Sunbeams { get; set; }
@@ -217,14 +218,20 @@ public partial class CutsceneStage : Node3D, ILitWorld
 			ApplyRoomLighting(isMontage: false);
 		}
 
-		ActiveDescentGate?.SetDarkThreshold(beat.EnterDarkness);
+		ActiveDescentGate?.SetDarkThreshold(beat.EnterDarkness, beat.HeroStandoffPose);
 		if (IsDescentGateStage && !beat.PlayLightFlood)
 		{
-			bool darkThreshold = beat.EnterDarkness;
-			if (AbyssLight != null) AbyssLight.Visible = !darkThreshold;
-			if (OpeningRimLight != null) OpeningRimLight.Visible = !darkThreshold;
-			if (Embers != null) Embers.Visible = !darkThreshold;
+			// The threshold spots point straight into the reverse close-up. Keep them for the silhouette only.
+			if (AbyssLight != null) AbyssLight.Visible = beat.HeroStandoffPose;
+			if (OpeningRimLight != null) OpeningRimLight.Visible = beat.HeroStandoffPose;
+			if (Embers != null) Embers.Visible = !beat.EnterDarkness;
 		}
+
+		// Leave the opening silhouette, the dark crossing and the room floods to their own lights.
+		// In the reverse shot the camera faces the hero from inside the gate.
+		PortraitLights.Visible = !beat.HideHero && !beat.HeroStandoffPose && !beat.EnterDarkness && !beat.PlayLightFlood;
+		PortraitLights.GlobalTransform = new Transform3D(
+			_stageBasis * new Basis(Vector3.Up, IsDawnMood ? 0f : Mathf.DegToRad(-117)), _stand);
 
 		Hero.Visible = !beat.HideHero;
 		if (HeroLight != null)
@@ -598,7 +605,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 			_cameraAttributes.DofBlurNearEnabled = false;
 			_cameraAttributes.DofBlurFarEnabled = _dofBlurAmount > 0.005f;
 			_cameraAttributes.DofBlurAmount = _dofBlurAmount;
-			_cameraAttributes.DofBlurFarDistance = subjectDist + 1.8f;
+			_cameraAttributes.DofBlurFarDistance = subjectDist + (PortraitLights.Visible ? 1.1f : 1.8f);
 			_cameraAttributes.DofBlurFarTransition = _dofFarTransition;
 		}
 	}
@@ -863,7 +870,7 @@ public partial class CutsceneStage : Node3D, ILitWorld
 	private void UpdateMontageWispLight(int index, OmniLight3D light, float alpha)
 	{
 		float travelSpan = Mathf.Max(0.4f, _vfxDuration * 0.72f);
-		float peakLightEnergy = _wispsFromStairwell ? 3.2f : 8.5f;
+		float peakLightEnergy = _wispsFromStairwell ? 2f : 3.2f;
 		ref readonly HealingWispProfile wisp = ref _wispProfiles[index];
 		float u = Mathf.Clamp((_vfxElapsed - wisp.Delay) / travelSpan, 0f, 1f);
 		float active = u > 0.01f && u < 0.99f ? Mathf.Sin(u * Mathf.Pi) : 0f;

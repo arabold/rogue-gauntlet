@@ -11,7 +11,6 @@
 [ext_resource type="Script" uid="uid://xqjxbcoka2pa" path="res://scenes/ui/debug/CombatDisplayTool.cs" id="8_combat_tool"]
 [ext_resource type="Script" uid="uid://cgnr4nnkdltup" path="res://scenes/ui/debug/LevelTool.cs" id="9_level_tool"]
 [ext_resource type="Script" path="res://scenes/ui/debug/StatisticsTool.cs" id="17_statistics_tool"]
-[ext_resource type="Script" uid="uid://cb8u1t1il5ppn" path="res://scenes/ui/debug/PlaytestTool.cs" id="10_playtest_tool"]
 [ext_resource type="PackedScene" uid="uid://dhwia6ftkl8hp" path="res://scenes/debug/combat/combat_practice_target.tscn" id="10_practice_target"]
 [ext_resource type="Resource" uid="uid://ckg22fpngqemx" path="res://scenes/items/food/food/food_bread_roll.tres" id="11_fill_item"]
 [ext_resource type="Script" uid="uid://bt3st4xcbltfv" path="res://scenes/ui/debug/VisualEffectsTool.cs" id="12_visual_tool"]
@@ -163,7 +162,7 @@ visible = false
 custom_minimum_size = Vector2(0, 32)
 theme_override_constants/separation = 8
 script = ExtResource("1_debug_menu")
-Tools = [NodePath("ItemSpawnTool"), NodePath("SpellCastTool"), NodePath("MonsterTool"), NodePath("HeroTool"), NodePath("CombatDisplayTool"), NodePath("LevelTool"), NodePath("VisualEffectsTool"), NodePath("PlaytestTool"), NodePath("StatisticsTool")]
+Tools = [NodePath("ItemSpawnTool"), NodePath("SpellCastTool"), NodePath("MonsterTool"), NodePath("HeroTool"), NodePath("CombatDisplayTool"), NodePath("LevelTool"), NodePath("VisualEffectsTool"), NodePath("StatisticsTool")]
 
 [node name="DebugMenuButton" type="MenuButton" parent="."]
 unique_name_in_owner = true
@@ -172,8 +171,10 @@ theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_button_pressed")
 theme_override_styles/focus = SubResource("StyleBoxFlat_button_hover")
 text = "Debug"
+flat = false
 
 [node name="FpsPanel" type="PanelContainer" parent="."]
 layout_mode = 2
@@ -219,10 +220,6 @@ Title = "Level"
 [node name="StatisticsTool" type="Node" parent="."]
 script = ExtResource("17_statistics_tool")
 Title = "Statistics"
-
-[node name="PlaytestTool" type="Node" parent="."]
-script = ExtResource("10_playtest_tool")
-Title = "Playtest"
 
 [node name="VisualEffectsTool" type="Node" parent="."]
 script = ExtResource("12_visual_tool")

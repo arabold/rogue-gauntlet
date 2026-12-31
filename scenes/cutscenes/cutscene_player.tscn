@@ -24,6 +24,13 @@
 [ext_resource type="Shader" path="res://scenes/cutscenes/storybook_slide.gdshader" id="storybook_slide_shader"]
 [ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_descent_gate.tscn" id="descent_gate"]
 
+[ext_resource type="Environment" path="res://scenes/cutscenes/stage_environment.tres" id="environment"]
+[ext_resource type="PackedScene" path="res://scenes/cutscenes/stage_lights.tscn" id="portrait"]
+[ext_resource type="Shader" path="res://scenes/cutscenes/stage_vignette.gdshader" id="vignette"]
+
+[sub_resource type="ShaderMaterial" id="Vignette"]
+shader = ExtResource("vignette")
+
 [sub_resource type="Gradient" id="Gradient_embers"]
 offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
 colors = PackedColorArray(1, 0.72, 0.35, 0, 1, 0.74, 0.38, 0.95, 1, 0.58, 0.24, 0.7, 1, 0.45, 0.18, 0)
@@ -140,7 +147,7 @@ SkipButton = NodePath("HUD/SkipButton")
 Curtain = NodePath("HUD/Curtain")
 EndScreen = NodePath("EndScreen")
 
-[node name="CutsceneStage" type="Node3D" parent="." node_paths=PackedStringArray("Lighting", "Camera", "Hero", "HeroLight", "Embers", "Sunbeams", "SunShafts", "OpeningRimLight", "AbyssLight", "DawnSunLight", "HealingWaveLight")]
+[node name="CutsceneStage" type="Node3D" parent="." node_paths=PackedStringArray("Lighting", "Camera", "Hero", "HeroLight", "PortraitLights", "Embers", "Sunbeams", "SunShafts", "OpeningRimLight", "AbyssLight", "DawnSunLight", "HealingWaveLight")]
 script = ExtResource("stage_script")
 Lighting = NodePath("WorldLighting")
 RoomType = ExtResource("descent_hall")
@@ -149,6 +156,7 @@ DescentGateScene = ExtResource("descent_gate")
 Camera = NodePath("Camera3D")
 Hero = NodePath("Hero")
 HeroLight = NodePath("HeroLight")
+PortraitLights = NodePath("PortraitLights")
 Embers = NodePath("Embers")
 Sunbeams = NodePath("Sunbeams")
 SunShafts = NodePath("SunShafts")
@@ -161,12 +169,17 @@ WispNoiseTexture = ExtResource("hole_noise")
 CyanWispRamp = ExtResource("wisp_ramp")
 GoldWispRamp = ExtResource("gold_ramp")
 WispFlareTexture = SubResource("GradientTexture2D_wisp_flare")
+DawnFillScale = 0.28
 WispCoreColor = Color(1, 0.96, 0.78, 1)
 CyanWispLightColor = Color(0.28, 0.92, 1, 1)
 GoldWispLightColor = Color(1, 0.76, 0.32, 1)
 RubbleColor = Color(0.32, 0.30, 0.28, 1)
 
 [node name="WorldLighting" parent="CutsceneStage" instance=ExtResource("lighting")]
+environment = ExtResource("environment")
+
+[node name="PortraitLights" parent="CutsceneStage" instance=ExtResource("portrait")]
+visible = false
 
 [node name="DungeonSurfaceFinish" parent="CutsceneStage" instance=ExtResource("surface_finish")]
 
@@ -198,7 +211,7 @@ omni_range = 10.5
 transform = Transform3D(0.829038, -0.245184, 0.502619, 0, 0.898794, 0.438371, -0.559193, -0.363427, 0.745134, 0, 9, 0)
 visible = false
 light_color = Color(1, 0.86, 0.56, 1)
-light_energy = 2.05
+light_energy = 0.46
 shadow_enabled = true
 
 [node name="HealingWaveLight" type="OmniLight3D" parent="CutsceneStage"]
@@ -248,6 +261,14 @@ preprocess = 5.0
 visibility_aabb = AABB(-8, -4, -8, 16, 8, 16)
 process_material = SubResource("ParticleProcessMaterial_sun")
 draw_pass_1 = SubResource("QuadMesh_sun_mote")
+
+[node name="Vignette" type="ColorRect" parent="."]
+material = SubResource("Vignette")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="VoicePlayer" type="AudioStreamPlayer" parent="."]
 bus = &"Voice"

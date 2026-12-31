@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://cqdvceswgewai" path="res://assets/ui-kit/arrow_left.png" id="3_left"]
 [ext_resource type="Texture2D" uid="uid://c2ghgaot5h8tq" path="res://assets/ui-kit/arrow_right.png" id="4_right"]
 
+[ext_resource type="PackedScene" path="res://scenes/menu/back_button.tscn" id="back"]
+
 [node name="CharacterPanel" type="Control" node_paths=PackedStringArray("NameLabel", "TaglineLabel", "StrengthValue", "DexterityValue", "VitalityValue", "IntelligenceValue", "HealthValue", "ManaValue", "PreviousButton", "NextButton", "BackButton", "StartButton")]
 process_mode = 3
 layout_mode = 3
@@ -26,24 +28,24 @@ HealthValue = NodePath("Column/Stats/Health/Value")
 ManaValue = NodePath("Column/Stats/Mana/Value")
 PreviousButton = NodePath("Column/NameRow/PreviousButton")
 NextButton = NodePath("Column/NameRow/NextButton")
-BackButton = NodePath("Column/Buttons/BackButton")
-StartButton = NodePath("Column/Buttons/StartButton")
+BackButton = NodePath("BackButton")
+StartButton = NodePath("Column/StartButton")
 
 [node name="Column" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(656, 0)
+custom_minimum_size = Vector2(740, 0)
 layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 128.0
-offset_right = 784.0
+anchor_left = 0.275
+anchor_right = 0.275
+anchor_top = 0.55
+anchor_bottom = 0.55
+grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
 [node name="Caption" type="Label" parent="Column"]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
-text = "Choose Hero"
+theme_type_variation = &"MenuAccent"
+text = "Choose your hero"
 horizontal_alignment = 1
 uppercase = true
 
@@ -52,10 +54,10 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="PreviousButton" type="Button" parent="Column/NameRow"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(110, 104)
 layout_mode = 2
 size_flags_vertical = 4
-focus_mode = 2
+focus_mode = 0
 theme_type_variation = &"ArrowButton"
 icon = ExtResource("3_left")
 icon_alignment = 1
@@ -63,22 +65,22 @@ icon_alignment = 1
 [node name="Name" type="Label" parent="Column/NameRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"TitleLabel"
+theme_type_variation = &"HeroName"
 text = "Barbarian"
 horizontal_alignment = 1
 
 [node name="NextButton" type="Button" parent="Column/NameRow"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(110, 104)
 layout_mode = 2
 size_flags_vertical = 4
-focus_mode = 2
+focus_mode = 0
 theme_type_variation = &"ArrowButton"
 icon = ExtResource("4_right")
 icon_alignment = 1
 
 [node name="Tagline" type="Label" parent="Column"]
 layout_mode = 2
-theme_type_variation = &"CaptionLabel"
+theme_type_variation = &"MenuText"
 text = "Heavy hitter. Shrugs off blows."
 horizontal_alignment = 1
 
@@ -95,13 +97,13 @@ theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Column/Stats/Strength"]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
+theme_type_variation = &"MenuCaption"
 text = "STR"
 horizontal_alignment = 1
 
 [node name="Value" type="Label" parent="Column/Stats/Strength"]
 layout_mode = 2
-theme_type_variation = &"ValueLabel"
+theme_type_variation = &"MenuValue"
 text = "10"
 horizontal_alignment = 1
 
@@ -112,13 +114,13 @@ theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Column/Stats/Dexterity"]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
+theme_type_variation = &"MenuCaption"
 text = "DEX"
 horizontal_alignment = 1
 
 [node name="Value" type="Label" parent="Column/Stats/Dexterity"]
 layout_mode = 2
-theme_type_variation = &"ValueLabel"
+theme_type_variation = &"MenuValue"
 text = "10"
 horizontal_alignment = 1
 
@@ -129,13 +131,13 @@ theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Column/Stats/Vitality"]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
+theme_type_variation = &"MenuCaption"
 text = "VIT"
 horizontal_alignment = 1
 
 [node name="Value" type="Label" parent="Column/Stats/Vitality"]
 layout_mode = 2
-theme_type_variation = &"ValueLabel"
+theme_type_variation = &"MenuValue"
 text = "10"
 horizontal_alignment = 1
 
@@ -146,13 +148,13 @@ theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Column/Stats/Intelligence"]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
+theme_type_variation = &"MenuCaption"
 text = "INT"
 horizontal_alignment = 1
 
 [node name="Value" type="Label" parent="Column/Stats/Intelligence"]
 layout_mode = 2
-theme_type_variation = &"ValueLabel"
+theme_type_variation = &"MenuValue"
 text = "10"
 horizontal_alignment = 1
 
@@ -163,13 +165,13 @@ theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Column/Stats/Health"]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
+theme_type_variation = &"MenuCaption"
 text = "HP"
 horizontal_alignment = 1
 
 [node name="Value" type="Label" parent="Column/Stats/Health"]
 layout_mode = 2
-theme_type_variation = &"ValueLabel"
+theme_type_variation = &"HealthValue"
 text = "10"
 horizontal_alignment = 1
 
@@ -180,13 +182,13 @@ theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Column/Stats/Mana"]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
+theme_type_variation = &"MenuCaption"
 text = "MP"
 horizontal_alignment = 1
 
 [node name="Value" type="Label" parent="Column/Stats/Mana"]
 layout_mode = 2
-theme_type_variation = &"ValueLabel"
+theme_type_variation = &"ManaValue"
 text = "10"
 horizontal_alignment = 1
 
@@ -194,19 +196,12 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="Column"]
+[node name="StartButton" type="Button" parent="Column"]
+custom_minimum_size = Vector2(540, 128)
 layout_mode = 2
-theme_override_constants/separation = 16
+size_flags_horizontal = 4
+theme_type_variation = &"PlayButton"
+text = "Start Run"
 
-[node name="BackButton" type="Button" parent="Column/Buttons"]
-custom_minimum_size = Vector2(320, 64)
-layout_mode = 2
-focus_mode = 2
-text = "Back"
-
-[node name="StartButton" type="Button" parent="Column/Buttons"]
-custom_minimum_size = Vector2(320, 64)
-layout_mode = 2
-focus_mode = 2
-theme_type_variation = &"PrimaryButton"
-text = "Start"
+[node name="BackButton" parent="." instance=ExtResource("back")]
+layout_mode = 1

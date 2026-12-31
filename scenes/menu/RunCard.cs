@@ -17,13 +17,11 @@ public partial class RunCard : Button
 	[Export] public Label SavedLabel { get; set; }
 	[Export] public Color FallenTint { get; set; } = new(0.42f, 0.4f, 0.4f);
 
-	private static readonly StringName Caption = "CaptionLabel", Warning = "WarningLabel", Accent = "AccentLabel";
-
-	private bool _hasPortrait;
+	private static readonly StringName Caption = "MenuText", Warning = "WarningLabel", Accent = "AccentLabel";
 
 	public SaveSlotMetadata Slot { get; private set; }
-	/// <summary>The slot holds a run of the current version, in progress or fallen; anything else is free to start in.</summary>
-	public bool HoldsRun => Slot is { HasSave: true, CanLoad: true };
+	/// <summary>The slot holds a run; anything else is free to start in.</summary>
+	public bool HoldsRun => Slot?.HoldsRun == true;
 
 	public override void _Ready() => Portrait.SetActive(false);
 
@@ -32,7 +30,7 @@ public partial class RunCard : Button
 	{
 		if (what == NotificationVisibilityChanged)
 		{
-			Portrait?.SetActive(_hasPortrait && IsVisibleInTree());
+			Portrait?.SetActive(PortraitView.Visible && IsVisibleInTree());
 		}
 	}
 
@@ -46,7 +44,6 @@ public partial class RunCard : Button
 		PortraitView.Visible = portrait;
 		PortraitView.Modulate = fallen ? FallenTint : Colors.White;
 		EmptyMark.Visible = !portrait;
-		_hasPortrait = portrait;
 		Portrait.SetActive(portrait && IsVisibleInTree());
 		if (portrait)
 		{
@@ -59,6 +56,8 @@ public partial class RunCard : Button
 			: fallen ? $"Fell on Depth {slot.DungeonDepth}"
 			: won ? $"Conquered Depth {slot.DungeonDepth}"
 			: $"Depth {slot.DungeonDepth} · Level {slot.XpLevel}";
+		LineLabel.Visible = slot.HasSave;
+		SavedLabel.Visible = HoldsRun;
 		SavedLabel.Text = HoldsRun && slot.SavedAt?.ToLocalTime() is { } saved ? $"{saved:d} · {saved:t}" : "";
 	}
 }
