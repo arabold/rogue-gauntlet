@@ -29,8 +29,6 @@ public partial class ShotRecorder : Node
 
 	private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip };
 	private static readonly StringName MoveLeft = "move_left", MoveRight = "move_right", MoveUp = "move_up", MoveDown = "move_down";
-	/// <summary>The skeletons' state machine: the rise they spawn in, the stance it ends in, and its playback.</summary>
-	private static readonly StringName RiseState = "Spawn", StandState = "Idle", Playback = "parameters/playback";
 
 	private Shot _shot;
 	private Node _world;
@@ -211,10 +209,7 @@ public partial class ShotRecorder : Node
 			case "spawn":
 				var monsters = _menu.GetTool<MonsterTool>();
 				monsters.Count = step.Count;
-				var known = monsters.Spawned.ToHashSet();
 				monsters.Spawn(ResourceLoader.Load<PackedScene>(step.Path), step.Distance > 0 ? step.Distance : null, step.Animate);
-				if (step.Animate) break;
-				foreach (Node3D monster in monsters.Spawned.Where(monster => !known.Contains(monster))) StartStanding(monster);
 				break;
 			case "status":
 				_menu.GetTool<HeroTool>().SetStatus(ResourceLoader.Load<StatusCondition>(step.Path), step.On);
@@ -387,22 +382,6 @@ public partial class ShotRecorder : Node
 		return floor.Map.TileToWorld(middle.X, middle.Y);
 	}
 
-	/// <summary>
-	/// Starts a spawned monster standing: skeletons rise out of the ground whenever they are made, which play hides by
-	/// spawning them before the hero arrives, while a shot's spawn would show it.
-	/// </summary>
-	private static void StartStanding(Node3D monster)
-	{
-		foreach (AnimationTree tree in monster.FindChildren("*", nameof(AnimationTree), true, false).OfType<AnimationTree>())
-		{
-			if (tree.TreeRoot is AnimationNodeStateMachine machine && machine.HasNode(RiseState) && machine.HasNode(StandState)
-				&& tree.Get(Playback).AsGodotObject() is AnimationNodeStateMachinePlayback playback)
-			{
-				playback.Start(StandState);
-			}
-		}
-	}
-
 	private static void Press(StringName action, float strength)
 	{
 		if (strength > 0.01f) Input.ActionPress(action, Mathf.Min(strength, 1));
@@ -469,7 +448,6 @@ public partial class ShotRecorder : Node
 		public double At { get; set; }
 		public string Do { get; set; } = "";
 		public bool On { get; set; } = true;
-		/// <summary>Whether a <c>spawn</c> plays its entrance, such as a skeleton's rise out of the ground; off, the monster starts standing.</summary>
 		public bool Animate { get; set; }
 		/// <summary>The item, spell or monster scene; <c>enemy</c> for a walk toward the nearest monster; part of a monster scene's path for <c>target</c>.</summary>
 		public string Path { get; set; } = "";

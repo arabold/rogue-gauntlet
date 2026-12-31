@@ -3,7 +3,7 @@
 #
 #   record_shots.sh <workdir> <shot>...
 #
-# A shot is a name from scenes/debug/recording/shots/ (battle_open) or a path to a shot JSON. Each take lands in
+# A shot is a name from scenes/debug/recording/shots/ (fireball) or a path to a shot JSON. Each take lands in
 # <workdir>/out/<name>.avi with its log (<name>.log, holding SHOT_START and SHOT_STEP) and sheet (<name>.png).
 # RES=1280x1080 changes the resolution. Runs windowed: Movie Maker needs a real renderer, and it fixes the frame
 # rate, so a take repeats exactly however slowly it renders. Never run two at once (see SKILL.md).
