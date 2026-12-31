@@ -41,14 +41,24 @@ L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scene
 
 | Class | Move | What it does | Recharge |
 | --- | --- | --- | --- |
-| Barbarian | **Rage** | 6 s of +25% damage and +25% speed; hits neither interrupt, stagger nor push and drain no poise (`ActorState.Steadfast`). The Scroll of Rage gives any class the same for 15 s; the two share a look, so they never stack | 25 s |
+| Barbarian | **War Cry** | Monsters within 4 m cower for 2 s, then 6 s of rage: +25% damage, +25% speed and +50% armor; hits neither interrupt, stagger nor push and drain no poise (`ActorState.Steadfast`). The Scroll of Rage gives any class the rage for 15 s, without the armor; the two share a look, so they never stack | 15 s |
 | Mage | **Protective Burst** | Throws everything within 3 m back 3 m without damage and leaves a ward (`WardEffect`) that takes damage worth 10% of the Mage's health for 3 s | 8 s |
 | Rogue | **Smoke Bomb** | A blinding flash and a 4 m wide cloud, as wide as melee monsters stand off, that stays for 3 s: monsters inside stumble about unable to attack or defend and are [Vulnerable](combat-system.md#facing-and-sneak-attacks); a gatekeeper is only Vulnerable | 12 s |
 | Knight | **Shield Charge** | Rushes 5 m where the Knight faces, with or without a shield: everything in the half circle ahead takes half a normal hit once, is thrown 2 m to the side it stands on and is Vulnerable for 2 s | 10 s |
 
-- **As a spell:** rage, the burst and the smoke are spells without a mana price (`SpellClassAction`): `ApplySpellEffect`, `BurstSpellEffect` and `StandingGroundSpellEffect`.
-- **As an attack:** the charge is a travelling melee attack (`ChargeClassAction`) with `ThrowsAside`. Ordinary hits do not stop it. A wall ends it, and so does a gatekeeper in its way, which cannot be thrown and loses poise instead. Neither armor nor a slow weapon shortens it.
+Every move grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage follows from the hero's level alone, so nothing is chosen or saved, and it is the spell level the move casts at. The recharge never changes. Reaching a stage writes a log line and flashes the move's button.
+
+| Move | From level 8 | From level 16 |
+| --- | --- | --- |
+| **War Cry** | The cry reaches 5.5 m and monsters cower for 2.5 s | Each kill keeps the rage going 1 s longer, at most 4 s a cry (`LastingEffect.KillSecondsByLevel`) |
+| **Protective Burst** | The air explodes: half a normal hit of air damage, with a heavier impact | Radius and push grow to 4 m, damage to three quarters of a hit |
+| **Smoke Bomb** | The smoke turns green and also poisons: 15% of a hit a second, past armor, until 2 s after leaving it; gatekeepers too | The cloud is 6 m wide and stays 4.5 s |
+| **Shield Charge** | Rushes 6.5 m at the same speed and reaches 2.6 m ahead instead of 2.2 m | What it throws is also stunned for 1.5 s; it takes twice the poise (40), which is what a gatekeeper feels, as none can be stunned |
+
+- **As a spell:** the cry, the burst and the smoke are spells without a mana price (`SpellClassAction`): two `BurstSpellEffect`s and a `StandingGroundSpellEffect`.
+- **As an attack:** the charge is a travelling melee attack (`ChargeClassAction`, one `AttackDefinition` a stage) with `ThrowsAside`. Ordinary hits do not stop it. A wall ends it, and so does a gatekeeper in its way, which cannot be thrown and loses poise instead. It throws a monster out of a committed swing, which no ordinary hit can; its recharge keeps that to one swing at a time. A monster in an uninterruptible attack cannot be thrown and blocks the way. Neither armor nor a slow weapon shortens it.
 - **Confusion:** a confused monster drops what it does and staggers at half speed in turning directions, off pits and walls (`EnemyBehaviorComponent.IsDisoriented`). Being carried through an uninterruptible attack, staggered or held comes first.
+- **Cowering:** under the same conditions, a cowering monster stops where it stands, ducks and neither attacks nor defends (`EnemyBehaviorComponent.IsCowering`). It is not Vulnerable. Brutes and gatekeepers never cower.
 
 The [balance model](balance-model.md#gear) prices the moves (`MOVES`).
 

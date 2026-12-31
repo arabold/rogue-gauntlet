@@ -32,7 +32,7 @@ Intelligence, so the pool follows INT, and the Rogue gains double crit chance pe
 
 | Class | Identity | Starting gear |
 |---|---|---|
-| Barbarian | Strength; cleaves once it finds a two-handed weapon | One-handed axe, Barbarian Harness and Bear Hood (medium) |
+| Barbarian | Strength; cleaves crowds with a two-handed weapon | Two-handed Battle Axe, Barbarian Harness and Bear Hood (medium) |
 | Knight | Sword and shield behind heavy armor | Sword and shield, Knight Armor and Knight Helmet (heavy) |
 | Rogue | Dexterity crits, crossbow openers, quick feet | Crossbow, eight triple bolts, dagger and two lockpicks, Ranger Coat and Rogue Hood (light) |
 | Mage | Intelligence; homing wand missiles and Fireball | Wand of Fireball and a pre-identified small healing potion, Mage Coat and Wizard Hat (light) |

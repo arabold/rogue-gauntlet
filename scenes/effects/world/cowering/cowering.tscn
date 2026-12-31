@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/world/cowering/cowering_marks.gdshader" id="marks"]
+
+[sub_resource type="Curve" id="envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="ShaderMaterial" id="marks_material"]
+render_priority = 1
+shader = ExtResource("marks")
+
+[sub_resource type="QuadMesh" id="card"]
+size = Vector2(0.7, 0.7)
+
+[node name="Cowering" type="Node3D" node_paths=PackedStringArray("Layers")]
+script = ExtResource("script")
+Duration = 1.5
+EnterTime = 0.1
+ExitTime = 0.2
+FadesBeforeRelease = true
+Envelope = SubResource("envelope")
+Layers = [NodePath("Marks")]
+
+[node name="Marks" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("marks_material")
+mesh = SubResource("card")

@@ -65,7 +65,8 @@ those become authored too is open.
 
 Skill is the one input the game cannot know, so the model plays four players (`SKILL`). *Avoid* is the share of
 monster attacks they avoid by dodging or spacing. *Efficiency* is the share of their own attacks that land.
-They differ in when they drink potions and how many found potions they can identify. `TARGETS` sets the odds of
+They differ in when they drink potions, how many found potions they can identify and how often they think of their
+class move. `TARGETS` sets the odds of
 arriving at a depth for each, and `survival` simulates them:
 
 | Skill | Avoid melee / ranged / homing | Efficiency | Arrival odds target |
@@ -186,8 +187,8 @@ Each found weapon turns up a Poisson number of times at its measured rate (`WEAP
 the best one beats a damage `x` with chance `1 − exp(−count above x)`. The model ranks weapons by total damage
 against a neutral target, then keeps the expected physical hit and the contribution of each element separate.
 The supply probe measures innate damage (`WEAPON_ELEMENTS`) together with rolled bonuses. Most floor weapons come from chests and reward
-rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until a
-two-handed weapon it can expect does more in its fight than its best one-handed one (`fight_value`: damage a second
+rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian starts
+two-handed and takes up a one-handed weapon only while that does more in its fight than its best two-hander (`fight_value`: damage a second
 through a standard monster's armor, with the crowd a swing strikes).
 
 - **Weapons:** the reference one-handed sword's mean hit is `18.5 × 1.05^(depth − 1)`, so a T1 sword rolls 10–25: about
@@ -239,10 +240,12 @@ through a standard monster's armor, with the crowd a swing strikes).
   ordinary swings. It costs every kind the same single-target damage and pays only against packs; the simulator fires
   it whenever it is ready. Ranged weapons have none; the crossbow's special bolts and a focus's spell take the key ([combat roles plan](specs/combat-roles-plan.md)).
 - **Class moves** (`MOVES`): L is free, on a recharge and the same whatever the hands hold ([class
-  moves](weapon-attack-system.md#class-moves)). The simulator uses each whenever it is ready and has a use: rage at a
+  moves](weapon-attack-system.md#class-moves)). A player uses it only in some fights (`SKILL` `move`: 30% for a novice,
+  measured as 18 of one player's 60 fights played without a strategy; the other tiers are unmeasured). In those the simulator uses it
+  whenever it is ready and has a use: the war cry at a
   pack or a gatekeeper, as the two sides close in where it can, the others once a melee monster is engaged, on the one
   the hero faces and each other at `reach` odds (unmeasured). The charge lands as often as the hero bot's do (`lands`),
-  well above the hero's swings; the others surround the hero and cannot miss. It prices rage's damage but not its speed or freedom from interruptions, and the seconds a
+  well above the hero's swings; the others surround the hero and cannot miss. It prices the rage's damage but not its speed, armor, freedom from interruptions or the seconds monsters cower, and the seconds a
   monster stays in the smoke as measured in the arena. The reference has no move, so monsters are derived against a
   hero without one, and every class now fares better than the monsters were sized for.
 - **Special bolts** (`BOLTS`): K with a crossbow fires one bolt of the loaded stack ([special
@@ -427,8 +430,8 @@ archetype marks the gatekeeper bonus. `simulate.py monster` evaluates proposed s
 
 A floor spends a budget of standard fights (`FLOOR["budget"]`, rising with depth) on **packs**, not single monsters, so
 roles appear together. Rats lead: rat packs from depth 1 and hordes from depth 2, with fodder pairs, lone standards,
-patrols (standard and fodder), sentries (a shooter) and, from depth 4, the Garrison's escorted warbands (two standards
-and a caster who heals them, with the caster's two fodder); guard posts (brute and shooter) and vanguards (brute,
+patrols (standard and fodder), sentries (a shooter) and, from depth 4, the Garrison's escorted warbands (a standard
+and a caster who raises more fodder, with the caster's two fodder); guard posts (brute and shooter) and vanguards (brute,
 standard and shooter) join from depth 4, later realms bring warbands without an escort, and deeper realms
 add lone fodder, standard pairs and trios, lone swarmers, swarmer pairs and fodder trios. Each pack has a depth range in
 `params.PACKS`. Gatekeeper floors spend a share of the budget (`boss_budget_share`), then the gatekeeper. The simulator
@@ -536,7 +539,7 @@ A class passes when each of these holds at regular skill:
 | Class | Start STR/DEX/VIT/INT | Growth per level | Kit | Strong against | Weak against |
 | --- | --- | --- | --- | --- | --- |
 | Knight | 9 / 9 / 10 / 6 | STR .3, DEX .25, VIT .3, INT .15 | sword, shield, heavy armor | packs, swarms | gatekeepers |
-| Barbarian | 12 / 7 / 10 / 5 | STR .45, DEX .1, VIT .25, INT .15 | one-handed axe, then two-handed, medium armor | gatekeepers | — |
+| Barbarian | 12 / 7 / 10 / 5 | STR .45, DEX .1, VIT .25, INT .15 | two-handed axe, medium armor | gatekeepers | — |
 | Rogue | 9 / 15 / 11 / 8 | STR .2, DEX .5, VIT .25, INT .15 | dagger, crossbow opener and special bolts, light armor, 2% crit per DEX | gatekeepers | packs |
 | Mage | 6 / 10 / 10 / 15 | STR .1, DEX .1, VIT .3, INT .5 | wand (kites), Fireball, light armor | packs | gatekeepers |
 
@@ -621,7 +624,7 @@ After changing a monster or a pack, run `measure`, then `derive --only threat`. 
 
 `HeroBot` plays the real hero through its input against the same parties: it walks up, swings its weapon, steps back and
 dodges the attacks worth avoiding that it notices, after a human reaction time. It drinks nothing and never changes weapons. How it
-plays (reaction, attention, concern, caution, misjudged reach) is in [`hero_bot.json`](../scripts/balance/hero_bot.json), beside
+plays (reaction, attention, respect, concern, caution, misjudged reach) is in [`hero_bot.json`](../scripts/balance/hero_bot.json), beside
 what it avoided in every party.
 
 ```bash
@@ -638,16 +641,27 @@ K and L ready and allows two special bolts. The report gives the health lost per
 Both sets make the bot's mistakes, so a move's worth to one kit is surer than one kit against another: the arena has no
 walls to be cornered against, which favors the ranged kits. Without `--classes` the bot uses neither K nor L.
 
+A `ThreatProbe` trial with a `Room` walls the fight into a square room of that many metres a side (8 is a cell, 12 a small
+room); the commands above always play in the open. Compare both before calling an encounter too strong or too weak:
+ranged kits lose clearly more in small rooms, melee kits about the same. The room has no cover, and the bot would not use
+any, so an attack a player breaks by stepping behind a column, such as the Vampire Overlord's Life Drain, looks worse
+here than it is. Play an encounter at the depth it first appears on, not at its authored depth.
+
 What it dodges follows three rules, the same for every monster (`HeroBot`): shots and spells always, melee blows that
 cost at least `Concern` (8%) of its full health after armor, and the attacks of a monster whose armor blocks much of its
-own blows, which it uses to get behind it. It trades blows with anything weaker.
+own blows, which it uses to get behind it. It trades blows with anything weaker. Of those attacks it acts on `Attention`
+(75%) of the shots, spells and gatekeepers' blows, but only on `Respect` (45%) of an ordinary monster's: people dodge
+gatekeepers and shots, and trade with a zombie even when its bite costs 15% of their health.
 
-**Read it as a rough guide; nothing derives from its numbers.** It misses recorded players' avoidance by 12% on average,
-where dodging everything missed by 13% and one flat guess for every monster by 10.5%, and its settings were fitted on those
-same recordings, so only a new playtest can test it. The first one (2026-12-27, crossbow and wand) it failed on rats: 61%
-of 23 Plague Rat attacks landed on the player, 25% of 16 on the bot. In the fitted
-recordings, the melee monsters met most often are close (skeletons, the Warden, rats within about 13 points). It avoids far more zombie attacks than players do, and fewer of the acid blob's, mage's,
-crossbowman's and tentacle's, so discount those. Compare `of flat` between monsters to find ones worth more or less than
+**Read it as a rough guide; nothing derives from its numbers.** It misses recorded melee players' avoidance by 9.4% on
+average against 9.9% for one flat guess for every monster, on the recordings its settings were fitted to (up to the
+dagger Rogue of 2026-12-30), so only a new melee playtest can test it. The first one,
+a Knight the same day, it failed: a miss of 14% against 7% for a flat guess, though on just 25 attacks of two monsters
+(rats and minions), each within its margin. That player pressed dodge in none of 34 attacks. It still avoids more zombie attacks than players
+do, and fewer of the acid blob's, kobold's, mage's, crossbowman's and tentacle's, so discount those. **Its ranged kits
+fare far too well against rats:** in the open arena its Mage loses about 3 health per Plague Rat of a pack, where the
+player lost 41 on real floors (2026-12-30) and more than half of the rats' attacks landed in both ranged playtests.
+Compare `of flat` between monsters to find ones worth more or less than
 their price, and distrust rows with few attacks. Prices stay flat.
 
 ### Game content
@@ -771,7 +785,7 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   `playtest` reports per floor the time spent, kills, XP, level, damage taken and healing (in max health), the
   healing potions found by size against the model's supply, and gear found. Per monster type it reports the hero's
   contacts to kill one (blocked ones count; mean and range), one-hit kills, seconds from the first contact to the
-  kill and the damage the type dealt, then floor trap and gauntlet damage and hits, and the first weapon picked up. A
+  kill and the damage the type dealt, then floor trap, gauntlet and own supplies' (spoiled food) damage and hits, and the first weapon picked up. A
   monster is named by its death, else by its node name. It then lists every hidden item type found (potions, scrolls,
   jewelry) by its real name, how many were found and used, and how each was identified, the cursed items the hero put
   on, and each timed effect on the hero (how often it started, how long it lasted, whether it expired or was cured, and
@@ -811,8 +825,8 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
 9. **Measure cleave.** Fit `WEAPONS` `cleave` from the next melee playtests' traced crowds; its 0.6 is estimated from
    older traces. Per-neighbour cleave raised melee survival by 3–8 points and lowered the class-mean realm cost by
    about 3%, leaving the Mage, which does not cleave, a little further behind the melee classes in survival.
-10. **Validate the [hero bot](#hero-bot).** Run `bot --check` on a playtest recorded after 2026-12-27, before any
-    retuning. Once it beats a flat guess it can give the share of a pack's damage a player takes, in place of the
+10. **Validate the [hero bot](#hero-bot).** Run `bot --check` on every melee playtest recorded from 2026-12-30T18-34 on, together,
+    before any retuning: one run holds too few attacks to decide. Once it beats a flat guess on it, it can give the share of a pack's damage a player takes, in place of the
     simulator's fights.
 
 ## Not modeled yet

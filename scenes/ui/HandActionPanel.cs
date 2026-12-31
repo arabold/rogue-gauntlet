@@ -48,6 +48,11 @@ public partial class HandActionPanel : RoundSlot
 	/// <summary>Only ammunition has a numeric count. Spells keep their element and shape badge.</summary>
 	[Export] public ItemSlotOverlay Overlay { get; set; }
 
+	private const float UpgradeFlashScale = 1.7f, UpgradeFlashSeconds = 1.2f;
+	/// <summary>Overbright: it lifts the glyph's gold toward white.</summary>
+	private static readonly Color UpgradeFlashColor = new(2.4f, 2.4f, 2.4f);
+	private Tween _upgradeFlash;
+
 	private RoundSlot _touchSecondary;
 	private TextureRect _touchSecondaryGlyph;
 	/// <summary>Whether the slot shows an empty hand; set by <see cref="Refresh"/>.</summary>
@@ -96,6 +101,10 @@ public partial class HandActionPanel : RoundSlot
 			SignalBus.Instance,
 			sb => sb.PlayerActionSlotChanged += OnPlayerActionSlotChanged,
 			sb => sb.PlayerActionSlotChanged -= OnPlayerActionSlotChanged);
+		this.SubscribeUntilExit(
+			SignalBus.Instance,
+			sb => sb.ClassMoveUpgraded += OnClassMoveUpgraded,
+			sb => sb.ClassMoveUpgraded -= OnClassMoveUpgraded);
 
 		var player = GetTree()?.GetNodesInGroup("player").OfType<Player>().FirstOrDefault();
 		if (player != null)
@@ -148,6 +157,19 @@ public partial class HandActionPanel : RoundSlot
 			};
 		}
 		Refresh();
+	}
+
+	/// <summary>The glyph swells and flares once, so the player looks at the move that just improved.</summary>
+	private void OnClassMoveUpgraded(string line)
+	{
+		if (ClassGlyph?.Texture == null) return;
+		_upgradeFlash?.Kill();
+		ClassGlyph.PivotOffset = ClassGlyph.Size / 2;
+		ClassGlyph.Scale = Vector2.One * UpgradeFlashScale;
+		ClassGlyph.SelfModulate = UpgradeFlashColor;
+		_upgradeFlash = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+		_upgradeFlash.TweenProperty(ClassGlyph, "scale", Vector2.One, UpgradeFlashSeconds);
+		_upgradeFlash.TweenProperty(ClassGlyph, "self_modulate", Colors.White, UpgradeFlashSeconds);
 	}
 
 	private void OnEquippedItemChanged(EquipableItem item) => Refresh();

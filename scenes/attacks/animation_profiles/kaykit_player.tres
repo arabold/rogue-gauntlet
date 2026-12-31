@@ -356,9 +356,9 @@ GroundRadius = 1.45
 ContactStart = 0.52
 ContactEnd = 0.62
 
-[sub_resource type="Resource" id="class_rage"]
+[sub_resource type="Resource" id="class_war_cry"]
 script = ExtResource("binding")
-Style = &"class.rage"
+Style = &"class.war_cry"
 Clip = &"Cheer"
 ContactStart = 0.4
 ContactEnd = 0.4
@@ -386,7 +386,7 @@ ContactEnd = 0.85
 
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26"), SubResource("binding_27"), SubResource("binding_28"), SubResource("binding_29"), SubResource("binding_30"), SubResource("binding_31"), SubResource("binding_32"), SubResource("binding_33"), SubResource("binding_34"), SubResource("binding_35"), SubResource("binding_36"), SubResource("binding_37"), SubResource("binding_38"), SubResource("binding_39"), SubResource("binding_40"), SubResource("binding_41"), SubResource("binding_42"), SubResource("binding_43"), SubResource("binding_46"), SubResource("class_rage"), SubResource("class_burst"), SubResource("class_smoke"), SubResource("class_charge")]
+Bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26"), SubResource("binding_27"), SubResource("binding_28"), SubResource("binding_29"), SubResource("binding_30"), SubResource("binding_31"), SubResource("binding_32"), SubResource("binding_33"), SubResource("binding_34"), SubResource("binding_35"), SubResource("binding_36"), SubResource("binding_37"), SubResource("binding_38"), SubResource("binding_39"), SubResource("binding_40"), SubResource("binding_41"), SubResource("binding_42"), SubResource("binding_43"), SubResource("binding_46"), SubResource("class_war_cry"), SubResource("class_burst"), SubResource("class_smoke"), SubResource("class_charge")]
 Libraries = Dictionary[StringName, AnimationLibrary]({
 &"rig_medium": ExtResource("rig_medium_melee")
 })

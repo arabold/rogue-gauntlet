@@ -29,6 +29,11 @@ public enum ActorState
 	MindVision,
 	/// <summary>Hits neither interrupt, stagger nor push it (<see cref="ActorActionGateComponent.IsSteadfast"/>); they still hurt.</summary>
 	Steadfast,
+	/// <summary>
+	/// Too frightened to fight: a monster stops where it stands and neither attacks nor defends
+	/// (<see cref="EnemyBehaviorComponent.IsCowering"/>). It takes no extra damage for it.
+	/// </summary>
+	Cowering,
 }
 
 /// <summary>
@@ -55,9 +60,13 @@ public partial class StateEffect : LastingEffect
 	/// </summary>
 	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused or ActorState.Possessed;
 
-	/// <summary>Refused on a target that shrugs off incapacitation (<see cref="IBuffTarget.ResistsIncapacitation"/>); the hit still lands.</summary>
+	/// <summary>
+	/// Refused on a target that shrugs off incapacitation (<see cref="IBuffTarget.ResistsIncapacitation"/>) or fear
+	/// (<see cref="IBuffTarget.ResistsFear"/>); the hit still lands.
+	/// </summary>
 	public override bool CanApplyTo(IBuffTarget target) =>
-		base.CanApplyTo(target) && !(Incapacitates && target?.ResistsIncapacitation == true);
+		base.CanApplyTo(target) && !(Incapacitates && target?.ResistsIncapacitation == true)
+			&& !(State == ActorState.Cowering && target?.ResistsFear == true);
 
 	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => new SaveData(State);
 
@@ -71,6 +80,7 @@ public partial class StateEffect : LastingEffect
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
 		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
 			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", ActorState.Rooted => "Roots",
+			ActorState.Cowering => "Scares monsters",
 			ActorState.MindVision => "Senses every monster on the floor",
 			ActorState.Steadfast => "Keeps hits from interrupting or staggering you", _ => "Turns invisible" }, level, powerScale);
 }

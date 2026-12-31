@@ -7,6 +7,10 @@
 [ext_resource type="Resource" uid="uid://b2ekvd6xmyqpf" path="res://scenes/buffs/conditions/confused.tres" id="confused"]
 [ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
 [ext_resource type="PackedScene" path="res://scenes/player/classes/actions/smoke/smoke_cloud.tscn" id="cloud"]
+[ext_resource type="PackedScene" path="res://scenes/player/classes/actions/smoke/poison_smoke_cloud.tscn" id="poison_cloud"]
+[ext_resource type="PackedScene" path="res://scenes/player/classes/actions/smoke/poison_smoke_cloud_wide.tscn" id="poison_cloud_wide"]
+[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="over_time"]
+[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
 
 [sub_resource type="Resource" id="disoriented"]
 script = ExtResource("state")
@@ -20,23 +24,31 @@ State = 2
 Seconds = 0.6
 Look = ExtResource("exposed")
 
+[sub_resource type="Resource" id="poison"]
+script = ExtResource("over_time")
+HitShare = 0.15
+Seconds = 2.0
+AmountByLevel = PackedFloat32Array(0, 2, 2)
+Look = ExtResource("poisoned")
+
 [sub_resource type="Resource" id="cloud_ground"]
 script = ExtResource("ground")
 VisualScene = ExtResource("cloud")
-RadiusByLevel = PackedFloat32Array(2)
-DurationByLevel = PackedFloat32Array(3)
+RadiusByLevel = PackedFloat32Array(2, 2, 3)
+DurationByLevel = PackedFloat32Array(3, 3, 4.5)
 TickInterval = 0.25
 GroundBorne = false
 InheritParentEffects = false
-Effects = [SubResource("disoriented"), SubResource("open")]
+Effects = [SubResource("disoriented"), SubResource("open"), SubResource("poison")]
 
 [sub_resource type="Resource" id="smoke"]
 script = ExtResource("contact")
 SpellName = "Smoke Bomb"
-RadiusByLevel = PackedFloat32Array(2)
-DamageScaleByLevel = PackedFloat32Array(1)
+RadiusByLevel = PackedFloat32Array(2, 2, 3)
+DamageScaleByLevel = PackedFloat32Array(1, 1, 1)
 Ground = SubResource("cloud_ground")
 
 [resource]
 script = ExtResource("effect")
 Contact = SubResource("smoke")
+VisualByLevel = [ExtResource("cloud"), ExtResource("poison_cloud"), ExtResource("poison_cloud_wide")]

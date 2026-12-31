@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusCondition" format=3]
+
+[ext_resource type="Script" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+
+[resource]
+resource_name = "Cowering"
+script = ExtResource("condition")
+Harmful = true
+StartMessage = "Terror roots you to the spot!"
+EndMessage = "You find your courage again."

@@ -31,6 +31,7 @@ public partial class GameNarrator : Node
 				bus.ThiefEscaped += OnThiefEscaped;
 				bus.MonsterDefeated += OnMonsterDefeated;
 				bus.PlayerLeveledUp += OnPlayerLeveledUp;
+				bus.ClassMoveUpgraded += OnClassMoveUpgraded;
 				bus.PlayerDeath += OnPlayerDeath;
 				bus.LevelLoaded += OnLevelLoaded;
 				bus.PlayerStatusMessage += OnPlayerStatusMessage;
@@ -53,6 +54,7 @@ public partial class GameNarrator : Node
 				bus.ThiefEscaped -= OnThiefEscaped;
 				bus.MonsterDefeated -= OnMonsterDefeated;
 				bus.PlayerLeveledUp -= OnPlayerLeveledUp;
+				bus.ClassMoveUpgraded -= OnClassMoveUpgraded;
 				bus.PlayerDeath -= OnPlayerDeath;
 				bus.LevelLoaded -= OnLevelLoaded;
 				bus.PlayerStatusMessage -= OnPlayerStatusMessage;
@@ -286,6 +288,8 @@ public partial class GameNarrator : Node
 		name.StartsWith("The ", StringComparison.Ordinal) ? $"[b]{name}[/b]" : $"the [b]{name}[/b]";
 
 	private void OnPlayerLeveledUp(int level) => GameLog.Player($"Reached [b]level {level}[/b]", LogSeverity.Experience);
+
+	private void OnClassMoveUpgraded(string line) => GameLog.Player(line, LogSeverity.Experience);
 
 	private void OnLevelLoaded(Level level)
 	{

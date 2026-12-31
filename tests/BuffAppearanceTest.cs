@@ -46,7 +46,7 @@ public partial class BuffAppearanceTest
 		var rage = new LookOnlyEffect { Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/raging.tres"), Seconds = 5 };
 		var frozen = TestFactories.Load<WorldEffectDefinition>("res://scenes/effects/world/frozen/frozen.tres");
 		using var sounds = new CueLog();
-		orc.BuffController.RestoreBuff(rage, null, 4, 0);
+		orc.BuffController.RestoreBuff(rage, null, 4, 0, 0);
 		AssertInt(Showing(orc.WorldEffects, "rage")).IsEqual(1);
 		AssertInt(Showing(orc.WorldEffects, "rage_burst")).IsEqual(0);
 		AssertInt(sounds.CountFrom(orc.WorldEffects)).IsEqual(0);

@@ -10,5 +10,7 @@ Spell = ExtResource("spell")
 DisplayName = "Smoke Bomb"
 Description = "A cloud of smoke around you: monsters inside stumble about unable to attack, and every hit lands half again as hard."
 Glyph = ExtResource("glyph")
+StageLevels = PackedInt32Array(1, 8, 16)
+UpgradeLines = PackedStringArray("Your smoke turns to poison.", "Your smoke spreads wider and hangs longer.")
 Recharge = 12.0
 Duration = 0.45
