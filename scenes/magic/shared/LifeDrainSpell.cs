@@ -41,7 +41,7 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 	public string DisplayName => Definition?.SpellName ?? "";
 	public int LevelCount => Definition?.LevelCount ?? 0;
 	public DamageDeliveryKind? Delivery => DamageDeliveryKind.AreaImpact;
-	public IEnumerable<string> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
+	public IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
 	public AttackWarning Warning(int level) => ShowAreaWarning && Definition?.IsValidLevel(level) == true
 		? AttackWarning.Circle(Definition.RangeByLevel[level - 1]) : default;
 

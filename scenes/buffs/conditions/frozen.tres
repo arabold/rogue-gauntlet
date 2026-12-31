@@ -1,10 +1,13 @@
 [gd_resource type="Resource" script_class="StatusCondition" format=3 uid="uid://46uakeubir20"]
 
 [ext_resource type="Script" uid="uid://b06jcqqcjmgqh" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_frost.png" id="icon"]
 
 [resource]
 resource_name = "Frozen"
 script = ExtResource("condition")
+Icon = ExtResource("icon")
+Element = 4
 Harmful = true
 Verb = "Freezes"
 StartMessage = "Biting frost encases your limbs — you are frozen stiff!"

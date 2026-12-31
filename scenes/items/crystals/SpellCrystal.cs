@@ -48,9 +48,6 @@ public partial class SpellCrystal : Item, ICursable, IQualityItem
 		RevealCurseStatus();
 	}
 
-	public override Texture2D EffectIcon => Spell?.Badge;
-	public override Color EffectIconTint => GamePalette.Element(Spell?.Element ?? DamageElement.None);
-
 	/// <summary>The crystals among <paramref name="pool"/>'s entries, in its order.</summary>
 	public static IEnumerable<SpellCrystal> In(LootPool pool) => (pool?.Items ?? []).Select(entry => entry?.Item).OfType<SpellCrystal>();
 

@@ -41,25 +41,15 @@ public class ItemCurseTest
 		return inventory.Items.Last();
 	}
 
-	private static List<string> TooltipLines(Item item)
-	{
-		var view = new ItemDetailsView();
-		view.SetItem(item);
-		var lines = view.GetChildren().OfType<Label>().Select(label => label.Text).ToList();
-		view.Free();
-		return lines;
-	}
-
 	/// <summary>
-	/// A weapon's own damage, handling and requirements are public; its named properties show with "?" for their numbers
-	/// and a Rare's others as unknown properties, until wearing teaches the numbers or identify reads them.
+	/// A weapon's own damage and speed are public; its named properties show with "?" for their numbers and a Rare's others
+	/// only by their count, until wearing teaches the numbers or identify reads them.
 	/// </summary>
 	[TestCase]
-	public void TooltipsShowNamedPropertiesWithHiddenNumbersUntilKnown()
+	public void TheItemBoxShowsNamedPropertiesWithHiddenNumbersUntilKnown()
 	{
 		var sword = (Weapon)Create("res://scenes/items/weapons/longsword.tres");
 		sword.CurseStatusKnown = true;
-		sword.RequiredDexterity = 12;
 		sword.PerformDuration = 0.45f;
 		static RolledAffix Affix(string name, AffixKind kind, params StatModifier[] modifiers) =>
 			new() { NameFragment = name, Group = name, Kind = kind, Modifiers = modifiers };
@@ -67,18 +57,17 @@ public class ItemCurseTest
 			Affix("Vicious", AffixKind.Prefix, new StatModifier { Stat = StatType.MinDamage, Value = 1 }, new StatModifier { Stat = StatType.MaxDamage, Value = 2 }),
 			Affix("of the Ox", AffixKind.Suffix, new StatModifier { Stat = StatType.Strength, Value = 2 }),
 			Affix("Fireproof", AffixKind.Prefix, new StatModifier { Stat = StatType.FireResistance, Value = 0.1f })];
-		string damage = $"{sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0} Damage";
-		string[] requirements = [$"Requires {sword.RequiredStrength} STR", "Requires 12 DEX"];
+		string damage = $"Damage {sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0}";
 
 		sword.AttributesKnown = false;
 		sword.Familiarity = 0.25f;
-		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly([damage, "Fast · One-handed", .. requirements,
-			"+? Damage", "+? Strength", "Unknown property", "Uncursed", "Land hits with it to learn its numbers · 25%"]);
+		AssertArray(TestFactories.ItemLines(sword).Skip(2).ToArray()).ContainsExactly(damage, "Speed Fast",
+			"+? damage", "+? Strength", "+? one more", "Land hits to learn its numbers · 25%");
 		sword.MagicSensed = true;
-		AssertArray(TooltipLines(sword).Skip(5).Take(3).ToArray()).ContainsExactly("+? Damage", "+? Strength", "+?% Fire Resistance");
+		AssertArray(TestFactories.ItemLines(sword).Skip(4).Take(3).ToArray()).ContainsExactly("+? damage", "+? Strength", "+?% fire resistance");
 		sword.AttributesKnown = true;
-		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly([damage, "Fast · One-handed", .. requirements,
-			"+1–2 Damage", "+2 Strength", "+10% Fire Resistance", "Uncursed"]);
+		AssertArray(TestFactories.ItemLines(sword).Skip(2).ToArray()).ContainsExactly(damage, "Speed Fast",
+			"+1–2 damage", "+2 Strength", "+10% fire resistance");
 	}
 
 	/// <summary>Heavy armor names what it costs the wearer, its slower step and shorter dodge, beside its points.</summary>
@@ -87,9 +76,9 @@ public class ItemCurseTest
 	{
 		var plate = (Armor)Create("res://scenes/items/armor/body/captain_plate.tres");
 		plate.AttributesKnown = true;
-		AssertArray(TooltipLines(plate).Skip(1).Take(3).ToArray()).ContainsExactly($"{plate.ScaledArmorPoints} Armor",
-			StatModifier.FormatValue(plate.SpeedModifier - 1, true) + " Speed",
-			StatModifier.FormatValue(plate.DodgeDistanceModifier - 1, true) + " Dodge Distance");
+		AssertArray(TestFactories.ItemLines(plate).Skip(2).Take(3).ToArray()).ContainsExactly($"Armor {plate.ScaledArmorPoints}",
+			StatModifier.FormatValue(plate.SpeedModifier - 1, true) + " movement",
+			StatModifier.FormatValue(plate.DodgeDistanceModifier - 1, true) + " dodge distance");
 	}
 
 	[TestCase]
@@ -156,7 +145,7 @@ public class ItemCurseTest
 		shield.Affixes = [new RolledAffix { NameFragment = "Sturdy", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.Armor, Value = 2 }] }];
 		shield.AttributesKnown = false;
 		static bool ShowsPenalty(List<string> lines) => lines.Any(line => line.Contains("Burden"));
-		AssertBool(ShowsPenalty(TooltipLines(shield))).IsFalse();
+		AssertBool(ShowsPenalty(TestFactories.ItemLines(shield))).IsFalse();
 
 		using var runner = TestFactories.LoadCombatHarness();
 		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
@@ -169,8 +158,8 @@ public class ItemCurseTest
 		AssertFloat(player.DodgeComponent.CooldownScale).IsEqualApprox(cooldown * 1.35f, 0.001f);
 		// Equipping reveals whether the item is cursed, never its numbers: those come from use.
 		AssertBool(shield.CurseStatusKnown && !shield.AttributesKnown).IsTrue();
-		List<string> revealed = TooltipLines(shield);
-		AssertBool(revealed.Contains("+? Armor")).IsTrue();
+		List<string> revealed = TestFactories.ItemLines(shield);
+		AssertBool(revealed.Contains("+? armor")).IsTrue();
 		AssertBool(ShowsPenalty(revealed)).IsTrue();
 		float armor = player.Stats.Armor;
 		player.Inventory.ChangeItem<EquipableItem>(entry, item => item.IsBargain = true);

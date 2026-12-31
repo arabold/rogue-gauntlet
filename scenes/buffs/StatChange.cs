@@ -23,6 +23,8 @@ public partial class StatChange : LastingEffect
 		}
 	}
 
+	protected override StatType? LineStat => Modifiers is [{ } first, ..] ? first.Stat : null;
+
 	/// <summary>The size of its changes together; entries of one look change the same stats, so their sizes compare.</summary>
 	public override float Strength(float hit)
 	{

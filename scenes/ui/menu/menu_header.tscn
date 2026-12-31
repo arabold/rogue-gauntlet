@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui-kit/menu_plank.png" id="plank"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/menu_trim.png" id="trim"]
+
+[node name="Header" type="Control"]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Plank" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("plank")
+expand_mode = 1
+
+[node name="Trim" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 80.0
+offset_bottom = 148.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("trim")
+expand_mode = 1
+stretch_mode = 1

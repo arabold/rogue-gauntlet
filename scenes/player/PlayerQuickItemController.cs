@@ -162,7 +162,7 @@ public partial class PlayerQuickItemController : Node
 	}
 
 	/// <summary>Whether the slot is bound to the item: a stack by its kind, a single thing by itself.</summary>
-	private bool Holds(int slotIndex, ConsumableItem item) => item.CanStack
+	public bool Holds(int slotIndex, ConsumableItem item) => item.CanStack
 		? _bindings[slotIndex].Kind == QuickItemBindingKind.Variety && _bindings[slotIndex].DefinitionPath == item.DefinitionPath
 		: _bindings[slotIndex].Kind == QuickItemBindingKind.Instance && _bindings[slotIndex].InstanceId == item.InstanceId;
 
@@ -196,6 +196,9 @@ public partial class PlayerQuickItemController : Node
 			}
 		}
 	}
+
+	/// <summary>The pack's entry the slot would use now; null for an empty or used-up slot.</summary>
+	public InventoryItemSlot EntryIn(int slotIndex) => FindSlot(_bindings[slotIndex]);
 
 	private InventoryItemSlot FindSlot(QuickItemBinding binding)
 	{

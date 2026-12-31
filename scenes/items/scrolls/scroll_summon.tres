@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://hwq1rsevthtc"]
 
-[ext_resource type="Texture2D" uid="uid://4i84qp5n48h5" path="res://scenes/items/scrolls/icons/summon.svg" id="badge"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_summon.png" id="badge"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
 [ext_resource type="Script" uid="uid://cu8dqqjh8n1i1" path="res://scenes/items/scrolls/SummonScrollEffect.cs" id="2_effect"]
 

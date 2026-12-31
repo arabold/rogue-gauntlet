@@ -30,12 +30,12 @@ public partial class StandingGroundProfile : Resource
 	public float RadiusAt(int level) => SpellLevels.At(RadiusByLevel, level, 0f);
 	public float DurationAt(int level) => SpellLevels.At(DurationByLevel, level, 0f);
 
-	public IEnumerable<string> DescribeAttached(in SpellPower power, AttackStats hit)
+	public IEnumerable<DescriptionLine> DescribeAttached(in SpellPower power, AttackStats hit)
 	{
 		if (!IsValidLevel(power.Level)) return [];
-		List<string> lines = [$"Ground patch ({RadiusAt(power.Level):0.#} m) for {DurationAt(power.Level):0.#} s"];
+		List<DescriptionLine> lines = [$"Ground patch ({RadiusAt(power.Level):0.#} m) for {DurationAt(power.Level):0.#} s"];
 		if (HeldState?.State == ActorState.Slowed)
-			lines.Add("Slows enemies while inside");
+			lines.Add(new("Slows enemies while inside", Look: HeldState.Look));
 		else if (!InheritParentEffects && Effects is { Length: > 0 })
 			lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, powerScale: power.EffectScale));
 		return lines;

@@ -42,7 +42,7 @@ public class CrossbowBoltTest
 		AssertBool(inventory.Load(triple).Success).IsTrue();
 		AssertObject(inventory.LoadedBolts).IsSame(triple);
 		AssertBool(hand.SecondActionKey.IsDisabled).IsFalse();
-		AssertString(hand.Overlay.CornerLabel.Text).IsEqual("x1");
+		AssertString(hand.Overlay.CornerLabel.Text).IsEqual("×1");
 		AssertObject(hand.Overlay.EffectIcon.Texture).IsSame(((CrossbowBolt)triple.Item).EffectIcon);
 
 		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue();

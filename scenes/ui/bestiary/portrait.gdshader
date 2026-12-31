@@ -5,6 +5,8 @@ shader_type canvas_item;
 uniform bool unknown = false;
 // Sets each unknown niche's fog apart, so neighbours never drift in step.
 uniform float seed = 0.0;
+// Off, the picture fills no niche: it melts into what is behind it.
+uniform bool framed = true;
 
 // The portrait's size in pixels inside the niche's frame (bestiary_slot.tscn), and its rounded corners.
 const vec2 SIZE = vec2(144.0, 116.0);
@@ -68,5 +70,5 @@ void fragment() {
 	}
 	vec2 q = abs(p) * SIZE - (SIZE * 0.5 - RADIUS);
 	float edge = length(max(q, vec2(0.0))) - RADIUS;
-	COLOR = vec4(color, 1.0 - smoothstep(-1.0, 0.0, edge));
+	COLOR = vec4(color, framed ? 1.0 - smoothstep(-1.0, 0.0, edge) : 1.0 - smoothstep(0.22, 0.4, length(p)));
 }

@@ -33,14 +33,17 @@ public partial class RoundSlot : PanelContainer
 		return points;
 	}
 
-	public override void _Draw()
+	public override void _Draw() => DrawCircleRim(this);
+
+	/// <summary>Draws the gold rim of a round control along the edge of <paramref name="owner"/>.</summary>
+	internal static void DrawCircleRim(Control owner)
 	{
-		Vector2 center = Size / 2;
+		Vector2 center = owner.Size / 2;
 		float radius = Mathf.Min(center.X, center.Y) - 1.5f;
 		if (radius <= 0) return;
 		for (int i = 0; i <= CircleSegments; i++)
 			RimPointsBuffer[i] = center + UnitCircle[i] * radius;
-		DrawRim(this, RimPointsBuffer, Size.X < 60 ? 2 : 3);
+		DrawRim(owner, RimPointsBuffer, owner.Size.X < 60 ? 2 : 3);
 	}
 
 	/// <summary>Shared light direction and reflected bands for circular controls and the level shield.</summary>

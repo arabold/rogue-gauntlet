@@ -61,7 +61,7 @@ public static class ItemIdentity
 		}
 
 		string baseName = BaseName(item, service);
-		string curse = item is ICursable { IsCursed: true, CurseStatusKnown: true } ? "cursed" : null;
+		string curse = item is ICursable { IsKnownCursed: true } ? "cursed" : null;
 		string crystalQuality = item is SpellCrystal crystal ? crystal.Quality.Word()?.UpperFirst() : null;
 		if (item is not EquipableItem equipable)
 		{

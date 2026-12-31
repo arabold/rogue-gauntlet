@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/menu/ResistanceReadout.cs" id="1"]
+
+[node name="ResistanceReadout" type="BoxContainer" node_paths=PackedStringArray("Icon", "ValueLabel", "NameLabel")]
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+vertical = true
+script = ExtResource("1")
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Words/Value")
+NameLabel = NodePath("Words/Name")
+
+[node name="Icon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -4
+
+[node name="Value" type="Label" parent="Words"]
+layout_mode = 2
+theme_type_variation = &"PageValueLabel"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="Words"]
+layout_mode = 2
+theme_type_variation = &"PageNoteLabel"
+horizontal_alignment = 1

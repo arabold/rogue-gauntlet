@@ -24,7 +24,15 @@ public partial class BestiaryTab : RunMenuTab
 	[Export] public Label Count { get; set; }
 	[Export] public ScrollContainer Scroll { get; set; }
 	[Export] public BestiaryPreview Preview { get; set; }
+	/// <summary>The area monsters show and move in, around the arch.</summary>
+	[Export] public Control Stage { get; set; }
+	/// <summary>The point on the pedestal where they stand.</summary>
+	[Export] public Control Ground { get; set; }
 	[Export] public TextureRect Portrait { get; set; }
+	/// <summary>Hides an undiscovered monster on the pedestal, as its niche does.</summary>
+	[Export] public ShaderMaterial Fog { get; set; }
+	/// <summary>Where that fog hangs in the preview's area: the same for every monster, so it does not give away a size.</summary>
+	[Export] public Rect2 UnknownArea { get; set; } = new(218, 250, 364, 292);
 	[Export] public Label Heading { get; set; }
 	[Export] public HBoxContainer Matchups { get; set; }
 	[Export] public Label Description { get; set; }
@@ -53,7 +61,8 @@ public partial class BestiaryTab : RunMenuTab
 		// Cleared after the release's own press, which arrives first.
 		Scroll.ScrollEnded += () => Callable.From(() => _swiping = false).CallDeferred();
 		Resized += Fit;
-		Preview.Drawn += () => Portrait.Texture = Preview.GetTexture();
+		Preview.Fill(Stage, Ground);
+		Preview.Drawn += () => ShowPortrait(Preview.GetTexture(), new Rect2(Vector2.Zero, Preview.Area));
 		Fit();
 	}
 
@@ -130,8 +139,8 @@ public partial class BestiaryTab : RunMenuTab
 		RevealSelection();
 		var entry = Selected;
 		bool known = Known(entry);
-		if (!Preview.Active) Portrait.Texture = entry.Portrait;
-		Portrait.Material = known ? null : _slots[index].Silhouette;
+		if (!Preview.Active) ShowPortrait(entry.Portrait, known ? Preview.StillArea(entry) : UnknownArea);
+		Portrait.Material = known ? null : Fog;
 		Heading.Text = known ? entry.Monster.DisplayName : "Unknown creature";
 		Description.Text = known ? entry.Description : "You haven’t met this creature yet. A glimpse on any run will fill this page.";
 		foreach (Node child in Matchups.GetChildren()) child.Free();
@@ -150,6 +159,13 @@ public partial class BestiaryTab : RunMenuTab
 		_dwell.TweenCallback(Callable.From(ShowPreview)).SetDelay(PreviewDelay);
 		if (intentional && Journal.IsUnread(entry.Monster.Id))
 			_dwell.TweenCallback(Callable.From(MarkRead)).SetDelay(ReadDelay - PreviewDelay);
+	}
+
+	private void ShowPortrait(Texture2D texture, Rect2 area)
+	{
+		Portrait.Texture = texture;
+		Portrait.Position = area.Position;
+		Portrait.Size = area.Size;
 	}
 
 	private void AddElements(string label, Predicate<float> matches)

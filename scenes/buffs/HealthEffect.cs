@@ -56,6 +56,8 @@ public partial class HealthEffect : Effect
 	public override bool IsUsefulOn(IBuffTarget target) =>
 		HealsAttacker || Points < 0 || target?.Health is { IsDead: false, Fraction: < 1 };
 
+	protected override StatType? LineStat => HealsAttacker || Amount > 0 ? StatType.MaxHealth : StatType.MinDamage;
+
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f)
 	{
 		if (HealsAttacker)

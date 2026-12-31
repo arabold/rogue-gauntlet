@@ -71,7 +71,7 @@ public partial class PlayerInventoryController : Node
 			inventory => inventory.Changed -= EnforceRequirements);
 	}
 
-	/// <summary>Reading a targeted scroll far enough to pick a target reveals its type, even if the player then cancels.</summary>
+	/// <summary>Reading a targeted scroll far enough to pick a target reveals its type, even if the player then abandons it.</summary>
 	public void BeginTargeting(Scroll scroll) => IdentifyItemType(scroll, IdentificationSource.Use);
 
 	/// <summary>Records the item's hidden type with the run its names read from (<see cref="ItemIdentity.RunFor"/>).</summary>
@@ -332,6 +332,16 @@ public partial class PlayerInventoryController : Node
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
+	}
+
+	/// <summary>Spends a targeted scroll the player stopped reading: it is gone, and nothing happens.</summary>
+	public ItemOperationResult TryAbandonScroll(InventoryItemSlot source)
+	{
+		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) return Report(ItemFailure.Busy);
+		if (!Inventory.CanRemove(source, 1).Success || source.Item is not Scroll { RequiresTarget: true } scroll) return Report(ItemFailure.NotOwned);
+		Inventory.RemoveItem(source, 1);
+		SignalBus.EmitItemConsumed(Player, scroll);
+		return Report(ItemFailure.None);
 	}
 
 	/// <summary>Uses <paramref name="source"/>, on <paramref name="target"/> when it asks for one: reads, eats or drinks it.</summary>

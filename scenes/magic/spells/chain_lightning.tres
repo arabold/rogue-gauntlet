@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="SpellDefinition" format=3 uid="uid://cltuspop6i6ih"]
 
-[ext_resource type="Texture2D" uid="uid://dyeeo5kk4tvy1" path="res://scenes/magic/badges/aimed.svg" id="badge"]
 [ext_resource type="Resource" path="res://scenes/magic/spells/chain_lightning_cast.tres" id="cast"]
 [ext_resource type="PackedScene" uid="uid://c6yv2ximtjpyw" path="res://scenes/magic/air/chain_lightning_spell.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="script"]
@@ -12,6 +11,5 @@ ItemTitle = "of Chain Lightning"
 Element = 3
 SpellScene = ExtResource("scene")
 ManaCostByLevel = PackedFloat32Array(25, 39, 52, 65, 82)
-Badge = ExtResource("badge")
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

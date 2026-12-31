@@ -69,8 +69,8 @@ public partial class MagicStaff : RangedWeapon
 
 	public override string LoadName => "Crystal";
 
-	public override Texture2D EffectIcon => BoundSpell?.Badge;
-	public override Color EffectIconTint => GamePalette.Element(BoundSpell?.Element ?? DamageElement.None);
+	/// <summary>None: its crystal's color and its name tell the spell.</summary>
+	public override Texture2D EffectIcon => null;
 	/// <summary>A wand's or staff's element is its spell's: no elemental damage family.</summary>
 	public override bool Admits(AffixFamily family, System.Collections.Generic.IReadOnlyCollection<RolledAffix> held) =>
 		family.WeaponDamage == DamageElement.None;

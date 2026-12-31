@@ -20,7 +20,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 	public string DisplayName => Definition?.SpellName ?? "";
 	public int LevelCount => Definition?.LevelCount ?? 0;
 	public DamageDeliveryKind? Delivery => Definition?.Delivery?.IsArea == true ? DamageDeliveryKind.AreaImpact : DamageDeliveryKind.Projectile;
-	public IEnumerable<string> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
+	public IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
 	/// <summary>A forward spell warns with the cone it picks targets in; an area-targeted one with the reach its strikes land in.</summary>
 	public AttackWarning Warning(int level) => Definition?.IsValidLevel(level) != true ? default
 		: Definition.Delivery.MarksLandingSpots ? default

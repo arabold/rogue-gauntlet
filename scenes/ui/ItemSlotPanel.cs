@@ -1,14 +1,6 @@
 using Godot;
 using System;
 
-/// <summary>Whether a slot is a valid pick while the inventory is in targeting mode.</summary>
-public enum SlotTargetingState
-{
-	None,
-	Eligible,
-	Ineligible,
-}
-
 public partial class ItemSlotPanel : PanelContainer
 {
 	/// <summary>The slot was chosen: by the accept key while it holds the focus, or by a click with either mouse button.</summary>
@@ -19,7 +11,7 @@ public partial class ItemSlotPanel : PanelContainer
 	[Export] public Button Button { get; set; }
 	[Export] public ItemIcon Icon { get; set; }
 	[Export] public ItemSlotOverlay Overlay { get; set; }
-	/// <summary>Shows one of the marks below in the lower left.</summary>
+	/// <summary>Shows one of the marks below, in a lower corner.</summary>
 	[Export] public TextureRect Mark { get; set; }
 	/// <summary>The selection glow, drawn behind the item so the model stands on it rather than under it.</summary>
 	[Export] public Panel Glow { get; set; }
@@ -30,15 +22,18 @@ public partial class ItemSlotPanel : PanelContainer
 	/// <summary>Fades the slot back without disabling it, e.g. gear that does not fit the slot being filled.</summary>
 	public bool Dimmed { get; set { field = value; ApplyModulate(); } }
 
-	/// <summary>Marks a worn item, in the lower left.</summary>
+	/// <summary>Marks a worn item.</summary>
 	[Export] public Texture2D EquippedMark { get; set; }
 	/// <summary>Takes <see cref="EquippedMark"/>'s place on gear the hero cannot wear, in the refusal color.</summary>
 	[Export] public Texture2D UnwearableMark { get; set; }
 	/// <summary>Takes the same place on gear that beats what the hero wears and that it can wear.</summary>
 	[Export] public Texture2D BetterMark { get; set; }
 
-	private static readonly StringName Empty = "SlotPanel", Worn = "GildedSlotPanel";
-	private SlotTargetingState _targeting;
+	/// <summary>The niche's look while it is empty, while it holds an item, and while the item in it is worn.</summary>
+	[Export] public StringName EmptyLook { get; set; } = "SlotPanel";
+	[Export] public StringName FilledLook { get; set; } = "SlotPanel";
+	[Export] public StringName WornLook { get; set; } = "GildedSlotPanel";
+
 	private Action _unsubscribeSlot = () => { };
 	private Action _unsubscribeItem = () => { };
 	/// <summary>The item whose own <c>Changed</c> relabels this slot, e.g. when its attributes or curse are revealed.</summary>
@@ -46,7 +41,7 @@ public partial class ItemSlotPanel : PanelContainer
 	private bool _isPointedAt;
 
 	public bool IsEquipped { get; private set; }
-	private bool _isUnwearable;
+	protected bool IsUnwearable { get; private set; }
 	private bool _isBetter;
 	public InventoryItemSlot Slot { get; private set; }
 
@@ -99,7 +94,7 @@ public partial class ItemSlotPanel : PanelContainer
 		Slot = slot;
 		IsEquipped = isEquipped;
 		var gear = slot?.Item as EquipableItem;
-		_isUnwearable = viewer?.InventoryController.Shortfalls(gear).Length > 0;
+		IsUnwearable = viewer?.InventoryController.Shortfalls(gear).Length > 0;
 		_isBetter = viewer?.Inventory.IsBetterThanWorn(gear) == true;
 
 		_unsubscribeSlot = this.SubscribeUntilExit(
@@ -120,25 +115,27 @@ public partial class ItemSlotPanel : PanelContainer
 	private void OnFocusChanged()
 	{
 		Glow.Visible = Button.HasFocus();
+		ApplyModulate();
 		UpdatePreviewAnimation();
 	}
 
 	private void UpdatePreviewAnimation() => Icon.Preview.Animated = _isPointedAt || Button.HasFocus();
 
-	/// <summary>
-	/// Applies the inventory's targeting-mode visuals. Ineligible slots dim and disable
-	/// their button so the eligibility signal is unambiguous at a glance; eligible slots
-	/// (and no active targeting) look and behave normally.
-	/// </summary>
-	public void SetTargetingState(SlotTargetingState state)
+	/// <summary>Dims the slot and takes no press: what a scroll waiting for its target cannot act on.</summary>
+	public bool Ineligible
 	{
-		_targeting = state;
-		Button.Disabled = state == SlotTargetingState.Ineligible;
-		ApplyModulate();
+		get;
+		set
+		{
+			field = value;
+			Button.Disabled = value;
+			ApplyModulate();
+		}
 	}
 
+	/// <summary>A dimmed slot comes halfway back while it holds the focus, so its frame still says where the player is.</summary>
 	private void ApplyModulate() =>
-		Modulate = _targeting == SlotTargetingState.Ineligible || Dimmed ? new Color(1f, 1f, 1f, 0.35f) : Colors.White;
+		Modulate = new Color(1, 1, 1, Ineligible || Dimmed && !Button.HasFocus() ? 0.35f : Dimmed ? 0.7f : 1);
 
 	/// <summary>Follows the shown item's own <c>Changed</c>, so per-item reveals and in-place changes relabel the slot.</summary>
 	private void ObserveItem(Item item)
@@ -149,20 +146,24 @@ public partial class ItemSlotPanel : PanelContainer
 		_unsubscribeItem = this.SubscribeUntilExit(item, observed => observed.Changed += Update, observed => observed.Changed -= Update);
 	}
 
-	private void Update()
+	/// <summary>The item whose model the slot draws; null leaves it empty.</summary>
+	protected virtual Item Pictured => Slot?.Item;
+
+	/// <summary>Draws the slot's item anew: a different one, or the same after it changed.</summary>
+	protected virtual void Update()
 	{
 		ObserveItem(Slot?.Item);
+		Icon.Filled = Pictured != null;
+		Icon.Preview.ShowItem(Pictured);
 
 		if (Slot != null && Slot.Item != null)
 		{
-			Icon.Filled = true;
-			Icon.Preview.ShowItem(Slot.Item);
 			Overlay.ShowItem(Slot.Item, Slot.Quantity);
 			// The border says worn, the background says quality, so a worn rare item shows both.
-			ThemeTypeVariation = IsEquipped ? Worn : Empty;
-			Mark.Texture = _isUnwearable ? UnwearableMark : IsEquipped ? EquippedMark : _isBetter ? BetterMark : null;
+			ThemeTypeVariation = IsEquipped ? WornLook : FilledLook;
+			Mark.Texture = IsUnwearable ? UnwearableMark : IsEquipped ? EquippedMark : _isBetter ? BetterMark : null;
 			Mark.Visible = Mark.Texture != null;
-			Mark.SelfModulate = _isUnwearable ? GamePalette.Refusal : Colors.White;
+			Mark.SelfModulate = IsUnwearable ? GamePalette.Refusal : Colors.White;
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
 			Tint.Visible = Slot.Item is IQualityItem { Quality: >= ItemQuality.Magic };
@@ -173,10 +174,8 @@ public partial class ItemSlotPanel : PanelContainer
 		}
 		else
 		{
-			Icon.Preview.ShowItem(null);
-			Icon.Filled = false;
 			Overlay.ShowItem(null, 0);
-			ThemeTypeVariation = Empty;
+			ThemeTypeVariation = EmptyLook;
 			Mark.Visible = false;
 			Tint.Visible = false;
 		}

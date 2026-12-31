@@ -3,86 +3,114 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-/// <summary>One selection across worn gear and the whole pack. With no selection the inspector
-/// shows the live hero. Both the buttons and shortcuts use the same item prompts.</summary>
-public partial class InventoryTab : ItemGridTab
+/// <summary>
+/// The run menu's Inventory: what the hero wears, around the hero; the pack beside it; and the selected item in a box
+/// with a button for each thing that can be done with it. The niche with the focus is the selection, and the selection
+/// follows its item: gear put on is selected where it is worn, gear taken off where it lands in the pack.
+/// </summary>
+public partial class InventoryTab : RunMenuTab
 {
-	[ExportGroup("Hero")]
-	[Export] public HeroShowcase Hero { get; set; }
-	/// <summary>The hero shown when the run has no class, as when the gameplay scene runs on its own.</summary>
-	[Export] public CharacterClass FallbackClass { get; set; }
-	[Export] public ScrollContainer Effects { get; set; }
-	[Export] public Button EffectsToggle { get; set; }
-	[Export] public RichTextLabel EffectLines { get; set; }
-	[Export] public Control Model { get; set; }
-	[Export] public Control HeroView { get; set; }
-	[ExportGroup("Stats")]
-	[Export] public AttributeReadout Strength { get; set; }
-	[Export] public AttributeReadout Dexterity { get; set; }
-	[Export] public AttributeReadout Vitality { get; set; }
-	[Export] public AttributeReadout Intelligence { get; set; }
-	[Export] public Label DamageLabel { get; set; }
-	[Export] public Label ArmorLabel { get; set; }
-	[Export] public Label CritLabel { get; set; }
-	[Export] public ResistanceReadout[] Resistances { get; set; } = [];
+	[Export] public HeroFigure Hero { get; set; }
+	/// <summary>The carved niche the hero stands in.</summary>
+	[Export] public Control Niche { get; set; }
+	[Export] public ItemListView List { get; set; }
+	[Export] public ItemCard Card { get; set; }
+	/// <summary>Asks before a scroll that is already being read is given up.</summary>
+	[Export] public ConfirmDialog Confirmation { get; set; }
 
-	/// <summary>Holds the quick slots in order; clicking one gives it the selected item.</summary>
-	[Export] public Container QuickRow { get; set; }
-	/// <summary>The worn pack, beside the list's heading: the pack sets how many niches the list has.</summary>
-	[Export] public ItemIcon PackIcon { get; set; }
+	[ExportGroup("Worn")]
+	[Export] public GearSlotPanel HeadSlot { get; set; }
+	[Export] public GearSlotPanel NeckSlot { get; set; }
+	[Export] public GearSlotPanel ChestSlot { get; set; }
+	[Export] public GearSlotPanel MainHandSlot { get; set; }
+	[Export] public GearSlotPanel OffHandSlot { get; set; }
+	[Export] public GearSlotPanel RightRingSlot { get; set; }
+	[Export] public GearSlotPanel LeftRingSlot { get; set; }
+	/// <summary>The crystal in the wielded wand or the bolts in the crossbow; there only while one of them is wielded.</summary>
+	[Export] public GearSlotPanel LoadSlot { get; set; }
 
 	private static readonly StringName[] QuickActions = ["quick_item_1", "quick_item_2", "quick_item_3", "quick_item_4"];
-	private static readonly StringName Left = "ui_left", Right = "ui_right", Up = "ui_up", Down = "ui_down";
 	private static readonly StringName Destroy = "menu_destroy";
-	private static readonly MenuPrompt QuickSlotPrompt = new("Quick Slot", QuickActions);
+	private const string NothingSuitable = "Nothing suitable. The scroll stays rolled up.";
 
-	/// <summary>Two slots that take the same things. The menu tells them apart as (L) and (R) only while both are taken.</summary>
-	private readonly record struct SlotPair(EquipmentSlot Left, EquipmentSlot Right);
+	/// <summary>
+	/// Something the player can do with the selected item, by the words on its button. One that is not
+	/// <paramref name="Enabled"/> stays in sight, so the player knows it is there. <paramref name="Slot"/> is the niche
+	/// the item would go to, and <paramref name="Quiet"/> ones get rid of it.
+	/// </summary>
+	private readonly record struct Act(string Label, StringName Action, Action Perform, bool Enabled = true, GearSlotPanel Slot = null, bool Quiet = false);
 
-	private static readonly SlotPair Hands = new(EquipmentSlot.ShieldHand, EquipmentSlot.WeaponHand);
-	private static readonly SlotPair Fingers = new(EquipmentSlot.LeftRing, EquipmentSlot.RightRing);
-
-	/// <summary>Something the player can do with a piece of gear, by the words on its button.</summary>
-	private readonly record struct GearChoice(string Label, Func<ItemOperationResult> Perform);
-
-	/// <summary>The keys of a piece of gear's choices, in their order.</summary>
-	private static readonly StringName[] ChoiceActions = [Accept, Alternate];
-
+	private Dictionary<EquipmentSlot, GearSlotPanel> _worn;
+	/// <summary>The selected niche, and what it held when it was selected.</summary>
+	private GearSlotPanel _selected;
+	private InventoryItemSlot _entry;
+	private Act[] _acts = [];
+	/// <summary>
+	/// The selected item is gone and another slid into its place: the accept key rests for one press, so a player pressing
+	/// on does not use what they never looked at.
+	/// </summary>
+	private bool _resting;
 	/// <summary>The scroll waiting for the player to choose what it acts on; null outside such a choice.</summary>
 	private InventoryItemSlot _reading;
 	private PlayerInventoryController.CleanseConsent? _pendingCleanse;
-	/// <summary>The item the player was asked about destroying; null while no such question is open.</summary>
-	private InventoryItemSlot _destroying;
-	/// <summary>What was inspected when the pointer went down: the pointer moves the focus on press, before the niche
+	/// <summary>Whether Destroy was pressed once and asks to be pressed again.</summary>
+	private bool _destroying;
+	/// <summary>What was selected when the pointer went down: the pointer moves the focus on press, before the niche
 	/// reports the click on release.</summary>
-	private ItemSlotPanel _pressedSelection;
+	private GearSlotPanel _pressedSelection;
+	/// <summary>The held crystal as an entry of its own to show, and the weapon and crystal it was made for.</summary>
+	private (MagicStaff Staff, SpellCrystal Crystal, ItemQuality Quality, InventoryItemSlot Entry) _held;
+
+	private Inventory Inventory => Player.Inventory;
+	private PlayerInventoryController Controller => Player.InventoryController;
+	private IEnumerable<GearSlotPanel> Worn => _worn.Values.Append(LoadSlot);
+	private IEnumerable<GearSlotPanel> PackPanels => List.Panels;
+	private IEnumerable<GearSlotPanel> Panels => Worn.Concat(PackPanels);
+	/// <summary>The item in the box: the selected niche's.</summary>
+	public InventoryItemSlot SelectedEntry => _selected?.Slot;
 
 	public override void _Ready()
 	{
-		base._Ready();
-		EffectsToggle.Pressed += ToggleEffects;
-		ActionContainer[] quickSlots = [.. QuickRow.GetChildren().OfType<ActionContainer>()];
-		for (int i = 0; i < Mathf.Min(quickSlots.Length, QuickActions.Length); i++)
+		_worn = new()
 		{
-			StringName action = QuickActions[i];
-			quickSlots[i].GuiInput += @event =>
-			{
-				if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
-				{
-					Invoke(action);
-				}
-			};
+			[EquipmentSlot.Head] = HeadSlot,
+			[EquipmentSlot.Neck] = NeckSlot,
+			[EquipmentSlot.Chest] = ChestSlot,
+			[EquipmentSlot.WeaponHand] = MainHandSlot,
+			[EquipmentSlot.ShieldHand] = OffHandSlot,
+			[EquipmentSlot.RightRing] = RightRingSlot,
+			[EquipmentSlot.LeftRing] = LeftRingSlot,
+		};
+		// The page gives its parts their sizes, whatever their own scenes ask for.
+		foreach (Control part in Worn.Concat<Control>([Niche, Hero, List, Card])) part.CustomMinimumSize = Vector2.Zero;
+		foreach (GearSlotPanel panel in Worn)
+		{
+			panel.ItemHighlighted += Select;
+			panel.ItemSelected += Choose;
 		}
+		List.SlotHighlighted += Select;
+		List.SlotChosen += Choose;
+		List.Scroll.GetVScrollBar().ValueChanged += _ => Route();
+		foreach ((GearSlotPanel slot, int index) in Card.QuickSlots.Select((slot, index) => (slot, index)))
+		{
+			slot.ItemHighlighted += _ => Describe();
+			slot.ItemSelected += _ => { if (Card.PicksQuickSlot) AssignQuickSlot(index); };
+		}
+		Card.ActionPressed += OnCardPressed;
+		Confirmation.Confirmed += LoseScroll;
+		Confirmation.Canceled += () => _selected?.FocusSlot();
+		Resized += Arrange;
+		Arrange();
 	}
 
 	public override void Open(Player player)
 	{
 		base.Open(player);
 		Watch(player.Inventory, Refresh);
-		player.BuffController.BuffsChanged += RefreshStats;
-		// Worn gear and buffs register their modifiers with the stats, so this covers every change of gear too.
-		Watch(player.Stats, RefreshStats);
-		Hero.Show(GameSession.Instance?.ActiveCharacterClass ?? FallbackClass, player.Inventory);
+		// What the hero can wear and what beats it follows their attributes. In the middle of a swap they are not final, and
+		// the pack reports once they are.
+		Watch(player.Stats, () => { if (!Inventory.IsUpdating) Refresh(); });
+		Hero.Show(player);
 		Refresh();
 	}
 
@@ -90,203 +118,229 @@ public partial class InventoryTab : ItemGridTab
 	{
 		_reading = null;
 		_pendingCleanse = null;
-		_destroying = null;
-		_pressedSelection = null;
-		if (Player != null) Player.BuffController.BuffsChanged -= RefreshStats;
-		if (Effects.Visible) ToggleEffects();
+		_destroying = _resting = false;
+		_selected = _pressedSelection = null;
+		_entry = null;
+		Card.PicksQuickSlot = false;
+		Card.ShowItem(null, null);
 		Hero.Clear();
 		base.Close();
 	}
 
-	private void ToggleEffects()
-	{
-		Effects.Visible = !Effects.Visible;
-		Model.Visible = !Effects.Visible;
-		EffectsToggle.Text = Effects.Visible ? "Hero" : "Effects";
-		if (Effects.Visible) RefreshStats();
-		RestHiddenHero();
-		EmitSignalPromptsChanged();
-	}
-
+	/// <summary>The first thing in the pack, else the first piece of worn gear.</summary>
 	public override void FocusDefault()
 	{
 		GetViewport().GuiReleaseFocus();
 		List.Reset();
-	}
-
-	/// <summary>The D-pad navigates the pack, so only number keys assign quick slots here, and only their hints show.</summary>
-	public override void OnInputDeviceChanged()
-	{
-		foreach (ActionContainer slot in QuickRow.GetChildren().OfType<ActionContainer>())
-		{
-			slot.Shortcut.Visible = KeyBinding.HintsShown && !KeyBinding.GamepadActive;
-			slot.Shortcut.UseGamepad = false;
-		}
-	}
-
-	/// <summary>The first directional input enters the grid without preselecting an item on open.</summary>
-	public override void _UnhandledInput(InputEvent input)
-	{
-		if (Player == null || Selected != null || !(input.IsActionPressed(Left) || input.IsActionPressed(Right)
-			|| input.IsActionPressed(Down) || input.IsActionPressed(Up) || input.IsActionPressed(Accept))) return;
-		if (Effects.Visible && (input.IsActionPressed(Down) || input.IsActionPressed(Up)))
-			Effects.ScrollVertical += input.IsActionPressed(Down) ? 96 : -96;
-		else if (Player.Inventory.Items.Count > 0) base.FocusDefault();
-
-		GetViewport().SetInputAsHandled();
+		PackPanels.Concat(Worn).FirstOrDefault(panel => panel.Slot != null)?.FocusSlot();
 	}
 
 	public override void _Input(InputEvent input)
 	{
 		if (Player == null) return;
-		if (input is InputEventMouseButton { Pressed: true }) _pressedSelection = Selected;
+		if (input is InputEventMouseButton { Pressed: true }) _pressedSelection = _selected;
 		else if (input is InputEventKey { Pressed: true } or InputEventJoypadButton { Pressed: true }) _pressedSelection = null;
 	}
 
-	/// <summary>
-	/// A click or the accept key on a niche inspects its item; on the item already inspected, or on an empty niche, it
-	/// goes back to the hero. While a scroll waits for its target, it reads the scroll on the niche's item.
-	/// </summary>
-	protected override void Choose(ItemSlotPanel panel)
+	/// <summary>Selects <paramref name="panel"/>'s item. What the last one was in the middle of is off.</summary>
+	private void Select(ItemSlotPanel panel)
 	{
-		if (_reading == null && (panel.Slot == null || panel == _pressedSelection))
+		if (Player == null) return;
+		// One weapon in both hands is one thing to select.
+		Track(Solid((GearSlotPanel)panel));
+		Describe();
+	}
+
+	/// <summary>Makes <paramref name="panel"/> the selection without describing it.</summary>
+	private void Track(GearSlotPanel panel)
+	{
+		if (panel != _selected)
 		{
-			ShowHero();
+			_destroying = _resting = false;
+			if (_pendingCleanse != null)
+			{
+				_pendingCleanse = null;
+				AskForTarget();
+			}
+		}
+		_selected = panel;
+		_entry = panel.Slot;
+		Card.PicksQuickSlot = false;
+	}
+
+	/// <summary>
+	/// A click on a niche, or the accept key where nothing can be done with its item. While a scroll waits for its target,
+	/// a second click on the same niche reads it on that item.
+	/// </summary>
+	private void Choose(ItemSlotPanel panel)
+	{
+		if (Player == null) return;
+		if (panel is GearSlotPanel { Echo: not null })
+		{
+			MainHandSlot.FocusSlot();
 			return;
 		}
-		if (Selected != panel) Select(panel);
-		if (_reading != null) Invoke(Accept);
+		if (_reading != null && panel == _pressedSelection) Invoke(Accept);
+		else if (panel != _selected || Card.PicksQuickSlot || _resting || _destroying)
+		{
+			_destroying = _resting = false;
+			if (panel.Selectable) panel.FocusSlot();
+			Select(panel);
+		}
 	}
 
-	private void ShowHero()
-	{
-		_pressedSelection = null;
-		GetViewport().GuiReleaseFocus();
-		Select(null);
-	}
-
-	protected override bool HasCancelAction => _reading != null || _destroying != null;
+	public override bool HoldsMenu => _reading != null;
 
 	public override IEnumerable<MenuPrompt> Prompts
 	{
 		get
 		{
-			if (Player == null) yield break;
-			if (Selected == null)
-			{
-				yield return new MenuPrompt(EffectsToggle.Text, Alternate);
-				yield break;
-			}
-			InventoryItemSlot entry = Selected.Slot;
-			if (_reading != null)
-			{
-				if (IsTarget(entry)) yield return new MenuPrompt(_pendingCleanse == null ? "Choose" : "Cleanse", Accept);
-				yield break;
-			}
-			if (entry == null) yield break;
-			if (_destroying != null)
-			{
-				yield return new MenuPrompt("Confirm?", Destroy);
-				yield break;
-			}
-			if (entry.Item is ConsumableItem consumable)
-			{
-				yield return new MenuPrompt(consumable is Scroll ? "Read" : consumable is FoodItem { IsDrink: false } ? "Eat" : "Drink", Accept);
-				// The D-pad moves focus, so X opens a slot picker instead of assigning on navigation.
-				if (consumable.AllowQuickUse) yield return KeyBinding.GamepadActive
-					? new MenuPrompt(QuickSlotPrompt.Label, Alternate) : QuickSlotPrompt;
-			}
-			else
-			{
-				foreach ((GearChoice choice, StringName action) in GearChoices(entry).Zip(ChoiceActions))
-					yield return new MenuPrompt(choice.Label, action);
-			}
-			if (!CanDrop(entry)) yield break;
-			yield return new MenuPrompt("Drop", Drop);
-			yield return new MenuPrompt("Destroy", Destroy);
+			foreach (Act act in _acts.Where(act => act.Enabled)) yield return new MenuPrompt(act.Label, act.Action);
+			if (SelectedEntry == null) yield break;
+			yield return Card.EyePrompt;
+			// The D-pad moves the focus, so on a controller only the picker assigns.
+			if (_reading == null && !KeyBinding.GamepadActive && SelectedEntry.Item is ConsumableItem { AllowQuickUse: true })
+				yield return new MenuPrompt("Quick Slot", QuickActions);
 		}
+	}
+
+	/// <summary>A press on a button is meant for what it says, so it does not wait out the rest of the accept key.</summary>
+	private void OnCardPressed(StringName action)
+	{
+		if (Player == null) return;
+		_resting = false;
+		if (action == KeyBinding.BackAction) Cancel();
+		else Invoke(action);
 	}
 
 	public override void Invoke(StringName action)
 	{
-		if (Player == null) return;
-		if (Selected == null)
+		if (Player == null || SelectedEntry == null) return;
+		if (Card.TakesEye(action)) return;
+		if (Array.IndexOf(QuickActions, action) is >= 0 and int quickSlot)
 		{
-			if (action == Alternate) ToggleEffects();
+			if (_reading == null) AssignQuickSlot(quickSlot);
 			return;
 		}
-		InventoryItemSlot entry = Selected.Slot;
-
-		if (_reading != null)
+		if (_resting && action == Accept)
 		{
-			if (action == Accept && IsTarget(entry))
-			{
-				InventoryItemSlot source = _reading;
-				var consent = Player.InventoryController.PreviewRemoval(source, entry);
-				if (consent is { } preview && consent != _pendingCleanse)
-				{
-					_pendingCleanse = preview;
-					EmitSignalNotified(preview.Warning, true);
-					EmitSignalPromptsChanged();
-					return;
-				}
-				EndTargeting();
-				Use(source, entry, consent);
-			}
+			_resting = false;
+			Describe();
 			return;
 		}
-		if (entry == null) return;
-		if (_destroying != null)
-		{
-			if (action != Destroy) return;
-			EndDestroying();
-			Report(Player.InventoryController.TryDestroy(entry));
-			return;
-		}
-
-		int quickSlot = Array.IndexOf(QuickActions, action);
-		if (quickSlot >= 0) Player.QuickItemController.ToggleAssignment(quickSlot, entry.Item as ConsumableItem);
-		else if (action == Alternate && entry.Item is ConsumableItem { AllowQuickUse: true })
-			EmitSignalChoiceRequested(Selected, QuickSlotPrompt.Label, QuickActions);
-		else if (action == Accept && entry.Item is ConsumableItem) Use(entry);
-		else if (action == Drop && CanDrop(entry)) Report(Player.InventoryController.TryDrop(entry, entry.Quantity));
-		else if (action == Destroy && CanDrop(entry)) AskToDestroy(entry);
-		else if (entry.Item is not ConsumableItem && Array.IndexOf(ChoiceActions, action) is >= 0 and int choice
-			&& GearChoices(entry).ElementAtOrDefault(choice).Perform is { } perform) Report(perform());
+		_resting = false;
+		bool sure = _destroying;
+		if (_acts.FirstOrDefault(act => act.Action == action) is not { Enabled: true, Perform: { } perform }) return;
+		_destroying = false;
+		if (action == Destroy && !sure) _destroying = true;
+		else perform();
+		Describe();
 	}
 
 	public override bool Cancel()
 	{
-		if (_destroying != null)
+		if (_destroying)
 		{
-			EndDestroying();
+			_destroying = false;
+			Describe();
 			return true;
 		}
-		if (_reading == null && Selected == null && Effects.Visible)
+		if (Card.PicksQuickSlot)
 		{
-			ToggleEffects();
+			EndQuickPick();
 			return true;
 		}
-		if (_reading == null)
-		{
-			return false;
-		}
+		if (_reading == null) return false;
 
-		EndTargeting();
+		// Reading revealed what the scroll is, so it is spent: backing out for free would identify scrolls at no cost.
+		Confirmation.Ask("Stop reading?", "", "Lose Scroll", "Read On");
 		return true;
 	}
 
-	/// <summary>Destroying cannot be undone, so the buttons turn into a question first; moving to another item drops it.</summary>
-	private void AskToDestroy(InventoryItemSlot entry)
+	// ---- What can be done
+
+	/// <summary>What the player can do with the selected item, or, in the middle of a choice, with the choice.</summary>
+	private IEnumerable<Act> Acts()
 	{
-		_destroying = entry;
-		EmitSignalPromptsChanged();
+		if (Player == null || SelectedEntry is not { } entry) return [];
+		if (_reading != null)
+		{
+			return [new(_pendingCleanse == null ? "Choose" : "Cleanse", Accept, () => ReadOn(entry), IsTarget(entry)), new("Cancel", KeyBinding.BackAction, null)];
+		}
+		if (Card.PicksQuickSlot)
+		{
+			int slot = FocusedQuickSlot;
+			string verb = Player.QuickItemController.Holds(slot, (ConsumableItem)entry.Item) ? "Clear" : "Set";
+			return [new($"{verb} Slot", Accept, () => AssignQuickSlot(slot)), new("Cancel", KeyBinding.BackAction, null)];
+		}
+		if (_selected == LoadSlot && LoadedBoltsInCrossbow == null) return [];
+		if (Inventory.IsEquipped(entry)) return WornActs(entry);
+
+		IEnumerable<Act> acts = entry.Item switch
+		{
+			ConsumableItem consumable => UseActs(entry, consumable),
+			CrossbowBolt => entry == Inventory.LoadedBolts ? [new("Loaded", Accept, null, false)]
+				: [new("Load", Accept, () => Report(Controller.TryLoad(entry)), Slot: LoadSlot.Visible ? LoadSlot : null)],
+			SpellCrystal => SocketActs(entry),
+			EquipableItem gear => EquipActs(entry, gear),
+			_ => [],
+		};
+		if (entry.Item.IsQuestItem) return acts;
+		string sure = entry.Quantity > 1 ? $"Destroy All {entry.Quantity}?" : "Destroy It?";
+		return acts.Append(new("Drop", Drop, () => Report(Controller.TryDrop(entry, entry.Quantity)), Quiet: true))
+			.Append(new(_destroying ? sure : "Destroy", Destroy, () => Report(Controller.TryDestroy(entry)), Quiet: true));
 	}
 
-	private void EndDestroying()
+	private IEnumerable<Act> WornActs(InventoryItemSlot entry)
 	{
-		_destroying = null;
-		EmitSignalPromptsChanged();
+		yield return new("Unequip", Accept, () => Report(Controller.TryUnequip(entry)), !IsKnownCursed(entry.Item));
+		if (entry.Item is Weapon && Inventory.CanSwapHands)
+			yield return new("Swap Hands", Alternate, () => Report(Controller.TrySwapHands()), !IsKnownCursed(MainHandSlot.Slot?.Item) && !IsKnownCursed(OffHandSlot.Slot?.Item));
+	}
+
+	private IEnumerable<Act> UseActs(InventoryItemSlot entry, ConsumableItem consumable)
+	{
+		yield return new(consumable is Scroll ? "Read" : consumable is FoodItem { IsDrink: false } ? "Eat" : "Drink", Accept, () => Use(entry));
+		if (consumable.AllowQuickUse) yield return new("Quick Slot", Alternate, PickQuickSlot);
+	}
+
+	private Act[] SocketActs(InventoryItemSlot entry)
+	{
+		EquipmentSlot[] hands = [.. Inventory.HandsTaking(entry.Item)];
+		return hands.Length == 0 ? [new("Socket", Accept, null, false)] : ForEach(hands, "Socket", hand => new Act("", null,
+			() => { if (Report(Controller.TryLoad(entry, hand))) LoadSlot.FocusSlot(); }, !IsKnownCursed(_worn[hand].Slot?.Item), LoadSlot));
+	}
+
+	/// <summary>Where a piece of gear can go: a weapon beside the one in hand or in its place, a ring on either of two full hands, anything else to its one place.</summary>
+	private Act[] EquipActs(InventoryItemSlot entry, EquipableItem gear)
+	{
+		if (Inventory.PreferredSlot(gear) is not { } preferred) return [];
+		bool ring = Inventory.Fits(gear, EquipmentSlot.LeftRing);
+		EquipmentSlot[] places = gear is Weapon weapon && Inventory.CanDualWield(Inventory.EquippedWeapon, weapon) ? [EquipmentSlot.WeaponHand, EquipmentSlot.ShieldHand]
+			: ring && RightRingSlot.Slot != null && LeftRingSlot.Slot != null ? [EquipmentSlot.RightRing, EquipmentSlot.LeftRing] : [preferred];
+		return ForEach(places, "Equip", place => new Act("", null, () => Report(Controller.TryEquip(entry, place)),
+			Controller.ShortfallsIn(gear, place).Length == 0 && !Inventory.DisplacedBy(gear, place).Any(IsKnownCursed), _worn[place]));
+	}
+
+	/// <summary>One act per place, on the accept key and then the alternate; two of them are told apart by the names of the places.</summary>
+	private static Act[] ForEach(EquipmentSlot[] places, string verb, Func<EquipmentSlot, Act> act) =>
+		[.. places.Select((place, i) => act(place) with { Label = places.Length > 1 ? NameOf(place) : verb, Action = i == 0 ? Accept : Alternate })];
+
+	private static string NameOf(EquipmentSlot slot) => slot switch
+	{
+		EquipmentSlot.WeaponHand => "Main Hand",
+		EquipmentSlot.ShieldHand => "Off Hand",
+		EquipmentSlot.RightRing => "Right Ring",
+		_ => "Left Ring",
+	};
+
+	private static bool IsKnownCursed(Item item) => item is ICursable { IsKnownCursed: true };
+
+	/// <summary>Tells the player why something did not happen; what did happen is there to see.</summary>
+	private bool Report(ItemOperationResult result)
+	{
+		if (!result.Success) EmitSignalNotified(Player?.InventoryController.LastOperationMessage ?? "", false);
+		return result.Success;
 	}
 
 	private void Use(InventoryItemSlot entry, InventoryItemSlot target = null, PlayerInventoryController.CleanseConsent? consent = null)
@@ -297,38 +351,117 @@ public partial class InventoryTab : ItemGridTab
 			return;
 		}
 
-		PlayerInventoryController controller = Player.InventoryController;
-		ItemOperationResult result = controller.TryBeginItemUse(entry, target, consent);
-		Report(result);
 		// Drinking takes a moment the paused game cannot play: back to the world, where the hero does it.
-		if (result.Success && controller.IsItemUseChannelActive)
+		if (Report(Controller.TryBeginItemUse(entry, target, consent)) && Controller.IsItemUseChannelActive) EmitSignalCloseRequested();
+	}
+
+	// ---- Quick slots
+
+	private int FocusedQuickSlot => Mathf.Max(0, Card.QuickSlots.ToList().FindIndex(slot => slot.Button.HasFocus()));
+
+	/// <summary>Has the player pick one of the four quick slots for the selected item; the first free one is offered.</summary>
+	private void PickQuickSlot()
+	{
+		Card.PicksQuickSlot = true;
+		ShowQuickSlots();
+		GearSlotPanel[] slots = [.. Card.QuickSlots];
+		(slots.FirstOrDefault(slot => slot.Slot == null) ?? slots[0]).FocusSlot();
+	}
+
+	private void ShowQuickSlots()
+	{
+		GearSlotPanel[] slots = [.. Card.QuickSlots];
+		for (int i = 0; i < slots.Length; i++)
 		{
-			EmitSignalCloseRequested();
+			slots[i].SetItem(Player.QuickItemController.EntryIn(i), false);
+			slots[i].QuickNumber = i + 1;
+			Lead(slots[i], slots[Mathf.Max(0, i - 1)], slots[Mathf.Min(slots.Length - 1, i + 1)], slots[i], slots[i]);
 		}
 	}
 
+	private void EndQuickPick()
+	{
+		Card.PicksQuickSlot = false;
+		_selected.FocusSlot();
+		Describe();
+	}
+
+	private void AssignQuickSlot(int index)
+	{
+		Player.QuickItemController.ToggleAssignment(index, SelectedEntry.Item as ConsumableItem);
+		NumberPack();
+		if (Card.PicksQuickSlot) EndQuickPick();
+	}
+
+	public override void OnInputDeviceChanged()
+	{
+		foreach (GearSlotPanel panel in PackPanels.Concat(Card.QuickSlots)) panel.FollowInputDevice();
+		Describe();
+	}
+
+	/// <summary>Marks each item of the pack with the key of the quick slot it sits in.</summary>
+	private void NumberPack()
+	{
+		foreach (GearSlotPanel panel in PackPanels)
+		{
+			panel.QuickNumber = panel.Slot?.Item is ConsumableItem item
+				? Enumerable.Range(0, PlayerQuickItemController.SlotCount).FirstOrDefault(i => Player.QuickItemController.Holds(i, item), -1) + 1 : 0;
+		}
+	}
+
+	// ---- Reading a scroll on something
+
 	/// <summary>Whether the scroll being read can act on <paramref name="slot"/>.</summary>
 	private bool IsTarget(InventoryItemSlot slot) =>
-		slot != null && Player.Inventory.Items.Contains(slot) && slot != _reading && ((Scroll)_reading.Item).Effect.IsValidTarget(Player, slot);
+		slot != null && Inventory.Items.Contains(slot) && slot != _reading && ((Scroll)_reading.Item).Effect.IsValidTarget(Player, slot);
 
 	/// <summary>Has the player pick what a targeted scroll acts on.</summary>
 	private void ChooseTarget(InventoryItemSlot source)
 	{
 		_reading = source;
-		var scroll = (Scroll)source.Item;
-		if (!Player.Inventory.Items.Any(IsTarget))
+		if (!Inventory.Items.Any(IsTarget))
 		{
 			_reading = null;
-			EmitSignalNotified("Nothing suitable. The scroll stays rolled up.", false);
+			EmitSignalNotified(NothingSuitable, false);
 			return;
 		}
 
-		// Reading far enough to pick a target reveals the scroll itself, even if the player then backs out.
-		Player.InventoryController.BeginTargeting(scroll);
-		EmitSignalNotified(scroll.Effect.TargetPrompt, true);
+		// Reading far enough to pick a target reveals the scroll itself and spends it, even if the player then backs out.
+		Controller.BeginTargeting((Scroll)source.Item);
+		AskForTarget();
 		ApplyTargeting();
-		List.Panels.FirstOrDefault(panel => panel.Slot != null && IsTarget(panel.Slot))?.FocusSlot();
-		EmitSignalPromptsChanged();
+		Targets.FirstOrDefault()?.FocusSlot();
+	}
+
+	/// <summary>The niches the scroll being read can act on, in reading order: the worn ones, then the pack.</summary>
+	private IEnumerable<GearSlotPanel> Targets => Panels.Where(panel => panel.Visible && IsTarget(panel.Slot));
+
+	private void AskForTarget() => EmitSignalNotified(((Scroll)_reading.Item).Effect.TargetPrompt, true);
+
+	/// <summary>Reads the scroll on <paramref name="target"/>. Where that takes something of the player's, the first press says what.</summary>
+	private void ReadOn(InventoryItemSlot target)
+	{
+		var consent = Controller.PreviewRemoval(_reading, target);
+		if (consent is { } preview && consent != _pendingCleanse)
+		{
+			_pendingCleanse = preview;
+			EmitSignalNotified(preview.Warning, true);
+			return;
+		}
+		InventoryItemSlot source = _reading;
+		EndTargeting();
+		Use(source, target, consent);
+		// The next press would act on the item the scroll was read on, with the same key.
+		_resting = Player != null;
+	}
+
+	/// <summary>The player gives up the scroll being read without choosing a target.</summary>
+	private void LoseScroll()
+	{
+		InventoryItemSlot scroll = _reading;
+		EndTargeting();
+		Report(Controller.TryAbandonScroll(scroll));
+		_selected?.FocusSlot();
 	}
 
 	/// <summary>Leaves the choice of a target, made or not.</summary>
@@ -338,149 +471,99 @@ public partial class InventoryTab : ItemGridTab
 		_pendingCleanse = null;
 		EmitSignalNotified("", false);
 		ApplyTargeting();
-		EmitSignalPromptsChanged();
+		Describe();
 	}
 
-	/// <summary>While an item asks for its target, dims and disables what it cannot act on.</summary>
+	/// <summary>While a scroll asks for its target, outlines what it can act on and dims the rest.</summary>
 	private void ApplyTargeting()
 	{
-		foreach (ItemSlotPanel panel in List.Panels)
-		{
-			panel.SetTargetingState(_reading == null ? SlotTargetingState.None
-				: IsTarget(panel.Slot) ? SlotTargetingState.Eligible : SlotTargetingState.Ineligible);
-		}
+		foreach (GearSlotPanel panel in Panels) panel.Ineligible = _reading != null && !IsTarget(panel.Slot);
+		Hero.Modulate = new Color(1, 1, 1, _reading == null ? 1 : 0.4f);
 	}
 
-	protected override void Select(ItemSlotPanel panel)
-	{
-		if (_pendingCleanse != null && panel != Selected)
-		{
-			_pendingCleanse = null;
-			if (_reading?.Item is Scroll scroll) EmitSignalNotified(scroll.Effect.TargetPrompt, true);
-		}
-		if (_destroying != null && panel != Selected) EndDestroying();
-		base.Select(panel);
-		Describe();
-		EmitSignalPromptsChanged();
-	}
+	// ---- Drawing
+
+	/// <summary>The loaded bolts while a crossbow is wielded: they sit in it, not in the pack.</summary>
+	private InventoryItemSlot LoadedBoltsInCrossbow => MainHandSlot.Slot?.Item is RangedWeapon and not MagicStaff ? Inventory.LoadedBolts : null;
 
 	private void Refresh()
 	{
 		if (Player == null) return;
-		ShowPack();
-		PackIcon.Preview.ShowItem(Player.Inventory.Pack);
+		ShowWorn();
+		List.ShowPack(Player, LoadedBoltsInCrossbow);
+		NumberPack();
 		ApplyTargeting();
+		if (Card.PicksQuickSlot) ShowQuickSlots();
 		KeepSelection();
 		Describe();
-		EmitSignalPromptsChanged();
 	}
 
-	/// <summary>The hero, or the selected item in their place. A worn item says so, and which side it is on in a pair.</summary>
-	protected override void Describe()
+	private void ShowWorn()
 	{
-		HeroView.Visible = Selected == null;
-		if (Selected == null) RefreshStats();
-		RestHiddenHero();
-		Inspector.Visible = Selected != null;
-		base.Describe();
-		if (Selected?.Slot is not { } entry) return;
-		if (Player.Inventory.IsEquipped(entry)) Inspector.Details.ShowEquipped(SideOf(entry), Player.Inventory.IsDisabled(entry.Item as EquipableItem));
+		foreach ((EquipmentSlot slot, GearSlotPanel panel) in _worn) panel.SetItem(Inventory.EquippedItems[slot], true, Player);
+		InventoryItemSlot main = MainHandSlot.Slot;
+		OffHandSlot.Echo = main?.Item is Weapon { IsTwoHanded: true } twoHanded ? twoHanded : null;
+
+		LoadSlot.Visible = main?.Item is RangedWeapon;
+		LoadSlot.SetItem(main?.Item is MagicStaff staff ? HeldCrystal(staff) : LoadedBoltsInCrossbow, true, Player);
 	}
 
-	/// <summary>The hidden hero stops posing too: its viewport no longer draws, but its animation would still play on.</summary>
-	private void RestHiddenHero() =>
-		Hero.ProcessMode = Selected == null && !Effects.Visible ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
-
-	/// <summary>The hand or finger <paramref name="entry"/> is on while its pair is full; null when it needs no telling.</summary>
-	private string SideOf(InventoryItemSlot entry)
+	private InventoryItemSlot HeldCrystal(MagicStaff staff)
 	{
-		var worn = Player.Inventory.EquippedItems;
-		if (Player.Inventory.IsDualWielding)
-		{
-			if (worn[Hands.Left] == entry) return "Left Hand";
-			if (worn[Hands.Right] == entry) return "Right Hand";
-		}
-		if (worn[Fingers.Left] == null || worn[Fingers.Right] == null) return null;
-		return worn[Fingers.Left] == entry ? "Left Ring" : worn[Fingers.Right] == entry ? "Right Ring" : null;
-	}
-
-	private void RefreshStats()
-	{
-		if (Player == null)
-		{
-			return;
-		}
-
-		// Only what the player knows: gear with hidden numbers adds "(+?)" in their place.
-		PlayerStats stats = Player.Stats.KnownView(Player.Inventory.WorkingGear, out var hidden);
-		using var basis = stats.Baseline(Player.Class);
-		Strength.Display(basis.BaseStrength, stats.Strength, hidden.Contains(StatType.Strength));
-		Dexterity.Display(basis.BaseDexterity, stats.Dexterity, hidden.Contains(StatType.Dexterity));
-		Vitality.Display(basis.BaseVitality, stats.Vitality, hidden.Contains(StatType.Vitality));
-		Intelligence.Display(basis.BaseIntelligence, stats.Intelligence, hidden.Contains(StatType.Intelligence));
-
-		var view = new HeroStatsView(Player, stats, basis, hidden, GetThemeColor("font_color", "BonusLabel"), GetThemeColor("font_color", "PenaltyLabel"));
-		DamageLabel.Text = view.Damage;
-		ArmorLabel.Text = view.Armor;
-		CritLabel.Text = view.Crit;
-		foreach (ResistanceReadout resistance in Resistances)
-			resistance.Display(stats, ResistanceRules.Stat(resistance.Element) is { } stat && hidden.Contains(stat));
-		// Setting the same text again would lay it out anew and lose the scroll position.
-		if (Effects.Visible && view.Render() is var lines && lines != EffectLines.Text) EffectLines.Text = lines;
-		if (stats != Player.Stats) stats.Dispose();
+		if (staff.Crystal == null) return null;
+		if (_held.Staff != staff || _held.Crystal != staff.Crystal || _held.Quality != staff.CrystalQuality)
+			_held = (staff, staff.Crystal, staff.CrystalQuality, new InventoryItemSlot { Item = staff.CreateEjectedCrystal(), Quantity = 1 });
+		return _held.Entry;
 	}
 
 	/// <summary>
-	/// What the player can do with a piece of gear. Equip puts it where it belongs, so a second choice comes up only
-	/// where there is one: a weapon beside the one in hand, the two wielded weapons trading hands, or which of two rings
-	/// or weapons to replace. Bolts load, and a crystal goes into the wand that takes it.
+	/// Keeps the selection on its item wherever that went. When the item is gone, what slid into its niche is selected and
+	/// the accept key rests; with nothing there, the last item of the pack or the first worn one.
 	/// </summary>
-	private IEnumerable<GearChoice> GearChoices(InventoryItemSlot entry)
+	private void KeepSelection()
 	{
-		Inventory inventory = Player.Inventory;
-		PlayerInventoryController controller = Player.InventoryController;
-		if (entry.Item is CrossbowBolt)
+		if (_selected == null || _selected == LoadSlot && LoadSlot.Visible || _selected.Slot == _entry) return;
+		GearSlotPanel[] filled = [.. Panels.Where(panel => panel.Slot != null && panel.Visible)];
+		GearSlotPanel now = _entry == null ? null : filled.FirstOrDefault(panel => panel.Slot == _entry);
+		bool gone = now == null;
+		if (gone && IsInstanceValid(_selected) && _selected.IsInsideTree() && _selected.Slot != null) now = _selected;
+		now ??= PackPanels.LastOrDefault(panel => panel.Slot != null) ?? filled.FirstOrDefault();
+		if (now == null)
 		{
-			return ReferenceEquals(entry, inventory.LoadedBolts) ? [] : [new("Load", () => controller.TryLoad(entry))];
+			_selected = null;
+			_entry = null;
+			GetViewport().GuiReleaseFocus();
+			return;
 		}
-		if (entry.Item is SpellCrystal crystal)
-		{
-			return inventory.HandsTaking(crystal).Count() > 1 ? Sides("Socket", Hands, hand => controller.TryLoad(entry, hand))
-				: [new("Socket", () => controller.TryLoad(entry))];
-		}
-		if (entry.Item is not EquipableItem item) return [];
-		if (inventory.IsEquipped(entry))
-		{
-			var unequip = new GearChoice("Unequip", () => controller.TryUnequip(entry));
-			return item is Weapon && inventory.CanSwapHands ? [unequip, new("Swap", controller.TrySwapHands)] : [unequip];
-		}
-
-		ItemOperationResult PutIn(EquipmentSlot slot) => controller.TryEquip(entry, slot);
-		var equip = new GearChoice("Equip", () => controller.TryEquip(entry));
-		if (item is Weapon weapon)
-		{
-			bool pairs = Inventory.CanDualWield(inventory.EquippedWeapon, weapon);
-			if (!inventory.IsDualWielding) return pairs ? [equip, new("Dual Wield", () => PutIn(Hands.Left))] : [equip];
-			return pairs && Inventory.CanDualWield(weapon, inventory.EquippedOffhandWeapon) ? Sides("Replace", Hands, PutIn) : [equip];
-		}
-		bool fingersFull = inventory.EquippedItems[Fingers.Left] != null && inventory.EquippedItems[Fingers.Right] != null;
-		return fingersFull && Inventory.Fits(item, Fingers.Left) ? Sides("Replace", Fingers, PutIn) : [equip];
+		Track(now);
+		if (_reading == null) now.FocusSlot();
+		_resting = gone;
 	}
 
-	/// <summary>The same thing done to either side of a pair.</summary>
-	private static GearChoice[] Sides(string verb, SlotPair pair, Func<EquipmentSlot, ItemOperationResult> perform) =>
-		[new($"{verb} (L)", () => perform(pair.Left)), new($"{verb} (R)", () => perform(pair.Right))];
-
-	/// <summary>Only what is in the pack drops or can be destroyed, not a crystal in its wand; worn things come off first, and quest items stay.</summary>
-	private bool CanDrop(InventoryItemSlot entry) =>
-		Player.Inventory.Items.Contains(entry) && !Player.Inventory.IsEquipped(entry) && !entry.Item.IsQuestItem;
-
-	/// <summary>Tells the player why an item operation did not happen.</summary>
-	private void Report(ItemOperationResult? result)
+	/// <summary>Draws the box and the outlines for the selection as it is now, and tells the menu what its keys do.</summary>
+	private void Describe()
 	{
-		if (result?.Success != true)
+		if (Player == null) return;
+		_acts = [.. Acts()];
+		InventoryItemSlot entry = SelectedEntry;
+		Card.ShowItem(entry?.Item, Player);
+		Card.ShowActions([.. _acts.Where(act => !act.Quiet).Select(act => new CardAction(act.Label, act.Action, act.Enabled))],
+			[.. _acts.Where(act => act.Quiet).Select(act => new CardAction(act.Label, act.Action))], !_resting);
+		Hint(entry);
+		Route();
+		EmitSignalPromptsChanged();
+	}
+
+	/// <summary>Outlines the niches the selected item can go to, and in red what else would have to come off for it.</summary>
+	private void Hint(InventoryItemSlot entry)
+	{
+		GearSlotPanel[] takes = _reading != null || Card.PicksQuickSlot ? [] : [.. _acts.Where(act => act.Enabled && act.Slot != null).Select(act => act.Slot)];
+		EquipableItem[] loses = takes.Length > 0 && takes[0] != LoadSlot && entry.Item is EquipableItem gear
+			? Inventory.DisplacedBy(gear, _worn.First(worn => worn.Value == takes[0]).Key) : [];
+		foreach (GearSlotPanel panel in Panels)
 		{
-			EmitSignalNotified(Player?.InventoryController.LastOperationMessage ?? "", false);
+			panel.Hint = takes.Contains(panel) || _reading != null && IsTarget(panel.Slot) ? GearSlotHint.Takes
+				: panel.Slot != null && loses.Contains(panel.Slot.Item) ? GearSlotHint.Loses : GearSlotHint.None;
 		}
 	}
 }

@@ -18,6 +18,23 @@ public static class NodeTreeExtensions
 		return default;
 	}
 
+	/// <summary>Takes <paramref name="node"/>'s children out at once and frees them, so new ones can follow in their place.</summary>
+	public static void ClearChildren(this Node node)
+	{
+		foreach (Node child in node.GetChildren())
+		{
+			node.RemoveChild(child);
+			child.QueueFree();
+		}
+	}
+
+	/// <summary>Puts <paramref name="control"/> at a place of its parent, for pages that lay themselves out.</summary>
+	public static void Place(this Control control, float x, float y, float width, float height)
+	{
+		control.Position = new Vector2(x, y);
+		control.Size = new Vector2(width, height);
+	}
+
 	/// <summary>
 	/// Returns the closest ancestor of the requested type, or null when none exists.
 	/// </summary>

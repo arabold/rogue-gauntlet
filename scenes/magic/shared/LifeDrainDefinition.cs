@@ -37,15 +37,15 @@ public partial class LifeDrainDefinition : SpellContactDefinition
 			&& float.IsFinite(LifeStealFraction) && LifeStealFraction >= 0;
 	}
 
-	public IEnumerable<string> DescribeLevel(in SpellPower power)
+	public IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power)
 	{
 		if (!IsValidLevel(power.Level)) return [];
 		int beams = BeamsByLevel[power.Level - 1];
 		AttackStats tick = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
-		var lines = new List<string>
+		var lines = new List<DescriptionLine>
 		{
-			$"{beams} {(beams == 1 ? "beam" : "beams")}, {SpellLevels.Damage(tick)} per tick for {Duration:0.#} s",
-			$"Heals {LifeStealFraction:0%} of the damage dealt"
+			new($"{beams} {(beams == 1 ? "beam" : "beams")}, {SpellLevels.Damage(tick)} per tick for {Duration:0.#} s", StatType.MinDamage),
+			new($"Heals {LifeStealFraction:0%} of the damage dealt", StatType.MaxHealth)
 		};
 		lines.AddRange(Effect.DescribeAll(Effects, power.Level, tick, Ticks));
 		return lines;

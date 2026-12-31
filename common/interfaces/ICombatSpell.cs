@@ -12,7 +12,7 @@ public interface ICombatSpell
 	/// </summary>
 	AttackWarning Warning(int level) => default;
 	/// <summary>What a cast with <paramref name="power"/> does, as short tooltip lines (see <see cref="SpellLevels"/>).</summary>
-	System.Collections.Generic.IEnumerable<string> DescribeLevel(in SpellPower power);
+	System.Collections.Generic.IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power);
 	/// <summary>Whether the cast is legal against the context's caster and target; <see cref="Cast"/> checks it itself.</summary>
 	bool CanCast(in SpellCastContext context);
 	/// <summary>

@@ -37,6 +37,8 @@ public static class GamePalette
 	public static Color GoldShadow => Get("gold_shadow");
 	public static Color GoldEdge => Get("gold_edge");
 	public static Color UiGold => Get("ui_gold");
+	/// <summary>Words about something that hurts the hero.</summary>
+	public static Color HarmText => Get("harm_text");
 	public static Color LootGold => Get("loot_gold");
 
 	public static Color ElementFire => Get("element_fire");

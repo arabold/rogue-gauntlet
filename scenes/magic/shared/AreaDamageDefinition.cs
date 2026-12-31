@@ -45,13 +45,13 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	}
 
 	/// <summary>Damage per contact, the effect it carries (a push summed over the waves), and the exposure it leaves.</summary>
-	public virtual IEnumerable<string> DescribeLevel(in SpellPower power)
+	public virtual IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power)
 	{
 		if (!IsValidLevel(power.Level)) return [];
 		int waves = WavesAt(power.Level);
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
 		string damage = SpellLevels.Damage(hit);
-		var lines = new List<string> { waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit" };
+		var lines = new List<DescriptionLine> { new(waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit", StatType.MinDamage) };
 		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, waves, power.EffectScale));
 		if (Ground != null)
 			lines.AddRange(Ground.DescribeAttached(in power, hit));

@@ -63,10 +63,10 @@ public partial class BurstSpellEffect : SpellEffect
 		area.SetAreaVisibility(AreaVisibility.Capture(cast.World, cast.Origin, radius * 1.2f, AreaVisibility.SmallPatchSamples));
 	}
 
-	public override IEnumerable<string> DescribeLevel(in SpellPower power)
+	public override IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power)
 	{
 		float damage = SpellLevels.At(DamageScaleByLevel, power.Level);
-		List<string> lines = damage > 0 ? [$"{SpellLevels.Damage(power.ResolveDamage(damage))} per hit"] : [];
+		List<DescriptionLine> lines = damage > 0 ? [new($"{SpellLevels.Damage(power.ResolveDamage(damage))} per hit", StatType.MinDamage)] : [];
 		lines.AddRange(Effect.DescribeAll(Effects, power.Level));
 		lines.AddRange(Effect.DescribeAll(CasterEffects, power.Level));
 		return lines;

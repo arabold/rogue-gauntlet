@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://dugi60t1urnyh"]
 
-[ext_resource type="Texture2D" uid="uid://csqqk5hr1tet1" path="res://scenes/items/scrolls/icons/identify.svg" id="badge"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_identify.png" id="badge"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
 [ext_resource type="Script" uid="uid://c4twbo4qk7arj" path="res://scenes/items/scrolls/IdentifyScrollEffect.cs" id="2_effect"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/reveal_secret.tres" id="effect_cue"]
