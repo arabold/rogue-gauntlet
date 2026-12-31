@@ -60,6 +60,7 @@ public class PlayerSaveCodecTest
 		var doses = restored.BuffController.ActiveBuffs.Single(active => active.Effect.Look == poisoned).Doses.ToArray();
 		AssertArray(doses.Select(dose => (int)System.Math.Round(dose.Remaining)).ToArray()).ContainsExactly(4, 20);
 		AssertFloat(doses[0].Strength).IsEqualApprox(12, .001);
+		AssertArray(doses.Select(dose => dose.TicksLeft).ToArray()).ContainsExactly(4, 5);
 		AssertInt(restored.BuffController.ActiveBuffs.Count).IsEqual(4);
 	}
 

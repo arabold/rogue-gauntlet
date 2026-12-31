@@ -34,22 +34,25 @@ public partial class ActiveBuff : Node
 	public object State { get; set; }
 
 	/// <summary>One overlapping entry with its own clock, as it acts, waits and is saved.</summary>
-	public readonly record struct Dose(LastingEffect Effect, EffectContext Context, double Remaining, double TickProgress)
+	/// <param name="TicksLeft">Ticks it may still deal: as many as fit its own seconds, however the beat it joins falls.</param>
+	public readonly record struct Dose(LastingEffect Effect, EffectContext Context, double Remaining, double TickProgress, int TicksLeft)
 	{
 		public float Strength => Effect.Strength(Context.Hit);
 	}
 
 	/// <summary>The acting entry, then the weaker ones that outlast it, each for longer than the one before.</summary>
 	public IEnumerable<Dose> Doses => _waiting.Prepend(new Dose(Effect,
-		new EffectContext(Level, Hit, Origin, Faction, Credit: Credit), _remaining, _tickAccumulator));
+		new EffectContext(Level, Hit, Origin, Faction, Credit: Credit), _remaining, _tickAccumulator, _ticksLeft));
 
 	/// <summary>The acting entry ran out and a waiting one took over.</summary>
-	public event Action HandedOver;
+	[Signal] public delegate void HandedOverEventHandler();
 
 	private List<Dose> _waiting = [];
 	/// <summary>Seconds the acting entry has left.</summary>
 	private double _remaining;
 	private double _tickAccumulator = 0;
+	/// <summary>Ticks the acting entry may still deal; not counted while it is permanent.</summary>
+	private int _ticksLeft;
 	private const double TickTolerance = 1e-6;
 	private bool _removed;
 	private bool _isPermanent;
@@ -69,6 +72,7 @@ public partial class ActiveBuff : Node
 		float seconds = hold ? 0 : effect.AmountFor(in context);
 		_isPermanent = seconds <= 0;
 		_remaining = seconds;
+		_ticksLeft = TicksWithin(effect, seconds);
 		Take(in context);
 		Effect.OnApply(this);
 	}
@@ -79,6 +83,7 @@ public partial class ActiveBuff : Node
 		_isPermanent = duration <= 0;
 		_waiting.Clear();
 		_remaining = duration;
+		_ticksLeft = TicksWithin(Effect, duration);
 		if (IsInsideTree()) UpdateProcessing();
 	}
 
@@ -100,8 +105,12 @@ public partial class ActiveBuff : Node
 		if (IsPermanent || seconds <= 0) return;
 		// At one tick rate the beat goes on, so quick repeats cannot keep putting off the next tick.
 		double progress = effect.TicksPerSecond == Effect.TicksPerSecond ? _tickAccumulator : 0;
-		Overlap(new Dose(effect, context, seconds, progress));
+		Overlap(new Dose(effect, context, seconds, progress, TicksWithin(effect, seconds)));
 	}
+
+	/// <summary>The ticks <paramref name="effect"/> deals in <paramref name="seconds"/> on its own.</summary>
+	private static int TicksWithin(LastingEffect effect, double seconds) =>
+		(int)Math.Floor((seconds + TickTolerance) * effect.TicksPerSecond);
 
 	/// <summary>
 	/// Adds <paramref name="dose"/> beside the entries already here: the strongest acts, and only those that outlast
@@ -124,6 +133,7 @@ public partial class ActiveBuff : Node
 		// Each tick rate counts its own beat, or a slow one's progress would burst into several quick ticks.
 		if (next.Effect.TicksPerSecond != Effect.TicksPerSecond) _tickAccumulator = next.TickProgress;
 		_remaining = next.Remaining;
+		_ticksLeft = next.TicksLeft;
 		Become(next.Effect, next.Context);
 	}
 
@@ -149,11 +159,12 @@ public partial class ActiveBuff : Node
 	}
 
 	/// <summary>Restore a prevalidated clock without replaying periodic ticks.</summary>
-	public void RestoreClock(double remaining, double tickProgress)
+	public void RestoreClock(double remaining, double tickProgress, int ticksLeft)
 	{
 		_remaining = remaining;
 		_isPermanent = remaining <= 0;
 		_tickAccumulator = tickProgress;
+		_ticksLeft = ticksLeft;
 	}
 
 	/// <summary>Lands one tick of <paramref name="amount"/> on the target like any hit (<see cref="HealthEffect.Strike"/>).</summary>
@@ -185,31 +196,45 @@ public partial class ActiveBuff : Node
 	{
 		if (_removed) return;
 
-		// Only count time up to what remains, so a large frame near expiry cannot drive extra ticks past the end.
-		// Permanent activations accrue the full frame.
-		double step = IsPermanent ? delta : Math.Min(delta, _remaining);
-		if (!IsPermanent) _remaining -= delta;
-		for (int index = 0; index < _waiting.Count; index++)
-			_waiting[index] = _waiting[index] with { Remaining = _waiting[index].Remaining - delta };
-
-		if (Effect.TicksPerSecond > 0)
+		// A frame that crosses the end of an entry gives the rest of its time to the next one.
+		bool handedOver = false;
+		while (true)
 		{
-			double interval = 1.0 / Effect.TicksPerSecond;
-			_tickAccumulator += step;
-			// A tick due on the last frame lands even when summed frame times fall a hair short of it.
-			while (_tickAccumulator >= interval - TickTolerance)
-			{
-				Effect.OnTick(this);
-				if (_removed || Target?.Health?.IsDead == true) return;
-				_tickAccumulator = Math.Max(0, _tickAccumulator - interval);
-			}
+			// Only count time up to what remains, so a large frame near expiry cannot drive extra ticks past the end.
+			// Permanent activations accrue the full frame.
+			double step = IsPermanent ? delta : Math.Min(delta, _remaining);
+			if (!Advance(step)) return;
+			delta -= step;
+			if (_waiting.Count == 0 || _remaining > TickTolerance) break;
+			ActNext();
+			handedOver = true;
 		}
-
-		if (_waiting.Count > 0 && _remaining <= TickTolerance)
-		{
-			do ActNext(); while (_waiting.Count > 0 && _remaining <= TickTolerance);
-			HandedOver?.Invoke();
-		}
+		if (handedOver) EmitSignalHandedOver();
 		if (IsExpired) Deactivate();
+	}
+
+	/// <summary>Runs every entry's clock on by <paramref name="step"/> and lands the acting one's ticks; false once a tick ended it all.</summary>
+	private bool Advance(double step)
+	{
+		if (!IsPermanent) _remaining -= step;
+		for (int index = 0; index < _waiting.Count; index++)
+			_waiting[index] = _waiting[index] with { Remaining = _waiting[index].Remaining - step };
+		if (Effect.TicksPerSecond <= 0) return true;
+
+		double interval = 1.0 / Effect.TicksPerSecond;
+		_tickAccumulator += step;
+		// A tick due on the last frame lands even when summed frame times fall a hair short of it.
+		while (_tickAccumulator >= interval - TickTolerance)
+		{
+			// The beat goes on past an entry that has dealt all its own seconds are worth.
+			if (IsPermanent || _ticksLeft > 0)
+			{
+				_ticksLeft--;
+				Effect.OnTick(this);
+			}
+			if (_removed || Target?.Health?.IsDead == true) return false;
+			_tickAccumulator = Math.Max(0, _tickAccumulator - interval);
+		}
+		return true;
 	}
 }

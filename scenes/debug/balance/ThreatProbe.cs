@@ -44,7 +44,7 @@ public partial class ThreatProbe : Node
 	/// names a file for the fight's combat trace, which reads like a recorded playtest. With a <c>Class</c> the bot plays
 	/// that class, wielding a <c>Weapon</c> of the kind named and wearing the class's armor, and uses its class move unless
 	/// <c>ClassMove</c> is off; it starts with a <c>Mana</c> share of its pool. A <c>Room</c> of so many metres a side walls the
-	/// fight in, the hero at one wall and the party inside; 0 leaves the arena open.
+	/// fight in, more than twice <see cref="Entrance"/>, the hero at one wall and the party inside; 0 leaves the arena open.
 	/// </summary>
 	private sealed record Trial(string[] Scenes, ulong Seed, bool Approach, float LeadHealth, float Warmup, float Seconds, float Hit, float HitInterval,
 		HeroBotSkill Bot = null, uint Depth = 1, string Trace = null, string Class = null, string Weapon = null, bool ClassMove = true, float Mana = 1,
@@ -100,7 +100,10 @@ public partial class ThreatProbe : Node
 	private async Task<Tally> Play(Trial trial)
 	{
 		PackedScene[] scenes = await Stage(trial);
-		var placed = trial.Class == null ? _monsters.SpawnParty(scenes) : _monsters.SpawnParty(scenes, trial.Room > 0 ? Mathf.Min(PackDistance, trial.Room - 2 * Entrance) : PackDistance, arc: PackArc);
+		// In a room the party stands inside its walls, whoever fights it.
+		var placed = trial.Room > 0 ? _monsters.SpawnParty(scenes, Mathf.Min(PackDistance, trial.Room - 2 * Entrance), arc: PackArc)
+			: trial.Class != null ? _monsters.SpawnParty(scenes, PackDistance, arc: PackArc)
+			: _monsters.SpawnParty(scenes);
 		if (placed == null || _monsters.Spawned.Count != scenes.Length)
 			throw new InvalidOperationException($"could not spawn {string.Join(", ", trial.Scenes)}");
 		_party = [.. _monsters.SpawnedMonsters];
@@ -144,6 +147,8 @@ public partial class ThreatProbe : Node
 	/// <summary>Replaces the arena with a fresh one, holding only the bare hero, and loads the trial's monsters.</summary>
 	private async Task<PackedScene[]> Stage(Trial trial)
 	{
+		if (trial.Room is < 0 or (> 0 and <= 2 * Entrance))
+			throw new InvalidOperationException($"a room of {trial.Room} m leaves the party no space; use more than {2 * Entrance} m, or 0 for the open arena");
 		if (_arena != null)
 		{
 			_arena.QueueFree();

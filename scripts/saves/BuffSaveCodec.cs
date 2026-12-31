@@ -9,7 +9,7 @@ using System.Collections.Generic;
 /// </summary>
 public static class BuffSaveCodec
 {
-	public sealed record Restored(LastingEffect Effect, object Source, double Remaining, double TickProgress, float Hit, DamageCredit Credit);
+	public sealed record Restored(LastingEffect Effect, object Source, double Remaining, double TickProgress, int TicksLeft, float Hit, DamageCredit Credit);
 
 	public static List<ActiveBuffSaveData> Capture(Player player)
 	{
@@ -27,6 +27,7 @@ public static class BuffSaveCodec
 						?? throw new InvalidOperationException($"Cannot save unsupported effect type {effect.GetType().Name}."),
 					Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
 					Remaining = active.IsPermanent ? 0 : dose.Remaining, TickProgress = dose.TickProgress,
+					TicksLeft = active.IsPermanent ? 0 : dose.TicksLeft,
 					ConditionPath = effect.Look?.ResourcePath ?? "", Hit = dose.Context.Hit, Credit = dose.Context.Credit };
 				if (effect.Look != null && (string.IsNullOrEmpty(record.ConditionPath) || record.ConditionPath.Contains("::")))
 					throw new InvalidOperationException("Cannot save a look without an external resource identity.");
@@ -62,7 +63,7 @@ public static class BuffSaveCodec
 		{
 			if (data == null || !double.IsFinite(data.Remaining) || data.Remaining < 0 || data.Remaining > float.MaxValue
 				|| (!data.Permanent && data.Remaining <= 0) || (data.Permanent && data.Remaining != 0)
-				|| !double.IsFinite(data.TickProgress) || data.TickProgress < 0 || !float.IsFinite(data.Hit) || data.Hit < 0
+				|| !double.IsFinite(data.TickProgress) || data.TickProgress < 0 || data.TicksLeft < 0 || !float.IsFinite(data.Hit) || data.Hit < 0
 				|| !Enum.IsDefined(data.Credit.Cause))
 				throw new InvalidOperationException("Invalid saved effect clock.");
 			object source = null;
@@ -85,7 +86,7 @@ public static class BuffSaveCodec
 				throw new InvalidOperationException("Invalid saved effect settings.");
 			if (effect.TicksPerSecond > 0 ? data.TickProgress >= 1.0 / effect.TicksPerSecond : data.TickProgress != 0)
 				throw new InvalidOperationException("Invalid saved periodic effect clock.");
-			result.Add(new Restored(effect, source, data.Remaining, data.TickProgress, data.Hit, data.Credit));
+			result.Add(new Restored(effect, source, data.Remaining, data.TickProgress, data.TicksLeft, data.Hit, data.Credit));
 		}
 		return result;
 	}

@@ -83,10 +83,10 @@
    ],
    "attacks": 372,
    "avoided": 0.419,
-   "taken": 2.986,
+   "taken": 2.933,
    "seconds": 74.9,
    "finished": 1.0,
-   "through": 0.396
+   "through": 0.388
   },
   "imp": {
    "names": [
@@ -140,10 +140,10 @@
    ],
    "attacks": 179,
    "avoided": 0.402,
-   "taken": 1.965,
+   "taken": 1.957,
    "seconds": 34.1,
    "finished": 1.0,
-   "through": 0.785
+   "through": 0.782
   },
   "stone_golem": {
    "names": [
@@ -472,10 +472,10 @@
    ],
    "attacks": 31,
    "avoided": 0.355,
-   "taken": 0.669,
+   "taken": 0.662,
    "seconds": 8.5,
    "finished": 1.0,
-   "through": 0.722
+   "through": 0.715
   },
   "spiderling": {
    "names": [
@@ -660,16 +660,16 @@
    "finished": 1.0,
    "through": 0.868
   },
-  "skeleton_warrior+skeleton_warrior+skeleton_mage+skeleton_minion+skeleton_minion": {
+  "skeleton_warrior+skeleton_mage+skeleton_minion+skeleton_minion": {
    "names": [
     "skeleton_warband"
    ],
-   "attacks": 194,
-   "avoided": 0.263,
-   "taken": 2.665,
-   "seconds": 22.9,
+   "attacks": 129,
+   "avoided": 0.248,
+   "taken": 1.596,
+   "seconds": 16.8,
    "finished": 1.0,
-   "through": 0.513
+   "through": 0.632
   },
   "spiderling+spiderling+spiderling": {
    "names": [
@@ -699,10 +699,10 @@
    ],
    "attacks": 52,
    "avoided": 0.365,
-   "taken": 0.795,
+   "taken": 0.789,
    "seconds": 8.4,
    "finished": 1.0,
-   "through": 0.739
+   "through": 0.734
   },
   "zombie_walker+zombie_walker+zombie_walker": {
    "names": [
@@ -979,16 +979,16 @@
    "finished": 1.0,
    "through": 0.931
   },
-  "evil_sorceress+crypt_warrior+crypt_crossbow+crypt_minion+crypt_minion": {
+  "evil_sorceress+crypt_warrior+crypt_minion+crypt_minion": {
    "names": [
     "sorceress_court"
    ],
-   "attacks": 375,
-   "avoided": 0.28,
-   "taken": 3.08,
-   "seconds": 38.9,
+   "attacks": 221,
+   "avoided": 0.29,
+   "taken": 1.682,
+   "seconds": 25.4,
    "finished": 1.0,
-   "through": 0.806
+   "through": 0.699
   },
   "giant_rat+sewer_rat+sewer_rat+sewer_rat": {
    "names": [
@@ -1106,7 +1106,7 @@
    ],
    "attacks": 368,
    "avoided": 0.427,
-   "taken": 3.696,
+   "taken": 3.692,
    "seconds": 45.2,
    "finished": 1.0,
    "through": 0.902
@@ -1139,10 +1139,10 @@
    ],
    "attacks": 472,
    "avoided": 0.373,
-   "taken": 4.174,
+   "taken": 4.094,
    "seconds": 85.8,
    "finished": 1.0,
-   "through": 0.47
+   "through": 0.461
   }
  }
 }
