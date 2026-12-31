@@ -27,6 +27,7 @@ Commit = 0.5
 HitStopDuration = 0.06
 FacingLockLead = 0.3
 WindUpTurnRate = 60.0
+Blunt = true
 
 [sub_resource type="Resource" id="club"]
 resource_name = "club"
@@ -74,6 +75,7 @@ HitStopDuration = 0.06
 FacingLockLead = 0.3
 WindUpTurnRate = 60.0
 TravelDistance = 2.5
+Blunt = true
 
 [sub_resource type="Resource" id="sweep"]
 resource_name = "Stepping sweep"

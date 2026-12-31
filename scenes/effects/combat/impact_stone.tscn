@@ -1,13 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="1"]
-
-[sub_resource type="Curve" id="shrink"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="shrink_texture"]
-curve = SubResource("shrink")
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/shrink.tres" id="shrink"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/grow.tres" id="grow"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/fade.tres" id="fade"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/puff.tres" id="puff"]
 
 [sub_resource type="StandardMaterial3D" id="chip"]
 albedo_color = Color(0.62, 0.6, 0.57, 1)
@@ -32,7 +29,7 @@ damping_min = 1
 damping_max = 3
 scale_min = 0.45
 scale_max = 1.3
-scale_curve = SubResource("shrink_texture")
+scale_curve = ExtResource("shrink")
 
 [sub_resource type="ParticleProcessMaterial" id="bits"]
 use_rotation_velocity_3d = true
@@ -49,7 +46,7 @@ damping_min = 2
 damping_max = 5
 scale_min = 0.4
 scale_max = 1.2
-scale_curve = SubResource("shrink_texture")
+scale_curve = ExtResource("shrink")
 
 [sub_resource type="BoxMesh" id="big"]
 size = Vector3(0.2, 0.16, 0.14)
@@ -57,25 +54,12 @@ size = Vector3(0.2, 0.16, 0.14)
 [sub_resource type="BoxMesh" id="small"]
 size = Vector3(0.07, 0.06, 0.05)
 
-[sub_resource type="Gradient" id="puff_gradient"]
-interpolation_mode = 2
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="puff_texture"]
-gradient = SubResource("puff_gradient")
-width = 64
-height = 64
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
 [sub_resource type="StandardMaterial3D" id="mist"]
 transparency = 1
 cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.5, 0.48, 0.45, 0.5)
-albedo_texture = SubResource("puff_texture")
+albedo_texture = ExtResource("puff")
 emission_enabled = true
 emission = Color(0.5, 0.48, 0.45, 1)
 emission_energy_multiplier = 0.25
@@ -83,21 +67,8 @@ roughness = 1.0
 billboard_mode = 3
 billboard_keep_scale = true
 
-[sub_resource type="Curve" id="grow"]
-_data = [Vector2(0, 0.35), 0.0, 2.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="grow_texture"]
-curve = SubResource("grow")
-
-[sub_resource type="Gradient" id="fade"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture1D" id="fade_texture"]
-gradient = SubResource("fade")
-
 [sub_resource type="ParticleProcessMaterial" id="mist_process"]
-color_ramp = SubResource("fade_texture")
+color_ramp = ExtResource("fade")
 angle_max = 360.0
 emission_shape = 1
 emission_sphere_radius = 0.12
@@ -110,10 +81,9 @@ damping_min = 7
 damping_max = 10
 scale_min = 0.7425000000000002
 scale_max = 1.5525
-scale_curve = SubResource("grow_texture")
+scale_curve = ExtResource("grow")
 
 [sub_resource type="QuadMesh" id="puff"]
-
 
 [node name="ImpactStone" type="GPUParticles3D"]
 material_override = SubResource("chip")
@@ -129,6 +99,7 @@ transform_align = 0
 process_material = SubResource("chips")
 draw_pass_1 = SubResource("big")
 script = ExtResource("1")
+SpringsBack = true
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 0.75

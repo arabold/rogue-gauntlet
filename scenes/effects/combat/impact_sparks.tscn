@@ -1,13 +1,8 @@
 [gd_scene format=3 uid="uid://chxo4x1vlffa6"]
 
 [ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="1"]
-
-[sub_resource type="Curve" id="shrink"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="shrink_texture"]
-curve = SubResource("shrink")
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/shrink.tres" id="shrink"]
+[ext_resource type="Material" path="res://scenes/effects/combat/burst_parts/hot.tres" id="hot"]
 
 [sub_resource type="Curve" id="thin"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
@@ -31,10 +26,6 @@ colors = PackedColorArray(4.5, 4, 3, 1, 3.6, 2.2, 0.8, 1, 2.2, 0.75, 0.15, 1, 0.
 gradient = SubResource("cool")
 use_hdr = true
 
-[sub_resource type="StandardMaterial3D" id="hot"]
-shading_mode = 0
-vertex_color_use_as_albedo = true
-
 [sub_resource type="ParticleProcessMaterial" id="needles"]
 scale_over_velocity_min = 2.0
 scale_over_velocity_max = 16.0
@@ -51,7 +42,7 @@ damping_min = 9
 damping_max = 16
 scale_min = 0.4
 scale_max = 1.3
-scale_curve = SubResource("shrink_texture")
+scale_curve = ExtResource("shrink")
 
 [sub_resource type="ParticleProcessMaterial" id="grains"]
 scale_over_velocity_min = 2.0
@@ -69,7 +60,7 @@ damping_min = 5
 damping_max = 11
 scale_min = 0.4
 scale_max = 1.2
-scale_curve = SubResource("shrink_texture")
+scale_curve = ExtResource("shrink")
 
 [sub_resource type="BoxMesh" id="needle"]
 size = Vector3(0.026, 0.13, 0.026)
@@ -77,9 +68,8 @@ size = Vector3(0.026, 0.13, 0.026)
 [sub_resource type="BoxMesh" id="grain"]
 size = Vector3(0.018, 0.045, 0.018)
 
-
 [node name="ImpactSparks" type="GPUParticles3D"]
-material_override = SubResource("hot")
+material_override = ExtResource("hot")
 cast_shadow = 0
 emitting = false
 amount = 34
@@ -92,6 +82,7 @@ transform_align = 2
 process_material = SubResource("needles")
 draw_pass_1 = SubResource("needle")
 script = ExtResource("1")
+SpringsBack = true
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 0.65
@@ -99,7 +90,7 @@ one_shot = true
 autostart = true
 
 [node name="Grains" type="GPUParticles3D" parent="."]
-material_override = SubResource("hot")
+material_override = ExtResource("hot")
 cast_shadow = 0
 emitting = false
 amount = 64

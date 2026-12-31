@@ -60,7 +60,6 @@ namespace RogueGauntlet
 			"res://scenes/effects/combat/splat_blood_dark.tscn",
 			"res://scenes/effects/combat/splat_ichor.tscn",
 			"res://scenes/effects/combat/splat_goo.tscn",
-			"res://scenes/effects/hit_effect.tscn",
 			"res://scenes/effects/ground_dust_ring.tscn",
 			"res://scenes/effects/ground_crater.tscn",
 			"res://scenes/effects/wall_dust.tscn",

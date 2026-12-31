@@ -269,11 +269,9 @@ public partial class AudioController : Node
 	/// </summary>
 	private static SoundCueProfile SelectDamageCue(in DamageContext contact, ImpactSurfaceProfile surface)
 	{
-		if (contact.DeliveryKind == DamageDeliveryKind.Status || contact.IsLingering) return null;
+		if (contact.IsTick) return null;
 		if (contact.LandedBlow?.Cue != null) return contact.LandedBlow.Cue;
-		bool magic = contact.Element != DamageElement.None
-			&& contact.DeliveryKind is DamageDeliveryKind.Projectile or DamageDeliveryKind.AreaImpact;
-		return magic ? null : surface.DamageSound;
+		return contact.IsSolidStrike ? surface.DamageSound : null;
 	}
 
 	/// <summary>Only what stands in the running scene is heard.</summary>

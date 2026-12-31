@@ -17,6 +17,9 @@ public partial class HitEffect : GpuParticles3D, IPooledNode
 	/// <summary>How long the sheets are for a blow that throws every particle; a lighter one's are shorter.</summary>
 	[Export(PropertyHint.Range, "0.1,6,0.05,suffix:m")] public float SheetLength { get; set; } = 2.4f;
 
+	/// <summary>Hard material springs back off the struck face; off, the burst flies on along the blow.</summary>
+	[Export] public bool SpringsBack { get; set; }
+
 	private Timer _timer;
 	private GpuParticles3D[] _layers = [];
 	private bool _isActive;

@@ -2,13 +2,10 @@
 
 [ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="1"]
 [ext_resource type="Shader" path="res://scenes/effects/combat/shaders/liquid_spray.gdshader" id="spray"]
-
-[sub_resource type="Curve" id="shrink"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="shrink_texture"]
-curve = SubResource("shrink")
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/shrink.tres" id="shrink"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/grow.tres" id="grow"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/fade.tres" id="fade"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/puff.tres" id="puff"]
 
 [sub_resource type="Curve" id="thin"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
@@ -47,7 +44,7 @@ damping_min = 3
 damping_max = 7
 scale_min = 0.3
 scale_max = 1.25
-scale_curve = SubResource("shrink_texture")
+scale_curve = ExtResource("shrink")
 
 [sub_resource type="ParticleProcessMaterial" id="fine"]
 scale_over_velocity_min = 2.0
@@ -64,39 +61,26 @@ damping_min = 4
 damping_max = 9
 scale_min = 0.3
 scale_max = 1.0
-scale_curve = SubResource("shrink_texture")
+scale_curve = ExtResource("shrink")
 
 [sub_resource type="SphereMesh" id="bead"]
 radius = 0.062
 height = 0.13
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="speck"]
 radius = 0.03
 height = 0.066
-radial_segments = 8
-rings = 4
-
-[sub_resource type="Gradient" id="puff_gradient"]
-interpolation_mode = 2
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="puff_texture"]
-gradient = SubResource("puff_gradient")
-width = 64
-height = 64
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
+radial_segments = 4
+rings = 1
 
 [sub_resource type="StandardMaterial3D" id="mist"]
 transparency = 1
 cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.56, 0.006, 0.014, 0.42)
-albedo_texture = SubResource("puff_texture")
+albedo_texture = ExtResource("puff")
 emission_enabled = true
 emission = Color(0.56, 0.006, 0.014, 1)
 emission_energy_multiplier = 0.25
@@ -104,21 +88,8 @@ roughness = 1.0
 billboard_mode = 3
 billboard_keep_scale = true
 
-[sub_resource type="Curve" id="grow"]
-_data = [Vector2(0, 0.35), 0.0, 2.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="grow_texture"]
-curve = SubResource("grow")
-
-[sub_resource type="Gradient" id="fade"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture1D" id="fade_texture"]
-gradient = SubResource("fade")
-
 [sub_resource type="ParticleProcessMaterial" id="mist_process"]
-color_ramp = SubResource("fade_texture")
+color_ramp = ExtResource("fade")
 angle_max = 360.0
 emission_shape = 1
 emission_sphere_radius = 0.12
@@ -131,7 +102,7 @@ damping_min = 7
 damping_max = 10
 scale_min = 0.55
 scale_max = 1.15
-scale_curve = SubResource("grow_texture")
+scale_curve = ExtResource("grow")
 
 [sub_resource type="QuadMesh" id="puff"]
 
@@ -144,7 +115,6 @@ shader_parameter/highlight = Color(0.95, 0.09, 0.07, 1)
 shader_parameter/glow = 0.44
 shader_parameter/fan = 0.55
 shader_parameter/tongues = 9.0
-
 
 [node name="ImpactBlood" type="GPUParticles3D" node_paths=PackedStringArray("Sheets")]
 material_override = SubResource("drop")

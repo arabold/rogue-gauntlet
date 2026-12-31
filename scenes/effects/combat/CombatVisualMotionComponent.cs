@@ -4,21 +4,22 @@ using Godot;
 [GlobalClass]
 public partial class CombatVisualMotionComponent : Node
 {
-	private Vector3 _baseline;
-	private Basis _baselineBasis = Basis.Identity;
-	private Vector3 _offset;
-	private Vector3 _recoil;
 	/// <summary>Radians a recoiling body leans back per metre it is knocked.</summary>
 	private const float RecoilLean = .6f;
 	/// <summary>Shudders a second while a struck body is held.</summary>
 	private const float ShudderRate = 30;
 	/// <summary>The share of its throw a killed body has moved while it is still held.</summary>
 	private const float HeldThrow = .25f;
+	/// <summary>How high a killed body flies per metre it is thrown.</summary>
+	private const float ThrowRise = .35f;
+	private Vector3 _baseline;
+	private Basis _baselineBasis = Basis.Identity;
+	private Vector3 _offset;
+	private Vector3 _recoil;
 	private Vector3 _recoilTarget;
 	private float _recoilRemaining;
 	private float _recoilDuration;
 	private float _holdRemaining;
-	private float _throwHeight;
 	private bool _staysThrown;
 	private double _poseHeld;
 	private bool _holdsPose;
@@ -64,6 +65,20 @@ public partial class CombatVisualMotionComponent : Node
 	{
 		if (_recoilRemaining <= 0 && _joltRemaining <= 0 || !GodotObject.IsInstanceValid(VisualOffsetRoot)) return;
 		float step = (float)delta;
+		StepRecoil(step);
+		Vector3 jolt = StepJolt(step, out Basis lean);
+		if (!_staysThrown && _recoil.LengthSquared() > .000001f)
+			lean = new Basis(Vector3.Up.Cross(_recoil).Normalized(), _recoil.Length() * RecoilLean) * lean;
+		_offset = _recoil + jolt;
+		VisualOffsetRoot.Position = _baseline + _offset;
+		VisualOffsetRoot.Basis = lean * _baselineBasis;
+		if (_recoilRemaining > 0 || _joltRemaining > 0) return;
+		if (_staysThrown) SetProcess(false);
+		else Clear();
+	}
+
+	private void StepRecoil(float step)
+	{
 		if (_holdRemaining > 0)
 		{
 			_holdRemaining = Mathf.Max(0, _holdRemaining - step);
@@ -76,41 +91,34 @@ public partial class CombatVisualMotionComponent : Node
 			_recoilRemaining = Mathf.Max(0, _recoilRemaining - step);
 			float left = _recoilRemaining / _recoilDuration;
 			// The blow throws the body back at once; it eases home, unless it was killed and lands where it was thrown.
-			_recoil = _staysThrown ? _recoilTarget * Mathf.Lerp(1, HeldThrow, left * left) + Vector3.Up * (_throwHeight * Mathf.Sin(Mathf.Pi * left))
+			_recoil = _staysThrown ? _recoilTarget * Mathf.Lerp(1, HeldThrow, left * left) + Vector3.Up * (_recoilTarget.Length() * ThrowRise * Mathf.Sin(Mathf.Pi * left))
 				: _recoilTarget * (left * left);
 		}
-		Vector3 jolt = Vector3.Zero;
-		Basis lean = Basis.Identity;
-		if (_joltRemaining > 0)
-		{
-			_joltRemaining = Mathf.Max(0, _joltRemaining - step);
-			float t = 1 - _joltRemaining / JoltDuration;
-			// Off its feet for the first part, landing before the throw settles back to where the body stands.
-			float lift = Mathf.Sin(Mathf.Pi * Mathf.Min(t / .62f, 1));
-			float thrown = Mathf.Sin(Mathf.Pi * t);
-			jolt = (_joltDirection * JoltDistance * thrown + Vector3.Up * JoltHeight * lift) * _joltStrength;
-			Vector3 axis = Vector3.Up.Cross(_joltDirection);
-			if (axis.LengthSquared() > .0001f) lean = new Basis(axis.Normalized(), Mathf.DegToRad(JoltTilt) * thrown * _joltStrength);
-		}
-		if (!_staysThrown && _recoil.LengthSquared() > .000001f)
-			lean = new Basis(Vector3.Up.Cross(_recoil).Normalized(), _recoil.Length() * RecoilLean) * lean;
-		_offset = _recoil + jolt;
-		VisualOffsetRoot.Position = _baseline + _offset;
-		VisualOffsetRoot.Basis = lean * _baselineBasis;
-		if (_recoilRemaining > 0 || _joltRemaining > 0) return;
-		if (_staysThrown) SetProcess(false);
-		else Clear();
+	}
+
+	private Vector3 StepJolt(float step, out Basis lean)
+	{
+		lean = Basis.Identity;
+		if (_joltRemaining <= 0) return Vector3.Zero;
+		_joltRemaining = Mathf.Max(0, _joltRemaining - step);
+		float t = 1 - _joltRemaining / JoltDuration;
+		// Off its feet for the first part, landing before the throw settles back to where the body stands.
+		float lift = Mathf.Sin(Mathf.Pi * Mathf.Min(t / .62f, 1));
+		float thrown = Mathf.Sin(Mathf.Pi * t);
+		Vector3 jolt = (_joltDirection * JoltDistance * thrown + Vector3.Up * JoltHeight * lift) * _joltStrength;
+		Vector3 axis = Vector3.Up.Cross(_joltDirection);
+		if (axis.LengthSquared() > .0001f) lean = new Basis(axis.Normalized(), Mathf.DegToRad(JoltTilt) * thrown * _joltStrength);
+		return jolt;
 	}
 
 	/// <summary>
 	/// Throws the body a killing blow struck <paramref name="distance"/> metres off its feet, after the same freeze as a
 	/// <see cref="Recoil"/>; it stays where it lands. Only the visual moves, so the caller keeps it out of walls.
 	/// </summary>
-	public bool Throw(Vector3 worldDirection, float distance, float height, float duration, float hold)
+	public bool Throw(Vector3 worldDirection, float distance, float duration, float hold)
 	{
 		if (!Recoil(worldDirection, distance, duration, hold)) return false;
 		_staysThrown = true;
-		_throwHeight = height;
 		return true;
 	}
 

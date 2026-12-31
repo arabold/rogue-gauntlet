@@ -2,13 +2,8 @@
 
 [ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="1"]
 [ext_resource type="Shader" path="res://scenes/effects/combat/shaders/liquid_spray.gdshader" id="spray"]
-
-[sub_resource type="Curve" id="shrink"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="shrink_texture"]
-curve = SubResource("shrink")
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/shrink.tres" id="shrink"]
+[ext_resource type="Material" path="res://scenes/effects/combat/burst_parts/hot.tres" id="hot"]
 
 [sub_resource type="Curve" id="thin"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
@@ -32,10 +27,6 @@ colors = PackedColorArray(2.2, 1, 0.16, 1, 2, 0.42, 0.03, 1, 1.3, 0.16, 0.01, 1,
 gradient = SubResource("cool")
 use_hdr = true
 
-[sub_resource type="StandardMaterial3D" id="hot"]
-shading_mode = 0
-vertex_color_use_as_albedo = true
-
 [sub_resource type="ParticleProcessMaterial" id="embers"]
 scale_over_velocity_min = 2.0
 scale_over_velocity_max = 12.0
@@ -52,7 +43,7 @@ damping_min = 9
 damping_max = 14
 scale_min = 0.4
 scale_max = 1.4
-scale_curve = SubResource("shrink_texture")
+scale_curve = ExtResource("shrink")
 
 [sub_resource type="ParticleProcessMaterial" id="cinders"]
 color_ramp = SubResource("cool_texture")
@@ -72,7 +63,7 @@ damping_min = 3
 damping_max = 6
 scale_min = 0.4
 scale_max = 1.2
-scale_curve = SubResource("shrink_texture")
+scale_curve = ExtResource("shrink")
 
 [sub_resource type="BoxMesh" id="ember"]
 size = Vector3(0.055, 0.13, 0.055)
@@ -90,9 +81,8 @@ shader_parameter/glow = 1.1
 shader_parameter/fan = 0.7
 shader_parameter/tongues = 7.0
 
-
 [node name="ImpactFire" type="GPUParticles3D" node_paths=PackedStringArray("Sheets")]
-material_override = SubResource("hot")
+material_override = ExtResource("hot")
 cast_shadow = 0
 emitting = false
 amount = 44
@@ -115,7 +105,7 @@ one_shot = true
 autostart = true
 
 [node name="Cinders" type="GPUParticles3D" parent="."]
-material_override = SubResource("hot")
+material_override = ExtResource("hot")
 cast_shadow = 0
 emitting = false
 amount = 34

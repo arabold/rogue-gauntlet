@@ -22,6 +22,7 @@ Commit = 0.5
 HitStopDuration = 0.05
 FacingLockLead = 0.12
 WindUpTurnRate = 280.0
+Blunt = true
 
 [sub_resource type="Resource" id="chop"]
 resource_name = "Morning star chop"
@@ -44,6 +45,7 @@ Commit = 0.5
 HitStopDuration = 0.05
 FacingLockLead = 0.14
 WindUpTurnRate = 280.0
+Blunt = true
 
 [sub_resource type="Resource" id="sweep"]
 resource_name = "Morning star sweep"
@@ -66,6 +68,7 @@ Commit = 0.5
 HitStopDuration = 0.06
 FacingLockLead = 0.1
 WindUpTurnRate = 280.0
+Blunt = true
 
 [sub_resource type="Resource" id="bash"]
 resource_name = "Shield bash"

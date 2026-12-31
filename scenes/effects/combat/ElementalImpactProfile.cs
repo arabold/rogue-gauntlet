@@ -19,7 +19,4 @@ public partial class ElementalImpactProfile : Resource
 		DamageElement.Arcane => Arcane,
 		_ => null
 	};
-
-	/// <summary>Whether what <paramref name="element"/> strikes with is solid, so it shatters off the body rather than flying on past it.</summary>
-	public static bool Shatters(DamageElement element) => element is DamageElement.Earth or DamageElement.Water;
 }

@@ -14,7 +14,6 @@
 [ext_resource type="PackedScene" uid="uid://bfol3ridi0ig8" path="res://scenes/components/health_component.tscn" id="6_g62l6"]
 [ext_resource type="PackedScene" uid="uid://prsvhvx843w0" path="res://scenes/components/death_component.tscn" id="7_2q7cy"]
 [ext_resource type="PackedScene" uid="uid://doui3rts7bdo7" path="res://scenes/components/hurt_box_component.tscn" id="8_b88gg"]
-[ext_resource type="PackedScene" uid="uid://cs2dyf0ews4ob" path="res://scenes/effects/hit_effect.tscn" id="9_d4q6w"]
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="10_oansv"]
 [ext_resource type="Script" uid="uid://bif1q6p2dss1c" path="res://scenes/attacks/AttackController.cs" id="11_attack"]
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="13_projectile"]
@@ -150,7 +149,6 @@ collision_layer = 8
 HealthComponent = NodePath("../HealthComponent")
 MovementComponent = NodePath("../MovementComponent")
 Buffs = NodePath("../BuffController")
-HitEffect = ExtResource("9_d4q6w")
 ImpactSurface = ExtResource("impact_surface_profile")
 FeedbackProfile = ExtResource("combat_feedback_profile")
 

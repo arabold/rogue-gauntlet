@@ -2,19 +2,17 @@ shader_type spatial;
 // Lightning leaping off a struck body: one quad along the burst (-Z of its node), turned to face the camera, on which a few
 // jagged bolts fork out from the contact and jump to a new path several times before they die. HitEffect drives age and seed.
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled;
+#include "burst_sheet.gdshaderinc"
 
 uniform vec4 core : source_color = vec4(0.95, 1.0, 1.0, 1.0);
 uniform vec4 halo : source_color = vec4(0.3, 0.75, 1.0, 1.0);
 uniform float energy : hint_range(0.0, 12.0) = 2.6;
 uniform float fan : hint_range(0.1, 3.0) = 1.1;
 uniform float width : hint_range(0.001, 0.05) = 0.009;
-instance uniform float age : hint_range(0.0, 1.0) = 1.0;
-instance uniform float seed = 0.0;
 
 const int BOLTS = 5;
 const float JUMPS = 5.0;
 
-float hash(float n) { return fract(sin(n * 127.1 + seed * 311.7) * 43758.5453); }
 // Straight runs between random kinks, as lightning bends.
 float kinks(float x, float lane) {
 	float i = floor(x);
@@ -22,11 +20,7 @@ float kinks(float x, float lane) {
 }
 
 void vertex() {
-	float size = length(MODEL_MATRIX[2].xyz);
-	vec3 along = -normalize(MODEL_MATRIX[2].xyz);
-	vec3 side = cross(INV_VIEW_MATRIX[2].xyz, along);
-	side = length(side) > 0.05 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
-	vec3 world = MODEL_MATRIX[3].xyz + (along * (UV.x - 0.25) + side * (UV.y - 0.5)) * size;
+	vec3 world = burst_sheet_position(MODEL_MATRIX, INV_VIEW_MATRIX, UV, 0.25, 1.0);
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
 }
 

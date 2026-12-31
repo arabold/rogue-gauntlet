@@ -3,6 +3,7 @@ shader_type spatial;
 // face the camera. Tongues of different length shoot out from the wound, then tear apart from the wound outward while the
 // drops fly on. Lit like the drops, with a little glow of its own so it reads in the dark. HitEffect drives age and seed.
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+#include "burst_sheet.gdshaderinc"
 
 uniform vec4 tint : source_color = vec4(0.6, 0.01, 0.02, 1.0);
 uniform vec4 highlight : source_color = vec4(1.0, 0.16, 0.12, 1.0);
@@ -10,10 +11,7 @@ uniform float glow : hint_range(0.0, 4.0) = 0.6;
 // Half the angle the sheet fans over, in radians.
 uniform float fan : hint_range(0.1, 1.5) = 0.55;
 uniform float tongues : hint_range(2.0, 24.0) = 9.0;
-instance uniform float age : hint_range(0.0, 1.0) = 1.0;
-instance uniform float seed = 0.0;
 
-float hash(float n) { return fract(sin(n * 127.1 + seed * 311.7) * 43758.5453); }
 float noise1(float x) {
 	float i = floor(x), f = fract(x);
 	return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));
@@ -26,26 +24,20 @@ float noise2(vec2 p) {
 }
 
 void vertex() {
-	vec3 origin = MODEL_MATRIX[3].xyz;
-	float size = length(MODEL_MATRIX[2].xyz);
-	vec3 along = -normalize(MODEL_MATRIX[2].xyz);
-	vec3 view = INV_VIEW_MATRIX[2].xyz;
-	vec3 side = cross(view, along);
-	side = length(side) > 0.05 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
-	// The quad spans 0..1 along the spray and -0.5..0.5 across it.
-	vec3 world = origin + (along * (UV.x - 0.06) + side * (UV.y - 0.5)) * size;
+	vec3 world = burst_sheet_position(MODEL_MATRIX, INV_VIEW_MATRIX, UV, 0.06, 1.0);
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
-	NORMAL = normalize(mat3(VIEW_MATRIX) * (view + vec3(0.0, 1.0, 0.0)));
+	NORMAL = normalize(mat3(VIEW_MATRIX) * (INV_VIEW_MATRIX[2].xyz + vec3(0.0, 1.0, 0.0)));
 }
 
 void fragment() {
 	vec2 p = vec2(UV.x - 0.06, UV.y - 0.5);
 	float radius = length(p);
 	float angle = atan(p.y, p.x) / fan;
-	// Uneven, wandering lanes, so no two tongues are alike and none runs straight.
-	float lane = angle * tongues * 0.5 + (noise2(vec2(angle * 3.0, radius * 7.0)) - 0.5) * 1.3;
 	// Out at once, then slowing down.
 	float out_to = 1.0 - pow(1.0 - age, 4.0);
+	if (p.x < 0.0 || abs(angle) > 1.0 || radius > out_to) discard;
+	// Uneven, wandering lanes, so no two tongues are alike and none runs straight.
+	float lane = angle * tongues * 0.5 + (noise2(vec2(angle * 3.0, radius * 7.0)) - 0.5) * 1.3;
 	float reach = (0.25 + 0.75 * noise1(lane + 20.0)) * (1.0 - 0.5 * angle * angle);
 	float front = reach * out_to;
 	float along = clamp(radius / max(front, 0.001), 0.0, 1.2);
@@ -58,7 +50,7 @@ void fragment() {
 	float holes = smoothstep(age * 1.1 - 0.2, age * 1.1 - 0.08, torn);
 	float back = 0.9 * smoothstep(0.1, 1.0, age) * reach;
 	float mask = body * holes * smoothstep(back - 0.03, back + 0.02, radius)
-		* smoothstep(1.0, 0.85, abs(angle)) * step(0.0, p.x);
+		* smoothstep(1.0, 0.85, abs(angle));
 	if (mask < 0.35) discard;
 	float lit = smoothstep(0.6, 1.0, bulb * 1.5) * 0.35 * (1.0 - ridge) + smoothstep(0.6, 0.9, torn) * 0.35;
 	ALBEDO = mix(tint.rgb, highlight.rgb, clamp(lit, 0.0, 1.0));

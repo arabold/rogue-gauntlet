@@ -831,7 +831,7 @@ public partial class AttackController : Node, IParryInterruptible
 			Impact = _currentAttack.Impact,
 			PushDirection = _currentAttack.ThrowsAside ? ThrowAside(incomingDir) : null,
 			Critical = critical,
-			Blunt = IsBlunt(_preparedAttack.Playback?.Style),
+			Blunt = _currentAttack.Blunt,
 			SwingDirection = SwingDirection(),
 			Feedback = _preparedAttack.Feedback,
 			LandedBlow = _currentAttack.LandedBlow
@@ -881,16 +881,11 @@ public partial class AttackController : Node, IParryInterruptible
 			mount?.OnSkeletonUpdate();
 			return tip.GlobalPosition;
 		}
-		Vector3 travel = -TipAt(start) + TipAt(end);
+		Vector3 from = TipAt(start), to = TipAt(end);
+		// Pose the actor back at the swing's own time.
 		TipAt(_elapsedTime);
+		Vector3 travel = to - from;
 		return _swingDirection = travel.LengthSquared() > .01f ? travel.Normalized() : Vector3.Zero;
-	}
-
-	/// <summary>Whether attacks of <paramref name="style"/> are struck with a blunt weapon or bare fists.</summary>
-	private static bool IsBlunt(StringName style)
-	{
-		string name = style?.ToString() ?? "";
-		return name.StartsWith("blunt.", System.StringComparison.Ordinal) || name.StartsWith("unarmed", System.StringComparison.Ordinal);
 	}
 
 	/// <summary>Sideways off the run, toward the side <paramref name="toTarget"/> lies on; dead ahead goes right.</summary>

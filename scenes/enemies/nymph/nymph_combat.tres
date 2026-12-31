@@ -27,6 +27,7 @@ Commit = 0.5
 HitStopDuration = 0.03
 FacingLockLead = 0.1
 WindUpTurnRate = 420.0
+Blunt = true
 
 [sub_resource type="Resource" id="jab"]
 resource_name = "Jab"
@@ -53,6 +54,7 @@ Commit = 0.5
 HitStopDuration = 0.04
 FacingLockLead = 0.12
 WindUpTurnRate = 420.0
+Blunt = true
 
 [sub_resource type="Resource" id="kick"]
 resource_name = "Kick"

@@ -60,7 +60,6 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		|| MovementComponent?.ActionGate is { IsStaggered: true } or { IsStatusLocked: true };
 	/// <summary>Runtime awareness of the owning actor, registered by its root like a defense evaluator. Null means never unaware.</summary>
 	public ICombatAwareness Awareness { get; set; }
-	[Export] public PackedScene HitEffect { get; set; }
 	[Export] public CombatFeedbackProfile FeedbackProfile { get; set; }
 	[Export] public ImpactSurfaceProfile ImpactSurface { get; set; }
 	[Export]
@@ -387,9 +386,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			: center.Y;
 		float reach = Extent(Vector3.Up) * .6f;
 		var point = new Vector3(center.X, Mathf.Clamp(height, center.Y - reach, center.Y + reach), center.Z);
-		Vector3 incoming = contact.IncomingDirection.Horizontal();
-		if (incoming.LengthSquared() < .0001f) return point;
-		incoming = incoming.Normalized();
+		if (!contact.IncomingDirection.TryNormalizeHorizontal(out Vector3 incoming)) return point;
 		return point - incoming * (Extent(incoming) * ContactDepth);
 	}
 
@@ -468,8 +465,6 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 	private void PublishContactResolved(in CombatContactFeedback feedback)
 	{
-		if (ContactResolved == null && feedback.Outcome == DamageOutcome.Damaged && !feedback.ReactionSuppressed)
-			SpawnHitEffect(feedback.Context.IncomingDirection);
 		if (ContactResolved != null)
 		{
 			foreach (CombatContactFeedbackHandler handler in ContactResolved.GetInvocationList())
@@ -483,18 +478,6 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			}
 		}
 		SignalBus.EmitCombatContactResolved(in feedback);
-	}
-
-	/// <summary>Keep the authored generic hit burst for damageable props without an actor feedback component.</summary>
-	private void SpawnHitEffect(Vector3 attackDirection)
-	{
-		if (HitEffect == null || !IsInsideTree()) return;
-		var particles = ScenePool.Spawn<GpuParticles3D>(HitEffect, this);
-		particles.Position = attackDirection.Normalized() * 0.5f;
-		particles.ResetPhysicsInterpolation();
-		particles.OneShot = true;
-		particles.Restart();
-		particles.Emitting = true;
 	}
 
 	private void RefreshDebugDraw()

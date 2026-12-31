@@ -23,7 +23,6 @@
 [ext_resource type="PackedScene" uid="uid://doui3rts7bdo7" path="res://scenes/components/hurt_box_component.tscn" id="8_lcxbs"]
 [ext_resource type="PackedScene" uid="uid://c8f3d27ga3wrm" path="res://scenes/player/action_manager.tscn" id="8_ywc1u"]
 [ext_resource type="PackedScene" uid="uid://bfol3ridi0ig8" path="res://scenes/components/health_component.tscn" id="9_acupr"]
-[ext_resource type="PackedScene" uid="uid://cs2dyf0ews4ob" path="res://scenes/effects/hit_effect.tscn" id="9_nunx8"]
 [ext_resource type="PackedScene" uid="uid://b1g1tfsv7yd6i" path="res://scenes/components/input_component.tscn" id="9_p85oa"]
 [ext_resource type="PackedScene" uid="uid://n0xkrntlfaa1" path="res://scenes/components/bone_attachment_manager.tscn" id="10_0gr6c"]
 [ext_resource type="PackedScene" uid="uid://ccltoxuycom37" path="res://scenes/items/lootable_item.tscn" id="11_wj3nu"]
@@ -509,7 +508,6 @@ MovementComponent = NodePath("../MovementComponent")
 Poise = NodePath("../PoiseComponent")
 Buffs = NodePath("../BuffController")
 Vulnerability = ExtResource("hero_vulnerability")
-HitEffect = ExtResource("9_nunx8")
 ImpactSurface = ExtResource("impact_surface_profile")
 FeedbackProfile = ExtResource("combat_feedback_profile")
 

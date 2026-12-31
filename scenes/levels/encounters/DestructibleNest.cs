@@ -19,8 +19,9 @@ public partial class DestructibleNest : StaticBody3D, IDamageable, ICombatDamage
 	[Export] public float ActivationRange { get; set; } = 18;
 	/// <summary>The nest breaking apart when it is destroyed.</summary>
 	[Export] public SoundCueProfile DestroyedCue { get; set; }
-	/// <summary>Horizontal radius of its solid body, which spells reach and see.</summary>
-	[Export(PropertyHint.Range, "0.1,5,0.05,suffix:m")] public float BodyRadius { get; set; } = 1;
+	/// <summary>Its solid body, whose radius spells reach and see.</summary>
+	[Export] public CollisionShape3D BodyShape { get; set; }
+	public float BodyRadius => VisualHelper.HorizontalRadius(BodyShape);
 	public int SummonsReleased { get; private set; }
 	public int LivingMinions => _minions.Count(m => GodotObject.IsInstanceValid(m) && !m.IsQueuedForDeletion() && !m.IsDead);
 	private readonly List<EnemyBase> _minions = [];

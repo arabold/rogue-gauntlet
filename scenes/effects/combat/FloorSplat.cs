@@ -9,7 +9,9 @@ using System.Collections.Generic;
 public partial class FloorSplat : TimedEffect
 {
 	/// <summary>Bounds the overdraw of a long fight in one spot.</summary>
-	public const int MaximumVisible = 24;
+	public const int MaximumVisible = 16;
+	/// <summary>How fast a splat hurried out by a newer one fades.</summary>
+	private const float EvictionDuration = .3f;
 	private const int Shapes = 3;
 	private static readonly StringName ShapeParam = "shape";
 	private static readonly StringName OpacityParam = "opacity";
@@ -25,6 +27,7 @@ public partial class FloorSplat : TimedEffect
 	private float _age;
 	private float _size = 1;
 	private bool _settled;
+	private float _fade;
 
 	/// <summary>Starts the splat over at <paramref name="size"/> metres across, turned and shaped at random.</summary>
 	public void Play(float size)
@@ -32,6 +35,7 @@ public partial class FloorSplat : TimedEffect
 		_age = 0;
 		_size = size;
 		_settled = false;
+		_fade = FadeDuration;
 		Rotation = new Vector3(0, Cosmetic.RandfRange(0, Mathf.Tau), 0);
 		Mark.SetInstanceShaderParameter(ShapeParam, (float)Cosmetic.RandiRange(0, Shapes - 1));
 		Mark.Visible = false;
@@ -40,7 +44,9 @@ public partial class FloorSplat : TimedEffect
 		if (Lying.Count <= MaximumVisible) return;
 		var oldest = Lying[0];
 		Lying.RemoveAt(0);
-		oldest._age = Mathf.Max(oldest._age, oldest.Lifetime - oldest.FadeDuration);
+		if (oldest.Lifetime - oldest._age <= EvictionDuration) return;
+		oldest._age = oldest.Lifetime - EvictionDuration;
+		oldest._fade = EvictionDuration;
 	}
 
 	public override void _Process(double delta)
@@ -55,7 +61,7 @@ public partial class FloorSplat : TimedEffect
 			Mark.SetInstanceShaderParameter(OpacityParam, 1f);
 		}
 		float left = Lifetime - _age;
-		if (left < FadeDuration) Mark.SetInstanceShaderParameter(OpacityParam, Mathf.Clamp(left / FadeDuration, 0, 1));
+		if (left < _fade) Mark.SetInstanceShaderParameter(OpacityParam, Mathf.Clamp(left / _fade, 0, 1));
 		if (left <= 0) ReturnToPoolOrFree();
 	}
 

@@ -34,7 +34,7 @@ radial_segments = 7
 albedo_color = Color(0.5, 0.43, 0.31, 1)
 roughness = 0.9
 
-[node name="BoneNest" type="StaticBody3D" node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+[node name="BoneNest" type="StaticBody3D" node_paths=PackedStringArray("BodyShape", "HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
 script = ExtResource("nest")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
@@ -45,6 +45,7 @@ MinionScene = ExtResource("minion")
 MaximumAlive = 3
 TotalSummons = 5
 SpawnInterval = 2.5
+BodyShape = NodePath("CollisionShape3D")
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
 MaxHealth = 120.0

@@ -14,6 +14,10 @@ public partial class CombatFeedbackController : Node
 	private const float ShotElementShare = 1.4f;
 	/// <summary>How much of it a spell that covers an area throws from each body it strikes.</summary>
 	private const float AreaElementShare = .85f;
+	/// <summary>Bodies one frame's area spells burst from, which bounds what a spell over a whole horde draws.</summary>
+	private const int AreaBurstsPerFrame = 8;
+	private static ulong _areaBurstFrame;
+	private static int _areaBursts;
 	private const float ThrowDuration = .3f;
 	private const float SplatSize = 1.6f;
 	/// <summary>How far past the body a splat lands.</summary>
@@ -75,63 +79,76 @@ public partial class CombatFeedbackController : Node
 
 	private void PresentTarget(in CombatContactFeedback feedback)
 	{
-		if (!Enabled || feedback.ReactionSuppressed || Invisibility?.IsInvisible == true) return;
+		if (!Enabled || feedback.ReactionSuppressed || Invisibility?.IsInvisible == true || !feedback.Settings.Enabled) return;
+		float scale = feedback.Settings.ScaleFor(feedback.Outcome, feedback.Emphasis);
+		if (scale <= 0) return;
+		if (feedback.Outcome == DamageOutcome.Damaged) PresentDamage(feedback, scale);
+		else PresentDefense(feedback, scale);
+	}
+
+	/// <summary>Every damaging hit flashes, whatever its reaction: a stagger or a forced push needs the read most. Only a solid blow spills.</summary>
+	private void PresentDamage(in CombatContactFeedback feedback, float scale)
+	{
 		var settings = feedback.Settings;
-		if (!settings.Enabled || settings.ScaleFor(feedback.Outcome, feedback.Emphasis) <= 0) return;
-		float scale = settings.ScaleFor(feedback.Outcome, feedback.Emphasis);
-		float weight = feedback.Weight;
-		// Every damaging hit flashes, whatever its reaction: a stagger or a forced push needs the read most. Only a solid blow spills.
-		if (feedback.Outcome == DamageOutcome.Damaged)
+		var context = feedback.Context;
+		float strength = scale * feedback.Weight;
+		float flashAmount = settings.FlashAmount * scale;
+		bool flashTriggered = SurfaceAppearance?.PulseHit(HitColorFor(feedback), flashAmount, settings.FlashDuration, feedback.IncomingDirection) == true;
+		if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.hit_flash", ("outcome", feedback.Outcome.ToString()),
+			("amount", flashAmount), ("duration", settings.FlashDuration),
+			("triggered", flashTriggered));
+		if (context.IsSolidStrike) SpillMaterial(feedback, strength);
+		BurstElement(feedback, strength);
+		var blow = context.LandedBlow;
+		PlayVfxBurst(blow?.Burst ?? HurtBox.ImpactSurface?.HitFlashEffect, feedback, context.SpellElement);
+		if (!context.Blunt && context.SwingDirection != Vector3.Zero)
+			PlayParticles(HurtBox.ImpactSurface?.CutEffect, feedback, "cut", strength, context.SwingDirection);
+		blow?.Ground?.Play(Actor, Actor.GlobalPosition, blow.GroundRadius);
+		MoveBody(feedback, scale, strength);
+	}
+
+	/// <summary>Jolts, throws or knocks back the visual only: the target's position and the timing of the hit stay unchanged.</summary>
+	private void MoveBody(in CombatContactFeedback feedback, float scale, float strength)
+	{
+		var settings = feedback.Settings;
+		if (feedback.Context.LandedBlow is { Jolt: > 0 } blow) VisualMotion?.Jolt(feedback.IncomingDirection, blow.Jolt * scale);
+		// A blow through the ground throws the body off its feet, whatever its reaction.
+		if (feedback.Context.GroundBorne)
 		{
-			float flashAmount = settings.FlashAmount * scale;
-			Color hitColor = HitColorFor(feedback);
-			bool flashTriggered = SurfaceAppearance?.PulseHit(hitColor, flashAmount, settings.FlashDuration, feedback.IncomingDirection) == true;
-			if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.hit_flash", ("outcome", feedback.Outcome.ToString()),
-				("amount", flashAmount), ("duration", settings.FlashDuration),
-				("triggered", flashTriggered));
-			if (feedback.Context.IsSolidStrike) SpillMaterial(feedback, scale * weight);
-			BurstElement(feedback, scale * weight);
-			var blow = feedback.Context.LandedBlow;
-			PlayVfxBurst(blow?.Burst ?? HurtBox.ImpactSurface?.HitFlashEffect, feedback.Position, feedback.IncomingDirection, feedback.Context.SpellElement);
-			if (feedback.Context is { SwingDirection: var swing, Blunt: false } && swing != Vector3.Zero)
-				PlayParticles(HurtBox.ImpactSurface?.CutEffect, feedback.Position, swing, "cut", feedback.Outcome, BaseShare * scale * weight);
-			blow?.Ground?.Play(Actor, Actor.GlobalPosition, blow.GroundRadius);
-			if (blow is { Jolt: > 0 }) VisualMotion?.Jolt(feedback.IncomingDirection, blow.Jolt * scale);
-			// A blow through the ground throws the body off its feet, whatever its reaction.
-			if (feedback.Context.GroundBorne)
-			{
-				// Only the visual offset moves. Target position and the timing of the hit stay unchanged.
-				float tier = Mathf.Clamp((feedback.Context.Payload.Level - 1f) / (SpellLevels.Max - 1), 0, 1);
-				float strength = scale * (1f + .85f * tier);
-				bool jolted = VisualMotion?.Jolt(feedback.IncomingDirection, strength) == true;
-				if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.jolt", ("strength", strength), ("triggered", jolted));
-			}
-			// A jolt already throws the body; anything else that is a blow knocks it back.
-			if (!feedback.Context.IsTick && !feedback.Context.GroundBorne && blow is not { Jolt: > 0 })
-			{
-				float distance = settings.RecoilDistance * scale * weight;
-				float hold = settings.HoldDuration * weight;
-				bool recoilTriggered = feedback.Lethal && Actor is EnemyBase { MovementComponent.ResistsKnockback: false }
-					? ThrowBody(feedback, settings.DeathThrow * scale * weight, hold)
-					: VisualMotion?.Recoil(feedback.IncomingDirection, distance, settings.RecoilDuration, hold) == true;
-				if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.visual_recoil", ("distance", distance),
-					("duration", settings.RecoilDuration), ("hold", hold), ("triggered", recoilTriggered));
-			}
+			float tier = Mathf.Clamp((feedback.Context.Payload.Level - 1f) / (SpellLevels.Max - 1), 0, 1);
+			float jolt = scale * (1f + .85f * tier);
+			bool jolted = VisualMotion?.Jolt(feedback.IncomingDirection, jolt) == true;
+			if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.jolt", ("strength", jolt), ("triggered", jolted));
+		}
+		// A jolt already throws the body; anything else that is a blow knocks it back.
+		if (feedback.Context.IsTick || feedback.Context.GroundBorne || feedback.Context.LandedBlow is { Jolt: > 0 }) return;
+		float hold = settings.HoldDuration * feedback.Weight;
+		if (feedback.Lethal && Actor is EnemyBase { MovementComponent.ResistsKnockback: false })
+		{
+			float thrown = settings.DeathThrow * strength;
+			bool threw = ThrowBody(feedback, thrown, hold);
+			if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.death_throw", ("distance", thrown),
+				("duration", ThrowDuration), ("hold", hold), ("triggered", threw));
 			return;
 		}
+		float distance = settings.RecoilDistance * strength;
+		bool recoiled = VisualMotion?.Recoil(feedback.IncomingDirection, distance, settings.RecoilDuration, hold) == true;
+		if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.visual_recoil", ("distance", distance),
+			("duration", settings.RecoilDuration), ("hold", hold), ("triggered", recoiled));
+	}
 
+	private void PresentDefense(in CombatContactFeedback feedback, float scale)
+	{
+		var surface = HurtBox.ImpactSurface;
 		bool isGuard = feedback.Outcome is DamageOutcome.Blocked or DamageOutcome.GuardBroken or DamageOutcome.Absorbed;
 		PackedScene particles = feedback.Outcome switch
 		{
-			DamageOutcome.Blocked or DamageOutcome.GuardBroken => HurtBox.ImpactSurface?.GuardParticles,
-			DamageOutcome.Parried => HurtBox.ImpactSurface?.ParryParticles,
+			DamageOutcome.Blocked or DamageOutcome.GuardBroken => surface?.GuardParticles,
+			DamageOutcome.Parried => surface?.ParryParticles,
 			_ => null
 		};
-		PlayParticles(particles, feedback.Position, feedback.IncomingDirection, isGuard ? "guard" : "parry", feedback.Outcome, BaseShare * scale * 2);
-
-		PackedScene flash = isGuard ? HurtBox.ImpactSurface?.GuardFlashEffect
-			: feedback.Outcome == DamageOutcome.Parried ? HurtBox.ImpactSurface?.ParryFlashEffect : null;
-		PlayVfxBurst(flash, feedback.Position, feedback.IncomingDirection);
+		PlayParticles(particles, feedback, isGuard ? "guard" : "parry", scale * 2, feedback.IncomingDirection);
+		PlayVfxBurst(isGuard ? surface?.GuardFlashEffect : feedback.Outcome == DamageOutcome.Parried ? surface?.ParryFlashEffect : null, feedback);
 	}
 
 	/// <summary>A spell's hit flashes in its element's color; a weapon's in the hit flash, gold when it lands hard.</summary>
@@ -139,16 +156,29 @@ public partial class CombatFeedbackController : Node
 		feedback.Context.SpellElement != DamageElement.None ? GamePalette.Element(feedback.Context.SpellElement)
 		: feedback.Emphasis != DamageEmphasis.None ? GamePalette.HitFlashEmphasis : GamePalette.HitFlash;
 
-	/// <summary>Throws the blow's element out of the contact: fire, lightning and arcane fly on along the blow, ice and stone shatter off the body.</summary>
+	/// <summary>
+	/// Throws the blow's element out of the contact: the spell's, or else the one the weapon carries. A spell that covers a
+	/// crowd bursts from the first few bodies it strikes in a frame; the flash marks the rest.
+	/// </summary>
 	private void BurstElement(in CombatContactFeedback feedback, float strength)
 	{
 		var context = feedback.Context;
-		var element = context.ShownElement;
-		if (context.IsTick || element == DamageElement.None || ElementalImpacts?.For(element) is not { } burst) return;
-		if (context.IsSolidStrike) strength *= WeaponElementShare;
-		else if (context.DeliveryKind == DamageDeliveryKind.AreaImpact) strength *= AreaElementShare;
-		else strength *= ShotElementShare;
-		PlayParticles(burst, feedback.Position, Spray(feedback, back: ElementalImpactProfile.Shatters(element)), "element", feedback.Outcome, BaseShare * strength);
+		var element = context.SpellElement;
+		if (element == DamageElement.None)
+			element = context.Bonuses.Main.Fraction > 0 ? context.Bonuses.Main.Element
+				: context.Bonuses.Offhand.Fraction > 0 ? context.Bonuses.Offhand.Element : DamageElement.None;
+		if (context.IsTick || ElementalImpacts?.For(element) is not { } burst) return;
+		bool area = context.DeliveryKind == DamageDeliveryKind.AreaImpact;
+		if (area && !TakeAreaBurst()) return;
+		strength *= context.IsSolidStrike ? WeaponElementShare : area ? AreaElementShare : ShotElementShare;
+		PlayParticles(burst, feedback, "element", strength);
+	}
+
+	private static bool TakeAreaBurst()
+	{
+		ulong frame = Engine.GetPhysicsFrames();
+		if (frame != _areaBurstFrame) (_areaBurstFrame, _areaBursts) = (frame, 0);
+		return _areaBursts++ < AreaBurstsPerFrame;
 	}
 
 	/// <summary>
@@ -160,22 +190,18 @@ public partial class CombatFeedbackController : Node
 		var surface = HurtBox.ImpactSurface;
 		if (surface == null) return;
 		float armored = surface.ArmorParticles != null ? feedback.ArmorShare : 0;
-		if (armored > 0)
-			PlayParticles(surface.ArmorParticles, feedback.Position, Spray(feedback, back: true), "armor", feedback.Outcome, BaseShare * strength * 2 * armored);
+		if (armored > 0) PlayParticles(surface.ArmorParticles, feedback, "armor", strength * 2 * armored);
 		float spilled = strength * (1 - armored);
 		bool wet = surface.FloorSplat != null;
 		if (wet && (feedback.Context.Blunt || feedback.Context.DeliveryKind == DamageDeliveryKind.AreaImpact)) spilled *= BluntSpill;
-		// Hard materials spring back off the weapon; liquids fly on with it.
-		Vector3 spray = Spray(feedback, back: !wet);
-		PlayParticles(surface.DamageParticles, feedback.Position, spray, "damage", feedback.Outcome, BaseShare * spilled);
-		if (wet) LeaveSplat(surface.FloorSplat, spray, SplatSize * Mathf.Sqrt(spilled));
+		PlayParticles(surface.DamageParticles, feedback, "damage", spilled);
+		if (wet) LeaveSplat(surface.FloorSplat, Spray(feedback, back: false), SplatSize * Mathf.Sqrt(spilled));
 	}
 
 	/// <summary>The way the blow throws what it knocks loose: along the blade's path and into the body, or <paramref name="back"/> off it.</summary>
 	private static Vector3 Spray(in CombatContactFeedback feedback, bool back)
 	{
-		Vector3 through = feedback.IncomingDirection.Horizontal();
-		if (through.LengthSquared() > .0001f) through = through.Normalized();
+		feedback.IncomingDirection.TryNormalizeHorizontal(out Vector3 through);
 		Vector3 swing = feedback.Context.SwingDirection;
 		// Hard material cannot follow the weapon in; it leaves sideways and back off the face that was struck.
 		if (back) swing -= through * Mathf.Max(0, swing.Dot(through));
@@ -188,50 +214,49 @@ public partial class CombatFeedbackController : Node
 	/// <summary>Throws the killed body away from the blow, short of any wall.</summary>
 	private bool ThrowBody(in CombatContactFeedback feedback, float distance, float hold)
 	{
-		Vector3 direction = feedback.IncomingDirection.Horizontal();
-		if (VisualMotion == null || !Actor.IsInsideTree() || direction.LengthSquared() < .0001f) return false;
+		if (VisualMotion == null || !Actor.IsInsideTree() || !feedback.IncomingDirection.TryNormalizeHorizontal(out Vector3 direction)) return false;
 		float radius = AreaSpellTargets.BodyRadius(Actor);
-		distance = Mathf.Min(distance, WorldSight.ClearDistance(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up * .5f, direction.Normalized(), distance + radius) - radius);
-		return distance > .05f && VisualMotion.Throw(direction, distance, distance * .35f, ThrowDuration, hold);
+		distance = Mathf.Min(distance, WorldSight.ClearDistance(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up * .5f, direction, distance + radius) - radius);
+		return distance > .05f && VisualMotion.Throw(direction, distance, ThrowDuration, hold);
 	}
 
 	/// <summary>Lays the splat on the floor past the body, short of any wall; over a pit or a lake there is no floor to lie on.</summary>
-	private void LeaveSplat(PackedScene scene, Vector3 incoming, float size)
+	private void LeaveSplat(PackedScene scene, Vector3 spray, float size)
 	{
 		if (!Actor.IsInsideTree()) return;
 		Vector3 origin = Actor.GlobalPosition + Vector3.Up;
-		incoming.Y = 0;
-		if (incoming.LengthSquared() > .0001f)
+		if (spray.TryNormalizeHorizontal(out Vector3 away))
 		{
-			incoming = incoming.Normalized();
-			float clear = WorldSight.ClearDistance(Actor.GetWorld3D(), origin, incoming, SplatDistance + size / 2) - size / 2;
-			if (clear > 0) origin += incoming * clear;
+			float clear = WorldSight.ClearDistance(Actor.GetWorld3D(), origin, away, SplatDistance + size / 2) - size / 2;
+			if (clear > 0) origin += away * clear;
 		}
 		if (WorldSight.FloorBelow(Actor.GetWorld3D(), origin, 2) is not { } floor) return;
 		ScenePool.SpawnAt<FloorSplat>(scene, this, floor)?.Play(size);
 	}
 
 	/// <summary>A hit, guard or parry burst at the contact, in the color of the spell's <paramref name="element"/>.</summary>
-	private void PlayVfxBurst(PackedScene scene, Vector3 position, Vector3 incoming, DamageElement element = DamageElement.None)
+	private void PlayVfxBurst(PackedScene scene, in CombatContactFeedback feedback, DamageElement element = DamageElement.None)
 	{
+		Vector3 incoming = feedback.IncomingDirection;
 		Vector3 offset = incoming.LengthSquared() > 0.0001f ? incoming.Normalized() * BurstClearance : Vector3.Zero;
-		var burst = ScenePool.SpawnAt<Node3D>(scene, this, position - offset);
+		var burst = ScenePool.SpawnAt<Node3D>(scene, this, feedback.Position - offset);
 		if (element != DamageElement.None) (burst as PooledVfxBurst)?.Tint(GamePalette.Element(element));
 	}
 
-	private void PlayParticles(PackedScene scene, Vector3 position, Vector3 incoming, string cue, DamageOutcome outcome, float share)
+	/// <summary>
+	/// Bursts from the contact along <paramref name="direction"/>, or else the way the blow throws such a burst. A
+	/// <paramref name="strength"/> of 1 is a blow of ordinary weight.
+	/// </summary>
+	private void PlayParticles(PackedScene scene, in CombatContactFeedback feedback, string cue, float strength, Vector3? direction = null)
 	{
-		if (scene == null || !IsInsideTree())
+		HitEffect particles = null;
+		if (scene != null && IsInsideTree())
 		{
-			if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.particles", ("cue", cue), ("outcome", outcome.ToString()),
-				("scene", scene?.ResourcePath ?? ""), ("amount", 0), ("triggered", false),
-				("reason", scene == null ? "not_configured" : "outside_tree"));
-			return;
+			particles = ScenePool.Spawn<HitEffect>(scene, GetTree().CurrentScene ?? GetTree().Root);
+			particles.Play(feedback.Position, direction ?? Spray(feedback, particles.SpringsBack), BaseShare * strength);
 		}
-		Node world = GetTree().CurrentScene ?? GetTree().Root;
-		var particles = ScenePool.Spawn<HitEffect>(scene, world);
-		particles.Play(position, incoming, share);
-		if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.particles", ("cue", cue), ("outcome", outcome.ToString()),
-			("scene", scene.ResourcePath), ("amount", Mathf.RoundToInt(particles.Amount * particles.AmountRatio)), ("triggered", true));
+		if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.particles", ("cue", cue), ("outcome", feedback.Outcome.ToString()),
+			("scene", scene?.ResourcePath ?? ""), ("amount", particles == null ? 0 : Mathf.RoundToInt(particles.Amount * particles.AmountRatio)),
+			("triggered", particles != null), ("reason", particles != null ? "" : scene == null ? "not_configured" : "outside_tree"));
 	}
 }

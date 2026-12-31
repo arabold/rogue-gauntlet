@@ -26,11 +26,10 @@ radius = 1.2
 height = 1.0
 radius = 0.8
 
-[node name="SlimeVat" type="StaticBody3D" node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+[node name="SlimeVat" type="StaticBody3D" node_paths=PackedStringArray("BodyShape", "HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
 script = ExtResource("nest")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
-BodyRadius = 0.8
 collision_layer = 16
 collision_mask = 0
 DestroyedCue = ExtResource("cue_goo_splash")
@@ -38,6 +37,7 @@ MinionScene = ExtResource("minion")
 MaximumAlive = 3
 TotalSummons = 5
 SpawnInterval = 3.0
+BodyShape = NodePath("CollisionShape3D")
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
 MaxHealth = 275.0

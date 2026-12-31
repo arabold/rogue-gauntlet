@@ -68,6 +68,7 @@ Commit = 0.5
 HitStopDuration = 0.06
 FacingLockLead = 0.1
 WindUpTurnRate = 280.0
+Blunt = true
 
 [sub_resource type="Resource" id="bash"]
 resource_name = "Shield bash"
