@@ -329,58 +329,6 @@
     }
    ]
   },
-  "crypt_crossbow": {
-   "names": [
-    "Crypt Crossbowman"
-   ],
-   "fingerprint": "d93b2171e97c68b5",
-   "phases": [
-    {
-     "below": 1.0,
-     "dps": 33.915,
-     "error": 0.035,
-     "kinds": {
-      "Projectile": {
-       "hits": 0.3,
-       "dps": 33.915
-      }
-     },
-     "closing": {
-      "dps": 33.915,
-      "error": 0.035,
-      "kinds": {
-       "Projectile": {
-        "hits": 0.3,
-        "dps": 33.915
-       }
-      }
-     }
-    }
-   ],
-   "fights": [
-    {
-     "speed": 0.5,
-     "taken": 221.81,
-     "error": 0.036,
-     "seconds": 7.5,
-     "finished": 1.0
-    },
-    {
-     "speed": 1.0,
-     "taken": 113.02,
-     "error": 0.117,
-     "seconds": 3.8,
-     "finished": 1.0
-    },
-    {
-     "speed": 2.0,
-     "taken": 113.02,
-     "error": 0.117,
-     "seconds": 1.9,
-     "finished": 1.0
-    }
-   ]
-  },
   "crypt_minion": {
    "names": [
     "Crypt Minion"

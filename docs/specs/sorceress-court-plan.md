@@ -33,7 +33,7 @@ The pack fought by the measured hero costs about what a cultist coven does (191%
 
 ## The pack
 
-Skeletons of different kinds: one warrior and two minions. A crossbowman stood with them until save version 220 and made the court too costly. The Garrison's are strength 2 (50–85 health), so the Cathedral gets its own **Crypt** Warrior, Crossbowman and Minion: inherited scenes with their own definition, behavior and combat resources at `BalanceDepth` 22, whose amounts `derive` writes. A recolor through `studio.py variant` sets them apart from the Garrison's.
+Skeletons of different kinds: one warrior and two minions. A crossbowman stood with them at first; it made the court too costly and was removed. The Garrison's are strength 2 (50–85 health), so the Cathedral gets its own **Crypt** Warrior and Minion: inherited scenes with their own definition, behavior and combat resources at `BalanceDepth` 22, whose amounts `derive` writes. A recolor through `studio.py variant` sets them apart from the Garrison's.
 
 The court appears in the Cathedral from its second floor, at most one a floor, on two floors of a run.
 

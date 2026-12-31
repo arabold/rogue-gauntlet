@@ -338,17 +338,6 @@
    "finished": 1.0,
    "through": 2.02
   },
-  "crypt_crossbow": {
-   "names": [
-    "Crypt Crossbowman"
-   ],
-   "attacks": 11,
-   "avoided": 0.364,
-   "taken": 0.08,
-   "seconds": 5.3,
-   "finished": 1.0,
-   "through": 0.792
-  },
   "crypt_minion": {
    "names": [
     "Crypt Minion"
