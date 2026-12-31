@@ -106,7 +106,7 @@ Stages exist (`ClassAction.StageLevels`; a stage is the spell level the move cas
 
 ## Balance
 
-- `MOVES` takes a value per stage; the audit checks every authored stage against it. The simulator learns the cry, Rage's armor, the burst's damage, the poison and the stun.
+- The stages are priced by the hero bot's fights only; the simulated fights are not taught them, since the [measured runs](measured-runs-plan.md) replace them.
 - Monsters are derived against a hero without a move, so no monster changes.
 - `simulate.py bot --classes` compares each stage with and without the move. The aim is that late floors save about as much health as early ones, with the classes no further apart than today.
 - Measure stage 1 of the War Cry on its own: its shorter recharge, cowering and armor strengthen the Barbarian from floor 1.

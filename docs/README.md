@@ -86,6 +86,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Boss rooms](specs/boss-rooms-plan.md) | Built: a room for each of the six gatekeepers, laid out around how it fights, their answers to ranged weapons, and the cutscenes that bring them in |
 | [Realm transitions](specs/realm-transitions-plan.md) | Walls and corridors that change with a realm's floors, so a look change spreads over the floors around its border; its rooms in the next realm's look were replaced by the stairs rooms' hand-over |
 | [Props for the new floor plans](specs/floor-plan-props.md) | Missing prayer kneeler, well, garden bed and chasm, lake and lava pieces, with mount, size and the rooms they serve |
+| [Measured runs](specs/measured-runs-plan.md) | In progress, the fights are measured: whole runs, class parity and floor attrition added up from the hero bot's real fights, in place of the simulated ones |
 | [Encounter pacing, escorts and lairs](specs/encounter-pacing-plan.md) | Packs that fade after their debut, monsters that bring an escort, and packs that live in their rooms as lairs |
 | [Realm monster roster](specs/realm-monster-roster-plan.md) | Today's casts by role, the monsters still to come realm by realm, elites between brutes and gatekeepers, late-game hordes and the hunter idea |
 | [Monster attack kits](specs/monster-attack-kits-plan.md) | One attack per monster, at most two, a shove for shooters and casters, shared attack kinds and movement patterns, and phase tempo for gatekeepers |

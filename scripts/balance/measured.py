@@ -150,23 +150,28 @@ def stand_in(depth: float) -> tuple[float, float, float]:
 
 
 @functools.cache
-def _references(path: Path) -> tuple[Path, ...]:
+def _references(path: Path, behind: tuple[str, ...] = _BEHIND) -> tuple[Path, ...]:
     paths = {R.res_path(res) for res in re.findall(r'"(res://[^"]+\.(?:tres|tscn))"', path.read_text())}
-    return tuple(sorted(p for p in paths if p.is_file() and R.to_res(p).removeprefix("res://").startswith(_BEHIND)))
+    return tuple(sorted(p for p in paths if p.is_file() and R.to_res(p).removeprefix("res://").startswith(behind)))
 
 
 def fingerprint(scenes: list[str]) -> str:
     """A digest of the party and every resource file that decides how it fights, however far down they are referenced."""
-    seen, queue = set(), [R.res_path(scene) for scene in scenes]
+    return digest(scenes, _BEHIND)
+
+
+def digest(roots: list[str], behind: tuple[str, ...]) -> str:
+    """A digest of `roots` and every resource file under the folders `behind` they reference, however far down."""
+    seen, queue = set(), [R.res_path(root) for root in roots]
     while queue:
         if (path := queue.pop()) not in seen:
             seen.add(path)
-            queue.extend(_references(path))
-    digest = hashlib.sha256("+".join(scenes).encode())
+            queue.extend(_references(path, behind))
+    found = hashlib.sha256("+".join(roots).encode())
     for path in sorted(seen):
-        digest.update(R.to_res(path).encode())
-        digest.update(_UNMEASURED.sub("", path.read_text()).encode())
-    return digest.hexdigest()[:16]
+        found.update(R.to_res(path).encode())
+        found.update(_UNMEASURED.sub("", path.read_text()).encode())
+    return found.hexdigest()[:16]
 
 
 def load() -> dict[str, dict]:

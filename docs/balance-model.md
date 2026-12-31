@@ -632,7 +632,14 @@ uv run scripts/balance/simulate.py bot                       # every party: atta
 uv run scripts/balance/simulate.py bot --check <logs>        # its avoidance next to recorded melee players'
 uv run scripts/balance/simulate.py bot --classes             # every class's kits, with and without the class move
 uv run scripts/balance/simulate.py bot --classes orc_ --seeds 6 --mana 0.4
+uv run scripts/balance/simulate.py fights                    # every class against every encounter, each fight saved
+uv run scripts/balance/simulate.py fights --report           # the saved fights only
 ```
+
+`fights` plays each class's starting kit against every pack and gatekeeper on the depths they appear on, in the open and
+in a small room, and keeps every fight in [`hero_fights.json`](../scripts/balance/hero_fights.json). It fights again only
+what changed in the resources; add `--all` after changing how anyone fights in C#. Whole runs will be added up from
+these instead of the simulator's fights ([measured runs plan](specs/measured-runs-plan.md)).
 
 With `--classes` it plays whole kits (`bot.KITS`): the class's armor and a weapon of one kind, both as expected at the
 encounter's depth. It strings its attacks together, shoots from a distance and backs off, and uses K and, in every
