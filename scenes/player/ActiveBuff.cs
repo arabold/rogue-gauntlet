@@ -12,8 +12,10 @@ public partial class ActiveBuff : Node
 	public IBuffTarget Target { get; private set; }
 	public LastingEffect Effect { get; private set; }
 	public object Source { get; private set; }
-	/// <summary>Seconds until its look ends, the waiting entries (<see cref="Doses"/>) included.</summary>
+	/// <summary>Seconds until its look ends, the waiting entries (<see cref="Doses"/>) included; <see cref="ActingDuration"/> is how long its present numbers hold.</summary>
 	public double RemainingDuration => _waiting.Count > 0 ? _waiting[^1].Remaining : _remaining;
+	/// <summary>Seconds the acting entry has left: its changes and ticks end then, or give way to a weaker entry's.</summary>
+	public double ActingDuration => _remaining;
 	public double TickProgress => _tickAccumulator;
 	/// <summary>The hit that set it, before armor; a burn deals its share of it (<see cref="HealthOverTime.HitShare"/>). 0 for none.</summary>
 	public float Hit { get; private set; }
