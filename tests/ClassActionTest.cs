@@ -490,6 +490,40 @@ public class ClassActionTest
 		AssertFloat(pack[2].HealthComponent.CurrentHealth).IsEqual(500);
 	}
 
+	/// <summary>A monster whose swing has committed is thrown out of it and does not stop the charge, while an uninterruptible one holds its ground.</summary>
+	[TestCase]
+	public async Task TheChargeRunsThroughACommittedSwingButNotAnUninterruptibleOne()
+	{
+		var (runner, player) = await Load(Charge, recharge: .5f);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		var monster = (await Spawn(runner, new Vector3(0, 0, -2)))[0];
+		monster.HurtBoxComponent.Poise = null; // only the throw may end the swing, not a poise break
+
+		async Task<(bool SwingEnded, float Run)> Rush(bool unstoppable)
+		{
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction
+				&& !monster.MovementComponent.IsPushed && !monster.ActionGate.IsBusy, 5);
+			TestFactories.PlaceAt(player, Vector3.Zero);
+			player.MovementComponent.SnapLookAtDirection(Vector3.Forward);
+			TestFactories.PlaceAt(monster, new Vector3(0, 0, -2));
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			monster.ActionGate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out var swing);
+			monster.ActionGate.ReportHyperArmor(swing, armored: true, unstoppable);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.IsTravelling, 1);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 3);
+			return (!monster.ActionGate.IsLeaseCurrent(swing), -player.GlobalPosition.Z);
+		}
+
+		var (ended, run) = await Rush(unstoppable: false);
+		AssertBool(ended).OverrideFailureMessage("The charge did not end the committed swing").IsTrue();
+		AssertFloat(run).IsGreater(4.2f);
+		(ended, run) = await Rush(unstoppable: true);
+		AssertBool(ended).OverrideFailureMessage("The charge ended an uninterruptible attack").IsFalse();
+		AssertFloat(run).IsLess(3);
+	}
+
 	/// <summary>
 	/// The charge runs farther from its first upgrade, and from the next it also stuns what it throws, which still flies
 	/// aside, and shakes a gatekeeper's poise harder; a gatekeeper is never stunned.

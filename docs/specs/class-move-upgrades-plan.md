@@ -86,6 +86,7 @@ One press: the hero roars, nearby monsters cower, and Rage follows. The Scroll o
 
 - **Stun, not confusion:** a confused monster wanders off, which is the Rogue's effect; a stunned one stands where a slow hero can reach it.
 - **Gatekeepers** cannot be stunned. With the poise their resisted push costs, a stage 3 charge takes 56 of a gatekeeper's 200 poise instead of 36.
+- **Committed swings:** the charge throws a monster out of a swing that ordinary hits can no longer stop, instead of being stopped by it. The recharge keeps this rare: a hero who mashes attacks and aims every charge at such a swing leaves monsters about as many attacks as before.
 - **Speed stays the same**, so the longer charge takes longer.
 
 ## Telling the player

@@ -107,6 +107,8 @@ public readonly record struct DamageContext
 	/// knockback takes it as poise instead (<see cref="PoiseDefinition.ResistedPushPoise"/>).
 	/// </summary>
 	public float ForcedPush { get; init; }
+	/// <summary>Whether <see cref="ForcedPush"/> also ends a committed swing (<see cref="PushEffect.BreaksCommitment"/>).</summary>
+	public bool PushBreaksCommitment { get; init; }
 	/// <summary>
 	/// An unblocked contact drags its defender to the attacker from wherever it struck, through hyper-armor and a ward that
 	/// takes its damage; only a defender that resists knockback holds its ground. Filled by a <see cref="PullEffect"/>.

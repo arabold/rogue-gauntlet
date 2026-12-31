@@ -237,11 +237,12 @@ public partial class MovementComponent : Node
 
 	/// <summary>
 	/// A contact's push: <see cref="Push"/>, carried out even while a status locks the body in place, but held by
-	/// hyper-armor as by <see cref="ResistsKnockback"/>. Returns whether the body moves.
+	/// hyper-armor as by <see cref="ResistsKnockback"/>. One that <paramref name="breaksCommitment"/> yields only to an
+	/// uninterruptible action or a steadfast body. Returns whether the body moves.
 	/// </summary>
-	public bool PushForced(Vector3 direction, float distance)
+	public bool PushForced(Vector3 direction, float distance, bool breaksCommitment = false)
 	{
-		if (ActionGate?.IsHyperArmored == true)
+		if (breaksCommitment ? ActionGate is { IsUnstoppable: true } or { IsSteadfast: true } : ActionGate?.IsHyperArmored == true)
 		{
 			CombatTrace.Write(this, "effect.knockback_resisted", ("distance", distance), ("hyper_armor", true));
 			return false;

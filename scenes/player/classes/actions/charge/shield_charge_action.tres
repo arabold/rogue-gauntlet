@@ -17,6 +17,7 @@
 [sub_resource type="Resource" id="throw"]
 script = ExtResource("push_effect")
 Metres = 2.0
+BreaksCommitment = true
 
 [sub_resource type="Resource" id="open"]
 script = ExtResource("state")
