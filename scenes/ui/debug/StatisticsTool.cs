@@ -6,23 +6,61 @@ using Godot;
 
 /// <summary>
 /// Shows everything the run has recorded about itself, the floor in play beside the whole run, or copies it as JSON. It
-/// reads only and does not count as changing the run. Needs a generated <see cref="Level"/>; harnesses record nothing.
+/// also starts and stops a <see cref="PlaytestRecorder"/>, which logs a whole run across floors for the balance model's
+/// <c>simulate.py playtest</c> report; launching the game with <c>-- --playtest-log[=PATH]</c> starts one too. None of
+/// this counts as changing the run. Needs a generated <see cref="Level"/>; harnesses record nothing.
 /// </summary>
 [GlobalClass]
 public partial class StatisticsTool : DebugTool
 {
 	private static readonly Vector2I PageSize = new(1100, 860);
 
+	private static bool _commandLineHandled;
 	private AcceptDialog _page;
 	private GridContainer _table;
+	private int _copyPathId;
 
 	public override bool IsAvailable => Menu?.Level != null;
+
+	/// <summary>Whether a playtest is being recorded.</summary>
+	public bool Recording
+	{
+		get => PlaytestRecorder.Current != null;
+		set
+		{
+			if (value == Recording) return;
+			if (value) PlaytestRecorder.Start(GetTree(), Menu.Level);
+			else PlaytestRecorder.Stop();
+		}
+	}
+
+	public override void _Ready()
+	{
+		// Once per launch, so a playtest stopped from the menu stays stopped on the next floor.
+		if (_commandLineHandled || !OS.IsDebugBuild()) return;
+		_commandLineHandled = true;
+		// The menu hands its tools their world in its own _Ready, after theirs, so start once it has.
+		Callable.From(StartFromCommandLine).CallDeferred();
+	}
+
+	private void StartFromCommandLine()
+	{
+		foreach (string arg in OS.GetCmdlineUserArgs())
+		{
+			if (arg == "--playtest-log" || arg.StartsWith("--playtest-log="))
+				PlaytestRecorder.Start(GetTree(), Menu?.Level, arg.Contains('=') ? arg.Split('=', 2)[1] : "");
+		}
+	}
 
 	protected override void BuildMenu(PopupMenu menu)
 	{
 		AddAction(menu, "Show statistics", ShowPage);
 		AddAction(menu, "Copy as JSON", () => DisplayServer.ClipboardSet(JsonSerializer.Serialize(Menu.Level.Run.CaptureStatistics())));
+		AddToggle(menu, "Record playtest", () => Recording, value => Recording = value);
+		_copyPathId = AddAction(menu, "Copy playtest log path", () => DisplayServer.ClipboardSet(PlaytestRecorder.Current?.OutputPath ?? ""));
 	}
+
+	protected override void OnRefresh() => SetDisabled(Popup, _copyPathId, !Recording);
 
 	/// <summary>Opens the page on the statistics as they are now.</summary>
 	public void ShowPage()

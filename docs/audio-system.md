@@ -17,7 +17,7 @@ Audio is presentation over committed gameplay events. Actors, props and UI choos
 | Voice | Spoken cutscene narration. Creature vocals stay on Effects. |
 | Ambience | Reserved child of Effects; environmental loop coverage remains planned |
 
-Master, Music, Effects, Voice and UI sliders plus mono output are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure. Both menus host the same `AudioSettingsPanel` and own Back, so Escape, a controller's cancel and Android's Back all leave the settings before anything behind them.
+Master, Music, Effects, Voice and Interface sliders plus Stereo and Mono output choices are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure. Both menus host the same `AudioSettingsPanel` and own Back, so Escape, a controller's cancel and Android's Back all leave the settings before anything behind them.
 
 A compressor on Music listens to the Voice bus and lowers the music by about 8 dB while the narrator speaks, holding through short pauses. Muting Voice also ends the ducking. The limiter only catches rare peaks.
 

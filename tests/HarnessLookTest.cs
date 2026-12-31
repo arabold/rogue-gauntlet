@@ -52,16 +52,13 @@ public class HarnessLookTest
 	}
 
 	[TestCase]
-	public async Task TheMenusRoomIsFinishedStoneAndItsHeroIsNot()
+	public async Task TheMenuGateHasFinishedStoneAndItsHeroDoesNot()
 	{
 		using var runner = TestFactories.LoadScene("res://scenes/menu/stage/menu_stage.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var stage = (MenuStage)runner.Scene();
 		stage.ShowHero(TestFactories.Load<CharacterClass>("res://scenes/player/classes/class_barbarian.tres"));
-		var room = stage.GetChildren().OfType<Room>().Single();
-		var floor = room.FindChildren("*", nameof(GridMap), true, false).OfType<GridMap>().First(grid => grid.GetUsedCells().Count > 0);
-		AssertObject(floor.MeshLibrary.GetItemMesh(floor.GetCellItem(floor.GetUsedCells()[0])).SurfaceGetMaterial(0))
-			.IsInstanceOf<SurfaceFinishMaterial>();
+		AssertFinished(stage.Gate.GetChildren().OfType<SampleFloor>().Single());
 		var hero = Meshes(stage.Hero).Where(mesh => mesh.Mesh?.GetSurfaceCount() > 0).ToArray();
 		AssertArray(hero).IsNotEmpty();
 		AssertBool(hero.Any(mesh => mesh.GetActiveMaterial(0) is SurfaceFinishMaterial)).IsFalse();

@@ -39,7 +39,6 @@ GOLD_DARK = color('#7a531b')
 GOLD = color('#c99a42')
 GOLD_LIGHT = color('#f6d684')
 OCHRE = color('#b8862c')
-OCHRE_LIGHT = color('#e9b955')
 GLOW = color('#fff3d2')
 BACKDROP = color('#3a2819')
 SHADE = color('#140c07')
@@ -310,20 +309,34 @@ def shade(out):
     c.save(out / 'shade.png')
 
 
-def plaque(out, name, base, rim, state='normal'):
-    """A wooden (or gold) button plaque with end-cap studs. 9-slice: 34 left/right, 26 top/bottom."""
-    c = Canvas(200, 80)
-    edge, radius = 8, 14
+# The hand-cut outline of each piece that has a focus highlight, shared so the highlight always repeats it.
+PLAQUE = dict(edge=8, radius=14, seed=11, amount=0.45)
+PLAY_PLAQUE = PLAQUE | dict(radius=20)
+SLOT = dict(edge=6, radius=14, seed=31, amount=0.4)
+CARD = dict(edge=4, radius=12, seed=41, amount=0.4)
+
+
+def piece_outline(c, edge, radius, seed, amount, sink=0):
+    """A piece's outline, `edge` px inside its texture; `sink` drops its top edge."""
+    return box(c, edge, edge + sink, c.width - edge, c.height - edge, radius, seed=seed, amount=amount)
+
+
+def plaque(out, name, base, rim, state='normal', tall=False):
+    """A wooden (or gold) button plaque with end-cap studs. 9-slice: 34/26, or 56/32 for the title."""
+    h = 132 if tall else 80
+    c = Canvas(200, h)
+    outline = PLAY_PLAQUE if tall else PLAQUE
+    edge = outline['edge']
     sink = 2 if state == 'pressed' else 0
-    resting = box(c, edge, edge, 200 - edge, 80 - edge, radius, seed=11, amount=0.45)
-    shape = box(c, edge, edge + sink, 200 - edge, 80 - edge, radius, seed=11, amount=0.45)
+    resting = piece_outline(c, **outline)
+    shape = piece_outline(c, **outline, sink=sink)
     drop_shadow(c, resting, offset=4 - sink, spread=6, opacity=0.55)
     c.over(INK, fill(shape - 1.6 * CHUNK))
     bevel = (4 if state != 'pressed' else 2.5) * CHUNK
     height = smooth(0, bevel, -shape) * bevel
     shading = lit(height if state != 'pressed' else -height, 1.4)
     brighten = {'normal': 1.0, 'hover': 1.18, 'pressed': 0.82, 'disabled': 0.6}[state]
-    vertical = (1.12 - 0.3 * (c.y - edge) / (80 - 2 * edge))[..., None]
+    vertical = (1.12 - 0.3 * (c.y - edge) / (h - 2 * edge))[..., None]
     tone = base * brighten * vertical * texture(c, 11, 0.12)[..., None]
     if state == 'disabled':
         tone = mix(tone, tone.mean(axis=2, keepdims=True).repeat(3, axis=2), 0.7)
@@ -332,57 +345,74 @@ def plaque(out, name, base, rim, state='normal'):
     c.over(np.clip(rim_tone, 0, 1), fill(np.abs(shape + 5) - 0.9 * CHUNK) * 0.95)
     # End caps inside the 9-slice margins: diamond studs.
     for side in (-1, 1):
-        cx = 100 + side * (100 - edge - 15)
-        stud = (np.abs(c.x - cx) + np.abs(c.y - 40 - sink) - 6.5 * CHUNK ** 0.5) / math.sqrt(2)
+        cx = 100 + side * (100 - edge - (28 if tall else 15))
+        stud = (np.abs(c.x - cx) + np.abs(c.y - h / 2 - sink) - (13 if tall else 6.5) * CHUNK ** 0.5) / math.sqrt(2)
         raised(c, stud, 3, np.clip(rim_tone * 0.55, 0, 1), np.clip(rim_tone * 1.5, 0, 1), outline=1.2)
     c.save(out / f'{name}_{state}.png')
 
 
-def glow_ring(out):
-    """Selection glow: a bright core line and a soft halo around a rounded square, hollow inside. 9-slice 40."""
-    c = Canvas(160, 160)
-    shape = box(c, 22, 22, 138, 138, 16, seed=21, amount=0.4)
-    halo = np.exp(-np.maximum(np.abs(shape) - 1, 0) / 6.5) * 0.85
-    c.over(GLOW, halo)
-    c.over(np.array([1, 1, 1]), fill(np.abs(shape) - 1.8))
-    c.save(out / 'slot_glow.png')
+FOCUS_PAD = 12  # room for a focus highlight's halo around the piece it belongs to
 
 
-def slot(out, name, filled):
-    """A recessed item slot whose dark interior lets the scene through; filled slots glow ochre like a lit niche.
-    9-slice 26."""
+def focus(out, name, width, height, edge, radius, seed, amount, rim, tone=GOLD_LIGHT):
+    """The highlight of a focused or selected piece: a fine bright line on its own hand-cut outline and a faint warm
+    halo, hollow inside. It repeats the outline of the `width` x `height` piece from the same `edge`, `radius`, `seed`
+    and `amount`, drawn `rim` px inside it. Its 9-slice is the piece's plus FOCUS_PAD on every side."""
+    piece = Canvas(width, height)
+    cut = piece_outline(piece, edge, radius, seed, amount) - round_rect(piece.x, piece.y, edge, edge, width - edge, height - edge, radius)
+    c = Canvas(width + 2 * FOCUS_PAD, height + 2 * FOCUS_PAD)
+    near, x1, y1 = edge + FOCUS_PAD, width - edge + FOCUS_PAD, height - edge + FOCUS_PAD
+    shape = round_rect(c.x, c.y, near, near, x1, y1, radius) + np.pad(cut, FOCUS_PAD * SS, mode='edge')
+    c.over(tone, np.where(shape > 0, 0.5 * np.exp(-shape / 4) * smooth(edge + FOCUS_PAD, 4, shape), 0.22 * np.exp(shape / 6)))
+    c.over(tone, fill(np.abs(shape + rim) - 1.3))
+    c.save(out / f'{name}.png')
+
+
+def link_focus(out):
+    """What a focused text link gets in place of an outline, having no shape of its own: a gold underline that fades
+    out at both ends over a faint warm glow. Drawn for a 100 px tall link and stretched to its width."""
+    c = Canvas(280, 100)
+    across = np.clip(1 - np.abs(c.x - 140) / 132, 0, 1)
+    c.over(GOLD, 0.2 * smooth(0, 0.8, across) * np.exp(-((c.y - 80) / 13) ** 2))
+    c.over(GOLD_LIGHT, fill(np.abs(c.y - 80) - 1.6) * smooth(0, 0.3, across))
+    c.save(out / 'link_focus.png')
+
+
+def slot(out, name, gilded):
+    """A recessed item slot whose dark interior lets the scene through; a gilded slot has a gold lip instead of a wooden
+    one. The interior stays the same, because its color belongs to the item's quality. 9-slice 26."""
     c = Canvas(128, 128)
-    edge, radius = 6, 14
     lip_width = 4 * CHUNK
-    outer = box(c, edge, edge, 128 - edge, 128 - edge, radius, seed=31, amount=0.4)
-    inner = box(c, edge + lip_width, edge + lip_width, 128 - edge - lip_width, 128 - edge - lip_width, radius - 3, seed=32, amount=0.4)
+    outer = piece_outline(c, **SLOT)
+    inner = piece_outline(c, SLOT['edge'] + lip_width, SLOT['radius'] - 3, seed=32, amount=0.4)
     c.over(INK, fill(outer - 1.2) * 0.75)
     # The lip catches light on its lower edge, the way a niche cut into wood does.
     lip = smooth(0, lip_width, -outer) * lip_width
     lip_shade = np.clip(lit(-lip, 1.2), 0.3, 1.8)
-    c.over(np.clip(WOOD_DARK * lip_shade[..., None], 0, 1), fill(outer) * (1 - fill(inner)) * 0.9)
+    lip_tone = GOLD if gilded else WOOD_DARK
+    c.over(np.clip(lip_tone * lip_shade[..., None], 0, 1), fill(outer) * (1 - fill(inner)) * (1 if gilded else 0.9))
     depth = np.clip(-inner, 0, None)
-    if filled:
-        glow = np.exp(-((c.x - 64) ** 2 + (c.y - 70) ** 2) / (2 * 38 ** 2))
-        tone = mix(OCHRE, OCHRE_LIGHT, glow * 0.9)
-        opacity = 0.95
-    else:
-        lift = np.exp(-((c.x - 64) ** 2 + (c.y - 76) ** 2) / (2 * 44 ** 2))
-        tone = np.broadcast_to(RECESS, c.rgba[..., :3].shape) * (1 + 0.5 * lift)[..., None]
-        opacity = 0.55
+    lift = np.exp(-((c.x - 64) ** 2 + (c.y - 76) ** 2) / (2 * 44 ** 2))
+    tone = np.broadcast_to(RECESS, c.rgba[..., :3].shape) * (1 + 0.5 * lift)[..., None]
+    opacity = 0.55
     # Inner shadow falls from the top edge, deepest where the lip overhangs.
     top_bias = 1 + 0.6 * smooth(64, 10, c.y)
-    shadow = 1 - 0.6 * np.exp(-depth / (5 * top_bias)) - (0.2 if filled else 0.3) * np.exp(-depth / 18)
+    shadow = 1 - 0.6 * np.exp(-depth / (5 * top_bias)) - 0.3 * np.exp(-depth / 18)
     tone = tone * shadow[..., None] * texture(c, 5, 0.08)[..., None]
     c.over(np.clip(tone, 0, 1), fill(inner) * (opacity + (1 - opacity) * np.exp(-depth / 8)))
     c.save(out / f'{name}.png')
+    if gilded:
+        return
+    # The interior alone in white, which an item's quality colors without touching the lip.
+    c = Canvas(128, 128)
+    c.over(np.array([1, 1, 1]), fill(inner))
+    c.save(out / 'slot_tint.png')
 
 
 def card(out):
     """A recessed translucent card with a bronze rim and rivets in its corners. 9-slice 24."""
     c = Canvas(96, 96)
-    edge = 4
-    shape = box(c, edge, edge, 96 - edge, 96 - edge, 12, seed=41, amount=0.4)
+    shape = piece_outline(c, **CARD)
     c.over(INK, fill(shape - 1.4) * 0.8)
     depth = np.clip(-shape, 0, None)
     tone = RECESS * 1.35 * (1 - 0.45 * np.exp(-depth / 7))[..., None] * texture(c, 9, 0.1)[..., None]
@@ -412,32 +442,16 @@ def divider(out):
     c.save(out / 'divider.png')
 
 
-def ribbon(out):
-    """A gold ribbon tag with swallowtail ends. 9-slice 30 left/right."""
-    c = Canvas(150, 52)
-    points = [(8, 10), (142, 10), (132, 26), (142, 42), (8, 42), (18, 26)]
-    shape = rough(c, polygon(c.x, c.y, points), 51, amount=0.4)
-    drop_shadow(c, shape, offset=3, spread=5, opacity=0.5)
-    c.over(INK, fill(shape - 1.5))
-    height = smooth(0, 3.5, -shape) * 3.5
-    shading = np.clip(lit(height, 1.4), 0.4, 1.8)
-    tone = mix(GOLD, OCHRE_LIGHT, smooth(42, 10, c.y)) * shading[..., None]
-    c.over(np.clip(tone, 0, 1), fill(shape))
-    c.over(GOLD_DARK, fill(np.abs(shape + 4) - 0.7) * 0.8)
-    c.save(out / 'ribbon.png')
-
-
-def tab_pennant(out, dark=RECESS, light=WOOD_DARK):
+def tab_pennant(out):
     """The open tab's marker: a swallowtail pennant of dark cloth with a gold hem, hanging from the top edge of the
     screen in front of the header band and past its scallops. Soft folds run down it. 9-slice 44 left/right, 8 top,
-    70 bottom, so it widens with its word and its tails keep their cut. `dark` and `light` are the cloth's shadow and
-    lit tones."""
+    70 bottom, so it widens with its word and its tails keep their cut."""
     c = Canvas(230, 196)
     shape = rough(c, polygon(c.x, c.y, [(20, -20), (210, -20), (210, 178), (115, 140), (20, 178)]) - 3, 71, amount=0.35)
     drop_shadow(c, shape, offset=6, spread=10, opacity=0.6)
     c.over(INK, fill(shape - 1.6))
     folds = 0.5 + 0.5 * np.cos((c.x - 115) / 190 * np.pi * 4)
-    tone = mix(dark, light, np.clip(0.25 + 0.6 * folds * smooth(0, 5, -shape), 0, 1)) * texture(c, 7, 0.12)[..., None]
+    tone = mix(RECESS, WOOD_DARK, np.clip(0.25 + 0.6 * folds * smooth(0, 5, -shape), 0, 1)) * texture(c, 7, 0.12)[..., None]
     c.over(np.clip(tone * (1.05 - 0.25 * c.y / c.height)[..., None], 0, 1), fill(shape))
     emboss_gold(c, np.where(c.y > 4, np.abs(shape + 9), np.inf), 1.9, outline=1.0)
     c.save(out / 'tab_pennant.png')
@@ -527,7 +541,30 @@ def icon_shapes(c):
         bowl = np.maximum(disc(c, cx, 54, 16), 54 - c.y)
         return union([bowl, capsule(c, (cx, 28), (cx - 13, 54), 1.8), capsule(c, (cx, 28), (cx + 13, 54), 1.8)])
 
+    def blade():
+        """Sword pointing up and right, reflected for the crossed swords."""
+        return union([poly(c, [(81, 13), (78, 35), (38, 67), (28, 57), (60, 17)], 1.5),
+                      capsule(c, (19, 47), (49, 77), 4), capsule(c, (15, 81), (34, 62), 5), disc(c, 15, 81, 7)])
+
+    def sound_wave(radius):
+        return np.maximum(np.abs(disc(c, 41, 48, radius)) - 4.5, 41 + np.abs(c.y - 48) - c.x)
+
     return {
+        'new_run': (union([blade(), poly(c, star(25, 23, 16, 5), 1.5)]), 125),
+        'runs': (union([rect(c, 12, 68, 61, 80, 5), rect(c, 41, 14, 84, 26, 5),
+                        cut(poly(c, [(33, 14), (75, 14), (63, 76), (20, 76)], 2),
+                            capsule(c, (39, 38), (58, 38), 3), capsule(c, (36, 52), (53, 52), 3))]), 126),
+        'book': (union([poly(c, [(10, 20), (28, 18), (43, 24), (43, 78), (26, 71), (10, 72)], 1),
+                        poly(c, [(86, 20), (68, 18), (53, 24), (53, 78), (70, 71), (86, 72)], 1)]), 127),
+        'audio': (union([poly(c, [(10, 36), (26, 36), (48, 16), (48, 80), (26, 60), (10, 60)], 2),
+                         sound_wave(24), sound_wave(42)]), 128),
+        'music': (union([disc(c, 21, 70, 13), disc(c, 66, 59, 13), capsule(c, (30, 26), (30, 70), 4),
+                         capsule(c, (75, 16), (75, 59), 4), poly(c, [(26, 24), (79, 10), (79, 29), (26, 43)])]), 129),
+        'effects': (union([blade(), np.fliplr(blade())]), 130),
+        'voice': (cut(union([rect(c, 10, 16, 86, 68, 15), poly(c, [(22, 56), (22, 83), (56, 59)])]),
+                      *[capsule(c, (x, y), (x, 84 - y), 4) for x, y in ((29, 37), (48, 29), (67, 37))]), 131),
+        'interface': (union([capsule(c, (39, 17), (39, 63), 7), capsule(c, (13, 49), (36, 75), 6),
+                             rect(c, 32, 40, 77, 80, 9), rect(c, 49, 32, 61, 60, 5), rect(c, 65, 36, 76, 62, 4)]), 132),
         'technique': (union([capsule(c, (22, 62), (65, 26), 5), capsule(c, (36, 76), (79, 40), 5)]), 111),
         'bolt': (union([capsule(c, (28, 68), (64, 32), 4.5), poly(c, [(80, 16), (56, 27), (69, 40)], 2.5),
                         poly(c, [(29, 67), (13, 63), (17, 55), (37, 59)], 2),
@@ -576,6 +613,15 @@ def icons(out):
         drop_shadow(c, shape, offset=3, spread=4, opacity=0.5)
         raised(c, shape, 5, GOLD_DARK, GOLD_LIGHT, outline=2.2)
         c.save(out / f'icon_{name}.png')
+    c = Canvas(52, 52)
+    gem = poly(c, [(26, 3), (49, 26), (26, 49), (3, 26)], 1)
+    raised(c, gem, 9, GOLD_DARK, GOLD_LIGHT, outline=3)
+    c.save(out / 'slider_gem.png')
+    # The same gem lit, for the slider in use: brighter facets in a thin pale outline.
+    c = Canvas(52, 52)
+    raised(c, gem, 9, GOLD, GLOW, outline=3)
+    c.over(GLOW, fill(np.abs(gem - 0.5) - 1.3))
+    c.save(out / 'slider_gem_focus.png')
     c = Canvas(32, 32)
     raised(c, disc(c, 16, 16, 12), 5, GOLD_DARK, GOLD_LIGHT, outline=2)
     c.over(GOLD_DARK, fill(np.abs(disc(c, 16, 16, 7)) - 0.9) * 0.7)
@@ -633,12 +679,16 @@ def main():
     for state in ('normal', 'hover', 'pressed', 'disabled'):
         plaque(out, 'button', WOOD, GOLD, state=state)
         plaque(out, 'button_primary', OCHRE, GOLD_DARK, state=state)
-    glow_ring(out)
-    slot(out, 'slot', filled=False)
-    slot(out, 'slot_filled', filled=True)
+        plaque(out, 'button_play', OCHRE, GOLD_DARK, state=state, tall=True)
+    focus(out, 'button_focus', 200, 80, **PLAQUE, rim=1)
+    focus(out, 'button_play_focus', 200, 132, **PLAY_PLAQUE, rim=1)
+    focus(out, 'card_focus', 96, 96, **CARD, rim=2.2)
+    focus(out, 'slot_focus', 128, 128, **SLOT, rim=2, tone=GLOW)
+    link_focus(out)
+    slot(out, 'slot', gilded=False)
+    slot(out, 'slot_gilded', gilded=True)
     card(out)
     divider(out)
-    ribbon(out)
     header_band(out)
     tab_pennant(out)
     arrow(out)

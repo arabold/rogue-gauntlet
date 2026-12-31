@@ -6,6 +6,12 @@ For the repeatable step-by-step commands to generate or re-tune plates, voice cl
 
 ---
 
+## Stage lighting
+
+The [title screen](user-interface.md#front-end) and both live 3D sequences share [stage_environment.tres](../scenes/cutscenes/stage_environment.tres), [stage_lights.tscn](../scenes/cutscenes/stage_lights.tscn) and the [vignette](../scenes/cutscenes/stage_vignette.gdshader). The vignette sits below the plates, captions and controls. The camera sets depth of field per shot.
+
+The opening uses the title’s gate. The wide shot silhouettes the hero against the threshold. For the reverse close-up the gate spots give way to a warm key and blue rim. The crossing cuts the backlight and reveals darkness. The ending lets the traveling lights illuminate the empty rooms, then brings the portrait lights back at the stair landing under a softer dawn sun.
+
 ## Narrative Flow
 
 1. **Opening (`MainMenu` → [`opening_cutscene.tres`](../scenes/cutscenes/sequences/opening_cutscene.tres) → Depth 1):**

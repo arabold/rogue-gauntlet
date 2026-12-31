@@ -14,17 +14,19 @@
 [ext_resource type="Script" path="res://scenes/audio/UiAudioComponent.cs" id="ui_audio"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ui_click.tres" id="ui_click"]
 
-[sub_resource type="Gradient" id="Gradient_shade"]
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(0.0705882, 0.0431373, 0.0235294, 0.9, 0.0705882, 0.0431373, 0.0235294, 0.6, 0.0705882, 0.0431373, 0.0235294, 0)
+[ext_resource type="Shader" path="res://scenes/cutscenes/stage_vignette.gdshader" id="vignette"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_new_run.png" id="icon_new_run"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_runs.png" id="icon_runs"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_book.png" id="icon_book"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_audio.png" id="icon_audio"]
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]
-gradient = SubResource("Gradient_shade")
-width = 256
-height = 4
+[sub_resource type="ShaderMaterial" id="shade"]
+resource_local_to_scene = true
+shader = ExtResource("vignette")
+shader_parameter/title_shade = 1.0
 
-[node name="MainMenu" type="Control" node_paths=PackedStringArray("Stage", "TitleScreen", "ContinueRow", "ContinueButton", "ContinueCaption", "NewRunButton", "RunsButton", "BestiaryButton", "BestiaryScreen", "Journal", "AudioSettingsButton", "AudioScreen", "AudioSettings", "QuitButton", "RunsScreen", "CardRow", "HeroScreen", "DeathScreen", "ReplaceDialog")]
-AudioSettingsButton = NodePath("Title/Column/AudioSettingsButton")
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("Stage", "Shade", "Actions", "TitleScreen", "ContinueButton", "ContinueCaption", "StartButton", "NewRunButton", "RunsButton", "BestiaryButton", "BestiaryScreen", "Journal", "AudioSettingsButton", "AudioScreen", "AudioSettings", "QuitButton", "RunsScreen", "CardRow", "HeroScreen", "DeathScreen", "ReplaceDialog")]
+AudioSettingsButton = NodePath("Title/Flags/AudioSettingsButton")
 AudioScreen = NodePath("Audio")
 AudioSettings = NodePath("Audio/AudioSettings")
 process_mode = 3
@@ -37,17 +39,19 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_menu")
 Stage = NodePath("Stage")
+Shade = NodePath("Shade")
+Actions = NodePath("Title/Column/Actions")
 Catalog = ExtResource("5_catalog")
 TitleScreen = NodePath("Title")
-ContinueRow = NodePath("Title/Column/ContinueRow")
-ContinueButton = NodePath("Title/Column/ContinueRow/ContinueButton")
-ContinueCaption = NodePath("Title/Column/ContinueRow/Caption")
-NewRunButton = NodePath("Title/Column/NewRunButton")
-RunsButton = NodePath("Title/Column/RunsButton")
-BestiaryButton = NodePath("Title/Column/BestiaryButton")
+ContinueButton = NodePath("Title/Column/ContinueButton")
+ContinueCaption = NodePath("Title/Column/ContinueButton/Text/Caption")
+StartButton = NodePath("Title/Column/StartButton")
+NewRunButton = NodePath("Title/Column/Actions/NewRunButton")
+RunsButton = NodePath("Title/Column/Actions/RunsButton")
+BestiaryButton = NodePath("Title/Flags/BestiaryButton")
 BestiaryScreen = NodePath("Bestiary")
 Journal = NodePath("Bestiary/Journal")
-QuitButton = NodePath("Title/Column/QuitButton")
+QuitButton = NodePath("Title/QuitButton")
 RunsScreen = NodePath("Runs")
 CardRow = NodePath("Runs/Cards")
 HeroScreen = NodePath("Hero")
@@ -56,15 +60,15 @@ ReplaceDialog = NodePath("ReplaceDialog")
 
 [node name="Stage" parent="." instance=ExtResource("2_stage")]
 
-[node name="Shade" type="TextureRect" parent="."]
+[node name="Shade" type="ColorRect" parent="."]
+material = SubResource("shade")
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 1100.0
+grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("GradientTexture2D_shade")
-expand_mode = 1
 
 [node name="Title" type="Control" parent="."]
 layout_mode = 1
@@ -77,77 +81,168 @@ mouse_filter = 2
 
 [node name="Column" type="VBoxContainer" parent="Title"]
 layout_mode = 1
-anchors_preset = 4
+anchor_left = 0.245
 anchor_top = 0.5
+anchor_right = 0.245
 anchor_bottom = 0.5
-offset_left = 128.0
-offset_right = 1138.0
+grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 22
 
 [node name="Logo" type="TextureRect" parent="Title/Column"]
-custom_minimum_size = Vector2(1010, 400)
+custom_minimum_size = Vector2(720, 306)
 layout_mode = 2
-size_flags_horizontal = 0
 mouse_filter = 2
 texture = ExtResource("9_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Gap" type="Control" parent="Title/Column"]
-custom_minimum_size = Vector2(0, 8)
+[node name="ContinueButton" type="Button" parent="Title/Column"]
+custom_minimum_size = Vector2(574, 164)
 layout_mode = 2
+size_flags_horizontal = 4
+focus_neighbor_top = NodePath("../../Flags/BestiaryButton")
+focus_neighbor_right = NodePath("../../Flags/BestiaryButton")
+focus_neighbor_bottom = NodePath("../Actions/NewRunButton")
+theme_type_variation = &"PlayButton"
+accessibility_name = "Continue"
 
-[node name="ContinueRow" type="HBoxContainer" parent="Title/Column"]
-layout_mode = 2
-theme_override_constants/separation = 24
+[node name="Text" type="VBoxContainer" parent="Title/Column/ContinueButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+offset_top = -4.0
+offset_bottom = -4.0
+theme_override_constants/separation = -7
+alignment = 1
 
-[node name="ContinueButton" type="Button" parent="Title/Column/ContinueRow"]
-custom_minimum_size = Vector2(320, 64)
+[node name="Action" type="Label" parent="Title/Column/ContinueButton/Text"]
 layout_mode = 2
-size_flags_horizontal = 0
-focus_mode = 2
-theme_type_variation = &"PrimaryButton"
+theme_type_variation = &"PlayLabel"
 text = "Continue"
+horizontal_alignment = 1
 
-[node name="Caption" type="Label" parent="Title/Column/ContinueRow"]
+[node name="Caption" type="Label" parent="Title/Column/ContinueButton/Text"]
 layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "Barbarian · Depth 1"
+theme_type_variation = &"PlayCaption"
+text = "Knight · Depth 1"
+horizontal_alignment = 1
 
-[node name="NewRunButton" type="Button" parent="Title/Column"]
-custom_minimum_size = Vector2(320, 64)
+[node name="StartButton" type="Button" parent="Title/Column"]
+visible = false
+custom_minimum_size = Vector2(574, 164)
 layout_mode = 2
-size_flags_horizontal = 0
-focus_mode = 2
+size_flags_horizontal = 4
+focus_neighbor_top = NodePath("../../Flags/BestiaryButton")
+focus_neighbor_right = NodePath("../../Flags/BestiaryButton")
+theme_type_variation = &"PlayButton"
 text = "New Run"
 
-[node name="RunsButton" type="Button" parent="Title/Column"]
-custom_minimum_size = Vector2(320, 64)
+[node name="Actions" type="HBoxContainer" parent="Title/Column"]
 layout_mode = 2
-size_flags_horizontal = 0
-focus_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 40
+
+[node name="NewRunButton" type="Button" parent="Title/Column/Actions"]
+custom_minimum_size = Vector2(280, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_neighbor_top = NodePath("../../ContinueButton")
+focus_neighbor_right = NodePath("../RunsButton")
+theme_type_variation = &"MenuLink"
+text = "New Run"
+icon = ExtResource("icon_new_run")
+
+[node name="RunsButton" type="Button" parent="Title/Column/Actions"]
+custom_minimum_size = Vector2(210, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"MenuLink"
 text = "Runs"
+icon = ExtResource("icon_runs")
 
-[node name="BestiaryButton" type="Button" parent="Title/Column"]
-custom_minimum_size = Vector2(320, 64)
+[node name="Flags" type="HBoxContainer" parent="Title"]
+layout_mode = 1
+anchor_left = 0.975
+anchor_right = 0.975
+grow_horizontal = 0
+theme_override_constants/separation = 0
+
+[node name="BestiaryButton" type="Button" parent="Title/Flags"]
+custom_minimum_size = Vector2(200, 132)
 layout_mode = 2
-size_flags_horizontal = 0
-focus_mode = 2
+theme_type_variation = &"PennantButton"
+accessibility_name = "Bestiary"
+icon_alignment = 2
+vertical_icon_alignment = 0
+
+[node name="Icon" type="TextureRect" parent="Title/Flags/BestiaryButton"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -33.0
+offset_top = 18.0
+offset_right = 33.0
+offset_bottom = 82.0
+mouse_filter = 2
+texture = ExtResource("icon_book")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Title/Flags/BestiaryButton"]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 85.0
+theme_type_variation = &"MenuText"
 text = "Bestiary"
+horizontal_alignment = 1
 
-[node name="AudioSettingsButton" type="Button" parent="Title/Column"]
-custom_minimum_size = Vector2(320, 64)
+[node name="AudioSettingsButton" type="Button" parent="Title/Flags"]
+custom_minimum_size = Vector2(200, 132)
 layout_mode = 2
-size_flags_horizontal = 0
-focus_mode = 2
+theme_type_variation = &"PennantButton"
+accessibility_name = "Audio"
+icon_alignment = 2
+vertical_icon_alignment = 0
+
+[node name="Icon" type="TextureRect" parent="Title/Flags/AudioSettingsButton"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -33.0
+offset_top = 18.0
+offset_right = 33.0
+offset_bottom = 82.0
+mouse_filter = 2
+texture = ExtResource("icon_audio")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Title/Flags/AudioSettingsButton"]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 85.0
+theme_type_variation = &"MenuText"
 text = "Audio"
+horizontal_alignment = 1
 
-[node name="QuitButton" type="Button" parent="Title/Column"]
-custom_minimum_size = Vector2(320, 64)
-layout_mode = 2
-size_flags_horizontal = 0
-focus_mode = 2
+[node name="QuitButton" type="Button" parent="Title"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -248.0
+offset_top = -134.0
+offset_right = -48.0
+offset_bottom = -34.0
+focus_neighbor_top = NodePath("../Flags/AudioSettingsButton")
+theme_type_variation = &"MenuLink"
 text = "Quit"
 
 [node name="Bestiary" parent="." instance=ExtResource("page")]
@@ -169,25 +264,27 @@ Title = "Audio"
 
 [node name="AudioSettings" parent="Audio" instance=ExtResource("audio_settings")]
 layout_mode = 1
-offset_top = 120.0
+offset_top = 168.0
 
 [node name="Runs" parent="." instance=ExtResource("page")]
 visible = false
 layout_mode = 1
 Title = "Runs"
 
-[node name="Cards" type="HBoxContainer" parent="Runs"]
+[node name="Cards" type="GridContainer" parent="Runs"]
 layout_mode = 1
-anchors_preset = 14
+anchors_preset = 8
+anchor_left = 0.5
 anchor_top = 0.5
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 0.5
-offset_top = -232.0
-offset_bottom = 248.0
+offset_top = 78.0
+offset_bottom = 78.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 32
-alignment = 1
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 30
+columns = 2
 
 [node name="Card1" parent="Runs/Cards" instance=ExtResource("6_card")]
 layout_mode = 2

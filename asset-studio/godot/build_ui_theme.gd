@@ -10,6 +10,8 @@ const UID := "uid://b0hdi5gdamdfw"
 const KIT := "res://assets/ui-kit/"
 
 const INK := Color("120b06")
+const RECESS := Color("18110b")
+const BRONZE := Color("6b4a22")
 const MUTED := Color("cdbb9a")
 const GOLD_TEXT := Color("3a2408")
 const SHADOW := Color(0, 0, 0, 0.6)
@@ -124,6 +126,7 @@ func _init() -> void:
 
 	_labels(theme)
 	_buttons(theme)
+	_front_end(theme)
 	_panels(theme)
 	_bars(theme)
 	_scrollbars(theme)
@@ -159,10 +162,12 @@ func kit(name: String, slice: Vector4, content: Vector4, tint := Color.WHITE) ->
 	return box
 
 
-func glow() -> StyleBoxTexture:
-	# The kit's glow ring sits 16 px inside its texture; expanding by that lays the ring on the control's edge.
-	var box := kit("slot_glow", Vector4(40, 40, 40, 40), Vector4(0, 0, 0, 0))
-	box.set_expand_margin_all(16)
+## The highlight of a focused piece, which repeats that piece's outline: its texture is the piece's with 12 px more on
+## every side (FOCUS_PAD in ui_kit.py), so the same slice and that much expansion lay it exactly over the piece. `inset`
+## is how far the control showing it sits inside the piece.
+func focus(name: String, slice: Vector4, inset := 0) -> StyleBoxTexture:
+	var box := kit(name + "_focus", slice + Vector4(12, 12, 12, 12), Vector4(0, 0, 0, 0))
+	box.set_expand_margin_all(12 + inset)
 	return box
 
 
@@ -196,16 +201,6 @@ func _labels(theme: Theme) -> void:
 	_world_label_variation(theme, "WorldLabel", 32, 8)
 	_world_label_variation(theme, "CombatWorldLabel", 64, 16)
 
-	# A gold ribbon tag ("Tip") whose swallowtail ends stay fixed while its middle stretches.
-	theme.set_type_variation("TagLabel", "Label")
-	theme.set_font("font", "TagLabel", display)
-	theme.set_font_size("font_size", "TagLabel", 26)
-	theme.set_color("font_color", "TagLabel", GOLD_TEXT)
-	theme.set_constant("outline_size", "TagLabel", 0)
-	theme.set_color("font_shadow_color", "TagLabel", Color(1, 0.95, 0.8, 0.35))
-	theme.set_constant("shadow_offset_y", "TagLabel", 1)
-	theme.set_stylebox("normal", "TagLabel", kit("ribbon", Vector4(30, 0, 30, 0), Vector4(36, 8, 36, 12)))
-
 
 func _label_variation(theme: Theme, name: String, font: Font, size: int, color: Color, outline: int) -> void:
 	theme.set_type_variation(name, "Label")
@@ -231,19 +226,20 @@ func _buttons(theme: Theme) -> void:
 	theme.set_type_variation("ArrowButton", "Button")
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		theme.set_stylebox(state, "ArrowButton", StyleBoxEmpty.new())
-	theme.set_stylebox("focus", "ArrowButton", glow())
+	# The dart has its own shape, so it brightens instead of wearing an outline.
+	theme.set_stylebox("focus", "ArrowButton", StyleBoxEmpty.new())
 	theme.set_color("icon_normal_color", "ArrowButton", Color(0.86, 0.86, 0.86))
 	theme.set_color("icon_hover_color", "ArrowButton", Color(1.2, 1.2, 1.2))
 	theme.set_color("icon_focus_color", "ArrowButton", Color(1.2, 1.2, 1.2))
 	theme.set_color("icon_pressed_color", "ArrowButton", Color(0.7, 0.7, 0.7))
 
 	# Item niches: the slot's panel draws the niche and the item reaches over it, so the button on top draws nothing.
-	# The white selection glow is a panel of its own (SlotGlowPanel) that the slot shows behind the item.
+	# The selection highlight is a panel of its own (SlotGlowPanel) that the slot shows behind the item.
 	theme.set_type_variation("SlotButton", "Button")
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		theme.set_stylebox(state, "SlotButton", StyleBoxEmpty.new())
 	theme.set_type_variation("SlotGlowPanel", "Panel")
-	theme.set_stylebox("panel", "SlotGlowPanel", glow())
+	theme.set_stylebox("panel", "SlotGlowPanel", focus("slot", Vector4(26, 26, 26, 26), 8))
 
 	# The run menu's tab strip on the header band: serif words, the open one cream on the kit's pennant, which hangs
 	# from the top edge past the band's scallops: the stylebox draws that far below the tab.
@@ -277,7 +273,7 @@ func _buttons(theme: Theme) -> void:
 	theme.set_stylebox("pressed", "CardButton", kit("card", row, padding, Color(0.85, 0.8, 0.75)))
 	theme.set_stylebox("hover_pressed", "CardButton", kit("card", row, padding, Color(0.85, 0.8, 0.75)))
 	theme.set_stylebox("disabled", "CardButton", kit("card", row, padding, Color(0.7, 0.7, 0.7, 0.8)))
-	theme.set_stylebox("focus", "CardButton", glow())
+	theme.set_stylebox("focus", "CardButton", focus("card", row))
 	theme.set_font("font", "CardButton", body_strong)
 	theme.set_font_size("font_size", "CardButton", 26)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
@@ -297,7 +293,7 @@ func _plaque(theme: Theme, type: String, texture: String, text: Color, outline: 
 	theme.set_stylebox("pressed", type, pressed)
 	theme.set_stylebox("hover_pressed", type, pressed)
 	theme.set_stylebox("disabled", type, kit(texture + "_disabled", slice, padding))
-	theme.set_stylebox("focus", type, glow())
+	theme.set_stylebox("focus", type, focus("button", slice))
 	theme.set_font("font", type, display_semi)
 	theme.set_font_size("font_size", type, 32)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
@@ -305,6 +301,67 @@ func _plaque(theme: Theme, type: String, texture: String, text: Color, outline: 
 	theme.set_color("font_disabled_color", type, Color(MUTED, 0.5))
 	theme.set_color("font_outline_color", type, outline)
 	theme.set_constant("outline_size", type, outline_size)
+
+
+## The gate and journal pages use the same metal, ink and lettering as the HUD at a larger touch scale.
+func _front_end(theme: Theme) -> void:
+	var veil := StyleBoxFlat.new()
+	veil.bg_color = Color("20130ef2")
+	theme.set_type_variation("PageVeil", "Panel")
+	theme.set_stylebox("panel", "PageVeil", veil)
+	theme.set_type_variation("PlayButton", "PrimaryButton")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var art: String = "pressed" if state == "hover_pressed" else state
+		theme.set_stylebox(state, "PlayButton", kit("button_play_" + art, Vector4(56, 32, 56, 32), Vector4(60, 12, 60, 16)))
+	theme.set_stylebox("focus", "PlayButton", focus("button_play", Vector4(56, 32, 56, 32)))
+	theme.set_font("font", "PlayButton", display)
+	theme.set_font_size("font_size", "PlayButton", 56)
+	_label_variation(theme, "PlayLabel", display, 56, GOLD_TEXT, 0)
+	_label_variation(theme, "PlayCaption", body, 34, GOLD_TEXT, 0)
+	for type in ["PlayLabel", "PlayCaption"]:
+		theme.set_color("font_shadow_color", type, Color.TRANSPARENT)
+	_label_variation(theme, "PageTitle", display, 74, PALETTE.ui_cream, 5)
+	_label_variation(theme, "HeroName", display, 78, PALETTE.ui_gold, 5)
+	_label_variation(theme, "MenuText", body, 34, PALETTE.ui_cream, 3)
+	_label_variation(theme, "MenuCaption", body_strong, 28, MUTED, 3)
+	_label_variation(theme, "MenuAccent", body_strong, 32, PALETTE.ui_gold, 3)
+	_label_variation(theme, "MenuValue", display, 40, PALETTE.ui_cream, 4)
+	_label_variation(theme, "HealthValue", display, 40, PALETTE.harm_text, 4)
+	_label_variation(theme, "ManaValue", display, 40, PALETTE.mana_text, 4)
+	theme.set_type_variation("MenuLink", "ArrowButton")
+	theme.set_font("font", "MenuLink", display)
+	theme.set_font_size("font_size", "MenuLink", 43)
+	theme.set_constant("icon_max_width", "MenuLink", 54)
+	theme.set_constant("h_separation", "MenuLink", 18)
+	# A link has no outline to follow: the focused one turns gold over a fading underline.
+	var underline := StyleBoxTexture.new()
+	underline.texture = load(KIT + "link_focus.png")
+	theme.set_stylebox("focus", "MenuLink", underline)
+	theme.set_color("font_focus_color", "MenuLink", PALETTE.ui_gold)
+	theme.set_color("font_hover_color", "MenuLink", PALETTE.ui_gold)
+	theme.set_color("font_pressed_color", "MenuLink", PALETTE.ui_gold)
+	theme.set_type_variation("PennantButton", "Button")
+	# A focused flag lights up as a whole, swallowtail included.
+	for look in [["normal", Color.WHITE], ["hover", Color(1.4, 1.4, 1.4)], ["pressed", Color(0.8, 0.8, 0.8)],
+			["hover_pressed", Color(0.8, 0.8, 0.8)], ["focus", Color(2.75, 2.4, 2.35)]]:
+		var flag := kit("tab_pennant", Vector4(38, 6, 38, 62), Vector4(38, 12, 38, 6), look[1])
+		flag.expand_margin_bottom = 62
+		theme.set_stylebox(look[0], "PennantButton", flag)
+	theme.set_constant("icon_max_width", "PennantButton", 32)
+	theme.set_type_variation("OutputButton", "CardButton")
+	theme.set_font("font", "OutputButton", display)
+	theme.set_font_size("font_size", "OutputButton", 38)
+	for state in ["pressed", "hover_pressed"]:
+		# The chosen output is the same card lit gold, so the focus outline fits it too.
+		var selected := kit("card", Vector4(24, 24, 24, 24), Vector4(28, 14, 28, 16), Color(2.0, 2.2, 2.0))
+		theme.set_stylebox(state, "OutputButton", selected)
+		theme.set_color("font_" + state + "_color", "OutputButton", PALETTE.ui_gold)
+	var line := StyleBoxLine.new()
+	line.vertical = true
+	line.color = Color(PALETTE.ui_gold, 0.4)
+	line.thickness = 2
+	theme.set_type_variation("MenuSeparator", "VSeparator")
+	theme.set_stylebox("separator", "MenuSeparator", line)
 
 
 func _panels(theme: Theme) -> void:
@@ -327,13 +384,16 @@ func _panels(theme: Theme) -> void:
 	theme.set_stylebox("panel", "ShadePanel", kit("shade", Vector4(56, 56, 56, 56), Vector4(56, 56, 56, 56)))
 	theme.set_type_variation("OutlinePanel", "PanelContainer")
 	theme.set_stylebox("panel", "OutlinePanel", kit("outline_frame", Vector4(64, 64, 64, 64), Vector4(36, 32, 36, 32)))
-	theme.set_type_variation("CardPanel", "PanelContainer")
-	theme.set_stylebox("panel", "CardPanel", kit("card", Vector4(24, 24, 24, 24), Vector4(26, 18, 26, 20)))
-	# Item slots for the HUD and inventory slices: a recessed niche, lit ochre when it holds something.
+	# Item slots for the HUD and inventory slices: a recessed niche.
 	theme.set_type_variation("SlotPanel", "PanelContainer")
 	theme.set_stylebox("panel", "SlotPanel", kit("slot", Vector4(26, 26, 26, 26), Vector4(8, 8, 8, 8)))
-	theme.set_type_variation("FilledSlotPanel", "PanelContainer")
-	theme.set_stylebox("panel", "FilledSlotPanel", kit("slot_filled", Vector4(26, 26, 26, 26), Vector4(8, 8, 8, 8)))
+	# The quality color inside a niche's lip: the slot's own interior in white, drawn from its content box 8 px in.
+	theme.set_type_variation("SlotTintPanel", "Panel")
+	var tint := kit("slot_tint", Vector4(26, 26, 26, 26), Vector4(0, 0, 0, 0))
+	tint.set_expand_margin_all(8)
+	theme.set_stylebox("panel", "SlotTintPanel", tint)
+	theme.set_type_variation("GildedSlotPanel", "PanelContainer")
+	theme.set_stylebox("panel", "GildedSlotPanel", kit("slot_gilded", Vector4(26, 26, 26, 26), Vector4(8, 8, 8, 8)))
 
 	theme.set_type_variation("RoundSlotPanel", "SlotPanel")
 	var round_slot := _round_control(Color(INK, 0.84), PALETTE.gold_edge)
@@ -347,8 +407,7 @@ func _panels(theme: Theme) -> void:
 	theme.set_stylebox("normal_tip", "VirtualJoystick", _round_control(Color("46372a"), Color(MUTED, 0.60)))
 	theme.set_stylebox("pressed_tip", "VirtualJoystick", _round_control(Color("5b4834"), Color(MUTED, 0.85)))
 
-	# Backdrops: the veil under full-screen pages (the run menu, the title's Runs and Bestiary) leaves the world behind
-	# a hint, and the lighter dim under a dialog keeps the page it asks about readable.
+	# Backdrops: the veil under the run menu leaves the world behind a hint, and the lighter dim under a dialog keeps the page it asks about readable.
 	for backdrop: Array in [["VeilPanel", 0.84], ["DimPanel", 0.6]]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(INK, backdrop[1])
@@ -370,11 +429,7 @@ func _round_control(fill: Color, rim: Color) -> StyleBoxFlat:
 
 
 func _bars(theme: Theme) -> void:
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color("18110b")
-	track.set_border_width_all(2)
-	track.border_color = Color("6b4a22")
-	track.set_corner_radius_all(8)
+	var track := _bar_track()
 	theme.set_stylebox("background", "ProgressBar", track)
 	theme.set_stylebox("fill", "ProgressBar", _bar_fill(Color("c99a42")))
 	theme.set_font("font", "ProgressBar", body_strong)
@@ -384,20 +439,13 @@ func _bars(theme: Theme) -> void:
 	# A hairline bar for XP and small cooldowns: no frame, a gold fill on a dark track.
 	theme.set_type_variation("ThinBar", "ProgressBar")
 	var thin_track := StyleBoxFlat.new()
-	thin_track.bg_color = Color("18110b", 0.85)
+	thin_track.bg_color = Color(RECESS, 0.85)
 	thin_track.set_corner_radius_all(3)
 	var thin_fill := StyleBoxFlat.new()
 	thin_fill.bg_color = PALETTE.ui_gold
 	thin_fill.set_corner_radius_all(3)
 	theme.set_stylebox("background", "ThinBar", thin_track)
 	theme.set_stylebox("fill", "ThinBar", thin_fill)
-	# A cooldown drawn over its slot: a dark veil that drains away.
-	theme.set_type_variation("CooldownBar", "ProgressBar")
-	var veil := StyleBoxFlat.new()
-	veil.bg_color = Color("120b06", 0.62)
-	veil.set_corner_radius_all(8)
-	theme.set_stylebox("background", "CooldownBar", StyleBoxEmpty.new())
-	theme.set_stylebox("fill", "CooldownBar", veil)
 	for pair in [["HealthBar", PALETTE.health_fill], ["ManaBar", PALETTE.mana_fill]]:
 		theme.set_type_variation(pair[0], "ProgressBar")
 		theme.set_stylebox("fill", pair[0], _bar_fill(pair[1]))
@@ -440,6 +488,16 @@ func _bars(theme: Theme) -> void:
 			theme.set_stylebox("fill", base + ends[0], fill)
 
 
+## The dark track under every bar and slider fill.
+func _bar_track() -> StyleBoxFlat:
+	var track := StyleBoxFlat.new()
+	track.bg_color = RECESS
+	track.set_border_width_all(2)
+	track.border_color = BRONZE
+	track.set_corner_radius_all(8)
+	return track
+
+
 func _bar_fill(color: Color) -> StyleBoxFlat:
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = color
@@ -452,11 +510,11 @@ func _bar_fill(color: Color) -> StyleBoxFlat:
 func _scrollbars(theme: Theme) -> void:
 	for type in ["VScrollBar", "HScrollBar"]:
 		var track := StyleBoxFlat.new()
-		track.bg_color = Color("18110b")
+		track.bg_color = RECESS
 		track.set_corner_radius_all(8)
 		track.set_content_margin_all(4)
 		theme.set_stylebox("scroll", type, track)
-		for state in [["grabber", Color("6b4a22")], ["grabber_highlight", Color("a77a35")], ["grabber_pressed", PALETTE.ui_gold]]:
+		for state in [["grabber", BRONZE], ["grabber_highlight", Color("a77a35")], ["grabber_pressed", PALETTE.ui_gold]]:
 			var grabber := StyleBoxFlat.new()
 			grabber.bg_color = state[1]
 			grabber.set_corner_radius_all(8)
@@ -465,23 +523,29 @@ func _scrollbars(theme: Theme) -> void:
 
 ## Settings rows: a slider's gold fill runs up to a brass knob, and a toggle is a stud that lights up when on.
 func _settings(theme: Theme) -> void:
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color("18110b")
-	track.set_border_width_all(2)
-	track.border_color = Color("6b4a22")
-	track.set_corner_radius_all(8)
+	var track := _bar_track()
 	track.set_content_margin_all(8)
 	theme.set_stylebox("slider", "HSlider", track)
 	for state in [["grabber_area", Color("c99a42")], ["grabber_area_highlight", PALETTE.ui_gold]]:
 		var fill := _bar_fill(state[1])
 		fill.set_content_margin_all(8)
 		theme.set_stylebox(state[0], "HSlider", fill)
-	theme.set_icon("grabber", "HSlider", _knob(Color("c99a42")))
-	theme.set_icon("grabber_highlight", "HSlider", _knob(PALETTE.gold_glint))
-	theme.set_icon("grabber_disabled", "HSlider", _knob(Color("6b4a22")))
-	for state in [["checked", PALETTE.ui_gold], ["unchecked", Color("18110b")]]:
+	for icon in ["grabber", "grabber_disabled"]:
+		theme.set_icon(icon, "HSlider", load(KIT + "slider_gem.png"))
+	# Focus follows the rail: the gem lights up and a fine line runs around the track (audio_slider.tscn).
+	theme.set_icon("grabber_highlight", "HSlider", load(KIT + "slider_gem_focus.png"))
+	var rail := StyleBoxFlat.new()
+	rail.draw_center = false
+	rail.border_color = PALETTE.gold_glint
+	rail.set_border_width_all(2)
+	rail.set_corner_radius_all(11)
+	rail.shadow_color = Color(PALETTE.ui_gold, 0.35)
+	rail.shadow_size = 7
+	theme.set_type_variation("SliderGlowPanel", "Panel")
+	theme.set_stylebox("panel", "SliderGlowPanel", rail)
+	for state in [["checked", PALETTE.ui_gold], ["unchecked", RECESS]]:
 		theme.set_icon(state[0], "CheckButton", _knob(state[1]))
-		theme.set_icon(state[0] + "_disabled", "CheckButton", _knob(Color("6b4a22")))
+		theme.set_icon(state[0] + "_disabled", "CheckButton", _knob(BRONZE))
 
 
 ## A round stud with a dark rim, drawn as a radial gradient so it needs no art of its own.
@@ -533,7 +597,7 @@ func _popups(theme: Theme) -> void:
 
 
 func _windows(theme: Theme) -> void:
-	# Embedded dialogs (overwrite confirmation): the frame also wraps the title bar, so it extends above the content.
+	# Embedded dialogs (the debug tools'): the frame also wraps the title bar, so it extends above the content.
 	var frame := kit("panel_frame", Vector4(112, 112, 112, 112), Vector4(0, 0, 0, 0))
 	frame.expand_margin_left = 64
 	frame.expand_margin_right = 64
@@ -548,9 +612,6 @@ func _windows(theme: Theme) -> void:
 	theme.set_constant("title_outline_size", "Window", 6)
 	theme.set_constant("title_height", "Window", 52)
 	var empty := StyleBoxEmpty.new()
-	empty.content_margin_left = 8
-	empty.content_margin_right = 8
-	empty.content_margin_top = 8
-	empty.content_margin_bottom = 8
+	empty.set_content_margin_all(8)
 	theme.set_stylebox("panel", "AcceptDialog", empty)
 	theme.set_constant("buttons_separation", "AcceptDialog", 18)

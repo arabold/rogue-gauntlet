@@ -34,7 +34,7 @@ codegraph init
   - Generate a floor once and check every invariant on it (`GeneratedFloorSweepTest`) rather than regenerating the same seeds per invariant. Load the shipped level with `TestFactories.LoadLevelScene()`, `LoadLevel` or `GenerateLevel`, and regenerate it in place with `TestFactories.Regenerate(level, seed, depth)` rather than loading it again.
   - Floor generations dominate the run; a combat-harness load costs about 0.2 s, so merge harness tests only when that also removes a wait or a duplicate check.
 - Spawn combat-harness monsters with `TestFactories.SpawnHarnessMonster(harness, scenePath)`. Harness commands name items, spells and monster scenes by `res://` path, never by list position.
-- Drive debug actions through the tools, not hand-rolled setup: `TestFactories.Tool<T>(scene)` finds any of a scene's debug tools (`ItemSpawnTool`, `MonsterTool`, `SpellCastTool`, `HeroTool`, `CombatDisplayTool`, `LevelTool`, `VisualEffectsTool`, `PlaytestTool`), and `TestFactories.Press(menu, text)` clicks a menu entry when a test covers the menu itself.
+- Drive debug actions through the tools, not hand-rolled setup: `TestFactories.Tool<T>(scene)` finds any of a scene's debug tools (`ItemSpawnTool`, `MonsterTool`, `SpellCastTool`, `HeroTool`, `CombatDisplayTool`, `LevelTool`, `VisualEffectsTool`, `StatisticsTool`), and `TestFactories.Press(menu, text)` clicks a menu entry when a test covers the menu itself.
 - `dotnet build "Rogue Gauntlet.sln"` remains the fast compile check; add a `dotnet test` run when changing testable C# logic.
 
 ## Git / Commits & PRs

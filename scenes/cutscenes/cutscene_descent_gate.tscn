@@ -136,10 +136,12 @@ HalfExtent = 16
 
 [node name="WardenDoor" parent="." instance=ExtResource("warden_door")]
 
-[node name="LeftBrazier" parent="." instance=ExtResource("brazier")]
+[node name="Braziers" type="Node3D" parent="."]
+
+[node name="LeftBrazier" parent="Braziers" instance=ExtResource("brazier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 0.5)
 
-[node name="RightBrazier" parent="." instance=ExtResource("brazier")]
+[node name="RightBrazier" parent="Braziers" instance=ExtResource("brazier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 0.5)
 
 [node name="TunnelLeft" type="MeshInstance3D" parent="."]

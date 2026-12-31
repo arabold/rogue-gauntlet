@@ -2,9 +2,9 @@
 
 [resource]
 dof_blur_far_enabled = true
-dof_blur_far_distance = 32.2
-dof_blur_far_transition = 2.3
+dof_blur_far_distance = 6.5
+dof_blur_far_transition = 2.5
 dof_blur_near_enabled = true
-dof_blur_near_distance = 22.5
-dof_blur_near_transition = 5.0
-dof_blur_amount = 0.4
+dof_blur_near_distance = 3.8
+dof_blur_near_transition = 0.6
+dof_blur_amount = 0.32

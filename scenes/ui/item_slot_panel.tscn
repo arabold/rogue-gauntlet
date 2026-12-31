@@ -8,22 +8,27 @@
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_unwearable.png" id="12_cross"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_better.png" id="13_better"]
 
-[node name="ItemSlotPanel" type="PanelContainer" node_paths=PackedStringArray("Overlay")]
+[node name="ItemSlotPanel" type="PanelContainer" node_paths=PackedStringArray("Button", "Icon", "Overlay", "Mark", "Glow", "Tint")]
 custom_minimum_size = Vector2(104, 104)
 mouse_filter = 1
 theme_type_variation = &"SlotPanel"
 script = ExtResource("1_pe6wt")
+Button = NodePath("Button")
+Icon = NodePath("Icon")
 Overlay = NodePath("ItemSlotOverlay")
-DefaultColor = Color(0, 0, 0, 0)
+Mark = NodePath("Mark")
+Glow = NodePath("Glow")
+Tint = NodePath("Tint")
 EquippedMark = ExtResource("11_check")
 UnwearableMark = ExtResource("12_cross")
 BetterMark = ExtResource("13_better")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Tint" type="Panel" parent="."]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 mouse_filter = 2
-color = Color(0, 0, 0, 0)
+theme_type_variation = &"SlotTintPanel"
 
 [node name="Glow" type="Panel" parent="."]
 unique_name_in_owner = true

@@ -330,6 +330,94 @@ public class RunLifecycleTest
 		AssertBool(card.IsVisibleInTree()).IsTrue();
 	}
 
+	/// <summary>The controller can go from a fresh title through the mixer and hero choice to the opening.</summary>
+	[TestCase]
+	public async Task ChoosingAHeroOnTheControllerWalksToTheGateBeforeStarting()
+	{
+		using var saves = new ScratchSaves();
+		var changes = new System.Collections.Generic.List<string>();
+		GameSession.Instance.SceneChangeOverride = changes.Add;
+		using ISceneRunner runner = TestFactories.LoadScene(GameSession.MenuScenePath);
+		var menu = (MainMenu)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		AssertBool(menu.StartButton.HasFocus()).IsTrue();
+		AssertBool(menu.ContinueButton.IsVisibleInTree() || menu.RunsButton.Visible).IsFalse();
+
+		Press(JoyButton.DpadUp);
+		AssertBool(menu.BestiaryButton.HasFocus()).IsTrue();
+		Press(JoyButton.DpadRight);
+		Press(JoyButton.A);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(menu.AudioSettings.MasterSlider.HasFocus()).IsTrue();
+		Press(JoyButton.DpadDown);
+		AssertBool(menu.AudioSettings.MusicSlider.HasFocus()).IsTrue();
+		for (int i = 0; i < 4; i++) Press(JoyButton.DpadDown);
+		AssertBool(menu.AudioSettings.StereoButton.HasFocus()).IsTrue();
+		Press(JoyButton.DpadRight);
+		AssertBool(menu.AudioSettings.MonoButton.HasFocus()).IsTrue();
+		Press(JoyButton.B);
+		AssertBool(menu.AudioSettingsButton.HasFocus()).IsTrue();
+		Press(JoyButton.DpadLeft);
+		Press(JoyButton.DpadDown);
+		Press(JoyButton.A);
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		AssertBool(menu.HeroScreen.StartButton.HasFocus()).IsTrue();
+		string first = menu.HeroScreen.NameLabel.Text;
+		Press(JoyButton.DpadRight);
+		string picked = menu.HeroScreen.NameLabel.Text;
+		AssertBool(picked != first).IsTrue();
+		Vector3 start = menu.Stage.Hero.GlobalPosition;
+		Press(JoyButton.A);
+		await TestFactories.AwaitPhysicsUntil(runner, () => menu.Stage.Hero.GlobalPosition.Z < start.Z - 1, 2);
+		AssertInt(changes.Count).IsEqual(0);
+		AssertBool(menu.HeroScreen.Visible).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(runner, () => changes.Count > 0, 3);
+		AssertString(changes.Single()).IsEqual(GameSession.CutsceneScenePath);
+		AssertString(GameSession.Instance.ActiveCharacterClass.DisplayName).IsEqual(picked);
+
+		void Press(JoyButton button)
+		{
+			menu.GetViewport().PushInput(new InputEventJoypadButton { ButtonIndex = button, Pressed = true });
+			menu.GetViewport().PushInput(new InputEventJoypadButton { ButtonIndex = button, Pressed = false });
+		}
+	}
+
+	/// <summary>A failed resume restores the title. A second press skips the move and loads the chosen run once.</summary>
+	[TestCase]
+	public async Task ContinueRecoversFromAMissingSaveAndCanSkipTheDescent()
+	{
+		using var saves = new ScratchSaves();
+		var changes = new System.Collections.Generic.List<string>();
+		GameSession.Instance.SceneChangeOverride = changes.Add;
+		var save = new SaveGame { SlotId = Slot, CharacterClassId = "knight", Seed = Seed, DungeonDepth = 5 };
+		save.Player.Inventory.PackPath = "res://scenes/items/backpacks/backpack_adventurer.tres";
+		AssertBool(SaveService.Save(save)).IsTrue();
+		using ISceneRunner runner = TestFactories.LoadScene(GameSession.MenuScenePath);
+		var menu = (MainMenu)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		AssertBool(menu.ContinueButton.HasFocus()).IsTrue();
+		AssertString(menu.ContinueCaption.Text).IsEqual("Knight · Depth 5");
+		menu.ContinueButton.EmitSignal(BaseButton.SignalName.Pressed);
+		AssertBool(SaveService.Delete(Slot)).IsTrue();
+		menu.GetViewport().PushInput(new InputEventScreenTouch { Index = 0, Pressed = true });
+		menu.GetViewport().PushInput(new InputEventScreenTouch { Index = 0, Pressed = false });
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(menu.StartButton.HasFocus() && menu.TitleScreen.Visible).IsTrue();
+		AssertInt(changes.Count).IsEqual(0);
+
+		AssertBool(SaveService.Save(save)).IsTrue();
+		menu.StartButton.EmitSignal(BaseButton.SignalName.Pressed);
+		menu.Notification((int)Node.NotificationWMGoBackRequest);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		menu.ContinueButton.EmitSignal(BaseButton.SignalName.Pressed);
+		AssertInt(changes.Count).IsEqual(0);
+		menu.GetViewport().PushInput(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true });
+		menu.GetViewport().PushInput(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = false });
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		AssertString(changes.Single()).IsEqual(GameSession.GameplayScenePath);
+		AssertInt((int)GameSession.Instance.ActiveDungeonDepth).IsEqual(5);
+	}
+
 	/// <summary>With every slot taken a new run still begins with its hero, and only then asks which run to replace.</summary>
 	[TestCase]
 	public async Task ANewRunPicksItsHeroBeforeTheRunItReplaces()

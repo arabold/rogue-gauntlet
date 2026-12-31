@@ -126,13 +126,27 @@ public static class SaveService
 		System.IO.File.Move(temporaryPath, absolutePath, overwrite: true);
 	}
 
+	/// <summary>Each slot file's summary with the write it describes: a long run's file is megabytes, and the menu lists the slots often.</summary>
+	private static readonly Dictionary<string, (DateTime Written, long Length, SaveSlotMetadata Slot)> Summaries = [];
+
+	/// <summary>Summarizes every slot, reading only the files that changed since the last call.</summary>
 	public static IReadOnlyList<SaveSlotMetadata> ListSlots()
 	{
 		var slots = new List<SaveSlotMetadata>();
 		for (int slotId = 1; slotId <= SlotCount; slotId++)
 		{
-			SaveGame saveGame = Load(slotId);
-			slots.Add(ToMetadata(slotId, saveGame));
+			var file = new System.IO.FileInfo(ProjectSettings.GlobalizePath(GetSlotPath(slotId)));
+			if (!file.Exists)
+			{
+				slots.Add(ToMetadata(slotId, null));
+				continue;
+			}
+			if (!Summaries.TryGetValue(file.FullName, out var known) || known.Written != file.LastWriteTimeUtc || known.Length != file.Length)
+			{
+				known = (file.LastWriteTimeUtc, file.Length, ToMetadata(slotId, Load(slotId)));
+				Summaries[file.FullName] = known;
+			}
+			slots.Add(known.Slot);
 		}
 
 		return slots;

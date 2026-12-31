@@ -37,21 +37,21 @@ public partial class CutsceneDescentGate : Node3D
 	}
 
 	/// <summary>Switches the gate archway between backlit standoff illumination and swallowing threshold darkness.</summary>
-	public void SetDarkThreshold(bool dark)
+	public void SetDarkThreshold(bool dark, bool backlight)
 	{
 		if (DoorGlowLight != null)
 		{
-			DoorGlowLight.Visible = !dark;
+			DoorGlowLight.Visible = !dark && backlight;
 			DoorGlowLight.LightEnergy = dark ? 0f : _doorGlowEnergy;
 		}
 		if (BackGlowLight != null)
 		{
-			BackGlowLight.Visible = !dark;
+			BackGlowLight.Visible = !dark && backlight;
 			BackGlowLight.LightEnergy = dark ? 0f : _backGlowEnergy;
 		}
 		if (RimLight != null)
 		{
-			RimLight.Visible = !dark;
+			RimLight.Visible = !dark && backlight;
 			RimLight.LightEnergy = dark ? 0f : _rimEnergy;
 		}
 		if (ThresholdMist != null)

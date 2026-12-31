@@ -7,7 +7,7 @@ uniform bool unknown = false;
 uniform float seed = 0.0;
 
 // The portrait's size in pixels inside the niche's frame (bestiary_slot.tscn), and its rounded corners.
-const vec2 SIZE = vec2(224.0, 180.0);
+const vec2 SIZE = vec2(144.0, 116.0);
 const float RADIUS = 8.0;
 // The unknown shape's blur, in pixels of the still, and the fog over it.
 const float BLUR = 18.0;
@@ -38,7 +38,9 @@ float fbm(vec2 p) {
 void fragment() {
 	vec2 p = UV - 0.5;
 	float light = 1.0 - smoothstep(0.0, 0.86, length(p - vec2(0.0, 0.23)));
-	vec3 stage = mix(vec3(0.23, 0.22, 0.24), vec3(0.84, 0.81, 0.78), light);
+	// The unknown shape is nearly black, so it needs a lighter, colder backdrop than a known portrait to be seen at all.
+	vec3 stage = unknown ? mix(vec3(0.078, 0.079, 0.106), vec3(0.286, 0.292, 0.343), light)
+		: mix(vec3(0.095, 0.055, 0.035), vec3(0.37, 0.255, 0.18), light);
 	vec2 shadow = (p - vec2(0.0, 0.38)) * vec2(3.0, 12.0);
 	stage *= 1.0 - 0.58 * exp(-dot(shadow, shadow));
 	vec3 color;
@@ -56,7 +58,7 @@ void fragment() {
 			shape += texture(TEXTURE, centre + turn * DISK[i] * BLUR * TEXTURE_PIXEL_SIZE).a;
 		}
 		shape *= (0.96 - 0.51 * smoothstep(0.52, 1.0, UV.y + 0.05 * sin(UV.x * 7.0))) / 12.0;
-		color = mix(stage * vec3(0.34, 0.36, 0.44), vec3(0.03), shape);
+		color = mix(stage, vec3(0.03), shape);
 		float mist = fbm(f * 1.1 + warp * 1.5 + vec2(-t * 1.3, t * 0.4));
 		// Wisps over the shape, thickening into a ground mist.
 		color = mix(color, FOG, min(0.8, 0.05 + 0.5 * smoothstep(0.3, 0.8, mist) + 0.3 * smoothstep(0.6, 1.0, UV.y)));
