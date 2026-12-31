@@ -247,7 +247,6 @@ public class ShopTest
 				// The shelf only selects. The priced button confirms the quote.
 				var panel = Panel(buy, potionIndex);
 				panel.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, panel);
-				AssertBool(menu.ActionMenu.Visible).IsFalse();
 				AssertInt(player.Stats.Gold).IsEqual(gold);
 				var purchase = buy.Inspector.Actions.GetChild<ShortcutButton>(0);
 				AssertBool(purchase.IsVisibleInTree()).IsTrue();

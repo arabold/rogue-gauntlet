@@ -147,7 +147,7 @@ public class BlightTest
 			var tab = menu.InventoryTab;
 			void Choose(InventoryItemSlot slot)
 			{
-				tab.List.Panels.Single(p => p.Slot == slot).FocusSlot();
+				tab.List.Panels.Append(tab.LeftRingSlot).Single(p => p.Slot == slot).FocusSlot();
 				tab.Invoke("ui_accept");
 			}
 			Choose(source);

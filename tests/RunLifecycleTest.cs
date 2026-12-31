@@ -459,10 +459,13 @@ public class RunLifecycleTest
 		AssertBool(menu.ReplaceDialog.Visible).IsTrue();
 		AssertBool(GameSession.Instance.IsGameActive).IsFalse();
 		// Cancel answers the dialog first, then leaves the page.
-		var cancel = new InputEventAction { Action = "ui_cancel", Pressed = false };
-		menu.GetViewport().PushInput(cancel);
+		void Cancel()
+		{
+			foreach (bool pressed in new[] { true, false }) menu.GetViewport().PushInput(new InputEventAction { Action = "ui_cancel", Pressed = pressed });
+		}
+		Cancel();
 		AssertBool(!menu.ReplaceDialog.Visible && menu.RunsScreen.Visible).IsTrue();
-		menu.GetViewport().PushInput(cancel);
+		Cancel();
 		AssertBool(menu.HeroScreen.Visible).IsTrue();
 	}
 

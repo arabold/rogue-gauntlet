@@ -19,7 +19,7 @@ public partial class ItemSlotPanel : PanelContainer
 	[Export] public Button Button { get; set; }
 	[Export] public ItemIcon Icon { get; set; }
 	[Export] public ItemSlotOverlay Overlay { get; set; }
-	/// <summary>Shows one of the marks below in the lower left.</summary>
+	/// <summary>Shows one of the marks below, in a lower corner.</summary>
 	[Export] public TextureRect Mark { get; set; }
 	/// <summary>The selection glow, drawn behind the item so the model stands on it rather than under it.</summary>
 	[Export] public Panel Glow { get; set; }
@@ -30,14 +30,18 @@ public partial class ItemSlotPanel : PanelContainer
 	/// <summary>Fades the slot back without disabling it, e.g. gear that does not fit the slot being filled.</summary>
 	public bool Dimmed { get; set { field = value; ApplyModulate(); } }
 
-	/// <summary>Marks a worn item, in the lower left.</summary>
+	/// <summary>Marks a worn item.</summary>
 	[Export] public Texture2D EquippedMark { get; set; }
 	/// <summary>Takes <see cref="EquippedMark"/>'s place on gear the hero cannot wear, in the refusal color.</summary>
 	[Export] public Texture2D UnwearableMark { get; set; }
 	/// <summary>Takes the same place on gear that beats what the hero wears and that it can wear.</summary>
 	[Export] public Texture2D BetterMark { get; set; }
 
-	private static readonly StringName Empty = "SlotPanel", Worn = "GildedSlotPanel";
+	/// <summary>The niche's look while it is empty, while it holds an item, and while the item in it is worn.</summary>
+	[Export] public StringName EmptyLook { get; set; } = "SlotPanel";
+	[Export] public StringName FilledLook { get; set; } = "SlotPanel";
+	[Export] public StringName WornLook { get; set; } = "GildedSlotPanel";
+
 	private SlotTargetingState _targeting;
 	private Action _unsubscribeSlot = () => { };
 	private Action _unsubscribeItem = () => { };
@@ -46,7 +50,7 @@ public partial class ItemSlotPanel : PanelContainer
 	private bool _isPointedAt;
 
 	public bool IsEquipped { get; private set; }
-	private bool _isUnwearable;
+	protected bool IsUnwearable { get; private set; }
 	private bool _isBetter;
 	public InventoryItemSlot Slot { get; private set; }
 
@@ -99,7 +103,7 @@ public partial class ItemSlotPanel : PanelContainer
 		Slot = slot;
 		IsEquipped = isEquipped;
 		var gear = slot?.Item as EquipableItem;
-		_isUnwearable = viewer?.InventoryController.Shortfalls(gear).Length > 0;
+		IsUnwearable = viewer?.InventoryController.Shortfalls(gear).Length > 0;
 		_isBetter = viewer?.Inventory.IsBetterThanWorn(gear) == true;
 
 		_unsubscribeSlot = this.SubscribeUntilExit(
@@ -149,7 +153,8 @@ public partial class ItemSlotPanel : PanelContainer
 		_unsubscribeItem = this.SubscribeUntilExit(item, observed => observed.Changed += Update, observed => observed.Changed -= Update);
 	}
 
-	private void Update()
+	/// <summary>Draws the slot's item anew: a different one, or the same after it changed.</summary>
+	protected virtual void Update()
 	{
 		ObserveItem(Slot?.Item);
 
@@ -159,10 +164,10 @@ public partial class ItemSlotPanel : PanelContainer
 			Icon.Preview.ShowItem(Slot.Item);
 			Overlay.ShowItem(Slot.Item, Slot.Quantity);
 			// The border says worn, the background says quality, so a worn rare item shows both.
-			ThemeTypeVariation = IsEquipped ? Worn : Empty;
-			Mark.Texture = _isUnwearable ? UnwearableMark : IsEquipped ? EquippedMark : _isBetter ? BetterMark : null;
+			ThemeTypeVariation = IsEquipped ? WornLook : FilledLook;
+			Mark.Texture = IsUnwearable ? UnwearableMark : IsEquipped ? EquippedMark : _isBetter ? BetterMark : null;
 			Mark.Visible = Mark.Texture != null;
-			Mark.SelfModulate = _isUnwearable ? GamePalette.Refusal : Colors.White;
+			Mark.SelfModulate = IsUnwearable ? GamePalette.Refusal : Colors.White;
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
 			Tint.Visible = Slot.Item is IQualityItem { Quality: >= ItemQuality.Magic };
@@ -176,7 +181,7 @@ public partial class ItemSlotPanel : PanelContainer
 			Icon.Preview.ShowItem(null);
 			Icon.Filled = false;
 			Overlay.ShowItem(null, 0);
-			ThemeTypeVariation = Empty;
+			ThemeTypeVariation = EmptyLook;
 			Mark.Visible = false;
 			Tint.Visible = false;
 		}

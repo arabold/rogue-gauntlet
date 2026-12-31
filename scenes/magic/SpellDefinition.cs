@@ -35,11 +35,6 @@ public partial class SpellDefinition : Resource
 	[Export] public SpellEffect Effect { get; set; }
 	/// <summary>Mana per cast, one entry per level; the spell has as many levels as entries.</summary>
 	[Export] public float[] ManaCostByLevel { get; set; } = [];
-	/// <summary>
-	/// The spell's shape (aimed, area or ward) as an uncolored line icon, which the element tints: the effect icon of its
-	/// crystal and of the wand or staff holding it.
-	/// </summary>
-	[Export] public Texture2D Badge { get; set; }
 	/// <summary>Cast timing and animation; it carries no projectile, since the spell releases at its contact time.</summary>
 	[Export] public AttackDefinition Cast { get; set; }
 
@@ -57,11 +52,11 @@ public partial class SpellDefinition : Resource
 	/// the spell scene says a cast with <paramref name="hit"/> does, which a null hit (unknown stats) leaves out. The
 	/// scene is instantiated briefly, outside the tree, to read its definition.
 	/// </summary>
-	public List<string> Describe(int level, AttackStats? hit, float effectScale = 1f, float manaScale = 1f)
+	public List<DescriptionLine> Describe(int level, AttackStats? hit, float effectScale = 1f, float manaScale = 1f)
 	{
-		List<string> lines = [$"{DisplayName} (Level {level})"];
+		List<DescriptionLine> lines = [$"{DisplayName} (Level {level})"];
 		if (!IsValidLevel(level)) return lines;
-		lines.Add($"{ManaCost(level) * manaScale:0.##} mana per cast");
+		lines.Add(new($"{ManaCost(level) * manaScale:0.##} mana per cast", StatType.MaxMana));
 		if (hit is { } known && Instantiate() is { } spell)
 		{
 			lines.AddRange(spell.DescribeLevel(new SpellPower(level, known, EffectScale: effectScale)));

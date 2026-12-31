@@ -23,6 +23,11 @@ public partial class ItemIcon : Control
 	[Export] public Preview Preview { get; set; }
 	/// <summary>Draws the icon with its halo.</summary>
 	[Export] public Material Halo { get; set; }
+	/// <summary>Draws the icon as a flat dark shape instead.</summary>
+	[Export] public Material Silhouette { get; set; }
+
+	/// <summary>Whether only the item's shape shows, which says what belongs here without looking like an item.</summary>
+	public bool ShapeOnly { get; set { field = value; ApplyMaterial(); } }
 
 	/// <summary>
 	/// Whether there is an item to show. An empty icon is drawn plain: the halo is worked out for every pixel of the
@@ -38,7 +43,7 @@ public partial class ItemIcon : Control
 			field = value;
 			if (View != null)
 			{
-				View.Material = value ? Halo : null;
+				ApplyMaterial();
 				View.Visible = value;
 				Preview?.RefreshRendering();
 			}
@@ -47,6 +52,8 @@ public partial class ItemIcon : Control
 
 	/// <summary>Rendered pixels per shown pixel, each way.</summary>
 	private const int Supersample = 2;
+
+	private void ApplyMaterial() => View.Material = !Filled ? null : ShapeOnly ? Silhouette : Halo;
 
 	public override void _Ready()
 	{

@@ -40,7 +40,7 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 	public override bool CanShow(Node visual) => visual is IFallingStrikeVisual { CanFall: true };
 	public override bool IsValidLevel(int level) => SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, level - 1)
 		&& float.IsFinite(LeadTime) && LeadTime >= 0;
-	public override IEnumerable<string> DescribeLevel(int level) => WavesAt(level) is > 1 and var waves ? [$"{waves} waves"] : [];
+	public override IEnumerable<DescriptionLine> DescribeLevel(int level) => WavesAt(level) is > 1 and var waves ? [$"{waves} waves"] : [];
 
 	public override void Release(TargetedVolley volley)
 	{

@@ -179,7 +179,7 @@ public partial class EffectRulesTest
 		int landed = Landings(7);
 		AssertInt(landed).IsBetween(110, 170);
 		AssertInt(Landings(7)).IsEqual(landed);
-		AssertString(Effect.DescribeAll([venom]).Single()).EndsWith("(35% chance)");
+		AssertString(Effect.DescribeAll([venom]).Single().Text).EndsWith("(35% chance)");
 	}
 
 	/// <summary>Armor applies only to steel, resistance only to its own element, and the defender reacts once.</summary>

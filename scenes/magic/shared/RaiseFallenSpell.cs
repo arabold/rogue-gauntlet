@@ -19,7 +19,7 @@ public partial class RaiseFallenSpell : Node, ICombatSpell
 
 	public string DisplayName => "Raise the Fallen";
 	public int LevelCount => 1;
-	public IEnumerable<string> DescribeLevel(in SpellPower power) => ["Raises fallen allies"];
+	public IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) => ["Raises fallen allies"];
 
 	public override void _EnterTree()
 	{

@@ -4,6 +4,7 @@ using System.Linq;
 
 public enum RunMenuPage
 {
+	Hero,
 	Inventory,
 	Notes,
 	Bestiary,
@@ -13,12 +14,13 @@ public enum RunMenuPage
 }
 
 /// <summary>
-/// Pauses play for Inventory, Notes, Bestiary and System or a keeper's Buy and Sell pages. Tabs supply the prompts the menu turns
-/// into shortcuts, the tab's own buttons and the popup's choices.
+/// Pauses play for the Hero, Inventory, Notes, Bestiary and System or a keeper's Buy and Sell pages. Tabs supply the prompts the menu turns
+/// into shortcuts and the tab's own buttons.
 /// </summary>
 public partial class RunMenu : Control
 {
 	[ExportGroup("Tabs")]
+	[Export] public HeroTab HeroTab { get; set; }
 	[Export] public InventoryTab InventoryTab { get; set; }
 	[Export] public RunMenuTab NotesTab { get; set; }
 	[Export] public BestiaryTab BestiaryTab { get; set; }
@@ -36,12 +38,12 @@ public partial class RunMenu : Control
 	[Export(PropertyHint.Range, "0.5,5,0.1,suffix:s")] public float NoticeSeconds { get; set; } = 1.5f;
 	[Export] public KeyBinding PreviousKey { get; set; }
 	[Export] public KeyBinding NextKey { get; set; }
-	/// <summary>Lists the choices a tab asks the player to pick from, such as the quick slots on a controller.</summary>
-	[Export] public PopupMenu ActionMenu { get; set; }
+	/// <summary>A tab's question that cannot be undone. While it is up, the menu's own keys rest.</summary>
+	[Export] public ConfirmDialog Confirmation { get; set; }
 
 	private static readonly StringName InventoryAction = "inventory", PauseAction = "pause", CancelAction = "ui_cancel",
 		AcceptAction = "ui_accept", PreviousTabAction = "menu_previous_tab", NextTabAction = "menu_next_tab";
-	private static readonly RunMenuPage[] RunPages = [RunMenuPage.Inventory, RunMenuPage.Notes, RunMenuPage.Bestiary, RunMenuPage.System],
+	private static readonly RunMenuPage[] RunPages = [RunMenuPage.Hero, RunMenuPage.Inventory, RunMenuPage.Notes, RunMenuPage.Bestiary, RunMenuPage.System],
 		TradePages = [RunMenuPage.Buy, RunMenuPage.Sell];
 
 	private RunMenuTab[] _tabs;
@@ -61,12 +63,11 @@ public partial class RunMenu : Control
 	{
 		ProcessMode = ProcessModeEnum.Always;
 		Visible = false;
-		_tabs = [InventoryTab, NotesTab, BestiaryTab, SystemTab, BuyTab, SellTab];
+		_tabs = [HeroTab, InventoryTab, NotesTab, BestiaryTab, SystemTab, BuyTab, SellTab];
 		ShowPages(RunPages);
-		TabStrip.TabClicked += index => ShowTab((int)index);
+		TabStrip.TabClicked += index => TurnTo((int)index);
 		if (UiScale.TouchEnabled)
 		{
-			ActionMenu.ThemeTypeVariation = "TouchActionMenu";
 			Resized += FitItemPages;
 			FitItemPages();
 		}
@@ -77,12 +78,10 @@ public partial class RunMenu : Control
 			_tabs[i].PromptsChanged += () => { if (index == _current) { RefreshPrompts(); } };
 			_tabs[i].Notified += Notify;
 			_tabs[i].CloseRequested += Close;
-			_tabs[i].ChoiceRequested += OfferChoice;
 			_tabs[i].IconChanged += () => TabStrip.SetTabIcon(index, _tabs[index].TabIcon);
 		}
 		ApplyInputDevice();
 		CloseButton.Pressed += CancelOrClose;
-		ActionMenu.IndexPressed += index => _tabs[_current].Invoke(ActionMenu.GetItemMetadata((int)index).AsStringName());
 		this.SubscribeUntilExit(SignalBus.Instance, bus => bus.TradeOffered += OnTradeOffered, bus => bus.TradeOffered -= OnTradeOffered);
 	}
 
@@ -114,9 +113,9 @@ public partial class RunMenu : Control
 	public override void _Notification(int what)
 	{
 		if (what != NotificationWMGoBackRequest || !IsNodeReady() || LoadingScreen.Instance?.IsCovering == true) return;
-		if (ActionMenu.Visible)
+		if (Confirmation.Visible)
 		{
-			ActionMenu.Hide();
+			Confirmation.CancelButton.EmitSignal(BaseButton.SignalName.Pressed);
 			return;
 		}
 		if (IsOpen && _tabs[_current].Cancel()) return;
@@ -147,7 +146,7 @@ public partial class RunMenu : Control
 		KeyBinding.TrackInput(input);
 		if (PreviousKey.UseGamepad != KeyBinding.GamepadActive) ApplyInputDevice();
 		// The focused niche would turn the key into a click, and a click only selects.
-		if (IsOpen && !ActionMenu.Visible && (input is InputEventKey or InputEventJoypadButton) && input.IsActionPressed(AcceptAction)
+		if (IsOpen && !Confirmation.Visible && (input is InputEventKey or InputEventJoypadButton) && input.IsActionPressed(AcceptAction)
 			&& _prompts.Any(prompt => prompt.Actions.Contains(AcceptAction)))
 		{
 			GetViewport().SetInputAsHandled();
@@ -167,7 +166,7 @@ public partial class RunMenu : Control
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (@event is InputEventKey { Echo: true })
+		if (@event is InputEventKey { Echo: true } || Confirmation.Visible)
 		{
 			return;
 		}
@@ -180,8 +179,7 @@ public partial class RunMenu : Control
 			return;
 		}
 
-		// Opening and closing both answer the press: the popup closes on the cancel key's press too, so its release
-		// must not close the menu behind it.
+		// Opening and closing both answer the press.
 		if (@event.IsActionPressed(InventoryAction) || @event.IsActionPressed(PauseAction) || @event.IsActionPressed(CancelAction))
 		{
 			CancelOrClose();
@@ -302,7 +300,20 @@ public partial class RunMenu : Control
 	private void TurnTab(int step)
 	{
 		int at = Array.IndexOf(_pages, (RunMenuPage)_current);
-		ShowTab((int)_pages[(at + step + _pages.Length) % _pages.Length]);
+		TurnTo((int)_pages[(at + step + _pages.Length) % _pages.Length]);
+	}
+
+	/// <summary>The player turns to another tab, unless the open one first has to be backed out of.</summary>
+	private void TurnTo(int index)
+	{
+		if (!_tabs[_current].HoldsMenu)
+		{
+			ShowTab(index);
+			return;
+		}
+		// A click has already moved the strip.
+		TabStrip.CurrentTab = _current;
+		_tabs[_current].Cancel();
 	}
 
 	private void LeaveTab()
@@ -312,7 +323,6 @@ public partial class RunMenu : Control
 			return;
 		}
 
-		ActionMenu.Hide();
 		_tabs[_current].Close();
 		_tabs[_current].Visible = false;
 		_current = -1;
@@ -334,20 +344,6 @@ public partial class RunMenu : Control
 		RunMenuTab tab = _tabs[_current];
 		_prompts = [.. tab.Prompts];
 		tab.ShowPrompts(_prompts);
-	}
-
-	/// <summary>Lists <paramref name="actions"/> in the popup beside <paramref name="anchor"/>, numbered after <paramref name="label"/>.</summary>
-	private void OfferChoice(Control anchor, string label, StringName[] actions)
-	{
-		ActionMenu.Clear();
-		for (int i = 0; i < actions.Length; i++)
-		{
-			ActionMenu.AddItem($"{label} {i + 1}");
-			ActionMenu.SetItemMetadata(i, actions[i]);
-		}
-		ActionMenu.ResetSize();
-		ActionMenu.Popup(new Rect2I((Vector2I)anchor.GetGlobalRect().GetCenter(), Vector2I.Zero));
-		ActionMenu.SetFocusedItem(0);
 	}
 
 	/// <summary>Shows a line in the banner. A held line stays until an empty one clears it; any other gives way to it again.</summary>

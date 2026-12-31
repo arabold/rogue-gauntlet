@@ -48,6 +48,8 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 	public int ChargesRemaining => Mathf.Max(0, (DodgeDef?.MaxCharges ?? 1) - _spentCharges);
 	/// <summary>Seconds until the next spent charge refills; zero while every charge is available.</summary>
 	public float RechargeRemaining { get; private set; }
+	/// <summary>How long one spent charge takes to refill.</summary>
+	public float RechargeDuration => (DodgeDef?.ChargeRechargeDuration ?? 0) * CooldownScale;
 	/// <summary>Seconds until another dodge may start: the interval, or the next recharge when no charge is left.</summary>
 	public float CooldownRemaining => ChargesRemaining > 0 ? IntervalRemaining : Mathf.Max(IntervalRemaining, RechargeRemaining);
 
@@ -314,7 +316,7 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 	/// <summary>Refill spent charges one at a time; a removed recharge duration refills them at once.</summary>
 	private void UpdateRecharge(float dt)
 	{
-		float duration = (DodgeDef?.ChargeRechargeDuration ?? 0) * CooldownScale;
+		float duration = RechargeDuration;
 		_spentCharges = Mathf.Min(_spentCharges, DodgeDef?.MaxCharges ?? 0);
 		if (_spentCharges == 0 || !(duration > 0)) { _spentCharges = 0; RechargeRemaining = 0; return; }
 		RechargeRemaining -= dt;

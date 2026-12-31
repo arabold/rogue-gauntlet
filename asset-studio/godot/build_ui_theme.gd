@@ -3,7 +3,8 @@ extends SceneTree
 ## every default look and Theme Type Variation the interface picks from (see docs/user-interface.md). The theme is
 ## written whole each time and keeps its UID, so change a look here and rebuild rather than editing the .tres:
 ##   .agents/skills/godot-mcp/scripts/godot.sh --headless --path "$PWD" --script asset-studio/godot/build_ui_theme.gd
-## Run the kit generator first when a look needs a new piece (asset-studio/ui/ui_kit.py), then import.
+## Run the kit generator first when a look needs a new piece (asset-studio/ui/ui_kit.py, or painted_kit.py for the run
+## menu's painted ones), then import.
 
 const PATH := "res://scenes/ui/theme.tres"
 const UID := "uid://b0hdi5gdamdfw"
@@ -15,6 +16,10 @@ const BRONZE := Color("6b4a22")
 const MUTED := Color("cdbb9a")
 const GOLD_TEXT := Color("3a2408")
 const SHADOW := Color(0, 0, 0, 0.6)
+## Words carved into the run menu's wooden plank, on plaques and on the quiet buttons under them.
+const PLANK_TEXT := Color("ecd9b2")
+const QUIET_TEXT := Color("d9c7a2")
+const PAGE_MUTED := Color("b9a98a")
 
 ## Every color that carries meaning in play, by meaning (docs/specs/color-scheme-plan.md). Each entry becomes a color
 ## of the theme's GamePalette type, which code reads through GamePalette (scenes/ui/GamePalette.cs), and the labels and
@@ -28,6 +33,7 @@ const PALETTE := {
 	"gold_shadow": Color("875022"),
 	"gold_edge": Color("402412"),
 	"harm_text": Color("ff8f7a"),
+	"good_text": Color("a9d98a"),
 	# Bars. A Vulnerable monster's health fill takes the Vulnerable orange; its poise meter is defense steel.
 	"health_fill": Color("c8322b"),
 	"mana_fill": Color("2f6fd6"),
@@ -133,6 +139,7 @@ func _init() -> void:
 	_settings(theme)
 	_popups(theme)
 	_windows(theme)
+	_painted(theme)
 	for entry: String in PALETTE:
 		theme.set_color(entry, "GamePalette", PALETTE[entry])
 
@@ -187,13 +194,8 @@ func _labels(theme: Theme) -> void:
 	_label_variation(theme, "SmallCapsLabel", body_strong, 20, MUTED, 4)
 	_label_variation(theme, "DangerTitleLabel", display, 64, PALETTE.harm_text, 8)
 	_label_variation(theme, "WarningLabel", body_strong, 24, PALETTE.harm_text, 4)
-	# A stat's value in the run menu, and the gold bonus gear adds to it.
+	# A stat's value in the serif.
 	_label_variation(theme, "ValueLabel", display, 30, PALETTE.ui_cream, 5)
-	# Match the total's font and baseline for both signs of the included modifier.
-	theme.set_type_variation("BonusLabel", "ValueLabel")
-	theme.set_color("font_color", "BonusLabel", PALETTE.ui_gold)
-	theme.set_type_variation("PenaltyLabel", "ValueLabel")
-	theme.set_color("font_color", "PenaltyLabel", PALETTE.harm_text)
 	# Numbers on the game: bar values, stack counts and costs.
 	_label_variation(theme, "CountLabel", body_strong, 22, PALETTE.ui_cream, 5)
 	# Floating world text in the menu buttons' serif. All of it, item and enemy names, prompts, notices and objectives,
@@ -241,46 +243,49 @@ func _buttons(theme: Theme) -> void:
 	theme.set_type_variation("SlotGlowPanel", "Panel")
 	theme.set_stylebox("panel", "SlotGlowPanel", focus("slot", Vector4(26, 26, 26, 26), 8))
 
-	# The run menu's tab strip on the header band: serif words, the open one cream on the kit's pennant, which hangs
-	# from the top edge past the band's scallops: the stylebox draws that far below the tab.
+	# The run menu's tab strip on the header plank: serif words, the open one cream on the painted pennant, which hangs
+	# from the top edge past the plank's trim: the stylebox draws that far below the tab.
 	theme.set_type_variation("MenuTabBar", "TabBar")
-	var tab := kit("tab_pennant", Vector4(44, 8, 44, 70), Vector4(44, 14, 44, 18))
-	tab.expand_margin_bottom = 96
+	var tab := kit("menu_pennant", Vector4.ZERO, Vector4(34, 0, 34, 0))
+	tab.expand_margin_top = 22
+	tab.expand_margin_bottom = 76
+	tab.expand_margin_left = -4
+	tab.expand_margin_right = -4
 	var closed := StyleBoxEmpty.new()
-	closed.content_margin_left = 44
-	closed.content_margin_right = 44
-	closed.content_margin_top = 14
-	closed.content_margin_bottom = 18
+	closed.content_margin_left = 34
+	closed.content_margin_right = 34
 	for state in ["tab_unselected", "tab_hovered", "tab_disabled"]:
 		theme.set_stylebox(state, "MenuTabBar", closed)
 	theme.set_stylebox("tab_selected", "MenuTabBar", tab)
 	theme.set_stylebox("tab_focus", "MenuTabBar", StyleBoxEmpty.new())
-	theme.set_font("font", "MenuTabBar", display)
-	theme.set_font_size("font_size", "MenuTabBar", 44)
+	theme.set_font("font", "MenuTabBar", display_semi)
+	theme.set_font_size("font_size", "MenuTabBar", 40)
 	for state in ["font_unselected_color", "font_disabled_color"]:
-		theme.set_color(state, "MenuTabBar", Color("b9a27c"))
+		theme.set_color(state, "MenuTabBar", PLANK_TEXT)
 	for state in ["font_hovered_color", "font_selected_color"]:
-		theme.set_color(state, "MenuTabBar", PALETTE.ui_cream)
+		theme.set_color(state, "MenuTabBar", PALETTE.gold_glint)
 	theme.set_color("font_outline_color", "MenuTabBar", INK)
-	theme.set_constant("outline_size", "MenuTabBar", 6)
+	theme.set_constant("outline_size", "MenuTabBar", 5)
+	# Back stands on the same plank in the same lettering.
+	theme.set_type_variation("PlankButton", "Button")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		theme.set_stylebox(state, "PlankButton", StyleBoxEmpty.new())
+	_label_variation(theme, "PlankButtonLabel", display_semi, 38, PLANK_TEXT, 5)
+	theme.set_font("font", "PlankButton", display_semi)
+	theme.set_font_size("font_size", "PlankButton", 38)
+	theme.set_color("font_color", "PlankButton", PLANK_TEXT)
+	for state in ["font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		theme.set_color(state, "PlankButton", PALETTE.gold_glint)
+	theme.set_color("font_outline_color", "PlankButton", INK)
+	theme.set_constant("outline_size", "PlankButton", 5)
 
-	# A list row (save slots): a recessed card that brightens on hover and glows when focused.
+	# A save slot: a wooden board that wears a golden frame while it is chosen.
 	theme.set_type_variation("CardButton", "Button")
-	var row := Vector4(24, 24, 24, 24)
-	var padding := Vector4(28, 14, 28, 16)
-	theme.set_stylebox("normal", "CardButton", kit("card", row, padding))
-	theme.set_stylebox("hover", "CardButton", kit("card", row, padding, Color(1.35, 1.25, 1.1)))
-	theme.set_stylebox("pressed", "CardButton", kit("card", row, padding, Color(0.85, 0.8, 0.75)))
-	theme.set_stylebox("hover_pressed", "CardButton", kit("card", row, padding, Color(0.85, 0.8, 0.75)))
-	theme.set_stylebox("disabled", "CardButton", kit("card", row, padding, Color(0.7, 0.7, 0.7, 0.8)))
-	theme.set_stylebox("focus", "CardButton", focus("card", row))
-	theme.set_font("font", "CardButton", body_strong)
-	theme.set_font_size("font_size", "CardButton", 26)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		theme.set_color(state, "CardButton", PALETTE.ui_cream)
-	theme.set_color("font_disabled_color", "CardButton", Color(MUTED, 0.5))
-	theme.set_color("font_outline_color", "CardButton", INK)
-	theme.set_constant("outline_size", "CardButton", 4)
+	var corner := Vector4(56, 56, 56, 56)
+	for look: Array in [["normal", Color.WHITE], ["hover", Color(1.15, 1.12, 1.08)], ["pressed", Color(0.85, 0.8, 0.75)],
+			["hover_pressed", Color(0.85, 0.8, 0.75)], ["disabled", Color(0.7, 0.7, 0.7)]]:
+		theme.set_stylebox(look[0], "CardButton", kit("run_card", corner, corner, look[1]))
+	theme.set_stylebox("focus", "CardButton", kit("run_card_selected", corner, corner))
 
 
 func _plaque(theme: Theme, type: String, texture: String, text: Color, outline: Color, outline_size: int) -> void:
@@ -305,23 +310,14 @@ func _plaque(theme: Theme, type: String, texture: String, text: Color, outline: 
 
 ## The gate and journal pages use the same metal, ink and lettering as the HUD at a larger touch scale.
 func _front_end(theme: Theme) -> void:
-	var veil := StyleBoxFlat.new()
-	veil.bg_color = Color("20130ef2")
-	theme.set_type_variation("PageVeil", "Panel")
-	theme.set_stylebox("panel", "PageVeil", veil)
-	theme.set_type_variation("PlayButton", "PrimaryButton")
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var art: String = "pressed" if state == "hover_pressed" else state
-		theme.set_stylebox(state, "PlayButton", kit("button_play_" + art, Vector4(56, 32, 56, 32), Vector4(60, 12, 60, 16)))
-	theme.set_stylebox("focus", "PlayButton", focus("button_play", Vector4(56, 32, 56, 32)))
-	theme.set_font("font", "PlayButton", display)
-	theme.set_font_size("font_size", "PlayButton", 56)
+	_painted_plaque(theme, "PlayButton", "plaque_primary_large", 88, GOLD_TEXT, 0, 56)
+	_painted_plaque(theme, "MenuPlaque", "plaque_normal_large", 68, PALETTE.ui_cream, 4, 42)
 	_label_variation(theme, "PlayLabel", display, 56, GOLD_TEXT, 0)
 	_label_variation(theme, "PlayCaption", body, 34, GOLD_TEXT, 0)
 	for type in ["PlayLabel", "PlayCaption"]:
 		theme.set_color("font_shadow_color", type, Color.TRANSPARENT)
-	_label_variation(theme, "PageTitle", display, 74, PALETTE.ui_cream, 5)
-	_label_variation(theme, "HeroName", display, 78, PALETTE.ui_gold, 5)
+	_label_variation(theme, "PageTitle", display, 54, PALETTE.ui_cream, 5)
+	_label_variation(theme, "HeroName", display, 68, PALETTE.ui_gold, 5)
 	_label_variation(theme, "MenuText", body, 34, PALETTE.ui_cream, 3)
 	_label_variation(theme, "MenuCaption", body_strong, 28, MUTED, 3)
 	_label_variation(theme, "MenuAccent", body_strong, 32, PALETTE.ui_gold, 3)
@@ -342,20 +338,17 @@ func _front_end(theme: Theme) -> void:
 	theme.set_color("font_pressed_color", "MenuLink", PALETTE.ui_gold)
 	theme.set_type_variation("PennantButton", "Button")
 	# A focused flag lights up as a whole, swallowtail included.
-	for look in [["normal", Color.WHITE], ["hover", Color(1.4, 1.4, 1.4)], ["pressed", Color(0.8, 0.8, 0.8)],
-			["hover_pressed", Color(0.8, 0.8, 0.8)], ["focus", Color(2.75, 2.4, 2.35)]]:
-		var flag := kit("tab_pennant", Vector4(38, 6, 38, 62), Vector4(38, 12, 38, 6), look[1])
+	for look in [["normal", Color.WHITE], ["hover", Color(1.25, 1.25, 1.25)], ["pressed", Color(0.8, 0.8, 0.8)],
+			["hover_pressed", Color(0.8, 0.8, 0.8)], ["focus", Color(1.7, 1.6, 1.5)]]:
+		var flag := kit("title_pennant", Vector4.ZERO, Vector4(30, 12, 30, 6), look[1])
 		flag.expand_margin_bottom = 62
 		theme.set_stylebox(look[0], "PennantButton", flag)
 	theme.set_constant("icon_max_width", "PennantButton", 32)
-	theme.set_type_variation("OutputButton", "CardButton")
-	theme.set_font("font", "OutputButton", display)
-	theme.set_font_size("font_size", "OutputButton", 38)
+	# One of two outputs: the chosen one is the golden plaque.
+	_painted_plaque(theme, "OutputButton", "plaque_normal", 55, PALETTE.ui_gold, 0, 34)
 	for state in ["pressed", "hover_pressed"]:
-		# The chosen output is the same card lit gold, so the focus outline fits it too.
-		var selected := kit("card", Vector4(24, 24, 24, 24), Vector4(28, 14, 28, 16), Color(2.0, 2.2, 2.0))
-		theme.set_stylebox(state, "OutputButton", selected)
-		theme.set_color("font_" + state + "_color", "OutputButton", PALETTE.ui_gold)
+		theme.set_stylebox(state, "OutputButton", _plaque_box("plaque_primary", 55))
+		theme.set_color("font_" + state + "_color", "OutputButton", GOLD_TEXT)
 	var line := StyleBoxLine.new()
 	line.vertical = true
 	line.color = Color(PALETTE.ui_gold, 0.4)
@@ -407,12 +400,11 @@ func _panels(theme: Theme) -> void:
 	theme.set_stylebox("normal_tip", "VirtualJoystick", _round_control(Color("46372a"), Color(MUTED, 0.60)))
 	theme.set_stylebox("pressed_tip", "VirtualJoystick", _round_control(Color("5b4834"), Color(MUTED, 0.85)))
 
-	# Backdrops: the veil under the run menu leaves the world behind a hint, and the lighter dim under a dialog keeps the page it asks about readable.
-	for backdrop: Array in [["VeilPanel", 0.84], ["DimPanel", 0.6]]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(INK, backdrop[1])
-		theme.set_type_variation(backdrop[0], "Panel")
-		theme.set_stylebox("panel", backdrop[0], box)
+	# The backdrop under a dialog keeps the page it asks about readable.
+	var dim := StyleBoxFlat.new()
+	dim.bg_color = Color(INK, 0.6)
+	theme.set_type_variation("DimPanel", "Panel")
+	theme.set_stylebox("panel", "DimPanel", dim)
 
 	theme.set_stylebox("separator", "HSeparator", kit("divider", Vector4(80, 0, 80, 0), Vector4(0, 20, 0, 20)))
 	theme.set_constant("separation", "HSeparator", 40)
@@ -585,10 +577,6 @@ func _popups(theme: Theme) -> void:
 	theme.set_color("font_outline_color", "PopupMenu", INK)
 	theme.set_constant("outline_size", "PopupMenu", 3)
 	theme.set_constant("v_separation", "PopupMenu", 10)
-	theme.set_type_variation("TouchActionMenu", "PopupMenu")
-	theme.set_constant("item_end_padding", "TouchActionMenu", 96)
-	theme.set_constant("item_start_padding", "TouchActionMenu", 96)
-	theme.set_constant("v_separation", "TouchActionMenu", 38)
 
 	theme.set_stylebox("panel", "TooltipPanel", kit("card", Vector4(24, 24, 24, 24), Vector4(18, 12, 18, 14)))
 	theme.set_font("font", "TooltipLabel", body)
@@ -615,3 +603,154 @@ func _windows(theme: Theme) -> void:
 	empty.set_content_margin_all(8)
 	theme.set_stylebox("panel", "AcceptDialog", empty)
 	theme.set_constant("buttons_separation", "AcceptDialog", 18)
+
+
+## The run menu's Inventory and Hero pages: the painted pieces (asset-studio/ui/painted_kit.py) and the larger lettering
+## that stands on them. Pieces without a slice are shown whole, near the size they were painted for.
+func _painted(theme: Theme) -> void:
+	var whole := Vector4.ZERO
+	# A gear niche: its panel, the frame of the chosen one, and the outlines saying where an item would go (gold) and
+	# what would come off for it (red).
+	theme.set_type_variation("GearSlotPanel", "PanelContainer")
+	theme.set_stylebox("panel", "GearSlotPanel", kit("gear_slot", whole, Vector4(9, 9, 9, 9), Color(1, 1, 1, 0.96)))
+	theme.set_type_variation("EmptyGearSlotPanel", "GearSlotPanel")
+	theme.set_stylebox("panel", "EmptyGearSlotPanel", kit("gear_slot", whole, Vector4(9, 9, 9, 9), Color(1, 1, 1, 0.45)))
+	theme.set_type_variation("GearGlowPanel", "Panel")
+	var chosen := kit("gear_slot_selected", whole, whole)
+	chosen.set_expand_margin_all(17)
+	theme.set_stylebox("panel", "GearGlowPanel", chosen)
+	var round_glow := StyleBoxFlat.new()
+	round_glow.draw_center = false
+	round_glow.border_color = PALETTE.ui_gold
+	round_glow.set_border_width_all(4)
+	round_glow.set_corner_radius_all(256)
+	round_glow.corner_detail = 16
+	round_glow.set_expand_margin_all(9)
+	theme.set_type_variation("RoundGlowPanel", "Panel")
+	theme.set_stylebox("panel", "RoundGlowPanel", round_glow)
+	theme.set_type_variation("GearTintPanel", "Panel")
+	# The quality's color fills the niche up to its rim: past the panel's inset of 9, short of the 4 px rim itself.
+	var tint := _patch(Color.WHITE, 11)
+	tint.set_expand_margin_all(5)
+	theme.set_stylebox("panel", "GearTintPanel", tint)
+	for outline: Array in [["GearHintPanel", Color("ffe9b8", 0.75)], ["GearLosePanel", PALETTE.harm_text]]:
+		var rim := StyleBoxFlat.new()
+		rim.draw_center = false
+		rim.border_color = outline[1]
+		rim.set_border_width_all(3)
+		rim.set_corner_radius_all(17)
+		rim.set_expand_margin_all(14)
+		theme.set_type_variation(outline[0], "Panel")
+		theme.set_stylebox("panel", outline[0], rim)
+	# The round marks on a niche: an unidentified item, a cursed one.
+	for disc: Array in [["UnknownDisc", PALETTE.ui_gold, Color("2a1606"), 26], ["CursedDisc", Color("a3231f"), Color("ffe3dc"), 26]]:
+		var face := _patch(disc[1], 18)
+		theme.set_type_variation(disc[0], "PanelContainer")
+		theme.set_stylebox("panel", disc[0], face)
+		_label_variation(theme, disc[0] + "Label", display, disc[3], disc[2], 0)
+		theme.set_constant("shadow_offset_y", disc[0] + "Label", 0)
+
+	# The bestiary's niches are wider than high, so their corners keep their shape.
+	theme.set_type_variation("WideSlotPanel", "PanelContainer")
+	theme.set_stylebox("panel", "WideSlotPanel", kit("gear_slot", Vector4(26, 26, 26, 26), Vector4(8, 8, 8, 8)))
+	theme.set_type_variation("WideSlotGlowPanel", "Panel")
+	var wide := kit("gear_slot_selected", Vector4(44, 44, 44, 44), whole)
+	wide.set_expand_margin_all(15)
+	theme.set_stylebox("panel", "WideSlotGlowPanel", wide)
+
+	theme.set_type_variation("ItemPanel", "PanelContainer")
+	theme.set_stylebox("panel", "ItemPanel", kit("item_panel", Vector4(40, 40, 40, 40), whole))
+	theme.set_type_variation("CurseRibbon", "PanelContainer")
+	theme.set_stylebox("panel", "CurseRibbon", kit("curse_ribbon", Vector4(18, 0, 14, 0), Vector4(32, 0, 38, 6)))
+	theme.set_type_variation("CurseBar", "PanelContainer")
+	var bar := _patch(Color("a3231f", 0.4), 7)
+	bar.content_margin_left = 12
+	bar.content_margin_right = 12
+	bar.content_margin_top = 4
+	bar.content_margin_bottom = 6
+	theme.set_stylebox("panel", "CurseBar", bar)
+
+	# Plaques: the gold one is the press the accept key makes, the wooden ones the others, the quiet pair throws away.
+	for plaque: Array in [["GoldPlaque", "plaque_primary", 55, GOLD_TEXT, 0], ["WoodPlaque", "plaque_normal", 55, PALETTE.ui_gold, 4],
+			["QuietPlaque", "plaque_quiet", 22, QUIET_TEXT, 4]]:
+		_painted_plaque(theme, plaque[0], plaque[1], plaque[2], plaque[3], plaque[4], 36)
+		_label_variation(theme, plaque[0] + "Label", display_semi, 29, plaque[3], plaque[4])
+	theme.set_constant("shadow_offset_y", "GoldPlaqueLabel", 0)
+	theme.set_color("font_shadow_color", "GoldPlaqueLabel", Color.TRANSPARENT)
+
+	# The vitals: a framed channel with the fill inside it.
+	for vital: Array in [["FramedHealthBar", PALETTE.health_fill], ["FramedManaBar", PALETTE.mana_fill]]:
+		theme.set_type_variation(vital[0], "ProgressBar")
+		theme.set_stylebox("background", vital[0], _patch(RECESS, 3))
+		var fill := _patch(vital[1], 2)
+		fill.border_width_top = 3
+		fill.border_color = Color(vital[1]).lightened(0.25)
+		theme.set_stylebox("fill", vital[0], fill)
+	theme.set_type_variation("VitalsFrame", "Panel")
+	theme.set_stylebox("panel", "VitalsFrame", kit("vitals_frame", Vector4(20, 0, 20, 0), whole))
+
+	# Lettering of both pages: what is measured is muted, what it comes to is cream.
+	_label_variation(theme, "PageNameLabel", display, 52, PALETTE.ui_cream, 6)
+	_label_variation(theme, "PageHeadingLabel", display, 28, PALETTE.ui_gold, 5)
+	_label_variation(theme, "PageLabel", body, 29, PAGE_MUTED, 3)
+	_label_variation(theme, "PageHarmLabel", body, 29, PALETTE.harm_text, 3)
+	_label_variation(theme, "PageNoteLabel", body, 25, PAGE_MUTED, 3)
+	_label_variation(theme, "PageNoteHarmLabel", body, 25, PALETTE.harm_text, 3)
+	_label_variation(theme, "PageValueLabel", display, 33, PALETTE.ui_cream, 4)
+	_label_variation(theme, "PageOldValueLabel", display_semi, 31, PAGE_MUTED, 4)
+	_label_variation(theme, "PageGainLabel", display, 33, PALETTE.good_text, 4)
+	_label_variation(theme, "PageLossLabel", display, 33, PALETTE.harm_text, 4)
+	_label_variation(theme, "PageBonusLabel", display, 27, PALETTE.ui_gold, 4)
+	_label_variation(theme, "PageStateLabel", display_semi, 27, PALETTE.ui_gold, 4)
+	_label_variation(theme, "PageStateValueLabel", display, 28, PALETTE.ui_cream, 4)
+	_label_variation(theme, "RibbonLabel", display_semi, 26, Color("ffe6dc"), 3)
+	theme.set_constant("line_spacing", "PageLabel", -2)
+	theme.set_constant("line_spacing", "PageNoteLabel", -4)
+
+
+func _patch(color: Color, radius: int) -> StyleBoxFlat:
+	var patch := StyleBoxFlat.new()
+	patch.bg_color = color
+	patch.set_corner_radius_all(radius)
+	return patch
+
+
+## How far each plaque's side ornaments reach past its frame, in texture pixels. They hang outside the button, so the
+## frames of plain and ornamented buttons line up.
+const PLAQUE_OVERHANG := {"plaque_primary": 10, "plaque_normal": 11, "plaque_disabled": 11, "plaque_quiet": 0,
+	"plaque_primary_large": 16, "plaque_normal_large": 14}
+
+
+func _plaque_box(texture: String, slice: int, tint := Color.WHITE) -> StyleBoxTexture:
+	var ends := slice if texture == "plaque_quiet" else 0
+	var overhang: int = PLAQUE_OVERHANG[texture]
+	var box := kit(texture, Vector4(slice, ends, slice, ends), Vector4(slice - overhang, 0, slice - overhang, 0), tint)
+	box.expand_margin_left = overhang
+	box.expand_margin_right = overhang
+	return box
+
+
+## A painted plaque in every state, with the lettering of its own text. A PlaqueButton's words are a label instead, so
+## they can stand beside their key: its look is the plaque's name with "Label" behind it.
+func _painted_plaque(theme: Theme, type: String, texture: String, slice: int, text: Color, outline: int, font_size: int) -> void:
+	theme.set_type_variation(type, "Button")
+	theme.set_stylebox("normal", type, _plaque_box(texture, slice))
+	theme.set_stylebox("hover", type, _plaque_box(texture, slice, Color(1.14, 1.12, 1.08)))
+	theme.set_stylebox("pressed", type, _plaque_box(texture, slice, Color(0.84, 0.82, 0.8)))
+	theme.set_stylebox("hover_pressed", type, _plaque_box(texture, slice, Color(0.84, 0.82, 0.8)))
+	theme.set_stylebox("disabled", type, _plaque_box("plaque_disabled", slice) if texture in ["plaque_primary", "plaque_normal"]
+		else _plaque_box(texture, slice, Color(1, 1, 1, 0.45)))
+	if ResourceLoader.exists(KIT + texture + "_focus.png"):
+		var highlight := kit(texture + "_focus", Vector4(slice + 12, 0, slice + 12, 0), Vector4.ZERO)
+		highlight.set_expand_margin_all(12)
+		highlight.expand_margin_left += PLAQUE_OVERHANG[texture]
+		highlight.expand_margin_right += PLAQUE_OVERHANG[texture]
+		theme.set_stylebox("focus", type, highlight)
+	else:
+		theme.set_stylebox("focus", type, StyleBoxEmpty.new())
+	theme.set_font("font", type, display_semi)
+	theme.set_font_size("font_size", type, font_size)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		theme.set_color(state, type, text)
+	theme.set_color("font_outline_color", type, INK)
+	theme.set_constant("outline_size", type, outline)

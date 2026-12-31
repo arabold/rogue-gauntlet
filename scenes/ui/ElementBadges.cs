@@ -15,10 +15,10 @@ public static class ElementBadges
 		if (Loaded.TryGetValue(element, out Texture2D badge)) return badge;
 		string path = element switch
 		{
-			DamageElement.Fire => "res://scenes/items/bolts/icons/fire.svg",
-			DamageElement.Water => "res://scenes/items/bolts/icons/frost.svg",
-			DamageElement.Air => "res://scenes/items/bolts/icons/shock.svg",
-			DamageElement.Earth => "res://scenes/magic/badges/earth.svg",
+			DamageElement.Fire => "res://assets/ui-kit/mark_fire.png",
+			DamageElement.Water => "res://assets/ui-kit/mark_frost.png",
+			DamageElement.Air => "res://assets/ui-kit/mark_shock.png",
+			DamageElement.Earth => "res://assets/ui-kit/mark_earth.png",
 			_ => null,
 		};
 		return Loaded[element] = path == null ? null : GD.Load<Texture2D>(path);

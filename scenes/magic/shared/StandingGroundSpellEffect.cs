@@ -28,6 +28,6 @@ public partial class StandingGroundSpellEffect : SpellEffect
 			cast.Origin, cast.Facing, sharedVisibility: visibility) != null;
 	}
 
-	public override IEnumerable<string> DescribeLevel(in SpellPower power) =>
+	public override IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) =>
 		Contact?.Ground?.DescribeAttached(in power, power.Hit) ?? [];
 }

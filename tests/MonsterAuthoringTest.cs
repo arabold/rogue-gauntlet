@@ -32,7 +32,6 @@ public partial class MonsterAuthoringTest
 		string root = ProjectSettings.GlobalizePath("res://");
 		var book = TestFactories.Load<PackedScene>("res://scenes/ui/bestiary/bestiary_tab.tscn").Instantiate<BestiaryTab>();
 		var roster = TestFactories.Load<BestiaryRoster>(book.Roster).Entries.ToDictionary(entry => entry.Monster.Id);
-		Vector2 stage = book.Preview.Size;
 		book.Free();
 		var validated = new List<string>();
 		var previews = new HashSet<string>();
@@ -54,10 +53,10 @@ public partial class MonsterAuthoringTest
 						errors.Add($"{path}: Must share the name and bestiary page of {enemy.Definition.VariantOf}.");
 				}
 				else if (entry.Monster != enemy.Definition
-					|| entry.Frame.Z <= 0 || entry.Portrait == null || string.IsNullOrWhiteSpace(entry.Description))
+					|| entry.Body.Size.Y <= 0 || entry.Portrait == null || string.IsNullOrWhiteSpace(entry.Description))
 					errors.Add($"{path}: Missing or incomplete bestiary entry.");
 				// A still the live preview did not render would cut when the niche comes alive.
-				else if (entry.Portrait.GetSize() != stage)
+				else if (entry.Portrait.GetSize() != BestiaryEntry.StillPixels)
 					errors.Add($"{path}: Its portrait is not the preview's render; run asset-studio/godot/render_bestiary_portraits.gd.");
 				if (entry?.Scene == path) previews.Add(entry.Monster.Id);
 				validated.Add(path);

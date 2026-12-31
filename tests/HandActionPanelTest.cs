@@ -46,9 +46,9 @@ public class HandActionPanelTest
 		AssertBool(panel.Overlay.EffectIcon.Visible).IsTrue();
 		AssertThat(panel.Overlay.EffectIcon.SelfModulate).IsEqual(GamePalette.ElementWater);
 
-		// A spell has an effect badge, but no number that could be mistaken for remaining casts.
+		// A spell weapon carries no badge, nor a number that could be mistaken for remaining casts.
 		Equip(player, "res://scenes/items/weapons/wand.tres", EquipmentSlot.WeaponHand);
-		AssertObject(panel.Overlay.EffectIcon.Texture).IsNotNull();
+		AssertBool(panel.Overlay.EffectIcon.Visible).IsFalse();
 		AssertBool(panel.Overlay.CornerLabel.Visible).IsFalse();
 
 		// L shows the class's own move, whatever the off hand holds, and goes dark while it recharges.
@@ -65,5 +65,25 @@ public class HandActionPanelTest
 		AssertBool(player.ActionManager.ClassActionSlot.IsOnCooldown).IsTrue();
 		AssertBool(panel.FirstActionKey.Recharging).IsTrue();
 		AssertFloat(panel.ClassGlyph.Modulate.V).IsLess(1f);
+	}
+
+	/// <summary>One dodge leaves another, so the button goes dark only once both are spent, and lights up with the first refill.</summary>
+	[TestCase]
+	public async Task TheDodgeButtonGoesDarkOnceNoDodgeIsLeft()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 3);
+		DodgeComponent dodge = harness.Player.DodgeComponent;
+		var panel = runner.Scene().FindChildren("*", nameof(PanelContainer), true, false).OfType<DodgePanel>().Single();
+		bool Dark() => panel.ActionKey.IsDisabled && panel.Glyph.Modulate.V < 1;
+
+		AssertObject(dodge.TryDodge(Vector3.Right)).IsEqual(DefenseRequestResult.Success);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !dodge.IsDodging && dodge.IntervalRemaining <= 0, 1);
+		AssertBool(Dark()).IsFalse();
+		AssertObject(dodge.TryDodge(Vector3.Left)).IsEqual(DefenseRequestResult.Success);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(Dark()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !Dark(), 2);
+		AssertInt(dodge.ChargesRemaining).IsEqual(1);
 	}
 }

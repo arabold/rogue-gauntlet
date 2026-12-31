@@ -27,6 +27,11 @@ public partial class StatusCondition : Resource
 	/// </summary>
 	[Export] public bool PreventsDash { get; set; }
 
+	/// <summary>Stands for the look on the run menu's Hero page; without one the effect's own kind decides.</summary>
+	[Export] public Texture2D Icon { get; set; }
+	/// <summary>The element that brings it, whose color its icon takes where what an item does is told.</summary>
+	[Export] public DamageElement Element { get; set; }
+
 	/// <summary>The tooltip's verb for an effect showing this look, "Chills"; empty keeps the effect's own.</summary>
 	[Export] public string Verb { get; set; } = "";
 

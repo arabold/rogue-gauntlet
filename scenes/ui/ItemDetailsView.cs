@@ -64,14 +64,14 @@ public partial class ItemDetailsView : VBoxContainer
 
 		if (item is CrossbowBolt bolt)
 		{
-			foreach (string line in bolt.Describe()) AddLine(line);
+			foreach (DescriptionLine line in bolt.Describe()) AddLine(line.Text);
 			if (ReferenceEquals(viewer?.Inventory?.LoadedBolts?.Item, bolt)) AddLine("Loaded");
 			return;
 		}
 
 		if (item is SpellCrystal { Spell: not null } crystal)
 		{
-			DescribeCrystal(crystal, viewer);
+			AddCrystalLines(crystal, viewer);
 			return;
 		}
 
@@ -152,7 +152,7 @@ public partial class ItemDetailsView : VBoxContainer
 	}
 
 	/// <summary>Group primary attack durations into readable bands around the default half-second swing.</summary>
-	private static string SpeedName(float duration) => duration switch
+	internal static string SpeedName(float duration) => duration switch
 	{
 		< 0.4f => "Very fast",
 		< 0.5f => "Fast",
@@ -184,34 +184,32 @@ public partial class ItemDetailsView : VBoxContainer
 		_ => "INT",
 	};
 
+	private void AddCrystalLines(SpellCrystal crystal, Player viewer)
+	{
+		AddCrystalPowerLine(crystal.Quality, "spell power");
+		foreach (DescriptionLine line in DescribeCrystal(crystal, viewer)) AddLine(line.Text, GamePalette.ManaText);
+		if (FocusFor(crystal, viewer) is { } focus) AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
+		else AddLine("Socket it in a wielded wand or staff to cast it");
+		AddCurseLines(crystal);
+	}
+
+	/// <summary>The first wielded wand or staff that takes <paramref name="crystal"/>, the weapon hand's first.</summary>
+	private static MagicStaff FocusFor(SpellCrystal crystal, Player viewer) =>
+		new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
+			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
+
 	/// <summary>
-	/// What the crystal's spell does at the level and with the hit of the first wielded wand or staff that takes it,
-	/// the weapon hand's first. Without one, the spell's name and what the crystal is for; a known curse follows.
+	/// What the crystal's spell does at the level and with the hit of the wielded wand or staff that takes it; without
+	/// one, only the spell's name.
 	/// </summary>
-	private void DescribeCrystal(SpellCrystal crystal, Player viewer)
+	internal static System.Collections.Generic.IEnumerable<DescriptionLine> DescribeCrystal(SpellCrystal crystal, Player viewer)
 	{
 		SpellDefinition spell = crystal.Spell;
-		ItemQuality shownQuality = crystal.Quality;
-		float scale = SpellCrystal.PowerScale(shownQuality);
-		AddCrystalPowerLine(shownQuality, "spell power");
-		MagicStaff focus = new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
-			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
-		if (focus == null)
-		{
-			AddLine(spell.DisplayName, GamePalette.ManaText);
-			AddLine("Socket it in a wielded wand or staff to cast it");
-		}
-		else
-		{
-			// A preview uses only revealed bonuses, including the incoming crystal's own bargain.
-			var known = viewer.Stats?.KnownView(viewer.Inventory.WorkingGear, out _);
-			var hit = known?.ResolveDirectAttack(focus).Scaled(scale);
-			float manaScale = SpellCastAction.ManaScale(known, crystal);
-			foreach (string line in spell.Describe(focus.SpellLevel, hit, scale, manaScale))
-				AddLine(line, GamePalette.ManaText);
-			AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
-		}
-		AddCurseLines(crystal);
+		if (FocusFor(crystal, viewer) is not { } focus) return [spell.DisplayName];
+		// A preview uses only revealed bonuses, including the incoming crystal's own bargain.
+		var known = viewer.Stats?.KnownView(viewer.Inventory.WorkingGear, out _);
+		float scale = SpellCrystal.PowerScale(crystal.Quality);
+		return spell.Describe(focus.SpellLevel, known?.ResolveDirectAttack(focus).Scaled(scale), scale, SpellCastAction.ManaScale(known, crystal));
 	}
 
 	/// <summary>
@@ -256,7 +254,7 @@ public partial class ItemDetailsView : VBoxContainer
 	}
 
 	/// <summary>A number not yet known, as its sign and unit read: "+?", "−?" or "+?%".</summary>
-	private static string HiddenValue(StatModifier modifier) => $"{(modifier.Value < 0 ? "−" : "+")}?{(modifier.IsFraction ? "%" : "")}";
+	internal static string HiddenValue(StatModifier modifier) => $"{(modifier.Value < 0 ? "−" : "+")}?{(modifier.IsFraction ? "%" : "")}";
 
 	/// <summary>Adds a line in the theme's text color, or in <paramref name="color"/> when the color itself says something.</summary>
 	private void AddLine(string text, Color? color = null)

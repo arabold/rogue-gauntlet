@@ -116,18 +116,23 @@ public class InventoryEquipSlotTest
 			Item weapon = Carry(player, "res://scenes/items/weapons/crossbow.tres");
 			player.InventoryController.TryEquip(Entry(player, weapon));
 
-			ItemSlotPanel WeaponPanel() => gear.List.Panels.Single(p => p.Slot?.Item == weapon);
-			AssertBool(WeaponPanel().IsEquipped).IsTrue();
+			// It fills both hands' niches, the second one faintly, and has none in the pack.
+			AssertObject(gear.MainHandSlot.Slot?.Item).IsSame(weapon);
+			AssertBool(gear.OffHandSlot.IsEcho).IsTrue();
+			AssertBool(gear.List.Panels.Any(panel => panel.Slot?.Item == weapon)).IsFalse();
 			// The weapon occupies both hands but has one owner.
 			AssertObject(player.Inventory.EquippedItems[EquipmentSlot.ShieldHand]).IsNull();
 
 			// Turning away and back keeps it; taking the weapon off empties both hands.
 			menu.Open(player, RunMenuPage.Notes);
 			menu.Open(player, RunMenuPage.Inventory);
-			WeaponPanel().FocusSlot();
-			AssertBool(gear.Inspector.Details.GetChildren().OfType<Label>().Any(l => l.Text == "Equipped")).IsTrue();
+			gear.OffHandSlot.FocusSlot();
+			AssertObject(gear.SelectedEntry.Item).IsSame(weapon);
 			gear.Invoke("ui_accept");
-			AssertBool(WeaponPanel().IsEquipped).IsFalse();
+			AssertObject(player.Inventory.EquippedWeapon).IsNull();
+			AssertBool(gear.OffHandSlot.IsEcho).IsFalse();
+			AssertObject(gear.SelectedEntry.Item).IsSame(weapon);
+			AssertBool(gear.List.Panels.Any(panel => panel.Slot?.Item == weapon)).IsTrue();
 		}
 		finally
 		{
@@ -174,15 +179,20 @@ public class InventoryEquipSlotTest
 			Item axe = Carry(player, "res://scenes/items/weapons/axe.tres");
 			Item dagger = Carry(player, "res://scenes/items/weapons/dagger.tres");
 			Item wand = Carry(player, "res://scenes/items/weapons/wand.tres");
-			Item twoHanded = Carry(player, "res://scenes/items/weapons/greatsword/claymore_iron.tres");
+			var claymore = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/greatsword/claymore_iron.tres"));
+			AssertBool(player.Inventory.TryAdd(claymore).Success).IsTrue();
+			// Too heavy for this hero, it cannot be equipped at all.
+			AssertArray(Offers(claymore)).ContainsExactly("Drop", "Destroy");
+			claymore.RequiredStrength = 0;
+			Item twoHanded = claymore;
 			Item shield = Carry(player, "res://scenes/items/armor/shield/shield_wooden.tres");
 			Item torch = Carry(player, "res://scenes/items/tools/lamp/tool_torch_wooden.tres");
 
 			// What the tab offers for an item once it is selected in the gear list.
 			string[] Offers(Item item)
 			{
-				gear.List.Panels.First(panel => panel.Slot.Item == item).FocusSlot();
-				return [.. gear.Prompts.Select(prompt => prompt.Label)];
+				PanelOf(gear, item).FocusSlot();
+				return Labels(gear);
 			}
 			void Choose(Item item, string label)
 			{
@@ -194,7 +204,6 @@ public class InventoryEquipSlotTest
 				AssertObject(inventory.EquippedItems[EquipmentSlot.WeaponHand]?.Item).IsEqual(main);
 				AssertObject(inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item).IsEqual(off);
 			}
-			bool Says(string text) => gear.Inspector.Details.GetChildren().OfType<Label>().Any(l => l.Text == text);
 
 			// With empty hands everything just goes where it belongs.
 			foreach (Item item in new[] { sword, wand, twoHanded, shield, torch })
@@ -203,32 +212,30 @@ public class InventoryEquipSlotTest
 			Choose(sword, "Equip");
 			Holds(sword, shield);
 			AssertArray(Offers(sword)).ContainsExactly("Unequip");
-			AssertBool(Says("Equipped")).IsTrue();
 
 			// A second melee weapon replaces the first or joins it, in the shield's place; a wand only replaces it.
 			AssertArray(Offers(wand)).ContainsExactly("Equip", "Drop", "Destroy");
-			AssertArray(Offers(axe)).ContainsExactly("Equip", "Dual Wield", "Drop", "Destroy");
-			Choose(axe, "Dual Wield");
+			AssertArray(Offers(axe)).ContainsExactly("Main Hand", "Off Hand", "Drop", "Destroy");
+			Choose(axe, "Off Hand");
 			Holds(sword, axe);
 
 			// Two held weapons trade hands, and a third replaces either.
-			AssertArray(Offers(axe)).ContainsExactly("Unequip", "Swap");
-			AssertBool(Says("Equipped · Left Hand")).IsTrue();
-			AssertArray(Offers(sword)).ContainsExactly("Unequip", "Swap");
-			Choose(sword, "Swap");
+			AssertArray(Offers(axe)).ContainsExactly("Unequip", "Swap Hands");
+			AssertArray(Offers(sword)).ContainsExactly("Unequip", "Swap Hands");
+			Choose(sword, "Swap Hands");
 			Holds(axe, sword);
 			AssertObject(player.ActionManager.PrimaryAttackSlot.AssignedAction).IsSame(axe);
-			AssertArray(Offers(dagger)).ContainsExactly("Replace (L)", "Replace (R)", "Drop", "Destroy");
-			Choose(dagger, "Replace (L)");
+			AssertArray(Offers(dagger)).ContainsExactly("Main Hand", "Off Hand", "Drop", "Destroy");
+			Choose(dagger, "Off Hand");
 			Holds(axe, dagger);
-			Choose(sword, "Replace (R)");
+			Choose(sword, "Main Hand");
 			Holds(sword, dagger);
 
 			// Without the main weapon the other one takes over, and nothing that cannot pair is left in the off hand.
 			Choose(sword, "Unequip");
 			Holds(dagger, null);
 			AssertObject(player.ActionManager.PrimaryAttackSlot.AssignedAction).IsSame(dagger);
-			Choose(axe, "Dual Wield");
+			Choose(axe, "Off Hand");
 			Choose(wand, "Equip");
 			Holds(wand, null);
 			AssertArray(Offers(axe)).ContainsExactly("Equip", "Drop", "Destroy");
@@ -251,7 +258,7 @@ public class InventoryEquipSlotTest
 		try
 		{
 			Inventory inventory = player.Inventory;
-			string[] Offers() => [.. gear.Prompts.Select(prompt => prompt.Label)];
+			string[] Offers() => Labels(gear);
 			void Wield(Item item, EquipmentSlot hand) => AssertBool(inventory.Equip(Entry(player, item), hand).Success).IsTrue();
 			foreach (InventoryItemSlot stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray())
 			{
@@ -262,19 +269,21 @@ public class InventoryEquipSlotTest
 			Wield(Carry(player, "res://scenes/items/weapons/crossbow.tres"), EquipmentSlot.WeaponHand);
 			Item flashFreeze = Carry(player, "res://scenes/items/crystals/crystal_frost_nova.tres");
 			AssertObject(player.InventoryController.TryLoad(Entry(player, flashFreeze)).Failure).IsEqual(ItemFailure.NoFittingWeapon);
-			ItemSlotPanel Panel(Item item) => gear.List.Panels.Single(p => p.Slot?.Item == item);
+			ItemSlotPanel Panel(Item item) => PanelOf(gear, item);
 			AssertBool(inventory.TryAdd(TestFactories.Load<Item>("res://scenes/items/bolts/bolt_fire.tres"), 7).Success).IsTrue();
 			InventoryItemSlot fire = inventory.Items.Last();
 			AssertBool(inventory.TryAdd(TestFactories.Load<Item>("res://scenes/items/bolts/bolt_frost.tres"), 3).Success).IsTrue();
 			InventoryItemSlot frost = inventory.Items.Last();
 
-			AssertBool(Panel(fire.Item).IsEquipped).IsTrue();
+			// Loaded bolts sit in the crossbow, not in the pack.
+			AssertObject(gear.LoadSlot.Slot).IsSame(fire);
+			AssertBool(gear.List.Panels.Any(panel => panel.Slot == fire)).IsFalse();
 			Panel(frost.Item).FocusSlot();
 			AssertArray(Offers()).ContainsExactly("Load", "Drop", "Destroy");
 			gear.Invoke("ui_accept");
 			AssertObject(inventory.LoadedBolts).IsSame(frost);
-			AssertBool(Panel(frost.Item).IsEquipped).IsTrue();
-			AssertBool(Panel(fire.Item).IsEquipped).IsFalse();
+			AssertObject(gear.LoadSlot.Slot).IsSame(frost);
+			AssertBool(gear.List.Panels.Any(panel => panel.Slot == fire)).IsTrue();
 
 			Item wand = TestFactories.Load<Item>("res://scenes/items/weapons/wand.tres");
 			var main = (MagicStaff)Carry(player, wand);
@@ -283,8 +292,8 @@ public class InventoryEquipSlotTest
 			Wield(main, EquipmentSlot.WeaponHand);
 			Wield(off, EquipmentSlot.ShieldHand);
 			Panel(flashFreeze).FocusSlot();
-			AssertArray(Offers()).ContainsExactly("Socket (L)", "Socket (R)", "Drop", "Destroy");
-			gear.Invoke("ui_accept");
+			AssertArray(Offers()).ContainsExactly("Main Hand", "Off Hand", "Drop", "Destroy");
+			gear.Invoke("menu_alternate");
 			AssertString(off.BoundSpell.DisplayName).IsEqual("Flash Freeze");
 			AssertString(main.BoundSpell.DisplayName).IsEqual("Fireball");
 		}
@@ -304,7 +313,7 @@ public class InventoryEquipSlotTest
 		{
 			void Inspect(Item item)
 			{
-				var panel = tab.List.Panels.First(p => p.Slot?.Item == item);
+				var panel = PanelOf(tab, item);
 				panel.FocusSlot();
 				panel.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, panel);
 			}
@@ -312,11 +321,10 @@ public class InventoryEquipSlotTest
 			menu._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
 			Item ring = Carry(player, "res://scenes/items/jewelry/ring/ring_health_2.tres");
 			Inspect(ring);
-			AssertBool(menu.ActionMenu.Visible).IsFalse();
-			void Press(string label) => tab.Inspector.Actions.GetChildren().OfType<Button>().Single(b => b.Visible && b.Text == label)
+			void Press(string label) => tab.Card.Buttons.Single(button => button.Caption.Text == label)
 				.EmitSignal(Button.SignalName.Pressed);
 			Item Worn(EquipmentSlot finger) => player.Inventory.EquippedItems[finger]?.Item;
-			string[] Offers() => [.. tab.Prompts.Select(prompt => prompt.Label)];
+			string[] Offers() => [.. tab.Card.Buttons.Select(button => button.Caption.Text)];
 			// A ring goes on a free finger by itself; with both taken, the player picks which one it replaces.
 			Press("Equip");
 			AssertObject(Worn(EquipmentSlot.LeftRing)).IsSame(ring);
@@ -327,8 +335,8 @@ public class InventoryEquipSlotTest
 			AssertObject(Worn(EquipmentSlot.RightRing)).IsSame(second);
 			Item third = Carry(player, "res://scenes/items/jewelry/ring/ring_health_2.tres");
 			Inspect(third);
-			AssertArray(Offers()).ContainsExactly("Replace (L)", "Replace (R)", "Drop", "Destroy");
-			Press("Replace (R)");
+			AssertArray(Offers()).ContainsExactly("Right Ring", "Left Ring", "Drop", "Destroy");
+			Press("Right Ring");
 			AssertObject(Worn(EquipmentSlot.LeftRing)).IsSame(ring);
 			AssertObject(Worn(EquipmentSlot.RightRing)).IsSame(third);
 
@@ -337,10 +345,16 @@ public class InventoryEquipSlotTest
 			var assign = new InputEventJoypadButton { ButtonIndex = JoyButton.X, Pressed = true };
 			menu._Input(assign);
 			menu._UnhandledInput(assign);
-			AssertInt(menu.ActionMenu.ItemCount).IsEqual(4);
-			menu.ActionMenu.EmitSignal(PopupMenu.SignalName.IndexPressed, 3);
-			menu.ActionMenu.Hide();
+			AssertBool(tab.Card.PicksQuickSlot).IsTrue();
+			tab.Card.QuickSlots.Last().FocusSlot();
+			Press("Set Slot");
+			AssertBool(tab.Card.PicksQuickSlot).IsFalse();
+			// The pack shows the slot's key as the quick actions do, and follows the device.
+			KeyBinding key = ((GearSlotPanel)PanelOf(tab, potion)).QuickKey;
+			AssertString(key.ActionBinding).IsEqual("quick_item_4");
+			AssertBool(key.Visible && key.UseGamepad).IsTrue();
 			menu._Input(new InputEventKey { PhysicalKeycode = Key.Q, Pressed = true });
+			AssertBool(key.UseGamepad).IsFalse();
 			AssertInt(player.QuickItemController.GetSlotCount(3)).IsEqual(1);
 			tab.Invoke("quick_item_4");
 			AssertInt(player.QuickItemController.GetSlotCount(3)).IsEqual(0);
@@ -354,11 +368,11 @@ public class InventoryEquipSlotTest
 	}
 
 	/// <summary>
-	/// When the selected item leaves its niche, the item that slides in keeps the focus but not the selection: the first
-	/// accept only selects it, the next acts on it. With nothing left to slide in, the last filled niche takes over.
+	/// When the selected item leaves its niche, the item that slides in is selected, but the first accept only arrives
+	/// there: the next one acts on it. With nothing left to slide in, the last filled niche takes over.
 	/// </summary>
 	[TestCase]
-	public async Task AnItemSlidingIntoTheSelectedNicheIsSelectedBeforeAcceptActsOnIt()
+	public async Task AcceptRestsOnceOnAnItemThatSlidIntoTheSelectedNiche()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		(RunMenu menu, InventoryTab tab, Player player) = await OpenInventory(runner);
@@ -367,10 +381,8 @@ public class InventoryEquipSlotTest
 			// None of them stacks with another, so each has a niche of its own at the end of the pack.
 			Item dropped = Carry(player, "res://scenes/items/weapons/axe.tres");
 			Item sword = Carry(player, "res://scenes/items/weapons/longsword.tres");
-			Item last = Carry(player, "res://scenes/items/jewelry/ring/ring_health_2.tres");
-			int index = player.Inventory.Items.IndexOf(Entry(player, dropped));
-			ItemSlotPanel niche = tab.List.Panel(index);
-			string[] Offers() => [.. tab.Prompts.Select(prompt => prompt.Label)];
+			Carry(player, "res://scenes/items/jewelry/ring/ring_health_2.tres");
+			ItemSlotPanel niche = PanelOf(tab, dropped);
 			bool Focused(ItemSlotPanel panel) => panel.IsAncestorOf(tab.GetViewport().GuiGetFocusOwner());
 			// The engine runs a child's _Input before its parent's.
 			void Accept()
@@ -388,23 +400,24 @@ public class InventoryEquipSlotTest
 			UseUp(dropped);
 			AssertObject(niche.Slot.Item).IsSame(sword);
 			AssertBool(Focused(niche)).IsTrue();
-			// Only the hero view's own toggle, nothing that acts on the item.
-			AssertArray(Offers()).ContainsExactly("Effects");
+			AssertObject(tab.SelectedEntry.Item).IsSame(sword);
 
-			// No prompt takes the first accept, so the focused niche turns it into its click, which selects.
 			Accept();
 			AssertObject(player.Inventory.EquippedWeapon).IsNotSame(sword);
-			niche.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, niche);
-			AssertString(Offers()[0]).IsEqual("Equip");
 			Accept();
 			AssertObject(player.Inventory.EquippedWeapon).IsSame(sword);
+			// The selection follows gear to where it is worn.
+			AssertBool(Focused(tab.MainHandSlot)).IsTrue();
 
 			// The last item leaves an empty niche behind: the focus and the selection go back to the last filled one.
-			tab.List.Panel(index + 1).FocusSlot();
-			AssertObject(tab.List.Panel(index + 1).Slot.Item).IsSame(last);
-			UseUp(last);
-			AssertBool(Focused(niche)).IsTrue();
-			AssertArray(Offers()).ContainsExactly("Unequip");
+			ItemSlotPanel end = tab.List.Panels.Last(panel => panel.Slot != null);
+			end.FocusSlot();
+			Item selected = tab.SelectedEntry.Item;
+			player.Inventory.RemoveItem(tab.SelectedEntry, tab.SelectedEntry.Quantity);
+			AssertObject(end.Slot).IsNull();
+			AssertObject(tab.SelectedEntry).IsNotNull();
+			AssertObject(tab.SelectedEntry.Item).IsNotSame(selected);
+			AssertBool(Focused(tab.List.Panels.Last(panel => panel.Slot != null))).IsTrue();
 		}
 		finally
 		{
@@ -420,6 +433,15 @@ public class InventoryEquipSlotTest
 		menu.Open(harness.Player, RunMenuPage.Inventory);
 		return (menu, menu.InventoryTab, harness.Player);
 	}
+
+	/// <summary>The niche that shows <paramref name="item"/>, on the hero or in the pack.</summary>
+	private static ItemSlotPanel PanelOf(InventoryTab tab, Item item) =>
+		new[] { tab.HeadSlot, tab.NeckSlot, tab.ChestSlot, tab.MainHandSlot, tab.OffHandSlot, tab.RightRingSlot, tab.LeftRingSlot }
+			.Concat(tab.List.Panels).First(panel => panel.Slot?.Item == item);
+
+	/// <summary>What the page offers for the selected item, but for the ways to look at it.</summary>
+	private static string[] Labels(InventoryTab tab) =>
+		[.. tab.Prompts.Select(prompt => prompt.Label).Where(label => label is not ("Picture" or "Details" or "Quick Slot"))];
 
 	private static Item Carry(Player player, string path) => Carry(player, TestFactories.Load<Item>(path));
 

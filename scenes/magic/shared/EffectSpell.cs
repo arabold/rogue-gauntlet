@@ -7,7 +7,7 @@ public partial class EffectSpell : Node, ICombatSpell
 	[Export] public SpellEffect Effect { get; set; }
 	public string DisplayName => Effect?.ResourceName ?? "";
 	public int LevelCount => Effect?.LevelCount ?? 0;
-	public System.Collections.Generic.IEnumerable<string> DescribeLevel(in SpellPower power) => Effect?.DescribeLevel(power) ?? [];
+	public System.Collections.Generic.IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) => Effect?.DescribeLevel(power) ?? [];
 	public virtual AttackWarning Warning(int level) => default;
 	public virtual bool CanCast(in SpellCastContext context) => Effect?.CanCast(in context) == true;
 	public virtual bool IsUseful(in SpellCastContext context) => Effect?.IsUseful(in context) == true;

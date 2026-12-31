@@ -32,7 +32,7 @@ public abstract partial class TargetedDelivery : Resource
 	public abstract bool IsValidLevel(int level);
 
 	/// <summary>The tooltip lines its own data adds at <paramref name="level"/>.</summary>
-	public virtual IEnumerable<string> DescribeLevel(int level) => [];
+	public virtual IEnumerable<DescriptionLine> DescribeLevel(int level) => [];
 
 	/// <summary>Shows the cast's shots and schedules where and when each one lands.</summary>
 	public abstract void Release(TargetedVolley volley);

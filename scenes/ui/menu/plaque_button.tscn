@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/menu/PlaqueButton.cs" id="1"]
+[ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="2"]
+
+[node name="PlaqueButton" type="Button" node_paths=PackedStringArray("Caption", "Hint")]
+focus_mode = 0
+theme_type_variation = &"WoodPlaque"
+script = ExtResource("1")
+Caption = NodePath("Row/Caption")
+Hint = NodePath("Row/Shortcut")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Shortcut" parent="Row" instance=ExtResource("2")]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = null
+expand_mode = 1
+stretch_mode = 5
+ActionBinding = ""
+RoundGamepadBadge = true
+
+[node name="Caption" type="Label" parent="Row"]
+layout_mode = 2
+theme_type_variation = &"WoodPlaqueLabel"
+text = "Equip"

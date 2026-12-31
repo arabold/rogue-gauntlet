@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/DodgePanel.cs" id="1_dodge"]
+[ext_resource type="Script" uid="uid://bejk5isolnf3u" path="res://scenes/ui/widgets/RadialCooldown.cs" id="2_radial"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_dodge.png" id="3_glyph"]
+[ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="4_key"]
+
+[node name="DodgePanel" type="PanelContainer" node_paths=PackedStringArray("Cooldown", "Glyph", "ActionKey")]
+custom_minimum_size = Vector2(88, 88)
+mouse_filter = 0
+theme_type_variation = &"RoundSlotPanel"
+script = ExtResource("1_dodge")
+Cooldown = NodePath("Cooldown")
+Glyph = NodePath("Inset/Glyph")
+ActionKey = NodePath("KeyOverlay/Keys/ActionKey")
+
+[node name="Cooldown" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_radial")
+
+[node name="Inset" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Glyph" type="TextureRect" parent="Inset"]
+layout_mode = 1
+anchor_left = 0.17
+anchor_top = 0.13
+anchor_right = 0.87
+anchor_bottom = 0.83
+mouse_filter = 2
+texture = ExtResource("3_glyph")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KeyOverlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Keys" type="HBoxContainer" parent="KeyOverlay"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+offset_bottom = 18.0
+mouse_filter = 2
+alignment = 1
+
+[node name="ActionKey" parent="KeyOverlay/Keys" instance=ExtResource("4_key")]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+ActionBinding = "dodge"
+ActionBadge = true

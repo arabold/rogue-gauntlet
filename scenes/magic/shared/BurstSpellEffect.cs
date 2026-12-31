@@ -39,6 +39,6 @@ public partial class BurstSpellEffect : SpellEffect
 		return true;
 	}
 
-	public override IEnumerable<string> DescribeLevel(in SpellPower power) =>
+	public override IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) =>
 		[.. Effect.DescribeAll(Effects, power.Level), .. Effect.DescribeAll(CasterEffects, power.Level)];
 }

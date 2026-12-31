@@ -1,11 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/bestiary/BestiaryTab.cs" id="script"]
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/unread.svg" id="star"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_unread.png" id="star"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_preview.tscn" id="preview"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_slot.tscn" id="slot"]
 
-[node name="Bestiary" type="Control" node_paths=PackedStringArray("Content", "Grid", "Count", "Scroll", "Preview", "Portrait", "Heading", "Matchups", "Description")]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/hero_arch.png" id="arch"]
+[ext_resource type="Shader" path="res://scenes/ui/bestiary/portrait.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="fog"]
+shader = ExtResource("shader")
+shader_parameter/unknown = true
+shader_parameter/framed = false
+
+[node name="Bestiary" type="Control" node_paths=PackedStringArray("Content", "Grid", "Count", "Scroll", "Preview", "Stage", "Ground", "Portrait", "Heading", "Matchups", "Description")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -20,7 +28,10 @@ Grid = NodePath("Content/Scroll/Margin/Grid")
 Count = NodePath("Content/Count")
 Scroll = NodePath("Content/Scroll")
 Preview = NodePath("Preview")
-Portrait = NodePath("Content/Details/Portrait")
+Stage = NodePath("Content/Stage")
+Ground = NodePath("Content/Stage/Ground")
+Portrait = NodePath("Content/Stage/Portrait")
+Fog = SubResource("fog")
 Heading = NodePath("Content/Details/Heading")
 Matchups = NodePath("Content/Details/Matchups")
 Description = NodePath("Content/Details/Description")
@@ -31,7 +42,7 @@ Roster = "res://scenes/ui/bestiary/bestiary_roster.tres"
 [node name="Content" type="Control" parent="."]
 layout_mode = 0
 offset_right = 1600.0
-offset_bottom = 652.0
+offset_bottom = 690.0
 
 [node name="Count" type="Label" parent="Content"]
 layout_mode = 0
@@ -45,7 +56,7 @@ vertical_alignment = 1
 layout_mode = 0
 offset_top = 56.0
 offset_right = 748.0
-offset_bottom = 652.0
+offset_bottom = 690.0
 horizontal_scroll_mode = 0
 follow_focus = true
 scroll_deadzone = 12
@@ -64,20 +75,45 @@ theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
 columns = 4
 
+[node name="Arch" type="TextureRect" parent="Content"]
+layout_mode = 0
+offset_left = 1013.0
+offset_top = 37.0
+offset_right = 1373.0
+offset_bottom = 430.0
+mouse_filter = 2
+texture = ExtResource("arch")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stage" type="Control" parent="Content"]
+layout_mode = 0
+offset_left = 793.0
+offset_top = -170.0
+offset_right = 1593.0
+offset_bottom = 490.0
+mouse_filter = 2
+
+[node name="Ground" type="Control" parent="Content/Stage"]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 525.0
+offset_right = 400.0
+offset_bottom = 525.0
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Content/Stage"]
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+
 [node name="Details" type="VBoxContainer" parent="Content"]
 layout_mode = 0
 offset_left = 786.0
+offset_top = 432.0
 offset_right = 1600.0
-offset_bottom = 652.0
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="Portrait" type="TextureRect" parent="Content/Details"]
-custom_minimum_size = Vector2(0, 262)
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+offset_bottom = 690.0
+theme_override_constants/separation = 4
 
 [node name="Heading" type="Label" parent="Content/Details"]
 layout_mode = 2

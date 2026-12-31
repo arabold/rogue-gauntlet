@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CrossbowBolt" format=3 uid="uid://d07a4kuopa60d"]
 
-[ext_resource type="Texture2D" uid="uid://x0ncndhw857h" path="res://scenes/items/bolts/icons/fire.svg" id="effect_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_fire.png" id="effect_icon"]
 [ext_resource type="Resource" uid="uid://dxvqnllsicabi" path="res://scenes/buffs/conditions/burning.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
 [ext_resource type="PackedScene" path="res://scenes/items/bolts/projectiles/fire_bolt.tscn" id="projectile"]

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CrossbowBolt" format=3 uid="uid://crkfvfbnh6yth"]
 
-[ext_resource type="Texture2D" uid="uid://chs06fh4xr1c7" path="res://scenes/items/bolts/icons/shock.svg" id="effect_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_shock.png" id="effect_icon"]
 [ext_resource type="PackedScene" path="res://scenes/items/bolts/projectiles/shock_bolt.tscn" id="projectile"]
 [ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_shock.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://lbctd2yn2s8" path="res://scenes/items/bolts/CrossbowBolt.cs" id="script"]

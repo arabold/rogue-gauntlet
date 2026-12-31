@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[node name="Gauge" type="Control"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Bar" type="ProgressBar" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 6.0
+offset_right = -9.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_type_variation = &"FramedHealthBar"
+value = 75.0
+show_percentage = false
+
+[node name="Frame" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"VitalsFrame"

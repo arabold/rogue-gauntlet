@@ -23,6 +23,8 @@ public partial class StatChange : LastingEffect
 		}
 	}
 
+	protected override StatType? LineStat => Modifiers is [{ } first, ..] ? first.Stat : null;
+
 	public override void OnApply(ActiveBuff activation) => activation.Target.Modifiers?.AddModifiers(activation, Modifiers);
 
 	public override void OnRemove(ActiveBuff activation) => activation.Target.Modifiers?.RemoveModifiersFrom(activation);

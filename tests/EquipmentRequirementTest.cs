@@ -239,38 +239,49 @@ public class EquipmentRequirementTest
 		AssertObject(Mark(worn)).IsSame(panel.UnwearableMark);
 		AssertBool(panel.IsEquipped).IsTrue();
 		AssertObject(Mark(worse)).IsSame(panel.BetterMark);
+
+		// The menus' niche shows one mark at most: cannot wear, then cursed, then unidentified, then better.
+		var niche = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/ui/gear_slot_panel.tscn").Instantiate<GearSlotPanel>());
+		(bool Mark, bool Skull, bool Unknown) Marks(EquipableItem item)
+		{
+			niche.SetItem(Entry(player, item), false, player);
+			return (niche.Mark.Visible, niche.LoreMark.Visible && niche.LoreSkull.Visible, niche.LoreMark.Visible && niche.LoreLabel.Visible);
+		}
+		AssertThat(Marks(worse)).IsEqual((true, false, false));
+		worse.Quality = ItemQuality.Rare;
+		worse.AttributesKnown = false;
+		AssertThat(Marks(worse)).IsEqual((false, false, true));
+		worse.Curse = worn.Curse;
+		worse.CurseStatusKnown = true;
+		AssertThat(Marks(worse)).IsEqual((false, true, false));
+		worse.RequiredStrength = strength + 5;
+		AssertThat(Marks(worse)).IsEqual((true, false, false));
+		AssertObject(niche.Mark.Texture).IsSame(niche.UnwearableMark);
 	}
 
+	/// <summary>The Hero page counts an attribute's points as the requirements do, growth just shy of a whole one included.</summary>
 	[TestCase]
-	public void AttributeReadoutMatchesEquipmentRequirementRounding()
+	public async Task TheHeroPageCountsPointsAsRequirementsDo()
 	{
-		var readout = TestFactories.AddToSceneTree(
-			TestFactories.Load<PackedScene>("res://scenes/ui/menu/attribute_readout.tscn").Instantiate<AttributeReadout>());
-		var stats = new PlayerStats { BaseDexterity = 20.6f };
+		var player = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").Instantiate<Player>());
+		await player.ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
 		var dagger = Create<Weapon>("res://scenes/items/weapons/dagger.tres");
-
-		readout.Display(stats.BaseDexterity, stats.Dexterity);
-		AssertString(readout.ValueLabel.Text).IsEqual("20");
-		AssertInt(stats.RequirementPoints(StatType.Dexterity)).IsEqual(20);
-		dagger.RequiredDexterity = 20;
-		AssertBool(stats.MeetsRequirements(dagger)).IsTrue();
-		dagger.RequiredDexterity = 21;
-		AssertBool(stats.MeetsRequirements(dagger)).IsFalse();
-
-		// Accumulated fractional growth just shy of 21 counts and displays as 21.
-		stats.BaseDexterity = 21f - 1e-5f;
-		readout.Display(stats.BaseDexterity, stats.Dexterity);
-		AssertString(readout.ValueLabel.Text).IsEqual("21");
-		AssertInt(stats.RequirementPoints(StatType.Dexterity)).IsEqual(21);
-		AssertBool(stats.MeetsRequirements(dagger)).IsTrue();
-
-		// A +1 ring lifts 20.6 to 21.6: UI shows 21 (+1) and the 21 DEX requirement is met.
-		stats.BaseDexterity = 20.6f;
-		stats.AddModifiers(new IdentifiableEquipableItem(), [new StatModifier { Stat = StatType.Dexterity, Op = ModifierOp.Flat, Value = 1 }]);
-		readout.Display(stats.BaseDexterity, stats.Dexterity);
-		AssertString(readout.ValueLabel.Text).IsEqual("21");
-		AssertString(readout.BonusLabel.Text).IsEqual("(+1)");
-		AssertBool(stats.MeetsRequirements(dagger)).IsTrue();
+		PlayerStats stats = player.Stats;
+		string Shown()
+		{
+			using var view = new HeroStatsView(player);
+			return view.Attribute(StatType.Dexterity).Value;
+		}
+		foreach ((float points, string shown) in new[] { (20.6f, "20"), (21f - 1e-5f, "21"), (21.6f, "21") })
+		{
+			stats.BaseDexterity = points;
+			AssertString(Shown()).IsEqual(shown);
+			AssertString($"{stats.RequirementPoints(StatType.Dexterity)}").IsEqual(shown);
+			AskFor(dagger, 0);
+			dagger.RequiredDexterity = 21;
+			AssertBool(stats.MeetsRequirements(dagger)).IsEqual(shown == "21");
+		}
 	}
 
 	private static InventoryItemSlot Entry(Player player, Item item) => player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, item));

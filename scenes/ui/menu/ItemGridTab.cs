@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// A run-menu tab of items: the list of niches on the left (<see cref="ItemListView"/>), the selected item large on the
-/// right with its actions (<see cref="ItemInspector"/>). Inventory and a trade's Buy and Sell tabs share it.
+/// right with its actions (<see cref="ItemInspector"/>). A trade's Buy and Sell tabs share it.
 /// </summary>
 public abstract partial class ItemGridTab : RunMenuTab
 {

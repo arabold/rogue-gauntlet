@@ -263,7 +263,7 @@
 			],
 			"compatibility_group": "game-ui",
 			"acquired": "2026-11-15",
-			"notes": "Carved frames, plaques, slots, glow, card, divider, ribbon, header band, backdrop, feathered shade, thin outline frame, carousel arrows, gear-slot icons, touch action icons and the coin, all drawn from distance fields; regenerate with ./.venv/bin/python asset-studio/ui/ui_kit.py rather than editing the PNGs. Rendered at 1x for 1080p. title_logo.png is the title screen's logo, drawn by asset-studio/ui/title_logo.py from the glyphs of the project's Alegreya display font (OFL, see the fonts pack) at 2x."
+			"notes": "Carved frames, plaques, slots, glow, card, divider, ribbon, header band, backdrop, feathered shade, thin outline frame, carousel arrows, slot marks and the coin, all drawn from distance fields; regenerate with ./.venv/bin/python asset-studio/ui/ui_kit.py rather than editing the PNGs. Rendered at 1x for 1080p. The menus' painted pieces (menu_*, title_pennant, run_card*, gear_slot*, item_panel, plaque_*, hero_niche, hero_arch, curse_ribbon, scroll_divider, vitals_frame) and all icons (attribute_*, icon_*, mark_*) were generated with Google gemini-nano-banana-3 from captures of the project's own menu design and prepared by asset-studio/ui/painted_kit.py, which holds the brief; menu_trim is cut from header_band. title_logo.png is the title screen's logo, drawn by asset-studio/ui/title_logo.py from the glyphs of the project's Alegreya display font (OFL, see the fonts pack) at 2x."
 		},
 		{
 			"id": "binbun-vfx",

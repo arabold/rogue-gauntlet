@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://flw1187rtbay" path="res://scenes/ui/ItemIcon.cs" id="1_icon"]
 [ext_resource type="PackedScene" uid="uid://cmguxod8mb5o6" path="res://scenes/ui/preview.tscn" id="2_preview"]
+[ext_resource type="Material" path="res://scenes/ui/item_silhouette.tres" id="silhouette"]
 [ext_resource type="Material" uid="uid://d27s2e0rk2e27" path="res://scenes/ui/item_icon.tres" id="3_halo"]
 
 [node name="ItemIcon" type="Control" node_paths=PackedStringArray("View", "Preview")]
@@ -12,6 +13,7 @@ script = ExtResource("1_icon")
 View = NodePath("View")
 Preview = NodePath("View/Preview")
 Halo = ExtResource("3_halo")
+Silhouette = ExtResource("silhouette")
 
 [node name="View" type="SubViewportContainer" parent="."]
 material = ExtResource("3_halo")
