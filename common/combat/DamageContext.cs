@@ -92,6 +92,8 @@ public readonly record struct DamageContext
 	public float Amount { get; init; }
 	public RandomNumberGenerator Random { get; init; }
 	public Vector3 IncomingDirection { get; init; }
+	/// <summary>The way the weapon itself moves as it lands, across the body in a slash; zero when unknown. Presentation only.</summary>
+	public Vector3 SwingDirection { get; init; }
 	public AttackDefenseTraits DefenseTraits { get; init; }
 	public DamageDeliveryKind DeliveryKind { get; init; }
 	public DamageElement Element { get; init; }
@@ -128,6 +130,14 @@ public readonly record struct DamageContext
 	public bool IsLingering { get; init; }
 	/// <summary>A lasting effect's or field's repeated damage rather than a blow of its own.</summary>
 	public bool IsTick => IsLingering || DeliveryKind == DamageDeliveryKind.Status;
+	/// <summary>What a magic shot that deals plain physical damage looks like, such as a death coil; None for a solid object. Only looks and sounds follow it.</summary>
+	public DamageElement MagicLook { get; init; }
+	/// <summary>The element of the spell or shot itself, dealt or only shown; None for a solid blow.</summary>
+	public DamageElement SpellElement => Element != DamageElement.None ? Element : MagicLook;
+	/// <summary>A solid object struck the body, so its material shows. Ticks and spells do not: a fireball spills no blood.</summary>
+	public bool IsSolidStrike => !IsTick && (SpellElement == DamageElement.None || DeliveryKind == DamageDeliveryKind.DirectMelee);
+	/// <summary>The attack crushes rather than cuts (<see cref="AttackDefinition.Blunt"/>). Presentation only.</summary>
+	public bool Blunt { get; init; }
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
 	/// <summary>The contact travelled through the ground, a tremor's wave: the struck body is thrown off its feet. Presentation only.</summary>

@@ -47,6 +47,7 @@ UsesAttackSlot = false
 
 [sub_resource type="Resource" id="smash_swing"]
 script = ExtResource("attack_definition")
+Blunt = true
 ReleaseCue = ExtResource("cue_stone_swing")
 DefenseTraits = 15
 MeleeContact = ExtResource("smash_contact")

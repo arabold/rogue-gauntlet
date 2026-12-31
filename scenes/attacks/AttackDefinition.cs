@@ -28,6 +28,12 @@ public partial class AttackDefinition : Resource
 	/// </summary>
 	[Export] public LandedBlow LandedBlow { get; set; }
 
+	/// <summary>
+	/// Melee only: a mace, club, shield or fist, which crushes rather than cuts, so it spills less and leaves no cut flash. The
+	/// hero's follows the weapon in hand. Presentation only.
+	/// </summary>
+	[Export] public bool Blunt { get; set; }
+
 	/// <summary>Poise damage of an attack that does not author its own, matching the property default.</summary>
 	public const float DefaultPoiseDamage = 10f;
 

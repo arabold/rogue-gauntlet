@@ -59,11 +59,13 @@ public partial class CombatCameraFeedbackController : Node
 		if (incoming && feedback.Reaction is HitReaction.Interrupted or HitReaction.Staggered) scale = Mathf.Max(scale, 1);
 		float outcomeScale = feedback.Outcome switch
 		{
-			DamageOutcome.Blocked => BlockedImpulseScale,
+			DamageOutcome.Blocked or DamageOutcome.Absorbed => BlockedImpulseScale,
 			DamageOutcome.Parried => ParriedImpulseScale,
 			_ => 1
 		};
 		float requestedImpulse = feedback.CameraImpulse * scale * outcomeScale;
+		if (feedback.Outcome == DamageOutcome.Damaged)
+			GameCameraRig.Of(this)?.Kick(feedback.IncomingDirection.Horizontal() * (feedback.Settings.CameraKick * scale * feedback.Weight));
 		bool emitted = AddImpulse(requestedImpulse, out float actualImpulse, out string reason);
 		string direction = incoming && outgoing ? "incoming_and_outgoing" : incoming ? "incoming" : "outgoing";
 		CombatTrace.Write(this, "effect.camera_shake", ("direction", direction), ("outcome", feedback.Outcome.ToString()),

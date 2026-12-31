@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c5pp1m08fj2ft"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/spirit.tres" id="impact_surface"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_animation.tres" id="combat_animation"]
 [ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
@@ -105,6 +106,7 @@ Layer = 2
 MaxTurnRate = 360.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+ImpactSurface = ExtResource("impact_surface")
 Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 0, 0)
 

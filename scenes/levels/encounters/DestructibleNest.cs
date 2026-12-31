@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>A finite, damageable summon source. Destroying the nest stops further summons while released minions fight on.</summary>
-public partial class DestructibleNest : StaticBody3D, IDamageable
+public partial class DestructibleNest : StaticBody3D, IDamageable, ICombatDamageable
 {
 	private static readonly StringName PlayerGroup = "player";
 	private static readonly StringName EnemyGroup = "enemy";
@@ -19,6 +19,9 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 	[Export] public float ActivationRange { get; set; } = 18;
 	/// <summary>The nest breaking apart when it is destroyed.</summary>
 	[Export] public SoundCueProfile DestroyedCue { get; set; }
+	/// <summary>Its solid body, whose radius spells reach and see.</summary>
+	[Export] public CollisionShape3D BodyShape { get; set; }
+	public float BodyRadius => VisualHelper.HorizontalRadius(BodyShape);
 	public int SummonsReleased { get; private set; }
 	public int LivingMinions => _minions.Count(m => GodotObject.IsInstanceValid(m) && !m.IsQueuedForDeletion() && !m.IsDead);
 	private readonly List<EnemyBase> _minions = [];
@@ -109,6 +112,8 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 
 	public void TakeDamage(float amount, Vector3 direction, Node attacker = null,
 		DamageSourceFlags faction = DamageSourceFlags.None) => HurtBoxComponent.TakeDamage(amount, direction, attacker, faction);
+
+	public DamageResolution ResolveDamage(in DamageContext contact) => HurtBoxComponent.ResolveDamage(in contact);
 
 	private void OnDestroyed()
 	{

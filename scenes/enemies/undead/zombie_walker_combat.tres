@@ -23,6 +23,7 @@ Commit = 0.5
 HitStopDuration = 0.05
 FacingLockLead = 0.19
 WindUpTurnRate = 120.0
+Blunt = true
 
 [sub_resource type="Resource" id="body_blow"]
 resource_name = "Body Blow"

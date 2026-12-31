@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="1"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/liquid_spray.gdshader" id="spray"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/shrink.tres" id="shrink"]
+[ext_resource type="Material" path="res://scenes/effects/combat/burst_parts/hot.tres" id="hot"]
+
+[sub_resource type="Curve" id="thin"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="long"]
+_limits = [0.0, 6.0, 0.0, 1.0]
+_data = [Vector2(0, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 2.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveXYZTexture" id="stretch"]
+curve_x = SubResource("thin")
+curve_y = SubResource("long")
+curve_z = SubResource("thin")
+
+[sub_resource type="Gradient" id="cool"]
+offsets = PackedFloat32Array(0, 0.3, 0.65, 1)
+colors = PackedColorArray(1.8, 1, 2.6, 1, 1.1, 0.3, 2.4, 1, 0.6, 0.1, 1.7, 1, 0.15, 0.02, 0.5, 1)
+
+[sub_resource type="GradientTexture1D" id="cool_texture"]
+gradient = SubResource("cool")
+use_hdr = true
+
+[sub_resource type="ParticleProcessMaterial" id="streaks"]
+scale_over_velocity_min = 2.0
+scale_over_velocity_max = 12.0
+scale_over_velocity_curve = SubResource("stretch")
+color_ramp = SubResource("cool_texture")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 0.25, -1)
+spread = 45
+initial_velocity_min = 4
+initial_velocity_max = 12
+gravity = Vector3(0, 0, 0)
+damping_min = 9
+damping_max = 15
+scale_min = 0.4
+scale_max = 1.2
+scale_curve = ExtResource("shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="motes"]
+color_ramp = SubResource("cool_texture")
+turbulence_enabled = true
+turbulence_noise_strength = 3.0
+turbulence_noise_scale = 2.5
+turbulence_influence_min = 0.1
+turbulence_influence_max = 0.3
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 0.4, -1)
+spread = 85
+initial_velocity_min = 1.5
+initial_velocity_max = 6
+gravity = Vector3(0, 0.8, 0)
+damping_min = 4
+damping_max = 7
+scale_min = 0.4
+scale_max = 1.3
+scale_curve = ExtResource("shrink")
+
+[sub_resource type="SphereMesh" id="streak"]
+radius = 0.04
+height = 0.13
+radial_segments = 6
+rings = 2
+
+[sub_resource type="SphereMesh" id="mote"]
+radius = 0.055
+height = 0.11
+radial_segments = 6
+rings = 2
+
+[sub_resource type="QuadMesh" id="quad"]
+
+[sub_resource type="ShaderMaterial" id="sheet"]
+shader = ExtResource("spray")
+shader_parameter/tint = Color(0.34, 0.06, 0.85, 1)
+shader_parameter/highlight = Color(0.85, 0.55, 1, 1)
+shader_parameter/glow = 1.5
+shader_parameter/fan = 0.8
+shader_parameter/tongues = 8.0
+
+[node name="ImpactArcane" type="GPUParticles3D" node_paths=PackedStringArray("Sheets")]
+material_override = ExtResource("hot")
+cast_shadow = 0
+emitting = false
+amount = 36
+lifetime = 0.55
+one_shot = true
+explosiveness = 1.0
+randomness = 0.5
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+transform_align = 2
+process_material = SubResource("streaks")
+draw_pass_1 = SubResource("streak")
+script = ExtResource("1")
+Sheets = [NodePath("Splash")]
+SheetDuration = 0.34
+SheetLength = 2.8
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 1.05
+one_shot = true
+autostart = true
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+material_override = ExtResource("hot")
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.95
+one_shot = true
+explosiveness = 0.95
+randomness = 0.5
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+transform_align = 0
+process_material = SubResource("motes")
+draw_pass_1 = SubResource("mote")
+
+[node name="Splash" type="MeshInstance3D" parent="."]
+material_override = SubResource("sheet")
+cast_shadow = 0
+extra_cull_margin = 3.0
+mesh = SubResource("quad")

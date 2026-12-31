@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ImpactSurfaceProfile" format=3 uid="uid://d2cilbyfmuv7f"]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/cut_flare.tscn" id="cut"]
 [ext_resource type="Script" uid="uid://dasg5k666ttxc" path="res://scenes/effects/combat/ImpactSurfaceProfile.cs" id="1"]
 [ext_resource type="PackedScene" uid="uid://bou0opgtica1t" path="res://scenes/effects/combat/impact_bone.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://chxo4x1vlffa6" path="res://scenes/effects/combat/impact_sparks.tscn" id="3"]
@@ -23,3 +24,4 @@ ParryParticles = ExtResource("3")
 HitFlashEffect = ExtResource("4")
 GuardFlashEffect = ExtResource("5")
 ParryFlashEffect = ExtResource("parry_flash")
+CutEffect = ExtResource("cut")

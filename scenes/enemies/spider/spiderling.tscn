@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://ccjlmrul4hhf1"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/insect.tres" id="impact_surface"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://dgjdbbe3ti01i" path="res://assets/custom-monsters/beasts/spider.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/spider_animation.tres" id="attack_animation_profile"]
@@ -106,6 +107,9 @@ tree_root = SubResource("sm")
 [node name="DeathComponent" parent="."]
 Delay = 3.0
 FadeDuration = 1.2
+
+[node name="HurtBoxComponent" parent="."]
+ImpactSurface = ExtResource("impact_surface")
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.05)

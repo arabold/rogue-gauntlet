@@ -38,6 +38,7 @@ Cue = ExtResource("cue_ground_slam")
 
 [sub_resource type="Resource" id="rush"]
 script = ExtResource("attack")
+Blunt = true
 ReleaseCue = ExtResource("cue_heavy_charge")
 AttackStyle = &"class.charge"
 DefenseTraits = 1

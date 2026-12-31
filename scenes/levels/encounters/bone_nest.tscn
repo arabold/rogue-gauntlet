@@ -1,5 +1,11 @@
 [gd_scene format=3 uid="uid://cqvvoe4c7n7gx"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/elemental_impacts.tres" id="elemental_impacts"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="impact_surface"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="feedback_profile"]
+[ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="feedback"]
+[ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="motion"]
+[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="surface"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/nest_break.tres" id="cue_nest_break"]
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
 [ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
@@ -28,7 +34,7 @@ radial_segments = 7
 albedo_color = Color(0.5, 0.43, 0.31, 1)
 roughness = 0.9
 
-[node name="BoneNest" type="StaticBody3D" node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+[node name="BoneNest" type="StaticBody3D" node_paths=PackedStringArray("BodyShape", "HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
 script = ExtResource("nest")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
@@ -39,6 +45,7 @@ MinionScene = ExtResource("minion")
 MaximumAlive = 3
 TotalSummons = 5
 SpawnInterval = 2.5
+BodyShape = NodePath("CollisionShape3D")
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
 MaxHealth = 120.0
@@ -48,6 +55,8 @@ CurrentHealth = 120.0
 position = Vector3(0, 0.6, 0)
 collision_layer = 8
 HealthComponent = NodePath("../HealthComponent")
+ImpactSurface = ExtResource("impact_surface")
+FeedbackProfile = ExtResource("feedback_profile")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("hit")
@@ -56,12 +65,14 @@ shape = SubResource("hit")
 position = Vector3(0, 0.5, 0)
 shape = SubResource("body")
 
-[node name="Pile" type="MeshInstance3D" parent="."]
+[node name="Bones" type="Node3D" parent="."]
+
+[node name="Pile" type="MeshInstance3D" parent="Bones"]
 position = Vector3(0, 0.35, 0)
 mesh = SubResource("pile")
 material_override = SubResource("bone")
 
-[node name="BrokenShield" parent="." instance=ExtResource("shield")]
+[node name="BrokenShield" parent="Bones" instance=ExtResource("shield")]
 position = Vector3(0, 0.65, 0)
 rotation_degrees = Vector3(65, 20, 0)
 
@@ -75,6 +86,24 @@ text = "Bone Nest"
 [node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("HealthComponent", "ShowWithName") instance=ExtResource("bar")]
 HealthComponent = NodePath("../../HealthComponent")
 ShowWithName = NodePath("..")
+
+[node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface")
+Target = NodePath("../Bones")
+
+[node name="CombatVisualMotion" type="Node" parent="." node_paths=PackedStringArray("Actor", "VisualOffsetRoot")]
+script = ExtResource("motion")
+Actor = NodePath("..")
+VisualOffsetRoot = NodePath("../Bones")
+
+[node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "SurfaceAppearance", "VisualMotion")]
+script = ExtResource("feedback")
+Actor = NodePath("..")
+HurtBox = NodePath("../HurtBoxComponent")
+SurfaceAppearance = NodePath("../SurfaceAppearanceController")
+VisualMotion = NodePath("../CombatVisualMotion")
+LungesOnHit = false
+ElementalImpacts = ExtResource("elemental_impacts")
 
 [node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("HurtBox", "Anchor")]
 script = ExtResource("damage_numbers")
