@@ -79,13 +79,11 @@ public partial class InventoryTab : ItemGridTab
 	{
 		base.Open(player);
 		Watch(player.Inventory, Refresh);
-		Watch(player.Inventory, RefreshStats);
 		player.BuffController.BuffsChanged += RefreshStats;
 		// Worn gear and buffs register their modifiers with the stats, so this covers every change of gear too.
 		Watch(player.Stats, RefreshStats);
 		Hero.Show(GameSession.Instance?.ActiveCharacterClass ?? FallbackClass, player.Inventory);
 		Refresh();
-		RefreshStats();
 	}
 
 	public override void Close()

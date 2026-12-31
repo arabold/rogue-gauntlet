@@ -75,6 +75,8 @@ public sealed class SaveSlotMetadata
 	public bool HasSave { get; set; }
 	/// <summary>The slot reads as a current-version save, playable or ended.</summary>
 	public bool CanLoad { get; set; }
+	/// <summary>The slot holds a run of the current version, in progress or ended; a new run may take any other slot.</summary>
+	public bool HoldsRun => HasSave && CanLoad;
 	public RunOutcome Outcome { get; set; }
 	public string RunId { get; set; } = string.Empty;
 	public string CharacterClassId { get; set; } = string.Empty;

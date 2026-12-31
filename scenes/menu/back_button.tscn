@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="base"]
+[ext_resource type="Script" path="res://scenes/menu/BackButton.cs" id="script"]
+
+[node name="BackButton" node_paths=PackedStringArray("Hint") instance=ExtResource("base")]
+custom_minimum_size = Vector2(280, 100)
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 320.0
+offset_bottom = 130.0
+theme_type_variation = &"MenuLink"
+text = "Back"
+script = ExtResource("script")
+Hint = NodePath("Shortcut")

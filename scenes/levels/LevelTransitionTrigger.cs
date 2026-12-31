@@ -83,7 +83,8 @@ public partial class LevelTransitionTrigger : Area3D, IProgressionAnchor
 
 	private void CaptureInitialOverlaps()
 	{
-		if (!RequireExitBeforeActivation)
+		// A staircase may have been staged as cutscene scenery since _Ready.
+		if (!Monitoring || !RequireExitBeforeActivation)
 		{
 			return;
 		}

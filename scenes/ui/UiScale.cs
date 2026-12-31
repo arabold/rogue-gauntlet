@@ -20,8 +20,8 @@ public partial class UiScale : Node
 			float aspect = (float)window.Size.X / window.Size.Y;
 			string setting = aspect >= 1.7f
 				? "gui/touch/phone_scale" : "gui/touch/tablet_scale";
-			// Canvas Items with Expand preserves both design dimensions. Keep room for
-			// four save cards (1536 plus margins) and the title column (780 plus margins).
+			// Canvas Items with Expand preserves both design dimensions. Leave room for the
+			// two-column mixer, the Runs grid and the hero picker at the largest touch scale.
 			Vector2I design = window.ContentScaleSize;
 			float width = Mathf.Max(design.X, design.Y * aspect);
 			float height = Mathf.Max(design.Y, design.X / aspect);

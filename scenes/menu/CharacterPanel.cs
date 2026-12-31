@@ -22,11 +22,12 @@ public partial class CharacterPanel : Control
 	[Export] public Label ManaValue { get; set; }
 	[Export] public Button PreviousButton { get; set; }
 	[Export] public Button NextButton { get; set; }
-	[Export] public Button BackButton { get; set; }
+	[Export] public BackButton BackButton { get; set; }
 	[Export] public Button StartButton { get; set; }
 
 	private static readonly StringName Cancel = "ui_cancel", Left = "ui_left", Right = "ui_right";
 	private int _selectedIndex;
+	private bool _stickHeld;
 
 	public override void _Ready()
 	{
@@ -37,8 +38,10 @@ public partial class CharacterPanel : Control
 	}
 
 	/// <summary>Shows the picker on the class it last showed.</summary>
-	public void Open()
+	public void Open(bool chooseSlot)
 	{
+		_stickHeld = false;
+		StartButton.Text = chooseSlot ? "Choose Slot" : "Start Run";
 		Visible = true;
 		SelectIndex(_selectedIndex);
 		StartButton.CallDeferred(Control.MethodName.GrabFocus);
@@ -46,13 +49,21 @@ public partial class CharacterPanel : Control
 
 	public void Close() => Visible = false;
 
-	public override void _UnhandledInput(InputEvent @event)
+	public override void _Input(InputEvent @event)
 	{
 		if (!Visible)
 		{
 			return;
 		}
 
+		// Axis events repeat as the stick moves. One deflection should advance just one hero.
+		if (@event is InputEventJoypadMotion motion)
+		{
+			if (motion.Axis != JoyAxis.LeftX) return;
+			if (Mathf.Abs(motion.AxisValue) < 0.3f) _stickHeld = false;
+			if (_stickHeld || !(@event.IsActionPressed(Left) || @event.IsActionPressed(Right))) return;
+			_stickHeld = true;
+		}
 		if (@event.IsActionReleased(Cancel))
 		{
 			EmitSignalCanceled();
