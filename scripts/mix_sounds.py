@@ -85,6 +85,7 @@ SLIMES = fight("NPC/slime", "slime", 1, 2, 3, 4, 5)
 RAT = "qubodup-squeaky-rat/audio/qubodupSqueakyRat"
 RINGING = blades(4, 5, 6, 9, 36)
 GLASS = pack("comigo-breaking-glass", "break_glass_", "1.wav", "2.wav", "3.wav")
+EATING = "freesound-eating/audio/"
 BELL = impact("impactBell_heavy")[:1]
 
 
@@ -246,6 +247,11 @@ def thud(pitch, at):
 		layer(rpg("cloth_1", "cloth_2", "cloth_3"), pitch * 1.08, -6, 0.02, 0.15 * 1.3 / pitch), layer(impact("impactSoft_medium"), pitch * 1.08, -8, 0.14 / pitch)])
 
 
+def chewing(gain=0.0):
+	"""A mouthful of bread: the first two crunches of a long recording."""
+	return warning(f"{EATING}bread_chewing.mp3", [1.56] * TAKES, 1.2, gain=gain, press=2)
+
+
 def deeper(pitch, layers):
 	"""The same sound from a larger body: every layer lower and slower by `pitch`."""
 	return [(clips, own * pitch, gain, at / pitch, length and length / pitch) for clips, own, gain, at, length in layers]
@@ -359,7 +365,10 @@ RECIPES = {
 		hit(spell("fire", 5), 0.28, -1, 0.65, 1.0), layer(crackle(60, 0.8), gain=-12, at=0.2)],
 	"smoke_bomb": [layer(["kenney-scifi-explosions/audio/explosion_crunch_0.wav"], 1.1, -2), hit(spell("wind", 4), 0.25, -2, tail=0.9)],
 	"drink": [layer(inventory("bottle"), 1.0)],
-	"eat": [layer(BREAKS, 1.5, -5, 0.05, 0.08), layer(BREAKS, 1.35, -7, 0.27, 0.08), layer(inventory("cloth"), 1.2, -9, 0, 0.2)],
+	# Food by how it is eaten: one quick bite, a mouthful that takes chewing, or a bite off a crust and then the chewing.
+	"eat_crisp": [layer([f"{EATING}toast_bite.mp3"])],
+	"eat_chewy": [chewing()],
+	"eat_crusty": [layer([f"{EATING}toast_bite.mp3"]), *later(0.4, [chewing(-3)])],
 	# A curse leaves the item as a ghost would: its cry, long and dying away.
 	"curse_lifted": [cry(SPIRIT, 2.4, 0.95, 0.15, 0.85)],
 	# Glory for an item: light gathers and a bell answers, brighter and shorter than a new level's.

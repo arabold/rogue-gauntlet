@@ -17,7 +17,7 @@ Audio is presentation over committed gameplay events. Actors, props and UI choos
 | Voice | Spoken cutscene narration. Creature vocals stay on Effects. |
 | Ambience | Reserved child of Effects; environmental loop coverage remains planned |
 
-Master, Music, Effects, Voice and UI sliders plus mono output are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure. Both menus host the same `AudioSettingsPanel` and own Back, so Escape, a controller's cancel and Android's Back all leave the settings before anything behind them.
+Master, Music, Effects, Voice and Interface sliders plus Stereo and Mono output choices are available from Audio on the title screen and on the run menu’s System tab. `AudioPreferences` stores them in `user://audio.cfg`, independently of run saves. Missing settings use defaults; malformed entries are ignored individually, and a save failure preserves the audible adjustment while reporting the failure. Both menus host the same `AudioSettingsPanel` and own Back, so Escape, a controller's cancel and Android's Back all leave the settings before anything behind them.
 
 A compressor on Music listens to the Voice bus and lowers the music by about 8 dB while the narrator speaks, holding through short pauses. Muting Voice also ends the ducking. The limiter only catches rare peaks.
 
@@ -146,13 +146,15 @@ Monsters have no human-like grunts and no idle sounds, which would pile up on a 
 
 A monster dies with a body dropping, never a rattle or a voice (spirits, which have no body, howl instead): `body_fall` for most, skeletons and orcs included, and the same thud lower for large ones (`giant_fall`). Humanoids in armor or with a heavy metal weapon add mail, plate and the dropped weapon (`armor_fall`), a lighter version of the Warden's. Keep it dry: noise under a fall reads as hissing air. Only a body that is not flesh and bone sounds of what it is made of (`goo_splash`, `stone_crumble`, `spirit_fade`); a rat also squeaks. The cue starts with the killing blow, so the recipe waits for the fall: 0.4 s, or 1 s for a large body.
 
-The hero has a voice only for what really hurts (`HeroVoiceComponent`): a short grunt when a trap's spikes or blade strike (`hero_ouch`), a strained cry when a hit staggers (`hero_strain`) and a last one at death (`hero_death`). It plays on top of the blow's own sound. Small hits, arrows, fire and poison stay without one.
+The hero has a voice only for what really hurts (`HeroVoiceComponent`): a short grunt when a trap's spikes or blade strike (`hero_ouch`), a strained cry when a hit staggers (`hero_strain`) and a last one at death (`hero_death`). It plays on top of the blow's own sound. Small hits, arrows, fire and poison stay without one. The Barbarian's War Cry (`war_cry`) borrows the orcs' roar at a higher pitch until it has takes of its own.
 
 A cursed item crackles and howls as it takes hold (`curse`), on top of the equip sound: when it is put on, and when a cursed crystal goes into a staff. The wraith uses that howl, deep and without the crackle, as it reaches for the hero, and it sinks away when it dies. The ghost is sad rather than scary: it cries, and the cry sinks when it dies (`ghost_howl`, `wraith_howl` and their `_death` cues).
 
 Remove Curse is a ghost's cry, long and dying away (`curse_lifted`). Enchantment gathers light and rings one bell (`enchant`), shorter than a new level. Identify and Magic Mapping use the glimmer of a found secret (`reveal_secret`). The Nymph laughs as she steals (`nymph_laugh`).
 
-Near death a quiet heartbeat (`heartbeat`) sounds in time with the red pulse on screen (see [screen effects](screen-effects.md#gameplay-wiring)). It stops when the hero heals, dies or pauses. A change to the pulse's two peaks in `near_death.gdshader` needs the same change in the recipe.
+Food sounds the way it is eaten: a quick bite for fruit (`eat_crisp`), chewing for meat and cheese (`eat_chewy`), a bite and then chewing for bread (`eat_crusty`). A new food points its `Sounds` at `food_crisp`, `food_chewy` or `food_crusty`.
+
+Near death a heartbeat (`heartbeat`) sounds in time with the red pulse on screen and grows louder with it (see [screen effects](screen-effects.md#gameplay-wiring)). It stops when the hero heals, dies or pauses. A change to the pulse's two peaks in `near_death.gdshader` needs the same change in the recipe.
 
 Melee weapons share three swings by weight: `attack_release_light` for daggers and fists, `attack_release` for one-handed swords and spears, and `attack_release_heavy` for axes, blunt weapons and two-handed blades. Hits follow the target's `ImpactSurfaceProfile`: flesh, bone, goo, stone or armor. Steel rings only where there is steel: on armor (the Warden, orc warrior, orc captain and cultist bulwark), a guard and a parry; give a new monster in metal the armor surface. Only solid blows sound on the surface: status ticks and lingering fields are silent there, and a spell is heard through its own impact. Keep `MaxVoicesPerSource` above 1 on a contact cue with a long tail, or quick repeated hits on one target are dropped while the first still rings.
 

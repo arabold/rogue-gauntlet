@@ -7,14 +7,14 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// The class's own move on L, the same whatever the hands hold: the Barbarian's rage, the Mage's protective burst, the
+/// The class's own move on L, the same whatever the hands hold: the Barbarian's war cry, the Mage's protective burst, the
 /// Rogue's smoke bomb and the Knight's shield charge.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public class ClassActionTest
 {
-	private const string Rage = "res://scenes/player/classes/actions/rage/rage_action.tres";
+	private const string WarCry = "res://scenes/player/classes/actions/war_cry/war_cry_action.tres";
 	private const string Burst = "res://scenes/player/classes/actions/burst/protective_burst_action.tres";
 	private const string Smoke = "res://scenes/player/classes/actions/smoke/smoke_bomb_action.tres";
 	private const string Charge = "res://scenes/player/classes/actions/charge/shield_charge_action.tres";
@@ -79,7 +79,7 @@ public class ClassActionTest
 	}
 
 	/// <summary>Changing gear never cuts a class move short, not even one started the moment a swing ended.</summary>
-	[TestCase(Rage)]
+	[TestCase(WarCry)]
 	[TestCase(Burst)]
 	[TestCase(Smoke)]
 	[TestCase(Charge)]
@@ -102,7 +102,7 @@ public class ClassActionTest
 	}
 
 	/// <summary>The weapon's K waits for a class move to finish, while a dodge ends its recovery and leaves nothing of it running.</summary>
-	[TestCase(Rage)]
+	[TestCase(WarCry)]
 	[TestCase(Burst)]
 	[TestCase(Smoke)]
 	[TestCase(Charge)]
@@ -143,18 +143,20 @@ public class ClassActionTest
 		AssertFloat(player.HealthComponent.CurrentHealth).OverrideFailureMessage("The shield outlasted its seconds").IsEqualApprox(health - 5, .01f);
 	}
 
-	/// <summary>Rage hits harder and runs faster for its seconds, no number of blows staggers the hero, and a scroll's rage outlasts it without adding to it.</summary>
+	/// <summary>The cry's rage hits harder, runs faster and wears tougher armor for its seconds, no number of blows staggers the hero, and a scroll's rage outlasts it without adding to it.</summary>
 	[TestCase]
 	public async Task RageHitsHarderRunsFasterAndIgnoresInterruptions()
 	{
-		var (runner, player) = await Load(Rage);
+		var (runner, player) = await Load(WarCry);
 		using var scope = runner;
 		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
-		float damage = player.Stats.MaxDamage, speed = player.Stats.Speed;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
+		float damage = player.Stats.MaxDamage, speed = player.Stats.Speed, armor = player.Stats.Armor;
 		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.Stats.Speed > speed, 1);
 		AssertFloat(player.Stats.MaxDamage / damage).IsGreater(1.1f);
 		AssertFloat(player.Stats.Speed / speed).IsGreater(1.1f);
+		AssertFloat(player.Stats.Armor / armor).IsGreater(1.3f);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2);
 
 		player.HealthComponent.SetHealth(500, 500);
@@ -185,6 +187,106 @@ public class ClassActionTest
 		AssertBool(player.ActionGate.IsStaggered).OverrideFailureMessage("A blow staggered the hero under the scroll").IsFalse();
 		await TestFactories.AwaitPhysicsUntil(runner, () => Mathf.IsEqualApprox(player.Stats.Speed, speed), 11);
 		AssertFloat(player.Stats.Speed).IsEqualApprox(speed, .01f);
+	}
+
+	/// <summary>
+	/// The cry makes a monster near the hero stop and neither attack nor defend, without opening it to harder hits, and it
+	/// fights again afterwards. Brutes and gatekeepers never cower. From its level the cry reaches farther.
+	/// </summary>
+	[TestCase]
+	public async Task TheWarCryMakesMonstersCowerButNoBruteOrGatekeeper()
+	{
+		var (runner, player) = await Load(WarCry, recharge: .5f);
+		using var scope = runner;
+		var pack = await Spawn(runner, new(0, 0, -1.6f), new(0, 0, 5.3f));
+		EnemyBase[] fearless = [TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Brute", "res://scenes/enemies/rat/giant_rat.tscn"),
+			TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 0), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn")];
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		player.HurtBoxComponent.Invulnerable = true;
+		var brain = pack[0].EnemyBehaviorComponent;
+		brain.SetAction(EnemyAction.None);
+		brain.SetTarget(player);
+		player.Stats.SetLevel(7);
+		brain.AIEnabled = true;
+		await TestFactories.AwaitPhysicsUntil(runner, () => pack[0].AttackController.IsAttacking, 8);
+		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => brain.IsCowering, 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(TestFactories.IsMarked(pack[0]) || pack[0].HurtBoxComponent.IsVulnerable).OverrideFailureMessage("Cowering opened the monster to harder hits").IsFalse();
+		AssertBool(pack[1].BuffController.HasState(ActorState.Cowering)).OverrideFailureMessage("The cry reached farther a level early").IsFalse();
+		foreach (var monster in fearless)
+			AssertBool(monster.BuffController.HasState(ActorState.Cowering)).OverrideFailureMessage($"{monster.Name} cowered").IsFalse();
+
+		Vector3 before = pack[0].GlobalPosition;
+		bool fought = false;
+		float cowered = 0;
+		await TestFactories.AwaitPhysicsUntil(runner, () =>
+		{
+			fought |= brain.IsCowering && (pack[0].AttackController.IsAttacking || pack[0].ActionGate.IsBusy);
+			if (brain.IsCowering) cowered += 1 / 60f;
+			return !brain.IsCowering;
+		}, 5);
+		AssertBool(fought).OverrideFailureMessage("A monster acted while cowering").IsFalse();
+		AssertFloat(cowered).IsGreater(1.5f);
+		AssertFloat(pack[0].GlobalPosition.HorizontalDistanceTo(before)).OverrideFailureMessage("The cowering monster moved").IsLess(.1f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => pack[0].AttackController.IsAttacking, 8);
+		AssertBool(pack[0].AttackController.IsAttacking).OverrideFailureMessage("The monster never fought again").IsTrue();
+
+		player.Stats.SetLevel(8);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+		AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => pack[1].BuffController.HasState(ActorState.Cowering), 1);
+		AssertBool(pack[1].BuffController.HasState(ActorState.Cowering)).OverrideFailureMessage("The greater cry reached no farther").IsTrue();
+	}
+
+	/// <summary>
+	/// From its last level every kill keeps the hero raging a second longer, up to four seconds a cry, and a saved rage goes
+	/// on with what its kills may still add. The hero stays steadfast for as long.
+	/// </summary>
+	[TestCase]
+	public async Task KillsProlongTheRageOfAnExperiencedBarbarian()
+	{
+		var (runner, player) = await Load(WarCry, recharge: .5f);
+		using var scope = runner;
+
+		double Left(System.Func<LastingEffect, bool> which) =>
+			player.BuffController.ActiveBuffs.Where(buff => which(buff.Effect)).Select(buff => buff.RemainingDuration).DefaultIfEmpty(0).Max();
+		(double Rage, double Steadfast) Clocks() => (Left(effect => effect is StatChange), Left(effect => effect is StateEffect { State: ActorState.Steadfast }));
+		// What the kills added to both clocks, all in one frame.
+		async Task<(double Rage, double Steadfast)> Kill(int count)
+		{
+			var victims = await Spawn(runner, [.. Enumerable.Range(0, count).Select(i => new Vector3(i * 1.5f - 3, 0, -8))]);
+			var before = Clocks();
+			foreach (var victim in victims)
+				victim.HurtBoxComponent.ResolveDamage(new DamageContext { Amount = 9999, OwnerNode = player, SourceNode = player, IncomingDirection = Vector3.Forward,
+					Faction = DamageSourceFlags.Player, BypassArmor = true });
+			AssertBool(victims.All(victim => victim.IsDead)).IsTrue();
+			var after = Clocks();
+			return (after.Rage - before.Rage, after.Steadfast - before.Steadfast);
+		}
+		async Task Cry(int level)
+		{
+			player.Stats.SetLevel(level);
+			player.BuffController.ClearBuffs();
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => Clocks().Rage > 0, 1);
+		}
+
+		await Cry(15);
+		AssertThat(await Kill(1)).OverrideFailureMessage("A kill prolonged the rage a level early").IsEqual((0d, 0d));
+		await Cry(16);
+		var first = await Kill(1);
+		AssertFloat(first.Rage).IsEqualApprox(1, .001);
+		AssertFloat(first.Steadfast).IsEqualApprox(1, .001);
+
+		var saved = System.Text.Json.JsonSerializer.Deserialize<PlayerSaveData>(System.Text.Json.JsonSerializer.Serialize(PlayerSaveCodec.Capture(player, false)));
+		double left = Clocks().Rage;
+		PlayerSaveCodec.Apply(player, saved);
+		AssertFloat(Clocks().Rage).IsEqualApprox(left, .001);
+		var rest = await Kill(5);
+		AssertFloat(rest.Rage).OverrideFailureMessage("A saved rage forgot how much its kills may add").IsEqualApprox(3, .001);
+		AssertFloat(rest.Steadfast).IsEqualApprox(3, .001);
 	}
 
 	/// <summary>
@@ -262,6 +364,107 @@ public class ClassActionTest
 	}
 
 	/// <summary>
+	/// From its level the burst wounds what it throws back, and at the next it reaches, throws and wounds more. The shield
+	/// it leaves stays the same.
+	/// </summary>
+	[TestCase]
+	public async Task TheProtectiveBurstExplodesAndThenGrowsWithTheHerosLevel()
+	{
+		var (runner, player) = await Load(Burst, recharge: .5f);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Wand), EquipmentSlot.WeaponHand);
+		var pack = await Spawn(runner, new(0, 0, -1.4f), new(0, 0, 4));
+
+		async Task<(float Lost, float Thrown, float FarLost)> BurstAt(int level)
+		{
+			player.Stats.SetLevel(level);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+			TestFactories.PlaceAt(pack[0], new Vector3(0, 0, -1.4f));
+			TestFactories.PlaceAt(pack[1], new Vector3(0, 0, 4));
+			foreach (var monster in pack) monster.HealthComponent.SetHealth(500, 500);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => pack[0].MovementComponent.IsPushed, 1);
+			await TestFactories.AwaitPhysicsUntil(runner, () => pack.All(monster => !monster.MovementComponent.IsPushed), 2);
+			AssertBool(player.BuffController.ActiveBuffs.Any(buff => buff.Effect is WardEffect)).IsTrue();
+			return (500 - pack[0].HealthComponent.CurrentHealth, -1.4f - pack[0].GlobalPosition.Z, 500 - pack[1].HealthComponent.CurrentHealth);
+		}
+
+		var before = await BurstAt(7);
+		AssertFloat(before.Lost).OverrideFailureMessage("The burst wounded a level early").IsEqual(0);
+		var second = await BurstAt(8);
+		AssertFloat(second.Lost).OverrideFailureMessage("The burst never exploded").IsGreater(0);
+		AssertFloat(second.Thrown).IsEqualApprox(before.Thrown, .3f);
+		AssertFloat(second.FarLost).IsEqual(0);
+		var third = await BurstAt(16);
+		AssertFloat(third.FarLost).OverrideFailureMessage("The grown burst reached no farther").IsGreater(0);
+		AssertFloat(third.Thrown).IsGreater(second.Thrown + .5f);
+	}
+
+	/// <summary>
+	/// From its level the smoke poisons what stands in it, a gatekeeper too, and the poison lingers after it clears; at the
+	/// next the cloud reaches farther. The hero in the middle of it takes nothing.
+	/// </summary>
+	[TestCase]
+	public async Task TheSmokeTurnsToPoisonAndThenSpreadsWithTheHerosLevel()
+	{
+		var (runner, player) = await Load(Smoke, recharge: .5f);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		var near = (await Spawn(runner, new Vector3(0, 0, -1.4f)))[0];
+		var far = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, 3.2f), "Far");
+		var gatekeeper = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(1.6f, 0, .6f), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		EnemyBase[] all = [near, far, gatekeeper];
+
+		async Task<float[]> SmokeAt(int level)
+		{
+			player.Stats.SetLevel(level);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+			TestFactories.PlaceAt(near, new Vector3(0, 0, -1.4f));
+			TestFactories.PlaceAt(far, new Vector3(0, 0, 3.2f));
+			foreach (var monster in all) monster.HealthComponent.SetHealth(2000, 2000);
+			player.HealthComponent.SetHealth(100, 100);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsSeconds(runner, 7.5f);
+			AssertFloat(player.HealthComponent.CurrentHealth).IsGreaterEqual(100);
+			AssertBool(player.BuffController.ActiveBuffs.Any(buff => buff.Effect is HealthOverTime)).IsFalse();
+			return [.. all.Select(monster => 2000 - monster.HealthComponent.CurrentHealth)];
+		}
+
+		AssertFloat((await SmokeAt(7)).Sum()).OverrideFailureMessage("The smoke poisoned a level early").IsEqual(0);
+		float[] second = await SmokeAt(8);
+		AssertFloat(second[0]).IsGreater(0);
+		AssertFloat(second[1]).IsEqual(0);
+		AssertFloat(second[2]).OverrideFailureMessage("The gatekeeper was not poisoned").IsGreater(0);
+		AssertFloat((await SmokeAt(16))[1]).OverrideFailureMessage("The grown cloud reached no farther").IsGreater(0);
+	}
+
+	/// <summary>Reaching a stage tells the player once, however many levels one kill brings; no other level says anything.</summary>
+	[TestCase]
+	public async Task ReachingAStageAnnouncesTheMovesUpgradeOnce()
+	{
+		var (runner, player) = await Load(Smoke);
+		using var scope = runner;
+		var lines = new System.Collections.Generic.List<string>();
+		void OnUpgraded(string line) => lines.Add(line);
+		SignalBus.Instance.ClassMoveUpgraded += OnUpgraded;
+		try
+		{
+			player.Stats.SetLevel(6);
+			player.Stats.LevelUp();
+			AssertInt(lines.Count).IsEqual(0);
+			player.Stats.LevelUp();
+			AssertInt(lines.Count).IsEqual(1);
+			player.Stats.AddXp(player.Stats.Leveling.XpToReach(17) - player.Stats.Xp);
+			AssertInt(player.Stats.XpLevel).IsEqual(17);
+			AssertInt(lines.Distinct().Count()).IsEqual(2);
+			AssertInt(lines.Count).IsEqual(2);
+		}
+		finally { SignalBus.Instance.ClassMoveUpgraded -= OnUpgraded; }
+	}
+
+	/// <summary>
 	/// The charge runs about five metres in full armor, striking all before it once and throwing each to its own side, open
 	/// to the next blow; neither a hit nor a weapon swap on the way stops it, and what stands behind the Knight is spared.
 	/// </summary>
@@ -285,6 +488,102 @@ public class ClassActionTest
 		AssertFloat(pack[1].GlobalPosition.X).IsGreater(2f);
 		AssertFloat(pack[0].HealthComponent.CurrentHealth).IsLess(500);
 		AssertFloat(pack[2].HealthComponent.CurrentHealth).IsEqual(500);
+	}
+
+	/// <summary>A monster whose swing has committed is thrown out of it and does not stop the charge, while an uninterruptible one holds its ground.</summary>
+	[TestCase]
+	public async Task TheChargeRunsThroughACommittedSwingButNotAnUninterruptibleOne()
+	{
+		var (runner, player) = await Load(Charge, recharge: .5f);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		var monster = (await Spawn(runner, new Vector3(0, 0, -2)))[0];
+		monster.HurtBoxComponent.Poise = null; // only the throw may end the swing, not a poise break
+
+		async Task<(bool SwingEnded, float Run)> Rush(bool unstoppable)
+		{
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction
+				&& !monster.MovementComponent.IsPushed && !monster.ActionGate.IsBusy, 5);
+			TestFactories.PlaceAt(player, Vector3.Zero);
+			player.MovementComponent.SnapLookAtDirection(Vector3.Forward);
+			TestFactories.PlaceAt(monster, new Vector3(0, 0, -2));
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			monster.ActionGate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out var swing);
+			monster.ActionGate.ReportHyperArmor(swing, armored: true, unstoppable);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.IsTravelling, 1);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 3);
+			return (!monster.ActionGate.IsLeaseCurrent(swing), -player.GlobalPosition.Z);
+		}
+
+		var (ended, run) = await Rush(unstoppable: false);
+		AssertBool(ended).OverrideFailureMessage("The charge did not end the committed swing").IsTrue();
+		AssertFloat(run).IsGreater(4.2f);
+		(ended, run) = await Rush(unstoppable: true);
+		AssertBool(ended).OverrideFailureMessage("The charge ended an uninterruptible attack").IsFalse();
+		AssertFloat(run).IsLess(3);
+	}
+
+	/// <summary>
+	/// The charge runs farther from its first upgrade, and from the next it also stuns what it throws, which still flies
+	/// aside, and shakes a gatekeeper's poise harder; a gatekeeper is never stunned.
+	/// </summary>
+	[TestCase]
+	public async Task TheChargeRunsFartherAndThenStunsWithTheHerosLevel()
+	{
+		var (runner, player) = await Load(Charge, recharge: .5f);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		var monster = (await Spawn(runner, new Vector3(.6f, 0, -2.5f)))[0];
+		var gatekeeper = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(8, 0, 4), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn");
+		gatekeeper.HurtBoxComponent.Awareness = null;
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		async Task Rush(int level, EnemyBase target, Vector3 spot)
+		{
+			player.Stats.SetLevel(level);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+			TestFactories.PlaceAt(player, Vector3.Zero);
+			player.MovementComponent.SnapLookAtDirection(Vector3.Forward);
+			TestFactories.PlaceAt(target, spot);
+			target.HealthComponent.SetHealth(5000, 5000);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 5000, 2);
+		}
+
+		async Task<(float Run, bool Stunned, float Thrown)> ChargeAt(int level)
+		{
+			await Rush(level, monster, new Vector3(.6f, 0, -2.5f));
+			bool stunned = monster.BuffController.HasState(ActorState.Stunned);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2);
+			float run = -player.GlobalPosition.Z;
+			await TestFactories.AwaitPhysicsUntil(runner, () => !monster.MovementComponent.IsPushed, 2);
+			float thrown = monster.GlobalPosition.X - .6f;
+			await TestFactories.AwaitPhysicsUntil(runner, () => !monster.BuffController.HasState(ActorState.Stunned), 2);
+			return (run, stunned, thrown);
+		}
+
+		var first = await ChargeAt(7);
+		var second = await ChargeAt(8);
+		AssertFloat(second.Run).OverrideFailureMessage("The charge ran no farther").IsBetween(first.Run + 1.2f, first.Run + 1.8f);
+		AssertBool(first.Stunned || (await ChargeAt(15)).Stunned).OverrideFailureMessage("The charge stunned a level early").IsFalse();
+		var third = await ChargeAt(16);
+		AssertBool(third.Stunned).IsTrue();
+		AssertFloat(third.Thrown).IsEqualApprox(first.Thrown, .3f);
+
+		TestFactories.PlaceAt(monster, new Vector3(-8, 0, 4));
+		async Task<float> PoiseLostAt(int level)
+		{
+			gatekeeper.HurtBoxComponent.Poise.Restore();
+			float before = gatekeeper.HurtBoxComponent.Poise.Current;
+			await Rush(level, gatekeeper, new Vector3(0, 0, -4));
+			AssertBool(gatekeeper.BuffController.HasState(ActorState.Stunned)).IsFalse();
+			return before - gatekeeper.HurtBoxComponent.Poise.Current;
+		}
+		float lost = await PoiseLostAt(8);
+		float more = await PoiseLostAt(16);
+		AssertFloat(more).OverrideFailureMessage($"Poise lost: {lost} before, {more} now").IsGreater(lost + 10);
 	}
 
 	[TestCase]

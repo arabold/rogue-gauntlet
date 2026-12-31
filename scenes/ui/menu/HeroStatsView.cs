@@ -71,10 +71,12 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 	private string Piece(string name, float value, string unit = "", bool higherHelps = true) =>
 		$"{Plain(name)} {Paint(Signed(value, unit), value > 0 == higherHelps)}";
 
-	private static string Timed(ActiveBuff active) => active.IsPermanent ? "" : $" · {Mathf.CeilToInt((float)active.RemainingDuration)} s";
+	/// <summary>The time left of a status, or of the acting entry alone where the line shows that entry's amount (<paramref name="acting"/>).</summary>
+	private static string Timed(ActiveBuff active, bool acting) => active.IsPermanent ? ""
+		: $" · {Mathf.CeilToInt((float)(acting ? active.ActingDuration : active.RemainingDuration))} s";
 
-	/// <summary>The time left behind a source, which shares its line with others.</summary>
-	private static string Left(ActiveBuff active) => active.IsPermanent ? "" : $" ({Mathf.CeilToInt((float)active.RemainingDuration)} s)";
+	/// <summary>The <paramref name="seconds"/> left behind a source, which shares its line with others.</summary>
+	private static string Left(ActiveBuff active, double seconds) => active.IsPermanent ? "" : $" ({Mathf.CeilToInt((float)seconds)} s)";
 
 	private static string Label(ActiveBuff active)
 	{
@@ -107,7 +109,7 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 		.Select(group => (group.Key.Source, Percent: group.First().Modifier.IsFraction, Value: group.Sum(entry => entry.Modifier.Value)))
 		.Where(source => !Mathf.IsZeroApprox(source.Value))
 		.Select(source => Piece(SourceName(source.Source), source.Percent ? source.Value * 100 : source.Value, source.Percent ? "%" : "", higherHelps)
-			+ (source.Source is ActiveBuff buff ? Left(buff) : ""));
+			+ (source.Source is ActiveBuff buff ? Left(buff, buff.ActingDuration) : ""));
 
 	/// <summary>
 	/// A ledger stat: its base for the class and level, what the hero's own attributes or permanent gains (<paramref name="feeder"/>)
@@ -218,7 +220,7 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 			&& (!entry.HandLocal || ReferenceEquals(entry.Source, _weapon))).GroupBy(entry => entry.Source))
 		{
 			float Sum(StatType stat, ModifierOp op) => source.Where(entry => entry.Modifier.Stat == stat && entry.Modifier.Op == op).Sum(entry => entry.Modifier.Value);
-			string timed = source.Key is ActiveBuff buff ? Left(buff) : "";
+			string timed = source.Key is ActiveBuff buff ? Left(buff, buff.ActingDuration) : "";
 			foreach (var (op, scale, unit) in new[] { (ModifierOp.Flat, 1f, ""), (ModifierOp.Percent, 100f, "%") })
 			{
 				float low = Sum(StatType.MinDamage, op) * scale, high = Sum(StatType.MaxDamage, op) * scale;
@@ -248,7 +250,7 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 		if (hero.HurtBoxComponent.IsVulnerable)
 			Row("Damage taken", $"{StateEffect.VulnerableDamageScale * 100:0.##}%", (StateEffect.VulnerableDamageScale - 1) * 100, false, null,
 				hero.BuffController.ActiveBuffs.Where(active => !active.IsExpired
-					&& active.Effect is StateEffect { State: ActorState.Vulnerable or ActorState.Stunned }).Select(active => Plain(Label(active)) + Left(active)),
+					&& active.Effect is StateEffect { State: ActorState.Vulnerable or ActorState.Stunned }).Select(active => Plain(Label(active)) + Left(active, active.RemainingDuration)),
 				"%", false);
 	}
 
@@ -278,7 +280,7 @@ internal sealed class HeroStatsView(Player hero, PlayerStats known, PlayerStats 
 				_ => Paint($"{(helps ? "+" : "−")} {label}", helps),
 			};
 			if (effect.Look?.PreventsDash == true) line = (line ?? label) + " · " + Paint("− Dodge", false);
-			if (line != null) _lines.Add(line + Timed(active));
+			if (line != null) _lines.Add(line + Timed(active, acting: effect is WardEffect or HealthOverTime));
 		}
 		foreach (var gear in hero.Inventory.WornGear.Where(hero.Inventory.IsDisabled))
 			_lines.Add($"{Plain(SourceName(gear))} · {Paint($"− No effect, needs {EquipmentRequirements.Describe(hero.Stats.Shortfalls(gear))}", false)}");

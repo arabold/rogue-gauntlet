@@ -304,7 +304,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 		if (finalDamage <= 0)
 		{
-			if (pushes) MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush);
+			if (pushes) MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush, contact.PushBreaksCommitment);
 			if (pulls)
 			{
 				// A ward takes the damage, not the chain around the body: what holds the target there lands with it.
@@ -346,7 +346,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (!reactionSuppressed && !statusLocked)
 			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
 		else if (pushes && !lethal)
-			MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush);
+			MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush, contact.PushBreaksCommitment);
 		if (pulls && !lethal) Pull(contact);
 		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
 
@@ -415,7 +415,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		}
 		if (reaction != HitReaction.Flinch && contact.Knockback != 0)
 			MovementComponent?.Push(contact.IncomingDirection, contact.Knockback);
-		bool shoved = pushes && MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush) == true;
+		bool shoved = pushes && MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush, contact.PushBreaksCommitment) == true;
 		if (shoved && reaction == HitReaction.Flinch && gate?.IsStaggered != true)
 		{
 			gate?.CancelCurrent(ActionInterruptReason.HitStun);

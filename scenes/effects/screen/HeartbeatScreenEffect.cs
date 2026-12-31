@@ -18,9 +18,6 @@ public partial class HeartbeatScreenEffect : ScreenEffect
 	/// <summary>One whole beat, both knocks included. Optional.</summary>
 	[Export] public SoundCueProfile BeatCue { get; set; }
 
-	/// <summary>Intensity from which the beat is heard; below it the pulse is too faint to see.</summary>
-	[Export(PropertyHint.Range, "0,1,0.01")] public float AudibleFrom { get; set; } = 0.25f;
-
 	public override void _Process(double delta)
 	{
 		if (Intensity <= 0) return;
@@ -28,8 +25,9 @@ public partial class HeartbeatScreenEffect : ScreenEffect
 		bool beats = _phase >= 1;
 		_phase %= 1;
 		EffectMaterial?.SetShaderParameter(PhaseParameter, _phase);
-		// Heard at the listener itself, so it stays centered. A stopping heart falls silent at once.
-		if (beats && BeatCue != null && Motion >= 1 && Intensity >= AudibleFrom && GetViewport().GetAudioListener3D() is { } listener)
-			BeatCue.EmitAt(this, listener.GlobalPosition);
+		// Heard at the listener itself, so it stays centered, and as strongly as it shows: the red both spreads and deepens
+		// with intensity, so the pulse grows with its square. A stopping heart falls silent at once.
+		if (beats && BeatCue != null && Motion >= 1 && GetViewport().GetAudioListener3D() is { } listener)
+			BeatCue.EmitAt(this, listener.GlobalPosition, Intensity * Intensity);
 	}
 }

@@ -56,6 +56,7 @@ namespace RogueGauntlet
 			"res://scenes/effects/world/chilled/chilled.tscn",
 			"res://scenes/effects/world/frozen/frozen.tscn",
 			"res://scenes/effects/world/dazed/dazed.tscn",
+			"res://scenes/effects/world/cowering/cowering.tscn",
 			"res://scenes/effects/world/paralyzed/paralyzed.tscn",
 			"res://scenes/effects/world/healing/healing.tscn",
 			"res://scenes/effects/world/mana/mana.tscn",

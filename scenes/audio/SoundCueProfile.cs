@@ -30,12 +30,15 @@ public partial class SoundCueProfile : Resource
 	[Export(PropertyHint.Range, "1,32,1")] public int MaxVoicesGlobal { get; set; } = 6;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float MinIntervalSeconds { get; set; } = 0.06f;
 
-	/// <summary>Asks for this cue at <paramref name="position"/>, or centered when its category is not <see cref="SoundCueCategory.World"/>.</summary>
-	public void EmitAt(Node source, Vector3 position)
+	/// <summary>
+	/// Asks for this cue at <paramref name="position"/>, or centered when its category is not <see cref="SoundCueCategory.World"/>.
+	/// <paramref name="volume"/> plays a world cue at a share of its loudness, for one that grows with what it shows.
+	/// </summary>
+	public void EmitAt(Node source, Vector3 position, float volume = 1f)
 	{
 		if (Category == SoundCueCategory.Ui) SignalBus.EmitUiSoundEmitted(this, source);
 		else if (Category == SoundCueCategory.Story) SignalBus.EmitStorySoundEmitted(this, source);
-		else SignalBus.EmitWorldSoundEmitted(this, source, position);
+		else SignalBus.EmitWorldSoundEmitted(this, source, position, volume);
 	}
 
 	/// <summary>Asks for this cue where <paramref name="source"/> stands; a source that is gone or outside the tree stays silent.</summary>

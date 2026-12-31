@@ -14,6 +14,6 @@ AfterwardsWeight = 0.33
 [resource]
 script = ExtResource("pack")
 Id = "sorceress_court"
-Members = PackedStringArray("res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/skeleton/crypt_warrior.tscn", "res://scenes/enemies/skeleton/crypt_crossbow.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn")
+Members = PackedStringArray("res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/skeleton/crypt_warrior.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn")
 Placements = [SubResource("placement_cathedral")]
-ThreatLevel = 31.74
+ThreatLevel = 30.54

@@ -38,10 +38,11 @@ public partial class SignalBus : Node
     [Signal] public delegate void GamePausedEventHandler(bool isPaused);
     public static void EmitGamePaused(bool isPaused) => Instance?.EmitSignalGamePaused(isPaused);
 
-	[Signal] public delegate void WorldSoundEmittedEventHandler(SoundCueProfile cue, Node source, Vector3 position);
+	/// <summary>A sound of the world; <c>volume</c> is its share of the cue's own loudness, 0 to 1.</summary>
+	[Signal] public delegate void WorldSoundEmittedEventHandler(SoundCueProfile cue, Node source, Vector3 position, float volume);
 	[Signal] public delegate void UiSoundEmittedEventHandler(SoundCueProfile cue, Node source);
-	public static void EmitWorldSoundEmitted(SoundCueProfile cue, Node source, Vector3 position) =>
-		Instance?.EmitSignalWorldSoundEmitted(cue, source, position);
+	public static void EmitWorldSoundEmitted(SoundCueProfile cue, Node source, Vector3 position, float volume = 1f) =>
+		Instance?.EmitSignalWorldSoundEmitted(cue, source, position, volume);
 	public static void EmitUiSoundEmitted(SoundCueProfile cue, Node source) =>
 		Instance?.EmitSignalUiSoundEmitted(cue, source);
 	/// <summary>
@@ -72,6 +73,10 @@ public partial class SignalBus : Node
     /// <summary>Fired once per level the hero gains, after their attributes and max health grew.</summary>
     [Signal] public delegate void PlayerLeveledUpEventHandler(int level);
     public static void EmitPlayerLeveledUp(int level) => Instance?.EmitSignalPlayerLeveledUp(level);
+
+    /// <summary>The hero's class move reached a new stage; <c>line</c> tells the player what it does now.</summary>
+    [Signal] public delegate void ClassMoveUpgradedEventHandler(string line);
+    public static void EmitClassMoveUpgraded(string line) => Instance?.EmitSignalClassMoveUpgraded(line);
 
     [Signal] public delegate void ItemConsumedEventHandler(Player player, ConsumableItem item);
     /// <summary>The label the hero saw before wearing the item revealed its type or curse.</summary>

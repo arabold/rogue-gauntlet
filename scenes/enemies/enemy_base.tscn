@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/components/buff_appearance.tscn" id="buff_appearance"]
 [ext_resource type="PackedScene" path="res://scenes/components/contact_shadow.tscn" id="contact_shadow"]
+[ext_resource type="Script" path="res://scenes/components/CoweringPoseComponent.cs" id="cowering_pose"]
 [ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/spawn/ground_spawn.tscn" id="ground_spawn"]
@@ -213,6 +214,12 @@ script = ExtResource("weakened_pose")
 VisualRoot = NodePath("../Pivot")
 Statuses = NodePath("../BuffController")
 Condition = ExtResource("weakened")
+Gate = NodePath("../ActorActionGateComponent")
+
+[node name="CoweringPoseComponent" type="Node" parent="." node_paths=PackedStringArray("VisualRoot", "Statuses", "Gate")]
+script = ExtResource("cowering_pose")
+VisualRoot = NodePath("../Pivot")
+Statuses = NodePath("../BuffController")
 Gate = NodePath("../ActorActionGateComponent")
 
 [node name="ActorStatsComponent" type="Node" parent="." node_paths=PackedStringArray("Movement", "Health", "HurtBox")]

@@ -27,6 +27,10 @@ class PlaytestTest(unittest.TestCase):
         self.assertEqual([(f["name"], f["dealt"], f["lingering"]) for f in self.read(hits)],
                          [("Plague Rat", 4, True), ("Imp", 5, True)])
 
+    def test_spoiled_food_is_no_monster(self):
+        food = "res://scenes/items/food/food/food_meat_raw.tres"
+        self.assertEqual(self.read([dict(actor=f"{HERO}/HurtBox", data=dict(owner="", cause="Item", source_id=food, damage=16))]), [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23,6 +23,14 @@ public partial class StatChange : LastingEffect
 		}
 	}
 
+	/// <summary>The size of its changes together; entries of one look change the same stats, so their sizes compare.</summary>
+	public override float Strength(float hit)
+	{
+		float strength = 0;
+		foreach (StatModifier modifier in Modifiers) strength += Mathf.Abs(modifier.Value);
+		return strength;
+	}
+
 	public override void OnApply(ActiveBuff activation) => activation.Target.Modifiers?.AddModifiers(activation, Modifiers);
 
 	public override void OnRemove(ActiveBuff activation) => activation.Target.Modifiers?.RemoveModifiersFrom(activation);

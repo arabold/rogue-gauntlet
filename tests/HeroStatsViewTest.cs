@@ -179,6 +179,27 @@ public class HeroStatsViewTest
 		return Task.CompletedTask;
 	});
 
+	/// <summary>
+	/// While a stronger effect overlaps a longer, weaker one of the same look, each amount shows the seconds it really has:
+	/// the War Cry's armor ends with the cry, however long the scroll's rage goes on, and a strong venom with its own.
+	/// </summary>
+	[TestCase]
+	public async Task AnOverlappedAmountShowsItsOwnSecondsNotTheLongerEffects() => await WithEffects((_, hero, tab) =>
+	{
+		Wear<EquipableItem>(hero, Shield, EquipmentSlot.ShieldHand);
+		var scroll = TestFactories.Load<ConsumableItem>("res://scenes/items/scrolls/scroll_rage.tres");
+		var cry = TestFactories.Load<BurstSpellEffect>("res://scenes/player/classes/actions/war_cry/war_cry_effect.tres");
+		Effect.ApplyAll(((ApplySpellEffect)scroll.Spell?.Effect)?.Effects ?? scroll.Effects, hero, new EffectContext(1, Random: new RandomNumberGenerator()));
+		Effect.ApplyAll(cry.CasterEffects, hero, new EffectContext(1));
+		AssertString(Row(tab, "Armor").Sources).Contains("+50% (6 s)");
+
+		var poisoned = new StatusCondition();
+		hero.BuffController.ApplyBuff(new HealthOverTime { Name = "Meal", Points = -1, Ticks = 1, Seconds = 20, Look = poisoned });
+		hero.BuffController.ApplyBuff(new HealthOverTime { Name = "Venom", Points = -5, Ticks = 1, Seconds = 4, Look = poisoned });
+		AssertString(Shown(tab)).Contains("HP −5/s · 4 s");
+		return Task.CompletedTask;
+	});
+
 	[TestCase]
 	public async Task EveryCurseShowsItsCostAndItsBargainWhileTheMenuIsOpen() => await WithEffects((_, hero, tab) =>
 	{

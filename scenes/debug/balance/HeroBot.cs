@@ -6,17 +6,18 @@ using Godot;
 /// <summary>How the <see cref="HeroBot"/> plays, kept in <c>scripts/balance/hero_bot.json</c> and held against recorded playtests by <c>simulate.py bot --check</c>.</summary>
 /// <param name="Reaction">Mean seconds from an attack's start until the player acts on it.</param>
 /// <param name="Spread">Standard deviation of those reactions, in seconds.</param>
-/// <param name="Attention">Share of the attacks worth avoiding that the player acts on at all.</param>
+/// <param name="Attention">Share of the shots, spells and gatekeeper's attacks worth avoiding that the player acts on at all.</param>
+/// <param name="Respect">The same share for an ordinary monster's blows: a player fighting one hand to hand mostly trades with it, even over a slow, heavy blow.</param>
 /// <param name="Concern">Share of the hero's full health a melee hit must cost for the player to mind it; they trade blows with anything weaker.</param>
 /// <param name="Caution">Share of their own swings after which the player steps out of reach before the next.</param>
 /// <param name="Hesitation">Mean seconds between being able to swing and swinging.</param>
 /// <param name="Misjudgement">How far out of reach the player starts a swing, in metres: the spread of a one-sided error, since people swing early.</param>
-public sealed record HeroBotSkill(float Reaction, float Spread, float Attention, float Concern, float Caution, float Hesitation, float Misjudgement);
+public sealed record HeroBotSkill(float Reaction, float Spread, float Attention, float Respect, float Concern, float Caution, float Hesitation, float Misjudgement);
 
 /// <summary>
 /// Plays the real hero through its input, as a person does: it walks up to the nearest monster, swings, steps back out, and
-/// gets away from the attacks it notices, late or not at all. It minds only what a person would: shots, spells and blows
-/// that hurt, and an armored monster's attacks, which it uses to get behind it. With a ranged weapon it shoots from a distance and backs off
+/// gets away from the attacks it notices, late or not at all. It respects a gatekeeper and mostly trades with anything else.
+/// It minds only what a person would: shots, spells and blows that hurt, and an armored monster's attacks, which it uses to get behind it. With a ranged weapon it shoots from a distance and backs off
 /// from what comes close. It sees only what a player sees, which is that a monster has begun an attack, and everything it
 /// does goes through the press buffer, dodge charges and action gates. With <see cref="PlaysClass"/> it also strings its
 /// attacks together and uses K, and with <see cref="UsesClassMove"/> L. It drinks nothing and never changes weapons. Its
@@ -97,7 +98,7 @@ public partial class HeroBot : Node
 			float reach = distant ? ShotWariness : attack.CurrentAttack.MeleeContact.Reach + monster.BodyRadius + attack.CurrentAttack.TravelDistance + Wariness;
 			if (monster.GlobalPosition.HorizontalDistanceTo(_hero.GlobalPosition) > reach) continue;
 			if (!distant && !Hurts(attack) && !WorthFlanking(monster)) continue;
-			if (!_seen.ContainsKey(attack.CurrentExecutionId)) _seen[attack.CurrentExecutionId] = Notice(attack);
+			if (!_seen.ContainsKey(attack.CurrentExecutionId)) _seen[attack.CurrentExecutionId] = Notice(attack, distant || monster.Definition?.Archetype == MonsterArchetype.Boss ? _skill.Attention : _skill.Respect);
 			threats.Add((monster, attack.CurrentExecutionId));
 		}
 		return threats;
@@ -123,10 +124,10 @@ public partial class HeroBot : Node
 		return monster.HurtBoxComponent.Armor >= Armored * (hit.MinDamage + hit.MaxDamage) / 2;
 	}
 
-	/// <summary>When the player acts on a new attack. A shot is dodged as it leaves, however early its draw is seen.</summary>
-	private double Notice(AttackController attack)
+	/// <summary>When the player acts on a new attack, if at all, which is as likely as <paramref name="attention"/>. A shot is dodged as it leaves, however early its draw is seen.</summary>
+	private double Notice(AttackController attack, float attention)
 	{
-		if (_random.Randf() >= _skill.Attention) return double.PositiveInfinity;
+		if (_random.Randf() >= attention) return double.PositiveInfinity;
 		float reaction = Mathf.Max(FastestReaction, _random.Randfn(_skill.Reaction, _skill.Spread));
 		return _clock + (attack.IsRanged ? Mathf.Max(reaction, attack.CurrentAttack.HitWindowStart + _random.Randfn(0, _skill.Spread / 2)) : reaction);
 	}
@@ -229,9 +230,10 @@ public partial class HeroBot : Node
 	{
 		if (_hero.ClassAction is not { Action: { } action, RechargeRemaining: <= 0 }
 			|| (_hero.AttackController.IsAttacking && _hero.AttackController.Phase != ActorActionPhase.Recovery)) return false;
-		if (action.Reach <= 0) return _living.Any(monster => AreaSpellTargets.Reaches(monster, _hero.GlobalPosition, ReadyDistance));
+		float reach = action.ReachAt(action.StageAt(_hero.Stats.XpLevel));
+		if (reach <= 0) return _living.Any(monster => AreaSpellTargets.Reaches(monster, _hero.GlobalPosition, ReadyDistance));
 		Vector3 facing = _hero.MovementComponent.LookAtDirection;
-		int caught = _living.Count(monster => AreaSpellTargets.Reaches(monster, _hero.GlobalPosition, action.Reach)
+		int caught = _living.Count(monster => AreaSpellTargets.Reaches(monster, _hero.GlobalPosition, reach)
 			&& (action is not ChargeClassAction || (monster.GlobalPosition - _hero.GlobalPosition).Dot(facing) > 0));
 		return caught >= (shoots ? 1 : Math.Clamp(_living.Length, 1, 2));
 	}
@@ -256,7 +258,8 @@ public partial class HeroBot : Node
 	{
 		Vector3 from = _hero.GlobalPosition;
 		Vector3[] away = [.. monsters.Select(monster => monster.GlobalPosition)];
-		Rect2 room = _bounds.Grow(-EdgeMargin);
+		// A small room leaves less margin to its walls.
+		Rect2 room = _bounds.Grow(-Mathf.Min(EdgeMargin, _bounds.Size.X / 5));
 		return Enumerable.Range(0, Headings).Select(i => Vector3.Forward.Rotated(Vector3.Up, Mathf.Tau * i / Headings)).MaxBy(heading =>
 		{
 			Vector3 to = from + heading * 4;

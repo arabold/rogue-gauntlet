@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[node name="PortraitLights" type="Node3D"]
+
+[node name="Firelight" type="OmniLight3D" parent="."]
+position = Vector3(-1.8, 2.1, 2.55)
+light_color = Color(1, 0.722, 0.431, 1)
+light_energy = 1.68
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Rim" type="OmniLight3D" parent="."]
+position = Vector3(2, 2.4, -1.8)
+light_color = Color(0.412, 0.667, 1, 1)
+light_energy = 3.9
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Bounce" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.6, 2.4)
+light_color = Color(0.878, 0.765, 0.737, 1)
+light_energy = 0.49
+omni_range = 7.0

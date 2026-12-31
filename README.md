@@ -153,7 +153,7 @@ The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus, `
 | **Walk** | Hold `Shift` | — | — |
 | **Primary Action** (Basic Attack / Wand Volley) | `J` | `Left Click` / Hold on enemy (melee approaches; ranged fires in place; `Shift + Left Click` in place) | `A` |
 | **Secondary Action** (Heavy Technique / Bound Spell) | `K` | `Right Click` (melee approaches enemy; ranged & spells fire in place toward cursor) | `X` |
-| **Class Move** (Rage / Protective Burst / Smoke Bomb / Shield Charge) | `L` or `Q` | `Middle Click` / `Mouse 4` (aimed toward cursor) | `Y` |
+| **Class Move** (War Cry / Protective Burst / Smoke Bomb / Shield Charge) | `L` or `Q` | `Middle Click` / `Mouse 4` (aimed toward cursor) | `Y` |
 | **Dodge** | `Space` | `Space` (aims toward cursor when standing still) | `B` |
 | **Interact** (Doors, Chests, Fountains) | `E` (hold to interact) | `Left Click` on target (walks over & auto-channels) | `RB` (hold to interact) |
 | **Item Quick Slots 1–4** | `1`, `2`, `3`, `4` | `Left Click` HUD slot | D-pad Up, Right, Down, Left |

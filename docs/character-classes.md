@@ -32,7 +32,7 @@ Intelligence, so the pool follows INT, and the Rogue gains double crit chance pe
 
 | Class | Identity | Starting gear |
 |---|---|---|
-| Barbarian | Strength; cleaves once it finds a two-handed weapon | One-handed axe, Barbarian Harness and Bear Hood (medium) |
+| Barbarian | Strength; cleaves crowds with a two-handed weapon | Two-handed Battle Axe, Barbarian Harness and Bear Hood (medium) |
 | Knight | Sword and shield behind heavy armor | Sword and shield, Knight Armor and Knight Helmet (heavy) |
 | Rogue | Dexterity crits, crossbow openers, quick feet | Crossbow, eight triple bolts, dagger and two lockpicks, Ranger Coat and Rogue Hood (light) |
 | Mage | Intelligence; homing wand missiles and Fireball | Wand of Fireball and a pre-identified small healing potion, Mage Coat and Wizard Hat (light) |
@@ -56,11 +56,10 @@ tier 3 wands only with Intelligence to spare.
 
 ## Runtime flow
 
-1. **Menu** (`MainMenu` → `CharacterPanel`): picking a slot for a new game (after the
-   overwrite confirm, which is lossless until the first save) opens the carousel — a
-   `CharacterPreview` SubViewport turntable playing each class's `PreviewAnimation`, plus
-   description and stat readout. The turntable faces each newly shown class toward the camera
-   for a moment before it turns. Confirm calls `GameSession.StartNewGame(slotId, classId)`.
+1. **Menu** (`MainMenu` → `CharacterPanel`): a new run starts with the hero carousel: name, tagline and stats beside
+   the hero, who stands on the menu's stage in the class's starting gear. Confirming calls
+   `GameSession.StartNewGame(slotId, classId)`; with every slot taken, the player first picks the run to replace. A
+   run's card shows its class through `CharacterPreview`, playing the class's `PreviewAnimation`.
 2. **Session** (`GameSession`): resolves the id against the catalog
    (`ResolveCharacterClass`; unknown/empty → default class), pre-identifies the class's item
    types in the run's identification, and stores `CharacterClassId` in the `SaveGame`. `LoadGame`

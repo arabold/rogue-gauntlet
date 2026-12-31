@@ -12,7 +12,7 @@ class RageTest(unittest.TestCase):
     def test_rage_spares_the_barbarian_health_against_a_melee_pack(self):
         """Melee monsters close in by themselves, so the hero works up a rage without walking up to anyone."""
         hero, monster = sim.M.hero("barbarian", 3), sim.M.monster("standard", 3)
-        skill = sim.P.SKILL[sim.P.REFERENCE_SKILL]
+        skill = dict(sim.P.SKILL[sim.P.REFERENCE_SKILL], move=1.0)  # a player who always thinks of it
 
         def lost(move):
             h, total = replace(hero, move=move), 0.0
@@ -21,7 +21,7 @@ class RageTest(unittest.TestCase):
                 sim.fight(h, state, [monster] * 3, skill, random.Random(seed))
                 total += 1e6 - state["hp"]
             return total
-        self.assertLess(lost("rage"), 0.97 * lost(None))
+        self.assertLess(lost("war_cry"), 0.97 * lost(None))
 
 
 class SurvivalParityTest(unittest.TestCase):

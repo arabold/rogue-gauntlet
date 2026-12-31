@@ -15,7 +15,7 @@ codegraph init
 - Fast compile check: `dotnet build "Rogue Gauntlet.sln"`. This is the default agent verification step for C# changes.
 - VS Code task config points to `/Applications/Godot.app/Contents/MacOS/Godot --build-solutions ...`, but this machine has `/Applications/Godot_mono.app/Contents/MacOS/Godot` instead.
 - The Godot CLI solution build currently prints engine shutdown errors and times out; prefer `dotnet build "Rogue Gauntlet.sln"` for verification unless debugging Godot/editor behavior.
-- For scene/resource/GridMap/visual work, use the Godot MCP server (see the `godot-mcp` skill in `.agents/skills/godot-mcp/SKILL.md`); fall back to `scripts/godot.sh` via Bash if MCP reports `ENOENT` on the default `Godot.app` path. Launch Godot through that script, never the binary directly: it keeps windowed captures in the background, where they take no focus (`GODOT_FOREGROUND=1` shows the window). Treat headless leak messages on forced quit as shutdown noise unless preceded by real load/script/resource errors.
+- For scene/resource/GridMap/visual work, use the Godot MCP server (see the `godot-mcp` skill in `.agents/skills/godot-mcp/SKILL.md`); fall back to `scripts/godot.sh` via Bash if MCP reports `ENOENT` on the default `Godot.app` path. Launch Godot through that script, never the binary directly: it keeps windowed captures in the background, where they take no focus and play no sound (`GODOT_FOREGROUND=1` shows and plays the run). Treat headless leak messages on forced quit as shutdown noise unless preceded by real load/script/resource errors.
 
 ## Testing
 - C# tests use **GdUnit4** (`gdUnit4.api` + `gdUnit4.test.adapter`). Tests live under `tests/` and are compiled into the game project itself — GdUnit4's `[RequireGodotRuntime]` tests boot a real Godot instance, which only works when the test assembly shares the game's `project.godot` and `res://` tree, so a separate test project is not viable here.
@@ -34,7 +34,7 @@ codegraph init
   - Generate a floor once and check every invariant on it (`GeneratedFloorSweepTest`) rather than regenerating the same seeds per invariant. Load the shipped level with `TestFactories.LoadLevelScene()`, `LoadLevel` or `GenerateLevel`, and regenerate it in place with `TestFactories.Regenerate(level, seed, depth)` rather than loading it again.
   - Floor generations dominate the run; a combat-harness load costs about 0.2 s, so merge harness tests only when that also removes a wait or a duplicate check.
 - Spawn combat-harness monsters with `TestFactories.SpawnHarnessMonster(harness, scenePath)`. Harness commands name items, spells and monster scenes by `res://` path, never by list position.
-- Drive debug actions through the tools, not hand-rolled setup: `TestFactories.Tool<T>(scene)` finds any of a scene's debug tools (`ItemSpawnTool`, `MonsterTool`, `SpellCastTool`, `HeroTool`, `CombatDisplayTool`, `LevelTool`, `VisualEffectsTool`, `PlaytestTool`), and `TestFactories.Press(menu, text)` clicks a menu entry when a test covers the menu itself.
+- Drive debug actions through the tools, not hand-rolled setup: `TestFactories.Tool<T>(scene)` finds any of a scene's debug tools (`ItemSpawnTool`, `MonsterTool`, `SpellCastTool`, `HeroTool`, `CombatDisplayTool`, `LevelTool`, `VisualEffectsTool`, `StatisticsTool`), and `TestFactories.Press(menu, text)` clicks a menu entry when a test covers the menu itself.
 - `dotnet build "Rogue Gauntlet.sln"` remains the fast compile check; add a `dotnet test` run when changing testable C# logic.
 
 ## Git / Commits & PRs

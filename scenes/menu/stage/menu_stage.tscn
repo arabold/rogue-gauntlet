@@ -3,12 +3,23 @@
 [ext_resource type="Script" uid="uid://besfhkjm1521m" path="res://scenes/menu/stage/MenuStage.cs" id="1_stage"]
 [ext_resource type="PackedScene" uid="uid://cgw1tywgffufp" path="res://scenes/levels/lighting/world_lighting.tscn" id="2_lighting"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_light.tscn" id="3_light"]
-[ext_resource type="Resource" uid="uid://dqs0mx0iavpgb" path="res://scenes/levels/rooms/room_types/entrance.tres" id="4_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/showcase/hero_showcase.tscn" id="5_hero"]
 [ext_resource type="Script" uid="uid://db8t60fawdurs" path="res://scenes/player/showcase/ShowcasePose.cs" id="6_pose"]
 [ext_resource type="CameraAttributesPractical" uid="uid://ypogpchlily1" path="res://scenes/menu/stage/menu_camera_attributes.tres" id="7_camera_attributes"]
 [ext_resource type="PackedScene" path="res://scenes/levels/lighting/dungeon_surface_finish.tscn" id="8_surface_finish"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+
+[ext_resource type="Environment" path="res://scenes/cutscenes/stage_environment.tres" id="environment"]
+[ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_descent_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/cutscenes/stage_lights.tscn" id="portrait"]
+[ext_resource type="PackedScene" path="res://scenes/props/furnishings/brazier_lit.tscn" id="fire"]
+[ext_resource type="PackedScene" path="res://scenes/props/furnishings/candle_pile_lit.tscn" id="candles"]
+[ext_resource type="Script" path="res://scenes/player/PlayerLightProfile.cs" id="light_profile"]
+
+[sub_resource type="Resource" id="HeroAccent"]
+script = ExtResource("light_profile")
+Energy = 0.0
+HighlightEnergy = 0.27
+HighlightLayers = 4
 
 [sub_resource type="Resource" id="Pose_cheer"]
 script = ExtResource("6_pose")
@@ -46,7 +57,7 @@ initial_velocity_min = 0.05
 initial_velocity_max = 0.3
 gravity = Vector3(0, 0.06, 0)
 scale_min = 0.5
-scale_max = 1.5
+scale_max = 0.93
 color_ramp = SubResource("GradientTexture1D_motes")
 
 [sub_resource type="Gradient" id="Gradient_glow"]
@@ -73,36 +84,78 @@ billboard_keep_scale = true
 material = SubResource("StandardMaterial3D_mote")
 size = Vector2(0.16, 0.16)
 
-[node name="MenuStage" type="Node3D" node_paths=PackedStringArray("Lighting", "Camera", "Hero", "HeroLight", "Atmosphere")]
+[sub_resource type="Gradient" id="Contact"]
+offsets = PackedFloat32Array(0, 0.32, 0.77, 1)
+colors = PackedColorArray(0.03, 0.01, 0.04, 0.94, 0.035, 0.015, 0.03, 0.79, 0.05, 0.02, 0.035, 0.2, 0.05, 0.02, 0.03, 0)
+
+[sub_resource type="GradientTexture2D" id="Shadow"]
+gradient = SubResource("Contact")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="ShadowMaterial"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("Shadow")
+
+[sub_resource type="PlaneMesh" id="ShadowMesh"]
+material = SubResource("ShadowMaterial")
+size = Vector2(2.28, 1.5)
+
+[node name="MenuStage" type="Node3D" node_paths=PackedStringArray("Lighting", "Camera", "Hero", "Stand", "PortraitLights", "Shadow", "Gate")]
+physics_interpolation_mode = 2
 script = ExtResource("1_stage")
 Lighting = NodePath("WorldLighting")
-RoomType = ExtResource("4_room")
-Look = ExtResource("tag_look_garrison")
 Camera = NodePath("Camera3D")
 Hero = NodePath("Hero")
-HeroLight = NodePath("HeroLight")
-Atmosphere = NodePath("Embers")
+Gate = NodePath("Gate")
+Stand = NodePath("Stand")
+PortraitLights = NodePath("Stand/PortraitLights")
+Shadow = NodePath("ContactShadow")
 
 [node name="WorldLighting" parent="." instance=ExtResource("2_lighting")]
+environment = ExtResource("environment")
 
 [node name="DungeonSurfaceFinish" parent="." instance=ExtResource("8_surface_finish")]
 
-[node name="Hero" parent="." instance=ExtResource("5_hero")]
-Poses = [SubResource("Pose_cheer"), SubResource("Pose_inspect"), SubResource("Pose_reach"), SubResource("Pose_pick_up"), SubResource("Pose_rest")]
+[node name="Gate" parent="." instance=ExtResource("gate")]
 
-[node name="HeroLight" parent="." instance=ExtResource("3_light")]
+[node name="Braziers" parent="Gate" index="2"]
+visible = false
 
-[node name="Camera3D" type="Camera3D" parent="."]
-projection = 1
-attributes = ExtResource("7_camera_attributes")
-current = true
-size = 9.0
+[node name="Stand" type="Marker3D" parent="."]
+position = Vector3(0, 0.037, 4.75)
 
-[node name="Embers" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-amount = 60
+[node name="HeroLight" parent="Stand" instance=ExtResource("3_light")]
+Normal = SubResource("HeroAccent")
+
+[node name="PortraitLights" parent="Stand" instance=ExtResource("portrait")]
+
+[node name="Brazier" parent="Stand" instance=ExtResource("fire")]
+position = Vector3(-2.66, -0.025, -2.36)
+
+[node name="Candles" parent="Stand" instance=ExtResource("candles")]
+position = Vector3(1.92, -0.025, -0.57)
+
+[node name="Embers" type="GPUParticles3D" parent="Stand"]
+position = Vector3(0, 2, 0)
+amount = 72
 lifetime = 9.0
 preprocess = 9.0
 visibility_aabb = AABB(-9, -4, -9, 18, 9, 18)
 process_material = SubResource("ParticleProcessMaterial_motes")
 draw_pass_1 = SubResource("QuadMesh_mote")
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("ShadowMesh")
+
+[node name="Hero" parent="." instance=ExtResource("5_hero")]
+Poses = [SubResource("Pose_cheer"), SubResource("Pose_inspect"), SubResource("Pose_reach"), SubResource("Pose_pick_up"), SubResource("Pose_rest")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+attributes = ExtResource("7_camera_attributes")
+current = true
+
+[editable path="Gate"]

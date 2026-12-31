@@ -24,6 +24,7 @@ public partial class BestiaryTab : RunMenuTab
 	[Export] public Label Count { get; set; }
 	[Export] public ScrollContainer Scroll { get; set; }
 	[Export] public BestiaryPreview Preview { get; set; }
+	[Export] public TextureRect Portrait { get; set; }
 	[Export] public Label Heading { get; set; }
 	[Export] public HBoxContainer Matchups { get; set; }
 	[Export] public Label Description { get; set; }
@@ -52,17 +53,17 @@ public partial class BestiaryTab : RunMenuTab
 		// Cleared after the release's own press, which arrives first.
 		Scroll.ScrollEnded += () => Callable.From(() => _swiping = false).CallDeferred();
 		Resized += Fit;
-		Preview.Drawn += () => _slots[_selected].ShowLive(Preview.GetTexture());
+		Preview.Drawn += () => Portrait.Texture = Preview.GetTexture();
 		Fit();
 	}
 
-	/// <summary>Scales the page to fit the area its host leaves, centered horizontally.</summary>
+	/// <summary>Scales the page to fit the area its host leaves, centered on both axes.</summary>
 	private void Fit()
 	{
 		float scale = Mathf.Min(Size.X / Content.Size.X, Size.Y / Content.Size.Y);
 		if (scale <= 0) return;
 		Content.Scale = Vector2.One * scale;
-		Content.Position = new Vector2((Size.X - Content.Size.X * scale) / 2, 0);
+		Content.Position = (Size - Content.Size * scale) / 2;
 	}
 
 	public override void Open(Player player)
@@ -91,6 +92,8 @@ public partial class BestiaryTab : RunMenuTab
 	{
 		_dwell?.Kill();
 		Preview.Clear();
+		Portrait.Texture = null;
+		Portrait.Material = null;
 		foreach (var slot in _slots)
 		{
 			Grid.RemoveChild(slot);
@@ -120,17 +123,15 @@ public partial class BestiaryTab : RunMenuTab
 
 	private void Select(int index, bool intentional)
 	{
-		if (Preview.Active && index != _selected)
-		{
-			Preview.Clear();
-			_slots[_selected].ShowStill(Selected.Portrait, true);
-		}
+		if (Preview.Active && index != _selected) Preview.Clear();
 		_slots[_selected].Highlighted = false;
 		_selected = index;
 		_slots[index].Highlighted = true;
 		RevealSelection();
 		var entry = Selected;
 		bool known = Known(entry);
+		if (!Preview.Active) Portrait.Texture = entry.Portrait;
+		Portrait.Material = known ? null : _slots[index].Silhouette;
 		Heading.Text = known ? entry.Monster.DisplayName : "Unknown creature";
 		Description.Text = known ? entry.Description : "You haven’t met this creature yet. A glimpse on any run will fill this page.";
 		foreach (Node child in Matchups.GetChildren()) child.Free();

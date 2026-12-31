@@ -2,8 +2,7 @@ using Godot;
 
 /// <summary>
 /// One niche of the bestiary: the kit's slot around a portrait that shows the monster's still, its shape blurred in a
-/// drifting fog while undiscovered, or the live preview, which starts on the still's own frame, with a glow while selected and a star while
-/// unread.
+/// drifting fog while undiscovered. The glow marks selection and the star marks unread entries.
 /// </summary>
 public partial class BestiarySlot : PanelContainer
 {
@@ -28,12 +27,5 @@ public partial class BestiarySlot : PanelContainer
 	{
 		Portrait.Texture = portrait;
 		Portrait.Material = known ? Known : Silhouette;
-	}
-
-	/// <summary>The preview's viewport in place of the still.</summary>
-	public void ShowLive(Texture2D viewport)
-	{
-		Portrait.Texture = viewport;
-		Portrait.Material = Known;
 	}
 }
