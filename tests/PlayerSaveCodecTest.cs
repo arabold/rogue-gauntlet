@@ -29,6 +29,9 @@ public class PlayerSaveCodecTest
 		var burning = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres");
 		player.BuffController.ApplyBuff(new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2, Seconds = 5,
 			Look = burning }, new EffectContext(Hit: 12));
+		var poisoned = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
+		player.BuffController.ApplyBuff(new HealthOverTime { Points = -16, Ticks = .25f, Seconds = 20, Look = poisoned });
+		player.BuffController.ApplyBuff(new HealthOverTime { HitShare = .3f, Seconds = 4, Look = poisoned }, new EffectContext(Hit: 40));
 		player.BuffController.ApplyBuff(new StatChange { Name = "Strength", EndMessage = "Your strength fades.", Seconds = 12,
 			Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 3 }] });
 		player.BuffController.ApplyBuff(new HealthOverTime { Name = "Healing", Seconds = 10, Ticks = 2, Points = 1 });
@@ -53,7 +56,11 @@ public class PlayerSaveCodecTest
 		AssertBool(restored.Frozen).IsFalse();
 		// A burn keeps the hit that lit it, so it burns as hard after the load.
 		AssertFloat(restored.BuffController.ActiveBuffs.Single(active => active.Effect.Look == burning).Hit).IsEqual(12);
-		AssertInt(restored.BuffController.ActiveBuffs.Count).IsEqual(3);
+		// Venom over a spoiled meal comes back as one poison: the venom for its own seconds, then the meal for the rest.
+		var doses = restored.BuffController.ActiveBuffs.Single(active => active.Effect.Look == poisoned).Doses.ToArray();
+		AssertArray(doses.Select(dose => (int)System.Math.Round(dose.Remaining)).ToArray()).ContainsExactly(4, 20);
+		AssertFloat(doses[0].Strength).IsEqualApprox(12, .001);
+		AssertInt(restored.BuffController.ActiveBuffs.Count).IsEqual(4);
 	}
 
 	/// <summary>A half-spent ward comes back half spent, and the class's move still shows and waits out its recharge.</summary>

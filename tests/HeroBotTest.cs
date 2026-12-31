@@ -19,7 +19,7 @@ public class HeroBotTest
 		TestFactories.MovePracticeTargetAway(harness);
 		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.MinionScene, 8);
 		harness.Player.InputComponent.DeviceEnabled = false;
-		var skill = new HeroBotSkill(.5f, .1f, 1, .08f, .2f, .1f, .5f);
+		var skill = new HeroBotSkill(.5f, .1f, 1, 1, .08f, .2f, .1f, .5f);
 		harness.Arena.AddChild(new HeroBot(harness.Player, skill, () => monster.IsDead ? null : monster, harness.Arena.Bounds, 1));
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.IsDead, 30);
@@ -45,7 +45,7 @@ public class HeroBotTest
 		monster.HurtBoxComponent.Armor = armor;
 		hero.Stats.BaseMaxHealth = heroHealth;
 		hero.InputComponent.DeviceEnabled = false;
-		var skill = new HeroBotSkill(.2f, 0, 1, .08f, 0, .1f, .1f);
+		var skill = new HeroBotSkill(.2f, 0, 1, 1, .08f, 0, .1f, .1f);
 		harness.Arena.AddChild(new HeroBot(hero, skill, () => monster, harness.Arena.Bounds, 1));
 		bool dodged = false, behind = false;
 		int attacks = 0;
@@ -83,7 +83,7 @@ public class HeroBotTest
 		hero.InputComponent.DeviceEnabled = false;
 		int bolts = hero.Inventory.LoadedBolts.Quantity;
 		bool smoked = false;
-		var skill = new HeroBotSkill(.5f, .1f, 1, .08f, .2f, .1f, .5f);
+		var skill = new HeroBotSkill(.5f, .1f, 1, 1, .08f, .2f, .1f, .5f);
 		harness.Arena.AddChild(new HeroBot(hero, skill, () => pack.FirstOrDefault(AttackController.IsLivingTarget), harness.Arena.Bounds, 1)
 		{ PlaysClass = true, UsesClassMove = true });
 

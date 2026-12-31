@@ -19,20 +19,24 @@ public static class BuffSaveCodec
 			// A hold from the floor (a slime pool) or from equipment lasts only while its source holds it: the restored hero
 			// stands elsewhere, and equipment holds its own effects again when it is re-equipped.
 			if (active.IsExpired || active.Source != null && !IsRestorable(player, active.Source)) continue;
-			var effect = active.Effect;
-			var record = new ActiveBuffSaveData { Effect = effect.CaptureSaveData(active)
-					?? throw new InvalidOperationException($"Cannot save unsupported effect type {effect.GetType().Name}."),
-				Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
-				Remaining = active.IsPermanent ? 0 : active.RemainingDuration, TickProgress = active.TickProgress,
-				ConditionPath = effect.Look?.ResourcePath ?? "", Hit = active.Hit, Credit = active.Credit };
-			if (effect.Look != null && (string.IsNullOrEmpty(record.ConditionPath) || record.ConditionPath.Contains("::")))
-				throw new InvalidOperationException("Cannot save a look without an external resource identity.");
-			if (active.Source != null)
+			// Overlapping entries of one look each keep their own record (ActiveBuff.Doses).
+			foreach (var dose in active.Doses)
 			{
-				record.HasSource = true;
-				record.SourcePath = player.GetPathTo((Node)active.Source).ToString();
+				var effect = dose.Effect;
+				var record = new ActiveBuffSaveData { Effect = effect.CaptureSaveData(active)
+						?? throw new InvalidOperationException($"Cannot save unsupported effect type {effect.GetType().Name}."),
+					Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
+					Remaining = active.IsPermanent ? 0 : dose.Remaining, TickProgress = dose.TickProgress,
+					ConditionPath = effect.Look?.ResourcePath ?? "", Hit = dose.Context.Hit, Credit = dose.Context.Credit };
+				if (effect.Look != null && (string.IsNullOrEmpty(record.ConditionPath) || record.ConditionPath.Contains("::")))
+					throw new InvalidOperationException("Cannot save a look without an external resource identity.");
+				if (active.Source != null)
+				{
+					record.HasSource = true;
+					record.SourcePath = player.GetPathTo((Node)active.Source).ToString();
+				}
+				saved.Add(record);
 			}
-			saved.Add(record);
 		}
 		Prepare(player, saved); // Never write a snapshot that this version would reject on load.
 		return saved;

@@ -3,6 +3,7 @@
   "Reaction": 0.4,
   "Spread": 0.12,
   "Attention": 0.75,
+  "Respect": 0.45,
   "Concern": 0.08,
   "Caution": 0.24,
   "Hesitation": 0.1,
@@ -14,12 +15,12 @@
     "Black Ant",
     "lone_black_ant"
    ],
-   "attacks": 21,
-   "avoided": 0.571,
-   "taken": 0.129,
-   "seconds": 5.4,
+   "attacks": 22,
+   "avoided": 0.455,
+   "taken": 0.181,
+   "seconds": 5.7,
    "finished": 1.0,
-   "through": 0.52
+   "through": 0.694
   },
   "soldier_ant": {
    "names": [
@@ -41,7 +42,7 @@
    "taken": 0.043,
    "seconds": 1.0,
    "finished": 1.0,
-   "through": 1.092
+   "through": 1.089
   },
   "cultist_arcanist": {
    "names": [
@@ -58,23 +59,23 @@
    "names": [
     "Cultist Bulwark"
    ],
-   "attacks": 46,
-   "avoided": 0.37,
-   "taken": 0.459,
-   "seconds": 11.9,
+   "attacks": 58,
+   "avoided": 0.328,
+   "taken": 0.626,
+   "seconds": 14.1,
    "finished": 1.0,
-   "through": 0.537
+   "through": 0.617
   },
   "cultist_zealot": {
    "names": [
     "Cultist Zealot"
    ],
-   "attacks": 31,
-   "avoided": 0.129,
-   "taken": 0.346,
-   "seconds": 5.9,
+   "attacks": 30,
+   "avoided": 0.167,
+   "taken": 0.319,
+   "seconds": 5.7,
    "finished": 1.0,
-   "through": 0.726
+   "through": 0.699
   },
   "demon": {
    "names": [
@@ -162,20 +163,20 @@
    "attacks": 24,
    "avoided": 0.25,
    "taken": 0.245,
-   "seconds": 5.9,
+   "seconds": 6.3,
    "finished": 1.0,
-   "through": 0.966
+   "through": 0.911
   },
   "kobold_foreman": {
    "names": [
     "Kobold Foreman"
    ],
-   "attacks": 34,
-   "avoided": 0.618,
-   "taken": 0.237,
-   "seconds": 9.2,
+   "attacks": 35,
+   "avoided": 0.486,
+   "taken": 0.32,
+   "seconds": 7.8,
    "finished": 1.0,
-   "through": 0.322
+   "through": 0.517
   },
   "kobold_shaman": {
    "names": [
@@ -227,23 +228,23 @@
    "names": [
     "Mimic"
    ],
-   "attacks": 28,
-   "avoided": 0.571,
-   "taken": 0.279,
-   "seconds": 7.7,
+   "attacks": 29,
+   "avoided": 0.517,
+   "taken": 0.318,
+   "seconds": 7.5,
    "finished": 1.0,
-   "through": 0.598
+   "through": 0.707
   },
   "minotaur": {
    "names": [
     "The Minotaur"
    ],
-   "attacks": 157,
-   "avoided": 0.72,
-   "taken": 1.171,
-   "seconds": 58.8,
+   "attacks": 146,
+   "avoided": 0.685,
+   "taken": 1.172,
+   "seconds": 54.7,
    "finished": 1.0,
-   "through": 0.322
+   "through": 0.341
   },
   "nymph": {
    "names": [
@@ -261,12 +262,12 @@
    "names": [
     "Orc Captain"
    ],
-   "attacks": 27,
-   "avoided": 0.519,
-   "taken": 0.321,
-   "seconds": 9.2,
+   "attacks": 25,
+   "avoided": 0.4,
+   "taken": 0.368,
+   "seconds": 8.1,
    "finished": 1.0,
-   "through": 0.341
+   "through": 0.443
   },
   "orc_shaman": {
    "names": [
@@ -284,35 +285,35 @@
     "Orc Spearman",
     "orc_sentry"
    ],
-   "attacks": 15,
-   "avoided": 0.4,
-   "taken": 0.14,
-   "seconds": 5.1,
+   "attacks": 13,
+   "avoided": 0.385,
+   "taken": 0.129,
+   "seconds": 4.2,
    "finished": 1.0,
-   "through": 0.751
+   "through": 0.837
   },
   "orc_warrior": {
    "names": [
     "Orc Warrior",
     "lone_grunt"
    ],
-   "attacks": 35,
-   "avoided": 0.429,
-   "taken": 0.376,
-   "seconds": 6.8,
+   "attacks": 33,
+   "avoided": 0.364,
+   "taken": 0.408,
+   "seconds": 5.8,
    "finished": 1.0,
-   "through": 0.561
+   "through": 0.721
   },
   "giant_rat": {
    "names": [
     "Giant Rat"
    ],
-   "attacks": 27,
-   "avoided": 0.407,
-   "taken": 0.376,
-   "seconds": 7.3,
+   "attacks": 24,
+   "avoided": 0.292,
+   "taken": 0.392,
+   "seconds": 6.4,
    "finished": 1.0,
-   "through": 0.866
+   "through": 1.039
   },
   "rat": {
    "names": [
@@ -322,9 +323,9 @@
    "attacks": 9,
    "avoided": 0.889,
    "taken": 0.01,
-   "seconds": 1.3,
+   "seconds": 1.0,
    "finished": 1.0,
-   "through": 0.132
+   "through": 0.163
   },
   "sewer_rat": {
    "names": [
@@ -336,6 +337,39 @@
    "seconds": 0.9,
    "finished": 1.0,
    "through": 2.02
+  },
+  "crypt_crossbow": {
+   "names": [
+    "Crypt Crossbowman"
+   ],
+   "attacks": 11,
+   "avoided": 0.364,
+   "taken": 0.08,
+   "seconds": 5.3,
+   "finished": 1.0,
+   "through": 0.792
+  },
+  "crypt_minion": {
+   "names": [
+    "Crypt Minion"
+   ],
+   "attacks": 10,
+   "avoided": 0.4,
+   "taken": 0.046,
+   "seconds": 2.0,
+   "finished": 1.0,
+   "through": 1.014
+  },
+  "crypt_warrior": {
+   "names": [
+    "Crypt Warrior"
+   ],
+   "attacks": 24,
+   "avoided": 0.042,
+   "taken": 0.286,
+   "seconds": 7.2,
+   "finished": 1.0,
+   "through": 0.994
   },
   "skeleton_crossbow": {
    "names": [
@@ -354,8 +388,8 @@
     "Skeleton Mage"
    ],
    "attacks": 27,
-   "avoided": 0.407,
-   "taken": 0.228,
+   "avoided": 0.37,
+   "taken": 0.244,
    "seconds": 6.6,
    "finished": 1.0,
    "through": null
@@ -367,21 +401,21 @@
    "attacks": 7,
    "avoided": 0.0,
    "taken": 0.103,
-   "seconds": 2.0,
+   "seconds": 2.1,
    "finished": 1.0,
-   "through": 0.884
+   "through": 0.868
   },
   "skeleton_warrior": {
    "names": [
     "Skeleton Warrior",
     "lone_warrior"
    ],
-   "attacks": 26,
-   "avoided": 0.308,
-   "taken": 0.43,
-   "seconds": 6.6,
+   "attacks": 24,
+   "avoided": 0.25,
+   "taken": 0.42,
+   "seconds": 6.0,
    "finished": 1.0,
-   "through": 1.041
+   "through": 1.118
   },
   "acid_blob": {
    "names": [
@@ -429,19 +463,19 @@
    "taken": 0.015,
    "seconds": 7.7,
    "finished": 1.0,
-   "through": 0.122
+   "through": 0.166
   },
   "giant_spider": {
    "names": [
     "Giant Spider",
     "lone_giant_spider"
    ],
-   "attacks": 35,
-   "avoided": 0.371,
-   "taken": 0.741,
-   "seconds": 10.0,
+   "attacks": 31,
+   "avoided": 0.355,
+   "taken": 0.669,
+   "seconds": 8.5,
    "finished": 1.0,
-   "through": 0.683
+   "through": 0.722
   },
   "spiderling": {
    "names": [
@@ -472,24 +506,24 @@
     "Sewer Tentacle",
     "lurking_tentacle"
    ],
-   "attacks": 19,
-   "avoided": 0.368,
-   "taken": 0.236,
-   "seconds": 5.9,
+   "attacks": 22,
+   "avoided": 0.364,
+   "taken": 0.268,
+   "seconds": 6.7,
    "finished": 1.0,
-   "through": 0.562
+   "through": 0.561
   },
   "troll": {
    "names": [
     "Troll",
     "lone_troll"
    ],
-   "attacks": 30,
-   "avoided": 0.533,
-   "taken": 0.263,
-   "seconds": 10.2,
+   "attacks": 29,
+   "avoided": 0.483,
+   "taken": 0.275,
+   "seconds": 9.5,
    "finished": 1.0,
-   "through": 0.689
+   "through": 0.772
   },
   "ghost": {
    "names": [
@@ -508,11 +542,11 @@
     "haunted_graves, above ground"
    ],
    "attacks": 16,
-   "avoided": 0.312,
-   "taken": 0.248,
-   "seconds": 5.9,
+   "avoided": 0.25,
+   "taken": 0.265,
+   "seconds": 5.6,
    "finished": 1.0,
-   "through": 0.74
+   "through": 0.827
   },
   "wraith": {
    "names": [
@@ -530,12 +564,12 @@
    "names": [
     "Zombie Walker"
    ],
-   "attacks": 17,
-   "avoided": 0.882,
-   "taken": 0.05,
-   "seconds": 8.2,
+   "attacks": 19,
+   "avoided": 0.632,
+   "taken": 0.214,
+   "seconds": 7.6,
    "finished": 1.0,
-   "through": 0.075
+   "through": 0.344
   },
   "vampire_overlord": {
    "names": [
@@ -553,12 +587,12 @@
     "Werewolf",
     "lone_werewolf"
    ],
-   "attacks": 58,
-   "avoided": 0.5,
-   "taken": 0.552,
-   "seconds": 15.1,
+   "attacks": 51,
+   "avoided": 0.333,
+   "taken": 0.652,
+   "seconds": 13.6,
    "finished": 1.0,
-   "through": 0.511
+   "through": 0.684
   },
   "gargoyle+gargoyle+gargoyle+gargoyle": {
    "names": [
@@ -586,210 +620,210 @@
    "names": [
     "rat_pack"
    ],
-   "attacks": 22,
-   "avoided": 0.364,
-   "taken": 0.269,
-   "seconds": 4.2,
+   "attacks": 19,
+   "avoided": 0.158,
+   "taken": 0.318,
+   "seconds": 3.5,
    "finished": 1.0,
-   "through": 1.003
+   "through": 1.422
   },
   "rat+rat+rat+rat+rat": {
    "names": [
     "rat_horde"
    ],
    "attacks": 33,
-   "avoided": 0.455,
-   "taken": 0.357,
-   "seconds": 5.0,
+   "avoided": 0.364,
+   "taken": 0.412,
+   "seconds": 4.5,
    "finished": 1.0,
-   "through": 0.373
+   "through": 0.478
   },
   "skeleton_minion+skeleton_minion": {
    "names": [
     "fodder_pair"
    ],
    "attacks": 25,
-   "avoided": 0.24,
-   "taken": 0.256,
-   "seconds": 5.2,
+   "avoided": 0.16,
+   "taken": 0.286,
+   "seconds": 4.9,
    "finished": 1.0,
-   "through": 0.691
+   "through": 0.817
   },
   "skeleton_warrior+skeleton_minion": {
    "names": [
     "patrol"
    ],
-   "attacks": 39,
-   "avoided": 0.359,
-   "taken": 0.456,
-   "seconds": 6.9,
+   "attacks": 41,
+   "avoided": 0.195,
+   "taken": 0.579,
+   "seconds": 7.0,
    "finished": 1.0,
-   "through": 0.694
+   "through": 0.868
   },
   "skeleton_warrior+skeleton_warrior+skeleton_mage+skeleton_minion+skeleton_minion": {
    "names": [
     "skeleton_warband"
    ],
-   "attacks": 208,
-   "avoided": 0.264,
-   "taken": 2.741,
-   "seconds": 24.9,
+   "attacks": 194,
+   "avoided": 0.263,
+   "taken": 2.665,
+   "seconds": 22.9,
    "finished": 1.0,
-   "through": 0.484
+   "through": 0.513
   },
   "spiderling+spiderling+spiderling": {
    "names": [
     "spider_brood"
    ],
-   "attacks": 23,
-   "avoided": 0.435,
-   "taken": 0.242,
-   "seconds": 3.5,
+   "attacks": 19,
+   "avoided": 0.211,
+   "taken": 0.274,
+   "seconds": 2.7,
    "finished": 1.0,
-   "through": 0.492
+   "through": 0.736
   },
   "spiderling+spiderling+spiderling+spiderling+spiderling": {
    "names": [
     "spider_swarm"
    ],
-   "attacks": 35,
-   "avoided": 0.343,
-   "taken": 0.42,
-   "seconds": 4.0,
+   "attacks": 33,
+   "avoided": 0.394,
+   "taken": 0.371,
+   "seconds": 3.4,
    "finished": 1.0,
-   "through": 0.575
+   "through": 0.592
   },
   "giant_spider+spiderling+spiderling+spiderling": {
    "names": [
     "giant_spider_brood"
    ],
-   "attacks": 67,
-   "avoided": 0.478,
-   "taken": 0.937,
-   "seconds": 11.6,
+   "attacks": 52,
+   "avoided": 0.365,
+   "taken": 0.795,
+   "seconds": 8.4,
    "finished": 1.0,
-   "through": 0.635
+   "through": 0.739
   },
   "zombie_walker+zombie_walker+zombie_walker": {
    "names": [
     "restless_graves"
    ],
-   "attacks": 55,
-   "avoided": 0.8,
-   "taken": 0.354,
-   "seconds": 11.7,
+   "attacks": 60,
+   "avoided": 0.717,
+   "taken": 0.565,
+   "seconds": 13.5,
    "finished": 1.0,
-   "through": 0.175
+   "through": 0.242
   },
   "zombie_walker+zombie_walker+zombie_walker+zombie_walker": {
    "names": [
     "rising_dead"
    ],
-   "attacks": 64,
-   "avoided": 0.859,
-   "taken": 0.3,
-   "seconds": 14.5,
+   "attacks": 71,
+   "avoided": 0.634,
+   "taken": 0.874,
+   "seconds": 12.9,
    "finished": 1.0,
-   "through": 0.114
+   "through": 0.369
   },
   "zombie_walker+zombie_walker+zombie_walker+zombie_walker+zombie_walker": {
    "names": [
     "grave_horde"
    ],
-   "attacks": 80,
-   "avoided": 0.912,
-   "taken": 0.237,
-   "seconds": 17.9,
+   "attacks": 72,
+   "avoided": 0.625,
+   "taken": 0.895,
+   "seconds": 13.1,
    "finished": 1.0,
-   "through": 0.066
+   "through": 0.34
   },
   "ghoul+zombie_walker+zombie_walker": {
    "names": [
     "haunted_graves"
    ],
-   "attacks": 61,
-   "avoided": 0.639,
-   "taken": 0.583,
-   "seconds": 13.5,
+   "attacks": 68,
+   "avoided": 0.456,
+   "taken": 1.069,
+   "seconds": 12.5,
    "finished": 1.0,
-   "through": 0.25
+   "through": 0.492
   },
   "giant_bat+giant_bat+giant_bat": {
    "names": [
     "bat_swarm"
    ],
-   "attacks": 29,
-   "avoided": 0.483,
-   "taken": 0.194,
-   "seconds": 2.8,
+   "attacks": 26,
+   "avoided": 0.577,
+   "taken": 0.139,
+   "seconds": 2.0,
    "finished": 1.0,
-   "through": 0.53
+   "through": 0.527
   },
   "giant_bat+giant_bat+giant_bat+giant_bat+giant_bat": {
    "names": [
     "bat_flock"
    ],
-   "attacks": 54,
-   "avoided": 0.5,
-   "taken": 0.364,
-   "seconds": 4.8,
+   "attacks": 41,
+   "avoided": 0.488,
+   "taken": 0.274,
+   "seconds": 3.8,
    "finished": 1.0,
-   "through": 0.441
+   "through": 0.419
   },
   "orc_warrior+orc_warrior": {
    "names": [
     "grunt_pair"
    ],
-   "attacks": 84,
-   "avoided": 0.536,
-   "taken": 0.85,
-   "seconds": 10.6,
+   "attacks": 77,
+   "avoided": 0.364,
+   "taken": 1.011,
+   "seconds": 9.2,
    "finished": 1.0,
-   "through": 0.467
+   "through": 0.639
   },
   "orc_warrior+orc_warrior+orc_warrior": {
    "names": [
     "grunt_trio"
    ],
-   "attacks": 109,
-   "avoided": 0.44,
-   "taken": 1.202,
-   "seconds": 12.3,
+   "attacks": 111,
+   "avoided": 0.396,
+   "taken": 1.341,
+   "seconds": 12.6,
    "finished": 1.0,
-   "through": 0.474
+   "through": 0.516
   },
   "orc_warrior+orc_warrior+orc_shaman": {
    "names": [
     "orc_warband"
    ],
-   "attacks": 114,
-   "avoided": 0.57,
-   "taken": 0.834,
-   "seconds": 17.5,
+   "attacks": 116,
+   "avoided": 0.474,
+   "taken": 1.067,
+   "seconds": 16.9,
    "finished": 1.0,
-   "through": 0.301
+   "through": 0.401
   },
   "orc_captain+orc_spearman": {
    "names": [
     "guard_post"
    ],
-   "attacks": 68,
-   "avoided": 0.353,
-   "taken": 0.918,
-   "seconds": 16.5,
+   "attacks": 58,
+   "avoided": 0.293,
+   "taken": 0.808,
+   "seconds": 14.7,
    "finished": 1.0,
-   "through": 0.626
+   "through": 0.62
   },
   "orc_captain+orc_warrior+orc_spearman": {
    "names": [
     "vanguard"
    ],
-   "attacks": 111,
-   "avoided": 0.369,
-   "taken": 1.505,
-   "seconds": 18.4,
+   "attacks": 104,
+   "avoided": 0.413,
+   "taken": 1.307,
+   "seconds": 17.0,
    "finished": 1.0,
-   "through": 0.497
+   "through": 0.468
   },
   "sewer_rat+sewer_rat+sewer_rat": {
    "names": [
@@ -830,10 +864,10 @@
    ],
    "attacks": 60,
    "avoided": 0.517,
-   "taken": 0.421,
+   "taken": 0.41,
    "seconds": 16.2,
    "finished": 1.0,
-   "through": 0.313
+   "through": 0.305
   },
   "snake+snake": {
    "names": [
@@ -850,23 +884,23 @@
    "names": [
     "troll_with_bats"
    ],
-   "attacks": 28,
-   "avoided": 0.5,
-   "taken": 0.179,
-   "seconds": 8.1,
+   "attacks": 30,
+   "avoided": 0.333,
+   "taken": 0.282,
+   "seconds": 7.9,
    "finished": 1.0,
-   "through": 0.424
+   "through": 0.682
   },
   "troll+troll": {
    "names": [
     "troll_pair"
    ],
-   "attacks": 76,
-   "avoided": 0.711,
-   "taken": 0.426,
-   "seconds": 20.3,
+   "attacks": 60,
+   "avoided": 0.567,
+   "taken": 0.537,
+   "seconds": 14.5,
    "finished": 1.0,
-   "through": 0.224
+   "through": 0.395
   },
   "soldier_ant+soldier_ant": {
    "names": [
@@ -905,34 +939,34 @@
    "names": [
     "kobold_pair"
    ],
-   "attacks": 56,
-   "avoided": 0.411,
-   "taken": 0.46,
-   "seconds": 9.0,
+   "attacks": 51,
+   "avoided": 0.255,
+   "taken": 0.512,
+   "seconds": 9.1,
    "finished": 1.0,
-   "through": 0.906
+   "through": 0.996
   },
   "kobold+kobold+kobold_shaman": {
    "names": [
     "kobold_band"
    ],
-   "attacks": 96,
-   "avoided": 0.406,
-   "taken": 0.711,
-   "seconds": 17.5,
+   "attacks": 86,
+   "avoided": 0.291,
+   "taken": 0.751,
+   "seconds": 15.6,
    "finished": 1.0,
-   "through": 0.644
+   "through": 0.762
   },
   "kobold_foreman+kobold+kobold_shaman": {
    "names": [
     "kobold_foreman_band"
    ],
-   "attacks": 106,
-   "avoided": 0.387,
-   "taken": 0.827,
-   "seconds": 20.0,
+   "attacks": 122,
+   "avoided": 0.484,
+   "taken": 0.798,
+   "seconds": 24.1,
    "finished": 1.0,
-   "through": 0.438
+   "through": 0.352
   },
   "imp+imp+imp": {
    "names": [
@@ -945,27 +979,38 @@
    "finished": 1.0,
    "through": 0.931
   },
+  "evil_sorceress+crypt_warrior+crypt_crossbow+crypt_minion+crypt_minion": {
+   "names": [
+    "sorceress_court"
+   ],
+   "attacks": 375,
+   "avoided": 0.28,
+   "taken": 3.08,
+   "seconds": 38.9,
+   "finished": 1.0,
+   "through": 0.806
+  },
   "giant_rat+sewer_rat+sewer_rat+sewer_rat": {
    "names": [
     "giant_rat_horde"
    ],
-   "attacks": 50,
-   "avoided": 0.4,
-   "taken": 0.594,
-   "seconds": 9.7,
+   "attacks": 52,
+   "avoided": 0.346,
+   "taken": 0.636,
+   "seconds": 9.0,
    "finished": 1.0,
-   "through": 0.44
+   "through": 0.506
   },
   "kobold+kobold_slinger": {
    "names": [
     "kobold_skirmish"
    ],
-   "attacks": 43,
-   "avoided": 0.349,
-   "taken": 0.381,
-   "seconds": 10.3,
+   "attacks": 44,
+   "avoided": 0.409,
+   "taken": 0.358,
+   "seconds": 9.5,
    "finished": 1.0,
-   "through": 0.61
+   "through": 0.618
   },
   "kobold_slinger+kobold_slinger": {
    "names": [
@@ -982,12 +1027,12 @@
    "names": [
     "black_ant_escort"
    ],
-   "attacks": 31,
-   "avoided": 0.613,
-   "taken": 0.191,
-   "seconds": 5.3,
+   "attacks": 30,
+   "avoided": 0.433,
+   "taken": 0.259,
+   "seconds": 5.1,
    "finished": 1.0,
-   "through": 0.456
+   "through": 0.645
   },
   "rattlesnake+rattlesnake": {
    "names": [
@@ -1004,34 +1049,34 @@
    "names": [
     "cultist_zealot_pair"
    ],
-   "attacks": 86,
-   "avoided": 0.116,
-   "taken": 1.109,
-   "seconds": 9.8,
+   "attacks": 88,
+   "avoided": 0.091,
+   "taken": 1.164,
+   "seconds": 10.0,
    "finished": 1.0,
-   "through": 0.905
+   "through": 0.936
   },
   "cultist_bulwark+cultist_zealot": {
    "names": [
     "cultist_patrol"
    ],
-   "attacks": 134,
-   "avoided": 0.224,
-   "taken": 1.673,
-   "seconds": 16.6,
+   "attacks": 130,
+   "avoided": 0.169,
+   "taken": 1.731,
+   "seconds": 15.7,
    "finished": 1.0,
-   "through": 0.841
+   "through": 0.919
   },
   "cultist_bulwark+cultist_zealot+cultist_arcanist": {
    "names": [
     "cultist_coven"
    ],
-   "attacks": 135,
-   "avoided": 0.385,
-   "taken": 1.192,
-   "seconds": 21.0,
+   "attacks": 152,
+   "avoided": 0.303,
+   "taken": 1.598,
+   "seconds": 24.8,
    "finished": 1.0,
-   "through": 0.454
+   "through": 0.516
   },
   "forsaken_warden+skeleton_minion+skeleton_minion+skeleton_minion": {
    "names": [
@@ -1048,23 +1093,23 @@
    "names": [
     "gatekeeper: The Minotaur"
    ],
-   "attacks": 240,
-   "avoided": 0.533,
-   "taken": 2.504,
-   "seconds": 62.5,
+   "attacks": 238,
+   "avoided": 0.445,
+   "taken": 2.844,
+   "seconds": 56.4,
    "finished": 1.0,
-   "through": 0.391
+   "through": 0.46
   },
   "gelatinous_cube+acid_blob+acid_blob+sewer_tentacle+sewer_tentacle": {
    "names": [
     "gatekeeper: The Gelatinous Cube"
    ],
-   "attacks": 457,
-   "avoided": 0.525,
-   "taken": 3.933,
-   "seconds": 53.5,
+   "attacks": 368,
+   "avoided": 0.427,
+   "taken": 3.696,
+   "seconds": 45.2,
    "finished": 1.0,
-   "through": 0.811
+   "through": 0.902
   },
   "stone_golem+kobold+kobold": {
    "names": [
@@ -1094,7 +1139,7 @@
    ],
    "attacks": 472,
    "avoided": 0.373,
-   "taken": 4.177,
+   "taken": 4.174,
    "seconds": 85.8,
    "finished": 1.0,
    "through": 0.47

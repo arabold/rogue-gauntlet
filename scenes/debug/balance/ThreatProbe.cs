@@ -25,6 +25,9 @@ public partial class ThreatProbe : Node
 	/// <summary>Metres from which a pack comes at a class's hero, and the share of the circle it comes from: together, as on a floor.</summary>
 	private const float PackDistance = 10f, PackArc = .2f;
 
+	/// <summary>Metres from the wall behind them at which the hero of a walled fight starts, as if just through its door.</summary>
+	private const float Entrance = 1.5f;
+
 	[Export] public PackedScene ArenaScene { get; set; }
 
 	private DebugArena _arena;
@@ -40,10 +43,12 @@ public partial class ThreatProbe : Node
 	/// hero expected at <c>Depth</c> instead, with that hero's own weapon and health, until the party is dead. <c>Trace</c>
 	/// names a file for the fight's combat trace, which reads like a recorded playtest. With a <c>Class</c> the bot plays
 	/// that class, wielding a <c>Weapon</c> of the kind named and wearing the class's armor, and uses its class move unless
-	/// <c>ClassMove</c> is off; it starts with a <c>Mana</c> share of its pool.
+	/// <c>ClassMove</c> is off; it starts with a <c>Mana</c> share of its pool. A <c>Room</c> of so many metres a side walls the
+	/// fight in, the hero at one wall and the party inside; 0 leaves the arena open.
 	/// </summary>
 	private sealed record Trial(string[] Scenes, ulong Seed, bool Approach, float LeadHealth, float Warmup, float Seconds, float Hit, float HitInterval,
-		HeroBotSkill Bot = null, uint Depth = 1, string Trace = null, string Class = null, string Weapon = null, bool ClassMove = true, float Mana = 1);
+		HeroBotSkill Bot = null, uint Depth = 1, string Trace = null, string Class = null, string Weapon = null, bool ClassMove = true, float Mana = 1,
+		float Room = 0);
 
 	/// <summary>What reached the hero: total damage, and hits and damage by delivery and element.</summary>
 	private sealed class Tally
@@ -95,7 +100,7 @@ public partial class ThreatProbe : Node
 	private async Task<Tally> Play(Trial trial)
 	{
 		PackedScene[] scenes = await Stage(trial);
-		var placed = trial.Class == null ? _monsters.SpawnParty(scenes) : _monsters.SpawnParty(scenes, PackDistance, arc: PackArc);
+		var placed = trial.Class == null ? _monsters.SpawnParty(scenes) : _monsters.SpawnParty(scenes, trial.Room > 0 ? Mathf.Min(PackDistance, trial.Room - 2 * Entrance) : PackDistance, arc: PackArc);
 		if (placed == null || _monsters.Spawned.Count != scenes.Length)
 			throw new InvalidOperationException($"could not spawn {string.Join(", ", trial.Scenes)}");
 		_party = [.. _monsters.SpawnedMonsters];
@@ -163,6 +168,7 @@ public partial class ThreatProbe : Node
 			harness.Recorder.CaptureFrames = false;
 			harness.Recorder.IgnoredEventPrefixes = ["effect."];
 		}
+		Rect2 room = trial.Room > 0 ? WallIn(trial.Room) : _arena.Bounds;
 		AddChild(_arena);
 		await Ticks(1);
 		_hero = harness.Player;
@@ -178,7 +184,7 @@ public partial class ThreatProbe : Node
 			if (!harness.Hero.UpgradeToMatchFloor()) throw new InvalidOperationException("the hero could not be fitted to the floor");
 			_hero.ManaComponent.CurrentMana = _hero.Stats.MaxMana * trial.Mana;
 			if (trial.Class == null) _hero.Stats.BaseArmor -= _hero.Stats.Armor;
-			_arena.AddChild(_bot = new HeroBot(_hero, trial.Bot, Nearest, _arena.Bounds, trial.Seed)
+			_arena.AddChild(_bot = new HeroBot(_hero, trial.Bot, Nearest, room, trial.Seed)
 			{ PlaysClass = trial.Class != null, UsesClassMove = trial.Class != null && trial.ClassMove });
 			return scenes;
 		}
@@ -189,6 +195,27 @@ public partial class ThreatProbe : Node
 		if (_hero.HealthComponent.CurrentHealth < HeroHealth || _hero.HurtBoxComponent.Armor != 0)
 			throw new InvalidOperationException($"the hero has {_hero.HealthComponent.CurrentHealth} health and {_hero.HurtBoxComponent.Armor} armor");
 		return scenes;
+	}
+
+	/// <summary>
+	/// Walls in a square room of <paramref name="size"/> metres ahead of the hero, who starts at the arena's middle facing -Z.
+	/// Goes before the arena enters the tree, whose navigation reads its walls as it starts.
+	/// </summary>
+	private Rect2 WallIn(float size)
+	{
+		const float thickness = 1, height = 4;
+		var room = new Rect2(-size / 2, Entrance - size, size, size);
+		Vector2 middle = room.GetCenter();
+		foreach (Vector2 side in new[] { Vector2.Up, Vector2.Down, Vector2.Left, Vector2.Right })
+		{
+			Vector2 at = middle + side * (size + thickness) / 2;
+			float along = size + 2 * thickness;
+			var wall = new StaticBody3D { Position = new Vector3(at.X, height / 2, at.Y), CollisionLayer = CollisionOutlines.WallLayer, CollisionMask = 0 };
+			wall.AddChild(new CollisionShape3D { Shape = new BoxShape3D
+				{ Size = side.X == 0 ? new Vector3(along, height, thickness) : new Vector3(thickness, height, along) } });
+			_arena.AddChild(wall);
+		}
+		return room;
 	}
 
 	/// <summary>Puts a <paramref name="path"/> weapon in the hero's hand; a wand or staff gets the crystal the class starts with.</summary>

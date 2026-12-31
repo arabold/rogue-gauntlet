@@ -1127,24 +1127,20 @@
     }
    ]
   },
-  "evil_sorceress+crypt_warrior+crypt_crossbow+crypt_minion+crypt_minion": {
+  "evil_sorceress+crypt_warrior+crypt_minion+crypt_minion": {
    "names": [
     "sorceress_court"
    ],
-   "fingerprint": "558d1b6a4de47080",
+   "fingerprint": "4c388098e9782691",
    "phases": [
     {
      "below": 1.0,
-     "dps": 222.409,
-     "error": 0.02,
+     "dps": 183.462,
+     "error": 0.016,
      "kinds": {
       "DirectMelee": {
-       "hits": 1.467,
-       "dps": 163.611
-      },
-      "Projectile": {
-       "hits": 0.3,
-       "dps": 32.619
+       "hits": 1.433,
+       "dps": 157.282
       },
       "Projectile:Water": {
        "hits": 0.3,
@@ -1152,20 +1148,16 @@
       }
      },
      "closing": {
-      "dps": 221.525,
-      "error": 0.02,
+      "dps": 183.462,
+      "error": 0.016,
       "kinds": {
        "DirectMelee": {
         "hits": 1.433,
-        "dps": 162.615
-       },
-       "Projectile": {
-        "hits": 0.3,
-        "dps": 32.619
+        "dps": 157.282
        },
        "Projectile:Water": {
         "hits": 0.3,
-        "dps": 26.292
+        "dps": 26.18
        }
       }
      }
@@ -1174,23 +1166,23 @@
    "fights": [
     {
      "speed": 0.5,
-     "taken": 7165.81,
-     "error": 0.029,
-     "seconds": 41.5,
+     "taken": 5623.7,
+     "error": 0.023,
+     "seconds": 34.0,
      "finished": 1.0
     },
     {
      "speed": 1.0,
-     "taken": 3162.07,
-     "error": 0.032,
-     "seconds": 20.8,
+     "taken": 2488.6,
+     "error": 0.036,
+     "seconds": 17.0,
      "finished": 1.0
     },
     {
      "speed": 2.0,
-     "taken": 1431.2,
-     "error": 0.038,
-     "seconds": 10.4,
+     "taken": 1148.76,
+     "error": 0.034,
+     "seconds": 8.5,
      "finished": 1.0
     }
    ]
@@ -4661,6 +4653,66 @@
     }
    ]
   },
+  "skeleton_warrior+skeleton_mage+skeleton_minion+skeleton_minion": {
+   "names": [
+    "skeleton_warband"
+   ],
+   "fingerprint": "5b5dfc388d04d49c",
+   "phases": [
+    {
+     "below": 1.0,
+     "dps": 78.157,
+     "error": 0.02,
+     "kinds": {
+      "DirectMelee": {
+       "hits": 1.925,
+       "dps": 67.497
+      },
+      "Projectile": {
+       "hits": 0.3,
+       "dps": 10.661
+      }
+     },
+     "closing": {
+      "dps": 76.944,
+      "error": 0.032,
+      "kinds": {
+       "DirectMelee": {
+        "hits": 1.9,
+        "dps": 66.11
+       },
+       "Projectile": {
+        "hits": 0.3,
+        "dps": 10.834
+       }
+      }
+     }
+    }
+   ],
+   "fights": [
+    {
+     "speed": 0.5,
+     "taken": 1655.71,
+     "error": 0.051,
+     "seconds": 27.8,
+     "finished": 1.0
+    },
+    {
+     "speed": 1.0,
+     "taken": 645.92,
+     "error": 0.049,
+     "seconds": 13.5,
+     "finished": 1.0
+    },
+    {
+     "speed": 2.0,
+     "taken": 268.05,
+     "error": 0.139,
+     "seconds": 6.8,
+     "finished": 1.0
+    }
+   ]
+  },
   "skeleton_warrior+skeleton_minion": {
    "names": [
     "patrol"
@@ -4709,66 +4761,6 @@
      "taken": 121.7,
      "error": 0.04,
      "seconds": 4.1,
-     "finished": 1.0
-    }
-   ]
-  },
-  "skeleton_warrior+skeleton_warrior+skeleton_mage+skeleton_minion+skeleton_minion": {
-   "names": [
-    "skeleton_warband"
-   ],
-   "fingerprint": "d5f276d20b6b6c52",
-   "phases": [
-    {
-     "below": 1.0,
-     "dps": 95.248,
-     "error": 0.045,
-     "kinds": {
-      "DirectMelee": {
-       "hits": 2.133,
-       "dps": 85.881
-      },
-      "Projectile": {
-       "hits": 0.3,
-       "dps": 9.367
-      }
-     },
-     "closing": {
-      "dps": 96.049,
-      "error": 0.026,
-      "kinds": {
-       "DirectMelee": {
-        "hits": 2.117,
-        "dps": 86.596
-       },
-       "Projectile": {
-        "hits": 0.3,
-        "dps": 9.454
-       }
-      }
-     }
-    }
-   ],
-   "fights": [
-    {
-     "speed": 0.5,
-     "taken": 2871.55,
-     "error": 0.042,
-     "seconds": 37.8,
-     "finished": 1.0
-    },
-    {
-     "speed": 1.0,
-     "taken": 1361.33,
-     "error": 0.026,
-     "seconds": 18.9,
-     "finished": 1.0
-    },
-    {
-     "speed": 2.0,
-     "taken": 552.49,
-     "error": 0.043,
-     "seconds": 9.3,
      "finished": 1.0
     }
    ]

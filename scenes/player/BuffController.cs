@@ -112,7 +112,7 @@ public partial class BuffController : Node
 
 	/// <summary>
 	/// Applies <paramref name="effect"/> for its seconds at the <paramref name="context"/>'s level. A look shows
-	/// once: a repeat takes its seconds into the activation that shows it (<see cref="ActiveBuff.Reapply"/>), so an effect
+	/// once: a repeat overlaps within the activation that shows it (<see cref="ActiveBuff.Reapply"/>), so an effect
 	/// never stacks with itself; one without a look stacks. A source's hold of the look stays apart, so letting go ends
 	/// only the hold.
 	/// </summary>
@@ -166,8 +166,15 @@ public partial class BuffController : Node
 	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, float hit = 0,
 		DamageCredit credit = default)
 	{
-		var active = AddActivation(effect, new EffectContext(Hit: hit, Credit: credit), source);
-		active.RestoreClock(remaining, tickProgress);
+		var context = new EffectContext(Hit: hit, Credit: credit);
+		// Overlapping entries of one look are saved one by one and come back as the one activation they were.
+		var active = source == null && effect.Look != null ? TimedActivationOf(effect.Look) : null;
+		if (active is { IsPermanent: false } && remaining > 0) active.Overlap(new ActiveBuff.Dose(effect, context, remaining, tickProgress));
+		else
+		{
+			active = AddActivation(effect, context, source);
+			active.RestoreClock(remaining, tickProgress);
+		}
 		Trace("buff.restored", active);
 		IsRestoring = true;
 		EmitSignalBuffsChanged();
@@ -263,6 +270,7 @@ public partial class BuffController : Node
 	{
 		var active = new ActiveBuff();
 		active.Initialize(Target, effect, context, source, hold);
+		active.HandedOver += EmitSignalBuffsChanged;
 		ActiveBuffs.Add(active);
 		AddChild(active);
 		UpdateProcessing();

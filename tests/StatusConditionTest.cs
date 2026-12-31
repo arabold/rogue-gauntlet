@@ -32,29 +32,80 @@ public partial class StatusConditionTest
 	}
 
 	[TestCase]
-	public void ALookShowsOnceAndARepeatTakesTheLongerSecondsAndTheStrongerEntry()
+	public void ALookShowsOnceAndTheStrongestEntryActsForItsOwnSeconds()
 	{
 		(BuffController controller, var changes) = NewController();
-		var poisoned = new StatusCondition();
-		var weak = new HealthOverTime { Points = -1, Seconds = 6, Look = poisoned };
-		var strong = new HealthOverTime { Points = -3, Seconds = 2, Look = poisoned };
+		var skin = new StatusCondition();
+		StatChange Skin(float value, float seconds) => new() { Seconds = seconds, Look = skin,
+			Modifiers = [new StatModifier { Stat = StatType.Strength, Value = value }] };
+		var stats = new PlayerStats();
+		var player = AutoFree(new Player());
+		player.Set(Player.PropertyName.Stats, stats);
+		controller.Actor = player;
+		float bare = stats.Strength;
 
-		AssertInt((int)controller.ApplyBuff(weak)).IsEqual((int)BuffApplication.Applied);
-		AssertInt((int)controller.ApplyBuff(strong)).IsEqual((int)BuffApplication.Refreshed);
+		controller.ApplyBuff(Skin(4, 2));
+		// A weaker, longer one neither replaces the stronger nor adds to it, and lasts out its own time after it.
+		AssertInt((int)controller.ApplyBuff(Skin(1, 6))).IsEqual((int)BuffApplication.Refreshed);
 		AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
-		// The stronger venom takes over without cutting the weaker one's longer clock short.
-		AssertObject(controller.ActiveBuffs[0].Effect).IsSame(strong);
+		AssertFloat(stats.Strength).IsEqual(bare + 4);
 		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(6, .001);
+		// One that is weaker and shorter changes nothing.
+		controller.ApplyBuff(Skin(1, 1));
+		AssertInt(controller.ActiveBuffs[0].Doses.Count()).IsEqual(2);
 
-		controller.ActiveBuffs[0]._PhysicsProcess(5);
-		controller.ApplyBuff(weak);
-		// A weaker repeat extends the clock but never cools it.
-		AssertObject(controller.ActiveBuffs[0].Effect).IsSame(strong);
-		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(6, .001);
+		int before = changes();
+		controller.ActiveBuffs[0]._PhysicsProcess(2);
+		AssertFloat(stats.Strength).IsEqual(bare + 1);
+		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(4, .001);
+		AssertInt(changes()).IsEqual(before + 1); // Observers hear of the handover.
 
 		controller.ClearBuffs();
-		AssertBool(controller.HasCondition(poisoned)).IsFalse();
-		AssertInt(changes()).IsEqual(4);
+		AssertFloat(stats.Strength).IsEqual(bare);
+		AssertBool(controller.HasCondition(skin)).IsFalse();
+	}
+
+	/// <summary>
+	/// Venom (12 a second for 4 s) over a spoiled meal (16 every 4 s for 20 s), whichever comes first and wherever in the
+	/// meal's tick the bite lands: the venom acts for its own seconds, the meal for the rest, and the two never cost more
+	/// than apart. Burns of the same sizes do the same.
+	/// </summary>
+	[TestCase(0, false, DamageElement.None)]
+	[TestCase(210, false, DamageElement.None)]
+	[TestCase(60, true, DamageElement.None)]
+	[TestCase(210, false, DamageElement.Fire)]
+	public void OverlappingLossesNeverCostMoreThanApart(int framesBetween, bool venomFirst, DamageElement element)
+	{
+		var poisoned = new StatusCondition();
+		var meal = new HealthOverTime { Points = -16, Ticks = .25f, Seconds = 20, Element = element, Look = poisoned };
+		var venom = new HealthOverTime { HitShare = .3f, Seconds = 4, Element = element, Look = poisoned };
+		var bite = new EffectContext(Hit: 40);
+
+		float Cost(System.Action<BuffController> first, System.Action<BuffController> second)
+		{
+			var health = AutoFree(new HealthComponent { MaxHealth = 1000 });
+			health.CurrentHealth = 1000;
+			var controller = AutoFree(new BuffController { Health = health });
+			first(controller);
+			for (int frame = 0; frame < 60 * 30; frame++)
+			{
+				if (frame == framesBetween) second?.Invoke(controller);
+				if (controller.ActiveBuffs.Count > 0) controller.ActiveBuffs[0]._PhysicsProcess(1 / 60.0);
+				controller._PhysicsProcess(1 / 60.0);
+			}
+			AssertInt(controller.ActiveBuffs.Count).IsEqual(0);
+			return 1000 - health.CurrentHealth;
+		}
+
+		void Eat(BuffController controller) => controller.ApplyBuff(meal);
+		void Bitten(BuffController controller) => controller.ApplyBuff(venom, bite);
+		float mealAlone = Cost(Eat, null), venomAlone = Cost(Bitten, null);
+		AssertFloat(mealAlone).IsEqualApprox(80, .01);
+		AssertFloat(venomAlone).IsEqualApprox(48, .01);
+		float together = venomFirst ? Cost(Bitten, Eat) : Cost(Eat, Bitten);
+		AssertFloat(together).IsLessEqual(mealAlone + venomAlone);
+		// Neither is lost: the venom's full bite and most of the meal still land.
+		AssertFloat(together).IsGreaterEqual(venomAlone + mealAlone - 32);
 	}
 
 	[TestCase]

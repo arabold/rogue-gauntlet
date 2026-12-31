@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -10,7 +12,8 @@ public partial class ActiveBuff : Node
 	public IBuffTarget Target { get; private set; }
 	public LastingEffect Effect { get; private set; }
 	public object Source { get; private set; }
-	public double RemainingDuration { get; private set; }
+	/// <summary>Seconds until its look ends, the waiting entries (<see cref="Doses"/>) included.</summary>
+	public double RemainingDuration => _waiting.Count > 0 ? _waiting[^1].Remaining : _remaining;
 	public double TickProgress => _tickAccumulator;
 	/// <summary>The hit that set it, before armor; a burn deals its share of it (<see cref="HealthOverTime.HitShare"/>). 0 for none.</summary>
 	public float Hit { get; private set; }
@@ -30,6 +33,22 @@ public partial class ActiveBuff : Node
 	/// <summary>What the effect keeps for this one activation, such as a ward's remaining pool; entries themselves are shared.</summary>
 	public object State { get; set; }
 
+	/// <summary>One overlapping entry with its own clock, as it acts, waits and is saved.</summary>
+	public readonly record struct Dose(LastingEffect Effect, EffectContext Context, double Remaining, double TickProgress)
+	{
+		public float Strength => Effect.Strength(Context.Hit);
+	}
+
+	/// <summary>The acting entry, then the weaker ones that outlast it, each for longer than the one before.</summary>
+	public IEnumerable<Dose> Doses => _waiting.Prepend(new Dose(Effect,
+		new EffectContext(Level, Hit, Origin, Faction, Credit: Credit), _remaining, _tickAccumulator));
+
+	/// <summary>The acting entry ran out and a waiting one took over.</summary>
+	public event Action HandedOver;
+
+	private List<Dose> _waiting = [];
+	/// <summary>Seconds the acting entry has left.</summary>
+	private double _remaining;
 	private double _tickAccumulator = 0;
 	private const double TickTolerance = 1e-6;
 	private bool _removed;
@@ -49,7 +68,7 @@ public partial class ActiveBuff : Node
 		Source = source;
 		float seconds = hold ? 0 : effect.AmountFor(in context);
 		_isPermanent = seconds <= 0;
-		RemainingDuration = seconds;
+		_remaining = seconds;
 		Take(in context);
 		Effect.OnApply(this);
 	}
@@ -58,7 +77,8 @@ public partial class ActiveBuff : Node
 	public void Refresh(float duration)
 	{
 		_isPermanent = duration <= 0;
-		RemainingDuration = duration;
+		_waiting.Clear();
+		_remaining = duration;
 		if (IsInsideTree()) UpdateProcessing();
 	}
 
@@ -66,18 +86,49 @@ public partial class ActiveBuff : Node
 	public void Expire()
 	{
 		_isPermanent = false;
-		RemainingDuration = 0;
+		_waiting.Clear();
+		_remaining = 0;
 	}
 
 	/// <summary>
-	/// Takes in a repeat of its look: it lasts at least the repeat's seconds and keeps the stronger of the two entries
-	/// (<see cref="LastingEffect.Strength"/>), so a weaker repeat never shortens or cools it.
+	/// Takes in a repeat of its look, which overlaps what is here (<see cref="Overlap"/>). One that lasts until removed
+	/// needs no repeat.
 	/// </summary>
 	public void Reapply(LastingEffect effect, in EffectContext context)
 	{
 		float seconds = effect.AmountFor(in context);
-		if (!IsPermanent && seconds > RemainingDuration) Refresh(seconds);
-		if (effect.Strength(context.Hit) < Effect.Strength(Hit)) return;
+		if (IsPermanent || seconds <= 0) return;
+		// At one tick rate the beat goes on, so quick repeats cannot keep putting off the next tick.
+		double progress = effect.TicksPerSecond == Effect.TicksPerSecond ? _tickAccumulator : 0;
+		Overlap(new Dose(effect, context, seconds, progress));
+	}
+
+	/// <summary>
+	/// Adds <paramref name="dose"/> beside the entries already here: the strongest acts, and only those that outlast
+	/// every stronger one wait for their turn, so together they never do more than they would apart.
+	/// </summary>
+	public void Overlap(Dose dose)
+	{
+		var kept = new List<Dose>();
+		foreach (var next in Doses.Prepend(dose).OrderByDescending(static entry => entry.Strength).ThenByDescending(static entry => entry.Remaining))
+			if (kept.Count == 0 || next.Remaining > kept[^1].Remaining) kept.Add(next);
+		_waiting = kept;
+		ActNext();
+	}
+
+	/// <summary>Hands over to the first waiting entry.</summary>
+	private void ActNext()
+	{
+		var next = _waiting[0];
+		_waiting.RemoveAt(0);
+		// Each tick rate counts its own beat, or a slow one's progress would burst into several quick ticks.
+		if (next.Effect.TicksPerSecond != Effect.TicksPerSecond) _tickAccumulator = next.TickProgress;
+		_remaining = next.Remaining;
+		Become(next.Effect, next.Context);
+	}
+
+	private void Become(LastingEffect effect, in EffectContext context)
+	{
 		if (!ReferenceEquals(effect, Effect))
 		{
 			Effect.OnRemove(this);
@@ -100,7 +151,7 @@ public partial class ActiveBuff : Node
 	/// <summary>Restore a prevalidated clock without replaying periodic ticks.</summary>
 	public void RestoreClock(double remaining, double tickProgress)
 	{
-		RemainingDuration = remaining;
+		_remaining = remaining;
 		_isPermanent = remaining <= 0;
 		_tickAccumulator = tickProgress;
 	}
@@ -136,8 +187,10 @@ public partial class ActiveBuff : Node
 
 		// Only count time up to what remains, so a large frame near expiry cannot drive extra ticks past the end.
 		// Permanent activations accrue the full frame.
-		double step = IsPermanent ? delta : Math.Min(delta, RemainingDuration);
-		if (!IsPermanent) RemainingDuration -= delta;
+		double step = IsPermanent ? delta : Math.Min(delta, _remaining);
+		if (!IsPermanent) _remaining -= delta;
+		for (int index = 0; index < _waiting.Count; index++)
+			_waiting[index] = _waiting[index] with { Remaining = _waiting[index].Remaining - delta };
 
 		if (Effect.TicksPerSecond > 0)
 		{
@@ -152,6 +205,11 @@ public partial class ActiveBuff : Node
 			}
 		}
 
+		if (_waiting.Count > 0 && _remaining <= TickTolerance)
+		{
+			do ActNext(); while (_waiting.Count > 0 && _remaining <= TickTolerance);
+			HandedOver?.Invoke();
+		}
 		if (IsExpired) Deactivate();
 	}
 }

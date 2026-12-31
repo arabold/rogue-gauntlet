@@ -902,7 +902,7 @@ def classes(match=None) -> Group:
             if mf.get(move, key) != P.MOVES[cls["move"]][param]:
                 g.note(f"{name}: its class move's {key} is {mf.get(move, key)}, the model's {P.MOVES[cls['move']][param]}")
         kinds = _kit_kinds(f, s)
-        expected = {cls.get("starter", cls["weapon"])} | ({cls["opener"]} if "opener" in cls else set())
+        expected = {cls["weapon"]} | ({cls["opener"]} if "opener" in cls else set())
         if not expected <= kinds:
             g.note(f"{name}: starts with {', '.join(sorted(kinds)) or 'no weapon'}; "
                    f"the model expects {', '.join(sorted(expected))}")

@@ -5,8 +5,8 @@ using System.Text.Json.Serialization;
 /// An effect that lasts: applying it starts an activation (<see cref="ActiveBuff"/>) on the target's
 /// <see cref="BuffController"/>, which keeps its clock, its refresh and its save. It belongs to its target, so it
 /// outlives the hit or spell that set it. Its <see cref="Look"/> is what the player sees and reads (visual, color, log
-/// lines): a target holds one activation per look, and a repeat refreshes it to the longer seconds and the stronger
-/// amount, never stacking. One without a look, a stat potion, stacks.
+/// lines): a target holds one activation per look, and overlapping entries never stack: the strongest acts for its
+/// own seconds, then a weaker one that outlasts it for the rest. One without a look, a stat potion, stacks.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -50,7 +50,7 @@ public abstract partial class LastingEffect : Effect
 	/// <summary>Useful unless the target already carries it, or its look.</summary>
 	public override bool IsUsefulOn(IBuffTarget target) => target?.Buffs?.HasEquivalent(this) == false;
 
-	/// <summary>How hard an activation lit by <paramref name="hit"/> acts, so a repeat of one look keeps the stronger entry.</summary>
+	/// <summary>How hard an activation lit by <paramref name="hit"/> acts, so the strongest of one look's entries acts first; of equals, the longest.</summary>
 	public virtual float Strength(float hit) => 0;
 
 	/// <summary>
