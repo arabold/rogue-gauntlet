@@ -46,16 +46,17 @@ L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scene
 | Rogue | **Smoke Bomb** | A blinding flash and a 4 m wide cloud, as wide as melee monsters stand off, that stays for 3 s: monsters inside stumble about unable to attack or defend and are [Vulnerable](combat-system.md#facing-and-sneak-attacks); a gatekeeper is only Vulnerable | 12 s |
 | Knight | **Shield Charge** | Rushes 5 m where the Knight faces, with or without a shield: everything in the half circle ahead takes half a normal hit once, is thrown 2 m to the side it stands on and is Vulnerable for 2 s | 10 s |
 
-Every move but the Knight's grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage follows from the hero's level alone, so nothing is chosen or saved, and it is the spell level the move casts at. The recharge never changes. Reaching a stage writes a log line and flashes the move's button.
+Every move grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage follows from the hero's level alone, so nothing is chosen or saved, and it is the spell level the move casts at. The recharge never changes. Reaching a stage writes a log line and flashes the move's button.
 
 | Move | From level 8 | From level 16 |
 | --- | --- | --- |
 | **War Cry** | The cry reaches 5.5 m and monsters cower for 2.5 s | Each kill keeps the rage going 1 s longer, at most 4 s a cry (`LastingEffect.KillSecondsByLevel`) |
 | **Protective Burst** | The air explodes: half a normal hit of air damage, with a heavier impact | Radius and push grow to 4 m, damage to three quarters of a hit |
 | **Smoke Bomb** | The smoke turns green and also poisons: 15% of a hit a second, past armor, until 2 s after leaving it; gatekeepers too | The cloud is 6 m wide and stays 4.5 s |
+| **Shield Charge** | Rushes 6.5 m at the same speed and reaches 2.6 m ahead instead of 2.2 m | What it throws is also stunned for 1.5 s; it takes twice the poise (40), which is what a gatekeeper feels, as none can be stunned |
 
 - **As a spell:** the cry, the burst and the smoke are spells without a mana price (`SpellClassAction`): two `BurstSpellEffect`s and a `StandingGroundSpellEffect`.
-- **As an attack:** the charge is a travelling melee attack (`ChargeClassAction`) with `ThrowsAside`. Ordinary hits do not stop it. A wall ends it, and so does a gatekeeper in its way, which cannot be thrown and loses poise instead. Neither armor nor a slow weapon shortens it.
+- **As an attack:** the charge is a travelling melee attack (`ChargeClassAction`, one `AttackDefinition` a stage) with `ThrowsAside`. Ordinary hits do not stop it. A wall ends it, and so does a gatekeeper in its way, which cannot be thrown and loses poise instead. A monster in the uninterruptible part of its attack cannot be thrown either and blocks the way. Neither armor nor a slow weapon shortens it.
 - **Confusion:** a confused monster drops what it does and staggers at half speed in turning directions, off pits and walls (`EnemyBehaviorComponent.IsDisoriented`). Being carried through an uninterruptible attack, staggered or held comes first.
 - **Cowering:** under the same conditions, a cowering monster stops where it stands, ducks and neither attacks nor defends (`EnemyBehaviorComponent.IsCowering`). It is not Vulnerable. Brutes and gatekeepers never cower.
 

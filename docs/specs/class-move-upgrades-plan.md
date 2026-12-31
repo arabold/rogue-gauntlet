@@ -1,6 +1,6 @@
 # Class move upgrades
 
-Status: slices 1 and 2 (stages, Mage, Rogue, Barbarian) are built and await a playtest (2026-12-31); the rest is proposed. The four [class moves](../weapon-attack-system.md#class-moves) gain an effect or a bigger shape at two hero levels, and the Barbarian's Rage opens with a War Cry that scares attackers off.
+Status: slices 1 to 3 (the stages of all four classes) are built and await a playtest (2026-12-31); descriptions and balance are proposed. The four [class moves](../weapon-attack-system.md#class-moves) gain an effect or a bigger shape at two hero levels, and the Barbarian's Rage opens with a War Cry that scares attackers off.
 
 ## Why
 
@@ -100,10 +100,6 @@ Stages exist (`ClassAction.StageLevels`; a stage is the spell level the move cas
 ```csharp
 // ClassAction
 [Export] public string[] DescriptionByStage { get; set; } = []; // replaces Description
-
-// ChargeClassAction: replaces Attack and Duration's single value.
-[Export] public AttackDefinition[] AttackByStage { get; set; } = [];
-[Export] public float[] DurationByStage { get; set; } = [];
 ```
 
 
@@ -118,14 +114,13 @@ Stages exist (`ClassAction.StageLevels`; a stage is the spell level the move cas
 
 1. **Stages, Mage and Rogue (built).** The stage rule, the air burst, the poison smoke, log lines and the button flash. Playable: set a hero to level 7, 8 or 16 with the Hero debug tool.
 2. **War Cry (built).** Cowering, Rage's armor and the kills that extend it, with a roar and a pose. The roar borrows the orcs' voice.
-3. **Knight.** The longer charge, the stun and the stronger poise break.
+3. **Knight (built).** The longer charge, the stun and the stronger poise break.
 4. **Descriptions and balance.** The Gear tab's text, the model, the bot comparison, and tuning after a playtest of each class.
 
 Each slice ships with tests of what the player gets: the effect is missing one level below its stage and present at it, gatekeepers resist what they should, and a saved Rage continues. Check the shake, the green smoke and frame times on the phone.
 
 ## To verify while building
 
-- Whether a stunned monster is still thrown aside, or the stun has to start after the throw.
 - Whether a heavy shake every 8 s tires the player; the medium one is the fallback.
 
 ## Open decisions

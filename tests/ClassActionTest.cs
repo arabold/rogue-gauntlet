@@ -490,6 +490,68 @@ public class ClassActionTest
 		AssertFloat(pack[2].HealthComponent.CurrentHealth).IsEqual(500);
 	}
 
+	/// <summary>
+	/// The charge runs farther from its first upgrade, and from the next it also stuns what it throws, which still flies
+	/// aside, and shakes a gatekeeper's poise harder; a gatekeeper is never stunned.
+	/// </summary>
+	[TestCase]
+	public async Task TheChargeRunsFartherAndThenStunsWithTheHerosLevel()
+	{
+		var (runner, player) = await Load(Charge, recharge: .5f);
+		using var scope = runner;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		var monster = (await Spawn(runner, new Vector3(.6f, 0, -2.5f)))[0];
+		var gatekeeper = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(8, 0, 4), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn");
+		gatekeeper.HurtBoxComponent.Awareness = null;
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		async Task Rush(int level, EnemyBase target, Vector3 spot)
+		{
+			player.Stats.SetLevel(level);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.ClassActionSlot.IsOnCooldown && !player.IsPerformingAction, 3);
+			TestFactories.PlaceAt(player, Vector3.Zero);
+			player.MovementComponent.SnapLookAtDirection(Vector3.Forward);
+			TestFactories.PlaceAt(target, spot);
+			target.HealthComponent.SetHealth(5000, 5000);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertBool(player.ActionManager.TryPerformClassAction()).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 5000, 2);
+		}
+
+		async Task<(float Run, bool Stunned, float Thrown)> ChargeAt(int level)
+		{
+			await Rush(level, monster, new Vector3(.6f, 0, -2.5f));
+			bool stunned = monster.BuffController.HasState(ActorState.Stunned);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2);
+			float run = -player.GlobalPosition.Z;
+			await TestFactories.AwaitPhysicsUntil(runner, () => !monster.MovementComponent.IsPushed, 2);
+			float thrown = monster.GlobalPosition.X - .6f;
+			await TestFactories.AwaitPhysicsUntil(runner, () => !monster.BuffController.HasState(ActorState.Stunned), 2);
+			return (run, stunned, thrown);
+		}
+
+		var first = await ChargeAt(7);
+		var second = await ChargeAt(8);
+		AssertFloat(second.Run).OverrideFailureMessage("The charge ran no farther").IsBetween(first.Run + 1.2f, first.Run + 1.8f);
+		AssertBool(first.Stunned || (await ChargeAt(15)).Stunned).OverrideFailureMessage("The charge stunned a level early").IsFalse();
+		var third = await ChargeAt(16);
+		AssertBool(third.Stunned).IsTrue();
+		AssertFloat(third.Thrown).IsEqualApprox(first.Thrown, .3f);
+
+		TestFactories.PlaceAt(monster, new Vector3(-8, 0, 4));
+		async Task<float> PoiseLostAt(int level)
+		{
+			gatekeeper.HurtBoxComponent.Poise.Restore();
+			float before = gatekeeper.HurtBoxComponent.Poise.Current;
+			await Rush(level, gatekeeper, new Vector3(0, 0, -4));
+			AssertBool(gatekeeper.BuffController.HasState(ActorState.Stunned)).IsFalse();
+			return before - gatekeeper.HurtBoxComponent.Poise.Current;
+		}
+		float lost = await PoiseLostAt(8);
+		float more = await PoiseLostAt(16);
+		AssertFloat(more).OverrideFailureMessage($"Poise lost: {lost} before, {more} now").IsGreater(lost + 10);
+	}
+
 	[TestCase]
 	public async Task BloodthirstChargesOnceThroughACrowd()
 	{

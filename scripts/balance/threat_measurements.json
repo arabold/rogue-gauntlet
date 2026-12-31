@@ -1079,7 +1079,7 @@
    "names": [
     "sorceress_court"
    ],
-   "fingerprint": "21b109d30980dacb",
+   "fingerprint": "5def9c9233f1ea8b",
    "phases": [
     {
      "below": 1.0,
@@ -4605,7 +4605,7 @@
    "names": [
     "skeleton_warband"
    ],
-   "fingerprint": "205a6415b3f8a6e2",
+   "fingerprint": "e3609ec1e118755a",
    "phases": [
     {
      "below": 1.0,
@@ -4647,8 +4647,8 @@
     },
     {
      "speed": 1.0,
-     "taken": 645.92,
-     "error": 0.049,
+     "taken": 644.49,
+     "error": 0.08,
      "seconds": 13.5,
      "finished": 1.0
     },
