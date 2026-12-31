@@ -36,9 +36,8 @@
 - Six fights each, half in the open and half in a 12 m room, since open ground flatters the ranged kits. Gatekeepers have halls and are fought in the open only.
 - The same fights without the class move at the first depth, for what the move is worth.
 - Every fight is kept, not only the mean: one pack cost the same Knight 17% and 106% of its health, and that spread is what kills runs.
-- Each entry carries the party's fingerprint plus one of the hero's side (class, kit, moves, `hero_bot.json`), so only what changed is played again. C# changes still need `--all`.
 
-All of them are about 5,500 fights. The first 552 took 49 seconds on this Mac, long gatekeeper fights included.
+How to run it is in the [balance model](../balance-model.md#hero-bot). All of them are about 5,500 fights; the first 552 took 49 seconds on this Mac.
 
 **Floors**: `EncounterPacingProbe` already deals seeded floors through the game's own catalog. It gains an output file listing each floor's packs.
 

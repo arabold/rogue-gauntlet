@@ -649,7 +649,7 @@ Both sets make the bot's mistakes, so a move's worth to one kit is surer than on
 walls to be cornered against, which favors the ranged kits. Without `--classes` the bot uses neither K nor L.
 
 A `ThreatProbe` trial with a `Room` walls the fight into a square room of that many metres a side (8 is a cell, 12 a small
-room); the commands above always play in the open. Compare both before calling an encounter too strong or too weak:
+room); `bot` always plays in the open, `fights` half in a 12 m room. Compare both before calling an encounter too strong or too weak:
 ranged kits lose clearly more in small rooms, melee kits about the same. The room has no cover, and the bot would not use
 any, so an attack a player breaks by stepping behind a column, such as the Vampire Overlord's Life Drain, looks worse
 here than it is. Play an encounter at the depth it first appears on, not at its authored depth.

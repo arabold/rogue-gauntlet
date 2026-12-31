@@ -15,13 +15,12 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
-import math
+from collections import defaultdict
 from pathlib import Path
 
 import bot as B
 import content as C
 import measured as X
-import model as M
 import params as P
 import resources as R
 import world as W
@@ -30,7 +29,7 @@ PATH = Path(__file__).with_name("hero_fights.json")
 SEEDS = 6                   # fights of each setup: the first half in the open, the second in a room
 ROOM = 12.0                 # metres a side: a small room of the dungeon
 NEAR = 3                    # no floor an encounter appears on is further than this from a depth it is fought at
-BATCH = 300                 # fights between two saves, so a stopped run keeps what it has
+BATCH = 2 * X.WORKERS * X.BATCH  # fights between two saves: two rounds of every engine, so none waits long for the last
 # What each class starts with.
 KITS = (("knight", "sword"), ("barbarian", "battleaxe"), ("rogue", "crossbow"), ("mage", "wand"))
 _CLASSES = "res://scenes/player/classes/class_{}.tres"
@@ -41,27 +40,15 @@ _HERO = ("scenes/player/", "scenes/items/", "scenes/attacks/", "scenes/combat/",
 @functools.cache
 def spans() -> dict[str, tuple[int, int]]:
     """The first and last depth each encounter appears on, by its party: at home, fading and returning below. A gatekeeper ends its realm."""
-    found = {}
-    catalog = R.load(C.ENCOUNTER_CATALOG)
+    catalog, realms, met = R.load(C.ENCOUNTER_CATALOG), W.realms(), defaultdict(set)
     reach = float(catalog.get(catalog.main, "ReturningReach", 6))
-    realms = {realm["tag"]: realm for realm in W.realms()}
-    for tag, placed in C._placements().items():
-        for file, section, members in placed:
-            realm, pack = realms[tag], file.main
-            first = realm["first"] + int(file.get(section, "FirstFloor", 1)) - 1
-            last = realm["first"] + int(file.get(section, "LastFloor", 0)) - 1 if file.get(section, "LastFloor", 0) else realm["last"]
-            if file.get(section, "AfterwardsWeight", 0.0) or file.get(section, "FadeFloors", 0):
-                # In its own realm it stays; below, only while it is still a threat (`EncounterCatalog.MayReturn`).
-                returns = P.DEPTHS if file.get(pack, "AlwaysReturns") else math.floor(float(file.get(pack, "ThreatLevel", 1.0)) + reach)
-                until = int(file.get(section, "UntilTier", 0))
-                last = max(last, realm["last"], min(returns, P.DEPTHS, W.realms()[until - 1]["last"] if until else P.DEPTHS))
-            key = X._key(C._party(members))
-            a, b = found.get(key, (first, last))
-            found[key] = min(a, first), max(b, last)
-    for number, realm in enumerate(W.realms(), 1):
+    placed = C._placements()
+    for number, realm in enumerate(realms, 1):
+        for file, section, members in placed[realm["tag"]]:
+            met[X.party_key(C._party(members))] |= {d for d in range(realm["first"], P.DEPTHS + 1) if C.appears(file, section, realm, d, reach)}
         if scene := W.gatekeeper_scene(number):
-            found[X._key(C._party([scene]))] = realm["last"], realm["last"]
-    return found
+            met[X.party_key(C._party([scene]))].add(realm["last"])
+    return {key: (min(found), max(found)) for key, found in met.items() if found}
 
 
 def depths(first: int, last: int) -> list[int]:
@@ -71,13 +58,11 @@ def depths(first: int, last: int) -> list[int]:
 
 
 def setups(match=None) -> list[dict]:
-    """Every fight to have, but for its seed: encounter, depth, kit, and with or without the class move."""
+    """Every fight to have, but for its seed: encounter, depth, kit, with or without the class move, and what is behind it."""
     found = []
     for key, party in B.encounters(match).items():
-        if key not in spans():
-            continue  # what stands above a grave is only a part of its pack
-        boss, fought = B._is_gatekeeper(party), depths(*spans()[key])
-        found += [dict(party=key, depth=depth, kit=kit, move=move, boss=boss)
+        monsters, boss, fought = X.fingerprint(party["scenes"]), B.is_gatekeeper(party), depths(*spans()[key])
+        found += [dict(party=key, depth=depth, kit=kit, move=move, boss=boss, fingerprint=f"{monsters}-{_hero_fingerprint(kit[0])}")
                   for depth in fought for kit in KITS for move in ((True, False) if depth == fought[0] else (True,))]
     return found
 
@@ -86,10 +71,6 @@ def setups(match=None) -> list[dict]:
 def _hero_fingerprint(cls: str) -> str:
     """A digest of everything behind a class's hero, and of how the bot plays it."""
     return hashlib.sha256((X.digest([_CLASSES.format(cls)], _HERO) + json.dumps(B.skill(), sort_keys=True)).encode()).hexdigest()[:16]
-
-
-def _fingerprint(setup: dict, scenes: list[str]) -> str:
-    return f"{X.fingerprint(scenes)}-{_hero_fingerprint(setup['kit'][0])}"
 
 
 def _id(entry: dict) -> tuple:
@@ -107,25 +88,23 @@ def _save(entries: dict[tuple, dict]) -> None:
 
 
 def _trials(setup: dict, scenes: list[str]) -> list[dict]:
-    cls, weapon = setup["kit"]
-    return [dict(Scenes=scenes, Seed=seed, Approach=False, LeadHealth=1, Warmup=0, Seconds=B.CLASS_LIMIT, Hit=0, HitInterval=0,
-                 Bot=B.skill(), Depth=setup["depth"], Class=cls, Weapon=B._WEAPONS + B.KITS[cls, weapon], ClassMove=setup["move"],
-                 Room=0 if setup["boss"] or seed <= SEEDS // 2 else ROOM) for seed in range(1, SEEDS + 1)]
+    return [B.class_trial(scenes, seed, setup["depth"], B.skill(), setup["kit"], setup["move"],
+                          Room=0 if setup["boss"] or seed <= SEEDS // 2 else ROOM) for seed in range(1, SEEDS + 1)]
 
 
-def missing(match=None, everything=False) -> list[dict]:
-    """The setups never fought, or whose monsters or hero changed since; every one with `everything`."""
-    known, saved = X.parties(), {_id(entry): entry["fingerprint"] for entry in load()}
-    return [setup for setup in setups(match)
-            if everything or saved.get(_id(setup)) != _fingerprint(setup, known[setup["party"]]["scenes"])]
+def missing(match=None) -> list[dict]:
+    """The setups never fought, or whose monsters or hero changed since."""
+    saved = {_id(entry): entry["fingerprint"] for entry in load()}
+    return [setup for setup in setups(match) if saved.get(_id(setup)) != setup["fingerprint"]]
 
 
 def measure(match=None, everything=False, progress=print) -> int:
-    """Fights what is `missing` and saves it, a batch at a time; returns how many setups it fought."""
-    known, todo = X.parties(), missing(match, everything)
+    """Fights what is `missing`, or `everything`, and saves it a batch at a time; returns how many setups it fought."""
+    known, todo = X.parties(), setups(match) if everything else missing(match)
     # Setups the game no longer has are dropped.
     wanted = {_id(setup) for setup in setups()}
     entries = {_id(entry): entry for entry in load() if _id(entry) in wanted}
+    _save(entries)
     failures, step = [], BATCH // SEEDS
     for start in range(0, len(todo), step):
         batch = todo[start:start + step]
@@ -134,8 +113,8 @@ def measure(match=None, everything=False, progress=print) -> int:
         for i, setup in enumerate(batch):
             fought = runs[i * SEEDS:(i + 1) * SEEDS]
             if None not in fought:  # a failed setup stays as it was, so the next run fights it again
-                entries[_id(setup)] = dict(setup, fingerprint=_fingerprint(setup, known[setup["party"]]["scenes"]),
-                                           fights=[[round(run["Lost"] / run["Health"], 3), round(run["Seconds"], 1), bool(run["Killed"])] for run in fought])
+                entries[_id(setup)] = dict(setup, fights=[[round(run["Lost"] / run["Health"], 3), round(run["Seconds"], 1), bool(run["Killed"])]
+                                                          for run in fought])
         _save(entries)
         progress(f"{min(start + step, len(todo))} of {len(todo)} setups")
     if failures:
@@ -143,14 +122,8 @@ def measure(match=None, everything=False, progress=print) -> int:
     return len(todo)
 
 
-def as_classes(entries: list[dict]) -> list[dict]:
-    """Saved setups in the shape `bot.worth` compares: per setup the losses, mean seconds and share won."""
-    return [dict(party=e["party"], boss=e["boss"], depth=e["depth"], kit=tuple(e["kit"]), move=e["move"], lost=[f[0] for f in e["fights"]],
-                 seconds=sum(f[1] for f in e["fights"]) / len(e["fights"]), finished=sum(f[2] for f in e["fights"]) / len(e["fights"]))
-            for e in entries]
-
-
-def compared(entries: list[dict]) -> list[dict]:
-    """The setups fought both with and without the class move, in the same order on both sides."""
+def with_and_without(entries: list[dict]) -> list[dict]:
+    """The setups fought both with and without the class move, in the shape and order `bot.worth` compares."""
     both = {_id(e)[:3] for e in entries if not e["move"]}
-    return sorted((e for e in entries if _id(e)[:3] in both), key=_id)
+    return [dict(party=e["party"], boss=e["boss"], depth=e["depth"], kit=tuple(e["kit"]), move=e["move"], lost=[f[0] for f in e["fights"]],
+                 seconds=sum(f[1] for f in e["fights"]) / len(e["fights"])) for e in sorted(entries, key=_id) if _id(e)[:3] in both]

@@ -66,7 +66,7 @@ def parties() -> dict[str, dict]:
     found: dict[str, dict] = {}
 
     def add(name: str, scenes: list[str], owner=None):
-        key = _key(scenes)
+        key = party_key(scenes)
         entry = found.setdefault(key, dict(names=[], scenes=scenes, owners=[]))
         if name not in entry["names"]:
             entry["names"].append(name)
@@ -93,7 +93,8 @@ def parties() -> dict[str, dict]:
     return found
 
 
-def _key(scenes: list[str]) -> str:
+def party_key(scenes: list[str]) -> str:
+    """What a party is saved under: its scenes in order, escorts included."""
     return "+".join(Path(scene).stem for scene in scenes)
 
 
@@ -121,7 +122,7 @@ def owner_prices(known: dict[str, dict]) -> dict[Path, dict | None]:
             whole, awake = known.get(key), None
             if whole and pack.get(pack.main, "BuriedScene"):
                 standing, depth = _awake(pack, pack.main), whole["depth"]
-                awake = known.get(_key(standing)) if standing else dict(depth=depth, cost=0)
+                awake = known.get(party_key(standing)) if standing else dict(depth=depth, cost=0)
                 above = awake and awake["cost"] * M.cost_growth() ** (awake["depth"] - depth)
                 whole = awake and _priced(depth, above + P.BURIED_SHARE * (whole["cost"] - above))
             found[owner] = whole and dict(whole, size=len(party["scenes"]))

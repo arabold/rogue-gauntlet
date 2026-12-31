@@ -1297,7 +1297,7 @@ def report_class_fights():
         print(f"\n{title}: health lost per fight with the class move, and the share of fights that took a full bar")
         table(["realm", "encounters", "mean"] + names, rows)
     print("\nThe class move, where each encounter first appears:")
-    report_worth(F.as_classes(F.compared(entries)))
+    report_worth(F.with_and_without(entries))
     if outdated := F.missing():
         print(f"\n{len(outdated)} setups are missing or changed since they were fought; run `fights`.")
 
