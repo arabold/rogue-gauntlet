@@ -90,7 +90,7 @@ Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealC
 
 `ItemIdentity` gates every UI surface that could leak hidden knowledge:
 - `IsTypeKnown(item)` hides a jewelry, potion or scroll type behind its disguise.
-- `AreStatsKnown(item)` additionally needs the item's own numbers. Without them `ItemDetailsView` shows the base lines and each named affix with "?" for its value; a Rare's unnamed affixes read "Unknown property". Names never wait on numbers: a known type always shows its full name, prefix and suffix included.
+- `AreStatsKnown(item)` additionally needs the item's own numbers. Without them the item box (`ItemSummary`) shows the item's own numbers and each named affix with "?" for its value; a Rare's unnamed affixes read "+? one more". Names never wait on numbers: a known type always shows its full name, prefix and suffix included.
 - `IsFullyIdentified(item)` also needs the curse status (for crystals, `CurseStatusKnown` alone). It is what makes an item a valid target for the scroll of identify.
 
 `CurseStatusKnown` gates the family and bargain lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `GamePalette.Quality` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).

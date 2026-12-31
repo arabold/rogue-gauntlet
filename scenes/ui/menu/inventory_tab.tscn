@@ -35,7 +35,6 @@ OffHandSlot = NodePath("OffHandSlot")
 RightRingSlot = NodePath("RightRingSlot")
 LeftRingSlot = NodePath("LeftRingSlot")
 LoadSlot = NodePath("LoadSlot")
-MenuZIndex = 21
 
 [node name="Niche" type="TextureRect" parent="."]
 layout_mode = 0
@@ -97,37 +96,7 @@ EquippedMark = null
 Ghost = ExtResource("bolt_fire")
 
 [node name="List" parent="." instance=ExtResource("list")]
-custom_minimum_size = Vector2(0, 0)
 layout_mode = 0
-theme_override_constants/separation = -10
-SlotScene = ExtResource("slot")
-
-[node name="Heading" parent="List" index="0"]
-custom_minimum_size = Vector2(0, 44)
-
-[node name="Title" parent="List/Heading" index="1"]
-theme_type_variation = &"PageHeadingLabel"
-uppercase = false
-
-[node name="CountLabel" parent="List/Heading" index="2"]
-theme_type_variation = &"PageHeadingLabel"
-
-[node name="Start" type="Control" parent="List/Heading" index="0"]
-custom_minimum_size = Vector2(4, 0)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="End" type="Control" parent="List/Heading" index="3"]
-custom_minimum_size = Vector2(22, 0)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Grid" parent="List/Scroll/Padding" index="0"]
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
-columns = 4
 
 [node name="Card" parent="." instance=ExtResource("card")]
 layout_mode = 0
-
-[editable path="List"]

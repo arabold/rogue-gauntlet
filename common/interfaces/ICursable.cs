@@ -10,6 +10,8 @@ public interface ICursable
 	bool IsCursed { get; }
 	/// <summary>Whether the player knows if it is cursed; rolled items start unknown.</summary>
 	bool CurseStatusKnown { get; set; }
+	/// <summary>Cursed and known to be. Whatever shows a curse asks this, so an unknown one never gives itself away.</summary>
+	bool IsKnownCursed => IsCursed && CurseStatusKnown;
 	void RevealCurseStatus();
 	/// <summary>Lifts any curse and leaves the status known as uncursed, so lifting never reveals a curse it removed.</summary>
 	void LiftCurse();

@@ -48,7 +48,7 @@ public partial class ShopProfile : Resource
 	/// <summary>Whether the merchant buys this item given its visible traits.</summary>
 	internal bool AcceptsForSale(Item item) => !item.IsQuestItem
 		&& (Buys & Category(item)) != ShopItemCategory.None
-		&& item is not ICursable { CurseStatusKnown: true, IsCursed: true };
+		&& item is not ICursable { IsKnownCursed: true };
 
 	private static ShopItemCategory Category(Item item) => item switch
 	{

@@ -15,10 +15,6 @@
 [ext_resource type="Texture2D" path="res://assets/ui-kit/attribute_dexterity.png" id="Dexterity"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/attribute_vitality.png" id="Vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/attribute_intelligence.png" id="Intelligence"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_fire.png" id="Fire"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_frost.png" id="Water"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_earth.png" id="Earth"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_shock.png" id="Air"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_damage.png" id="row_damage"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_crit.png" id="row_crit"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_armor.png" id="row_armor"]
@@ -63,7 +59,6 @@ Resistances = [NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Fire"), Node
 CombatRows = NodePath("Sheet/Margin/Run/Inset/Rows/Combat")
 JourneyRows = NodePath("Sheet/Margin/Run/Inset/Rows/Journey")
 RowScene = ExtResource("row")
-MenuZIndex = 21
 
 [node name="CornerLeft" type="TextureRect" parent="."]
 modulate = Color(1, 1, 1, 0.85)
@@ -352,22 +347,18 @@ mouse_filter = 2
 [node name="Fire" parent="Sheet/Margin/Combat/Inset/Rows/Resistances" instance=ExtResource("resistance")]
 layout_mode = 2
 Element = 1
-Picture = ExtResource("Fire")
 
 [node name="Water" parent="Sheet/Margin/Combat/Inset/Rows/Resistances" instance=ExtResource("resistance")]
 layout_mode = 2
 Element = 4
-Picture = ExtResource("Water")
 
 [node name="Earth" parent="Sheet/Margin/Combat/Inset/Rows/Resistances" instance=ExtResource("resistance")]
 layout_mode = 2
 Element = 2
-Picture = ExtResource("Earth")
 
 [node name="Air" parent="Sheet/Margin/Combat/Inset/Rows/Resistances" instance=ExtResource("resistance")]
 layout_mode = 2
 Element = 3
-Picture = ExtResource("Air")
 
 [node name="Run" type="ScrollContainer" parent="Sheet/Margin"]
 layout_mode = 2

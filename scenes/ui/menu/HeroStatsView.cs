@@ -90,8 +90,7 @@ internal sealed class HeroStatsView : System.IDisposable
 			var gear = (EquipableItem)entry.Item;
 			if (_hero.Inventory.IsDisabled(gear))
 			{
-				yield return new(ItemIdentity.ResolveDisplayName(gear), [], "No effect, needs " + string.Join(", ",
-					_hero.Stats.Shortfalls(gear).Select(lack => $"{lack.Required} {ItemSummary.Abbreviation(lack.Attribute)}")), Gear: entry);
+				yield return new(ItemIdentity.ResolveDisplayName(gear), [], "No effect, " + ItemSummary.NeedOf(_hero.Stats.Shortfalls(gear)), Gear: entry);
 			}
 			else if (gear is { CurseStatusKnown: true, Curse: { } curse })
 			{

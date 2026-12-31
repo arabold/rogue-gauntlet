@@ -235,9 +235,10 @@ public class ShopTest
 				var potion = shop.Offers[potionIndex];
 				player.Stats.PayGold(player.Stats.Gold, GoldReason.Spent);
 				Panel(buy, potionIndex).FocusSlot();
-				AssertString(buy.PriceLabel.Text).EndsWith("Not enough gold");
-				AssertBool(buy.Inspector.Actions.IsVisibleInTree()).IsFalse();
-				AssertArray(buy.Prompts.ToArray()).IsEmpty();
+				PlaqueButton purchase = buy.Card.Buttons.Single();
+				AssertBool(purchase.Disabled).IsTrue();
+				AssertString(purchase.Caption.Text).EndsWith("Not enough gold");
+				AssertBool(buy.Prompts.Any(prompt => prompt.Actions[0] == "ui_accept")).IsFalse();
 				buy.Invoke("ui_accept");
 				AssertBool(shop.IsSold(potion)).IsFalse();
 
@@ -248,9 +249,8 @@ public class ShopTest
 				var panel = Panel(buy, potionIndex);
 				panel.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, panel);
 				AssertInt(player.Stats.Gold).IsEqual(gold);
-				var purchase = buy.Inspector.Actions.GetChild<ShortcutButton>(0);
-				AssertBool(purchase.IsVisibleInTree()).IsTrue();
-				AssertString(purchase.Text).IsEqual($"Buy · {price} gold");
+				AssertBool(purchase.Disabled).IsFalse();
+				AssertString(purchase.Caption.Text).IsEqual($"Buy · {price} gold");
 				purchase.EmitSignal(Button.SignalName.Pressed);
 				AssertBool(shop.IsSold(potion)).IsTrue();
 				AssertInt(player.Stats.Gold).IsEqual(gold - price);
@@ -274,12 +274,14 @@ public class ShopTest
 				menu.TabStrip.EmitSignal(TabBar.SignalName.TabClicked, (int)RunMenuPage.Sell);
 				var sell = (SellTab)menu.SellTab;
 				bought.Quantity = 3;
-				Panel(sell, player.Inventory.Items.IndexOf(bought)).FocusSlot();
+				sell.List.Panels.Single(panel => panel.Slot == bought).FocusSlot();
+				// Worn gear is not for sale, so it is not on the page, as in the Inventory.
+				AssertBool(sell.List.Panels.Any(panel => panel.Slot != null && player.Inventory.IsEquipped(panel.Slot))).IsFalse();
 				int each = shop.QuoteSale(player, bought, 1).Gold;
 				AssertInt(each).IsGreater(0);
 				// An empty niche of the pack is nothing to sell: clicking one keeps the item selected.
 				string[] offered = [.. sell.Prompts.Select(prompt => prompt.Label)];
-				ItemSlotPanel empty = Panel(sell, player.Inventory.Items.Count);
+				ItemSlotPanel empty = sell.List.Panels.Last();
 				AssertObject(empty.Slot).IsNull();
 				empty.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, empty);
 				AssertArray(sell.Prompts.Select(prompt => prompt.Label).ToArray()).ContainsExactly(offered);
@@ -289,16 +291,21 @@ public class ShopTest
 				var pad = new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true };
 				sell.List._Input(pad);
 				menu._Input(pad);
-				AssertBool(sell.Inspector.Actions.GetChild<ShortcutButton>(0).Hint.UseGamepad).IsTrue();
+				AssertBool(sell.Card.FirstButton.Hint.UseGamepad).IsTrue();
 				AssertInt(bought.Quantity).IsEqual(2);
-				var stack = sell.Inspector.Actions.GetChild<ShortcutButton>(1);
-				AssertString(stack.Text).IsEqual($"Sell 2 · {2 * each} gold");
+				PlaqueButton stack = sell.Card.SecondButton;
+				AssertString(stack.Caption.Text).IsEqual($"Sell 2 · {2 * each} gold");
 				AssertString(stack.Hint.ActionBinding).IsEqual("menu_alternate");
 				var key = new InputEventKey { PhysicalKeycode = Key.F, Pressed = true };
 				menu._Input(key);
 				AssertBool(stack.Hint.UseGamepad).IsFalse();
 				menu._UnhandledInput(key);
 				AssertBool(player.Inventory.Items.Contains(bought)).IsFalse();
+				AssertInt(player.Stats.Gold).IsEqual(gold + each * 3);
+				// What took its place is only looked at: the next press sells nothing.
+				int kept = player.Inventory.Items.Count;
+				sell.Invoke("ui_accept");
+				AssertInt(player.Inventory.Items.Count).IsEqual(kept);
 				AssertInt(player.Stats.Gold).IsEqual(gold + each * 3);
 
 				// The keeper buys jewelry and spell crystals too, though none known to be cursed.

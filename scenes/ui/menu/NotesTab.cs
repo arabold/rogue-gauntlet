@@ -135,14 +135,7 @@ public partial class NotesTab : RunMenuTab, ILogSink
 			return false;
 		}
 
-		if (reset)
-		{
-			foreach (Node child in Entries.GetChildren())
-			{
-				Entries.RemoveChild(child);
-				child.QueueFree();
-			}
-		}
+		if (reset) Entries.ClearChildren();
 
 		foreach (LogEntry entry in entries)
 		{

@@ -637,4 +637,15 @@ public static partial class TestFactories
 			Name = name;
 		}
 	}
+
+	/// <summary>Everything the menu's item box says about <paramref name="item"/>, a line each: name, kind, numbers, effects, bonuses.</summary>
+	public static List<string> ItemLines(Item item, Player viewer = null)
+	{
+		ItemSummary summary = ItemSummary.Of(item, viewer);
+		return [.. new[] { summary.Name, summary.Kind }
+			.Concat(summary.Measures.Select(measure => $"{measure.Caption} {measure.Value}"))
+			.Concat(summary.Lines.Select(line => line.Text))
+			.Concat(summary.Bonuses.Select(bonus => $"{bonus.Value} {bonus.Words}"))
+			.Concat([summary.Promise, summary.Curse, summary.Lesson]).Where(line => line.Length > 0)];
+	}
 }

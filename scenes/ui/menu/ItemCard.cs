@@ -6,7 +6,7 @@ using System.Linq;
 public readonly record struct CardAction(string Label, StringName Action, bool Enabled = true);
 
 /// <summary>
-/// The Inventory's item box: the chosen item's name, type, numbers and bonuses in a painted frame, and under it the
+/// The item box of the Inventory and of a trade: the chosen item's name, type, numbers and bonuses in a painted frame, and under it the
 /// buttons for what can be done with it. Everything keeps its place from item to item, so the eye and the thumb find it
 /// again: an item with less to say leaves the rest of the box empty, and a button that is not needed leaves its gap.
 /// </summary>
@@ -48,7 +48,7 @@ public partial class ItemCard : Control
 	[Export] public PlaqueButton DropButton { get; set; }
 	[Export] public PlaqueButton DestroyButton { get; set; }
 
-	private static readonly StringName Gold = "GoldPlaque", Wood = "WoodPlaque", Quiet = "QuietPlaque",
+	private static readonly StringName Inspect = "menu_inspect", Gold = "GoldPlaque", Wood = "WoodPlaque", Quiet = "QuietPlaque",
 		LabelLook = "PageLabel", ValueLook = "PageValueLabel", OldLook = "PageOldValueLabel", GainLook = "PageGainLabel",
 		LossLook = "PageLossLabel", LoreLook = "PageStateLabel";
 	/// <summary>Between the parts of a row.</summary>
@@ -56,6 +56,7 @@ public partial class ItemCard : Control
 	private const float CaptionWidth = 130, IconWidth = 38, FrameSide = 34, FrameTop = 20;
 
 	private float _rowHeight = 55;
+	private Item _item;
 
 	public IEnumerable<GearSlotPanel> QuickSlots => QuickRow.GetChildren().OfType<GearSlotPanel>();
 	/// <summary>The buttons on show, in reading order.</summary>
@@ -72,6 +73,17 @@ public partial class ItemCard : Control
 			EyeIcon.SelfModulate = Colors.White with { A = value ? 1 : 0.6f };
 			ShowPage();
 		}
+	}
+
+	/// <summary>What the eye does now, for the tab to offer on its key.</summary>
+	public MenuPrompt EyePrompt => new(ShowsPicture ? "Details" : "Picture", Inspect);
+
+	/// <summary>Turns the box between details and picture if <paramref name="action"/> is the eye's.</summary>
+	public bool TakesEye(StringName action)
+	{
+		if (action != Inspect) return false;
+		ShowsPicture = !ShowsPicture;
+		return true;
 	}
 
 	/// <summary>Whether the player is picking a quick slot for the item.</summary>
@@ -99,31 +111,27 @@ public partial class ItemCard : Control
 		float info = Mathf.Lerp(296, 392, room), infoTop = top + type + 36 + Mathf.Lerp(18, 34, room);
 		float frame = infoTop + info + Mathf.Lerp(22, 26, room);
 		_rowHeight = Mathf.Lerp(45, 56, room);
-		Place(Frame, -FrameSide, -FrameTop, width + FrameSide * 2, frame + FrameTop);
-		Place(Body, side, top, width - side * 2, frame - top);
-		Place(NameLabel, 0, 0, width - side * 2 - Eye.Size.X, 64);
-		Place(Eye, width - side * 2 - Eye.CustomMinimumSize.X, 0, Eye.CustomMinimumSize.X, 64);
-		Place(TypeRow, 0, type, width - side * 2, 36);
+		Frame.Place(-FrameSide, -FrameTop, width + FrameSide * 2, frame + FrameTop);
+		Body.Place(side, top, width - side * 2, frame - top);
+		NameLabel.Place(0, 0, width - side * 2 - Eye.Size.X, 64);
+		Eye.Place(width - side * 2 - Eye.CustomMinimumSize.X, 0, Eye.CustomMinimumSize.X, 64);
+		TypeRow.Place(0, type, width - side * 2, 36);
 		// The ribbon's band is 42 tall, its fold below it 6: the band is centered on the line it ends.
-		Place(CurseRibbon, width - side + FrameSide + 8 - 176, type + (36 - 42) / 2, 176, 48);
-		Place(Info, -12, infoTop - top, width - side * 2 + 24, info);
+		CurseRibbon.Place(width - side + FrameSide + 8 - 176, type + (36 - 42) / 2, 176, 48);
+		Info.Place(-12, infoTop - top, width - side * 2 + 24, info);
 		float buttons = frame + Mathf.Lerp(8, 9, room), tall = Mathf.Lerp(74, 92, room), low = Mathf.Lerp(68, 76, room);
-		Place(Actions, 0, buttons, width, tall);
-		Place(QuietActions, 0, buttons + tall + 7, width, low);
+		Actions.Place(0, buttons, width, tall);
+		QuietActions.Place(0, buttons + tall + 7, width, low);
 		foreach (GearSlotPanel slot in QuickSlots) slot.CustomMinimumSize = Vector2.One * Mathf.Min(110, (width - side * 2 - 60) / 4);
 		FitName();
-	}
-
-	private static void Place(Control control, float x, float y, float width, float height)
-	{
-		control.Position = new Vector2(x, y);
-		control.Size = new Vector2(width, height);
 	}
 
 	/// <summary>Shows <paramref name="item"/> as <paramref name="viewer"/> knows it; without one the box is gone, frame and all.</summary>
 	public void ShowItem(Item item, Player viewer)
 	{
+		_item = item;
 		Frame.Visible = Body.Visible = item != null;
+		ShowPage();
 		if (item == null) return;
 		ItemSummary summary = ItemSummary.Of(item, viewer);
 		NameLabel.Text = summary.Name;
@@ -136,15 +144,15 @@ public partial class ItemCard : Control
 		LoreLabel.Text = summary.Lore is ItemLore.Identified or ItemLore.Unidentified ? summary.Lore.ToString() : "";
 		LoreLabel.ThemeTypeVariation = summary.Lore == ItemLore.Identified ? LabelLook : LoreLook;
 		Tell(summary);
-		Picture.Preview.ShowItem(item);
-		ShowPage();
 	}
 
 	private void ShowPage()
 	{
 		QuickRow.Visible = PicksQuickSlot;
 		Picture.Visible = ShowsPicture && !PicksQuickSlot;
-		Picture.Preview.Animated = Picture.Visible;
+		// The large model is loaded and renders only while it is looked at.
+		Picture.Preview.ShowItem(Picture.Visible ? _item : null);
+		Picture.Preview.Animated = Picture.Visible && _item != null;
 		Details.Visible = !ShowsPicture && !PicksQuickSlot;
 	}
 
@@ -252,11 +260,7 @@ public partial class ItemCard : Control
 	/// <summary>Empties <paramref name="container"/> and spaces the rows it gets next for the page's size.</summary>
 	private void Clear(Container container)
 	{
-		foreach (Node child in container.GetChildren())
-		{
-			container.RemoveChild(child);
-			child.QueueFree();
-		}
+		container.ClearChildren();
 		container.AddThemeConstantOverride("separation", Mathf.RoundToInt(_rowHeight - 41));
 	}
 
@@ -275,6 +279,7 @@ public partial class ItemCard : Control
 	/// </summary>
 	public void ShowActions(IReadOnlyList<CardAction> actions, IReadOnlyList<CardAction> quiet, bool gold = true)
 	{
+		Eye.ShowShortcut(Inspect);
 		FirstButton.Look(gold ? Gold : Wood);
 		Offer(FirstButton, actions, 0);
 		Offer(SecondButton, actions, 1);

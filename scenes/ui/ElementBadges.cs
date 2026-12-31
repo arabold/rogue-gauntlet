@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// Each element's badge, drawn white for <see cref="GamePalette.Element"/> to tint, for UI built in code: an elemental
-/// weapon's corner and a monster's matchups. Authored scenes (the hero's resistances) assign the same files.
+/// Each element's badge, drawn white for <see cref="GamePalette.Element"/> to tint, wherever an element
+/// shows: an elemental weapon's corner, a monster's matchups and the hero's resistances.
 /// </summary>
 public static class ElementBadges
 {

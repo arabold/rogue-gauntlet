@@ -13,7 +13,6 @@ mouse_filter = 2
 script = ExtResource("1_script")
 Scroll = NodePath("Sheet/Margin/Content/Scroll")
 Entries = NodePath("Sheet/Margin/Content/Scroll/Entries")
-MenuZIndex = 21
 EmptyHint = NodePath("Sheet/Margin/Content/EmptyHint")
 
 [node name="Sheet" type="PanelContainer" parent="."]

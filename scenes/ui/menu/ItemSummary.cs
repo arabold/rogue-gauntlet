@@ -20,11 +20,11 @@ public readonly record struct ItemMeasure(string Caption, string Value, LineIcon
 public readonly record struct ItemBonus(string Value, string Words, StatType? Stat = null)
 {
 	/// <summary>The element it wards against or adds; none for any other bonus.</summary>
-	public DamageElement Element => Stat is { } stat ? ResistanceRules.Element(stat) ?? ResistanceRules.DamageElementOf(stat) ?? DamageElement.None : DamageElement.None;
+	public DamageElement Element => Stat is { } stat ? ResistanceRules.ElementOf(stat) ?? DamageElement.None : DamageElement.None;
 }
 
 /// <summary>
-/// An item in the few words of the Inventory's item box, as its viewer knows it: hidden numbers read "?", and what goes
+/// An item in the few words of the run menu's item box, as its viewer knows it: hidden numbers read "?", and what goes
 /// without saying, such as a requirement the hero meets, is left out.
 /// </summary>
 public sealed class ItemSummary
@@ -56,7 +56,7 @@ public sealed class ItemSummary
 			Kind = KindOf(item),
 			Need = NeedOf(item, viewer),
 			Lore = LoreOf(item),
-			Measures = [.. MeasuresOf(gear, viewer?.Inventory)],
+			Measures = item is Backpack pack ? [SlotsOf(pack, viewer?.Inventory)] : [.. MeasuresOf(gear, viewer?.Inventory)],
 			Lines = [.. LinesOf(item, viewer).Where(line => line.Text.Length > 0)],
 			Bonuses = gear != null && known ? [.. BonusesOf(gear)] : [],
 			Promise = PromiseOf(item),
@@ -80,6 +80,7 @@ public sealed class ItemSummary
 			ConsumableItem => "potion",
 			CrossbowBolt => "crossbow bolts",
 			SpellCrystal => "spell crystal",
+			Backpack => "backpack",
 			_ => "",
 		};
 		string quality = item is IQualityItem { Quality: >= ItemQuality.Magic } fine ? fine.Quality.Word() : "";
@@ -92,8 +93,12 @@ public sealed class ItemSummary
 		if (viewer == null) return "";
 		if (item is SpellCrystal) return viewer.Inventory.HandsTaking(item).Any() ? "" : "needs a wand";
 		RequirementShortfall[] shortfalls = viewer.InventoryController.Shortfalls(item as EquipableItem);
-		return shortfalls.Length == 0 ? "" : "needs " + string.Join(", ", shortfalls.Select(lack => $"{lack.Required} {Abbreviation(lack.Attribute)}"));
+		return shortfalls.Length == 0 ? "" : NeedOf(shortfalls);
 	}
+
+	/// <summary>"needs 25 STR, 14 DEX".</summary>
+	internal static string NeedOf(IEnumerable<RequirementShortfall> shortfalls) =>
+		"needs " + string.Join(", ", shortfalls.Select(lack => $"{lack.Required} {Abbreviation(lack.Attribute)}"));
 
 	internal static string Abbreviation(StatType attribute) => attribute switch
 	{
@@ -104,7 +109,7 @@ public sealed class ItemSummary
 
 	private static ItemLore LoreOf(Item item) => item switch
 	{
-		ICursable { IsCursed: true, CurseStatusKnown: true } => ItemLore.Cursed,
+		ICursable { IsKnownCursed: true } => ItemLore.Cursed,
 		_ when !ItemIdentity.IsFullyIdentified(item) => ItemLore.Unidentified,
 		EquipableItem gear when gear is IdentifiableEquipableItem || gear.AffixModifiers.Any() => ItemLore.Identified,
 		_ => ItemLore.Plain,
@@ -121,7 +126,7 @@ public sealed class ItemSummary
 			if (weapon.ScaledDamageMax > 0) yield return Measure("Damage", StatIcons.Of(StatType.MinDamage), DamageOf(weapon), rival is { ScaledDamageMax: > 0 } ? DamageOf(rival) : null,
 				rival == null ? 0 : weapon.ScaledDamageMin + weapon.ScaledDamageMax - rival.ScaledDamageMin - rival.ScaledDamageMax);
 			// The bands are what the player can tell apart, so two speeds of one band are the same speed.
-			yield return Measure("Speed", StatIcons.AttackSpeed, ItemDetailsView.SpeedName(weapon.PerformDuration), rival == null ? null : ItemDetailsView.SpeedName(rival.PerformDuration),
+			yield return Measure("Speed", StatIcons.AttackSpeed, SpeedName(weapon.PerformDuration), rival == null ? null : SpeedName(rival.PerformDuration),
 				rival == null ? 0 : rival.PerformDuration - weapon.PerformDuration);
 			if (weapon is MagicStaff { BoundSpell: { } spell } && !ItemIdentity.ResolveDisplayName(weapon).Contains(spell.DisplayName))
 				yield return new("Spell", spell.DisplayName);
@@ -134,19 +139,52 @@ public sealed class ItemSummary
 		}
 	}
 
+	/// <summary>A larger pack takes the hero's place at once, so it is told against what they carry now.</summary>
+	private static ItemMeasure SlotsOf(Backpack pack, Inventory inventory) =>
+		Measure("Slots", default, pack.Capacity.ToString(), inventory?.Capacity.ToString(), pack.Capacity - inventory?.Capacity ?? 0);
+
 	private static ItemMeasure Measure(string caption, LineIcon icon, string value, string worn, float change) =>
 		worn == null || worn == value ? new(caption, value, icon) : new(caption, value, icon, worn, Mathf.Sign(change));
 
 	private static string DamageOf(Weapon weapon) => AttackStats.FormatRange(weapon.ScaledDamageMin, weapon.ScaledDamageMax);
 
+	/// <summary>Group primary attack durations into readable bands around the default half-second swing.</summary>
+	internal static string SpeedName(float duration) => duration switch
+	{
+		< 0.4f => "Very fast",
+		< 0.5f => "Fast",
+		< 0.64f => "Normal",
+		< 0.75f => "Slow",
+		_ => "Very slow",
+	};
+
 	private static IEnumerable<DescriptionLine> LinesOf(Item item, Player viewer) => item switch
 	{
 		CrossbowBolt bolt => bolt.Describe(),
-		SpellCrystal { Spell: not null } crystal => ItemDetailsView.DescribeCrystal(crystal, viewer),
+		SpellCrystal { Spell: not null } crystal => DescribeCrystal(crystal, viewer),
 		FoodItem food => [new(food.Description, StatType.MaxHealth)],
 		ConsumableItem consumable when ItemIdentity.IsTypeKnown(item) => Effect.DescribeAll(consumable.Effects),
 		_ => [],
 	};
+
+	/// <summary>The first wielded wand or staff that takes <paramref name="crystal"/>, the weapon hand's first.</summary>
+	internal static MagicStaff FocusFor(SpellCrystal crystal, Player viewer) =>
+		new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
+			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
+
+	/// <summary>
+	/// What the crystal's spell does at the level and with the hit of the wielded wand or staff that takes it; without
+	/// one, only the spell's name.
+	/// </summary>
+	internal static IEnumerable<DescriptionLine> DescribeCrystal(SpellCrystal crystal, Player viewer)
+	{
+		SpellDefinition spell = crystal.Spell;
+		if (FocusFor(crystal, viewer) is not { } focus) return [spell.DisplayName];
+		// A preview uses only revealed bonuses, including the incoming crystal's own bargain.
+		var known = viewer.Stats?.KnownView(viewer.Inventory.WorkingGear, out _);
+		float scale = SpellCrystal.PowerScale(crystal.Quality);
+		return spell.Describe(focus.SpellLevel, known?.ResolveDirectAttack(focus).Scaled(scale), scale, SpellCastAction.ManaScale(known, crystal));
+	}
 
 	/// <summary>
 	/// The bonuses as far as they are known: with numbers once known, else each named property's with "?" for the number and
@@ -179,15 +217,18 @@ public sealed class ItemSummary
 			{
 				i++;
 				if (modifier.Round(modifier.Value) == 0 && max.Round(max.Value) == 0) continue;
-				yield return new(hidden ? ItemDetailsView.HiddenValue(max) : max.IsFraction || modifier.Value == max.Value ? max.FormatValue()
+				yield return new(hidden ? HiddenValue(max) : max.IsFraction || modifier.Value == max.Value ? max.FormatValue()
 					: (modifier.Value < 0 ? "" : "+") + AttackStats.FormatRange(modifier.Value, max.Value), words, modifier.Stat);
 			}
 			else if (modifier.Round(modifier.Value) != 0)
 			{
-				yield return new(hidden ? ItemDetailsView.HiddenValue(modifier) : modifier.FormatValue(), words, modifier.Stat);
+				yield return new(hidden ? HiddenValue(modifier) : modifier.FormatValue(), words, modifier.Stat);
 			}
 		}
 	}
+
+	/// <summary>A number not yet known, as its sign and unit read: "+?", "−?" or "+?%".</summary>
+	internal static string HiddenValue(StatModifier modifier) => $"{(modifier.Value < 0 ? "−" : "+")}?{(modifier.IsFraction ? "%" : "")}";
 
 	/// <summary>A stat as a bonus names it: "+5% critical hits".</summary>
 	internal static string WordsOf(StatType stat) => stat switch

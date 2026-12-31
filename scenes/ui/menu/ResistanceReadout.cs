@@ -7,7 +7,6 @@ using Godot;
 public partial class ResistanceReadout : BoxContainer
 {
 	[Export] public DamageElement Element { get; set; }
-	[Export] public Texture2D Picture { get; set; }
 	[Export] public TextureRect Icon { get; set; }
 	[Export] public Label ValueLabel { get; set; }
 	[Export] public Label NameLabel { get; set; }
@@ -16,7 +15,7 @@ public partial class ResistanceReadout : BoxContainer
 
 	public override void _Ready()
 	{
-		Icon.Texture = Picture;
+		Icon.Texture = ElementBadges.Of(Element);
 		Icon.SelfModulate = GamePalette.Element(Element);
 		NameLabel.Text = Element.ToString();
 	}

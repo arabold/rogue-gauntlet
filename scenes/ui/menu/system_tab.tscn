@@ -14,7 +14,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
-MenuZIndex = 21
 ResumeButton = NodePath("Center/Sheet/Margin/Column/ResumeButton")
 SaveAndQuitButton = NodePath("Center/Sheet/Margin/Column/SaveAndQuitButton")
 Menu = NodePath("Center")

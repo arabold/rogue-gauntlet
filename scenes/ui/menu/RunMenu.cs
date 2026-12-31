@@ -46,6 +46,9 @@ public partial class RunMenu : Control
 	private static readonly RunMenuPage[] RunPages = [RunMenuPage.Hero, RunMenuPage.Inventory, RunMenuPage.Notes, RunMenuPage.Bestiary, RunMenuPage.System],
 		TradePages = [RunMenuPage.Buy, RunMenuPage.Sell];
 
+	/// <summary>Over the HUD's message feed, which draws at 20.</summary>
+	private const int AboveFeed = 21;
+
 	private RunMenuTab[] _tabs;
 	private int _current = -1;
 	/// <summary>The tabs the open menu shows and turns through: the run's own, or a trade's.</summary>
@@ -63,14 +66,10 @@ public partial class RunMenu : Control
 	{
 		ProcessMode = ProcessModeEnum.Always;
 		Visible = false;
+		ZIndex = AboveFeed;
 		_tabs = [HeroTab, InventoryTab, NotesTab, BestiaryTab, SystemTab, BuyTab, SellTab];
 		ShowPages(RunPages);
 		TabStrip.TabClicked += index => TurnTo((int)index);
-		if (UiScale.TouchEnabled)
-		{
-			Resized += FitItemPages;
-			FitItemPages();
-		}
 		for (int i = 0; i < _tabs.Length; i++)
 		{
 			int index = i;
@@ -83,22 +82,6 @@ public partial class RunMenu : Control
 		ApplyInputDevice();
 		CloseButton.Pressed += CancelOrClose;
 		this.SubscribeUntilExit(SignalBus.Instance, bus => bus.TradeOffered += OnTradeOffered, bus => bus.TradeOffered -= OnTradeOffered);
-	}
-
-	/// <summary>Keep all item pages on the same grid between the header and the notification banner.</summary>
-	private void FitItemPages()
-	{
-		float available = Size.Y - 184 - 52;
-		float fit = Mathf.Min(1f, Mathf.Min((Size.X - 160) / 1552f, available / 700f));
-		if (fit <= 0) return;
-		foreach (var tab in _tabs.OfType<ItemGridTab>())
-		{
-			tab.SetAnchorsPreset(LayoutPreset.TopLeft);
-			tab.GrowHorizontal = tab.GrowVertical = GrowDirection.End;
-			tab.Scale = Vector2.One * fit;
-			tab.Position = new Vector2(-104 * fit, 184 - 208 * fit);
-			tab.Size = new Vector2(Size.X / fit + 208, available / fit + 208 + 76);
-		}
 	}
 
 	private bool _restoreQuitOnBack;
@@ -134,6 +117,7 @@ public partial class RunMenu : Control
 		if (IsOpen)
 		{
 			GetTree().Paused = false;
+			GetViewport().Disable3D = false;
 		}
 	}
 
@@ -225,6 +209,8 @@ public partial class RunMenu : Control
 			_player = player;
 			Visible = true;
 			GetTree().Paused = true;
+			// The menu covers the whole screen, so the paused world behind it need not be drawn.
+			GetViewport().Disable3D = true;
 			SignalBus.EmitGamePaused(true);
 			_unsubscribeStats = this.SubscribeUntilExit(player.Stats, stats => stats.Changed += RefreshGold, stats => stats.Changed -= RefreshGold);
 			RefreshGold();
@@ -282,6 +268,7 @@ public partial class RunMenu : Control
 		GetViewport().GuiReleaseFocus();
 		Visible = false;
 		GetTree().Paused = false;
+		GetViewport().Disable3D = false;
 		SignalBus.EmitGamePaused(false);
 	}
 
@@ -289,7 +276,6 @@ public partial class RunMenu : Control
 	{
 		LeaveTab();
 		_current = index;
-		ZIndex = _tabs[index].MenuZIndex;
 		TabStrip.CurrentTab = index;
 		_tabs[index].Visible = true;
 		_tabs[index].Open(_player);

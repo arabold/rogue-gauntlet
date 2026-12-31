@@ -183,11 +183,7 @@ public partial class HeroTab : RunMenuTab
 
 	private static void Fill<TRow, TLine>(Container rows, PackedScene scene, IEnumerable<TLine> lines, Action<TRow, TLine> show) where TRow : Control
 	{
-		foreach (Node old in rows.GetChildren())
-		{
-			rows.RemoveChild(old);
-			old.QueueFree();
-		}
+		rows.ClearChildren();
 		foreach (TLine line in lines)
 		{
 			var row = scene.Instantiate<TRow>();
@@ -200,7 +196,7 @@ public partial class HeroTab : RunMenuTab
 	private void Arrange()
 	{
 		if (Size.X <= 0 || Size.Y <= 0) return;
-		float room = Mathf.Clamp(Mathf.Min((Size.Y - 800) / 280, (Size.X - 1700) / 220), 0, 1);
+		float room = Room;
 		float margin = Mathf.Lerp(78, 88, room), top = Mathf.Lerp(150, 204, room), width = Mathf.Min(Size.X, 2100);
 		float left = (Size.X - width) / 2;
 
@@ -208,19 +204,19 @@ public partial class HeroTab : RunMenuTab
 		float who = Mathf.Lerp(206, 268, room), bottom = Size.Y - Mathf.Lerp(36, 104, room);
 		float archHeight = bottom - who - top + Mathf.Lerp(10, 26, room), archWidth = archHeight * 1000 / 1092;
 		float center = left + width * 0.2587f;
-		Place(Arch, center - archWidth / 2, top - Mathf.Lerp(8, 22, room), archWidth, archHeight);
-		Place(Hero, center - archHeight / 2, Arch.Position.Y + archHeight * 0.07f, archHeight, archHeight * 0.86f);
-		Place(Who, center - 280, bottom - who, 560, who);
+		Arch.Place(center - archWidth / 2, top - Mathf.Lerp(8, 22, room), archWidth, archHeight);
+		Hero.Place(center - archHeight / 2, Arch.Position.Y + archHeight * 0.07f, archHeight, archHeight * 0.86f);
+		Who.Place(center - 280, bottom - who, 560, who);
 		Who.AddThemeConstantOverride("separation", Mathf.RoundToInt(Mathf.Lerp(3, 9, room)));
 
 		float corner = Mathf.Lerp(120, 170, room);
-		Place(Corners[0], 0, 118, corner, corner);
-		Place(Corners[1], Size.X - corner, 118, corner, corner);
+		Corners[0].Place(0, 118, corner, corner);
+		Corners[1].Place(Size.X - corner, 118, corner, corner);
 
 		float sheetLeft = left + width * 0.52f, sheetWidth = left + width - margin - Mathf.Lerp(10, 80, room) - sheetLeft;
 		float buttons = Mathf.Lerp(72, 80, room), sheetTop = top + buttons + Mathf.Lerp(12, 30, room);
-		Place(PageButtons, sheetLeft, top + Mathf.Lerp(0, 6, room), sheetWidth, buttons);
-		Place(Sheet, sheetLeft, sheetTop, sheetWidth, Size.Y - sheetTop - Mathf.Lerp(24, 92, room));
+		PageButtons.Place(sheetLeft, top + Mathf.Lerp(0, 6, room), sheetWidth, buttons);
+		Sheet.Place(sheetLeft, sheetTop, sheetWidth, Size.Y - sheetTop - Mathf.Lerp(24, 92, room));
 		int inset = Mathf.RoundToInt(Mathf.Lerp(24, 34, room));
 		SheetMargin.AddThemeConstantOverride("margin_top", inset);
 		SheetMargin.AddThemeConstantOverride("margin_bottom", inset);
@@ -230,11 +226,5 @@ public partial class HeroTab : RunMenuTab
 			row.CustomMinimumSize = new Vector2(0, _rowHeight);
 		foreach (Control divider in Dividers) divider.CustomMinimumSize = divider.CustomMinimumSize with { Y = Mathf.Lerp(52, 78, room) };
 		foreach (ResistanceReadout resistance in Resistances) resistance.Stack(room > 0.4f);
-	}
-
-	private static void Place(Control control, float x, float y, float width, float height)
-	{
-		control.Position = new Vector2(x, y);
-		control.Size = new Vector2(width, height);
 	}
 }

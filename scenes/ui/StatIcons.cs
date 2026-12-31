@@ -29,7 +29,7 @@ public static class StatIcons
 		StatType.Armor => Gold("icon_armor"),
 		StatType.Speed => Gold("icon_movement"),
 		StatType.DodgeDistance => Gold("icon_dodge"),
-		{ } elemental => (ResistanceRules.Element(elemental) ?? ResistanceRules.DamageElementOf(elemental)) is { } element
+		{ } elemental => ResistanceRules.ElementOf(elemental) is { } element
 			? new(ElementBadges.Of(element), GamePalette.Element(element)) : default,
 	};
 

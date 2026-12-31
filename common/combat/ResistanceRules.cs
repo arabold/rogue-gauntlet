@@ -65,6 +65,9 @@ public static class ResistanceRules
 		return null;
 	}
 
+	/// <summary>The element <paramref name="stat"/> is about, resisting it or adding its damage; null for any other stat.</summary>
+	public static DamageElement? ElementOf(StatType stat) => Element(stat) ?? DamageElementOf(stat);
+
 	public static bool IsResistance(StatType stat) => Element(stat) != null;
 
 	/// <summary><paramref name="resistance"/> within <see cref="Floor"/> and <paramref name="most"/>, <see cref="Immune"/> unless given.</summary>

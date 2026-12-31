@@ -82,21 +82,19 @@ offset_bottom = -24.0
 visible = false
 layout_mode = 1
 
-[node name="Buy" parent="Pages" node_paths=PackedStringArray("List", "Inspector", "PriceLabel") instance=ExtResource("10_trade")]
+[node name="Buy" parent="Pages" node_paths=PackedStringArray("List", "Card") instance=ExtResource("10_trade")]
 visible = false
 layout_mode = 1
 script = ExtResource("11_buy")
-List = NodePath("Columns/Items")
-Inspector = NodePath("Columns/Selected")
-PriceLabel = NodePath("Columns/Selected/PriceLabel")
+List = NodePath("List")
+Card = NodePath("Card")
 
-[node name="Sell" parent="Pages" node_paths=PackedStringArray("List", "Inspector", "PriceLabel") instance=ExtResource("10_trade")]
+[node name="Sell" parent="Pages" node_paths=PackedStringArray("List", "Card") instance=ExtResource("10_trade")]
 visible = false
 layout_mode = 1
 script = ExtResource("12_sell")
-List = NodePath("Columns/Items")
-Inspector = NodePath("Columns/Selected")
-PriceLabel = NodePath("Columns/Selected/PriceLabel")
+List = NodePath("List")
+Card = NodePath("Card")
 
 [node name="Header" parent="." instance=ExtResource("header")]
 layout_mode = 1

@@ -118,7 +118,7 @@ public class InventoryEquipSlotTest
 
 			// It fills both hands' niches, the second one faintly, and has none in the pack.
 			AssertObject(gear.MainHandSlot.Slot?.Item).IsSame(weapon);
-			AssertBool(gear.OffHandSlot.IsEcho).IsTrue();
+			AssertObject(gear.OffHandSlot.Echo).IsSame(weapon);
 			AssertBool(gear.List.Panels.Any(panel => panel.Slot?.Item == weapon)).IsFalse();
 			// The weapon occupies both hands but has one owner.
 			AssertObject(player.Inventory.EquippedItems[EquipmentSlot.ShieldHand]).IsNull();
@@ -130,7 +130,7 @@ public class InventoryEquipSlotTest
 			AssertObject(gear.SelectedEntry.Item).IsSame(weapon);
 			gear.Invoke("ui_accept");
 			AssertObject(player.Inventory.EquippedWeapon).IsNull();
-			AssertBool(gear.OffHandSlot.IsEcho).IsFalse();
+			AssertObject(gear.OffHandSlot.Echo).IsNull();
 			AssertObject(gear.SelectedEntry.Item).IsSame(weapon);
 			AssertBool(gear.List.Panels.Any(panel => panel.Slot?.Item == weapon)).IsTrue();
 		}
@@ -418,6 +418,28 @@ public class InventoryEquipSlotTest
 			AssertObject(tab.SelectedEntry).IsNotNull();
 			AssertObject(tab.SelectedEntry.Item).IsNotSame(selected);
 			AssertBool(Focused(tab.List.Panels.Last(panel => panel.Slot != null))).IsTrue();
+		}
+		finally
+		{
+			menu.Close();
+		}
+	}
+
+	/// <summary>The accept key does what the item just moved onto offers, also after one it could do nothing with.</summary>
+	[TestCase]
+	public async Task AcceptActsOnTheItemMovedToFromOneItCouldNotUse()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		(RunMenu menu, InventoryTab tab, Player player) = await OpenInventory(runner);
+		try
+		{
+			Item crystal = Carry(player, "res://scenes/items/crystals/crystal_chain_lightning.tres");
+			PanelOf(tab, crystal).FocusSlot();
+			AssertArray(Labels(tab)).NotContains("Socket");
+			Item sword = Carry(player, "res://scenes/items/weapons/longsword.tres");
+			PanelOf(tab, sword).FocusSlot();
+			menu._Input(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = true });
+			AssertObject(player.Inventory.EquippedWeapon).IsSame(sword);
 		}
 		finally
 		{

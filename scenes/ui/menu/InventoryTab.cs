@@ -30,7 +30,7 @@ public partial class InventoryTab : RunMenuTab
 	[Export] public GearSlotPanel LoadSlot { get; set; }
 
 	private static readonly StringName[] QuickActions = ["quick_item_1", "quick_item_2", "quick_item_3", "quick_item_4"];
-	private static readonly StringName Destroy = "menu_destroy", Inspect = "menu_inspect";
+	private static readonly StringName Destroy = "menu_destroy";
 	private const string NothingSuitable = "Nothing suitable. The scroll stays rolled up.";
 
 	/// <summary>
@@ -42,7 +42,7 @@ public partial class InventoryTab : RunMenuTab
 
 	private Dictionary<EquipmentSlot, GearSlotPanel> _worn;
 	/// <summary>The selected niche, and what it held when it was selected.</summary>
-	private ItemSlotPanel _selected;
+	private GearSlotPanel _selected;
 	private InventoryItemSlot _entry;
 	private Act[] _acts = [];
 	/// <summary>
@@ -57,15 +57,15 @@ public partial class InventoryTab : RunMenuTab
 	private bool _destroying;
 	/// <summary>What was selected when the pointer went down: the pointer moves the focus on press, before the niche
 	/// reports the click on release.</summary>
-	private ItemSlotPanel _pressedSelection;
+	private GearSlotPanel _pressedSelection;
 	/// <summary>The held crystal as an entry of its own to show, and the weapon and crystal it was made for.</summary>
 	private (MagicStaff Staff, SpellCrystal Crystal, ItemQuality Quality, InventoryItemSlot Entry) _held;
 
 	private Inventory Inventory => Player.Inventory;
 	private PlayerInventoryController Controller => Player.InventoryController;
-	private IEnumerable<GearSlotPanel> Worn => _worn.Values;
-	private IEnumerable<GearSlotPanel> PackPanels => List.Panels.Cast<GearSlotPanel>();
-	private bool HoldsTwoHanded => OffHandSlot.IsEcho;
+	private IEnumerable<GearSlotPanel> Worn => _worn.Values.Append(LoadSlot);
+	private IEnumerable<GearSlotPanel> PackPanels => List.Panels;
+	private IEnumerable<GearSlotPanel> Panels => Worn.Concat(PackPanels);
 	/// <summary>The item in the box: the selected niche's.</summary>
 	public InventoryItemSlot SelectedEntry => _selected?.Slot;
 
@@ -81,7 +81,9 @@ public partial class InventoryTab : RunMenuTab
 			[EquipmentSlot.RightRing] = RightRingSlot,
 			[EquipmentSlot.LeftRing] = LeftRingSlot,
 		};
-		foreach (GearSlotPanel panel in Worn.Append(LoadSlot))
+		// The page gives its parts their sizes, whatever their own scenes ask for.
+		foreach (Control part in Worn.Concat<Control>([Niche, Hero, List, Card])) part.CustomMinimumSize = Vector2.Zero;
+		foreach (GearSlotPanel panel in Worn)
 		{
 			panel.ItemHighlighted += Select;
 			panel.ItemSelected += Choose;
@@ -91,7 +93,7 @@ public partial class InventoryTab : RunMenuTab
 		List.Scroll.GetVScrollBar().ValueChanged += _ => Route();
 		foreach ((GearSlotPanel slot, int index) in Card.QuickSlots.Select((slot, index) => (slot, index)))
 		{
-			slot.ItemHighlighted += _ => EmitSignalPromptsChanged();
+			slot.ItemHighlighted += _ => Describe();
 			slot.ItemSelected += _ => { if (Card.PicksQuickSlot) AssignQuickSlot(index); };
 		}
 		Card.ActionPressed += OnCardPressed;
@@ -105,8 +107,9 @@ public partial class InventoryTab : RunMenuTab
 	{
 		base.Open(player);
 		Watch(player.Inventory, Refresh);
-		// What the hero can wear and what beats it follows their attributes.
-		Watch(player.Stats, Refresh);
+		// What the hero can wear and what beats it follows their attributes. In the middle of a swap they are not final, and
+		// the pack reports once they are.
+		Watch(player.Stats, () => { if (!Inventory.IsUpdating) Refresh(); });
 		Hero.Show(player);
 		Refresh();
 	}
@@ -129,7 +132,7 @@ public partial class InventoryTab : RunMenuTab
 	{
 		GetViewport().GuiReleaseFocus();
 		List.Reset();
-		PackPanels.Concat(Worn).FirstOrDefault(panel => panel.Slot != null && !panel.IsEcho)?.FocusSlot();
+		PackPanels.Concat(Worn).FirstOrDefault(panel => panel.Slot != null)?.FocusSlot();
 	}
 
 	public override void _Input(InputEvent input)
@@ -144,7 +147,13 @@ public partial class InventoryTab : RunMenuTab
 	{
 		if (Player == null) return;
 		// One weapon in both hands is one thing to select.
-		if (panel is GearSlotPanel { IsEcho: true }) panel = MainHandSlot;
+		Track(Solid((GearSlotPanel)panel));
+		Describe();
+	}
+
+	/// <summary>Makes <paramref name="panel"/> the selection without describing it.</summary>
+	private void Track(GearSlotPanel panel)
+	{
 		if (panel != _selected)
 		{
 			_destroying = _resting = false;
@@ -157,7 +166,6 @@ public partial class InventoryTab : RunMenuTab
 		_selected = panel;
 		_entry = panel.Slot;
 		Card.PicksQuickSlot = false;
-		Describe();
 	}
 
 	/// <summary>
@@ -167,7 +175,7 @@ public partial class InventoryTab : RunMenuTab
 	private void Choose(ItemSlotPanel panel)
 	{
 		if (Player == null) return;
-		if (panel is GearSlotPanel { IsEcho: true })
+		if (panel is GearSlotPanel { Echo: not null })
 		{
 			MainHandSlot.FocusSlot();
 			return;
@@ -189,14 +197,12 @@ public partial class InventoryTab : RunMenuTab
 		{
 			foreach (Act act in _acts.Where(act => act.Enabled)) yield return new MenuPrompt(act.Label, act.Action);
 			if (SelectedEntry == null) yield break;
-			yield return new MenuPrompt(Card.ShowsPicture ? "Details" : "Picture", Inspect);
+			yield return Card.EyePrompt;
 			// The D-pad moves the focus, so on a controller only the picker assigns.
 			if (_reading == null && !KeyBinding.GamepadActive && SelectedEntry.Item is ConsumableItem { AllowQuickUse: true })
 				yield return new MenuPrompt("Quick Slot", QuickActions);
 		}
 	}
-
-	public override void ShowPrompts(IReadOnlyList<MenuPrompt> prompts) => Describe();
 
 	/// <summary>A press on a button is meant for what it says, so it does not wait out the rest of the accept key.</summary>
 	private void OnCardPressed(StringName action)
@@ -210,11 +216,7 @@ public partial class InventoryTab : RunMenuTab
 	public override void Invoke(StringName action)
 	{
 		if (Player == null || SelectedEntry == null) return;
-		if (action == Inspect)
-		{
-			Card.ShowsPicture = !Card.ShowsPicture;
-			return;
-		}
+		if (Card.TakesEye(action)) return;
 		if (Array.IndexOf(QuickActions, action) is >= 0 and int quickSlot)
 		{
 			if (_reading == null) AssignQuickSlot(quickSlot);
@@ -223,7 +225,7 @@ public partial class InventoryTab : RunMenuTab
 		if (_resting && action == Accept)
 		{
 			_resting = false;
-			EmitSignalPromptsChanged();
+			Describe();
 			return;
 		}
 		_resting = false;
@@ -232,7 +234,7 @@ public partial class InventoryTab : RunMenuTab
 		_destroying = false;
 		if (action == Destroy && !sure) _destroying = true;
 		else perform();
-		if (Player != null) EmitSignalPromptsChanged();
+		Describe();
 	}
 
 	public override bool Cancel()
@@ -240,7 +242,7 @@ public partial class InventoryTab : RunMenuTab
 		if (_destroying)
 		{
 			_destroying = false;
-			EmitSignalPromptsChanged();
+			Describe();
 			return true;
 		}
 		if (Card.PicksQuickSlot)
@@ -332,7 +334,7 @@ public partial class InventoryTab : RunMenuTab
 		_ => "Left Ring",
 	};
 
-	private static bool IsKnownCursed(Item item) => item is ICursable { IsCursed: true, CurseStatusKnown: true };
+	private static bool IsKnownCursed(Item item) => item is ICursable { IsKnownCursed: true };
 
 	/// <summary>Tells the player why something did not happen; what did happen is there to see.</summary>
 	private bool Report(ItemOperationResult result)
@@ -381,7 +383,7 @@ public partial class InventoryTab : RunMenuTab
 	{
 		Card.PicksQuickSlot = false;
 		_selected.FocusSlot();
-		EmitSignalPromptsChanged();
+		Describe();
 	}
 
 	private void AssignQuickSlot(int index)
@@ -394,6 +396,7 @@ public partial class InventoryTab : RunMenuTab
 	public override void OnInputDeviceChanged()
 	{
 		foreach (GearSlotPanel panel in PackPanels.Concat(Card.QuickSlots)) panel.FollowInputDevice();
+		Describe();
 	}
 
 	/// <summary>Marks each item of the pack with the key of the quick slot it sits in.</summary>
@@ -431,7 +434,7 @@ public partial class InventoryTab : RunMenuTab
 	}
 
 	/// <summary>The niches the scroll being read can act on, in reading order: the worn ones, then the pack.</summary>
-	private IEnumerable<GearSlotPanel> Targets => Worn.Append(LoadSlot).Concat(PackPanels).Where(panel => panel.Visible && !panel.IsEcho && IsTarget(panel.Slot));
+	private IEnumerable<GearSlotPanel> Targets => Panels.Where(panel => panel.Visible && IsTarget(panel.Slot));
 
 	private void AskForTarget() => EmitSignalNotified(((Scroll)_reading.Item).Effect.TargetPrompt, true);
 
@@ -468,17 +471,13 @@ public partial class InventoryTab : RunMenuTab
 		_pendingCleanse = null;
 		EmitSignalNotified("", false);
 		ApplyTargeting();
-		EmitSignalPromptsChanged();
+		Describe();
 	}
 
 	/// <summary>While a scroll asks for its target, outlines what it can act on and dims the rest.</summary>
 	private void ApplyTargeting()
 	{
-		foreach (GearSlotPanel panel in Worn.Append(LoadSlot).Concat(PackPanels))
-		{
-			panel.SetTargetingState(_reading == null ? SlotTargetingState.None
-				: !panel.IsEcho && IsTarget(panel.Slot) ? SlotTargetingState.Eligible : SlotTargetingState.Ineligible);
-		}
+		foreach (GearSlotPanel panel in Panels) panel.Ineligible = _reading != null && !IsTarget(panel.Slot);
 		Hero.Modulate = new Color(1, 1, 1, _reading == null ? 1 : 0.4f);
 	}
 
@@ -491,20 +490,19 @@ public partial class InventoryTab : RunMenuTab
 	{
 		if (Player == null) return;
 		ShowWorn();
-		ShowPack();
+		List.ShowPack(Player, LoadedBoltsInCrossbow);
+		NumberPack();
 		ApplyTargeting();
 		if (Card.PicksQuickSlot) ShowQuickSlots();
 		KeepSelection();
-		EmitSignalPromptsChanged();
+		Describe();
 	}
 
 	private void ShowWorn()
 	{
 		foreach ((EquipmentSlot slot, GearSlotPanel panel) in _worn) panel.SetItem(Inventory.EquippedItems[slot], true, Player);
 		InventoryItemSlot main = MainHandSlot.Slot;
-		bool twoHanded = main?.Item is Weapon { IsTwoHanded: true };
-		if (twoHanded) OffHandSlot.SetItem(main, true, Player);
-		OffHandSlot.IsEcho = twoHanded;
+		OffHandSlot.Echo = main?.Item is Weapon { IsTwoHanded: true } twoHanded ? twoHanded : null;
 
 		LoadSlot.Visible = main?.Item is RangedWeapon;
 		LoadSlot.SetItem(main?.Item is MagicStaff staff ? HeldCrystal(staff) : LoadedBoltsInCrossbow, true, Player);
@@ -519,38 +517,16 @@ public partial class InventoryTab : RunMenuTab
 	}
 
 	/// <summary>
-	/// What is carried and not worn, and the places left. Worn gear and loaded bolts keep their place in the backpack, so
-	/// they leave no empty niche behind.
-	/// </summary>
-	private void ShowPack()
-	{
-		InventoryItemSlot loaded = LoadedBoltsInCrossbow;
-		InventoryItemSlot[] carried = [.. Inventory.Items.Where(entry => entry != loaded && !Inventory.IsEquipped(entry))];
-		int free = Mathf.Max(0, Inventory.Capacity - Inventory.Items.Count);
-		List.SyncSlots(carried.Length + free);
-		for (int i = 0; i < carried.Length + free; i++)
-		{
-			InventoryItemSlot entry = i < carried.Length ? carried[i] : null;
-			GearSlotPanel panel = (GearSlotPanel)List.Panel(i);
-			panel.CustomMinimumSize = _packSlotSize;
-			panel.SetItem(entry, entry != null && entry == Inventory.LoadedBolts, Player);
-			panel.Selectable = entry != null;
-		}
-		List.CountLabel.Text = free > 0 ? $"{free} free" : "Full";
-		NumberPack();
-	}
-
-	/// <summary>
 	/// Keeps the selection on its item wherever that went. When the item is gone, what slid into its niche is selected and
 	/// the accept key rests; with nothing there, the last item of the pack or the first worn one.
 	/// </summary>
 	private void KeepSelection()
 	{
-		if (_selected == null || _selected == LoadSlot && LoadSlot.Visible || _selected.Slot == _entry && !(_selected is GearSlotPanel { IsEcho: true })) return;
-		GearSlotPanel[] filled = [.. Worn.Append(LoadSlot).Concat(PackPanels).Where(panel => panel.Slot != null && !panel.IsEcho && panel.Visible)];
+		if (_selected == null || _selected == LoadSlot && LoadSlot.Visible || _selected.Slot == _entry) return;
+		GearSlotPanel[] filled = [.. Panels.Where(panel => panel.Slot != null && panel.Visible)];
 		GearSlotPanel now = _entry == null ? null : filled.FirstOrDefault(panel => panel.Slot == _entry);
 		bool gone = now == null;
-		if (gone && IsInstanceValid(_selected) && _selected.IsInsideTree() && _selected.Slot != null) now = (GearSlotPanel)_selected;
+		if (gone && IsInstanceValid(_selected) && _selected.IsInsideTree() && _selected.Slot != null) now = _selected;
 		now ??= PackPanels.LastOrDefault(panel => panel.Slot != null) ?? filled.FirstOrDefault();
 		if (now == null)
 		{
@@ -559,11 +535,12 @@ public partial class InventoryTab : RunMenuTab
 			GetViewport().GuiReleaseFocus();
 			return;
 		}
+		Track(now);
 		if (_reading == null) now.FocusSlot();
-		Select(now);
 		_resting = gone;
 	}
 
+	/// <summary>Draws the box and the outlines for the selection as it is now, and tells the menu what its keys do.</summary>
 	private void Describe()
 	{
 		if (Player == null) return;
@@ -572,9 +549,9 @@ public partial class InventoryTab : RunMenuTab
 		Card.ShowItem(entry?.Item, Player);
 		Card.ShowActions([.. _acts.Where(act => !act.Quiet).Select(act => new CardAction(act.Label, act.Action, act.Enabled))],
 			[.. _acts.Where(act => act.Quiet).Select(act => new CardAction(act.Label, act.Action))], !_resting);
-		Card.Eye.ShowShortcut(Inspect);
 		Hint(entry);
 		Route();
+		EmitSignalPromptsChanged();
 	}
 
 	/// <summary>Outlines the niches the selected item can go to, and in red what else would have to come off for it.</summary>
@@ -583,11 +560,10 @@ public partial class InventoryTab : RunMenuTab
 		GearSlotPanel[] takes = _reading != null || Card.PicksQuickSlot ? [] : [.. _acts.Where(act => act.Enabled && act.Slot != null).Select(act => act.Slot)];
 		EquipableItem[] loses = takes.Length > 0 && takes[0] != LoadSlot && entry.Item is EquipableItem gear
 			? Inventory.DisplacedBy(gear, _worn.First(worn => worn.Value == takes[0]).Key) : [];
-		foreach (GearSlotPanel panel in Worn.Append(LoadSlot))
+		foreach (GearSlotPanel panel in Panels)
 		{
-			panel.Hint = takes.Contains(panel) || _reading != null && IsTarget(panel.Slot) && !panel.IsEcho ? GearSlotHint.Takes
-				: !panel.IsEcho && panel.Slot != null && loses.Contains(panel.Slot.Item) ? GearSlotHint.Loses : GearSlotHint.None;
+			panel.Hint = takes.Contains(panel) || _reading != null && IsTarget(panel.Slot) ? GearSlotHint.Takes
+				: panel.Slot != null && loses.Contains(panel.Slot.Item) ? GearSlotHint.Loses : GearSlotHint.None;
 		}
-		foreach (GearSlotPanel panel in PackPanels) panel.Hint = _reading != null && IsTarget(panel.Slot) ? GearSlotHint.Takes : GearSlotHint.None;
 	}
 }

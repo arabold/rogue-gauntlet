@@ -61,16 +61,19 @@ public partial class GearSlotPanel : ItemSlotPanel
 		}
 	}
 
-	/// <summary>Shows the item faintly: a two-handed weapon in the off hand it also fills.</summary>
-	public bool IsEcho
+	/// <summary>Drawn faintly in the empty niche: the two-handed weapon that also fills the off hand.</summary>
+	public Item Echo
 	{
 		get;
 		set
 		{
+			if (field == value) return;
 			field = value;
 			Update();
 		}
 	}
+
+	protected override Item Pictured => base.Pictured ?? Echo ?? Ghost;
 
 	public override void _Draw()
 	{
@@ -80,21 +83,16 @@ public partial class GearSlotPanel : ItemSlotPanel
 	protected override void Update()
 	{
 		base.Update();
-		Item item = IsEcho ? null : Slot?.Item;
-		bool cursed = item is ICursable { IsCursed: true, CurseStatusKnown: true };
+		Item item = Slot?.Item;
+		bool cursed = item is ICursable { IsKnownCursed: true };
 		LoreMark.Visible = !IsUnwearable && (cursed || item != null && !ItemIdentity.IsFullyIdentified(item));
 		if (LoreMark.Visible) Mark.Visible = false;
 		LoreMark.ThemeTypeVariation = cursed ? Cursed : Unknown;
 		LoreSkull.Visible = cursed;
 		LoreLabel.Visible = !cursed;
-		if (IsEcho) Mark.Visible = Tint.Visible = false;
-		bool ghost = Ghost != null && Slot?.Item == null;
-		if (ghost)
-		{
-			Icon.Preview.ShowItem(Ghost);
-			Icon.Filled = true;
-		}
-		Icon.ShapeOnly = ghost;
-		Icon.Modulate = new Color(1, 1, 1, IsEcho ? EchoAlpha : 1);
+		bool echoes = item == null && Echo != null;
+		if (echoes) ThemeTypeVariation = FilledLook;
+		Icon.ShapeOnly = item == null && !echoes;
+		Icon.Modulate = new Color(1, 1, 1, echoes ? EchoAlpha : 1);
 	}
 }

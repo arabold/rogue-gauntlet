@@ -17,18 +17,15 @@ public abstract partial class RunMenuTab : Control
 	/// <summary><see cref="TabIcon"/> changed; the host redraws it.</summary>
 	[Signal] public delegate void IconChangedEventHandler();
 
-	/// <summary>
-	/// The z index the whole menu takes while this tab shows. The HUD's message feed draws at 20, over the menu; a tab
-	/// with content where the feed sits (Inventory's pack) lifts the menu above it.
-	/// </summary>
-	[Export] public int MenuZIndex { get; set; }
-
 	protected static readonly StringName Accept = "ui_accept", Alternate = "menu_alternate", Drop = "menu_drop";
 
 	protected Player Player { get; private set; }
 	public virtual IEnumerable<MenuPrompt> Prompts => [];
 	/// <summary>An icon beside the tab's title, such as an unread marker; null for none.</summary>
 	public virtual Texture2D TabIcon => null;
+
+	/// <summary>How roomy the page is, from a phone's 800 pixels of height (0) to a desktop's 1080 (1), for pages that size their parts between the two.</summary>
+	protected float Room => Mathf.Clamp(Mathf.Min((Size.Y - 800) / 280, (Size.X - 1700) / 220), 0, 1);
 
 	private readonly List<Action> _unwatch = [];
 

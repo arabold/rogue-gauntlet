@@ -44,7 +44,7 @@ scenes/effects/world/
   - SensedMagicAuraRule.cs
   ~ item_aura_presenter.tscn  curse and spell rules only
 scenes/ui/
-  ~ ItemDetailsView.cs        "+?" lines, Unknown property, familiarity line
+  ~ menu/ItemSummary.cs       "+?" lines, unnamed properties, familiarity line
   ~ menu/AttributeReadout.cs  "(+?)"
   ~ menu/ResistanceReadout.cs "(+?)"
   ~ menu/InventoryTab.cs      reads the known view
