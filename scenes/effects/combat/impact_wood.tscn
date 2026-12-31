@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_stone.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/puff.tres" id="puff"]
+
+[sub_resource type="StandardMaterial3D" id="chip"]
+albedo_color = Color(0.5, 0.3, 0.15, 1)
+metallic_specular = 0.5
+roughness = 0.85
+emission_enabled = true
+emission = Color(0.5, 0.3, 0.15, 1)
+emission_energy_multiplier = 0.22
+
+[sub_resource type="BoxMesh" id="big"]
+size = Vector3(0.07, 0.4, 0.05)
+
+[sub_resource type="BoxMesh" id="small"]
+size = Vector3(0.03, 0.17, 0.025)
+
+[sub_resource type="StandardMaterial3D" id="mist"]
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.45, 0.36, 0.27, 0.5)
+albedo_texture = ExtResource("puff")
+emission_enabled = true
+emission = Color(0.45, 0.36, 0.27, 1)
+emission_energy_multiplier = 0.25
+roughness = 1.0
+billboard_mode = 3
+billboard_keep_scale = true
+
+[node name="ImpactWood" instance=ExtResource("base")]
+material_override = SubResource("chip")
+draw_pass_1 = SubResource("big")
+
+[node name="Bits" parent="." index="1"]
+material_override = SubResource("chip")
+amount = 28
+draw_pass_1 = SubResource("small")
+
+[node name="Mist" parent="." index="2"]
+material_override = SubResource("mist")

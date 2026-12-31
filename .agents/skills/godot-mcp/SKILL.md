@@ -19,8 +19,8 @@ task depends on scenes, resources, or runtime behavior.
 - Project main scene: `res://scenes/menu/main_menu.tscn`.
 - Godot binary: `/Applications/Godot_mono.app/Contents/MacOS/Godot` (the mono/C# build; **not** `Godot.app`). Use `scripts/godot.sh` to resolve it automatically.
 - **Always launch through `scripts/godot.sh`, never the binary directly:** it keeps windowed runs invisible and in the
-  background, so they do not take focus from the user or pick up their keystrokes. Only when the user should see or play
-  the run, set `GODOT_FOREGROUND=1`. The editor always opens visibly.
+  background, so they do not take focus from the user or pick up their keystrokes, and silent (movies still record
+  sound). Only when the user should see, hear or play the run, set `GODOT_FOREGROUND=1`. The editor always opens visibly.
 - `dotnet` binary: `/usr/local/share/dotnet/dotnet` — it is **not** on the agent shell's PATH.
 
 ## Gotchas

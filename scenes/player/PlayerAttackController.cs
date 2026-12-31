@@ -171,6 +171,7 @@ public partial class PlayerAttackController : AttackController
 		duration *= step?.DurationScale ?? 1;
 		var contact = ResolveMeleeContact(weapon, isSpecial);
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
+		attack.Definition.Blunt = weapon == null || weapon.NameKind == "blunt";
 		// Freeze the acting hand's cue on the private execution copy.
 		attack.Definition.ReleaseCue ??= weapon == null
 			? isSpecial ? UnarmedSecondaryReleaseCue : UnarmedPrimaryReleaseCue

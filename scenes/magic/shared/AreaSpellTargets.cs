@@ -10,10 +10,15 @@ public static class AreaSpellTargets
 	public const float MissileAimingAngle = 55.0f;
 
 	/// <summary>
-	/// Horizontal radius of a target's body: a monster's own (<see cref="EnemyBase.BodyRadius"/>), else the hero's 0.5 m
+	/// Horizontal radius of a target's body: a monster's or nest's own (<see cref="EnemyBase.BodyRadius"/>), else the hero's 0.5 m
 	/// capsule. Every spell contact measures to this edge, so a big monster is reached from farther than a small one.
 	/// </summary>
-	public static float BodyRadius(Node3D target) => target is EnemyBase enemy ? enemy.BodyRadius : EnemyBase.DefaultBodyRadius;
+	public static float BodyRadius(Node3D target) => target switch
+	{
+		EnemyBase enemy => enemy.BodyRadius,
+		DestructibleNest nest => nest.BodyRadius,
+		_ => EnemyBase.DefaultBodyRadius
+	};
 
 	/// <summary>Flat distance from <paramref name="point"/> to the edge of <paramref name="target"/>'s body; negative inside it.</summary>
 	public static float EdgeDistance(Node3D target, Vector3 point) => target.GlobalPosition.HorizontalDistanceTo(point) - BodyRadius(target);
@@ -111,10 +116,10 @@ public static class AreaSpellTargets
 	public static bool IsEligible(Node3D target, World3D world, Vector3 origin) =>
 		AttackController.IsTargetable(target) && IsVisible(target, world, origin);
 
-	/// <summary>Whether nothing on the <paramref name="cover"/> layers stands between <paramref name="origin"/> and <paramref name="target"/>.</summary>
+	/// <summary>Whether nothing on the <paramref name="cover"/> layers but <paramref name="target"/>'s own body stands between it and <paramref name="origin"/>.</summary>
 	public static bool IsVisible(Node3D target, World3D world, Vector3 origin, uint cover = WorldSight.Blockers) =>
 		GodotObject.IsInstanceValid(target) && target.IsInsideTree() && target.GetWorld3D() == world
-		&& WorldSight.IsClear(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up, mask: cover);
+		&& WorldSight.IsClearTo(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up, target, cover);
 
 	/// <summary>Only a damaging hit leaves a burst. Use its identity for variation without advancing combat randomness.</summary>
 	public static void ResolveContact(Node3D target, in DamageContext contact, WorldEffectDefinition hitBurst)

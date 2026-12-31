@@ -53,7 +53,7 @@ public class HandActionPanelTest
 
 		// L shows the class's own move, whatever the off hand holds, and goes dark while it recharges.
 		panel.Hand = EquipmentSlot.ShieldHand;
-		player.ClassAction.Action = TestFactories.Load<ClassAction>("res://scenes/player/classes/actions/rage/rage_action.tres");
+		player.ClassAction.Action = TestFactories.Load<ClassAction>("res://scenes/player/classes/actions/war_cry/war_cry_action.tres");
 		player.Inventory.Unequip(EquipmentSlot.ShieldHand);
 		AssertObject(panel.ClassGlyph.Texture).IsSame(player.ClassAction.Action.Glyph);
 		AssertBool(panel.ClassGlyph.IsVisibleInTree()).IsTrue();

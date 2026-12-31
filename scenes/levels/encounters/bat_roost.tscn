@@ -1,5 +1,11 @@
 [gd_scene format=3 uid="uid://bv4bwt168o1es"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/elemental_impacts.tres" id="elemental_impacts"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/stone.tres" id="impact_surface"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="feedback_profile"]
+[ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="feedback"]
+[ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="motion"]
+[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="surface"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/nest_break.tres" id="cue_nest_break"]
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
 [ext_resource type="PackedScene" uid="uid://lsjnvvah3srb" path="res://assets/custom-monsters/bat/giant_bat.glb" id="bat"]
@@ -19,7 +25,7 @@ radius = 1.2
 height = 1.0
 radius = 0.9
 
-[node name="BatRoost" type="StaticBody3D" node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+[node name="BatRoost" type="StaticBody3D" node_paths=PackedStringArray("BodyShape", "HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
 script = ExtResource("nest")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
@@ -30,6 +36,7 @@ MinionScene = ExtResource("minion")
 MaximumAlive = 3
 TotalSummons = 5
 SpawnInterval = 2.0
+BodyShape = NodePath("CollisionShape3D")
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
 MaxHealth = 200.0
@@ -39,6 +46,8 @@ CurrentHealth = 200.0
 position = Vector3(0, 0.6, 0)
 collision_layer = 8
 HealthComponent = NodePath("../HealthComponent")
+ImpactSurface = ExtResource("impact_surface")
+FeedbackProfile = ExtResource("feedback_profile")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("hit")
@@ -83,6 +92,24 @@ text = "Bat Roost"
 [node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("HealthComponent", "ShowWithName") instance=ExtResource("bar")]
 HealthComponent = NodePath("../../HealthComponent")
 ShowWithName = NodePath("..")
+
+[node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface")
+Target = NodePath("../Roost")
+
+[node name="CombatVisualMotion" type="Node" parent="." node_paths=PackedStringArray("Actor", "VisualOffsetRoot")]
+script = ExtResource("motion")
+Actor = NodePath("..")
+VisualOffsetRoot = NodePath("../Roost")
+
+[node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "SurfaceAppearance", "VisualMotion")]
+script = ExtResource("feedback")
+Actor = NodePath("..")
+HurtBox = NodePath("../HurtBoxComponent")
+SurfaceAppearance = NodePath("../SurfaceAppearanceController")
+VisualMotion = NodePath("../CombatVisualMotion")
+LungesOnHit = false
+ElementalImpacts = ExtResource("elemental_impacts")
 
 [node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("HurtBox", "Anchor")]
 script = ExtResource("damage_numbers")

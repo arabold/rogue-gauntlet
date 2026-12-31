@@ -70,12 +70,27 @@ public static class WorldSight
 		return !world.DirectSpaceState.IntersectRayInto(Query, Hit) || acceptHit?.Invoke(Hit.Collider, Hit.Position) == true;
 	}
 
+	/// <summary>Like <see cref="IsClear(World3D, Vector3, Vector3, Func{GodotObject, Vector3, bool}, uint)"/>, but
+	/// <paramref name="target"/>'s own solid body, a nest's, does not hide it.</summary>
+	public static bool IsClearTo(World3D world, Vector3 from, Vector3 to, Node3D target, uint mask = Blockers)
+	{
+		Aim(from, to, mask);
+		return !world.DirectSpaceState.IntersectRayInto(Query, Hit) || Hit.Collider is Node body && (body == target || target.IsAncestorOf(body));
+	}
+
 	/// <summary>How far sight runs from <paramref name="from"/> along <paramref name="direction"/> before a blocker,
 	/// up to <paramref name="maxDistance"/>: where a shot down that line stops.</summary>
 	public static float ClearDistance(World3D world, Vector3 from, Vector3 direction, float maxDistance)
 	{
 		Aim(from, from + direction.Normalized() * maxDistance, Blockers);
 		return FirstHit(world.DirectSpaceState, Query, Hit) ? from.DistanceTo(Hit.Position) : maxDistance;
+	}
+
+	/// <summary>The floor within <paramref name="depth"/> metres under <paramref name="from"/>; null over a pit or open water.</summary>
+	public static Vector3? FloorBelow(World3D world, Vector3 from, float depth)
+	{
+		Aim(from, from + Vector3.Down * depth, Structure);
+		return world.DirectSpaceState.IntersectRayInto(Query, Hit) ? Hit.Position : null;
 	}
 
 	/// <summary>True when <paramref name="collider"/> is an upright structural surface (wall, not floor or prop).</summary>

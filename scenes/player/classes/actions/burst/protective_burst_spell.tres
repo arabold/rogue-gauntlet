@@ -18,5 +18,5 @@ script = ExtResource("definition")
 DisplayName = "Protective Burst"
 SpellScene = ExtResource("scene")
 Effect = ExtResource("effect")
-ManaCostByLevel = PackedFloat32Array(0)
+ManaCostByLevel = PackedFloat32Array(0, 0, 0)
 Cast = SubResource("cast")

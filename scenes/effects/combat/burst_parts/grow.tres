@@ -1,0 +1,8 @@
+[gd_resource type="CurveTexture" format=3]
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.35), 0.0, 2.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+curve = SubResource("grow")

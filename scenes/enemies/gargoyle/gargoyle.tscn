@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/stone.tres" id="impact_surface"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/gargoyle/gargoyle.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/gargoyle/gargoyle_animation.tres" id="attack_animation_profile"]
@@ -111,6 +112,7 @@ layers = 8
 tree_root = SubResource("sm")
 
 [node name="HurtBoxComponent" parent="."]
+ImpactSurface = ExtResource("impact_surface")
 position = Vector3(0, 1.1, 0)
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]

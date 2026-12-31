@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c3eh2cub5bn26"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/wood.tres" id="impact_surface"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://ejwjvmx0hhty" path="res://assets/custom-monsters/mimic/chest_mimic.glb" id="2_glb"]
 [ext_resource type="Script" uid="uid://w8m5ahv2keay" path="res://scenes/enemies/AmbushComponent.cs" id="ambush_script"]
@@ -121,6 +122,7 @@ DeathEffect = ExtResource("death_burst")
 DeathEffectHeight = 0.8
 
 [node name="HurtBoxComponent" parent="."]
+ImpactSurface = ExtResource("impact_surface")
 position = Vector3(0, 0.95, 0)
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]

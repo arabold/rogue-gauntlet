@@ -22,6 +22,7 @@ Commit = 0.5
 HitStopDuration = 0.04
 FacingLockLead = 0.12
 WindUpTurnRate = 300.0
+Blunt = true
 
 [sub_resource type="Resource" id="chop"]
 resource_name = "Mace chop"
@@ -43,6 +44,7 @@ Commit = 0.5
 HitStopDuration = 0.04
 FacingLockLead = 0.12
 WindUpTurnRate = 300.0
+Blunt = true
 
 [sub_resource type="Resource" id="diagonal"]
 resource_name = "Diagonal strike"
@@ -64,6 +66,7 @@ Commit = 0.5
 HitStopDuration = 0.05
 FacingLockLead = 0.14
 WindUpTurnRate = 300.0
+Blunt = true
 
 [sub_resource type="Resource" id="sweep"]
 resource_name = "Horizontal sweep"
@@ -87,6 +90,7 @@ FacingLockLead = 0.12
 WindUpTurnRate = 300.0
 TravelDistance = 2.5
 SuppressWarning = true
+Blunt = true
 
 [sub_resource type="Resource" id="lunge"]
 resource_name = "Lunging chop"

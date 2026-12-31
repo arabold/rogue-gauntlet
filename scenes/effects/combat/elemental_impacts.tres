@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ElementalImpactProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/combat/ElementalImpactProfile.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_fire.tscn" id="fire"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_earth.tscn" id="earth"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_lightning.tscn" id="lightning"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_ice.tscn" id="ice"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_arcane.tscn" id="arcane"]
+
+[resource]
+script = ExtResource("script")
+Fire = ExtResource("fire")
+Earth = ExtResource("earth")
+Air = ExtResource("lightning")
+Water = ExtResource("ice")
+Arcane = ExtResource("arcane")

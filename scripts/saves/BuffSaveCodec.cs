@@ -9,7 +9,8 @@ using System.Collections.Generic;
 /// </summary>
 public static class BuffSaveCodec
 {
-	public sealed record Restored(LastingEffect Effect, object Source, double Remaining, double TickProgress, float Hit, DamageCredit Credit);
+	public sealed record Restored(LastingEffect Effect, object Source, double Remaining, double TickProgress, int TicksLeft, float Hit, DamageCredit Credit,
+		float KillSecondsLeft);
 
 	public static List<ActiveBuffSaveData> Capture(Player player)
 	{
@@ -19,20 +20,25 @@ public static class BuffSaveCodec
 			// A hold from the floor (a slime pool) or from equipment lasts only while its source holds it: the restored hero
 			// stands elsewhere, and equipment holds its own effects again when it is re-equipped.
 			if (active.IsExpired || active.Source != null && !IsRestorable(player, active.Source)) continue;
-			var effect = active.Effect;
-			var record = new ActiveBuffSaveData { Effect = effect.CaptureSaveData(active)
-					?? throw new InvalidOperationException($"Cannot save unsupported effect type {effect.GetType().Name}."),
-				Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
-				Remaining = active.IsPermanent ? 0 : active.RemainingDuration, TickProgress = active.TickProgress,
-				ConditionPath = effect.Look?.ResourcePath ?? "", Hit = active.Hit, Credit = active.Credit };
-			if (effect.Look != null && (string.IsNullOrEmpty(record.ConditionPath) || record.ConditionPath.Contains("::")))
-				throw new InvalidOperationException("Cannot save a look without an external resource identity.");
-			if (active.Source != null)
+			// Overlapping entries of one look each keep their own record (ActiveBuff.Doses).
+			foreach (var dose in active.Doses)
 			{
-				record.HasSource = true;
-				record.SourcePath = player.GetPathTo((Node)active.Source).ToString();
+				var effect = dose.Effect;
+				var record = new ActiveBuffSaveData { Effect = effect.CaptureSaveData(active)
+						?? throw new InvalidOperationException($"Cannot save unsupported effect type {effect.GetType().Name}."),
+					Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
+					Remaining = active.IsPermanent ? 0 : dose.Remaining, TickProgress = dose.TickProgress,
+					TicksLeft = active.IsPermanent ? 0 : dose.TicksLeft, KillSecondsLeft = active.IsPermanent ? 0 : dose.KillSecondsLeft,
+					ConditionPath = effect.Look?.ResourcePath ?? "", Hit = dose.Context.Hit, Credit = dose.Context.Credit };
+				if (effect.Look != null && (string.IsNullOrEmpty(record.ConditionPath) || record.ConditionPath.Contains("::")))
+					throw new InvalidOperationException("Cannot save a look without an external resource identity.");
+				if (active.Source != null)
+				{
+					record.HasSource = true;
+					record.SourcePath = player.GetPathTo((Node)active.Source).ToString();
+				}
+				saved.Add(record);
 			}
-			saved.Add(record);
 		}
 		Prepare(player, saved); // Never write a snapshot that this version would reject on load.
 		return saved;
@@ -58,7 +64,8 @@ public static class BuffSaveCodec
 		{
 			if (data == null || !double.IsFinite(data.Remaining) || data.Remaining < 0 || data.Remaining > float.MaxValue
 				|| (!data.Permanent && data.Remaining <= 0) || (data.Permanent && data.Remaining != 0)
-				|| !double.IsFinite(data.TickProgress) || data.TickProgress < 0 || !float.IsFinite(data.Hit) || data.Hit < 0
+				|| !float.IsFinite(data.KillSecondsLeft) || data.KillSecondsLeft < 0
+				|| !double.IsFinite(data.TickProgress) || data.TickProgress < 0 || data.TicksLeft < 0 || !float.IsFinite(data.Hit) || data.Hit < 0
 				|| !Enum.IsDefined(data.Credit.Cause))
 				throw new InvalidOperationException("Invalid saved effect clock.");
 			object source = null;
@@ -81,7 +88,7 @@ public static class BuffSaveCodec
 				throw new InvalidOperationException("Invalid saved effect settings.");
 			if (effect.TicksPerSecond > 0 ? data.TickProgress >= 1.0 / effect.TicksPerSecond : data.TickProgress != 0)
 				throw new InvalidOperationException("Invalid saved periodic effect clock.");
-			result.Add(new Restored(effect, source, data.Remaining, data.TickProgress, data.Hit, data.Credit));
+			result.Add(new Restored(effect, source, data.Remaining, data.TickProgress, data.TicksLeft, data.Hit, data.Credit, data.KillSecondsLeft));
 		}
 		return result;
 	}

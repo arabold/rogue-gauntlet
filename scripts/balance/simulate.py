@@ -29,6 +29,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bot as B  # noqa: E402
 import content as C  # noqa: E402
+import fights as F  # noqa: E402
 import measured as X  # noqa: E402
 import model as M  # noqa: E402
 import params as P  # noqa: E402
@@ -223,7 +224,7 @@ def poisson(rng, lam):
 class Live:
     __slots__ = ("m", "hp", "max", "next", "engage", "support_next", "approached", "lo", "hi", "dps", "uptime", "avoid",
                  "radius", "exposed", "poise", "poise_base", "breaks", "broke_at", "staggered", "held", "chilled",
-                 "avoid_slowed", "burn_until", "burn_dps")
+                 "avoid_slowed", "burns")
 
     def __init__(self, m, h, skill, rng, gap):
         self.m, self.hp, self.max = m, m.hp, m.hp
@@ -231,8 +232,7 @@ class Live:
         self.exposed = -1.0    # until when a mark keeps it Vulnerable (VULNERABLE)
         self.held = -1.0       # until when a freeze holds it, Vulnerable as a stagger is
         self.chilled = -1.0    # until when a chill keeps it Slowed, moving at MAGIC `slowed` of its speed
-        self.burn_until = -1.0
-        self.burn_dps = 0.0
+        self.burns = []        # (damage a second, until when), the strongest first, each outlasting those before it
         # Gatekeepers carry their poise meter; the staggers of other monsters are not modeled.
         self.poise_base = M.monster_poise(m.archetype) if m.boss else 0.0
         self.poise, self.breaks, self.broke_at, self.staggered = self.poise_base, 0, -math.inf, -1.0
@@ -344,14 +344,14 @@ def fight(h, state, members, skill, rng):
     mana = state.setdefault("mana", h.mana)
     t, last, hero_next = 0.0, 0.0, P.ENGAGEMENT["strike"]
     heavy, heavy_ready, heavy_time = P.HEAVY, 0.0, h.heavy
-    move = P.MOVES[h.move] if h.move else None
+    move = P.MOVES[h.move] if h.move and rng.random() < skill["move"] else None  # not every player thinks of it
     move_ready, raging, ward, warded = 0.0, 0.0, 0.0, 0.0  # when the move is ready, rage and the ward end; the ward's pool
     melee_cap = P.ENGAGEMENT["melee_cap"]
 
     def rage(start):
         """Works up a rage from `start`, if the move is ready then and a pack or a gatekeeper is worth it; whether it did."""
         nonlocal raging, move_ready
-        if h.move != "rage" or start < move_ready or not (len(alive) >= 2 or any(u.m.boss for u in alive)):
+        if not move or h.move != "war_cry" or start < move_ready or not (len(alive) >= 2 or any(u.m.boss for u in alive)):
             return False
         raging, move_ready = start + move["seconds"] + move["lasts"], start + move["seconds"] + move["recharge"]
         return True
@@ -424,15 +424,14 @@ def fight(h, state, members, skill, rng):
         u.chilled = end
 
     def ignite(u, dps, seconds):
-        """Lights or refreshes a burn (ActiveBuff.Reapply): keeps the stronger rate and the longer duration."""
+        """Lights a burn (ActiveBuff.Overlap): the strongest burns for its own seconds, then a weaker one for its rest."""
         if dps <= 0 or seconds <= 0:
             return
-        if t < u.burn_until:
-            u.burn_dps = max(u.burn_dps, dps)
-            u.burn_until = max(u.burn_until, t + seconds)
-        else:
-            u.burn_dps = dps
-            u.burn_until = t + seconds
+        kept = []
+        for rate, until in sorted(u.burns + [(dps, t + seconds)], reverse=True):
+            if until > (kept[-1][1] if kept else t):
+                kept.append((rate, until))
+        u.burns = kept
 
     def stagger(u):
         """Breaks `u`, a monster without a modeled meter: it loses its attacks and takes harder hits for a stagger."""
@@ -458,13 +457,15 @@ def fight(h, state, members, skill, rng):
             if h.mana_regen:
                 mana = min(h.mana, mana + h.mana_regen * dt)
             for u in alive:
-                if u.burn_until > last and u.burn_dps > 0:
-                    burn_end = min(t, u.burn_until)
-                    active = burn_end - last
+                start = last
+                for rate, until in u.burns:
+                    burn_end = min(t, until)
+                    active = burn_end - start
                     if active > 0:
                         vuln_end = min(burn_end, max(u.exposed, u.held, u.staggered))
-                        boosted = max(0.0, vuln_end - last)
-                        u.hp -= u.burn_dps * (boosted * P.VULNERABLE["damage"] + (active - boosted))
+                        boosted = max(0.0, vuln_end - start)
+                        u.hp -= rate * (boosted * P.VULNERABLE["damage"] + (active - boosted))
+                        start = burn_end
         last = t
         alive = [u for u in units if u.hp > 0]
         engaged_melee = [u for u in engaged_melee if u.hp > 0]
@@ -497,7 +498,7 @@ def fight(h, state, members, skill, rng):
             if rage(t):
                 hero_next = t + move["seconds"]
                 continue
-            if move and t >= move_ready and h.move != "rage" and engaged_melee:
+            if move and t >= move_ready and h.move != "war_cry" and engaged_melee:
                 hero_next = t + move["seconds"]
                 move_ready = hero_next + move["recharge"]
                 if "absorbs" in move:
@@ -912,13 +913,13 @@ def report_offhand(cls, floors, seed):
     What a class's off hand is worth: its realm cost (`report_parity`) with a shield, with nothing, with a wand of
     each spell and with a two-handed kind it uses in both hands (the Mage's staff),
     over its cost with its own off hand and over the class mean (the parity band), and the casts a pack. A class of
-    two-handed weapons (the Barbarian) holds its one-handed starter for the off hands, so its rows compare the
+    two-handed weapons (the Barbarian) holds its one-handed `alternate` for the off hands, so its rows compare the
     two-hander with a one-hander and a shield. An off-hand wand takes L from the class move; the game has them switched
     off (`Inventory.AllowsOffhandWands`), so those rows price a build no hero can wear today.
     """
     c = P.CLASSES[cls]
     own = c.get("offhand")
-    one_hand = f"{cls}@{c.get('starter', c['weapon'])}" if P.WEAPONS[c["weapon"]]["hands"] == 2 else cls
+    one_hand = f"{cls}@{c.get('alternate', c['weapon'])}" if P.WEAPONS[c["weapon"]]["hands"] == 2 else cls
     builds = [cls] + [f"{one_hand}/{o}" for o in ["shield", ""] if o != own or one_hand != cls]
     builds += [f"{one_hand}/{name}" for name in P.SPELL_LEVELS]
     builds += [f"{cls}@{k}" for k in c["uses"] if P.WEAPONS[k]["hands"] == 2 != P.WEAPONS[c["weapon"]]["hands"]]
@@ -1259,7 +1260,11 @@ def weapon_supply(report: dict) -> dict:
 
 def report_bot_classes(match, seeds, mana):
     """Every class kit against every encounter, played by the hero bot, and what the class move is worth to it."""
-    fights = B.classes(match, seeds, mana)
+    report_worth(B.classes(match, seeds, mana))
+
+
+def report_worth(fights):
+    """What the class move is worth to each kit over `fights` (`bot.classes`), by floors and against gatekeepers."""
     for title, boss, floors in [("Ordinary packs", False, None), *[(f"Ordinary packs, floors {a}-{b}", False, (a, b)) for a, b in ((1, 5), (6, 15), (16, 25))],
                                 ("Gatekeepers", True, None)]:
         chosen = [f for f in fights if f["boss"] == boss and (not floors or floors[0] <= f["depth"] <= floors[1])]
@@ -1271,6 +1276,30 @@ def report_bot_classes(match, seeds, mana):
                 f"{row['died']:.0%}", f"{row['moved_died']:.0%}", f"{row['seconds']:.1f}", f"{row['moved_seconds']:.1f}"] for row in B.worth(chosen)])
     print("\nLosses over a full bar are deaths. `saved` is health a fight, `margin` its 95% margin over the fights. The bot is not validated"
           " against people: trust the move's worth to a kit more than one kit against another.")
+
+
+def report_class_fights():
+    """What the saved fights cost each class, by realm, and what its class move is worth."""
+    if not (entries := F.load()):
+        print("No fights saved yet; run `fights`.")
+        return
+    names = [kit[0] for kit in F.KITS]
+    for title, boss in (("Ordinary packs", False), ("Gatekeepers", True)):
+        rows = []
+        for realm in W.realms():
+            chosen = [e for e in entries if e["boss"] == boss and e["move"] and realm["first"] <= e["depth"] <= realm["last"]]
+            by_class = {name: [min(1.0, fight[0]) for e in chosen if e["kit"][0] == name for fight in e["fights"]] for name in names}
+            if not all(by_class.values()):
+                continue
+            means = {name: statistics.fmean(lost) for name, lost in by_class.items()}
+            rows.append([realm["id"], len({e["party"] for e in chosen}), f"{statistics.fmean(means.values()):.0%}"]
+                        + [f"{means[name]:.0%} ({statistics.fmean(x >= 1 for x in by_class[name]):.0%})" for name in names])
+        print(f"\n{title}: health lost per fight with the class move, and the share of fights that took a full bar")
+        table(["realm", "encounters", "mean"] + names, rows)
+    print("\nThe class move, where each encounter first appears:")
+    report_worth(F.with_and_without(entries))
+    if outdated := F.missing():
+        print(f"\n{len(outdated)} setups are missing or changed since they were fought; run `fights`.")
 
 
 def report_bot(logs, seeds):
@@ -1483,14 +1512,14 @@ def _actor_root(path: str) -> str:
 def read_fights(path):
     """
     What each monster in a playtest log took and dealt: the hero's contacts on it (blocked ones included) from the first
-    to its death, and its damage to the hero; plus the damage of floor traps and of gauntlets (each as damage and hits)
-    and the first weapon the hero picked up. A
+    to its death, and its damage to the hero; plus the damage of floor traps, of gauntlets and of the hero's own supplies, such as
+    spoiled food (each as damage and hits), and the first weapon the hero picked up. A
     monster is named by the ID its hits carry, else by its death; in logs from before hits named their source, one that
     never died goes by its node's name when that is a monster's.
     """
     fights, names = defaultdict(lambda: dict(contacts=0, first=None, died=None, dealt=0.0, hits=0, lingering=False)), {}
     by_id = C.monster_names()
-    hazards, first_weapon, depth = dict(traps=[0.0, 0], gauntlets=[0.0, 0]), None, 0
+    hazards, first_weapon, depth = dict(traps=[0.0, 0], gauntlets=[0.0, 0], supplies=[0.0, 0]), None, 0
     for record in T.records(path):
         event, data, time = record["event"], record["data"], record["time"]
         if event == "floor.entered":
@@ -1509,8 +1538,8 @@ def read_fights(path):
                 if data.get("target_id") in by_id:
                     names[target] = by_id[data["target_id"]]
             elif T.is_hero(record["actor"]):
-                if "/FloorContent/" in owner:
-                    hazard = hazards["gauntlets" if "/Gauntlet/" in owner else "traps"]
+                if data.get("cause") == "Item" or "/FloorContent/" in owner:
+                    hazard = hazards["supplies" if data.get("cause") == "Item" else "gauntlets" if "/Gauntlet/" in owner else "traps"]
                     hazard[0] += damage
                     hazard[1] += 1
                 else:
@@ -1533,7 +1562,7 @@ def report_fights(paths):
     """Per monster type: hero hits to kill, time to kill and the damage it dealt; then trap and gauntlet damage and first
     weapons."""
     archetypes = C.monster_archetypes()
-    by_name, hazards, weapons = defaultdict(list), dict(traps=[0.0, 0], gauntlets=[0.0, 0]), []
+    by_name, hazards, weapons = defaultdict(list), defaultdict(lambda: [0.0, 0]), []
     for path in paths:
         fights, found, weapon = read_fights(path)
         for fight in fights:
@@ -1560,7 +1589,8 @@ def report_fights(paths):
     table(["monster", "archetype", "killed", "hits to kill", "one-hit kills", "seconds", "hits on hero", "damage dealt",
            "per monster"], rows)
     (traps, trap_hits), (gauntlets, gauntlet_hits) = hazards["traps"], hazards["gauntlets"]
-    print(f"\nFloor traps: {trap_hits} hits, {traps:.1f} damage. Gauntlets: {gauntlet_hits} hits, {gauntlets:.1f} damage.")
+    print(f"\nFloor traps: {trap_hits} hits, {traps:.1f} damage. Gauntlets: {gauntlet_hits} hits, {gauntlets:.1f} damage. "
+          f"Own supplies: {hazards['supplies'][1]} hits, {hazards['supplies'][0]:.1f} damage.")
     for name, w in weapons:
         print(f"First weapon found ({name}): {w['name']} (T{w['tier']} {w['quality']}{', cursed' if w.get('cursed') else ''})"
               f" on depth {w['depth']} at {int(w['time'] // 60)}:{int(w['time'] % 60):02d}.")
@@ -1714,6 +1744,10 @@ def main():
     bt.add_argument("--mana", type=float, default=1.0, help="with --classes, the share of mana an ordinary fight starts with")
     bt.add_argument("--classes", nargs="*", metavar="ENCOUNTER",
                     help="play every class's kits, with and without the class move, against the encounters matching these texts (all by default)")
+    fg = sub.add_parser("fights", help="let the hero bot fight every encounter as every class and save each fight")
+    fg.add_argument("--all", action="store_true", help="fight everything again, as after changing how anyone fights in C#")
+    fg.add_argument("--match", action="append", help="only encounters whose name or scene contains this text (repeatable)")
+    fg.add_argument("--report", action="store_true", help="only show the saved fights")
     sub.add_parser("threat", help="the measured monsters and packs, and what each is worth")
     for name in ("audit", "derive"):
         c = sub.add_parser(name)
@@ -1760,6 +1794,10 @@ def main():
                 report_bot_classes(args.classes, args.seeds or 2, args.mana)
             else:
                 report_bot(args.check, args.seeds or 6)
+        case "fights":
+            if not args.report:
+                F.measure(args.match, args.all)
+            report_class_fights()
         case "threat":
             report_threat()
         case "audit" | "derive":

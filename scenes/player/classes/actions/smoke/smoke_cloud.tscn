@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
+[ext_resource type="Script" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Material" path="res://scenes/magic/shared/clouds/smoke_bomb_cloud.tres" id="smoke"]
 [ext_resource type="Texture2D" uid="uid://w58eavv4rsdm" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
@@ -81,6 +81,7 @@ alpha_curve = ExtResource("cloud_alpha")
 
 [node name="SmokeCloud" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")
+AuthoredRadius = 2.0
 Timeline = NodePath("Timeline")
 
 [node name="Burst" type="GPUParticles3D" parent="."]

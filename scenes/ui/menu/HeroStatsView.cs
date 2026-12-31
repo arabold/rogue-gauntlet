@@ -129,7 +129,9 @@ internal sealed class HeroStatsView : System.IDisposable
 				break;
 		}
 		if (active.Effect.Look?.PreventsDash == true) bad.Add("No dodging");
-		if (!active.IsPermanent) good.Add($"{Mathf.CeilToInt((float)active.RemainingDuration)} s left");
+		// An amount lasts as long as the entry behind it; a waiting weaker one keeps only the look going.
+		double left = active.Effect is StatChange or WardEffect or HealthOverTime ? active.ActingDuration : active.RemainingDuration;
+		if (!active.IsPermanent) good.Add($"{Mathf.CeilToInt((float)left)} s left");
 		string name = active.Effect.DisplayName;
 		return new(name.Length > 0 ? name : active.Effect is StateEffect state ? state.State.ToString().Capitalize() : "Effect", good, string.Join("\n", bad), active.Effect);
 	}

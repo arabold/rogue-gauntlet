@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dhwia6ftkl8hp"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/elemental_impacts.tres" id="elemental_impacts"]
 [ext_resource type="Script" uid="uid://bh83jdlbm1ga7" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate"]
 [ext_resource type="Script" uid="uid://wi1l4pav2ehr" path="res://scenes/components/ConstantScreenSize3D.cs" id="constant_screen_size"]
 [ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
@@ -114,3 +115,4 @@ Actor = NodePath("..")
 HurtBox = NodePath("../HurtBoxComponent")
 Movement = NodePath("../MovementComponent")
 VisualMotion = NodePath("../CombatVisualMotion")
+ElementalImpacts = ExtResource("elemental_impacts")

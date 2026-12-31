@@ -31,6 +31,16 @@ public partial class GameCameraRig : Node
 	/// <summary>The view to come back to once a staged shot ends; null while the rig simply follows the hero.</summary>
 	private (Basis Basis, float Size)? _own;
 
+	/// <summary>Seconds in which most of a <see cref="Kick"/> swings back.</summary>
+	private const float KickReturn = .07f;
+	private Vector3 _kick;
+
+	/// <summary>Knocks the view <paramref name="offset"/> metres aside at once; it swings back within a few frames. A weaker kick never cuts a stronger one short.</summary>
+	public void Kick(Vector3 offset)
+	{
+		if (offset.LengthSquared() > _kick.LengthSquared()) _kick = offset;
+	}
+
 	public bool HasOverride => _overrideActive;
 
 	/// <summary>The rig behind the camera <paramref name="node"/> is seen through, or null in a scene without one.</summary>
@@ -206,6 +216,7 @@ public partial class GameCameraRig : Node
 			SetZoom(Camera.Size + zoom * Profile.ZoomPerSecond * (float)delta);
 		}
 
+		_kick *= Mathf.Exp(-(float)delta / KickReturn);
 		CenterOnPlayer();
 	}
 
@@ -369,7 +380,7 @@ public partial class GameCameraRig : Node
 	private void CenterOnPlayer()
 	{
 		Basis basis = PhantomCamera.GlobalBasis.Orthonormalized();
-		CenterView(_player.GlobalPosition, basis);
+		CenterView(_player.GlobalPosition + _kick, basis);
 	}
 
 	/// <summary>Keep sound at the shot's focus, independent of camera distance and zoom.</summary>

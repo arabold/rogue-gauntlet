@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front"]
+[ext_resource type="Shader" path="res://scenes/player/classes/actions/burst/air_burst.gdshader" id="wall_shader"]
+[ext_resource type="Shader" path="res://scenes/player/classes/actions/burst/air_burst_ring.gdshader" id="ring_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+
+[sub_resource type="Resource" id="front"]
+script = ExtResource("wave_front")
+Start = 0.12
+End = 1.12
+Power = 3.0
+TravelFraction = 0.7
+
+[sub_resource type="ShaderMaterial" id="wall_material"]
+render_priority = 1
+shader = ExtResource("wall_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+shader = ExtResource("ring_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+
+[sub_resource type="CylinderMesh" id="wall_mesh"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 48
+rings = 3
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="PlaneMesh" id="ring_mesh"]
+size = Vector2(2.6, 2.6)
+
+[node name="AirBurst" type="Node3D" node_paths=PackedStringArray("Timeline")]
+script = ExtResource("root")
+AuthoredRadius = 1.0
+Timeline = NodePath("Timeline")
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+material_override = SubResource("wall_material")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = SubResource("wall_mesh")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+material_override = SubResource("ring_material")
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.2, 0)
+light_color = Color(0.8, 0.96, 1, 1)
+light_energy = 2.2
+omni_range = 6.0
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../Wall"), NodePath("../Ring")]
+Lights = [NodePath("../Light")]
+WaveFront = SubResource("front")
+Duration = 0.55
+FadeIn = 0.02
+FadeOutStart = 0.35
