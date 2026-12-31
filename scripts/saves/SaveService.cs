@@ -129,7 +129,7 @@ public static class SaveService
 	/// <summary>Each slot file's summary with the write it describes: a long run's file is megabytes, and the menu lists the slots often.</summary>
 	private static readonly Dictionary<string, (DateTime Written, long Length, SaveSlotMetadata Slot)> Summaries = [];
 
-	/// <summary>Summarizes every slot, reading only the files that changed since the last call.</summary>
+	/// <summary>Summarizes every slot, reading only the files that changed or failed to load since the last call.</summary>
 	public static IReadOnlyList<SaveSlotMetadata> ListSlots()
 	{
 		var slots = new List<SaveSlotMetadata>();
@@ -144,7 +144,8 @@ public static class SaveService
 			if (!Summaries.TryGetValue(file.FullName, out var known) || known.Written != file.LastWriteTimeUtc || known.Length != file.Length)
 			{
 				known = (file.LastWriteTimeUtc, file.Length, ToMetadata(slotId, Load(slotId)));
-				Summaries[file.FullName] = known;
+				// A failed read may pass, such as a file another program holds, so only a loaded save is remembered.
+				if (known.Slot.CanLoad) Summaries[file.FullName] = known;
 			}
 			slots.Add(known.Slot);
 		}

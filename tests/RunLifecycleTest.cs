@@ -418,6 +418,20 @@ public class RunLifecycleTest
 		AssertInt((int)GameSession.Instance.ActiveDungeonDepth).IsEqual(5);
 	}
 
+	/// <summary>A save that could not be read once shows again as soon as it can, though its file never changed.</summary>
+	[TestCase]
+	public void ASaveThatFailedToReadIsReadAgain()
+	{
+		using var saves = new ScratchSaves();
+		AssertBool(SaveService.Save(new SaveGame { SlotId = Slot, CharacterClassId = "knight", Seed = Seed, DungeonDepth = 5 })).IsTrue();
+		string path = ProjectSettings.GlobalizePath(SaveService.GetSlotPath(Slot));
+		System.IO.UnixFileMode mode = System.IO.File.GetUnixFileMode(path);
+		System.IO.File.SetUnixFileMode(path, System.IO.UnixFileMode.None);
+		AssertBool(SaveService.ListSlots()[Slot - 1].HoldsRun).IsFalse();
+		System.IO.File.SetUnixFileMode(path, mode);
+		AssertBool(SaveService.ListSlots()[Slot - 1].HoldsRun).IsTrue();
+	}
+
 	/// <summary>With every slot taken a new run still begins with its hero, and only then asks which run to replace.</summary>
 	[TestCase]
 	public async Task ANewRunPicksItsHeroBeforeTheRunItReplaces()
