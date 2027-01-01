@@ -14,7 +14,7 @@ public partial class HitEffect : GpuParticles3D, IPooledNode
 	/// <summary>Shader quads with <c>age</c> (0 to 1) and <c>seed</c> instance uniforms.</summary>
 	[Export] public MeshInstance3D[] Sheets { get; set; } = [];
 	[Export(PropertyHint.Range, "0.02,1,0.01,suffix:s")] public float SheetDuration { get; set; } = .3f;
-	/// <summary>How long the sheets are for a blow that throws every particle; a lighter one's are shorter.</summary>
+	/// <summary>How long the sheets are at full share; <see cref="Play"/> scales the whole burst down for a lighter blow.</summary>
 	[Export(PropertyHint.Range, "0.1,6,0.05,suffix:m")] public float SheetLength { get; set; } = 2.4f;
 
 	/// <summary>Hard material springs back off the struck face; off, the burst flies on along the blow.</summary>
@@ -31,29 +31,38 @@ public partial class HitEffect : GpuParticles3D, IPooledNode
 		_timer = GetNode<Timer>("Timer");
 		_timer.Timeout += OnTimerExpired;
 		_layers = [.. System.Linq.Enumerable.OfType<GpuParticles3D>(GetChildren())];
+		foreach (var sheet in Sheets) sheet.Scale = Vector3.One * SheetLength;
 		StartEffect();
 	}
 
 	/// <summary>
 	/// Bursts at <paramref name="position"/> with -Z along <paramref name="direction"/>, throwing the
-	/// <paramref name="share"/> (0 to 1) of the authored particles.
+	/// <paramref name="share"/> (0 to 1) of the authored particles, less far for a smaller share.
 	/// </summary>
 	public void Play(Vector3 position, Vector3 direction, float share)
 	{
 		direction = direction.LengthSquared() > .0001f ? direction.Normalized() : Vector3.Forward;
 		Vector3 up = Mathf.Abs(direction.Y) > .98f ? Vector3.Right : Vector3.Up;
-		GlobalTransform = new Transform3D(Basis.LookingAt(direction, up), position);
-		ResetPhysicsInterpolation();
 		share = Mathf.Clamp(share, 0, 1);
-		AmountRatio = share;
-		foreach (var layer in _layers) layer.AmountRatio = share;
-		foreach (var sheet in Sheets) sheet.Scale = Vector3.One * (SheetLength * Mathf.Lerp(.5f, 1, share));
+		// The scale carries over to the particles' speed and the sheets, not to the size of each particle.
+		GlobalTransform = new Transform3D(Basis.LookingAt(direction, up).Scaled(Vector3.One * Mathf.Lerp(.5f, 1, share)), position);
+		ResetPhysicsInterpolation();
+		SetShare(share);
 		StartEffect();
 	}
 
+	/// <summary>Starts at full strength, unturned, for a spawner that only places the burst.</summary>
 	public void OnSpawnedFromPool()
 	{
+		Basis = Basis.Identity;
+		SetShare(1);
 		StartEffect();
+	}
+
+	private void SetShare(float share)
+	{
+		AmountRatio = share;
+		foreach (var layer in _layers) layer.AmountRatio = share;
 	}
 
 	public void OnDespawnedToPool()

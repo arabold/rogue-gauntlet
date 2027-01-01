@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://w3ju8bhlu1j1"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/elemental_impacts.tres" id="elemental_impacts"]
 [ext_resource type="Texture2D" path="res://scenes/magic/missile/toon_arcane_ramp.tres" id="arcane_ramp"]
 [ext_resource type="Shader" uid="uid://dfsw3j2c6xlbw" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
 [ext_resource type="PackedScene" uid="uid://blsurcr8183cv" path="res://scenes/components/hit_box_component.tscn" id="hitbox"]
@@ -72,6 +73,7 @@ point_count = 2
 
 [node name="MagicMissile" type="Node3D"]
 script = ExtResource("projectile")
+ElementalImpacts = ExtResource("elemental_impacts")
 Speed = 24.0
 Range = 16.0
 ImpactEffectScene = ExtResource("impact")
