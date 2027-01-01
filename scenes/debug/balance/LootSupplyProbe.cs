@@ -6,7 +6,8 @@ using Godot;
 /// Headless probe behind the balance model's supply check (<c>simulate.py supply</c>). It generates seeded floors for each
 /// depth, finds every loot source on them (loose pickups, chests, monsters, the gatekeeper) and samples each source's
 /// loot many times through the game's own <see cref="LootTableComponent.GenerateOutcome(LootDropProfile, FloorPlace, RandomNumberGenerator, string, int)"/>,
-/// then writes the average items per floor as JSON and quits. Nest summons are not counted. Each weapon also counts under
+/// then writes the average items per floor as JSON and quits. A small nest counts as the brood inside it; what a den breeds
+/// drops nothing, and its hoard is an extra for the brave, so neither counts. Each weapon also counts under
 /// its definition and the mean damage it deals as rolled (quality, affixes and curse included), which the model's
 /// expected weapon draws from.
 /// <code>godot --headless --path . res://scenes/debug/balance/loot_supply_probe.tscn -- --supply-out=FILE [--supply-depths=1-3] [--supply-seeds=12] [--supply-samples=40]</code>
@@ -60,8 +61,18 @@ public partial class LootSupplyProbe : Node
 		foreach (var spawn in level.MapGenerator.EnemySpawnPoints)
 		{
 			if (spawn.Scenes.Count == 0 || spawn.IsNest) continue;
-			var definition = EncounterCatalog.DefinitionOf(spawn.Scenes[0]);
-			Sample(totals, definition?.Loot, level.Place, samples, spawn.PersistentId);
+			AddMonster(spawn.Scenes[0], spawn.PersistentId);
+		}
+		foreach (var nest in level.FindChildren("*", "", true, false).OfType<HatchingNest>())
+		{
+			if (nest.MinionScene == null) continue;
+			int brood = nest.BroodSize();
+			for (int i = 0; i < brood; i++) AddMonster(nest.MinionScene, $"{nest.SourceId}:{i}");
+		}
+
+		void AddMonster(PackedScene scene, string id)
+		{
+			Sample(totals, EncounterCatalog.DefinitionOf(scene)?.Loot, level.Place, samples, id);
 			totals["monsters"] = totals.GetValueOrDefault("monsters") + 1;
 		}
 	}

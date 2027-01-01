@@ -133,7 +133,9 @@ public partial class PlaytestRecorder : Node
 			this.SubscribeUntilExit(level, floor => floor.TreeExiting += WriteFloor, floor => floor.TreeExiting -= WriteFloor);
 		}
 		var monsters = new List<Dictionary<string, object>>();
-		int nests = 0;
+		var nodes = level.FindChildren("*", "", true, false);
+		// A den's great nest is part of its room, a small one stands in for a pack.
+		int nests = nodes.OfType<BroodNest>().Count();
 		foreach (var spawn in level.MapGenerator.EnemySpawnPoints)
 		{
 			if (spawn.IsNest) { nests++; continue; }
@@ -145,7 +147,6 @@ public partial class PlaytestRecorder : Node
 				["threat"] = definition?.ThreatLevel, ["archetype"] = definition?.Archetype.ToString(),
 			});
 		}
-		var nodes = level.FindChildren("*", "", true, false);
 		CombatTrace.Write(level, "floor.entered", ("depth", level.Depth), ("seed", level.Seed),
 			("realm", level.MapGenerator.CurrentRealm?.Id), ("monsters", monsters), ("nests", nests),
 			("chests", nodes.OfType<Chest>().Count()),
