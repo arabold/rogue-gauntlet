@@ -102,8 +102,10 @@ public partial class PlayerStatsController : Node
 	// Like health, only the current value flows back; the maximum is derived from stats.
 	private void OnManaChanged(float mana, float maxMana) => Stats.Mana = mana;
 
+	/// <summary>A monster that burns or bleeds out after the hero fell pays nothing: the dead gain no experience or levels.</summary>
 	private void OnXpRewarded(int xp)
 	{
+		if (HealthComponent.IsDead) return;
 		Stats.AddXp(xp);
 	}
 

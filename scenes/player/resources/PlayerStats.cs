@@ -580,7 +580,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 				BaseVitality += Profile.VitalityPerLevel * levels;
 				BaseIntelligence += Profile.IntelligencePerLevel * levels;
 			}
-			Health = levels >= 0 ? Health + MaxHealth - maxHealth : Mathf.Min(Health, MaxHealth);
+			FollowMaxHealth(maxHealth);
 		}
 		finally
 		{
@@ -603,9 +603,20 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 			case StatType.Intelligence: BaseIntelligence += points; break;
 			default: return false;
 		}
-		Health += MaxHealth - maxHealth;
+		FollowMaxHealth(maxHealth);
 		EmitChanged();
 		return true;
+	}
+
+	/// <summary>
+	/// Raises current health by as much as the maximum grew since <paramref name="previousMaximum"/>, or caps it at a lower
+	/// one. A dead hero's health stays where it is, since growth must never bring them back.
+	/// </summary>
+	private void FollowMaxHealth(float previousMaximum)
+	{
+		if (Health <= 0) return;
+		float maximum = MaxHealth;
+		Health = maximum >= previousMaximum ? Health + maximum - previousMaximum : Mathf.Min(Health, maximum);
 	}
 
 	/// <summary><paramref name="amount"/> gold came in or went out, as <paramref name="reason"/> tells. Restoring a save stays silent.</summary>
