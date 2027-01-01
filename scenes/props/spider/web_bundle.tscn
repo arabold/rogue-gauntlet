@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/spider/web_bundle.glb" id="body"]
+[ext_resource type="ArrayMesh" path="res://scenes/props/spider/silk/web_bundle.res" id="silk"]
+[ext_resource type="Material" path="res://scenes/props/spider/den_silk.tres" id="silk_material"]
+
+[node name="WebBundle" type="Node3D"]
+
+[node name="Body" parent="." instance=ExtResource("body")]
+
+[node name="Silk" type="MeshInstance3D" parent="."]
+material_override = ExtResource("silk_material")
+cast_shadow = 0
+mesh = ExtResource("silk")
+instance_shader_parameters/wall_mounted = true

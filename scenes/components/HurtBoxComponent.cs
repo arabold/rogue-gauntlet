@@ -151,6 +151,13 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	/// </summary>
 	[Export] public DamageSourceFlags DamageFilter { get; set; } = DamageSourceFlags.Player | DamageSourceFlags.Boss | DamageSourceFlags.Environment;
 
+	/// <summary>Nothing hits it anymore. Deferred, since hits arrive inside physics callbacks, which must not change what they query.</summary>
+	public void Disable()
+	{
+		SetDeferred(CollisionObject3D.PropertyName.CollisionLayer, 0u);
+		SetDeferred(Area3D.PropertyName.Monitorable, false);
+	}
+
 	/// <summary>Preserves the common damage contract while publishing the resolved contact outcome.</summary>
 	public void TakeDamage(float amount, Vector3 attackDirection, Node attacker = null, DamageSourceFlags attackerFaction = DamageSourceFlags.None)
 	{

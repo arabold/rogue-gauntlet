@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ColorGrade" format=3]
+
+[ext_resource type="Script" uid="uid://djokaou3xy0ox" path="res://scenes/levels/lighting/ColorGrade.cs" id="grade"]
+
+[resource]
+script = ExtResource("grade")
+Shadows = Color(0.9, 0.9, 1, 1)
+Midtones = Color(1, 0.86, 0.66, 1)
+Highlights = Color(1, 0.94, 0.8, 1)
+Gamma = 0.95
+Contrast = 1.12
+Saturation = 1.3

@@ -1,29 +1,29 @@
 {
   "key": "furnishings/slime_eggs",
-  "inputs": "4f1b6946a5662b3e44468215ff9252fa2f193575b3ec66c21dbc253e269972e9",
+  "inputs": "ff69349d0d9ef4f9ccbc33c32304eb95f831f3b51d2dea38a6eb3c1ff0084f7f",
   "files": {
-    "slime_eggs.glb": "1ee3dda71af8cde66216e64b4c8b303cfc794d04a01e600ac5f9bf59ec5c1cb4",
-    "lineup.png": "3720a81371dfad2d61dbff6fdc56213f4b5e4c83b419fc5a4fe58a113cf400e3"
+    "slime_eggs.glb": "c0eafa001b92770604e2d1562b2545c9c5ecd953dfa9f3b03e45cb23f9574a81",
+    "lineup.png": "be6a202a32c9d1e9473f454b8cfbba034669536de9db4a44797028f1df776c9b"
   },
   "metadata": {
     "report": {
-      "triangles": 3826,
+      "triangles": 2852,
       "bounds": [
         [
-          -1.1024999618530273,
+          -1.1019569635391235,
           -0.10279999673366547,
-          -0.7995104789733887
+          -0.7981998324394226
         ],
         [
-          1.1014931201934814,
+          1.0998446941375732,
           0.9861999750137329,
           0.800000011920929
         ]
       ],
       "dimensions": [
-        2.203993082046509,
+        2.2018016576766968,
         1.0889999717473984,
-        1.5995104908943176
+        1.5981998443603516
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.0161493466155844
+        "signed_volume": 0.9689907226958923
       },
       "host_fit": null,
       "warnings": [],

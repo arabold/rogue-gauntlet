@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/cocoon_hanging.tres" id="cocoon_hanging"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/cocoon_bundle_hanging.tres" id="cocoon_bundle_hanging"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/cocoon_torn_hanging.tres" id="cocoon_torn_hanging"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/infested.tres" id="tag_motif_infested"]
+
+[resource]
+script = ExtResource("step")
+WallChance = 0.0
+MaximumCount = 2
+Chance = 0.7
+Id = "infested_larder"
+Content = [ExtResource("cocoon_hanging"), ExtResource("cocoon_bundle_hanging"), ExtResource("cocoon_torn_hanging")]
+Motifs = [ExtResource("tag_motif_infested")]
+metadata/_custom_type_script = ExtResource("step")

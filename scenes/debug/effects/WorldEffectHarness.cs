@@ -16,6 +16,7 @@ public partial class WorldEffectHarness : Node3D, ILitWorld
 	[Export] public PackedScene ChestScene { get; set; }
 	[Export] public PackedScene BloodScene { get; set; }
 	[Export] public PackedScene LootModel { get; set; }
+	[Export] public PackedScene LootBeamScene { get; set; }
 	[Export] public MeshLibrary FloorLibrary { get; set; }
 	[Export] public MeshLibrary WallLibrary { get; set; }
 	[Export] public WorldEffectPreview Effect { get; set; }
@@ -119,8 +120,9 @@ public partial class WorldEffectHarness : Node3D, ILitWorld
 				// An item keeps its own materials among the finished surfaces, as one lying in the game does.
 				_lootModel.AddToGroup("item");
 				PreviewRoot.AddChild(_lootModel);
-				PreviewRoot.AddChild(new LootBeam { BeamColor = new Color(1, 0.78f, 0.08f) });
-				LastResult = "Production loot glow and rising particles. Orbit around the model to inspect it.";
+				var beam = LootBeamScene.Instantiate<LootBeam>(); beam.BeamColor = GamePalette.LootGold;
+				PreviewRoot.AddChild(beam);
+				LastResult = "Production loot beam, glow and sparkles. Orbit around the model to inspect it.";
 				break;
 			case WorldEffectPreview.Blood:
 				var blood = BloodScene.Instantiate<Node3D>(); blood.Position = Vector3.Up * 1.2f;

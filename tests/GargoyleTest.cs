@@ -33,6 +33,7 @@ public class GargoyleTest
 				.Where(enemy => enemy.Definition.Id == "gargoyle").ToArray();
 			AssertBool(gargoyles.All(gargoyle => gargoyle.IsConcealed))
 				.OverrideFailureMessage($"seed {seed} depth {depth}: a gargoyle is not disguised").IsTrue();
+			AssertBool(gargoyles.Any(IsLitAsMonster)).OverrideFailureMessage($"seed {seed} depth {depth}: the monster light gives a gargoyle away").IsFalse();
 			foreach (var pack in gargoyles.GroupBy(TestFactories.PackOf))
 			{
 				EnemyBase[] guards = [.. pack];
@@ -47,6 +48,7 @@ public class GargoyleTest
 				// The hero wakes one guard; another stands out of its own wake radius.
 				AssertBool(guards.Any(guard => guard.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition) > guard.AmbushComponent.WakeRadius)).IsTrue();
 				await TestFactories.AwaitPhysicsUntil(runner, () => guards.All(guard => !guard.IsConcealed), 1);
+				AssertBool(guards.All(IsLitAsMonster)).OverrideFailureMessage("a woken gargoyle stays as dark as a statue").IsTrue();
 				if (inRoom) wokeInRoom = true;
 				else wokeOutside = true;
 			}
@@ -55,6 +57,10 @@ public class GargoyleTest
 		AssertBool(wokeInRoom).IsTrue();
 		AssertBool(wokeOutside).IsTrue();
 	}
+
+	private static bool IsLitAsMonster(EnemyBase enemy) =>
+		enemy.Pivot.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+			.Any(mesh => (mesh.Layers & VisualHelper.MonsterLightRenderLayer) != 0);
 
 	/// <summary>
 	/// A pair stands either side of open floor and watches an open approach. A floor once lined two up along a narrow

@@ -20,13 +20,10 @@ using Godot;
 [GlobalClass]
 public partial class AmbushComponent : Node
 {
-	private static readonly StringName PlayerGroup = "player";
 	// Every ambusher in the tree: a swimming one checks its spacing each tick, too often to collect a node group for.
 	private static readonly List<AmbushComponent> Present = [];
 	// Room between two lurkers in the same water, wide enough that their bodies and hitboxes stay apart.
 	private const float LurkSpacing = 2;
-	// How often a waiting monster looks for the hero; well under any wake delay, and cheaper than every tick.
-	private const float ScanInterval = .15f;
 	// Shortest way to a new hiding spot: time for the nameplate to fade where the monster vanished
 	// instead of pointing to the new one.
 	private const float HideFade = .5f;
@@ -90,12 +87,11 @@ public partial class AmbushComponent : Node
 	private uint _bodyLayer, _hurtBoxLayer;
 
 	private Node3D _disguise;
-	private float _near;
 	private Transform3D _site;
 	private Cooldown _travel;
 	private Cooldown _patience;
 	private double _hunting;
-	private Cooldown _scan;
+	private readonly WakeTrigger _trigger = new();
 
 	public override void _EnterTree() => Present.Add(this);
 	public override void _ExitTree() => Present.Remove(this);
@@ -201,19 +197,14 @@ public partial class AmbushComponent : Node
 			_patience.Tick(delta);
 			return;
 		}
-		if (!_scan.Tick(delta)) return;
-		_scan.Start(ScanInterval);
-		var player = ClosestPlayer();
-		bool near = player != null && IsInWakeReach(player);
-		_near = near ? _near + ScanInterval : 0;
-		if (near && _near >= WakeDelay) Wake(player);
+		if (_trigger.Tick(delta, Actor, WakeRadius, WakeDelay, SightMask) is { } hero) Wake(hero);
 	}
 
 	/// <summary>Whether <paramref name="player"/> is close enough and in its sight, so staying there wakes it.</summary>
-	public bool IsInWakeReach(Player player) => player.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) <= WakeRadius
-		&& WorldSight.IsClearPastRailings(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up, player.GlobalPosition + Vector3.Up,
-			// From underground only walls keep the hero out of its reach, not the graves it lies among.
-			mask: Buried ? WorldSight.Structure : WorldSight.Blockers);
+	public bool IsInWakeReach(Player player) => WakeTrigger.IsInReach(Actor, player, WakeRadius, SightMask);
+
+	/// <summary>From underground only walls keep the hero out of its reach, not the graves it lies among.</summary>
+	private uint SightMask => Buried ? WorldSight.Structure : WorldSight.Blockers;
 
 	/// <summary>
 	/// Gives the monster away: it drops any disguise, plays its wake clip, then hunts <paramref name="target"/>. It stops
@@ -308,8 +299,7 @@ public partial class AmbushComponent : Node
 	{
 		State = AmbushState.Waiting;
 		HoldsSite = false;
-		_near = 0;
-		_scan = default;
+		_trigger.Reset();
 		_patience.Start(patience);
 		Actor.EnemyBehaviorComponent.ForgetTarget();
 		SetPhysicsProcess(true);
@@ -330,19 +320,8 @@ public partial class AmbushComponent : Node
 		return false;
 	}
 
-	/// <summary>The nearest living hero, seen or not; null without one.</summary>
-	public Player ClosestPlayer()
-	{
-		Player closest = null;
-		float best = float.PositiveInfinity;
-		foreach (Node node in GetTree().GetNodesInGroup(PlayerGroup))
-		{
-			if (node is not Player { IsDead: false } player) continue;
-			float distance = player.GlobalPosition.DistanceSquaredTo(Actor.GlobalPosition);
-			if (distance < best) (best, closest) = (distance, player);
-		}
-		return closest;
-	}
+	/// <inheritdoc cref="WakeTrigger.ClosestPlayer"/>
+	public Player ClosestPlayer() => WakeTrigger.ClosestPlayer(Actor);
 }
 
 /// <summary>Where a monster lying in wait is: still waiting, playing its wake clip, or hunting with its own behavior.</summary>

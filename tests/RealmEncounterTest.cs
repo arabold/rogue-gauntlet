@@ -366,30 +366,30 @@ public class RealmEncounterTest
 	];
 
 	/// <summary>
-	/// The realms after the Garrison with the monsters each fields, its nest and its gatekeeper (null while the realm has
+	/// The realms after the Garrison with the monsters each fields and its gatekeeper (null while the realm has
 	/// none yet).
 	/// </summary>
-	private static readonly (string Id, string[] Cast, string Nest, string Gatekeeper)[] LaterRealms =
+	private static readonly (string Id, string[] Cast, string Gatekeeper)[] LaterRealms =
 	[
 		("prison", ["res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_spearman.tscn",
 			"res://scenes/enemies/orc/orc_shaman.tscn", "res://scenes/enemies/orc/orc_captain.tscn", "res://scenes/enemies/bat/giant_bat.tscn",
 			"res://scenes/enemies/undead/ghost.tscn", "res://scenes/enemies/kobold/leprechaun.tscn"],
-			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/minotaur/minotaur.tscn"),
+			"res://scenes/enemies/minotaur/minotaur.tscn"),
 		("sewer", ["res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/snake/snake.tscn",
 			Tentacle, "res://scenes/enemies/nymph/nymph.tscn", "res://scenes/enemies/rat/giant_rat.tscn"],
-			"res://scenes/levels/encounters/slime_vat.tscn", "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"),
+			"res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"),
 		("mines", ["res://scenes/enemies/troll/troll.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/snake/snake.tscn",
 			"res://scenes/enemies/ant/soldier_ant.tscn",
 			"res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold_foreman.tscn", "res://scenes/enemies/kobold/kobold_shaman.tscn",
 			"res://scenes/enemies/kobold/kobold_slinger.tscn", "res://scenes/enemies/kobold/leprechaun.tscn", "res://scenes/enemies/ant/black_ant.tscn",
 			"res://scenes/enemies/snake/rattlesnake.tscn", "res://scenes/enemies/nymph/nymph.tscn"],
-			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/golem/stone_golem.tscn"),
+			"res://scenes/enemies/golem/stone_golem.tscn"),
 		("cathedral", [Gargoyle, "res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
 			"res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/werewolf/werewolf.tscn",
 			"res://scenes/enemies/skeleton/crypt_warrior.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn",
 			"res://scenes/enemies/cultist/cultist_bulwark.tscn", "res://scenes/enemies/cultist/cultist_arcanist.tscn",
-			"res://scenes/enemies/cultist/cultist_zealot.tscn"], null, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
-		("sanctum", [Gargoyle, "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/succubus/succubus.tscn"], null, "res://scenes/enemies/demon/demon.tscn"),
+			"res://scenes/enemies/cultist/cultist_zealot.tscn"], "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
+		("sanctum", [Gargoyle, "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/succubus/succubus.tscn"], "res://scenes/enemies/demon/demon.tscn"),
 	];
 
 	[TestCase]
@@ -397,7 +397,7 @@ public class RealmEncounterTest
 	{
 		var (catalog, atlas, threat) = World();
 		using var closed = new EncounterCatalog { Packs = [.. catalog.Packs.Select(WithoutReturns)] };
-		foreach (var (id, cast, _, gatekeeper) in LaterRealms)
+		foreach (var (id, cast, gatekeeper) in LaterRealms)
 		{
 			var realm = atlas.Realms.Single(realm => realm.Id == id);
 			for (int floor = 1; floor <= realm.FloorCount; floor++)
@@ -420,15 +420,15 @@ public class RealmEncounterTest
 	[TestCase]
 	public async Task GeneratedLaterRealmFloorsSpawnTheirCastNestsAndGatekeeper()
 	{
-		// Each realm's nest floor and last floor: their monsters are the realm's own or earlier realms' returning ones, their
-		// nests release the realm's own monsters, and the last floor seals its descent behind the realm's gatekeeper, or
+		// An early floor and the last of each realm: their monsters, those in nests included, are the realm's own or earlier
+		// realms' returning ones, and the last floor seals its descent behind the realm's gatekeeper, or
 		// stays open while the realm has none yet.
-		(uint Depth, int Realm, int Nests)[] floors = [(7, 0, 2), (10, 0, 0), (12, 1, 2), (15, 1, 0), (17, 2, 2)];
+		(uint Depth, int Realm)[] floors = [(7, 0), (10, 0), (12, 1), (15, 1), (17, 2)];
 		var (runner, level) = await TestFactories.GenerateLevel(23, floors[0].Depth);
 		using var cleanup = runner;
-		foreach (var (depth, realm, nests) in floors)
+		foreach (var (depth, realm) in floors)
 		{
-			var (_, cast, nest, gatekeeper) = LaterRealms[realm];
+			var (_, cast, gatekeeper) = LaterRealms[realm];
 			// Monsters introduced by earlier realms return.
 			var visitors = GarrisonCast.Concat(LaterRealms.Take(realm).SelectMany(earlier => earlier.Cast)).ToHashSet();
 			if (depth != floors[0].Depth)
@@ -441,12 +441,11 @@ public class RealmEncounterTest
 			bool sealedByGatekeeper = gatekeeper != null && place.Depth == place.Atlas.LastDepthOf(place.Realm);
 			// From the Prison on, a placed chest may also be a mimic.
 			var spawns = level.MapGenerator.EnemySpawnPoints;
-			AssertBool(spawns.Count > 0 && spawns.Where(spawn => !level.Floor.IsNest(spawn)).All(spawn => spawn.Scenes.All(scene => cast.Contains(scene.ResourcePath)
+			AssertBool(spawns.Count > 0 && spawns.Where(spawn => !spawn.IsNest).All(spawn => spawn.Scenes.All(scene => cast.Contains(scene.ResourcePath)
 				|| visitors.Contains(scene.ResourcePath)
 				|| scene.ResourcePath == "res://scenes/enemies/mimic/chest_mimic.tscn" && spawn.PersistentId.Contains(":chest:")
 				|| sealedByGatekeeper && scene.ResourcePath == gatekeeper && spawn.PersistentId == level.Encounters.GatekeeperId)))
 				.OverrideFailureMessage($"depth={depth}").IsTrue();
-			AssertInt(spawns.Count(spawn => level.Floor.IsNest(spawn) && spawn.Scenes[0].ResourcePath == nest)).OverrideFailureMessage($"depth={depth}").IsEqual(nests);
 			// Water monsters lurk inside a pool, facing a bank the hero reaches.
 			foreach (var lurker in spawns.Where(spawn => spawn.Scenes[0].ResourcePath == Tentacle))
 			{
@@ -460,8 +459,8 @@ public class RealmEncounterTest
 			foreach (var lurker in nodes.OfType<EnemyBase>().Where(enemy => enemy.SceneFilePath == Tentacle))
 				AssertBool(lurker.AmbushComponent.LurkSites.Any(site => site.Origin.HorizontalDistanceTo(lurker.GlobalPosition) < .1f))
 					.OverrideFailureMessage($"depth={depth}: tentacle has no water to dive in").IsTrue();
-			var placed = nodes.OfType<DestructibleNest>().ToList();
-			AssertBool(placed.Count == nests && placed.All(n => cast.Contains(n.MinionScene.ResourcePath))).OverrideFailureMessage($"depth={depth}").IsTrue();
+			var placed = nodes.OfType<HatchingNest>().Where(nest => nest.SourceId.Contains(":pack:")).ToList();
+			AssertBool(placed.Count == spawns.Count(spawn => spawn.IsNest) && placed.All(n => cast.Contains(n.MinionScene.ResourcePath) || visitors.Contains(n.MinionScene.ResourcePath))).OverrideFailureMessage($"depth={depth}").IsTrue();
 			AssertBool(level.Floor.Rooms.Any(room => room.WayOut?.IsSealed == true)).OverrideFailureMessage($"depth={depth}").IsEqual(sealedByGatekeeper);
 			if (sealedByGatekeeper)
 				AssertInt(spawns.Count(spawn => spawn.PersistentId == level.Encounters.GatekeeperId && spawn.Scenes[0].ResourcePath == gatekeeper))
@@ -485,48 +484,41 @@ public class RealmEncounterTest
 		var realmMembers = catalog.PacksAtHome(level.MapGenerator.CurrentPlace).SelectMany(pack => pack.Members).ToHashSet();
 		AssertBool(level.MapGenerator.EnemySpawnPoints.All(p => realmMembers.Contains(p.Scenes[0].ResourcePath))).IsTrue();
 
-		level.ConfigureGeneration(new RunState(12345), 2, null, null);
-		level.Generate();
-		await TestFactories.AwaitPhysicsFrames(runner, 1);
-		var nest = level.FindChildren("*", "", true, false).OfType<DestructibleNest>().First();
-		nest.SetProcess(false);
-		string nestId = nest.GetMeta("persistent_id").AsString();
-		AssertInt(nest.TotalSummons).IsGreater(nest.MaximumAlive);
-		// The nest keeps at most its horde alive at once, and a killed minion frees its place.
-		var first = nest.ReleaseMinion();
-		AssertObject(first).IsNotNull();
-		for (int i = 1; i < nest.MaximumAlive; i++) AssertObject(nest.ReleaseMinion()).IsNotNull();
-		AssertObject(nest.ReleaseMinion()).IsNull();
-		AssertInt(nest.LivingMinions).IsEqual(nest.MaximumAlive);
-		first.HealthComponent.TakeDamage(1000);
-		// A floor that already holds its threat profile's most living monsters gets nothing more from the nest.
-		var shared = level.ThreatProfile;
-		using (var full = (ThreatProfile)shared.Duplicate())
+		DestructibleNest[] Nests() => [.. level.FindChildren("*", "", true, false).OfType<DestructibleNest>()];
+		for (ulong seed = 1; seed <= 60 && Nests().Length < 2; seed++)
 		{
-			full.MaximumAliveMonsters = level.FindChildren("*", "", true, false).OfType<EnemyBase>().Count(enemy => !enemy.IsDead);
-			level.ThreatProfile = full;
-			AssertObject(nest.ReleaseMinion()).IsNull();
-			level.ThreatProfile = shared;
+			level.ConfigureGeneration(new RunState(seed), 2, null, null);
+			level.Generate();
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
 		}
-		var survivor = nest.ReleaseMinion();
-		AssertObject(survivor).IsNotNull();
-		// It runs dry after its total, however many of them died.
-		while (nest.SummonsReleased < nest.TotalSummons)
-		{
-			foreach (var enemy in level.FindChildren("*", "", true, false).OfType<EnemyBase>()
-				.Where(e => e.GetMeta("persistent_id", "").AsString().StartsWith(nestId + ":summon:") && !e.IsDead))
-				enemy.HealthComponent.TakeDamage(1000);
-			survivor = nest.ReleaseMinion();
-			AssertObject(survivor).IsNotNull();
-		}
-		AssertObject(nest.ReleaseMinion()).IsNull();
-		nest.TakeDamage(1000, Vector3.Forward, faction: DamageSourceFlags.Player);
-		AssertBool(level.Run.IsCleared(nestId)).IsTrue();
-		await TestFactories.AwaitPhysicsFrames(runner, 1);
-		AssertBool(GodotObject.IsInstanceValid(survivor) && !survivor.IsQueuedForDeletion() && !survivor.IsDead).IsTrue();
+		var nest = Nests().First();
+		string nestId = nest.SourceId;
+		EnemyBase[] Hatchlings() => [.. level.FindChildren("*", "", true, false).OfType<EnemyBase>()
+			.Where(e => e.GetMeta("persistent_id", "").AsString().StartsWith(nestId + ":hatchling:") && !e.IsDead && !e.IsQueuedForDeletion())];
+		int brood = nest.BroodSize();
+		AssertInt(brood).IsBetween(nest.BroodMin, nest.BroodMax);
+		// It hatches once and falls apart doing so.
+		nest.Hatch();
+		nest.Hatch();
+		AssertInt(Hatchlings().Length).IsEqual(brood);
+		AssertBool(nest.IsInGroup("enemy")).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !GodotObject.IsInstanceValid(nest), 8);
+		// Back on the floor the survivors are there without their nest, and the dead stay dead.
+		Hatchlings()[0].HealthComponent.TakeDamage(1000);
 		level.Generate();
-		AssertBool(level.FindChildren("*", "", true, false).OfType<DestructibleNest>()
-			.Any(n => n.GetMeta("persistent_id").AsString() == nestId)).IsFalse();
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		AssertInt(Hatchlings().Length).IsEqual(brood - 1);
+		AssertBool(Nests().Any(n => n.SourceId == nestId)).IsFalse();
+
+		// Destroyed first, it hatches nothing, now or later.
+		var other = Nests().First();
+		nestId = other.SourceId;
+		other.TakeDamage(1000, Vector3.Forward, faction: DamageSourceFlags.Player);
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		AssertInt(Hatchlings().Length).IsEqual(0);
+		level.Generate();
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		AssertInt(Hatchlings().Length + Nests().Count(n => n.SourceId == nestId)).IsEqual(0);
 
 		level.ConfigureGeneration(new RunState(12345), TestFactories.GarrisonGatekeeperDepth, null, null);
 		level.Generate();

@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="floors_gothic_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/sanctum.tres" id="interior_profiles_sanctum"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/cathedral.tres" id="looks_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement_sanctum"]
 script = ExtResource("PlacementProfile_s")
@@ -105,7 +106,7 @@ MaxDoorways = 2
 DoorChance = 0.4
 Walls = [ExtResource("walls_gothic_walls"), ExtResource("walls_gothic_plain_walls")]
 Floors = [ExtResource("floors_gothic_worn_floor"), ExtResource("floors_gothic_floor")]
-Steps = [SubResource("step_chain"), SubResource("step_arch"), SubResource("step_moorings"), SubResource("step_links"), SubResource("step_swags"), SubResource("step_slack"), ExtResource("steps_door_torches"), ExtResource("steps_lava_cracks")]
+Steps = [SubResource("step_chain"), SubResource("step_arch"), SubResource("step_moorings"), SubResource("step_links"), SubResource("step_swags"), SubResource("step_slack"), ExtResource("steps_door_torches"), ExtResource("steps_lava_cracks"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profiles_sanctum")
 Id = "chain_hall"
 Weight = 1.4

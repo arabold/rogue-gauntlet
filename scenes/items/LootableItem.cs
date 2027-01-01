@@ -10,6 +10,7 @@ using System;
 public partial class LootableItem : Node3D
 {
 	private static readonly StringName PlayerGroup = "player";
+	private const uint ItemRenderLayer = 1u << 5;
 	/// <summary>
 	/// The item to be picked up.
 	/// </summary>
@@ -66,6 +67,14 @@ public partial class LootableItem : Node3D
 	public bool WaitForPlayerExited { get; set; }
 
 	/// <summary>
+	/// The hero put this down or a save brought it back, so it is no find, and stays silent, if it lies in explored
+	/// space from the start. A generated item there is new: its tile may be uncovered before its first frame.
+	///
+	/// This must be set before the LootableItem is added to the tree!
+	/// </summary>
+	public bool IsKnownIfExplored { get; set; }
+
+	/// <summary>
 	/// Makes a fresh drop fly out of <paramref name="source"/> (a world position) after <paramref name="delay"/> seconds
 	/// instead of appearing in place: it arcs to the pickup's own position, tumbling, lands with a hop and rests long
 	/// enough to show what dropped. Only then does it join the magnet.
@@ -82,14 +91,21 @@ public partial class LootableItem : Node3D
 
 	[Export] public Node3D Pivot { get; set; }
 	[Export] public TriggerComponent Trigger { get; set; }
+	/// <summary>Optional: marks the discovered pickup in its loot color.</summary>
+	[Export] public LootBeam Beam { get; set; }
+	/// <summary>Heard once when a Rare item comes into view. Lesser finds are silent, or a big fight would ring without end.</summary>
+	[Export] public SoundCueProfile RareCue { get; set; }
+	/// <summary>Heard once when a Unique item comes into view.</summary>
+	[Export] public SoundCueProfile UniqueCue { get; set; }
 	[Export] public AnimationPlayer AnimationPlayer { get; set; }
 	/// <summary>Optional: shows the item's name in its loot color while the player is near, placed on top of the item's model.</summary>
 	[Export] public Nameplate Nameplate { get; set; }
 
 	private Player _player;
 	private ExplorationVisibility _exploration;
-	private LootBeam _beam;
 	private bool? _discovered;
+	/// <summary>The chime still to come, for a find the player has not seen yet.</summary>
+	private SoundCueProfile _unseenCue;
 	private bool _armed;
 	private bool _collected;
 	private bool _throwing;
@@ -173,7 +189,17 @@ public partial class LootableItem : Node3D
 
 		_exploration = new ExplorationVisibility(this);
 		Visible = false; // No spawn-frame flash before the caller assigns the final world position.
-		AddLootBeam();
+		if (Beam != null)
+		{
+			Beam.BeamColor = LootVisuals.ResolveColor(Item);
+			Beam.Tier = LootVisuals.ResolveTier(Item);
+		}
+		_unseenCue = (Item as IQualityItem)?.Quality switch
+		{
+			ItemQuality.Unique => UniqueCue,
+			ItemQuality.Rare => RareCue,
+			_ => null,
+		};
 		AddXray();
 		// Dungeon spawners position pickups after AddChild. First process/collection checks
 		// see that final position; standalone item previews can display immediately.
@@ -277,6 +303,7 @@ public partial class LootableItem : Node3D
 		}
 
 		if (!RefreshDiscoveryVisibility()) return;
+		if (_unseenCue != null && !_airborne) ChimeOnceOnScreen();
 		// A thrown drop is left alone until it has landed and been shown.
 		if (_throwing) return;
 
@@ -341,24 +368,29 @@ public partial class LootableItem : Node3D
 	{
 		bool visible = _exploration?.IsRevealed(GlobalPosition) == true;
 		if (_discovered == visible) return visible;
+		if (_discovered == null && visible && IsKnownIfExplored) _unseenCue = null;
 		_discovered = visible;
-		Visible = visible; // Gates the entire subtree, including the model, helpers, labels and the beam's light.
+		Visible = visible; // Gates the entire subtree, including the model, helpers, labels and the beam.
 		RefreshMarkers();
 		return visible;
+	}
+
+	/// <summary>A tile can be revealed beyond the edge of the screen, and a far zoom shows items out of earshot, so the
+	/// chime waits until the item is both in the picture and close enough to be heard.</summary>
+	private void ChimeOnceOnScreen()
+	{
+		if (GetViewport().GetCamera3D()?.IsPositionInFrustum(GlobalPosition) != true) return;
+		if (GetViewport().GetAudioListener3D() is { } listener
+			&& listener.GlobalPosition.DistanceTo(GlobalPosition) > _unseenCue.MaxDistance) return;
+		_unseenCue.EmitFrom(this);
+		_unseenCue = null;
 	}
 
 	/// <summary>The beam and name mark a discovered pickup, and wait until a thrown drop has landed.</summary>
 	private void RefreshMarkers()
 	{
-		_beam?.SetActive(_discovered == true && !_airborne);
+		Beam?.SetActive(_discovered == true && !_airborne);
 		if (Nameplate != null) Nameplate.Enabled = !_airborne;
-	}
-
-	private void AddLootBeam()
-	{
-		_beam = new LootBeam { Name = "LootBeam", BeamColor = LootVisuals.ResolveColor(Item) };
-		_beam.SetActive(Visible);
-		AddChild(_beam);
 	}
 
 	private void AddXray()
@@ -379,8 +411,7 @@ public partial class LootableItem : Node3D
 	{
 		if (node is VisualInstance3D visu)
 		{
-			visu.Layers = 0;
-			visu.SetLayerMaskValue(6, true);
+			visu.Layers = ItemRenderLayer | VisualHelper.InteractiveLightRenderLayer;
 		}
 
 		foreach (Node child in node.GetChildren())

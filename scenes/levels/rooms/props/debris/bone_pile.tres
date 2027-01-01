@@ -8,6 +8,7 @@ script = ExtResource("1_Prop")
 Scenes = [ExtResource("2_bone_pile")]
 Gap = 0.15
 Blocking = false
+CastsShadow = false
 TurnJitter = 45.0
 ShiftJitter = 0.1
 Id = "bone_pile"

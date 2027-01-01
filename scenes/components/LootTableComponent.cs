@@ -53,12 +53,13 @@ public partial class LootTableComponent : Node
 	{
 		var result = new System.Collections.Generic.List<ItemQuantity>();
 		if (table == null || rng.Randf() > chance) { return result; }
+		bool Allowed(Item item) => policy?.Allows(item) != false;
 		int rolls = rng.RandiRange(Mathf.Max(0, Mathf.Min(min, max)), Mathf.Max(0, Mathf.Max(min, max)));
 		for (int i = 0; i < rolls; i++)
 		{
-			LootTableItem entry = table.PickEntry(place, rng);
+			LootTableItem entry = table.PickEntry(place, rng, Allowed);
 			if (!Backpack.IsUseful(entry?.Item, packCapacity))
-				entry = table.PickEntry(place, rng, item => Backpack.IsUseful(item, packCapacity));
+				entry = table.PickEntry(place, rng, item => Allowed(item) && Backpack.IsUseful(item, packCapacity));
 			if (entry?.Item is Backpack upgrade) packCapacity = upgrade.Capacity;
 			if (entry != null) result.AddRange(entry.CreateDrop(policy, place, rng, sourceId, i));
 		}

@@ -28,6 +28,7 @@ script = ExtResource("keeper")
 Shop = NodePath("Shop")
 Appearance = NodePath("Appearance")
 CharacterScene = ExtResource("rogue")
+RenderLayers = 4097
 Outfit = [ExtResource("coat")]
 
 [node name="Appearance" type="Node3D" parent="."]

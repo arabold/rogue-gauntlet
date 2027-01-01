@@ -47,6 +47,11 @@ public sealed class FloorPlace
 		return built;
 	}
 
+	/// <summary>This place with <paramref name="motif"/> among its motifs: the sign of a room the run put on the floor
+	/// (<see cref="RoomDefinition.FloorMotif"/>).</summary>
+	internal FloorPlace Carrying(WorldTag motif) =>
+		new(Atlas, Depth, Floor, Realm, new HashSet<WorldTag>(Motifs) { motif }, RunSeed, StartingGear);
+
 	internal FloorPlace(WorldAtlas atlas, uint depth, int floor, Realm realm, IReadOnlySet<WorldTag> motifs,
 		ulong runSeed, IReadOnlySet<string> startingGear = null)
 	{

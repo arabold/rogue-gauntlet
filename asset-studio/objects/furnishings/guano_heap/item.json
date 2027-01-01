@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "Guano Heap",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "guano_heap"
+  },
+  "color_mode": "world",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 5000,
+    "materials": 3,
+    "texture_size": 1024
+  },
+  "crease": 35,
+  "materials": {},
+  "export": {
+    "glb": "res://assets/custom-props/bat_den/guano_heap.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Bat den prop at KayKit dungeon scale, after a concept drawing of the bat roost at den size. Solid-unioned parts with material color regions. No gameplay data."
+  }
+}

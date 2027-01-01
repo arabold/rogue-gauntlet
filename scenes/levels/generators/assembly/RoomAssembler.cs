@@ -34,6 +34,7 @@ public sealed record RoomAssemblyOptions
 	public float? SecretDoorChance { get; init; }
 	public SecretDetectionProfile SecretDetection { get; init; }
 	public int? MinDoorways { get; init; }
+	/// <summary>The most doorways the layout allows: it tightens the room type's own limit and never raises it.</summary>
 	public int? MaxDoorways { get; init; }
 
 	/// <summary>
@@ -87,7 +88,7 @@ public static partial class RoomAssembler
 		using var shapeRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:shape:{attempt}");
 		var shape = options.Shape >= 0 ? type.Shapes[options.Shape] : Weighted.Pick(type.Shapes, entry => entry.Weight, shapeRng);
 		var footprint = shape.Build(shapeRng);
-		int effectiveMaxDoorways = options.MaxDoorways ?? type.MaxDoorways;
+		int effectiveMaxDoorways = Math.Min(options.MaxDoorways ?? type.MaxDoorways, type.MaxDoorways);
 		int effectiveMinDoorways = options.MinDoorways ?? Math.Min(type.MinDoorways, effectiveMaxDoorways);
 		effectiveMaxDoorways = Math.Max(effectiveMinDoorways, effectiveMaxDoorways);
 		var doorways = ChooseDoorways(type, footprint, effectiveMinDoorways, effectiveMaxDoorways, shapeRng);

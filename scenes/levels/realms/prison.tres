@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="Realm" format=3 uid="uid://2lpc03fsonue"]
 
 [ext_resource type="Resource" uid="uid://b3c4j4l7idhfy" path="res://scenes/levels/lighting/atmosphere_profiles/prison.tres" id="atmosphere"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/color_grades/prison.tres" id="grade"]
 [ext_resource type="Resource" uid="uid://pc6ewpd0ny56" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
 [ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
 [ext_resource type="Resource" uid="uid://ch1qxpjtjaiyk" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
@@ -42,6 +43,7 @@ Tag = ExtResource("tag_realm_prison")
 Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
+Grade = ExtResource("grade")
 Wetness = 0.55
 Shops = [ExtResource("quartermaster")]
 Encounters = ExtResource("encounters")

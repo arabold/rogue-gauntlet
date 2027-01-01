@@ -36,6 +36,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="barrel_stack"]
 [ext_resource type="Script" uid="uid://c2nv7oxbaoexf" path="res://scenes/levels/generators/assembly/steps/FencedAreaStep.cs" id="FencedAreaStep"]
 [ext_resource type="Script" uid="uid://c1inxdlv8hpso" path="res://scenes/levels/generators/assembly/steps/ChoiceStep.cs" id="ChoiceStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
@@ -146,7 +147,7 @@ MaxDoorways = 2
 DoorwayPlacement = 1
 Walls = [ExtResource("walls"), ExtResource("walls_one"), ExtResource("walls_both"), ExtResource("ruined_walls")]
 Floors = [ExtResource("stone"), ExtResource("earth")]
-Steps = [SubResource("partition"), SubResource("fenced_bay"), SubResource("supplies"), SubResource("stations"), SubResource("lighting"), SubResource("sconces"), SubResource("shelves"), SubResource("debris")]
+Steps = [SubResource("partition"), SubResource("fenced_bay"), SubResource("supplies"), SubResource("stations"), SubResource("lighting"), SubResource("sconces"), SubResource("shelves"), SubResource("debris"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profile")
 Id = "partitioned_depot"
 Looks = [ExtResource("tag_look_garrison")]

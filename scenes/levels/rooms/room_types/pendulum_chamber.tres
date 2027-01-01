@@ -28,6 +28,12 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="look_garrison"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/torture_pendulum.tres" id="interior"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/corner_webs.tres" id="step_corner_webs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_corners.tres" id="step_infested_corners"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_walls.tres" id="step_infested_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_floor.tres" id="step_infested_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_lair.tres" id="step_infested_lair"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_larder.tres" id="step_infested_larder"]
 
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
@@ -97,7 +103,7 @@ DoorwayPlacement = 3
 DoorChance = 1.0
 Walls = [ExtResource("wall_prison"), ExtResource("wall_stone"), ExtResource("wall_crypt")]
 Floors = [ExtResource("floor_stone"), ExtResource("floor_flagstones"), ExtResource("floor_bricks"), ExtResource("floor_earth")]
-Steps = [SubResource("pendulum"), SubResource("gears"), SubResource("hourglass"), SubResource("cage"), SubResource("fire"), SubResource("shackles"), SubResource("remains")]
+Steps = [SubResource("pendulum"), SubResource("gears"), SubResource("hourglass"), ExtResource("step_infested_lair"), SubResource("cage"), SubResource("fire"), SubResource("shackles"), SubResource("remains"), ExtResource("step_corner_webs"), ExtResource("step_infested_corners"), ExtResource("step_infested_walls"), ExtResource("step_infested_floor"), ExtResource("step_infested_larder")]
 Interior = ExtResource("interior")
 Id = "pendulum_chamber"
 Tags = [ExtResource("tag_room_cells")]

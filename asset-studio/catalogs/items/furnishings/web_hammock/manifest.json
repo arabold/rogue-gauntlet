@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/web_hammock",
+  "inputs": "29d30d9b8b92dd7bb5c46ec4af8c0b713d41c9494753727d40df9b74cfe751be",
+  "files": {
+    "web_hammock.glb": "03a500968f6bb0cfd191cf325d48c2eec50386220c1375ddbed0baafb544e352",
+    "lineup.png": "04c691e7b1391cf157f49ab7385cea9ddae7c3eede6231741b90581d9294345d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 852,
+      "bounds": [
+        [
+          -0.7268016934394836,
+          1.3039555549621582,
+          0.09619796276092529
+        ],
+        [
+          0.7865345478057861,
+          2.256098985671997,
+          0.7602972984313965
+        ]
+      ],
+      "dimensions": [
+        1.5133362412452698,
+        0.9521434307098389,
+        0.6640993356704712
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.38467426273214406
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Web Hammock",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "web_hammock"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/web_hammock.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_wall_webs-reference.png. Wall piece for one 4 m panel, flat back on z=0 at its hanging height; non-blocking. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

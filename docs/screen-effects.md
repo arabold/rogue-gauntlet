@@ -16,7 +16,7 @@ Full-screen overlays cover the play focus, darkness, blindness, poison, near dea
 | Unlit floor | `blindness_effect.tscn` (`BlindnessScreenEffect`) | `DarknessScreenEffectDriver`: an unlit dark floor, where the hero holds no torch or lamp. It shares the blindness sight radius, keeps a little more color, and closes at once when the light goes out and opens over `FadeOutTime` when one is equipped. Blindness still applies with a light. |
 | Blindness | `blindness_effect.tscn` (`BlindnessScreenEffect`) | `StatusScreenEffectDriver` on `blinded`. `Focus` is the bound player; `SightRadius` is set in world units and re-projected every frame. |
 | Poison | `poison_effect.tscn` | `StatusScreenEffectDriver` on `poisoned` at full intensity and `confused` at a faint one |
-| Near death | `near_death_effect.tscn` | `HealthScreenEffectDriver` |
+| Near death | `near_death_effect.tscn` | `HealthScreenEffectDriver`. Below the health threshold the world drains toward grey under a faint red wash, sparing vivid reds and yellows so attack warnings stay clear, while the edge turns red and beats. |
 | Curse | `curse_effect.tscn` | `CurseScreenEffectDriver`: a brief flash when the player equips a cursed item (`PlayerInventoryController.CursedItemEquipped`) |
 
 ## Gameplay wiring

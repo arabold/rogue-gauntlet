@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/spider/spiderling_brood_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Resource" uid="uid://o6ol3qqw3tox" path="res://scenes/enemies/spider/ruins_spawn.tres" id="spawn"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/step_claws.tres" id="cue_step_claws"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+Combat = ExtResource("combat")
+DetectionRange = 13.0
+DetectionAngle = 100.0
+RoamRadius = 4.0
+DyingActionDuration = 1.1
+
+[resource]
+script = ExtResource("definition")
+StepDistance = 1.1
+FootstepCue = ExtResource("cue_step_claws")
+DeathCue = ExtResource("cue_body_fall")
+Id = "spiderling_brood"
+DisplayName = "Spiderling"
+VariantOf = "spiderling"
+Archetype = 2
+BalanceDepth = 8.0
+ThreatLevel = 1.94
+SpawnProfile = ExtResource("spawn")
+MaxHealth = 34.0
+MoveSpeed = 6.5
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")

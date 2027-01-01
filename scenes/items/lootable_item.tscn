@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://d2l47r6atc27d" path="res://scenes/components/trigger_component.tscn" id="2_an4ny"]
 [ext_resource type="PackedScene" uid="uid://461dxq2ax16o" path="res://scenes/effects/world/item_aura_presenter.tscn" id="aura_vfx"]
 [ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
+[ext_resource type="PackedScene" path="res://scenes/effects/loot_beam.tscn" id="loot_beam"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/loot_rare.tres" id="rare_cue"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/loot_unique.tres" id="unique_cue"]
 [ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 
@@ -71,11 +74,14 @@ _data = {
 &"spin": SubResource("Animation_b0fih")
 }
 
-[node name="LootableItem" type="Node3D" node_paths=PackedStringArray("Pivot", "Trigger", "AnimationPlayer", "Nameplate") groups=["loot", "prop"]]
+[node name="LootableItem" type="Node3D" node_paths=PackedStringArray("Pivot", "Trigger", "Beam", "AnimationPlayer", "Nameplate") groups=["loot", "prop"]]
 script = ExtResource("1_an4ny")
 AuraPresentation = ExtResource("aura_vfx")
 Pivot = NodePath("Pivot")
 Trigger = NodePath("TriggerComponent")
+Beam = NodePath("LootBeam")
+RareCue = ExtResource("rare_cue")
+UniqueCue = ExtResource("unique_cue")
 AnimationPlayer = NodePath("AnimationPlayer")
 Nameplate = NodePath("Nameplate")
 
@@ -99,3 +105,5 @@ libraries = {
 }
 
 [node name="Nameplate" parent="." instance=ExtResource("nameplate")]
+
+[node name="LootBeam" parent="." instance=ExtResource("loot_beam")]

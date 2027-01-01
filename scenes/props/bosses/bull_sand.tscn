@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/bosses/ArenaFire.cs" id="fire"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bosses/bull_sand.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="light"]
+
+[node name="BullSand" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="ArenaFire" type="Node3D" parent="." node_paths=PackedStringArray("Light")]
+script = ExtResource("fire")
+Light = NodePath("FlickeringLight")
+
+[node name="FlickeringLight" parent="ArenaFire" instance=ExtResource("light")]
+position = Vector3(0, 6, 0)
+light_color = Color(1, 0.76, 0.5, 1)
+light_specular = 0.3
+shadow_enabled = false
+distance_fade_enabled = false
+omni_range = 15.0
+Energy = 2.2

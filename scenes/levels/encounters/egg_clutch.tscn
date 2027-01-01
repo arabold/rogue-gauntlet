@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://scenes/effects/combat/elemental_impacts.tres" id="elemental_impacts"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/insect.tres" id="impact_surface"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="feedback_profile"]
+[ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="feedback"]
+[ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="motion"]
+[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="surface"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/spider_nest_stir.tres" id="cue_stir"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/spider_nest_release.tres" id="cue_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/spider_nest_dying.tres" id="cue_dying"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/spider_nest_break.tres" id="cue_break"]
+[ext_resource type="Script" uid="uid://dmofbqvrppj87" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
+[ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
+[ext_resource type="PackedScene" uid="uid://bfol3ridi0ig8" path="res://scenes/components/health_component.tscn" id="health"]
+[ext_resource type="PackedScene" uid="uid://doui3rts7bdo7" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spider/spiderling.tscn" id="minion"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BroodPulse.cs" id="pulse"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/EggClutch.cs" id="nest"]
+[ext_resource type="PackedScene" path="res://scenes/props/spider/egg_clutch.tscn" id="eggs"]
+[ext_resource type="PackedScene" path="res://scenes/props/spider/egg_clutch_hatched.tscn" id="shells"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/NestDeath.cs" id="death"]
+[ext_resource type="Script" path="res://scenes/effects/DebrisBurst.cs" id="debris"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/spider_birth.tscn" id="birth"]
+[ext_resource type="Script" path="res://scenes/effects/SilkBurst.cs" id="silk_burst"]
+[ext_resource type="ArrayMesh" path="res://scenes/props/spider/silk/silk_scrap.res" id="scrap"]
+[ext_resource type="Material" path="res://scenes/props/spider/den_silk.tres" id="silk_material"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/dead_hatchling.res" id="hatchling"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/shell_shard.res" id="shard"]
+[ext_resource type="Shader" path="res://scenes/levels/encounters/debris/newborn.gdshader" id="newborn_skin"]
+
+[sub_resource type="CylinderShape3D" id="hit"]
+height = 1.2
+radius = 0.65
+
+[sub_resource type="StandardMaterial3D" id="shell_skin"]
+cull_mode = 2
+albedo_color = Color(0.93, 0.79, 0.58, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="yolk_skin"]
+albedo_color = Color(0.8, 0.5, 0.2, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.5, 0.24, 0.05, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="SphereMesh" id="yolk"]
+material = SubResource("yolk_skin")
+radius = 0.06
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="hatchling_material"]
+shader = ExtResource("newborn_skin")
+shader_parameter/scramble = 0.0
+
+[node name="EggClutch" type="StaticBody3D" node_paths=PackedStringArray("Death", "Mouth", "Pulse", "Hatching", "Eggs", "Shells", "HealthComponent", "HurtBoxComponent") groups=["enemy"]]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("nest")
+Eggs = NodePath("Eggs")
+Shells = NodePath("Shells")
+Pulse = NodePath("Eggs/BroodPulse")
+Hatching = NodePath("Hatching")
+Death = NodePath("Death")
+HealthComponent = NodePath("HealthComponent")
+HurtBoxComponent = NodePath("HurtBoxComponent")
+WakeRadius = 2.6
+MinionScene = ExtResource("minion")
+DestroyedCue = ExtResource("cue_break")
+DyingCue = ExtResource("cue_dying")
+StirCue = ExtResource("cue_stir")
+ReleaseCue = ExtResource("cue_release")
+BirthScene = ExtResource("birth")
+Mouth = NodePath("Mouth")
+BodyRadius = 0.55
+
+[node name="Mouth" type="Node3D" parent="."]
+position = Vector3(0, 0.4, 0)
+
+[node name="Eggs" type="Node3D" parent="."]
+
+[node name="Clutch" parent="Eggs" instance=ExtResource("eggs")]
+
+[node name="BroodPulse" type="Node" parent="Eggs" node_paths=PackedStringArray("Body")]
+script = ExtResource("pulse")
+Body = NodePath("../Clutch")
+Breath = 0.01
+Swell = 0.05
+Shiver = 0.04
+TwitchEvery = 4.0
+
+[node name="Shells" type="Node3D" parent="."]
+
+[node name="Clutch" parent="Shells" instance=ExtResource("shells")]
+
+[node name="HealthComponent" parent="." instance=ExtResource("health")]
+MaxHealth = 25.0
+CurrentHealth = 25.0
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("hurtbox")]
+position = Vector3(0, 0.6, 0)
+collision_layer = 8
+HealthComponent = NodePath("../HealthComponent")
+ImpactSurface = ExtResource("impact_surface")
+FeedbackProfile = ExtResource("feedback_profile")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("hit")
+
+[node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("HurtBox")]
+position = Vector3(0, 1, 0)
+script = ExtResource("damage_numbers")
+HurtBox = NodePath("../HurtBoxComponent")
+NumberScene = ExtResource("damage_number")
+
+[node name="Hatching" type="Node3D" parent="." node_paths=PackedStringArray("Body", "Bursts")]
+script = ExtResource("death")
+Body = NodePath("../Shells/Clutch")
+Bursts = [NodePath("Caps"), NodePath("Yolk"), NodePath("Silk")]
+CollapseSeconds = 0.7
+BrokenScale = Vector3(1.35, 2.2, 1.35)
+Spring = 0.8
+
+[node name="Caps" type="Node3D" parent="Hatching"]
+script = ExtResource("debris")
+Pieces = [ExtResource("shard")]
+Material = SubResource("shell_skin")
+Count = 14
+Radius = 0.35
+Heights = Vector2(0.4, 0.75)
+Sizes = Vector2(0.7, 1.4)
+Outward = Vector2(1, 2.8)
+Upward = Vector2(3.5, 6.5)
+Spins = Vector2(8, 20)
+
+[node name="Silk" type="Node3D" parent="Hatching"]
+position = Vector3(0, 0.45, 0)
+script = ExtResource("silk_burst")
+Scrap = ExtResource("scrap")
+Material = ExtResource("silk_material")
+Count = 10
+Radius = 0.4
+Spread = 0.7
+Speeds = Vector2(3, 7)
+Sizes = Vector2(0.5, 1)
+Seconds = 1.6
+
+[node name="Yolk" type="Node3D" parent="Hatching"]
+script = ExtResource("debris")
+Pieces = [SubResource("yolk")]
+Count = 10
+Radius = 0.3
+Heights = Vector2(0.3, 0.6)
+Sizes = Vector2(0.5, 1.5)
+Outward = Vector2(1, 3.5)
+Upward = Vector2(2, 5)
+RestSeconds = 0.6
+
+[node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface")
+Target = NodePath("../Eggs")
+
+[node name="CombatVisualMotion" type="Node" parent="." node_paths=PackedStringArray("Actor", "VisualOffsetRoot")]
+script = ExtResource("motion")
+Actor = NodePath("..")
+VisualOffsetRoot = NodePath("../Eggs")
+
+[node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "SurfaceAppearance", "VisualMotion")]
+script = ExtResource("feedback")
+Actor = NodePath("..")
+HurtBox = NodePath("../HurtBoxComponent")
+SurfaceAppearance = NodePath("../SurfaceAppearanceController")
+VisualMotion = NodePath("../CombatVisualMotion")
+LungesOnHit = false
+ElementalImpacts = ExtResource("elemental_impacts")
+
+[node name="Death" type="Node3D" parent="." node_paths=PackedStringArray("Body", "Bursts")]
+script = ExtResource("death")
+Body = NodePath("../Shells/Clutch")
+Bursts = [NodePath("Shards"), NodePath("Hatchlings"), NodePath("Yolk"), NodePath("Silk")]
+CollapseSeconds = 0.16
+BrokenScale = Vector3(1, 1.8, 1)
+CollapsedScale = Vector3(1.3, 0.4, 1.3)
+
+[node name="Shards" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [ExtResource("shard")]
+Material = SubResource("shell_skin")
+Count = 22
+Radius = 0.4
+Heights = Vector2(0.2, 0.6)
+Sizes = Vector2(0.6, 1.5)
+Outward = Vector2(1.5, 4)
+Upward = Vector2(1.5, 4)
+
+[node name="Hatchlings" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [ExtResource("hatchling")]
+Material = SubResource("hatchling_material")
+Count = 5
+Radius = 0.3
+Heights = Vector2(0.3, 0.6)
+Sizes = Vector2(1, 1.5)
+Outward = Vector2(1, 2.4)
+Upward = Vector2(2, 4)
+RestSeconds = 5.0
+
+[node name="Silk" type="Node3D" parent="Death"]
+position = Vector3(0, 0.45, 0)
+script = ExtResource("silk_burst")
+Scrap = ExtResource("scrap")
+Material = ExtResource("silk_material")
+Count = 12
+Radius = 0.4
+Spread = 0.7
+Speeds = Vector2(3, 7)
+Sizes = Vector2(0.5, 1)
+Seconds = 1.6
+
+[node name="Yolk" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [SubResource("yolk")]
+Count = 22
+Radius = 0.3
+Heights = Vector2(0.3, 0.6)
+Sizes = Vector2(0.5, 1.5)
+Outward = Vector2(1, 3.5)
+Upward = Vector2(2, 6)
+RestSeconds = 0.6

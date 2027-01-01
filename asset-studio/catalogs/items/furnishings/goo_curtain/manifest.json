@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/goo_curtain",
+  "inputs": "61bcaae9af4aec1a72df5578ab53aca4996b58734b141b9023a9c0d3f9e2c5b5",
+  "files": {
+    "goo_curtain.glb": "63e186485409ff3e4556b91191ac463d786f150ceeb7d21fbf862805a7db5ed7",
+    "lineup.png": "ff664d8f18de72dbd166dc0c73a376e899de33bccb9e4b41239c1892b19937dd"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2256,
+      "bounds": [
+        [
+          -1.3943642377853394,
+          0.0,
+          0.0
+        ],
+        [
+          1.400446891784668,
+          3.5418753623962402,
+          0.4967730939388275
+        ]
+      ],
+      "dimensions": [
+        2.7948111295700073,
+        3.5418753623962402,
+        0.4967730939388275
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.9292355175795614
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Goo Curtain",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "goo_curtain"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/slime_den/goo_curtain.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

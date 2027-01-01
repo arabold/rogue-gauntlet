@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="tag_room_caverns"]
 [ext_resource type="Script" uid="uid://bixp3mdgge0oe" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_guano.tres" id="step_roost_guano"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_bones.tres" id="step_roost_bones"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -104,7 +106,7 @@ script = ExtResource("1_roomtype")
 Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1"), SubResource("UShape_2")]
 Walls = [ExtResource("4_cave_walls")]
 Floors = [ExtResource("5_cave_floor")]
-Steps = [SubResource("CenterStep_heart"), SubResource("CornersStep_clusters"), SubResource("AlongWallsStep_clusters"), SubResource("WallDecorStep_veins"), SubResource("ScatterStep_outcrops"), SubResource("ScatterStep_rubble")]
+Steps = [SubResource("CenterStep_heart"), SubResource("CornersStep_clusters"), SubResource("AlongWallsStep_clusters"), SubResource("WallDecorStep_veins"), SubResource("ScatterStep_outcrops"), SubResource("ScatterStep_rubble"), ExtResource("step_roost_guano"), ExtResource("step_roost_bones")]
 Interior = ExtResource("interior_profile")
 Id = "crystal_cavern"
 Weight = 1.2

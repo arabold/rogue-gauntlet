@@ -12,6 +12,9 @@ public enum RoomRole
 	/// <summary>One of the few rooms a run draws for itself across all realms (<see cref="WorldAtlas.RareRooms"/>), beside
 	/// its floor's headline.</summary>
 	Rare,
+	/// <summary>A room around a great nest (<see cref="BroodNest"/>), of which a run draws a few, never two in a realm
+	/// (<see cref="WorldAtlas.MinimumDens"/>).</summary>
+	Den,
 }
 
 /// <summary>
@@ -32,7 +35,7 @@ public partial class PlacementProfile : Resource
 	[Export(PropertyHint.Range, "1,10")] public int FirstFloor { get; set; } = 1;
 	/// <summary>The last floor of the realm it can appear on; 0 for the realm's last.</summary>
 	[Export(PropertyHint.Range, "0,10")] public int LastFloor { get; set; }
-	/// <summary>Ordinary rooms: multiplies the room's own weight. Headlines and rare rooms: the draw weight among the candidates.</summary>
+	/// <summary>Ordinary rooms: multiplies the room's own weight. Headlines, rare rooms and dens: the draw weight among the candidates.</summary>
 	[Export(PropertyHint.Range, "0.01,10,0.01")] public float Weight { get; set; } = 1f;
 	/// <summary>The chance a run includes this placement at all, drawn once per run; 1 includes it in every run.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float RunChance { get; set; } = 1f;

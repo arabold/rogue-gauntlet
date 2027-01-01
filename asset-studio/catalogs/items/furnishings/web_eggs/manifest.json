@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/web_eggs",
+  "inputs": "3e9671432b0df494df910fd6c81fd300419b7c18541480fcfc7e4fb37edc5d87",
+  "files": {
+    "web_eggs.glb": "72e59dd3cd9f165415ac7d75c7b54efba1fc7538d37727a0d1a14c4f54d7143f",
+    "lineup.png": "14b9485e113fa226b7ca501ce7d898f476ca547201fb6d34bd9f9ee791490ecd"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1090,
+      "bounds": [
+        [
+          -0.8372863531112671,
+          1.0104414224624634,
+          0.0
+        ],
+        [
+          0.8251155614852905,
+          2.720571756362915,
+          0.7630741000175476
+        ]
+      ],
+      "dimensions": [
+        1.6624019145965576,
+        1.7101303339004517,
+        0.7630741000175476
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.9051805288747142
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Web Eggs",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "web_eggs"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/web_eggs.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_wall_webs-reference.png. Wall piece for one 4 m panel, flat back on z=0 at its hanging height; non-blocking. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

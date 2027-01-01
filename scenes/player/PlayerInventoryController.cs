@@ -396,6 +396,7 @@ public partial class PlayerInventoryController : Node
 		pickup.Item = item;
 		pickup.Quantity = quantity;
 		pickup.WaitForPlayerExited = true;
+		pickup.IsKnownIfExplored = true;
 		IsCommittingItemOperation = true;
 		try
 		{

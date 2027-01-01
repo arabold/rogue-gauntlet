@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce4a0fss6angx"
-path="res://.godot/imported/greatsword_obsidian_surface_palette.png-73802f7faf2b88806752348b49a1c856.ctex"
+path.s3tc="res://.godot/imported/greatsword_obsidian_surface_palette.png-73802f7faf2b88806752348b49a1c856.s3tc.ctex"
+path.etc2="res://.godot/imported/greatsword_obsidian_surface_palette.png-73802f7faf2b88806752348b49a1c856.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a834d200d92e2902b767f7dbf8e0fbd7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/custom-items/weapons/greatsword/greatsword_obsidian_surface_palette.png"
-dest_files=["res://.godot/imported/greatsword_obsidian_surface_palette.png-73802f7faf2b88806752348b49a1c856.ctex"]
+dest_files=["res://.godot/imported/greatsword_obsidian_surface_palette.png-73802f7faf2b88806752348b49a1c856.s3tc.ctex", "res://.godot/imported/greatsword_obsidian_surface_palette.png-73802f7faf2b88806752348b49a1c856.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

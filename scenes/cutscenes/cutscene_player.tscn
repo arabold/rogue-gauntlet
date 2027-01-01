@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/player/PlayerLightProfile.cs" id="light_profile"]
 [ext_resource type="PackedScene" uid="uid://b3a2awaxh4qto" path="res://scenes/ui/death_screen.tscn" id="death_screen"]
 [ext_resource type="PackedScene" uid="uid://cgw1tywgffufp" path="res://scenes/levels/lighting/world_lighting.tscn" id="lighting"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_light.tscn" id="player_light"]
@@ -27,6 +28,14 @@
 [ext_resource type="Environment" path="res://scenes/cutscenes/stage_environment.tres" id="environment"]
 [ext_resource type="PackedScene" path="res://scenes/cutscenes/stage_lights.tscn" id="portrait"]
 [ext_resource type="Shader" path="res://scenes/cutscenes/stage_vignette.gdshader" id="vignette"]
+
+[sub_resource type="Resource" id="HeroLightNormal"]
+script = ExtResource("light_profile")
+Energy = 0.4
+Attenuation = 0.0
+LightLayers = 4293918975
+HighlightEnergy = 0.5
+HighlightLayers = 4
 
 [sub_resource type="ShaderMaterial" id="Vignette"]
 shader = ExtResource("vignette")
@@ -176,6 +185,7 @@ GoldWispLightColor = Color(1, 0.76, 0.32, 1)
 RubbleColor = Color(0.32, 0.30, 0.28, 1)
 
 [node name="WorldLighting" parent="CutsceneStage" instance=ExtResource("lighting")]
+DisabledEffects = 1024
 environment = ExtResource("environment")
 
 [node name="PortraitLights" parent="CutsceneStage" instance=ExtResource("portrait")]
@@ -187,6 +197,7 @@ visible = false
 AutoFlourish = false
 
 [node name="HeroLight" parent="CutsceneStage" instance=ExtResource("player_light")]
+Normal = SubResource("HeroLightNormal")
 
 [node name="Camera3D" type="Camera3D" parent="CutsceneStage"]
 projection = 0

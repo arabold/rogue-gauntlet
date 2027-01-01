@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/cave_rocks",
+  "inputs": "22ec4aca832c0ae80c783455d929cfbad08fc4f91bf2b72e3266b67bb35d1d00",
+  "files": {
+    "cave_rocks.glb": "02c3cedf6430bf3e48a19e64dd45f392a3779653a0601ae49663ce1a5abf95e3",
+    "lineup.png": "739e8ff5fd40bc95068e5604c5c43abf3f83dcdf0a39ee52eabca61481c94cdf"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 112,
+      "bounds": [
+        [
+          -0.5037539005279541,
+          0.0,
+          -0.2380828559398651
+        ],
+        [
+          0.6828410029411316,
+          0.5368873476982117,
+          0.5223285555839539
+        ]
+      ],
+      "dimensions": [
+        1.1865949034690857,
+        0.5368873476982117,
+        0.760411411523819
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.12430270070326144
+      },
+      "host_fit": null,
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cave Rocks",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cave_rocks"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/bat_den/cave_rocks.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

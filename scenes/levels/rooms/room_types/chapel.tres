@@ -63,6 +63,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_fountains.tres" id="step_lava_fountains"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/lava_cracks.tres" id="step_lava_cracks"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="PerimeterColumns_2"]
 script = ExtResource("9_PerimeterCol")
@@ -216,7 +217,7 @@ Walls = [ExtResource("3_arched_walls"), ExtResource("4_windowed_wal"), ExtResour
 Floors = [ExtResource("6_stone_floor"), ExtResource("7_decorated_fl"), ExtResource("8_decorated_bo"), ExtResource("x_checker_runner"), ExtResource("x_checker_floor"), ExtResource("f_tracery_runner"), ExtResource("f_tracery_floor"), ExtResource("f_gothic_floor")]
 Columns = [SubResource("PerimeterColumns_2")]
 ColumnChance = 0.4
-Steps = [SubResource("ArcadeStep_aisles"), SubResource("AlongWallsStep_3"), ExtResource("step_blood_fountains"), ExtResource("step_lava_fountains"), SubResource("RowsStep_4"), SubResource("hung_wheels"), SubResource("hung_chandeliers"), SubResource("CornersStep_9"), SubResource("AlongWallsStep_10"), SubResource("ScatterStep_candles"), SubResource("WallDecorStep_5"), SubResource("WallDecorStep_6"), ExtResource("step_door_torches"), SubResource("WallDecorStep_vampire_hangings"), ExtResource("step_lava_cracks")]
+Steps = [SubResource("ArcadeStep_aisles"), SubResource("AlongWallsStep_3"), ExtResource("step_blood_fountains"), ExtResource("step_lava_fountains"), SubResource("RowsStep_4"), SubResource("hung_wheels"), SubResource("hung_chandeliers"), SubResource("CornersStep_9"), SubResource("AlongWallsStep_10"), SubResource("ScatterStep_candles"), SubResource("WallDecorStep_5"), SubResource("WallDecorStep_6"), ExtResource("step_door_torches"), SubResource("WallDecorStep_vampire_hangings"), ExtResource("step_lava_cracks"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profile")
 Id = "chapel"
 Tags = [ExtResource("tag_room_shrine")]

@@ -76,19 +76,11 @@ public partial class ChainDelivery : TargetedDelivery
 		volley.Group.AddChild(arc);
 	}
 
-	/// <summary>The nearest targetable, unvisited monster in sight of <paramref name="from"/> whose body edge lies within <paramref name="reach"/>.</summary>
-	private static Node3D NextTarget(IEnumerable<Node3D> candidates, Vector3 from, HashSet<Node3D> visited, World3D world, float reach)
-	{
-		Node3D best = null;
-		float bestDistance = reach;
-		foreach (var candidate in candidates)
-		{
-			if (visited.Contains(candidate) || !AttackController.IsTargetable(candidate)) continue;
-			float distance = AreaSpellTargets.EdgeDistance(candidate, from);
-			if (distance > bestDistance || !AreaSpellTargets.IsVisible(candidate, world, from)) continue;
-			bestDistance = distance;
-			best = candidate;
-		}
-		return best;
-	}
+	/// <summary>The nearest targetable, unvisited monster (a nest only without one) in sight of <paramref name="from"/> whose body edge lies within <paramref name="reach"/>.</summary>
+	private static Node3D NextTarget(IEnumerable<Node3D> candidates, Vector3 from, HashSet<Node3D> visited, World3D world, float reach) =>
+		candidates.Where(candidate => !visited.Contains(candidate) && AttackController.IsTargetable(candidate))
+			.Select(candidate => (Target: candidate, Distance: AreaSpellTargets.EdgeDistance(candidate, from)))
+			.Where(candidate => candidate.Distance <= reach)
+			.OrderBy(candidate => AttackController.IsLastResort(candidate.Target)).ThenBy(candidate => candidate.Distance)
+			.FirstOrDefault(candidate => AreaSpellTargets.IsVisible(candidate.Target, world, from)).Target;
 }

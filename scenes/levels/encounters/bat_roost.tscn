@@ -6,7 +6,10 @@
 [ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="feedback"]
 [ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="motion"]
 [ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="surface"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/nest_break.tres" id="cue_nest_break"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/bat_nest_stir.tres" id="cue_stir"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/bat_nest_release.tres" id="cue_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/bat_nest_dying.tres" id="cue_dying"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/stone_crumble.tres" id="cue_break"]
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
 [ext_resource type="PackedScene" uid="uid://lsjnvvah3srb" path="res://assets/custom-monsters/bat/giant_bat.glb" id="bat"]
 [ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
@@ -17,6 +20,18 @@
 [ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
 [ext_resource type="Script" uid="uid://c2074n2rn3r3c" path="res://scenes/levels/encounters/DestructibleNest.cs" id="nest"]
 [ext_resource type="PackedScene" uid="uid://dqkhy37l68tjh" path="res://assets/custom-props/ruins/rubble_large.glb" id="rubble"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/NestDeath.cs" id="death"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/RoostFlight.cs" id="flight"]
+[ext_resource type="Script" path="res://scenes/effects/DebrisBurst.cs" id="debris"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BroodPulse.cs" id="pulse"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/bat_birth.tscn" id="birth"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_1.res" id="rock_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_2.res" id="rock_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_3.res" id="rock_3"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_4.res" id="rock_4"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_5.res" id="rock_5"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_6.res" id="rock_6"]
 
 [sub_resource type="SphereShape3D" id="hit"]
 radius = 1.2
@@ -25,22 +40,26 @@ radius = 1.2
 height = 1.0
 radius = 0.9
 
-[node name="BatRoost" type="StaticBody3D" node_paths=PackedStringArray("BodyShape", "HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+[node name="BatRoost" type="StaticBody3D" node_paths=PackedStringArray("Death", "HealthComponent", "HurtBoxComponent", "Mouth", "Pulse") groups=["enemy", "prop"]]
 script = ExtResource("nest")
+Death = NodePath("Death")
+BirthScene = ExtResource("birth")
+Mouth = NodePath("Mouth")
+SwellTime = 2.5
+Pulse = NodePath("BroodPulse")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
 collision_layer = 16
 collision_mask = 0
-DestroyedCue = ExtResource("cue_nest_break")
 MinionScene = ExtResource("minion")
-MaximumAlive = 3
-TotalSummons = 5
-SpawnInterval = 2.0
-BodyShape = NodePath("CollisionShape3D")
+DestroyedCue = ExtResource("cue_break")
+DyingCue = ExtResource("cue_dying")
+StirCue = ExtResource("cue_stir")
+ReleaseCue = ExtResource("cue_release")
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
-MaxHealth = 200.0
-CurrentHealth = 200.0
+MaxHealth = 80.0
+CurrentHealth = 80.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("hurtbox")]
 position = Vector3(0, 0.6, 0)
@@ -56,31 +75,45 @@ shape = SubResource("hit")
 position = Vector3(0, 0.5, 0)
 shape = SubResource("body")
 
-[node name="Roost" type="Node3D" parent="."]
+[node name="Visual" type="Node3D" parent="."]
 
-[node name="Rubble" parent="Roost" instance=ExtResource("rubble")]
+[node name="Roost" type="Node3D" parent="Visual"]
+
+[node name="Rubble" parent="Visual/Roost" instance=ExtResource("rubble")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, -0.05)
 
-[node name="Bat1" parent="Roost" instance=ExtResource("bat")]
+[node name="Bat1" parent="Visual/Roost" instance=ExtResource("bat")]
 transform = Transform3D(0.3759, 0, -0.1368, 0, 0.4, 0, 0.1368, 0, 0.3759, 0.35, 0.82, -0.1)
 
-[node name="AnimationPlayer" parent="Roost/Bat1"]
+[node name="AnimationPlayer" parent="Visual/Roost/Bat1"]
 autoplay = &"Fly"
 speed_scale = 0.3
 
-[node name="Bat2" parent="Roost" instance=ExtResource("bat")]
+[node name="Bat2" parent="Visual/Roost" instance=ExtResource("bat")]
 transform = Transform3D(-0.3759, 0, -0.1368, 0, 0.4, 0, 0.1368, 0, -0.3759, -0.45, 0.62, 0.25)
 
-[node name="AnimationPlayer" parent="Roost/Bat2"]
+[node name="AnimationPlayer" parent="Visual/Roost/Bat2"]
 autoplay = &"Fly"
 speed_scale = 0.33
 
-[node name="Bat3" parent="Roost" instance=ExtResource("bat")]
+[node name="Bat3" parent="Visual/Roost" instance=ExtResource("bat")]
 transform = Transform3D(-0.0695, 0, 0.3939, 0, 0.4, 0, -0.3939, 0, -0.0695, 0.05, 0.55, 0.55)
 
-[node name="AnimationPlayer" parent="Roost/Bat3"]
+[node name="AnimationPlayer" parent="Visual/Roost/Bat3"]
 autoplay = &"Fly"
 speed_scale = 0.37
+
+[node name="Mouth" type="Node3D" parent="."]
+position = Vector3(0, 0.5, 0)
+
+[node name="BroodPulse" type="Node" parent="." node_paths=PackedStringArray("Body", "Sleepers")]
+script = ExtResource("pulse")
+Body = NodePath("../Visual/Roost")
+Breath = 0.0
+Swell = 0.03
+Shiver = 0.03
+Sleepers = [NodePath("../Visual/Roost/Bat1/AnimationPlayer"), NodePath("../Visual/Roost/Bat2/AnimationPlayer"), NodePath("../Visual/Roost/Bat3/AnimationPlayer")]
+
 
 [node name="Nameplate" parent="." node_paths=PackedStringArray("Health") instance=ExtResource("nameplate")]
 position = Vector3(0, 2, 0)
@@ -93,14 +126,20 @@ text = "Bat Roost"
 HealthComponent = NodePath("../../HealthComponent")
 ShowWithName = NodePath("..")
 
+[node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("HurtBox", "Anchor")]
+script = ExtResource("damage_numbers")
+HurtBox = NodePath("../HurtBoxComponent")
+NumberScene = ExtResource("damage_number")
+Anchor = NodePath("../Nameplate/FloatingHealthBar")
+
 [node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
 script = ExtResource("surface")
-Target = NodePath("../Roost")
+Target = NodePath("../Visual")
 
 [node name="CombatVisualMotion" type="Node" parent="." node_paths=PackedStringArray("Actor", "VisualOffsetRoot")]
 script = ExtResource("motion")
 Actor = NodePath("..")
-VisualOffsetRoot = NodePath("../Roost")
+VisualOffsetRoot = NodePath("../Visual")
 
 [node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "SurfaceAppearance", "VisualMotion")]
 script = ExtResource("feedback")
@@ -111,13 +150,29 @@ VisualMotion = NodePath("../CombatVisualMotion")
 LungesOnHit = false
 ElementalImpacts = ExtResource("elemental_impacts")
 
-[node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("HurtBox", "Anchor")]
-script = ExtResource("damage_numbers")
-HurtBox = NodePath("../HurtBoxComponent")
-NumberScene = ExtResource("damage_number")
-Anchor = NodePath("../Nameplate/FloatingHealthBar")
+[node name="Death" type="Node3D" parent="." node_paths=PackedStringArray("HiddenAtOnce", "HiddenOnBreak", "Bursts")]
+script = ExtResource("death")
+HiddenAtOnce = [NodePath("../Nameplate")]
+HiddenOnBreak = [NodePath("../Visual/Roost/Rubble")]
+Bursts = [NodePath("Rocks"), NodePath("Flight")]
+DustScene = ExtResource("dust")
+DustRadius = 2.6
 
-[editable path="Roost/Bat1"]
-[editable path="Roost/Bat2"]
-[editable path="Roost/Bat3"]
+[node name="Flight" type="Node3D" parent="Death" node_paths=PackedStringArray("Sleepers")]
+script = ExtResource("flight")
+Sleepers = [NodePath("../../Visual/Roost/Bat1"), NodePath("../../Visual/Roost/Bat2"), NodePath("../../Visual/Roost/Bat3")]
+
+[node name="Rocks" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [ExtResource("rock_1"), ExtResource("rock_2"), ExtResource("rock_3"), ExtResource("rock_4"), ExtResource("rock_5"), ExtResource("rock_6")]
+Count = 12
+Radius = 0.7
+Heights = Vector2(0.15, 0.8)
+Sizes = Vector2(0.6, 0.95)
+Outward = Vector2(1, 3.2)
+Upward = Vector2(1, 4)
+
+[editable path="Visual/Roost/Bat1"]
+[editable path="Visual/Roost/Bat2"]
+[editable path="Visual/Roost/Bat3"]
 [editable path="Nameplate"]

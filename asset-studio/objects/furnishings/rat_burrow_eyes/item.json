@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "Rat Burrow Eyes",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "rat_burrow_eyes"
+  },
+  "color_mode": "world",
+  "topology": "closed_assembly",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 5000,
+    "materials": 3,
+    "texture_size": 1024
+  },
+  "crease": 35,
+  "materials": {},
+  "export": {
+    "glb": "res://assets/custom-props/rat_den/rat_burrow_eyes.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Rat den prop at KayKit dungeon scale, after a concept drawing of the bone nest at den size. Solid-unioned parts with material color regions. No gameplay data."
+  }
+}

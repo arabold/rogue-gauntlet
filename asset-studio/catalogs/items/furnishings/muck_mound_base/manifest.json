@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/muck_mound_base",
+  "inputs": "d3e0424bfe0644ccf3449512fdafb044aa9fceb9b1a5e1454ccb9deef2477ce5",
+  "files": {
+    "muck_mound_base.glb": "d82e9caa95325b4176bc73913fed6cfbc461ae26fbfcbda80fcda24528ad9bc0",
+    "lineup.png": "fab820152fa1dac7ac8f1a40f9715d4923b4d27b8515c9193e094906bfe360d1"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 642,
+      "bounds": [
+        [
+          -2.222388505935669,
+          0.0,
+          -1.8332480192184448
+        ],
+        [
+          1.940088152885437,
+          0.6547284722328186,
+          2.175842761993408
+        ]
+      ],
+      "dimensions": [
+        4.162476658821106,
+        0.6547284722328186,
+        4.009090781211853
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.56989699770176
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Muck Mound Base",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "muck_mound_base"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/slime_den/muck_mound_base.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Slime den prop at KayKit dungeon scale, after a concept drawing of a hollow muck mound. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

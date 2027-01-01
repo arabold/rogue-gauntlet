@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/rat_burrow_eyes",
+  "inputs": "9c29b5286e46516749fcf97d2434a158d0a1e52ebb2b662b8cad1d44acd1a06f",
+  "files": {
+    "rat_burrow_eyes.glb": "3e63927502723c9982d129fc154d781a76d566e487820b959e20880bb6f2bf5b",
+    "lineup.png": "1784e8fb07ba67d6bb1dde64a2af6e004bf503d61022a189aafc98c84299f730"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 144,
+      "bounds": [
+        [
+          -0.21799999475479126,
+          -0.07800000160932541,
+          -0.07000000029802322
+        ],
+        [
+          0.21799999475479126,
+          0.07800000160932541,
+          0.07000000029802322
+        ]
+      ],
+      "dimensions": [
+        0.4359999895095825,
+        0.15600000321865082,
+        0.14000000059604645
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.0034376906405071232
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rat Burrow Eyes",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rat_burrow_eyes"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/rat_den/rat_burrow_eyes.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rat den prop at KayKit dungeon scale, after a concept drawing of the bone nest at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

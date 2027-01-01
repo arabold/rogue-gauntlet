@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/gothic_plain_walls.tres" id="x_gothic_plain_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_floor.tres" id="f_gothic_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/gothic_worn_floor.tres" id="f_gothic_worn_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -60,7 +61,7 @@ SecretDoorChance = 0.4
 SecretDetection = ExtResource("secret_detection")
 Walls = [ExtResource("x_gothic_plain_walls")]
 Floors = [ExtResource("f_gothic_floor"), ExtResource("f_gothic_worn_floor")]
-Steps = [SubResource("AlongWallsStep_bed"), SubResource("ScatterStep_belongings"), SubResource("WallDecorStep_shelf")]
+Steps = [SubResource("AlongWallsStep_bed"), SubResource("ScatterStep_belongings"), SubResource("WallDecorStep_shelf"), ExtResource("step_stray_webs")]
 Id = "monk_cell"
 Weight = 3.0
 Looks = [ExtResource("tag_look_cathedral")]

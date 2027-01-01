@@ -93,7 +93,10 @@ public partial class VisualEffectsTool : DebugTool
 		AddToggle(menu, "Wall cutaway", () => GameDebug.WallCutawayEnabled, value => GameDebug.WallCutawayEnabled = value);
 		menu.AddSeparator();
 		AddEffectToggle(menu, "Overhead light", EnvironmentalEffect.OverheadLight);
+		AddEffectToggle(menu, "Actor light", EnvironmentalEffect.ActorLight);
+		AddEffectToggle(menu, "Interactive light", EnvironmentalEffect.InteractiveLight);
 		AddEffectToggle(menu, "Atmospheric fog", EnvironmentalEffect.Fog);
+		AddEffectToggle(menu, "Color grade", EnvironmentalEffect.ColorGrade);
 		_ssaoId = AddToggle(menu, "Ambient occlusion", () => Menu?.DebugWorld?.Lighting?.Environment?.SsaoEnabled == true,
 			value => { if (Menu?.DebugWorld?.Lighting?.Environment is { } environment) environment.SsaoEnabled = value; });
 		_blurId = AddToggle(menu, "Focus blur", () => Menu?.FocusBlur is { Visible: true, Intensity: > 0f },

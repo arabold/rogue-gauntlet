@@ -1,5 +1,5 @@
 {
-  "items": 576,
+  "items": 614,
   "godot_verified_exports": 0,
   "authored_surface_exceptions": [
     "food/drink_beer_stein",
@@ -947,7 +947,7 @@
     },
     {
       "key": "furnishings/anchor_stays",
-      "source_current": true,
+      "source_current": false,
       "inputs": "7631532c721bf8ae3c550055687b2de33cae1ee6a49afbc9a72b490f99e6db91",
       "triangles": 11088,
       "materials": 1,
@@ -1170,6 +1170,52 @@
       "lineup": "furnishings/ballista/lineup.png"
     },
     {
+      "key": "furnishings/bat_crag_base",
+      "source_current": false,
+      "inputs": "ada6112f0aadd68df1227dd996d002155c2f18148c7e69190f261f3df3533ad4",
+      "triangles": 608,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 9,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.5798745962264007
+      },
+      "warnings": [
+        "9 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bat_den/bat_crag_base.glb",
+      "export_verified": false,
+      "lineup": "furnishings/bat_crag_base/lineup.png"
+    },
+    {
+      "key": "furnishings/bat_crag_rock",
+      "source_current": false,
+      "inputs": "66321df5d774c3b9a8afb62ee8ec85ca0e68c320f613a1f20348af3ac3732c7b",
+      "triangles": 870,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 12.028790383143432
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bat_den/bat_crag_rock.glb",
+      "export_verified": false,
+      "lineup": "furnishings/bat_crag_rock/lineup.png"
+    },
+    {
       "key": "furnishings/beast_bones",
       "source_current": false,
       "inputs": "9c962556cd2e7b863359fde9539f1cc80f6d2a083f8960d8ac65a369c329cc37",
@@ -1370,6 +1416,28 @@
       "lineup": "furnishings/blood_fountain_wall_blood/lineup.png"
     },
     {
+      "key": "furnishings/bone_drift",
+      "source_current": true,
+      "inputs": "cde6403688f3c911cd170d6e4b6721ba54d0a20f4979c9e2a306616f7b3427a6",
+      "triangles": 5710,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.6536384719096158
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/rat_den/bone_drift.glb",
+      "export_verified": false,
+      "lineup": "furnishings/bone_drift/lineup.png"
+    },
+    {
       "key": "furnishings/bone_pile",
       "source_current": false,
       "inputs": "4bcb04d57d54c86d5033f617279437d29b44d0c423829d654b0b6b6095672cd9",
@@ -1392,6 +1460,54 @@
       "lineup": "furnishings/bone_pile/lineup.png"
     },
     {
+      "key": "furnishings/bone_scatter_a",
+      "source_current": true,
+      "inputs": "9eb15053b9193d4dfe9a685953e5dcfd8805bb08355d5df89c84e1283af007f4",
+      "triangles": 1604,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 5,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.18791737585001914
+      },
+      "warnings": [
+        "5 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/rat_den/bone_scatter_a.glb",
+      "export_verified": false,
+      "lineup": "furnishings/bone_scatter_a/lineup.png"
+    },
+    {
+      "key": "furnishings/bone_scatter_b",
+      "source_current": true,
+      "inputs": "7740d2f942cd708ae5f6684986f0ea50a8643d799ee5d7b23748ad62c368ebf6",
+      "triangles": 1366,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 7,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.08710996281618287
+      },
+      "warnings": [
+        "7 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/rat_den/bone_scatter_b.glb",
+      "export_verified": false,
+      "lineup": "furnishings/bone_scatter_b/lineup.png"
+    },
+    {
       "key": "furnishings/bone_wall",
       "source_current": false,
       "inputs": "781d96a15fc6eab7d05612328a2e2a19e238ab5ca80d3fad63c4ff402fe7682d",
@@ -1412,6 +1528,30 @@
       "export": "res://assets/custom-props/graveyard/bone_wall.glb",
       "export_verified": false,
       "lineup": "furnishings/bone_wall/lineup.png"
+    },
+    {
+      "key": "furnishings/bones_loose",
+      "source_current": true,
+      "inputs": "8797224be53f2f60a2dfe6677a195b7d5d54fbbb0635b09d71adbab36fd1b4d5",
+      "triangles": 632,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.061364865721105076
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/rat_den/bones_loose.glb",
+      "export_verified": false,
+      "lineup": "furnishings/bones_loose/lineup.png"
     },
     {
       "key": "furnishings/bottle_crate",
@@ -2230,6 +2370,78 @@
       "lineup": "furnishings/cauldron/lineup.png"
     },
     {
+      "key": "furnishings/cave_ledge",
+      "source_current": false,
+      "inputs": "5fee503492bc722b7ce31e48f158058cec1ffac72d7444c976d5c30ef65eb352",
+      "triangles": 546,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.9940186842025756
+      },
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bat_den/cave_ledge.glb",
+      "export_verified": false,
+      "lineup": "furnishings/cave_ledge/lineup.png"
+    },
+    {
+      "key": "furnishings/cave_rocks",
+      "source_current": false,
+      "inputs": "22ec4aca832c0ae80c783455d929cfbad08fc4f91bf2b72e3266b67bb35d1d00",
+      "triangles": 112,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 3,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.12430270070326144
+      },
+      "warnings": [
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bat_den/cave_rocks.glb",
+      "export_verified": false,
+      "lineup": "furnishings/cave_rocks/lineup.png"
+    },
+    {
+      "key": "furnishings/cave_scree",
+      "source_current": false,
+      "inputs": "998f46e3c5b842a8f2d19dd3fe111ec7cb859e1fc1a98f5c1dbb241ec9a57ff0",
+      "triangles": 628,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 17,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.10401749066730626
+      },
+      "warnings": [
+        "17 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bat_den/cave_scree.glb",
+      "export_verified": false,
+      "lineup": "furnishings/cave_scree/lineup.png"
+    },
+    {
       "key": "furnishings/ceiling_cage",
       "source_current": false,
       "inputs": "c4a2d73db9b003faf9d281c95a798b40f98f5683086e782f51572f2e556b9ea7",
@@ -2435,7 +2647,7 @@
     },
     {
       "key": "furnishings/chain_swag",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e436a09839154161337c7aecd76f1d19fc5804a5625c5328b72f3767579efff3",
       "triangles": 3096,
       "materials": 1,
@@ -2586,6 +2798,74 @@
       "export": "res://assets/custom-props/cathedral/church_bell.glb",
       "export_verified": false,
       "lineup": "furnishings/church_bell/lineup.png"
+    },
+    {
+      "key": "furnishings/cocoon_bundle_hanging",
+      "source_current": false,
+      "inputs": "1e5edf4eae6772176a0ad6422c76284a285252d7c41e5567135f090357edd924",
+      "triangles": 1340,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.181520610834008
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/spider/cocoon_bundle_hanging.glb",
+      "export_verified": false,
+      "lineup": "furnishings/cocoon_bundle_hanging/lineup.png"
+    },
+    {
+      "key": "furnishings/cocoon_hanging",
+      "source_current": false,
+      "inputs": "f80fde47a796b3ce1e845bc30806743d50c12a077dbf2ba3ef2962fe6275c97a",
+      "triangles": 1734,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.1352856732417667
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/cocoon_hanging.glb",
+      "export_verified": false,
+      "lineup": "furnishings/cocoon_hanging/lineup.png"
+    },
+    {
+      "key": "furnishings/cocoon_torn_hanging",
+      "source_current": false,
+      "inputs": "4d5f074048cf72cdaea055eeec339458b1895416c557cbc3083d81dd6ca36236",
+      "triangles": 1204,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.475008542888468
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/cocoon_torn_hanging.glb",
+      "export_verified": false,
+      "lineup": "furnishings/cocoon_torn_hanging/lineup.png"
     },
     {
       "key": "furnishings/coffin",
@@ -3060,6 +3340,94 @@
       "lineup": "furnishings/drying_line/lineup.png"
     },
     {
+      "key": "furnishings/egg_clutch",
+      "source_current": false,
+      "inputs": "bb76a3374862ab01f97b2b25571ff7cd89a501431bbcfba28a864c8159d4147f",
+      "triangles": 1000,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.2583331997128219
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/egg_clutch.glb",
+      "export_verified": false,
+      "lineup": "furnishings/egg_clutch/lineup.png"
+    },
+    {
+      "key": "furnishings/egg_clutch_hatched",
+      "source_current": false,
+      "inputs": "16d8b6c8499165c33ea8da3a6b47ef934e4cc92322cc9d5ab06e97b2f4aec8df",
+      "triangles": 2246,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.04678885894645759
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/egg_clutch_hatched.glb",
+      "export_verified": false,
+      "lineup": "furnishings/egg_clutch_hatched/lineup.png"
+    },
+    {
+      "key": "furnishings/egg_heap",
+      "source_current": false,
+      "inputs": "a89b8c8b037906f2e57dd922b7bf20f1614d398166c11db003e2fe8a47fee06e",
+      "triangles": 2694,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.089307483515864
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/egg_heap.glb",
+      "export_verified": false,
+      "lineup": "furnishings/egg_heap/lineup.png"
+    },
+    {
+      "key": "furnishings/egg_sac_hanging",
+      "source_current": true,
+      "inputs": "d04a25c0eeb603538462931eff18af9115d5fb2ee8fd0d2a50cf023b1a94d394",
+      "triangles": 2736,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.56570098109291
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/egg_sac_hanging.glb",
+      "export_verified": false,
+      "lineup": "furnishings/egg_sac_hanging/lineup.png"
+    },
+    {
       "key": "furnishings/escape_tunnel",
       "source_current": false,
       "inputs": "7d4aa3f8731cea10a9e2792085c0776d8064264c9ee22234265db0eed505a6f1",
@@ -3236,6 +3604,28 @@
       "export": "res://assets/custom-props/sewer/fish_idol.glb",
       "export_verified": false,
       "lineup": "furnishings/fish_idol/lineup.png"
+    },
+    {
+      "key": "furnishings/folded_bat",
+      "source_current": false,
+      "inputs": "b86846ba093dffc61f49aee0745eefa4c320b36dbbe61b1d95dbc49dcacdeb26",
+      "triangles": 1256,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.2517056820539525
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bat_den/folded_bat.glb",
+      "export_verified": false,
+      "lineup": "furnishings/folded_bat/lineup.png"
     },
     {
       "key": "furnishings/forge_furnace",
@@ -3686,26 +4076,50 @@
     {
       "key": "furnishings/golem_cradle",
       "source_current": false,
-      "inputs": "f52e6ff219f669b01ef44b7323ce625708d953732a6dfee748ddf8bcd67c8028",
-      "triangles": 2530,
+      "inputs": "cca9b7a02b18e02a6e50149f08345c1214535a21788ddba53c28b7b5140b6dba",
+      "triangles": 2800,
       "materials": 1,
       "source": null,
       "surface": null,
       "topology_policy": "closed_assembly",
       "topology": {
-        "components": 8,
+        "components": 10,
         "boundary_edges": 0,
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 97.42572658437217
+        "signed_volume": 94.58250150854433
       },
       "warnings": [
-        "8 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+        "10 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
       ],
       "export": "res://assets/custom-props/bosses/golem_cradle.glb",
       "export_verified": false,
       "lineup": "furnishings/golem_cradle/lineup.png"
+    },
+    {
+      "key": "furnishings/golem_wall",
+      "source_current": false,
+      "inputs": "5dbf1f91dfb0a1f971b79dd231c3e043fc9e48f767fb5d97114c92ba8a1e69f1",
+      "triangles": 1420,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 6,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 116.2063299242641
+      },
+      "warnings": [
+        "6 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/bosses/golem_wall.glb",
+      "export_verified": false,
+      "lineup": "furnishings/golem_wall/lineup.png"
     },
     {
       "key": "furnishings/goo_barrel",
@@ -3728,6 +4142,74 @@
       "export": "res://assets/custom-props/sewer/goo_barrel.glb",
       "export_verified": false,
       "lineup": "furnishings/goo_barrel/lineup.png"
+    },
+    {
+      "key": "furnishings/goo_curtain",
+      "source_current": true,
+      "inputs": "61bcaae9af4aec1a72df5578ab53aca4996b58734b141b9023a9c0d3f9e2c5b5",
+      "triangles": 2256,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.9292355175795614
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/slime_den/goo_curtain.glb",
+      "export_verified": false,
+      "lineup": "furnishings/goo_curtain/lineup.png"
+    },
+    {
+      "key": "furnishings/goo_drift",
+      "source_current": true,
+      "inputs": "22c00c2ec99599301f363613c9a0522b884176850e3c0addb8aad7d6e016dee1",
+      "triangles": 3136,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.5231320720745085
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/slime_den/goo_drift.glb",
+      "export_verified": false,
+      "lineup": "furnishings/goo_drift/lineup.png"
+    },
+    {
+      "key": "furnishings/goo_drops",
+      "source_current": false,
+      "inputs": "c02b53ec976dae944122db2e48a7c07525b40ed709743224c24a401d8b2045c6",
+      "triangles": 272,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.026168969505414752
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/slime_den/goo_drops.glb",
+      "export_verified": false,
+      "lineup": "furnishings/goo_drops/lineup.png"
     },
     {
       "key": "furnishings/goo_puddle_large",
@@ -3794,6 +4276,30 @@
       "export": "res://assets/custom-props/sewer/goo_puddle_small.glb",
       "export_verified": false,
       "lineup": "furnishings/goo_puddle_small/lineup.png"
+    },
+    {
+      "key": "furnishings/goo_spatter",
+      "source_current": true,
+      "inputs": "c68d57ab17dadafe6707882e52a6501df1604d84fab2e6045d515af7398c4b40",
+      "triangles": 1908,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.09466235639000774
+      },
+      "warnings": [
+        "8 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/slime_den/goo_spatter.glb",
+      "export_verified": false,
+      "lineup": "furnishings/goo_spatter/lineup.png"
     },
     {
       "key": "furnishings/gothic_chandelier",
@@ -4372,6 +4878,28 @@
       "lineup": "furnishings/great_still/lineup.png"
     },
     {
+      "key": "furnishings/guano_heap",
+      "source_current": false,
+      "inputs": "2cfc538b7676f8ad98df7cf46ac69e70e0e65f8faa42802e131a1a8cbe898703",
+      "triangles": 832,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.4908147663549753
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bat_den/guano_heap.glb",
+      "export_verified": false,
+      "lineup": "furnishings/guano_heap/lineup.png"
+    },
+    {
       "key": "furnishings/guillotine",
       "source_current": false,
       "inputs": "ef348823530a99eb40b5a9430f19c85f91795227860af42142e60023622fd83d",
@@ -4813,7 +5341,7 @@
     },
     {
       "key": "furnishings/jailers_chain",
-      "source_current": true,
+      "source_current": false,
       "inputs": "3d4ac2250b5a6388b910957291df487a80e38107ce236946c41b66b4156b677a",
       "triangles": 4408,
       "materials": 1,
@@ -5634,6 +6162,50 @@
       "export": "res://assets/custom-props/library/mortar.glb",
       "export_verified": false,
       "lineup": "furnishings/mortar/lineup.png"
+    },
+    {
+      "key": "furnishings/muck_mound",
+      "source_current": false,
+      "inputs": "0e6f40829aba92afc034f9df57d04d7d299fbbe6b45b6a5b21e4a26c713e8acd",
+      "triangles": 5556,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 20.853138959387614
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/slime_den/muck_mound.glb",
+      "export_verified": false,
+      "lineup": "furnishings/muck_mound/lineup.png"
+    },
+    {
+      "key": "furnishings/muck_mound_base",
+      "source_current": false,
+      "inputs": "d3e0424bfe0644ccf3449512fdafb044aa9fceb9b1a5e1454ccb9deef2477ce5",
+      "triangles": 642,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.56989699770176
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/slime_den/muck_mound_base.glb",
+      "export_verified": false,
+      "lineup": "furnishings/muck_mound_base/lineup.png"
     },
     {
       "key": "furnishings/mushrooms_brown",
@@ -6616,6 +7188,142 @@
       "lineup": "furnishings/rail_turntable/lineup.png"
     },
     {
+      "key": "furnishings/rat_burrow_base",
+      "source_current": false,
+      "inputs": "3db08409be2caef1d2796396f4282c2a7a3ac7cf525a5147caa371fd6c7eaca0",
+      "triangles": 1518,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.8673254883651826
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/rat_den/rat_burrow_base.glb",
+      "export_verified": false,
+      "lineup": "furnishings/rat_burrow_base/lineup.png"
+    },
+    {
+      "key": "furnishings/rat_burrow_bones",
+      "source_current": false,
+      "inputs": "fea4a84697b53174118c06998fecf83a5cec3516145cdce6a8bfd7b3b929a50f",
+      "triangles": 7410,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 13,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.1745126521289595
+      },
+      "warnings": [
+        "13 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/rat_den/rat_burrow_bones.glb",
+      "export_verified": false,
+      "lineup": "furnishings/rat_burrow_bones/lineup.png"
+    },
+    {
+      "key": "furnishings/rat_burrow_eyes",
+      "source_current": false,
+      "inputs": "9c29b5286e46516749fcf97d2434a158d0a1e52ebb2b662b8cad1d44acd1a06f",
+      "triangles": 144,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_assembly",
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.0034376906405071232
+      },
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "export": "res://assets/custom-props/rat_den/rat_burrow_eyes.glb",
+      "export_verified": false,
+      "lineup": "furnishings/rat_burrow_eyes/lineup.png"
+    },
+    {
+      "key": "furnishings/rat_burrow_heap",
+      "source_current": false,
+      "inputs": "9e00830c632110d504733cc5a426f1ec20955b9db8b070ba1a85b034bc6d4bfa",
+      "triangles": 488,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 7.636269347172629
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/rat_den/rat_burrow_heap.glb",
+      "export_verified": false,
+      "lineup": "furnishings/rat_burrow_heap/lineup.png"
+    },
+    {
+      "key": "furnishings/rat_burrow_rib",
+      "source_current": false,
+      "inputs": "c3f126158aedea7990439fe0d148c7ddf4cd35042802f4575f4e914ad06f1695",
+      "triangles": 168,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.15872835065981614
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/rat_den/rat_burrow_rib.glb",
+      "export_verified": false,
+      "lineup": "furnishings/rat_burrow_rib/lineup.png"
+    },
+    {
+      "key": "furnishings/rat_burrow_tail",
+      "source_current": false,
+      "inputs": "631ac5a0d1b3f6745f76910921047fb0d3e9ea53e05c2ffadc5966c1b488b8b9",
+      "triangles": 640,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.043961210285820645
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/rat_den/rat_burrow_tail.glb",
+      "export_verified": false,
+      "lineup": "furnishings/rat_burrow_tail/lineup.png"
+    },
+    {
       "key": "furnishings/rat_door",
       "source_current": false,
       "inputs": "448d9963d1a8ed28952837096182e9d46bb693d026053601daa9cf43bcda0f03",
@@ -6658,6 +7366,28 @@
       "export": "res://assets/custom-props/sewer/rat_king_heap.glb",
       "export_verified": false,
       "lineup": "furnishings/rat_king_heap/lineup.png"
+    },
+    {
+      "key": "furnishings/rat_litter",
+      "source_current": false,
+      "inputs": "0a332089833fd203aeb0d87b173b3180076fe1bfdcbf71d41021d7a3507284e3",
+      "triangles": 3646,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6810146985663793
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/rat_den/rat_litter.glb",
+      "export_verified": false,
+      "lineup": "furnishings/rat_litter/lineup.png"
     },
     {
       "key": "furnishings/rat_throne",
@@ -7457,7 +8187,7 @@
     },
     {
       "key": "furnishings/shackle_pillar",
-      "source_current": true,
+      "source_current": false,
       "inputs": "c2f64379db5153038c7131a239fc8dadd9d8dc3a984968f6626a19029aa1f66c",
       "triangles": 6864,
       "materials": 1,
@@ -7611,9 +8341,9 @@
     },
     {
       "key": "furnishings/slime_eggs",
-      "source_current": false,
-      "inputs": "4f1b6946a5662b3e44468215ff9252fa2f193575b3ec66c21dbc253e269972e9",
-      "triangles": 3826,
+      "source_current": true,
+      "inputs": "ff69349d0d9ef4f9ccbc33c32304eb95f831f3b51d2dea38a6eb3c1ff0084f7f",
+      "triangles": 2852,
       "materials": 1,
       "source": null,
       "surface": null,
@@ -7624,7 +8354,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.0161493466155844
+        "signed_volume": 0.9689907226958923
       },
       "warnings": [],
       "export": "res://assets/custom-props/sewer/slime_eggs.glb",
@@ -7766,6 +8496,72 @@
       "lineup": "furnishings/spectator_stand/lineup.png"
     },
     {
+      "key": "furnishings/spider_nest_base",
+      "source_current": false,
+      "inputs": "80560d72fad70994c9cf47f162e8a93978f66113082d89dceebb6db228d8c89c",
+      "triangles": 2070,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.524045163074583
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/spider_nest_base.glb",
+      "export_verified": false,
+      "lineup": "furnishings/spider_nest_base/lineup.png"
+    },
+    {
+      "key": "furnishings/spider_nest_eggs",
+      "source_current": false,
+      "inputs": "f68bd939bee68097f37bdc920c9dc9bfaa7c602d17d79d3db074a557a2c44e36",
+      "triangles": 1836,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.3252989712396979
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/spider_nest_eggs.glb",
+      "export_verified": false,
+      "lineup": "furnishings/spider_nest_eggs/lineup.png"
+    },
+    {
+      "key": "furnishings/spider_nest_sac",
+      "source_current": false,
+      "inputs": "ed0c113513d9ca33e4a17925b4311d98d981a27ae938e2f32877e7ebf32851e9",
+      "triangles": 7082,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.3966721456551383
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/spider/spider_nest_sac.glb",
+      "export_verified": false,
+      "lineup": "furnishings/spider_nest_sac/lineup.png"
+    },
+    {
       "key": "furnishings/spike_barrel",
       "source_current": false,
       "inputs": "64bf70d26addd967c0181db0bbadd3e7b35a10ad1e9f30c8fe41698495382884",
@@ -7854,6 +8650,72 @@
       "export": "res://assets/custom-props/rare/spilled_hours.glb",
       "export_verified": false,
       "lineup": "furnishings/spilled_hours/lineup.png"
+    },
+    {
+      "key": "furnishings/spread_bat",
+      "source_current": false,
+      "inputs": "c5074c158aa23f324f319b1af08f45444b44514a8970d5cb24f2fa19a29beb73",
+      "triangles": 2770,
+      "materials": 2,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.23041555232768177
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bat_den/spread_bat.glb",
+      "export_verified": false,
+      "lineup": "furnishings/spread_bat/lineup.png"
+    },
+    {
+      "key": "furnishings/stalagmites_low",
+      "source_current": false,
+      "inputs": "5222aa2833af4fffa9867302c883f9d3660bd7201c9fd6142d8c6f5f2f62f08e",
+      "triangles": 472,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.5486231176153048
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bat_den/stalagmites_low.glb",
+      "export_verified": false,
+      "lineup": "furnishings/stalagmites_low/lineup.png"
+    },
+    {
+      "key": "furnishings/stalagmites_tall",
+      "source_current": false,
+      "inputs": "a8648589d045a364418073509e1c64a127ce7140400f9ab9a847dbb19e0b18d5",
+      "triangles": 864,
+      "materials": 1,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.302153625360204
+      },
+      "warnings": [],
+      "export": "res://assets/custom-props/bat_den/stalagmites_tall.glb",
+      "export_verified": false,
+      "lineup": "furnishings/stalagmites_tall/lineup.png"
     },
     {
       "key": "furnishings/standing_coffin",
@@ -8906,10 +9768,10 @@
       "lineup": "furnishings/weapon_rack/lineup.png"
     },
     {
-      "key": "furnishings/web_corner_large",
+      "key": "furnishings/web_bundle",
       "source_current": false,
-      "inputs": "0b35b81c7ac875dc1bd6957f9dcf30bb81a3466eac1f52f907fe9e2742f48626",
-      "triangles": 6360,
+      "inputs": "ea9582583ab4e22175f85cb5c123c8af50e6f6a551bc7490337008769c62ade0",
+      "triangles": 384,
       "materials": 1,
       "source": null,
       "surface": null,
@@ -8920,18 +9782,18 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.027729540193964255
+        "signed_volume": 0.43728877074715045
       },
       "warnings": [],
-      "export": "res://assets/custom-props/wall/web_corner_large.glb",
+      "export": "res://assets/custom-props/spider/web_bundle.glb",
       "export_verified": false,
-      "lineup": "furnishings/web_corner_large/lineup.png"
+      "lineup": "furnishings/web_bundle/lineup.png"
     },
     {
-      "key": "furnishings/web_corner_small",
+      "key": "furnishings/web_eggs",
       "source_current": false,
-      "inputs": "45db9b7c35679d8732bd4e177aa8f6fd1b8dddd19d6139183479bdee3c7dd9df",
-      "triangles": 4016,
+      "inputs": "3e9671432b0df494df910fd6c81fd300419b7c18541480fcfc7e4fb37edc5d87",
+      "triangles": 1090,
       "materials": 1,
       "source": null,
       "surface": null,
@@ -8942,18 +9804,18 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.010598605605614314
+        "signed_volume": 0.9051805288747142
       },
       "warnings": [],
-      "export": "res://assets/custom-props/wall/web_corner_small.glb",
+      "export": "res://assets/custom-props/spider/web_eggs.glb",
       "export_verified": false,
-      "lineup": "furnishings/web_corner_small/lineup.png"
+      "lineup": "furnishings/web_eggs/lineup.png"
     },
     {
-      "key": "furnishings/web_wall_large",
+      "key": "furnishings/web_funnel",
       "source_current": false,
-      "inputs": "4e36dc3b275cc0346d8b1d0d0d47b5f65c8fb5d8c94bbcd534726f9b91b90531",
-      "triangles": 2728,
+      "inputs": "7afc77e650838ccb709f68cc5818bb2d9e1c2aeca7a3c1c0f526a8daf28e7afe",
+      "triangles": 478,
       "materials": 1,
       "source": null,
       "surface": null,
@@ -8964,18 +9826,18 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.037486214341653896
+        "signed_volume": 0.14894953813285708
       },
       "warnings": [],
-      "export": "res://assets/custom-props/wall/web_wall_large.glb",
+      "export": "res://assets/custom-props/spider/web_funnel.glb",
       "export_verified": false,
-      "lineup": "furnishings/web_wall_large/lineup.png"
+      "lineup": "furnishings/web_funnel/lineup.png"
     },
     {
-      "key": "furnishings/web_wall_small",
+      "key": "furnishings/web_hammock",
       "source_current": false,
-      "inputs": "5ca25eccd9a5dc3f564f02f3b85784b0917f61a6717659067cb533beb00725f7",
-      "triangles": 2164,
+      "inputs": "29d30d9b8b92dd7bb5c46ec4af8c0b713d41c9494753727d40df9b74cfe751be",
+      "triangles": 852,
       "materials": 1,
       "source": null,
       "surface": null,
@@ -8986,12 +9848,12 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.0155046800734506
+        "signed_volume": 0.38467426273214406
       },
       "warnings": [],
-      "export": "res://assets/custom-props/wall/web_wall_small.glb",
+      "export": "res://assets/custom-props/spider/web_hammock.glb",
       "export_verified": false,
-      "lineup": "furnishings/web_wall_small/lineup.png"
+      "lineup": "furnishings/web_hammock/lineup.png"
     },
     {
       "key": "furnishings/winch",
@@ -12705,7 +13567,7 @@
     },
     {
       "key": "weapons/axe_cleaver",
-      "source_current": true,
+      "source_current": false,
       "inputs": "b11fe19619bac856458836b7b797add7e673c0748c90e616696b3d371dc3d1a3",
       "triangles": 376,
       "materials": 2,
@@ -12722,7 +13584,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/axe/axe_cleaver.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/axe_cleaver/lineup.png"
     },
     {
@@ -12749,7 +13611,7 @@
     },
     {
       "key": "weapons/axe_war_pick",
-      "source_current": true,
+      "source_current": false,
       "inputs": "74494ef2ad8533feeef2e57c732f598559e85c3078c7280980fe833e58335a91",
       "triangles": 1150,
       "materials": 2,
@@ -12766,12 +13628,12 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/axe/axe_war_pick.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/axe_war_pick/lineup.png"
     },
     {
       "key": "weapons/battleaxe_bearded",
-      "source_current": true,
+      "source_current": false,
       "inputs": "a9b782db2a27008df30da6fd6985a95a31eff62f1d4135759450821ebb2623ad",
       "triangles": 1316,
       "materials": 2,
@@ -12788,12 +13650,12 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/battleaxe/battleaxe_bearded.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/battleaxe_bearded/lineup.png"
     },
     {
       "key": "weapons/battleaxe_crescent",
-      "source_current": true,
+      "source_current": false,
       "inputs": "64a7ebc11b29eec59330b0ed8c6e6d0fd8d1c4e16b7f22edbe7acea7a71e8c47",
       "triangles": 1576,
       "materials": 2,
@@ -12810,7 +13672,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/battleaxe/battleaxe_crescent.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/battleaxe_crescent/lineup.png"
     },
     {
@@ -12920,7 +13782,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/club/club_jawbone.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/club_jawbone/lineup.png"
     },
     {
@@ -12942,7 +13804,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/club/club_spiked.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/club_spiked/lineup.png"
     },
     {
@@ -13074,7 +13936,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/dagger/dagger_sai.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/dagger_sai/lineup.png"
     },
     {
@@ -13118,12 +13980,12 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/dagger/dirk_gilded.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/dirk_gilded/lineup.png"
     },
     {
       "key": "weapons/glaive_moon",
-      "source_current": true,
+      "source_current": false,
       "inputs": "8e866cf5e097a6c5b7491edec35a68959809b219282a50ea7d66eb5ecf6774ef",
       "triangles": 1032,
       "materials": 3,
@@ -13184,7 +14046,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/greatsword/greatblade_gilded.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/greatblade_gilded/lineup.png"
     },
     {
@@ -13206,7 +14068,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/greatsword/greatsword_flamberge.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/greatsword_flamberge/lineup.png"
     },
     {
@@ -13338,7 +14200,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/hammer/hammer_battle.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/hammer_battle/lineup.png"
     },
     {
@@ -13382,7 +14244,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/hammer/hammer_royal.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/hammer_royal/lineup.png"
     },
     {
@@ -13404,12 +14266,12 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/hammer/hammer_smith.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/hammer_smith/lineup.png"
     },
     {
       "key": "weapons/hatchet_iron",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ef1af3d5ece611633dc8c38b25d1e88c3f4f489cd25ae116f7e809faf42415bd",
       "triangles": 1156,
       "materials": 2,
@@ -13426,7 +14288,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/axe/hatchet_iron.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/hatchet_iron/lineup.png"
     },
     {
@@ -13470,7 +14332,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/mace/mace_crystal.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/mace_crystal/lineup.png"
     },
     {
@@ -13536,7 +14398,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/polearm/partisan_gilded.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/partisan_gilded/lineup.png"
     },
     {
@@ -13580,7 +14442,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/sword/saber_gilded.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/saber_gilded/lineup.png"
     },
     {
@@ -13646,7 +14508,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/polearm/spear_hunting.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/spear_hunting/lineup.png"
     },
     {
@@ -13690,7 +14552,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/polearm/spear_winged.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/spear_winged/lineup.png"
     },
     {
@@ -13866,7 +14728,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/dagger/stiletto_silver.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/stiletto_silver/lineup.png"
     },
     {
@@ -13888,12 +14750,12 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/sword/sword_falchion.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/sword_falchion/lineup.png"
     },
     {
       "key": "weapons/sword_flame",
-      "source_current": true,
+      "source_current": false,
       "inputs": "b6f90f5b686c18e2f5be268594d714a345ed747ea0ea555d521955791fd32ffd",
       "triangles": 894,
       "materials": 5,
@@ -13954,7 +14816,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/sword/sword_gladius.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/sword_gladius/lineup.png"
     },
     {
@@ -13998,7 +14860,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/sword/sword_sickle.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/sword_sickle/lineup.png"
     },
     {
@@ -14042,7 +14904,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/polearm/trident_sparking.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/trident_sparking/lineup.png"
     },
     {
@@ -14218,7 +15080,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/warhammer/warhammer_anvil.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/warhammer_anvil/lineup.png"
     },
     {
@@ -14240,7 +15102,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/warhammer/warhammer_gilded.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/warhammer_gilded/lineup.png"
     },
     {
@@ -14262,7 +15124,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/warhammer/warhammer_rough.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/warhammer_rough/lineup.png"
     },
     {
@@ -14328,7 +15190,7 @@
       },
       "warnings": [],
       "export": "res://assets/custom-items/weapons/warhammer/warhammer_steel.glb",
-      "export_verified": true,
+      "export_verified": false,
       "lineup": "weapons/warhammer_steel/lineup.png"
     },
     {

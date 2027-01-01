@@ -20,6 +20,9 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_guano.tres" id="step_roost_guano"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_bones.tres" id="step_roost_bones"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -71,7 +74,7 @@ DoorwayPlacement = 1
 Circulation = 1
 Walls = [ExtResource("4_cave_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_earth_floor"), ExtResource("7_flagstones_ruine")]
-Steps = [SubResource("ScatterStep_roots"), SubResource("ScatterStep_2"), SubResource("WallDecorStep_3")]
+Steps = [SubResource("ScatterStep_roots"), SubResource("ScatterStep_2"), SubResource("WallDecorStep_3"), ExtResource("step_stray_webs"), ExtResource("step_roost_guano"), ExtResource("step_roost_bones")]
 Id = "root_passage"
 Weight = 0.8
 Looks = [ExtResource("tag_look_jungle")]

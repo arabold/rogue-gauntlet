@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://scenes/main/camera/game_camera_profile.tres" id="game_view"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_light.tscn" id="hero_light"]
 [ext_resource type="PackedScene" path="res://scenes/items/keys/key/key_gold_treasury.tscn" id="loot"]
+[ext_resource type="PackedScene" path="res://scenes/effects/loot_beam.tscn" id="loot_beam"]
 [ext_resource type="PackedScene" uid="uid://dxj0bgqnnqd6f" path="res://scenes/debug/effects/effect_harness_navigation.tscn" id="navigation"]
 [ext_resource type="Script" uid="uid://bsvwwv2ngc5tj" path="res://scenes/debug/effects/EffectPreviewCamera.cs" id="orbit_camera"]
 [ext_resource type="PackedScene" path="res://scenes/debug/stage/sample_floor.tscn" id="sample_floor"]
@@ -30,6 +31,7 @@ DoorScene = ExtResource("door")
 ChestScene = ExtResource("chest")
 BloodScene = ExtResource("blood")
 LootModel = ExtResource("loot")
+LootBeamScene = ExtResource("loot_beam")
 FloorLibrary = ExtResource("floor")
 WallLibrary = ExtResource("walls")
 

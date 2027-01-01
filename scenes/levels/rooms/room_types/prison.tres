@@ -38,6 +38,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/key_board.tres" id="n_key_board"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/corner_webs.tres" id="step_corner_webs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_corners.tres" id="step_infested_corners"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_walls.tres" id="step_infested_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_larder.tres" id="step_infested_larder"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
@@ -128,7 +132,7 @@ MaxDoorways = 2
 DoorwayPlacement = 1
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_ruined_walls"), ExtResource("x_prison_walls")]
 Floors = [ExtResource("5_stone_floor"), ExtResource("x_flagstones_floor"), ExtResource("x_bricks_floor")]
-Steps = [SubResource("CellsStep_2"), SubResource("step_caged_prisoner"), SubResource("AlongWallsStep_3"), SubResource("WallDecorStep_cage"), SubResource("WallDecorStep_7"), ExtResource("step_door_torches"), SubResource("WallDecorStep_5"), SubResource("ScatterStep_6")]
+Steps = [SubResource("CellsStep_2"), SubResource("step_caged_prisoner"), SubResource("AlongWallsStep_3"), SubResource("WallDecorStep_cage"), SubResource("WallDecorStep_7"), ExtResource("step_door_torches"), SubResource("WallDecorStep_5"), SubResource("ScatterStep_6"), ExtResource("step_corner_webs"), ExtResource("step_infested_corners"), ExtResource("step_infested_walls"), ExtResource("step_infested_larder")]
 Id = "prison"
 Tags = [ExtResource("tag_room_cells")]
 Weight = 0.7

@@ -52,7 +52,16 @@ SLOTS = {
     'parchment': ('cream', 'paper'), 'parchment_dark': ('tan', 'paper'), 'ink': ('wood_dark', 'paper'),
     'straw': ('yellow', 'plant'), 'straw_dark': ('rust', 'plant'), 'hay': ('yellow', 'plant'),
     'soil': ('wood_dark', 'earth'), 'sand': ('tan', 'earth'), 'rope': ('tan', 'rope'),
-    'bone': ('cream', 'bone'), 'web': ('cream', 'cloth'), 'socket': ('black', 'pitch'),
+    'bone': ('cream', 'bone'), 'socket': ('black', 'pitch'),
+    # Spider eggs, a shade warmer than the silk they sit in, and what shows dark through or inside the silk.
+    'egg': ('tan', 'bone', (0.0, .4)), 'egg_inner': ('wood_light', 'bone', (.1, .7)), 'egg_glow': ('gold', 'none', (.25, .6)), 'egg_ember': ('gold', 'none', (.5, .9)),
+    # Spun silk: torn edges, and the felted skin that the pale threads of `items/spider_silk.py` are wound over.
+    'silk': ('cream', 'cloth', (.25, .85)), 'silk_dark': ('cream', 'cloth', (.3, .7)),
+    'web_inner': ('wood_dark', 'cloth', (.3, .95)), 'husk': ('wood_dark', 'chitin', (.35, .95)), 'tail': ('pink', 'skin', (0.0, .2)),
+    # The great nests: eyes in a burrow, blind pups, sleeping bats and their droppings.
+    'crag': ('stone', 'rock', (.0, .5)), 'burrow_eye': ('gold', 'none', (.3, .7)), 'pup': ('pink', 'skin', (0.0, .45)),
+    'bat_skin': ('lavender', 'leather', (.68, .98)), 'bat_wing': ('wood_dark', 'leather', (0.0, .6)), 'bat_finger': ('wood', 'leather', (.5, .95)), 'bat_fur': (CAST_IRON, 'leather', (.1, .8)),
+    'bat_eye': ('gold', 'none', (.1, .3)), 'guano': ('cream', 'earth', (.1, .75)),
     'clay': ('wood_light', 'ceramic'), 'clay_worn': ('wood_light', 'ceramic'), 'clay_dark': ('wood', 'ceramic'),
     'glaze': ('blue', 'ceramic'), 'glaze_light': ('tan', 'ceramic'),
     # A glowing brew keeps its own material in the game whatever its kind; none says so.
@@ -73,7 +82,7 @@ SLOTS = {
     'amethyst': ('lavender', 'crystal'),
     'lantern_glow': ('gold', 'flame'),
 }
-EMISSIVE = {'flame', 'liquid', 'lantern_glow'}
+EMISSIVE = {'flame', 'liquid', 'lantern_glow', 'egg_glow', 'egg_ember', 'burrow_eye', 'bat_eye'}
 # What each slot is made of, the table a prop the game places hands `export`.
 KINDS = {slot: spec[1] for slot, spec in SLOTS.items()}
 

@@ -41,6 +41,9 @@ public partial class Realm : Resource
 	/// <summary>Multiplies the shared fill's color (overhead and ambient light) on the realm's floors, warming the cool
 	/// dungeon fill where it would leave earthen surfaces murky; presentation only.</summary>
 	[Export] public Color FillTint { get; set; } = Colors.White;
+	/// <summary>The mood over the finished picture of the realm's floors, which no light can give: what hue its shadows,
+	/// middle and highlights lean to; none shows the picture as lit. Presentation only.</summary>
+	[Export] public ColorGrade Grade { get; set; }
 	/// <summary>How wet the realm's stone and earth are, from dry (0) to soaked (1): how much of them is damp and how
 	/// it shines (<see cref="DungeonSurfaceFinish.Wetness"/>); presentation only.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float Wetness { get; set; } = .35f;
@@ -78,6 +81,17 @@ public partial class Realm : Resource
 	/// <summary>The motifs floor <paramref name="floor"/> carries in some run, whatever a run draws.</summary>
 	public WorldTag[] MotifsPossibleOn(int floor) =>
 		[.. Motifs.Where(motif => motif?.Tag != null && motif.Spans(floor)).Select(motif => motif.Tag).Distinct()];
+
+	/// <summary>The motifs floor <paramref name="floor"/> carries in some run, with those a den or rare room of
+	/// <paramref name="rooms"/> that can stand there brings along (<see cref="RoomDefinition.FloorMotif"/>).</summary>
+	public WorldTag[] MotifsPossibleOn(int floor, IEnumerable<RoomDefinition> rooms)
+	{
+		var own = MotifsPossibleOn(floor);
+		var tags = own.Append(Tag).Append(Look).Where(tag => tag != null).ToHashSet();
+		return [.. own.Concat(rooms.Where(room => room?.FloorMotif != null && room.Placements.Any(placement =>
+			placement is { Role: RoomRole.Den or RoomRole.Rare, RunChance: > 0 } && placement.Fits(tags, floor, FloorCount)))
+			.Select(room => room.FloorMotif)).Distinct()];
+	}
 
 	/// <summary>The motifs each floor of the realm carries in the run of <paramref name="runSeed"/>, indexed by floor number (index 0 unused).</summary>
 	public HashSet<WorldTag>[] MotifsByFloor(ulong runSeed)

@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/bone_drift",
+  "inputs": "cde6403688f3c911cd170d6e4b6721ba54d0a20f4979c9e2a306616f7b3427a6",
+  "files": {
+    "bone_drift.glb": "d037b1ca0055dd0771972944fc793bf82ba207fd657bc25450ee4fdaae8fdac8",
+    "lineup.png": "858d8c5d5be63bdb1ce686c8f3a4170cd967a100ef00e98503feb3c1f70d4d3f"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5710,
+      "bounds": [
+        [
+          -1.7327078580856323,
+          0.0,
+          0.0
+        ],
+        [
+          1.6470508575439453,
+          1.3555437326431274,
+          1.6636922359466553
+        ]
+      ],
+      "dimensions": [
+        3.3797587156295776,
+        1.3555437326431274,
+        1.6636922359466553
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.6536384719096158
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bone Drift",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bone_drift"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/rat_den/bone_drift.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

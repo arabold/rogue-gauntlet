@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/egg_clutch_hatched",
+  "inputs": "16d8b6c8499165c33ea8da3a6b47ef934e4cc92322cc9d5ab06e97b2f4aec8df",
+  "files": {
+    "egg_clutch_hatched.glb": "5bbe58978d71df0c34f8b344dcf2e89e937c6af4ca674324e85570e805f556a8",
+    "lineup.png": "b78a4872016b3f7b06bff14037e1dbf1abb9c6e1f5629919451c5c16f60173cd"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2246,
+      "bounds": [
+        [
+          -0.48545771837234497,
+          0.0,
+          -0.4626852571964264
+        ],
+        [
+          0.48236599564552307,
+          0.3188171088695526,
+          0.5079102516174316
+        ]
+      ],
+      "dimensions": [
+        0.967823714017868,
+        0.3188171088695526,
+        0.970595508813858
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.04678885894645759
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Egg Clutch Hatched",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "egg_clutch_hatched"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/egg_clutch_hatched.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_props-reference.png. Floor prop standing on y=0 facing +Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

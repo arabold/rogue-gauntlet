@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/bones_loose",
+  "inputs": "8797224be53f2f60a2dfe6677a195b7d5d54fbbb0635b09d71adbab36fd1b4d5",
+  "files": {
+    "bones_loose.glb": "225ea121f0c972da0f8753748983404050885a07ef3438c15f9ab8c99cee3528",
+    "lineup.png": "268ad799952cf019002fd88ab8f22e9915a1ab36923b9b6c950d791d13e23f33"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 632,
+      "bounds": [
+        [
+          -0.5039577484130859,
+          0.0,
+          -0.5227887630462646
+        ],
+        [
+          0.5367501974105835,
+          0.423163503408432,
+          0.3234536945819855
+        ]
+      ],
+      "dimensions": [
+        1.0407079458236694,
+        0.423163503408432,
+        0.8462424576282501
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.061364865721105076
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bones Loose",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bones_loose"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/rat_den/bones_loose.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

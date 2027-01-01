@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://h6y41gfiqell"
-path="res://.godot/imported/stiletto_silver_surface_palette.png-8f3230ee4f96466d4964807d90cd3cbe.ctex"
+path.s3tc="res://.godot/imported/stiletto_silver_surface_palette.png-8f3230ee4f96466d4964807d90cd3cbe.s3tc.ctex"
+path.etc2="res://.godot/imported/stiletto_silver_surface_palette.png-8f3230ee4f96466d4964807d90cd3cbe.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a29035fd2c83502b4953557a10a5fa24"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/custom-items/weapons/dagger/stiletto_silver_surface_palette.png"
-dest_files=["res://.godot/imported/stiletto_silver_surface_palette.png-8f3230ee4f96466d4964807d90cd3cbe.ctex"]
+dest_files=["res://.godot/imported/stiletto_silver_surface_palette.png-8f3230ee4f96466d4964807d90cd3cbe.s3tc.ctex", "res://.godot/imported/stiletto_silver_surface_palette.png-8f3230ee4f96466d4964807d90cd3cbe.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

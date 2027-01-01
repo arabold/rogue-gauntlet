@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/spider_nest_eggs",
+  "inputs": "f68bd939bee68097f37bdc920c9dc9bfaa7c602d17d79d3db074a557a2c44e36",
+  "files": {
+    "spider_nest_eggs.glb": "5eda9c174f196ba0d8d913b5c284a9a04ddb8ae78d059cf6b66dbe8832298bd2",
+    "lineup.png": "a328c076761a930c0f55cbdca32de3c04066ad3e0ad5b10fed96b3db6edd1da7"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1836,
+      "bounds": [
+        [
+          -0.6600000262260437,
+          0.6299999952316284,
+          -0.6499999761581421
+        ],
+        [
+          0.7675649523735046,
+          2.2413437366485596,
+          0.8803753852844238
+        ]
+      ],
+      "dimensions": [
+        1.4275649785995483,
+        1.6113437414169312,
+        1.530375361442566
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.3252989712396979
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Spider Nest Eggs",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "spider_nest_eggs"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/spider_nest_eggs.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_nest-reference.png. One of three parts on one origin (spider_nest_base, _sac, _eggs), standing on y=0, its tear toward +Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

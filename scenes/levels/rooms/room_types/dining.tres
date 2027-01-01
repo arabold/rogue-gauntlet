@@ -46,6 +46,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gothic_chandelier.tres" id="h_gothic_chandelier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/crystal_chandelier.tres" id="h_crystal_chandelier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
@@ -150,7 +151,7 @@ MinDoorways = 2
 DoorwayPlacement = 1
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_arched_walls"), ExtResource("5_pillared_wal"), ExtResource("x_gothic_walls")]
 Floors = [ExtResource("6_stone_floor"), ExtResource("7_light_wood_f"), ExtResource("8_stone_border"), ExtResource("9_stone_border"), ExtResource("x_planks_floor"), ExtResource("x_planks_rug"), ExtResource("x_flagstones_bordered_planks"), ExtResource("f_gothic_rug"), ExtResource("f_gothic_floor")]
-Steps = [SubResource("RowsStep_2"), SubResource("hung_gothic_chandelier"), SubResource("guest_kegs"), SubResource("guest_stove"), SubResource("step_chandelier"), SubResource("AlongWallsStep_3"), ExtResource("step_door_torches"), SubResource("WallDecorStep_5"), SubResource("WallDecorStep_6")]
+Steps = [SubResource("RowsStep_2"), SubResource("hung_gothic_chandelier"), SubResource("guest_kegs"), SubResource("guest_stove"), SubResource("step_chandelier"), SubResource("AlongWallsStep_3"), ExtResource("step_door_torches"), SubResource("WallDecorStep_5"), SubResource("WallDecorStep_6"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profile")
 Id = "dining"
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_cathedral")]

@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/muck_mound",
+  "inputs": "0e6f40829aba92afc034f9df57d04d7d299fbbe6b45b6a5b21e4a26c713e8acd",
+  "files": {
+    "muck_mound.glb": "86b6c7936e768ccd7ed60276ba856b6cadfa328f3a5aadb7a5ab2304b35466e4",
+    "lineup.png": "b3660602cbbf3277d242b47c1ab6be26bb8df46934456fe53b05c1eb15b2ac10"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 5556,
+      "bounds": [
+        [
+          -2.939880847930908,
+          0.0,
+          -2.7141358852386475
+        ],
+        [
+          2.9306232929229736,
+          3.0985000133514404,
+          2.5643508434295654
+        ]
+      ],
+      "dimensions": [
+        5.870504140853882,
+        3.0985000133514404,
+        5.278486728668213
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 20.853138959387614
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Muck Mound",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "muck_mound"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/slime_den/muck_mound.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Slime den prop at KayKit dungeon scale, after a concept drawing of a hollow muck mound. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}
