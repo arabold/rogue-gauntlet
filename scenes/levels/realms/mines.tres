@@ -94,6 +94,7 @@ StairsUp = ExtResource("stairs_up")
 StairsDown = ExtResource("stairs_down")
 Atmosphere = ExtResource("atmosphere")
 Grade = ExtResource("grade")
+MonsterLight = 0.25
 Wetness = 0.45
 FillScale = 1.3
 FillTint = Color(1.07, 1.04, 1, 1)

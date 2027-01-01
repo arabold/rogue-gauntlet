@@ -44,6 +44,10 @@ public partial class InteractiveComponent : Area3D, IInteractionTarget, IInterac
 	/// <summary>Optional world marker that gives way to the focused prompt.</summary>
 	[Export] public Node3D IdleMarker { get; set; }
 
+	/// <summary>Optional visual that catches the world's <see cref="WorldLighting.InteractiveLight"/> while this can be
+	/// used, so it reads as more than scenery. A <see cref="Door"/> lights its own leaves, which depends on more.</summary>
+	[Export] public Node3D LitVisual { get; set; }
+
 	/// <summary>
 	/// Signal emitted when an actor commits interaction with the object.
 	/// </summary>
@@ -206,5 +210,7 @@ public partial class InteractiveComponent : Area3D, IInteractionTarget, IInterac
 			_floatingLabel.Visible = _isFocused && IsInteractive;
 		}
 		if (IdleMarker != null) IdleMarker.Visible = IsInteractive && !_isFocused;
+		if (LitVisual != null && !Engine.IsEditorHint())
+			VisualHelper.SetRenderLayer(LitVisual, VisualHelper.InteractiveLightRenderLayer, IsInteractive);
 	}
 }

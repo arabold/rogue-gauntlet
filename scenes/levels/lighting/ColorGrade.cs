@@ -58,6 +58,16 @@ public partial class ColorGrade : ObservableResource
 		}
 	}
 
+	/// <summary>The hue the grade lends a light: its midtone tint, as strong as the grade is, at the brightness of white.</summary>
+	public Color Hue
+	{
+		get
+		{
+			Vector3 tint = Vector3.One.Lerp(Curve.Tint(Midtones), Strength);
+			return new Color(tint.X, tint.Y, tint.Z);
+		}
+	}
+
 	private ImageTexture3D _texture;
 
 	/// <summary>Rebakes a table already in use before telling observers, so an edit shows in the running game.</summary>
@@ -132,7 +142,7 @@ public partial class ColorGrade : ObservableResource
 		}
 
 		/// <summary>A tint scaled so that it changes the hue of grey and not its brightness.</summary>
-		private static Vector3 Tint(Color color)
+		public static Vector3 Tint(Color color)
 		{
 			var tint = new Vector3(color.R, color.G, color.B);
 			float luma = Luma(tint);

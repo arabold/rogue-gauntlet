@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("grade")
+Strength = 0.55
 Shadows = Color(0.8, 1, 0.5, 1)
 Midtones = Color(0.86, 1, 0.7, 1)
 Highlights = Color(0.97, 1, 0.8, 1)

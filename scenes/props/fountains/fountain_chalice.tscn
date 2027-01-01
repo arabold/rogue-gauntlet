@@ -29,7 +29,8 @@ shape = SubResource("Shape0")
 [node name="Sparkles" parent="Pools" instance=ExtResource("sparkles")]
 transform = Transform3D(0.45, 0, 0, 0, 1, 0, 0, 0, 0.45, 0, 1.12, 0)
 
-[node name="InteractiveComponent" parent="." instance=ExtResource("interactive")]
+[node name="InteractiveComponent" parent="." node_paths=PackedStringArray("LitVisual") instance=ExtResource("interactive")]
+LitVisual = NodePath("..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, 0)
 
 [node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]

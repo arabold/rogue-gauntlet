@@ -93,6 +93,8 @@ public partial class VisualEffectsTool : DebugTool
 		AddToggle(menu, "Wall cutaway", () => GameDebug.WallCutawayEnabled, value => GameDebug.WallCutawayEnabled = value);
 		menu.AddSeparator();
 		AddEffectToggle(menu, "Overhead light", EnvironmentalEffect.OverheadLight);
+		AddEffectToggle(menu, "Monster light", EnvironmentalEffect.MonsterLight);
+		AddEffectToggle(menu, "Interactive light", EnvironmentalEffect.InteractiveLight);
 		AddEffectToggle(menu, "Atmospheric fog", EnvironmentalEffect.Fog);
 		AddEffectToggle(menu, "Color grade", EnvironmentalEffect.ColorGrade);
 		_ssaoId = AddToggle(menu, "Ambient occlusion", () => Menu?.DebugWorld?.Lighting?.Environment?.SsaoEnabled == true,
