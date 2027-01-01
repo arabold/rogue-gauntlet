@@ -21,3 +21,4 @@ Priority = 5
 MaxVoicesPerSource = 1
 MaxVoicesGlobal = 3
 MinIntervalSeconds = 0.08
+CrowdDropDb = 5.0

@@ -7,6 +7,7 @@
 [ext_resource type="Shader" uid="uid://b6lom3pvuhui5" path="res://scenes/magic/air/lightning_arc.gdshader" id="shader"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/lightning_strike.tres" id="cue_lightning_strike"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/lightning_snap.tres" id="cue_lightning_snap"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = 0
@@ -52,10 +53,12 @@ _limits = [0.0, 5.0, 0.0, 1.0]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.08, 2), 0.0, 0.0, 1, 1, Vector2(0.14, 1), 0.0, 0.0, 1, 1, Vector2(0.2, 1.4), 0.0, 0.0, 1, 1, Vector2(0.26, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0.6), 0.0, 0.0, 1, 1]
 point_count = 6
 
-[node name="LightningArc" type="MeshInstance3D" node_paths=PackedStringArray("Timeline", "Impact")]
+[node name="LightningArc" type="MeshInstance3D" node_paths=PackedStringArray("Timeline", "Impact", "Sound")]
 material_override = SubResource("material")
 cast_shadow = 0
 script = ExtResource("arc")
+Sound = NodePath("Sound")
+FaintCue = ExtResource("cue_lightning_snap")
 Width = 0.24
 Timeline = NodePath("Timeline")
 Impact = NodePath("Impact")

@@ -20,6 +20,8 @@ public partial class SoundCueProfile : Resource
 	[Export(PropertyHint.Range, "0,1,0.05")] public float Chance { get; set; } = 1f;
 	[Export] public SoundCueCategory Category { get; set; } = SoundCueCategory.World;
 	[Export(PropertyHint.Range, "-48,12,0.5")] public float GainDb { get; set; } = -6f;
+	/// <summary>The most a world cue reaches close up. A low one with a large <see cref="UnitSize"/> carries across a room without booming beside the hero.</summary>
+	[Export(PropertyHint.Range, "-24,6,0.5,suffix:dB")] public float LoudestDb { get; set; } = 3f;
 	[Export(PropertyHint.Range, "0.5,1.5,0.01")] public float PitchMinimum { get; set; } = 0.96f;
 	[Export(PropertyHint.Range, "0.5,1.5,0.01")] public float PitchMaximum { get; set; } = 1.04f;
 	[Export(PropertyHint.Range, "0,1,0.05")] public float PanningStrength { get; set; } = 0.5f;
@@ -29,6 +31,10 @@ public partial class SoundCueProfile : Resource
 	[Export(PropertyHint.Range, "1,16,1")] public int MaxVoicesPerSource { get; set; } = 2;
 	[Export(PropertyHint.Range, "1,32,1")] public int MaxVoicesGlobal { get; set; } = 6;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float MinIntervalSeconds { get; set; } = 0.06f;
+	/// <summary>The same wait across every source together, so a pack patters instead of rattling; 0 leaves sources independent.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01,suffix:s")] public float MinIntervalGlobalSeconds { get; set; }
+	/// <summary>How much quieter this cue starts for each of its voices still sounding, so the first leads and the rest recede.</summary>
+	[Export(PropertyHint.Range, "0,12,0.5,suffix:dB")] public float CrowdDropDb { get; set; }
 
 	/// <summary>
 	/// Asks for this cue at <paramref name="position"/>, or centered when its category is not <see cref="SoundCueCategory.World"/>.
@@ -73,6 +79,7 @@ public partial class SoundCueProfile : Resource
 
 		if (!Enum.IsDefined(Category)
 			|| !float.IsFinite(GainDb)
+			|| !float.IsFinite(LoudestDb)
 			|| !float.IsFinite(PitchMinimum)
 			|| !float.IsFinite(PitchMaximum)
 			|| PitchMinimum <= 0f
@@ -88,9 +95,13 @@ public partial class SoundCueProfile : Resource
 			|| MaxVoicesPerSource <= 0
 			|| MaxVoicesGlobal <= 0
 			|| !float.IsFinite(MinIntervalSeconds)
-			|| MinIntervalSeconds < 0f)
+			|| MinIntervalSeconds < 0f
+			|| !float.IsFinite(MinIntervalGlobalSeconds)
+			|| MinIntervalGlobalSeconds < 0f
+			|| !float.IsFinite(CrowdDropDb)
+			|| CrowdDropDb < 0f)
 		{
-			error = "Cue gain, pitch, panning, distance, priority, voice limits or interval are invalid.";
+			error = "Cue gain, pitch, panning, distance, priority, voice limits, intervals or crowd drop are invalid.";
 			return false;
 		}
 

@@ -305,6 +305,8 @@ RECIPES = {
 	# Armor shifting as its wearer winds up: the warning a heavy attacker gives without a voice.
 	"armor_windup": [layer(fight("inventory", "chainmail", 1, 2), 1.05, length=0.35),
 		layer(inventory("armor-light"), 1, -4, 0.05, 0.3)],
+	"warden_armor_windup": [layer(impact("impactPlate_heavy"), 0.6, 0, 0, 0.22), layer(fight("inventory", "chainmail", 1, 2), 0.85, 0, 0.03, 0.35),
+		layer(inventory("armor-light"), 0.8, -4, 0.1, 0.3)],
 	"plate_fall": later(1.0, [layer(impact("impactPlate_heavy"), 1, -1), layer(["vehicle-weapons-apparel/audio/metal_hit.wav"], 0.65, -6, 0.02),
 		layer(fight("inventory", "chainmail", 1, 2), 0.8, -3, 0.05), layer(medieval("mace_clash", 6), 0.65, -4, 0.2),
 		layer(medieval("mace_clash", 6), 0.75, -8, 0.36), layer(RINGING, 0.6, -14, 0.36)]),
@@ -350,6 +352,9 @@ RECIPES = {
 	# A hoarse undead cry at half speed: the roar behind a werewolf's smash and, deeper still, a Minotaur's charge.
 	"beast_roar": [layer([(f"artisticdude-rpg-sound-pack/NPC/shade/shade{number}.wav", pitch)
 		for number, pitch in ((8, 0.5), (9, 0.48), (12, 0.5), (13, 0.42), (8, 0.43))], length=2)],
+	"minotaur_charge": [layer(impact("impactPunch_heavy"), 0.5, 0, 0, 0.25), layer(impact("impactMining"), 0.6, -6, 0, 0.15),
+		layer([(f"artisticdude-rpg-sound-pack/NPC/shade/shade{number}.wav", pitch)
+		for number, pitch in ((8, 0.41), (9, 0.39), (12, 0.41), (13, 0.34), (8, 0.35))], 1, 3, 0.02, 1.6)],
 	"ghoul_growl": [layer([(f"{GROWL}yucky_beast_{number}.wav", pitch) for number, pitch in ((4, 0.95), (6, 1.05), (5, 1), (4, 1.1), (6, 0.95))])],
 	"mimic_growl": [layer([(f"{GROWL}yucky_beast{number}.wav", pitch) for number, pitch in (("_1", 0.7), ("_2", 0.7), ("_3", 0.78), ("", 0.6), ("_2", 0.78))])],
 	"gargoyle_growl": [layer([(f"{MONSTER}{number}.wav", pitch) for number, pitch in ((12, 0.7), (9, 0.72), (16, 0.75), (12, 0.8), (9, 0.65))]), layer(impact("impactMining"), 0.5, -14, 0, 0.2)],
@@ -429,6 +434,7 @@ RECIPES = {
 	"frost_nova": [hit(spell("ice", 1), 0.06, tail=0.9), hit(spell("wind", 5), 0.08, -6, 1.2, 0.5)],
 	"ice_burst": [hit(spell("ice", 4), 0.3)],
 	"lightning_strike": [hit(spell("lightning", 4), 0.02, tail=0.9)],
+	"lightning_snap": [hit(spark("electro"), 0.01, tail=0.09)],
 	"arcane_hit": [hit(sampler("arcane_impact_04"), 0.03, tail=0.45), layer(impact("impactSoft_medium"), 1.1, -4)],
 	"earth_burst": [layer(impact("impactPunch_heavy"), 0.4, 2), layer(impact("impactMining"), 0.6, 0, 0.02, 0.3), layer(impact("impactMining"), 0.8, -5, 0.15, 0.25),
 		layer(crackle(50, 0.6, 700), gain=-9, at=0.2)],

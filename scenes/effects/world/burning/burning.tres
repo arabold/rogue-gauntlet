@@ -2,12 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/burning/burning.tscn" id="scene"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/cast_fire.tres" id="cue_cast_fire"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/catch_fire.tres" id="cue_catch_fire"]
 
 [resource]
 resource_name = "Burning"
 script = ExtResource("script")
-StartCue = ExtResource("cue_cast_fire")
+StartCue = ExtResource("cue_catch_fire")
 Id = &"burning"
 Scene = ExtResource("scene")
 Lifetime = 1
