@@ -13,6 +13,9 @@ public readonly record struct CombatContactFeedback(DamageContext Context, HurtB
 	private const float LightestWeight = .75f, HeaviestWeight = 1.7f, KillingWeight = 1.5f;
 	/// <summary>The share of the target's full health that makes a blow as heavy as it gets.</summary>
 	private const float HeavyHealthShare = .35f;
+	private const float LightestForce = .1f;
+	/// <summary>The damage of a strong late-game blow, which throws everything a burst has.</summary>
+	private const float FullForceDamage = 200;
 
 	/// <summary>
 	/// How hard the blow looks and feels, around 1: a graze on a boss is light, one that takes a third of the target's
@@ -29,6 +32,13 @@ public readonly record struct CombatContactFeedback(DamageContext Context, HurtB
 			return Lethal ? Mathf.Max(weight, KillingWeight) : weight;
 		}
 	}
+
+	/// <summary>
+	/// How much a blow of <paramref name="damage"/> throws out, up to 1, whatever it strikes: a first wand's missile kills a rat
+	/// in a small burst, a late spell in a full one. Scales, on top of <see cref="Weight"/>, what
+	/// bursts from the body and the splat it leaves, never the shake, the recoil or the cut's flash.
+	/// </summary>
+	public static float Force(float damage) => Mathf.Lerp(LightestForce, 1, Mathf.Sqrt(Mathf.Clamp(damage / FullForceDamage, 0, 1)));
 
 	/// <summary>Status ticks and lingering fields keep their local feedback without shaking the camera.</summary>
 	public float CameraImpulse => Context.IsTick ? 0 : Settings.CameraImpulse * Weight;

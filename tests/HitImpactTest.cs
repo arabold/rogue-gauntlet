@@ -60,8 +60,7 @@ public partial class HitImpactTest
 	{
 		var (runner, harness, orc) = await TestFactories.StageHarnessMonster("res://scenes/enemies/orc/orc_spearman.tscn", 3, ai: false);
 		using var _ = runner;
-		int Bursts(string element) => runner.Scene().GetTree().Root.FindChildren("*", "", true, false).OfType<HitEffect>()
-			.Count(effect => effect.IsVisibleInTree() && effect.SceneFilePath.EndsWith($"impact_{element}.tscn"));
+		int Bursts(string element) => HitImpactTest.Bursts(runner.Scene(), element).Count();
 		var shot = new DamageContext { Amount = 2, IncomingDirection = Vector3.Forward, DeliveryKind = DamageDeliveryKind.Projectile };
 		var fromHero = shot with { Faction = DamageSourceFlags.Player, OwnerNode = harness.Player };
 		int fire = Bursts("fire"), ice = Bursts("ice"), arcane = Bursts("arcane"), blood = Bursts("blood");
@@ -76,6 +75,42 @@ public partial class HitImpactTest
 		orc.HurtBoxComponent.ResolveDamage(fromHero with { MagicLook = DamageElement.Arcane });
 		AssertInt(Bursts("arcane")).IsEqual(arcane + 1);
 		AssertInt(Bursts("blood")).IsEqual(blood);
+	}
+
+	/// <summary>A shot a wall stops shows it: an element bursts, a bolt knocks chips loose, and a harder shot throws more.</summary>
+	[TestCase]
+	public async Task AShotBurstsOffTheWallThatStopsIt()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var root = runner.Scene();
+		TestFactories.MovePracticeTargetAway(harness);
+		root.AddChild(TestFactories.Box(new Vector3(6, 2, 0), new Vector3(1, 4, 12), CollisionOutlines.WallLayer));
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var bolt = TestFactories.Load<PackedScene>("res://scenes/attacks/projectile.tscn");
+		var missile = TestFactories.Load<PackedScene>("res://scenes/magic/missile/magic_missile_fire.tscn");
+		HitEffect[] Bursts(string kind) => HitImpactTest.Bursts(root, kind)
+			.Where(effect => Mathf.Abs(effect.GlobalPosition.X - 5.4f) < .3f).OrderBy(effect => effect.GlobalPosition.Z).ToArray();
+		void Shoot(PackedScene scene, float lane, float damage, DamageElement element)
+		{
+			var shot = scene.Instantiate<Projectile>();
+			root.AddChild(shot);
+			shot.Element = element;
+			shot.Initialize(new Vector3(3, 1.2f, lane), Vector3.Right, 16, 10, new AttackStats(damage, damage, 0), harness.Player, AttackDefenseTraits.None);
+		}
+
+		var knock = TestFactories.Load<SoundCueProfile>("res://scenes/audio/sound_cue_profiles/shot_wall.tres");
+		using var sounds = new CueLog();
+		Shoot(bolt, -4, 10, DamageElement.None);
+		Shoot(bolt, -2, 150, DamageElement.None);
+		Shoot(missile, 2, 10, DamageElement.Fire);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Bursts("wall_chips").Length == 2 && Bursts("fire").Length == 1, 1);
+
+		var chips = Bursts("wall_chips");
+		AssertFloat(chips[0].AmountRatio).IsLess(chips[1].AmountRatio);
+		// Each bolt knocks on the wall; the missile is heard through its own impact.
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertInt(sounds.Count(knock)).IsEqual(2);
 	}
 
 	[TestCase]
@@ -120,6 +155,10 @@ public partial class HitImpactTest
 		AssertBool(TestFactories.CastSpell(harness, spell, 1)).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => nests.All(nest => nest.HealthComponent.CurrentHealth < nest.HealthComponent.MaxHealth), 4);
 	}
+
+	private static System.Collections.Generic.IEnumerable<HitEffect> Bursts(Node scene, string kind) => scene.GetTree().Root
+		.FindChildren("*", "GPUParticles3D", true, false).OfType<HitEffect>()
+		.Where(effect => effect.IsVisibleInTree() && effect.SceneFilePath.EndsWith($"impact_{kind}.tscn"));
 
 	private static System.Collections.Generic.List<FloorSplat> Splats(Node root) => root.GetTree().Root.FindChildren("*", "", true, false)
 		.OfType<FloorSplat>().Where(splat => splat.IsVisibleInTree()).ToList();
