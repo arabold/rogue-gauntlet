@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://k81h25v71vel"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_list.tscn" id="list"]
-[ext_resource type="PackedScene" path="res://scenes/ui/menu/item_inspector.tscn" id="inspector"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/item_card.tscn" id="card"]
 
 [node name="Trade" type="Control"]
 layout_mode = 3
@@ -12,39 +12,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Columns" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 184.0
-offset_top = 208.0
-offset_right = -184.0
-offset_bottom = -76.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 80
+[node name="List" parent="." instance=ExtResource("list")]
+layout_mode = 0
 
-[node name="Items" parent="Columns" instance=ExtResource("list")]
-layout_mode = 2
+[node name="Grid" parent="List/Scroll/Padding" index="0"]
+columns = 5
 
-[node name="Selected" parent="Columns" node_paths=PackedStringArray("Actions") instance=ExtResource("inspector")]
-layout_mode = 2
-Actions = NodePath("Actions")
-ButtonSize = Vector2(620, 92)
+[node name="Card" parent="." instance=ExtResource("card")]
+layout_mode = 0
 
-[node name="PriceLabel" type="Label" parent="Columns/Selected"]
-custom_minimum_size = Vector2(0, 196)
-layout_mode = 2
-theme_type_variation = &"AccentLabel"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2
-
-[node name="Actions" type="VBoxContainer" parent="Columns/Selected"]
-custom_minimum_size = Vector2(620, 196)
-size_flags_horizontal = 4
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
+[editable path="List"]

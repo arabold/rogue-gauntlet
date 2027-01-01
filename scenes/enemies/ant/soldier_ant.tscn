@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://ddj8xlf3mhpap"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/insect.tres" id="impact_surface"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_animation.tres" id="combat_animation"]
 [ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
@@ -99,6 +100,7 @@ tree_root = SubResource("movement_tree")
 MaxTurnRate = 550.0
 
 [node name="HurtBoxComponent" parent="."]
+ImpactSurface = ExtResource("impact_surface")
 position = Vector3(0, 0, 0)
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]

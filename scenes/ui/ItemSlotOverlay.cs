@@ -12,12 +12,27 @@ public partial class ItemSlotOverlay : Control
 	/// <summary>The upper right's number: a stack's count.</summary>
 	[Export] public Label CornerLabel { get; set; }
 
+	/// <summary>
+	/// Whether weapons and their loads show an element or effect. The HUD does, for the shot about to be fired; in the menus
+	/// the item's details tell it. Potions and scrolls always do, since a run gives them their looks at random.
+	/// </summary>
+	[Export] public bool ShowsWeaponEffects { get; set; } = true;
+
+	/// <summary>
+	/// How far the badge and the count stand in from the corners. A round button's hang over its rim; a square niche has
+	/// the room to keep them inside.
+	/// </summary>
+	[Export] public float Inset { get; set; }
+
 	private Item _item;
 	private int _quantity;
 
 	public override void _Ready()
 	{
 		if (Engine.IsEditorHint()) return;
+		EffectIcon.Position += new Vector2(Inset, Inset);
+		CornerLabel.OffsetRight -= Inset;
+		CornerLabel.OffsetTop += Inset;
 		// Learning a type from another stack or size, or a spell weapon's spell, reveals the badge in place.
 		this.SubscribeUntilExit(
 			SignalBus.Instance,
@@ -30,8 +45,8 @@ public partial class ItemSlotOverlay : Control
 	{
 		_item = item;
 		_quantity = quantity;
-		EffectIcon.ShowEffectIcon(item);
-		CornerLabel.Text = item is { CanStack: true } ? $"x{quantity}" : "";
+		EffectIcon.ShowEffectIcon(ShowsWeaponEffects || item is ConsumableItem ? item : null);
+		CornerLabel.Text = item is { CanStack: true } ? $"×{quantity}" : "";
 		CornerLabel.Visible = CornerLabel.Text != "";
 	}
 

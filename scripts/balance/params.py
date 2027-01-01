@@ -284,9 +284,11 @@ HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5,
 
 # The class moves (L), free and on a recharge, whatever the hands hold (scenes/player/classes/actions/). `seconds` = the
 # move itself and `recharge` = from its end until it is ready again, both kept in step by hand with each action's
-# Duration and Recharge. The simulator uses a move whenever it is ready and has a use:
-# - rage: at a pack or a gatekeeper: `damage` on every hit for `lasts` seconds. Its `seconds` cost no swing while the
-#   hero or the monsters close the distance, and are lost to swings in the middle of a fight. Its speed and its freedom from interruptions are not priced;
+# Duration and Recharge. In the share of fights in which the hero thinks of it (SKILL `move`), the simulator uses a move
+# whenever it is ready and has a use:
+# - war_cry: at a pack or a gatekeeper: `damage` on every hit for `lasts` seconds. Its `seconds` cost no swing while the
+#   hero or the monsters close the distance, and are lost to swings in the middle of a fight. Its speed, armor and freedom from interruptions and
+#   the seconds monsters cower are not priced;
 # - burst: once a melee monster is engaged: pushes each engaged one `push` metres back, as the heavy does, and the ward
 #   takes `absorbs` of the hero's health in damage for `lasts` seconds;
 # - smoke: once a melee monster is engaged: each engaged one is Vulnerable for `lasts` seconds and loses `held` seconds of
@@ -298,7 +300,7 @@ HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5,
 #   its swings, since the rush sweeps five metres (2026-12-25).
 # Each reaches the monster the hero faces and each other engaged one on `reach` (unmeasured for the burst and the charge).
 MOVES = dict(
-    rage=dict(seconds=0.6, recharge=25.0, damage=1.25, lasts=6.0),
+    war_cry=dict(seconds=0.6, recharge=15.0, damage=1.25, lasts=6.0),
     burst=dict(seconds=0.5, recharge=8.0, push=3.0, absorbs=0.10, lasts=3.0, reach=1.0),
     smoke=dict(seconds=0.45, recharge=12.0, held=2.3, lasts=3.0, reach=1.0),
     charge=dict(seconds=0.75, recharge=10.0, scale=0.5, push=2.0, lasts=2.0, reach=0.8, lands=0.93),
@@ -354,9 +356,9 @@ CLASSES = {
     # Two-handed cleaving damage once found; starts with a one-handed axe. No shield, medium armor.
     "barbarian": dict(attrs=dict(STR=12, DEX=7, VIT=10, INT=5),
                       growth=dict(STR=0.45, DEX=0.1, VIT=0.25, INT=0.15),
-                      weapon="axe_2h", starter="axe_1h", uses=["axe_1h", "sword_1h", "blunt_1h", "axe_2h", "sword_2h", "blunt_2h",
+                      weapon="axe_2h", alternate="axe_1h", uses=["axe_1h", "sword_1h", "blunt_1h", "axe_2h", "sword_2h", "blunt_2h",
                                                                   "spear_2h"],
-                      armor="medium", move="rage"),
+                      armor="medium", move="war_cry"),
     # Fast dagger crits after crossbow openers; light armor, quick feet.
     "rogue":     dict(attrs=dict(STR=9, DEX=15, VIT=11, INT=8),
                       growth=dict(STR=0.2, DEX=0.5, VIT=0.25, INT=0.15),
@@ -500,7 +502,7 @@ PACKS = [
     dict(name="lone standard", first=1, last=0, weight=2, members=["standard"]),
     dict(name="patrol",        first=2, last=0, weight=2, members=["standard", "fodder"]),
     dict(name="sentry",        first=2, last=0, weight=1, members=["shooter"]),
-    dict(name="escorted warband", first=4, last=5, weight=2, members=["standard", "standard", "caster"], escort=["fodder", "fodder"]),
+    dict(name="escorted warband", first=4, last=5, weight=2, members=["standard", "caster"], escort=["fodder", "fodder"]),
     dict(name="warband",       first=6, last=0, weight=2, members=["standard", "standard", "caster"]),
     dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),  # three in graves, at BURIED_SHARE
     dict(name="ghoul and zombie", first=3, last=4, weight=2, members=["standard", "brute"]),
@@ -671,17 +673,20 @@ XP = dict(
 # monster slower than itself, so this share of the melee hits avoidance lets through never land, scaled by how much
 # slower the monster is (`1 - its speed / hero_speed`); rats outrun the hero and cannot be kited.
 # Unmeasured: record a playtest with a ranged class to fit it.
+# `move`: the share of fights in which the hero uses its class move at all (MOVES). One player used it in 18 of 60 fights
+# over the recordings of 2026-12-25 to 30, trying things out without a strategy and dying as early as the novice does, so
+# that is the novice tier's; the other tiers' spacing is unmeasured.
 # `react`: the seconds from a monster attack's start by which half of the tier's reactions have stepped, dodged or
 # guarded (REACTION).
 SKILL = {
     "novice":  dict(avoid=dict(melee=0.51, ranged=0.35, homing=0.27, area=0.35),
-                    efficiency=0.42, potion_at=0.20, potion_known=0.5, kite=0.2, react=0.50),
+                    efficiency=0.42, potion_at=0.20, potion_known=0.5, kite=0.2, react=0.50, move=0.3),
     "regular": dict(avoid=dict(melee=0.67, ranged=0.55, homing=0.43, area=0.55),
-                    efficiency=0.53, potion_at=0.30, potion_known=0.8, kite=0.4, react=0.44),
+                    efficiency=0.53, potion_at=0.30, potion_known=0.8, kite=0.4, react=0.44, move=0.5),
     "skilled": dict(avoid=dict(melee=0.79, ranged=0.69, homing=0.55, area=0.69),
-                    efficiency=0.60, potion_at=0.35, potion_known=0.95, kite=0.5, react=0.38),
+                    efficiency=0.60, potion_at=0.35, potion_known=0.95, kite=0.5, react=0.38, move=0.65),
     "expert":  dict(avoid=dict(melee=0.88, ranged=0.80, homing=0.67, area=0.80),
-                    efficiency=0.64, potion_at=0.40, potion_known=1.0, kite=0.6, react=0.32),
+                    efficiency=0.64, potion_at=0.40, potion_known=1.0, kite=0.6, react=0.32, move=0.8),
 }
 
 # --- Human reaction ------------------------------------------------------------------------------

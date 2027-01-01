@@ -39,8 +39,14 @@ public partial class KeyBinding : TextureRect
 	[Export] public bool ActionBadge { get; set; }
 	/// <summary>Back the cutout letters on controller face buttons in the menu footer.</summary>
 	[Export] public bool RoundGamepadBadge { get; set; }
+	private const float NamedKeyPadding = 16;
 	private string _keyText;
 	private Texture2D _padGlyph;
+	private Vector2 _padDirection;
+
+	/// <summary>An arrow pointing up, in shares of the key's size from its middle.</summary>
+	private static readonly Vector2[] Arrow = [new(0, -.27f), new(.27f, .03f), new(.1f, .03f), new(.1f, .25f), new(-.1f, .25f),
+		new(-.1f, .03f), new(-.27f, .03f), new(0, -.27f)];
 
 	public bool Recharging
 	{
@@ -65,8 +71,16 @@ public partial class KeyBinding : TextureRect
 			return;
 		}
 
-		if (_keyText == null) return;
+		if (_keyText == null && _padDirection == Vector2.Zero) return;
 		DrawStyleBox(GetThemeStylebox("key", "ActionShortcut"), new Rect2(Vector2.Zero, Size));
+		if (_padDirection != Vector2.Zero)
+		{
+			Vector2[] arrow = new Transform2D(Vector2.Up.AngleTo(_padDirection), Size / 2) * System.Array.ConvertAll(Arrow, point => point * Size.X);
+			Color color = GetThemeColor("font_color", "CountLabel");
+			DrawColoredPolygon(arrow[..^1], color);
+			DrawPolyline(arrow, color, 1, true);
+			return;
+		}
 		Font font = GetThemeFont("font", "CountLabel");
 		int size = GetThemeFontSize("font_size", "CountLabel");
 		float baseline = (Size.Y + font.GetAscent(size) - font.GetDescent(size)) / 2;
@@ -114,10 +128,18 @@ public partial class KeyBinding : TextureRect
 		string key = ActionBinding;
 		_keyText = null;
 		_padGlyph = null;
+		_padDirection = Vector2.Zero;
 		Texture = null;
 		UpdateTint();
 		QueueRedraw();
+		if (ActionBadge) CustomMinimumSize = new Vector2(CustomMinimumSize.Y, CustomMinimumSize.Y);
 		if (string.IsNullOrEmpty(key)) return;
+		// A drawn D-pad reads as a health cross on a slot, so its directions are arrows on the same key as the numbers.
+		if (UseGamepad && ActionBadge && PadDirection(key) is { } direction)
+		{
+			_padDirection = direction;
+			return;
+		}
 		if (UseGamepad && XboxDict.TryGetValue(key, out var button))
 		{
 			if (ActionBadge || RoundGamepadBadge) _padGlyph = button;
@@ -131,11 +153,34 @@ public partial class KeyBinding : TextureRect
 				if (binding is not InputEventKey keyboard) continue;
 				var code = keyboard.PhysicalKeycode == Key.None ? keyboard.Keycode : keyboard.PhysicalKeycode;
 				string text = OS.GetKeycodeString(code);
-				if (text.Length != 1) break;
 				_keyText = text;
+				// A named key, such as Space, is wider than a letter's.
+				float height = CustomMinimumSize.Y;
+				float width = GetThemeFont("font", "CountLabel")
+					.GetStringSize(text, HorizontalAlignment.Left, -1, GetThemeFontSize("font_size", "CountLabel")).X + NamedKeyPadding;
+				CustomMinimumSize = new Vector2(text.Length == 1 ? height : Mathf.Max(height, width), height);
 				return;
 			}
 		}
 		if (KeyboardDict.TryGetValue(key, out var icon)) Texture = icon;
+	}
+
+	/// <summary>The D-pad direction the action is bound to, if any.</summary>
+	private static Vector2? PadDirection(string action)
+	{
+		if (!InputMap.HasAction(action)) return null;
+		foreach (InputEvent binding in InputMap.ActionGetEvents(action))
+		{
+			Vector2? direction = (binding as InputEventJoypadButton)?.ButtonIndex switch
+			{
+				JoyButton.DpadUp => Vector2.Up,
+				JoyButton.DpadRight => Vector2.Right,
+				JoyButton.DpadDown => Vector2.Down,
+				JoyButton.DpadLeft => Vector2.Left,
+				_ => null,
+			};
+			if (direction != null) return direction;
+		}
+		return null;
 	}
 }

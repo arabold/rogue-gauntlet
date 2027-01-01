@@ -60,7 +60,6 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		|| MovementComponent?.ActionGate is { IsStaggered: true } or { IsStatusLocked: true };
 	/// <summary>Runtime awareness of the owning actor, registered by its root like a defense evaluator. Null means never unaware.</summary>
 	public ICombatAwareness Awareness { get; set; }
-	[Export] public PackedScene HitEffect { get; set; }
 	[Export] public CombatFeedbackProfile FeedbackProfile { get; set; }
 	[Export] public ImpactSurfaceProfile ImpactSurface { get; set; }
 	[Export]
@@ -220,7 +219,8 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 					| ResistanceRules.Emphasis(resistance);
 			EmitSignalDamageResolved((int)outcome, amount, (int)emphasis);
 			var feedback = new CombatContactFeedback(snapshot, this, outcome, amount, healthLost, emphasis, reaction,
-				reactionSuppressed, lethal || HealthComponent?.IsDead == true, GlobalPosition, snapshot.IncomingDirection,
+				reactionSuppressed, lethal || HealthComponent?.IsDead == true,
+				armorReduction > 0 ? armorReduction / (armorReduction + amount) : 0, ContactPoint(snapshot), snapshot.IncomingDirection,
 				snapshot.Feedback ?? FeedbackProfile?.Capture() ?? default);
 			PublishContactResolved(in feedback);
 			return new DamageResolution(outcome, amount, hitStopScale);
@@ -311,7 +311,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 		if (finalDamage <= 0)
 		{
-			if (pushes) MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush);
+			if (pushes) MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush, contact.PushBreaksCommitment);
 			if (pulls)
 			{
 				// A ward takes the damage, not the chain around the body: what holds the target there lands with it.
@@ -353,11 +353,48 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (!reactionSuppressed && !statusLocked)
 			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
 		else if (pushes && !lethal)
-			MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush);
+			MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush, contact.PushBreaksCommitment);
 		if (pulls && !lethal) Pull(contact);
 		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
 
 		return isDefended ? Resolved(defenseEval.Outcome, finalDamage) : Resolved(DamageOutcome.Damaged, finalDamage);
+	}
+
+	/// <summary>How far out toward the hurtbox's edge a blow shows; the box stands a little proud of the body.</summary>
+	private const float ContactDepth = .85f;
+	/// <summary>The height above its feet at which an attacker's blow lands, when the target is tall enough.</summary>
+	private const float StrikeHeight = 1.1f;
+	private CollisionShape3D _contactShape;
+
+	/// <summary>
+	/// Where on this body the contact landed: on the side it came from, at the height of the projectile or the attacker's
+	/// arms, so a big body does not hide it.
+	/// </summary>
+	private Vector3 ContactPoint(in DamageContext contact)
+	{
+		if (!IsInstanceValid(_contactShape))
+			_contactShape = System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OfType<CollisionShape3D>(GetChildren()));
+		if (_contactShape?.Shape is not { } shape) return GlobalPosition;
+		Vector3 half = shape switch
+		{
+			SphereShape3D sphere => Vector3.One * sphere.Radius,
+			CapsuleShape3D capsule => new(capsule.Radius, capsule.Height / 2, capsule.Radius),
+			CylinderShape3D cylinder => new(cylinder.Radius, cylinder.Height / 2, cylinder.Radius),
+			BoxShape3D box => box.Size / 2,
+			_ => Vector3.Zero
+		};
+		Vector3 center = _contactShape.GlobalPosition;
+		if (half.X <= 0 || half.Y <= 0 || half.Z <= 0) return center;
+		Basis basis = _contactShape.GlobalBasis;
+		// The body as an ellipsoid: how far its surface lies from the centre along a world direction.
+		float Extent(Vector3 direction) => 1 / Mathf.Max(.0001f, (basis.Inverse() * direction / half).Length());
+		float height = contact.SourceNode is Projectile projectile && IsInstanceValid(projectile) ? projectile.GlobalPosition.Y
+			: contact.OwnerNode is Node3D owner && IsInstanceValid(owner) && owner.IsInsideTree() ? owner.GlobalPosition.Y + StrikeHeight
+			: center.Y;
+		float reach = Extent(Vector3.Up) * .6f;
+		var point = new Vector3(center.X, Mathf.Clamp(height, center.Y - reach, center.Y + reach), center.Z);
+		if (!contact.IncomingDirection.TryNormalizeHorizontal(out Vector3 incoming)) return point;
+		return point - incoming * (Extent(incoming) * ContactDepth);
 	}
 
 	private static readonly System.Collections.Generic.HashSet<string> UncreditedReported = [];
@@ -422,7 +459,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		}
 		if (reaction != HitReaction.Flinch && contact.Knockback != 0)
 			MovementComponent?.Push(contact.IncomingDirection, contact.Knockback);
-		bool shoved = pushes && MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush) == true;
+		bool shoved = pushes && MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush, contact.PushBreaksCommitment) == true;
 		if (shoved && reaction == HitReaction.Flinch && gate?.IsStaggered != true)
 		{
 			gate?.CancelCurrent(ActionInterruptReason.HitStun);
@@ -435,8 +472,6 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 	private void PublishContactResolved(in CombatContactFeedback feedback)
 	{
-		if (ContactResolved == null && feedback.Outcome == DamageOutcome.Damaged && !feedback.ReactionSuppressed)
-			SpawnHitEffect(feedback.Context.IncomingDirection);
 		if (ContactResolved != null)
 		{
 			foreach (CombatContactFeedbackHandler handler in ContactResolved.GetInvocationList())
@@ -450,18 +485,6 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			}
 		}
 		SignalBus.EmitCombatContactResolved(in feedback);
-	}
-
-	/// <summary>Keep the authored generic hit burst for damageable props without an actor feedback component.</summary>
-	private void SpawnHitEffect(Vector3 attackDirection)
-	{
-		if (HitEffect == null || !IsInsideTree()) return;
-		var particles = ScenePool.Spawn<GpuParticles3D>(HitEffect, this);
-		particles.Position = attackDirection.Normalized() * 0.5f;
-		particles.ResetPhysicsInterpolation();
-		particles.OneShot = true;
-		particles.Restart();
-		particles.Emitting = true;
 	}
 
 	private void RefreshDebugDraw()

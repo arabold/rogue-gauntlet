@@ -3,7 +3,9 @@
 [ext_resource type="Script" uid="uid://d24jmm2s5thpx" path="res://scenes/ui/menu/RunMenu.cs" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://bwlkdwblulyar" path="res://scenes/ui/menu/inventory_tab.tscn" id="2_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/system_tab.tscn" id="4_system"]
-[ext_resource type="Texture2D" uid="uid://d2os5jjj7o1je" path="res://assets/ui-kit/header_band.png" id="6_band"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/hero_tab.tscn" id="hero"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/menu_backdrop.tscn" id="backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/menu_header.tscn" id="header"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="7_key"]
 [ext_resource type="Texture2D" uid="uid://d0su10gmtpv0l" path="res://assets/ui-kit/coin.png" id="8_coin"]
 [ext_resource type="PackedScene" uid="uid://de08ncf3c1pg7" path="res://scenes/ui/menu/notes_tab.tscn" id="9_notes"]
@@ -11,13 +13,14 @@
 [ext_resource type="Script" uid="uid://b6w8clbl7nwd" path="res://scenes/ui/menu/BuyTab.cs" id="11_buy"]
 [ext_resource type="Script" uid="uid://cmss3qggrausb" path="res://scenes/ui/menu/SellTab.cs" id="12_sell"]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="shortcut"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/plaque_button.tscn" id="plaque"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_tab.tscn" id="book"]
+[ext_resource type="PackedScene" uid="uid://sfcadfcwbckw" path="res://scenes/ui/confirm_dialog.tscn" id="confirm"]
 [ext_resource type="Script" path="res://scenes/audio/UiAudioComponent.cs" id="ui_audio"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ui_click.tres" id="ui_click"]
 
-[node name="RunMenu" type="Control" node_paths=PackedStringArray("InventoryTab", "NotesTab", "BestiaryTab", "SystemTab", "CloseButton", "BuyTab", "SellTab", "TabStrip", "GoldLabel", "Banner", "PreviousKey", "NextKey", "ActionMenu")]
+[node name="RunMenu" type="Control" node_paths=PackedStringArray("HeroTab", "InventoryTab", "NotesTab", "BestiaryTab", "SystemTab", "CloseButton", "BuyTab", "SellTab", "TabStrip", "GoldLabel", "Banner", "PreviousKey", "NextKey", "Confirmation")]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -27,6 +30,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+HeroTab = NodePath("Pages/Hero")
 InventoryTab = NodePath("Pages/Inventory")
 NotesTab = NodePath("Pages/Notes")
 BestiaryTab = NodePath("Pages/Bestiary")
@@ -39,16 +43,10 @@ GoldLabel = NodePath("Header/Gold/GoldLabel")
 Banner = NodePath("Banner")
 PreviousKey = NodePath("Header/Tabs/PreviousKey")
 NextKey = NodePath("Header/Tabs/NextKey")
-ActionMenu = NodePath("ActionMenu")
+Confirmation = NodePath("Confirmation")
 
-[node name="Veil" type="Panel" parent="."]
+[node name="Backdrop" parent="." instance=ExtResource("backdrop")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"VeilPanel"
 
 [node name="Pages" type="Control" parent="."]
 layout_mode = 1
@@ -59,9 +57,14 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Inventory" parent="Pages" instance=ExtResource("2_inventory")]
+[node name="Hero" parent="Pages" instance=ExtResource("hero")]
 visible = false
 layout_mode = 1
+
+[node name="Inventory" parent="Pages" node_paths=PackedStringArray("Confirmation") instance=ExtResource("2_inventory")]
+visible = false
+layout_mode = 1
+Confirmation = NodePath("../../Confirmation")
 
 [node name="Notes" parent="Pages" instance=ExtResource("9_notes")]
 visible = false
@@ -71,67 +74,49 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 offset_left = 64.0
-offset_top = 184.0
+offset_top = 164.0
 offset_right = -64.0
-offset_bottom = -32.0
+offset_bottom = -24.0
 
 [node name="System" parent="Pages" instance=ExtResource("4_system")]
 visible = false
 layout_mode = 1
 
-[node name="Buy" parent="Pages" node_paths=PackedStringArray("List", "Inspector", "PriceLabel") instance=ExtResource("10_trade")]
+[node name="Buy" parent="Pages" node_paths=PackedStringArray("List", "Card") instance=ExtResource("10_trade")]
 visible = false
 layout_mode = 1
 script = ExtResource("11_buy")
-List = NodePath("Columns/Items")
-Inspector = NodePath("Columns/Selected")
-PriceLabel = NodePath("Columns/Selected/PriceLabel")
+List = NodePath("List")
+Card = NodePath("Card")
 
-[node name="Sell" parent="Pages" node_paths=PackedStringArray("List", "Inspector", "PriceLabel") instance=ExtResource("10_trade")]
+[node name="Sell" parent="Pages" node_paths=PackedStringArray("List", "Card") instance=ExtResource("10_trade")]
 visible = false
 layout_mode = 1
 script = ExtResource("12_sell")
-List = NodePath("Columns/Items")
-Inspector = NodePath("Columns/Selected")
-PriceLabel = NodePath("Columns/Selected/PriceLabel")
+List = NodePath("List")
+Card = NodePath("Card")
 
-[node name="Header" type="NinePatchRect" parent="."]
+[node name="Header" parent="." instance=ExtResource("header")]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 174.0
-grow_horizontal = 2
-mouse_filter = 2
-texture = ExtResource("6_band")
-patch_margin_bottom = 68
-axis_stretch_horizontal = 1
 
-[node name="Close" parent="Header" instance=ExtResource("shortcut")]
-custom_minimum_size = Vector2(264, 76)
+[node name="Close" parent="Header" instance=ExtResource("plaque")]
 layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -760.0
-offset_top = 14.0
-offset_right = -480.0
-offset_bottom = 90.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_right = 212.0
+theme_type_variation = &"PlankButton"
+
+[node name="Caption" parent="Header/Close/Row" index="1"]
+theme_type_variation = &"PlankButtonLabel"
 text = "Back"
 
 [node name="Tabs" type="HBoxContainer" parent="Header"]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -568.0
-offset_top = 8.0
-offset_right = 568.0
-offset_bottom = 102.0
-scale = Vector2(0.82, 0.82)
-pivot_offset = Vector2(568, 0)
-grow_horizontal = 2
+anchor_bottom = 1.0
+offset_left = 236.0
+offset_right = 1300.0
 mouse_filter = 2
 theme_override_constants/separation = 8
-alignment = 1
 
 [node name="PreviousKey" parent="Header/Tabs" instance=ExtResource("7_key")]
 custom_minimum_size = Vector2(40, 40)
@@ -143,31 +128,23 @@ expand_mode = 1
 stretch_mode = 5
 ActionBinding = "menu_previous_tab"
 
-[node name="LeftGap" type="Control" parent="Header/Tabs"]
-custom_minimum_size = Vector2(24, 0)
-layout_mode = 2
-mouse_filter = 2
-
 [node name="TabStrip" type="TabBar" parent="Header/Tabs"]
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"MenuTabBar"
 current_tab = 0
 clip_tabs = false
 scrolling_enabled = false
 scroll_to_selected = false
-tab_count = 6
-tab_0/title = "Inventory"
-tab_1/title = "Notes"
-tab_2/title = "Bestiary"
-tab_3/title = "System"
-tab_4/title = "Buy"
-tab_5/title = "Sell"
-
-[node name="RightGap" type="Control" parent="Header/Tabs"]
-custom_minimum_size = Vector2(24, 0)
-layout_mode = 2
-mouse_filter = 2
+tab_count = 7
+tab_0/title = "Hero"
+tab_1/title = "Inventory"
+tab_2/title = "Notes"
+tab_3/title = "Bestiary"
+tab_4/title = "System"
+tab_5/title = "Buy"
+tab_6/title = "Sell"
 
 [node name="NextKey" parent="Header/Tabs" instance=ExtResource("7_key")]
 custom_minimum_size = Vector2(40, 40)
@@ -184,10 +161,9 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = -264.0
-offset_top = 26.0
 offset_right = -64.0
-offset_bottom = 74.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 8
@@ -221,9 +197,13 @@ grow_horizontal = 2
 theme_type_variation = &"AccentLabel"
 horizontal_alignment = 1
 
-[node name="ActionMenu" type="PopupMenu" parent="."]
+[node name="Confirmation" parent="." instance=ExtResource("confirm")]
+visible = false
+layout_mode = 1
 
 [node name="UiAudioComponent" type="Node" parent="." node_paths=PackedStringArray("ButtonRoot")]
 script = ExtResource("ui_audio")
 ButtonRoot = NodePath("..")
 PressedCue = ExtResource("ui_click")
+
+[editable path="Header/Close"]

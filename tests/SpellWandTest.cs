@@ -196,13 +196,13 @@ public partial class SpellWandTest
 		foreach (bool known in new[] { true, false })
 		{
 			staff.AttributesKnown = known;
-			var lines = TooltipLines(staff, null);
+			var lines = TestFactories.ItemLines(staff, null);
 			AssertInt(lines.Count(line => line.Contains("Chain Lightning"))).IsEqual(1);
 			AssertBool(lines.Any(line => line.Contains("per hit") || line.Contains("per cast"))).IsFalse();
-			AssertBool(lines.Any(line => line.EndsWith(" Damage"))).IsTrue();
+			AssertBool(lines.Any(line => line.StartsWith("Damage "))).IsTrue();
 		}
 		staff.CrystalQuality = ItemQuality.Rare;
-		AssertBool(TooltipLines(staff, null).Any(line => line.Contains("+30% crystal spell power"))).IsTrue();
+		AssertBool(TestFactories.ItemLines(staff, null).Any(line => line.Contains("+30% spell power"))).IsTrue();
 	}
 
 	[TestCase]
@@ -337,10 +337,10 @@ public partial class SpellWandTest
 
 		// The crystal in the pack, not the wand, quotes the spell: at the wielded wand's level and with its hit.
 		var fireballDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/fire/fireball_combat.tres");
-		AssertArray(TooltipLines(crystalSlot.Item, player)).Contains("Fireball (Level 1)",
+		AssertArray(TestFactories.ItemLines(crystalSlot.Item, player)).Contains("Fireball (Level 1)",
 			$"{((SpellCrystal)crystalSlot.Item).Spell.ManaCost(1):0} mana per cast",
 			SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
-		AssertBool(TooltipLines(crystalSlot.Item, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
+		AssertBool(TestFactories.ItemLines(crystalSlot.Item, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
 
 		// An identical spell still exchanges crystals and binds the wand.
 		var incoming = (SpellCrystal)ItemFactory.Create(flashFreeze);
@@ -348,9 +348,9 @@ public partial class SpellWandTest
 		incoming.IsBargain = true;
 		incoming.CurseStatusKnown = false;
 		float baseCost = incoming.Spell.ManaCost(wand.SpellLevel);
-		AssertArray(TooltipLines(incoming, player)).Contains($"{baseCost:0} mana per cast");
+		AssertArray(TestFactories.ItemLines(incoming, player)).Contains($"{baseCost:0} mana per cast");
 		incoming.RevealCurseStatus();
-		AssertArray(TooltipLines(incoming, player)).Contains($"{baseCost * .75f:0.##} mana per cast");
+		AssertArray(TestFactories.ItemLines(incoming, player)).Contains($"{baseCost * .75f:0.##} mana per cast");
 		incoming.CurseStatusKnown = false;
 		var sameSpell = Pack(incoming);
 		AssertBool(player.InventoryController.TryLoad(sameSpell).Success).IsTrue();
@@ -383,15 +383,6 @@ public partial class SpellWandTest
 		TestFactories.EquipItem(player, wand, EquipmentSlot.WeaponHand);
 		AssertBool(player.SpellCaster.IsBoundTo(wand)).IsTrue();
 		return (harness, wand);
-	}
-
-	private static List<string> TooltipLines(Item item, Player viewer)
-	{
-		var view = new ItemDetailsView();
-		view.SetItem(item, viewer);
-		var lines = view.GetChildren().OfType<Label>().Select(label => label.Text).ToList();
-		view.Free();
-		return lines;
 	}
 
 	private static async Task<EnemyBase> SpawnTarget(ISceneRunner runner, Vector3 position)

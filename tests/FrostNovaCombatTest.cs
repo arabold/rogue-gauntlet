@@ -101,10 +101,10 @@ public partial class FrostNovaCombatTest
 		TestFactories.PrepareCombatMonster(target);
 		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Flash Freeze");
 		AssertBool(Freeze(frost).ActsAt(1)).IsFalse();
-		string[] level1Lines = Effect.DescribeAll(frost.Definition.Effects, level: 1).ToArray();
+		string[] level1Lines = Effect.DescribeAll(frost.Definition.Effects, level: 1).Select(line => line.Text).ToArray();
 		AssertInt(level1Lines.Length).IsEqual(2);
 		AssertBool(level1Lines.Any(line => line.Contains("0 s"))).IsFalse();
-		AssertArray(Effect.DescribeAll(frost.Definition.Effects, level: 2)).Contains(Freeze(frost).Describe(2));
+		AssertArray(Effect.DescribeAll(frost.Definition.Effects, level: 2).Select(line => line.Text)).Contains(Freeze(frost).Describe(2));
 
 		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 4 })).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 50);

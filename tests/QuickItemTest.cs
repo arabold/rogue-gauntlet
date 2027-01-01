@@ -310,15 +310,15 @@ public partial class QuickItemTest
 		actionSlot.SetQuantity(0);
 
 		SignalBus.EmitPlayerActionSlotChanged(0, actionSlot);
-		AssertString(label.Text).IsEqual("x0");
+		AssertString(label.Text).IsEqual("×0");
 
 		actionSlot.SetQuantity(1);
 		SignalBus.EmitPlayerActionSlotChanged(0, actionSlot);
-		AssertString(label.Text).IsEqual("x1");
+		AssertString(label.Text).IsEqual("×1");
 
 		actionSlot.SetQuantity(5);
 		SignalBus.EmitPlayerActionSlotChanged(0, actionSlot);
-		AssertString(label.Text).IsEqual("x5");
+		AssertString(label.Text).IsEqual("×5");
 
 		// Non-stackable food never displays count
 		actionSlot.AssignAction(0, food as IPlayerAction, null);
@@ -333,10 +333,10 @@ public partial class QuickItemTest
 
 		var inventorySlot = new InventoryItemSlot { Item = potion, Quantity = 1 };
 		panel.SetItem(inventorySlot, false);
-		AssertString(panelQtyLabel.Text).IsEqual("x1");
+		AssertString(panelQtyLabel.Text).IsEqual("×1");
 
 		inventorySlot.Quantity = 4;
-		AssertString(panelQtyLabel.Text).IsEqual("x4");
+		AssertString(panelQtyLabel.Text).IsEqual("×4");
 
 		var foodSlot = new InventoryItemSlot { Item = food, Quantity = 1 };
 		panel.SetItem(foodSlot, false);

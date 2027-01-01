@@ -23,7 +23,7 @@ public partial class CombatAudioTest
 		public bool Succeeds { get; set; }
 		public Action OnCast { get; set; }
 		public int Calls { get; private set; }
-		public IEnumerable<string> DescribeLevel(in SpellPower power) => [];
+		public IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) => [];
 		public bool CanCast(in SpellCastContext context) => true;
 		public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 		{

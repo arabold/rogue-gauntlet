@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://c71hsyyiyu6y4"]
 
+[ext_resource type="Resource" path="res://scenes/effects/combat/elemental_impacts.tres" id="elemental_impacts"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_wall_chips.tscn" id="surface_chips"]
 [ext_resource type="Script" uid="uid://dxnc8f13ftw8j" path="res://scenes/attacks/Projectile.cs" id="1_ve8w4"]
 [ext_resource type="PackedScene" uid="uid://blsurcr8183cv" path="res://scenes/components/hit_box_component.tscn" id="2_p3b8w"]
 
@@ -106,6 +108,8 @@ shadow_mesh = SubResource("ArrayMesh_73brr")
 
 [node name="Projectile" type="Node3D"]
 script = ExtResource("1_ve8w4")
+ElementalImpacts = ExtResource("elemental_impacts")
+SurfaceChips = ExtResource("surface_chips")
 
 [node name="Pivot" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0, 0, -0.5)

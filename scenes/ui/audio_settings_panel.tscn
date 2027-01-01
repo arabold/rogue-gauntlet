@@ -22,38 +22,49 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
-MasterSlider = NodePath("Content/Mix/Output/MasterSlider")
-MasterValue = NodePath("Content/Mix/Output/Heading/MasterValue")
-MusicSlider = NodePath("Content/Mix/Channels/MusicRow/MusicSlider")
-MusicValue = NodePath("Content/Mix/Channels/MusicRow/MusicValue")
-EffectsSlider = NodePath("Content/Mix/Channels/EffectsRow/EffectsSlider")
-EffectsValue = NodePath("Content/Mix/Channels/EffectsRow/EffectsValue")
-VoiceSlider = NodePath("Content/Mix/Channels/VoiceRow/VoiceSlider")
-VoiceValue = NodePath("Content/Mix/Channels/VoiceRow/VoiceValue")
-UiSlider = NodePath("Content/Mix/Channels/UiRow/UiSlider")
-UiValue = NodePath("Content/Mix/Channels/UiRow/UiValue")
-StereoButton = NodePath("Content/Mix/Output/Modes/Stereo")
-MonoButton = NodePath("Content/Mix/Output/Modes/Mono")
+MasterSlider = NodePath("Content/Sheet/Margin/Mix/Output/MasterSlider")
+MasterValue = NodePath("Content/Sheet/Margin/Mix/Output/Heading/MasterValue")
+MusicSlider = NodePath("Content/Sheet/Margin/Mix/Channels/MusicRow/MusicSlider")
+MusicValue = NodePath("Content/Sheet/Margin/Mix/Channels/MusicRow/MusicValue")
+EffectsSlider = NodePath("Content/Sheet/Margin/Mix/Channels/EffectsRow/EffectsSlider")
+EffectsValue = NodePath("Content/Sheet/Margin/Mix/Channels/EffectsRow/EffectsValue")
+VoiceSlider = NodePath("Content/Sheet/Margin/Mix/Channels/VoiceRow/VoiceSlider")
+VoiceValue = NodePath("Content/Sheet/Margin/Mix/Channels/VoiceRow/VoiceValue")
+UiSlider = NodePath("Content/Sheet/Margin/Mix/Channels/UiRow/UiSlider")
+UiValue = NodePath("Content/Sheet/Margin/Mix/Channels/UiRow/UiValue")
+StereoButton = NodePath("Content/Sheet/Margin/Mix/Output/Modes/Stereo")
+MonoButton = NodePath("Content/Sheet/Margin/Mix/Output/Modes/Mono")
 StatusLabel = NodePath("Content/StatusLabel")
 
 [node name="Content" type="VBoxContainer" parent="."]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Mix" type="HBoxContainer" parent="Content"]
+[node name="Sheet" type="PanelContainer" parent="Content"]
+layout_mode = 2
+theme_type_variation = &"ItemPanel"
+
+[node name="Margin" type="MarginContainer" parent="Content/Sheet"]
+layout_mode = 2
+theme_override_constants/margin_left = 52
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 32
+
+[node name="Mix" type="HBoxContainer" parent="Content/Sheet/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 54
 
-[node name="Output" type="VBoxContainer" parent="Content/Mix"]
+[node name="Output" type="VBoxContainer" parent="Content/Sheet/Margin/Mix"]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="Heading" type="HBoxContainer" parent="Content/Mix/Output"]
+[node name="Heading" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Output"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Icon" type="TextureRect" parent="Content/Mix/Output/Heading"]
+[node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Output/Heading"]
 custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 size_flags_vertical = 4
@@ -62,40 +73,40 @@ texture = ExtResource("audio")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Content/Mix/Output/Heading"]
+[node name="Name" type="Label" parent="Content/Sheet/Margin/Mix/Output/Heading"]
 size_flags_horizontal = 3
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
 text = "Master"
 
-[node name="MasterValue" type="Label" parent="Content/Mix/Output/Heading"]
+[node name="MasterValue" type="Label" parent="Content/Sheet/Margin/Mix/Output/Heading"]
 custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="MasterSlider" parent="Content/Mix/Output" instance=ExtResource("slider")]
+[node name="MasterSlider" parent="Content/Sheet/Margin/Mix/Output" instance=ExtResource("slider")]
 custom_minimum_size = Vector2(500, 100)
 layout_mode = 2
 focus_neighbor_top = NodePath("../Modes/Stereo")
 focus_neighbor_bottom = NodePath("../../Channels/MusicRow/MusicSlider")
 
-[node name="Gap" type="Control" parent="Content/Mix/Output"]
+[node name="Gap" type="Control" parent="Content/Sheet/Margin/Mix/Output"]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="Caption" type="Label" parent="Content/Mix/Output"]
+[node name="Caption" type="Label" parent="Content/Sheet/Margin/Mix/Output"]
 layout_mode = 2
 theme_type_variation = &"MenuAccent"
 text = "OUTPUT"
 
-[node name="Modes" type="HBoxContainer" parent="Content/Mix/Output"]
+[node name="Modes" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Output"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 24
 
-[node name="Stereo" type="Button" parent="Content/Mix/Output/Modes"]
-custom_minimum_size = Vector2(232, 100)
+[node name="Stereo" type="Button" parent="Content/Sheet/Margin/Mix/Output/Modes"]
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_neighbor_top = NodePath("../../../Channels/UiRow/UiSlider")
@@ -106,8 +117,8 @@ toggle_mode = true
 button_group = SubResource("output")
 text = "Stereo"
 
-[node name="Mono" type="Button" parent="Content/Mix/Output/Modes"]
-custom_minimum_size = Vector2(232, 100)
+[node name="Mono" type="Button" parent="Content/Sheet/Margin/Mix/Output/Modes"]
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_neighbor_top = NodePath("../../../Channels/UiRow/UiSlider")
@@ -118,19 +129,19 @@ toggle_mode = true
 button_group = SubResource("output")
 text = "Mono"
 
-[node name="Divider" type="VSeparator" parent="Content/Mix"]
+[node name="Divider" type="VSeparator" parent="Content/Sheet/Margin/Mix"]
 layout_mode = 2
 theme_type_variation = &"MenuSeparator"
 
-[node name="Channels" type="VBoxContainer" parent="Content/Mix"]
+[node name="Channels" type="VBoxContainer" parent="Content/Sheet/Margin/Mix"]
 layout_mode = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 24
 
-[node name="MusicRow" type="HBoxContainer" parent="Content/Mix/Channels"]
+[node name="MusicRow" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Channels"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Icon" type="TextureRect" parent="Content/Mix/Channels/MusicRow"]
+[node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Channels/MusicRow"]
 custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
 size_flags_vertical = 4
@@ -139,29 +150,29 @@ texture = ExtResource("music")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Content/Mix/Channels/MusicRow"]
+[node name="Name" type="Label" parent="Content/Sheet/Margin/Mix/Channels/MusicRow"]
 custom_minimum_size = Vector2(178, 0)
 layout_mode = 2
 theme_type_variation = &"MenuValue"
 text = "Music"
 
-[node name="MusicSlider" parent="Content/Mix/Channels/MusicRow" instance=ExtResource("slider")]
+[node name="MusicSlider" parent="Content/Sheet/Margin/Mix/Channels/MusicRow" instance=ExtResource("slider")]
 layout_mode = 2
 focus_neighbor_top = NodePath("../../../Output/MasterSlider")
 focus_neighbor_bottom = NodePath("../../EffectsRow/EffectsSlider")
 
-[node name="MusicValue" type="Label" parent="Content/Mix/Channels/MusicRow"]
+[node name="MusicValue" type="Label" parent="Content/Sheet/Margin/Mix/Channels/MusicRow"]
 custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_type_variation = &"MenuAccent"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="EffectsRow" type="HBoxContainer" parent="Content/Mix/Channels"]
+[node name="EffectsRow" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Channels"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Icon" type="TextureRect" parent="Content/Mix/Channels/EffectsRow"]
+[node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Channels/EffectsRow"]
 custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
 size_flags_vertical = 4
@@ -170,29 +181,29 @@ texture = ExtResource("effects")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Content/Mix/Channels/EffectsRow"]
+[node name="Name" type="Label" parent="Content/Sheet/Margin/Mix/Channels/EffectsRow"]
 custom_minimum_size = Vector2(178, 0)
 layout_mode = 2
 theme_type_variation = &"MenuValue"
 text = "Effects"
 
-[node name="EffectsSlider" parent="Content/Mix/Channels/EffectsRow" instance=ExtResource("slider")]
+[node name="EffectsSlider" parent="Content/Sheet/Margin/Mix/Channels/EffectsRow" instance=ExtResource("slider")]
 layout_mode = 2
 focus_neighbor_top = NodePath("../../MusicRow/MusicSlider")
 focus_neighbor_bottom = NodePath("../../VoiceRow/VoiceSlider")
 
-[node name="EffectsValue" type="Label" parent="Content/Mix/Channels/EffectsRow"]
+[node name="EffectsValue" type="Label" parent="Content/Sheet/Margin/Mix/Channels/EffectsRow"]
 custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_type_variation = &"MenuAccent"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="VoiceRow" type="HBoxContainer" parent="Content/Mix/Channels"]
+[node name="VoiceRow" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Channels"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Icon" type="TextureRect" parent="Content/Mix/Channels/VoiceRow"]
+[node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Channels/VoiceRow"]
 custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
 size_flags_vertical = 4
@@ -201,29 +212,29 @@ texture = ExtResource("voice")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Content/Mix/Channels/VoiceRow"]
+[node name="Name" type="Label" parent="Content/Sheet/Margin/Mix/Channels/VoiceRow"]
 custom_minimum_size = Vector2(178, 0)
 layout_mode = 2
 theme_type_variation = &"MenuValue"
 text = "Voice"
 
-[node name="VoiceSlider" parent="Content/Mix/Channels/VoiceRow" instance=ExtResource("slider")]
+[node name="VoiceSlider" parent="Content/Sheet/Margin/Mix/Channels/VoiceRow" instance=ExtResource("slider")]
 layout_mode = 2
 focus_neighbor_top = NodePath("../../EffectsRow/EffectsSlider")
 focus_neighbor_bottom = NodePath("../../UiRow/UiSlider")
 
-[node name="VoiceValue" type="Label" parent="Content/Mix/Channels/VoiceRow"]
+[node name="VoiceValue" type="Label" parent="Content/Sheet/Margin/Mix/Channels/VoiceRow"]
 custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_type_variation = &"MenuAccent"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="UiRow" type="HBoxContainer" parent="Content/Mix/Channels"]
+[node name="UiRow" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Channels"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Icon" type="TextureRect" parent="Content/Mix/Channels/UiRow"]
+[node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Channels/UiRow"]
 custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
 size_flags_vertical = 4
@@ -232,18 +243,18 @@ texture = ExtResource("interface")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Content/Mix/Channels/UiRow"]
+[node name="Name" type="Label" parent="Content/Sheet/Margin/Mix/Channels/UiRow"]
 custom_minimum_size = Vector2(178, 0)
 layout_mode = 2
 theme_type_variation = &"MenuValue"
 text = "Interface"
 
-[node name="UiSlider" parent="Content/Mix/Channels/UiRow" instance=ExtResource("slider")]
+[node name="UiSlider" parent="Content/Sheet/Margin/Mix/Channels/UiRow" instance=ExtResource("slider")]
 layout_mode = 2
 focus_neighbor_top = NodePath("../../VoiceRow/VoiceSlider")
 focus_neighbor_bottom = NodePath("../../../Output/Modes/Stereo")
 
-[node name="UiValue" type="Label" parent="Content/Mix/Channels/UiRow"]
+[node name="UiValue" type="Label" parent="Content/Sheet/Margin/Mix/Channels/UiRow"]
 custom_minimum_size = Vector2(94, 0)
 layout_mode = 2
 theme_type_variation = &"MenuAccent"

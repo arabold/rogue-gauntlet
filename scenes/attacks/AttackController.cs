@@ -831,6 +831,8 @@ public partial class AttackController : Node, IParryInterruptible
 			Impact = _currentAttack.Impact,
 			PushDirection = _currentAttack.ThrowsAside ? ThrowAside(incomingDir) : null,
 			Critical = critical,
+			Blunt = _currentAttack.Blunt,
+			SwingDirection = SwingDirection(),
 			Feedback = _preparedAttack.Feedback,
 			LandedBlow = _currentAttack.LandedBlow
 		};
@@ -851,6 +853,39 @@ public partial class AttackController : Node, IParryInterruptible
 			damageable.TakeDamage(damage, incomingDir, _actor);
 			ReportFeedback("Contact", damage);
 		}
+	}
+
+	/// <summary>The slice of the contact window, from its start, over which the blade's direction is read.</summary>
+	private const float SwingSlice = .4f;
+	private ulong _swingExecution = ulong.MaxValue;
+	private Vector3 _swingDirection;
+
+	/// <summary>
+	/// The way the blade's tip travels as this swing's contact opens, read once per swing from the attack's own poses. Zero
+	/// for an attack without a marked blade.
+	/// </summary>
+	private Vector3 SwingDirection()
+	{
+		if (_swingExecution == _executionSequence) return _swingDirection;
+		_swingExecution = _executionSequence;
+		_swingDirection = Vector3.Zero;
+		var playback = _preparedAttack.Playback;
+		if (!EffectsEnabled || playback == null || AnimationComponent == null
+			|| FindWeaponInstance()?.FindChild("TrailTip", true, false) is not Marker3D tip) return _swingDirection;
+		var mount = tip.GetAncestorOrNull<BoneAttachment3D>();
+		double duration = _preparedAttack.Duration;
+		float start = _currentAttack.HitWindowStart, end = Mathf.Lerp(start, _currentAttack.HitWindowEnd, SwingSlice);
+		Vector3 TipAt(double time)
+		{
+			AnimationComponent.Sample(playback, time / duration);
+			mount?.OnSkeletonUpdate();
+			return tip.GlobalPosition;
+		}
+		Vector3 from = TipAt(start), to = TipAt(end);
+		// Pose the actor back at the swing's own time.
+		TipAt(_elapsedTime);
+		Vector3 travel = to - from;
+		return _swingDirection = travel.LengthSquared() > .01f ? travel.Normalized() : Vector3.Zero;
 	}
 
 	/// <summary>Sideways off the run, toward the side <paramref name="toTarget"/> lies on; dead ahead goes right.</summary>

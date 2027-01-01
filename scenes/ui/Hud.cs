@@ -87,6 +87,7 @@ public partial class Hud : Control
 	{
 		MainHand.FirstActionKey.UseGamepad = MainHand.SecondActionKey.UseGamepad = KeyBinding.GamepadActive;
 		ClassMove.FirstActionKey.UseGamepad = KeyBinding.GamepadActive;
+		Dodge.ActionKey.UseGamepad = KeyBinding.GamepadActive;
 		foreach (var item in QuickItems) item.Shortcut.UseGamepad = KeyBinding.GamepadActive;
 	}
 

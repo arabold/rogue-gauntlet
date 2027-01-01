@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://cl2dby457o0g7" path="res://scenes/player/classes/character_catalog.tres" id="2_catalog"]
 [ext_resource type="Texture2D" uid="uid://cqdvceswgewai" path="res://assets/ui-kit/arrow_left.png" id="3_left"]
 [ext_resource type="Texture2D" uid="uid://c2ghgaot5h8tq" path="res://assets/ui-kit/arrow_right.png" id="4_right"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/scroll_divider.png" id="divider"]
 
 [ext_resource type="PackedScene" path="res://scenes/menu/back_button.tscn" id="back"]
 
@@ -18,43 +19,56 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_panel")
 Catalog = ExtResource("2_catalog")
-NameLabel = NodePath("Column/NameRow/Name")
-TaglineLabel = NodePath("Column/Tagline")
-StrengthValue = NodePath("Column/Stats/Strength/Value")
-DexterityValue = NodePath("Column/Stats/Dexterity/Value")
-VitalityValue = NodePath("Column/Stats/Vitality/Value")
-IntelligenceValue = NodePath("Column/Stats/Intelligence/Value")
-HealthValue = NodePath("Column/Stats/Health/Value")
-ManaValue = NodePath("Column/Stats/Mana/Value")
-PreviousButton = NodePath("Column/NameRow/PreviousButton")
-NextButton = NodePath("Column/NameRow/NextButton")
+NameLabel = NodePath("Sheet/Margin/Column/NameRow/Name")
+TaglineLabel = NodePath("Sheet/Margin/Column/Tagline")
+StrengthValue = NodePath("Sheet/Margin/Column/Stats/Strength/Value")
+DexterityValue = NodePath("Sheet/Margin/Column/Stats/Dexterity/Value")
+VitalityValue = NodePath("Sheet/Margin/Column/Stats/Vitality/Value")
+IntelligenceValue = NodePath("Sheet/Margin/Column/Stats/Intelligence/Value")
+HealthValue = NodePath("Sheet/Margin/Column/Stats/Health/Value")
+ManaValue = NodePath("Sheet/Margin/Column/Stats/Mana/Value")
+PreviousButton = NodePath("Sheet/Margin/Column/NameRow/PreviousButton")
+NextButton = NodePath("Sheet/Margin/Column/NameRow/NextButton")
 BackButton = NodePath("BackButton")
-StartButton = NodePath("Column/StartButton")
+StartButton = NodePath("Sheet/Margin/Column/StartButton")
 
-[node name="Column" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(740, 0)
+[node name="Sheet" type="PanelContainer" parent="."]
 layout_mode = 1
-anchor_left = 0.275
-anchor_right = 0.275
-anchor_top = 0.55
-anchor_bottom = 0.55
+anchor_left = 0.245
+anchor_top = 0.5
+anchor_right = 0.245
+anchor_bottom = 0.5
+offset_top = 44.0
+offset_bottom = 44.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 12
+theme_type_variation = &"ItemPanel"
 
-[node name="Caption" type="Label" parent="Column"]
+[node name="Margin" type="MarginContainer" parent="Sheet"]
+layout_mode = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 38
+
+[node name="Column" type="VBoxContainer" parent="Sheet/Margin"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Caption" type="Label" parent="Sheet/Margin/Column"]
 layout_mode = 2
 theme_type_variation = &"MenuAccent"
 text = "Choose your hero"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="NameRow" type="HBoxContainer" parent="Column"]
+[node name="NameRow" type="HBoxContainer" parent="Sheet/Margin/Column"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="PreviousButton" type="Button" parent="Column/NameRow"]
-custom_minimum_size = Vector2(110, 104)
+[node name="PreviousButton" type="Button" parent="Sheet/Margin/Column/NameRow"]
+custom_minimum_size = Vector2(100, 96)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
@@ -62,15 +76,15 @@ theme_type_variation = &"ArrowButton"
 icon = ExtResource("3_left")
 icon_alignment = 1
 
-[node name="Name" type="Label" parent="Column/NameRow"]
+[node name="Name" type="Label" parent="Sheet/Margin/Column/NameRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeroName"
 text = "Barbarian"
 horizontal_alignment = 1
 
-[node name="NextButton" type="Button" parent="Column/NameRow"]
-custom_minimum_size = Vector2(110, 104)
+[node name="NextButton" type="Button" parent="Sheet/Margin/Column/NameRow"]
+custom_minimum_size = Vector2(100, 96)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
@@ -78,128 +92,135 @@ theme_type_variation = &"ArrowButton"
 icon = ExtResource("4_right")
 icon_alignment = 1
 
-[node name="Tagline" type="Label" parent="Column"]
+[node name="Tagline" type="Label" parent="Sheet/Margin/Column"]
 layout_mode = 2
 theme_type_variation = &"MenuText"
 text = "Heavy hitter. Shrugs off blows."
 horizontal_alignment = 1
 
-[node name="Divider" type="HSeparator" parent="Column"]
+[node name="Divider" type="TextureRect" parent="Sheet/Margin/Column"]
+custom_minimum_size = Vector2(480, 56)
 layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("divider")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Stats" type="HBoxContainer" parent="Column"]
+[node name="Stats" type="GridContainer" parent="Sheet/Margin/Column"]
 layout_mode = 2
+theme_override_constants/v_separation = 12
+columns = 3
 
-[node name="Strength" type="VBoxContainer" parent="Column/Stats"]
+[node name="Strength" type="VBoxContainer" parent="Sheet/Margin/Column/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Column/Stats/Strength"]
+[node name="Caption" type="Label" parent="Sheet/Margin/Column/Stats/Strength"]
 layout_mode = 2
 theme_type_variation = &"MenuCaption"
 text = "STR"
 horizontal_alignment = 1
 
-[node name="Value" type="Label" parent="Column/Stats/Strength"]
+[node name="Value" type="Label" parent="Sheet/Margin/Column/Stats/Strength"]
 layout_mode = 2
 theme_type_variation = &"MenuValue"
 text = "10"
 horizontal_alignment = 1
 
-[node name="Dexterity" type="VBoxContainer" parent="Column/Stats"]
+[node name="Dexterity" type="VBoxContainer" parent="Sheet/Margin/Column/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Column/Stats/Dexterity"]
+[node name="Caption" type="Label" parent="Sheet/Margin/Column/Stats/Dexterity"]
 layout_mode = 2
 theme_type_variation = &"MenuCaption"
 text = "DEX"
 horizontal_alignment = 1
 
-[node name="Value" type="Label" parent="Column/Stats/Dexterity"]
+[node name="Value" type="Label" parent="Sheet/Margin/Column/Stats/Dexterity"]
 layout_mode = 2
 theme_type_variation = &"MenuValue"
 text = "10"
 horizontal_alignment = 1
 
-[node name="Vitality" type="VBoxContainer" parent="Column/Stats"]
+[node name="Vitality" type="VBoxContainer" parent="Sheet/Margin/Column/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Column/Stats/Vitality"]
+[node name="Caption" type="Label" parent="Sheet/Margin/Column/Stats/Vitality"]
 layout_mode = 2
 theme_type_variation = &"MenuCaption"
 text = "VIT"
 horizontal_alignment = 1
 
-[node name="Value" type="Label" parent="Column/Stats/Vitality"]
+[node name="Value" type="Label" parent="Sheet/Margin/Column/Stats/Vitality"]
 layout_mode = 2
 theme_type_variation = &"MenuValue"
 text = "10"
 horizontal_alignment = 1
 
-[node name="Intelligence" type="VBoxContainer" parent="Column/Stats"]
+[node name="Intelligence" type="VBoxContainer" parent="Sheet/Margin/Column/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Column/Stats/Intelligence"]
+[node name="Caption" type="Label" parent="Sheet/Margin/Column/Stats/Intelligence"]
 layout_mode = 2
 theme_type_variation = &"MenuCaption"
 text = "INT"
 horizontal_alignment = 1
 
-[node name="Value" type="Label" parent="Column/Stats/Intelligence"]
+[node name="Value" type="Label" parent="Sheet/Margin/Column/Stats/Intelligence"]
 layout_mode = 2
 theme_type_variation = &"MenuValue"
 text = "10"
 horizontal_alignment = 1
 
-[node name="Health" type="VBoxContainer" parent="Column/Stats"]
+[node name="Health" type="VBoxContainer" parent="Sheet/Margin/Column/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Column/Stats/Health"]
+[node name="Caption" type="Label" parent="Sheet/Margin/Column/Stats/Health"]
 layout_mode = 2
 theme_type_variation = &"MenuCaption"
 text = "HP"
 horizontal_alignment = 1
 
-[node name="Value" type="Label" parent="Column/Stats/Health"]
+[node name="Value" type="Label" parent="Sheet/Margin/Column/Stats/Health"]
 layout_mode = 2
 theme_type_variation = &"HealthValue"
 text = "10"
 horizontal_alignment = 1
 
-[node name="Mana" type="VBoxContainer" parent="Column/Stats"]
+[node name="Mana" type="VBoxContainer" parent="Sheet/Margin/Column/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Column/Stats/Mana"]
+[node name="Caption" type="Label" parent="Sheet/Margin/Column/Stats/Mana"]
 layout_mode = 2
 theme_type_variation = &"MenuCaption"
 text = "MP"
 horizontal_alignment = 1
 
-[node name="Value" type="Label" parent="Column/Stats/Mana"]
+[node name="Value" type="Label" parent="Sheet/Margin/Column/Stats/Mana"]
 layout_mode = 2
 theme_type_variation = &"ManaValue"
 text = "10"
 horizontal_alignment = 1
 
-[node name="Gap" type="Control" parent="Column"]
-custom_minimum_size = Vector2(0, 32)
+[node name="Gap" type="Control" parent="Sheet/Margin/Column"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 
-[node name="StartButton" type="Button" parent="Column"]
-custom_minimum_size = Vector2(540, 128)
+[node name="StartButton" type="Button" parent="Sheet/Margin/Column"]
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
-size_flags_horizontal = 4
 theme_type_variation = &"PlayButton"
 text = "Start Run"
 

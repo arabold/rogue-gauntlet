@@ -14,9 +14,19 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 	[Export] public Camera3D Camera { get; set; }
 	/// <summary>Seconds of idle before each attack.</summary>
 	[Export(PropertyHint.Range, "1,20,0.5,suffix:s")] public float IdleSeconds { get; set; } = 4;
-	/// <summary>Frames at least this tall fill the niche. A smaller frame shows its monster smaller, at the square root of
-	/// its share, so a rat or a spiderling reads small beside a hero without shrinking out of sight.</summary>
-	[Export(PropertyHint.Range, "0.5,6,0.1,suffix:m")] public float FullFrame { get; set; } = 2.4f;
+	/// <summary>The page's area the preview fills, and the point in it, on the pedestal, where every monster stands. The page
+	/// sets both from its own layout.</summary>
+	public Vector2 Area { get; private set; } = new(800, 660);
+	public Vector2 Ground { get; private set; } = new(400, 525);
+	/// <summary>Rendered pixels per pixel of <see cref="Area"/>, each way.</summary>
+	[Export(PropertyHint.Range, "0.5,2,0.1")] public float Sharpness { get; set; } = 1.2f;
+	/// <summary>How tall a two-meter monster stands in <see cref="Area"/>.</summary>
+	[Export(PropertyHint.Range, "50,400,1,suffix:px")] public float HeroHeight { get; set; } = 215;
+	/// <summary>How far size differences show: 1 keeps true proportions, 0 makes all alike. In between, a rat stays readable
+	/// while a boss outgrows the arch.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float SizeContrast { get; set; } = 0.58f;
+	/// <summary>The tallest any monster stands, which keeps it below the page's header.</summary>
+	[Export(PropertyHint.Range, "50,500,1,suffix:px")] public float MaximumHeight { get; set; } = 370;
 
 	/// <summary>The staged monster's first frame is drawn, so the viewport's texture can replace the still.</summary>
 	[Signal] public delegate void DrawnEventHandler();
@@ -66,6 +76,35 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 		_surfaces = [];
 	}
 
+	/// <summary>Fills <paramref name="stage"/> with the view, in its proportions, and stands the monsters on <paramref name="ground"/>.</summary>
+	public void Fill(Control stage, Control ground)
+	{
+		Area = stage.Size;
+		Ground = ground.Position;
+		Size = (Vector2I)(Area * Sharpness).Round();
+	}
+
+	/// <summary>The size in <see cref="Area"/> of one meter of <paramref name="entry"/>'s monster.</summary>
+	private float PixelsPerMeter(BestiaryEntry entry) =>
+		Mathf.Min(HeroHeight * Mathf.Pow(entry.Size / 2, SizeContrast), MaximumHeight) / entry.Size;
+
+	/// <summary>Where in <see cref="Area"/> the still covers the staged monster exactly.</summary>
+	public Rect2 StillArea(BestiaryEntry entry)
+	{
+		float scale = PixelsPerMeter(entry);
+		Vector3 still = entry.Still;
+		Vector2 size = new Vector2(entry.Portrait.GetWidth() / (float)entry.Portrait.GetHeight(), 1) * still.Z * scale;
+		Vector2 center = Ground + new Vector2(still.X - entry.Foot.X, entry.Foot.Y - still.Y) * scale;
+		return new(center - size / 2, size);
+	}
+
+	/// <summary>Points the camera at (X, Y) from the monster's floor point, Z meters high.</summary>
+	public void Look(Vector3 view)
+	{
+		Camera.Position = Camera.Basis * new Vector3(view.X, view.Y, 12);
+		Camera.Size = view.Z;
+	}
+
 	/// <summary>Stages <paramref name="entry"/>'s monster with its combat rig's idle and attacks, and signals
 	/// <see cref="Drawn"/> once its first frame is in the texture. False when the scene or its idle is missing, which leaves
 	/// the still portrait.</summary>
@@ -99,10 +138,8 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 		finally { actor.Free(); }
 
 		AddChild(_model);
-		// Zooming out about the model's origin keeps its feet where the frame put them.
-		float zoom = Mathf.Max(1, Mathf.Sqrt(FullFrame / entry.Frame.Z));
-		Camera.Position = Camera.Basis * new Vector3(entry.Frame.X * zoom, entry.Frame.Y * zoom, 12);
-		Camera.Size = entry.Frame.Z * zoom;
+		Vector2 aim = (Ground - Area / 2) / PixelsPerMeter(entry);
+		Look(new(entry.Foot.X - aim.X, entry.Foot.Y + aim.Y, Area.Y / PixelsPerMeter(entry)));
 		_animation.Play(_idle);
 		_animation.Advance(0);
 		// A skeleton applies a new pose at the next message flush, which Show may run after (the bestiary stages from a

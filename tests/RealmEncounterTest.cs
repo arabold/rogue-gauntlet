@@ -386,7 +386,7 @@ public class RealmEncounterTest
 			"res://scenes/enemies/golem/stone_golem.tscn"),
 		("cathedral", [Gargoyle, "res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
 			"res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/werewolf/werewolf.tscn",
-			"res://scenes/enemies/skeleton/crypt_warrior.tscn", "res://scenes/enemies/skeleton/crypt_crossbow.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn",
+			"res://scenes/enemies/skeleton/crypt_warrior.tscn", "res://scenes/enemies/skeleton/crypt_minion.tscn",
 			"res://scenes/enemies/cultist/cultist_bulwark.tscn", "res://scenes/enemies/cultist/cultist_arcanist.tscn",
 			"res://scenes/enemies/cultist/cultist_zealot.tscn"], "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
 		("sanctum", [Gargoyle, "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/succubus/succubus.tscn"], "res://scenes/enemies/demon/demon.tscn"),

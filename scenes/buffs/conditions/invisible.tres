@@ -1,10 +1,12 @@
 [gd_resource type="Resource" script_class="StatusCondition" format=3 uid="uid://0rcbja1papgx"]
 
 [ext_resource type="Script" uid="uid://b06jcqqcjmgqh" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_invisibility.png" id="icon"]
 
 [resource]
 resource_name = "Invisible"
 script = ExtResource("condition")
+Icon = ExtResource("icon")
 Verb = "Turns invisible"
 StartMessage = "Your body fades from sight."
 EndMessage = "You fade back into view."

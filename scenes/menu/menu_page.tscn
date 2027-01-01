@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scenes/menu/MenuPage.cs" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/menu/back_button.tscn" id="back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/menu_backdrop.tscn" id="backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/menu_header.tscn" id="header"]
 
 [node name="MenuPage" type="Control" node_paths=PackedStringArray("TitleLabel", "BackButton")]
 layout_mode = 3
@@ -15,30 +17,33 @@ script = ExtResource("script")
 TitleLabel = NodePath("Title")
 BackButton = NodePath("BackButton")
 
-[node name="Veil" type="Panel" parent="."]
+[node name="Backdrop" parent="." instance=ExtResource("backdrop")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"PageVeil"
+
+[node name="Header" parent="." instance=ExtResource("header")]
+layout_mode = 1
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 1
 anchor_right = 1.0
-offset_top = 26.0
-offset_bottom = 130.0
+offset_bottom = 88.0
 theme_type_variation = &"PageTitle"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Rule" type="HSeparator" parent="."]
-layout_mode = 1
-anchor_left = 0.05
-anchor_right = 0.95
-offset_top = 134.0
-offset_bottom = 174.0
-
 [node name="BackButton" parent="." instance=ExtResource("back")]
 layout_mode = 1
+offset_left = 28.0
+offset_top = 0.0
+offset_right = 236.0
+offset_bottom = 92.0
+custom_minimum_size = Vector2(208, 92)
+theme_type_variation = &"PlankButton"
+
+[node name="Shortcut" parent="BackButton" index="0"]
+offset_left = 20.0
+offset_top = -17.0
+offset_right = 54.0
+offset_bottom = 17.0
+
+[editable path="BackButton"]

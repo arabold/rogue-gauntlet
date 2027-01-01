@@ -25,7 +25,7 @@ public partial class BeamSpell : Node, ICombatSpell
 	public string DisplayName => SpellName ?? "";
 	public int LevelCount => 1;
 	public DamageDeliveryKind? Delivery => DamageDeliveryKind.Projectile;
-	public IEnumerable<string> DescribeLevel(in SpellPower power) => [];
+	public IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) => [];
 	public AttackWarning Warning(int level) =>
 		level == 1 && float.IsFinite(Range) && Range > 0 ? AttackWarning.Aimed(Range, 0f) : default;
 

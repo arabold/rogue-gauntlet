@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/gear_slot_panel.tscn" id="1_slot"]
+
+[node name="RoundGearSlotPanel" instance=ExtResource("1_slot")]
+theme_type_variation = &"RoundSlotPanel"
+Round = true
+EmptyLook = &"RoundSlotPanel"
+FilledLook = &"RoundSlotPanel"
+WornLook = &"RoundSlotPanel"
+
+[node name="Glow" parent="." index="1"]
+theme_type_variation = &"RoundGlowPanel"
+
+[node name="ItemSlotOverlay" parent="." index="3"]
+Inset = 0.0

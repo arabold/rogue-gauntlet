@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dydt56wtktxrp"]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/lighting/dungeon_surface_finish.tscn" id="surface_finish"]
-[ext_resource type="PackedScene" uid="uid://cs2dyf0ews4ob" path="res://scenes/effects/hit_effect.tscn" id="blood"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_blood.tscn" id="blood"]
 [ext_resource type="PackedScene" uid="uid://cgi3a5fi0sxu6" path="res://scenes/props/chest.tscn" id="chest"]
 [ext_resource type="PackedScene" uid="uid://dbns86sg2gnll" path="res://scenes/props/door.tscn" id="door"]
 [ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="floor"]

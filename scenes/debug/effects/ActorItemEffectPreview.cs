@@ -76,7 +76,7 @@ public partial class ActorItemEffectPreview : Node3D, ILitWorld
 	public void Rebuild()
 	{
 		_host = null; _animations.Clear(); _teleported = false;
-		EffectPreviewStage.ClearChildren(Stage);
+		Stage.ClearChildren();
 		_subject = Subjects.Values.ElementAt(SelectedSubject).Instantiate<Node3D>();
 		EffectPreviewStage.AddSubject(_subject, Stage, _animations);
 		_host = WorldEffectHost.Of(_subject);

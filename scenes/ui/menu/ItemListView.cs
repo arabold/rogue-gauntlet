@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// The left half of a run-menu tab of items: a heading with the list's title and count over a scrolling grid of
+/// The items of a run-menu tab: a heading with the list's title and count over a scrolling grid of
 /// niches. It keeps as many niches as it is told, reports which one the player moves onto or chooses, and scrolls by
 /// swipe as well as by focus.
 /// </summary>
@@ -21,15 +21,55 @@ public partial class ItemListView : VBoxContainer
 	/// <summary>The niche the grid is filled with.</summary>
 	[Export] public PackedScene SlotScene { get; set; }
 
+	/// <summary>Around the grid, so the outline of a niche at its edge is not cut off.</summary>
+	public const int Padding = 10;
+	private const int SlotGap = 12;
+
 	private int _finger = -1;
 	private float _touchStart;
 	private int _scrollStart;
 	/// <summary>Whether the finger on the list has moved it: its release is a swipe's end, not a choice.</summary>
 	private bool _dragged;
 
-	public IEnumerable<ItemSlotPanel> Panels => Grid.GetChildren().OfType<ItemSlotPanel>();
+	public IEnumerable<GearSlotPanel> Panels => Grid.GetChildren().OfType<GearSlotPanel>();
 
-	public ItemSlotPanel Panel(int index) => Grid.GetChild<ItemSlotPanel>(index);
+	public GearSlotPanel Panel(int index) => Grid.GetChild<GearSlotPanel>(index);
+
+	/// <summary>Side of each niche.</summary>
+	public float SlotSize
+	{
+		get;
+		set
+		{
+			field = value;
+			foreach (GearSlotPanel panel in Panels) panel.CustomMinimumSize = Vector2.One * value;
+		}
+	} = 136;
+
+	/// <summary>The width of a full row with the padding around it.</summary>
+	public float ContentWidth => SlotSize * Grid.Columns + SlotGap * (Grid.Columns - 1) + Padding * 2;
+	/// <summary>How many rows the list is scrolled down.</summary>
+	public float ScrolledRows => Scroll.ScrollVertical / (SlotSize + SlotGap);
+
+	/// <summary>
+	/// Shows what <paramref name="player"/> carries and does not wear, and the places left; <paramref name="elsewhere"/> is
+	/// an entry the page shows somewhere else. Worn gear keeps its place in the backpack, so it leaves no empty niche behind.
+	/// </summary>
+	public void ShowPack(Player player, InventoryItemSlot elsewhere = null)
+	{
+		Inventory inventory = player.Inventory;
+		InventoryItemSlot[] carried = [.. inventory.Items.Where(entry => entry != elsewhere && !inventory.IsEquipped(entry))];
+		int free = Mathf.Max(0, inventory.Capacity - inventory.Items.Count);
+		SyncSlots(carried.Length + free);
+		for (int i = 0; i < carried.Length + free; i++)
+		{
+			InventoryItemSlot entry = i < carried.Length ? carried[i] : null;
+			GearSlotPanel panel = Panel(i);
+			panel.SetItem(entry, entry != null && entry == inventory.LoadedBolts, player);
+			panel.Selectable = entry != null;
+		}
+		CountLabel.Text = free > 0 ? $"{free} free" : "Full";
+	}
 
 	/// <summary>
 	/// Gives the grid exactly <paramref name="count"/> niches. The niches stay and take their items in order, so a
@@ -45,7 +85,8 @@ public partial class ItemListView : VBoxContainer
 		}
 		while (Grid.GetChildCount() < count)
 		{
-			var panel = SlotScene.Instantiate<ItemSlotPanel>();
+			var panel = SlotScene.Instantiate<GearSlotPanel>();
+			panel.CustomMinimumSize = Vector2.One * SlotSize;
 			Grid.AddChild(panel);
 			panel.ItemHighlighted += EmitSignalSlotHighlighted;
 			panel.ItemSelected += chosen => { if (!_dragged) EmitSignalSlotChosen(chosen); };

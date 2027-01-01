@@ -57,7 +57,7 @@ public class GargoyleTest
 	}
 
 	/// <summary>
-	/// A pair stands either side of open floor and watches an open approach. The seed once lined two up along a narrow
+	/// A pair stands either side of open floor and watches an open approach. A floor once lined two up along a narrow
 	/// corridor, facing its wall.
 	/// </summary>
 	[TestCase]
@@ -65,21 +65,27 @@ public class GargoyleTest
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var cleanup = runner;
-		TestFactories.Regenerate(level, 2, 24);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		var map = level.Floor.Map;
-		var pairs = level.MapGenerator.EnemySpawnPoints.Where(spawn => spawn.Scenes[0].ResourcePath == Statue)
-			.GroupBy(TestFactories.PackOf).Select(pack => pack.ToArray()).Where(pack => pack.Length == 2).ToArray();
-		AssertArray(pairs).IsNotEmpty();
-		foreach (var pair in pairs)
+		int pairs = 0;
+		// Which packs a floor draws shifts with every change to the catalog, so look through floors until some have pairs.
+		for (ulong seed = 1; seed <= 12 && pairs < 3; seed++)
 		{
-			Vector3 middle = (pair[0].GlobalPosition + pair[1].GlobalPosition) / 2;
-			// Each looks at the approach's middle, so their headings add up to its direction.
-			Vector3 approach = -(pair[0].GlobalBasis.Z + pair[1].GlobalBasis.Z).Normalized() * Room.TileSize;
-			AssertBool(map.HasWorldSight(pair[0].GlobalPosition, pair[1].GlobalPosition)).OverrideFailureMessage($"{pair[0].PersistentId}: a wall between them").IsTrue();
-			AssertBool(pair.All(sentry => map.HasWorldSight(sentry.GlobalPosition, middle + approach)))
-				.OverrideFailureMessage($"{pair[0].PersistentId}: a wall blocks its view").IsTrue();
+			TestFactories.Regenerate(level, seed, 24);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			var map = level.Floor.Map;
+			foreach (var pair in level.MapGenerator.EnemySpawnPoints.Where(spawn => spawn.Scenes[0].ResourcePath == Statue)
+				.GroupBy(TestFactories.PackOf).Select(pack => pack.ToArray()).Where(pack => pack.Length == 2))
+			{
+				pairs++;
+				string where = $"seed {seed}, {pair[0].PersistentId}";
+				Vector3 middle = (pair[0].GlobalPosition + pair[1].GlobalPosition) / 2;
+				// Each looks at the approach's middle, so their headings add up to its direction.
+				Vector3 approach = -(pair[0].GlobalBasis.Z + pair[1].GlobalBasis.Z).Normalized() * Room.TileSize;
+				AssertBool(map.HasWorldSight(pair[0].GlobalPosition, pair[1].GlobalPosition)).OverrideFailureMessage($"{where}: a wall between them").IsTrue();
+				AssertBool(pair.All(sentry => map.HasWorldSight(sentry.GlobalPosition, middle + approach)))
+					.OverrideFailureMessage($"{where}: a wall blocks its view").IsTrue();
+			}
 		}
+		AssertInt(pairs).IsGreater(0);
 	}
 
 	[TestCase]

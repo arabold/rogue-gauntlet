@@ -109,14 +109,10 @@ public static class AreaSpellTargets
 	public static bool IsEligible(Node3D target, World3D world, Vector3 origin) =>
 		AttackController.IsTargetable(target) && IsVisible(target, world, origin);
 
-	/// <summary>Whether nothing on the <paramref name="cover"/> layers but the target itself, as a solid nest is, stands
-	/// between <paramref name="origin"/> and <paramref name="target"/>.</summary>
+	/// <summary>Whether nothing on the <paramref name="cover"/> layers but <paramref name="target"/>'s own body stands between it and <paramref name="origin"/>.</summary>
 	public static bool IsVisible(Node3D target, World3D world, Vector3 origin, uint cover = WorldSight.Blockers) =>
 		GodotObject.IsInstanceValid(target) && target.IsInsideTree() && target.GetWorld3D() == world
-		&& WorldSight.IsClear(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up,
-			target is StaticBody3D ? IsHitOn(target) : null, cover);
-
-	private static Func<GodotObject, Vector3, bool> IsHitOn(Node3D target) => (collider, _) => collider == target;
+		&& WorldSight.IsClearTo(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up, target, cover);
 
 	/// <summary>Only a damaging hit leaves a burst. Use its identity for variation without advancing combat randomness.</summary>
 	public static void ResolveContact(Node3D target, in DamageContext contact, WorldEffectDefinition hitBurst)

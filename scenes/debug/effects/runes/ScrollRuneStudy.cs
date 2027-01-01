@@ -69,7 +69,7 @@ public partial class ScrollRuneStudy : Node3D, ILitWorld
 	public void SetTime(float time) { SetSpeed(0); _speedChoice.Selected = 0; _clock = Mathf.Clamp(time, 0, RuneRing.Duration); ApplyFrame(); }
 	public void Rebuild()
 	{
-		RuneRing = null; _animations.Clear(); EffectPreviewStage.ClearChildren(Stage); EffectPreviewStage.ClearChildren(PaperRoot);
+		RuneRing = null; _animations.Clear(); Stage.ClearChildren(); PaperRoot.ClearChildren();
 		Appearance = _identity.GetAppearance(SelectedScroll); PackedScene paper = Appearance?.GetModel(SelectedScroll.AppearanceForm);
 		if (paper == null || Appearance.GlyphMesh == null) { LastResult = "Scroll appearance has no assigned glyph."; _status.Text = LastResult; return; }
 		PaperRoot.AddChild(paper.Instantiate<Node3D>());

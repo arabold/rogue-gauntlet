@@ -35,8 +35,4 @@ public static class EffectPreviewStage
 				animation.Play(clip); animation.SpeedScale = speed; break;
 			}
 	}
-	public static void ClearChildren(Node root)
-	{
-		foreach (var child in root.GetChildren()) { root.RemoveChild(child); child.QueueFree(); }
-	}
 }

@@ -311,7 +311,6 @@ def shade(out):
 
 # The hand-cut outline of each piece that has a focus highlight, shared so the highlight always repeats it.
 PLAQUE = dict(edge=8, radius=14, seed=11, amount=0.45)
-PLAY_PLAQUE = PLAQUE | dict(radius=20)
 SLOT = dict(edge=6, radius=14, seed=31, amount=0.4)
 CARD = dict(edge=4, radius=12, seed=41, amount=0.4)
 
@@ -321,15 +320,14 @@ def piece_outline(c, edge, radius, seed, amount, sink=0):
     return box(c, edge, edge + sink, c.width - edge, c.height - edge, radius, seed=seed, amount=amount)
 
 
-def plaque(out, name, base, rim, state='normal', tall=False):
-    """A wooden (or gold) button plaque with end-cap studs. 9-slice: 34/26, or 56/32 for the title."""
-    h = 132 if tall else 80
+def plaque(out, name, base, rim, state='normal'):
+    """A wooden (or gold) button plaque with end-cap studs. 9-slice: 34/26."""
+    h = 80
     c = Canvas(200, h)
-    outline = PLAY_PLAQUE if tall else PLAQUE
-    edge = outline['edge']
+    edge = PLAQUE['edge']
     sink = 2 if state == 'pressed' else 0
-    resting = piece_outline(c, **outline)
-    shape = piece_outline(c, **outline, sink=sink)
+    resting = piece_outline(c, **PLAQUE)
+    shape = piece_outline(c, **PLAQUE, sink=sink)
     drop_shadow(c, resting, offset=4 - sink, spread=6, opacity=0.55)
     c.over(INK, fill(shape - 1.6 * CHUNK))
     bevel = (4 if state != 'pressed' else 2.5) * CHUNK
@@ -345,8 +343,8 @@ def plaque(out, name, base, rim, state='normal', tall=False):
     c.over(np.clip(rim_tone, 0, 1), fill(np.abs(shape + 5) - 0.9 * CHUNK) * 0.95)
     # End caps inside the 9-slice margins: diamond studs.
     for side in (-1, 1):
-        cx = 100 + side * (100 - edge - (28 if tall else 15))
-        stud = (np.abs(c.x - cx) + np.abs(c.y - h / 2 - sink) - (13 if tall else 6.5) * CHUNK ** 0.5) / math.sqrt(2)
+        cx = 100 + side * (100 - edge - 15)
+        stud = (np.abs(c.x - cx) + np.abs(c.y - h / 2 - sink) - 6.5 * CHUNK ** 0.5) / math.sqrt(2)
         raised(c, stud, 3, np.clip(rim_tone * 0.55, 0, 1), np.clip(rim_tone * 1.5, 0, 1), outline=1.2)
     c.save(out / f'{name}_{state}.png')
 
@@ -442,21 +440,6 @@ def divider(out):
     c.save(out / 'divider.png')
 
 
-def tab_pennant(out):
-    """The open tab's marker: a swallowtail pennant of dark cloth with a gold hem, hanging from the top edge of the
-    screen in front of the header band and past its scallops. Soft folds run down it. 9-slice 44 left/right, 8 top,
-    70 bottom, so it widens with its word and its tails keep their cut."""
-    c = Canvas(230, 196)
-    shape = rough(c, polygon(c.x, c.y, [(20, -20), (210, -20), (210, 178), (115, 140), (20, 178)]) - 3, 71, amount=0.35)
-    drop_shadow(c, shape, offset=6, spread=10, opacity=0.6)
-    c.over(INK, fill(shape - 1.6))
-    folds = 0.5 + 0.5 * np.cos((c.x - 115) / 190 * np.pi * 4)
-    tone = mix(RECESS, WOOD_DARK, np.clip(0.25 + 0.6 * folds * smooth(0, 5, -shape), 0, 1)) * texture(c, 7, 0.12)[..., None]
-    c.over(np.clip(tone * (1.05 - 0.25 * c.y / c.height)[..., None], 0, 1), fill(shape))
-    emboss_gold(c, np.where(c.y > 4, np.abs(shape + 9), np.inf), 1.9, outline=1.0)
-    c.save(out / 'tab_pennant.png')
-
-
 def header_band(out):
     """A tileable carved header strip whose lower edge hangs in scalloped tongues, each holding a gold scroll, with a
     gold rim along the whole silhouette. Its top 88 px stay clear for a centered screen title. Tiles horizontally
@@ -495,124 +478,12 @@ def disc(c, x, y, radius):
     return np.hypot(c.x - x, c.y - y) - radius
 
 
-def rect(c, x0, y0, x1, y1, radius=0.0):
-    return round_rect(c.x, c.y, x0, y0, x1, y1, radius)
-
-
-def capsule(c, a, b, radius):
-    return segment(c.x, c.y, a, b) - radius
-
-
 def poly(c, points, grow=0.0):
     return polygon(c.x, c.y, points) - grow
 
 
-def cut(shape, *holes):
-    """`shape` with every hole carved out of it."""
-    for hole in holes:
-        shape = np.maximum(shape, -hole)
-    return shape
-
-
-def star(cx, cy, outer, inner):
-    """The corners of a four-pointed star, its first tip straight up."""
-    return [(cx + (outer if k % 2 == 0 else inner) * math.cos(-math.pi / 2 + k * math.pi / 4),
-             cy + (outer if k % 2 == 0 else inner) * math.sin(-math.pi / 2 + k * math.pi / 4)) for k in range(8)]
-
-
-def icon_shapes(c):
-    """Chunky silhouettes on a 96 px canvas, each with the roughness seed that keeps its outline when the set changes.
-
-    The touch technique button's (K) glyphs: a melee weapon's technique, a crossbow's bolt shot and a spell. The class moves (L): rage,
-    protective burst, smoke bomb and shield charge. Then the other touch buttons: dodge, the floor map, the quick-item pouch and the run menu. Last the interact button's, one per thing
-    the hero can do there: open a chest, open or close a door, unlock it with a key, pick its lock, drink from a fountain
-    and trade with a shopkeeper."""
-    union = np.minimum.reduce
-
-    def padlock(cx, top, width):
-        """A padlock `width` wide whose shackle tops out at `top`, with its keyhole cut through."""
-        shackle = np.maximum(np.abs(disc(c, cx, top + 24, width / 2 - 9)) - 4.5, c.y - (top + 28))
-        body = union([rect(c, cx - width / 2, top + 28, cx + width / 2, top + 66, 7), shackle])
-        return cut(body, disc(c, cx, top + 42, 5), poly(c, [(cx - 2, top + 42), (cx + 2, top + 42), (cx + 4, top + 54),
-                                                          (cx - 4, top + 54)]))
-
-    def pan(cx):
-        """A scale's pan hanging from the beam end at `cx`."""
-        bowl = np.maximum(disc(c, cx, 54, 16), 54 - c.y)
-        return union([bowl, capsule(c, (cx, 28), (cx - 13, 54), 1.8), capsule(c, (cx, 28), (cx + 13, 54), 1.8)])
-
-    def blade():
-        """Sword pointing up and right, reflected for the crossed swords."""
-        return union([poly(c, [(81, 13), (78, 35), (38, 67), (28, 57), (60, 17)], 1.5),
-                      capsule(c, (19, 47), (49, 77), 4), capsule(c, (15, 81), (34, 62), 5), disc(c, 15, 81, 7)])
-
-    def sound_wave(radius):
-        return np.maximum(np.abs(disc(c, 41, 48, radius)) - 4.5, 41 + np.abs(c.y - 48) - c.x)
-
-    return {
-        'new_run': (union([blade(), poly(c, star(25, 23, 16, 5), 1.5)]), 125),
-        'runs': (union([rect(c, 12, 68, 61, 80, 5), rect(c, 41, 14, 84, 26, 5),
-                        cut(poly(c, [(33, 14), (75, 14), (63, 76), (20, 76)], 2),
-                            capsule(c, (39, 38), (58, 38), 3), capsule(c, (36, 52), (53, 52), 3))]), 126),
-        'book': (union([poly(c, [(10, 20), (28, 18), (43, 24), (43, 78), (26, 71), (10, 72)], 1),
-                        poly(c, [(86, 20), (68, 18), (53, 24), (53, 78), (70, 71), (86, 72)], 1)]), 127),
-        'audio': (union([poly(c, [(10, 36), (26, 36), (48, 16), (48, 80), (26, 60), (10, 60)], 2),
-                         sound_wave(24), sound_wave(42)]), 128),
-        'music': (union([disc(c, 21, 70, 13), disc(c, 66, 59, 13), capsule(c, (30, 26), (30, 70), 4),
-                         capsule(c, (75, 16), (75, 59), 4), poly(c, [(26, 24), (79, 10), (79, 29), (26, 43)])]), 129),
-        'effects': (union([blade(), np.fliplr(blade())]), 130),
-        'voice': (cut(union([rect(c, 10, 16, 86, 68, 15), poly(c, [(22, 56), (22, 83), (56, 59)])]),
-                      *[capsule(c, (x, y), (x, 84 - y), 4) for x, y in ((29, 37), (48, 29), (67, 37))]), 131),
-        'interface': (union([capsule(c, (39, 17), (39, 63), 7), capsule(c, (13, 49), (36, 75), 6),
-                             rect(c, 32, 40, 77, 80, 9), rect(c, 49, 32, 61, 60, 5), rect(c, 65, 36, 76, 62, 4)]), 132),
-        'technique': (union([capsule(c, (22, 62), (65, 26), 5), capsule(c, (36, 76), (79, 40), 5)]), 111),
-        'bolt': (union([capsule(c, (28, 68), (64, 32), 4.5), poly(c, [(80, 16), (56, 27), (69, 40)], 2.5),
-                        poly(c, [(29, 67), (13, 63), (17, 55), (37, 59)], 2),
-                        poly(c, [(29, 67), (33, 83), (41, 79), (37, 59)], 2)]), 108),
-        'cast': (union([poly(c, star(44, 52, 34, 9), 1.5), poly(c, star(74, 22, 13, 4), 1)]), 113),
-        'rage': (cut(poly(c, [(46, 8), (56, 26), (66, 20), (78, 46), (76, 66), (64, 82), (48, 88), (30, 82), (18, 64), (20, 44),
-                              (30, 28), (36, 38)], 1.5),
-                     poly(c, [(48, 46), (58, 62), (56, 74), (48, 79), (39, 74), (37, 62)], 1)), 121),
-        'burst': (union([np.abs(disc(c, 48, 48, 19)) - 4.5, disc(c, 48, 48, 6)]
-                        + [poly(c, [(48 + r * math.cos(a + t), 48 + r * math.sin(a + t)) for r, t in ((44, 0), (31, .34), (31, -.34))], 1)
-                           for a in [k * math.pi / 3 + math.pi / 6 for k in range(6)]]), 122),
-        'smoke': (union([cut(disc(c, 42, 58, 27), capsule(c, (27, 54), (33, 43), 3)), rect(c, 51, 24, 67, 38, 3),
-                         capsule(c, (60, 26), (68, 15), 3), poly(c, star(77, 15, 12, 4), 1)]), 123),
-        'charge': (union([poly(c, [(44, 14), (66, 20), (86, 14), (86, 48), (80, 66), (65, 82), (50, 66), (44, 48)], 1.5),
-                          capsule(c, (12, 30), (32, 30), 4), capsule(c, (6, 48), (32, 48), 4),
-                          capsule(c, (18, 66), (36, 66), 4)]), 124),
-        'dodge': (union([poly(c, [(14, 20), (44, 48), (14, 76), (26, 48)], 3),
-                         poly(c, [(46, 20), (76, 48), (46, 76), (58, 48)], 3)]), 107),
-        'map': (cut(poly(c, [(14, 26), (36, 18), (60, 26), (82, 18), (82, 70), (60, 78), (36, 70), (14, 78)], 3),
-                    union([rect(c, 34, 16, 37, 80, 1), rect(c, 59, 16, 62, 80, 1)])), 109),
-        'pouch': (union([disc(c, 48, 58, 24), poly(c, [(32, 22), (64, 22), (54, 39), (66, 55), (30, 55), (42, 39)], 3)]), 110),
-        'menu': (union([rect(c, 16, y, 80, y + 8, 3) for y in (18, 44, 70)]), 112),
-        'chest': (cut(rect(c, 8, 22, 88, 82, 10), rect(c, 2, 40, 94, 44.5), np.abs(rect(c, 39, 33, 57, 57, 3)) - 2,
-                      capsule(c, (48, 41), (48, 48), 2.5)), 115),
-        'door': (cut(poly(c, [(22, 84), (22, 36)] + [(48 + 26 * np.cos(np.radians(a)), 36 - 26 * np.sin(np.radians(a)))
-                                                     for a in range(180, -1, -15)] + [(74, 84)], 2),
-                     poly(c, [(36, 80), (36, 40), (60, 30), (60, 84)])), 116),
-        'key': (cut(union([disc(c, 28, 48, 18), capsule(c, (40, 48), (82, 48), 5.5), rect(c, 66, 48, 74, 64, 2),
-                           rect(c, 54, 48, 61, 60, 2)]), disc(c, 26, 48, 7)), 117),
-        'lockpick': (union([padlock(37, 16, 46), capsule(c, (44, 62), (80, 26), 3.4), capsule(c, (80, 26), (86, 34), 3.4),
-                            capsule(c, (66, 52), (84, 70), 5.5)]), 118),
-        'drink': (cut(poly(c, [(48, 10)] + [(48 + 24 * np.cos(np.radians(a)), 62 + 24 * np.sin(np.radians(a)))
-                                            for a in range(-30, 211, 15)], 1.5),
-                      capsule(c, (36, 62), (40, 74), 3)), 119),
-        'trade': (union([rect(c, 46, 24, 50, 78, 1), rect(c, 30, 76, 66, 84, 3), capsule(c, (14, 28), (82, 28), 3.5),
-                         disc(c, 48, 22, 6), pan(18), pan(78)]), 120),
-    }
-
-
-def icons(out):
-    """The gold action and touch-button icons, and the gold coin."""
-    c = Canvas(96, 96)
-    for name, (shape, seed) in icon_shapes(c).items():
-        c.rgba[:] = 0
-        shape = rough(c, shape, seed, amount=0.18)
-        drop_shadow(c, shape, offset=3, spread=4, opacity=0.5)
-        raised(c, shape, 5, GOLD_DARK, GOLD_LIGHT, outline=2.2)
-        c.save(out / f'icon_{name}.png')
+def gems(out):
+    """The gold gem of the sliders and the gold coin; every other icon is painted (painted_kit.py)."""
     c = Canvas(52, 52)
     gem = poly(c, [(26, 3), (49, 26), (26, 49), (3, 26)], 1)
     raised(c, gem, 9, GOLD_DARK, GOLD_LIGHT, outline=3)
@@ -679,10 +550,7 @@ def main():
     for state in ('normal', 'hover', 'pressed', 'disabled'):
         plaque(out, 'button', WOOD, GOLD, state=state)
         plaque(out, 'button_primary', OCHRE, GOLD_DARK, state=state)
-        plaque(out, 'button_play', OCHRE, GOLD_DARK, state=state, tall=True)
     focus(out, 'button_focus', 200, 80, **PLAQUE, rim=1)
-    focus(out, 'button_play_focus', 200, 132, **PLAY_PLAQUE, rim=1)
-    focus(out, 'card_focus', 96, 96, **CARD, rim=2.2)
     focus(out, 'slot_focus', 128, 128, **SLOT, rim=2, tone=GLOW)
     link_focus(out)
     slot(out, 'slot', gilded=False)
@@ -690,9 +558,8 @@ def main():
     card(out)
     divider(out)
     header_band(out)
-    tab_pennant(out)
     arrow(out)
-    icons(out)
+    gems(out)
     slot_marks(out)
     backdrop(out)
 

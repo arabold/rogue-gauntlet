@@ -6,5 +6,5 @@ public partial class CursedItemAuraRule : ItemAuraRule
 {
 	[Export] public WorldEffectDefinition Effect { get; set; }
 
-	public override WorldEffectDefinition Resolve(Item item) => item is ICursable { IsCursed: true, CurseStatusKnown: true } ? Effect : null;
+	public override WorldEffectDefinition Resolve(Item item) => item is ICursable { IsKnownCursed: true } ? Effect : null;
 }

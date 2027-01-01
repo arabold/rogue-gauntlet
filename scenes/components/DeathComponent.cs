@@ -54,8 +54,10 @@ public partial class DeathComponent : Node
 		var owner = GetOwner<CharacterBody3D>();
 		if (!IsEcho) MarkCleared(owner);
 		int reward = RewardsEnabled ? Xp : 0;
-		if (RewardsEnabled && ReturnScene != null && _level != null && owner is EnemyBase original
-			&& HealthComponent.LethalHit.OwnerNode is Player hero && IsInstanceValid(hero) && !hero.IsDead
+		var hero = HealthComponent.LethalHit.OwnerNode as Player;
+		if (!IsInstanceValid(hero) || hero.IsDead) hero = null;
+		if (owner is EnemyBase) hero?.BuffController.ExtendOnKill();
+		if (RewardsEnabled && ReturnScene != null && _level != null && owner is EnemyBase original && hero != null
 			&& hero.Curses?.Restless is { } binding && owner.HasMeta(PersistentIdMeta))
 			reward = RestlessDead.OnKill(_level, hero, original, binding, owner.GetMeta(PersistentIdMeta).AsString(), reward);
 		if (owner is EnemyBase fallen) RaiseFallenSpell.Offer(fallen);

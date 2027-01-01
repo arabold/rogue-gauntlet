@@ -25,6 +25,7 @@ Commit = 0.5
 HitStopDuration = 0.03
 FacingLockLead = 0.1
 WindUpTurnRate = 480.0
+Blunt = true
 
 [sub_resource type="Resource" id="snatch"]
 resource_name = "Snatch"

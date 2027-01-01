@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c03l8q524arxf" path="res://scenes/ui/item_slot_panel.tscn" id="1_slot"]
+[ext_resource type="Script" path="res://scenes/ui/GearSlotPanel.cs" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/mark_skull.png" id="3_skull"]
+[ext_resource type="Texture2D" uid="uid://cdo8rogptps70" path="res://assets/ui-kit/icon_equipped.png" id="4_check"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_unwearable.png" id="5_cross"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_better.png" id="6_better"]
+[ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="7_key"]
+
+[node name="GearSlotPanel" node_paths=PackedStringArray("LoreMark", "LoreLabel", "LoreSkull", "QuickKey", "Outline", "Button", "Icon", "Overlay", "Mark", "Glow", "Tint") instance=ExtResource("1_slot")]
+theme_type_variation = &"EmptyGearSlotPanel"
+script = ExtResource("2_script")
+LoreMark = NodePath("Corners/LoreMark")
+LoreLabel = NodePath("Corners/LoreMark/Label")
+LoreSkull = NodePath("Corners/LoreMark/Skull")
+QuickKey = NodePath("Corners/QuickKey")
+Outline = NodePath("Outline")
+Button = NodePath("Button")
+Icon = NodePath("Icon")
+Overlay = NodePath("ItemSlotOverlay")
+Mark = NodePath("Mark")
+Glow = NodePath("Glow")
+Tint = NodePath("Tint")
+QualityTintAlpha = 0.6
+EquippedMark = ExtResource("4_check")
+UnwearableMark = ExtResource("5_cross")
+BetterMark = ExtResource("6_better")
+EmptyLook = &"EmptyGearSlotPanel"
+FilledLook = &"GearSlotPanel"
+WornLook = &"GearSlotPanel"
+
+[node name="Tint" parent="." index="0"]
+theme_type_variation = &"GearTintPanel"
+
+[node name="Glow" parent="." index="1"]
+theme_type_variation = &"GearGlowPanel"
+
+[node name="Icon" parent="." index="2"]
+Overhang = 4.0
+
+[node name="Outline" type="Panel" parent="." index="4"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"GearHintPanel"
+
+[node name="ItemSlotOverlay" parent="." index="3"]
+ShowsWeaponEffects = false
+Inset = 8.0
+
+[node name="Mark" parent="." index="5"]
+size_flags_horizontal = 8
+
+[node name="Corners" type="Control" parent="." index="6"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LoreMark" type="PanelContainer" parent="Corners"]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -33.0
+offset_top = -33.0
+offset_right = 3.0
+offset_bottom = 3.0
+mouse_filter = 2
+theme_type_variation = &"UnknownDisc"
+
+[node name="Label" type="Label" parent="Corners/LoreMark"]
+layout_mode = 2
+theme_type_variation = &"UnknownDiscLabel"
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skull" type="TextureRect" parent="Corners/LoreMark"]
+visible = false
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_skull")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="QuickKey" parent="Corners" instance=ExtResource("7_key")]
+visible = false
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -17.0
+offset_top = -18.0
+offset_right = 17.0
+offset_bottom = 16.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+ActionBadge = true

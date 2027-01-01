@@ -32,6 +32,6 @@ public partial class ApplySpellEffect : SpellEffect
 				Credit: context.Credit));
 	}
 
-	public override System.Collections.Generic.IEnumerable<string> DescribeLevel(in SpellPower power) =>
+	public override System.Collections.Generic.IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) =>
 		power.Level >= 1 && power.Level <= LevelCount ? Effect.DescribeAll(Effects, power.Level) : [];
 }

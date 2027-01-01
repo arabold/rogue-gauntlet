@@ -121,6 +121,9 @@ public abstract partial class Effect : Resource
 	/// </summary>
 	public abstract string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f);
 
+	/// <summary>The stat its line is about, for the picture beside it; a lasting effect's <see cref="LastingEffect.Look"/> comes first.</summary>
+	protected virtual StatType? LineStat => null;
+
 	/// <summary>Every entry valid; an empty list is.</summary>
 	public static bool AreValid(Effect[] effects)
 	{
@@ -172,10 +175,10 @@ public abstract partial class Effect : Resource
 	}
 
 	/// <summary>Every entry's tooltip line, as <see cref="Describe"/>.</summary>
-	public static IEnumerable<string> DescribeAll(Effect[] effects, int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f)
+	public static IEnumerable<DescriptionLine> DescribeAll(Effect[] effects, int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f)
 	{
 		foreach (var effect in effects ?? [])
 			if (effect != null && effect.ActsAt(level) && effect.Describe(level, hit, hits, powerScale) is { Length: > 0 } line)
-				yield return effect.Chance < 1 ? $"{line} ({effect.Chance:P0} chance)" : line;
+				yield return new(effect.Chance < 1 ? $"{line} ({effect.Chance:P0} chance)" : line, effect.LineStat, (effect as LastingEffect)?.Look);
 	}
 }

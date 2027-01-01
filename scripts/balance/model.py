@@ -360,7 +360,7 @@ def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = Non
     """
     The weapon kind the expected hero of class `name` wields on `depth` (its opener with `opener`) and that weapon's
     expected sword-equivalent power: the better of the worn starter and the best weapon of the class's `uses` found
-    so far that it can handle. A class that starts with a kind of other hands than its main one
+    so far that it can handle. A class with an `alternate` kind of other hands than its main one
     (the barbarian's one-handed axe) wields whichever hands' weapons do more in its fight (`fight_value`). A `kind` in
     place of the class's own weapon (the Mage's staff) is found among the class's `uses` of its hands only.
     """
@@ -370,16 +370,16 @@ def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = Non
         usable = frozenset(k for k in cls["uses"] if P.WEAPONS[k]["hands"] == P.WEAPONS[kind]["hands"])
         return kind, _best(usable, depth, name, worn)
     main = cls["opener"] if opener else cls["weapon"]
-    start = main if opener else cls.get("starter", main)
+    other = main if opener else cls.get("alternate", main)
     usable = [main] if opener else cls["uses"]
     hands = frozenset(k for k in usable if P.WEAPONS[k]["hands"] == P.WEAPONS[main]["hands"])
-    if P.WEAPONS[start]["hands"] == P.WEAPONS[main]["hands"]:
+    if P.WEAPONS[other]["hands"] == P.WEAPONS[main]["hands"]:
         return main, _best(frozenset(usable), depth, name, worn)
     main_power = _best(hands, depth, name, worn)
     other_power = _best(frozenset(usable) - hands, depth, name, worn)
-    if fight_value(main, main_power, depth) >= fight_value(start, other_power, depth):
+    if fight_value(main, main_power, depth) >= fight_value(other, other_power, depth):
         return main, main_power
-    return start, other_power
+    return other, other_power
 
 
 def fight_value(kind: str, power: WeaponPower, depth: int) -> float:

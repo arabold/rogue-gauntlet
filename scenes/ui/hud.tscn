@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c6oltejkpt4a0" path="res://scenes/ui/action_container.tscn" id="2_kicr4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug/debug_menu.tscn" id="3_debug_menu"]
 [ext_resource type="PackedScene" uid="uid://bvyqk5m278bce" path="res://scenes/ui/hand_action_panel.tscn" id="4_hand_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dodge_panel.tscn" id="13_dodge"]
 [ext_resource type="PackedScene" uid="uid://cmsgfeed001" path="res://scenes/ui/hud_message_feed.tscn" id="5_msg_feed"]
 [ext_resource type="Script" uid="uid://ctjvolxx41bf5" path="res://scripts/logging/GameNarrator.cs" id="6_narrator"]
 [ext_resource type="Texture2D" uid="uid://d0su10gmtpv0l" path="res://assets/ui-kit/coin.png" id="7_coin"]
@@ -12,8 +13,9 @@
 [ext_resource type="Script" uid="uid://beeaqj8y6cm1d" path="res://scenes/ui/widgets/RoundSlot.cs" id="10_slot"]
 [ext_resource type="Resource" path="res://scenes/ui/interaction_glyphs.tres" id="11_interaction_glyphs"]
 [ext_resource type="PackedScene" path="res://scenes/ui/realm_banner.tscn" id="12_realm_banner"]
+[ext_resource type="PackedScene" path="res://scenes/ui/vital_gauge.tscn" id="gauge"]
 
-[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "RealmBanner", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "ClassMove", "QuickItems") groups=["interface"]]
+[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "RealmBanner", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "ClassMove", "Dodge", "QuickItems") groups=["interface"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,9 +24,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_fp313")
-HealthBar = NodePath("Vitals/Bars/Health/HealthBar")
+HealthBar = NodePath("Vitals/Bars/Health/Gauge/Bar")
 HealthLabel = NodePath("Vitals/Bars/Health/HealthLabel")
-ManaBar = NodePath("Vitals/Bars/Mana/ManaBar")
+ManaBar = NodePath("Vitals/Bars/Mana/Gauge/Bar")
 ManaLabel = NodePath("Vitals/Bars/Mana/ManaLabel")
 LevelBadge = NodePath("Vitals/LevelBadge")
 LevelLabel = NodePath("Vitals/LevelBadge/LevelLabel")
@@ -38,6 +40,7 @@ RunReadouts = NodePath("Run")
 DesktopActions = NodePath("Actions")
 MainHand = NodePath("Actions/MainHandActionPanel")
 ClassMove = NodePath("Actions/ClassActionPanel")
+Dodge = NodePath("Actions/DodgePanel")
 InteractionGlyphs = ExtResource("11_interaction_glyphs")
 QuickItems = [NodePath("Actions/ActionContainer1"), NodePath("Actions/ActionContainer2"), NodePath("Actions/ActionContainer3"), NodePath("Actions/ActionContainer4")]
 
@@ -105,14 +108,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="HealthBar" type="ProgressBar" parent="Vitals/Bars/Health"]
-custom_minimum_size = Vector2(320, 22)
+[node name="Gauge" parent="Vitals/Bars/Health" instance=ExtResource("gauge")]
+custom_minimum_size = Vector2(340, 28)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"HealthBar"
-value = 75.0
-show_percentage = false
+
+[node name="Bar" parent="Vitals/Bars/Health/Gauge" index="0"]
+theme_type_variation = &"FramedHealthBar"
 
 [node name="HealthLabel" type="Label" parent="Vitals/Bars/Health"]
 layout_mode = 2
@@ -124,14 +126,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="ManaBar" type="ProgressBar" parent="Vitals/Bars/Mana"]
-custom_minimum_size = Vector2(240, 14)
+[node name="Gauge" parent="Vitals/Bars/Mana" instance=ExtResource("gauge")]
+custom_minimum_size = Vector2(270, 24)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"ManaBar"
-value = 75.0
-show_percentage = false
+
+[node name="Bar" parent="Vitals/Bars/Mana/Gauge" index="0"]
+theme_type_variation = &"FramedManaBar"
 
 [node name="ManaLabel" type="Label" parent="Vitals/Bars/Mana"]
 layout_mode = 2
@@ -184,9 +185,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -480.0
+offset_left = -288.0
 offset_top = -232.0
-offset_right = 480.0
+offset_right = 288.0
 offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -241,6 +242,10 @@ layout_mode = 2
 size_flags_vertical = 8
 Hand = 512
 
+[node name="DodgePanel" parent="Actions" instance=ExtResource("13_dodge")]
+layout_mode = 2
+size_flags_vertical = 8
+
 [node name="Gap" type="Control" parent="Actions"]
 custom_minimum_size = Vector2(16, 0)
 layout_mode = 2
@@ -282,3 +287,6 @@ script = ExtResource("6_narrator")
 
 [node name="RealmBanner" parent="." instance=ExtResource("12_realm_banner")]
 layout_mode = 1
+
+[editable path="Vitals/Bars/Health/Gauge"]
+[editable path="Vitals/Bars/Mana/Gauge"]

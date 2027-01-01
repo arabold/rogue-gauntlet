@@ -28,7 +28,7 @@ public partial class ChainDelivery : TargetedDelivery
 	public override bool CanShow(Node visual) => visual is LightningArc { Timeline: not null };
 	public override bool IsValidLevel(int level) =>
 		float.IsFinite(ChainBounceRadius) && ChainBounceRadius > 0 && float.IsFinite(HopInterval) && HopInterval >= 0;
-	public override IEnumerable<string> DescribeLevel(int level) => RelaysThroughCaster ? ["Bounces back through you"] : [];
+	public override IEnumerable<DescriptionLine> DescribeLevel(int level) => RelaysThroughCaster ? ["Bounces back through you"] : [];
 
 	public override void Release(TargetedVolley volley)
 	{

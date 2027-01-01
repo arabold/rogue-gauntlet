@@ -112,7 +112,7 @@ public partial class BuffController : Node
 
 	/// <summary>
 	/// Applies <paramref name="effect"/> for its seconds at the <paramref name="context"/>'s level. A look shows
-	/// once: a repeat takes its seconds into the activation that shows it (<see cref="ActiveBuff.Reapply"/>), so an effect
+	/// once: a repeat overlaps within the activation that shows it (<see cref="ActiveBuff.Reapply"/>), so an effect
 	/// never stacks with itself; one without a look stacks. A source's hold of the look stays apart, so letting go ends
 	/// only the hold.
 	/// </summary>
@@ -140,6 +140,13 @@ public partial class BuffController : Node
 		return BuffApplication.Applied;
 	}
 
+	/// <summary>The actor killed something: every effect that feeds on kills lasts longer (<see cref="ActiveBuff.ExtendOnKill"/>).</summary>
+	public void ExtendOnKill()
+	{
+		foreach (var active in ActiveBuffs)
+			if (active.ExtendOnKill()) Trace("buff.extended", active);
+	}
+
 	/// <summary>Seconds until the last activation showing <paramref name="look"/> ends: infinity while one is held, 0 for none.</summary>
 	public double SecondsLeft(StatusCondition look)
 	{
@@ -163,11 +170,18 @@ public partial class BuffController : Node
 	public bool IsRestoring { get; private set; }
 
 	/// <summary>Restore a prevalidated activation without reapplying its one-time cure.</summary>
-	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, float hit = 0,
-		DamageCredit credit = default)
+	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, int ticksLeft, float hit = 0,
+		DamageCredit credit = default, float killSecondsLeft = 0)
 	{
-		var active = AddActivation(effect, new EffectContext(Hit: hit, Credit: credit), source);
-		active.RestoreClock(remaining, tickProgress);
+		var context = new EffectContext(Hit: hit, Credit: credit);
+		// Overlapping entries of one look are saved one by one and come back as the one activation they were.
+		var active = source == null && effect.Look != null ? TimedActivationOf(effect.Look) : null;
+		if (active is { IsPermanent: false } && remaining > 0) active.Overlap(new ActiveBuff.Dose(effect, context, remaining, tickProgress, ticksLeft, killSecondsLeft));
+		else
+		{
+			active = AddActivation(effect, context, source);
+			active.RestoreClock(remaining, tickProgress, ticksLeft, killSecondsLeft);
+		}
 		Trace("buff.restored", active);
 		IsRestoring = true;
 		EmitSignalBuffsChanged();
@@ -263,6 +277,7 @@ public partial class BuffController : Node
 	{
 		var active = new ActiveBuff();
 		active.Initialize(Target, effect, context, source, hold);
+		active.HandedOver += EmitSignalBuffsChanged;
 		ActiveBuffs.Add(active);
 		AddChild(active);
 		UpdateProcessing();

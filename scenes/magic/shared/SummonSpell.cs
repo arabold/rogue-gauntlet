@@ -13,7 +13,7 @@ public partial class SummonSpell : Node, ICombatSpell
 	private readonly List<EnemyBase> _summons = [];
 	private int LivingCount => _summons.Count(EnemyBase.IsAlive);
 
-	public IEnumerable<string> DescribeLevel(in SpellPower power) =>
+	public IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) =>
 		Profile == null ? [] : [$"Summon up to {Profile.BatchSize}"];
 
 	// Placement is harmless. Only the summoned actors' own attacks mark danger.

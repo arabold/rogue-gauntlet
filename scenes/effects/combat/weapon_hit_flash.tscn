@@ -22,7 +22,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_main"]
 resource_name = "main"
-length = 0.45
+length = 0.3
 step = 0.05
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -31,10 +31,10 @@ tracks/0/path = NodePath("VisualPivot/Glow:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.16),
+"times": PackedFloat32Array(0, 0.09),
 "transitions": PackedFloat32Array(0.45, 1),
 "update": 0,
-"values": [Vector3(1.5, 1.5, 1.5), Vector3(0, 0, 0)]
+"values": [Vector3(1.1, 1.1, 1.1), Vector3(0, 0, 0)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_hit"]
@@ -146,8 +146,8 @@ spread = 180.0
 initial_velocity_min = 0.01
 initial_velocity_max = 0.01
 gravity = Vector3(0, 0, 0)
-scale_min = 2.1
-scale_max = 3.2
+scale_min = 1.3
+scale_max = 1.9
 scale_curve = SubResource("CurveTex_star_scale")
 alpha_curve = SubResource("CurveTex_star_alpha")
 
@@ -156,7 +156,7 @@ size = Vector2(0.45, 0.45)
 
 [node name="WeaponHitFlash" type="Node3D"]
 script = ExtResource("1_burst")
-Lifetime = 0.45
+Lifetime = 0.3
 PrimaryColor = Color(1, 0.96, 0.88, 1)
 SecondaryColor = Color(1, 0.72, 0.3, 1)
 
@@ -189,7 +189,7 @@ material_override = SubResource("Mat_streaks")
 cast_shadow = 0
 emitting = false
 amount = 1
-lifetime = 0.24
+lifetime = 0.12
 one_shot = true
 explosiveness = 0.95
 transform_align = 1
@@ -201,7 +201,7 @@ material_override = SubResource("Mat_star")
 cast_shadow = 0
 emitting = false
 amount = 2
-lifetime = 0.35
+lifetime = 0.16
 one_shot = true
 explosiveness = 1.0
 transform_align = 3

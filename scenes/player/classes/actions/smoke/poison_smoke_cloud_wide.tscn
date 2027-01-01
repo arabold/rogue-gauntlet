@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/classes/actions/smoke/poison_smoke_cloud.tscn" id="cloud"]
+
+[node name="PoisonSmokeCloudWide" instance=ExtResource("cloud")]
+
+[node name="Cloud" parent="." index="1"]
+amount = 36

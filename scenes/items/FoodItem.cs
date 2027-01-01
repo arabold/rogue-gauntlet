@@ -21,6 +21,14 @@ public partial class FoodItem : ConsumableItem
 	/// <summary>What a spoiled portion does besides its own effects: food poisoning.</summary>
 	[Export] public Effect[] Spoiled { get; set => SetValue(ref field, value ?? []); } = [];
 
+	/// <summary>What a good portion does, in words: how much it heals in numbers is nothing a player weighs.</summary>
+	public string Description => $"Restores {Portion switch
+	{
+		FoodPortion.Small => "a small amount",
+		FoodPortion.Medium => "a fair amount",
+		_ => "a large amount",
+	}} of health";
+
 	public bool IsPoisoned { get; private set; } = false;
 
 	/// <summary>Only factory creation or save restoration sets contamination; loading a definition never rolls.</summary>

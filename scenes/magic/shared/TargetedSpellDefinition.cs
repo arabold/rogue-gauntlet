@@ -50,11 +50,11 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 	}
 
 	/// <summary>Damage per hit, a splash's share below the full hit, the direct hit's effect, then what its delivery adds.</summary>
-	public IEnumerable<string> DescribeLevel(in SpellPower power)
+	public IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power)
 	{
 		if (!IsValidLevel(power.Level)) return [];
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
-		List<string> lines = [SpellLevels.Damage(hit) + " per hit"];
+		List<DescriptionLine> lines = [new(SpellLevels.Damage(hit) + " per hit", StatType.MinDamage)];
 		if (Delivery.Splashes && SplashDamageScale < 1) lines.Add($"{SplashDamageScale:0%} to those beside it");
 		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, powerScale: power.EffectScale));
 		if (Ground != null)

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/menu/HeroFigure.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cmsfdtal0mgwv" path="res://scenes/player/showcase/hero_showcase.tscn" id="2_hero"]
+[ext_resource type="Resource" uid="uid://cqoxqepmy14pg" path="res://scenes/player/classes/class_barbarian.tres" id="3_class"]
+
+[node name="HeroFigure" type="SubViewportContainer" node_paths=PackedStringArray("Showcase")]
+mouse_filter = 2
+stretch = true
+script = ExtResource("1_script")
+Showcase = NodePath("SubViewport/Hero")
+FallbackClass = ExtResource("3_class")
+
+[node name="SubViewport" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(484, 700)
+render_target_update_mode = 2
+
+[node name="Hero" parent="SubViewport" instance=ExtResource("2_hero")]
+
+[node name="Camera3D" type="Camera3D" parent="SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 0.996195, 0.0871557, 0, -0.0871557, 0.996195, 0, 1.75, 6.2)
+fov = 29.0
+
+[node name="KeyLight" type="DirectionalLight3D" parent="SubViewport"]
+transform = Transform3D(0.815939, -0.0041906, -0.578122, 0.434696, 0.663717, 0.608702, 0.381159, -0.747972, 0.543375, 0, 0, 0)
+
+[node name="FillLight" type="DirectionalLight3D" parent="SubViewport"]
+transform = Transform3D(-1, 0, 0, 0, 0.825, 0.564, 0, 0.564, -0.825, 0, 0, 0)
+light_energy = 0.4

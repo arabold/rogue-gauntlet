@@ -50,6 +50,8 @@ public partial class HealthOverTime : LastingEffect
 		else if (loss < 0 && activation.Target?.Health is { IsDead: false } health) health.Heal(-loss);
 	}
 
+	protected override StatType? LineStat => LossPerSecond(1) < 0 ? StatType.MaxHealth : StatType.MinDamage;
+
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f)
 	{
 		float loss = LossPerSecond(hit.Average);

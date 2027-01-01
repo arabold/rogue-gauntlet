@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/combat/FloorSplat.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/floor_splat.gdshader" id="shader"]
+[ext_resource type="Texture2D" uid="uid://dlewe5rutb2h5" path="res://scenes/effects/surface_marks/blood_splatter_mask.svg" id="mask"]
+[ext_resource type="Texture2D" uid="uid://vf6mmu0ycdhi" path="res://scenes/effects/surface_marks/blood_splatter_mask_drops.svg" id="drops"]
+[ext_resource type="Texture2D" uid="uid://b2tcwt5pfamk6" path="res://scenes/effects/surface_marks/blood_splatter_mask_fan.svg" id="fan"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+render_priority = -1
+shader = ExtResource("shader")
+shader_parameter/tint = Color(0.5, 0.8, 0.18, 0.88)
+shader_parameter/wet_roughness = 0.2
+shader_parameter/mask_blot = ExtResource("mask")
+shader_parameter/mask_drops = ExtResource("drops")
+shader_parameter/mask_fan = ExtResource("fan")
+
+[sub_resource type="PlaneMesh" id="mesh"]
+size = Vector2(1, 1)
+
+[node name="SplatGoo" type="Node3D" node_paths=PackedStringArray("Mark")]
+script = ExtResource("script")
+Mark = NodePath("Mark")
+Lifetime = 9.0
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+material_override = SubResource("material")
+cast_shadow = 0
+mesh = SubResource("mesh")

@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_blood.tscn" id="base"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/liquid_spray.gdshader" id="spray"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/puff.tres" id="puff"]
+
+[sub_resource type="StandardMaterial3D" id="drop"]
+albedo_color = Color(0.2, 0.02, 0.03, 1)
+metallic_specular = 0.8
+roughness = 0.18
+emission_enabled = true
+emission = Color(0.2, 0.02, 0.03, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="StandardMaterial3D" id="mist"]
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.2, 0.02, 0.03, 0.42)
+albedo_texture = ExtResource("puff")
+emission_enabled = true
+emission = Color(0.2, 0.02, 0.03, 1)
+emission_energy_multiplier = 0.25
+roughness = 1.0
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="ShaderMaterial" id="sheet"]
+shader = ExtResource("spray")
+shader_parameter/tint = Color(0.2, 0.02, 0.03, 1)
+shader_parameter/highlight = Color(0.46, 0.08, 0.09, 1)
+shader_parameter/glow = 0.36
+shader_parameter/fan = 0.55
+shader_parameter/tongues = 9.0
+
+[node name="ImpactBloodDark" instance=ExtResource("base")]
+material_override = SubResource("drop")
+amount = 34
+SheetLength = 2.5
+
+[node name="Fine" parent="." index="1"]
+material_override = SubResource("drop")
+amount = 44
+
+[node name="Mist" parent="." index="2"]
+material_override = SubResource("mist")
+
+[node name="Spray" parent="." index="3"]
+material_override = SubResource("sheet")

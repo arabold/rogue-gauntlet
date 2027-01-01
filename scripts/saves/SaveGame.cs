@@ -18,7 +18,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 220;
+	public const int CurrentVersion = 223;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -119,6 +119,10 @@ public sealed class ActiveBuffSaveData
 	public bool Permanent { get; set; }
 	public double Remaining { get; set; }
 	public double TickProgress { get; set; }
+	/// <summary>Ticks a timed effect may still deal (<see cref="ActiveBuff.Dose.TicksLeft"/>).</summary>
+	public int TicksLeft { get; set; }
+	/// <summary>Seconds the hero's kills may still add (<see cref="ActiveBuff.ExtendOnKill"/>).</summary>
+	public float KillSecondsLeft { get; set; }
 	/// <summary>The hit that set it, before armor (<see cref="ActiveBuff.Hit"/>): a burn deals its share of it.</summary>
 	public float Hit { get; set; }
 	/// <summary>What set it (<see cref="ActiveBuff.Credit"/>), so a loaded poison still names its monster.</summary>

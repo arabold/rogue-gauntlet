@@ -11,46 +11,48 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
-Scroll = NodePath("Content/Scroll")
-Entries = NodePath("Content/Scroll/Entries")
-EmptyHint = NodePath("Content/EmptyHint")
+Scroll = NodePath("Sheet/Margin/Content/Scroll")
+Entries = NodePath("Sheet/Margin/Content/Scroll/Entries")
+EmptyHint = NodePath("Sheet/Margin/Content/EmptyHint")
 
-[node name="Content" type="VBoxContainer" parent="."]
+[node name="Sheet" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 240.0
-offset_top = 184.0
-offset_right = -240.0
-offset_bottom = -136.0
+offset_left = 160.0
+offset_top = 176.0
+offset_right = -160.0
+offset_bottom = -56.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"ItemPanel"
 
-[node name="Heading" type="Label" parent="Content"]
+[node name="Margin" type="MarginContainer" parent="Sheet"]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
-text = "Notes"
-uppercase = true
+theme_override_constants/margin_left = 56
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
 
-[node name="Rule" type="HSeparator" parent="Content"]
+[node name="Content" type="VBoxContainer" parent="Sheet/Margin"]
 layout_mode = 2
+mouse_filter = 2
 
-[node name="Scroll" type="ScrollContainer" parent="Content"]
+[node name="Scroll" type="ScrollContainer" parent="Sheet/Margin/Content"]
 layout_mode = 2
 size_flags_vertical = 3
 focus_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="Entries" type="VBoxContainer" parent="Content/Scroll"]
+[node name="Entries" type="VBoxContainer" parent="Sheet/Margin/Content/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
-[node name="EmptyHint" type="Label" parent="Content"]
+[node name="EmptyHint" type="Label" parent="Sheet/Margin/Content"]
 visible = false
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"

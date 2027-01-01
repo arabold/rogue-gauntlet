@@ -2,7 +2,8 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>
-/// Shows the buffs actors cast on themselves and their allies (Rage, Bloodlust, Bellow, Arcane Ward, Regenerate): each
+/// Shows the buffs actors cast on themselves and their allies (Rage, Bloodlust, Bellow, Arcane Ward, Regenerate) and the fear of a
+/// monster that cowers: each
 /// <see cref="BuffAppearance"/> maps one look to an activation burst and a sustained effect on the actor's effect host.
 /// </summary>
 [GlobalClass]

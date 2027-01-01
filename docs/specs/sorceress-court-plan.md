@@ -33,7 +33,7 @@ The pack fought by the measured hero costs about what a cultist coven does (191%
 
 ## The pack
 
-Skeletons of different kinds: one warrior, one crossbowman, two minions. The Garrison's are strength 2 (50–85 health), so the Cathedral gets its own **Crypt** Warrior, Crossbowman and Minion: inherited scenes with their own definition, behavior and combat resources at `BalanceDepth` 22, whose amounts `derive` writes. A recolor through `studio.py variant` sets them apart from the Garrison's.
+Skeletons of different kinds: one warrior and two minions. A crossbowman stood with them at first; it made the court too costly and was removed. The Garrison's are strength 2 (50–85 health), so the Cathedral gets its own **Crypt** Warrior and Minion: inherited scenes with their own definition, behavior and combat resources at `BalanceDepth` 22, whose amounts `derive` writes. A recolor through `studio.py variant` sets them apart from the Garrison's.
 
 The court appears in the Cathedral from its second floor, at most one a floor, on two floors of a run.
 
@@ -41,7 +41,7 @@ The court appears in the Cathedral from its second floor, at most one a floor, o
 
 `RisenActor` lifts a body for both the curse and the raise; `RaiseFallenSpell` with its `RaiseProfile` claims bodies and raises them; the "Raise the Fallen" action in `evil_sorceress_combat.tres` casts it. A body has one owner at a time: the curse claims first. How to give another monster the move is in the [authoring guide](../monster-authoring-design.md).
 
-Measured, the court costs about what a cultist coven does (threat level 31.7 against 31.4). `measure` never strikes the risen, so the price counts their blows but not the time spent killing them again. Drawn at an ordinary weight, a pack this dear appeared on 4 of 60 Cathedral floors, against 22 for her alone, so its weight is 6.
+Measured, the court costs about what a cultist coven does (threat level 30.5 against 31.2). `measure` never strikes the risen, so the price counts their blows but not the time spent killing them again. Drawn at an ordinary weight, a pack this dear appeared on 4 of 60 Cathedral floors, against 22 for her alone, so its weight is 6.
 
 ## Open: playtest
 

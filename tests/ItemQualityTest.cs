@@ -225,7 +225,7 @@ public class ItemQualityTest
 	}
 
 	[TestCase]
-	public void RaresGoByTheirOwnNameAndTheTooltipNamesTheBase()
+	public void RaresGoByTheirOwnNameAndTheItemBoxNamesTheBase()
 	{
 		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
 		LootRoller.ApplyRoll(sword, TestFactories.Place(12), new RandomNumberGenerator { Seed = 4 }, Policy, ItemQuality.Rare, cursed: false);
@@ -234,12 +234,9 @@ public class ItemQualityTest
 
 		AssertInt(words.Length).IsEqual(2);
 		AssertBool(names.FirstWords.Contains(words[0]) && names.Nouns["sword"].Contains(words[1])).IsTrue();
-		var view = new ItemDetailsView();
-		view.SetItem(sword);
-		List<string> lines = [.. view.GetChildren().OfType<Label>().Select(label => label.Text)];
-		view.Free();
-		AssertString(lines[1]).IsEqual(sword.Name);
-		AssertBool(lines.Any(line => line.Contains("Unknown property"))).IsTrue();
+		List<string> lines = TestFactories.ItemLines(sword);
+		AssertString(lines[1]).StartsWith($"Rare {sword.Name}");
+		AssertBool(lines.Any(line => line.StartsWith("+? ") && line.EndsWith(" more"))).IsTrue();
 
 		// A Rare ring keeps its own name while its type is hidden; the line below shows the disguise until identified.
 		var ring = Copy<IdentifiableEquipableItem>("res://scenes/items/jewelry/ring/ring_strength_1.tres");

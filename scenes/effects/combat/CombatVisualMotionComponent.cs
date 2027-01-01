@@ -4,14 +4,26 @@ using Godot;
 [GlobalClass]
 public partial class CombatVisualMotionComponent : Node
 {
+	/// <summary>Radians a recoiling body leans back per metre it is knocked.</summary>
+	private const float RecoilLean = .6f;
+	/// <summary>Shudders a second while a struck body is held.</summary>
+	private const float ShudderRate = 30;
+	/// <summary>The share of its throw a killed body has moved while it is still held.</summary>
+	private const float HeldThrow = .25f;
+	/// <summary>How high a killed body flies per metre it is thrown.</summary>
+	private const float ThrowRise = .35f;
 	private Vector3 _baseline;
 	private Basis _baselineBasis = Basis.Identity;
 	private Vector3 _offset;
 	private Vector3 _recoil;
-	private Vector3 _recoilStart;
 	private Vector3 _recoilTarget;
 	private float _recoilRemaining;
 	private float _recoilDuration;
+	private float _holdRemaining;
+	private bool _staysThrown;
+	private double _poseHeld;
+	private bool _holdsPose;
+	private AnimationMixer.AnimationCallbackModeProcess _poseProcess;
 	private Vector3 _joltDirection;
 	private float _joltRemaining;
 	private float _joltStrength;
@@ -19,6 +31,8 @@ public partial class CombatVisualMotionComponent : Node
 
 	[Export] public Node3D Actor { get; set; }
 	[Export] public Node3D VisualOffsetRoot { get; set; }
+	/// <summary>Optional: the animation a struck body freezes in for its hold. It catches up afterwards, so the pose never lags the gameplay.</summary>
+	[Export] public AnimationMixer Animation { get; set; }
 	[Export]
 	public bool Enabled
 	{
@@ -51,40 +65,78 @@ public partial class CombatVisualMotionComponent : Node
 	{
 		if (_recoilRemaining <= 0 && _joltRemaining <= 0 || !GodotObject.IsInstanceValid(VisualOffsetRoot)) return;
 		float step = (float)delta;
-		if (_recoilRemaining > 0)
-		{
-			_recoilRemaining = Mathf.Max(0, _recoilRemaining - step);
-			float t = _recoilDuration <= 0 ? 1 : 1 - _recoilRemaining / _recoilDuration;
-			// A recoil eases out to its offset, then snaps back once it ends.
-			_recoil = _recoilRemaining > 0 ? _recoilStart.Lerp(_recoilTarget, Mathf.Clamp(t, 0, 1)) : Vector3.Zero;
-		}
-		Vector3 jolt = Vector3.Zero;
-		Basis lean = Basis.Identity;
-		if (_joltRemaining > 0)
-		{
-			_joltRemaining = Mathf.Max(0, _joltRemaining - step);
-			float t = 1 - _joltRemaining / JoltDuration;
-			// Off its feet for the first part, landing before the throw settles back to where the body stands.
-			float lift = Mathf.Sin(Mathf.Pi * Mathf.Min(t / .62f, 1));
-			float thrown = Mathf.Sin(Mathf.Pi * t);
-			jolt = (_joltDirection * JoltDistance * thrown + Vector3.Up * JoltHeight * lift) * _joltStrength;
-			Vector3 axis = Vector3.Up.Cross(_joltDirection);
-			if (axis.LengthSquared() > .0001f) lean = new Basis(axis.Normalized(), Mathf.DegToRad(JoltTilt) * thrown * _joltStrength);
-		}
+		StepRecoil(step);
+		Vector3 jolt = StepJolt(step, out Basis lean);
+		if (!_staysThrown && _recoil.LengthSquared() > .000001f)
+			lean = new Basis(Vector3.Up.Cross(_recoil).Normalized(), _recoil.Length() * RecoilLean) * lean;
 		_offset = _recoil + jolt;
 		VisualOffsetRoot.Position = _baseline + _offset;
 		VisualOffsetRoot.Basis = lean * _baselineBasis;
-		if (_recoilRemaining <= 0 && _joltRemaining <= 0) Clear();
+		if (_recoilRemaining > 0 || _joltRemaining > 0) return;
+		if (_staysThrown) SetProcess(false);
+		else Clear();
 	}
 
-	public bool Recoil(Vector3 worldDirection, float distance, float duration)
+	private void StepRecoil(float step)
+	{
+		if (_holdRemaining > 0)
+		{
+			_holdRemaining = Mathf.Max(0, _holdRemaining - step);
+			_poseHeld += step;
+			_recoil = _recoilTarget * (_staysThrown ? HeldThrow : 1) * (.7f + .3f * Mathf.Cos(_holdRemaining * ShudderRate * Mathf.Tau));
+			if (_holdRemaining <= 0) ReleasePose();
+		}
+		else if (_recoilRemaining > 0)
+		{
+			_recoilRemaining = Mathf.Max(0, _recoilRemaining - step);
+			float left = _recoilRemaining / _recoilDuration;
+			// The blow throws the body back at once; it eases home, unless it was killed and lands where it was thrown.
+			_recoil = _staysThrown ? _recoilTarget * Mathf.Lerp(1, HeldThrow, left * left) + Vector3.Up * (_recoilTarget.Length() * ThrowRise * Mathf.Sin(Mathf.Pi * left))
+				: _recoilTarget * (left * left);
+		}
+	}
+
+	private Vector3 StepJolt(float step, out Basis lean)
+	{
+		lean = Basis.Identity;
+		if (_joltRemaining <= 0) return Vector3.Zero;
+		_joltRemaining = Mathf.Max(0, _joltRemaining - step);
+		float t = 1 - _joltRemaining / JoltDuration;
+		// Off its feet for the first part, landing before the throw settles back to where the body stands.
+		float lift = Mathf.Sin(Mathf.Pi * Mathf.Min(t / .62f, 1));
+		float thrown = Mathf.Sin(Mathf.Pi * t);
+		Vector3 jolt = (_joltDirection * JoltDistance * thrown + Vector3.Up * JoltHeight * lift) * _joltStrength;
+		Vector3 axis = Vector3.Up.Cross(_joltDirection);
+		if (axis.LengthSquared() > .0001f) lean = new Basis(axis.Normalized(), Mathf.DegToRad(JoltTilt) * thrown * _joltStrength);
+		return jolt;
+	}
+
+	/// <summary>
+	/// Throws the body a killing blow struck <paramref name="distance"/> metres off its feet, after the same freeze as a
+	/// <see cref="Recoil"/>; it stays where it lands. Only the visual moves, so the caller keeps it out of walls.
+	/// </summary>
+	public bool Throw(Vector3 worldDirection, float distance, float duration, float hold)
+	{
+		if (!Recoil(worldDirection, distance, duration, hold)) return false;
+		_staysThrown = true;
+		return true;
+	}
+
+	/// <summary>
+	/// Knocks the body back <paramref name="distance"/> metres at once; it freezes and shudders there for
+	/// <paramref name="hold"/> seconds, then eases home over <paramref name="duration"/>. Only the visual moves.
+	/// </summary>
+	public bool Recoil(Vector3 worldDirection, float distance, float duration, float hold = 0)
 	{
 		if (!Enabled || VisualOffsetRoot == null || distance <= 0 || duration <= 0
 			|| !TryLocalDirection(worldDirection, out Vector3 direction)) return false;
-		_recoilStart = _recoil;
-		_recoilTarget = _recoil + direction * distance;
+		_staysThrown = false;
+		_recoilTarget = direction * distance;
 		_recoilDuration = duration;
 		_recoilRemaining = duration;
+		_holdRemaining = Mathf.Max(0, hold);
+		if (_holdRemaining > 0) HoldPose();
+		else ReleasePose();
 		SetProcess(true);
 		return true;
 	}
@@ -104,6 +156,25 @@ public partial class CombatVisualMotionComponent : Node
 		return true;
 	}
 
+	private void HoldPose()
+	{
+		if (_holdsPose || !GodotObject.IsInstanceValid(Animation) || !Animation.Active) return;
+		_holdsPose = true;
+		_poseHeld = 0;
+		_poseProcess = Animation.CallbackModeProcess;
+		Animation.CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual;
+	}
+
+	/// <summary>Runs the animation on by the time it was held, unless a status or an attack's own pose has stopped it meanwhile.</summary>
+	private void ReleasePose()
+	{
+		if (!_holdsPose) return;
+		_holdsPose = false;
+		if (!GodotObject.IsInstanceValid(Animation)) return;
+		Animation.CallbackModeProcess = _poseProcess;
+		if (Animation.IsInsideTree() && Animation.Active && Animation.CanProcess()) Animation.Advance(_poseHeld);
+	}
+
 	/// <summary>Return only anchors under the visual root to their gameplay position.</summary>
 	public Vector3 UnshiftedWorldPosition(Node3D anchor)
 	{
@@ -116,7 +187,9 @@ public partial class CombatVisualMotionComponent : Node
 
 	public void Clear()
 	{
-		_recoilRemaining = _joltRemaining = 0;
+		_recoilRemaining = _holdRemaining = _joltRemaining = 0;
+		_staysThrown = false;
+		ReleasePose();
 		_offset = _recoil = Vector3.Zero;
 		SetProcess(false);
 		// Before _Ready no baseline is captured yet, and the root still holds its authored pose.

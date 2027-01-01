@@ -210,6 +210,12 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		_context.TickThrottles(delta);
 		SyncEngagedSlots();
 		var gate = Actor.ActionGate;
+		if (IsCowering)
+		{
+			DropActivity();
+			MovementComponent.Stop();
+			return;
+		}
 		if (IsDisoriented)
 		{
 			Stumble(delta);
@@ -369,22 +375,34 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	public bool CanRequestAction(MonsterActionFilter filter) => IsFreeToAct && _context.Actions.HasReady(filter);
 
 	private bool IsFreeToAct => _context?.CombatProfile != null && CurrentAction == EnemyAction.None && !IsDead && !MovementComponent.IsPushed
-		&& Actor.ActionGate?.IsStaggerPending != true && !IsDisoriented;
+		&& Actor.ActionGate?.IsStaggerPending != true && !IsDisoriented && !IsCowering;
+
+	/// <summary>Confused and free to stagger about: it neither attacks nor defends.</summary>
+	public bool IsDisoriented => IsOvercomeBy(ActorState.Confused);
+
+	/// <summary>Frightened (<see cref="ActorState.Cowering"/>): it stands where it is and neither attacks nor defends.</summary>
+	public bool IsCowering => IsOvercomeBy(ActorState.Cowering);
 
 	/// <summary>
-	/// Confused and free to stagger about: it neither attacks nor defends. Arriving, waking, dying, lying in ambush, held or
+	/// Whether <paramref name="state"/> rules what the monster does now. Arriving, waking, dying, lying in ambush, held or
 	/// reeling, and an uninterruptible attack, run on first.
 	/// </summary>
-	public bool IsDisoriented => _context != null && AIEnabled && !IsDead && CurrentAction is EnemyAction.None or EnemyAction.Acting
-		&& Actor.BuffController?.HasState(ActorState.Confused) == true && Actor.AmbushComponent is not { IsDormant: true }
+	private bool IsOvercomeBy(ActorState state) => _context != null && AIEnabled && !IsDead && CurrentAction is EnemyAction.None or EnemyAction.Acting
+		&& Actor.BuffController?.HasState(state) == true && Actor.AmbushComponent is not { IsDormant: true }
 		&& Actor.ActionGate is not ({ Disabled: true } or { IsStatusLocked: true } or { IsStaggered: true } or { IsUnstoppable: true });
 
-	/// <summary>One confused step: drops whatever it was doing and staggers on, keeping to floor its body fits on.</summary>
-	private void Stumble(double delta)
+	/// <summary>Breaks off whatever it was doing.</summary>
+	private void DropActivity()
 	{
 		if (CurrentAction == EnemyAction.Acting) SetAction(EnemyAction.None);
 		if (Actor.ActionGate?.IsBusy == true) Actor.ActionGate.CancelCurrent(ActionInterruptReason.Invalidated);
 		_navigation.ResetStuckTracking();
+	}
+
+	/// <summary>One confused step: drops whatever it was doing and staggers on, keeping to floor its body fits on.</summary>
+	private void Stumble(double delta)
+	{
+		DropActivity();
 		Vector3 heading = _stumble.Advance(MovementComponent.LookAtDirection, delta);
 		if (_navigation.IsAvailable && !_navigation.HasClearDash(heading, StumbleLookAhead))
 		{

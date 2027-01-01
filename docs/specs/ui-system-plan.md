@@ -12,7 +12,6 @@ The run menu is built ([user interface](../user-interface.md#in-run-screens)). L
 
 - **Gamepad glyphs:** the key row shows keyboard keys only; `KeyBinding` has the Xbox table but nothing switches to it.
 - **Stacks:** splitting and merging stacks went with the context menu. Stacks merge on pickup; add a prompt only if playtests miss it.
-- **Item lines:** `ItemDetailsView` still lists raw modifiers ("+2 Min Damage", "+5 Max Damage"); fold them into one line per item ("Damage 2–5 · One-handed").
 - **The harnesses** (combat and room) have no run menu; add it once a harness scenario needs gear changes by hand.
 
 ## Later

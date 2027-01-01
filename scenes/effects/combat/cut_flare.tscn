@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="1"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/cut_flare.gdshader" id="cut"]
+[ext_resource type="Texture2D" path="res://scenes/effects/combat/burst_parts/shrink.tres" id="shrink"]
+[ext_resource type="Material" path="res://scenes/effects/combat/burst_parts/hot.tres" id="hot"]
+
+[sub_resource type="Curve" id="thin"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="long"]
+_limits = [0.0, 6.0, 0.0, 1.0]
+_data = [Vector2(0, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 4.0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveXYZTexture" id="stretch"]
+curve_x = SubResource("thin")
+curve_y = SubResource("long")
+curve_z = SubResource("thin")
+
+[sub_resource type="Gradient" id="cool"]
+offsets = PackedFloat32Array(0, 0.25, 0.6, 1)
+colors = PackedColorArray(4.5, 4, 3, 1, 3.6, 2.2, 0.8, 1, 2.2, 0.75, 0.15, 1, 0.7, 0.08, 0.02, 1)
+
+[sub_resource type="GradientTexture1D" id="cool_texture"]
+gradient = SubResource("cool")
+use_hdr = true
+
+[sub_resource type="ParticleProcessMaterial" id="glints"]
+scale_over_velocity_min = 2.0
+scale_over_velocity_max = 12.0
+scale_over_velocity_curve = SubResource("stretch")
+color_ramp = SubResource("cool_texture")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 0.1, -1)
+spread = 14
+initial_velocity_min = 8
+initial_velocity_max = 18
+gravity = Vector3(0, -6, 0)
+damping_min = 14
+damping_max = 20
+scale_min = 0.4
+scale_max = 1
+scale_curve = ExtResource("shrink")
+
+[sub_resource type="BoxMesh" id="glint"]
+size = Vector3(0.018, 0.08, 0.018)
+
+[sub_resource type="QuadMesh" id="quad"]
+
+[sub_resource type="ShaderMaterial" id="cut_material"]
+render_priority = 1
+shader = ExtResource("cut")
+
+[node name="CutFlare" type="GPUParticles3D" node_paths=PackedStringArray("Sheets")]
+material_override = ExtResource("hot")
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.22
+one_shot = true
+explosiveness = 1.0
+randomness = 0.5
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+transform_align = 2
+process_material = SubResource("glints")
+draw_pass_1 = SubResource("glint")
+script = ExtResource("1")
+Sheets = [NodePath("Cut")]
+SheetDuration = 0.15
+SheetLength = 3.0
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 0.3
+one_shot = true
+autostart = true
+
+[node name="Cut" type="MeshInstance3D" parent="."]
+material_override = SubResource("cut_material")
+cast_shadow = 0
+extra_cull_margin = 3.0
+mesh = SubResource("quad")

@@ -10,6 +10,9 @@ public partial class Projectile : Node3D, IPooledNode
 	private const uint EnemiesLayer = 1 << 3;
 	private const uint PropsLayer = 1 << 4;
 	private const uint BlockingCollisionMask = WorldLayer | WallsLayer | PropsLayer;
+	/// <summary>The share of a burst's particles a shot of full force throws off a wall.</summary>
+	private const float SurfaceBurstShare = .85f;
+	private const float SurfaceBurstClearance = .1f;
 
 	[Export] public float Speed { get; set; } = 10f;
 	[Export] public float Range { get; set; } = 30f;
@@ -19,9 +22,15 @@ public partial class Projectile : Node3D, IPooledNode
 	[Export] public PackedScene ImpactEffectScene { get; set; }
 	[Export] public PackedScene ExpireEffectScene { get; set; }
 	[Export] public bool SpawnImpactEffectOnExpire { get; set; } = true;
+	/// <summary>Optional bursts for a shot that carries an element, or only looks like one, when a wall or prop stops it.</summary>
+	[Export] public ElementalImpactProfile ElementalImpacts { get; set; }
+	/// <summary>Optional chips and dust a solid shot without an impact effect of its own knocks out of what stops it.</summary>
+	[Export] public PackedScene SurfaceChips { get; set; }
 	/// <summary>Optional per-cast owner for impacts that must end with their source.</summary>
 	public Node EffectRoot { get; set; }
 	public DamageElement Element { get; set; }
+	/// <summary>The element a magic shot without one looks like when it strikes, so it bursts instead of drawing blood. Its damage stays physical.</summary>
+	[Export] public DamageElement MagicLook { get; set; }
 	[Export(PropertyHint.Layers3DPhysics)] public uint WorldCollisionMask { get; set; } = BlockingCollisionMask;
 	/// <summary>Reach of the splash this flight bursts in on contact, at a wall or at the end of its range; zero has none.</summary>
 	[Export] public float ImpactRadius { get; set; } = 0.0f;
@@ -451,6 +460,7 @@ public partial class Projectile : Node3D, IPooledNode
 				DefenseTraits = _defenseTraits,
 				DeliveryKind = DamageDeliveryKind.Projectile,
 				Element = Element,
+				MagicLook = MagicLook,
 				Bonuses = bonuses,
 				Impact = Impact,
 					Critical = critical,
@@ -560,6 +570,7 @@ public partial class Projectile : Node3D, IPooledNode
 		ApplyImpactRadiusDamage();
 		NotifyBurst();
 		SpawnSurfaceAlignedEffect(ImpactEffectScene, hitNormal);
+		BurstOffSurface(hitNormal);
 		int returnVersion = _returnVersion;
 		// The tree's timer outlives a projectile freed with its scene (a level change), so it checks the projectile is still there.
 		GetTree().CreateTimer(0.3f).Timeout += () =>
@@ -646,6 +657,7 @@ public partial class Projectile : Node3D, IPooledNode
 					DefenseTraits = landing ? _defenseTraits : _areaDefenseTraits,
 					DeliveryKind = landing ? DamageDeliveryKind.Projectile : DamageDeliveryKind.AreaImpact,
 					Element = Element,
+					MagicLook = MagicLook,
 					Bonuses = bonuses,
 					// A splash carries no effect: only the struck target is staggered or shoved.
 					Impact = landing ? Impact : Impact with { PoiseDamage = 0 },
@@ -767,12 +779,32 @@ public partial class Projectile : Node3D, IPooledNode
 		effect.ResetPhysicsInterpolation();
 	}
 
+	/// <summary>
+	/// Throws the shot's element, or chips of what stopped it, back off the surface, more of it for a harder shot. A shot
+	/// that splashes has its own explosion, and one with an impact effect but no element (a web) knocks nothing loose.
+	/// </summary>
+	private void BurstOffSurface(Vector3 normal)
+	{
+		if (ImpactRadius > 0) return;
+		var element = DamageContext.ShownElement(Element, MagicLook);
+		PackedScene scene = null;
+		if (element != DamageElement.None) scene = ElementalImpacts?.For(element);
+		else if (ImpactEffectScene == null) scene = SurfaceChips;
+		if (scene == null) return;
+		var burst = ScenePool.Spawn<HitEffect>(scene, ImpactParent);
+		burst.Play(GlobalPosition + normal * SurfaceBurstClearance, normal + Direction.Bounce(normal),
+			SurfaceBurstShare * CombatContactFeedback.Force(Hit.Average));
+	}
+
 	/// <summary>Hands a placed impact or expiry effect the flight it ends and the actor it struck, if any; <paramref name="onSurface"/> when it struck a wall or prop.</summary>
 	protected virtual void OnImpactSpawned(Node3D effect, Node struck, bool onSurface) { }
 
+	/// <summary>Where impacts go: the cast's own group while it lasts, so cancelling the cast clears them, or else the scene.</summary>
+	private Node ImpactParent => GodotObject.IsInstanceValid(EffectRoot) && EffectRoot.IsInsideTree() ? EffectRoot : GetTree().CurrentScene ?? GetParent();
+
 	private Node3D SpawnImpactVisual(PackedScene scene)
 	{
-		Node parent = GodotObject.IsInstanceValid(EffectRoot) && EffectRoot.IsInsideTree() ? EffectRoot : GetTree().CurrentScene ?? GetParent();
+		Node parent = ImpactParent;
 		Node3D effect;
 		if (!_restrictedTarget && Mathf.IsEqualApprox(_effectScale, 1f)) effect = ScenePool.Spawn<Node3D>(scene, parent);
 		else

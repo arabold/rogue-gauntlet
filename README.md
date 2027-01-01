@@ -145,7 +145,7 @@ dotnet test "Rogue Gauntlet.csproj" --settings .runsettings
 
 ## Controls
 
-The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus, `Space` or `A` accepts, `Esc` or `B` goes back, `Q` / `E` or `LB` / `RB` switch tabs, `F` or `X` takes the alternate action (a controller's quick-slot picker for a consumable, since the D-pad navigates), `X` or `Y` drops, and `Delete` (or `Backspace`) or pressing the right stick destroys, after a second press to confirm; number keys assign the quick slots.
+The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus, `Space` or `A` accepts, `Esc` or `B` goes back, `Q` / `E` or `LB` / `RB` switch tabs, `F` or `X` takes the alternate action (the off hand, the quick-slot picker or the next page of the Hero tab), `X` or `Y` drops, and `Delete` (or `Backspace`) or pressing the right stick destroys, after a second press to confirm; `V` or pressing the left stick turns between an item's details and its model; number keys assign the quick slots.
 
 | Action | Keyboard | Mouse | Gamepad |
 | :--- | :--- | :--- | :--- |
@@ -153,7 +153,7 @@ The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus, `
 | **Walk** | Hold `Shift` | — | — |
 | **Primary Action** (Basic Attack / Wand Volley) | `J` | `Left Click` / Hold on enemy (melee approaches; ranged fires in place; `Shift + Left Click` in place) | `A` |
 | **Secondary Action** (Heavy Technique / Bound Spell) | `K` | `Right Click` (melee approaches enemy; ranged & spells fire in place toward cursor) | `X` |
-| **Class Move** (Rage / Protective Burst / Smoke Bomb / Shield Charge) | `L` or `Q` | `Middle Click` / `Mouse 4` (aimed toward cursor) | `Y` |
+| **Class Move** (War Cry / Protective Burst / Smoke Bomb / Shield Charge) | `L` or `Q` | `Middle Click` / `Mouse 4` (aimed toward cursor) | `Y` |
 | **Dodge** | `Space` | `Space` (aims toward cursor when standing still) | `B` |
 | **Interact** (Doors, Chests, Fountains) | `E` (hold to interact) | `Left Click` on target (walks over & auto-channels) | `RB` (hold to interact) |
 | **Item Quick Slots 1–4** | `1`, `2`, `3`, `4` | `Left Click` HUD slot | D-pad Up, Right, Down, Left |
