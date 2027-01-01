@@ -108,6 +108,8 @@ public class WorldLightingTest
 		AssertObject(lighting.Environment.AdjustmentColorCorrection).IsSame(grade.Texture);
 		AssertObject(authored.AdjustmentColorCorrection).IsNull();
 		lighting.IsDark = true;
+		AssertObject(lighting.Environment.AdjustmentColorCorrection).OverrideFailureMessage("a dark floor is graded").IsNull();
+		lighting.IsDark = false;
 		AssertObject(lighting.Environment.AdjustmentColorCorrection).IsSame(grade.Texture);
 		lighting.DisabledEffects = EnvironmentalEffect.ColorGrade;
 		AssertObject(lighting.Environment.AdjustmentColorCorrection).IsNull();

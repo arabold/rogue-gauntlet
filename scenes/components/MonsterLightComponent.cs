@@ -2,7 +2,7 @@ using System;
 using Godot;
 
 /// <summary>
-/// Lets its world's <see cref="WorldLighting.MonsterLight"/> reach a monster, so it stands out from a floor as dark as
+/// Lets its world's <see cref="WorldLighting.ActorLight"/> reach a monster, so it stands out from a floor as dark as
 /// itself. One lying in wait stays out of that light until something wakes it, or a gargoyle would give itself away
 /// among real statues.
 /// </summary>

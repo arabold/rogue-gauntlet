@@ -3,11 +3,11 @@
 [ext_resource type="Script" uid="uid://cur50bbyeppft" path="res://scenes/levels/lighting/WorldLighting.cs" id="1_lighting"]
 [ext_resource type="Environment" uid="uid://cf5si4pid8r3s" path="res://scenes/levels/lighting/game_environment.tres" id="2_environment"]
 
-[node name="WorldLighting" type="WorldEnvironment" node_paths=PackedStringArray("OverheadLight", "MonsterLight", "InteractiveLight")]
+[node name="WorldLighting" type="WorldEnvironment" node_paths=PackedStringArray("OverheadLight", "ActorLight", "InteractiveLight")]
 environment = ExtResource("2_environment")
 script = ExtResource("1_lighting")
 OverheadLight = NodePath("OverheadLight")
-MonsterLight = NodePath("MonsterLight")
+ActorLight = NodePath("ActorLight")
 InteractiveLight = NodePath("InteractiveLight")
 
 [node name="OverheadLight" type="DirectionalLight3D" parent="."]
@@ -18,14 +18,13 @@ shadow_enabled = false
 directional_shadow_mode = 0
 directional_shadow_max_distance = 48.0
 
-[node name="MonsterLight" type="DirectionalLight3D" parent="."]
-visible = false
+[node name="ActorLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-35, 75, 0)
-light_energy = 0.0
+light_energy = 0.5
 light_specular = 0.3
 light_volumetric_fog_energy = 0.0
 light_bake_mode = 0
-light_cull_mask = 2048
+light_cull_mask = 2052
 
 [node name="InteractiveLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-35, 75, 0)

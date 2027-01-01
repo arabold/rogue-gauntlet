@@ -15,7 +15,7 @@ public static class VisualHelper
 	/// <see cref="VisualEffectsTool.InterfaceHidden"/> hides with the HUD. Damage numbers are action, not interface, and
 	/// stay on the default layer.</summary>
 	public const uint InterfaceRenderLayer = 1u << 10;
-	/// <summary>3D render layer 12: what the <see cref="WorldLighting.MonsterLight"/> reaches. A monster's meshes carry it
+	/// <summary>3D render layer 12: what the <see cref="WorldLighting.ActorLight"/> reaches. A monster's meshes carry it
 	/// beside their own layer (<see cref="MonsterLightComponent"/>).</summary>
 	public const uint MonsterLightRenderLayer = 1u << 11;
 	/// <summary>3D render layer 13: what the <see cref="WorldLighting.InteractiveLight"/> reaches, carried beside a mesh's

@@ -3,7 +3,8 @@ using Godot;
 
 /// <summary>
 /// An equipped light casts shadows from just ahead of the hero, clamped to the near side of walls and doors.
-/// Overhead fill keeps the hero readable on normal floors and supplies the close-range view on unlit dark floors.
+/// A shadowless highlight from above stands in for the torch's glow around the hero on dark floors, and is the only view
+/// there without one; on normal floors the world's <see cref="WorldLighting.ActorLight"/> keeps the hero readable instead.
 /// </summary>
 [GlobalClass]
 public partial class PlayerLight : Node3D
@@ -114,6 +115,7 @@ public partial class PlayerLight : Node3D
 				Light.ResetPhysicsInterpolation();
 			}
 
+			Light.LightColor = profile.Color;
 			Light.Energy = profile.Energy;
 			Light.Profile = profile.Flicker;
 			Light.OmniRange = profile.Range;
@@ -122,6 +124,8 @@ public partial class PlayerLight : Node3D
 		}
 		Light.Visible = showLight;
 		SetPhysicsProcess(showLight);
+		Highlight.LightColor = profile.Color;
+		Highlight.Visible = profile.HighlightEnergy > 0f;
 		Highlight.LightEnergy = profile.HighlightEnergy;
 		Highlight.OmniRange = profile.HighlightRange;
 		Highlight.OmniAttenuation = profile.HighlightAttenuation;

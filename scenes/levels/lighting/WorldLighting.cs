@@ -19,8 +19,8 @@ public enum EnvironmentalEffect
 	Smoke = 256,
 	/// <summary>The realm's <see cref="ColorGrade"/> over the finished picture, and the <see cref="WorldLighting.Tension"/> of a boss fight.</summary>
 	ColorGrade = 512,
-	/// <summary>The light only monsters receive (<see cref="WorldLighting.MonsterLight"/>).</summary>
-	MonsterLight = 1024,
+	/// <summary>The light only the hero and monsters receive (<see cref="WorldLighting.ActorLight"/>).</summary>
+	ActorLight = 1024,
 	/// <summary>The light only usable things receive (<see cref="WorldLighting.InteractiveLight"/>).</summary>
 	InteractiveLight = 2048
 }
@@ -41,30 +41,17 @@ public partial class WorldLighting : WorldEnvironment
 	[Export] public DirectionalLight3D OverheadLight { get; set; }
 
 	/// <summary>
-	/// Optional light from beside the game camera that reaches only monsters
-	/// (<see cref="VisualHelper.MonsterLightRenderLayer"/>): it brings out their own colors while the floor behind them
-	/// keeps the realm's mood. Shadowless and absent from the fog, which would show it.
+	/// Optional light from beside the game camera that reaches only the hero (the player render layer) and monsters
+	/// (<see cref="VisualHelper.MonsterLightRenderLayer"/>): it brings out their own colors and shape while the floor
+	/// behind them keeps the realm's mood. Its authored energy is the same in every realm. Shadowless and absent from
+	/// the fog, which would show it.
 	/// </summary>
-	[Export] public DirectionalLight3D MonsterLight { get; set; }
-
-	/// <summary>How strong the <see cref="MonsterLight"/> is; 0 turns it off.</summary>
-	[Export(PropertyHint.Range, "0,2,0.05")]
-	public float MonsterLightEnergy
-	{
-		get;
-		set
-		{
-			if (field == value) return;
-			field = value;
-			if (!IsNodeReady()) return;
-			ApplyLighting();
-		}
-	}
+	[Export] public DirectionalLight3D ActorLight { get; set; }
 
 	/// <summary>
-	/// Optional light like the <see cref="MonsterLight"/> that reaches only what the hero can use
+	/// Optional light like the <see cref="ActorLight"/> that reaches only what the hero can use
 	/// (<see cref="VisualHelper.InteractiveLightRenderLayer"/>): closed doors, unopened chests, fountains, shopkeepers and loot.
-	/// Its authored energy is the same in every realm and stays below the monsters', which matter more.
+	/// Its authored energy is the same in every realm and stays below the actors', who matter more.
 	/// </summary>
 	[Export] public DirectionalLight3D InteractiveLight { get; set; }
 
@@ -132,7 +119,8 @@ public partial class WorldLighting : WorldEnvironment
 		}
 	} = Colors.White;
 
-	/// <summary>The grade over this world's finished picture; none keeps the environment's own look. Darkness keeps it.</summary>
+	/// <summary>The grade over this world's finished picture; none keeps the environment's own look. Darkness goes
+	/// without: a grade would tint the black and bleach what the hero's torch lights.</summary>
 	[Export]
 	public ColorGrade Grade
 	{
@@ -199,7 +187,6 @@ public partial class WorldLighting : WorldEnvironment
 		FillScale = realm?.FillScale ?? 1f;
 		FillTint = realm?.FillTint ?? Colors.White;
 		Grade = realm?.Grade;
-		MonsterLightEnergy = realm?.MonsterLight ?? 0f;
 		_tensionTween?.Kill();
 		Tension = 0f;
 		_battleLook = null;
@@ -258,11 +245,7 @@ public partial class WorldLighting : WorldEnvironment
 			OverheadLight.LightEnergy = _normalOverhead * fill;
 			OverheadLight.LightColor = _normalOverheadColor * tint;
 		}
-		if (MonsterLight != null)
-		{
-			MonsterLight.LightEnergy = MonsterLightEnergy;
-			MonsterLight.Visible = !IsDark && MonsterLightEnergy > 0f && IsEffectEnabled(EnvironmentalEffect.MonsterLight);
-		}
+		if (ActorLight != null) ActorLight.Visible = !IsDark && IsEffectEnabled(EnvironmentalEffect.ActorLight);
 		if (InteractiveLight != null) InteractiveLight.Visible = !IsDark && IsEffectEnabled(EnvironmentalEffect.InteractiveLight);
 		if (Environment != null)
 		{
@@ -274,7 +257,7 @@ public partial class WorldLighting : WorldEnvironment
 			Environment.SsrEnabled = reflections && _normalSsr;
 			Environment.FogEnabled = fog && _normalFog;
 			Environment.VolumetricFogEnabled = fog && _normalVolumetricFog;
-			Environment.AdjustmentColorCorrection = graded ? Grade?.Texture : null;
+			Environment.AdjustmentColorCorrection = graded && !IsDark ? Grade?.Texture : null;
 			Environment.AdjustmentContrast = _normalContrast * Mathf.Lerp(1f, BattleLook.Contrast, tension);
 			Environment.AdjustmentSaturation = _normalSaturation * Mathf.Lerp(1f, BattleLook.Saturation, tension);
 		}

@@ -49,6 +49,16 @@ public class InteractiveLightTest
 		AssertBool(IsLit(chest)).IsFalse();
 	}
 
+	/// <summary>Finding the way is the point of a dark floor, so usable things show there only where the torch shines.</summary>
+	[TestCase]
+	public void OnlyTheTorchItselfLightsUsableThingsOnADarkFloor()
+	{
+		var light = TestFactories.Load<PackedScene>("res://scenes/player/player_light.tscn").Instantiate<PlayerLight>();
+		TestFactories.AddToSceneTree(light);
+		foreach (var profile in new[] { light.Normal, light.Lit, light.Dark })
+			AssertThat(profile.HighlightLayers & VisualHelper.InteractiveLightRenderLayer).IsEqual(0u);
+	}
+
 	private static bool IsLit(Node node) => node.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
 		.Any(mesh => (mesh.Layers & VisualHelper.InteractiveLightRenderLayer) != 0);
 }

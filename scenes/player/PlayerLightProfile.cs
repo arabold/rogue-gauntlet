@@ -6,6 +6,8 @@ using Godot;
 [GlobalClass]
 public partial class PlayerLightProfile : Resource
 {
+	/// <summary>Color of both lights, such as a torch's warmth on a dark floor, where no fixture or grade gives any.</summary>
+	[Export] public Color Color { get; set; } = new(0.89f, 0.91f, 1f);
 	/// <summary>Brightness the flicker multiplies.</summary>
 	[Export(PropertyHint.Range, "0,16,0.01,or_greater")] public float Energy { get; set; } = 1f;
 	[Export(PropertyHint.Range, "0,64,0.1,or_greater")] public float Range { get; set; } = 25f;

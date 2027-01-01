@@ -74,7 +74,6 @@ StairsUp = ExtResource("stairs_up")
 StairsDown = ExtResource("stairs_down")
 Atmosphere = ExtResource("atmosphere")
 Grade = ExtResource("grade")
-MonsterLight = 0.4
 Wetness = 1.0
 FillScale = 1.6
 Shops = [ExtResource("quartermaster")]

@@ -115,6 +115,7 @@ PortraitLights = NodePath("Stand/PortraitLights")
 Shadow = NodePath("ContactShadow")
 
 [node name="WorldLighting" parent="." instance=ExtResource("2_lighting")]
+DisabledEffects = 1024
 environment = ExtResource("environment")
 
 [node name="DungeonSurfaceFinish" parent="." instance=ExtResource("8_surface_finish")]
