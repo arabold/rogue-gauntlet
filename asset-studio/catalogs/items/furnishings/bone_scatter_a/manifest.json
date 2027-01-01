@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/bone_scatter_a",
+  "inputs": "9eb15053b9193d4dfe9a685953e5dcfd8805bb08355d5df89c84e1283af007f4",
+  "files": {
+    "bone_scatter_a.glb": "f39feecb6c86f2f011364fd0992808eb9cc3bf3d5f805b08bfee7677dd7be6c6",
+    "lineup.png": "fe5b8aa285b865048fa5b71e6c4f861ad5f6d9df290c8301043ba270e3c2bfb3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1604,
+      "bounds": [
+        [
+          -1.190405249595642,
+          0.0,
+          -0.8346971869468689
+        ],
+        [
+          0.891650915145874,
+          0.5861179232597351,
+          1.0321685075759888
+        ]
+      ],
+      "dimensions": [
+        2.082056164741516,
+        0.5861179232597351,
+        1.8668656945228577
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 5,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.18791737585001914
+      },
+      "host_fit": null,
+      "warnings": [
+        "5 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bone Scatter A",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bone_scatter_a"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/rat_den/bone_scatter_a.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

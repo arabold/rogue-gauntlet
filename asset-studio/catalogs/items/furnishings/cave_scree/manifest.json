@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/cave_scree",
+  "inputs": "998f46e3c5b842a8f2d19dd3fe111ec7cb859e1fc1a98f5c1dbb241ec9a57ff0",
+  "files": {
+    "cave_scree.glb": "c5664f6e2bf029e3bd1f26ebd65ac66528cbe8554cff6b672a224ff573727bfb",
+    "lineup.png": "40460a23fa703bab420731c4f25a0d811a17bfaaa637d5b5ea89b0f25b35d4d1"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 628,
+      "bounds": [
+        [
+          -1.0035942792892456,
+          0.0,
+          -1.0446062088012695
+        ],
+        [
+          1.095355749130249,
+          0.2565183639526367,
+          0.9576119184494019
+        ]
+      ],
+      "dimensions": [
+        2.0989500284194946,
+        0.2565183639526367,
+        2.0022181272506714
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 17,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.10401749066730626
+      },
+      "host_fit": null,
+      "warnings": [
+        "17 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cave Scree",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cave_scree"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/bat_den/cave_scree.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

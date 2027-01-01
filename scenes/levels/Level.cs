@@ -33,6 +33,10 @@ public partial class Level : Node, IDebugWorld
 	/// level is its only owner. Unassigned, monsters pay no experience and a realm floor cannot be generated.
 	/// </summary>
 	[Export] public ThreatProfile ThreatProfile { get; set; }
+	/// <summary>How many more living monsters the threat profile lets a nest add to this floor.</summary>
+	public int FreeMonsterPlaces => ThreatProfile == null ? int.MaxValue : Mathf.Max(0, ThreatProfile.MaximumAliveMonsters
+		- GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup).OfType<EnemyBase>()
+			.Count(enemy => EnemyBase.IsAlive(enemy) && IsAncestorOf(enemy)));
 	/// <summary>How a gatekeeper enters once its room is sealed.</summary>
 	[Export] public PackedScene GatekeeperEntranceScene { get; set; }
 	/// <summary>How a dead gatekeeper's way out opens.</summary>

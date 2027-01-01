@@ -10,6 +10,7 @@ script = ExtResource("1_Prop")
 Scenes = [ExtResource("2_goo_puddle_s"), ExtResource("3_goo_puddle_l"), ExtResource("4_goo_puddle_l")]
 Gap = 0.15
 Blocking = false
+CastsShadow = false
 TurnJitter = 45.0
 ShiftJitter = 0.1
 Id = "goo_puddle"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/web_floor.tres" id="web_floor"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/infested.tres" id="tag_motif_infested"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_scatter.tres" id="bone_scatter"]
+
+[resource]
+script = ExtResource("step")
+WallChance = 0.5
+MaximumCount = 2
+Chance = 0.7
+Id = "infested_floor"
+Content = [ExtResource("web_floor"), ExtResource("bone_pile"), ExtResource("bone_scatter")]
+Motifs = [ExtResource("tag_motif_infested")]
+metadata/_custom_type_script = ExtResource("step")

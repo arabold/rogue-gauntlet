@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/egg_clutch",
+  "inputs": "bb76a3374862ab01f97b2b25571ff7cd89a501431bbcfba28a864c8159d4147f",
+  "files": {
+    "egg_clutch.glb": "7fd924f7c50f7b3fbd44641d44f501d7acd394bb1944f82d8e0d0b0fdb33e53f",
+    "lineup.png": "a81b974870559c42f0e5e47aa63e97fbff2f250407718881e370d0f7fd6a4537"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1000,
+      "bounds": [
+        [
+          -0.45289117097854614,
+          0.0,
+          -0.443120539188385
+        ],
+        [
+          0.45861607789993286,
+          0.8097692728042603,
+          0.39599189162254333
+        ]
+      ],
+      "dimensions": [
+        0.911507248878479,
+        0.8097692728042603,
+        0.8391124308109283
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.2583331997128219
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Egg Clutch",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "egg_clutch"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/egg_clutch.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_props-reference.png. Floor prop standing on y=0 facing +Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

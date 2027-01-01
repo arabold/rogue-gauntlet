@@ -319,6 +319,8 @@ public class SewerTentacleTest
 			await TestFactories.AwaitPhysicsUntil(runner, () => tentacle.AmbushComponent.State == AmbushState.Hunting, 8);
 			tentacle.HealthComponent.SetHealth(tentacle.HealthComponent.MaxHealth * .3f, tentacle.HealthComponent.MaxHealth);
 			await TestFactories.AwaitPhysicsUntil(runner, () => tentacle.IsConcealed && tentacle.AmbushComponent.Tell.Visible, 8);
+			// Arriving in a narrow channel, its rim nudges the body aside once.
+			await TestFactories.AwaitPhysicsFrames(runner, 10);
 			Vector3 refuge = tentacle.GlobalPosition;
 			AssertBool(InWater()).IsTrue();
 			AssertFloat(refuge.HorizontalDistanceTo(hero.GlobalPosition)).IsGreater(tentacle.AmbushComponent.WakeRadius);

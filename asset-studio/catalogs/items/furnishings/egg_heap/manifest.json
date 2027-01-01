@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/egg_heap",
+  "inputs": "a89b8c8b037906f2e57dd922b7bf20f1614d398166c11db003e2fe8a47fee06e",
+  "files": {
+    "egg_heap.glb": "1088d63166cbb4e2973ca3c646d989257f5fc3569a6937ea2c49e1566bf4ee92",
+    "lineup.png": "b56f0bde35b0c544b590889553ffc5cadcce953df90401fc7de822d1c255cb6c"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2694,
+      "bounds": [
+        [
+          -0.9426413178443909,
+          0.0,
+          -0.9815950989723206
+        ],
+        [
+          1.1138414144515991,
+          1.7011330127716064,
+          0.9477081298828125
+        ]
+      ],
+      "dimensions": [
+        2.05648273229599,
+        1.7011330127716064,
+        1.929303228855133
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.089307483515864
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Egg Heap",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "egg_heap"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/egg_heap.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_props-reference.png. Floor prop standing on y=0 facing +Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

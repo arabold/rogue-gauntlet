@@ -38,9 +38,15 @@ float wall_cutaway_amount(vec2 world_xz) {
 	return textureLod(wall_cutaway, uv, 0.0).r;
 }
 
-// How much of a prop mounted on the wall there is left: gone by the time the cut reaches it.
+// How solid a prop mounted on the wall is: it fades out in place, as one piece, while the wall behind it sinks.
 float wall_cutaway_mount(vec2 world_xz) {
-	return 1.0 - smoothstep(0.15, 0.5, wall_cutaway_amount(world_xz));
+	return 1.0 - smoothstep(0.05, 0.6, wall_cutaway_amount(world_xz));
+}
+
+// Whether a mounted prop that is `solid` from 1 down to 0 leaves this pixel out. An even scatter of pixels stands in
+// for blending, so the prop stays opaque: it needs no sorting, hides its own far side and keeps its shadow.
+bool wall_cutaway_faded(vec2 pixel, float solid) {
+	return solid <= fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
 }
 
 // Metres a world position lies above the cut, negative below it and where nothing is cut.

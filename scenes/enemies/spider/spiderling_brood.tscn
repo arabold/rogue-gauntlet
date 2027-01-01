@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/spider/spiderling.tscn" id="base"]
+[ext_resource type="Resource" path="res://scenes/enemies/spider/spiderling_brood_definition.tres" id="definition"]
+
+[node name="SpiderlingBrood" instance=ExtResource("base")]
+Definition = ExtResource("definition")

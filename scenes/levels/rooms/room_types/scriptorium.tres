@@ -26,6 +26,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/jar_shelf.tres" id="g_jar_shelf"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/chandelier.tres" id="h_chandelier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gothic_chandelier.tres" id="h_gothic_chandelier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
@@ -100,7 +101,7 @@ MaxDoorways = 2
 DoorChance = 0.5
 Walls = [ExtResource("x_gothic_plain_walls")]
 Floors = [ExtResource("f_gothic_floor"), ExtResource("f_gothic_rug")]
-Steps = [SubResource("guest_specimens"), SubResource("CenterStep_table"), SubResource("hung_chandelier"), SubResource("AlongWallsStep_lecterns"), SubResource("AlongWallsStep_shelves"), SubResource("ScatterStep_desk_clutter"), SubResource("WallDecorStep_lights")]
+Steps = [SubResource("guest_specimens"), SubResource("CenterStep_table"), SubResource("hung_chandelier"), SubResource("AlongWallsStep_lecterns"), SubResource("AlongWallsStep_shelves"), SubResource("ScatterStep_desk_clutter"), SubResource("WallDecorStep_lights"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profile")
 Id = "scriptorium"
 Weight = 2.0

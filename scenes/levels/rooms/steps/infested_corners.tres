@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CornersStep" format=3]
+
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="web_corner_large"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="web_corner_small"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/infested.tres" id="tag_motif_infested"]
+
+[resource]
+script = ExtResource("step")
+Clearance = 0.2
+Diagonal = true
+MaximumCount = 3
+Id = "infested_corners"
+Content = [ExtResource("web_corner_large"), ExtResource("web_corner_small")]
+Motifs = [ExtResource("tag_motif_infested")]
+metadata/_custom_type_script = ExtResource("step")

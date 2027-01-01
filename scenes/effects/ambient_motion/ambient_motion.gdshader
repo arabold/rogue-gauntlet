@@ -19,8 +19,9 @@ uniform vec3 motion_wind;
 uniform float motion_time = 0.0;
 uniform float motion_phase = 0.0;
 uniform bool source_vertex_color = false;
-// Hangs on a wall, so it shrinks away with a wall that is cut down. Its shadow stays.
+// Hangs on a wall, so it fades out with a wall that is cut down. Its shadow stays.
 uniform bool wall_mounted = false;
+varying flat float mount_solid;
 
 vec3 deform(vec3 point) {
 	vec3 p = (mesh_to_target * vec4(point, 1.0)).xyz;
@@ -53,10 +54,13 @@ void vertex() {
 	// Godot detects animated shadow casters through TIME reads directly in vertex().
 	// This cache marker preserves our shared, pausable clock while refreshing point-light shadows.
 	VERTEX = p + vec3(TIME * 0.0);
-	if (wall_mounted && !IN_SHADOW_PASS) VERTEX *= wall_cutaway_mount(MODEL_MATRIX[3].xz);
+	mount_solid = wall_mounted && !IN_SHADOW_PASS ? wall_cutaway_mount(MODEL_MATRIX[3].xz) : 1.0;
+	// Nothing of it shows, so nothing of it is drawn.
+	if (mount_solid <= 0.0) VERTEX = vec3(0.0);
 }
 
 void fragment() {
+	if (wall_cutaway_faded(FRAGCOORD.xy, mount_solid)) discard;
 	if (source_is_hidden(FRONT_FACING, VERTEX, INV_VIEW_MATRIX)) discard;
 	vec2 uv = source_uv(UV);
 	vec4 color = source_albedo(uv);

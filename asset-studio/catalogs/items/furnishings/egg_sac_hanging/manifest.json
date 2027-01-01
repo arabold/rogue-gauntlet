@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/egg_sac_hanging",
+  "inputs": "d04a25c0eeb603538462931eff18af9115d5fb2ee8fd0d2a50cf023b1a94d394",
+  "files": {
+    "egg_sac_hanging.glb": "815e5f3265486f4c48a611f1486953390c84792d4b11282fbfc08912809db963",
+    "lineup.png": "18a6554a7b087d23f3ccd4be6e5175d242cc0be1da74e275a7c8dcc4f455ebb5"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2736,
+      "bounds": [
+        [
+          -0.9920632839202881,
+          2.379760980606079,
+          -1.0121577978134155
+        ],
+        [
+          0.998731791973114,
+          4.71999979019165,
+          0.9529634118080139
+        ]
+      ],
+      "dimensions": [
+        1.990795075893402,
+        2.3402388095855713,
+        1.9651212096214294
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.56570098109291
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Egg Sac Hanging",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "egg_sac_hanging"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/egg_sac_hanging.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_props-reference.png. Hangs from the unseen ceiling above walkers, modelled at its own height; its silk is woven by items/spider_silk.py. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

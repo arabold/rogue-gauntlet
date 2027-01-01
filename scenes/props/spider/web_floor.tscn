@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scenes/props/spider/silk/web_floor.res" id="silk"]
+[ext_resource type="Material" path="res://scenes/props/spider/den_silk.tres" id="silk_material"]
+
+[node name="WebFloor" type="Node3D"]
+
+[node name="Silk" type="MeshInstance3D" parent="."]
+material_override = ExtResource("silk_material")
+cast_shadow = 0
+mesh = ExtResource("silk")

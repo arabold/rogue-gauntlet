@@ -40,6 +40,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/cargo_crane.tres" id="g_cargo_crane"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/workings.tres" id="tag_room_workings"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_guano.tres" id="step_roost_guano"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_bones.tres" id="step_roost_bones"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -146,7 +148,7 @@ SecretDoorChance = 0.5
 SecretDetection = ExtResource("secret_detection")
 Walls = [ExtResource("3_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_earth_floor"), ExtResource("7_cave_floor")]
-Steps = [SubResource("AlongWallsStep_spur"), SubResource("AlongWallsStep_workings"), SubResource("CornersStep_stockpile"), SubResource("guest_hoist"), SubResource("ScatterStep_debris"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_lanterns"), SubResource("WallDecorStep_crystal_veins")]
+Steps = [SubResource("AlongWallsStep_spur"), SubResource("AlongWallsStep_workings"), SubResource("CornersStep_stockpile"), SubResource("guest_hoist"), SubResource("ScatterStep_debris"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_lanterns"), SubResource("WallDecorStep_crystal_veins"), ExtResource("step_roost_guano"), ExtResource("step_roost_bones")]
 Interior = ExtResource("interior_profile")
 Id = "ore_chamber"
 Weight = 2.4

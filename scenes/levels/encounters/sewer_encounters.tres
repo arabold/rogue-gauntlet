@@ -3,12 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://c3m20xigl2522" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn" id="boss"]
 [ext_resource type="Resource" uid="uid://cxswsvj2nsotm" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_fit.tres" id="fit"]
 [ext_resource type="PackedScene" uid="uid://c3eh2cub5bn26" path="res://scenes/enemies/mimic/chest_mimic.tscn" id="mimic"]
-[ext_resource type="PackedScene" path="res://scenes/levels/encounters/slime_vat.tscn" id="nest"]
 [ext_resource type="Script" uid="uid://dkv5qrdm6dctc" path="res://scenes/levels/encounters/RealmEncounterProfile.cs" id="profile"]
 
 [resource]
 script = ExtResource("profile")
-NestScene = ExtResource("nest")
 GatekeeperScene = ExtResource("boss")
 GatekeeperFit = ExtResource("fit")
 GatekeeperName = "the Gelatinous Cube"

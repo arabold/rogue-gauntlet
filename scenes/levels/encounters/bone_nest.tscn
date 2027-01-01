@@ -6,7 +6,10 @@
 [ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="feedback"]
 [ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="motion"]
 [ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="surface"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/nest_break.tres" id="cue_nest_break"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rat_nest_stir.tres" id="cue_stir"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rat_nest_release.tres" id="cue_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rat_nest_dying.tres" id="cue_dying"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/nest_break.tres" id="cue_break"]
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
 [ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
 [ext_resource type="Script" uid="uid://dmofbqvrppj87" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
@@ -16,6 +19,14 @@
 [ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
 [ext_resource type="Script" uid="uid://c2074n2rn3r3c" path="res://scenes/levels/encounters/DestructibleNest.cs" id="nest"]
 [ext_resource type="PackedScene" uid="uid://c8g78nlylc3kb" path="res://assets/kaykit-skeletons/Skeleton_Shield_Small_B.gltf" id="shield"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/NestDeath.cs" id="death"]
+[ext_resource type="Script" path="res://scenes/effects/DebrisBurst.cs" id="debris"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BroodPulse.cs" id="pulse"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/rat_birth.tscn" id="birth"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/skull.res" id="skull"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/arm_bone.res" id="arm_bone"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/leg_bone.res" id="leg_bone"]
 
 [sub_resource type="SphereShape3D" id="hit"]
 radius = 1.25
@@ -34,22 +45,26 @@ radial_segments = 7
 albedo_color = Color(0.5, 0.43, 0.31, 1)
 roughness = 0.9
 
-[node name="BoneNest" type="StaticBody3D" node_paths=PackedStringArray("BodyShape", "HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+[node name="BoneNest" type="StaticBody3D" node_paths=PackedStringArray("Death", "HealthComponent", "HurtBoxComponent", "Mouth", "Pulse") groups=["enemy", "prop"]]
 script = ExtResource("nest")
+Death = NodePath("Death")
+BirthScene = ExtResource("birth")
+Mouth = NodePath("Mouth")
+SwellTime = 2.5
+Pulse = NodePath("BroodPulse")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
 collision_layer = 16
 collision_mask = 0
-DestroyedCue = ExtResource("cue_nest_break")
 MinionScene = ExtResource("minion")
-MaximumAlive = 3
-TotalSummons = 5
-SpawnInterval = 2.5
-BodyShape = NodePath("CollisionShape3D")
+DestroyedCue = ExtResource("cue_break")
+DyingCue = ExtResource("cue_dying")
+StirCue = ExtResource("cue_stir")
+ReleaseCue = ExtResource("cue_release")
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
-MaxHealth = 120.0
-CurrentHealth = 120.0
+MaxHealth = 50.0
+CurrentHealth = 50.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("hurtbox")]
 position = Vector3(0, 0.6, 0)
@@ -65,16 +80,127 @@ shape = SubResource("hit")
 position = Vector3(0, 0.5, 0)
 shape = SubResource("body")
 
-[node name="Bones" type="Node3D" parent="."]
+[node name="Visual" type="Node3D" parent="."]
 
-[node name="Pile" type="MeshInstance3D" parent="Bones"]
+[node name="Heap" type="Node3D" parent="Visual"]
+
+[node name="Pile" type="MeshInstance3D" parent="Visual/Heap"]
 position = Vector3(0, 0.35, 0)
 mesh = SubResource("pile")
 material_override = SubResource("bone")
 
-[node name="BrokenShield" parent="Bones" instance=ExtResource("shield")]
+[node name="BrokenShield" parent="Visual/Heap" instance=ExtResource("shield")]
 position = Vector3(0, 0.65, 0)
 rotation_degrees = Vector3(65, 20, 0)
+
+[node name="Mouth" type="Node3D" parent="."]
+position = Vector3(0, 0.6, 0)
+
+[node name="BroodPulse" type="Node" parent="." node_paths=PackedStringArray("Body")]
+script = ExtResource("pulse")
+Body = NodePath("../Visual/Heap")
+Breath = 0.01
+Swell = 0.08
+Shiver = 0.05
+
+
+[node name="Bones" type="Node3D" parent="Visual/Heap"]
+
+[node name="Bone1" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.6159, -0.2908, 0.3223, 0.2569, 0.6951, 0.1363, -0.3500, -0.0015, 0.6673, 0.386, 0.329, 0.800)
+mesh = ExtResource("skull")
+
+[node name="Bone2" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-0.0964, -0.3682, 0.6877, -0.0191, 0.6939, 0.3688, -0.7799, 0.0285, -0.0940, 0.862, 0.358, -0.118)
+mesh = ExtResource("skull")
+
+[node name="Bone3" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-0.6852, -0.2381, 0.1294, -0.2222, 0.6950, 0.1026, -0.1552, 0.0563, -0.7181, 0.149, 0.406, -0.825)
+mesh = ExtResource("skull")
+
+[node name="Bone4" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-0.3039, 0.1815, -0.5622, 0.0377, 0.6369, 0.1852, 0.5896, 0.0528, -0.3017, -0.804, 0.293, -0.431)
+mesh = ExtResource("skull")
+
+[node name="Bone5" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.4898, 0.0211, -0.4404, 0.1994, 0.5765, 0.2495, 0.3932, -0.3187, 0.4221, -0.709, 0.183, 0.680)
+mesh = ExtResource("skull")
+
+[node name="Bone6" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-0.2968, -1.2414, 0.0811, 0.7555, -0.1137, 1.0257, -0.9884, 0.2859, 0.7597, 0.105, 0.225, 0.980)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone7" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.3997, -1.1671, 0.4257, 0.5829, 0.5711, 1.0184, -1.0970, -0.1218, 0.6962, 0.539, 0.151, 0.881)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone8" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-0.5468, 0.0036, 0.9559, 0.9556, 0.0292, 0.5465, -0.0236, 1.1009, -0.0176, 0.770, 0.560, -0.014)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone9" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.2181, 0.9781, 0.8734, 0.6114, -0.8591, 0.8094, 1.1601, 0.2689, -0.5908, 0.805, 0.246, -0.544)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone10" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-0.9912, 0.5190, 0.1304, 0.4064, 0.5515, 0.8941, 0.3481, 0.8339, -0.6725, 0.180, 0.290, -0.926)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone11" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.5093, 1.0928, -0.1143, 0.6290, -0.1866, 1.0180, 0.9010, -0.4874, -0.6460, -0.164, 0.292, -0.928)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone12" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.2605, 0.9925, -0.7759, 0.7979, 0.4832, 0.8859, 0.9749, -0.6607, -0.5178, -0.782, 0.296, -0.522)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone13" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.3294, 0.4042, -0.8766, 0.3070, 0.8342, 0.5001, 0.9152, -0.4253, 0.1478, -0.809, 0.481, 0.136)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone14" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.6392, -0.6222, -0.4658, 0.7523, 0.3437, 0.5733, -0.1954, -0.7123, 0.6834, -0.438, 0.547, 0.643)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone15" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.9888, -0.7115, 0.0345, 0.6546, 0.8842, -0.5243, 0.2810, 0.4440, 1.0996, 0.033, 0.124, 1.060)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone16" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.8882, 1.1770, 0.5445, -0.1680, 0.7588, -1.3663, -1.2859, 0.7139, 0.5546, 0.581, 0.483, 0.592)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone17" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-0.0438, 0.6130, 1.3796, 0.4767, 1.3151, -0.5692, -1.4324, 0.4190, -0.2316, 0.889, 0.372, -0.149)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone18" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-1.1516, -0.3344, 0.1935, -0.3235, 0.5022, -1.0576, 0.2111, -1.0542, -0.5652, 0.258, 0.533, -0.755)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone19" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-1.3821, 0.5487, -0.4950, 0.7374, 1.0922, -0.8483, 0.0480, -0.9810, -1.2213, -0.328, 0.413, -0.810)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone20" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.0835, -0.6127, -1.1738, -0.6677, 0.9961, -0.5675, 1.1434, 0.6265, -0.2457, -0.946, 0.270, -0.198)
+mesh = ExtResource("arm_bone")
+
+[node name="Bone21" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.9937, 0.0173, -1.2522, -0.8588, 1.1729, -0.6653, 0.9115, 1.0862, 0.7383, -0.732, 0.451, 0.432)
+mesh = ExtResource("arm_bone")
+
+[node name="Top1" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(0.6143, 0, 0.3356, 0, 0.7, 0, -0.3356, 0, 0.6143, -0.3, 0.86, 0.12)
+mesh = ExtResource("skull")
+
+[node name="Top2" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(1.1974, 0, 0.5062, 0, 1.3, 0, -0.5062, 0, 1.1974, 0.35, 0.76, 0.3)
+mesh = ExtResource("arm_bone")
+
+[node name="Top3" type="MeshInstance3D" parent="Visual/Heap/Bones"]
+transform = Transform3D(-0.7651, 0, 1.0510, 0, 1.3, 0, -1.0510, 0, -0.7651, 0.1, 0.76, -0.4)
+mesh = ExtResource("arm_bone")
 
 [node name="Nameplate" parent="." node_paths=PackedStringArray("Health") instance=ExtResource("nameplate")]
 position = Vector3(0, 1.9, 0)
@@ -87,14 +213,20 @@ text = "Bone Nest"
 HealthComponent = NodePath("../../HealthComponent")
 ShowWithName = NodePath("..")
 
+[node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("HurtBox", "Anchor")]
+script = ExtResource("damage_numbers")
+HurtBox = NodePath("../HurtBoxComponent")
+NumberScene = ExtResource("damage_number")
+Anchor = NodePath("../Nameplate/FloatingHealthBar")
+
 [node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
 script = ExtResource("surface")
-Target = NodePath("../Bones")
+Target = NodePath("../Visual")
 
 [node name="CombatVisualMotion" type="Node" parent="." node_paths=PackedStringArray("Actor", "VisualOffsetRoot")]
 script = ExtResource("motion")
 Actor = NodePath("..")
-VisualOffsetRoot = NodePath("../Bones")
+VisualOffsetRoot = NodePath("../Visual")
 
 [node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "SurfaceAppearance", "VisualMotion")]
 script = ExtResource("feedback")
@@ -105,10 +237,30 @@ VisualMotion = NodePath("../CombatVisualMotion")
 LungesOnHit = false
 ElementalImpacts = ExtResource("elemental_impacts")
 
-[node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("HurtBox", "Anchor")]
-script = ExtResource("damage_numbers")
-HurtBox = NodePath("../HurtBoxComponent")
-NumberScene = ExtResource("damage_number")
-Anchor = NodePath("../Nameplate/FloatingHealthBar")
+[node name="Death" type="Node3D" parent="." node_paths=PackedStringArray("Body", "HiddenAtOnce", "HiddenOnBreak", "Bursts")]
+script = ExtResource("death")
+Body = NodePath("../Visual/Heap/Pile")
+ThroesSeconds = 0.4
+Bulge = 0.0
+Shake = 0.12
+HiddenAtOnce = [NodePath("../Nameplate")]
+HiddenOnBreak = [NodePath("../Visual/Heap/Bones")]
+Bursts = [NodePath("Bones")]
+DustScene = ExtResource("dust")
+DustRadius = 2.0
+CollapseSeconds = 0.45
+CollapsedScale = Vector3(0.1, 0, 0.1)
+
+[node name="Bones" type="Node3D" parent="Death" node_paths=PackedStringArray("Loose")]
+script = ExtResource("debris")
+Pieces = [ExtResource("arm_bone"), ExtResource("leg_bone"), ExtResource("arm_bone"), ExtResource("skull"), ExtResource("leg_bone")]
+Count = 22
+Loose = [NodePath("../../Visual/Heap/BrokenShield")]
+Radius = 0.9
+Heights = Vector2(0.3, 1.1)
+Sizes = Vector2(0.55, 0.8)
+Outward = Vector2(0.4, 1.8)
+Upward = Vector2(0.5, 3)
+Spins = Vector2(2, 7)
 
 [editable path="Nameplate"]

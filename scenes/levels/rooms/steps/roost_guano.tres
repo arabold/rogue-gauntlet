@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/guano_heap.tres" id="guano_heap"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roost.tres" id="tag_motif_roost"]
+
+[resource]
+script = ExtResource("step")
+WallChance = 0.3
+MaximumCount = 4
+Attempts = 64
+Id = "roost_guano"
+Content = [ExtResource("guano_heap")]
+Motifs = [ExtResource("tag_motif_roost")]
+metadata/_custom_type_script = ExtResource("step")

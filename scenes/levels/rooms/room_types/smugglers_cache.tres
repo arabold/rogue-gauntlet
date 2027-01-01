@@ -31,6 +31,14 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profiles_store"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="rooms_stores"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_curtains.tres" id="step_ooze_curtains"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_drifts.tres" id="step_ooze_drifts"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_eggs.tres" id="step_ooze_eggs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_spatter.tres" id="step_ooze_spatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_doors.tres" id="step_vermin_doors"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_litter.tres" id="step_vermin_litter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_bones.tres" id="step_vermin_bones"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("PlacementProfile_s")
@@ -119,7 +127,7 @@ SecretDoorChance = 0.5
 SecretDetection = ExtResource("access_proximity_detection")
 Walls = [ExtResource("walls_waterworks_walls"), ExtResource("walls_mossy_sewer_walls")]
 Floors = [ExtResource("floors_bricks_floor"), ExtResource("floors_drained_flagstones"), ExtResource("floors_silted_bricks")]
-Steps = [SubResource("step_cargo"), SubResource("step_contraband"), SubResource("step_watch"), SubResource("step_route"), SubResource("step_corners"), SubResource("step_goods"), ExtResource("steps_door_torches")]
+Steps = [SubResource("step_cargo"), SubResource("step_contraband"), SubResource("step_watch"), SubResource("step_route"), SubResource("step_corners"), SubResource("step_goods"), ExtResource("steps_door_torches"), ExtResource("step_stray_webs"), ExtResource("step_ooze_curtains"), ExtResource("step_ooze_drifts"), ExtResource("step_ooze_eggs"), ExtResource("step_ooze_spatter"), ExtResource("step_vermin_doors"), ExtResource("step_vermin_litter"), ExtResource("step_vermin_bones")]
 Interior = ExtResource("interior_profiles_store")
 Id = "smugglers_cache"
 Looks = [ExtResource("looks_sewer")]

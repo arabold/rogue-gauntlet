@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/bat/bat_brood_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/spawn/habitats/caverns_spawn.tres" id="habitat"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/body_fall.tres" id="cue_body_fall"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+Combat = ExtResource("combat")
+DetectionRange = 18.0
+DetectionAngle = 120.0
+RoamPauseMax = 1.5
+HitActionDuration = 0.3
+DyingActionDuration = 1.6
+
+[resource]
+script = ExtResource("definition")
+DeathCue = ExtResource("cue_body_fall")
+Id = "bat_brood"
+DisplayName = "Giant Bat"
+VariantOf = "giant_bat"
+Archetype = 2
+BalanceDepth = 18.0
+SpawnProfile = ExtResource("habitat")
+ThreatLevel = 10.74
+MaxHealth = 73.0
+MoveSpeed = 6.5
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")

@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/goo_drift",
+  "inputs": "22c00c2ec99599301f363613c9a0522b884176850e3c0addb8aad7d6e016dee1",
+  "files": {
+    "goo_drift.glb": "b12ae9509611d76f17504c3ca34f7ae0baa896dd5fb5d46aceaf301ad596a221",
+    "lineup.png": "f339a79fce71194e33f19a4ff3176144f4e98a5ad3bfac08a1d70686da9d4450"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3136,
+      "bounds": [
+        [
+          -1.6965396404266357,
+          0.0,
+          0.0
+        ],
+        [
+          1.6466641426086426,
+          1.5414999723434448,
+          1.6833972930908203
+        ]
+      ],
+      "dimensions": [
+        3.3432037830352783,
+        1.5414999723434448,
+        1.6833972930908203
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.5231320720745085
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Goo Drift",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "goo_drift"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/slime_den/goo_drift.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

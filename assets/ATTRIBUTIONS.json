@@ -474,7 +474,7 @@
 			],
 			"compatibility_group": "kenney-audio",
 			"acquired": "2026-12-29",
-			"notes": "Weapon swings, clashes, hits, guard, death falls, footsteps, spells, class moves, traps and other layered effects, and the soundtracks of the opening and closing story (story_*.ogg, recordings only): generated noise and recordings from kenney-impact-sounds, kenney-rpg-audio, artisticdude-rpg-sound-pack and the packs stillnorth-medieval-weapons, vehicle-weapons-apparel, starninjas-sword, starninjas-shield-blocks, zanelittle-bone-breaks, congusbongus-bones-rattle, qubodup-squeaky-rat, lentikula-spell-impacts, comigo-breaking-glass, comigo-bleeps, pauliuw-beasts, freesound-ambience, freesound-eating and kenney-scifi-explosions (all CC0) and, for the fire, arcane and teleport spells, ahtu20-magic-sampler (its own terms), layered by the script's recipes."
+			"notes": "Weapon swings, clashes, hits, guard, death falls, footsteps, spells, class moves, traps and other layered effects, and the soundtracks of the opening and closing story (story_*.ogg, recordings only): generated noise and recordings from kenney-impact-sounds, kenney-rpg-audio, artisticdude-rpg-sound-pack and the packs stillnorth-medieval-weapons, vehicle-weapons-apparel, starninjas-sword, starninjas-shield-blocks, zanelittle-bone-breaks, congusbongus-bones-rattle, qubodup-squeaky-rat, lentikula-spell-impacts, comigo-breaking-glass, comigo-bleeps, pauliuw-beasts, freesound-ambience, freesound-bats, freesound-eating and kenney-scifi-explosions (all CC0) and, for the fire, arcane and teleport spells, ahtu20-magic-sampler (its own terms), layered by the script's recipes."
 		},
 		{
 			"id": "custom-music",
@@ -655,6 +655,22 @@
 			"compatibility_group": "freesound-audio",
 			"acquired": "2026-12-31",
 			"notes": "Two recordings of people eating bread, Freesound's own MP3 previews, renamed and otherwise unchanged: 816237 and 202145. provenance.txt links each to its author. Sources of the eating sound in scripts/mix_sounds.py."
+		},
+		{
+			"id": "freesound-bats",
+			"name": "Freesound bats: a colony chirping",
+			"dir": "assets/freesound-bats",
+			"author": "craigsmith",
+			"source": "https://freesound.org/s/437967/",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "freesound-audio",
+			"acquired": "2026-12-31",
+			"notes": "Freesound's own MP3 preview, renamed and cut to the bats, without the spoken take number. Source of the bats' sounds in scripts/mix_sounds.py."
 		},
 		{
 			"id": "qubodup-squeaky-rat",

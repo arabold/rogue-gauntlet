@@ -40,6 +40,13 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="g_hammock"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/frog_statue.tres" id="g_frog_statue"]
 [ext_resource type="Resource" uid="uid://temwqbdoc2fw" path="res://scenes/levels/access/proximity_detection.tres" id="secret_detection"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_curtains.tres" id="step_ooze_curtains"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_drifts.tres" id="step_ooze_drifts"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_eggs.tres" id="step_ooze_eggs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_spatter.tres" id="step_ooze_spatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_doors.tres" id="step_vermin_doors"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_litter.tres" id="step_vermin_litter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_bones.tres" id="step_vermin_bones"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("placement_profile")
@@ -124,7 +131,7 @@ SecretDoorChance = 0.25
 SecretDetection = ExtResource("secret_detection")
 Walls = [ExtResource("waterworks_walls")]
 Floors = [ExtResource("grated_flagstones"), ExtResource("drained_flagstones"), ExtResource("bricks_bordered_flagstones"), ExtResource("channel_flagstones")]
-Steps = [SubResource("ArcadeStep_bays"), SubResource("PoolStep_flooding"), SubResource("guest_idols"), SubResource("guest_bunk"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_debris"), SubResource("ScatterStep_flotsam"), SubResource("WallDecorStep_torches")]
+Steps = [SubResource("ArcadeStep_bays"), SubResource("PoolStep_flooding"), SubResource("guest_idols"), SubResource("guest_bunk"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_debris"), SubResource("ScatterStep_flotsam"), SubResource("WallDecorStep_torches"), ExtResource("step_ooze_curtains"), ExtResource("step_ooze_drifts"), ExtResource("step_ooze_eggs"), ExtResource("step_ooze_spatter"), ExtResource("step_vermin_doors"), ExtResource("step_vermin_litter"), ExtResource("step_vermin_bones")]
 Interior = ExtResource("interior_profile")
 Id = "sewer_vault"
 Looks = [ExtResource("tag_look_sewer")]

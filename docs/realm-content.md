@@ -13,6 +13,7 @@ The legend for the tables below:
 | ● | On every floor of the window |
 | ◆ | Only on floors carrying the realm's motif |
 | *plan* | Comes with a floor plan: a plan's center room, or a side room only its plan places |
+| *den* | One of the two or three nest rooms a run draws, one a realm at most (`RoomRole.Den`) |
 | — | Absent |
 
 Flavour rooms appear only in some runs (a placement's run chance below 1, shown in the world report), so a ● room is on offer on every floor of its window in the runs that include it. A realm's `MinimumRoomTypes` (7 in the Sewer, 6 in the Mines) brings back the ones a run came closest to having when its chances leave a floor fewer kinds.
@@ -23,7 +24,7 @@ Monster rows restate the current encounter windows (what each floor adds), so th
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | lone rats, rat packs, skeleton pairs and warriors | + rat hordes, patrols, crossbow sentries, lone spiderlings, bone nests | + spiderling broods, zombies and ghouls in graveyards and crypts | + warbands, spiderling swarms in ruins | + giant spiders in ruins, alone or with a brood, the Warden |
+| *Monsters* | lone rats, rat packs, skeleton pairs and warriors | + rat hordes, patrols, crossbow sentries, lone spiderlings, bone nests | + spiderling broods, egg clutches, zombies and ghouls in graveyards and crypts | + warbands, spiderling swarms in ruins | + giant spiders in ruins, alone or with a brood, the Warden |
 | *Headline* | room | room | room | room | the Warden |
 | *Plans* | cluster, hallway | cluster, hallway | cluster, hallway | cluster, hallway | boss |
 | *Motifs* | | | `undead` on 1–2 of 3–4, and always on 5; `decay` on 1–2 of 3–5 | | |
@@ -56,7 +57,7 @@ The Garrison is the graveyard's only realm. Its upper floors are the living garr
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | bat swarms, lone orc grunts, spearman sentries | + guard posts, ghost pairs, bat roosts | + warbands, vanguards, grunt pairs and trios, bat flocks, a rare leprechaun | | + the Minotaur |
+| *Monsters* | bat swarms, bat roosts, lone orc grunts, spearman sentries | + guard posts, ghost pairs | + warbands, vanguards, grunt pairs and trios, bat flocks, a rare leprechaun | | + the Minotaur |
 | *Headline* | shop | room | room | room | the Minotaur |
 | *Plans* | hallway | hallway, cluster | hallway, cluster | hallway, cluster | boss |
 | *Motifs* | | `warband` on 2–3 of 2–5 | | | |
@@ -65,6 +66,7 @@ The Garrison is the graveyard's only realm. Its upper floors are the living garr
 | solitary cell, collapsed cell block | — | ● | ● | ● | ● |
 | orc quarters | — | — | ◆ | ◆ | ◆ |
 | flooded cell | — | — | — | ● | ● |
+| spider den (nest room) | — | — | *den* | *den* | — |
 
 Headline candidates:
 
@@ -81,7 +83,7 @@ In the war camp the orcs sit around a fire before their chief's throne, a stolen
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | sewer rat packs, lone blobs, snakes, nymphs, tentacles in pools | + sewer rat hordes, blob pairs, blob sentries, slime vats | + blob trios, snake pairs | | + the gelatinous cube |
+| *Monsters* | sewer rat packs, lone blobs, snakes, nymphs, tentacles in pools, bone nests, slime vats | + sewer rat hordes, blob pairs, blob sentries | + blob trios, snake pairs | | + the gelatinous cube |
 | *Headline* | shop | room | room | room | the gelatinous cube |
 | *Plans* | large cluster, cluster | large cluster, cluster | large cluster, cluster | large cluster | boss |
 | *Motifs* | | | `flooded` on 1–2 of 3–5; `moss` on 4–5, and on 3 in half the runs; `roots` on 5, and on 4 in half the runs | | |
@@ -92,6 +94,7 @@ In the war camp the orcs sit around a fire before their chief's throne, a stolen
 | slime pit, rat warren | — | ● | ● | ● | ● |
 | sunken colonnade | — | — | ● | ● | ● |
 | root-choked chamber | — | — | — | ● | ● |
+| rat den, slime den (nest rooms) | — | — | *den* | *den* | — |
 
 Headline candidates:
 
@@ -109,7 +112,7 @@ The headline rooms tell who lives in the drains: smugglers with a cargo barge, a
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | bat swarms, snakes, nymphs, leprechauns, soldier ant pairs, kobold pairs | + lone trolls, kobold bands, bat flocks, bat roosts | + kobold foremen, trolls with bats | + troll pairs | + the Stone Golem |
+| *Monsters* | bat swarms, snakes, nymphs, leprechauns, soldier ant pairs, kobold pairs, bat roosts | + lone trolls, kobold bands, bat flocks | + kobold foremen, trolls with bats | + troll pairs | + the Stone Golem |
 | *Headline* | shop | room | room | room | the Stone Golem |
 | *Plans* | large cluster, mines, underground lake | mines, large cluster, underground lake | mines, large cluster, underground lake | mines, underground lake | boss |
 | *Motifs* | `worked` on 1, and on 2 in half the runs | `crystals` on 3–5, and on 2 in half the runs | | `crystal_depths` on 1–2 of 4–5 | |
@@ -121,6 +124,7 @@ The headline rooms tell who lives in the drains: smugglers with a cargo barge, a
 | root passage | ● | ● | ● | ● | ● |
 | cavern | — | ● | ● | ● | ● |
 | ruined shrine | — | — | — | ● | ● |
+| bat den (nest room) | — | — | *den* | *den* | — |
 
 Headline candidates:
 
@@ -240,6 +244,10 @@ Furnishing steps, wall and floor styles and corridor steps with `Motifs` let one
 | --- | --- | --- |
 | `undead` | Garrison | ossuaries, and bone piles, open sarcophagi, grave pedestals and skull candles in crypts, guardrooms, passages and ruins |
 | `decay` | Garrison | rubble, webs and broken furniture instead of whole pieces in guardrooms, passages and storerooms |
+| `infested` | Prison, spider den floors | webs in corners, along walls and over floors, bones, and funnel lairs in the ordinary rooms, hanging cocoons in any room, stairs and cells included; torn webs strung across the corridors |
+| `roost` | Mines, bat den floors | guano heaps, skulls and bones in rooms and corridor dead ends |
+| `ooze` | Sewer, slime den floors | goo curtains, drifts, spatter and slime eggs in rooms and corridors |
+| `vermin` | Sewer, rat den floors | rat holes, litters, bone drifts and gnawed bones in rooms and corridors |
 | `warband` | Prison | orc quarters, and weapon racks, war maps and training dummies in guardrooms |
 | `flooded` | Sewer | pools in junctions and vaults |
 | `moss` | Sewer | mossy waterworks walls in drain tunnels, junctions, cisterns, outfalls, warrens, shrines, colonnades and the great cistern; mossy corridors; mushrooms, ferns and broadleaf by the walls and in corridor dead ends |
@@ -249,5 +257,7 @@ Furnishing steps, wall and floor styles and corridor steps with `Motifs` let one
 | `crystal_depths` | Mines | heavy crystal walls in caverns and corridors; crystal clusters in corridor dead ends |
 | `vampire` | Cathedral | red hangings and carpets, coffins, goblets and candelabras in chapels, side chapels and crypts; gargoyle fountains of blood and their floor channels in the nave, chapels, crypts, banquet and blood halls and both throne rooms; a pool of blood in the courtyard and a moat of it before the throne |
 | `molten` | Cathedral, Sanctum | lava breaking through the corners of chapels, crypts, halls and the gatekeeper's room; in the Sanctum also gargoyle fountains and channels of lava, and a lava pool in the courtyard |
+
+`infested`, `roost`, `ooze` and `vermin` come from a den, not from the realm (`RoomDefinition.FloorMotif`): only the floor that holds the den carries its motif, so heavy webbing, goo or bones always mean a den is near. Plain stray webs promise nothing and turn up in old rooms of every realm from floor 1 to the Sanctum (`steps/stray_webs.tres`), more often in the Prison's cells.
 
 The plain `cave_walls` carry no crystals, so the first crystal walls show where the motif lands, and the Mines' first floor reads as a worked mine with more rooms (the large cluster plan leads there three to one).

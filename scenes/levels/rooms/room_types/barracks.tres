@@ -52,6 +52,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="g_map_board"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/chandelier.tres" id="h_chandelier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="AisleColumns_3"]
 script = ExtResource("12_AisleColumns")
@@ -199,7 +200,7 @@ Walls = [ExtResource("4_stone_walls"), ExtResource("5_pillared_wal"), ExtResourc
 Floors = [ExtResource("7_light_wood_f"), ExtResource("8_dark_wood_fl"), ExtResource("9_stone_floor"), ExtResource("10_stone_border"), ExtResource("11_planked_ston"), ExtResource("x_planks_floor"), ExtResource("x_planks_dark_floor")]
 Columns = [SubResource("AisleColumns_3")]
 ColumnChance = 0.3
-Steps = [SubResource("AlongWallsStep_4"), SubResource("guest_orders"), SubResource("guest_breastwork"), SubResource("guest_stove"), SubResource("CenterStep_SharedTable"), SubResource("hung_chandelier"), SubResource("AlongWallsStep_10"), SubResource("CornersStep_5"), SubResource("ScatterStep_11"), ExtResource("step_door_torches"), SubResource("WallDecorStep_7"), SubResource("WallDecorStep_8"), SubResource("ScatterStep_9")]
+Steps = [SubResource("AlongWallsStep_4"), SubResource("guest_orders"), SubResource("guest_breastwork"), SubResource("guest_stove"), SubResource("CenterStep_SharedTable"), SubResource("hung_chandelier"), SubResource("AlongWallsStep_10"), SubResource("CornersStep_5"), SubResource("ScatterStep_11"), ExtResource("step_door_torches"), SubResource("WallDecorStep_7"), SubResource("WallDecorStep_8"), SubResource("ScatterStep_9"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profile")
 Id = "barracks"
 Looks = [ExtResource("tag_look_garrison")]

@@ -33,6 +33,13 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/root_growth.tres" id="step_root_growth"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/water.tres" id="tag_room_water"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_curtains.tres" id="step_ooze_curtains"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_drifts.tres" id="step_ooze_drifts"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_eggs.tres" id="step_ooze_eggs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_spatter.tres" id="step_ooze_spatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_doors.tres" id="step_vermin_doors"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_litter.tres" id="step_vermin_litter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_bones.tres" id="step_vermin_bones"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("placement_profile")
@@ -107,7 +114,7 @@ MaxDoorways = 2
 DoorChance = 0.3
 Walls = [ExtResource("21_waterworks_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("23_drained_flagstones"), ExtResource("24_grated_flagstones")]
-Steps = [SubResource("step_basin"), SubResource("step_altar"), SubResource("step_statues"), SubResource("step_columns"), SubResource("step_candles"), ExtResource("step_door_torches"), ExtResource("step_moss_growth"), ExtResource("step_root_growth")]
+Steps = [SubResource("step_basin"), SubResource("step_altar"), SubResource("step_statues"), SubResource("step_columns"), SubResource("step_candles"), ExtResource("step_door_torches"), ExtResource("step_moss_growth"), ExtResource("step_root_growth"), ExtResource("step_ooze_curtains"), ExtResource("step_ooze_drifts"), ExtResource("step_ooze_eggs"), ExtResource("step_ooze_spatter"), ExtResource("step_vermin_doors"), ExtResource("step_vermin_litter"), ExtResource("step_vermin_bones")]
 Interior = ExtResource("interior_profile")
 Id = "sunken_shrine"
 Tags = [ExtResource("tag_room_shrine"), ExtResource("tag_room_water")]

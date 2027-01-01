@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/spider_nest_sac",
+  "inputs": "ed0c113513d9ca33e4a17925b4311d98d981a27ae938e2f32877e7ebf32851e9",
+  "files": {
+    "spider_nest_sac.glb": "c8133630a15eff17c87fc680001dfd4a280378e3d0d9ab022e80a6fa423c0ddc",
+    "lineup.png": "f0c36e8887843b3bb252b25567565fcc58341836a0325760f5a4e63692dd8046"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 7082,
+      "bounds": [
+        [
+          -1.0608561038970947,
+          0.05999999865889549,
+          -1.0608561038970947
+        ],
+        [
+          1.1218647956848145,
+          2.6600000858306885,
+          1.0608561038970947
+        ]
+      ],
+      "dimensions": [
+        2.182720899581909,
+        2.600000087171793,
+        2.1217122077941895
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.3966721456551383
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Spider Nest Sac",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "spider_nest_sac"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/spider_nest_sac.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_nest-reference.png. One of three parts on one origin (spider_nest_base, _sac, _eggs), standing on y=0, its tear toward +Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

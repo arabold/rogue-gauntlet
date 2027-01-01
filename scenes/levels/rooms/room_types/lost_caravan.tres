@@ -28,6 +28,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="floors_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/caravan.tres" id="interior_profiles_caravan"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_guano.tres" id="step_roost_guano"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_bones.tres" id="step_roost_bones"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("PlacementProfile_s")
@@ -116,7 +118,7 @@ MaxDoorways = 2
 DoorChance = 0.2
 Walls = [ExtResource("walls_cave_walls"), ExtResource("walls_veined_cave_walls")]
 Floors = [ExtResource("floors_cave_floor"), ExtResource("floors_earth_floor")]
-Steps = [SubResource("step_wagon"), SubResource("step_light"), SubResource("step_sail"), SubResource("step_cart"), SubResource("step_beast"), SubResource("step_luggage"), SubResource("step_goods"), ExtResource("steps_door_torches"), ExtResource("steps_corner_webs")]
+Steps = [SubResource("step_wagon"), SubResource("step_light"), SubResource("step_sail"), SubResource("step_cart"), SubResource("step_beast"), SubResource("step_luggage"), SubResource("step_goods"), ExtResource("steps_door_torches"), ExtResource("steps_corner_webs"), ExtResource("step_roost_guano"), ExtResource("step_roost_bones")]
 Interior = ExtResource("interior_profiles_caravan")
 Id = "lost_caravan"
 Looks = [ExtResource("looks_jungle")]

@@ -736,6 +736,8 @@ public sealed class RoomBlueprint
 		var node = CreateVisual(piece);
 		node.Name = $"{piece.Prop.Id.Split('.').Last()}_{index}";
 		Tag(node, piece.Prop);
+		if (!piece.Prop.CastsShadow)
+			foreach (var mesh in node.FindChildren("*", nameof(GeometryInstance3D), true, false).Cast<GeometryInstance3D>()) mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
 		if (piece.Prop.Motion == null) return node;
 		var effect = piece.Prop.Motion.Instantiate();
 		if (effect is not AmbientMotionComponent motion)

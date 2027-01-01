@@ -27,6 +27,14 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_corridor_walls.tres" id="w_overgrown_sewer_corridor_walls"]
 
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/goo_puddle.tres" id="goo_puddle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/goo_curtain.tres" id="den_goo_curtain"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/goo_drift.tres" id="den_goo_drift"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/slime_eggs.tres" id="den_slime_eggs"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/ooze.tres" id="tag_motif_ooze"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/rat_door.tres" id="den_rat_door"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/rat_litter.tres" id="den_rat_litter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_drift.tres" id="den_bone_drift"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vermin.tres" id="tag_motif_vermin"]
 
 [sub_resource type="Resource" id="Resource_passageways"]
 script = ExtResource("5_passageway_step")
@@ -92,10 +100,46 @@ Content = [ExtResource("goo_puddle")]
 MaximumCount = 8
 Spacing = 0.0
 
+[sub_resource type="Resource" id="Resource_ooze_walls"]
+script = ExtResource("8_hallway_step")
+MinimumRunTiles = 2
+MaximumCount = 10
+Spacing = 5.0
+Id = "ooze_walls"
+Content = [ExtResource("den_goo_curtain")]
+Motifs = [ExtResource("tag_motif_ooze")]
+
+[sub_resource type="Resource" id="Resource_ooze_dead_ends"]
+script = ExtResource("dead_end_step")
+PerDeadEndChance = 0.75
+MaximumCount = 6
+Spacing = 0.0
+Id = "ooze_dead_ends"
+Content = [ExtResource("den_goo_drift"), ExtResource("den_slime_eggs")]
+Motifs = [ExtResource("tag_motif_ooze")]
+
+[sub_resource type="Resource" id="Resource_vermin_walls"]
+script = ExtResource("8_hallway_step")
+MinimumRunTiles = 2
+MaximumCount = 10
+Spacing = 5.0
+Id = "vermin_walls"
+Content = [ExtResource("den_rat_door")]
+Motifs = [ExtResource("tag_motif_vermin")]
+
+[sub_resource type="Resource" id="Resource_vermin_dead_ends"]
+script = ExtResource("dead_end_step")
+PerDeadEndChance = 0.75
+MaximumCount = 6
+Spacing = 0.0
+Id = "vermin_dead_ends"
+Content = [ExtResource("den_rat_litter"), ExtResource("den_bone_drift")]
+Motifs = [ExtResource("tag_motif_vermin")]
+
 [resource]
 script = ExtResource("2_dungeontilefacto")
 Floor = ExtResource("3_slabs")
 Walls = ExtResource("4_sewer_corridor_walls")
 MotifWalls = [ExtResource("w_overgrown_sewer_corridor_walls"), ExtResource("w_mossy_sewer_corridor_walls")]
-Steps = [SubResource("Resource_passageways"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor"), SubResource("Resource_root_dead_ends"), SubResource("Resource_moss_dead_ends"), SubResource("Resource_goo_dead_ends")]
+Steps = [SubResource("Resource_passageways"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor"), SubResource("Resource_root_dead_ends"), SubResource("Resource_moss_dead_ends"), SubResource("Resource_goo_dead_ends"), SubResource("Resource_ooze_walls"), SubResource("Resource_ooze_dead_ends"), SubResource("Resource_vermin_walls"), SubResource("Resource_vermin_dead_ends")]
 metadata/_custom_type_script = ExtResource("2_dungeontilefacto")

@@ -38,6 +38,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/brew_vat.tres" id="n_brew_vat"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/garrison/ceiling_crocodile.tres" id="n_ceiling_crocodile"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
@@ -150,7 +151,7 @@ MaxDoorways = 2
 DoorChance = 0.6
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_shelved_wall"), ExtResource("x_book_alcove_walls")]
 Floors = [ExtResource("5_stone_floor"), ExtResource("6_dark_wood_fl"), ExtResource("7_cobble_floor"), ExtResource("x_planks_dark_floor"), ExtResource("x_flagstones_floor")]
-Steps = [SubResource("AlongWallsStep_2"), SubResource("step_specimens"), SubResource("AlongWallsStep_3"), SubResource("AlongWallsStep_4"), SubResource("CenterStep_5"), SubResource("step_apparatus"), SubResource("step_crocodile"), SubResource("ScatterStep_9"), SubResource("ScatterStep_6"), ExtResource("step_door_torches"), SubResource("WallDecorStep_8"), SubResource("WallDecorStep_10")]
+Steps = [SubResource("AlongWallsStep_2"), SubResource("step_specimens"), SubResource("AlongWallsStep_3"), SubResource("AlongWallsStep_4"), SubResource("CenterStep_5"), SubResource("step_apparatus"), SubResource("step_crocodile"), SubResource("ScatterStep_9"), SubResource("ScatterStep_6"), ExtResource("step_door_torches"), SubResource("WallDecorStep_8"), SubResource("WallDecorStep_10"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profile")
 Id = "alchemist"
 Weight = 0.8

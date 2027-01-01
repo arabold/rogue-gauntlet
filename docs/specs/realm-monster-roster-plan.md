@@ -190,7 +190,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 | Pounce | Werewolf | The giant spider's pounce (`MonsterDashAction`) at a brute's size and wind-up |
 | Permanent invisibility | Phantom | The actor's Invisible setting, never dropped |
 
-**Spawners.** Nests (`DestructibleNest`) and summoners (`SummonSpell`) both release a monster near their source, but their minions belong to different owners: a nest's to the floor (saved slots, never refilled, paying rewards, fighting on after the nest falls), a summoner's to its caster (unrewarded, unsaved, gone with it). They stay separate. When the first new nest lands, it names its minions with a `SummonProfile` and shares one placement search with the summon spell and the blink's landing search, passing the nest's seeded per-slot stream; decide then whether nests should be placed by room, like packs. Nests stand on each realm's second floor (`RealmEncounterProfile.NestFloor`), which in the Sanctum is the Horned Demon's, so the brimstone rift needs a nest floor set per realm.
+**Spawners.** Nests (`DestructibleNest`) and summoners (`SummonSpell`) both release a monster near their source, but their minions belong to different owners: a nest's to the floor (remembered one by one, paying rewards, hatched once as the nest falls), a summoner's to its caster (unrewarded, unsaved, gone with it). They stay separate. Nests are packs of their own (`MonsterPack.NestScene`), so a new one needs only its scene and a pack.
 
 ## Balance and encounters
 
@@ -200,7 +200,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 - **Summoners:** `derive` treats a monster's first damaging action as its primary attack, and the caster archetype prices homing darts and a heal. Derive from the game's `PrimaryOffense` instead, and price a summon as support: the summoned monster's threat times its `MaximumAlive`. This settles Medusa's hand-set threat and prices the ant queen and brood mother. Until then the summoned snake and the horned demon's summoned imp keep hand-set stats with no archetype, which `derive` leaves alone.
 - **Variants:** a tier is its own definition (archetype, `BalanceDepth`, threat) on its own scene, which instances the first tier's and overrides its material or scale; it keeps its own combat profile ([attack kits](monster-attack-kits-plan.md#family-tiers)).
 - **Room tags:** a new tag is a `WorldTag` of kind `Room` and an entry in each room type's `Tags`; monsters prefer it through their spawn profile and never name a room type.
-- **Cathedral and Sanctum:** their nests and a `MimicChance` join their gatekeepers in `cathedral_encounters.tres` and `sanctum_encounters.tres`.
+- **Cathedral and Sanctum:** a `MimicChance` joins their gatekeepers in `cathedral_encounters.tres` and `sanctum_encounters.tres`.
 
 ## Art
 
@@ -216,7 +216,7 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 
 1. **Placements without new art.** The `water` and `shrine` tags; spawn profiles for snakes, bats and Medusa (`shrine`); motif preference and the audit fix, with the black ant's ◆ `crystals`, which places by realm alone until then. Verify with floor fingerprints that only the intended floors change.
 2. **Balance for summoners.** Derive from `PrimaryOffense` and price summons.
-3. **The Sanctum.** Manes, fiend, fire elemental, infernal priestess and the brimstone rift with a nest floor per realm: the late hordes, almost all variants.
+3. **The Sanctum.** Manes, fiend, fire elemental, infernal priestess and the brimstone rift: the late hordes, almost all variants.
 4. **The Cathedral.** Cultist and zealots (ward), gargoyle, phantom, vampire bats (drain), the reliquary with the shared spawner data, then mummies (bind) in both their tiers.
 5. **Variants in the earlier realms.** Landed 2026-12-13: giant rat, kobold slinger, leprechaun (gold theft), black ant, rattlesnake (sap), recolored by `studio.py variant`.
 6. **Elites.** Brood mother, orc warlord, rat king and ant queen as recolored, larger tiers with richer drops; the werewolf follows with its model.

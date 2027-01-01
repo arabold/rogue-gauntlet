@@ -79,7 +79,9 @@ Null cues are silent. Invalid profiles warn and skip playback without changing g
 | Garrison gate closing behind a new hero | `ClosingDoorLightBeam.CloseCue`, `SlamCue` | The leaves start to swing; the leaves meet |
 | Lock giving way | `Door.UnlockCue` | A key or lockpick opens the lock, just before `OpenCue` |
 | Hidden trap or secret door found | `DiscoveryPulse.RevealCue` in the prop's scene | The glow starts; silent when stepping on the trap or a save reveals it |
-| Monster nest | `DestructibleNest.DestroyedCue` | The nest is destroyed |
+| Monster nest | `MonsterNest.StirCue` | It starts to swell: its brood is heard inside, the warning before each release |
+| | `ReleaseCue` | It bursts open for its brood, once for all that come together; each monster adds its own `SplitCue` |
+| | `DyingCue`, then `DestroyedCue` | Its throes begin with the killing blow; it breaks apart. A small nest that hatches also breaks |
 | Menu buttons | `UiAudioComponent` | Any button under its root is pressed, including buttons the screen adds later |
 
 ### Coverage report

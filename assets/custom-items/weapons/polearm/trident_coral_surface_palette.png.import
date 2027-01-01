@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vy61xpw0imk0"
-path="res://.godot/imported/trident_coral_surface_palette.png-ade74d8f2ede13070df364a13b9f630e.ctex"
+path.s3tc="res://.godot/imported/trident_coral_surface_palette.png-ade74d8f2ede13070df364a13b9f630e.s3tc.ctex"
+path.etc2="res://.godot/imported/trident_coral_surface_palette.png-ade74d8f2ede13070df364a13b9f630e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c8e748b41bc90ffb8772bbe9749a8ff3"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/custom-items/weapons/polearm/trident_coral_surface_palette.png"
-dest_files=["res://.godot/imported/trident_coral_surface_palette.png-ade74d8f2ede13070df364a13b9f630e.ctex"]
+dest_files=["res://.godot/imported/trident_coral_surface_palette.png-ade74d8f2ede13070df364a13b9f630e.s3tc.ctex", "res://.godot/imported/trident_coral_surface_palette.png-ade74d8f2ede13070df364a13b9f630e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

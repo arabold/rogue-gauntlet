@@ -22,6 +22,11 @@ public abstract partial class RoomDefinition : Resource
 	/// <summary>What kind of place the room is (room tags such as graves or crypt), so content that prefers such places
 	/// finds it, like the monsters whose spawn profile names the tag (<see cref="MonsterSpawnProfile.PreferredRoomTags"/>).</summary>
 	[Export] public WorldTag[] Tags { get; set; } = [];
+	/// <summary>
+	/// The motif this room puts on the whole floor when the run draws it there as its own room: a den's silk, goo or
+	/// dead warn of it in every room and corridor around it. No other floor carries the motif; none leaves the floor alone.
+	/// </summary>
+	[Export] public WorldTag FloorMotif { get; set; }
 	/// <summary>Most copies of this definition one floor holds; 0 leaves it unlimited.</summary>
 	[Export(PropertyHint.Range, "0,10")] public int MaxPerFloor { get; set; }
 
@@ -44,5 +49,6 @@ public abstract partial class RoomDefinition : Resource
 	/// <summary>Problems with the definition's placements, for <see cref="Validate"/>.</summary>
 	protected IEnumerable<string> ValidatePlacements() => Placements.SelectMany((placement, index) =>
 		placement?.Validate($"Room {Id} placement {index}") ?? [$"Room {Id}: remove empty placements."])
-		.Concat(Tags.Any(tag => tag?.Kind != WorldTagKind.Room) ? [$"Room {Id}: its tags must be room tags."] : []);
+		.Concat(Tags.Any(tag => tag?.Kind != WorldTagKind.Room) ? [$"Room {Id}: its tags must be room tags."] : [])
+		.Concat(FloorMotif is { Kind: not WorldTagKind.Motif } ? [$"Room {Id}: its floor motif must be a motif tag."] : []);
 }

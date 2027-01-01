@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/goo_spatter.tres" id="goo_spatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/goo_puddle.tres" id="goo_puddle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/goo_drops.tres" id="goo_drops"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/ooze.tres" id="tag_motif_ooze"]
+
+[resource]
+script = ExtResource("step")
+WallChance = 0.2
+Density = 0.6
+Attempts = 48
+Id = "ooze_spatter"
+Content = [ExtResource("goo_spatter"), ExtResource("goo_puddle"), ExtResource("goo_drops")]
+Motifs = [ExtResource("tag_motif_ooze")]
+metadata/_custom_type_script = ExtResource("step")

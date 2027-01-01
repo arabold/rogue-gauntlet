@@ -18,6 +18,8 @@ public partial class SpawnPoint : Node3D
 	[Export] public string PersistentId { get; set; } = string.Empty;
 	/// <summary>Set by generation for ordinary pack members, the only monsters Restless Dead may return.</summary>
 	internal bool OrdinaryEnemy { get; set; }
+	/// <summary>Set by generation for a pack's nest, which stands here in place of its monsters.</summary>
+	internal bool IsNest { get; set; }
 	/// <summary>
 	/// Whether to spawn immediately on scene load
 	/// </summary>

@@ -1,17 +1,12 @@
 using Godot;
 
 /// <summary>
-/// A realm's own special encounters (<see cref="Realm.Encounters"/>): the nest on its second floor, the gatekeeper on
-/// its last and the mimic its chests may hide. Ordinary packs are not the realm's: they come from the
+/// A realm's own special encounters (<see cref="Realm.Encounters"/>): the gatekeeper on its last floor and the mimic its chests may hide. Ordinary packs are not the realm's: they come from the
 /// <see cref="EncounterCatalog"/> by their placements.
 /// </summary>
 [Tool, GlobalClass]
 public partial class RealmEncounterProfile : Resource
 {
-	/// <summary>Realm floor whose first two encounter slots become destructible nests.</summary>
-	public const int NestFloor = 2;
-
-	[Export] public PackedScene NestScene { get; set; }
 	/// <summary>
 	/// Whether the realm ends on a gatekeeper. A realm without one builds its last floor like any other; one with a
 	/// gatekeeper whose scene is missing reports it and leaves the gatekeeper's room open.

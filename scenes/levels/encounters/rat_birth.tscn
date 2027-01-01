@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/spawn/BirthSpawnComponent.cs" id="birth"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/sounds/rat_attack_voice.tres" id="cue"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/birth_landing_dust.tscn" id="dust"]
+
+[node name="RatBirth" type="Node3D" node_paths=PackedStringArray("Droplets")]
+script = ExtResource("birth")
+Droplets = NodePath("Landing")
+Duration = 0.75
+ReleaseHeight = 0.0
+ArcHeight = 1.3
+Squash = 0.25
+SplitCue = ExtResource("cue")
+
+[node name="Landing" parent="." instance=ExtResource("dust")]

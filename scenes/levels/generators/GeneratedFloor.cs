@@ -132,8 +132,6 @@ public sealed class GeneratedFloor
 	/// there. No other pack, nest or gatekeeper stands in them; a chest's mimic may.
 	/// </summary>
 	public IReadOnlyDictionary<int, string> Lairs => _lairs;
-	/// <summary>Whether <paramref name="spawn"/> places one of this floor's nests rather than a monster.</summary>
-	public bool IsNest(SpawnPoint spawn) => Encounter?.Nest != null && spawn.Scenes.Count > 0 && spawn.Scenes[0] == Encounter.Nest;
 	public bool IsFrozen { get; private set; }
 	/// <summary>Every door's generated access state, keyed by its stable connection id: what exploration saves diff against.</summary>
 	public IReadOnlyDictionary<string, (Door Door, DoorAccessSaveData Baseline)> DoorBaselines => _doorBaselines;
@@ -456,10 +454,11 @@ public sealed class GeneratedFloor
 	/// (or corridor), within <paramref name="radius"/> and at least <paramref name="spacing"/> from every member already
 	/// placed. Like the anchor, it stays off props and decoration and out of the spawn clearances. Rings widen outward from
 	/// a random start angle, from <paramref name="inner"/> (or one spacing) away, such as a gatekeeper's escort around the
-	/// clearance its fight keeps; false when the room has no space left that close.
+	/// clearance its fight keeps; false when the room has no space left that close. A brood that is <paramref name="shutIn"/>
+	/// behind its den's door may live right beside the arrival.
 	/// </summary>
 	public bool TryPlacePackMember(Vector3 anchor, IReadOnlyList<Vector3> pack, float radius, float spacing,
-		RandomNumberGenerator rng, out Vector3 point, float inner = 0)
+		RandomNumberGenerator rng, out Vector3 point, float inner = 0, bool shutIn = false)
 	{
 		RefreshPropTiles();
 		float start = rng.Randf() * Mathf.Tau;
@@ -470,7 +469,7 @@ public sealed class GeneratedFloor
 			{
 				float angle = start + Mathf.Tau * i / samples;
 				var candidate = new Vector3(anchor.X + Mathf.Cos(angle) * ring, anchor.Y, anchor.Z + Mathf.Sin(angle) * ring);
-				if (!CanStandInRoomOfNow(anchor, candidate)) continue;
+				if (!CanStandInRoomOfNow(anchor, candidate, shutIn)) continue;
 				if (pack.Any(other => candidate.HorizontalDistanceTo(other) < spacing)) continue;
 				point = candidate;
 				return true;
@@ -484,12 +483,12 @@ public sealed class GeneratedFloor
 	/// Whether a monster's body fits at <paramref name="point"/>, in the room (or corridor) of <paramref name="anchor"/> and
 	/// in its sight, off props and decoration and out of the spawn clearances. Call <see cref="RefreshPropTiles"/> once up front.
 	/// </summary>
-	internal bool CanStandInRoomOfNow(Vector3 anchor, Vector3 point)
+	internal bool CanStandInRoomOfNow(Vector3 anchor, Vector3 point, bool shutIn = false)
 	{
 		var tile = Map.WorldToTile(point);
 		// The grid is built for the largest ordinary body, so a reachable cell has room for any pack member.
 		return RoomIdAt(point) == RoomIdAt(anchor) && IsWalkableMapPosition(point) && IsReachable(point)
-			&& Map.HasWorldSight(anchor, point) && !IsOccupiedNow(tile.X, tile.Y) && !IsInSpawnClearance(point, anchor);
+			&& Map.HasWorldSight(anchor, point) && !IsOccupiedNow(tile.X, tile.Y) && (shutIn || !IsInSpawnClearance(point, anchor));
 	}
 
 	/// <summary>Checks a room-local circular footprint against floor edges, decoration and authored props.</summary>

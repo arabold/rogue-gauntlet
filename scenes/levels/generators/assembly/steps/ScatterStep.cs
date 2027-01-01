@@ -7,6 +7,8 @@ public partial class ScatterStep : FurnishingStep
 	/// <summary>Share of tries made against a wall; back-to-wall content always goes there.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float WallChance { get; set; } = .7f;
 	[Export(PropertyHint.Range, "1,64")] public int Attempts { get; set; } = 24;
+	/// <summary>How far from a tile's middle pieces in the open may land. Half a tile litters the whole floor, seams included.</summary>
+	[Export(PropertyHint.Range, "0,2,0.1,suffix:m")] public float Spread { get; set; } = 1;
 
 	public override int Furnish(RoomBlueprint room, RandomNumberGenerator rng)
 	{
@@ -27,7 +29,7 @@ public partial class ScatterStep : FurnishingStep
 			else
 			{
 				var tile = tiles[rng.RandiRange(0, tiles.Count - 1)];
-				var position = RoomFootprint.TileCenter(tile) + new Vector3(rng.RandfRange(-1, 1), 0, rng.RandfRange(-1, 1));
+				var position = RoomFootprint.TileCenter(tile) + new Vector3(rng.RandfRange(-Spread, Spread), 0, rng.RandfRange(-Spread, Spread));
 				placed = TryPlace(room, choice, plan, new Transform3D(new Basis(Vector3.Up, rng.RandiRange(0, 3) * Mathf.Pi / 2), position));
 			}
 			if (!placed) continue;

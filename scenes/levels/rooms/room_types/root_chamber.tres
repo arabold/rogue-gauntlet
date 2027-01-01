@@ -25,6 +25,13 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="floors_flagstones_ruined_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/sewer.tres" id="interior_profiles_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_curtains.tres" id="step_ooze_curtains"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_drifts.tres" id="step_ooze_drifts"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_eggs.tres" id="step_ooze_eggs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_spatter.tres" id="step_ooze_spatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_doors.tres" id="step_vermin_doors"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_litter.tres" id="step_vermin_litter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_bones.tres" id="step_vermin_bones"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("PlacementProfile_s")
@@ -85,7 +92,7 @@ Shapes = [SubResource("shape_0"), SubResource("shape_1")]
 DoorChance = 0.2
 Walls = [ExtResource("walls_waterworks_walls"), ExtResource("walls_mossy_sewer_walls"), ExtResource("walls_overgrown_sewer_walls")]
 Floors = [ExtResource("floors_overgrown_flagstones"), ExtResource("floors_flagstones_ruined_floor")]
-Steps = [SubResource("step_trunk"), SubResource("step_breaches"), SubResource("step_knots"), SubResource("step_undergrowth"), ExtResource("steps_torches")]
+Steps = [SubResource("step_trunk"), SubResource("step_breaches"), SubResource("step_knots"), SubResource("step_undergrowth"), ExtResource("steps_torches"), ExtResource("step_ooze_curtains"), ExtResource("step_ooze_drifts"), ExtResource("step_ooze_eggs"), ExtResource("step_ooze_spatter"), ExtResource("step_vermin_doors"), ExtResource("step_vermin_litter"), ExtResource("step_vermin_bones")]
 Interior = ExtResource("interior_profiles_sewer")
 Id = "root_chamber"
 Weight = 1.3

@@ -46,6 +46,8 @@
 [ext_resource type="Resource" uid="uid://b6etr2etltunx" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="w_web_wall_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/corner_webs.tres" id="step_corner_webs"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/shrine.tres" id="tag_room_shrine"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_guano.tres" id="step_roost_guano"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_bones.tres" id="step_roost_bones"]
 
 [sub_resource type="Resource" id="CornerColumns_2"]
 script = ExtResource("11_cornercolumns")
@@ -156,7 +158,7 @@ Walls = [ExtResource("5_cave_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_flagstones_ruine"), ExtResource("8_flagstones_floor")]
 Columns = [SubResource("CornerColumns_2")]
 ColumnChance = 0.5
-Steps = [SubResource("AlongWallsStep_3"), SubResource("AlongWallsStep_tomb"), SubResource("CornersStep_4"), SubResource("AlongWallsStep_5"), SubResource("ScatterStep_6"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_7"), ExtResource("step_corner_webs"), SubResource("WallDecorStep_webs")]
+Steps = [SubResource("AlongWallsStep_3"), SubResource("AlongWallsStep_tomb"), SubResource("CornersStep_4"), SubResource("AlongWallsStep_5"), SubResource("ScatterStep_6"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_7"), ExtResource("step_corner_webs"), SubResource("WallDecorStep_webs"), ExtResource("step_roost_guano"), ExtResource("step_roost_bones")]
 Interior = ExtResource("interior_profile")
 Id = "ruined_shrine"
 Weight = 0.5

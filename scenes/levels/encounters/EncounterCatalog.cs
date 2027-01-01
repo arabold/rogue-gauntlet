@@ -11,7 +11,7 @@ using System.Linq;
 /// every deeper floor, so a realm's monsters keep returning below it until the hero has outgrown them
 /// (<see cref="ReturningReach"/>). A pack fading in its own realm is still at home
 /// there; in later realms it returns. Together the returning packs hold at most <see cref="ReturningShare"/> of a floor's
-/// draw weight, so each realm's own cast keeps the upper hand however many realms lie above it. Gatekeepers, nests and mimics stay with their realm
+/// draw weight, so each realm's own cast keeps the upper hand however many realms lie above it. Gatekeepers and mimics stay with their realm
 /// (<see cref="Realm.Encounters"/>) and never return. A member's escort (<see cref="MonsterDefinition.Escort"/>) joins its
 /// pack right after it, in its cost, its slots and the monsters' per-floor limits.
 /// <para>
@@ -69,16 +69,15 @@ public partial class EncounterCatalog : MobFactory
 		threat.FloorBudget(place.Depth, place.Realm.Encounters?.IsGatekeeperFloor(place) == true);
 
 	/// <summary>
-	/// Every floor of a realm with encounters has a plan, so its level runs the realm's encounter controller: the nest on
-	/// its second floor and the gatekeeper on its last. Floors of realms without defer to the fallback.
+	/// Every floor of a realm with encounters has a plan, so its level runs the realm's encounter controller, with the
+	/// gatekeeper on its last. Floors of realms without defer to the fallback.
 	/// </summary>
 	public override EncounterPlan PlanEncounters(FloorPlace place)
 	{
 		var realm = place?.Realm.Encounters;
 		if (realm == null) return Fallback?.PlanEncounters(place);
 		bool gatekeeper = realm.IsGatekeeperFloor(place);
-		return new EncounterPlan(realm, place.Floor == RealmEncounterProfile.NestFloor ? realm.NestScene : null,
-			gatekeeper ? realm.GatekeeperScene : null, gatekeeper ? $"depth:{place.Depth}:gatekeeper" : null);
+		return new EncounterPlan(realm, gatekeeper ? realm.GatekeeperScene : null, gatekeeper ? $"depth:{place.Depth}:gatekeeper" : null);
 	}
 
 	/// <summary>Whether some pack is at home on <paramref name="place"/>, so the floor draws from the catalog rather than the fallback.</summary>
@@ -159,7 +158,8 @@ public partial class EncounterCatalog : MobFactory
 			bool inWater = LivesInWater(loaded.MembersOf(drawn.Pack));
 			result.Add(new EncounterPack([.. drawn.Party.Select(loaded.Scene)], inWater, drawn.SpawnProfiles, lairRoomId,
 				string.IsNullOrEmpty(drawn.Pack.AmbushScene) ? null : loaded.Scene(drawn.Pack.AmbushScene),
-				string.IsNullOrEmpty(drawn.Pack.BuriedScene) ? null : loaded.Scene(drawn.Pack.BuriedScene), drawn.Cost));
+				string.IsNullOrEmpty(drawn.Pack.BuriedScene) ? null : loaded.Scene(drawn.Pack.BuriedScene),
+				string.IsNullOrEmpty(drawn.Pack.NestScene) ? null : loaded.Scene(drawn.Pack.NestScene)));
 			Count(drawn, spawned, loaded);
 			if (inWater) waterSites--;
 			monsters += drawn.Party.Length;
@@ -369,6 +369,8 @@ public partial class EncounterCatalog : MobFactory
 			errors.Add($"Missing ambush scene: {pack.AmbushScene}");
 		if (!string.IsNullOrEmpty(pack.BuriedScene) && !ResourceLoader.Exists(pack.BuriedScene))
 			errors.Add($"Missing buried scene: {pack.BuriedScene}");
+		if (!string.IsNullOrEmpty(pack.NestScene) && !ResourceLoader.Exists(pack.NestScene))
+			errors.Add($"Missing nest scene: {pack.NestScene}");
 		foreach (string path in pack.Members.Distinct()) ValidateScene(path, "monster", loaded, errors);
 		// Read definitions only once every member scene loads and validates; then their escorts' scenes.
 		if (errors.Count > 0) return errors;
@@ -398,6 +400,16 @@ public partial class EncounterCatalog : MobFactory
 					errors.Add($"Monster pack {pack.Id}: only a resident pack buries its members, in a buried variant that inherits a member's scene.");
 			}
 			finally { buried.Free(); }
+		}
+		if (!string.IsNullOrEmpty(pack.NestScene))
+		{
+			var nest = loaded.Scene(pack.NestScene).Instantiate<Node>();
+			try
+			{
+				if (nest is not HatchingNest || members[0].Escort.Length != 0 || LivesInWater(members))
+					errors.Add($"Monster pack {pack.Id}: only a hatching nest holds a pack, of land monsters without an escort.");
+			}
+			finally { nest.Free(); }
 		}
 		if (!WithinLimits(loaded.Party(pack).Select(loaded.Facts), new Dictionary<string, int>()))
 			errors.Add($"Monster pack {pack.Id}: holds more of a monster, escorts included, than its MaximumPerFloor, so the pack can never spawn.");
