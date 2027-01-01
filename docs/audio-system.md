@@ -79,6 +79,7 @@ Null cues are silent. Invalid profiles warn and skip playback without changing g
 | Garrison gate closing behind a new hero | `ClosingDoorLightBeam.CloseCue`, `SlamCue` | The leaves start to swing; the leaves meet |
 | Lock giving way | `Door.UnlockCue` | A key or lockpick opens the lock, just before `OpenCue` |
 | Hidden trap or secret door found | `DiscoveryPulse.RevealCue` in the prop's scene | The glow starts; silent when stepping on the trap or a save reveals it |
+| Rare or Unique item found | `LootableItem.RareCue`, `UniqueCue` | It is first seen on screen, or lands when it drops; silent when the hero puts it down or a save brings it back |
 | Monster nest | `DestructibleNest.DestroyedCue` | The nest is destroyed |
 | Menu buttons | `UiAudioComponent` | Any button under its root is pressed, including buttons the screen adds later |
 
@@ -137,7 +138,7 @@ Fit an effect's sound to its picture:
 - `EffectSoundComponent` sounds on the first frame of its scene. An effect that is placed ahead and set off later needs a cue of its own, played when it starts.
 - Look at the effect frame by frame first. The recipe helper `hit` puts a recording's loudest moment where the picture has its own: healing swells until the energy reaches the hero.
 - No swooshes: no air or wind noise on blows, throws, charges or casts. A monster's blow is heard through its growl, stone or cloth and through its `GroundImpact.Cue`, which sounds whenever it strikes the floor, also on a miss.
-- Never generate tones or melodies. Players hear them as chimes or arcade notes. The level-up's church bell is the one exception, and it is a recording.
+- Never generate tones or melodies. Players hear them as chimes or arcade notes. The exceptions are recorded bells: the level-up's and enchantment's church bell, and the chime of a Rare or Unique find (`loot_rare`, `loot_unique`), struck almost together so that no tune forms.
 - Build two or three options and compare them on the same gameplay clip.
 
 A magic missile leaves and lands as its element: each elemental missile attack has its own `ReleaseCue` (`cast_fire`, `cast_ice`, `cast_earth`, `cast_lightning`), arcane ones use the weapon's `magic_missile_release`, and each `magic_missile_impact_*` scene overrides the base impact's cue. A volley's hits land within a few frames, so at most two are heard at once. Shots and casts are short bursts without a breath or gust. A slowed actor makes no sound of its own, because the same look serves every slow, Tremor's included; the spell or blow is what is heard.

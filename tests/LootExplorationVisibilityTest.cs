@@ -29,7 +29,6 @@ public class LootExplorationVisibilityTest
 		var beam = pickup.GetNode<LootBeam>("LootBeam");
 		AssertBool(beam.IsVisibleInTree()).IsEqual(revealed);
 		AssertBool(beam.GetNode<GpuParticles3D>("Sparks").Emitting).IsEqual(revealed);
-		AssertBool(beam.GetNode<OmniLight3D>("Light").IsVisibleInTree()).IsEqual(revealed);
 		if (!revealed)
 		{
 			AssertBool(pickup.FindChildren("*", "GeometryInstance3D", true, false)
@@ -62,12 +61,12 @@ public class LootExplorationVisibilityTest
 		Reveal(level, floor, pickup.GlobalPosition);
 		await TestFactories.AwaitPhysicsFrames(runner, 3); AssertPresentation(pickup, true);
 		AssertBool(helpers.Any(m => m.Visible)).IsEqual(GameDebug.LootXrayEnabled);
-		// Moving into unexplored space must suppress even previously running particles and lights.
+		// Moving into unexplored space must suppress even previously running particles.
 		pickup.GlobalPosition += Vector3.Back * 4;
 		await TestFactories.AwaitPhysicsFrames(runner, 2); AssertPresentation(pickup, false);
 	}
 	[TestCase]
-	public async Task StandalonePreviewsRemainVisibleAndTheBeamTogglesItsSparksAndLight()
+	public async Task StandalonePreviewsRemainVisibleAndTheBeamTogglesWithItsSparks()
 	{
 		using var runner = TestFactories.LoadScene("res://scenes/debug/effects/world_effect_harness.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
@@ -76,9 +75,48 @@ public class LootExplorationVisibilityTest
 		var beam = pickup.GetNode<LootBeam>("LootBeam");
 		beam.SetActive(false);
 		AssertBool(beam.GetNode<GpuParticles3D>("Sparks").Emitting).IsFalse();
-		AssertBool(beam.GetNode<OmniLight3D>("Light").Visible).IsFalse();
+		AssertBool(beam.IsVisibleInTree()).IsFalse();
 		beam.SetActive(true); beam.SetActive(true); // A repeated request keeps it on.
 		AssertBool(beam.GetNode<GpuParticles3D>("Sparks").Emitting).IsTrue();
-		AssertBool(beam.GetNode<OmniLight3D>("Light").Visible).IsTrue();
+		AssertBool(beam.IsVisibleInTree()).IsTrue();
+	}
+	/// <summary>A Unique chimes once when its tile is uncovered, and never again; an everyday find stays silent.</summary>
+	[TestCase(ItemQuality.Unique, 1), TestCase(ItemQuality.Rare, 1), TestCase(ItemQuality.Magic, 0)]
+	public async Task AGreatFindChimesOnceWhenItComesIntoView(ItemQuality quality, int chimes)
+	{
+		using var runner = TestFactories.LoadScene("res://scenes/debug/effects/world_effect_harness.tscn");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var (level, map) = TestFactories.UngeneratedLevel();
+		TestFactories.AddToSceneTree(level);
+		var floor = TestFactories.StartEmptyFloor(level, map);
+		var pickup = Found(quality);
+		level.AddWorldNode(pickup, new Vector3(8, 0, 8));
+		// Without this the harness camera may not have the item in its picture.
+		runner.Scene().GetViewport().GetCamera3D().LookAtFromPosition(new Vector3(8, 10, 18), new Vector3(8, 0, 8));
+		int heard = 0;
+		void Count(SoundCueProfile cue, Node source, Vector3 position, float volume) { if (source == pickup) heard++; }
+		SignalBus.Instance.WorldSoundEmitted += Count;
+		try
+		{
+			await TestFactories.AwaitPhysicsFrames(runner, 3);
+			AssertInt(heard).IsEqual(0);
+			Reveal(level, floor, pickup.GlobalPosition);
+			await TestFactories.AwaitPhysicsFrames(runner, 10);
+			AssertInt(heard).IsEqual(chimes);
+			// What the hero puts down in explored space is no find.
+			var dropped = pickup; pickup = Found(quality); heard = 0;
+			level.AddWorldNode(pickup, dropped.GlobalPosition);
+			await TestFactories.AwaitPhysicsFrames(runner, 10);
+			AssertInt(heard).IsEqual(0);
+		}
+		finally { SignalBus.Instance.WorldSoundEmitted -= Count; }
+	}
+	private static LootableItem Found(ItemQuality quality)
+	{
+		var pickup = Pickup();
+		var item = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/axe_royal.tres"));
+		item.Quality = quality;
+		pickup.Item = item; pickup.MagnetRadius = 0; pickup.CollectRadius = 0;
+		return pickup;
 	}
 }

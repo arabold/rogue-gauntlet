@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/LootBeam.cs" id="script"]
+[ext_resource type="Script" path="res://scenes/effects/LootBeamProfile.cs" id="profile"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/loot_beam.gdshader" id="beam_shader"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/loot_glow.gdshader" id="glow_shader"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/fountain_sparkle.gdshader" id="sparkle_shader"]
+[ext_resource type="Texture2D" path="res://scenes/effects/world/textures/spark.svg" id="spark"]
+
+[sub_resource type="ShaderMaterial" id="BeamMaterial"]
+render_priority = 1
+shader = ExtResource("beam_shader")
+
+[sub_resource type="QuadMesh" id="BeamMesh"]
+material = SubResource("BeamMaterial")
+size = Vector2(1.3, 1)
+center_offset = Vector3(0, 0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="GlowMaterial"]
+shader = ExtResource("glow_shader")
+
+[sub_resource type="PlaneMesh" id="GlowMesh"]
+material = SubResource("GlowMaterial")
+size = Vector2(1.7, 1.7)
+
+[sub_resource type="Gradient" id="FadeGradient"]
+offsets = PackedFloat32Array(0, 0.15, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="FadeTexture"]
+gradient = SubResource("FadeGradient")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="Rise"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.42
+emission_ring_inner_radius = 0.1
+emission_ring_cone_angle = 90.0
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, 0)
+spread = 4.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.2
+gravity = Vector3(0, 0.15, 0)
+scale_min = 0.5
+scale_max = 1.1
+color_ramp = SubResource("FadeTexture")
+
+[sub_resource type="ShaderMaterial" id="SparkleMaterial"]
+render_priority = 2
+shader = ExtResource("sparkle_shader")
+shader_parameter/sparkle = ExtResource("spark")
+shader_parameter/brightness = 1.3
+shader_parameter/core_whiteness = 0.35
+shader_parameter/twinkle_speed = 7.0
+
+[sub_resource type="QuadMesh" id="SparkleMesh"]
+material = SubResource("SparkleMaterial")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="Resource" id="Everyday"]
+script = ExtResource("profile")
+Height = 6.0
+Strength = 0.6
+Sparkles = 0.35
+
+[sub_resource type="Resource" id="Treasure"]
+script = ExtResource("profile")
+
+[sub_resource type="Resource" id="Unique"]
+script = ExtResource("profile")
+Height = 11.0
+Width = 1.35
+Strength = 1.15
+Sparkles = 1.0
+
+[node name="LootBeam" type="Node3D" node_paths=PackedStringArray("Beam", "Glow", "Sparks")]
+script = ExtResource("script")
+Beam = NodePath("Beam")
+Glow = NodePath("Glow")
+Sparks = NodePath("Sparks")
+Everyday = SubResource("Everyday")
+Treasure = SubResource("Treasure")
+Unique = SubResource("Unique")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+layers = 256
+cast_shadow = 0
+mesh = SubResource("GlowMesh")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+layers = 256
+cast_shadow = 0
+custom_aabb = AABB(-0.7, 0, -0.7, 1.4, 1, 1.4)
+mesh = SubResource("BeamMesh")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+layers = 256
+cast_shadow = 0
+amount = 20
+lifetime = 2.6
+preprocess = 2.6
+randomness = 0.5
+visibility_aabb = AABB(-0.8, -0.1, -0.8, 1.6, 4.5, 1.6)
+local_coords = true
+process_material = SubResource("Rise")
+draw_pass_1 = SubResource("SparkleMesh")
