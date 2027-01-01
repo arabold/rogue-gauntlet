@@ -51,6 +51,11 @@ def medieval(name, count):
 	return [f"stillnorth-medieval-weapons/audio/{name}_{take}.wav" for take in range(count)]
 
 
+def generated(name):
+	"""Takes made for the game with Stable Audio 3 (scripts/generate_sounds.py)."""
+	return [f"stable-audio/audio/{name}_{take}.wav" for take in range(TAKES)]
+
+
 def blades(*takes):
 	"""Thin blades that ring on, for the tail of a clash."""
 	return [f"vehicle-weapons-apparel/audio/blade_clash_{take:02d}.wav" for take in takes]
@@ -272,17 +277,19 @@ SPIRIT = "brainclaim-ghost/audio/sad_lonely_ghost.wav"
 HOWLS = fight("NPC/shade", "shade", 12, 13, 12, 13, 11)
 
 RECIPES = {
-	# The heavier the weapon, the longer and deeper the air it moves. Recorded swings only.
-	"swing_light": [layer(medieval("swing_dagger", 5), 1.1)],
+	# The heavier the weapon, the longer and deeper the air it moves.
+	"swing_light": [layer(generated("light_swing"), 1.1)],
 	"swing_medium": [layer(medieval("swing_sabre", 5))],
-	"swing_heavy": [layer(medieval("swing_axe", 5), 0.85), layer(medieval("swing_katana", 5), 0.8, -2, 0.02)],
-	"swing_giant": [layer(medieval("swing_axe", 5), 0.65), layer(medieval("swing_katana", 5), 0.65, -1, 0.04)],
+	"swing_heavy": [layer(generated("heavy_swing"), 0.9)],
+	"swing_giant": [layer(generated("giant_swing"), 0.6)],
+	# A machine drives the blade: a clunk as it turns, a ratchet and the groaning pivot as it falls, then the blade crossing the path.
+	"pendulum_swing": [layer(generated("mech_clunk"), 0.9, -2, length=0.4), layer(generated("mech_ratchet"), 0.5, -10, 0.1, 0.7),
+		layer(generated("pendulum_creak"), 0.7, -9, 0, 0.45), layer(generated("giant_swing"), 0.55, 0, 0.3)],
 	# Steel on steel, ringing on: the reward for a parry.
 	"parry": [layer(medieval("blade_clash", 10)), layer(pack("starninjas-sword", "sword_clash_", *[f"{take}.ogg" for take in range(1, 11)]), 1, -5),
 		layer(RINGING, 0.85, -7)],
-	"shield_block": [layer(SHIELD), layer(medieval("haft_knock", 7), 0.9, -4), layer(medieval("blade_clash", 10), 0.9, -3)],
-	"guard_break": [layer(medieval("mace_clash", 6), 0.75), layer(SHIELD, 0.8, -1), layer(BREAKS, 0.8, -5, 0.02),
-		layer(RINGING, 0.7, -9, 0.02)],
+	"shield_block": [layer(generated("shield_edge")), layer(generated("shield_body"), 1, -3)],
+	"guard_break": [layer(SHIELD, 0.8), layer(BREAKS, 0.8, -3, 0.02), layer(generated("guard_debris"), 0.9, -3, 0.03, 0.75)],
 	# A heavy blow on plate: the strike, the body behind it and shaken mail. No ringing tone: it reads as a bell.
 	"hit_armor": [layer(medieval("mace_clash", 6), 0.72, 1), layer(medieval("axe_clash", 5), 0.75, -2, 0.006),
 		layer(impact("impactPlate_heavy"), 1, -3, length=0.3), layer(impact("impactPunch_heavy"), 0.8, -2, length=0.2),
@@ -403,7 +410,7 @@ RECIPES = {
 	# What takes hold of a body. Healing swells until its energy reaches the hero, 0.75 s in.
 	"healing": [hit(spell("healing", 3), 0.55), hit(spell("healing", 12), 0.72, -6), layer(impact("impactSoft_heavy"), 0.5, -6, 0.76, 0.25)],
 	"blessing": [hit(spell("healing", 4), 0.25)],
-	"affliction": [hit(spell("plant", 3), 0.12, 0, 0.8, 0.4)],
+	"affliction": [layer(generated("affliction_growl"), 1.2, length=0.6), layer(generated("affliction_squelch"), 0.8, -7)],
 	"stone_skin": [layer(impact("impactMining"), 0.7, 0, 0, 0.25), layer(impact("impactMining"), 0.85, -4, 0.12, 0.2)],
 	"vanish": [hit(spell("wind", 5), 0.2, 0, 1.2, 0.5), hit(spell("healing", 10), 0.22, -7)],
 	"web_bind": [layer(rpg("cloth_1", "cloth_2", "cloth_3"), 1.3), layer(SLIMES, 1.3, -6, 0.04, 0.25)],
@@ -432,7 +439,7 @@ RECIPES = {
 	"bite_hit": BITE,
 	"bite_hit_large": deeper(0.75, BITE),
 	# Two quick cuts through the air, one claw after the other, with no blade in them; the hit has its own sound.
-	"claw_swipe": [layer(medieval("swing_dagger", 5), 0.72), layer(medieval("swing_seax", 5), 0.75, -4, 0.045)],
+	"claw_swipe": [layer(generated("light_swing"), 0.72), layer(generated("giant_swing"), 0.85, -4, 0.045)],
 	# The hero's voice, as recorded but a little deeper: one cry a take, never layered.
 	"hero_ouch": [layer(pack("haeldb-yells", "", "3grunt3.wav", "3grunt5.wav", "1yell9.wav", "3grunt4.wav", "1yell16.wav"), 0.88)],
 	"hero_strain": [layer(pack("qubodup-strain", "strain_", "01.wav", "03.wav", "06.wav", "09.wav", "14.wav"), 0.86)],
@@ -488,6 +495,8 @@ RECIPES = {
 	"bat_flutter": [layer(rpg("cloth_1", "cloth_2", "cloth_3", "cloth_4"), 1.45 + 0.1 * (beat % 2), -2 * (beat % 2) - 0.6 * beat, 0.1 * beat, 0.09) for beat in range(9)],
 	# Heavy chains pulled taut, then one breaking and its loose end falling. Kept low and short, so it does not ring like a bell.
 	"chain_strain": [layer(fight("inventory", "chainmail", 1, 2), 0.55, 0, 0, 0.5), layer(impact("impactPlate_heavy"), 0.55, -4, 0.04, 0.2), layer(impact("impactPunch_heavy"), 0.6, -2, 0.02, 0.2)],
+	# The Warden's chain: the links run out and snap taut.
+	"chain_throw": [layer(generated("chain"), 0.78), layer(fight("inventory", "chainmail", 1, 2), 0.7, -4), layer(medieval("haft_knock", 7), 0.7, -6, 0, 0.15)],
 	"chain_snap": [layer(impact("impactMetal_heavy"), 0.8, 0, 0, 0.16), layer(BREAKS, 0.8, -2, 0, 0.12), layer(fight("inventory", "chainmail", 1, 2), 0.7, -2, 0.06, 0.5),
 		layer(fight("inventory", "chainmail", 1, 2), 0.6, -4, 0.45, 0.5)],
 	"giant_slam": [layer(impact("impactPunch_heavy"), 0.42, 1, 0, 0.5), layer(impact("impactMining"), 0.45, -1, 0.01, 0.45)]

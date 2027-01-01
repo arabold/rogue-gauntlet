@@ -1,0 +1,9 @@
+Takes made for Rogue Gauntlet with Stable Audio 3 Medium
+
+Model: https://huggingface.co/stabilityai/stable-audio-3-medium
+License: Stability AI Community License, https://stability.ai/community-license
+The outputs belong to the project. The license is free below USD 1 million yearly revenue, affiliates included. Before any commercial
+release, register with Stability AI and check whether its "Powered by Stability AI" credit applies.
+
+takes.json records each clip's prompt, length, seed and the seconds it was cut to, and the versions used. The clips are mono, leveled and
+faded at both ends. They are layers for scripts/mix_sounds.py, not played by the game directly.

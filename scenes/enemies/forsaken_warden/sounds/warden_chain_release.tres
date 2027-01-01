@@ -1,16 +1,19 @@
 [gd_resource type="Resource" script_class="SoundCueProfile" format=3]
 
 [ext_resource type="Script" path="res://scenes/audio/SoundCueProfile.cs" id="script"]
-[ext_resource type="AudioStream" path="res://assets/artisticdude-rpg-sound-pack/inventory/chainmail1.wav" id="clip_0"]
-[ext_resource type="AudioStream" path="res://assets/artisticdude-rpg-sound-pack/inventory/chainmail2.wav" id="clip_1"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/chain_throw_0.wav" id="clip_0"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/chain_throw_1.wav" id="clip_1"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/chain_throw_2.wav" id="clip_2"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/chain_throw_3.wav" id="clip_3"]
+[ext_resource type="AudioStream" path="res://assets/mixed-sounds/chain_throw_4.wav" id="clip_4"]
 
 [resource]
 script = ExtResource("script")
-Variants = [ExtResource("clip_0"), ExtResource("clip_1")]
+Variants = [ExtResource("clip_0"), ExtResource("clip_1"), ExtResource("clip_2"), ExtResource("clip_3"), ExtResource("clip_4")]
 Category = 0
-GainDb = -9.0
-PitchMinimum = 0.76
-PitchMaximum = 0.84
+GainDb = 8.9
+PitchMinimum = 0.96
+PitchMaximum = 1.04
 PanningStrength = 0.2
 UnitSize = 3.0
 MaxDistance = 24.0
