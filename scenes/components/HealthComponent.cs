@@ -118,11 +118,11 @@ public partial class HealthComponent : Node
 
 	/// <summary>
 	/// Heals by <paramref name="amount"/>, up to the maximum. Potions, food, fountains and spells heal through here; growth
-	/// of the maximum (a level-up, gear) sets health directly instead.
+	/// of the maximum (a level-up, gear) sets health directly instead. The dead stay dead: healing never brings an actor back.
 	/// </summary>
 	public void Heal(float amount)
 	{
-		if (amount > 0)
+		if (amount > 0 && !IsDead)
 		{
 			GD.Print($"{GetOwner()?.Name ?? Name} healed for {amount}.");
 			float before = CurrentHealth;
