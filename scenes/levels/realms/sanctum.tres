@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="Realm" format=3 uid="uid://cnk2tu2jk2qht"]
 
 [ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/sanctum.tres" id="atmosphere"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/color_grades/sanctum.tres" id="grade"]
 [ext_resource type="Resource" uid="uid://dgvalpfxp3o7c" path="res://scenes/levels/generators/floor_profiles/lava_islands_boss.tres" id="boss"]
 [ext_resource type="Resource" uid="uid://dovhg0sn5opu3" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
 [ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -44,6 +45,7 @@ Corridors = ExtResource("corridors")
 StairsUp = ExtResource("stairs_up")
 StairsDown = ExtResource("stairs_down")
 Atmosphere = ExtResource("atmosphere")
+Grade = ExtResource("grade")
 Wetness = 0.0
 FillScale = 1.6
 MinimumRoomTypes = 5

@@ -16,7 +16,9 @@ public enum EnvironmentalEffect
 	/// <summary>Grain, grit, damp sheen and metal on dungeon tiles; without them tiles draw as plain matte materials.</summary>
 	SurfaceDetail = 128,
 	/// <summary>Smoke and vapor rising from props (<see cref="PropSmoke"/>).</summary>
-	Smoke = 256
+	Smoke = 256,
+	/// <summary>The realm's <see cref="ColorGrade"/> over the finished picture.</summary>
+	ColorGrade = 512
 }
 
 /// <summary>
@@ -98,11 +100,26 @@ public partial class WorldLighting : WorldEnvironment
 		}
 	} = Colors.White;
 
-	/// <summary>Takes <paramref name="realm"/>'s fill, or the shared one without a realm.</summary>
+	/// <summary>The grade over this world's finished picture; none keeps the environment's own look. Darkness keeps it.</summary>
+	[Export]
+	public ColorGrade Grade
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			if (!IsNodeReady()) return;
+			ApplyLighting();
+		}
+	}
+
+	/// <summary>Takes <paramref name="realm"/>'s fill and grade, or the shared look without a realm.</summary>
 	public void ApplyRealm(Realm realm)
 	{
 		FillScale = realm?.FillScale ?? 1f;
 		FillTint = realm?.FillTint ?? Colors.White;
+		Grade = realm?.Grade;
 	}
 
 	public bool IsEffectEnabled(EnvironmentalEffect effect) => (DisabledEffects & effect) == 0;
@@ -160,6 +177,7 @@ public partial class WorldLighting : WorldEnvironment
 			Environment.SsrEnabled = reflections && _normalSsr;
 			Environment.FogEnabled = fog && _normalFog;
 			Environment.VolumetricFogEnabled = fog && _normalVolumetricFog;
+			Environment.AdjustmentColorCorrection = IsEffectEnabled(EnvironmentalEffect.ColorGrade) ? Grade?.Texture : null;
 		}
 	}
 }

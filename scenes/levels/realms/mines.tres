@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="Realm" format=3 uid="uid://7jxa3kjwyy3n"]
 
 [ext_resource type="Resource" uid="uid://di848456vt1e7" path="res://scenes/levels/lighting/atmosphere_profiles/mines.tres" id="atmosphere"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/color_grades/mines.tres" id="grade"]
 [ext_resource type="Resource" uid="uid://pc6ewpd0ny56" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
 [ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
 [ext_resource type="Resource" uid="uid://bgxtjr6xlbwip" path="res://scenes/levels/generators/floor_profiles/cluster_large.tres" id="cluster_large"]
@@ -92,6 +93,7 @@ Corridors = ExtResource("corridors")
 StairsUp = ExtResource("stairs_up")
 StairsDown = ExtResource("stairs_down")
 Atmosphere = ExtResource("atmosphere")
+Grade = ExtResource("grade")
 Wetness = 0.45
 FillScale = 1.3
 FillTint = Color(1.07, 1.04, 1, 1)
