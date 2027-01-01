@@ -91,11 +91,14 @@ public partial class HitImpactTest
 		var missile = TestFactories.Load<PackedScene>("res://scenes/magic/missile/magic_missile_fire.tscn");
 		HitEffect[] Bursts(string kind) => HitImpactTest.Bursts(root, kind)
 			.Where(effect => Mathf.Abs(effect.GlobalPosition.X - 5.4f) < .3f).OrderBy(effect => effect.GlobalPosition.Z).ToArray();
+		var cast = new Node3D();
+		root.AddChild(cast);
 		void Shoot(PackedScene scene, float lane, float damage, DamageElement element)
 		{
 			var shot = scene.Instantiate<Projectile>();
 			root.AddChild(shot);
 			shot.Element = element;
+			if (element != DamageElement.None) shot.EffectRoot = cast;
 			shot.Initialize(new Vector3(3, 1.2f, lane), Vector3.Right, 16, 10, new AttackStats(damage, damage, 0), harness.Player, AttackDefenseTraits.None);
 		}
 
@@ -106,6 +109,8 @@ public partial class HitImpactTest
 		Shoot(missile, 2, 10, DamageElement.Fire);
 		await TestFactories.AwaitPhysicsUntil(runner, () => Bursts("wall_chips").Length == 2 && Bursts("fire").Length == 1, 1);
 
+		// A spell's burst belongs to its cast, which clears it when cancelled.
+		AssertObject(Bursts("fire")[0].GetParent()).IsSame(cast);
 		var chips = Bursts("wall_chips");
 		AssertFloat(chips[0].AmountRatio).IsLess(chips[1].AmountRatio);
 		// Each bolt knocks on the wall; the missile is heard through its own impact.

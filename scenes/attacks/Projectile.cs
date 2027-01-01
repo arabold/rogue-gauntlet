@@ -791,7 +791,7 @@ public partial class Projectile : Node3D, IPooledNode
 		if (element != DamageElement.None) scene = ElementalImpacts?.For(element);
 		else if (ImpactEffectScene == null) scene = SurfaceChips;
 		if (scene == null) return;
-		var burst = ScenePool.Spawn<HitEffect>(scene, GetTree().CurrentScene ?? GetParent());
+		var burst = ScenePool.Spawn<HitEffect>(scene, ImpactParent);
 		burst.Play(GlobalPosition + normal * SurfaceBurstClearance, normal + Direction.Bounce(normal),
 			SurfaceBurstShare * CombatContactFeedback.Force(Hit.Average));
 	}
@@ -799,9 +799,12 @@ public partial class Projectile : Node3D, IPooledNode
 	/// <summary>Hands a placed impact or expiry effect the flight it ends and the actor it struck, if any; <paramref name="onSurface"/> when it struck a wall or prop.</summary>
 	protected virtual void OnImpactSpawned(Node3D effect, Node struck, bool onSurface) { }
 
+	/// <summary>Where impacts go: the cast's own group while it lasts, so cancelling the cast clears them, or else the scene.</summary>
+	private Node ImpactParent => GodotObject.IsInstanceValid(EffectRoot) && EffectRoot.IsInsideTree() ? EffectRoot : GetTree().CurrentScene ?? GetParent();
+
 	private Node3D SpawnImpactVisual(PackedScene scene)
 	{
-		Node parent = GodotObject.IsInstanceValid(EffectRoot) && EffectRoot.IsInsideTree() ? EffectRoot : GetTree().CurrentScene ?? GetParent();
+		Node parent = ImpactParent;
 		Node3D effect;
 		if (!_restrictedTarget && Mathf.IsEqualApprox(_effectScale, 1f)) effect = ScenePool.Spawn<Node3D>(scene, parent);
 		else
