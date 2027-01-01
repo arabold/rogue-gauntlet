@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WallDecorStep" format=3]
+
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/rat_door.tres" id="rat_door"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vermin.tres" id="tag_motif_vermin"]
+
+[resource]
+script = ExtResource("step")
+Spacing = 4.0
+MaximumCount = 2
+Chance = 0.8
+Id = "vermin_doors"
+Content = [ExtResource("rat_door")]
+Motifs = [ExtResource("tag_motif_vermin")]
+metadata/_custom_type_script = ExtResource("step")

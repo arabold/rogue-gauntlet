@@ -19,17 +19,17 @@ public sealed class RealmFloor
 	public FloorPlace Place { get; }
 	/// <summary>The special room the layout places before its others; null on shop and gatekeeper floors.</summary>
 	public RoomDefinition Headline { get; }
-	/// <summary>The rare room the run put on this floor (<see cref="RareRoomSchedule"/>), beside the headline; null on most.</summary>
-	public RoomDefinition Rare { get; }
+	/// <summary>The rare room or den the run put on this floor (<see cref="RunRoomSchedule"/>), beside the headline; null on most.</summary>
+	public RoomDefinition RunRoom { get; }
 	/// <summary>The ordinary rooms placed on this floor in this run; null when none is, and the floor offers its whole look.</summary>
 	public IReadOnlyList<RoomDefinition> Rooms { get; }
 	public bool IsScheduled => Rooms != null;
 
-	private RealmFloor(FloorPlace place, RoomDefinition headline, RoomDefinition rare, Dictionary<RoomDefinition, float> ordinary)
+	private RealmFloor(FloorPlace place, RoomDefinition headline, RoomDefinition runRoom, Dictionary<RoomDefinition, float> ordinary)
 	{
 		Place = place;
 		Headline = headline;
-		Rare = rare;
+		RunRoom = runRoom;
 		_ordinary = ordinary;
 		Rooms = ordinary?.Keys.ToList();
 	}
@@ -37,9 +37,9 @@ public sealed class RealmFloor
 	/// <summary>
 	/// The rooms of <paramref name="catalog"/> placed on the floor at <paramref name="place"/>. Floors that
 	/// <paramref name="reserved"/> names (by number) are headlined by their shop or gatekeeper and get no room; the
-	/// headline draw reads every floor of the realm. <paramref name="rare"/> is the rare room the run drew for this floor.
+	/// headline draw reads every floor of the realm. <paramref name="runRoom"/> is the rare room or den the run drew for this floor.
 	/// </summary>
-	public static RealmFloor Create(FloorPlace place, IReadOnlyList<RoomDefinition> catalog, Func<int, bool> reserved, RoomDefinition rare = null)
+	public static RealmFloor Create(FloorPlace place, IReadOnlyList<RoomDefinition> catalog, Func<int, bool> reserved, RoomDefinition runRoom = null)
 	{
 		var candidates = Placements(catalog).Where(candidate => candidate.Room.SupportsLook(place.Realm.Look)).ToList();
 		var ordinary = new Dictionary<RoomDefinition, float>();
@@ -52,7 +52,7 @@ public sealed class RealmFloor
 				&& ordinary.GetValueOrDefault(room) < placement.Weight)
 				ordinary[room] = placement.Weight;
 		var headline = Headlines(place, candidates.Where(candidate => candidate.Placement.Role == RoomRole.Headline).ToList(), reserved).GetValueOrDefault(place.Floor);
-		return new RealmFloor(place, headline, rare, ordinary.Count > 0 ? ordinary : null);
+		return new RealmFloor(place, headline, runRoom, ordinary.Count > 0 ? ordinary : null);
 	}
 
 	/// <summary>Every placement of the catalog, in catalog order, with its room and draw key.</summary>
@@ -86,10 +86,10 @@ public sealed class RealmFloor
 
 	/// <summary>
 	/// Whether the floor offers <paramref name="definition"/> to its layout: an ordinary room placed here, or a floor plan's
-	/// own room, which no placement lists. The headline and the rare room are placed on purpose, never drawn.
+	/// own room, which no placement lists. The headline and the run's room are placed on purpose, never drawn.
 	/// </summary>
 	public bool Offers(RoomDefinition definition) =>
-		!IsScheduled || (definition != Headline && definition != Rare && (definition.Placements.Length == 0 || _ordinary.ContainsKey(definition)));
+		!IsScheduled || (definition != Headline && definition != RunRoom && (definition.Placements.Length == 0 || _ordinary.ContainsKey(definition)));
 
 	/// <summary>The placement's weight multiplier for <paramref name="definition"/> on this floor.</summary>
 	public float WeightOf(RoomDefinition definition) => _ordinary != null && _ordinary.TryGetValue(definition, out float weight) ? weight : 1f;

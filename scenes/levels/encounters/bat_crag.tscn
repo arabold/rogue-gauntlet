@@ -1,0 +1,528 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://scenes/effects/combat/elemental_impacts.tres" id="elemental_impacts"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/stone.tres" id="impact_surface"]
+[ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="feedback_profile"]
+[ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="feedback"]
+[ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="motion"]
+[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="surface"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/bat_nest_stir.tres" id="cue_stir"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/bat_nest_release.tres" id="cue_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/bat_nest_dying.tres" id="cue_dying"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/bat_nest_break.tres" id="cue_break"]
+[ext_resource type="PackedScene" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
+[ext_resource type="PackedScene" path="res://scenes/components/nameplate.tscn" id="nameplate"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/nest_hoard.tres" id="hoard"]
+[ext_resource type="PackedScene" path="res://scenes/components/loot_table_component.tscn" id="loot"]
+[ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
+[ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="damage_number"]
+[ext_resource type="PackedScene" path="res://scenes/components/health_component.tscn" id="health"]
+[ext_resource type="PackedScene" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BroodPulse.cs" id="pulse"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BroodNest.cs" id="nest"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/NestDeath.cs" id="death"]
+[ext_resource type="Script" path="res://scenes/effects/DebrisBurst.cs" id="debris"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/den_break_shake.tres" id="blow"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/nest_release_shake.tres" id="spit"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bat/bat_brood.tscn" id="minion"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/bat_birth.tscn" id="birth"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bat_den/bat_crag_base.glb" id="base"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bat_den/bat_crag_rock.glb" id="rock"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bat_den/folded_bat.glb" id="bat"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/bat_den/spread_bat.glb" id="spread_bat"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_1.res" id="rock_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_2.res" id="rock_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_3.res" id="rock_3"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_4.res" id="rock_4"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_5.res" id="rock_5"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_6.res" id="rock_6"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/newborn_bat.res" id="newborn_bat"]
+[ext_resource type="Shader" path="res://scenes/levels/encounters/debris/newborn_bat.gdshader" id="newborn_skin"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BatCloud.cs" id="cloud"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust"]
+
+[sub_resource type="CylinderShape3D" id="hit"]
+height = 3.4
+radius = 1.9
+
+[sub_resource type="CylinderShape3D" id="body"]
+height = 1.4
+radius = 1.6
+
+[sub_resource type="ShaderMaterial" id="newborn_material"]
+shader = ExtResource("newborn_skin")
+
+[sub_resource type="Animation" id="circle"]
+resource_name = "circle"
+length = 7
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flock/Young1:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0.0000, 0), Vector3(0, 12.5664, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Flock/Young2:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 2.5133, 0), Vector3(0, 15.0796, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Flock/Young3:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2566, 0), Vector3(0, -11.3097, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Flock/Young4:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 4.7124, 0), Vector3(0, -7.8540, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Flock/Young5:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 4.3982, 0), Vector3(0, 16.9646, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="rounds"]
+_data = {
+&"circle": SubResource("circle")
+}
+
+[sub_resource type="Animation" id="idle"]
+resource_name = "idle"
+length = 5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sleepers/Bat1:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4167, 0.8333, 1.25, 1.667, 2.083, 2.5, 2.917, 3.333, 3.75, 4.167, 4.583, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.1156, 0.0464), Vector3(0.06062, 0.08561, -0.04359), Vector3(0.06062, -0.03001, -0.08999), Vector3(8.573e-18, -0.1156, -0.0464), Vector3(-0.06062, -0.08561, 0.04359), Vector3(-0.06062, 0.03001, 0.08999), Vector3(-1.715e-17, 0.1156, 0.0464), Vector3(0.06062, 0.08561, -0.04359), Vector3(0.06062, -0.03001, -0.08999), Vector3(2.572e-17, -0.1156, -0.0464), Vector3(-0.06062, -0.08561, 0.04359), Vector3(-0.06062, 0.03001, 0.08999), Vector3(-3.429e-17, 0.1156, 0.0464)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sleepers/Bat2:rotation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8333, 1.667, 2.5, 3.333, 4.167, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.06508, -0.01272, -0.08878), Vector3(0.01023, -0.1097, -0.05716), Vector3(-0.05486, -0.09698, 0.03162), Vector3(-0.06508, 0.01272, 0.08878), Vector3(-0.01023, 0.1097, 0.05716), Vector3(0.05486, 0.09698, -0.03162), Vector3(0.06508, -0.01272, -0.08878)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sleepers/Bat3:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.4167, 0.8333, 1.25, 1.667, 2.083, 2.5, 2.917, 3.333, 3.75, 4.167, 4.583, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.04114, -0.1124, 0.007796), Vector3(-0.06962, -0.01984, 0.08155), Vector3(-0.02847, 0.09257, 0.07375), Vector3(0.04114, 0.1124, -0.007796), Vector3(0.06962, 0.01984, -0.08155), Vector3(0.02847, -0.09257, -0.07375), Vector3(-0.04114, -0.1124, 0.007796), Vector3(-0.06962, -0.01984, 0.08155), Vector3(-0.02847, 0.09257, 0.07375), Vector3(0.04114, 0.1124, -0.007796), Vector3(0.06962, 0.01984, -0.08155), Vector3(0.02847, -0.09257, -0.07375), Vector3(-0.04114, -0.1124, 0.007796)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sleepers/Bat4:rotation")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.8333, 1.667, 2.5, 3.333, 4.167, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.05663, 0.09393, -0.03512), Vector3(0.06395, -0.01771, -0.08932), Vector3(0.007317, -0.1116, -0.0542), Vector3(-0.05663, -0.09393, 0.03512), Vector3(-0.06395, 0.01771, 0.08932), Vector3(-0.007317, 0.1116, 0.0542), Vector3(0.05663, 0.09393, -0.03512)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Sleepers/Bat5:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.4167, 0.8333, 1.25, 1.667, 2.083, 2.5, 2.917, 3.333, 3.75, 4.167, 4.583, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.06657, 0.005202, 0.08768), Vector3(-0.01455, 0.1064, 0.06142), Vector3(0.05202, 0.1012, -0.02627), Vector3(0.06657, -0.005202, -0.08768), Vector3(0.01455, -0.1064, -0.06142), Vector3(-0.05202, -0.1012, 0.02627), Vector3(-0.06657, 0.005202, 0.08768), Vector3(-0.01455, 0.1064, 0.06142), Vector3(0.05202, 0.1012, -0.02627), Vector3(0.06657, -0.005202, -0.08768), Vector3(0.01455, -0.1064, -0.06142), Vector3(-0.05202, -0.1012, 0.02627), Vector3(-0.06657, 0.005202, 0.08768)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Sleepers/Bat6:rotation")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.8333, 1.667, 2.5, 3.333, 4.167, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.02163, -0.1, -0.06796), Vector3(-0.04684, -0.1074, 0.01713), Vector3(-0.06847, -0.007358, 0.08508), Vector3(-0.02163, 0.1, 0.06796), Vector3(0.04684, 0.1074, -0.01713), Vector3(0.06847, 0.007358, -0.08508), Vector3(0.02163, -0.1, -0.06796)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Sleepers/Spread1:scale")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.4167, 0.8333, 1.25, 1.667, 2.083, 2.5, 2.917, 3.333, 3.75, 4.167, 4.583, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.9829, 1.019, 1), Vector3(1.02, 1.003, 1), Vector3(0.9666, 0.9846, 1), Vector3(0.8771, 0.9813, 1), Vector3(0.8405, 0.9967, 1), Vector3(0.8934, 1.015, 1), Vector3(0.9829, 1.019, 1), Vector3(1.02, 1.003, 1), Vector3(0.9666, 0.9846, 1), Vector3(0.8771, 0.9813, 1), Vector3(0.8405, 0.9967, 1), Vector3(0.8934, 1.015, 1), Vector3(0.9829, 1.019, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Sleepers/Spread2:scale")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.8333, 1.667, 2.5, 3.333, 4.167, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.9578, 0.9833, 1), Vector3(0.8698, 0.9821, 1), Vector3(0.842, 0.9988, 1), Vector3(0.9022, 1.017, 1), Vector3(0.9902, 1.018, 1), Vector3(1.018, 1.001, 1), Vector3(0.9578, 0.9833, 1)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Sleepers/Spread3:scale")
+tracks/8/interp = 2
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.4167, 0.8333, 1.25, 1.667, 2.083, 2.5, 2.917, 3.333, 3.75, 4.167, 4.583, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.84, 0.9947, 1), Vector3(0.885, 1.014, 1), Vector3(0.975, 1.019, 1), Vector3(1.02, 1.005, 1), Vector3(0.975, 0.986, 1), Vector3(0.885, 0.9806, 1), Vector3(0.84, 0.9947, 1), Vector3(0.885, 1.014, 1), Vector3(0.975, 1.019, 1), Vector3(1.02, 1.005, 1), Vector3(0.975, 0.986, 1), Vector3(0.885, 0.9806, 1), Vector3(0.84, 0.9947, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="moves"]
+_data = {
+&"idle": SubResource("idle")
+}
+
+[node name="BatCrag" type="StaticBody3D" node_paths=PackedStringArray("Death", "Mouth", "ReleaseBursts", "LootTableComponent", "Pulse", "Living", "HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("nest")
+InitialBrood = 4
+MaximumAlive = 9
+GroupMin = 2
+GroupMax = 3
+SpawnInterval = 7.0
+BodyRadius = 1.8
+ReleaseBursts = [NodePath("Mouth/Flutter")]
+LootTableComponent = NodePath("LootTableComponent")
+Pulse = NodePath("Living/BroodPulse")
+Living = NodePath("Living")
+ReleaseShake = ExtResource("spit")
+BirthScene = ExtResource("birth")
+Mouth = NodePath("Mouth")
+Death = NodePath("Death")
+HealthComponent = NodePath("HealthComponent")
+HurtBoxComponent = NodePath("HurtBoxComponent")
+WakeRadius = 18.0
+MinionScene = ExtResource("minion")
+DestroyedCue = ExtResource("cue_break")
+DyingCue = ExtResource("cue_dying")
+StirCue = ExtResource("cue_stir")
+ReleaseCue = ExtResource("cue_release")
+
+[node name="Base" parent="." instance=ExtResource("base")]
+position = Vector3(-0.75, 0, 0)
+
+[node name="Mouth" type="Node3D" parent="."]
+position = Vector3(-1.2, 2.0, 0.7)
+
+[node name="Living" type="Node3D" parent="."]
+
+[node name="Body" type="Node3D" parent="Living"]
+
+[node name="Rock" parent="Living/Body" instance=ExtResource("rock")]
+position = Vector3(-0.75, 0, 0)
+
+[node name="Sleepers" type="Node3D" parent="Living"]
+position = Vector3(-0.7, 3.0, 0.1)
+
+[node name="Bat1" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(-1.47, -0.14, 0.02)
+
+[node name="Model" parent="Living/Sleepers/Bat1" instance=ExtResource("bat")]
+transform = Transform3D(0.8179, 0, 0.2658, 0, 0.86, 0, -0.2658, 0, 0.8179, 0, 0, 0)
+
+[node name="Bat2" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(-1.03, 0.02, 0.34)
+
+[node name="Model" parent="Living/Sleepers/Bat2" instance=ExtResource("bat")]
+transform = Transform3D(1.0893, 0, -0.1531, 0, 1.1, 0, 0.1531, 0, 1.0893, 0, 0, 0)
+
+[node name="Bat3" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(-0.5, -0.05, -0.08)
+
+[node name="Model" parent="Living/Sleepers/Bat3" instance=ExtResource("bat")]
+transform = Transform3D(0.8405, 0, 0.3742, 0, 0.92, 0, -0.3742, 0, 0.8405, 0, 0, 0)
+
+[node name="Bat4" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(-0.17, -0.1, 0.4)
+
+[node name="Model" parent="Living/Sleepers/Bat4" instance=ExtResource("bat")]
+transform = Transform3D(1.0175, 0, 0.0712, 0, 1.02, 0, -0.0712, 0, 1.0175, 0, 0, 0)
+
+[node name="Bat5" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(-1, -0.02, -0.5)
+
+[node name="Model" parent="Living/Sleepers/Bat5" instance=ExtResource("bat")]
+transform = Transform3D(0.6894, 0, 0.5785, 0, 0.9, 0, -0.5785, 0, 0.6894, 0, 0, 0)
+
+[node name="Bat6" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(0.25, -0.38, 0.52)
+
+[node name="Model" parent="Living/Sleepers/Bat6" instance=ExtResource("bat")]
+transform = Transform3D(0.7603, 0, -0.3072, 0, 0.82, 0, 0.3072, 0, 0.7603, 0, 0, 0)
+
+[node name="Spread1" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(1.25, -0.85, 0.52)
+
+[node name="Model" parent="Living/Sleepers/Spread1" instance=ExtResource("spread_bat")]
+transform = Transform3D(0.7599, 0.1059, 0.1404, -0.1634, 0.6554, 0.39, -0.0651, -0.4094, 0.6607, 0, 0, 0)
+
+[node name="Spread2" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(0.2, 1.3, 0.52)
+
+[node name="Model" parent="Living/Sleepers/Spread2" instance=ExtResource("spread_bat")]
+transform = Transform3D(0.9476, -0.0501, -0.0443, 0.0664, 0.6322, 0.706, -0.0077, -0.7073, 0.6341, 0, 0, 0)
+
+[node name="Spread3" type="Node3D" parent="Living/Sleepers"]
+position = Vector3(1.65, -1.95, 1.1)
+
+[node name="Model" parent="Living/Sleepers/Spread3" instance=ExtResource("spread_bat")]
+transform = Transform3D(0.5728, -0.1984, 0.1299, 0.1116, 0.5252, 0.31, -0.2093, -0.263, 0.521, 0, 0, 0)
+
+[node name="Flock" type="Node3D" parent="Living"]
+position = Vector3(-0.3, 0, 0)
+
+[node name="Young1" type="Node3D" parent="Living/Flock"]
+position = Vector3(0, 3.2, 0)
+
+[node name="Bat" type="MeshInstance3D" parent="Living/Flock/Young1"]
+transform = Transform3D(-1.6168, -0.5253, 0, -0.5253, 1.6168, 0, -0, -0, -1.7, 2.3, 0, 0)
+material_override = SubResource("newborn_material")
+cast_shadow = 0
+mesh = ExtResource("newborn_bat")
+
+[node name="Young2" type="Node3D" parent="Living/Flock"]
+position = Vector3(0, 3.9, 0)
+
+[node name="Bat" type="MeshInstance3D" parent="Living/Flock/Young2"]
+transform = Transform3D(-1.4266, -0.4635, 0, -0.4635, 1.4266, 0, -0, -0, -1.5, 2.6, 0, 0)
+material_override = SubResource("newborn_material")
+cast_shadow = 0
+mesh = ExtResource("newborn_bat")
+
+[node name="Young3" type="Node3D" parent="Living/Flock"]
+position = Vector3(0, 4.4, 0)
+
+[node name="Bat" type="MeshInstance3D" parent="Living/Flock/Young3"]
+transform = Transform3D(1.3315, -0.4326, 0, 0.4326, 1.3315, 0, 0, 0, 1.4, 1.9, 0, 0)
+material_override = SubResource("newborn_material")
+cast_shadow = 0
+mesh = ExtResource("newborn_bat")
+
+[node name="Young4" type="Node3D" parent="Living/Flock"]
+position = Vector3(0, 2.6, 0)
+
+[node name="Bat" type="MeshInstance3D" parent="Living/Flock/Young4"]
+transform = Transform3D(1.5217, -0.4944, 0, 0.4944, 1.5217, 0, 0, 0, 1.6, 2.8, 0, 0)
+material_override = SubResource("newborn_material")
+cast_shadow = 0
+mesh = ExtResource("newborn_bat")
+
+[node name="Young5" type="Node3D" parent="Living/Flock"]
+position = Vector3(0, 3.6, 0)
+
+[node name="Bat" type="MeshInstance3D" parent="Living/Flock/Young5"]
+transform = Transform3D(-1.2364, -0.4017, 0, -0.4017, 1.2364, 0, -0, -0, -1.3, 2.1, 0, 0)
+material_override = SubResource("newborn_material")
+cast_shadow = 0
+mesh = ExtResource("newborn_bat")
+
+[node name="Circling" type="AnimationPlayer" parent="Living"]
+libraries = {
+&"": SubResource("rounds")
+}
+autoplay = &"circle"
+
+[node name="Idle" type="AnimationPlayer" parent="Living"]
+libraries = {
+&"": SubResource("moves")
+}
+autoplay = &"idle"
+
+[node name="BroodPulse" type="Node" parent="Living" node_paths=PackedStringArray("Body", "Glow", "Sleepers")]
+script = ExtResource("pulse")
+Sleepers = [NodePath("../Idle")]
+Body = NodePath("../Sleepers")
+Glow = NodePath("../Sleepers")
+Breath = 0.012
+Swell = 0.08
+Shiver = 0.05
+RestGlow = 0.15
+GlowBoost = 4.0
+
+[node name="Nameplate" parent="Living" node_paths=PackedStringArray("Health") instance=ExtResource("nameplate")]
+position = Vector3(0, 4.9, 0)
+Health = NodePath("../../HealthComponent")
+
+[node name="NameLabel" parent="Living/Nameplate" index="1"]
+text = "Bat Crag"
+
+[node name="FloatingHealthBar" parent="Living/Nameplate" node_paths=PackedStringArray("HealthComponent", "ShowWithName") instance=ExtResource("bar")]
+HealthComponent = NodePath("../../../HealthComponent")
+ShowWithName = NodePath("..")
+
+[node name="DamageNumbers" type="Node3D" parent="Living" node_paths=PackedStringArray("HurtBox", "Anchor")]
+script = ExtResource("damage_numbers")
+HurtBox = NodePath("../../HurtBoxComponent")
+NumberScene = ExtResource("damage_number")
+Anchor = NodePath("../Nameplate/FloatingHealthBar")
+
+[node name="HealthComponent" parent="." instance=ExtResource("health")]
+MaxHealth = 720.0
+CurrentHealth = 350.0
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("hurtbox")]
+position = Vector3(0, 1.7, 0)
+collision_layer = 8
+HealthComponent = NodePath("../HealthComponent")
+ImpactSurface = ExtResource("impact_surface")
+FeedbackProfile = ExtResource("feedback_profile")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("hit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("body")
+
+[node name="LootTableComponent" parent="." instance=ExtResource("loot")]
+Profile = ExtResource("hoard")
+DropDistance = 3.3
+
+[node name="Flutter" type="Node3D" parent="Mouth"]
+script = ExtResource("cloud")
+Newborn = ExtResource("newborn_bat")
+Material = SubResource("newborn_material")
+Count = 12
+Radius = 0.7
+Reaches = Vector2(2, 3.5)
+Climbs = Vector2(3, 6)
+FlightSeconds = Vector2(1.1, 1.7)
+PourSeconds = 0.25
+
+[node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("surface")
+Target = NodePath("../Living/Body")
+
+[node name="CombatVisualMotion" type="Node" parent="." node_paths=PackedStringArray("Actor", "VisualOffsetRoot")]
+script = ExtResource("motion")
+Actor = NodePath("..")
+VisualOffsetRoot = NodePath("../Living")
+
+[node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "SurfaceAppearance", "VisualMotion")]
+script = ExtResource("feedback")
+Actor = NodePath("..")
+HurtBox = NodePath("../HurtBoxComponent")
+SurfaceAppearance = NodePath("../SurfaceAppearanceController")
+VisualMotion = NodePath("../CombatVisualMotion")
+LungesOnHit = false
+ElementalImpacts = ExtResource("elemental_impacts")
+
+[node name="Death" type="Node3D" parent="." node_paths=PackedStringArray("Body", "HiddenAtOnce", "HiddenOnBreak", "Bursts")]
+script = ExtResource("death")
+Body = NodePath("../Living/Body")
+ThroesSeconds = 1.1
+Bulge = 0.03
+Bulges = 2
+Shake = 0.025
+HiddenAtOnce = [NodePath("../Living/Nameplate")]
+HiddenOnBreak = [NodePath("../Living/Body"), NodePath("../Living/Sleepers"), NodePath("../Living/Flock")]
+Bursts = [NodePath("Crown"), NodePath("Trunk"), NodePath("Cloud")]
+DustScene = ExtResource("dust")
+DustRadius = 5.0
+BreakShake = ExtResource("blow")
+
+[node name="Crown" type="Node3D" parent="Death"]
+position = Vector3(-0.8, 0, 0)
+script = ExtResource("debris")
+Pieces = [ExtResource("rock_1"), ExtResource("rock_2"), ExtResource("rock_3"), ExtResource("rock_4"), ExtResource("rock_5"), ExtResource("rock_6")]
+Count = 20
+Radius = 1.5
+Heights = Vector2(2.8, 4)
+Sizes = Vector2(1, 1.9)
+Outward = Vector2(0.5, 2.5)
+Upward = Vector2(-1, 1.5)
+Spins = Vector2(1, 4)
+RestSeconds = 4.0
+
+[node name="Trunk" type="Node3D" parent="Death"]
+position = Vector3(0.3, 0, -0.3)
+script = ExtResource("debris")
+Pieces = [ExtResource("rock_1"), ExtResource("rock_2"), ExtResource("rock_3"), ExtResource("rock_4"), ExtResource("rock_5"), ExtResource("rock_6")]
+Count = 18
+Radius = 1.0
+Heights = Vector2(0.8, 2.6)
+Sizes = Vector2(1.1, 2)
+Outward = Vector2(1, 3.5)
+Upward = Vector2(0, 3)
+Spins = Vector2(1, 5)
+RestSeconds = 4.0
+
+[node name="Cloud" type="Node3D" parent="Death"]
+position = Vector3(-0.7, 2.4, 0.1)
+script = ExtResource("cloud")
+Newborn = ExtResource("newborn_bat")
+Material = SubResource("newborn_material")
+Count = 80
+Sizes = Vector2(1, 2.1)
+Radius = 1.2
+
+[editable path="Living/Nameplate"]

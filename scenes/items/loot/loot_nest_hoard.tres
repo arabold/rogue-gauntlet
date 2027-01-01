@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" uid="uid://chw322qg21sxj" path="res://scenes/components/LootTableGroup.cs" id="group"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/armor.tres" id="pool_armor"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/jewelry.tres" id="pool_jewelry"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/weapons.tres" id="pool_weapons"]
+[ext_resource type="Script" uid="uid://cikyvi0i1bfcu" path="res://scenes/components/LootTable.cs" id="table"]
+
+[sub_resource type="Resource" id="Group_weapons"]
+resource_name = "Weapons"
+script = ExtResource("group")
+Weight = 38.0
+Pool = ExtResource("pool_weapons")
+metadata/_custom_type_script = ExtResource("group")
+
+[sub_resource type="Resource" id="Group_armor"]
+resource_name = "Armor"
+script = ExtResource("group")
+Weight = 46.0
+Pool = ExtResource("pool_armor")
+metadata/_custom_type_script = ExtResource("group")
+
+[sub_resource type="Resource" id="Group_jewelry"]
+resource_name = "Jewelry"
+script = ExtResource("group")
+Weight = 16.0
+Pool = ExtResource("pool_jewelry")
+metadata/_custom_type_script = ExtResource("group")
+
+[resource]
+script = ExtResource("table")
+Groups = [SubResource("Group_weapons"), SubResource("Group_armor"), SubResource("Group_jewelry")]
+metadata/_custom_type_script = ExtResource("table")

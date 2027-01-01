@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "Bone Scatter A",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "bone_scatter_a"
+  },
+  "color_mode": "world",
+  "topology": "closed_assembly",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 9000,
+    "materials": 3,
+    "texture_size": 1024
+  },
+  "crease": 35,
+  "materials": {},
+  "export": {
+    "glb": "res://assets/custom-props/rat_den/bone_scatter_a.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+  }
+}

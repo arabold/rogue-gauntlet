@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/bat_crag_base",
+  "inputs": "ada6112f0aadd68df1227dd996d002155c2f18148c7e69190f261f3df3533ad4",
+  "files": {
+    "bat_crag_base.glb": "b60caad62d45b5b7d385fb0a44f676617e5225e0d55a7d63af542774a2dffc9f",
+    "lineup.png": "1f391304f52004ae92a6b873803d739750cfcffa753b72ea1278a3372b101bd7"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 608,
+      "bounds": [
+        [
+          -2.223228693008423,
+          0.0,
+          -1.597108006477356
+        ],
+        [
+          2.410130739212036,
+          0.7983710765838623,
+          1.9297897815704346
+        ]
+      ],
+      "dimensions": [
+        4.633359432220459,
+        0.7983710765838623,
+        3.5268977880477905
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 9,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.5798745962264007
+      },
+      "host_fit": null,
+      "warnings": [
+        "9 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bat Crag Base",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bat_crag_base"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/bat_den/bat_crag_base.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Bat den prop at KayKit dungeon scale, after a concept drawing of the bat roost at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

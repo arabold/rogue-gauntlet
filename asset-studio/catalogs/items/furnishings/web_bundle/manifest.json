@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/web_bundle",
+  "inputs": "ea9582583ab4e22175f85cb5c123c8af50e6f6a551bc7490337008769c62ade0",
+  "files": {
+    "web_bundle.glb": "98a504ad3712cf7a3b6fb33eca837cff92a7a946f1a73d0c16cefbc4d724efd2",
+    "lineup.png": "b5c25b2c6a89cc5a66c175acf2d6e447af97537a4b12c088e50076a310c685d2"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 384,
+      "bounds": [
+        [
+          -0.3999277353286743,
+          1.0286839008331299,
+          0.10142354667186737
+        ],
+        [
+          0.39283856749534607,
+          2.524714946746826,
+          0.900653600692749
+        ]
+      ],
+      "dimensions": [
+        0.7927663028240204,
+        1.4960310459136963,
+        0.7992300540208817
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.43728877074715045
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Web Bundle",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "web_bundle"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 6000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/web_bundle.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_wall_webs-reference.png. Wall piece for one 4 m panel, flat back on z=0 at its hanging height; non-blocking. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

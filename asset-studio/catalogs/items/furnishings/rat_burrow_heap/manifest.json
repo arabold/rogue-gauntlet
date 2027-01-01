@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/rat_burrow_heap",
+  "inputs": "9e00830c632110d504733cc5a426f1ec20955b9db8b070ba1a85b034bc6d4bfa",
+  "files": {
+    "rat_burrow_heap.glb": "1ca050edad6d95992f2fd6a37f92d9eb17e25e8573f0c426c49eadb3085a8ae6",
+    "lineup.png": "cf49b02a45ef004b53cd97794d7bcb28a3c908d41f2b3b95de20efa82a3cdecc"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 488,
+      "bounds": [
+        [
+          -1.8971490859985352,
+          0.0,
+          -1.9885259866714478
+        ],
+        [
+          2.1869380474090576,
+          1.2929480075836182,
+          2.0132524967193604
+        ]
+      ],
+      "dimensions": [
+        4.084087133407593,
+        1.2929480075836182,
+        4.001778483390808
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 7.636269347172629
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rat Burrow Heap",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rat_burrow_heap"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/rat_den/rat_burrow_heap.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rat den prop at KayKit dungeon scale, after a concept drawing of the bone nest at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

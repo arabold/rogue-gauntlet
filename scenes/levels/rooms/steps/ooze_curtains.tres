@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WallDecorStep" format=3]
+
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/goo_curtain.tres" id="goo_curtain"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/ooze.tres" id="tag_motif_ooze"]
+
+[resource]
+script = ExtResource("step")
+Spacing = 3.2
+MaximumCount = 3
+Chance = 0.85
+Id = "ooze_curtains"
+Content = [ExtResource("goo_curtain")]
+Motifs = [ExtResource("tag_motif_ooze")]
+metadata/_custom_type_script = ExtResource("step")

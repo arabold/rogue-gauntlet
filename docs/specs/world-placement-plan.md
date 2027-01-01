@@ -272,7 +272,7 @@ add no capability yet. Room tags come with slice 4.
 Slice 4: placements on packs (implemented)
 + EncounterCatalog, MonsterPack                       one catalog; each pack owns a placement per realm it belongs to
 - RealmEncounterFactory, MobSpawnEntry                no realm lists packs; the fallback chain is gone
-+ RealmEncounterProfile, Realm.Encounters             nest, gatekeeper and mimic stay with the realm
++ RealmEncounterProfile, Realm.Encounters             gatekeeper and mimic stay with the realm
 ~ PlacementProfile                                    AfterwardsWeight: returning packs, at a third today
 ~ EncounterCatalog.ReturningShare                     returning packs hold at most a quarter of a floor's draw weight
 ~ MobFactory                                          plans and draws for a FloorPlace, which carries its atlas
@@ -344,7 +344,7 @@ Slices 3–6 each move one family, so a mistake stays local. Each runs the audit
 2. **Tags are resources** (2026-11-30), like `StatusCondition`: no typos, safe renames, pickable in the Inspector, and room for more information later.
 3. **The atlas owns where gear appears** (2026-11-30): gear bands come from `GearOverlapFloors` and item placements, and the balance model reads them through the export. Gear can also belong to one kind of floor (one-off content above).
 4. **The world report is generated on demand** for now, from the map harness's **World report** button, so no committed copy goes stale. A committed copy with a test that fails when it is stale can follow if the report should show up in reviews.
-5. **One catalog of monster packs** (2026-11-30). Each pack owns its placements like a room; gatekeepers, nests and mimics stay with their realms. Monsters are never locked to one realm: a placement's afterwards share keeps them returning below it.
+5. **One catalog of monster packs** (2026-11-30). Each pack owns its placements like a room; gatekeepers and mimics stay with their realms. Monsters are never locked to one realm: a placement's afterwards share keeps them returning below it.
 
 ## Open decisions
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bones_loose.tres" id="bones_loose"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_scatter.tres" id="bone_scatter"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roost.tres" id="tag_motif_roost"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
+
+[resource]
+script = ExtResource("step")
+WallChance = 0.3
+Density = 0.7
+Attempts = 64
+Id = "roost_bones"
+Content = [ExtResource("bones_loose"), ExtResource("bone_scatter"), ExtResource("bone_pile")]
+Motifs = [ExtResource("tag_motif_roost")]
+metadata/_custom_type_script = ExtResource("step")

@@ -82,6 +82,17 @@ public partial class Realm : Resource
 	public WorldTag[] MotifsPossibleOn(int floor) =>
 		[.. Motifs.Where(motif => motif?.Tag != null && motif.Spans(floor)).Select(motif => motif.Tag).Distinct()];
 
+	/// <summary>The motifs floor <paramref name="floor"/> carries in some run, with those a den or rare room of
+	/// <paramref name="rooms"/> that can stand there brings along (<see cref="RoomDefinition.FloorMotif"/>).</summary>
+	public WorldTag[] MotifsPossibleOn(int floor, IEnumerable<RoomDefinition> rooms)
+	{
+		var own = MotifsPossibleOn(floor);
+		var tags = own.Append(Tag).Append(Look).Where(tag => tag != null).ToHashSet();
+		return [.. own.Concat(rooms.Where(room => room?.FloorMotif != null && room.Placements.Any(placement =>
+			placement is { Role: RoomRole.Den or RoomRole.Rare, RunChance: > 0 } && placement.Fits(tags, floor, FloorCount)))
+			.Select(room => room.FloorMotif)).Distinct()];
+	}
+
 	/// <summary>The motifs each floor of the realm carries in the run of <paramref name="runSeed"/>, indexed by floor number (index 0 unused).</summary>
 	public HashSet<WorldTag>[] MotifsByFloor(ulong runSeed)
 	{

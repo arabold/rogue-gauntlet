@@ -37,8 +37,6 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/ruins.tres" id="tag_room_ruins"]
-[ext_resource type="Resource" uid="uid://c00pew3xyycju" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
-[ext_resource type="Resource" uid="uid://b6etr2etltunx" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="w_web_wall_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="x_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="x_flagstones_ruined_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rotten_floor.tres" id="x_planks_rotten_floor"]
@@ -131,15 +129,6 @@ Content = [ExtResource("26_torch")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("24_WallDecorSte")
 
-[sub_resource type="Resource" id="WallDecorStep_webs"]
-script = ExtResource("24_WallDecorSte")
-Spacing = 2.5
-Id = "wall_webs"
-Content = [ExtResource("w_web_wall_s"), ExtResource("w_web_wall_l")]
-MaximumCount = 2
-Chance = 0.6
-metadata/_custom_type_script = ExtResource("24_WallDecorSte")
-
 [sub_resource type="Resource" id="ScatterStep_undead_remains"]
 script = ExtResource("17_ScatterStep")
 Id = "undead_remains"
@@ -156,7 +145,7 @@ Walls = [ExtResource("7_ruined_walls"), ExtResource("8_scaffold_wal")]
 Floors = [ExtResource("9_worn_stone"), ExtResource("10_dirt_with_st"), ExtResource("11_drained_ston"), ExtResource("12_dirt_floor"), ExtResource("x_flagstones_ruined_floor"), ExtResource("x_planks_rotten_floor"), ExtResource("x_earth_floor")]
 Columns = [SubResource("CenterColumns_6"), SubResource("CornerColumns_7")]
 ColumnChance = 0.5
-Steps = [SubResource("ScatterStep_8"), SubResource("ScatterStep_9"), SubResource("ScatterStep_10"), SubResource("WallDecorStep_11"), ExtResource("step_corner_webs"), SubResource("WallDecorStep_webs"), SubResource("ScatterStep_undead_remains")]
+Steps = [SubResource("ScatterStep_8"), SubResource("ScatterStep_9"), SubResource("ScatterStep_10"), SubResource("WallDecorStep_11"), ExtResource("step_corner_webs"), SubResource("ScatterStep_undead_remains")]
 Interior = ExtResource("interior_profile")
 Id = "ruins"
 Weight = 0.6

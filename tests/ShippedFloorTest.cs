@@ -32,7 +32,7 @@ public class ShippedFloorTest
 	}
 
 	/// <summary>
-	/// One floor of each kind: an ordinary floor, the nest floor, which also replays exactly, and the gatekeeper floor.
+	/// One floor of each kind: an ordinary floor, a middle floor, which also replays exactly, and the gatekeeper floor.
 	/// Connectivity is <see cref="GeneratedFloorSweepTest"/>'s job, nests and gatekeepers <see cref="RealmEncounterTest"/>'s.
 	/// </summary>
 	[TestCase]
@@ -45,7 +45,7 @@ public class ShippedFloorTest
 		var realm = generator.Atlas.Realms[0];
 		string failure = "";
 		level.GenerationFailed += error => failure = error;
-		foreach (int floor in new[] { 1, RealmEncounterProfile.NestFloor, realm.FloorCount })
+		foreach (int floor in new[] { 1, 3, realm.FloorCount })
 		{
 			uint depth = generator.Atlas.DepthOf(realm, floor);
 			level.ConfigureGeneration(new RunState(23), depth, null, null);
@@ -53,7 +53,7 @@ public class ShippedFloorTest
 			AssertString(failure).OverrideFailureMessage($"depth={depth}: {failure}").IsEmpty();
 			var failures = PackFailures(level).Concat(SpawnFailures(generator)).Concat(LootFailures(generator)).ToArray();
 			AssertArray(failures).OverrideFailureMessage($"depth={depth}:\n  {string.Join("\n  ", failures)}").IsEmpty();
-			if (floor == RealmEncounterProfile.NestFloor)
+			if (floor == 3)
 			{
 				string first = Fingerprint(generator);
 				level.Generate();
@@ -63,22 +63,11 @@ public class ShippedFloorTest
 		}
 	}
 
-	/// <summary>A floor's leftover budget can add a pack that costs more than its last planned one; the cheapest go all the same.</summary>
-	[TestCase]
-	public void NestsReplaceTheCheapestPacksWhateverTheirOrder()
-	{
-		(EncounterPack, int)[] Packs(params float[] costs) => [.. costs.Select((cost, index) => (new EncounterPack([], false, [], Cost: cost), index))];
-
-		AssertThat(MapGenerator.ReplacedByNests(Packs(5, 1, 3, 2), 2).Order()).ContainsExactly(1, 3);
-		AssertThat(MapGenerator.ReplacedByNests(Packs(5, 1, 3), 2)).ContainsExactly(1);
-		AssertThat(MapGenerator.ReplacedByNests(Packs(5), 2)).IsEmpty();
-	}
-
 	private static bool IsBuried(SpawnPoint spawn) => spawn.Scenes[0].ResourcePath.EndsWith("_buried.tscn");
 
 	/// <summary>
-	/// Every pack the floor draws stands on it, except those its nests replace, and stands together: in one
-	/// room, near its first member; buried members lie at the graves all over that room. A pack may lose members its room
+	/// Every pack the floor draws stands on it, together: in one room, near its first member; buried members lie at the
+	/// graves all over that room, and a nest stands for the pack inside it. A pack may lose members its room
 	/// has no space for.
 	/// </summary>
 	private static IEnumerable<string> PackFailures(Level level)
@@ -88,17 +77,8 @@ public class ShippedFloorTest
 		using var rng = GenerationRandom.Create(generator.Seed, GenerationRandom.Monsters);
 		var drawn = generator.MobFactory.CreatePacks(generator.CurrentPlace, level.ThreatProfile, rng, floor.Sites)
 			.Select((pack, index) => (Pack: pack, Id: $"depth:{generator.DungeonDepth}:pack:{index}")).ToList();
-		var roaming = drawn.Where(entry => !entry.Pack.InWater && entry.Pack.LairRoomId < 0).ToArray();
-		var placed = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:") && !floor.IsNest(spawn))
-			.ToLookup(TestFactories.PackOf);
-		// Only nests replace packs, at most half of the roaming ones, and none that costs more than one that stayed.
-		var stayed = roaming.ToLookup(entry => placed.Contains(entry.Id));
-		var dropped = stayed[false].ToHashSet();
-		int replaced = Mathf.Min(generator.EnemySpawnPoints.Count(floor.IsNest), roaming.Length / 2);
-		if (dropped.Count != replaced) yield return $"depth {generator.DungeonDepth}: {dropped.Count} roaming packs are missing, but its nests replace {replaced}";
-		if (dropped.Count > 0 && stayed[true].Any() && dropped.Max(entry => entry.Pack.Cost) > stayed[true].Min(entry => entry.Pack.Cost))
-			yield return $"depth {generator.DungeonDepth}: a nest replaced a pack that costs more than one that stayed";
-		foreach (var entry in drawn.Where(entry => !dropped.Contains(entry)))
+		var placed = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:")).ToLookup(TestFactories.PackOf);
+		foreach (var entry in drawn)
 		{
 			var members = placed[entry.Id].ToArray();
 			if (members.Length == 0 || members.Length > entry.Pack.Members.Length)
@@ -126,7 +106,7 @@ public class ShippedFloorTest
 		foreach (var spawn in generator.EnemySpawnPoints)
 		{
 			if (!floor.IsReachable(spawn.GlobalPosition)) yield return $"{spawn.PersistentId}: unreachable";
-			if (spawn == floor.GatekeeperSpawn || floor.IsNest(spawn)) continue;
+			if (spawn == floor.GatekeeperSpawn || spawn.IsNest) continue;
 			Vector2I tile = floor.Map.WorldToTile(spawn.GlobalPosition);
 			if (!IsBuried(spawn) && floor.IsOccupied(tile.X, tile.Y)) yield return $"{spawn.PersistentId}: on a prop";
 			// An escort may stand near the gatekeeper it guards.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ScatterStep" format=3]
+
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/goo_drift.tres" id="goo_drift"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/ooze.tres" id="tag_motif_ooze"]
+
+[resource]
+script = ExtResource("step")
+WallChance = 1.0
+MaximumCount = 2
+Chance = 0.75
+Id = "ooze_drifts"
+Content = [ExtResource("goo_drift")]
+Motifs = [ExtResource("tag_motif_ooze")]
+metadata/_custom_type_script = ExtResource("step")

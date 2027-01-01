@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d10ju8582gfco"
-path="res://.godot/imported/warhammer_steel_surface_palette.png-8364330709bcdc7155b52edeb67dfbd4.ctex"
+path.s3tc="res://.godot/imported/warhammer_steel_surface_palette.png-8364330709bcdc7155b52edeb67dfbd4.s3tc.ctex"
+path.etc2="res://.godot/imported/warhammer_steel_surface_palette.png-8364330709bcdc7155b52edeb67dfbd4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a244f03c78447b6df7bbf5c6963fab10"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/custom-items/weapons/warhammer/warhammer_steel_surface_palette.png"
-dest_files=["res://.godot/imported/warhammer_steel_surface_palette.png-8364330709bcdc7155b52edeb67dfbd4.ctex"]
+dest_files=["res://.godot/imported/warhammer_steel_surface_palette.png-8364330709bcdc7155b52edeb67dfbd4.s3tc.ctex", "res://.godot/imported/warhammer_steel_surface_palette.png-8364330709bcdc7155b52edeb67dfbd4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

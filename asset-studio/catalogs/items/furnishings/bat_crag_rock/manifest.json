@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/bat_crag_rock",
+  "inputs": "66321df5d774c3b9a8afb62ee8ec85ca0e68c320f613a1f20348af3ac3732c7b",
+  "files": {
+    "bat_crag_rock.glb": "6c1da837c4edf09627f2cbc247fcded5db6949a5fd3bdb5843a5f9b48c559ab1",
+    "lineup.png": "6f0e3ea8635642fcb4931743bb210b4f91885e0cf2296efd32d9d8281304695f"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 870,
+      "bounds": [
+        [
+          -2.0995969772338867,
+          0.0,
+          -1.693190574645996
+        ],
+        [
+          2.3798646926879883,
+          4.298880100250244,
+          1.0962035655975342
+        ]
+      ],
+      "dimensions": [
+        4.479461669921875,
+        4.298880100250244,
+        2.7893941402435303
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 12.028790383143432
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bat Crag Rock",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bat_crag_rock"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/bat_den/bat_crag_rock.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Bat den prop at KayKit dungeon scale, after a concept drawing of the bat roost at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

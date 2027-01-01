@@ -80,7 +80,7 @@ A shape owns its size range: raise its `MinimumSize` (or an L's, T's or cross's 
 | `WallChannelStep` | Fountains spaced along walls (`Sides`, one per `Spacing` tiles) over a walkable [`FloorChannel`](surfaces/FloorChannel.cs) that drains beyond the outermost; put it before loose furniture |
 | `CenterChannelStep` | A great fountain on the middle tile of an odd-sized room, with channels toward each side ending at a wall fountain (`Outlets`) or a drain |
 | `FloorBreakStep` | Another floor `Material` breaking through in the corners, `Tiles` tiles each (slabs cracked open over lava); cosmetic, put it after the furniture it keeps clear of |
-| `ScatterStep` | Loose clutter against walls or in the open |
+| `ScatterStep` | Loose clutter against walls or in the open; `Spread` 2 litters the whole floor instead of the tiles' middles |
 | `WallDecorStep` | Wall mounts beside doorways or spread along plain walls |
 | `CellsStep` | Barred cells with operable gates, corner and junction pieces where bars meet, and content against each back wall; rows start flush in a room corner when they fit |
 | `FencedAreaStep` | A wall or corner bay (with content and an optional `Gate` filling its entrance), a fenced walkway, or a divider |

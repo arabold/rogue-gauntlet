@@ -82,10 +82,12 @@ MONSTER = "ogrebane-monster-sounds/audio/monster_"
 GROWL = "pauliuw-beasts/audio/"
 BEAST = "artisticdude-rpg-sound-pack/NPC/gutteral beast/mnstr"
 SLIMES = fight("NPC/slime", "slime", 1, 2, 3, 4, 5)
+BUBBLES = inventory("bubble", "bubble2", "bubble3")
 RAT = "qubodup-squeaky-rat/audio/qubodupSqueakyRat"
 RINGING = blades(4, 5, 6, 9, 36)
 GLASS = pack("comigo-breaking-glass", "break_glass_", "1.wav", "2.wav", "3.wav")
 EATING = "freesound-eating/audio/"
+BATS = "freesound-bats/audio/bats_chirping.mp3"
 BELL = impact("impactBell_heavy")[:1]
 
 
@@ -252,6 +254,35 @@ def chewing(gain=0.0):
 	return warning(f"{EATING}bread_chewing.mp3", [1.56] * TAKES, 1.2, gain=gain, press=2)
 
 
+def squeaks(count, seconds, pitch, gain=0.0, at=0.0, swell=0.0):
+	"""A litter of rats: `count` squeaks scattered unevenly over `seconds`, no two alike.
+	`swell` is how many dB the last is louder than the first."""
+	clips = ("Attack", "Pain", "Attack", "Death", "Pain")
+	voices = []
+	for voice in range(count):
+		along = (voice + 0.35 * ((voice * 7) % 5) / 4) / count
+		own = pitch * (1, 1.22, 0.88, 1.1, 1.34, 0.96)[voice * 5 % 6]
+		voices.append(layer([(f"{RAT}{clips[(voice + take) % 5]}.ogg", own * (1, 1.08, 0.94, 1.13, 0.9)[take]) for take in range(TAKES)],
+			1.0, gain - 2.5 * (voice * 3 % 4) + swell * (along - 1), at + seconds * along, 0.16))
+	return voices
+
+
+def colony(length, pitch=1.0, gain=0.0, at=0.0, shift=0.0):
+	"""Bats chirping, cut from the recording of a colony. `shift` moves on in the recording, so voices laid over each other differ."""
+	return later(at, [warning(BATS, [start + shift for start in (0.3, 1.5, 3.0, 4.3, 10.9)], length, pitch, gain, press=1.5)])
+
+
+def rockfall(count, seconds, pitch, gain=0.0, at=0.0):
+	"""Stones coming down, smaller and quieter toward the end."""
+	return [layer(impact("impactMining"), pitch + 0.13 * (rock * 3 % 4) + 0.3 * rock / count, gain - 1.5 * (rock % 2) - 9 * rock / count,
+		at + seconds * rock / count, 0.32) for rock in range(count)]
+
+
+def chatter(starts, length, pitch, gain=0.0):
+	"""Spiders chattering: the lower the pitch, the larger the mouth."""
+	return warning("spookymodem-spider/audio/chattering.wav", starts, length, pitch, gain, press=5)
+
+
 def deeper(pitch, layers):
 	"""The same sound from a larger body: every layer lower and slower by `pitch`."""
 	return [(clips, own * pitch, gain, at / pitch, length and length / pitch) for clips, own, gain, at, length in layers]
@@ -353,8 +384,8 @@ RECIPES = {
 	"demon_growl": [layer([(f"{GROWL}demon_growl.wav", pitch) for pitch in (1, 1.08, 0.93, 1.04, 0.96)], length=1.5)],
 	# The recording clicks almost above hearing; at a third of its speed it chatters. It announces the pounce, so it
 	# is over when the spider leaves the ground, a quarter of a second in.
-	"spider_chatter": [warning("spookymodem-spider/audio/chattering.wav", (2.7, 1.7, 1.85, 0.5, 0.7), 0.28, 0.36, press=5),
-		warning("spookymodem-spider/audio/chattering.wav", (2.3, 2.85, 0.25, 1.55, 2.0), 0.28, 0.42, press=5)],
+	"spider_chatter": [chatter((2.7, 1.7, 1.85, 0.5, 0.7), 0.28, 0.36),
+		chatter((2.3, 2.85, 0.25, 1.55, 2.0), 0.28, 0.42)],
 	# Stone limbs grinding as they swing.
 	"stone_swing": [layer(impact("impactMining"), 0.55, -2, 0, 0.18), layer(impact("footstep_snow"), 0.5), layer(impact("footstep_snow"), 0.6, -2, 0.14)],
 	"orc_roar": [layer([(f"{BEAST}{take}.wav", pitch) for take, pitch in ((5, 0.72), (14, 0.62), (9, 0.65), (5, 0.66), (11, 0.64))]),
@@ -404,6 +435,37 @@ RECIPES = {
 	"unlock": [layer(rpg("metal_click"), 1.1, -4), layer(rpg("metal_click"), 0.8, -2, 0.11), layer(rpg("metal_latch"), 0.9, 0, 0.24)],
 	"nest_break": [layer(BREAKS, 0.8), layer(impact("impactWood_medium"), 0.7, -2), layer(BREAKS, 1.1, -5, 0.08), layer(BREAKS, 1.4, -9, 0.19)],
 
+	# The nests. Each stirs as it swells, bursts open for its brood, and dies in two parts: throes, then the break.
+	"rat_nest_stir": [layer(inventory("wood-small"), 1.5 + 0.2 * (step % 3), -9 + step, 0.13 * step, 0.05) for step in range(9)]
+		+ squeaks(5, 1.15, 1.15, -3, 0.1, 8),
+	"rat_nest_release": [layer(impact("impactPunch_heavy"), 0.6, 0, 0, 0.3), layer(BREAKS, 0.9, -5, 0.02), layer(impact("impactMining"), 0.9, -6, 0.03, 0.2)]
+		+ squeaks(9, 0.75, 1.05, 1, 0.05) + [layer(inventory("wood-small"), 1.6 + 0.15 * (step % 3), -9, 0.35 + step * 0.06, 0.05) for step in range(8)],
+	"rat_nest_dying": squeaks(12, 1.0, 1.0, 0, 0, 5) + [layer(BREAKS, 1.0 + 0.1 * crack, -7 + 2 * crack, 0.2 + 0.3 * crack) for crack in range(3)],
+	"rat_nest_break": [layer(impact("impactPunch_heavy"), 0.42, 1, 0, 0.5), layer(BREAKS, 0.7, 0, 0.02), layer(BREAKS, 0.95, -4, 0.12), layer(BREAKS, 1.3, -7, 0.27)]
+		+ rockfall(8, 0.8, 0.55, -3, 0.05) + squeaks(14, 1.3, 1.45, -5, 0.2, -6),
+	"bat_nest_stir": colony(0.8, 0.95, -7) + colony(1.0, 1.05, 0, 0.35, 1.1),
+	"bat_nest_release": [layer(impact("impactMining"), 0.7, -4, 0, 0.3), layer(impact("impactPunch_heavy"), 0.7, -7, 0, 0.25)]
+		+ colony(1.3, 1.0, 1, 0.04) + colony(1.0, 1.2, -2, 0.12, 0.9) + colony(0.8, 0.85, -4, 0.2, 1.8),
+	"bat_nest_dying": [layer(impact("impactMining"), 0.42 + 0.05 * crack, -6 + 2 * crack, at, 0.35) for crack, at in enumerate((0, 0.38, 0.68, 0.9))]
+		+ [layer(crackle(40, 1.1, 700), gain=-12)] + colony(1.0, 1.1, -3) + colony(0.9, 1.3, -2, 0.35, 1.2),
+	"bat_nest_break": [layer(impact("impactPunch_heavy"), 0.38, 2, 0, 0.55)] + rockfall(14, 1.3, 0.42, 0)
+		+ colony(1.8, 1.0, -2, 0.12) + colony(1.4, 1.22, -5, 0.3, 1.3),
+	"slime_nest_stir": [layer(BUBBLES, 0.55 + 0.12 * blop, -7 + 1.5 * blop, 0.24 * blop, 0.4) for blop in range(5)]
+		+ [layer(SLIMES, 0.5, -5, 0.15), layer(SLIMES, 0.6, -3, 0.75)],
+	"slime_nest_release": [layer(impact("impactSoft_heavy"), 0.55, 0), layer(fight("NPC/slime", "slime", 8, 9, 6, 8, 9), 0.75, 1), layer(SLIMES, 1.15, -4, 0.14),
+		layer(SLIMES, 0.9, -5, 0.33), layer(BUBBLES, 0.9, -7, 0.4)],
+	"slime_nest_dying": [layer(SLIMES, 0.45 + 0.08 * swell, -4 + 1.3 * swell, 0.3 * swell) for swell in range(4)]
+		+ [layer(BUBBLES, 0.6 + 0.13 * blop, -6 + blop, 0.17 * blop, 0.3) for blop in range(7)],
+	"slime_nest_break": [layer(impact("impactPunch_heavy"), 0.42, 1, 0, 0.45), layer(fight("NPC/slime", "slime", 8, 9, 10, 8, 9), 0.55, 2), layer(SLIMES, 0.75, 0, 0.1)]
+		+ [layer(SLIMES, 1 + 0.12 * (drop * 3 % 4), -6 - drop, 0.35 + 0.17 * drop, 0.25) for drop in range(7)]
+		+ [layer(impact("impactSoft_medium"), 0.8 + 0.1 * (drop % 3), -8 - drop, 0.5 + 0.21 * drop, 0.2) for drop in range(5)],
+	"spider_nest_stir": [chatter((2.7, 1.7, 1.85, 0.5, 0.7), 1.2, 0.5, -3), layer(rpg("cloth_1", "cloth_2", "cloth_3"), 0.6, -4, 0.1), layer(rpg("cloth_2", "cloth_3", "cloth_4"), 0.75, -2, 0.7)],
+	"spider_nest_release": [layer(rpg("cloth_1", "cloth_2", "cloth_3"), 1.0, 2, 0, 0.3), layer(SLIMES, 0.9, 0, 0.02), layer(impact("impactSoft_heavy"), 0.7, -3), chatter((0.5, 2.3, 1.55, 2.0, 0.25), 0.9, 0.55, -4)],
+	"spider_nest_dying": [chatter((2.3, 0.25, 1.55, 2.0, 0.7), 1.15, 0.44, -1)]
+		+ [layer(rpg("cloth_1", "cloth_2", "cloth_3", "cloth_4"), 0.65 + 0.12 * pull, -5 + 1.5 * pull, 0.28 * pull, 0.3) for pull in range(4)],
+	"spider_nest_break": [layer(rpg("cloth_1", "cloth_2", "cloth_3"), 0.75, 3), layer(rpg("cloth_2", "cloth_3", "cloth_4"), 1.2, 0, 0.13), layer(impact("impactSoft_heavy"), 0.5, 1),
+		layer(SLIMES, 0.6, 0, 0.04), chatter((0.5, 1.7, 2.3, 0.25, 1.55), 1.3, 0.62, -6)] + [layer(BREAKS, 1.7 + 0.1 * (shell % 3), -10 - shell, 0.25 + 0.14 * shell) for shell in range(5)],
+
 	# What takes hold of a body. Healing swells until its energy reaches the hero, 0.75 s in.
 	"healing": [hit(spell("healing", 3), 0.55), hit(spell("healing", 12), 0.72, -6), layer(impact("impactSoft_heavy"), 0.5, -6, 0.76, 0.25)],
 	"blessing": [hit(spell("healing", 4), 0.25)],
@@ -429,7 +491,7 @@ RECIPES = {
 	"arcane_hit": [hit(sampler("arcane_impact_04"), 0.03, tail=0.45), layer(impact("impactSoft_medium"), 1.1, -4)],
 	"earth_burst": [layer(impact("impactPunch_heavy"), 0.4, 2), layer(impact("impactMining"), 0.6, 0, 0.02, 0.3), layer(impact("impactMining"), 0.8, -5, 0.15, 0.25),
 		layer(crackle(50, 0.6, 700), gain=-9, at=0.2)],
-	"goo_splash": [layer(SLIMES, 0.85), layer(impact("impactSoft_heavy"), 0.8, -4), layer(inventory("bubble", "bubble2", "bubble3"), 0.7, -7, 0.1, 0.2)],
+	"goo_splash": [layer(SLIMES, 0.85), layer(impact("impactSoft_heavy"), 0.8, -4), layer(BUBBLES, 0.7, -7, 0.1, 0.2)],
 
 	# How monsters attack without a weapon.
 	# Teeth sinking in, in place of the body blow: a quick snap and the wet of the wound under a hiss. A large mouth is deeper.
@@ -484,12 +546,12 @@ RECIPES = {
 	"step_goo": [layer(SLIMES, 0.75, 0, 0, 0.3)],
 
 	# How monsters arrive; each sound follows its entrance animation. Slimes run together, rise and tear apart wetly.
-	"goo_gather": [layer(SLIMES, 0.6 + 0.05 * run, -1.5 * (run % 2), 0.24 * run, 0.35) for run in range(5)] + [layer(inventory("bubble", "bubble2", "bubble3"), 0.6, -6, 0.5)],
+	"goo_gather": [layer(SLIMES, 0.6 + 0.05 * run, -1.5 * (run % 2), 0.24 * run, 0.35) for run in range(5)] + [layer(BUBBLES, 0.6, -6, 0.5)],
 	"goo_slap": [layer(SLIMES, 0.6), layer(impact("impactSoft_heavy"), 0.55), layer(impact("impactPunch_heavy"), 0.5, -3, 0, 0.3)],
-	"goo_rise": [layer(SLIMES, 0.95 + 0.07 * pull, -1.5 * pull, at, 0.3) for pull, at in enumerate((0, 0.4, 0.85, 1.3))] + [layer(inventory("bubble", "bubble2", "bubble3"), 0.9, -7, 0.2)],
+	"goo_rise": [layer(SLIMES, 0.95 + 0.07 * pull, -1.5 * pull, at, 0.3) for pull, at in enumerate((0, 0.4, 0.85, 1.3))] + [layer(BUBBLES, 0.9, -7, 0.2)],
 	"goo_split": [layer(SLIMES, 1.1, -3, 0, 0.3), layer(SLIMES, 0.9, 0, 0.66, 0.3), layer(impact("impactSoft_medium"), 0.8, -4, 0.66)],
-	# Leather wings beating, without the air they move.
-	"bat_flutter": [layer(rpg("cloth_1", "cloth_2", "cloth_3", "cloth_4"), 1.45 + 0.1 * (beat % 2), -2 * (beat % 2) - 0.6 * beat, 0.1 * beat, 0.09) for beat in range(9)],
+	# A bat calling as it dives or leaves the nest.
+	"bat_chirp": colony(0.45, 1.1),
 	# Heavy chains pulled taut, then one breaking and its loose end falling. Kept low and short, so it does not ring like a bell.
 	"chain_strain": [layer(fight("inventory", "chainmail", 1, 2), 0.55, 0, 0, 0.5), layer(impact("impactPlate_heavy"), 0.55, -4, 0.04, 0.2), layer(impact("impactPunch_heavy"), 0.6, -2, 0.02, 0.2)],
 	"chain_snap": [layer(impact("impactMetal_heavy"), 0.8, 0, 0, 0.16), layer(BREAKS, 0.8, -2, 0, 0.12), layer(fight("inventory", "chainmail", 1, 2), 0.7, -2, 0.06, 0.5),

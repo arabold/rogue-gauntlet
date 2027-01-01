@@ -2,8 +2,8 @@ using Godot;
 using System.Collections.Generic;
 using System.Text;
 
-/// <summary>Builds of the dungeon surface shaders with what a surface needs compiled in, so only cut walls pay for a
-/// discard and only mounted props for moving vertices: either costs a shader the engine's shared shadow pass.</summary>
+/// <summary>Builds of the dungeon surface shaders with what a surface needs compiled in, so only cut walls and
+/// mounted props pay for a discard, which costs a shader the engine's shared shadow pass.</summary>
 public static class SurfaceShaderBuilds
 {
 	private static readonly Dictionary<(Shader, SurfaceShaderOption, SurfaceCut), Shader> Builds = [];

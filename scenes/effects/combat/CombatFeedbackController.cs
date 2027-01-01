@@ -97,8 +97,9 @@ public partial class CombatFeedbackController : Node
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.hit_flash", ("outcome", feedback.Outcome.ToString()),
 			("amount", flashAmount), ("duration", settings.FlashDuration),
 			("triggered", flashTriggered));
-		if (context.IsSolidStrike) SpillMaterial(feedback, strength);
-		BurstElement(feedback, strength);
+		float thrown = strength * CombatContactFeedback.Force(feedback.Damage);
+		if (context.IsSolidStrike) SpillMaterial(feedback, thrown);
+		BurstElement(feedback, thrown);
 		var blow = context.LandedBlow;
 		PlayVfxBurst(blow?.Burst ?? HurtBox.ImpactSurface?.HitFlashEffect, feedback, context.SpellElement);
 		if (!context.Blunt && context.SwingDirection != Vector3.Zero)

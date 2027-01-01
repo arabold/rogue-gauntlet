@@ -1,0 +1,163 @@
+[gd_resource type="Resource" script_class="RoomType" format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="RoomType"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="CenterStep"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="CornersStep"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="ScatterStep"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="WallDecorStep"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="RectangleShape"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="CrossShape"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="PlacementProfile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/web_corner_lair.tres" id="web_corner_lair"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/spider_nest.tres" id="spider_nest"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/egg_clutch.tres" id="egg_clutch"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/egg_heap.tres" id="egg_heap"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/cocoon_hanging.tres" id="cocoon_hanging"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/egg_sac_hanging.tres" id="egg_sac_hanging"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/cocoon_bundle_hanging.tres" id="cocoon_bundle_hanging"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/cocoon_torn_hanging.tres" id="cocoon_torn_hanging"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/web_funnel.tres" id="web_funnel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/web_hammock.tres" id="web_hammock"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/web_drapes.tres" id="web_drapes"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/web_bundle.tres" id="web_bundle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/spider/web_eggs.tres" id="web_eggs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="rubble_scatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="web_corner_small"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="web_corner_large"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="ruined_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/worn_stone.tres" id="worn_stone"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_with_stone.tres" id="dirt_with_stone"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="flagstones_ruined_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/ruins.tres" id="interior"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="look"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="realm"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/ruins.tres" id="tag"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="torch"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="brazier"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/infested.tres" id="floor_motif"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_scatter.tres" id="bone_scatter"]
+
+[sub_resource type="Resource" id="rectangle"]
+script = ExtResource("RectangleShape")
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("RectangleShape")
+
+[sub_resource type="Resource" id="cross"]
+script = ExtResource("CrossShape")
+Weight = 0.5
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 6)
+metadata/_custom_type_script = ExtResource("CrossShape")
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("PlacementProfile")
+Requires = [ExtResource("realm")]
+FirstFloor = 3
+LastFloor = 4
+Role = 3
+
+[sub_resource type="Resource" id="step_nest"]
+script = ExtResource("CenterStep")
+MinimumCount = 1
+MaximumCount = 1
+Id = "nest"
+Content = [ExtResource("spider_nest")]
+metadata/_custom_type_script = ExtResource("CenterStep")
+
+[sub_resource type="Resource" id="step_hanging"]
+script = ExtResource("ScatterStep")
+WallChance = 0.0
+MinimumCount = 3
+MaximumCount = 5
+Id = "hanging"
+Content = [ExtResource("cocoon_hanging"), ExtResource("egg_sac_hanging"), ExtResource("cocoon_bundle_hanging"), ExtResource("cocoon_torn_hanging")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[sub_resource type="Resource" id="step_hoard"]
+script = ExtResource("CornersStep")
+MinimumCount = 1
+MaximumCount = 2
+Id = "hoard"
+Content = [ExtResource("egg_heap")]
+metadata/_custom_type_script = ExtResource("CornersStep")
+
+[sub_resource type="Resource" id="step_clutches"]
+script = ExtResource("ScatterStep")
+WallChance = 0.5
+MaximumCount = 1
+Chance = 0.6
+Id = "clutches"
+Content = [ExtResource("egg_clutch")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[sub_resource type="Resource" id="step_prey"]
+script = ExtResource("ScatterStep")
+WallChance = 0.6
+MinimumCount = 2
+MaximumCount = 4
+Id = "prey"
+Content = [ExtResource("bone_pile"), ExtResource("bone_scatter")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[sub_resource type="Resource" id="step_torches"]
+script = ExtResource("WallDecorStep")
+MinimumCount = 2
+MaximumCount = 3
+Spacing = 7.0
+Id = "torches"
+Content = [ExtResource("torch")]
+metadata/_custom_type_script = ExtResource("WallDecorStep")
+
+[sub_resource type="Resource" id="step_braziers"]
+script = ExtResource("CornersStep")
+MaximumCount = 1
+Id = "braziers"
+Content = [ExtResource("brazier")]
+metadata/_custom_type_script = ExtResource("CornersStep")
+
+[sub_resource type="Resource" id="step_webs"]
+script = ExtResource("WallDecorStep")
+MinimumCount = 2
+MaximumCount = 5
+Spacing = 2.5
+Id = "webs"
+Content = [ExtResource("web_funnel"), ExtResource("web_hammock"), ExtResource("web_drapes"), ExtResource("web_bundle"), ExtResource("web_eggs")]
+metadata/_custom_type_script = ExtResource("WallDecorStep")
+
+[sub_resource type="Resource" id="step_corner_webs"]
+script = ExtResource("CornersStep")
+Clearance = 0.2
+Diagonal = true
+MaximumCount = 3
+Id = "corner_webs"
+Content = [ExtResource("web_corner_lair"), ExtResource("web_corner_large"), ExtResource("web_corner_small")]
+metadata/_custom_type_script = ExtResource("CornersStep")
+
+[sub_resource type="Resource" id="step_rubble"]
+script = ExtResource("ScatterStep")
+Density = 0.12
+Id = "rubble"
+Content = [ExtResource("rubble_scatter")]
+metadata/_custom_type_script = ExtResource("ScatterStep")
+
+[resource]
+script = ExtResource("RoomType")
+Shapes = [SubResource("rectangle"), SubResource("cross")]
+MaxDoorways = 1
+ReserveAccess = true
+DoorChance = 1.0
+Walls = [ExtResource("ruined_walls")]
+Floors = [ExtResource("worn_stone"), ExtResource("dirt_with_stone"), ExtResource("flagstones_ruined_floor")]
+Steps = [SubResource("step_nest"), SubResource("step_torches"), SubResource("step_braziers"), SubResource("step_hanging"), SubResource("step_hoard"), SubResource("step_clutches"), SubResource("step_prey"), SubResource("step_webs"), SubResource("step_corner_webs"), SubResource("step_rubble"), ExtResource("door_torches")]
+Interior = ExtResource("interior")
+FixtureLitChance = 0.8
+Id = "spider_den"
+Tags = [ExtResource("tag")]
+Looks = [ExtResource("look")]
+Placements = [SubResource("placement")]
+FloorMotif = ExtResource("floor_motif")
+MaxPerFloor = 1
+metadata/_custom_type_script = ExtResource("RoomType")

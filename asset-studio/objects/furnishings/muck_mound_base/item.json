@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "Muck Mound Base",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "muck_mound_base"
+  },
+  "color_mode": "world",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 4000,
+    "materials": 3,
+    "texture_size": 1024
+  },
+  "crease": 35,
+  "materials": {},
+  "export": {
+    "glb": "res://assets/custom-props/slime_den/muck_mound_base.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Slime den prop at KayKit dungeon scale, after a concept drawing of a hollow muck mound. Solid-unioned parts with material color regions. No gameplay data."
+  }
+}

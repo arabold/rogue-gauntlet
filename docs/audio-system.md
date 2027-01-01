@@ -80,7 +80,9 @@ Null cues are silent. Invalid profiles warn and skip playback without changing g
 | Lock giving way | `Door.UnlockCue` | A key or lockpick opens the lock, just before `OpenCue` |
 | Hidden trap or secret door found | `DiscoveryPulse.RevealCue` in the prop's scene | The glow starts; silent when stepping on the trap or a save reveals it |
 | Rare or Unique item found | `LootableItem.RareCue`, `UniqueCue` | It is first seen on screen, or lands when it drops; silent when the hero puts it down or a save brings it back |
-| Monster nest | `DestructibleNest.DestroyedCue` | The nest is destroyed |
+| Monster nest | `MonsterNest.StirCue` | It starts to swell: its brood is heard inside, the warning before each release |
+| | `ReleaseCue` | It bursts open for its brood, once for all that come together; each monster adds its own `SplitCue` |
+| | `DyingCue`, then `DestroyedCue` | Its throes begin with the killing blow; it breaks apart. A small nest that hatches also breaks |
 | Menu buttons | `UiAudioComponent` | Any button under its root is pressed, including buttons the screen adds later |
 
 ### Coverage report

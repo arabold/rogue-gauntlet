@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/bat/giant_bat.tscn" id="base"]
+[ext_resource type="Resource" path="res://scenes/enemies/bat/bat_brood_definition.tres" id="definition"]
+
+[node name="BatBrood" instance=ExtResource("base")]
+Definition = ExtResource("definition")

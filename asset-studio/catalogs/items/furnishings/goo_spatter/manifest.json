@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/goo_spatter",
+  "inputs": "c68d57ab17dadafe6707882e52a6501df1604d84fab2e6045d515af7398c4b40",
+  "files": {
+    "goo_spatter.glb": "bb8e0afc267c21ea5eb284ce4b1fe80ce59832a933830b5966a6e92f8b9b75b7",
+    "lineup.png": "47a194b575c4775605813f446dbf03bf717e45ab255b9ec34a5cfe696a3e95be"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1908,
+      "bounds": [
+        [
+          -0.9435123205184937,
+          0.0,
+          -1.2018665075302124
+        ],
+        [
+          0.899017333984375,
+          0.09094788879156113,
+          0.9230917096138
+        ]
+      ],
+      "dimensions": [
+        1.8425296545028687,
+        0.09094788879156113,
+        2.1249582171440125
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.09466235639000774
+      },
+      "host_fit": null,
+      "warnings": [
+        "8 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Goo Spatter",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "goo_spatter"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/slime_den/goo_spatter.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

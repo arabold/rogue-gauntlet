@@ -104,8 +104,8 @@ public sealed class WorldAudit
 		uint depth = _atlas.DepthOf(realm, floor);
 		string at = $"{realm.Id} floor {floor} (depth {depth})";
 		var look = realm.Look;
-		var motifs = realm.MotifsPossibleOn(floor);
-		var tags = FloorTags(realm, floor);
+		var motifs = realm.MotifsPossibleOn(floor, _rooms?.Rooms ?? []);
+		var tags = new HashSet<WorldTag>(FloorTags(realm, floor).Concat(motifs));
 		var place = _atlas.Place(depth, 1);
 		bool ordinary = _atlas.IsOrdinaryFloor(depth, _encounters, 1);
 		bool boss = _encounters?.PlanEncounters(place)?.GatekeeperId != null && realm.BossProfile != null;
@@ -134,7 +134,7 @@ public sealed class WorldAudit
 			Use(room, look, motifs);
 			var notes = needed.Select(tag => tag.Id).Concat(placement.RunChance < 1 ? [$"{placement.RunChance:P0} of runs"] : []).ToArray();
 			string name = notes.Length > 0 ? $"{Local(room.Id)} ({string.Join(", ", notes)})" : Local(room.Id);
-			(placement.Role switch { RoomRole.Headline => headlines, RoomRole.Rare => rare, _ => rooms }).Add(name);
+			(placement.Role switch { RoomRole.Headline => headlines, RoomRole.Rare or RoomRole.Den => rare, _ => rooms }).Add(name);
 		}
 		if (placed.Count == 0 && _rooms != null)
 		{
@@ -489,7 +489,7 @@ public sealed class WorldAudit
 		foreach (var realm in _atlas.Realms.Where(realm => realm != null))
 		{
 			text.AppendLine($"## {realm.Id.Capitalize()}: depths {_atlas.FirstDepthOf(realm)}–{_atlas.LastDepthOf(realm)}, {realm.Look} look").AppendLine();
-			text.AppendLine("| Floor | Plans | Motifs | Corridor walls | Ordinary rooms | Headline candidates | Rare rooms | Packs |").AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- |");
+			text.AppendLine("| Floor | Plans | Motifs | Corridor walls | Ordinary rooms | Headline candidates | Rare rooms and dens | Packs |").AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- |");
 			foreach (var survey in _floors.Where(survey => survey.Realm == realm))
 				text.AppendLine($"| {survey.Floor} ({survey.Depth}) | {List(survey.Plans)} | {List(survey.Motifs.Select(motif => motif.Id))} | {List(survey.Corridors)} | {List(survey.Rooms)} | {List(survey.Headlines)} | {List(survey.Rare)} | {List(survey.Packs, "; ")} |");
 			text.AppendLine();

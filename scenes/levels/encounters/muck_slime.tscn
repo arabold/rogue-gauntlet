@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="gel"]
+albedo_color = Color(0.56, 0.77, 0.15, 1)
+roughness = 0.12
+emission_enabled = true
+emission = Color(0.16, 0.34, 0.02, 1)
+emission_energy_multiplier = 0.6
+rim_enabled = true
+rim = 0.5
+
+[sub_resource type="SphereMesh" id="body"]
+material = SubResource("gel")
+radius = 1.0
+height = 2.0
+radial_segments = 20
+rings = 10
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.05, 0.09, 0.04, 1)
+roughness = 0.2
+
+[sub_resource type="SphereMesh" id="eye"]
+material = SubResource("dark")
+radius = 0.13
+height = 0.36
+radial_segments = 10
+rings = 5
+
+[node name="MuckSlime" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("body")
+
+[node name="LeftEye" type="MeshInstance3D" parent="."]
+position = Vector3(-0.3, 0.22, 0.9)
+cast_shadow = 0
+mesh = SubResource("eye")
+
+[node name="RightEye" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 0.22, 0.9)
+cast_shadow = 0
+mesh = SubResource("eye")

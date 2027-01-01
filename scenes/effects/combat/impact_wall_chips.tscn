@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_stone.tscn" id="base"]
+[ext_resource type="Script" path="res://scenes/audio/EffectSoundComponent.cs" id="effect_sound"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/shot_wall.tres" id="cue_shot_wall"]
+
+[sub_resource type="BoxMesh" id="big"]
+size = Vector3(0.1, 0.08, 0.07)
+
+[sub_resource type="BoxMesh" id="small"]
+size = Vector3(0.045, 0.04, 0.035)
+
+[node name="ImpactWallChips" instance=ExtResource("base")]
+draw_pass_1 = SubResource("big")
+
+[node name="Bits" parent="." index="1"]
+draw_pass_1 = SubResource("small")
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("effect_sound")
+Cue = ExtResource("cue_shot_wall")

@@ -27,6 +27,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="garrison_"]
 [ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="proximity_detection"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("PlacementProfile")
@@ -103,7 +104,7 @@ MaxDoorways = 2
 DoorChance = 0.8
 Walls = [ExtResource("stone_walls"), ExtResource("pillared_walls")]
 Floors = [ExtResource("flagstones_floor"), ExtResource("stone_floor"), ExtResource("planks_floor")]
-Steps = [SubResource("step_knights"), SubResource("step_suits"), SubResource("step_racks"), SubResource("step_bench"), SubResource("step_chests"), SubResource("step_arms"), ExtResource("step_door_torches")]
+Steps = [SubResource("step_knights"), SubResource("step_suits"), SubResource("step_racks"), SubResource("step_bench"), SubResource("step_chests"), SubResource("step_arms"), ExtResource("step_door_torches"), ExtResource("step_stray_webs")]
 Interior = ExtResource("armoury")
 Id = "armoury"
 Looks = [ExtResource("garrison_")]

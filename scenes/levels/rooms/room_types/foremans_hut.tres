@@ -34,6 +34,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="g_map_board"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/hammock.tres" id="g_hammock"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/workings.tres" id="tag_room_workings"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_guano.tres" id="step_roost_guano"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_bones.tres" id="step_roost_bones"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
@@ -120,7 +123,7 @@ MaxDoorways = 2
 DoorChance = 0.75
 Walls = [ExtResource("3_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("5_earth_floor")]
-Steps = [SubResource("AlongWallsStep_bench"), SubResource("CornersStep_stores"), SubResource("guest_bunk"), SubResource("guest_survey"), SubResource("guest_comforts"), SubResource("ScatterStep_gear"), SubResource("WallDecorStep_tools"), SubResource("WallDecorStep_lanterns")]
+Steps = [SubResource("AlongWallsStep_bench"), SubResource("CornersStep_stores"), SubResource("guest_bunk"), SubResource("guest_survey"), SubResource("guest_comforts"), SubResource("ScatterStep_gear"), SubResource("WallDecorStep_tools"), SubResource("WallDecorStep_lanterns"), ExtResource("step_stray_webs"), ExtResource("step_roost_guano"), ExtResource("step_roost_bones")]
 Interior = ExtResource("interior_profile")
 Id = "foremans_hut"
 Tags = [ExtResource("tag_room_workings")]

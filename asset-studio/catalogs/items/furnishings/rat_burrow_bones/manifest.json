@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/rat_burrow_bones",
+  "inputs": "fea4a84697b53174118c06998fecf83a5cec3516145cdce6a8bfd7b3b929a50f",
+  "files": {
+    "rat_burrow_bones.glb": "545af9d3040304fa406529f1cad59c687b150eed9fa2d67d7feca8bec6c053dd",
+    "lineup.png": "8638a30f36db9712acff3835975d12ee41977de2910c2a2f3bc3ca9bb3ffc425"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 7410,
+      "bounds": [
+        [
+          -2.3439996242523193,
+          -0.01549999974668026,
+          -2.4029648303985596
+        ],
+        [
+          2.3306562900543213,
+          1.5847452878952026,
+          2.2915446758270264
+        ]
+      ],
+      "dimensions": [
+        4.674655914306641,
+        1.600245287641883,
+        4.694509506225586
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 13,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.1745126521289595
+      },
+      "host_fit": null,
+      "warnings": [
+        "13 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rat Burrow Bones",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rat_burrow_bones"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/rat_den/rat_burrow_bones.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rat den prop at KayKit dungeon scale, after a concept drawing of the bone nest at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}
