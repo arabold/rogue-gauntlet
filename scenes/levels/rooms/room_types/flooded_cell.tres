@@ -25,6 +25,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="flagstones_ruined_floor"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/cells.tres" id="tag_room_cells"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/water.tres" id="tag_room_water"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_corners.tres" id="step_infested_corners"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_walls.tres" id="step_infested_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_floor.tres" id="step_infested_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_larder.tres" id="step_infested_larder"]
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("PlacementProfile")
@@ -85,7 +89,7 @@ DoorwayPlacement = 3
 DoorChance = 1.0
 Walls = [ExtResource("prison_walls"), ExtResource("crypt_walls")]
 Floors = [ExtResource("cave_in_floor"), ExtResource("flagstones_ruined_floor")]
-Steps = [SubResource("step_flooding"), SubResource("step_bunk"), SubResource("step_irons"), SubResource("step_flotsam")]
+Steps = [SubResource("step_flooding"), SubResource("step_bunk"), SubResource("step_irons"), SubResource("step_flotsam"), ExtResource("step_infested_corners"), ExtResource("step_infested_walls"), ExtResource("step_infested_floor"), ExtResource("step_infested_larder")]
 Id = "flooded_cell"
 Tags = [ExtResource("tag_room_cells"), ExtResource("tag_room_water")]
 Weight = 1.5

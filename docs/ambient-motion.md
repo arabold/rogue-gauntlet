@@ -20,6 +20,8 @@ The component preserves the source materials' properties through `SurfaceMateria
 
 The vertex shader keeps a zero-weight `TIME` reference so Godot treats the prop as an animated shadow caster and refreshes cached point-light shadows; the deformation itself uses the shared `Airflow` clock. Matching shadows therefore cost shadow-map redraws for nearby shadow-casting lights, so measure before rolling motion out to many more props.
 
+Spider silk ([`den_silk.gdshader`](../scenes/props/spider/den_silk.gdshader)) needs no component: `Airflow` also publishes its wind and clock as the global shader uniform `draft`, and the shared silk material moves by weights baked into each thread. Silk casts no shadow, so its movement redraws no shadow maps. `draft` is zero while the air stands still.
+
 **Debug → Visual effects → Wind (banners and plants)** suppresses the world's airflow without changing authored `Enabled` settings. Stopping a source restores its props' static materials and cull margins and stops their updates, so the comparison includes the animated shadow redraws. Standalone sources without a lit world stay controllable through `Airflow.Enabled`.
 
 ## Inspector controls

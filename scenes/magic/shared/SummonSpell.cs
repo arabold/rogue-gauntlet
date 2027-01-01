@@ -11,7 +11,7 @@ public partial class SummonSpell : Node, ICombatSpell
 	public string DisplayName => Profile?.ResourceName ?? "";
 	public int LevelCount => 1;
 	private readonly List<EnemyBase> _summons = [];
-	private int LivingCount => _summons.Count(IsAlive);
+	private int LivingCount => _summons.Count(EnemyBase.IsAlive);
 
 	public IEnumerable<string> DescribeLevel(in SpellPower power) =>
 		Profile == null ? [] : [$"Summon up to {Profile.BatchSize}"];
@@ -91,7 +91,7 @@ public partial class SummonSpell : Node, ICombatSpell
 			if (node is Node3D actor && ReferenceEquals(actor.GetAncestorOrNull<IActorSpawnWorld>(), world))
 				occupied.Add((actor.GlobalPosition.Xz(), EnemyBase.DefaultBodyRadius));
 		foreach (var node in tree.GetNodesInGroup(EnemyGroup))
-			if (node is EnemyBase enemy && IsAlive(enemy) && ReferenceEquals(enemy.GetAncestorOrNull<IActorSpawnWorld>(), world))
+			if (node is EnemyBase enemy && EnemyBase.IsAlive(enemy) && ReferenceEquals(enemy.GetAncestorOrNull<IActorSpawnWorld>(), world))
 				occupied.Add((enemy.GlobalPosition.Xz(), enemy.BodyRadius));
 		return occupied;
 	}
@@ -124,14 +124,11 @@ public partial class SummonSpell : Node, ICombatSpell
 		return false;
 	}
 
-	private static bool IsAlive(EnemyBase summon) =>
-		IsInstanceValid(summon) && !summon.IsQueuedForDeletion() && !summon.IsDead;
-
 	public void Cancel()
 	{
 		foreach (var summon in _summons)
 		{
-			if (!IsAlive(summon)) continue;
+			if (!EnemyBase.IsAlive(summon)) continue;
 			summon.StopActing();
 			summon.QueueFree();
 		}

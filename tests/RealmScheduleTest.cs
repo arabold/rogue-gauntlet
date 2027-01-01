@@ -202,24 +202,29 @@ public class RealmScheduleTest
 	}
 
 	/// <summary>
-	/// Every run draws its rare rooms for ordinary floors inside their windows, each in a realm of its own and the same
-	/// for the same run; no floor offers one as an ordinary room; and every candidate turns up in some runs but far from all.
+	/// Every run draws its rare rooms and its dens for ordinary floors inside their windows, no two of a kind in a realm and
+	/// the same for the same run; no floor offers one as an ordinary room; and every candidate turns up in some runs, not in all.
 	/// </summary>
-	[TestCase]
-	public void RunsDrawTheirRareRoomsInRealmsOfTheirOwn()
+	[TestCase(RoomRole.Rare)]
+	[TestCase(RoomRole.Den)]
+	public void RunsDrawTheirOwnRoomsInDifferentRealms(RoomRole role)
 	{
 		var mobs = TestFactories.Load<MobFactory>(TestFactories.EncounterCatalogPath);
 		var atlas = Atlas();
 		var catalog = Catalog();
-		var candidates = catalog.Where(room => room.Placements.Any(placement => placement?.Role == RoomRole.Rare)).ToList();
+		var candidates = catalog.Where(room => HasRole(room, role)).ToList();
+		var (fewest, most) = role == RoomRole.Den ? (atlas.MinimumDens, atlas.MaximumDens) : (atlas.RareRooms, atlas.RareRooms);
+		var counts = new HashSet<int>();
 		var drawn = candidates.ToDictionary(room => room, _ => 0);
 		for (ulong run = 1; run <= Runs; run++)
 		{
-			var rare = RareRooms(atlas, catalog, mobs, run);
-			AssertInt(rare.Count).OverrideFailureMessage($"run {run}: rare rooms").IsEqual(atlas.RareRooms);
-			AssertInt(rare.Keys.Select(depth => atlas.Place(depth, run).Realm).Distinct().Count()).OverrideFailureMessage($"run {run}: two rare rooms in a realm").IsEqual(rare.Count);
-			if (run <= 3) AssertBool(RareRooms(atlas, catalog, mobs, run).OrderBy(entry => entry.Key).SequenceEqual(rare.OrderBy(entry => entry.Key))).IsTrue();
-			foreach (var (depth, room) in rare)
+			var rooms = RunRooms(atlas, catalog, mobs, run);
+			var own = rooms.Where(entry => HasRole(entry.Value, role)).ToDictionary();
+			counts.Add(own.Count);
+			AssertInt(own.Count).OverrideFailureMessage($"run {run}: {role} rooms").IsBetween(fewest, most);
+			AssertInt(own.Keys.Select(depth => atlas.Place(depth, run).Realm).Distinct().Count()).OverrideFailureMessage($"run {run}: two {role} rooms in a realm").IsEqual(own.Count);
+			if (run <= 3) AssertBool(RunRooms(atlas, catalog, mobs, run).OrderBy(entry => entry.Key).SequenceEqual(rooms.OrderBy(entry => entry.Key))).IsTrue();
+			foreach (var (depth, room) in own)
 			{
 				drawn[room]++;
 				var place = atlas.Place(depth, run);
@@ -228,24 +233,30 @@ public class RealmScheduleTest
 				AssertBool(RealmFloor.Create(place, catalog, _ => false, room).Offers(room)).OverrideFailureMessage($"{room.Id} offered as ordinary").IsFalse();
 			}
 		}
+		AssertThat(counts.Order()).ContainsExactly(Enumerable.Range(fewest, most - fewest + 1));
 		foreach (var (room, count) in drawn)
-			AssertInt(count).OverrideFailureMessage($"{room.Id} in {count} of {Runs} runs").IsBetween(Runs / 10, Runs * 2 / 5);
+			AssertInt(count).OverrideFailureMessage($"{room.Id} in {count} of {Runs} runs").IsBetween(Runs / 10, role == RoomRole.Den ? Runs * 9 / 10 : Runs * 2 / 5);
 	}
 
-	/// <summary>Every rare room stands once on the floor its run drew it for, beside that floor's headline.</summary>
+	/// <summary>Every rare room and den stands once on the floor its run drew it for, beside that floor's headline.</summary>
 	[TestCase]
-	public async Task GeneratedFloorsHoldTheirRareRoom()
+	public async Task GeneratedFloorsHoldTheRoomTheirRunDrew()
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
 		var map = level.MapGenerator;
 		var catalog = Catalog();
-		var pending = catalog.Where(room => room.Placements.Any(placement => placement?.Role == RoomRole.Rare)).ToHashSet();
+		var pending = catalog.Where(room => HasRole(room, RoomRole.Rare) || HasRole(room, RoomRole.Den)).ToHashSet();
 		for (ulong run = 1; run <= Runs && pending.Count > 0; run++)
-			foreach (var (depth, room) in RareRooms(map.Atlas, catalog, map.MobFactory, run))
+			foreach (var (depth, room) in RunRooms(map.Atlas, catalog, map.MobFactory, run))
 			{
 				if (!pending.Remove(room)) continue;
 				TestFactories.Regenerate(level, run, depth);
+				if (room.FloorMotif != null)
+				{
+					AssertBool(map.Atlas.Place(depth, run).Motifs.Contains(room.FloorMotif)).OverrideFailureMessage($"{room.FloorMotif} without {room.Id}").IsFalse();
+					AssertBool(map.CurrentPlace.Motifs.Contains(room.FloorMotif)).OverrideFailureMessage($"run {run} depth {depth}: nothing warns of {room.Id}").IsTrue();
+				}
 				var types = map.FloorContent.GetChildren().OfType<Room>().Select(placed => placed.Type).ToList();
 				AssertInt(types.Count(type => type == room)).OverrideFailureMessage($"run {run} depth {depth}: {room.Id} placements").IsEqual(1);
 				AssertBool(types.Contains(map.CurrentRealmFloor.Headline)).OverrideFailureMessage($"run {run} depth {depth}: headline missing beside {room.Id}").IsTrue();
@@ -253,11 +264,13 @@ public class RealmScheduleTest
 		AssertArray(pending.Select(room => room.Id).ToArray()).IsEmpty();
 	}
 
-	/// <summary>The rare rooms a run draws, on the floors the generator leaves open to them.</summary>
-	private static Dictionary<uint, RoomDefinition> RareRooms(WorldAtlas atlas, RoomDefinition[] catalog, MobFactory mobs, ulong run)
+	private static bool HasRole(RoomDefinition room, RoomRole role) => room.Placements.Any(placement => placement?.Role == role);
+
+	/// <summary>The rare rooms and dens a run draws, on the floors the generator leaves open to them.</summary>
+	private static Dictionary<uint, RoomDefinition> RunRooms(WorldAtlas atlas, RoomDefinition[] catalog, MobFactory mobs, ulong run)
 	{
 		var oneOff = UniqueFloorPlan.Schedule(atlas.UniqueFloorPlans, run, depth => atlas.IsOrdinaryFloor(depth, mobs, run));
-		return RareRoomSchedule.Draw(atlas, catalog, run, depth => !oneOff.ContainsKey(depth) && atlas.IsOrdinaryFloor(depth, mobs, run));
+		return RunRoomSchedule.Draw(atlas, catalog, run, depth => !oneOff.ContainsKey(depth) && atlas.IsOrdinaryFloor(depth, mobs, run));
 	}
 
 	private static WorldAtlas Atlas() => TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);

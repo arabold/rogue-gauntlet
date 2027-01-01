@@ -43,6 +43,11 @@ public partial class MonsterPack : Resource
 	/// beyond the free graves are left out; in a room without any grave the whole pack stands.
 	/// </summary>
 	[Export(PropertyHint.File, "*.tscn")] public string BuriedScene { get; set; } = "";
+	/// <summary>
+	/// Optional nest (<see cref="HatchingNest"/>) the whole pack waits in, all members alike. The pack costs its members; the
+	/// nest hatches as many, one more or one fewer. Without a clear spot for it they stand in the open.
+	/// </summary>
+	[Export(PropertyHint.File, "*.tscn")] public string NestScene { get; set; } = "";
 	/// <summary>Where the pack spawns and how often; placements with an afterwards weight keep it returning deeper down.</summary>
 	[Export] public PlacementProfile[] Placements { get; set; } = [];
 	/// <summary>
@@ -70,8 +75,10 @@ public partial class MonsterPack : Resource
 		if (Members is not { Length: > 0 }) errors.Add($"Monster pack {Id}: list its members.");
 		if (!string.IsNullOrEmpty(AmbushScene) && (Members?.Length is not (1 or 2 or 4) || Members.Distinct().Count() != 1))
 			errors.Add($"Monster pack {Id}: an ambush requires one, two or four identical guards.");
+		if (!string.IsNullOrEmpty(NestScene) && (Members?.Distinct().Count() != 1 || !string.IsNullOrEmpty(AmbushScene) || !string.IsNullOrEmpty(BuriedScene)))
+			errors.Add($"Monster pack {Id}: a nest holds one kind of monster, neither disguised nor buried.");
 		if (Placements.Length == 0 || Placements.Any(placement => placement == null)) errors.Add($"Monster pack {Id}: give it placements without empty entries.");
-		if (Placements.Any(placement => placement != null && placement.Role != RoomRole.Ordinary)) errors.Add($"Monster pack {Id}: headlines and rare rooms are rooms; make its placements ordinary.");
+		if (Placements.Any(placement => placement != null && placement.Role != RoomRole.Ordinary)) errors.Add($"Monster pack {Id}: only rooms are headlines, rare or dens; make its placements ordinary.");
 		errors.AddRange(Placements.Where(placement => placement != null).SelectMany(placement => placement.Validate($"Monster pack {Id}")));
 		return errors.ToArray();
 	}

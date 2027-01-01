@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/cocoon_hanging",
+  "inputs": "f80fde47a796b3ce1e845bc30806743d50c12a077dbf2ba3ef2962fe6275c97a",
+  "files": {
+    "cocoon_hanging.glb": "ed7329dad382123d91f63744153fc1df7af69dc38bc6784f8fab33358446b629",
+    "lineup.png": "aea7e65dc60a5a16d6ca969c8953382eccf8ef79d4e52760207cbe6eb978318b"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1734,
+      "bounds": [
+        [
+          -0.8176365494728088,
+          2.12396502494812,
+          -0.4849945604801178
+        ],
+        [
+          0.5726469159126282,
+          5.002020835876465,
+          0.4849945604801178
+        ]
+      ],
+      "dimensions": [
+        1.390283465385437,
+        2.8780558109283447,
+        0.9699891209602356
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.1352856732417667
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cocoon Hanging",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cocoon_hanging"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/cocoon_hanging.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_props-reference.png. Hangs from the unseen ceiling above walkers, modelled at its own height; its silk is woven by items/spider_silk.py. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

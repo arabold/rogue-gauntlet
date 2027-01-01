@@ -177,7 +177,7 @@ public partial class MapGenerator : Node3D
 		var special = new List<SpecialRoom>();
 		if (CurrentRealmFloor?.Headline is { } headline) special.Add(new(headline));
 		else if (ShopRoom() is { } shop) special.Add(new(shop, nearArrival: true));
-		if (CurrentRealmFloor?.Rare is { } rare) special.Add(new(rare));
+		if (CurrentRealmFloor?.RunRoom is { } room) special.Add(new(room));
 		var goal = AttemptGoal();
 		var context = new FloorBuildContext(_realmRooms, CurrentProfile, Floor.Encounter, RoomBudget, _random.Layout, [.. special], goal);
 		// Until a plan is returned, the layout owns unparented rooms, including any it
@@ -220,12 +220,15 @@ public partial class MapGenerator : Node3D
 					var offset = Map.TileToWorld(tilePosition) - room.Origin;
 					MergeRoomGridMaps(room, offset);
 					var nodes = room.FindChildren("*", "", true, false).ToList();
+					string PlaceId(Node node) => $"depth:{DungeonDepth}:room:{roomIndex}:{room.GetPathTo(node)}";
 					// Loot props (the treasury chest) roll their rewards from a stream keyed to their place on the floor, and the
 					// stairs' player spawners take an ID from it too.
 					foreach (var loot in nodes.OfType<LootTableComponent>())
-						loot.SourceId = $"depth:{DungeonDepth}:room:{roomIndex}:{room.GetPathTo(loot)}";
+						loot.SourceId = PlaceId(loot);
+					foreach (var nest in nodes.OfType<MonsterNest>())
+						nest.SourceId = PlaceId(nest);
 					foreach (var spawn in nodes.OfType<SpawnPoint>().Where(spawn => string.IsNullOrEmpty(spawn.PersistentId)))
-						spawn.PersistentId = $"depth:{DungeonDepth}:room:{roomIndex}:{room.GetPathTo(spawn)}";
+						spawn.PersistentId = PlaceId(spawn);
 
 					// Moved into place before it enters the tree: Godot defers transform notifications, so a room moved after
 					// AddChild would keep its colliders at the origin for the rest of the frame, under every placement query.
@@ -631,14 +634,6 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>Pack members stand within this distance of their pack's first member.</summary>
 	internal const float PackRadius = 3.5f;
-	/// <summary>Nests a floor with a nest plan places (<see cref="ReplacedByNests"/>).</summary>
-	internal const int NestsPerFloor = 2;
-	/// <summary>
-	/// The draw indices of the roaming <paramref name="packs"/> a floor's <paramref name="nests"/> replace: the cheapest, one
-	/// each, but never more than half, as shallow floors draw only a few. Of equally cheap ones the last drawn goes.
-	/// </summary>
-	internal static HashSet<int> ReplacedByNests(IReadOnlyCollection<(EncounterPack Pack, int Index)> packs, int nests) =>
-		[.. packs.OrderBy(entry => entry.Pack.Cost).ThenByDescending(entry => entry.Index).Take(Math.Min(nests, packs.Count / 2)).Select(entry => entry.Index)];
 	/// <summary>Distance between members of one pack.</summary>
 	private const float PackSpacing = 1.3f;
 
@@ -647,9 +642,8 @@ public partial class MapGenerator : Node3D
 	/// other pack; the rest stand around it in the same room. The gatekeeper comes first, at its resolved site and beside
 	/// the floor's packs, not in place of one: no pack stands in its room, and its escort surrounds it once the packs
 	/// stand (<see cref="PlaceGatekeeperEscort"/>). Then residents move in, each into the lair the factory gave it
-	/// (<see cref="Lairs"/>), and their rooms take no other pack, nest or pool lurker. Nests
-	/// replace a nest floor's cheapest packs (<see cref="ReplacedByNests"/>), so the big ones stay. Water packs lurk in
-	/// the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
+	/// (<see cref="Lairs"/>), and their rooms take no other pack or pool lurker. Packs in
+	/// a nest need the most room, so they come before the rest. Water packs lurk in the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
 	/// </summary>
 	private void GenerateEnemySpawnPoints()
 	{
@@ -661,13 +655,19 @@ public partial class MapGenerator : Node3D
 		var spawnPoints = EnemySpawnPoints.Select(spawn => spawn.GlobalPosition).ToList();
 		if (Floor.GatekeeperSite is Transform3D reserved) spawnPoints.Add(reserved.Origin);
 
+		// A nest room belongs to its brood, on top of the floor's packs.
+		var nests = LiveNodes<BroodNest>().ToList();
+		foreach (var nest in nests) Floor.AddLair(RoomRegionFor(nest), nest.SourceId);
+		pools.RemoveAll(pool => Floor.Lairs.ContainsKey(Floor.RoomIdAt(pool[0].Origin)));
+
 		// The gatekeeper's room is its own: only its escort, and a chest that turns out to be a mimic, shares it.
 		var home = Floor.GatekeeperRoom;
 		var gatekeeperPool = pools.Find(pool => home?.Tiles.Contains(Map.WorldToTile(pool[0].Origin)) == true) ?? [];
 		pools.Remove(gatekeeperPool);
 
 		var candidates = Floor.OpenTileCandidates()
-			.Where(point => !hidden.Contains(Map.WorldToTile(point)) && (home == null || Floor.RoomIdAt(point) != home.Id)).ToList();
+			.Where(point => !hidden.Contains(Map.WorldToTile(point)) && (home == null || Floor.RoomIdAt(point) != home.Id)
+				&& !Floor.Lairs.ContainsKey(Floor.RoomIdAt(point))).ToList();
 		var (roomAnchors, roomSites) = LandRoomSites(candidates, spawnPoints);
 		Floor.Sites = new FloorSites(pools.Count, roomSites.Keys.ToHashSet(), Lairs(roomAnchors));
 		var drawn = MobFactory.CreatePacks(CurrentPlace, _level?.ThreatProfile, _random.Encounters, Floor.Sites);
@@ -678,6 +678,7 @@ public partial class MapGenerator : Node3D
 
 		if (Floor.GatekeeperSite is Transform3D site)
 			Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, site);
+		foreach (var nest in nests) PlaceBrood(nest, spawnPoints);
 
 		if (candidates.Count == 0)
 		{
@@ -707,21 +708,11 @@ public partial class MapGenerator : Node3D
 			pools = pools.Where(pool => pool.All(site => Open(site.Origin))).ToList();
 		}
 
-		// Nests need the most room, so they pick their spots before the packs. One without a clear spot replaces nothing.
-		int nests = 0;
-		while (plan?.Nest != null && nests < NestsPerFloor)
-		{
-			var turn = RandomHeading();
-			if (!TryPickSpawn(NestSpots(plan.Nest, turn, candidates), point => point, spawnPoints, out var spot)) break;
-			spawnPoints.Add(spot);
-			AddEnemySpawnPoint(plan.Nest, $"depth:{DungeonDepth}:{nests++}:nest", new Transform3D(turn, spot));
-		}
-
-		var replaced = ReplacedByNests(packs, nests);
-		foreach (var (pack, p) in packs.Where(entry => !replaced.Contains(entry.Index)))
+		foreach (var (pack, p) in packs.OrderBy(entry => entry.Pack.NestScene == null))
 		{
 			string id = $"depth:{DungeonDepth}:pack:{p}";
 			if (pack.AmbushScene != null && TryPlaceGuards(pack, id, candidates, spawnPoints)) continue;
+			if (pack.NestScene != null && TryPlaceNest(pack, id, candidates, roomSites, spawnPoints)) continue;
 			if (!TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out var anchor)
 				&& !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
 			{
@@ -733,6 +724,40 @@ public partial class MapGenerator : Node3D
 		}
 		PlaceGatekeeperEscort(plan, gatekeeperPool, spawnPoints);
 		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
+	}
+
+	/// <summary>Stands the nest <paramref name="pack"/> waits in on a clear spot, in a room its monsters prefer if it can; false without one.</summary>
+	private bool TryPlaceNest(EncounterPack pack, string id, List<Vector3> candidates, Dictionary<WorldTag, List<Vector3>> roomSites, List<Vector3> spawnPoints)
+	{
+		var turn = RandomHeading();
+		var clear = NestSpots(pack.NestScene, turn, candidates).ToHashSet();
+		var clearSites = roomSites.ToDictionary(room => room.Key, room => room.Value.Where(clear.Contains).ToList());
+		if (!TryPickPreferredSpawn(pack.SpawnProfiles, clearSites, spawnPoints, out var spot)
+			&& !TryPickSpawn([.. candidates.Where(clear.Contains)], point => point, spawnPoints, out spot)) return false;
+		spawnPoints.Add(spot);
+		var spawn = AddEnemySpawnPoint(pack.NestScene, $"{id}:nest", new Transform3D(turn, spot));
+		spawn.IsNest = true;
+		spawn.Spawned += node => ((HatchingNest)node).Hold(pack.Members[0], pack.Members.Length);
+		return true;
+	}
+
+	/// <summary>
+	/// Puts the crawlers a nest has already hatched around it in its room. They pay like any monster, unlike those it
+	/// breeds once a hero is there; one without space is dropped.
+	/// </summary>
+	private void PlaceBrood(BroodNest nest, List<Vector3> spawnPoints)
+	{
+		const float reach = 9f, spacing = 1.6f;
+		var brood = new List<Vector3>();
+		for (int i = 0; i < nest.InitialBrood; i++)
+		{
+			if (!Floor.TryPlacePackMember(nest.GlobalPosition, brood, reach, spacing, _random.Encounters, out var point, nest.BodyRadius + 1, shutIn: true)) break;
+			brood.Add(point);
+			spawnPoints.Add(point);
+			AddEnemySpawnPoint(nest.MinionScene, $"{nest.SourceId}:crawler:{i}", new Transform3D(RandomHeading(), point))
+				.Spawned += node => nest.Adopt((EnemyBase)node);
+		}
+		if (brood.Count < nest.InitialBrood) GD.PushWarning($"{nest.SourceId}: only {brood.Count} of {nest.InitialBrood} crawlers fit its room.");
 	}
 
 	/// <summary>
@@ -1300,10 +1325,12 @@ public partial class MapGenerator : Node3D
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
 		var lookRooms = Rooms?.ForRealm(realm);
+		var runRoom = CurrentPlace == null ? null : RunRoomSchedule.Draw(Atlas, Rooms?.Rooms ?? [], RunSeed, OpenFloors()).GetValueOrDefault(DungeonDepth);
+		// A den puts its own motif on the floor.
+		if (runRoom?.FloorMotif is { } motif) CurrentPlace = CurrentPlace.Carrying(motif);
 		// Shop and gatekeeper floors are headlined by their shop's room or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null
-			: RealmFloor.Create(CurrentPlace, Rooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)),
-				RareRoomSchedule.Draw(Atlas, Rooms?.Rooms ?? [], RunSeed, OpenFloors()).GetValueOrDefault(DungeonDepth));
+			: RealmFloor.Create(CurrentPlace, Rooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)), runRoom);
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);

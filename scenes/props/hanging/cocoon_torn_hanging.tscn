@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/spider/cocoon_torn_hanging.glb" id="body"]
+[ext_resource type="ArrayMesh" path="res://scenes/props/spider/silk/cocoon_torn_hanging.res" id="silk"]
+[ext_resource type="Material" path="res://scenes/props/spider/den_silk.tres" id="silk_material"]
+[ext_resource type="Material" path="res://scenes/props/hanging/hanging_body_fade.tres" id="body_fade"]
+[ext_resource type="Script" path="res://scenes/components/HangingPropComponent.cs" id="hanging"]
+[ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="gate"]
+
+[node name="CocoonTornHanging" type="Node3D"]
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" parent="Visual" instance=ExtResource("body")]
+
+[node name="Silk" type="MeshInstance3D" parent="Visual"]
+layers = 256
+material_override = ExtResource("silk_material")
+cast_shadow = 0
+mesh = ExtResource("silk")
+
+[node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("gate")
+Target = NodePath("..")
+
+[node name="HangingPropComponent" type="Node" parent="." node_paths=PackedStringArray("Visual", "Body")]
+script = ExtResource("hanging")
+Visual = NodePath("../Visual")
+Body = NodePath("../Visual/Body")
+FadeMaterial = ExtResource("body_fade")
+Radius = 1.2
+Top = 4.9

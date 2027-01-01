@@ -31,6 +31,14 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="floors_drained_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/distillery.tres" id="interior_profiles_distillery"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="looks_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_curtains.tres" id="step_ooze_curtains"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_drifts.tres" id="step_ooze_drifts"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_eggs.tres" id="step_ooze_eggs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/ooze_spatter.tres" id="step_ooze_spatter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_doors.tres" id="step_vermin_doors"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_litter.tres" id="step_vermin_litter"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/vermin_bones.tres" id="step_vermin_bones"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("PlacementProfile_s")
@@ -121,7 +129,7 @@ MaxDoorways = 1
 DoorChance = 0.8
 Walls = [ExtResource("walls_waterworks_walls"), ExtResource("walls_mossy_sewer_walls"), ExtResource("walls_overgrown_sewer_walls")]
 Floors = [ExtResource("floors_drained_flagstones")]
-Steps = [SubResource("step_still"), SubResource("step_columns"), SubResource("step_carboys"), SubResource("step_casks"), SubResource("step_jars"), SubResource("step_supplies"), SubResource("step_mash"), SubResource("step_shelves"), ExtResource("steps_door_torches"), ExtResource("steps_moss_growth")]
+Steps = [SubResource("step_still"), SubResource("step_columns"), SubResource("step_carboys"), SubResource("step_casks"), SubResource("step_jars"), SubResource("step_supplies"), SubResource("step_mash"), SubResource("step_shelves"), ExtResource("steps_door_torches"), ExtResource("steps_moss_growth"), ExtResource("step_stray_webs"), ExtResource("step_ooze_curtains"), ExtResource("step_ooze_drifts"), ExtResource("step_ooze_eggs"), ExtResource("step_ooze_spatter"), ExtResource("step_vermin_doors"), ExtResource("step_vermin_litter"), ExtResource("step_vermin_bones")]
 Interior = ExtResource("interior_profiles_distillery")
 Id = "hidden_distillery"
 Looks = [ExtResource("looks_sewer")]

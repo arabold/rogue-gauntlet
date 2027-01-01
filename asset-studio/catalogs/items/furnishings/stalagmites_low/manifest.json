@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/stalagmites_low",
+  "inputs": "5222aa2833af4fffa9867302c883f9d3660bd7201c9fd6142d8c6f5f2f62f08e",
+  "files": {
+    "stalagmites_low.glb": "5477f7dd33667ae821e56aa440e8b9baf321eab82fd7aa32bb3fd678e2b8c279",
+    "lineup.png": "872ebc2671028e75e49696e809fd42bd22c1fadcdf54b06f0642478ff9890913"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 472,
+      "bounds": [
+        [
+          -0.7196024060249329,
+          0.0,
+          -0.7730112075805664
+        ],
+        [
+          0.8191094398498535,
+          1.2999999523162842,
+          0.5657460689544678
+        ]
+      ],
+      "dimensions": [
+        1.5387118458747864,
+        1.2999999523162842,
+        1.3387572765350342
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.5486231176153048
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Stalagmites Low",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "stalagmites_low"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 9000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/bat_den/stalagmites_low.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Nest room clutter at KayKit dungeon scale. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

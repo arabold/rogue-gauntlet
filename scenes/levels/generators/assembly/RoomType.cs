@@ -44,6 +44,8 @@ public partial class RoomType : RoomDefinition
 	[Export] public SecretDetectionProfile SecretDetection { get; set; }
 	/// <summary>Chance per doorway without a door of the wall style's opening frame; the rest stay open walkways. The boundary fitter joins frames to adjacent walls.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float FrameChance { get; set; } = .5f;
+	/// <summary>Keeps generated locks off the room, for a danger to walk away from rather than a prize. In a group, its member decides.</summary>
+	[Export] public bool ReserveAccess { get; set; }
 	[Export] public CirculationMode Circulation { get; set; }
 	/// <summary>Largest share of standable floor that may end up inaccessible. Small pockets behind furniture read naturally;
 	/// sealing off half a room does not. Nothing ever spawns in a pocket either way.</summary>

@@ -1,0 +1,9 @@
+Freesound bats
+
+License: CC0-1.0
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+bats_chirping.mp3       G12-35-Bats Chirping, craigsmith                 https://freesound.org/s/437967/
+
+Freesound's own high-quality MP3 preview, renamed and cut from 3.1 to 18.9 seconds: a voice announces the take before that. Downloaded
+2026-12-31. It is the source of the bats' sounds in scripts/mix_sounds.py, not played by the game directly.

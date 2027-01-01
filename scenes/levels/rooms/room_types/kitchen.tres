@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/guest_kegs.tres" id="shared_guest_kegs"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
@@ -113,7 +114,7 @@ Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource(
 MaxDoorways = 2
 Walls = [ExtResource("4_stone_walls"), ExtResource("5_scaffold_wal")]
 Floors = [ExtResource("6_stone_floor"), ExtResource("7_dirt_floor"), ExtResource("9_drained_ston"), ExtResource("x_bricks_floor")]
-Steps = [SubResource("AlongWallsStep_9"), SubResource("AlongWallsStep_3"), ExtResource("shared_guest_kegs"), SubResource("AlongWallsStep_4"), SubResource("CenterStep_5"), SubResource("ScatterStep_6"), SubResource("WallDecorStep_7"), ExtResource("step_door_torches")]
+Steps = [SubResource("AlongWallsStep_9"), SubResource("AlongWallsStep_3"), ExtResource("shared_guest_kegs"), SubResource("AlongWallsStep_4"), SubResource("CenterStep_5"), SubResource("ScatterStep_6"), SubResource("WallDecorStep_7"), ExtResource("step_door_torches"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profile")
 Id = "kitchen"
 Weight = 0.7

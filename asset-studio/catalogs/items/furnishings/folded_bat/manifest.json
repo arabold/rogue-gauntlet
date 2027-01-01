@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/folded_bat",
+  "inputs": "b86846ba093dffc61f49aee0745eefa4c320b36dbbe61b1d95dbc49dcacdeb26",
+  "files": {
+    "folded_bat.glb": "2cbcc16c83690bd77b5d6932b9de113e675a67af9f4173bb148916e555046cb5",
+    "lineup.png": "32e632f19148da2f35ffa8b3888d0511acc57f98df7dbecda43f3353ea813167"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1256,
+      "bounds": [
+        [
+          -0.43017446994781494,
+          -1.3944703340530396,
+          -0.30959999561309814
+        ],
+        [
+          0.3887999951839447,
+          0.072324737906456,
+          0.37126532196998596
+        ]
+      ],
+      "dimensions": [
+        0.8189744651317596,
+        1.4667950719594955,
+        0.6808653175830841
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.2517056820539525
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Folded Bat",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "folded_bat"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/bat_den/folded_bat.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Bat den prop at KayKit dungeon scale, after a concept drawing of the bat roost at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

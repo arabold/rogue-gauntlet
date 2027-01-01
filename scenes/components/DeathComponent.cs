@@ -174,9 +174,7 @@ public partial class DeathComponent : Node
 		HurtBoxComponent hurtBox = owner is EnemyBase enemy
 			? enemy.HurtBoxComponent
 			: owner?.GetNodeOrNull<HurtBoxComponent>("HurtBoxComponent");
-		if (!GodotObject.IsInstanceValid(hurtBox)) return;
-		hurtBox.SetDeferred(CollisionObject3D.PropertyName.CollisionLayer, 0u);
-		hurtBox.SetDeferred(Area3D.PropertyName.Monitorable, false);
+		if (GodotObject.IsInstanceValid(hurtBox)) hurtBox.Disable();
 	}
 
 	/// <summary>Records the monster's spawn as cleared, so a reloaded floor does not respawn it; unsaved spawns have no id.</summary>

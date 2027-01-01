@@ -26,6 +26,9 @@ public partial class WorldAtlas : Resource
 	[Export] public UniqueSetProfile UniqueSets { get; set; }
 	/// <summary>How many rare rooms a run holds (<see cref="RoomRole.Rare"/>), each in another realm.</summary>
 	[Export(PropertyHint.Range, "0,6")] public int RareRooms { get; set; } = 2;
+	/// <summary>The fewest dens a run holds (<see cref="RoomRole.Den"/>), each in another realm; the run rolls how many.</summary>
+	[Export(PropertyHint.Range, "0,6")] public int MinimumDens { get; set; } = 2;
+	[Export(PropertyHint.Range, "0,6")] public int MaximumDens { get; set; } = 3;
 	/// <summary>
 	/// The equipment tiers, one introduced by each realm from the surface down. The last keeps dropping to the bottom of
 	/// the run, through any realm past it (the Sanctum) and below (<see cref="GearBand"/>).
@@ -141,7 +144,7 @@ public partial class WorldAtlas : Resource
 
 	/// <summary>
 	/// Whether <paramref name="depth"/> is an ordinary floor of the run: neither a gatekeeper (as <paramref name="encounters"/>
-	/// plans it) nor a shop holds it, so a one-off plan, a gauntlet, a headline room or a rare room may take it.
+	/// plans it) nor a shop holds it, so a one-off plan, a gauntlet, a headline room, a rare room or a den may take it.
 	/// </summary>
 	public bool IsOrdinaryFloor(uint depth, MobFactory encounters, ulong runSeed) =>
 		encounters?.PlanEncounters(Place(depth, runSeed))?.GatekeeperId == null && !ShopsAt(depth).Any();

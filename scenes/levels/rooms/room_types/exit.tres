@@ -63,6 +63,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/broken_link.tres" id="sanctum_broken_link"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/chain_coil.tres" id="sanctum_chain_coil"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sanctum/chain_swag.tres" id="sanctum_chain_swag"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/infested_larder.tres" id="step_infested_larder"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_RectangleSha")
@@ -271,7 +272,7 @@ Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource(
 MaxDoorways = 2
 Walls = [ExtResource("5_stone_walls"), ExtResource("6_ruined_walls"), ExtResource("7_pillared_wal"), ExtResource("x_waterworks_walls"), ExtResource("x_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls"), ExtResource("x_gothic_plain_walls")]
 Floors = [ExtResource("8_stone_floor"), ExtResource("10_dirt_floor"), ExtResource("12_cobble_floor"), ExtResource("x_flagstones_floor"), ExtResource("x_flagstones_ruined_floor"), ExtResource("x_bricks_floor"), ExtResource("x_earth_floor"), ExtResource("x_cave_floor"), ExtResource("f_gothic_floor"), ExtResource("f_gothic_worn_floor")]
-Steps = [SubResource("StairsStep_5"), SubResource("step_prison_accent_0"), SubResource("step_prison_accent_1"), SubResource("step_prison_accent_2"), SubResource("step_sewer_accent_0"), SubResource("step_sewer_accent_1"), SubResource("step_sewer_accent_2"), SubResource("step_mines_accent_0"), SubResource("step_mines_accent_1"), SubResource("step_mines_accent_2"), SubResource("step_cathedral_accent_0"), SubResource("step_cathedral_accent_1"), SubResource("step_cathedral_accent_2"), SubResource("step_sanctum_accent_0"), SubResource("step_sanctum_accent_1"), SubResource("ScatterStep_scatter"), SubResource("ScatterStep_rubble"), SubResource("ScatterStep_boulders"), SubResource("ScatterStep_7"), ExtResource("step_door_torches"), ExtResource("step_torches")]
+Steps = [SubResource("StairsStep_5"), SubResource("step_prison_accent_0"), SubResource("step_prison_accent_1"), SubResource("step_prison_accent_2"), SubResource("step_sewer_accent_0"), SubResource("step_sewer_accent_1"), SubResource("step_sewer_accent_2"), SubResource("step_mines_accent_0"), SubResource("step_mines_accent_1"), SubResource("step_mines_accent_2"), SubResource("step_cathedral_accent_0"), SubResource("step_cathedral_accent_1"), SubResource("step_cathedral_accent_2"), SubResource("step_sanctum_accent_0"), SubResource("step_sanctum_accent_1"), SubResource("ScatterStep_scatter"), SubResource("ScatterStep_rubble"), SubResource("ScatterStep_boulders"), SubResource("ScatterStep_7"), ExtResource("step_door_torches"), ExtResource("step_torches"), ExtResource("step_infested_larder")]
 Interior = ExtResource("interior_profile")
 Id = "exit"
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle"), ExtResource("tag_look_cathedral")]

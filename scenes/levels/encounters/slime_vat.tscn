@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://cusvq0yjltccr"]
 
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/goo_splash.tres" id="cue_goo_splash"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/slime_nest_stir.tres" id="cue_stir"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/slime_nest_release.tres" id="cue_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/slime_nest_dying.tres" id="cue_dying"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/nest_break.tres" id="cue_break"]
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
 [ext_resource type="PackedScene" path="res://scenes/props/furnishings/goo_barrel.tscn" id="barrel"]
 [ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
@@ -12,6 +15,12 @@
 [ext_resource type="Script" uid="uid://c2074n2rn3r3c" path="res://scenes/levels/encounters/DestructibleNest.cs" id="nest"]
 [ext_resource type="PackedScene" path="res://scenes/props/sewer/goo_puddle_large.tscn" id="puddle_large"]
 [ext_resource type="PackedScene" path="res://scenes/props/sewer/goo_puddle_small.tscn" id="puddle_small"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/NestDeath.cs" id="death"]
+[ext_resource type="Script" path="res://scenes/effects/DebrisBurst.cs" id="debris"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BroodPulse.cs" id="pulse"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/slime_birth.tscn" id="birth"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_spatter.tscn" id="splash"]
+[ext_resource type="Script" uid="uid://bp2c376a2t05c" path="res://scenes/effects/combat/CameraShakeProfile.cs" id="shake"]
 
 [sub_resource type="SphereShape3D" id="hit"]
 radius = 1.2
@@ -20,21 +29,52 @@ radius = 1.2
 height = 1.0
 radius = 0.8
 
-[node name="SlimeVat" type="StaticBody3D" node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.78, 0.47, 0.35, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="stave"]
+material = SubResource("wood")
+size = Vector3(0.34, 1.25, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.62, 0.7, 0.76, 1)
+metallic = 0.2
+roughness = 0.55
+
+[sub_resource type="TorusMesh" id="hoop"]
+material = SubResource("iron")
+inner_radius = 0.66
+outer_radius = 0.76
+rings = 12
+ring_segments = 4
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("shake")
+Strength = 0.4
+Radius = 9.0
+DecayTime = 0.2
+
+[node name="SlimeVat" type="StaticBody3D" node_paths=PackedStringArray("Death", "HealthComponent", "HurtBoxComponent", "Mouth", "Pulse") groups=["enemy", "prop"]]
 script = ExtResource("nest")
+Death = NodePath("Death")
+BirthScene = ExtResource("birth")
+Mouth = NodePath("Mouth")
+SwellTime = 2.5
+Pulse = NodePath("BroodPulse")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
 collision_layer = 16
 collision_mask = 0
-DestroyedCue = ExtResource("cue_goo_splash")
 MinionScene = ExtResource("minion")
-MaximumAlive = 3
-TotalSummons = 5
-SpawnInterval = 3.0
+DestroyedCue = ExtResource("cue_break")
+DyingCue = ExtResource("cue_dying")
+StirCue = ExtResource("cue_stir")
+ReleaseCue = ExtResource("cue_release")
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
-MaxHealth = 275.0
-CurrentHealth = 275.0
+MaxHealth = 130.0
+CurrentHealth = 130.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("hurtbox")]
 position = Vector3(0, 0.7, 0)
@@ -50,14 +90,33 @@ shape = SubResource("body")
 
 [node name="Vat" type="Node3D" parent="."]
 
-[node name="Barrel" parent="Vat" instance=ExtResource("barrel")]
+[node name="Swelling" type="Node3D" parent="Vat"]
+
+[node name="Barrel" parent="Vat/Swelling" instance=ExtResource("barrel")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
 
-[node name="Spill" parent="Vat" instance=ExtResource("puddle_large")]
+[node name="Puddles" type="Node3D" parent="Vat"]
+
+[node name="Flood" parent="Vat/Puddles" instance=ExtResource("puddle_large")]
+transform = Transform3D(0.7, 0, 0, 0, 0.6, 0, 0, 0, 1.15, 0, 0.005, 0)
+
+[node name="Spill" parent="Vat/Puddles" instance=ExtResource("puddle_large")]
 transform = Transform3D(0.85, 0, 0.53, 0, 1, 0, -0.53, 0, 0.85, 0.75, 0.01, 0.55)
 
-[node name="Drip" parent="Vat" instance=ExtResource("puddle_small")]
+[node name="Drip" parent="Vat/Puddles" instance=ExtResource("puddle_small")]
 transform = Transform3D(-0.5, 0, 0.87, 0, 1, 0, -0.87, 0, -0.5, -0.85, 0.01, -0.45)
+
+[node name="Mouth" type="Node3D" parent="."]
+position = Vector3(0, 1.35, 0)
+
+[node name="BroodPulse" type="Node" parent="." node_paths=PackedStringArray("Body", "Glow")]
+script = ExtResource("pulse")
+Body = NodePath("../Vat/Swelling")
+Glow = NodePath("../Vat/Swelling")
+Breath = 0.012
+Swell = 0.1
+Shiver = 0.02
+
 
 [node name="Nameplate" parent="." node_paths=PackedStringArray("Health") instance=ExtResource("nameplate")]
 position = Vector3(0, 2.2, 0)
@@ -75,5 +134,43 @@ script = ExtResource("damage_numbers")
 HurtBox = NodePath("../HurtBoxComponent")
 NumberScene = ExtResource("damage_number")
 Anchor = NodePath("../Nameplate/FloatingHealthBar")
+
+[node name="Death" type="Node3D" parent="." node_paths=PackedStringArray("Body", "HiddenAtOnce", "HiddenOnBreak", "Bursts", "Spill")]
+script = ExtResource("death")
+Body = NodePath("../Vat/Swelling")
+ThroesSeconds = 0.8
+Bulge = 0.24
+Bulges = 3
+Shake = 0.02
+HiddenAtOnce = [NodePath("../Nameplate")]
+HiddenOnBreak = [NodePath("../Vat/Swelling")]
+Bursts = [NodePath("Staves"), NodePath("Hoops")]
+SplashScene = ExtResource("splash")
+SplashRadius = 3.6
+BreakShake = SubResource("blow")
+Spill = NodePath("../Vat/Puddles")
+SpillScale = 2.4
+
+[node name="Staves" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [SubResource("stave")]
+Count = 10
+Radius = 0.7
+Heights = Vector2(0.5, 1.2)
+Sizes = Vector2(0.8, 1.05)
+Outward = Vector2(2.5, 5)
+Upward = Vector2(2, 5.5)
+Spins = Vector2(5, 13)
+
+[node name="Hoops" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [SubResource("hoop")]
+Count = 2
+Radius = 0.1
+Heights = Vector2(0.5, 1.2)
+Sizes = Vector2(0.95, 1)
+Outward = Vector2(1, 2.2)
+Upward = Vector2(3.5, 6)
+Spins = Vector2(3, 6)
 
 [editable path="Nameplate"]

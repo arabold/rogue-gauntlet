@@ -22,8 +22,8 @@ public sealed record FloorBuildContext(
 }
 
 /// <summary>
-/// A room the floor owes for one layout attempt, its headline (<see cref="RealmFloor.Headline"/>) or its rare room
-/// (<see cref="RealmFloor.Rare"/>): layouts draw it before their other rooms, a few times at most, until it is placed. One
+/// A room the floor owes for one layout attempt, its headline (<see cref="RealmFloor.Headline"/>) or its run's room
+/// (<see cref="RealmFloor.RunRoom"/>): layouts draw it before their other rooms, a few times at most, until it is placed. One
 /// that never fits leaves the floor without it rather than failing the floor.
 /// </summary>
 public sealed class SpecialRoom(RoomDefinition definition, bool nearArrival = false)

@@ -136,7 +136,7 @@ public partial class PlaytestRecorder : Node
 		int nests = 0;
 		foreach (var spawn in level.MapGenerator.EnemySpawnPoints)
 		{
-			if (level.Floor.IsNest(spawn)) { nests++; continue; }
+			if (spawn.IsNest) { nests++; continue; }
 			if (spawn.Scenes.Count == 0 || level.Run.IsCleared(spawn.PersistentId)) continue;
 			var definition = EncounterCatalog.DefinitionOf(spawn.Scenes[0]);
 			monsters.Add(new()

@@ -187,7 +187,7 @@ public partial class MapGenerationHarness : Node3D
 			Generator.GenerateMap(false);
 			FrameFloor();
 			string profileName = Generator.CurrentProfile?.ResourcePath.GetFile().GetBaseName() ?? "custom";
-			string rare = Generator.CurrentRealmFloor?.Rare is { } room ? $" · rare room {room.Id.Replace('_', ' ')}" : "";
+			string rare = Generator.CurrentRealmFloor?.RunRoom is { } room ? $" · run's room {room.Id.Replace('_', ' ')}" : "";
 			string descent = Generator.CurrentPlace?.Below is { } below ? $" · leads down to the {below.Id}" : "";
 			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Run seed {Seed} · {Generator.Floor.Rooms.Count} rooms{rare}{descent}";
 			Airflow?.Bind(Generator);

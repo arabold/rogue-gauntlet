@@ -30,6 +30,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/royal_tomb.tres" id="interior_profiles_royal_tomb"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="looks_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/crypt.tres" id="rooms_crypt"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("PlacementProfile_s")
@@ -128,7 +129,7 @@ MaxDoorways = 2
 DoorChance = 0.6
 Walls = [ExtResource("walls_crypt_walls"), ExtResource("walls_pillared_walls")]
 Floors = [ExtResource("floors_decorated_bordered"), ExtResource("floors_decorated_floor")]
-Steps = [SubResource("step_tomb"), SubResource("step_arms"), SubResource("step_crown"), SubResource("step_swords"), SubResource("step_standards"), SubResource("step_guard"), SubResource("step_hangings"), SubResource("step_offerings"), ExtResource("steps_door_torches")]
+Steps = [SubResource("step_tomb"), SubResource("step_arms"), SubResource("step_crown"), SubResource("step_swords"), SubResource("step_standards"), SubResource("step_guard"), SubResource("step_hangings"), SubResource("step_offerings"), ExtResource("steps_door_torches"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profiles_royal_tomb")
 Id = "royal_tomb"
 Looks = [ExtResource("looks_garrison")]

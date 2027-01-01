@@ -28,6 +28,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/deep_crystal_walls.tres" id="w_deep_crystal_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/guano_heap.tres" id="den_guano_heap"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roost.tres" id="tag_motif_roost"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="den_bone_pile"]
 
 [sub_resource type="Resource" id="Resource_rail_tracks"]
 script = ExtResource("18_rail_step")
@@ -103,10 +106,19 @@ Content = [ExtResource("28_crystal_vein")]
 MaximumCount = 6
 Motifs = [ExtResource("tag_motif_crystals")]
 
+[sub_resource type="Resource" id="Resource_roost_dead_ends"]
+script = ExtResource("19_dead_end_step")
+PerDeadEndChance = 0.75
+MaximumCount = 6
+Spacing = 0.0
+Id = "roost_dead_ends"
+Content = [ExtResource("den_bone_pile"), ExtResource("den_guano_heap")]
+Motifs = [ExtResource("tag_motif_roost")]
+
 [resource]
 script = ExtResource("2_dungeontilefacto")
 Floor = ExtResource("3_earth")
 Walls = ExtResource("4_cave_walls")
 MotifWalls = [ExtResource("w_mine_walls"), ExtResource("w_deep_crystal_walls"), ExtResource("w_veined_cave_walls")]
-Steps = [SubResource("Resource_rail_tracks"), SubResource("Resource_passageways"), SubResource("Resource_crystal_dead_ends"), SubResource("Resource_dead_end_props"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor"), SubResource("Resource_crystal_veins")]
+Steps = [SubResource("Resource_rail_tracks"), SubResource("Resource_passageways"), SubResource("Resource_crystal_dead_ends"), SubResource("Resource_dead_end_props"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor"), SubResource("Resource_crystal_veins"), SubResource("Resource_roost_dead_ends")]
 metadata/_custom_type_script = ExtResource("2_dungeontilefacto")

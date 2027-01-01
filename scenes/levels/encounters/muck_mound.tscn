@@ -1,0 +1,450 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/slime_nest_stir.tres" id="cue_stir"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/slime_nest_release.tres" id="cue_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/slime_nest_dying.tres" id="cue_dying"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/slime_nest_break.tres" id="cue_break"]
+[ext_resource type="PackedScene" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
+[ext_resource type="PackedScene" path="res://scenes/components/nameplate.tscn" id="nameplate"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/nest_hoard.tres" id="hoard"]
+[ext_resource type="PackedScene" path="res://scenes/components/loot_table_component.tscn" id="loot"]
+[ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
+[ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="damage_number"]
+[ext_resource type="PackedScene" path="res://scenes/components/health_component.tscn" id="health"]
+[ext_resource type="PackedScene" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BroodPulse.cs" id="pulse"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/BroodNest.cs" id="nest"]
+[ext_resource type="Script" path="res://scenes/levels/encounters/NestDeath.cs" id="death"]
+[ext_resource type="Script" path="res://scenes/effects/DebrisBurst.cs" id="debris"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/den_break_shake.tres" id="blow"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/nest_release_shake.tres" id="spit"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_blob.tscn" id="minion"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/slime_birth.tscn" id="birth"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/slime_den/muck_mound_base.glb" id="base"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/slime_den/muck_mound.glb" id="mound"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/muck_slime.tscn" id="slime"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/arm_bone.res" id="arm_bone"]
+[ext_resource type="PackedScene" path="res://scenes/props/sewer/goo_puddle_large.tscn" id="puddle_large"]
+[ext_resource type="PackedScene" path="res://scenes/props/sewer/goo_puddle_small.tscn" id="puddle_small"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_spatter.tscn" id="splash"]
+
+[sub_resource type="CylinderShape3D" id="hit"]
+height = 3.0
+radius = 2.15
+
+[sub_resource type="CylinderShape3D" id="body"]
+height = 1.2
+radius = 1.95
+
+[sub_resource type="StandardMaterial3D" id="muck_skin"]
+albedo_color = Color(0.42, 0.35, 0.31, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="muck"]
+material = SubResource("muck_skin")
+radius = 0.42
+height = 0.6
+radial_segments = 7
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="gel"]
+albedo_color = Color(0.56, 0.77, 0.15, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.12, 0.24, 0.012, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="SphereMesh" id="gob"]
+material = SubResource("gel")
+radius = 0.22
+height = 0.4
+radial_segments = 10
+rings = 5
+
+[sub_resource type="Animation" id="idle"]
+resource_name = "idle"
+length = 6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/Slimes/Hole1/Slime:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.1166, -0.1394, -0.09775), Vector3(-0.03654, -0.2998, -0.03062), Vector3(-0.1532, -0.1604, 0.06713), Vector3(-0.1166, 0.1394, 0.09775), Vector3(0.03654, 0.2998, 0.03062), Vector3(0.1532, 0.1604, -0.06713), Vector3(0.1166, -0.1394, -0.09775), Vector3(-0.03654, -0.2998, -0.03062), Vector3(-0.1532, -0.1604, 0.06713), Vector3(-0.1166, 0.1394, 0.09775), Vector3(0.03654, 0.2998, 0.03062), Vector3(0.1532, 0.1604, -0.06713), Vector3(0.1166, -0.1394, -0.09775)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Slimes/Hole1/Slime:scale")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3333, 0.6667, 1, 1.333, 1.667, 2, 2.333, 2.667, 3, 3.333, 3.667, 4, 4.333, 4.667, 5, 5.333, 5.667, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.036, 0.9768, 0.8827), Vector3(0.9886, 0.95, 0.9633), Vector3(0.9521, 0.9733, 1.081), Vector3(0.9636, 1.023, 1.117), Vector3(1.011, 1.05, 1.037), Vector3(1.048, 1.027, 0.9194), Vector3(1.036, 0.9768, 0.8827), Vector3(0.9886, 0.95, 0.9633), Vector3(0.9521, 0.9733, 1.081), Vector3(0.9636, 1.023, 1.117), Vector3(1.011, 1.05, 1.037), Vector3(1.048, 1.027, 0.9194), Vector3(1.036, 0.9768, 0.8827), Vector3(0.9886, 0.95, 0.9633), Vector3(0.9521, 0.9733, 1.081), Vector3(0.9636, 1.023, 1.117), Vector3(1.011, 1.05, 1.037), Vector3(1.048, 1.027, 0.9194), Vector3(1.036, 0.9768, 0.8827)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Body/Slimes/Hole2/Slime:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1, 2, 3, 4, 5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.1597, -0.09824, 0.08228), Vector3(-0.08854, 0.1964, 0.09036), Vector3(0.07114, 0.2946, 0.008074), Vector3(0.1597, 0.09824, -0.08228), Vector3(0.08854, -0.1964, -0.09036), Vector3(-0.07114, -0.2946, -0.008074), Vector3(-0.1597, -0.09824, 0.08228)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Body/Slimes/Hole2/Slime:scale")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.9501, 0.9836, 1.099), Vector3(0.9723, 1.033, 1.108), Vector3(1.022, 1.049, 1.01), Vector3(1.05, 1.016, 0.9013), Vector3(1.028, 0.9673, 0.8916), Vector3(0.9778, 0.9509, 0.9903), Vector3(0.9501, 0.9836, 1.099), Vector3(0.9723, 1.033, 1.108), Vector3(1.022, 1.049, 1.01), Vector3(1.05, 1.016, 0.9013), Vector3(1.028, 0.9673, 0.8916), Vector3(0.9778, 0.9509, 0.9903), Vector3(0.9501, 0.9836, 1.099)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Body/Slimes/Hole3/Slime:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.102, 0.2739, -0.0149), Vector3(0.1578, 0.03092, -0.09309), Vector3(0.05577, -0.243, -0.07819), Vector3(-0.102, -0.2739, 0.0149), Vector3(-0.1578, -0.03092, 0.09309), Vector3(-0.05577, 0.243, 0.07819), Vector3(0.102, 0.2739, -0.0149), Vector3(0.1578, 0.03092, -0.09309), Vector3(0.05577, -0.243, -0.07819), Vector3(-0.102, -0.2739, 0.0149), Vector3(-0.1578, -0.03092, 0.09309), Vector3(-0.05577, 0.243, 0.07819), Vector3(0.102, 0.2739, -0.0149)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Body/Slimes/Hole3/Slime:scale")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.3333, 0.6667, 1, 1.333, 1.667, 2, 2.333, 2.667, 3, 3.333, 3.667, 4, 4.333, 4.667, 5, 5.333, 5.667, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.032, 1.046, 0.9821), Vector3(1.049, 1.005, 0.8883), Vector3(1.017, 0.9595, 0.9062), Vector3(0.9681, 0.9544, 1.018), Vector3(0.9507, 0.9948, 1.112), Vector3(0.9826, 1.04, 1.094), Vector3(1.032, 1.046, 0.9821), Vector3(1.049, 1.005, 0.8883), Vector3(1.017, 0.9595, 0.9062), Vector3(0.9681, 0.9544, 1.018), Vector3(0.9507, 0.9948, 1.112), Vector3(0.9826, 1.04, 1.094), Vector3(1.032, 1.046, 0.9821), Vector3(1.049, 1.005, 0.8883), Vector3(1.017, 0.9595, 0.9062), Vector3(0.9681, 0.9544, 1.018), Vector3(0.9507, 0.9948, 1.112), Vector3(0.9826, 1.04, 1.094), Vector3(1.032, 1.046, 0.9821)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Body/Slimes/Hole4/Slime:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 1, 2, 3, 4, 5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.02005, -0.2767, -0.06188), Vector3(-0.1274, -0.2387, 0.03709), Vector3(-0.1475, 0.03804, 0.09897), Vector3(-0.02005, 0.2767, 0.06188), Vector3(0.1274, 0.2387, -0.03709), Vector3(0.1475, -0.03804, -0.09897), Vector3(0.02005, -0.2767, -0.06188)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Body/Slimes/Hole4/Slime:scale")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.006, 0.9539, 0.9257), Vector3(0.9602, 0.9602, 1.045), Vector3(0.9539, 1.006, 1.119), Vector3(0.9937, 1.046, 1.074), Vector3(1.04, 1.04, 0.9555), Vector3(1.046, 0.9937, 0.8812), Vector3(1.006, 0.9539, 0.9257), Vector3(0.9602, 0.9602, 1.045), Vector3(0.9539, 1.006, 1.119), Vector3(0.9937, 1.046, 1.074), Vector3(1.04, 1.04, 0.9555), Vector3(1.046, 0.9937, 0.8812), Vector3(1.006, 0.9539, 0.9257)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Body/Slimes/Hole5/Slime:rotation")
+tracks/8/interp = 2
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.1294, 0.105, 0.09962), Vector3(0.01672, 0.2959, 0.04231), Vector3(0.1462, 0.1909, -0.05731), Vector3(0.1294, -0.105, -0.09962), Vector3(-0.01672, -0.2959, -0.04231), Vector3(-0.1462, -0.1909, 0.05731), Vector3(-0.1294, 0.105, 0.09962), Vector3(0.01672, 0.2959, 0.04231), Vector3(0.1462, 0.1909, -0.05731), Vector3(0.1294, -0.105, -0.09962), Vector3(-0.01672, -0.2959, -0.04231), Vector3(-0.1462, -0.1909, 0.05731), Vector3(-0.1294, 0.105, 0.09962)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Body/Slimes/Hole5/Slime:scale")
+tracks/9/interp = 2
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.3333, 0.6667, 1, 1.333, 1.667, 2, 2.333, 2.667, 3, 3.333, 3.667, 4, 4.333, 4.667, 5, 5.333, 5.667, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.9595, 1.017, 1.12), Vector3(1.005, 1.049, 1.051), Vector3(1.046, 1.032, 0.9312), Vector3(1.04, 0.9825, 0.8805), Vector3(0.9948, 0.9507, 0.9492), Vector3(0.9543, 0.9682, 1.069), Vector3(0.9595, 1.017, 1.12), Vector3(1.005, 1.049, 1.051), Vector3(1.046, 1.032, 0.9312), Vector3(1.04, 0.9825, 0.8805), Vector3(0.9948, 0.9507, 0.9492), Vector3(0.9543, 0.9682, 1.069), Vector3(0.9595, 1.017, 1.12), Vector3(1.005, 1.049, 1.051), Vector3(1.046, 1.032, 0.9312), Vector3(1.04, 0.9825, 0.8805), Vector3(0.9948, 0.9507, 0.9492), Vector3(0.9543, 0.9682, 1.069), Vector3(0.9595, 1.017, 1.12)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Body/Slimes/Hole6/Slime:rotation")
+tracks/10/interp = 2
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 1, 2, 3, 4, 5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.1572, 0.133, -0.07451), Vector3(0.1045, -0.1664, -0.09501), Vector3(-0.05262, -0.2994, -0.0205), Vector3(-0.1572, -0.133, 0.07451), Vector3(-0.1045, 0.1664, 0.09501), Vector3(0.05262, 0.2994, 0.0205), Vector3(0.1572, 0.133, -0.07451)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Body/Slimes/Hole6/Slime:scale")
+tracks/11/interp = 2
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.049, 1.022, 0.9106), Vector3(1.033, 0.9723, 0.886), Vector3(0.9836, 0.9501, 0.9754), Vector3(0.9509, 0.9778, 1.089), Vector3(0.9673, 1.028, 1.114), Vector3(1.016, 1.05, 1.025), Vector3(1.049, 1.022, 0.9106), Vector3(1.033, 0.9723, 0.886), Vector3(0.9836, 0.9501, 0.9754), Vector3(0.9509, 0.9778, 1.089), Vector3(0.9673, 1.028, 1.114), Vector3(1.016, 1.05, 1.025), Vector3(1.049, 1.022, 0.9106)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Body/Slimes/Hole7/Slime:rotation")
+tracks/12/interp = 2
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.08573, -0.2871, 0.002389), Vector3(-0.1599, -0.06807, 0.08777), Vector3(-0.07413, 0.219, 0.08538), Vector3(0.08573, 0.2871, -0.002389), Vector3(0.1599, 0.06807, -0.08777), Vector3(0.07413, -0.219, -0.08538), Vector3(-0.08573, -0.2871, 0.002389), Vector3(-0.1599, -0.06807, 0.08777), Vector3(-0.07413, 0.219, 0.08538), Vector3(0.08573, 0.2871, -0.002389), Vector3(0.1599, 0.06807, -0.08777), Vector3(0.07413, -0.219, -0.08538), Vector3(-0.08573, -0.2871, 0.002389)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Body/Slimes/Hole7/Slime:scale")
+tracks/13/interp = 2
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.3333, 0.6667, 1, 1.333, 1.667, 2, 2.333, 2.667, 3, 3.333, 3.667, 4, 4.333, 4.667, 5, 5.333, 5.667, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.9732, 0.9522, 1.003), Vector3(0.95, 0.9887, 1.105), Vector3(0.9768, 1.036, 1.102), Vector3(1.027, 1.048, 0.9971), Vector3(1.05, 1.011, 0.8947), Vector3(1.023, 0.9635, 0.8975), Vector3(0.9732, 0.9522, 1.003), Vector3(0.95, 0.9887, 1.105), Vector3(0.9768, 1.036, 1.102), Vector3(1.027, 1.048, 0.9971), Vector3(1.05, 1.011, 0.8947), Vector3(1.023, 0.9635, 0.8975), Vector3(0.9732, 0.9522, 1.003), Vector3(0.95, 0.9887, 1.105), Vector3(0.9768, 1.036, 1.102), Vector3(1.027, 1.048, 0.9971), Vector3(1.05, 1.011, 0.8947), Vector3(1.023, 0.9635, 0.8975), Vector3(0.9732, 0.9522, 1.003)]
+}
+
+[sub_resource type="AnimationLibrary" id="moves"]
+_data = {
+&"idle": SubResource("idle")
+}
+
+[node name="MuckMound" type="StaticBody3D" node_paths=PackedStringArray("Death", "Mouth", "ReleaseBursts", "LootTableComponent", "Pulse", "Living", "HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("nest")
+InitialBrood = 4
+MaximumAlive = 8
+GroupMin = 2
+GroupMax = 3
+SpawnInterval = 8.0
+BodyRadius = 2.1
+ReleaseBursts = [NodePath("Mouth/Gobs")]
+LootTableComponent = NodePath("LootTableComponent")
+Pulse = NodePath("Living/BroodPulse")
+Living = NodePath("Living")
+ReleaseShake = ExtResource("spit")
+BirthScene = ExtResource("birth")
+Mouth = NodePath("Mouth")
+Death = NodePath("Death")
+HealthComponent = NodePath("HealthComponent")
+HurtBoxComponent = NodePath("HurtBoxComponent")
+WakeRadius = 18.0
+MinionScene = ExtResource("minion")
+DestroyedCue = ExtResource("cue_break")
+DyingCue = ExtResource("cue_dying")
+StirCue = ExtResource("cue_stir")
+ReleaseCue = ExtResource("cue_release")
+
+[node name="Base" parent="." instance=ExtResource("base")]
+
+[node name="Puddles" type="Node3D" parent="."]
+
+[node name="Spill" parent="Puddles" instance=ExtResource("puddle_large")]
+transform = Transform3D(1.05, 0, 0.65, 0, 1, 0, -0.65, 0, 1.05, 0.7, 0.01, 2.1)
+
+[node name="Drip" parent="Puddles" instance=ExtResource("puddle_small")]
+transform = Transform3D(-0.7, 0, 1.2, 0, 1, 0, -1.2, 0, -0.7, -2.0, 0.01, 1.3)
+
+[node name="Mouth" type="Node3D" parent="."]
+position = Vector3(0, 1.6, 1.7)
+
+[node name="Living" type="Node3D" parent="."]
+
+[node name="Body" type="Node3D" parent="Living"]
+
+[node name="Mound" parent="Living/Body" instance=ExtResource("mound")]
+
+[node name="Slimes" type="Node3D" parent="Living/Body"]
+position = Vector3(0, 1.4, 0)
+
+[node name="Hole1" type="Node3D" parent="Living/Body/Slimes"]
+transform = Transform3D(0.6, 0, 0, 0, 0.5563, 0.2248, 0, -0.2248, 0.5563, 0, -0.008, 1.415)
+
+[node name="Slime" parent="Living/Body/Slimes/Hole1" instance=ExtResource("slime")]
+
+[node name="Hole2" type="Node3D" parent="Living/Body/Slimes"]
+transform = Transform3D(0.2586, -0.124, 0.3069, 0, 0.3894, 0.1573, -0.331, -0.0969, 0.2397, 1.286, -0.56, 1.005)
+
+[node name="Slime" parent="Living/Body/Slimes/Hole2" instance=ExtResource("slime")]
+
+[node name="Hole3" type="Node3D" parent="Living/Body/Slimes"]
+transform = Transform3D(0.2349, 0.1304, -0.3228, 0, 0.3894, 0.1573, 0.3482, -0.088, 0.2178, -1.104, 0.28, 0.745)
+
+[node name="Slime" parent="Living/Body/Slimes/Hole3" instance=ExtResource("slime")]
+
+[node name="Hole4" type="Node3D" parent="Living/Body/Slimes"]
+transform = Transform3D(0.15, 0.0973, -0.2409, 0, 0.2782, 0.1124, 0.2598, -0.0562, 0.1391, -1.465, -0.694, 0.846)
+
+[node name="Slime" parent="Living/Body/Slimes/Hole4" instance=ExtResource("slime")]
+
+[node name="Hole5" type="Node3D" parent="Living/Body/Slimes"]
+transform = Transform3D(0.0871, -0.1309, 0.3239, 0, 0.3338, 0.1349, -0.3493, -0.0326, 0.0808, 1.19, 0.533, 0.297)
+
+[node name="Slime" parent="Living/Body/Slimes/Hole5" instance=ExtResource("slime")]
+
+[node name="Hole6" type="Node3D" parent="Living/Body/Slimes"]
+transform = Transform3D(-0.4229, -0.0577, 0.1427, 0, 0.4172, 0.1686, -0.1539, 0.1584, -0.3921, 0.518, -0.221, -1.422)
+
+[node name="Slime" parent="Living/Body/Slimes/Hole6" instance=ExtResource("slime")]
+
+[node name="Hole7" type="Node3D" parent="Living/Body/Slimes"]
+transform = Transform3D(0.56, 0, 0, 0, 0.3448, 0.4413, 0, -0.4413, 0.3448, 0, 1.32, 0)
+
+[node name="Slime" parent="Living/Body/Slimes/Hole7" instance=ExtResource("slime")]
+
+[node name="Idle" type="AnimationPlayer" parent="Living"]
+libraries = {
+&"": SubResource("moves")
+}
+autoplay = &"idle"
+
+[node name="BroodPulse" type="Node" parent="Living" node_paths=PackedStringArray("Body", "Glow", "Sleepers")]
+script = ExtResource("pulse")
+Sleepers = [NodePath("../Idle")]
+Body = NodePath("../Body/Slimes")
+Glow = NodePath("../Body/Slimes")
+Breath = 0.02
+Swell = 0.16
+Shiver = 0.02
+RestGlow = 0.7
+GlowBoost = 3.0
+
+[node name="Nameplate" parent="Living" node_paths=PackedStringArray("Health") instance=ExtResource("nameplate")]
+position = Vector3(0, 4.0, 0)
+Health = NodePath("../../HealthComponent")
+
+[node name="NameLabel" parent="Living/Nameplate" index="1"]
+text = "Muck Mound"
+
+[node name="FloatingHealthBar" parent="Living/Nameplate" node_paths=PackedStringArray("HealthComponent", "ShowWithName") instance=ExtResource("bar")]
+HealthComponent = NodePath("../../../HealthComponent")
+ShowWithName = NodePath("..")
+
+[node name="DamageNumbers" type="Node3D" parent="Living" node_paths=PackedStringArray("HurtBox", "Anchor")]
+script = ExtResource("damage_numbers")
+HurtBox = NodePath("../../HurtBoxComponent")
+NumberScene = ExtResource("damage_number")
+Anchor = NodePath("../Nameplate/FloatingHealthBar")
+
+[node name="HealthComponent" parent="." instance=ExtResource("health")]
+MaxHealth = 570.0
+CurrentHealth = 570.0
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent") instance=ExtResource("hurtbox")]
+position = Vector3(0, 1.5, 0)
+collision_layer = 8
+HealthComponent = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("hit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("body")
+
+[node name="LootTableComponent" parent="." instance=ExtResource("loot")]
+Profile = ExtResource("hoard")
+DropDistance = 3.5
+
+[node name="Gobs" type="Node3D" parent="Mouth"]
+script = ExtResource("debris")
+Pieces = [SubResource("gob")]
+Count = 12
+Radius = 0.4
+Heights = Vector2(0, 0.3)
+Sizes = Vector2(0.35, 0.8)
+Outward = Vector2(1.8, 3.6)
+Upward = Vector2(3, 6)
+RestSeconds = 0.9
+
+[node name="Death" type="Node3D" parent="." node_paths=PackedStringArray("Body", "HiddenAtOnce", "HiddenOnBreak", "Bursts", "Spill")]
+script = ExtResource("death")
+Body = NodePath("../Living/Body")
+ThroesSeconds = 1.3
+Bulge = 0.2
+Bulges = 4
+Shake = 0.02
+HiddenAtOnce = [NodePath("../Living/Nameplate")]
+HiddenOnBreak = [NodePath("../Living/Body")]
+Bursts = [NodePath("Muck"), NodePath("Geyser"), NodePath("Gobs"), NodePath("Bones")]
+SplashScene = ExtResource("splash")
+SplashRadius = 5.5
+BreakShake = ExtResource("blow")
+Spill = NodePath("../Puddles")
+SpillScale = 2.0
+SpillSeconds = 1.0
+DrySeconds = 7.0
+
+[node name="Muck" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [SubResource("muck")]
+Count = 30
+Radius = 1.6
+Heights = Vector2(0.4, 2.4)
+Sizes = Vector2(0.5, 1.5)
+Outward = Vector2(1.5, 5)
+Upward = Vector2(2, 6)
+Spins = Vector2(2, 7)
+
+[node name="Geyser" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [SubResource("gob")]
+Count = 26
+Radius = 0.5
+Heights = Vector2(1.4, 3)
+Sizes = Vector2(0.6, 1.9)
+Outward = Vector2(0.4, 2.4)
+Upward = Vector2(8, 13)
+RestSeconds = 1.6
+
+[node name="Gobs" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [SubResource("gob")]
+Count = 26
+Radius = 1.3
+Heights = Vector2(0.6, 2)
+Sizes = Vector2(0.5, 1.5)
+Outward = Vector2(4, 8)
+Upward = Vector2(2, 5)
+RestSeconds = 1.2
+
+[node name="Bones" type="Node3D" parent="Death"]
+script = ExtResource("debris")
+Pieces = [ExtResource("arm_bone")]
+Count = 6
+Radius = 1.4
+Heights = Vector2(0.6, 1.6)
+Sizes = Vector2(1, 1.5)
+
+[editable path="Living/Nameplate"]

@@ -230,7 +230,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 		_recipes.AddRange(DebugCatalog.Resources<RoomType>(RoomTypesDir).Select(entry => entry.Resource)
 			.Where(type => type.SupportsLook(Realm.Look) && !_recipes.Contains(type)));
 		_motifs.Clear();
-		_motifs.AddRange(Realm.Motifs.Where(motif => motif?.Tag != null).Select(motif => motif.Tag).Distinct());
+		_motifs.AddRange(Enumerable.Range(1, Realm.FloorCount).SelectMany(floor => Realm.MotifsPossibleOn(floor, _recipes)).Distinct());
 		SelectedMotif = Mathf.Clamp(SelectedMotif, 0, _motifs.Count + 1);
 		_recipePicker.Clear();
 		foreach (var recipe in Recipes) _recipePicker.AddItem(RecipeName(recipe));

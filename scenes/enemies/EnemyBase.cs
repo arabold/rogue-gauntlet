@@ -3,7 +3,7 @@ using Godot;
 /// <summary>
 /// Represents an enemy character in the game.
 /// </summary>
-public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IStatusActor, IShieldOwner, IBuffTarget, IHideable
+public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IStatusActor, IShieldOwner, IBuffTarget, IHideable, ICombatTarget
 {
 	HealthComponent IBuffTarget.Health => HealthComponent;
 	BuffController IBuffTarget.Buffs => BuffController;
@@ -113,6 +113,8 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	}
 
 	public bool IsDead => HealthComponent?.IsDead == true || EnemyBehaviorComponent?.IsDead == true;
+	/// <summary>Whether <paramref name="enemy"/> is still there and standing: not null, freed, on its way out or dead.</summary>
+	public static bool IsAlive(EnemyBase enemy) => IsInstanceValid(enemy) && !enemy.IsQueuedForDeletion() && !enemy.IsDead;
 
 	/// <summary>
 	/// Fights for the hero while the Possessed state lasts (<see cref="CombatAllegiance"/>): the hero's hits pass it by and

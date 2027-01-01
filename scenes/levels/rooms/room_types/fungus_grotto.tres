@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/cavern.tres" id="interior_profiles_cavern"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="rooms_caverns"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_guano.tres" id="step_roost_guano"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_bones.tres" id="step_roost_bones"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("PlacementProfile_s")
@@ -101,7 +103,7 @@ Shapes = [SubResource("shape_0"), SubResource("shape_1"), SubResource("shape_2")
 DoorChance = 0.1
 Walls = [ExtResource("walls_cave_walls"), ExtResource("walls_veined_cave_walls")]
 Floors = [ExtResource("floors_cave_floor"), ExtResource("floors_earth_floor")]
-Steps = [SubResource("step_giants"), SubResource("step_glowing"), SubResource("step_shelves"), SubResource("step_puffs"), SubResource("step_carpet")]
+Steps = [SubResource("step_giants"), SubResource("step_glowing"), SubResource("step_shelves"), SubResource("step_puffs"), SubResource("step_carpet"), ExtResource("step_roost_guano"), ExtResource("step_roost_bones")]
 Interior = ExtResource("interior_profiles_cavern")
 Id = "fungus_grotto"
 Weight = 2.0

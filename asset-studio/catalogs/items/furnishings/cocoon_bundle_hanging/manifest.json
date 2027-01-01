@@ -1,0 +1,79 @@
+{
+  "key": "furnishings/cocoon_bundle_hanging",
+  "inputs": "1e5edf4eae6772176a0ad6422c76284a285252d7c41e5567135f090357edd924",
+  "files": {
+    "cocoon_bundle_hanging.glb": "0be21354937ae5fbabb825ebd4e0ab090822b43372d93863813eaad1d1074d0e",
+    "lineup.png": "f3b3896a606dd3ef2bcda9c1614daa306dc651365888f9e3e1377804309a5d50"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1340,
+      "bounds": [
+        [
+          -0.8324218392372131,
+          2.390000104904175,
+          -0.657110333442688
+        ],
+        [
+          0.9818639755249023,
+          4.345200061798096,
+          0.8463120460510254
+        ]
+      ],
+      "dimensions": [
+        1.8142858147621155,
+        1.955199956893921,
+        1.5034223794937134
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.181520610834008
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Cocoon Bundle Hanging",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "cocoon_bundle_hanging"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 7000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/cocoon_bundle_hanging.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_props-reference.png. Hangs from the unseen ceiling above walkers, modelled at its own height; its silk is woven by items/spider_silk.py. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

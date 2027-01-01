@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/props/spider/den_silk.gdshader" id="1_silk"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_silk")
+shader_parameter/silk = Color(0.93, 0.92, 0.9, 1)
+shader_parameter/sheen = 0.1

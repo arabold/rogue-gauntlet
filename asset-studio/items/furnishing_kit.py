@@ -15,6 +15,7 @@ import zlib
 import numpy as np
 import manifold3d as mf
 from core import kit
+from items import forge
 from items.solid import Assembly, box, lathe, loop, tube, welded
 
 
@@ -27,6 +28,11 @@ def solid(piece):
     """A closed kit piece as a manifold, so it can be turned and cut like the other primitives."""
     p, f = welded(piece.verts, piece.faces)
     return mf.Manifold(mf.Mesh(np.asarray(p, np.float32), np.asarray(f, np.uint32)))
+
+
+def loft(sections):
+    """A solid through rows of matching section loops, capped at both ends."""
+    return solid(forge.loft(np.asarray(sections, float), 'loft'))
 
 
 def chamfer(size):
@@ -389,14 +395,15 @@ def log(a, rng, length, radius, frame=None, stub=False):
 
 # ---------------------------------------------------------------------------- remains
 
-def bone(a, start, end, radius=.07):
+def bone(a, start, end, radius=.07, knob=6):
+    """A long bone with two knobs at each end; litter that lies about in numbers takes coarser ones with `knob=4`."""
     start, end = np.asarray(start, float), np.asarray(end, float)
     a.add(rod(tuple(start), tuple(end), radius, 6), 'bone')
     side = np.cross(end - start, (0, 1, 0))
     side = side / max(np.linalg.norm(side), 1e-6) * radius * .9
     for p in (start, end):
         for s in (-1, 1):
-            a.add(ball(tuple(p + s * side), (radius * 1.35,) * 3, 6), 'bone')
+            a.add(ball(tuple(p + s * side), (radius * 1.35,) * 3, knob), 'bone')
 
 
 def skull(a, x, z, turn, y=0.0, slot='bone', socket='socket', tilt=0.0, size=1.0):
@@ -575,6 +582,16 @@ def floored(a, slot):
     return a.build(loose=True)
 
 
+def trimmed(a, normal):
+    """The assembly cut off flat at the plane through the origin facing `normal`, still open to more parts."""
+    return part(a).join(a.build_solid().trim_by_plane(normal, 0.0))
+
+
+def floorless(a):
+    """The assembly cut off at the floor, still open to more parts."""
+    return trimmed(a, (0, 1, 0))
+
+
 def wall_backed(a, loose=False):
     """The finished assembly, cut off flat at the wall, z = 0."""
-    return part(a).join(a.build_solid().trim_by_plane((0, 0, 1), 0.0)).build(loose=loose)
+    return trimmed(a, (0, 0, 1)).build(loose=loose)

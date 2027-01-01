@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/spread_bat",
+  "inputs": "c5074c158aa23f324f319b1af08f45444b44514a8970d5cb24f2fa19a29beb73",
+  "files": {
+    "spread_bat.glb": "36ccdbf300394c593dd95d94a1327c2a4db930a5ebba8afc22d992f30ef7d92f",
+    "lineup.png": "4ecc06834be4b5badea100b87d3aecc0a0e7e0f88a5b7e859ab40744f1b781be"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2770,
+      "bounds": [
+        [
+          -1.213572382926941,
+          -0.5016466975212097,
+          -0.28040000796318054
+        ],
+        [
+          1.213572382926941,
+          0.8762190937995911,
+          0.38999998569488525
+        ]
+      ],
+      "dimensions": [
+        2.427144765853882,
+        1.3778657913208008,
+        0.6703999936580658
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.23041555232768177
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Spread Bat",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "spread_bat"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/bat_den/spread_bat.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Bat den prop at KayKit dungeon scale, after a concept drawing of the bat roost at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

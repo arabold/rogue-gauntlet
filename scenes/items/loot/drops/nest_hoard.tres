@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LootDropProfile" format=3]
+
+[ext_resource type="Resource" path="res://scenes/items/gatekeeper_item_policy.tres" id="policy"]
+[ext_resource type="Script" uid="uid://ecq6v7157akx" path="res://scenes/components/LootDropProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/items/loot/loot_nest_hoard.tres" id="table"]
+
+[resource]
+script = ExtResource("profile")
+Table = ExtResource("table")
+CreationPolicy = ExtResource("policy")
+metadata/_custom_type_script = ExtResource("profile")

@@ -51,6 +51,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/cargo_crane.tres" id="g_cargo_crane"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/map_board.tres" id="g_map_board"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/steps/door_torches.tres" id="step_door_torches"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/stray_webs.tres" id="step_stray_webs"]
 
 [sub_resource type="Resource" id="CenterColumns_3"]
 script = ExtResource("12_CenterColumn")
@@ -177,7 +178,7 @@ Walls = [ExtResource("4_stone_walls"), ExtResource("5_ruined_walls"), ExtResourc
 Floors = [ExtResource("7_stone_floor"), ExtResource("8_dirt_floor"), ExtResource("11_drained_ston"), ExtResource("x_bricks_floor"), ExtResource("x_earth_floor"), ExtResource("x_planks_rotten_floor"), ExtResource("f_gothic_worn_floor"), ExtResource("f_gothic_floor")]
 Columns = [SubResource("CenterColumns_3"), SubResource("CornerColumns_4")]
 ColumnChance = 0.25
-Steps = [SubResource("CornersStep_5"), SubResource("AlongWallsStep_6"), SubResource("guest_route"), SubResource("guest_cargo"), SubResource("ScatterStep_7"), SubResource("CornersStep_8"), ExtResource("step_door_torches"), SubResource("ScatterStep_decay"), SubResource("CornersStep_decay_webs")]
+Steps = [SubResource("CornersStep_5"), SubResource("AlongWallsStep_6"), SubResource("guest_route"), SubResource("guest_cargo"), SubResource("ScatterStep_7"), SubResource("CornersStep_8"), ExtResource("step_door_torches"), SubResource("ScatterStep_decay"), SubResource("CornersStep_decay_webs"), ExtResource("step_stray_webs")]
 Interior = ExtResource("interior_profile")
 Id = "storage"
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_cathedral")]

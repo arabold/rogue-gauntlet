@@ -27,7 +27,7 @@ public static partial class RoomAssembler
 			var blueprint = Build(roomType, seed, options);
 			return new RoomCluster(
 				blueprint.Room.Map,
-				[new ClusterMember(blueprint.Room, Vector2I.Zero, "", false, false)],
+				[new ClusterMember(blueprint.Room, Vector2I.Zero, "", false, roomType.ReserveAccess)],
 				roomType);
 		}
 		if (definition is not RoomGroup group)

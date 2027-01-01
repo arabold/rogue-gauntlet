@@ -9,11 +9,8 @@ public static class AreaSpellTargets
 	public const float MissileRange = 16.0f;
 	public const float MissileAimingAngle = 55.0f;
 
-	/// <summary>
-	/// Horizontal radius of a target's body: a monster's own (<see cref="EnemyBase.BodyRadius"/>), else the hero's 0.5 m
-	/// capsule. Every spell contact measures to this edge, so a big monster is reached from farther than a small one.
-	/// </summary>
-	public static float BodyRadius(Node3D target) => target is EnemyBase enemy ? enemy.BodyRadius : EnemyBase.DefaultBodyRadius;
+	/// <summary>A target's own <see cref="ICombatTarget.BodyRadius"/>, else the hero's 0.5 m capsule. Every spell contact measures to this edge.</summary>
+	public static float BodyRadius(Node3D target) => (target as ICombatTarget)?.BodyRadius ?? EnemyBase.DefaultBodyRadius;
 
 	/// <summary>Flat distance from <paramref name="point"/> to the edge of <paramref name="target"/>'s body; negative inside it.</summary>
 	public static float EdgeDistance(Node3D target, Vector3 point) => target.GlobalPosition.HorizontalDistanceTo(point) - BodyRadius(target);
@@ -80,7 +77,7 @@ public static class AreaSpellTargets
 	public static List<Node3D> NearestEligible(IEnumerable<Node3D> candidates, World3D world, Vector3 origin, int maxCount,
 		Func<Node3D, bool> predicate = null) =>
 		[.. candidates.Where(target => IsEligible(target, world, origin) && predicate?.Invoke(target) != false)
-			.OrderBy(target => target.GlobalPosition.HorizontalDistanceTo(origin)).ThenBy(target => target.GetPath().ToString(), StringComparer.Ordinal)
+			.OrderBy(AttackController.IsLastResort).ThenBy(target => target.GlobalPosition.HorizontalDistanceTo(origin)).ThenBy(target => target.GetPath().ToString(), StringComparer.Ordinal)
 			.Take(maxCount)];
 
 	/// <summary>
@@ -99,7 +96,8 @@ public static class AreaSpellTargets
 		}
 		list.Sort((a, b) =>
 		{
-			int c = a.Angle.CompareTo(b.Angle);
+			int c = AttackController.IsLastResort(a.Target).CompareTo(AttackController.IsLastResort(b.Target));
+			if (c == 0) c = a.Angle.CompareTo(b.Angle);
 			return c != 0 ? c : a.Dist.CompareTo(b.Dist);
 		});
 		var result = new List<Node3D>(list.Count);
@@ -111,10 +109,14 @@ public static class AreaSpellTargets
 	public static bool IsEligible(Node3D target, World3D world, Vector3 origin) =>
 		AttackController.IsTargetable(target) && IsVisible(target, world, origin);
 
-	/// <summary>Whether nothing on the <paramref name="cover"/> layers stands between <paramref name="origin"/> and <paramref name="target"/>.</summary>
+	/// <summary>Whether nothing on the <paramref name="cover"/> layers but the target itself, as a solid nest is, stands
+	/// between <paramref name="origin"/> and <paramref name="target"/>.</summary>
 	public static bool IsVisible(Node3D target, World3D world, Vector3 origin, uint cover = WorldSight.Blockers) =>
 		GodotObject.IsInstanceValid(target) && target.IsInsideTree() && target.GetWorld3D() == world
-		&& WorldSight.IsClear(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up, mask: cover);
+		&& WorldSight.IsClear(world, origin + Vector3.Up, target.GlobalPosition + Vector3.Up,
+			target is StaticBody3D ? IsHitOn(target) : null, cover);
+
+	private static Func<GodotObject, Vector3, bool> IsHitOn(Node3D target) => (collider, _) => collider == target;
 
 	/// <summary>Only a damaging hit leaves a burst. Use its identity for variation without advancing combat randomness.</summary>
 	public static void ResolveContact(Node3D target, in DamageContext contact, WorldEffectDefinition hitBurst)

@@ -76,8 +76,8 @@ def parties() -> dict[str, dict]:
     for definition, scenes in C._monster_scenes().items():
         file = R.load(definition)
         # A monster's spell scene has a definition of its own. Summoned variants cost no budget; they count for whoever
-        # summons them.
-        if file.script_class != "MonsterDefinition" or file.get(file.main, "VariantOf"):
+        # summons them. A den's brood is a variant sized for its own depth, and pays for that.
+        if file.script_class != "MonsterDefinition" or (file.get(file.main, "VariantOf") and not file.get(file.main, "BalanceDepth")):
             continue
         for scene in scenes:
             add(_title(R.to_res(scene)), [R.to_res(scene)], definition)

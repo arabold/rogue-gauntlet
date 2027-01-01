@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/rat_burrow_tail",
+  "inputs": "631ac5a0d1b3f6745f76910921047fb0d3e9ea53e05c2ffadc5966c1b488b8b9",
+  "files": {
+    "rat_burrow_tail.glb": "5cb322979992449e143698e07985dbc1481ea9a2e540f2e9912e0401fdff7ba3",
+    "lineup.png": "cd9b7bfd8de1103afa3314fb10a0d8a2a550b6869fa97538e4d8229116bae798"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 640,
+      "bounds": [
+        [
+          -0.10000000149011612,
+          -0.895380437374115,
+          -0.46862202882766724
+        ],
+        [
+          0.10000000149011612,
+          0.18494844436645508,
+          1.7544093132019043
+        ]
+      ],
+      "dimensions": [
+        0.20000000298023224,
+        1.08032888174057,
+        2.2230313420295715
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.043961210285820645
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rat Burrow Tail",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rat_burrow_tail"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/rat_den/rat_burrow_tail.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rat den prop at KayKit dungeon scale, after a concept drawing of the bone nest at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -474,10 +474,12 @@ one line:
 - `FLOOR` `max_monsters` (20) and `slot_share` (0.5), above. In the game, where earlier realms' packs return and cost
   next to nothing deep down, the ordinary floors from depth 13 on that drew 24–34 monsters draw 16–20; the model plays
   no returning packs. The Garrison's ordinary floors went from 10–13 monsters to 12–16.
-- `FLOOR["max_alive"]` (32, the threat profile's `MaximumAliveMonsters`): a nest releases nothing while its floor holds
+- `FLOOR["max_alive"]` (32, the threat profile's `MaximumAliveMonsters`): a great nest releases nothing while its floor holds
   that many living monsters.
-- Each nest scene's `SpawnInterval`, `MaximumAlive` and `TotalSummons` ([level design](level-design.md#encounters));
-  the model does not play nests.
+- A great nest's brood, group size, `SpawnInterval` and `MaximumAlive` ([level design](level-design.md#encounters)).
+  Nest rooms stand outside the balance on purpose: they are authored as optional, high risk for a high reward, so the
+  model does not play them, no budget pays for their brood, and none is tuned to a hero's expected strength. A small nest
+  is a pack like any other: it costs the measured fight of the monsters inside, who all come out at once.
 
 At regular skill, an ordinary floor costs 34–39% of a hero’s health. Area spells gain up to a tenth at depth 5 (Meteor 1.02 → 0.92, Fire Nova
 1.06 → 0.97), single-target ones barely move.

@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/web_funnel",
+  "inputs": "7afc77e650838ccb709f68cc5818bb2d9e1c2aeca7a3c1c0f526a8daf28e7afe",
+  "files": {
+    "web_funnel.glb": "00d0853196dcc4313798060d61baf9803cc1053c492ed2c9ed121a270a837f9e",
+    "lineup.png": "2886d495d2c1d6cda8ff9bb25962fca424dd73f755f0c65f160f69fcc53dbaa6"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 478,
+      "bounds": [
+        [
+          -0.7799999713897705,
+          1.0,
+          0.0
+        ],
+        [
+          0.7799999713897705,
+          2.559999942779541,
+          0.6299999952316284
+        ]
+      ],
+      "dimensions": [
+        1.559999942779541,
+        1.559999942779541,
+        0.6299999952316284
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.14894953813285708
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Web Funnel",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "web_funnel"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5500,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/spider/web_funnel.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Spider den prop at KayKit dungeon scale after the shared concept spider_wall_webs-reference.png. Wall piece for one 4 m panel, flat back on z=0 at its hanging height; non-blocking. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

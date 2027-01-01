@@ -31,6 +31,9 @@ public partial class Airflow : Node
 	[Export(PropertyHint.Range, "0,2,0.05")] public float PlaybackSpeed { get; set; } = 1;
 	public float Elapsed { get; private set; }
 	public bool IsActive => Enabled && Profile != null && _lighting?.IsEffectEnabled(EnvironmentalEffect.Wind) != false;
+	// The draft for shaders that move by themselves and share one material, such as spider silk: wind along world X and Z,
+	// then the clock. All zero while the air stands still.
+	private static readonly StringName DraftGlobal = "draft";
 	private Action _unwatchProfile;
 	private WorldLighting _lighting;
 
@@ -63,8 +66,27 @@ public partial class Airflow : Node
 			profile => profile.Changed += RefreshActive, profile => profile.Changed -= RefreshActive);
 	}
 
-	public override void _Process(double delta) => Elapsed += (float)delta * Mathf.Clamp(PlaybackSpeed, 0, 2);
+	public override void _Process(double delta)
+	{
+		Elapsed += (float)delta * Mathf.Clamp(PlaybackSpeed, 0, 2);
+		var wind = Sample(Vector3.Zero);
+		RenderingServer.GlobalShaderParameterSet(DraftGlobal, new Vector3(wind.X, wind.Y, Elapsed));
+	}
+
+	public override void _ExitTree()
+	{
+		if (!Engine.IsEditorHint()) StillDraft();
+	}
+
 	public Vector2 Sample(Vector3 position) => IsActive ? Profile.Sample(position, Elapsed) : Vector2.Zero;
-	private void RefreshActive() { SetProcess(IsActive); EmitSignalActiveChanged(IsActive); }
+	private void RefreshActive()
+	{
+		SetProcess(IsActive);
+		if (!IsActive) StillDraft();
+		EmitSignalActiveChanged(IsActive);
+	}
+
+	private static void StillDraft() => RenderingServer.GlobalShaderParameterSet(DraftGlobal, Vector3.Zero);
+
 	public override string[] _GetConfigurationWarnings() => Profile == null ? ["Assign an AirflowProfile."] : [];
 }

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-props/spider/egg_clutch_hatched.glb" id="body"]
+[ext_resource type="ArrayMesh" path="res://scenes/props/spider/silk/egg_clutch_hatched.res" id="silk"]
+[ext_resource type="Material" path="res://scenes/props/spider/den_silk.tres" id="silk_material"]
+
+[node name="EggClutchHatched" type="Node3D"]
+
+[node name="Body" parent="." instance=ExtResource("body")]
+
+[node name="Silk" type="MeshInstance3D" parent="."]
+layers = 256
+material_override = ExtResource("silk_material")
+cast_shadow = 0
+mesh = ExtResource("silk")

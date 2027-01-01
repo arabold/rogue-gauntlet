@@ -81,7 +81,9 @@ public partial class MapGenerator
 	/// </summary>
 	private List<Vector3> NestSpots(PackedScene nest, Basis heading, IEnumerable<Vector3> candidates)
 	{
-		var body = GeometryOf(nest).Solids.Aggregate((box, other) => box.Merge(other));
+		var geometry = GeometryOf(nest);
+		// Eggs block nobody, so they have no collision to measure.
+		var body = geometry.Solids.Count > 0 ? geometry.Solids.Aggregate((box, other) => box.Merge(other)) : geometry.Envelope;
 		return [.. candidates.Where(point => IsFootprintFree(CollisionOutlines.FromBox(body, new Transform3D(heading, point))))];
 	}
 

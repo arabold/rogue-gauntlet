@@ -27,6 +27,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="floors_cave_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/mine.tres" id="interior_profiles_mine"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="looks_jungle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_guano.tres" id="step_roost_guano"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/steps/roost_bones.tres" id="step_roost_bones"]
 
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("PlacementProfile_s")
@@ -124,7 +126,7 @@ Shapes = [SubResource("shape_0"), SubResource("shape_1"), SubResource("shape_2")
 DoorChance = 0.3
 Walls = [ExtResource("walls_cave_walls"), ExtResource("walls_mine_walls"), ExtResource("walls_veined_cave_walls")]
 Floors = [ExtResource("floors_earth_floor"), ExtResource("floors_cave_floor")]
-Steps = [SubResource("step_cookfire"), SubResource("step_tents"), SubResource("step_hoard"), SubResource("step_lookout"), SubResource("step_washing"), SubResource("step_nests"), SubResource("step_leavings")]
+Steps = [SubResource("step_cookfire"), SubResource("step_tents"), SubResource("step_hoard"), SubResource("step_lookout"), SubResource("step_washing"), SubResource("step_nests"), SubResource("step_leavings"), ExtResource("step_roost_guano"), ExtResource("step_roost_bones")]
 Interior = ExtResource("interior_profiles_mine")
 Id = "kobold_camp"
 Weight = 2.2

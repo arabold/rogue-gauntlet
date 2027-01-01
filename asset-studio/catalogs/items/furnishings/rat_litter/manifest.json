@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/rat_litter",
+  "inputs": "0a332089833fd203aeb0d87b173b3180076fe1bfdcbf71d41021d7a3507284e3",
+  "files": {
+    "rat_litter.glb": "6411cea1e42504afbc7e90e40d3dc6218a4e89bfef6e74b0bd74b3992fa5c183",
+    "lineup.png": "7b12fc3f6107a13a0cd40efba49bd93bbd5760bc0c05725483d1b08bc592351f"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3646,
+      "bounds": [
+        [
+          -1.0685175657272339,
+          0.0,
+          -1.0187016725540161
+        ],
+        [
+          1.0170319080352783,
+          0.625,
+          1.0106017589569092
+        ]
+      ],
+      "dimensions": [
+        2.085549473762512,
+        0.625,
+        2.0293034315109253
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6810146985663793
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Rat Litter",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "rat_litter"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 3,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/rat_den/rat_litter.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Rat den prop at KayKit dungeon scale, after a concept drawing of the bone nest at den size. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

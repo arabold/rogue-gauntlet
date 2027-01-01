@@ -5,6 +5,6 @@ public enum SurfaceCut
 	None,
 	/// <summary>A wall or door frame: cut down to a jagged stub.</summary>
 	Wall,
-	/// <summary>A prop hanging on a wall, such as a torch or banner: it shrinks away.</summary>
+	/// <summary>A prop hanging on a wall, such as a torch or banner: it fades out.</summary>
 	Mounted
 }

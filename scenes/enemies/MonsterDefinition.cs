@@ -18,13 +18,13 @@ public partial class MonsterDefinition : Resource
 	[Export] public string Id { get; set; } = "";
 	[Export] public string DisplayName { get; set; } = "";
 	/// <summary>
-	/// The <see cref="Id"/> of the monster this is a summoned variant of. It carries that monster's name, and sighting it
+	/// The <see cref="Id"/> of the monster this is a variant of, summoned or bred in a den. It carries that monster's name, and sighting it
 	/// fills that monster's bestiary page: players meet one kind of creature, however it got there. Empty for a monster
 	/// with a page of its own.
 	/// </summary>
 	[Export] public string VariantOf { get; set; } = "";
-	/// <summary>The name for tools and combat traces, which keep a summoned variant apart from its monster; players see <see cref="DisplayName"/>.</summary>
-	public string DebugName => string.IsNullOrEmpty(VariantOf) ? DisplayName : $"{DisplayName} (summoned)";
+	/// <summary>The name for tools and combat traces, which keep a variant apart from its monster; players see <see cref="DisplayName"/>.</summary>
+	public string DebugName => string.IsNullOrEmpty(VariantOf) ? DisplayName : $"{DisplayName} ({Id})";
 	/// <summary>The journal's ID for a sighting of this monster.</summary>
 	public string BestiaryId => string.IsNullOrEmpty(VariantOf) ? Id : VariantOf;
 

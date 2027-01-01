@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/spawn/BirthSpawnComponent.cs" id="birth"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/web_bind.tres" id="cue"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/birth_landing_dust.tscn" id="dust"]
+
+[sub_resource type="StandardMaterial3D" id="silk"]
+albedo_color = Color(0.93, 0.92, 0.88, 1)
+roughness = 0.7
+emission_enabled = true
+emission = Color(0.3, 0.29, 0.26, 1)
+
+[sub_resource type="SphereMesh" id="thread"]
+material = SubResource("silk")
+radius = 1.0
+height = 2.0
+radial_segments = 6
+rings = 8
+
+[node name="SpiderBirth" type="Node3D" node_paths=PackedStringArray("Strand", "Droplets")]
+script = ExtResource("birth")
+Strand = NodePath("Strand")
+Droplets = NodePath("Landing")
+Duration = 0.85
+ReleaseHeight = 0.0
+ArcHeight = 1.5
+Somersaults = 1
+StrandThickness = 0.022
+SplitCue = ExtResource("cue")
+
+[node name="Strand" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("thread")
+
+[node name="Landing" parent="." instance=ExtResource("dust")]

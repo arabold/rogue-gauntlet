@@ -452,11 +452,21 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		SpawnAnimation.Begin();
 	}
 
+	/// <summary>Gives a monster that is not in the tree yet <paramref name="birth"/> as its entrance.</summary>
+	public void UseEntrance(BirthSpawnComponent birth)
+	{
+		birth.Model = Rig;
+		Actor.AddChild(birth);
+		SpawnAnimation = birth;
+	}
+
+	/// <summary>Every monster scene adds its rig as Pivot/Model. Pivot itself carries hit recoil and jolts.</summary>
+	private Node3D Rig => Actor.GetNodeOrNull<Node3D>("Pivot/Model");
+
 	/// <summary>Use the navigation layer and body dimensions so new monsters inherit an entrance without extra scene wiring.</summary>
 	private SpawnAnimationComponent CreateEntrance()
 	{
-		// Every monster scene adds its rig as Pivot/Model. Pivot itself carries hit recoil and jolts.
-		var model = Actor.Pivot.GetNodeOrNull<Node3D>("Model");
+		var model = Rig;
 		if (model == null)
 		{
 			GD.PushError($"{Actor.Name}: an entrance needs the monster's rig at Pivot/Model.");

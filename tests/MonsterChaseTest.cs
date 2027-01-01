@@ -91,8 +91,12 @@ public class MonsterChaseTest
 		var navigation = rat.EnemyBehaviorComponent.Navigation;
 		await Settle(runner);
 		rat.EnemyBehaviorComponent.AIEnabled = false;
-		// The threat stands right next to the rat; fleeing must put real distance between them.
-		AssertBool(navigation.TryFindTraversable(rat.GlobalPosition + Vector3.Right * 2, 2, out var near)).IsTrue();
+		// The threat stands right next to the rat, with open floor on its other side so it is not cornered; fleeing must
+		// put real distance between them.
+		var open = Enumerable.Range(0, 8).Select(turn => Vector3.Right.Rotated(Vector3.Up, turn * Mathf.Tau / 8)).FirstOrDefault(away =>
+			Enumerable.Range(1, 8).All(step => navigation.TryFindTraversable(rat.GlobalPosition + away * step, .3f, out _)));
+		AssertBool(open != Vector3.Zero).OverrideFailureMessage("The rat has no open floor to flee over.").IsTrue();
+		AssertBool(navigation.TryFindTraversable(rat.GlobalPosition - open * 2, 2, out var near)).IsTrue();
 		var threat = AddMarker(level, near);
 		float before = rat.GlobalPosition.HorizontalDistanceTo(threat.GlobalPosition);
 		for (int frame = 0; frame < 180 && rat.GlobalPosition.HorizontalDistanceTo(threat.GlobalPosition) <= before + 6; frame++)

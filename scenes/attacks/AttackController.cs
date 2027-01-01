@@ -1137,7 +1137,8 @@ public partial class AttackController : Node, IParryInterruptible
 		CombatAllegiance.CollectHostileCandidates(GetTree(), _actor, _hostileBuffer);
 		return _hostileBuffer
 			.Where(candidate => IsValidAimTarget(candidate) && TestLineOfSight(candidate, range, aimingAngle, overCover))
-			.OrderBy(GetAimAngle)
+			.OrderBy(IsLastResort)
+			.ThenBy(GetAimAngle)
 			.ThenBy(candidate => _actor.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition));
 	}
 
@@ -1220,11 +1221,14 @@ public partial class AttackController : Node, IParryInterruptible
 
 	/// <summary>
 	/// A living target that aim-assist and seeking spells may pick out: an enemy lying in wait
-	/// (<see cref="EnemyBase.IsConcealed"/>), or a part of one, is not given away. Blasts that hit everyone in range still
+	/// (<see cref="ICombatTarget.IsConcealed"/>), or a part of one, is not given away. Blasts that hit everyone in range still
 	/// reach it.
 	/// </summary>
 	public static bool IsTargetable(Node node) =>
-		IsLivingTarget(node) && (node as EnemyBase ?? node.GetParent() as EnemyBase) is not { IsConcealed: true };
+		IsLivingTarget(node) && (node as ICombatTarget ?? node.GetParent() as ICombatTarget) is not { IsConcealed: true };
+
+	/// <inheritdoc cref="ICombatTarget.IsLastResort"/>
+	public static bool IsLastResort(Node node) => node is ICombatTarget { IsLastResort: true };
 
 	protected virtual float DefaultAimAssistReach => DefaultMeleeContact?.Reach ?? 0f;
 
@@ -1256,6 +1260,12 @@ public partial class AttackController : Node, IParryInterruptible
 			if (distSq > maxRangeSq) continue;
 			float angle = forward.HorizontalAngleTo(offset);
 			if (angle > MeleeAimAssistAngle) continue;
+			bool lastResort = IsLastResort(candidate);
+			if (best != null && lastResort != IsLastResort(best))
+			{
+				if (lastResort) continue;
+				bestAngle = float.PositiveInfinity;
+			}
 			if (angle < bestAngle || (Mathf.IsEqualApprox(angle, bestAngle) && distSq < bestDistSq))
 			{
 				best = candidate;

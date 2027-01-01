@@ -238,7 +238,7 @@ public partial class RunStatisticsObserver : Node
 	/// <summary>The monster or nest <paramref name="target"/> belongs to; null for scenery.</summary>
 	private static string MonsterId(HurtBoxComponent target) => target.GetParent() switch
 	{
-		DestructibleNest nest => nest.SceneFilePath,
+		MonsterNest nest => nest.SceneFilePath,
 		_ => target.GetAncestorOrNull<EnemyBase>()?.Definition?.Id
 	};
 
