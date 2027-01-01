@@ -12,4 +12,12 @@ public static class LootVisuals
 		KeyItem key => key.MarkerColor,
 		_ => GamePalette.Quality(item),
 	};
+
+	/// <summary>Gold, consumables and ordinary gear are everyday finds; keys, Magic and Rare are treasure.</summary>
+	public static LootBeamTier ResolveTier(Item item) => item switch
+	{
+		IQualityItem { Quality: ItemQuality.Unique } => LootBeamTier.Unique,
+		KeyItem or IQualityItem { Quality: >= ItemQuality.Magic } => LootBeamTier.Treasure,
+		_ => LootBeamTier.Everyday,
+	};
 }

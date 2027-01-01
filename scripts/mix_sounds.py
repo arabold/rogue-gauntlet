@@ -360,6 +360,10 @@ RECIPES = {
 	"reveal_trap": [hit(spell("healing", 6), 0.12, 0, 0.9, 0.5), layer(rpg("metal_latch"), 0.7, -4, 0.1), layer(impact("impactMining"), 0.8, -8, 0.12, 0.2)],
 	"reveal_secret": [hit(spell("healing", 6), 0.2, 0, 0.75, 0.8)]
 		+ [layer(impact("impactMining"), 0.55 + 0.05 * stone, -4 - 2 * stone, 0.08 + 0.13 * stone, 0.25) for stone in range(4)] + [layer(impact("impactPunch_heavy"), 0.5, -6, 0.5, 0.3)],
+	# A find worth running for comes into view: small bells struck almost together, as a wind chime is. A Unique rings fuller, over one deep bell.
+	"loot_rare": [layer(BELL, 2.6, -2), layer(BELL, 3.5, -5, 0.07), hit(spell("healing", 6), 0.15, -16, 1.2, 0.5)],
+	"loot_unique": [layer(BELL, 1.0, -4), layer(BELL, 2.0, -3, 0.04), layer(BELL, 2.6, -3, 0.13), layer(BELL, 3.5, -5, 0.21), layer(BELL, 4.3, -8, 0.32),
+		hit(spell("healing", 6), 0.3, -12, 1.1, 1.0)],
 	# A bull's bellow, nearly as recorded, over a deeper throat.
 	"minotaur_roar": [layer([(f"{GROWL}beast_growl_3.wav", pitch) for pitch in (0.95, 0.9, 1, 0.92, 0.98)], length=2.4),
 		layer([(f"{GROWL}beast_growl_4.wav", pitch) for pitch in (1, 0.95, 1.05, 0.97, 1.03)], gain=-7, length=2.2)],
@@ -711,7 +715,7 @@ _loaded = {}
 
 
 # The halls a sound rings through: seconds until the echo is gone, and its level in dB beside the sound itself.
-HALLS = {"great_door_swing": (2.2, -9), "great_door_slam": (3.6, -3), "great_door_open": (2.8, -6)}
+HALLS = {"great_door_swing": (2.2, -9), "great_door_slam": (3.6, -3), "great_door_open": (2.8, -6), "loot_rare": (1.2, -8), "loot_unique": (2.4, -5)}
 
 
 def envelope(samples, seconds):

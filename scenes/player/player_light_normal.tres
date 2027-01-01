@@ -7,5 +7,4 @@ script = ExtResource("1_profile")
 Energy = 0.4
 Attenuation = 0.0
 LightLayers = 4293918975
-HighlightEnergy = 0.5
-HighlightLayers = 4
+HighlightEnergy = 0.0

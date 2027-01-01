@@ -41,6 +41,9 @@ public partial class Realm : Resource
 	/// <summary>Multiplies the shared fill's color (overhead and ambient light) on the realm's floors, warming the cool
 	/// dungeon fill where it would leave earthen surfaces murky; presentation only.</summary>
 	[Export] public Color FillTint { get; set; } = Colors.White;
+	/// <summary>The mood over the finished picture of the realm's floors, which no light can give: what hue its shadows,
+	/// middle and highlights lean to; none shows the picture as lit. Presentation only.</summary>
+	[Export] public ColorGrade Grade { get; set; }
 	/// <summary>How wet the realm's stone and earth are, from dry (0) to soaked (1): how much of them is damp and how
 	/// it shines (<see cref="DungeonSurfaceFinish.Wetness"/>); presentation only.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float Wetness { get; set; } = .35f;

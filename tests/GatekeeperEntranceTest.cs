@@ -36,6 +36,9 @@ public class GatekeeperEntranceTest
 		var early = Monsters(level);
 		var stage = EntranceStage.Near(boss);
 		float health = boss.HealthComponent.CurrentHealth;
+		var fires = level.FindChildren("*", "", true, false).OfType<ArenaFire>().ToArray();
+		AssertInt(fires.Length).OverrideFailureMessage("only the bull ring brings its own fire: its sand and six posts").IsEqual(depth == 10 ? 7 : 0);
+		AssertBool(fires.Any(IsBurning)).OverrideFailureMessage("the arena burns before the fight").IsFalse();
 
 		AssertInt(company).OverrideFailureMessage("this floor's gatekeeper has no company to bring").IsGreater(0);
 		AssertBool(boss.IsHiddenFromHero && boss.HurtBoxComponent.Invulnerable && boss.CollisionLayer == 0)
@@ -53,6 +56,7 @@ public class GatekeeperEntranceTest
 		AssertBool(tree.Paused).OverrideFailureMessage("the game went on before the entrance ended").IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !tree.Paused, 10);
 
+		AssertBool(fires.All(IsBurning)).OverrideFailureMessage("the arena is still dark in the fight").IsTrue();
 		AssertVector(hero.GlobalPosition).IsEqualApprox(stood, Vector3.One * .05f);
 		foreach (var monster in Monsters(level).Except(early).Append(boss))
 		{
@@ -67,6 +71,8 @@ public class GatekeeperEntranceTest
 		AssertLandmarkIsSpent(stage);
 	}
 
+	private static bool IsBurning(ArenaFire fire) => fire.Light?.Visible ?? fire.Flame.Emitting;
+
 	/// <summary>Spawning a hidden boss is silent. The battle lasts from the sealing door through the entrance until death.</summary>
 	[TestCase]
 	public async Task BattleMusicFollowsTheSealedRoomAndEndsOnDeath()
@@ -76,15 +82,19 @@ public class GatekeeperEntranceTest
 		var (boss, hero, tree) = Stage(level, TestFactories.GarrisonGatekeeperDepth);
 		var music = GameSession.Instance.GetNode<MusicController>("AudioController/MusicController");
 		AssertString(music.CurrentContext).IsEqual("Exploration");
+		float calmFill = level.Lighting.OverheadLight.LightEnergy;
 
 		WalkIn(level, hero);
 		await TestFactories.AwaitPhysicsUntil(runner, () => tree.Paused, 2);
 		AssertString(music.CurrentContext).IsEqual("Boss");
 		await TestFactories.AwaitPhysicsUntil(runner, () => !tree.Paused, 12);
 		AssertString(music.CurrentContext).IsEqual("Boss");
+		AssertFloat(level.Lighting.OverheadLight.LightEnergy).OverrideFailureMessage("the room did not darken during the entrance").IsLess(calmFill * .9f);
 
 		boss.HealthComponent.TakeDamage(boss.HealthComponent.MaxHealth);
 		AssertString(music.CurrentContext).IsEqual("Exploration");
+		await TestFactories.AwaitPhysicsUntil(runner, () => Mathf.IsEqualApprox(level.Lighting.OverheadLight.LightEnergy, calmFill), 5);
+		AssertFloat(level.Lighting.OverheadLight.LightEnergy).OverrideFailureMessage("the boss's death did not lift the mood").IsEqualApprox(calmFill, .0001f);
 
 		// Back on the cleared floor, the room it died in seals nobody in and starts no battle.
 		level.Generate();

@@ -69,6 +69,7 @@ public partial class RealmEncounterController : Node
 		if (_inBattle) return;
 		_inBattle = true;
 		SignalBus.EmitBossEncounterChanged(_level, true, _gatekeeper.Definition.BossMusic);
+		_level.Lighting?.BeginBattle(_level.Floor.Encounter.Definition.BattleLook);
 	}
 
 	private void OnGatekeeperDied()
@@ -83,6 +84,7 @@ public partial class RealmEncounterController : Node
 		if (!_inBattle) return;
 		_inBattle = false;
 		SignalBus.EmitBossEncounterChanged(_level, false, null);
+		_level.Lighting?.EndBattle();
 	}
 
 	public override void _ExitTree() => EndBattle();

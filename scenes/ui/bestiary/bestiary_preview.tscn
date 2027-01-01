@@ -18,6 +18,7 @@ Lighting = NodePath("WorldLighting")
 
 [node name="WorldLighting" parent="." instance=ExtResource("lighting")]
 FillScale = 2.6923077
+DisabledEffects = 1024
 
 [node name="OverheadLight" parent="WorldLighting" index="0"]
 light_energy = 0.04457143

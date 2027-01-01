@@ -121,7 +121,7 @@ public partial class LevelItemPersistence : Node
 				ValidatePosition(record.Position);
 				Item item = ItemSaveCodec.Restore(record.Item);
 				var node = PickupScene.Instantiate<LootableItem>();
-				node.Item = item; node.Quantity = record.Item.Quantity;
+				node.Item = item; node.Quantity = record.Item.Quantity; node.IsKnownIfExplored = true;
 				prepared.Add((node, Position(record.Position)));
 			}
 		}

@@ -49,6 +49,7 @@ public class HarnessLookTest
 		arena.Dress();
 		AssertFloat(arena.Lighting.FillScale).IsEqual(mines.FillScale);
 		AssertFloat(arena.SurfaceFinish.Wetness).IsEqual(mines.Wetness);
+		AssertObject(arena.Lighting.Environment.AdjustmentColorCorrection).IsSame(mines.Grade.Texture);
 	}
 
 	[TestCase]

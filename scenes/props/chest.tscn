@@ -114,7 +114,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="chest/StaticBody3D"]
 shape = SubResource("ConvexPolygonShape3D_ioc10")
 
-[node name="InteractiveComponent" parent="." instance=ExtResource("3_p08mt")]
+[node name="InteractiveComponent" parent="." node_paths=PackedStringArray("LitVisual") instance=ExtResource("3_p08mt")]
+LitVisual = NodePath("../chest")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
 [node name="LootTableComponent" parent="." instance=ExtResource("4_loot_comp")]

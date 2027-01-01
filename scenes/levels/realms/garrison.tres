@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="Realm" format=3 uid="uid://dcyx7ayrx64bx"]
 
 [ext_resource type="Resource" uid="uid://dofvn5ixh5y8r" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/color_grades/garrison.tres" id="grade"]
 [ext_resource type="Resource" uid="uid://pc6ewpd0ny56" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
 [ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
 [ext_resource type="Resource" uid="uid://ch1qxpjtjaiyk" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
@@ -55,6 +56,7 @@ Tag = ExtResource("tag_realm_garrison")
 Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
+Grade = ExtResource("grade")
 Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_undead_0"), SubResource("motif_undead_1"), SubResource("motif_decay_2")]
 FloorPlans = [SubResource("plan_cluster"), SubResource("plan_hallway")]

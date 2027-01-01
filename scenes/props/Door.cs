@@ -54,7 +54,9 @@ public partial class Door : Node3D
 		set
 		{
 			field = value;
-			if (IsNodeReady() && !_isAnimating) { Update(); }
+			if (!IsNodeReady()) return;
+			if (!_isAnimating) { Update(); }
+			RefreshLight();
 		}
 	} = false;
 
@@ -148,6 +150,16 @@ public partial class Door : Node3D
 			if (key != null && !Engine.IsEditorHint()) KeyMarker.SetTint(key.MarkerColor);
 		}
 		RefreshIndicator();
+		RefreshLight();
+	}
+
+	/// <summary>Lets the <see cref="WorldLighting.InteractiveLight"/> reach a door that waits to be opened: not one still
+	/// hidden, which it would give away, nor one that is open or sealed.</summary>
+	private void RefreshLight()
+	{
+		if (Engine.IsEditorHint()) return;
+		foreach (var leaf in Leaves)
+			VisualHelper.SetRenderLayer(leaf, VisualHelper.InteractiveLightRenderLayer, IsDiscovered && !IsOpen && !IsSealed);
 	}
 
 	/// <summary>The access state a save records; the inverse of <see cref="RestoreAccess"/>.</summary>
@@ -236,6 +248,7 @@ public partial class Door : Node3D
 	public void Seal(string label)
 	{
 		_sealLabel = label;
+		RefreshLight();
 		SealVisual?.Appear();
 		if (!IsOpen && !_isAnimating) return;
 		CloseDoor(SlamSeconds);
@@ -246,6 +259,7 @@ public partial class Door : Node3D
 	{
 		if (IsSealed) SealVisual?.Break();
 		_sealLabel = null;
+		RefreshLight();
 	}
 
 	/// <summary>Swings an open door shut without anybody's hand on it.</summary>

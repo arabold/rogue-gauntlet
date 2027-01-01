@@ -15,6 +15,8 @@ public partial class RealmEncounterProfile : Resource
 	[Export] public PackedScene GatekeeperScene { get; set; }
 	[Export] public LargeActorFitProfile GatekeeperFit { get; set; }
 	[Export] public string GatekeeperName { get; set; } = "Gatekeeper";
+	/// <summary>How the gatekeeper's fight lights its realm; without one, the world's <see cref="WorldLighting.DefaultBattleLook"/>.</summary>
+	[Export] public BattleLook BattleLook { get; set; }
 	/// <summary>The monster a placed chest may turn out to be; without one every chest is a chest.</summary>
 	[Export] public PackedScene MimicScene { get; set; }
 	/// <summary>Chance that each chest placed on the realm's floors is a mimic, rolled per chest on its own seeded stream.</summary>
