@@ -67,6 +67,14 @@ public partial class LootableItem : Node3D
 	public bool WaitForPlayerExited { get; set; }
 
 	/// <summary>
+	/// The hero put this down or a save brought it back, so it is no find, and stays silent, if it lies in explored
+	/// space from the start. A generated item there is new: its tile may be uncovered before its first frame.
+	///
+	/// This must be set before the LootableItem is added to the tree!
+	/// </summary>
+	public bool IsKnownIfExplored { get; set; }
+
+	/// <summary>
 	/// Makes a fresh drop fly out of <paramref name="source"/> (a world position) after <paramref name="delay"/> seconds
 	/// instead of appearing in place: it arcs to the pickup's own position, tumbling, lands with a hop and rests long
 	/// enough to show what dropped. Only then does it join the magnet.
@@ -360,18 +368,20 @@ public partial class LootableItem : Node3D
 	{
 		bool visible = _exploration?.IsRevealed(GlobalPosition) == true;
 		if (_discovered == visible) return visible;
-		// Lying in explored space from the start: the hero put it down, or a save brought it back. Neither is a find.
-		if (_discovered == null && visible && !_throwing) _unseenCue = null;
+		if (_discovered == null && visible && IsKnownIfExplored) _unseenCue = null;
 		_discovered = visible;
 		Visible = visible; // Gates the entire subtree, including the model, helpers, labels and the beam.
 		RefreshMarkers();
 		return visible;
 	}
 
-	/// <summary>A tile can be revealed beyond the edge of the screen, so the chime waits until the camera shows the item.</summary>
+	/// <summary>A tile can be revealed beyond the edge of the screen, and a far zoom shows items out of earshot, so the
+	/// chime waits until the item is both in the picture and close enough to be heard.</summary>
 	private void ChimeOnceOnScreen()
 	{
 		if (GetViewport().GetCamera3D()?.IsPositionInFrustum(GlobalPosition) != true) return;
+		if (GetViewport().GetAudioListener3D() is { } listener
+			&& listener.GlobalPosition.DistanceTo(GlobalPosition) > _unseenCue.MaxDistance) return;
 		_unseenCue.EmitFrom(this);
 		_unseenCue = null;
 	}

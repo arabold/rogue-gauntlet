@@ -120,7 +120,7 @@ public partial class WorldLighting : WorldEnvironment
 	} = Colors.White;
 
 	/// <summary>The grade over this world's finished picture; none keeps the environment's own look. Darkness goes
-	/// without: a grade would tint the black and bleach what the hero's torch lights.</summary>
+	/// without: a grade would tint the black and bleach what the hero's torch lights. A battle's contrast and color stay out of it too.</summary>
 	[Export]
 	public ColorGrade Grade
 	{
@@ -235,7 +235,7 @@ public partial class WorldLighting : WorldEnvironment
 		// Inspector edits in the editor must never write into the shared environment resource.
 		if (Engine.IsEditorHint()) return;
 		bool overhead = !IsDark && IsEffectEnabled(EnvironmentalEffect.OverheadLight);
-		bool graded = IsEffectEnabled(EnvironmentalEffect.ColorGrade);
+		bool graded = !IsDark && IsEffectEnabled(EnvironmentalEffect.ColorGrade);
 		float tension = graded ? Tension : 0f;
 		float fill = FillScale * Mathf.Lerp(1f, BattleLook.Fill, tension);
 		Color tint = FillTint * Colors.White.Lerp(Grade?.Hue ?? Colors.White, BattleLook.Tint * tension);
@@ -257,7 +257,7 @@ public partial class WorldLighting : WorldEnvironment
 			Environment.SsrEnabled = reflections && _normalSsr;
 			Environment.FogEnabled = fog && _normalFog;
 			Environment.VolumetricFogEnabled = fog && _normalVolumetricFog;
-			Environment.AdjustmentColorCorrection = graded && !IsDark ? Grade?.Texture : null;
+			Environment.AdjustmentColorCorrection = graded ? Grade?.Texture : null;
 			Environment.AdjustmentContrast = _normalContrast * Mathf.Lerp(1f, BattleLook.Contrast, tension);
 			Environment.AdjustmentSaturation = _normalSaturation * Mathf.Lerp(1f, BattleLook.Saturation, tension);
 		}

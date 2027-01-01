@@ -107,9 +107,14 @@ public class WorldLightingTest
 		lighting.Grade = grade;
 		AssertObject(lighting.Environment.AdjustmentColorCorrection).IsSame(grade.Texture);
 		AssertObject(authored.AdjustmentColorCorrection).IsNull();
+		float contrast = lighting.Environment.AdjustmentContrast;
+		lighting.Tension = 1f;
+		AssertFloat(lighting.Environment.AdjustmentContrast).IsGreater(contrast);
 		lighting.IsDark = true;
 		AssertObject(lighting.Environment.AdjustmentColorCorrection).OverrideFailureMessage("a dark floor is graded").IsNull();
+		AssertFloat(lighting.Environment.AdjustmentContrast).OverrideFailureMessage("a battle grades a dark floor").IsEqual(contrast);
 		lighting.IsDark = false;
+		lighting.Tension = 0f;
 		AssertObject(lighting.Environment.AdjustmentColorCorrection).IsSame(grade.Texture);
 		lighting.DisabledEffects = EnvironmentalEffect.ColorGrade;
 		AssertObject(lighting.Environment.AdjustmentColorCorrection).IsNull();

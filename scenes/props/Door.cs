@@ -54,7 +54,9 @@ public partial class Door : Node3D
 		set
 		{
 			field = value;
-			if (IsNodeReady() && !_isAnimating) { Update(); }
+			if (!IsNodeReady()) return;
+			if (!_isAnimating) { Update(); }
+			RefreshLight();
 		}
 	} = false;
 

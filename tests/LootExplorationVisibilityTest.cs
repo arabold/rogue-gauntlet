@@ -80,7 +80,7 @@ public class LootExplorationVisibilityTest
 		AssertBool(beam.GetNode<GpuParticles3D>("Sparks").Emitting).IsTrue();
 		AssertBool(beam.IsVisibleInTree()).IsTrue();
 	}
-	/// <summary>A Unique chimes once when its tile is uncovered, and never again; an everyday find stays silent.</summary>
+	/// <summary>A great find chimes once, when it can be seen and heard; a lesser one stays silent.</summary>
 	[TestCase(ItemQuality.Unique, 1), TestCase(ItemQuality.Rare, 1), TestCase(ItemQuality.Magic, 0)]
 	public async Task AGreatFindChimesOnceWhenItComesIntoView(ItemQuality quality, int chimes)
 	{
@@ -100,11 +100,23 @@ public class LootExplorationVisibilityTest
 		{
 			await TestFactories.AwaitPhysicsFrames(runner, 3);
 			AssertInt(heard).IsEqual(0);
+			// Out of earshot it keeps its chime for later.
+			var listener = new AudioListener3D { Position = new Vector3(8, 0, 80) };
+			runner.Scene().AddChild(listener); listener.MakeCurrent();
 			Reveal(level, floor, pickup.GlobalPosition);
+			await TestFactories.AwaitPhysicsFrames(runner, 10);
+			AssertInt(heard).OverrideFailureMessage("chimed out of earshot").IsEqual(0);
+			listener.Position = pickup.GlobalPosition;
+			await TestFactories.AwaitPhysicsFrames(runner, 10);
+			AssertInt(heard).IsEqual(chimes);
+			// A generated item whose tile is uncovered before its first frame is a find all the same.
+			var first = pickup; pickup = Found(quality); heard = 0;
+			level.AddWorldNode(pickup, first.GlobalPosition);
 			await TestFactories.AwaitPhysicsFrames(runner, 10);
 			AssertInt(heard).IsEqual(chimes);
 			// What the hero puts down in explored space is no find.
 			var dropped = pickup; pickup = Found(quality); heard = 0;
+			pickup.IsKnownIfExplored = true;
 			level.AddWorldNode(pickup, dropped.GlobalPosition);
 			await TestFactories.AwaitPhysicsFrames(runner, 10);
 			AssertInt(heard).IsEqual(0);

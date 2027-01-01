@@ -23,6 +23,11 @@ public class InteractiveLightTest
 
 		door.Open();
 		AssertBool(IsLit(door)).OverrideFailureMessage("an open door still calls for attention").IsFalse();
+
+		door.IsOpen = false;
+		AssertBool(IsLit(door)).IsTrue();
+		door.IsOpen = true;
+		AssertBool(IsLit(door)).OverrideFailureMessage("a door opened by its property keeps its light").IsFalse();
 	}
 
 	[TestCase]
