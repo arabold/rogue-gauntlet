@@ -543,6 +543,231 @@
 				0.1,
 				0.7
 			]
+		},
+		"axe_swish_0": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 1,
+			"cut": [
+				0.24,
+				0.42
+			]
+		},
+		"axe_swish_1": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0.04,
+				0.17
+			]
+		},
+		"axe_swish_2": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0.05,
+				0.26
+			]
+		},
+		"axe_swish_3": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 7,
+			"cut": [
+				0.05,
+				0.18
+			]
+		},
+		"axe_swish_4": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 8,
+			"cut": [
+				0.05,
+				0.17
+			]
+		},
+		"jaw_snap_0": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1002,
+			"cut": [
+				0.38,
+				0.44
+			]
+		},
+		"jaw_snap_1": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1004,
+			"cut": [
+				0.62,
+				0.68
+			]
+		},
+		"jaw_snap_2": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1005,
+			"cut": [
+				0.62,
+				0.68
+			]
+		},
+		"jaw_snap_3": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1001,
+			"cut": [
+				0.24,
+				0.33
+			]
+		},
+		"jaw_snap_4": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1006,
+			"cut": [
+				0.01,
+				0.08
+			]
+		},
+		"cloth_tug_0": {
+			"prompt": "rough cloth sleeve yanked sharply once, short fabric tug, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 4,
+			"cut": [
+				1.0,
+				1.22
+			]
+		},
+		"cloth_tug_1": {
+			"prompt": "rough cloth sleeve yanked sharply once, short fabric tug, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0.76,
+				0.96
+			]
+		},
+		"cloth_tug_2": {
+			"prompt": "rough cloth sleeve yanked sharply once, short fabric tug, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 7,
+			"cut": [
+				0.92,
+				1.14
+			]
+		},
+		"cloth_tug_3": {
+			"prompt": "thick wool fabric grabbed and torn slightly, one quick jerk, dry foley",
+			"seconds": 1.5,
+			"seed": 1002,
+			"cut": [
+				0.96,
+				1.13
+			]
+		},
+		"cloth_tug_4": {
+			"prompt": "rough cloth sleeve yanked sharply once, short fabric tug, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 5,
+			"cut": [
+				0.56,
+				0.8
+			]
+		},
+		"body_blow_0": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1002,
+			"cut": [
+				0.03,
+				0.25
+			]
+		},
+		"body_blow_1": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1003,
+			"cut": [
+				0.11,
+				0.29
+			]
+		},
+		"body_blow_2": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1004,
+			"cut": [
+				0.11,
+				0.34
+			]
+		},
+		"body_blow_3": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1006,
+			"cut": [
+				0.05,
+				0.31
+			]
+		},
+		"body_blow_4": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1008,
+			"cut": [
+				0.08,
+				0.3
+			]
+		},
+		"pouch_drop_0": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 1,
+			"cut": [
+				0.24,
+				0.36
+			]
+		},
+		"pouch_drop_1": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0.68,
+				0.8
+			]
+		},
+		"pouch_drop_2": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 3,
+			"cut": [
+				0.12,
+				0.33
+			]
+		},
+		"pouch_drop_3": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0.18,
+				0.33
+			]
+		},
+		"pouch_drop_4": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 8,
+			"cut": [
+				0.79,
+				0.93
+			]
 		}
 	}
 }

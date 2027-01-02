@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 [ext_resource type="Resource" uid="uid://ddtawwg0q3vsw" path="res://scenes/attacks/melee_profiles/thrust.tres" id="thrust"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/throw.tres" id="cue_throw"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="cue_attack_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/monster_swing.tres" id="cue_attack_release"]
 
 [sub_resource type="Resource" id="throw_attack"]
 script = ExtResource("attack")
