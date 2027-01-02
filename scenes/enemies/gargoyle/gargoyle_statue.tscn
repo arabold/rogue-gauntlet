@@ -36,7 +36,6 @@ WakeImpact = ExtResource("shed_impact")
 WakeImpactRadius = 1.6
 
 [node name="ShedStone" type="Node3D" parent="."]
-top_level = true
 script = ExtResource("debris")
 Pieces = [ExtResource("rock_2"), ExtResource("rock_3"), ExtResource("rock_4"), ExtResource("rock_5"), ExtResource("rock_6")]
 Material = SubResource("shed_stone")

@@ -51,8 +51,8 @@ public partial class AmbushComponent : Node
 	/// <summary>Optional subtle hint shown only while it waits, such as bubbles over the tentacle's pool.</summary>
 	[Export] public Node3D Tell { get; set; }
 	/// <summary>
-	/// Optional pieces it sheds as it wakes, such as a statue's stone. Make the node top-level, so they stay where it
-	/// woke when it runs off.
+	/// Optional pieces it sheds the first time it wakes, such as a statue's stone. They stay where it woke, and outlast it
+	/// when it dies soon after.
 	/// </summary>
 	[Export] public BurstEffect WakeBurst { get; set; }
 	/// <summary>Optional sound of it giving itself away. A buried monster's entrance has its own.</summary>
@@ -265,8 +265,8 @@ public partial class AmbushComponent : Node
 		WakeCue?.EmitFrom(Actor);
 		if (WakeBurst != null)
 		{
-			WakeBurst.GlobalPosition = Actor.GlobalPosition;
-			WakeBurst.Play();
+			WakeBurst.PlayAndLeave(Actor.GetParent());
+			WakeBurst = null;
 		}
 		WakeImpact?.Play(Actor, Actor.GlobalPosition, WakeImpactRadius);
 	}
