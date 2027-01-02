@@ -137,6 +137,38 @@ public partial class HitImpactTest
 		AssertFloat(thrown.Y).IsEqualApprox(0, .02f);
 	}
 
+	/// <summary>A struck body freezes for a moment without its animations starting over, which has a skeleton climb out of the ground again.</summary>
+	[TestCase("minion"), TestCase("warrior"), TestCase("mage")]
+	public async Task AStruckSkeletonNeverClimbsOutOfTheGroundAgain(string kind)
+	{
+		var (runner, harness, skeleton) = await TestFactories.StageHarnessMonster($"res://scenes/enemies/skeleton/skeleton_{kind}.tscn", 3, ai: false);
+		using var _ = runner;
+		var states = skeleton.EnemyBehaviorComponent.Locomotion.Get("parameters/playback").As<AnimationNodeStateMachinePlayback>();
+		string State() => states.GetCurrentNode();
+		await TestFactories.AwaitPhysicsUntil(runner, () => State() == "Idle", 5);
+		var strike = new DamageContext { Faction = DamageSourceFlags.Player, OwnerNode = harness.Player, IncomingDirection = Vector3.Forward,
+			DeliveryKind = DamageDeliveryKind.DirectMelee };
+
+		foreach (float amount in new[] { .1f, 5 })
+		{
+			var seen = new System.Collections.Generic.List<string>();
+			skeleton.HurtBoxComponent.ResolveDamage(strike with { Amount = skeleton.HealthComponent.MaxHealth * amount });
+			if (amount < 1)
+			{
+				float held = states.GetCurrentPlayPosition();
+				await TestFactories.AwaitPhysicsFrames(runner, 2);
+				AssertFloat(states.GetCurrentPlayPosition()).OverrideFailureMessage("the blow must freeze the pose").IsEqual(held);
+			}
+			for (int frame = 0; frame < 45; frame++)
+			{
+				await TestFactories.AwaitPhysicsFrames(runner);
+				if (seen.Count == 0 || seen[^1] != State()) seen.Add(State());
+			}
+			AssertArray(seen).OverrideFailureMessage($"a blow of {amount} of its health played {string.Join(" > ", seen)}").NotContains("Start", "Spawn");
+			if (amount > 1) AssertArray(seen).Contains("Dying");
+		}
+	}
+
 	[TestCase("Flash Freeze"), TestCase("Tremor"), TestCase("Chain Lightning")]
 	public async Task AreaSpellsHitNests(string spell)
 	{

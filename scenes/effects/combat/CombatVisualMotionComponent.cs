@@ -23,7 +23,6 @@ public partial class CombatVisualMotionComponent : Node
 	private bool _staysThrown;
 	private double _poseHeld;
 	private bool _holdsPose;
-	private AnimationMixer.AnimationCallbackModeProcess _poseProcess;
 	private Vector3 _joltDirection;
 	private float _joltRemaining;
 	private float _joltStrength;
@@ -156,23 +155,26 @@ public partial class CombatVisualMotionComponent : Node
 		return true;
 	}
 
+	/// <summary>
+	/// Stops the animation's own frame processing. Changing its callback mode or <c>Active</c> instead would restart a
+	/// tree's state machine from <c>Start</c>, which has a struck skeleton climb out of the ground again.
+	/// </summary>
 	private void HoldPose()
 	{
-		if (_holdsPose || !GodotObject.IsInstanceValid(Animation) || !Animation.Active) return;
+		if (_holdsPose || !GodotObject.IsInstanceValid(Animation) || !Animation.Active || !Animation.IsProcessingInternal()) return;
 		_holdsPose = true;
 		_poseHeld = 0;
-		_poseProcess = Animation.CallbackModeProcess;
-		Animation.CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual;
+		Animation.SetProcessInternal(false);
 	}
 
-	/// <summary>Runs the animation on by the time it was held, unless a status or an attack's own pose has stopped it meanwhile.</summary>
+	/// <summary>Runs the animation on by the time it was held, unless a status has stopped it or another pose has stopped or restarted it meanwhile.</summary>
 	private void ReleasePose()
 	{
 		if (!_holdsPose) return;
 		_holdsPose = false;
-		if (!GodotObject.IsInstanceValid(Animation)) return;
-		Animation.CallbackModeProcess = _poseProcess;
-		if (Animation.IsInsideTree() && Animation.Active && Animation.CanProcess()) Animation.Advance(_poseHeld);
+		if (!GodotObject.IsInstanceValid(Animation) || !Animation.Active || Animation.IsProcessingInternal()) return;
+		Animation.SetProcessInternal(true);
+		if (Animation.IsInsideTree() && Animation.CanProcess()) Animation.Advance(_poseHeld);
 	}
 
 	/// <summary>Return only anchors under the visual root to their gameplay position.</summary>
