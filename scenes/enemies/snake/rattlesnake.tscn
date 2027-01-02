@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/snake_rattle.tres" id="cue_wake"]
 [ext_resource type="PackedScene" uid="uid://m2ptqegyibg7" path="res://scenes/enemies/snake/snake.tscn" id="snake"]
 [ext_resource type="Resource" path="res://scenes/enemies/snake/rattlesnake_definition.tres" id="definition"]
 [ext_resource type="Texture2D" path="res://assets/custom-monsters/snake/rattlesnake_palette.png" id="palette"]
@@ -77,5 +78,6 @@ mesh = SubResource("bead_tip")
 [node name="AmbushComponent" parent="."]
 WakeRadius = 4.5
 WakeDelay = 0.5
+WakeCue = ExtResource("cue_wake")
 
 [editable path="Pivot/Model"]

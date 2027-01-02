@@ -9,7 +9,20 @@ public abstract partial class BurstEffect : Node3D
 	/// <summary>Seconds since it was played.</summary>
 	protected float Age { get; private set; }
 
+	private bool _leaves;
+
 	public override void _Ready() => SetProcess(false);
+
+	/// <summary>
+	/// Plays it once where it stands as part of <paramref name="host"/>, and then removes it. For what its owner throws off
+	/// and leaves behind: the owner may be gone before it is over.
+	/// </summary>
+	public void PlayAndLeave(Node host)
+	{
+		_leaves = true;
+		Reparent(host);
+		Play();
+	}
 
 	/// <summary>Plays it from the start, also while it is still going on.</summary>
 	public void Play()
@@ -28,6 +41,7 @@ public abstract partial class BurstEffect : Node3D
 		if (Age < Life) return;
 		SetProcess(false);
 		End();
+		if (_leaves) QueueFree();
 	}
 
 	/// <summary>Throws everything out.</summary>
