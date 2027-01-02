@@ -37,17 +37,22 @@ public partial class LootTable : Resource
 		if (FavoredChance > 0 && place.Hero.FavoredGear != GearFamily.None)
 		{
 			bool favored = rng.Randf() < FavoredChance;
-			var allowed = filter;
-			bool InShare(Item item) => place.SuitsHero(item) == favored && allowed?.Invoke(item) != false;
-			if (Entries.Any(entry => LootTableItem.CanRollAt(entry, place) && InShare(entry.Item))) filter = InShare;
+			if (Draw(place, rng, item => place.SuitsHero(item) == favored && filter?.Invoke(item) != false) is { } entry) return entry;
 		}
+		return Draw(place, rng, filter);
+	}
+
+	/// <summary>One weighted draw among what <paramref name="filter"/> lets through; null, without touching
+	/// <paramref name="rng"/>, where the floor offers none of it.</summary>
+	private LootTableItem Draw(FloorPlace place, RandomNumberGenerator rng, System.Func<Item, bool> filter)
+	{
 		List<LootCandidate> candidates;
 		if (Groups?.Length > 0)
 		{
 			var groups = Groups.Where(g => g != null && float.IsFinite(g.Weight) && g.Weight > 0)
 				.Select(g => (Group: g, Candidates: g.Pool?.Candidates(place, filter) ?? [])).Where(g => g.Candidates.Count > 0).ToArray();
 			if (groups.Length == 0) { return null; }
-			long selected = rng.RandWeighted(groups.Select(g => g.Group.Weight * SharedLean(g.Candidates, place)).ToArray());
+			long selected = rng.RandWeighted(groups.Select(g => g.Group.Weight * SharedLean(g.Group.Pool, place)).ToArray());
 			if (selected < 0) { return null; }
 			candidates = groups[selected].Candidates;
 		}
@@ -63,12 +68,13 @@ public partial class LootTable : Resource
 
 	/// <summary>
 	/// What a category's whole budget leans by: the lean its varieties share, such as crystals or bolts, which cannot lean
-	/// among themselves. Mixed categories keep their budget and lean inside it.
+	/// among themselves. Mixed categories keep their budget and lean inside it, even on a floor that offers only one class's
+	/// pieces of them, so the whole authored pool decides.
 	/// </summary>
-	private static float SharedLean(List<LootCandidate> candidates, FloorPlace place)
+	private static float SharedLean(LootPool pool, FloorPlace place)
 	{
-		float lean = place.LeanOf(candidates[0].Entry.Item);
-		return candidates.All(candidate => place.LeanOf(candidate.Entry.Item) == lean) ? lean : 1;
+		var leans = pool.Items.Where(LootTableItem.CanRoll).Select(entry => place.LeanOf(entry.Item)).Distinct().ToList();
+		return leans.Count == 1 ? leans[0] : 1;
 	}
 
 	/// <summary>Authoring problems: flat items and groups together, groups without a pool, invalid pools and invalid

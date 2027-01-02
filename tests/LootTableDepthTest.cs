@@ -228,6 +228,30 @@ public class LootTableDepthTest
 		}
 	}
 
+	/// <summary>
+	/// Where a floor offers only the other classes' pieces of a mixed category, the category keeps its share of the drops
+	/// and a reward that should suit the hero still drops something.
+	/// </summary>
+	[TestCase]
+	public void AFloorWithoutTheHerosGearStillDropsTheOthers()
+	{
+		var place = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath)
+			.Place(1, 1, HeroKit.None with { FavoredGear = GearFamily.HeavyArmor });
+		var light = new LootTableItem { Item = new Armor { Weight = ArmorWeight.Light, ValidSlots = ValidSlots.Chest } };
+		var heavy = new LootTableItem { Item = new Armor { Weight = ArmorWeight.Heavy, ValidSlots = ValidSlots.Chest } };
+		heavy.Item.Set(EquipableItem.PropertyName.Tier, 5);
+		var armor = new LootTableGroup { Pool = new LootPool { Items = [light, heavy], DropsByTier = true } };
+		var trinkets = new LootTableGroup { Pool = new LootPool { Items = [new LootTableItem { Item = new Item() }] } };
+		using var rng = GenerationRandom.Create(42, "off-class");
+
+		var mixed = new LootTable { Groups = [armor, trinkets] };
+		int drops = Enumerable.Range(0, 4000).Count(_ => mixed.PickEntry(place, rng) == light);
+		AssertFloat(drops / 4000f).IsBetween(.47f, .53f);
+
+		var reward = new LootTable { Groups = [armor], FavoredChance = 1 };
+		AssertObject(reward.PickEntry(place, rng)).IsEqual(light);
+	}
+
 	[TestCase]
 	public void TieredPoolsRejectEquipmentPlacements()
 	{
