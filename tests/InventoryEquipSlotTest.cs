@@ -360,6 +360,16 @@ public class InventoryEquipSlotTest
 			tab.Invoke("quick_item_4");
 			AssertInt(player.QuickItemController.GetSlotCount(3)).IsEqual(0);
 			AssertBool(menu.IsOpen).IsTrue();
+
+			// A used-up potion keeps its slot and still shows there, so another item is offered the next free slot.
+			for (int i = 0; i < PlayerQuickItemController.SlotCount; i++) player.QuickItemController.ClearSlot(i);
+			player.QuickItemController.TryAssignVariety(0, "res://scenes/items/potions/potion_strength_small.tres");
+			menu._Input(assign);
+			menu._UnhandledInput(assign);
+			GearSlotPanel[] slots = [.. tab.Card.QuickSlots];
+			AssertArray(slots.Select(slot => slot.Icon.Filled).ToArray()).ContainsExactly(true, false, false, false);
+			AssertString(slots[0].Overlay.CornerLabel.Text).IsEqual("×0");
+			AssertBool(slots[1].Button.HasFocus()).IsTrue();
 		}
 		finally
 		{

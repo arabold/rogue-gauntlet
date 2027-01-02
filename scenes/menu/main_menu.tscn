@@ -85,7 +85,7 @@ anchor_right = 0.245
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 22
+theme_type_variation = &"GapLarge"
 
 [node name="Logo" type="TextureRect" parent="Title/Column"]
 custom_minimum_size = Vector2(720, 306)
@@ -115,7 +115,7 @@ grow_vertical = 2
 mouse_filter = 2
 offset_top = -4.0
 offset_bottom = -4.0
-theme_override_constants/separation = -7
+theme_type_variation = &"GapNone"
 alignment = 1
 
 [node name="Action" type="Label" parent="Title/Column/ContinueButton/Text"]
@@ -144,7 +144,7 @@ text = "New Run"
 custom_minimum_size = Vector2(574, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 42
+theme_type_variation = &"GapSection"
 
 [node name="NewRunButton" type="Button" parent="Title/Column/Actions"]
 custom_minimum_size = Vector2(0, 108)
@@ -167,7 +167,7 @@ layout_mode = 1
 anchor_left = 0.975
 anchor_right = 0.975
 grow_horizontal = 0
-theme_override_constants/separation = 22
+theme_type_variation = &"GapLarge"
 
 [node name="BestiaryButton" type="Button" parent="Title/Flags"]
 custom_minimum_size = Vector2(178, 132)
@@ -279,8 +279,7 @@ offset_top = 60.0
 offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 30
+theme_type_variation = &"GapLarge"
 columns = 2
 
 [node name="Card1" parent="Runs/Cards" instance=ExtResource("6_card")]

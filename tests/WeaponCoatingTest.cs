@@ -75,7 +75,7 @@ public class WeaponCoatingTest
 			AssertInt(poison.Quantity).IsEqual(1);
 			ItemBonus bonus = ItemSummary.Of(sword, hero).Bonuses[0];
 			AssertString(bonus.Value).StartsWith("+");
-			AssertString(bonus.Words).IsEqual("poison damage a second (6 hits)");
+			AssertString(bonus.Words).IsEqual("poison damage/sec (6 hits)");
 			// The open menu marks the weapon at once.
 			ItemSlotOverlay niche = tab.MainHandSlot.Overlay;
 			AssertBool(niche.EffectIcon.Visible).IsTrue();

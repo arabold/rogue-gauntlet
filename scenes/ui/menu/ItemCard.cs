@@ -50,10 +50,12 @@ public partial class ItemCard : Control
 
 	private static readonly StringName Inspect = "menu_inspect", Gold = "GoldPlaque", Wood = "WoodPlaque", Quiet = "QuietPlaque",
 		LabelLook = "PageLabel", ValueLook = "PageValueLabel", OldLook = "PageOldValueLabel", GainLook = "PageGainLabel",
-		LossLook = "PageLossLabel", LoreLook = "PageStateLabel", HarmLook = "PageHarmLabel";
+		LossLook = "PageLossLabel", LoreLook = "PageStateLabel", HarmLook = "PageHarmLabel", NoGap = "GapNone";
 	private const string Separator = " · ";
-	/// <summary>Between the parts of a row.</summary>
-	private const int Gap = 8;
+	/// <summary>The theme's gap between the parts of a row, for the widths worked out here.</summary>
+	private int Gap => GetThemeConstant("separation", "HBoxContainer");
+	/// <summary>The theme's margin beside the details.</summary>
+	private int SideMargin => GetThemeConstant("margin_left", "PadSides");
 	private const float CaptionWidth = 130, IconWidth = 38, FrameSide = 34, FrameTop = 20,
 		NameHeight = 64, TypeHeight = 36, RibbonWidth = 176;
 	/// <summary>The font size below which a name takes a second line instead.</summary>
@@ -171,12 +173,12 @@ public partial class ItemCard : Control
 		foreach (DescriptionLine line in summary.Lines) Measures.AddChild(TextRow(line.Text, LabelLook, StatIcons.Of(line)));
 
 		// The bar takes its width from the rows when they are taller than the box.
-		float half = (Details.Size.X - Details.GetVScrollBar().GetCombinedMinimumSize().X) / 2 - 2 * Gap;
+		float half = (Details.Size.X - Details.GetVScrollBar().GetCombinedMinimumSize().X) / 2 - SideMargin;
 		HBoxContainer open = null;
 		foreach (ItemBonus bonus in summary.Bonuses)
 		{
 			bool isShort = WidthOf(bonus) <= half;
-			HBoxContainer row = isShort && open != null ? open : Row(0);
+			HBoxContainer row = isShort && open != null ? open : Row(NoGap);
 			if (row != open) Bonuses.AddChild(row);
 			row.AddChild(BonusCell(bonus));
 			open = isShort && row != open ? row : null;
@@ -200,9 +202,7 @@ public partial class ItemCard : Control
 		StringName look = measure.Change > 0 ? GainLook : measure.Change < 0 ? LossLook : ValueLook;
 		// In a narrow box the new value goes below the old one, with its arrow.
 		var values = new HFlowContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-		values.AddThemeConstantOverride("h_separation", Gap);
-		values.AddThemeConstantOverride("v_separation", 0);
-		HBoxContainer now = Row(Gap);
+		HBoxContainer now = Row();
 		if (measure.Worn.Length > 0)
 		{
 			values.AddChild(Text(measure.Worn, OldLook));
@@ -247,7 +247,7 @@ public partial class ItemCard : Control
 	/// <summary>A row that starts with <paramref name="icon"/>, or with its empty place, so that all words line up.</summary>
 	private static HBoxContainer IconRow(LineIcon icon)
 	{
-		HBoxContainer row = Row(Gap);
+		HBoxContainer row = Row();
 		row.AddChild(new TextureRect
 		{
 			Texture = icon.Texture,
@@ -260,12 +260,7 @@ public partial class ItemCard : Control
 		return row;
 	}
 
-	private static HBoxContainer Row(int separation)
-	{
-		var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		row.AddThemeConstantOverride("separation", separation);
-		return row;
-	}
+	private static HBoxContainer Row(StringName look = null) => new() { MouseFilter = MouseFilterEnum.Ignore, ThemeTypeVariation = look ?? "" };
 
 	private static Label Text(string text, StringName look, bool wraps = false) => new()
 	{
@@ -296,7 +291,7 @@ public partial class ItemCard : Control
 		// The ribbon's band is 42 tall, its fold below it 6: the band is centered on the line it ends.
 		CurseRibbon.Place(width + FrameSide + 8 + (Size.X - width) / 2 - RibbonWidth, top + (line - 42) / 2, RibbonWidth, 48);
 		down += FitType(width, top);
-		Info.Place(-12, _infoTop + down, width + 24, _infoHeight - down);
+		Info.Place(-SideMargin, _infoTop + down, width + 2 * SideMargin, _infoHeight - down);
 	}
 
 	/// <summary>

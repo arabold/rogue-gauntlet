@@ -37,14 +37,11 @@ theme_type_variation = &"ItemPanel"
 
 [node name="Margin" type="MarginContainer" parent="Center/Sheet"]
 layout_mode = 2
-theme_override_constants/margin_left = 72
-theme_override_constants/margin_top = 26
-theme_override_constants/margin_right = 72
-theme_override_constants/margin_bottom = 10
+theme_type_variation = &"SheetMargin"
 
 [node name="Column" type="VBoxContainer" parent="Center/Sheet/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="Title" type="Label" parent="Center/Sheet/Margin/Column"]
 layout_mode = 2

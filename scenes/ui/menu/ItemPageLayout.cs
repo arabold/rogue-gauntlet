@@ -28,7 +28,7 @@ public readonly record struct ItemPageLayout(float Room)
 		float cardLeft = before + list.ContentWidth + gap - 20;
 		float cardWidth = Mathf.Min(WidestCard, page.X - Margin * 2 - cardLeft);
 		float left = (page.X - cardLeft - cardWidth) / 2;
-		list.Place(left + before - ItemListView.Padding, Top, list.ContentWidth + 18, page.Y - Top - Mathf.Lerp(30, 60, Room));
+		list.Place(left + before - list.Padding, Top, list.ContentWidth + 18, page.Y - Top - Mathf.Lerp(30, 60, Room));
 		card.Place(left + cardLeft, Top + Mathf.Lerp(0, 38, Room), cardWidth, page.Y - Top);
 		card.Arrange(Room);
 		return left;

@@ -38,7 +38,6 @@ StatusLabel = NodePath("Content/StatusLabel")
 
 [node name="Content" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 12
 
 [node name="Sheet" type="PanelContainer" parent="Content"]
 layout_mode = 2
@@ -46,23 +45,20 @@ theme_type_variation = &"ItemPanel"
 
 [node name="Margin" type="MarginContainer" parent="Content/Sheet"]
 layout_mode = 2
-theme_override_constants/margin_left = 52
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 44
-theme_override_constants/margin_bottom = 32
+theme_type_variation = &"SheetMargin"
 
 [node name="Mix" type="HBoxContainer" parent="Content/Sheet/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 54
+theme_type_variation = &"GapSection"
 
 [node name="Output" type="VBoxContainer" parent="Content/Sheet/Margin/Mix"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 alignment = 1
 
 [node name="Heading" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Output"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Output/Heading"]
 custom_minimum_size = Vector2(68, 68)
@@ -103,7 +99,7 @@ text = "OUTPUT"
 
 [node name="Modes" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Output"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_type_variation = &"GapLarge"
 
 [node name="Stereo" type="Button" parent="Content/Sheet/Margin/Mix/Output/Modes"]
 custom_minimum_size = Vector2(0, 96)
@@ -135,11 +131,11 @@ theme_type_variation = &"MenuSeparator"
 
 [node name="Channels" type="VBoxContainer" parent="Content/Sheet/Margin/Mix"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_type_variation = &"GapLarge"
 
 [node name="MusicRow" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Channels"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Channels/MusicRow"]
 custom_minimum_size = Vector2(54, 54)
@@ -170,7 +166,7 @@ horizontal_alignment = 2
 
 [node name="EffectsRow" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Channels"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Channels/EffectsRow"]
 custom_minimum_size = Vector2(54, 54)
@@ -201,7 +197,7 @@ horizontal_alignment = 2
 
 [node name="VoiceRow" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Channels"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Channels/VoiceRow"]
 custom_minimum_size = Vector2(54, 54)
@@ -232,7 +228,7 @@ horizontal_alignment = 2
 
 [node name="UiRow" type="HBoxContainer" parent="Content/Sheet/Margin/Mix/Channels"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="Icon" type="TextureRect" parent="Content/Sheet/Margin/Mix/Channels/UiRow"]
 custom_minimum_size = Vector2(54, 54)

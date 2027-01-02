@@ -71,7 +71,6 @@ offset_bottom = 160.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Depth" type="Label" parent="Card/Center"]
