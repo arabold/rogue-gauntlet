@@ -198,12 +198,19 @@ public partial class ItemCard : Control
 		caption.CustomMinimumSize = new Vector2(CaptionWidth - Gap, 0);
 		row.AddChild(caption);
 		StringName look = measure.Change > 0 ? GainLook : measure.Change < 0 ? LossLook : ValueLook;
+		// In a narrow box the new value goes below the old one, with its arrow.
+		var values = new HFlowContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+		values.AddThemeConstantOverride("h_separation", Gap);
+		values.AddThemeConstantOverride("v_separation", 0);
+		HBoxContainer now = Row(Gap);
 		if (measure.Worn.Length > 0)
 		{
-			row.AddChild(Text(measure.Worn, OldLook));
-			row.AddChild(Text("→", look));
+			values.AddChild(Text(measure.Worn, OldLook));
+			now.AddChild(Text("→", look));
 		}
-		row.AddChild(Text(measure.Value, look));
+		now.AddChild(Text(measure.Value, look));
+		values.AddChild(now);
+		row.AddChild(values);
 		return row;
 	}
 

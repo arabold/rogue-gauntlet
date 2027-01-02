@@ -290,6 +290,12 @@ public class RunMenuNotesAndLayoutTest
 
 			AssertBool(harness.Player.Inventory.TryAdd(shortSword).Success).IsTrue();
 			AssertBool(harness.Player.Inventory.TryAdd(longStaff).Success).IsTrue();
+			// Told as a comparison with what the hero holds, one as wide as "Very slow → Very fast".
+			var crossbow = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/crossbow_spiked.tres"));
+			crossbow.Affixes = longStaff.Affixes;
+			crossbow.AttributesKnown = true;
+			(crossbow.DamageMin, crossbow.DamageMax) = (10000, 20000);
+			AssertBool(harness.Player.Inventory.TryAdd(crossbow).Success).IsTrue();
 
 			menu.Open(harness.Player, RunMenuPage.Inventory);
 			var pack = menu.InventoryTab;
@@ -335,9 +341,31 @@ public class RunMenuNotesAndLayoutTest
 			SlotFor(shortSword).FocusSlot();
 			SlotFor(longStaff).FocusSlot();
 			AssertInt(details.ScrollVertical).IsEqual(0);
+
+			// On a touchscreen the text waits for the swipe, unless the player walks the niches with keys.
+			Input.EmulateTouchFromMouse = true;
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			KeyBinding.TrackInput(new InputEventScreenTouch { Pressed = true });
+			details.ResetScroll();
+			details._Process(2.0);
+			AssertInt(details.ScrollVertical).IsEqual(0);
+			KeyBinding.TrackInput(new InputEventKey { Pressed = true });
+			details._Process(2.0);
+			AssertInt(details.ScrollVertical).IsGreater(0);
+
+			// The narrowest box a screen leaves still holds a comparison and the scroll bar.
+			SlotFor(crossbow).FocusSlot();
+			card.Size = new Vector2(428, card.Size.Y);
+			card.Arrange(0);
+			card.ShowItem(crossbow, harness.Player);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			AssertBool(details.GetVScrollBar().IsVisibleInTree()).IsTrue();
+			AssertBool(card.Info.GetGlobalRect().Encloses(details.GetGlobalRect())).OverrideFailureMessage(
+				$"Details {details.GetGlobalRect()} leave their room {card.Info.GetGlobalRect()}").IsTrue();
 		}
 		finally
 		{
+			Input.EmulateTouchFromMouse = false;
 			menu.Close();
 		}
 	}

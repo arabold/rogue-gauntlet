@@ -33,7 +33,7 @@ public partial class AutoScrollViewport : ScrollContainer
 
 	public override void _Process(double delta)
 	{
-		if (_takenOver || !IsVisibleInTree() || UiScale.TouchEnabled && !KeyBinding.GamepadActive) return;
+		if (_takenOver || !IsVisibleInTree() || UiScale.TouchEnabled && !KeyBinding.GamepadActive && !KeyBinding.KeyboardActive) return;
 		float overflow = (float)(GetVScrollBar().MaxValue - GetVScrollBar().Page);
 		if (overflow <= 1) return;
 		_elapsed += (float)delta;
