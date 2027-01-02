@@ -9,7 +9,7 @@ Storybook fantasy in the manner of recent Zelda remakes, cut to fit the chunky K
 **Four rules shape every screen:**
 
 1. **The game owns the screen.** The depth card and death cover the view. The floor map overlays the live game while held. The run menu is a screen of its own over the paused game, whose 3D view is not drawn meanwhile.
-2. **One grid.** Gaps are multiples of 8 px; screen margins are 32 px for the HUD, 64 px for menus and 128 px for the title column. Every text button is 320 × 64 whatever its label, 16 px from the next (the Hero and Inventory pages size theirs with the page); icon buttons are 64 × 64.
+2. **One grid.** Gaps and margins come from the theme's [steps](#spacing), never from typed numbers; screen margins are 32 px for the HUD, 64 px for menus and 128 px for the title column. Every text button is 320 × 64 whatever its label, 16 px from the next (the Hero and Inventory pages size theirs with the page); icon buttons are 64 × 64.
 3. **Few words.** Labels are one or two words; numbers and icons replace sentences.
 4. **Three weights of chrome.** Use bare outlined text and icons for the HUD, a feathered shade or thin outline over the live game, and the carved frame (`FramePanel`) for death and confirmations. The menus' pages stand under a wooden plank with a gilded trim. Gold marks what matters (the primary action, a worn item, a title rule). Focus and selection are a fine pale-gold light on the control's own outline.
 
@@ -118,6 +118,10 @@ Shaders and VFX resources cannot read the theme, so they keep their colors in th
 - every saturated color literal left in gameplay C#.
 
 The meaning of each family and the recoloring under way are in the [color scheme plan](specs/color-scheme-plan.md).
+
+### Spacing
+
+Rows, columns, grids and flows stand 8 px apart without any setting. Where that is wrong, pick a step as the container's Theme Type Variation: `GapNone` (0), `GapTight` (4, lines that belong together), `GapWide` (16), `GapLarge` (24) or `GapSection` (40); `GapColumns` sets columns 40 px apart and keeps their rows tight. Margin containers use `PadSmall` (8), `PadMedium` (16), `PadSides` (16, sides only), `SheetMargin` for a page's sheet, and `ScrollSheetMargin` with `ScrollGutter` for a sheet that scrolls. The steps are `GAPS` and `MARGINS` in `build_ui_theme.gd`. `tests/UiSpacingTest.cs` fails on typed gaps, margins and line spacing under `scenes/ui` and `scenes/menu`; the two layouts that scale a gap with the page's height are listed there.
 
 ## Front end
 

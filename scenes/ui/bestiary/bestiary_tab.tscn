@@ -63,15 +63,11 @@ scroll_deadzone = 12
 [node name="Margin" type="MarginContainer" parent="Content/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 16
+theme_type_variation = &"PadMedium"
 
 [node name="Grid" type="GridContainer" parent="Content/Scroll/Margin"]
 layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 16
+theme_type_variation = &"GapWide"
 columns = 4
 
 [node name="Arch" type="TextureRect" parent="Content"]
@@ -112,7 +108,7 @@ offset_left = 786.0
 offset_top = 432.0
 offset_right = 1600.0
 offset_bottom = 690.0
-theme_override_constants/separation = 4
+theme_type_variation = &"GapTight"
 
 [node name="Heading" type="Label" parent="Content/Details"]
 layout_mode = 2
@@ -121,7 +117,6 @@ horizontal_alignment = 1
 
 [node name="Matchups" type="HBoxContainer" parent="Content/Details"]
 layout_mode = 2
-theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Description" type="Label" parent="Content/Details"]

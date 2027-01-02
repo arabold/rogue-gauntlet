@@ -49,7 +49,7 @@ layout_mode = 1
 offset_left = 32.0
 offset_top = 32.0
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="LevelBadge" type="Range" parent="Vitals"]
 custom_minimum_size = Vector2(84, 92)
@@ -101,12 +101,10 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 8
 
 [node name="Health" type="HBoxContainer" parent="Vitals/Bars"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
 
 [node name="Gauge" parent="Vitals/Bars/Health" instance=ExtResource("gauge")]
 custom_minimum_size = Vector2(340, 28)
@@ -124,7 +122,6 @@ text = "50"
 [node name="Mana" type="HBoxContainer" parent="Vitals/Bars"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
 
 [node name="Gauge" parent="Vitals/Bars/Mana" instance=ExtResource("gauge")]
 custom_minimum_size = Vector2(270, 24)
@@ -149,7 +146,7 @@ offset_top = 32.0
 offset_right = -32.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_type_variation = &"GapNone"
 
 [node name="DepthLabel" type="Label" parent="Run"]
 layout_mode = 2
@@ -161,7 +158,6 @@ uppercase = true
 [node name="Gold" type="HBoxContainer" parent="Run"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
 alignment = 2
 
 [node name="Coin" type="TextureRect" parent="Run/Gold"]
@@ -230,7 +226,6 @@ offset_bottom = -48.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 8
 
 [node name="MainHandActionPanel" parent="Actions" instance=ExtResource("4_hand_panel")]
 layout_mode = 2

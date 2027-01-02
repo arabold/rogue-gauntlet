@@ -31,10 +31,7 @@ theme_type_variation = &"ItemPanel"
 
 [node name="Margin" type="MarginContainer" parent="Sheet"]
 layout_mode = 2
-theme_override_constants/margin_left = 56
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
+theme_type_variation = &"SheetMargin"
 
 [node name="Content" type="VBoxContainer" parent="Sheet/Margin"]
 layout_mode = 2
@@ -50,7 +47,7 @@ horizontal_scroll_mode = 0
 [node name="Entries" type="VBoxContainer" parent="Sheet/Margin/Content/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_type_variation = &"GapWide"
 
 [node name="EmptyHint" type="Label" parent="Sheet/Margin/Content"]
 visible = false

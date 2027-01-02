@@ -7,7 +7,7 @@
 custom_minimum_size = Vector2(0, 92)
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_type_variation = &"GapWide"
 script = ExtResource("1")
 Slot = NodePath("Slot")
 Icon = NodePath("Slot/Badge/Icon")
@@ -23,10 +23,7 @@ size_flags_vertical = 0
 [node name="Badge" type="MarginContainer" parent="Slot"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_type_variation = &"PadSmall"
 
 [node name="Icon" type="TextureRect" parent="Slot/Badge"]
 layout_mode = 2
@@ -38,7 +35,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = -4
+theme_type_variation = &"GapTight"
 
 [node name="Name" type="Label" parent="Words"]
 layout_mode = 2

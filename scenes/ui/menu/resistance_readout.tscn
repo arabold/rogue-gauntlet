@@ -5,7 +5,7 @@
 [node name="ResistanceReadout" type="VBoxContainer" node_paths=PackedStringArray("Icon", "ValueLabel", "NameLabel")]
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_type_variation = &"GapTight"
 alignment = 1
 script = ExtResource("1")
 Icon = NodePath("Icon")
@@ -24,7 +24,7 @@ stretch_mode = 5
 [node name="Words" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = -4
+theme_type_variation = &"GapNone"
 
 [node name="Value" type="Label" parent="Words"]
 layout_mode = 2
