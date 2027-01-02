@@ -5,6 +5,9 @@ using Godot;
 /// </summary>
 public partial class PlayerInputController : Node
 {
+	/// <summary>Another quick slot waits for the hero to be free, or none does any more (-1).</summary>
+	[Signal] public delegate void QueuedQuickSlotChangedEventHandler(int slotIndex);
+
 	[Export] public Player Player { get; set; }
 	[Export] public InputComponent InputComponent { get; set; }
 	[Export] public MovementComponent MovementComponent { get; set; }
@@ -13,6 +16,11 @@ public partial class PlayerInputController : Node
 	[Export] public PlayerPointerController PointerController { get; set; }
 	/// <summary>Seconds a fresh primary, secondary, class move or dodge press waits for an action that can accept it.</summary>
 	[Export(PropertyHint.Range, "0,0.5,0.01")] public float InputBufferWindow { get; set; } = 0.2f;
+	/// <summary>
+	/// Seconds the latest quick item press waits for the hero to be free. Longer than <see cref="InputBufferWindow"/>, so a
+	/// potion pressed early in a slow swing or a stagger is still drunk.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,2,0.05,suffix:s")] public float QuickItemQueueWindow { get; set; } = 1f;
 	private float _dodgeSteeringWindow = 0.04f;
 	/// <summary>Seconds after an input-driven dodge starts that fresh steering can correct its travel direction.</summary>
 	[Export(PropertyHint.Range, "0,0.15,0.005,suffix:s")]
@@ -35,13 +43,27 @@ public partial class PlayerInputController : Node
 	// Gameplay clock for the intent buffer; it stops while the tree is paused.
 	private double _clock;
 	private bool _isFocused = true;
+	/// <summary>The quick slot waiting for the hero to be free, until <see cref="_queuedQuickSlotExpiry"/>, or -1; only the latest press waits.</summary>
+	public int QueuedQuickSlot
+	{
+		get;
+		private set
+		{
+			if (field == value) return;
+			field = value;
+			EmitSignalQueuedQuickSlotChanged(value);
+		}
+	} = -1;
+	private double _queuedQuickSlotExpiry;
+	private bool IsQuickItemQueued => QueuedQuickSlot >= 0;
 	/// <summary>The cursor aim the running action was accepted with; zero for one aimed by facing.</summary>
 	private Vector3 _acceptedAim;
 	private bool IsPrimaryHeld => InputComponent.IsPrimaryActionPressed() || PointerController?.IsPrimaryHeld == true;
-	/// <summary>Drops buffered presses, dodge steering and pointer orders, so nothing pressed before a pause or a load acts after it.</summary>
+	/// <summary>Drops buffered presses, a queued quick item, dodge steering and pointer orders, so nothing pressed before a pause or a load acts after it.</summary>
 	public void RequireFreshInput()
 	{
 		_intents?.Clear();
+		QueuedQuickSlot = -1;
 		ClearDodgeDirectionState();
 		PointerController?.CancelOrder(clearHolds: true);
 	}
@@ -85,9 +107,7 @@ public partial class PlayerInputController : Node
 		if (Player.IsDead)
 		{
 			MovementComponent.Stop();
-			_intents.Clear();
-			ClearDodgeDirectionState();
-			PointerController?.CancelOrder(clearHolds: true);
+			RequireFreshInput();
 			return;
 		}
 		if (!_isFocused)
@@ -96,6 +116,7 @@ public partial class PlayerInputController : Node
 			return;
 		}
 		_clock += delta;
+		if (_clock > _queuedQuickSlotExpiry) QueuedQuickSlot = -1;
 		_dodgeDirectionMemory.Observe(InputComponent.InputDirection, _clock);
 		BufferFreshPresses();
 		// Active world interaction channel: check for input cancellation
@@ -117,7 +138,7 @@ public partial class PlayerInputController : Node
 				return;
 			}
 
-			if (IsAnyCombatOrQuickIntentPressed())
+			if (IsAnyCombatIntentPressed())
 			{
 				Player.InteractionComponent.Cancel(InteractionCancelReason.CombatIntent);
 				return;
@@ -146,8 +167,9 @@ public partial class PlayerInputController : Node
 				&& (TryBufferedClassAction() || TryBufferedSecondary());
 
 			// A fresh primary press cancels a combo step's recovery into the next step. A crossbow keeps its aim between
-			// shots: a press, or held J/LMB, cuts a shot's recovery into the next plain shot.
-			if (!cut && (_intents.IsPending(PlayerIntent.Primary, _clock)
+			// shots: a press, or held J/LMB, cuts a shot's recovery into the next plain shot. A queued quick item goes first,
+			// or mashing J through a combo would keep it waiting.
+			if (!cut && !IsQuickItemQueued && (_intents.IsPending(PlayerIntent.Primary, _clock)
 				|| (Player.AttackController?.CanRefire == true && IsPrimaryHeld)))
 			{
 				TryPerformAimedAction(
@@ -179,28 +201,17 @@ public partial class PlayerInputController : Node
 		}
 
 		_acceptedAim = Vector3.Zero;
-		// The class's own move, then the secondary technique: one request per buffered press
-		bool started = TryBufferedClassAction() || TryBufferedSecondary();
+		// A queued quick item goes first, or a held J would start the next attack before it every time.
+		// Then the class's own move and the secondary technique: one request per buffered press
+		bool started = TryQueuedQuickItem() || TryBufferedClassAction() || TryBufferedSecondary();
 		// Primary action: press, or hold to repeat complete attacks (and combo steps) at normal cadence
 		if (!started && (_intents.IsPending(PlayerIntent.Primary, _clock) || IsPrimaryHeld))
 		{
-			started = TryPerformAimedAction(
+			TryPerformAimedAction(
 				PlayerIntent.Primary,
 				ActionManager.TryPerformPrimary,
 				allowCursorFallback: PointerController?.IsPrimaryHeld == true,
 				cancelOrder: false);
-		}
-		if (!started)
-		{
-			// Quick items 1..4: one request per new press; never repeat while held
-			for (int i = 0; i < ActionManager.ActionSlotCount; i++)
-			{
-				if (InputComponent.IsQuickItemJustPressed(i))
-				{
-					TryUseQuickSlot(i);
-					break;
-				}
-			}
 		}
 
 		if (InputComponent.IsInteractPressed())
@@ -215,6 +226,11 @@ public partial class PlayerInputController : Node
 	private void BufferFreshPresses()
 	{
 		if (InputComponent.IsDodgeJustPressed()) _intents.Push(PlayerIntent.Dodge, _clock);
+		// Quick items 1..4: one request per new press; never repeat while held
+		for (int i = 0; i < ActionManager.ActionSlotCount; i++)
+		{
+			if (InputComponent.IsQuickItemJustPressed(i)) TryUseQuickSlot(i);
+		}
 		if (InputComponent.IsClassActionJustPressed())
 		{
 			_intents.Push(PlayerIntent.ClassAction, _clock);
@@ -238,26 +254,19 @@ public partial class PlayerInputController : Node
 		}
 	}
 
-	private bool IsAnyCombatOrQuickIntentPressed()
-	{
-		if (InputComponent.IsPrimaryActionPressed()
+	private bool IsAnyCombatIntentPressed() => InputComponent.IsPrimaryActionPressed()
 			|| InputComponent.IsSecondaryActionJustPressed()
 			|| InputComponent.IsClassActionJustPressed()
 			|| _intents.IsPending(PlayerIntent.Primary, _clock)
 			|| _intents.IsPending(PlayerIntent.Secondary, _clock)
-			|| _intents.IsPending(PlayerIntent.ClassAction, _clock))
-		{
-			return true;
-		}
+			|| _intents.IsPending(PlayerIntent.ClassAction, _clock);
 
-		for (int i = 0; i < ActionManager.ActionSlotCount; i++)
-		{
-			if (InputComponent.IsQuickItemJustPressed(i)) return true;
-		}
-		return false;
-	}
-
-	/// <summary>Uses quick slot <paramref name="slotIndex"/> if the player can accept input, cancelling active walk/channel orders.</summary>
+	/// <summary>
+	/// Queues quick slot <paramref name="slotIndex"/> if the player can accept input, cancelling active walk/channel orders.
+	/// Its item is used as soon as the hero is free, and a later press of another slot replaces it. Pressing the slot whose
+	/// item is being used does nothing, so a hurried double press never drinks two potions;
+	/// an empty slot does not replace the queued one.
+	/// </summary>
 	public bool TryUseQuickSlot(int slotIndex)
 	{
 		if (Player == null || Player.IsDead || !_isFocused || GetTree()?.Paused == true || InputComponent?.DeviceEnabled == false)
@@ -268,16 +277,24 @@ public partial class PlayerInputController : Node
 		{
 			Player.InteractionComponent.Cancel(InteractionCancelReason.CombatIntent);
 		}
-		PointerController?.CancelOrder();
-		if (Player.QuickItemController != null)
+		// A click still held on an enemy in reach keeps its target, so the attacks go on after the item.
+		if (PointerController?.IsPrimaryHeld != true) PointerController?.CancelOrder();
+		if (Player.QuickItemController?.GetSlotCount(slotIndex) > 0
+			&& Player.InventoryController?.IsUsing(Player.QuickItemController.EntryIn(slotIndex)) != true)
 		{
-			Player.QuickItemController.TryUseSlot(slotIndex);
-		}
-		else
-		{
-			ActionManager?.TryPerformAction(slotIndex);
+			QueuedQuickSlot = slotIndex;
+			_queuedQuickSlotExpiry = _clock + QuickItemQueueWindow;
 		}
 		return true;
+	}
+
+	/// <summary>Use the queued quick item. It keeps waiting while a status such as freezing holds the hero.</summary>
+	private bool TryQueuedQuickItem()
+	{
+		if (!IsQuickItemQueued || Player.ActionGate?.IsStatusLocked == true) return false;
+		int slotIndex = QueuedQuickSlot;
+		QueuedQuickSlot = -1;
+		return Player.QuickItemController.TryUseSlot(slotIndex).Success;
 	}
 
 	private bool TryPerformAimedAction(PlayerIntent intent, System.Func<bool> perform, bool allowCursorFallback, bool cancelOrder = true)
