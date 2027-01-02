@@ -3,15 +3,15 @@
 [ext_resource type="Script" uid="uid://deg6sqr2m5qxp" path="res://scenes/debug/effects/ScreenEffectHarness.cs" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://ds1fgmaafnkkj" path="res://scenes/main/main.tscn" id="2_main"]
 [ext_resource type="Resource" uid="uid://beihvhdjknaud" path="res://scenes/items/potions/potion_poison_small.tres" id="3_poison"]
-[ext_resource type="Resource" uid="uid://kb1mv08lu6s3" path="res://scenes/items/potions/potion_blindness_medium.tres" id="4_blindness"]
+[ext_resource type="Resource" uid="uid://kb1mv08lu6s3" path="res://scenes/items/potions/potion_forgetfulness_medium.tres" id="4_forgetfulness"]
 [ext_resource type="Resource" uid="uid://ddthgd74hxurs" path="res://scenes/items/potions/potion_confusion_medium.tres" id="5_confusion"]
 [ext_resource type="Resource" uid="uid://b654nacykbkfr" path="res://scenes/items/potions/potion_slowness_medium.tres" id="6_slowness"]
 [ext_resource type="Resource" uid="uid://b0ek7egdqm8bc" path="res://scenes/items/potions/potion_healing_small.tres" id="7_healing"]
 
 [node name="ScreenEffectHarness" type="Node" node_paths=PackedStringArray("Effects", "Controls")]
 script = ExtResource("1_script")
-Effects = [NodePath("Main/ScreenEffects/Blindness"), NodePath("Main/ScreenEffects/Poison"), NodePath("Main/ScreenEffects/NearDeath"), NodePath("Main/ScreenEffects/Curse")]
-Potions = [ExtResource("3_poison"), ExtResource("4_blindness"), ExtResource("5_confusion"), ExtResource("6_slowness"), ExtResource("7_healing")]
+Effects = [NodePath("Main/ScreenEffects/Poison"), NodePath("Main/ScreenEffects/NearDeath"), NodePath("Main/ScreenEffects/Curse")]
+Potions = [ExtResource("3_poison"), ExtResource("4_forgetfulness"), ExtResource("5_confusion"), ExtResource("6_slowness"), ExtResource("7_healing")]
 Controls = NodePath("DebugUI/Panel/Margin/Rows")
 
 [node name="Main" parent="." instance=ExtResource("2_main")]
@@ -40,4 +40,4 @@ layout_mode = 2
 
 [node name="Title" type="Label" parent="DebugUI/Panel/Margin/Rows"]
 layout_mode = 2
-text = "Screen effects · keys 1-4 fade in/out"
+text = "Screen effects · keys 1-3 fade in/out"

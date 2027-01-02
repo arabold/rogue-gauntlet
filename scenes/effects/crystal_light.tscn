@@ -2,7 +2,6 @@
 
 [ext_resource type="Shader" uid="uid://dfsdscxck8haw" path="res://scenes/effects/shaders/crystal_arc.gdshader" id="1_arc"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="2_gate"]
-[ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="3_lighting"]
 
 [sub_resource type="ShaderMaterial" id="Material_arc"]
 render_priority = 0
@@ -38,8 +37,3 @@ texture = SubResource("Texture_card")
 position = Vector3(0, 0, 0.28)
 script = ExtResource("2_gate")
 Target = NodePath("..")
-
-[node name="EnvironmentalLightComponent" type="Node" parent="." node_paths=PackedStringArray("Light", "Flame")]
-script = ExtResource("3_lighting")
-Light = NodePath("../Light")
-Flame = NodePath("../Arc")

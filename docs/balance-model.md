@@ -163,9 +163,9 @@ class follows the same curves:
   costs more than a good one gives. Food heals without curing; the healing that cures afflictions is listed under
   [status conditions](stats-and-itemization.md#buffs-and-status-conditions). A hero can wait out any timer in a
   cleared room, and floors bring a fight every 20 to 40 s, so harmful effects last until the next one: poison still
-  ticks there; blindness and confusion (30, 45 or 60 s by potion size) outlast a pack finding the hero; slowness, the
-  most dangerous in a fight, runs 20, 30 or 45 s; and the scroll of weakness 90 s. Rogue blinds for hundreds of turns
-  and confuses for about twenty, but its confusion also turns blows, ours only steering. The survival simulation does
+  ticks there; forgetfulness and confusion (30, 45 or 60 s by potion size) outlast a pack finding the hero; slowness, the
+  most dangerous in a fight, runs 20, 30 or 45 s; and the scroll of weakness 90 s. Rogue confuses for
+  about twenty turns, but its confusion also turns blows, ours only steering. The survival simulation does
   not charge the timed effects yet. Harmful potions are about a quarter of the potions
   found, as in Rogue, NetHack and Shattered Pixel Dungeon (26–28%); the source tables give the weight they would take
   to scrolls, about one and a half a floor, of which one in ten identifies. Mind Vision, Stone Skin and Detect Magic
@@ -721,7 +721,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight. Attribute potions get their size's points and weight, and drop at every depth.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
   `PoisonEffect`, one per portion: `food_poison_small.tres` to `_large`) its portion's, as `DamagePointsPerTick`,
-  `Duration` and `TicksPerSecond`. Blindness, confusion, slowness and Mind Vision potions get their size's `Duration`.
+  `Duration` and `TicksPerSecond`. Forgetfulness, confusion, slowness and Mind Vision potions get their size's `Duration`.
 - **Traps:** the spike plate (`SpikeBurst`), each wall launcher (`scenes/props/traps/launchers/`) and each gauntlet
   hazard (a `WallSpout` or `PendulumBlade` scene in `scenes/props/traps/`) get their damage line as `Damage` and
   `DamagePerDepth`; an elemental shot takes the fireball's. The audit notes trap counts, plate trap odds, the gauntlets
@@ -841,7 +841,7 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
 ## Not modeled yet
 
 Gold (shops are bounded by stock instead; see [Shops](#shops)), stealth and skipped fights, partial floor clears, the
-cost of harmful potions, spoiled food, blindness and confusion, monster holds on the hero (webs, frost) and the
+cost of harmful potions, spoiled food, forgetfulness and confusion, monster holds on the hero (webs, frost) and the
 punish window they open (1.25×), and the gatekeepers' individual attacks: each
 gatekeeper is the archetype above. Nor are the special monster capabilities: nests, lobs that ignore cover, ground
 pools, ambushes, thefts, revives, flight's evasion and per-monster floor caps; each such monster starts on its nearest

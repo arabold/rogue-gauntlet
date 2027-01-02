@@ -6,8 +6,8 @@
 script = ExtResource("profile")
 Family = 3
 Gear = 4
-BindingMessage = "Your vision narrows as shadows close in."
-DrawbackText = "Narrower vision"
+BindingMessage = "Every light around you goes out."
+DrawbackText = "Puts out every light but yours"
 BenefitText = "Stronger critical hits"
-Drawback = 0.6
+Drawback = 1.0
 Benefit = 0.3

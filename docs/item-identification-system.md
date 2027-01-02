@@ -54,7 +54,7 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 | Strength, Dexterity, Vitality, Intelligence | raises the attribute for good: +1, +2 or +3 by size | `AttributeEffect` |
 | Poison | damage over several seconds, less than healing of its size restores | `HealthOverTime` + `poisoned` |
 | Slowness | halves the hero's speed | `StateEffect` Slowed + `slowed` (`SlowStatusComponent`) |
-| Blindness | vision closes to a circle around the hero | `StateEffect` Blinded + `blinded` (blindness screen effect) |
+| Forgetfulness | wipes the floor map, which stays away, and fog closes again over every room the hero leaves, for 30, 45 or 60 s by size; what was forgotten must be explored again | `StateEffect` Forgetful + `forgetful` (`FloorDiscovery`) |
 | Confusion | movement staggers off course; faint poison overlay | `StateEffect` Confused + `confused` (`ConfusionComponent`) |
 | Mind Vision | every monster on the floor shows through walls and fog and on the floor map, for 45, 90 or 180 s by size | `StateEffect` MindVision + `mind_vision` |
 | Detect Magic | shows which gear and crystals are cursed and names unknown properties of Magic and Rare gear, the hero's own only (small), also within 30 m (medium) or on the whole floor (large) | `DetectMagicEffect` |

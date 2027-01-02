@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chyo74tr120iu"
-path="res://.godot/imported/mark_blindness.png-c8749e5024eda0687905a27728bc47cc.ctex"
+uid="uid://1odsrigfyx8m"
+path="res://.godot/imported/icon_forgetfulness.png-fdd3345f8a333495b1fd0403819f6f05.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui-kit/mark_blindness.png"
-dest_files=["res://.godot/imported/mark_blindness.png-c8749e5024eda0687905a27728bc47cc.ctex"]
+source_file="res://assets/ui-kit/icon_forgetfulness.png"
+dest_files=["res://.godot/imported/icon_forgetfulness.png-fdd3345f8a333495b1fd0403819f6f05.ctex"]
 
 [params]
 

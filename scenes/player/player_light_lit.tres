@@ -11,4 +11,4 @@ HighlightEnergy = 1.6
 HighlightRange = 11.0
 HighlightAttenuation = 1.0
 HighlightLayers = 236
-HighlightHeight = 4.5
+HighlightOffset = Vector3(0, 4.5, 0)

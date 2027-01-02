@@ -2,11 +2,11 @@ using Godot;
 
 /// <summary>
 /// Full-screen post-process overlay driven by a single 0..1 <see cref="Intensity"/>.
-/// The authored scene supplies the visual (a <see cref="Surface"/> with a screen-reading shader whose
+/// The authored scene supplies the visual (a <see cref="Surface"/> with a shader whose
 /// <c>intensity</c> uniform this component drives); gameplay sources such as potions, curses or health
 /// only fade the intensity in and out and never touch shader details.
 /// Instances belong on a <see cref="CanvasLayer"/> that draws above the 3D world but below the HUD
-/// (see <c>screen_effects.tscn</c>). Each effect scene carries its own <see cref="BackBufferCopy"/> so
+/// (see <c>screen_effects.tscn</c>). An effect that reads the screen carries its own <see cref="BackBufferCopy"/> so
 /// stacked effects read the output of the effects drawn before them.
 /// </summary>
 [GlobalClass]

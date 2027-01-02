@@ -167,7 +167,7 @@ public class CurseCombatTest
 	}
 
 	[TestCase]
-	public async Task DarknessNarrowsVisionOnceAndOnlyTheBargainRaisesCriticalDamage()
+	public async Task DarknessSnuffsEveryLightAndOnlyTheBargainRaisesCriticalDamage()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
@@ -182,28 +182,34 @@ public class CurseCombatTest
 			item.Curse = tool.CreationPolicy.CurseProfiles.Single(p => p.Family == CurseFamily.Darkness);
 			return item;
 		}
-		var driver = harness.ScreenEffects.DarknessCurse;
-		driver.FadeTime = 0;
-		float range = hero.Lighting.Highlight.OmniRange;
-		AssertBool(driver.Effect.Visible).IsFalse();
+		var world = hero.GetAncestorOrNull<ILitWorld>().Lighting;
+		float fill = world.OverheadLight.LightEnergy;
+		AssertBool(world.IsDark).IsFalse();
 		using var random = new RandomNumberGenerator { Seed = 1 };
 		float CriticalHit() => (hero.Stats.ResolveDirectAttack(null) with { MinDamage = 10, MaxDamage = 10, CritChance = 1 }).Roll(random).Amount;
 		AssertBool(tool.Give(DarknessRing(SpawnCurse.Ordinary), true)).IsTrue();
 		AssertFloat(CriticalHit()).IsEqual(20);
-		AssertFloat(driver.Effect.Intensity).IsEqual(.6f);
+		AssertBool(world.IsDark).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !world.OverheadLight.Visible);
+		AssertBool(hero.Lighting.Highlight.Visible).OverrideFailureMessage("the hero is lost in the dark").IsTrue();
 		var first = hero.Inventory.Items.Last();
 		AssertBool(tool.Give(DarknessRing(SpawnCurse.Bargain), false)).IsTrue();
 		var second = hero.Inventory.Items.Last();
 		AssertBool(hero.Inventory.Equip(second, EquipmentSlot.RightRing).Success).IsTrue();
-		AssertFloat(hero.Lighting.Highlight.OmniRange).IsEqual(range);
-		AssertFloat(driver.Effect.Intensity).IsEqual(.6f);
+		AssertBool(world.IsDark).IsTrue();
 		AssertFloat(CriticalHit()).IsEqualApprox(23, .001f);
 		hero.Inventory.ChangeItem<EquipableItem>(second, item => item.LiftCurse());
 		AssertFloat(CriticalHit()).IsEqual(20);
-		AssertFloat(hero.Lighting.Highlight.OmniRange).IsEqual(range);
-		AssertFloat(driver.Effect.Intensity).IsEqual(.6f);
+		AssertBool(world.IsDark).IsTrue();
 		hero.Inventory.ChangeItem<EquipableItem>(first, item => item.LiftCurse());
-		AssertBool(driver.Effect.Visible).IsFalse();
+		AssertBool(world.IsDark).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(runner, () => world.OverheadLight.LightEnergy == fill);
+
+		// Lifting the curse leaves a world that is dark by itself dark.
+		world.IsDark = true;
+		AssertBool(tool.Give(DarknessRing(SpawnCurse.Ordinary), true)).IsTrue();
+		hero.Inventory.ChangeItem<EquipableItem>(hero.Inventory.Items.Last(), item => item.LiftCurse());
+		AssertBool(world.IsDark).IsTrue();
 	}
 
 	private static CurseProfile Volatile => TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/volatility.tres");

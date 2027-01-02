@@ -14,7 +14,7 @@ Distinctness comes from shape, motion and timing as well as color. Similar funct
 | Attribute potions | Shared gold ripple and rising glints for Strength, Dexterity, Vitality and Intelligence | No automatic persistent aura |
 | Potion: Poison | Acid-green descending droplets with a brief sickly edge contraction | Existing poison overlay follows actual condition |
 | Potion: Slowness | Brief cool desaturation and staggered contracting time rings at the screen edge | Existing time-scale mechanic follows its own buff |
-| Potion: Blindness | A short pupil/iris closure at the screen edge | Existing blindness overlay follows actual condition |
+| Potion: Forgetfulness | The edges of the view wash out briefly | The fog closing and the missing map follow the actual state |
 | Potion: Confusion | Brief asymmetric prismatic refraction/rotating peripheral fragments | Existing confusion movement/status overlay remains independent |
 | Scroll: Identification | White-blue eye/lens glyph opening into a precise revealing sweep | No continuing overlay |
 | Scroll: Enchantment | Gold-violet forge sigil, rising sparks and a clean final glint | No continuing overlay |
@@ -28,7 +28,7 @@ Distinctness comes from shape, motion and timing as well as color. Similar funct
 | Scroll: Clarity | Silver-blue crystal lines aligning with a short clear-focus screen sweep | No continuing overlay |
 | Scroll: Vitality | Rose-gold branching life runes that bloom and settle | No automatic persistent aura |
 
-These are starting compositions to review in motion. Full-screen accents remain brief, mostly peripheral and below the HUD. Reserve the strongest screen treatment for effects whose meaning supports it. Existing near-death, darkness, blindness and poison presentation retains its authority; ordinary activation must not reset or hide it. A repeated use still gets a fresh brief confirmation while its status is already active.
+These are starting compositions to review in motion. Full-screen accents remain brief, mostly peripheral and below the HUD. Reserve the strongest screen treatment for effects whose meaning supports it. Existing near-death and poison presentation retains its authority; ordinary activation must not reset or hide it. A repeated use still gets a fresh brief confirmation while its status is already active.
 
 ## Rune identity constraint and available experiments
 
@@ -63,7 +63,7 @@ public void ClearConsumptionBurst();
 
 `ConsumptionScreenBurst : ScreenEffect` exports a finite positive duration and an intensity envelope Curve, with `Play(uint cosmeticSeed)` and one completion notification. It reuses `ScreenEffect.Surface`, the `intensity` uniform and per-scene private shader material. The layer validates/instantiates before replacing its current transient burst, then frees it on completion. One active consumption screen burst at a time is sufficient; newest committed use replaces the old one. This rule affects only transient confirmation, never status intensities.
 
-Author `ConsumptionBurstsRoot` after blindness/poison and before near death, on the existing canvas layer below the HUD. Transient shaders read that already-processed input: they may add a brief signature over darkness, but must not recover world pixels hidden by blindness or fog. This keeps repeated-use confirmation perceptible while preserving near-death priority. Each transient screen scene has its own `BackBufferCopy`; pointer input passes through. A runtime-only preview speed scales its local clock; pause freezes it without changing persistent status drivers or global game time. The adapter clears its own transient on actor-host terminal death or screen unbind. Rebinding, loading and floor travel must never replay consumption. Runtime preview controls use the same dispatch path and cosmetic seed while leaving gameplay untouched.
+Author `ConsumptionBurstsRoot` after poison and before near death, on the existing canvas layer below the HUD. Transient shaders read that already-processed input: they may add a brief signature over darkness, but must not recover world pixels hidden by fog. This keeps repeated-use confirmation perceptible while preserving near-death priority. Each transient screen scene has its own `BackBufferCopy`; pointer input passes through. A runtime-only preview speed scales its local clock; pause freezes it without changing persistent status drivers or global game time. The adapter clears its own transient on actor-host terminal death or screen unbind. Rebinding, loading and floor travel must never replay consumption. Runtime preview controls use the same dispatch path and cosmetic seed while leaving gameplay untouched.
 
 ### Targeted scroll boundary
 

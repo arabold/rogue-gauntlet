@@ -151,6 +151,8 @@ public partial class OcclusionXrayComponent : Node
 			bus => bus.XraySettingsChanged += OnXraySettingsChanged,
 			bus => bus.XraySettingsChanged -= OnXraySettingsChanged);
 
+		if (Category == XrayCategory.Loot && _exploration.Discovery is { } discovery)
+			this.SubscribeUntilExit(discovery, d => d.GroundForgotten += OnGroundForgotten, d => d.GroundForgotten -= OnGroundForgotten);
 		if (Subject != null) this.SubscribeUntilExit(Subject, s => s.HiddenChanged += Evaluate, s => s.HiddenChanged -= Evaluate);
 		Evaluate();
 	}
@@ -158,8 +160,8 @@ public partial class OcclusionXrayComponent : Node
 	public override void _Process(double delta)
 	{
 		// Re-check "is on a discovered tile" on a low-frequency poll: actors move, and line-of-sight
-		// discovery raises no event. Loot is static and explored tiles never re-fog, so it stops once
-		// revealed; its remaining inputs (toggle, opening) are event-driven.
+		// discovery raises no event. Loot is static, so it stops once revealed;
+		// its remaining inputs (toggle, opening, the hero forgetting the tile) are event-driven.
 		if (_silhouettes.Count == 0)
 		{
 			return;
@@ -261,6 +263,12 @@ public partial class OcclusionXrayComponent : Node
 	private void OnDoorOpened(Node3D door) => Evaluate();
 
 	private void OnXraySettingsChanged() => Evaluate();
+
+	private void OnGroundForgotten()
+	{
+		Evaluate();
+		SetProcess(!_revealed);
+	}
 
 	private void OnDied()
 	{
