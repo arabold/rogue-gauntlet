@@ -456,6 +456,37 @@ public class CutscenePlayerTest
 	}
 
 	[TestCase]
+	public async Task OpeningCloseUpGlancesAsideWithoutSpinningTheHero()
+	{
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
+		CutsceneSequence authored = TestFactories.Load<CutsceneSequence>(OpeningPath);
+		var standoff = (CutsceneBeat)authored.Beats.Single(beat => beat.HeroStandoffPose).Duplicate();
+		CutsceneBeat closeUp = authored.Beats.Single(beat => beat.HeroTurnDeltaDegrees != 0f);
+		standoff.Duration = 0.5f;
+		var story = new CutsceneSequence { Beats = [standoff, closeUp], UseDescentGateStage = authored.UseDescentGateStage };
+
+		using ISceneRunner runner = TestFactories.LoadScene(PlayerScenePath);
+		var player = (CutscenePlayer)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		player.Start(story, catalog.DefaultClass);
+		HeroShowcase hero = player.Stage.Hero;
+		Vector3 facing = hero.GlobalBasis.Z;
+		// The hero faces half a turn, which reads back as 180° or -180° depending on the processor's rounding.
+		hero.Rotation = new Vector3(0f, -hero.Rotation.Y, 0f);
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.CurrentBeatIndex == 1, 2);
+		float widestTurn = 0f;
+		for (int frame = 0; frame < 120; frame++)
+		{
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+			widestTurn = Mathf.Max(widestTurn, Mathf.RadToDeg(facing.AngleTo(hero.GlobalBasis.Z)));
+		}
+
+		AssertFloat(widestTurn).IsEqualApprox(Mathf.Abs(closeUp.HeroTurnDeltaDegrees), 1f);
+		AssertFloat(Mathf.RadToDeg(facing.AngleTo(hero.GlobalBasis.Z))).IsLess(1f);
+	}
+
+	[TestCase]
 	public async Task SessionDrivenOpeningSkipPauseAndAndroidBackWork()
 	{
 		using var sessionGuard = new ScratchSaves();

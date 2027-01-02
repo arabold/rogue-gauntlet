@@ -717,14 +717,18 @@ public partial class CutsceneStage : Node3D, ILitWorld
 		}
 	}
 
+	/// <summary>
+	/// Turns the hero aside and back. It tweens the offset from the base yaw, never the yaw read back from the node:
+	/// a half turn reads as 180° or -180° depending on the processor's rounding, and the wrong one spins the hero around.
+	/// </summary>
 	private void PlayDeadpanGlance(float deltaDegrees)
 	{
 		_heroTurnTween?.Kill();
-		float baseDeg = Mathf.RadToDeg(_baseYaw);
+		Callable turn = Callable.From<float>(degrees => Hero.Rotation = new Vector3(0f, _baseYaw + Mathf.DegToRad(degrees), 0f));
 		_heroTurnTween = CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
-		_heroTurnTween.TweenProperty(Hero, "rotation_degrees:y", baseDeg + deltaDegrees, 0.45f);
+		_heroTurnTween.TweenMethod(turn, 0f, deltaDegrees, 0.45f);
 		_heroTurnTween.TweenInterval(0.75);
-		_heroTurnTween.TweenProperty(Hero, "rotation_degrees:y", baseDeg, 0.45f);
+		_heroTurnTween.TweenMethod(turn, deltaDegrees, 0f, 0.45f);
 	}
 
 	private void PlayTremor()
