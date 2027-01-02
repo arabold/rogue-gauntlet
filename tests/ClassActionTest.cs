@@ -191,16 +191,19 @@ public class ClassActionTest
 
 	/// <summary>
 	/// The cry makes a monster near the hero stop and neither attack nor defend, without opening it to harder hits, and it
-	/// fights again afterwards. Brutes and gatekeepers never cower. From its level the cry reaches farther.
+	/// fights again afterwards. Brutes, gatekeepers, ghosts, ghouls and demons never cower. From its level the cry reaches farther.
 	/// </summary>
 	[TestCase]
-	public async Task TheWarCryMakesMonstersCowerButNoBruteOrGatekeeper()
+	public async Task TheWarCryMakesMonstersCowerButNotTheFearless()
 	{
 		var (runner, player) = await Load(WarCry, recharge: .5f);
 		using var scope = runner;
 		var pack = await Spawn(runner, new(0, 0, -1.6f), new(0, 0, 5.3f));
 		EnemyBase[] fearless = [TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Brute", "res://scenes/enemies/rat/giant_rat.tscn"),
-			TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 0), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn")];
+			TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 0), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn"),
+			TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 2), "Ghost", "res://scenes/enemies/undead/ghost.tscn"),
+			TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 2), "Ghoul", "res://scenes/enemies/undead/ghoul.tscn"),
+			TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, 2.5f), "Imp", "res://scenes/enemies/demon/imp.tscn")];
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		player.HurtBoxComponent.Invulnerable = true;
 		var brain = pack[0].EnemyBehaviorComponent;

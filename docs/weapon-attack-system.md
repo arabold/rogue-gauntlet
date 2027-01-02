@@ -58,7 +58,7 @@ Every move grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage 
 - **As a spell:** the cry, the burst and the smoke are spells without a mana price (`SpellClassAction`): two `BurstSpellEffect`s and a `StandingGroundSpellEffect`.
 - **As an attack:** the charge is a travelling melee attack (`ChargeClassAction`, one `AttackDefinition` a stage) with `ThrowsAside`. Ordinary hits do not stop it. A wall ends it, and so does a gatekeeper in its way, which cannot be thrown and loses poise instead. It throws a monster out of a committed swing, which no ordinary hit can; its recharge keeps that to one swing at a time. A monster in an uninterruptible attack cannot be thrown and blocks the way. Neither armor nor a slow weapon shortens it.
 - **Confusion:** a confused monster drops what it does and staggers at half speed in turning directions, off pits and walls (`EnemyBehaviorComponent.IsDisoriented`). Being carried through an uninterruptible attack, staggered or held comes first.
-- **Cowering:** under the same conditions, a cowering monster stops where it stands, ducks and neither attacks nor defends (`EnemyBehaviorComponent.IsCowering`). It is not Vulnerable. Brutes and gatekeepers never cower.
+- **Cowering:** under the same conditions, a cowering monster stops where it stands, ducks and neither attacks nor defends (`EnemyBehaviorComponent.IsCowering`). It is not Vulnerable. Brutes, gatekeepers and [monsters immune to fear](stats-and-itemization.md#buffs-and-status-conditions), such as ghosts, ghouls and demons, never cower.
 
 The [balance model](balance-model.md#gear) prices the moves (`MOVES`).
 

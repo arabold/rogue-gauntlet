@@ -13,7 +13,7 @@ shader = ExtResource("shader")
 shader_parameter/unknown = true
 shader_parameter/framed = false
 
-[node name="Bestiary" type="Control" node_paths=PackedStringArray("Content", "Grid", "Count", "Scroll", "Preview", "Stage", "Ground", "Portrait", "Heading", "Matchups", "Description")]
+[node name="Bestiary" type="Control" node_paths=PackedStringArray("Content", "Grid", "Count", "Scroll", "Preview", "Stage", "Ground", "Portrait", "Heading", "Matchups", "Immunities", "Description")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -33,6 +33,7 @@ Portrait = NodePath("Content/Stage/Portrait")
 Fog = SubResource("fog")
 Heading = NodePath("Content/Details/Heading")
 Matchups = NodePath("Content/Details/Matchups")
+Immunities = NodePath("Content/Details/Immunities")
 Description = NodePath("Content/Details/Description")
 Roster = "res://scenes/ui/bestiary/bestiary_roster.tres"
 
@@ -109,10 +110,10 @@ expand_mode = 1
 [node name="Details" type="VBoxContainer" parent="Content"]
 layout_mode = 0
 offset_left = 786.0
-offset_top = 432.0
+offset_top = 428.0
 offset_right = 1600.0
 offset_bottom = 690.0
-theme_override_constants/separation = 4
+theme_override_constants/separation = 0
 
 [node name="Heading" type="Label" parent="Content/Details"]
 layout_mode = 2
@@ -123,6 +124,11 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
+
+[node name="Immunities" type="Label" parent="Content/Details"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Content/Details"]
 layout_mode = 2

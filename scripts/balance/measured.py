@@ -49,8 +49,9 @@ WORKERS = max(2, (os.cpu_count() or 4) // 2)
 BATCH = 25              # trials per engine: enough to outweigh its start, few enough to share out evenly
 # The resources that decide how a monster fights; what it looks and sounds like is left out.
 _BEHIND = ("scenes/enemies/", "scenes/magic/", "scenes/combat/", "scenes/buffs/", "scenes/components/")
-# What the measurements themselves set, and the encounter limits: neither changes a fight.
-_UNMEASURED = re.compile(r"^(?:ThreatLevel|MaximumPerFloor|FloorsPerRun) = .*\n", re.M)
+# What the measurements themselves set, the encounter limits, and the states a monster is immune to, which the stand-in
+# hero never inflicts: none changes a measured fight.
+_UNMEASURED = re.compile(r"^(?:ThreatLevel|Immunities|MaximumPerFloor|FloorsPerRun) = .*\n", re.M)
 
 
 def _title(scene: str) -> str:
