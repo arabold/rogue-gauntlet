@@ -286,9 +286,11 @@ public partial class InventoryTab : RunMenuTab
 			_ => [],
 		};
 		if (entry.Item.IsQuestItem) return acts;
-		string sure = entry.Quantity > 1 ? $"Destroy All {entry.Quantity}?" : "Destroy It?";
+		// A wand or staff leaves its crystal, so its button says so.
+		(string destroy, string sure) = entry.Item is MagicStaff ? ("Break", "Take Crystal?")
+			: ("Destroy", entry.Quantity > 1 ? $"Destroy All {entry.Quantity}?" : "Destroy It?");
 		return acts.Append(new("Drop", Drop, () => Report(Controller.TryDrop(entry, entry.Quantity)), Quiet: true))
-			.Append(new(_destroying ? sure : "Destroy", Destroy, () => Report(Controller.TryDestroy(entry)), Quiet: true));
+			.Append(new(_destroying ? sure : destroy, Destroy, () => Report(Controller.TryDestroy(entry)), Quiet: true));
 	}
 
 	private IEnumerable<Act> WornActs(InventoryItemSlot entry)

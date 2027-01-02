@@ -58,12 +58,17 @@ public partial class MagicStaff : RangedWeapon
 		RevealCurseStatus();
 	}
 
-	/// <summary>Creates a pack crystal matching the socketed spell and quality, marked uncursed once safely ejected.</summary>
+	/// <summary>
+	/// Creates the pack crystal that comes out of this weapon, with its spell and quality. A spell weapon's curse is its
+	/// crystal's, so the crystal carries it out, as known or hidden as it was.
+	/// </summary>
 	public SpellCrystal CreateEjectedCrystal()
 	{
 		var ejected = (SpellCrystal)ItemFactory.CopyDefinition(Crystal);
 		ejected.Quality = CrystalQuality;
-		ejected.CurseStatusKnown = true;
+		ejected.Curse = Curse;
+		ejected.IsBargain = IsBargain;
+		ejected.CurseStatusKnown = CurseStatusKnown;
 		return ejected;
 	}
 
