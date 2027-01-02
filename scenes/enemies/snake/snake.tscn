@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://m2ptqegyibg7"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/snake_hiss.tres" id="cue_wake"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://c6o7l7myrge4j" path="res://assets/custom-monsters/snake/snake.glb" id="2_glb"]
 [ext_resource type="Script" uid="uid://w8m5ahv2keay" path="res://scenes/enemies/AmbushComponent.cs" id="ambush_script"]
@@ -83,5 +84,6 @@ DormantClip = &"Coiled"
 WakeClip = &"Uncoil"
 WakeRadius = 3.5
 WakeDelay = 0.0
+WakeCue = ExtResource("cue_wake")
 
 [editable path="Pivot/Model"]

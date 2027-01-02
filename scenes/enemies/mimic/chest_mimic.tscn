@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c3eh2cub5bn26"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/mimic_snap.tres" id="cue_wake"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/wood.tres" id="impact_surface"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://ejwjvmx0hhty" path="res://assets/custom-monsters/mimic/chest_mimic.glb" id="2_glb"]
@@ -154,6 +155,7 @@ script = ExtResource("ambush_script")
 Actor = NodePath("..")
 Model = NodePath("../Pivot/Model")
 Disguise = ExtResource("chest_disguise")
+WakeCue = ExtResource("cue_wake")
 AnimationPlayer = NodePath("../Pivot/Model/AnimationPlayer")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 

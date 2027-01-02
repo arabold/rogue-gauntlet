@@ -1,13 +1,27 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/statue_burst.tres" id="cue_wake"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/gargoyle/gargoyle.tscn" id="base"]
 [ext_resource type="Script" path="res://scenes/enemies/AmbushComponent.cs" id="ambush"]
 [ext_resource type="PackedScene" path="res://assets/custom-props/chapel/statue_gargoyle.glb" id="stone"]
+[ext_resource type="Script" path="res://scenes/effects/DebrisBurst.cs" id="debris"]
+[ext_resource type="Resource" path="res://scenes/enemies/gargoyle/shed_stone_impact.tres" id="shed_impact"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_2.res" id="rock_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_3.res" id="rock_3"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_4.res" id="rock_4"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_5.res" id="rock_5"]
+[ext_resource type="ArrayMesh" path="res://scenes/levels/encounters/debris/rock_6.res" id="rock_6"]
+[ext_resource type="Texture2D" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="stone_texture"]
+
+[sub_resource type="StandardMaterial3D" id="shed_stone"]
+albedo_color = Color(1.4, 1.4, 1.4, 1)
+albedo_texture = ExtResource("stone_texture")
+roughness = 0.85
 
 [node name="GargoyleStatue" node_paths=PackedStringArray("AmbushComponent") instance=ExtResource("base")]
 AmbushComponent = NodePath("AmbushComponent")
 
-[node name="AmbushComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Model", "AnimationPlayer", "AnimationTree")]
+[node name="AmbushComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Model", "AnimationPlayer", "AnimationTree", "WakeBurst")]
 script = ExtResource("ambush")
 Actor = NodePath("..")
 Model = NodePath("../Pivot/Model")
@@ -16,3 +30,20 @@ AnimationPlayer = NodePath("../Pivot/Model/AnimationPlayer")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 WakeRadius = 5.5
 WakeDelay = 0.0
+WakeBurst = NodePath("../ShedStone")
+WakeCue = ExtResource("cue_wake")
+WakeImpact = ExtResource("shed_impact")
+WakeImpactRadius = 1.6
+
+[node name="ShedStone" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("debris")
+Pieces = [ExtResource("rock_2"), ExtResource("rock_3"), ExtResource("rock_4"), ExtResource("rock_5"), ExtResource("rock_6")]
+Material = SubResource("shed_stone")
+Count = 18
+Radius = 0.6
+Heights = Vector2(0.4, 2.6)
+Sizes = Vector2(0.6, 1.2)
+Outward = Vector2(1.5, 4)
+Upward = Vector2(0.5, 3.5)
+RestSeconds = 2.5
