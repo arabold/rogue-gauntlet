@@ -50,13 +50,21 @@ public partial class ItemCard : Control
 
 	private static readonly StringName Inspect = "menu_inspect", Gold = "GoldPlaque", Wood = "WoodPlaque", Quiet = "QuietPlaque",
 		LabelLook = "PageLabel", ValueLook = "PageValueLabel", OldLook = "PageOldValueLabel", GainLook = "PageGainLabel",
-		LossLook = "PageLossLabel", LoreLook = "PageStateLabel";
+		LossLook = "PageLossLabel", LoreLook = "PageStateLabel", HarmLook = "PageHarmLabel";
+	private const string Separator = " · ";
 	/// <summary>Between the parts of a row.</summary>
 	private const int Gap = 8;
-	private const float CaptionWidth = 130, IconWidth = 38, FrameSide = 34, FrameTop = 20;
+	private const float CaptionWidth = 130, IconWidth = 38, FrameSide = 34, FrameTop = 20,
+		NameHeight = 64, TypeHeight = 36, RibbonWidth = 176;
+	/// <summary>The font size below which a name takes a second line instead.</summary>
+	private const int SmallestName = 34;
 
 	private float _rowHeight = 55;
+	/// <summary>Where the type line and the details start, and how tall the details are, under a name and a type of one line each.</summary>
+	private float _typeTop, _infoTop, _infoHeight;
 	private Item _item;
+	/// <summary>What the hero lacks for the item, as <see cref="ItemSummary.Need"/> says it.</summary>
+	private string _need = "";
 
 	public IEnumerable<GearSlotPanel> QuickSlots => QuickRow.GetChildren().OfType<GearSlotPanel>();
 	/// <summary>The buttons on show, in reading order.</summary>
@@ -113,22 +121,19 @@ public partial class ItemCard : Control
 		_rowHeight = Mathf.Lerp(45, 56, room);
 		Frame.Place(-FrameSide, -FrameTop, width + FrameSide * 2, frame + FrameTop);
 		Body.Place(side, top, width - side * 2, frame - top);
-		NameLabel.Place(0, 0, width - side * 2 - Eye.Size.X, 64);
 		Eye.Place(width - side * 2 - Eye.CustomMinimumSize.X, 0, Eye.CustomMinimumSize.X, 64);
-		TypeRow.Place(0, type, width - side * 2, 36);
-		// The ribbon's band is 42 tall, its fold below it 6: the band is centered on the line it ends.
-		CurseRibbon.Place(width - side + FrameSide + 8 - 176, type + (36 - 42) / 2, 176, 48);
-		Info.Place(-12, infoTop - top, width - side * 2 + 24, info);
+		(_typeTop, _infoTop, _infoHeight) = (type, infoTop - top, info);
 		float buttons = frame + Mathf.Lerp(8, 9, room), tall = Mathf.Lerp(74, 92, room), low = Mathf.Lerp(68, 76, room);
 		Actions.Place(0, buttons, width, tall);
 		QuietActions.Place(0, buttons + tall + 7, width, low);
 		foreach (GearSlotPanel slot in QuickSlots) slot.CustomMinimumSize = Vector2.One * Mathf.Min(110, (width - side * 2 - 60) / 4);
-		FitName();
+		FitHead();
 	}
 
 	/// <summary>Shows <paramref name="item"/> as <paramref name="viewer"/> knows it; without one the box is gone, frame and all.</summary>
 	public void ShowItem(Item item, Player viewer)
 	{
+		bool isNew = item != _item;
 		_item = item;
 		Frame.Visible = Body.Visible = item != null;
 		ShowPage();
@@ -137,13 +142,15 @@ public partial class ItemCard : Control
 		NameLabel.Text = summary.Name;
 		// The quality's color, light enough to read as letters.
 		NameLabel.SelfModulate = item is IQualityItem { Quality: >= ItemQuality.Magic } ? GamePalette.Quality(item).Lightened(0.45f) : Colors.White;
-		FitName();
 		KindLabel.Text = summary.Kind;
-		NeedLabel.Text = summary.Need.Length == 0 ? "" : summary.Kind.Length == 0 ? summary.Need : $" · {summary.Need}";
+		_need = summary.Need;
 		CurseRibbon.Visible = summary.Lore == ItemLore.Cursed;
 		LoreLabel.Text = summary.Lore is ItemLore.Identified or ItemLore.Unidentified ? summary.Lore.ToString() : "";
 		LoreLabel.ThemeTypeVariation = summary.Lore == ItemLore.Identified ? LabelLook : LoreLook;
+		FitHead();
 		Tell(summary);
+		// The same item told anew, such as after a press on Destroy, stays where the player scrolled it.
+		if (isNew) Details.ResetScroll();
 	}
 
 	private void ShowPage()
@@ -163,10 +170,12 @@ public partial class ItemCard : Control
 		foreach (ItemMeasure measure in summary.Measures) Measures.AddChild(MeasureRow(measure));
 		foreach (DescriptionLine line in summary.Lines) Measures.AddChild(TextRow(line.Text, LabelLook, StatIcons.Of(line)));
 
+		// The bar takes its width from the rows when they are taller than the box.
+		float half = (Details.Size.X - Details.GetVScrollBar().GetCombinedMinimumSize().X) / 2 - 2 * Gap;
 		HBoxContainer open = null;
 		foreach (ItemBonus bonus in summary.Bonuses)
 		{
-			bool isShort = WidthOf(bonus) <= Details.Size.X / 2 - 2 * Gap;
+			bool isShort = WidthOf(bonus) <= half;
 			HBoxContainer row = isShort && open != null ? open : Row(0);
 			if (row != open) Bonuses.AddChild(row);
 			row.AddChild(BonusCell(bonus));
@@ -180,7 +189,6 @@ public partial class ItemCard : Control
 		CurseLabel.Text = summary.Curse;
 		Divider.Visible = Measures.GetChildCount() > 0 && (Bonuses.GetChildCount() > 0 || CurseBar.Visible);
 		Divider.CustomMinimumSize = new Vector2(0, _rowHeight);
-		Details.ResetScroll();
 	}
 
 	private HBoxContainer MeasureRow(ItemMeasure measure)
@@ -205,6 +213,8 @@ public partial class ItemCard : Control
 	private float WidthOf(string text, StringName look) =>
 		GetThemeFont("font", look).GetStringSize(text, fontSize: GetThemeFontSize("font_size", look)).X;
 
+	private float AscentOf(StringName look) => GetThemeFont("font", look).GetAscent(GetThemeFontSize("font_size", look));
+
 	private static HBoxContainer BonusCell(ItemBonus bonus)
 	{
 		HBoxContainer cell = IconRow(StatIcons.Of(bonus.Stat));
@@ -212,7 +222,9 @@ public partial class ItemCard : Control
 		Label value = Text(bonus.Value, bonus.Value.StartsWith('-') || bonus.Value.StartsWith('−') ? LossLook : ValueLook);
 		if (bonus.Element != DamageElement.None && value.ThemeTypeVariation != LossLook) value.SelfModulate = GamePalette.Element(bonus.Element).Lightened(0.4f);
 		cell.AddChild(value);
-		cell.AddChild(Text(bonus.Words, LabelLook));
+		Label words = Text(bonus.Words, LabelLook, wraps: true);
+		words.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		cell.AddChild(words);
 		return cell;
 	}
 
@@ -264,13 +276,86 @@ public partial class ItemCard : Control
 		container.AddThemeConstantOverride("separation", Mathf.RoundToInt(_rowHeight - 41));
 	}
 
-	/// <summary>A long name shrinks until it fits its line.</summary>
-	private void FitName()
+	/// <summary>
+	/// Places the name, the type and the details below each other. A name or type that takes a second line takes its room
+	/// from the details, which scroll, so the frame and the buttons stay.
+	/// </summary>
+	private void FitHead()
+	{
+		float width = Body.Size.X;
+		if (width <= 0) return;
+		float down = FitName(width - Eye.CustomMinimumSize.X), top = _typeTop + down;
+		float line = GetThemeFont("font", LabelLook).GetHeight(GetThemeFontSize("font_size", LabelLook));
+		// The ribbon's band is 42 tall, its fold below it 6: the band is centered on the line it ends.
+		CurseRibbon.Place(width + FrameSide + 8 + (Size.X - width) / 2 - RibbonWidth, top + (line - 42) / 2, RibbonWidth, 48);
+		down += FitType(width, top);
+		Info.Place(-12, _infoTop + down, width + 24, _infoHeight - down);
+	}
+
+	/// <summary>
+	/// A long name shrinks until it fits its line, and one that would get too small to read takes two. Returns the height
+	/// it needs beyond its line.
+	/// </summary>
+	private float FitName(float width)
 	{
 		NameLabel.RemoveThemeFontSizeOverride("font_size");
+		Font font = NameLabel.GetThemeFont("font");
 		int size = NameLabel.GetThemeFontSize("font_size");
-		float width = NameLabel.GetThemeFont("font").GetStringSize(NameLabel.Text, fontSize: size).X;
-		if (NameLabel.Size.X > 0 && width > NameLabel.Size.X) NameLabel.AddThemeFontSizeOverride("font_size", Mathf.FloorToInt(size * NameLabel.Size.X / width));
+		float line = font.GetStringSize(NameLabel.Text, fontSize: size).X;
+		if (line > width) size = Mathf.FloorToInt(size * width / line);
+		bool wraps = size < SmallestName;
+		float height = NameHeight;
+		if (wraps)
+		{
+			for (size = SmallestName; size > 1 && font.GetMultilineStringSize(NameLabel.Text, width: width, fontSize: size).Y > font.GetHeight(size) * 2.5f; size--) { }
+			height = Mathf.Max(NameHeight, TallOf(size));
+		}
+		NameLabel.AddThemeFontSizeOverride("font_size", size);
+		NameLabel.AutowrapMode = wraps ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
+		NameLabel.Place(0, 0, width, height);
+		return height - NameHeight;
+
+		float TallOf(int size) => HeightOf(NameLabel, font, size, width);
+	}
+
+	/// <summary>
+	/// What the hero lacks follows the type on its line where both fit beside the item's state, else it stands below.
+	/// Returns the height the text needs beyond one line.
+	/// </summary>
+	private float FitType(float width, float top)
+	{
+		float lore = LoreLabel.Text.Length > 0 ? WidthOf(LoreLabel.Text, LoreLabel.ThemeTypeVariation) + 2 : 0;
+		float beside = CurseRibbon.Visible ? CurseRibbon.Position.X - Gap : lore > 0 ? width - lore - 2 * Gap : width;
+		float kind = WidthOf(KindLabel.Text, LabelLook), need = WidthOf(Separator + _need, HarmLook) + 2;
+		// Two fonts in one line: they share the baseline, not the top.
+		LoreLabel.Place(width - lore, AscentOf(LabelLook) - AscentOf(LoreLabel.ThemeTypeVariation), lore, 0);
+		float height = KindLabel.Text.Length > 0 ? PlaceText(KindLabel, 0, 0, beside) : 0;
+		bool follows = height > 0 && kind + need <= beside;
+		NeedLabel.Text = follows && _need.Length > 0 ? Separator + _need : _need;
+		if (_need.Length > 0)
+		{
+			if (follows) PlaceText(NeedLabel, kind, 0, need);
+			else height += PlaceText(NeedLabel, 0, height, height > 0 && !CurseRibbon.Visible ? width : beside);
+		}
+		height = Mathf.Max(TypeHeight, height);
+		TypeRow.Place(0, top, width, height);
+		return height - TypeHeight;
+	}
+
+	/// <summary>The height <paramref name="label"/> needs for all its lines, the space after each included: it leaves out a line that does not fit whole.</summary>
+	private static float HeightOf(Label label, Font font, int size, float width)
+	{
+		float text = font.GetMultilineStringSize(label.Text, width: width, fontSize: size).Y;
+		return Mathf.Ceil(text + Mathf.Round(text / font.GetHeight(size)) * Mathf.Max(0, label.GetThemeConstant("line_spacing")));
+	}
+
+	/// <summary>Places a wrapping label and returns the height of its lines.</summary>
+	private float PlaceText(Label label, float x, float y, float width)
+	{
+		StringName look = label.ThemeTypeVariation;
+		float height = HeightOf(label, GetThemeFont("font", look), GetThemeFontSize("font_size", look), width);
+		label.Place(x, y, width, height);
+		return height;
 	}
 
 	/// <summary>

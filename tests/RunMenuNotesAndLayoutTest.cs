@@ -11,7 +11,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Verifies the RunMenu tab order (<c>Hero</c>, <c>Inventory</c>, <c>Notes</c>, <c>Bestiary</c>, <c>System</c>), live and
-/// historical log playback in <see cref="NotesTab"/>, and fixed-size auto-scrolling layout for long item
+/// historical log playback in <see cref="NotesTab"/>, and fixed-size scrolling layout for long item
 /// titles and multi-line item details in <see cref="InventoryTab"/>.
 /// </summary>
 [TestSuite]
@@ -276,6 +276,7 @@ public class RunMenuNotesAndLayoutTest
 
 			var longStaff = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
 			longStaff.Quality = ItemQuality.Rare;
+			(longStaff.RequiredStrength, longStaff.RequiredDexterity) = (90, 90);
 			longStaff.Affixes =
 			[
 				new RolledAffix { Kind = AffixKind.Prefix, NameFragment = "Sharp Archmage Astral" },
@@ -308,12 +309,32 @@ public class RunMenuNotesAndLayoutTest
 			AssertBool(frame.Encloses(card.NameLabel.GetGlobalRect())).IsTrue();
 			AssertBool(card.CurseRibbon.IsVisibleInTree() && card.CurseBar.IsVisibleInTree()).IsTrue();
 
+			// What is missing stands below the type, inside the frame and clear of the details.
+			Rect2 need = card.NeedLabel.GetGlobalRect();
+			AssertBool(frame.Encloses(need) && !need.Intersects(card.KindLabel.GetGlobalRect()) && !need.Intersects(card.Details.GetGlobalRect()))
+				.OverrideFailureMessage($"Need {need}, type {card.KindLabel.GetGlobalRect()}, details {card.Details.GetGlobalRect()}, frame {frame}").IsTrue();
+
 			// What the box says is taller than the box, so it scrolls by itself after a pause.
-			Control told = card.Details.GetChild<Control>(0);
-			AssertBool(told.Size.Y > card.Details.Size.Y).IsTrue();
-			card.Details._Process(2.0);
-			card.Details._Process(1.0);
-			AssertFloat(told.Position.Y).IsLess(0f);
+			AutoScrollViewport details = card.Details;
+			AssertInt(details.ScrollVertical).IsEqual(0);
+			details._Process(2.0);
+			details._Process(1.0);
+			int moved = details.ScrollVertical;
+			AssertInt(moved).IsGreater(0);
+
+			// The wheel takes over, and the text stays where the player left it until the next item.
+			// The harness's own panel covers the box and would take the wheel.
+			harness.Visible = false;
+			foreach (bool pressed in new[] { true, false })
+				details.GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = pressed, Factor = 1, Position = details.GetGlobalRect().GetCenter() }, true);
+			int left = details.ScrollVertical;
+			AssertInt(left).IsLess(moved);
+			details._Process(2.0);
+			details._Process(1.0);
+			AssertInt(details.ScrollVertical).IsEqual(left);
+			SlotFor(shortSword).FocusSlot();
+			SlotFor(longStaff).FocusSlot();
+			AssertInt(details.ScrollVertical).IsEqual(0);
 		}
 		finally
 		{
