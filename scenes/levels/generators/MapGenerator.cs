@@ -35,8 +35,8 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>Where the current floor lies in the world, resolved once before its first layout attempt.</summary>
 	public FloorPlace CurrentPlace { get; private set; }
-	/// <summary>The run's hero's starting equipment (<see cref="RunState.StartingGear"/>), which the floor's loot skips; the level sets it.</summary>
-	public IReadOnlySet<string> StartingGear { get; set; }
+	/// <summary>The run's hero (<see cref="RunState.Hero"/>), whom the floor's loot leans towards; the level sets it.</summary>
+	public HeroKit Hero { get; set; }
 	/// <summary>The realm the current floor builds from.</summary>
 	public Realm CurrentRealm => CurrentPlace?.Realm;
 	/// <summary>The current floor's view of its realm's schedule: its number, headline and rooms on offer.</summary>
@@ -1321,7 +1321,7 @@ public partial class MapGenerator : Node3D
 	{
 		var errors = Atlas?.ValidateRunContent() ?? [];
 		if (errors.Length > 0) throw new InvalidOperationException(string.Join("\n", errors));
-		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed, StartingGear);
+		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed, Hero);
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
 		var lookRooms = Rooms?.ForRealm(realm);

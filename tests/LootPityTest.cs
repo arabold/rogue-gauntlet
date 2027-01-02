@@ -53,6 +53,37 @@ public class LootPityTest
 		AssertInt(healingFloors.Count).IsGreater(35);
 	}
 
+	/// <summary>Every class is owed only gear it favors or that suits everyone, and still gets it in time.</summary>
+	[TestCase]
+	public void OwedGearSuitsTheHerosClass()
+	{
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		var failures = new List<string>();
+		foreach (string id in new[] { "barbarian", "knight", "mage", "rogue" })
+		{
+			var kit = TestFactories.Load<CharacterClass>($"res://scenes/player/classes/class_{id}.tres").Kit;
+			for (ulong run = 1; run <= 10; run++)
+			{
+				int dry = 0;
+				uint depth = 0;
+				foreach (var due in atlas.LootPity.Schedule(atlas.Place(atlas.LastDepth, run, kit)))
+				{
+					var place = atlas.Place(++depth, run, kit);
+					dry = due.Any(IsGear) ? 0 : dry + 1;
+					if (dry >= 4) failures.Add($"{id}, run {run}: {dry} floors without gear");
+					foreach (var pick in due)
+					{
+						using var rng = GenerationRandom.Create(run, $"{id}:{depth}");
+						var item = pick.Roll(null, place, rng, "find")[0].Item;
+						var family = GearFamilies.Of(item);
+						if (family != GearFamily.None && !kit.FavoredGear.HasFlag(family)) failures.Add($"{id}, run {run}, depth {depth}: {item.Name}");
+					}
+				}
+			}
+		}
+		AssertArray(failures).OverrideFailureMessage(string.Join("\n", failures.Take(20))).IsEmpty();
+	}
+
 	[TestCase]
 	public void NoNeedStarvesWhenEveryFloorIsFull()
 	{

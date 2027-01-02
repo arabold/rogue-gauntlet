@@ -103,7 +103,7 @@ public partial class Level : Node, IDebugWorld
 	{
 		Run = run;
 		MapGenerator.RunSeed = run.RunSeed;
-		MapGenerator.StartingGear = run.StartingGear;
+		MapGenerator.Hero = run.Hero;
 		MapGenerator.Seed = RunState.GetLevelSeed(run.RunSeed, depth);
 		MapGenerator.DungeonDepth = depth;
 		MapGenerator.Profile = profileOverride;

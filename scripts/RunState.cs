@@ -37,13 +37,13 @@ public sealed class RunState
 	private IdentificationService _identification;
 
 	public RunState(ulong runSeed, uint lootRollsConsumed = 0, IEnumerable<string> clearedIds = null,
-		IdentificationService identification = null, IEnumerable<string> startingGear = null, RunStatistics statistics = null)
+		IdentificationService identification = null, HeroKit hero = null, RunStatistics statistics = null)
 	{
 		RunSeed = runSeed;
 		LootRollsConsumed = lootRollsConsumed;
 		_cleared = new HashSet<string>(clearedIds ?? []);
 		_identification = identification;
-		StartingGear = new HashSet<string>(startingGear ?? [], StringComparer.Ordinal);
+		Hero = hero ?? HeroKit.None;
 		Statistics = statistics ?? new RunStatistics();
 	}
 
@@ -64,11 +64,8 @@ public sealed class RunState
 		return Statistics;
 	}
 
-	/// <summary>
-	/// Definition paths of the equipment the run's hero started with, which no loot or shop of the run repeats
-	/// (<see cref="FloorPlace.StartingGear"/>). Empty for a run without a class.
-	/// </summary>
-	public IReadOnlySet<string> StartingGear { get; }
+	/// <summary>What the run's loot and shops know about its hero (<see cref="FloorPlace.Hero"/>).</summary>
+	public HeroKit Hero { get; }
 	/// <summary>Continuation cursor for gameplay-time randomness; saved with the run.</summary>
 	public uint LootRollsConsumed { get; private set; }
 

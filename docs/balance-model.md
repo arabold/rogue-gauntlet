@@ -184,6 +184,8 @@ Shattered Pixel Dungeon's rings. The hero's weapon is what the floors actually d
 starts with worn (Poor) weapons at 70% of a tier 1 weapon's damage and wields the expected best of that and the
 weapons of the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included,
 leaving out those the class cannot handle on that depth ([requirements](#gear-requirements)).
+The rates are measured for a run without a class, so the model leaves out the game's [class lean](stats-and-itemization.md#class-lean):
+a hero finds a good weapon of its own a little sooner than the model expects.
 Each found weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so
 the best one beats a damage `x` with chance `1 − exp(−count above x)`. The model ranks weapons by total damage
 against a neutral target, then keeps the expected physical hit and the contribution of each element separate.

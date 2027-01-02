@@ -34,6 +34,27 @@ public class GatekeeperRewardTest
 		}
 	}
 
+	/// <summary>Every gatekeeper's drop suits the hero's class about four times in five, and now and then another class.</summary>
+	[TestCase]
+	public void GatekeepersMostlyDropWeaponsTheHerosClassFavors()
+	{
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		var tables = new (string Path, uint Depth)[] { ("forsaken_warden/forsaken_warden", 5), ("minotaur/minotaur", 10),
+			("gelatinous_cube/gelatinous_cube", 15), ("golem/stone_golem", 20), ("vampire_overlord/vampire_overlord", 23), ("demon/demon", 25) };
+		var loot = tables.Select(entry => (Table: TestFactories.Load<LootTable>($"res://scenes/enemies/{entry.Path}_loot.tres"), entry.Path, entry.Depth)).ToList();
+		foreach (string id in new[] { "barbarian", "knight", "mage", "rogue" })
+		{
+			var kit = TestFactories.Load<CharacterClass>($"res://scenes/player/classes/class_{id}.tres").Kit;
+			foreach (var (table, path, depth) in loot)
+			{
+				var place = atlas.Place(depth, 1, kit);
+				using var rng = GenerationRandom.Create(42, path);
+				float share = Enumerable.Range(0, 1000).Count(_ => kit.FavoredGear.HasFlag(GearFamilies.Of(table.PickEntry(place, rng).Item))) / 1000f;
+				AssertFloat(share).OverrideFailureMessage($"{id}, {path}: {share:P0}").IsBetween(.75f, .85f);
+			}
+		}
+	}
+
 	[TestCase]
 	public void GatekeeperRareSharesFollowTheOrdinaryLadderIntroduction()
 	{

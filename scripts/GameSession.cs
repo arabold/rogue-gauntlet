@@ -256,7 +256,7 @@ public partial class GameSession : Node
 		ActiveSlotId = slotId;
 		ActiveDungeonDepth = Math.Max(1u, depth);
 		ResolveCharacterClass(characterClassId);
-		_run = new RunState(seed ?? RunState.CreateSeed(), startingGear: ActiveCharacterClass?.StartingGear);
+		_run = new RunState(seed ?? RunState.CreateSeed(), hero: ActiveCharacterClass?.Kit);
 		GD.Print($"Starting run with seed {Run.RunSeed}.");
 		PendingTravelDirection = LevelTravelDirection.Down;
 		_saveAfterNextSpawn = true;
@@ -405,7 +405,7 @@ public partial class GameSession : Node
 		ActiveSlotId = slotId;
 		ResolveCharacterClass(saveGame.CharacterClassId);
 		_run = new RunState(saveGame.Seed, saveGame.LootRollsConsumed, saveGame.World.ClearedEntityIds, identification,
-			ActiveCharacterClass?.StartingGear, saveGame.Statistics);
+			ActiveCharacterClass?.Kit, saveGame.Statistics);
 		ActiveDungeonDepth = saveGame.DungeonDepth;
 		PendingTravelDirection = null;
 		_activeSave = saveGame;
