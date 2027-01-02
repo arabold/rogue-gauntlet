@@ -194,27 +194,34 @@ public class WeaponCoatingTest
 		AssertInt(wounds).IsGreater(taken);
 	}
 
-	/// <summary>A forgetful monster stops attacking the hero, and finds them again once its memory clears.</summary>
+	/// <summary>
+	/// Amnesia sends a monster away from a hero who stands still, hits do not remind it, and it comes back once its
+	/// memory clears.
+	/// </summary>
 	[TestCase]
-	public async Task AForgetfulMonsterLosesTheHeroUntilItsMemoryClears()
+	public async Task AmnesiaSendsAMonsterAwayUntilItsMemoryClears()
 	{
-		var (runner, harness, monster) = await TestFactories.StageHarnessMonster(TestFactories.WarriorScene, 4);
+		var (runner, harness, monster) = await TestFactories.StageHarnessMonster(TestFactories.WarriorScene, 2);
 		using var scope = runner;
 		Player hero = harness.Player;
 		var mind = monster.EnemyBehaviorComponent;
+		float Distance() => monster.GlobalPosition.DistanceTo(hero.GlobalPosition);
 		await TestFactories.AwaitPhysicsUntil(runner, () => mind.Target == hero, 5);
-		Effect forgetting = TestFactories.Load<ConsumableItem>($"{Potions}forgetfulness_small.tres").Coating.Effect;
-		forgetting = (Effect)forgetting.Duplicate();
-		forgetting.Chance = 1;
-		AssertBool(forgetting.TryApply(monster, default)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => mind.Target == null, 2);
+		var amnesia = (LastingEffect)TestFactories.Load<ConsumableItem>($"{Potions}amnesia_small.tres").Coating.Effect.Duplicate();
+		amnesia.Chance = 1;
+		AssertBool(amnesia.TryApply(monster, default)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Distance() > 5, amnesia.Seconds / 2);
+		mind.NoticeHostileAttack(hero);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertObject(mind.Target).IsNull();
 		AssertBool(mind.IsUnaware).IsFalse();
-		await TestFactories.AwaitPhysicsUntil(runner, () => !monster.IsForgetful, 5);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !monster.IsAmnesiac, amnesia.Seconds);
+		AssertFloat(Distance()).IsGreater(5);
 		await TestFactories.AwaitPhysicsUntil(runner, () => mind.Target == hero, 8);
 
 		// A gatekeeper is never taken out of its fight.
 		EnemyBase warden = TestFactories.SpawnHarnessMonster(harness, TestFactories.WardenScene, 6);
-		AssertBool(forgetting.TryApply(warden, default)).IsFalse();
+		AssertBool(amnesia.TryApply(warden, default)).IsFalse();
 	}
 
 	[TestCase]

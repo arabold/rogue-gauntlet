@@ -10,17 +10,17 @@ using Godot;
 public partial class WeaponCoating : Resource
 {
 	[Export] public LastingEffect Effect { get; set; }
-	/// <summary>What it does to a monster, for the tooltips: "slow", "wipe memory".</summary>
+	/// <summary>What it does to a monster, for the tooltips: "slow", "cause amnesia".</summary>
 	[Export] public string Verb { get; set; } = "";
 
 	/// <summary>The entry as <paramref name="weapon"/> deals it (<see cref="global::Effect.ForWeapon"/>).</summary>
 	public LastingEffect EffectOn(Weapon weapon) => (LastingEffect)Effect.ForWeapon(weapon);
 
-	/// <summary>The potion's line, as it would coat <paramref name="weapon"/>: "Coating: 6 hits, 50% chance to wipe memory".</summary>
+	/// <summary>The potion's line, as it would coat <paramref name="weapon"/>: "Coating: 6 hits, 50% chance to cause amnesia".</summary>
 	public DescriptionLine DescribePotion(int hits, Weapon weapon) => new($"Coating: {hits} hits, "
 		+ (PoisonOn(weapon) is { } damage ? $"{damage} poison damage a second" : Chance ?? $"{Verb}s"), Look: Effect.Look);
 
-	/// <summary>The line of the coated <paramref name="weapon"/>: "50% chance to wipe memory (6 hits)".</summary>
+	/// <summary>The line of the coated <paramref name="weapon"/>: "50% chance to cause amnesia (6 hits)".</summary>
 	public DescriptionLine DescribeWeapon(int hits, Weapon weapon) => new(
 		(PoisonOn(weapon) is { } damage ? $"Poisoned: {damage} damage a second" : Chance ?? $"{Verb.Capitalize()}ing")
 		+ $" ({hits} {(hits == 1 ? "hit" : "hits")})", Look: Effect.Look);

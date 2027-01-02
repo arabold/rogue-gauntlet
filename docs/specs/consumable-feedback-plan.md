@@ -14,7 +14,7 @@ Distinctness comes from shape, motion and timing as well as color. Similar funct
 | Attribute potions | Shared gold ripple and rising glints for Strength, Dexterity, Vitality and Intelligence | No automatic persistent aura |
 | Potion: Poison | Acid-green descending droplets with a brief sickly edge contraction | Existing poison overlay follows actual condition |
 | Potion: Slowness | Brief cool desaturation and staggered contracting time rings at the screen edge | Existing time-scale mechanic follows its own buff |
-| Potion: Forgetfulness | The edges of the view wash out briefly | The fog closing and the missing map follow the actual state |
+| Potion: Amnesia | The edges of the view wash out briefly | The fog closing and the missing map follow the actual state |
 | Potion: Confusion | Brief asymmetric prismatic refraction/rotating peripheral fragments | Existing confusion movement/status overlay remains independent |
 | Scroll: Identification | White-blue eye/lens glyph opening into a precise revealing sweep | No continuing overlay |
 | Scroll: Enchantment | Gold-violet forge sigil, rising sparks and a clean final glint | No continuing overlay |

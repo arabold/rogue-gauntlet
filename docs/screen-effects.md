@@ -36,6 +36,6 @@ Run `scenes/debug/effects/screen_effect_harness.tscn` with F6. It runs the real 
 
 - `1`–`3` or the buttons fade poison, near death or the curse in or out; the sliders set intensity directly.
 - "Player health" sets the player's real health, exercising the near-death driver end to end.
-- The "Apply …" buttons apply the real buffs of a Poison, Forgetfulness, Confusion, Slowness and Healing potion. "Clear buffs" removes all buffs, so the drivers fade their effects out.
+- The "Apply …" buttons apply the real buffs of a Poison, Amnesia, Confusion, Slowness and Healing potion. "Clear buffs" removes all buffs, so the drivers fade their effects out.
 
 `ScreenEffectWiringTest` covers the same binding and triggers automatically. Check the shader look with the harness, because headless renders are blank.

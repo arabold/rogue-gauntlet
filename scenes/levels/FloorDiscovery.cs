@@ -15,7 +15,7 @@ using Godot;
 [Tool, GlobalClass]
 public partial class FloorDiscovery : Node3D
 {
-	/// <summary>Explored ground was hidden again (<see cref="HeroIsForgetful"/>), so what waits for a reveal once must wait anew.</summary>
+	/// <summary>Explored ground was hidden again (<see cref="HeroIsAmnesiac"/>), so what waits for a reveal once must wait anew.</summary>
 	[Signal] public delegate void GroundForgottenEventHandler();
 
 	/// <summary>Omnidirectional exploration reach in world units; independent of lighting and camera zoom.</summary>
@@ -70,7 +70,7 @@ public partial class FloorDiscovery : Node3D
 	private float _lastRadius;
 	private bool _refresh = true;
 	private HashSet<Vector2I> _mappedTiles;
-	private bool _forgetful;
+	private bool _amnesiac;
 	/// <summary>The room the hero is in, its doorways included, or -1 in a corridor.</summary>
 	private int _heroRoom = -1;
 	/// <summary>Coverage left of samples the fog is closing over again.</summary>
@@ -120,7 +120,7 @@ public partial class FloorDiscovery : Node3D
 		_floor = null;
 		_player = null;
 		_mappedTiles = null;
-		_forgetful = false;
+		_amnesiac = false;
 		_heroRoom = -1;
 		_forgetting.Clear();
 		_doorsByConnector.Clear();
@@ -237,20 +237,20 @@ public partial class FloorDiscovery : Node3D
 		_untilPoll -= delta;
 		if (_untilPoll > 0 || _model == null || !IsInstanceValid(_player) || !_player.IsInsideTree()) return;
 		_untilPoll = PollSeconds;
-		if (_forgetful != HeroIsForgetful)
+		if (_amnesiac != HeroIsAmnesiac)
 		{
-			_forgetful = !_forgetful;
+			_amnesiac = !_amnesiac;
 			_refresh = true;
 		}
 		// Only while it lasts: magic mapping ends it and draws the map in one go.
-		if (_forgetful) _mappedTiles = null;
+		if (_amnesiac) _mappedTiles = null;
 		if (!_refresh && _lastRadius == SightRadius && _lastPosition.DistanceSquaredTo(_player.GlobalPosition) < 0.0225f) return;
 		_refresh = false;
 		_lastPosition = _player.GlobalPosition;
 		_lastRadius = SightRadius;
 		TrackRoom(_lastPosition);
 		RevealFrom(_lastPosition);
-		if (_forgetful) ForgetFrom(_lastPosition);
+		if (_amnesiac) ForgetFrom(_lastPosition);
 	}
 
 	public override void _Process(double delta)
@@ -279,10 +279,10 @@ public partial class FloorDiscovery : Node3D
 	public bool HeroSensesMonsters => IsInstanceValid(_player) && _player.BuffController?.HasState(ActorState.MindVision) == true;
 
 	/// <summary>
-	/// Whether the hero cannot hold on to where they have been (<see cref="ActorState.Forgetful"/>): there is no map, and
+	/// Whether the hero cannot hold on to where they have been (<see cref="ActorState.Amnesiac"/>): there is no map, and
 	/// only the room they stand in and what they see stays explored. What was forgotten stays lost afterwards.
 	/// </summary>
-	public bool HeroIsForgetful => IsInstanceValid(_player) && _player.BuffController?.HasState(ActorState.Forgetful) == true;
+	public bool HeroIsAmnesiac => IsInstanceValid(_player) && _player.BuffController?.HasState(ActorState.Amnesiac) == true;
 
 	/// <summary>Whether the hero holds this floor's map (<see cref="Map"/>).</summary>
 	public bool IsMapped => _mappedTiles != null;

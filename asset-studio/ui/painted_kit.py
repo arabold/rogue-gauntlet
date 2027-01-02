@@ -90,7 +90,7 @@ ICON_SHEETS = {
 # Icons that conditions show as well, in a color of their own.
 MARKED = ['healing', 'slowness', 'rage', 'invisibility', 'weakness', 'mind_vision', 'stone_skin', 'poison', 'confusion']
 # Icons drawn as another one struck through: what the hero has lost.
-STRUCK = {'icon_map': 'icon_forgetfulness'}
+STRUCK = {'icon_map': 'icon_amnesia'}
 
 
 def adjust(image, brightness, saturation):

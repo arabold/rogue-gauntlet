@@ -86,7 +86,7 @@ A known harmful potion coats the melee weapon or crossbow in hand (**Coat Weapon
 | --- | --- | --- |
 | Poison | 100% | a fifth of the weapon's maximum damage a second for 5 s, past armor, whatever the hit dealt |
 | Slowness | 100% | half speed for 5 s |
-| Forgetfulness | 50% | the monster loses its target for 4 s and searches where it last stood ([forgetful monsters](stats-and-itemization.md#buffs-and-status-conditions)) |
+| Amnesia | 50% | the monster forgets the hero for 6 s and walks away, and hits do not remind it ([amnesiac monsters](stats-and-itemization.md#buffs-and-status-conditions)) |
 | Confusion | 35% | the monster staggers about for 2 s without attacking or defending |
 
 A small bottle lasts 6 hits, a medium 10, a large 16; size changes nothing else. An attack on which the coating takes hold costs one hit however many monsters it strikes (`WeaponCoatingComponent`). A miss, a blocked or killing blow, a failed chance and a gatekeeper that refuses the effect cost none, so a chance never wastes a bottle. A repeat restarts the effect and never stacks. A new coating replaces the old one. It stays on its weapon through swaps, drops and saves; on an off-hand weapon it waits, since a pair strikes with the main weapon's effects. In play the weapon shows the potion's badge and the hits left, except on a crossbow with special bolts loaded, which shows the bolts.

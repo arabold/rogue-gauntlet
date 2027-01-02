@@ -2,16 +2,16 @@
 
 [ext_resource type="Script" path="res://scenes/items/WeaponCoating.cs" id="coating"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="effect"]
-[ext_resource type="Resource" uid="uid://bsbovj21263pj" path="res://scenes/buffs/conditions/forgetful.tres" id="look"]
+[ext_resource type="Resource" uid="uid://bsbovj21263pj" path="res://scenes/buffs/conditions/amnesiac.tres" id="look"]
 
 [sub_resource type="Resource" id="dose"]
 script = ExtResource("effect")
 State = 3
-Seconds = 4.0
+Seconds = 6.0
 Look = ExtResource("look")
 Chance = 0.5
 
 [resource]
 script = ExtResource("coating")
 Effect = SubResource("dose")
-Verb = "wipe memory"
+Verb = "cause amnesia"

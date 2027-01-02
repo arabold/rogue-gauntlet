@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="LootPool" format=3 uid="uid://dqufdo3tj6q3f"]
 
 [ext_resource type="Script" uid="uid://b2kapi7dsmanb" path="res://scenes/components/LootTableItem.cs" id="entry"]
-[ext_resource type="Resource" uid="uid://ia4rs0upmouu" path="res://scenes/items/potions/potion_forgetfulness_large.tres" id="item_potion_forgetfulness_large"]
-[ext_resource type="Resource" uid="uid://kb1mv08lu6s3" path="res://scenes/items/potions/potion_forgetfulness_medium.tres" id="item_potion_forgetfulness_medium"]
-[ext_resource type="Resource" uid="uid://ia4rs0uwx602" path="res://scenes/items/potions/potion_forgetfulness_small.tres" id="item_potion_forgetfulness_small"]
+[ext_resource type="Resource" uid="uid://ia4rs0upmouu" path="res://scenes/items/potions/potion_amnesia_large.tres" id="item_potion_amnesia_large"]
+[ext_resource type="Resource" uid="uid://kb1mv08lu6s3" path="res://scenes/items/potions/potion_amnesia_medium.tres" id="item_potion_amnesia_medium"]
+[ext_resource type="Resource" uid="uid://ia4rs0uwx602" path="res://scenes/items/potions/potion_amnesia_small.tres" id="item_potion_amnesia_small"]
 [ext_resource type="Resource" uid="uid://cuesmfmgmss1y" path="res://scenes/items/potions/potion_confusion_large.tres" id="item_potion_confusion_large"]
 [ext_resource type="Resource" uid="uid://ddthgd74hxurs" path="res://scenes/items/potions/potion_confusion_medium.tres" id="item_potion_confusion_medium"]
 [ext_resource type="Resource" uid="uid://cuesmfmgt5b66" path="res://scenes/items/potions/potion_confusion_small.tres" id="item_potion_confusion_small"]
@@ -283,16 +283,16 @@ Item = ExtResource("item_potion_strength_small")
 Placement = SubResource("placement_Entry_potion_strength_small")
 metadata/_custom_type_script = ExtResource("entry")
 
-[sub_resource type="Resource" id="placement_Entry_potion_forgetfulness_large"]
+[sub_resource type="Resource" id="placement_Entry_potion_amnesia_large"]
 script = ExtResource("placement_profile")
 FromTier = 4
 FromFloor = 2
 
-[sub_resource type="Resource" id="Entry_potion_forgetfulness_large"]
+[sub_resource type="Resource" id="Entry_potion_amnesia_large"]
 script = ExtResource("entry")
 Weight = 1.5
-Item = ExtResource("item_potion_forgetfulness_large")
-Placement = SubResource("placement_Entry_potion_forgetfulness_large")
+Item = ExtResource("item_potion_amnesia_large")
+Placement = SubResource("placement_Entry_potion_amnesia_large")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="placement_Entry_potion_confusion_large"]
@@ -307,16 +307,16 @@ Item = ExtResource("item_potion_confusion_large")
 Placement = SubResource("placement_Entry_potion_confusion_large")
 metadata/_custom_type_script = ExtResource("entry")
 
-[sub_resource type="Resource" id="placement_Entry_potion_forgetfulness_medium"]
+[sub_resource type="Resource" id="placement_Entry_potion_amnesia_medium"]
 script = ExtResource("placement_profile")
 FromTier = 2
 FromFloor = 4
 
-[sub_resource type="Resource" id="Entry_potion_forgetfulness_medium"]
+[sub_resource type="Resource" id="Entry_potion_amnesia_medium"]
 script = ExtResource("entry")
 Weight = 1.5
-Item = ExtResource("item_potion_forgetfulness_medium")
-Placement = SubResource("placement_Entry_potion_forgetfulness_medium")
+Item = ExtResource("item_potion_amnesia_medium")
+Placement = SubResource("placement_Entry_potion_amnesia_medium")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="placement_Entry_potion_confusion_medium"]
@@ -331,17 +331,17 @@ Item = ExtResource("item_potion_confusion_medium")
 Placement = SubResource("placement_Entry_potion_confusion_medium")
 metadata/_custom_type_script = ExtResource("entry")
 
-[sub_resource type="Resource" id="placement_Entry_potion_forgetfulness_small"]
+[sub_resource type="Resource" id="placement_Entry_potion_amnesia_small"]
 script = ExtResource("placement_profile")
 FromTier = 1
 UntilTier = 3
 UntilFloor = 2
 
-[sub_resource type="Resource" id="Entry_potion_forgetfulness_small"]
+[sub_resource type="Resource" id="Entry_potion_amnesia_small"]
 script = ExtResource("entry")
 Weight = 1.5
-Item = ExtResource("item_potion_forgetfulness_small")
-Placement = SubResource("placement_Entry_potion_forgetfulness_small")
+Item = ExtResource("item_potion_amnesia_small")
+Placement = SubResource("placement_Entry_potion_amnesia_small")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="placement_Entry_potion_confusion_small"]
@@ -470,5 +470,5 @@ metadata/_custom_type_script = ExtResource("entry")
 
 [resource]
 script = ExtResource("pool")
-Items = [SubResource("Entry_potion_intelligence_large"), SubResource("Entry_potion_slowness_large"), SubResource("Entry_potion_healing_large"), SubResource("Entry_potion_dexterity_large"), SubResource("Entry_potion_poison_large"), SubResource("Entry_potion_vitality_large"), SubResource("Entry_potion_strength_large"), SubResource("Entry_potion_intelligence_medium"), SubResource("Entry_potion_slowness_medium"), SubResource("Entry_potion_healing_medium"), SubResource("Entry_potion_dexterity_medium"), SubResource("Entry_potion_poison_medium"), SubResource("Entry_potion_vitality_medium"), SubResource("Entry_potion_strength_medium"), SubResource("Entry_potion_intelligence_small"), SubResource("Entry_potion_slowness_small"), SubResource("Entry_potion_healing_small"), SubResource("Entry_potion_dexterity_small"), SubResource("Entry_potion_poison_small"), SubResource("Entry_potion_vitality_small"), SubResource("Entry_potion_strength_small"), SubResource("Entry_potion_forgetfulness_large"), SubResource("Entry_potion_confusion_large"), SubResource("Entry_potion_forgetfulness_medium"), SubResource("Entry_potion_confusion_medium"), SubResource("Entry_potion_forgetfulness_small"), SubResource("Entry_potion_confusion_small"), SubResource("Entry_potion_mind_vision_small"), SubResource("Entry_potion_mind_vision_medium"), SubResource("Entry_potion_mind_vision_large"), SubResource("Entry_potion_stone_skin_small"), SubResource("Entry_potion_stone_skin_medium"), SubResource("Entry_potion_stone_skin_large"), SubResource("Entry_potion_detect_magic_small"), SubResource("Entry_potion_detect_magic_medium"), SubResource("Entry_potion_detect_magic_large")]
+Items = [SubResource("Entry_potion_intelligence_large"), SubResource("Entry_potion_slowness_large"), SubResource("Entry_potion_healing_large"), SubResource("Entry_potion_dexterity_large"), SubResource("Entry_potion_poison_large"), SubResource("Entry_potion_vitality_large"), SubResource("Entry_potion_strength_large"), SubResource("Entry_potion_intelligence_medium"), SubResource("Entry_potion_slowness_medium"), SubResource("Entry_potion_healing_medium"), SubResource("Entry_potion_dexterity_medium"), SubResource("Entry_potion_poison_medium"), SubResource("Entry_potion_vitality_medium"), SubResource("Entry_potion_strength_medium"), SubResource("Entry_potion_intelligence_small"), SubResource("Entry_potion_slowness_small"), SubResource("Entry_potion_healing_small"), SubResource("Entry_potion_dexterity_small"), SubResource("Entry_potion_poison_small"), SubResource("Entry_potion_vitality_small"), SubResource("Entry_potion_strength_small"), SubResource("Entry_potion_amnesia_large"), SubResource("Entry_potion_confusion_large"), SubResource("Entry_potion_amnesia_medium"), SubResource("Entry_potion_confusion_medium"), SubResource("Entry_potion_amnesia_small"), SubResource("Entry_potion_confusion_small"), SubResource("Entry_potion_mind_vision_small"), SubResource("Entry_potion_mind_vision_medium"), SubResource("Entry_potion_mind_vision_large"), SubResource("Entry_potion_stone_skin_small"), SubResource("Entry_potion_stone_skin_medium"), SubResource("Entry_potion_stone_skin_large"), SubResource("Entry_potion_detect_magic_small"), SubResource("Entry_potion_detect_magic_medium"), SubResource("Entry_potion_detect_magic_large")]
 metadata/_custom_type_script = ExtResource("pool")

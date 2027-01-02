@@ -258,18 +258,28 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 				_supportCheck.Start(IdleSupportInterval);
 				if (TryRequestAction(MonsterActionFilter.SupportOnly) == ActorActionRequestResult.Success) return;
 			}
+			if (Target != null && Actor.IsAmnesiac) WalkOff();
 			_machine.Tick(delta);
 		}
 	}
 
-	/// <summary>Sneak-attack window: no target yet, and not searching, chasing or fleeing. A forgetful monster knows it is in a fight.</summary>
-	public bool IsUnaware => _context != null && !IsDead && Target == null && !Actor.IsForgetful
+	/// <summary>Amnesia: lets go of the target for good and wanders off, away from where it stood (<see cref="PatrollingState"/>).</summary>
+	private void WalkOff()
+	{
+		_context.RecordTargetPosition();
+		_context.Target = null;
+		_context.ResetReachabilityCache();
+		SetBehavior(EnemyBehaviorState.Patrolling);
+	}
+
+	/// <summary>Sneak-attack window: no target yet, and not searching, chasing or fleeing. Amnesia opens none.</summary>
+	public bool IsUnaware => _context != null && !IsDead && Target == null && !Actor.IsAmnesiac
 		&& CurrentBehavior is EnemyBehaviorState.Sleeping or EnemyBehaviorState.Idle or EnemyBehaviorState.Guarding or EnemyBehaviorState.Patrolling;
 
-	/// <summary>A sneak attack wakes the monster and turns it on the hostile attacker who struck it.</summary>
+	/// <summary>A sneak attack wakes the monster and turns it on the hostile attacker who struck it; with amnesia it forgets the blow at once.</summary>
 	public void NoticeAttacker(Node attacker)
 	{
-		if (_context == null || IsDead || Target != null || attacker is not Node3D attackerNode
+		if (_context == null || IsDead || Target != null || Actor.IsAmnesiac || attacker is not Node3D attackerNode
 			|| !CombatAllegiance.AreHostile(Actor, attackerNode)) return;
 		SetTarget(attackerNode);
 		SetBehavior(EnemyBehaviorState.Chasing);
@@ -278,7 +288,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// <summary>When struck by an opposing actor (such as a possessed enemy), switch aggro if idle or busy elsewhere.</summary>
 	public void NoticeHostileAttack(Node attackerNode)
 	{
-		if (attackerNode is not Node3D attacker || _context == null || IsDead || !GodotObject.IsInstanceValid(attacker)
+		if (attackerNode is not Node3D attacker || _context == null || IsDead || Actor.IsAmnesiac || !GodotObject.IsInstanceValid(attacker)
 			|| !CombatAllegiance.AreHostile(Actor, attacker) || !_context.CanReachTarget(attacker, whenUnknown: true)) return;
 		if (Target == null || (Target is Player && attacker is EnemyBase))
 		{

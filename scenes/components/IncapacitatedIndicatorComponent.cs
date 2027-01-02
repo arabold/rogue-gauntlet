@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// Shows the overhead incapacitated look (the dazed halo) while the actor is alive and staggered for at least
-/// <see cref="MinStaggerDuration"/>, confused, forgetful, or stunned without a look of its own. Frost, goo, webs, stone and paralysis
+/// <see cref="MinStaggerDuration"/>, confused, amnesiac, or stunned without a look of its own. Frost, goo, webs, stone and paralysis
 /// all share it: a stun whose condition has a look on <see cref="HeldStatus"/> shows that look instead, and any other
 /// stun shows this one.
 /// </summary>
@@ -63,7 +63,7 @@ public partial class IncapacitatedIndicatorComponent : Node
 	private void Sync()
 	{
 		bool shown = !Health.IsDead && ((ActionGate.IsStaggered && _longStagger)
-			|| Statuses.HasState(ActorState.Confused) || Statuses.HasState(ActorState.Forgetful)
+			|| Statuses.HasState(ActorState.Confused) || Statuses.HasState(ActorState.Amnesiac)
 			|| (Statuses.HasState(ActorState.Stunned) && HeldStatus?.ShowsHeldLook != true));
 		if (shown == _shown) return;
 		_shown = shown;

@@ -15,7 +15,7 @@ using Godot;
 public partial class StatusCondition : Resource
 {
 	/// <summary>
-	/// An affliction such as poison, forgetfulness, confusion or a hold, which healing ends (<see cref="CureEffect"/>).
+	/// An affliction such as poison, amnesia, confusion or a hold, which healing ends (<see cref="CureEffect"/>).
 	/// Boons such as invisibility and iron skin leave it off.
 	/// </summary>
 	[Export] public bool Harmful { get; set; }

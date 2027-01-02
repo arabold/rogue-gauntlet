@@ -619,9 +619,9 @@ SUPPLY = dict(
 )
 # Harmful potions and spoiled food. Poison takes fixed points, as healing gives them, in `poison_ticks` whole ticks over
 # `poison_seconds`: a poison potion takes `poison` of what the healing potion of its size gives, spoiled food
-# `food_poison` times what its portion heals. Any healing potion cures poison and forgetfulness. Floors take one to three
+# `food_poison` times what its portion heals. Any healing potion cures poison and amnesia. Floors take one to three
 # minutes with a fight every 20 to 40 s, and a hero can wait out any timer in a cleared room, so a harmful effect lasts
-# long enough to reach the next fight: poison still ticks there, forgetfulness and confusion outlast a pack finding the
+# long enough to reach the next fight: poison still ticks there, amnesia and confusion outlast a pack finding the
 # hero (Rogue's confusion is short, but it also turns blows, ours only steering), and
 # slowness, the most dangerous in a fight, a little less. Rat venom is priced with the rat (ARCHETYPES' `status`).
 STATUS = dict(
@@ -629,7 +629,7 @@ STATUS = dict(
     food_poison=2.0,
     poison_seconds=20.0,
     poison_ticks=5,
-    forgetfulness=dict(small=30, medium=45, large=60),
+    amnesia=dict(small=30, medium=45, large=60),
     confusion=dict(small=30, medium=45, large=60),
     slowness=dict(small=20, medium=30, large=45),
     # Mind Vision shows every monster on the floor for its seconds: a large one about a whole floor (playtest floors took

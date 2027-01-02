@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1odsrigfyx8m"
-path="res://.godot/imported/icon_forgetfulness.png-fdd3345f8a333495b1fd0403819f6f05.ctex"
+uid="uid://chyo74tr120iu"
+path="res://.godot/imported/mark_amnesia.png-100a8bab150809f4892e6ab68fe76122.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui-kit/icon_forgetfulness.png"
-dest_files=["res://.godot/imported/icon_forgetfulness.png-fdd3345f8a333495b1fd0403819f6f05.ctex"]
+source_file="res://assets/ui-kit/mark_amnesia.png"
+dest_files=["res://.godot/imported/mark_amnesia.png-100a8bab150809f4892e6ab68fe76122.ctex"]
 
 [params]
 
