@@ -19,6 +19,12 @@ public partial class LootTable : Resource
 	/// <summary>Optional category budgets; use these or flat Items, not both.</summary>
 	[Export] public LootTableGroup[] Groups { get; set; } = [];
 
+	/// <summary>
+	/// The chance that a drop is gear the hero's class favors, for rewards that should rarely disappoint, such as a
+	/// gatekeeper's; 0 leaves it to the ordinary lean (<see cref="FloorPlace.LeanOf"/>).
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.05")] public float FavoredChance { get; set; }
+
 	/// <summary>All configured entries, for authoring diagnostics and validation.</summary>
 	public LootTableItem[] Entries => Groups?.Length > 0
 		? Groups.Where(g => g != null).SelectMany(g => g.Pool?.Items ?? []).ToArray() : Items ?? [];
@@ -28,24 +34,41 @@ public partial class LootTable : Resource
 	public LootTableItem PickEntry(FloorPlace place, RandomNumberGenerator rng, System.Func<Item, bool> filter = null)
 	{
 		if (rng == null || place == null) { return null; }
+		if (FavoredChance > 0 && place.Hero.FavoredGear != GearFamily.None)
+		{
+			bool favored = rng.Randf() < FavoredChance;
+			var allowed = filter;
+			bool InShare(Item item) => place.SuitsHero(item) == favored && allowed?.Invoke(item) != false;
+			if (Entries.Any(entry => LootTableItem.CanRollAt(entry, place) && InShare(entry.Item))) filter = InShare;
+		}
 		List<LootCandidate> candidates;
 		if (Groups?.Length > 0)
 		{
 			var groups = Groups.Where(g => g != null && float.IsFinite(g.Weight) && g.Weight > 0)
 				.Select(g => (Group: g, Candidates: g.Pool?.Candidates(place, filter) ?? [])).Where(g => g.Candidates.Count > 0).ToArray();
 			if (groups.Length == 0) { return null; }
-			long selected = rng.RandWeighted(groups.Select(g => g.Group.Weight).ToArray());
+			long selected = rng.RandWeighted(groups.Select(g => g.Group.Weight * SharedLean(g.Candidates, place)).ToArray());
 			if (selected < 0) { return null; }
 			candidates = groups[selected].Candidates;
 		}
 		else
 		{
 			candidates = [.. (Items ?? []).Where(entry => LootTableItem.CanRollAt(entry, place) && filter?.Invoke(entry.Item) != false)
-				.Select(entry => new LootCandidate(entry, entry.Weight))];
+				.Select(entry => new LootCandidate(entry, entry.Weight * place.LeanOf(entry.Item)))];
 		}
 		if (candidates.Count == 0) { return null; }
 		long index = rng.RandWeighted(candidates.Select(candidate => candidate.Weight).ToArray());
 		return index < 0 ? null : candidates[(int)index].Entry;
+	}
+
+	/// <summary>
+	/// What a category's whole budget leans by: the lean its varieties share, such as crystals or bolts, which cannot lean
+	/// among themselves. Mixed categories keep their budget and lean inside it.
+	/// </summary>
+	private static float SharedLean(List<LootCandidate> candidates, FloorPlace place)
+	{
+		float lean = place.LeanOf(candidates[0].Entry.Item);
+		return candidates.All(candidate => place.LeanOf(candidate.Entry.Item) == lean) ? lean : 1;
 	}
 
 	/// <summary>Authoring problems: flat items and groups together, groups without a pool, invalid pools and invalid

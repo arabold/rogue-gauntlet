@@ -32,15 +32,15 @@ public partial class LootPool : Resource
 	/// tier from its debut to the end of its tier's band, everything else by its own placement.</summary>
 	public bool IsEligibleAt(LootTableItem entry, FloorPlace place) => WeightAt(entry, place, Debuts(place)) > 0;
 
-	/// <summary>The entries that can enter a weighted draw at <paramref name="place"/>, with their weight there, in
-	/// authored order.</summary>
+	/// <summary>The entries that can enter a weighted draw at <paramref name="place"/>, with their weight there, leaning
+	/// towards the hero's class (<see cref="FloorPlace.LeanOf"/>), in authored order.</summary>
 	public List<LootCandidate> Candidates(FloorPlace place, Func<Item, bool> filter = null)
 	{
 		var debuts = Debuts(place);
 		var candidates = new List<LootCandidate>();
 		foreach (LootTableItem entry in Items ?? [])
 			if (WeightAt(entry, place, debuts) is var weight && weight > 0 && filter?.Invoke(entry.Item) != false)
-				candidates.Add(new(entry, weight));
+				candidates.Add(new(entry, weight * (place?.LeanOf(entry.Item) ?? 1)));
 		return candidates;
 	}
 

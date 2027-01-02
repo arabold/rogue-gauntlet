@@ -170,9 +170,9 @@ public class LootTableDepthTest
 		foreach (string id in new[] { "barbarian", "knight", "mage", "rogue" })
 		{
 			var hero = TestFactories.Load<CharacterClass>($"res://scenes/player/classes/class_{id}.tres");
-			var kit = hero.StartingGear.ToHashSet();
+			var kit = hero.Kit.StartingGear;
 			EquipableItem[] gear = [.. hero.StartingItems.Select(slot => slot?.Item).OfType<EquipableItem>()];
-			Item[] bossDrops = [.. warden.Entries.Where(entry => entry.IsEligibleAt(atlas.Place(5, 1, kit))).Select(entry => entry.Item)];
+			Item[] bossDrops = [.. warden.Entries.Where(entry => entry.IsEligibleAt(atlas.Place(5, 1, hero.Kit))).Select(entry => entry.Item)];
 			AssertBool(bossDrops.Any(item => kit.Contains(item.ResourcePath))).OverrideFailureMessage(id).IsFalse();
 			foreach (var piece in gear.Where(piece => warden.Entries.Any(entry => entry.Item == piece)))
 				AssertBool(bossDrops.Any(item => SameKind(item, piece))).OverrideFailureMessage($"{id}: Warden {piece.Name}").IsTrue();
@@ -181,7 +181,7 @@ public class LootTableDepthTest
 				var withoutKit = new HashSet<Item>();
 				for (uint depth = 1; depth <= 8; depth++)
 				{
-					Item[] offered = [.. pools.SelectMany(pool => pool.Candidates(atlas.Place(depth, run, kit))).Select(candidate => candidate.Entry.Item)];
+					Item[] offered = [.. pools.SelectMany(pool => pool.Candidates(atlas.Place(depth, run, hero.Kit))).Select(candidate => candidate.Entry.Item)];
 					AssertBool(offered.Any(item => kit.Contains(item.ResourcePath))).OverrideFailureMessage($"{id}, run {run}, depth {depth}").IsFalse();
 					if (depth == 1)
 						foreach (var piece in gear)
@@ -189,6 +189,41 @@ public class LootTableDepthTest
 					withoutKit.UnionWith(pools.SelectMany(pool => pool.Candidates(atlas.Place(depth, run))).Select(candidate => candidate.Entry.Item));
 				}
 				AssertBool(gear.All(withoutKit.Contains)).OverrideFailureMessage($"{id}, run {run}").IsTrue();
+			}
+		}
+	}
+
+	/// <summary>
+	/// Every class finds more of the gear it fights in than a run without a class does, and the other classes' gear,
+	/// spell crystals and bolts included, still turns up, only less often.
+	/// </summary>
+	[TestCase]
+	public void LootLeansTowardsTheHerosClass()
+	{
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		var chest = TestFactories.Load<LootTable>("res://scenes/items/loot/loot_chest_common.tres");
+		var warden = TestFactories.Load<LootTable>("res://scenes/enemies/forsaken_warden/forsaken_warden_loot.tres");
+		foreach (string id in new[] { "barbarian", "knight", "mage", "rogue" })
+		{
+			var kit = TestFactories.Load<CharacterClass>($"res://scenes/player/classes/class_{id}.tres").Kit;
+			foreach (var (table, depth) in new[] { (chest, 3u), (chest, 13u), (warden, 5u) })
+			{
+				var (favored, other) = Count(table, depth, kit);
+				var (plainFavored, plainOther) = Count(table, depth, kit with { FavoredGear = GearFamily.None });
+				string context = $"{id}, depth {depth}: {favored} of {favored + other}, without a lean {plainFavored} of {plainFavored + plainOther}";
+				AssertFloat(favored / (float)(favored + other)).OverrideFailureMessage(context)
+					.IsGreater(plainFavored / (float)(plainFavored + plainOther) + 0.08f);
+				AssertInt(other).OverrideFailureMessage(context).IsGreater(0);
+			}
+
+			(int Favored, int Other) Count(LootTable table, uint depth, HeroKit hero)
+			{
+				var place = atlas.Place(depth, 1, hero);
+				using var rng = GenerationRandom.Create(42, "lean");
+				var families = Enumerable.Range(0, 3000).Select(_ => GearFamilies.Of(table.PickEntry(place, rng)?.Item))
+					.Where(family => family != GearFamily.None).ToList();
+				int favored = families.Count(family => kit.FavoredGear.HasFlag(family));
+				return (favored, families.Count - favored);
 			}
 		}
 	}

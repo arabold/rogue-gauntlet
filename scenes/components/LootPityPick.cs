@@ -6,7 +6,8 @@ public enum LootKind { Any, MeleeWeapon, Crossbow, MagicWeapon, OffHand, BodyArm
 
 /// <summary>
 /// One thing a <see cref="LootPityNeed"/> can bring: a kind of item, drawn from a loot pool by the pool's own weights,
-/// placements and gear bands, so a scheduled find is as varied as a random one.
+/// placements and gear bands, so a scheduled find is as varied as a random one. Gear comes only from what the hero's class
+/// favors (<see cref="FloorPlace.SuitsHero"/>): a find the hero is owed should be one it can use.
 /// </summary>
 [Tool, GlobalClass]
 public partial class LootPityPick : Resource
@@ -22,12 +23,14 @@ public partial class LootPityPick : Resource
 	public bool Matches(Item item) => IsOfKind(item) && (string.IsNullOrEmpty(TypeId) || item.HiddenType?.TypeId == TypeId)
 		&& (Item == null || item.DefinitionPath == Item.DefinitionPath);
 
-	/// <summary>Whether the pool holds anything that matches at <paramref name="place"/>.</summary>
-	public bool IsAvailableAt(FloorPlace place) => Pool.Candidates(place, Matches).Count > 0;
+	/// <summary>Whether the pool holds anything that matches and suits the hero at <paramref name="place"/>.</summary>
+	public bool IsAvailableAt(FloorPlace place) => Pool.Candidates(place, item => IsDueAt(item, place)).Count > 0;
 
 	/// <summary>Creates one drop of this kind for a floor it <see cref="IsAvailableAt"/>.</summary>
 	public IReadOnlyList<ItemQuantity> Roll(ItemCreationPolicy policy, FloorPlace place, RandomNumberGenerator rng, string sourceId) =>
-		Pool.Draw(place, 1, false, rng, Matches)[0].CreateDrop(policy, place, rng, sourceId, 0);
+		Pool.Draw(place, 1, false, rng, item => IsDueAt(item, place))[0].CreateDrop(policy, place, rng, sourceId, 0);
+
+	private bool IsDueAt(Item item, FloorPlace place) => Matches(item) && place.SuitsHero(item);
 
 	private bool IsOfKind(Item item) => Kind switch
 	{

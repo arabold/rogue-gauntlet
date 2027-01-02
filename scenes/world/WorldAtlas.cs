@@ -40,6 +40,12 @@ public partial class WorldAtlas : Resource
 	/// tier on the realm's first floor.</summary>
 	[Export(PropertyHint.Range, "1,10")] public int GearDebutFloors { get; set; } = 4;
 
+	/// <summary>Weight multiplier for the gear the hero's class favors, against <see cref="OtherGearLean"/>: with four
+	/// classes, a class's own share of the gear rises from about 20% to 35% and each other class's falls to 15%.</summary>
+	[Export(PropertyHint.Range, "1,5,0.05")] public float FavoredGearLean { get; set; } = 1.75f;
+	/// <summary>Weight multiplier for the gear the hero's class does not favor.</summary>
+	[Export(PropertyHint.Range, "0.05,1,0.05")] public float OtherGearLean { get; set; } = 0.75f;
+
 	/// <summary>The first depth of <paramref name="realm"/>: one below the floors of every realm above it.</summary>
 	public uint FirstDepthOf(Realm realm) => FirstDepthAt(Math.Max(0, Array.IndexOf(Realms, realm)));
 
@@ -71,10 +77,10 @@ public partial class WorldAtlas : Resource
 	/// Where <paramref name="depth"/> lies in the run of <paramref name="runSeed"/>: its realm, realm floor, look and
 	/// motifs, and the realm its stairs lead to where that is another one.
 	/// Drawn from the run seed alone, so every floor and every layout attempt of a run agree on it; null without realms.
-	/// <paramref name="startingGear"/> names the hero's starting equipment, which the floor's loot skips.
+	/// <paramref name="hero"/> is whom the floor's loot leans towards; none leaves it the same for every class.
 	/// </summary>
-	public FloorPlace Place(uint depth, ulong runSeed, IReadOnlySet<string> startingGear = null) =>
-		RealmAt(depth) is { } realm ? Place(depth, realm, FloorOf(depth), realm.MotifsByFloor(runSeed), runSeed, startingGear) : null;
+	public FloorPlace Place(uint depth, ulong runSeed, HeroKit hero = null) =>
+		RealmAt(depth) is { } realm ? Place(depth, realm, FloorOf(depth), realm.MotifsByFloor(runSeed), runSeed, hero) : null;
 
 	/// <summary>The place of every floor of <paramref name="realm"/> in the run, indexed by floor (0 unused), its motifs drawn once.</summary>
 	public FloorPlace[] PlacesOf(Realm realm, ulong runSeed)
@@ -86,9 +92,9 @@ public partial class WorldAtlas : Resource
 	}
 
 	private FloorPlace Place(uint depth, Realm realm, int floor, HashSet<WorldTag>[] motifs, ulong runSeed,
-		IReadOnlySet<string> startingGear = null)
+		HeroKit hero = null)
 	{
-		return new FloorPlace(this, depth, floor, realm, motifs[floor], runSeed, startingGear);
+		return new FloorPlace(this, depth, floor, realm, motifs[floor], runSeed, hero);
 	}
 
 	/// <summary>The realm above (-1) or below (1) <paramref name="realm"/>; null past either end of the run.</summary>

@@ -35,6 +35,7 @@ BaseStrength = 12.0
 BaseDexterity = 7.0
 BaseIntelligence = 5.0
 Action = ExtResource("class_action")
+FavoredGear = 134
 StartingItems = Array[ExtResource("4_slot")]([SubResource("Slot_body"), SubResource("Slot_helmet"), SubResource("Slot_weapon")])
 StartingWeaponScale = 0.7
 AttachmentNodeNames = Dictionary[int, String]({

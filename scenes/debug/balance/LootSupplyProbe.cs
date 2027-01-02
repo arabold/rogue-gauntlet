@@ -10,7 +10,7 @@ using Godot;
 /// drops nothing, and its hoard is an extra for the brave, so neither counts. Each weapon also counts under
 /// its definition and the mean damage it deals as rolled (quality, affixes and curse included), which the model's
 /// expected weapon draws from.
-/// <code>godot --headless --path . res://scenes/debug/balance/loot_supply_probe.tscn -- --supply-out=FILE [--supply-depths=1-3] [--supply-seeds=12] [--supply-samples=40]</code>
+/// <code>godot --headless --path . res://scenes/debug/balance/loot_supply_probe.tscn -- --supply-out=FILE [--supply-depths=1-3] [--supply-seeds=12] [--supply-samples=40] [--supply-class=barbarian]</code>
 /// </summary>
 public partial class LootSupplyProbe : Node
 {
@@ -26,6 +26,9 @@ public partial class LootSupplyProbe : Node
 		int seeds = int.Parse(args.GetValueOrDefault("supply-seeds", "12"));
 		int samples = int.Parse(args.GetValueOrDefault("supply-samples", "40"));
 
+		var hero = args.GetValueOrDefault("supply-class") is { } id
+			? GD.Load<CharacterClass>($"res://scenes/player/classes/class_{id}.tres").Kit : null;
+
 		var level = LevelScene.Instantiate<Level>();
 		AddChild(level);
 		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -36,7 +39,7 @@ public partial class LootSupplyProbe : Node
 			var perFloor = new Dictionary<string, double>();
 			for (int seed = 1; seed <= seeds; seed++)
 			{
-				level.ConfigureGeneration(new RunState((ulong)seed), depth, null, null);
+				level.ConfigureGeneration(new RunState((ulong)seed, hero: hero), depth, null, null);
 				level.Generate();
 				Count(level, samples, perFloor);
 			}
@@ -93,6 +96,8 @@ public partial class LootSupplyProbe : Node
 		if (item == null) return;
 		// A run holds one Unique set, so its pieces are no part of what a depth ordinarily supplies.
 		if (item is EquipableItem { Quality: ItemQuality.Unique }) return;
+		string family = $"family:{GearFamilies.Of(item)}";
+		totals[family] = totals.GetValueOrDefault(family) + (item is CrossbowBolt ? 0 : quantity);
 		if (item is Weapon weapon)
 		{
 			var bonus = weapon.ElementalDamage;

@@ -77,5 +77,6 @@ metadata/_custom_type_script = ExtResource("entry")
 
 [resource]
 script = ExtResource("table")
+FavoredChance = 0.8
 Items = [SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9"), SubResource("Entry_10"), SubResource("Entry_11")]
 metadata/_custom_type_script = ExtResource("table")

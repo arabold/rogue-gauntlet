@@ -45,11 +45,17 @@ public partial class CharacterClass : Resource
 	[Export] public Array<InventoryItemSlot> StartingItems { get; set; } = new();
 
 	/// <summary>
-	/// Definition paths of the starting equipment, which the run's loot and shops never repeat (<see cref="RunState.StartingGear"/>):
-	/// a chest holding the coat the hero already wears is no find. Supplies such as potions and bolts keep dropping.
+	/// The gear this class fights in. The run's loot, gatekeepers and shops hold more of it and less of the other classes'
+	/// (<see cref="FloorPlace.LeanOf"/>).
 	/// </summary>
-	public System.Collections.Generic.IEnumerable<string> StartingGear =>
-		StartingItems.Select(slot => slot?.Item).OfType<EquipableItem>().Select(item => item.ResourcePath);
+	[Export] public GearFamily FavoredGear { get; set; }
+
+	/// <summary>
+	/// What the run's loot knows about this class. Its starting equipment never drops: a chest holding the coat the hero
+	/// already wears is no find. Supplies such as potions and bolts keep dropping.
+	/// </summary>
+	public HeroKit Kit => new(StartingItems.Select(slot => slot?.Item).OfType<EquipableItem>().Select(item => item.ResourcePath)
+		.ToHashSet(System.StringComparer.Ordinal), FavoredGear);
 
 	/// <summary>
 	/// Share of its damage each starting weapon keeps. The kit is worn (Poor quality), so the first weapon the hero finds

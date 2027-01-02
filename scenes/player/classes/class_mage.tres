@@ -40,6 +40,7 @@ StatProfile = ExtResource("3_profile")
 BaseStrength = 6.0
 BaseIntelligence = 15.0
 Action = ExtResource("class_action")
+FavoredGear = 80
 StartingItems = Array[ExtResource("4_slot")]([SubResource("Slot_body"), SubResource("Slot_helmet"), SubResource("Slot_staff"), SubResource("Slot_potion")])
 StartingWeaponScale = 0.7
 PreIdentifiedTypeIds = PackedStringArray("potion.healing", "spell.fireball")

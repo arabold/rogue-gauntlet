@@ -5,7 +5,7 @@ using Godot;
 
 /// <summary>
 /// The finds a run is owed, so that bad luck with the random loot cannot starve it. <see cref="Schedule"/> replays the
-/// needs' chances from the first floor down, from the run seed and the starting gear, so a floor's finds do not depend on
+/// needs' chances from the first floor down, from the run seed and the hero's class, so a floor's finds do not depend on
 /// what the hero opened, took or missed, and nothing needs saving.
 /// </summary>
 [Tool, GlobalClass]
@@ -26,7 +26,7 @@ public partial class LootPityProfile : Resource
 		var tracks = Needs.Select(need => new Track(need, last.RunSeed)).ToList();
 		for (uint depth = 1; depth <= last.Depth; depth++)
 		{
-			var place = depth == last.Depth ? last : last.Atlas.Place(depth, last.RunSeed, last.StartingGear);
+			var place = depth == last.Depth ? last : last.Atlas.Place(depth, last.RunSeed, last.Hero);
 			var due = new List<LootPityPick>();
 			foreach (var track in tracks.OrderByDescending(track => track.FloorsWaited))
 				if (track.TryFind(place, due.Count < MaxPerFloor) is { } pick) due.Add(pick);
