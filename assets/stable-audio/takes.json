@@ -1,0 +1,773 @@
+{
+	"model": "stabilityai/stable-audio-3-medium (MLX, 8 steps)",
+	"code": "4007b6f2987bcb760626c2b4ae3e3541753984e9",
+	"weights": "30cb2644da54bfa63275d1bc7f1fa67fc718680f",
+	"generated": "2027-01-01",
+	"clips": {
+		"chain_0": {
+			"prompt": "thick iron chain whipped through the air, rapid clattering links, ending in a sharp clank, dry studio recording",
+			"seconds": 2.5,
+			"seed": 1001,
+			"cut": [
+				0.35,
+				0.97
+			]
+		},
+		"chain_1": {
+			"prompt": "thick iron chain whipped through the air, rapid clattering links, ending in a sharp clank, dry studio recording",
+			"seconds": 2.5,
+			"seed": 1006,
+			"cut": [
+				1.15,
+				1.75
+			]
+		},
+		"chain_2": {
+			"prompt": "a heavy iron chain is thrown, links running out fast and then snapping taut with a hard metallic jerk, close-up dry foley, no music",
+			"seconds": 2.5,
+			"seed": 2,
+			"cut": [
+				0.95,
+				1.6
+			]
+		},
+		"chain_3": {
+			"prompt": "thick iron chain whipped through the air, rapid clattering links, ending in a sharp clank, dry studio recording",
+			"seconds": 2.5,
+			"seed": 1004,
+			"cut": [
+				1.3,
+				1.95
+			]
+		},
+		"chain_4": {
+			"prompt": "a heavy iron chain is thrown, links running out fast and then snapping taut with a hard metallic jerk, close-up dry foley, no music",
+			"seconds": 2.5,
+			"seed": 1,
+			"cut": [
+				0.93,
+				1.55
+			]
+		},
+		"shield_edge_0": {
+			"prompt": "sword hits a wooden shield, loud sharp crack and hollow knock, close microphone, sound effect",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0,
+				0.25
+			]
+		},
+		"shield_edge_1": {
+			"prompt": "sword hits a wooden shield, loud sharp crack and hollow knock, close microphone, sound effect",
+			"seconds": 1.5,
+			"seed": 1,
+			"cut": [
+				0,
+				0.25
+			]
+		},
+		"shield_edge_2": {
+			"prompt": "sword hits a wooden shield, loud sharp crack and hollow knock, close microphone, sound effect",
+			"seconds": 1.5,
+			"seed": 4,
+			"cut": [
+				0,
+				0.25
+			]
+		},
+		"shield_edge_3": {
+			"prompt": "sword hits a wooden shield, loud sharp crack and hollow knock, close microphone, sound effect",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0,
+				0.25
+			]
+		},
+		"shield_edge_4": {
+			"prompt": "sword hits a wooden shield, loud sharp crack and hollow knock, close microphone, sound effect",
+			"seconds": 1.5,
+			"seed": 5,
+			"cut": [
+				0,
+				0.25
+			]
+		},
+		"shield_body_0": {
+			"prompt": "single hard blow on a wooden shield, deep hollow knock, close-up dry foley, no ringing",
+			"seconds": 1.5,
+			"seed": 1,
+			"cut": [
+				0,
+				0.3
+			]
+		},
+		"shield_body_1": {
+			"prompt": "single hard blow on a wooden shield, deep hollow knock, close-up dry foley, no ringing",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0,
+				0.3
+			]
+		},
+		"shield_body_2": {
+			"prompt": "single hard blow on a wooden shield, deep hollow knock, close-up dry foley, no ringing",
+			"seconds": 1.5,
+			"seed": 4,
+			"cut": [
+				0,
+				0.3
+			]
+		},
+		"shield_body_3": {
+			"prompt": "single hard blow on a wooden shield, deep hollow knock, close-up dry foley, no ringing",
+			"seconds": 1.5,
+			"seed": 5,
+			"cut": [
+				0,
+				0.3
+			]
+		},
+		"shield_body_4": {
+			"prompt": "single hard blow on a wooden shield, deep hollow knock, close-up dry foley, no ringing",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0,
+				0.3
+			]
+		},
+		"guard_debris_0": {
+			"prompt": "a wooden shield splinters under a crushing blow, boards crack and iron fittings clatter to the ground, dry close-up foley, no ringing",
+			"seconds": 2,
+			"seed": 1,
+			"cut": [
+				0,
+				0.95
+			]
+		},
+		"guard_debris_1": {
+			"prompt": "a wooden shield splinters under a crushing blow, boards crack and iron fittings clatter to the ground, dry close-up foley, no ringing",
+			"seconds": 2,
+			"seed": 2,
+			"cut": [
+				0,
+				0.95
+			]
+		},
+		"guard_debris_2": {
+			"prompt": "a wooden shield splinters under a crushing blow, boards crack and iron fittings clatter to the ground, dry close-up foley, no ringing",
+			"seconds": 2,
+			"seed": 3,
+			"cut": [
+				0,
+				0.95
+			]
+		},
+		"guard_debris_3": {
+			"prompt": "a wooden shield splinters under a crushing blow, boards crack and iron fittings clatter to the ground, dry close-up foley, no ringing",
+			"seconds": 2,
+			"seed": 4,
+			"cut": [
+				0,
+				0.95
+			]
+		},
+		"guard_debris_4": {
+			"prompt": "a wooden shield splinters under a crushing blow, boards crack and iron fittings clatter to the ground, dry close-up foley, no ringing",
+			"seconds": 2,
+			"seed": 6,
+			"cut": [
+				0,
+				0.95
+			]
+		},
+		"pendulum_creak_0": {
+			"prompt": "rusty iron hinge creak, slow heavy swing, groaning metal, close microphone",
+			"seconds": 2.5,
+			"seed": 1,
+			"cut": [
+				0.03,
+				1.5
+			]
+		},
+		"pendulum_creak_1": {
+			"prompt": "rusty iron hinge creak, slow heavy swing, groaning metal, close microphone",
+			"seconds": 2.5,
+			"seed": 4,
+			"cut": [
+				0.03,
+				1.5
+			]
+		},
+		"pendulum_creak_2": {
+			"prompt": "rusty iron hinge creak, slow heavy swing, groaning metal, close microphone",
+			"seconds": 2.5,
+			"seed": 5,
+			"cut": [
+				0.03,
+				1.5
+			]
+		},
+		"pendulum_creak_3": {
+			"prompt": "rusty iron hinge creak, slow heavy swing, groaning metal, close microphone",
+			"seconds": 2.5,
+			"seed": 6,
+			"cut": [
+				0.03,
+				1.5
+			]
+		},
+		"pendulum_creak_4": {
+			"prompt": "rusty iron hinge creak, slow heavy swing, groaning metal, close microphone",
+			"seconds": 2.5,
+			"seed": 1,
+			"cut": [
+				0.03,
+				1.5
+			]
+		},
+		"heavy_swing_0": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0,
+				0.32
+			]
+		},
+		"heavy_swing_1": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 3,
+			"cut": [
+				0,
+				0.32
+			]
+		},
+		"heavy_swing_2": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 4,
+			"cut": [
+				0,
+				0.32
+			]
+		},
+		"heavy_swing_3": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 5,
+			"cut": [
+				0,
+				0.32
+			]
+		},
+		"heavy_swing_4": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0,
+				0.32
+			]
+		},
+		"light_swing_0": {
+			"prompt": "small dagger slashed quickly through the air, short light airy swish, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0,
+				0.27
+			]
+		},
+		"light_swing_1": {
+			"prompt": "small dagger slashed quickly through the air, short light airy swish, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 3,
+			"cut": [
+				0,
+				0.27
+			]
+		},
+		"light_swing_2": {
+			"prompt": "small dagger slashed quickly through the air, short light airy swish, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 5,
+			"cut": [
+				0,
+				0.27
+			]
+		},
+		"light_swing_3": {
+			"prompt": "small dagger slashed quickly through the air, short light airy swish, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 7,
+			"cut": [
+				0,
+				0.27
+			]
+		},
+		"light_swing_4": {
+			"prompt": "small dagger slashed quickly through the air, short light airy swish, sharp, close-up",
+			"seconds": 1.5,
+			"seed": 8,
+			"cut": [
+				0,
+				0.27
+			]
+		},
+		"giant_swing_0": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, deep and heavy, close-up",
+			"seconds": 1.5,
+			"seed": 1001,
+			"cut": [
+				0,
+				0.31
+			]
+		},
+		"giant_swing_1": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, deep and heavy, close-up",
+			"seconds": 1.5,
+			"seed": 1003,
+			"cut": [
+				0,
+				0.31
+			]
+		},
+		"giant_swing_2": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, deep and heavy, close-up",
+			"seconds": 1.5,
+			"seed": 1004,
+			"cut": [
+				0,
+				0.31
+			]
+		},
+		"giant_swing_3": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, deep and heavy, close-up",
+			"seconds": 1.5,
+			"seed": 1006,
+			"cut": [
+				0,
+				0.31
+			]
+		},
+		"giant_swing_4": {
+			"prompt": "fast sword swish through the air, airy broadband swoosh, deep and heavy, close-up",
+			"seconds": 1.5,
+			"seed": 1008,
+			"cut": [
+				0,
+				0.31
+			]
+		},
+		"affliction_growl_0": {
+			"prompt": "large beast's low throaty growl, short, close-up, dry",
+			"seconds": 1.5,
+			"seed": 2001,
+			"cut": [
+				0.05,
+				0.95
+			]
+		},
+		"affliction_growl_1": {
+			"prompt": "large beast's low throaty growl, short, close-up, dry",
+			"seconds": 1.5,
+			"seed": 2002,
+			"cut": [
+				0.05,
+				0.95
+			]
+		},
+		"affliction_growl_2": {
+			"prompt": "large beast's low throaty growl, short, close-up, dry",
+			"seconds": 1.5,
+			"seed": 2004,
+			"cut": [
+				0.05,
+				0.95
+			]
+		},
+		"affliction_growl_3": {
+			"prompt": "large beast's low throaty growl, short, close-up, dry",
+			"seconds": 1.5,
+			"seed": 2005,
+			"cut": [
+				0.05,
+				0.95
+			]
+		},
+		"affliction_growl_4": {
+			"prompt": "large beast's low throaty growl, short, close-up, dry",
+			"seconds": 1.5,
+			"seed": 2006,
+			"cut": [
+				0.05,
+				0.95
+			]
+		},
+		"affliction_squelch_0": {
+			"prompt": "something slimy squeezed hard in a fist, low wet squelch, single, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 1003,
+			"cut": [
+				0.1,
+				0.6
+			]
+		},
+		"affliction_squelch_1": {
+			"prompt": "something slimy squeezed hard in a fist, low wet squelch, single, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 1005,
+			"cut": [
+				0.15,
+				0.6
+			]
+		},
+		"affliction_squelch_2": {
+			"prompt": "something slimy squeezed hard in a fist, low wet squelch, single, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 1008,
+			"cut": [
+				0.09,
+				0.6
+			]
+		},
+		"affliction_squelch_3": {
+			"prompt": "something slimy squeezed hard in a fist, low wet squelch, single, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 1006,
+			"cut": [
+				0,
+				0.5
+			]
+		},
+		"affliction_squelch_4": {
+			"prompt": "something slimy squeezed hard in a fist, low wet squelch, single, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 1003,
+			"cut": [
+				0.1,
+				0.5
+			]
+		},
+		"mech_clunk_0": {
+			"prompt": "heavy clockwork escapement, one deep mechanical clunk then the gears roll on, dry studio recording",
+			"seconds": 2.5,
+			"seed": 3001,
+			"cut": [
+				0.1,
+				0.6
+			]
+		},
+		"mech_clunk_1": {
+			"prompt": "heavy clockwork escapement, one deep mechanical clunk then the gears roll on, dry studio recording",
+			"seconds": 2.5,
+			"seed": 3002,
+			"cut": [
+				1.28,
+				1.7
+			]
+		},
+		"mech_clunk_2": {
+			"prompt": "heavy clockwork escapement, one deep mechanical clunk then the gears roll on, dry studio recording",
+			"seconds": 2.5,
+			"seed": 3003,
+			"cut": [
+				0.2,
+				0.65
+			]
+		},
+		"mech_clunk_3": {
+			"prompt": "heavy clockwork escapement, one deep mechanical clunk then the gears roll on, dry studio recording",
+			"seconds": 2.5,
+			"seed": 3004,
+			"cut": [
+				0.15,
+				0.65
+			]
+		},
+		"mech_clunk_4": {
+			"prompt": "heavy clockwork escapement, one deep mechanical clunk then the gears roll on, dry studio recording",
+			"seconds": 2.5,
+			"seed": 3005,
+			"cut": [
+				1.25,
+				1.65
+			]
+		},
+		"mech_ratchet_0": {
+			"prompt": "iron ratchet and winch turning, steady heavy metal clicks, old medieval machine, close-up, dry",
+			"seconds": 2.5,
+			"seed": 1001,
+			"cut": [
+				0.2,
+				0.8
+			]
+		},
+		"mech_ratchet_1": {
+			"prompt": "iron ratchet and winch turning, steady heavy metal clicks, old medieval machine, close-up, dry",
+			"seconds": 2.5,
+			"seed": 1002,
+			"cut": [
+				0.3,
+				0.9
+			]
+		},
+		"mech_ratchet_2": {
+			"prompt": "iron ratchet and winch turning, steady heavy metal clicks, old medieval machine, close-up, dry",
+			"seconds": 2.5,
+			"seed": 1003,
+			"cut": [
+				0.2,
+				0.8
+			]
+		},
+		"mech_ratchet_3": {
+			"prompt": "iron ratchet and winch turning, steady heavy metal clicks, old medieval machine, close-up, dry",
+			"seconds": 2.5,
+			"seed": 1005,
+			"cut": [
+				0.2,
+				0.8
+			]
+		},
+		"mech_ratchet_4": {
+			"prompt": "iron ratchet and winch turning, steady heavy metal clicks, old medieval machine, close-up, dry",
+			"seconds": 2.5,
+			"seed": 1006,
+			"cut": [
+				0.1,
+				0.7
+			]
+		},
+		"axe_swish_0": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 1,
+			"cut": [
+				0.24,
+				0.42
+			]
+		},
+		"axe_swish_1": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0.04,
+				0.17
+			]
+		},
+		"axe_swish_2": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0.05,
+				0.26
+			]
+		},
+		"axe_swish_3": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 7,
+			"cut": [
+				0.05,
+				0.18
+			]
+		},
+		"axe_swish_4": {
+			"prompt": "a small hand axe swung once through the air, quick rough whoosh of wind, no impact, no metal ringing, dry foley",
+			"seconds": 1.5,
+			"seed": 8,
+			"cut": [
+				0.05,
+				0.17
+			]
+		},
+		"jaw_snap_0": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1002,
+			"cut": [
+				0.38,
+				0.44
+			]
+		},
+		"jaw_snap_1": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1004,
+			"cut": [
+				0.62,
+				0.68
+			]
+		},
+		"jaw_snap_2": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1005,
+			"cut": [
+				0.62,
+				0.68
+			]
+		},
+		"jaw_snap_3": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1001,
+			"cut": [
+				0.24,
+				0.33
+			]
+		},
+		"jaw_snap_4": {
+			"prompt": "a single quick dog bite, teeth clamp down on leather, dry foley",
+			"seconds": 1.5,
+			"seed": 1006,
+			"cut": [
+				0.01,
+				0.08
+			]
+		},
+		"cloth_tug_0": {
+			"prompt": "rough cloth sleeve yanked sharply once, short fabric tug, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 4,
+			"cut": [
+				1.0,
+				1.22
+			]
+		},
+		"cloth_tug_1": {
+			"prompt": "rough cloth sleeve yanked sharply once, short fabric tug, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0.76,
+				0.96
+			]
+		},
+		"cloth_tug_2": {
+			"prompt": "rough cloth sleeve yanked sharply once, short fabric tug, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 7,
+			"cut": [
+				0.92,
+				1.14
+			]
+		},
+		"cloth_tug_3": {
+			"prompt": "thick wool fabric grabbed and torn slightly, one quick jerk, dry foley",
+			"seconds": 1.5,
+			"seed": 1002,
+			"cut": [
+				0.96,
+				1.13
+			]
+		},
+		"cloth_tug_4": {
+			"prompt": "rough cloth sleeve yanked sharply once, short fabric tug, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 5,
+			"cut": [
+				0.56,
+				0.8
+			]
+		},
+		"body_blow_0": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1002,
+			"cut": [
+				0.03,
+				0.25
+			]
+		},
+		"body_blow_1": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1003,
+			"cut": [
+				0.11,
+				0.29
+			]
+		},
+		"body_blow_2": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1004,
+			"cut": [
+				0.11,
+				0.34
+			]
+		},
+		"body_blow_3": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1006,
+			"cut": [
+				0.05,
+				0.31
+			]
+		},
+		"body_blow_4": {
+			"prompt": "a sandbag struck once with a fist, deep muffled thump, dry studio recording",
+			"seconds": 1.5,
+			"seed": 1008,
+			"cut": [
+				0.08,
+				0.3
+			]
+		},
+		"pouch_drop_0": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 1,
+			"cut": [
+				0.24,
+				0.36
+			]
+		},
+		"pouch_drop_1": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0.68,
+				0.8
+			]
+		},
+		"pouch_drop_2": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 3,
+			"cut": [
+				0.12,
+				0.33
+			]
+		},
+		"pouch_drop_3": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 6,
+			"cut": [
+				0.18,
+				0.33
+			]
+		},
+		"pouch_drop_4": {
+			"prompt": "a small object dropped into a soft cloth bag, gentle muffled rustle, close-up dry foley",
+			"seconds": 1.5,
+			"seed": 8,
+			"cut": [
+				0.79,
+				0.93
+			]
+		}
+	}
+}

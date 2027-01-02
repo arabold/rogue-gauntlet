@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/monster_swing.tres" id="audio_attack_release"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="cue_rush"]
 
 [sub_resource type="Resource" id="strike_attack"]

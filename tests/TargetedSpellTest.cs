@@ -202,11 +202,14 @@ public partial class TargetedSpellTest
 		var third = await SpawnTarget(runner, new Vector3(4.5f, 0, 2.5f), "Third");
 		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Chain Lightning");
 
+		using var sounds = new CueLog();
 		AssertBool(TestFactories.CastSpell(harness, "Chain Lightning", 1)).IsTrue();
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
 		AssertFloat(first.HealthComponent.CurrentHealth).IsLess(50);
 		AssertFloat(second.HealthComponent.CurrentHealth).IsLess(50);
 		AssertFloat(third.HealthComponent.CurrentHealth).IsLess(50);
+		// One crack of thunder, however many it strikes.
+		AssertInt(sounds.Count(TestFactories.Load<SoundCueProfile>("res://scenes/audio/sound_cue_profiles/lightning_strike.tres"))).IsEqual(1);
 	}
 
 	[TestCase]

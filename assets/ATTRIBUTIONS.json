@@ -474,7 +474,24 @@
 			],
 			"compatibility_group": "kenney-audio",
 			"acquired": "2026-12-29",
-			"notes": "Weapon swings, clashes, hits, guard, death falls, footsteps, spells, class moves, traps and other layered effects, and the soundtracks of the opening and closing story (story_*.ogg, recordings only): generated noise and recordings from kenney-impact-sounds, kenney-rpg-audio, artisticdude-rpg-sound-pack and the packs stillnorth-medieval-weapons, vehicle-weapons-apparel, starninjas-sword, starninjas-shield-blocks, zanelittle-bone-breaks, congusbongus-bones-rattle, qubodup-squeaky-rat, lentikula-spell-impacts, comigo-breaking-glass, comigo-bleeps, pauliuw-beasts, freesound-ambience, freesound-bats, freesound-eating and kenney-scifi-explosions (all CC0) and, for the fire, arcane and teleport spells, ahtu20-magic-sampler (its own terms), layered by the script's recipes."
+			"notes": "Weapon swings, clashes, hits, guard, death falls, footsteps, spells, class moves, traps and other layered effects, and the soundtracks of the opening and closing story (story_*.ogg, recordings only): generated noise and recordings from kenney-impact-sounds, kenney-rpg-audio, artisticdude-rpg-sound-pack and the packs stillnorth-medieval-weapons, vehicle-weapons-apparel, starninjas-sword, starninjas-shield-blocks, zanelittle-bone-breaks, congusbongus-bones-rattle, qubodup-squeaky-rat, lentikula-spell-impacts, comigo-breaking-glass, comigo-bleeps, pauliuw-beasts, freesound-ambience, freesound-bats, freesound-eating and kenney-scifi-explosions (all CC0), generated takes from stable-audio (its own terms) and, for the fire, arcane and teleport spells, ahtu20-magic-sampler (its own terms), layered by the script's recipes."
+		},
+		{
+			"id": "stable-audio",
+			"name": "Rogue Gauntlet - Generated Sound Takes",
+			"dir": "assets/stable-audio",
+			"author": "Rogue Gauntlet project",
+			"source": "scripts/generate_sounds.py",
+			"license": "Stability AI Community License (model); outputs owned by the project",
+			"license_url": "https://stability.ai/community-license",
+			"attribution_required": false,
+			"credited": true,
+			"types": [
+				"audio"
+			],
+			"compatibility_group": "kenney-audio",
+			"acquired": "2027-01-01",
+			"notes": "Short takes made with Stable Audio 3 Medium, run locally: chain, shield, debris, creak, machinery, swing, growl, squelch, jaw, cloth, pouch and body blow layers for scripts/mix_sounds.py. takes.json records prompts, seeds and cuts. Generated audio: must be disclosed in credits and store forms. A commercial release needs registration with Stability AI and a check whether its \"Powered by Stability AI\" credit applies; see provenance.txt."
 		},
 		{
 			"id": "custom-music",

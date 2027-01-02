@@ -11,7 +11,6 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/small_bite.tres" id="small_bite"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rat_rush.tres" id="cue_rat_rush"]
 
 [sub_resource type="Resource" id="venom"]
 script = ExtResource("health_over_time")
@@ -74,7 +73,6 @@ MaximumRange = 6.0
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
-TravelCue = ExtResource("cue_rat_rush")
 Speed = 9.5
 StartDistance = 7.0
 StopDistance = 1.5

@@ -71,6 +71,8 @@ public partial class ChainDelivery : TargetedDelivery
 		arc.Configure(start, end, volley.SpellId ^ (ulong)hop * 7919UL, struck);
 		arc.ConfigureLevel(volley.Level);
 		arc.Timeline.StartDelay = delay;
+		// One crack a cast: the hops that follow only snap, and so does a bolt that strikes nobody.
+		if (hop > 0 || struck == null) arc.Hush();
 		volley.Group.AddChild(arc);
 	}
 

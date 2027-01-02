@@ -14,6 +14,9 @@ public partial class LightningArc : MeshInstance3D
 	[Export] public PackedScene ScorchScene { get; set; }
 	/// <summary>Optional static left on the body the arc strikes, which clings to it and dies out on its own; it deals nothing.</summary>
 	[Export] public WorldEffectDefinition Residue { get; set; }
+	[Export] public EffectSoundComponent Sound { get; set; }
+	/// <summary>The small snap of an arc that is not the spell's main strike (<see cref="Hush"/>).</summary>
+	[Export] public SoundCueProfile FaintCue { get; set; }
 	private Vector3 _start, _target, _end;
 	private Vector3? _groundMark;
 	private Node3D _struck;
@@ -38,6 +41,11 @@ public partial class LightningArc : MeshInstance3D
 		_seed = seed;
 		_struck = struck;
 		_groundMark = struck?.GlobalPosition;
+	}
+	/// <summary>Makes this arc snap with <see cref="FaintCue"/> instead of cracking; call it before adding the arc to the tree.</summary>
+	public void Hush()
+	{
+		if (Sound != null) Sound.Cue = FaintCue;
 	}
 	/// <summary>Grow the fork network faster than the white core so overlapping hops stay distinct.</summary>
 	public void ConfigureLevel(int level)

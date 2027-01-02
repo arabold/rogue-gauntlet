@@ -309,6 +309,47 @@ public partial class CombatAudioTest
 		}
 	}
 
+	/// <summary>A pack's steps share one wait, and each further blast of a volley starts quieter than the one before.</summary>
+	[TestCase]
+	public async Task CrowdsPatterAndFurtherBlastsRecede()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		SoundCueProfile steps = Cue("step_claws"), blast = Cue("fire_blast");
+		var audio = GameSession.Instance.GetNode<AudioController>("AudioController");
+		Vector3 near = harness.GetViewport().GetAudioListener3D().GlobalPosition + Vector3.Right * 3;
+		Node3D[] pack = [new(), new(), new()];
+		foreach (var member in pack)
+		{
+			harness.AddChild(member);
+			member.GlobalPosition = near;
+		}
+		WorldSound[] Heard(SoundCueProfile sound) => audio.WorldVoicesRoot.GetChildren().OfType<WorldSound>()
+			.Where(voice => voice.Stream != null && sound.Variants.Contains(voice.Stream)).ToArray();
+		// World sounds only play for the running scene, which the test runner does not set.
+		var tree = harness.GetTree();
+		var running = tree.CurrentScene;
+		tree.CurrentScene = runner.Scene();
+		try
+		{
+			audio.StopWorldSounds();
+			foreach (var member in pack)
+			{
+				steps.EmitFrom(member);
+				blast.EmitFrom(member);
+			}
+			AssertInt(Heard(steps).Length).IsEqual(1);
+			float[] loudness = Heard(blast).Select(voice => voice.VolumeDb).Distinct().ToArray();
+			AssertInt(loudness.Length).IsEqual(pack.Length);
+			AssertFloat(loudness.Max()).IsEqualApprox(blast.GainDb, .01);
+		}
+		finally
+		{
+			audio.StopWorldSounds();
+			tree.CurrentScene = running;
+		}
+	}
+
 	/// <summary>The Minotaur's slam in a fight sounds like the one that ends his entrance.</summary>
 	[TestCase]
 	public async Task AMinotaursSmashSlamsTheGroundEvenWhenItMisses()
