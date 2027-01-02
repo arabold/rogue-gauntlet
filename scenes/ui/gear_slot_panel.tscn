@@ -102,7 +102,4 @@ offset_left = -17.0
 offset_top = -18.0
 offset_right = 17.0
 offset_bottom = 16.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
 ActionBadge = true

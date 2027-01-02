@@ -45,9 +45,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(34, 34)
 ActionBadge = true
 layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
 
 [node name="ItemSlotOverlay" parent="." instance=ExtResource("10_overlay")]
 layout_mode = 2

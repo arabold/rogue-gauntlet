@@ -8,7 +8,6 @@ public partial class ShortcutButton : Button
 	public void ShowShortcut(StringName action)
 	{
 		Hint.ActionBinding = action;
-		Hint.UseGamepad = KeyBinding.GamepadActive;
-		Hint.Visible = KeyBinding.HintsShown;
+		Hint.FollowDevice();
 	}
 }

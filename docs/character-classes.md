@@ -56,7 +56,7 @@ tier 3 wands only with Intelligence to spare.
 
 ## Runtime flow
 
-1. **Menu** (`MainMenu` → `CharacterPanel`): a new run starts with the hero carousel: name, tagline and stats beside
+1. **Menu** (`MainMenu` → `CharacterPanel`): a new run starts with the hero carousel: name, tagline, skill and stats beside
    the hero, who stands on the menu's stage in the class's starting gear. Confirming calls
    `GameSession.StartNewGame(slotId, classId)`; with every slot taken, the player first picks the run to replace. A
    run's card shows its class through `CharacterPreview`, playing the class's `PreviewAnimation`.

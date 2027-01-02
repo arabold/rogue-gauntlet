@@ -51,8 +51,5 @@ alignment = 1
 [node name="ActionKey" parent="KeyOverlay/Keys" instance=ExtResource("4_key")]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
 ActionBinding = "dodge"
 ActionBadge = true

@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// The run menu's Hero page: who the hero is, on a pedestal, beside a sheet with three pages: their attributes and what
-/// acts on them, how they fight and what they resist, and what they did in this run.
+/// The run menu's Hero page: who the hero is, on a pedestal, beside a sheet with four pages: their attributes and what
+/// acts on them, how they fight and what they resist, their class's skill and how it grows, and what they did in this run.
 /// </summary>
 public partial class HeroTab : RunMenuTab
 {
@@ -24,6 +24,9 @@ public partial class HeroTab : RunMenuTab
 	[ExportGroup("Sheet")]
 	/// <summary>One button per page, in the order of <see cref="Pages"/>.</summary>
 	[Export] public Container PageButtons { get; set; }
+	/// <summary>The keys that turn the page, either side of the buttons.</summary>
+	[Export] public KeyBinding PreviousKey { get; set; }
+	[Export] public KeyBinding NextKey { get; set; }
 	[Export] public Control Sheet { get; set; }
 	[Export] public MarginContainer SheetMargin { get; set; }
 	/// <summary>The sheet's pages; each scrolls when it has more to say than fits.</summary>
@@ -49,15 +52,28 @@ public partial class HeroTab : RunMenuTab
 	[Export] public SheetRow Movement { get; set; }
 	[Export] public ResistanceReadout[] Resistances { get; set; } = [];
 
-	[ExportGroup("This Run")]
+	[ExportGroup("Skill")]
+	/// <summary>The page's content; hidden for a hero without a class move.</summary>
+	[Export] public Control Skill { get; set; }
+	[Export] public TextureRect SkillIcon { get; set; }
+	[Export] public Label SkillName { get; set; }
+	[Export] public Label SkillText { get; set; }
+	/// <summary>A row for each stage of the move, from the first.</summary>
+	[Export] public Container SkillStages { get; set; }
+	[Export] public Texture2D StageMarker { get; set; }
+
+	[ExportGroup("Stats")]
 	[Export] public Container CombatRows { get; set; }
 	[Export] public Container JourneyRows { get; set; }
 	[Export] public PackedScene RowScene { get; set; }
 
-	private static readonly StringName Left = "ui_left", Right = "ui_right", Up = "ui_up", Down = "ui_down", Gold = "GoldPlaque", Wood = "WoodPlaque";
+	private static readonly StringName Left = "ui_left", Right = "ui_right", Up = "ui_up", Down = "ui_down",
+		PreviousPage = "menu_previous_page", NextPage = "menu_next_page", Chosen = "PlainGoldPlaque", Other = "PlainPlaque";
 	private const int ScrollStep = 88;
+	private const float KeySize = 40;
 
 	private float _rowHeight = 66;
+	private AxisLatch _latch;
 
 	/// <summary>The page shown, from 0. It stays where the player left it.</summary>
 	public int Page { get; private set; }
@@ -91,26 +107,23 @@ public partial class HeroTab : RunMenuTab
 
 	public override void FocusDefault() => GetViewport().GuiReleaseFocus();
 
-	public override IEnumerable<MenuPrompt> Prompts => Player == null ? [] : [new MenuPrompt("Next Page", Alternate)];
-
-	public override void Invoke(StringName action)
-	{
-		if (action == Alternate) Turn((Page + 1) % Pages.Length);
-	}
-
 	/// <summary>Left and right turn the page, up and down scroll it.</summary>
 	public override void _UnhandledInput(InputEvent input)
 	{
-		if (Player == null) return;
-		if (input.IsActionPressed(Left)) Turn(Math.Max(0, Page - 1));
-		else if (input.IsActionPressed(Right)) Turn(Math.Min(Pages.Length - 1, Page + 1));
+		if (Player == null || _latch.Swallows(input)) return;
+		int step = input.IsActionPressed(Left) || input.IsActionPressed(PreviousPage) ? -1
+			: input.IsActionPressed(Right) || input.IsActionPressed(NextPage) ? 1 : 0;
+		if (step != 0)
+		{
+			_latch.Hold(input);
+			Turn(Mathf.Clamp(Page + step, 0, Pages.Length - 1));
+		}
 		else if (input.IsActionPressed(Up, true)) Pages[Page].ScrollVertical -= ScrollStep;
 		else if (input.IsActionPressed(Down, true)) Pages[Page].ScrollVertical += ScrollStep;
 		else return;
 		GetViewport().SetInputAsHandled();
 	}
 
-	/// <summary>Shows page <paramref name="index"/>; the key that turns on stands on the next page's button.</summary>
 	private void Turn(int index)
 	{
 		Page = index;
@@ -123,11 +136,11 @@ public partial class HeroTab : RunMenuTab
 	private void ShowButtons()
 	{
 		PlaqueButton[] buttons = Buttons;
-		for (int i = 0; i < buttons.Length; i++)
+		for (int i = 0; i < buttons.Length; i++) buttons[i].Look(i == Page ? Chosen : Other);
+		foreach ((KeyBinding key, int end) in new[] { (PreviousKey, 0), (NextKey, buttons.Length - 1) })
 		{
-			buttons[i].Look(i == Page ? Gold : Wood);
-			buttons[i].ShowShortcut(Alternate);
-			buttons[i].Hint.Visible &= i == (Page + 1) % buttons.Length;
+			key.FollowDevice();
+			key.IsDisabled = Page == end;
 		}
 	}
 
@@ -157,6 +170,24 @@ public partial class HeroTab : RunMenuTab
 		}
 		Fill<EffectReadout, HeroEffect>(Effects, EffectScene, view.Effects(), (readout, effect) => readout.Show(effect, IconOf(effect.Effect)));
 		EffectsDivider.Visible = Effects.GetChildCount() > 0;
+		ShowSkill();
+	}
+
+	/// <summary>The class's move and its whole path: the stages the hero's level has reached are lit, the later ones dim.</summary>
+	private void ShowSkill()
+	{
+		ClassAction move = Player.ClassAction?.Action;
+		Skill.Visible = move != null;
+		if (move == null) return;
+		SkillIcon.Texture = move.Glyph;
+		SkillName.Text = move.DisplayName;
+		SkillText.Text = move.Description;
+		int reached = move.StageAt(Player.Stats.XpLevel);
+		Fill<SheetRow, int>(SkillStages, RowScene, Enumerable.Range(1, Math.Min(move.StageTitles.Length, move.StageLevels.Length)), (row, stage) =>
+		{
+			row.CustomMinimumSize = new Vector2(0, _rowHeight);
+			row.ShowStep(StageMarker, move.StageTitles[stage - 1], $"Level {move.StageLevels[stage - 1]}", stage <= reached);
+		});
 	}
 
 	private LineIcon IconOf(LastingEffect effect)
@@ -216,6 +247,9 @@ public partial class HeroTab : RunMenuTab
 		float sheetLeft = left + width * 0.52f, sheetWidth = left + width - margin - Mathf.Lerp(10, 80, room) - sheetLeft;
 		float buttons = Mathf.Lerp(72, 80, room), sheetTop = top + buttons + Mathf.Lerp(12, 30, room);
 		PageButtons.Place(sheetLeft, top + Mathf.Lerp(0, 6, room), sheetWidth, buttons);
+		float keyTop = PageButtons.Position.Y + (buttons - KeySize) / 2;
+		PreviousKey.Place(sheetLeft - KeySize - 14, keyTop, KeySize, KeySize);
+		NextKey.Place(sheetLeft + sheetWidth + 14, keyTop, KeySize, KeySize);
 		Sheet.Place(sheetLeft, sheetTop, sheetWidth, Size.Y - sheetTop - Mathf.Lerp(24, 92, room));
 		int inset = Mathf.RoundToInt(Mathf.Lerp(24, 34, room));
 		SheetMargin.AddThemeConstantOverride("margin_top", inset);
@@ -225,6 +259,5 @@ public partial class HeroTab : RunMenuTab
 		foreach (SheetRow row in new[] { Strength, Dexterity, Vitality, Intelligence, Damage, Crit, Armor, Movement })
 			row.CustomMinimumSize = new Vector2(0, _rowHeight);
 		foreach (Control divider in Dividers) divider.CustomMinimumSize = divider.CustomMinimumSize with { Y = Mathf.Lerp(52, 78, room) };
-		foreach (ResistanceReadout resistance in Resistances) resistance.Stack(room > 0.4f);
 	}
 }

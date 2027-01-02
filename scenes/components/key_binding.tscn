@@ -25,8 +25,15 @@
 [ext_resource type="Texture2D" uid="uid://2pjf11ln7t5l" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_x.svg" id="pad_secondary_action"]
 [ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/keyboard/keyboard_v.svg" id="26_v"]
 [ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_stick_l_press.svg" id="pad_ls"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/keyboard/keyboard_arrow_left.svg" id="key_left"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/keyboard/keyboard_arrow_right.svg" id="key_right"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_lt.svg" id="pad_lt"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_rt.svg" id="pad_rt"]
 
 [node name="KeyBinding" type="TextureRect"]
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 texture = ExtResource("1_dcgba")
 script = ExtResource("2_l65vd")
 ActionBinding = "quick_item_1"
@@ -37,7 +44,9 @@ KeyboardDict = Dictionary[String, Texture2D]({
 "menu_destroy": ExtResource("25_delete"),
 "menu_drop": ExtResource("21_x"),
 "menu_inspect": ExtResource("26_v"),
+"menu_next_page": ExtResource("key_right"),
 "menu_next_tab": ExtResource("11_interact"),
+"menu_previous_page": ExtResource("key_left"),
 "menu_previous_tab": ExtResource("20_q"),
 "class_action": ExtResource("14_class"),
 "pause": ExtResource("24_escape"),
@@ -55,7 +64,9 @@ XboxDict = Dictionary[String, Texture2D]({
 "menu_destroy": ExtResource("pad_rs"),
 "menu_drop": ExtResource("pad_class_action"),
 "menu_inspect": ExtResource("pad_ls"),
+"menu_next_page": ExtResource("pad_rt"),
 "menu_next_tab": ExtResource("pad_rb"),
+"menu_previous_page": ExtResource("pad_lt"),
 "menu_previous_tab": ExtResource("pad_lb"),
 "class_action": ExtResource("pad_class_action"),
 "primary_action": ExtResource("pad_primary_action"),

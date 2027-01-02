@@ -46,7 +46,7 @@ L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scene
 | Rogue | **Smoke Bomb** | A blinding flash and a 4 m wide cloud, as wide as melee monsters stand off, that stays for 3 s: monsters inside stumble about unable to attack or defend and are [Vulnerable](combat-system.md#facing-and-sneak-attacks); a gatekeeper is only Vulnerable | 12 s |
 | Knight | **Shield Charge** | Rushes 5 m where the Knight faces, with or without a shield: everything in the half circle ahead takes half a normal hit once, is thrown 2 m to the side it stands on and is Vulnerable for 2 s | 10 s |
 
-Every move grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage follows from the hero's level alone, so nothing is chosen or saved, and it is the spell level the move casts at. The recharge never changes. Reaching a stage writes a log line and flashes the move's button.
+Every move grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage follows from the hero's level alone, so nothing is chosen or saved, and it is the spell level the move casts at. The recharge never changes. Reaching a stage writes a log line and flashes the move's button; the Hero page's [Skill page](user-interface.md) lists all stages.
 
 | Move | From level 8 | From level 16 |
 | --- | --- | --- |

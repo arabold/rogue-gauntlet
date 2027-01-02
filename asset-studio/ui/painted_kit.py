@@ -57,6 +57,11 @@ PIECES = [
 ]
 # Pieces that take the focus get an outline of their own, as ui_kit.py draws them.
 FOCUSED = ['plaque_primary', 'plaque_normal', 'plaque_primary_large', 'plaque_normal_large']
+# The quiet plaque in other colors, from its shade to its light: the plain buttons, without points at their sides.
+RECOLORED = {
+    'plaque_plain': [(52, 29, 18), (88, 53, 35), (146, 96, 66)],
+    'plaque_plain_gold': [(150, 78, 22), (224, 154, 52), (255, 212, 108)],
+}
 FOCUS_PAD = 12
 FOCUS_TONE = (255, 232, 176)
 ICON_SIZE, ICON_ART = 96, 86
@@ -93,6 +98,18 @@ def adjust(image, brightness, saturation):
     painted = ImageEnhance.Color(painted).enhance(saturation).convert('RGBA')
     painted.putalpha(alpha)
     return painted
+
+
+def recolor(image, tones):
+    """The piece in `tones`: its darkest paint, its plain face and its brightest."""
+    light = np.asarray(image.convert('L')).astype(float)
+    shown = np.asarray(image.getchannel('A')) > 127
+    marks = np.percentile(light[shown], [2, 50, 98])
+    paint = np.stack([np.interp(light, marks, [tone[band] for tone in tones]) for band in range(3)], -1)
+    result = Image.fromarray(paint.round().astype('uint8')).convert('RGBA')
+    # The quiet piece lets the wall through; a button to press does not.
+    result.putalpha(Image.fromarray((np.asarray(image.getchannel('A')) / np.asarray(image.getchannel('A')).max() * 255).astype('uint8')))
+    return result
 
 
 def resize(image, width=None, height=None):
@@ -182,6 +199,13 @@ def save_icons(load, save):
                 save(f'mark_{subject}', finish_icon(icon, MARK_TONES))
 
 
+def save_plain(quiet, save):
+    """The quiet plaque in the plain buttons' colors, and the outline of a focused one."""
+    for piece, tones in RECOLORED.items():
+        save(piece, recolor(quiet, tones))
+    save('plaque_plain_focus', highlight(quiet))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('originals', type=Path)
@@ -204,6 +228,7 @@ def main():
         save(piece, image)
         if piece in FOCUSED:
             save(piece + '_focus', highlight(image))
+    save_plain(Image.open(args.out / 'plaque_quiet.png').convert('RGBA'), save)
     save_icons(load, save)
     save('menu_trim', trim(Image.open(OUT / 'header_band.png')))
     # The two opaque pictures: the wall behind the menu, and the plank its tabs are carved into.

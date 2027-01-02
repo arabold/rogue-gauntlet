@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui-kit/scroll_divider.png" id="1"]
+
+[node name="ScrollDivider" type="TextureRect"]
+mouse_filter = 2
+texture = ExtResource("1")
+expand_mode = 1
+stretch_mode = 5

@@ -187,23 +187,25 @@ layout_mode = 2
 [node name="Buttons" type="HBoxContainer" parent="Frame/Content"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 16
+theme_override_constants/separation = 40
 
 [node name="StatisticsButton" type="Button" parent="Frame/Content/Buttons"]
-custom_minimum_size = Vector2(320, 64)
+custom_minimum_size = Vector2(320, 80)
 layout_mode = 2
 focus_neighbor_left = NodePath("../DismissButton")
 focus_neighbor_right = NodePath("../DismissButton")
 focus_next = NodePath("../DismissButton")
 focus_previous = NodePath("../DismissButton")
+theme_type_variation = &"WoodPlaque"
 toggle_mode = true
 text = "Statistics"
 
 [node name="DismissButton" type="Button" parent="Frame/Content/Buttons"]
-custom_minimum_size = Vector2(320, 64)
+custom_minimum_size = Vector2(320, 80)
 layout_mode = 2
 focus_neighbor_left = NodePath("../StatisticsButton")
 focus_neighbor_right = NodePath("../StatisticsButton")
 focus_next = NodePath("../StatisticsButton")
 focus_previous = NodePath("../StatisticsButton")
+theme_type_variation = &"WoodPlaque"
 text = "Main Menu"

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvk8gm3fc3h1d"
-path="res://.godot/imported/button_primary_pressed.png-117ec5a154758307820787289156f78f.ctex"
+uid="uid://c4eelrxx5a0rc"
+path="res://.godot/imported/plaque_plain_gold.png-84f418452605e60359b3c86209f3a317.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui-kit/button_primary_pressed.png"
-dest_files=["res://.godot/imported/button_primary_pressed.png-117ec5a154758307820787289156f78f.ctex"]
+source_file="res://assets/ui-kit/plaque_plain_gold.png"
+dest_files=["res://.godot/imported/plaque_plain_gold.png-84f418452605e60359b3c86209f3a317.ctex"]
 
 [params]
 

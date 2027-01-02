@@ -9,7 +9,7 @@ using Godot;
 public abstract partial class ClassAction : Resource
 {
 	[Export] public string DisplayName { get; set; } = "";
-	/// <summary>What the move does, as the player sees it.</summary>
+	/// <summary>What the move does, in one short sentence without numbers.</summary>
 	[Export(PropertyHint.MultilineText)] public string Description { get; set; } = "";
 	/// <summary>The gold glyph of its action button.</summary>
 	[Export] public Texture2D Glyph { get; set; }
@@ -26,6 +26,9 @@ public abstract partial class ClassAction : Resource
 	/// it follows from the hero's level alone, so nothing is chosen or saved.
 	/// </summary>
 	[Export] public int[] StageLevels { get; set; } = [1];
+
+	/// <summary>What each stage brings, in a few words without numbers, for the Hero page's Skill path.</summary>
+	[Export] public string[] StageTitles { get; set; } = [];
 
 	/// <summary>What the player reads as each stage after the first begins.</summary>
 	[Export] public string[] UpgradeLines { get; set; } = [];

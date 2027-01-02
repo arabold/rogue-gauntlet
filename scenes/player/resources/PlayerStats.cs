@@ -11,19 +11,6 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	private readonly StatModifierLedger _modifiers = new();
 	internal IReadOnlyList<StatModifierLedger.Entry> ModifierEntries => _modifiers.Entries;
 
-	/// <summary>Same class and level before permanent gains, equipment and active effects.</summary>
-	internal PlayerStats Baseline(CharacterClass heroClass)
-	{
-		var baseline = CreateRuntimeCopy();
-		baseline.Curses = default;
-		if (heroClass != null)
-		{
-			baseline.XpLevel = 1;
-			heroClass.ApplyToStats(baseline);
-			baseline.Grow(XpLevel - 1);
-		}
-		return baseline;
-	}
 	private bool _suppressChanged;
 
 	public override void SetValue<T>(ref T field, T value)

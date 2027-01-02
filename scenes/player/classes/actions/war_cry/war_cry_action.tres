@@ -8,9 +8,10 @@
 script = ExtResource("action")
 Spell = ExtResource("spell")
 DisplayName = "War Cry"
-Description = "A roar that makes the monsters around you cower, then six seconds of rage: you hit harder, run faster, shrug off more damage, and no hit staggers you."
+Description = "Scares monsters and sends you into a rage."
 Glyph = ExtResource("glyph")
 StageLevels = PackedInt32Array(1, 8, 16)
+StageTitles = PackedStringArray("Fear and rage", "Carries farther, scares longer", "Kills prolong your rage")
 UpgradeLines = PackedStringArray("Your War Cry now carries farther, and monsters cower for longer.", "Your War Cry now feeds on blood: every kill keeps your rage burning longer.")
 Recharge = 15.0
 Duration = 0.6

@@ -92,21 +92,40 @@ public class HeroTabTest
 		return Task.CompletedTask;
 	});
 
-	/// <summary>The gold number beside an attribute is what was gained on top of the class's own points, which grow with the level.</summary>
+	/// <summary>The gold number beside an attribute is what gear and passing effects add; levels and permanent gains raise the number itself.</summary>
 	[TestCase]
-	public async Task TheBonusLeavesGrowthOut() => await WithHero((_, hero, tab) =>
+	public async Task TheBonusLeavesPermanentGainsOut() => await WithHero((_, hero, tab) =>
 	{
-		// The harness's hero has no class; growth is told from permanent gains only by one.
-		hero.Class = TestFactories.Load<CharacterClass>("res://scenes/player/classes/class_rogue.tres");
-		hero.Class.ApplyToStats(hero.Stats);
-		AssertString(tab.Strength.Bonus.Text).IsEmpty();
+		int before = int.Parse(tab.Strength.Value.Text);
 		hero.Stats.RaiseAttribute(StatType.Strength, 2);
+		AssertString(tab.Strength.Value.Text).IsEqual($"{before + 2}");
 		string young = tab.Strength.Value.Text;
 		for (int level = 0; level < 12; level++) hero.Stats.LevelUp();
-		AssertString(tab.Strength.Bonus.Text).IsEqual("+2");
+		AssertString(tab.Strength.Bonus.Text).IsEmpty();
 		AssertString(tab.Strength.Value.Text).IsNotEqual(young);
 		hero.BuffController.ApplyBuff(new StatChange { Name = "Weak", Seconds = 9, Modifiers = [new() { Stat = StatType.Strength, Value = -5 }] });
-		AssertString(tab.Strength.Bonus.Text).IsEqual("−3");
+		AssertString(tab.Strength.Bonus.Text).IsEqual("−5");
+		return Task.CompletedTask;
+	});
+
+	/// <summary>Every class's Skill page lists all stages of its move, and lights the ones the hero's level has reached.</summary>
+	[TestCase]
+	public async Task TheSkillPathLightsWhatTheLevelHasReached() => await WithHero((_, hero, tab) =>
+	{
+		foreach (string name in new[] { "barbarian", "knight", "mage", "rogue" })
+		{
+			var move = TestFactories.Load<CharacterClass>($"res://scenes/player/classes/class_{name}.tres").Action;
+			hero.ClassAction.Action = move;
+			foreach ((int level, int lit) in new[] { (7, 1), (8, 2), (16, 3) })
+			{
+				hero.Stats.SetLevel(level);
+				SheetRow[] stages = [.. tab.SkillStages.GetChildren().OfType<SheetRow>()];
+				AssertString(tab.SkillName.Text).IsEqual(move.DisplayName);
+				AssertArray(stages.Select(row => row.Value.Text).ToArray()).ContainsExactly("Level 1", "Level 8", "Level 16");
+				AssertInt(stages.Count(row => row.Caption.ThemeTypeVariation == "PageStateValueLabel")).IsEqual(lit);
+				AssertBool(stages.Any(row => row.Caption.Text.Length == 0)).IsFalse();
+			}
+		}
 		return Task.CompletedTask;
 	});
 
@@ -182,7 +201,7 @@ public class HeroTabTest
 
 		Wear<Weapon>(hero, Sword, EquipmentSlot.WeaponHand, item => { item.RequiredStrength = 0; item.Curse = Curse("bloodthirst"); }).RequiredStrength = 90;
 		hero.Stats.RaiseAttribute(StatType.Strength, -1);
-		AssertString(Effects(tab)).Contains("No effect, needs 90 STR");
+		AssertString(Effects(tab)).Contains("No effect, needs 90 Strength");
 		return Task.CompletedTask;
 	});
 
@@ -247,13 +266,16 @@ public class HeroTabTest
 
 		Press("ui_right");
 		AssertArray(Open()).ContainsExactly(1);
-		tab.Invoke("menu_alternate");
+		// A trigger reports every step of its pull, and one pull turns one page.
+		foreach (float pull in new[] { .6f, .8f, 1f, .1f }) tab._UnhandledInput(new InputEventJoypadMotion { Axis = JoyAxis.TriggerRight, AxisValue = pull });
 		AssertArray(Open()).ContainsExactly(2);
+		Press("menu_next_page");
+		AssertArray(Open()).ContainsExactly(3);
 		AssertInt(tab.JourneyRows.GetChildCount()).IsGreater(0);
 		Press("ui_right");
+		AssertArray(Open()).ContainsExactly(3);
+		Press("menu_previous_page");
 		AssertArray(Open()).ContainsExactly(2);
-		tab.Invoke("menu_alternate");
-		AssertArray(Open()).ContainsExactly(0);
 		tab.PageButtons.GetChild<Button>(1).EmitSignal(BaseButton.SignalName.Pressed);
 		AssertArray(Open()).ContainsExactly(1);
 	});

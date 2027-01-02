@@ -37,6 +37,8 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 texture = ExtResource("3_ki1k4")
+expand_mode = 0
+stretch_mode = 0
 
 [node name="Label" type="Label" parent="SubViewport/HFlowContainer"]
 unique_name_in_owner = true

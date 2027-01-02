@@ -141,8 +141,8 @@ public partial class RunMenu : Control
 	/// <summary>Shows the hints of the active input device: the menu's own, the tabs', and the open tab's prompts.</summary>
 	private void ApplyInputDevice()
 	{
-		PreviousKey.Visible = NextKey.Visible = KeyBinding.HintsShown;
-		PreviousKey.UseGamepad = NextKey.UseGamepad = KeyBinding.GamepadActive;
+		PreviousKey.FollowDevice();
+		NextKey.FollowDevice();
 		CloseButton.ShowShortcut(KeyBinding.BackAction);
 		foreach (RunMenuTab tab in _tabs) tab.OnInputDeviceChanged();
 		if (IsOpen) RefreshPrompts();

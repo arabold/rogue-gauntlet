@@ -122,10 +122,6 @@ theme_override_constants/separation = 8
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 2
-texture = null
-expand_mode = 1
-stretch_mode = 5
 ActionBinding = "menu_previous_tab"
 
 [node name="TabStrip" type="TabBar" parent="Header/Tabs"]
@@ -150,10 +146,6 @@ tab_6/title = "Sell"
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 2
-texture = null
-expand_mode = 1
-stretch_mode = 5
 ActionBinding = "menu_next_tab"
 
 [node name="Gold" type="HBoxContainer" parent="Header"]
