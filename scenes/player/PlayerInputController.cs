@@ -5,6 +5,9 @@ using Godot;
 /// </summary>
 public partial class PlayerInputController : Node
 {
+	/// <summary>Another quick slot waits for the hero to be free, or none does any more (-1).</summary>
+	[Signal] public delegate void QueuedQuickSlotChangedEventHandler(int slotIndex);
+
 	[Export] public Player Player { get; set; }
 	[Export] public InputComponent InputComponent { get; set; }
 	[Export] public MovementComponent MovementComponent { get; set; }
@@ -40,12 +43,19 @@ public partial class PlayerInputController : Node
 	// Gameplay clock for the intent buffer; it stops while the tree is paused.
 	private double _clock;
 	private bool _isFocused = true;
-	/// <summary>The quick slot waiting for the hero to be free, until <see cref="_queuedQuickSlotExpiry"/>; only the latest press waits.</summary>
-	private int? _queuedQuickSlot;
+	/// <summary>The quick slot waiting for the hero to be free, until <see cref="_queuedQuickSlotExpiry"/>, or -1; only the latest press waits.</summary>
+	public int QueuedQuickSlot
+	{
+		get;
+		private set
+		{
+			if (field == value) return;
+			field = value;
+			EmitSignalQueuedQuickSlotChanged(value);
+		}
+	} = -1;
 	private double _queuedQuickSlotExpiry;
-	/// <summary>The quick slot used last, whose further presses are ignored while its item is still being used.</summary>
-	private int _usedQuickSlot = -1;
-	private bool IsQuickItemQueued => _queuedQuickSlot != null && _clock <= _queuedQuickSlotExpiry;
+	private bool IsQuickItemQueued => QueuedQuickSlot >= 0;
 	/// <summary>The cursor aim the running action was accepted with; zero for one aimed by facing.</summary>
 	private Vector3 _acceptedAim;
 	private bool IsPrimaryHeld => InputComponent.IsPrimaryActionPressed() || PointerController?.IsPrimaryHeld == true;
@@ -53,7 +63,7 @@ public partial class PlayerInputController : Node
 	public void RequireFreshInput()
 	{
 		_intents?.Clear();
-		_queuedQuickSlot = null;
+		QueuedQuickSlot = -1;
 		ClearDodgeDirectionState();
 		PointerController?.CancelOrder(clearHolds: true);
 	}
@@ -106,6 +116,7 @@ public partial class PlayerInputController : Node
 			return;
 		}
 		_clock += delta;
+		if (_clock > _queuedQuickSlotExpiry) QueuedQuickSlot = -1;
 		_dodgeDirectionMemory.Observe(InputComponent.InputDirection, _clock);
 		BufferFreshPresses();
 		// Active world interaction channel: check for input cancellation
@@ -253,7 +264,8 @@ public partial class PlayerInputController : Node
 	/// <summary>
 	/// Queues quick slot <paramref name="slotIndex"/> if the player can accept input, cancelling active walk/channel orders.
 	/// Its item is used as soon as the hero is free, and a later press of another slot replaces it. Pressing the slot whose
-	/// item is being used does nothing, so a hurried double press never drinks two potions.
+	/// item is being used does nothing, so a hurried double press never drinks two potions;
+	/// an empty slot does not replace the queued one.
 	/// </summary>
 	public bool TryUseQuickSlot(int slotIndex)
 	{
@@ -265,11 +277,12 @@ public partial class PlayerInputController : Node
 		{
 			Player.InteractionComponent.Cancel(InteractionCancelReason.CombatIntent);
 		}
-		PointerController?.CancelOrder();
-		bool inUse = slotIndex == _usedQuickSlot && Player.ActionGate?.CurrentKind == ActorActionKind.ItemUse;
-		if (!inUse && Player.QuickItemController?.GetSlotCount(slotIndex) > 0)
+		// A click still held on an enemy in reach keeps its target, so the attacks go on after the item.
+		if (PointerController?.IsPrimaryHeld != true) PointerController?.CancelOrder();
+		if (Player.QuickItemController?.GetSlotCount(slotIndex) > 0
+			&& Player.InventoryController?.IsUsing(Player.QuickItemController.EntryIn(slotIndex)) != true)
 		{
-			_queuedQuickSlot = slotIndex;
+			QueuedQuickSlot = slotIndex;
 			_queuedQuickSlotExpiry = _clock + QuickItemQueueWindow;
 		}
 		return true;
@@ -279,11 +292,9 @@ public partial class PlayerInputController : Node
 	private bool TryQueuedQuickItem()
 	{
 		if (!IsQuickItemQueued || Player.ActionGate?.IsStatusLocked == true) return false;
-		int slotIndex = _queuedQuickSlot.Value;
-		_queuedQuickSlot = null;
-		if (!Player.QuickItemController.TryUseSlot(slotIndex).Success) return false;
-		_usedQuickSlot = slotIndex;
-		return true;
+		int slotIndex = QueuedQuickSlot;
+		QueuedQuickSlot = -1;
+		return Player.QuickItemController.TryUseSlot(slotIndex).Success;
 	}
 
 	private bool TryPerformAimedAction(PlayerIntent intent, System.Func<bool> perform, bool allowCursorFallback, bool cancelOrder = true)

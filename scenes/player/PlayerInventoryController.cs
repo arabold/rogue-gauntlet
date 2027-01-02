@@ -35,6 +35,8 @@ public partial class PlayerInventoryController : Node
 	private bool _enforcing;
 
 	public bool IsItemUseChannelActive => _reservedSlots.Count > 0;
+	/// <summary>Whether the hero is using this pack entry right now, however the use began.</summary>
+	public bool IsUsing(InventoryItemSlot entry) => entry != null && _reservedSlots.Contains(entry);
 
 	public override void _EnterTree() => Level = this.GetAncestorOrNull<Level>();
 

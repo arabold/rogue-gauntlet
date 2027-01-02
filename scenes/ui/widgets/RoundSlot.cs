@@ -11,6 +11,18 @@ public partial class RoundSlot : PanelContainer
 	/// <summary>Greys the slot and its contents out while its action is unavailable.</summary>
 	public bool Dimmed { get; set { field = value; Modulate = value ? DimmedColor : Colors.White; } }
 
+	/// <summary>Brightens the rim with a soft glow while the slot's press waits for the hero to be free.</summary>
+	public bool Lit
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			QueueRedraw();
+		}
+	}
+
 	/// <summary>Check spell availability, at what a cast costs <paramref name="player"/>, without triggering a mana-shortfall warning.</summary>
 	protected static bool CanAfford(IPlayerAction action, Player player)
 	{
@@ -33,7 +45,17 @@ public partial class RoundSlot : PanelContainer
 		return points;
 	}
 
-	public override void _Draw() => DrawCircleRim(this);
+	public override void _Draw()
+	{
+		DrawCircleRim(this);
+		if (!Lit) return;
+		Vector2 center = Size / 2;
+		float radius = Mathf.Min(center.X, center.Y) - 1.5f;
+		Color gold = GamePalette.UiGold;
+		DrawCircle(center, radius, new Color(gold, .3f));
+		DrawArc(center, radius + 3, 0, Mathf.Tau, CircleSegments, new Color(gold, .5f), 9, true);
+		DrawArc(center, radius, 0, Mathf.Tau, CircleSegments, gold.Lerp(GamePalette.GoldGlint, .5f), 4, true);
+	}
 
 	/// <summary>Draws the gold rim of a round control along the edge of <paramref name="owner"/>.</summary>
 	internal static void DrawCircleRim(Control owner)

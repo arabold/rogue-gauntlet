@@ -41,6 +41,7 @@ public partial class ActionContainer : RoundSlot
 	private Player _player;
 	private ManaComponent _mana;
 	private Action _unsubscribeMana = () => { };
+	private Action _unsubscribeQueue = () => { };
 
 	public override void _Ready()
 	{
@@ -80,6 +81,12 @@ public partial class ActionContainer : RoundSlot
 		_mana = player?.ManaComponent;
 		_unsubscribeMana = this.SubscribeUntilExit(_mana, m => m.ManaChanged += OnManaChanged, m => m.ManaChanged -= OnManaChanged);
 
+		_unsubscribeQueue();
+		_unsubscribeQueue = this.SubscribeUntilExit(player?.InputController,
+			input => input.QueuedQuickSlotChanged += OnQueuedQuickSlotChanged,
+			input => input.QueuedQuickSlotChanged -= OnQueuedQuickSlotChanged);
+		OnQueuedQuickSlotChanged(player?.InputController?.QueuedQuickSlot ?? -1);
+
 		var actionSlot = player?.ActionManager?.GetActionSlot(Slot);
 		if (actionSlot != null)
 		{
@@ -99,6 +106,8 @@ public partial class ActionContainer : RoundSlot
 		Overlay.ShowItem(action?.AssignedAction as Item, action?.Quantity ?? 0);
 		RefreshAvailability();
 	}
+
+	private void OnQueuedQuickSlotChanged(int slotIndex) => Lit = slotIndex == Slot;
 
 	private void OnManaChanged(float currentMana, float maxMana)
 	{

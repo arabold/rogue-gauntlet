@@ -72,6 +72,8 @@ public class QuickSlotConsumptionTest
 			for (int n = 0; n < 2; n++) AssertBool(player.InventoryController.PickupItem(ItemFactory.Create(definition))).IsTrue();
 			if (!quick.Holds(i, (ConsumableItem)definition)) quick.ToggleAssignment(i, (ConsumableItem)definition);
 		}
+		int[] LitSlots() => runner.Scene().FindChildren("ActionContainer*", owned: false).OfType<ActionContainer>()
+			.Where(container => container.Lit).Select(container => container.Slot).ToArray();
 		int replaced = quick.GetSlotCount(0), chosen = quick.GetSlotCount(1);
 
 		player.InputComponent.DeviceEnabled = true;
@@ -82,8 +84,11 @@ public class QuickSlotConsumptionTest
 			AssertBool(player.InputController.TryUseQuickSlot(0)).IsTrue();
 			AssertBool(player.InputController.TryUseQuickSlot(1)).IsTrue();
 			AssertBool(player.AttackController.IsAttacking).IsTrue();
+			// Only the waiting slot glows on the HUD, until its item is used.
+			AssertArray(LitSlots()).ContainsExactly(1);
 
 			await TestFactories.AwaitPhysicsUntil(runner, () => player.ActionGate.CurrentKind == ActorActionKind.ItemUse, 1.5f);
+			AssertArray(LitSlots()).IsEmpty();
 			player.InputController.TryUseQuickSlot(1);
 			await TestFactories.AwaitPhysicsUntil(runner, () => quick.GetSlotCount(1) < chosen, 2);
 			await TestFactories.AwaitPhysicsSeconds(runner, 1.5f);
@@ -95,6 +100,38 @@ public class QuickSlotConsumptionTest
 
 		AssertInt(quick.GetSlotCount(1)).IsEqual(chosen - 1);
 		AssertInt(quick.GetSlotCount(0)).IsEqual(replaced);
+	}
+
+	/// <summary>
+	/// A press outlasts a short stagger but not one longer than the queue, and a drink begun from the pack counts as the
+	/// slot's own, so pressing the slot meanwhile does not drink a second potion.
+	/// </summary>
+	[TestCase]
+	public async Task AQueuedPressOutlastsAShortStaggerLapsesInALongOneAndNeverDoublesAMenuDrink()
+	{
+		using ISceneRunner runner = TestFactories.LoadCombatHarness();
+		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
+		PlayerQuickItemController quick = player.QuickItemController;
+		var definition = TestFactories.Load<Item>("res://scenes/items/potions/potion_healing_small.tres");
+		for (int n = 0; n < 4; n++) AssertBool(player.InventoryController.PickupItem(ItemFactory.Create(definition))).IsTrue();
+		if (!quick.Holds(0, (ConsumableItem)definition)) quick.ToggleAssignment(0, (ConsumableItem)definition);
+		player.InputComponent.DeviceEnabled = true;
+		int carried = quick.GetSlotCount(0);
+
+		AssertBool(player.ActionGate.TryStagger(0.8f)).IsTrue();
+		player.InputController.TryUseQuickSlot(0);
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.6f);
+		AssertInt(quick.GetSlotCount(0)).IsEqual(carried - 1);
+
+		AssertBool(player.ActionGate.TryStagger(1.3f)).IsTrue();
+		player.InputController.TryUseQuickSlot(0);
+		await TestFactories.AwaitPhysicsSeconds(runner, 2.2f);
+		AssertInt(quick.GetSlotCount(0)).IsEqual(carried - 1);
+
+		AssertBool(player.InventoryController.TryUse(quick.EntryIn(0)).Success).IsTrue();
+		player.InputController.TryUseQuickSlot(0);
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.5f);
+		AssertInt(quick.GetSlotCount(0)).IsEqual(carried - 2);
 	}
 
 	/// <summary>

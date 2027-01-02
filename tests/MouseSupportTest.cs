@@ -274,6 +274,11 @@ public partial class MouseSupportTest
 		AssertBool(player.PointerController.IsPrimaryHeld).IsFalse();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.HealthComponent.CurrentHealth < 100f, 5f);
+		// A quick item pressed meanwhile leaves the held attack in place.
+		player.InputComponent.DeviceEnabled = true;
+		AssertBool(player.InputController.TryUseQuickSlot(0)).IsTrue();
+		player.InputComponent.DeviceEnabled = false;
+		AssertBool(player.PointerController.IsPrimaryHeld).IsTrue();
 		player.PointerController.CancelOrder(clearHolds: true);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.IsPerformingAction, 2f);
 
