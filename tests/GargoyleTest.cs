@@ -110,4 +110,18 @@ public class GargoyleTest
 		AssertBool(guard.AmbushComponent.Model.Visible).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < health, 5);
 	}
+
+	[TestCase]
+	public async Task ItsShedStoneOutlastsAGargoyleKilledAsItWakes()
+	{
+		var (runner, harness, guard) = await TestFactories.StageHarnessMonster(Statue, 5);
+		using var cleanup = runner;
+		await TestFactories.AwaitPhysicsUntil(runner, () => guard.AmbushComponent.IsAwake, 1);
+		guard.HealthComponent.TakeDamage(guard.HealthComponent.MaxHealth * 2);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !GodotObject.IsInstanceValid(guard), 4);
+		AssertInt(Rubble()).IsGreater(0);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Rubble() == 0, 4);
+
+		int Rubble() => harness.GetTree().Root.FindChildren("*", "", true, false).OfType<DebrisBurst>().Count(burst => burst.IsProcessing());
+	}
 }
