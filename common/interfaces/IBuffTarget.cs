@@ -5,8 +5,6 @@ public interface IBuffTarget
 	BuffController Buffs { get; }
 	HurtBoxComponent HurtBox => null;
 	IStatModifierTarget Modifiers { get; }
-	/// <summary>Shrugs off the states that take an actor out of the fight (<see cref="StateEffect.Incapacitates"/>): bosses do.</summary>
-	bool ResistsIncapacitation => false;
-	/// <summary>Never cowers (<see cref="ActorState.Cowering"/>): brutes and bosses do not scare.</summary>
-	bool ResistsFear => ResistsIncapacitation;
+	/// <summary>Whether nothing can put it in <paramref name="state"/>. Only monsters are ever immune (<see cref="MonsterDefinition.IsImmuneTo"/>).</summary>
+	bool IsImmuneTo(ActorState state) => false;
 }

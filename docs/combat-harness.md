@@ -19,7 +19,7 @@ The monster section lists the spawned monster's health phase, current tactical d
 
 For ranged warning practice, spawn the **Skeleton Crossbowman**, move sideways or dodge as its [warning](combat-system.md#projectile-warnings) commits, and use slow motion to inspect the phases. The `monster_attack` scenario command requests a hostile attack or spell through the monster's production behavior while AI stays off, so you can inspect its timing without autonomous movement.
 
-Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, he rises and dissolves into blood mist, and his winged form condenses from it with folded wings, then spreads them; it starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Flash Freeze up close.
+Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, he rises and dissolves into blood mist, and his winged form condenses from it with folded wings, then spreads them; it starts at full health. Both forms drain life through a beam at range, call bats, fly after a distant or hidden hero and step away through mist when the hero closes in. The winged form can also swoop in for a bite and fly backward while facing the hero.
 
 Spawn **Medusa** and enable Monster AI to see her call two small snakes and follow with Petrifying Gaze. Turn the hero away while the red sector is visible, or use the wall layout to break line of sight. Facing her at release turns the hero to stone for two seconds. The snakes can bite during the hold.
 

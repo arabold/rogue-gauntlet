@@ -25,4 +25,5 @@ MaxHealth = 60.0
 MoveSpeed = 5.0
 FireResistance = 0.5
 WaterResistance = -0.5
+Immunities = Array[int]([10])
 Behavior = SubResource("behavior")

@@ -32,5 +32,6 @@ Armor = 2.5
 AirResistance = -0.5
 WaterResistance = 0.5
 PoisonResistance = 0.5
+Immunities = Array[int]([4, 3])
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")

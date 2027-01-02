@@ -42,6 +42,15 @@ class FightsTest(unittest.TestCase):
             with mock.patch.object(F, "_hero_fingerprint", side_effect=lambda cls: "new" if cls == "mage" else real(cls)):
                 self.assertEqual({s["kit"][0] for s in F.missing(["bat_flock"])}, {"mage"})
 
+    def test_immunities_count_against_a_class_hero_only(self):
+        ghost = ["res://scenes/enemies/undead/ghost.tscn"]
+        before = X.fingerprint(ghost), X.fingerprint(ghost, class_hero=True)
+        read = Path.read_text
+        with mock.patch.object(Path, "read_text", lambda path, *a, **k: read(path, *a, **k).replace("Immunities = Array[int]([10])", "Immunities = Array[int]([4])")):
+            after = X.fingerprint(ghost), X.fingerprint(ghost, class_hero=True)
+        self.assertEqual(before[0], after[0])
+        self.assertNotEqual(before[1], after[1])
+
     def test_a_setup_whose_engine_failed_is_fought_again(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(F, "PATH", Path(folder) / "f.json"), \
                 mock.patch.object(X, "play_all", side_effect=lambda t: ([None] * len(t), ["it failed"])):

@@ -178,6 +178,22 @@ public partial class EffectRulesTest
 		player.HurtBoxComponent.ResolveDamage(new DamageContext { Amount = 20, Element = DamageElement.Fire,
 			Faction = DamageSourceFlags.Enemy, DeliveryKind = DamageDeliveryKind.AreaImpact });
 		AssertFloat(health - player.HealthComponent.CurrentHealth).IsEqualApprox(20 * (1 - ResistanceRules.Cap), .001);
+
+		// Poison is the one thing the hero can become immune to.
+		var venomproof = new StatChange { Seconds = 30, Modifiers = [new StatModifier { Stat = StatType.PoisonResistance, Value = 1.2f }] };
+		venomproof.TryApply(player, default);
+		health = player.HealthComponent.CurrentHealth;
+		player.HurtBoxComponent.ResolveDamage(new DamageContext { Amount = 20, Element = DamageElement.Poison,
+			Faction = DamageSourceFlags.Enemy, DeliveryKind = DamageDeliveryKind.AreaImpact });
+		AssertFloat(player.HealthComponent.CurrentHealth).IsEqual(health);
+
+		// A monster immune to one state shrugs off that state alone; the hero takes every one.
+		var slime = TestFactories.SpawnCombatMonster(harness, new Vector3(0, 0, 8), "Slime", "res://scenes/enemies/slime/acid_blob.tscn");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var confusion = new StateEffect { State = ActorState.Confused, Seconds = 5 };
+		AssertBool(confusion.TryApply(slime, default)).IsFalse();
+		AssertBool(new StateEffect { State = ActorState.Stunned, Seconds = 5 }.TryApply(slime, default)).IsTrue();
+		AssertBool(confusion.TryApply(player, default)).IsTrue();
 	}
 
 	[TestCase]

@@ -41,7 +41,7 @@ One press: the hero roars, nearby monsters cower, and Rage follows. The Scroll o
 | Recharge | **15 s** (today 25 s) | 15 s | 15 s |
 
 - **Cowering:** the monster stops, crouches and neither attacks nor defends. It does not run away, which would scatter the pack and drag a melee hero after it. It is not Vulnerable; that stays with the Rogue and the Knight.
-- **Who cowers:** everything but brutes and gatekeepers. A swing or dash that can no longer be interrupted still lands.
+- **Who cowers:** everything but brutes, gatekeepers and monsters that know no fear (ghosts, wraiths, ghouls and demons). A swing or dash that can no longer be interrupted still lands.
 - **Armor, not a shield:** armor blocks a fixed amount of each hit, so it helps most against many small bites. At floors 8 and 16, +50% armor takes 20 to 23% off a swarmer's hit and about 15% off a standard monster's. A shield would copy the Mage.
 
 ### Mage: Protective Burst

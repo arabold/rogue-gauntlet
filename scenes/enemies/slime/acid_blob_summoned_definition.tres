@@ -28,4 +28,5 @@ MoveSpeed = 2.2
 AirResistance = -0.5
 WaterResistance = 0.5
 PoisonResistance = 0.5
+Immunities = Array[int]([4, 3])
 Behavior = SubResource("behavior")

@@ -62,15 +62,11 @@ public partial class StateEffect : LastingEffect
 	/// Whether the state takes its target out of the fight: Stunned stops it acting, Confused sends it astray, Possessed
 	/// turns it on its own side, Amnesiac makes it lose its target.
 	/// </summary>
-	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused or ActorState.Possessed or ActorState.Amnesiac;
+	public static bool Incapacitates(ActorState state) =>
+		state is ActorState.Stunned or ActorState.Confused or ActorState.Possessed or ActorState.Amnesiac;
 
-	/// <summary>
-	/// Refused on a target that shrugs off incapacitation (<see cref="IBuffTarget.ResistsIncapacitation"/>) or fear
-	/// (<see cref="IBuffTarget.ResistsFear"/>); the hit still lands.
-	/// </summary>
-	public override bool CanApplyTo(IBuffTarget target) =>
-		base.CanApplyTo(target) && !(Incapacitates && target?.ResistsIncapacitation == true)
-			&& !(State == ActorState.Cowering && target?.ResistsFear == true);
+	/// <summary>Refused on a target immune to the state (<see cref="IBuffTarget.IsImmuneTo"/>); the hit still lands.</summary>
+	public override bool CanApplyTo(IBuffTarget target) => base.CanApplyTo(target) && target?.IsImmuneTo(State) != true;
 
 	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation, int level) => new SaveData(State);
 
