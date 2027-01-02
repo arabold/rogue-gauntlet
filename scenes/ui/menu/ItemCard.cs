@@ -224,7 +224,7 @@ public partial class ItemCard : Control
 
 	private static HBoxContainer BonusCell(ItemBonus bonus)
 	{
-		HBoxContainer cell = IconRow(StatIcons.Of(bonus.Stat));
+		HBoxContainer cell = IconRow(StatIcons.Of(new DescriptionLine("", bonus.Stat, bonus.Look)));
 		cell.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		Label value = Text(bonus.Value, bonus.Value.StartsWith('-') || bonus.Value.StartsWith('−') ? LossLook : ValueLook);
 		if (bonus.Element != DamageElement.None && value.ThemeTypeVariation != LossLook) value.SelfModulate = GamePalette.Element(bonus.Element).Lightened(0.4f);
