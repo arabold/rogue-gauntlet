@@ -94,23 +94,27 @@ texture = ExtResource("eye")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Type" type="HBoxContainer" parent="Body"]
-layout_mode = 0
+[node name="Type" type="Control" parent="Body"]
+layout_mode = 3
+anchors_preset = 0
 mouse_filter = 2
-theme_override_constants/separation = 0
 
 [node name="Kind" type="Label" parent="Body/Type"]
-layout_mode = 2
+layout_mode = 0
 theme_type_variation = &"PageLabel"
+autowrap_mode = 3
+clip_text = true
 
 [node name="Need" type="Label" parent="Body/Type"]
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
 theme_type_variation = &"PageHarmLabel"
+autowrap_mode = 3
+clip_text = true
 
 [node name="Lore" type="Label" parent="Body/Type"]
-layout_mode = 2
+layout_mode = 0
 theme_type_variation = &"PageStateLabel"
+horizontal_alignment = 2
 
 [node name="CurseRibbon" type="PanelContainer" parent="Body"]
 visible = false
@@ -143,19 +147,20 @@ layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Details" type="Control" parent="Body/Info"]
+[node name="Details" type="ScrollContainer" parent="Body/Info"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+horizontal_scroll_mode = 0
+scroll_deadzone = 16
 script = ExtResource("scroll")
-ScrollVertical = true
 
 [node name="Lines" type="VBoxContainer" parent="Body/Info/Details"]
-layout_mode = 0
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 8
 

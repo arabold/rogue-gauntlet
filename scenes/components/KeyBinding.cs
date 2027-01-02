@@ -90,6 +90,8 @@ public partial class KeyBinding : TextureRect
 
 	/// <summary>Retain the active input across floor changes and while gameplay is paused.</summary>
 	public static bool GamepadActive { get; private set; }
+	/// <summary>Whether the last press was a key's, which also a device with a touchscreen can have.</summary>
+	public static bool KeyboardActive { get; private set; }
 	/// <summary>Whether key and button hints show: always for a controller, and for keys unless the screen is for touch.</summary>
 	public static bool HintsShown => GamepadActive || !UiScale.TouchEnabled;
 	/// <summary>The input that backs out of a menu on the active device: the controller's cancel button, else Esc (pause).</summary>
@@ -97,14 +99,17 @@ public partial class KeyBinding : TextureRect
 	private static readonly StringName CancelAction = "ui_cancel", PauseAction = "pause";
 
 	/// <summary>Ignore stick drift and releases when switching shortcut artwork.</summary>
-	public static void TrackInput(InputEvent input) => GamepadActive = input switch
+	public static void TrackInput(InputEvent input)
 	{
-		InputEventJoypadButton { Pressed: true } => true,
-		InputEventJoypadMotion motion when Mathf.Abs(motion.AxisValue) > 0.5f => true,
-		InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true }
-			or InputEventScreenTouch { Pressed: true } => false,
-		_ => GamepadActive,
-	};
+		(GamepadActive, KeyboardActive) = input switch
+		{
+			InputEventJoypadButton { Pressed: true } => (true, false),
+			InputEventJoypadMotion motion when Mathf.Abs(motion.AxisValue) > 0.5f => (true, false),
+			InputEventKey { Pressed: true } => (false, true),
+			InputEventMouseButton { Pressed: true } or InputEventScreenTouch { Pressed: true } => (false, false),
+			_ => (GamepadActive, KeyboardActive),
+		};
+	}
 
 	/// <summary>Prefer the matching controller glyph where the action has one.</summary>
 	public bool UseGamepad
