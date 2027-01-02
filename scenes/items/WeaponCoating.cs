@@ -18,12 +18,12 @@ public partial class WeaponCoating : Resource
 
 	/// <summary>The potion's line, as it would coat <paramref name="weapon"/>: "Coating: 6 hits, 50% chance to cause amnesia".</summary>
 	public DescriptionLine DescribePotion(int hits, Weapon weapon) => new($"Coating: {hits} hits, "
-		+ (PoisonOn(weapon) is { } damage ? $"{damage} poison damage a second" : Chance ?? $"{Verb}s"), Look: Effect.Look);
+		+ (PoisonOn(weapon) is { } damage ? $"{damage} poison damage/sec" : Chance ?? $"{Verb}s"), Look: Effect.Look);
 
 	/// <summary>What it gives the coated <paramref name="weapon"/>, as one of its bonuses: "50%" and "chance to cause amnesia (6 hits)".</summary>
 	public ItemBonus DescribeWeapon(int hits, Weapon weapon)
 	{
-		(string value, string words) = PoisonOn(weapon) is { } damage ? ($"+{damage}", "poison damage a second")
+		(string value, string words) = PoisonOn(weapon) is { } damage ? ($"+{damage}", "poison damage/sec")
 			: Effect.Chance < 1 ? (Percent, $"chance to {Verb}") : ($"{Verb.Capitalize()}s", "monsters");
 		return new(value, $"{words} ({hits} {(hits == 1 ? "hit" : "hits")})", Look: Effect.Look);
 	}

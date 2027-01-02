@@ -117,7 +117,7 @@ internal sealed class HeroStatsView : System.IDisposable
 				break;
 			case HealthOverTime rate:
 				float gain = -rate.LossPerSecond(active.Level);
-				(gain > 0 ? good : bad).Add($"{gain:+0.#;−0.#} health a second");
+				(gain > 0 ? good : bad).Add($"{gain:+0.#;−0.#} health/sec");
 				break;
 			case StateEffect { State: ActorState.Vulnerable }:
 				bad.Add($"+{StateEffect.VulnerableDamageScale - 1:0%} damage taken");
