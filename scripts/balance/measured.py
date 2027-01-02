@@ -49,9 +49,10 @@ WORKERS = max(2, (os.cpu_count() or 4) // 2)
 BATCH = 25              # trials per engine: enough to outweigh its start, few enough to share out evenly
 # The resources that decide how a monster fights; what it looks and sounds like is left out.
 _BEHIND = ("scenes/enemies/", "scenes/magic/", "scenes/combat/", "scenes/buffs/", "scenes/components/")
-# What the measurements themselves set, the encounter limits, and the states a monster is immune to, which the stand-in
-# hero never inflicts: none changes a measured fight.
-_UNMEASURED = re.compile(r"^(?:ThreatLevel|Immunities|MaximumPerFloor|FloorsPerRun) = .*\n", re.M)
+# What the measurements themselves set, and the encounter limits: neither changes a fight.
+_UNMEASURED = re.compile(r"^(?:ThreatLevel|MaximumPerFloor|FloorsPerRun) = .*\n", re.M)
+# The states a monster is immune to matter only to a hero who inflicts them, which the stand-in hero never does.
+_IMMUNITIES = re.compile(r"^Immunities = .*\n", re.M)
 
 
 def _title(scene: str) -> str:
@@ -157,13 +158,16 @@ def _references(path: Path, behind: tuple[str, ...] = _BEHIND) -> tuple[Path, ..
     return tuple(sorted(p for p in paths if p.is_file() and R.to_res(p).removeprefix("res://").startswith(behind)))
 
 
-def fingerprint(scenes: list[str]) -> str:
-    """A digest of the party and every resource file that decides how it fights, however far down they are referenced."""
-    return digest(scenes, _BEHIND)
+def fingerprint(scenes: list[str], class_hero: bool = False) -> str:
+    """
+    A digest of the party and every resource file that decides how it fights, however far down they are referenced. Its
+    immunities count only against a `class_hero`, whose class move can scare or stun.
+    """
+    return digest(scenes, _BEHIND, None if class_hero else _IMMUNITIES)
 
 
-def digest(roots: list[str], behind: tuple[str, ...]) -> str:
-    """A digest of `roots` and every resource file under the folders `behind` they reference, however far down."""
+def digest(roots: list[str], behind: tuple[str, ...], ignored: re.Pattern | None = None) -> str:
+    """A digest of `roots` and every resource file under the folders `behind` they reference, without the lines `ignored`."""
     seen, queue = set(), [R.res_path(root) for root in roots]
     while queue:
         if (path := queue.pop()) not in seen:
@@ -172,7 +176,8 @@ def digest(roots: list[str], behind: tuple[str, ...]) -> str:
     found = hashlib.sha256("+".join(roots).encode())
     for path in sorted(seen):
         found.update(R.to_res(path).encode())
-        found.update(_UNMEASURED.sub("", path.read_text()).encode())
+        text = _UNMEASURED.sub("", path.read_text())
+        found.update((ignored.sub("", text) if ignored else text).encode())
     return found.hexdigest()[:16]
 
 

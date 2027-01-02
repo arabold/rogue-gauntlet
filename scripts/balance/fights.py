@@ -61,7 +61,7 @@ def setups(match=None) -> list[dict]:
     """Every fight to have, but for its seed: encounter, depth, kit, with or without the class move, and what is behind it."""
     found = []
     for key, party in B.encounters(match).items():
-        monsters, boss, fought = X.fingerprint(party["scenes"]), B.is_gatekeeper(party), depths(*spans()[key])
+        monsters, boss, fought = X.fingerprint(party["scenes"], class_hero=True), B.is_gatekeeper(party), depths(*spans()[key])
         found += [dict(party=key, depth=depth, kit=kit, move=move, boss=boss, fingerprint=f"{monsters}-{_hero_fingerprint(kit[0])}")
                   for depth in fought for kit in KITS for move in ((True, False) if depth == fought[0] else (True,))]
     return found
