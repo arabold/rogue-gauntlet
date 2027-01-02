@@ -1853,6 +1853,7 @@ MenuTabBar/colors/font_hovered_color = Color(1, 0.94509804, 0.75686276, 1)
 MenuTabBar/colors/font_outline_color = Color(0.07058824, 0.043137256, 0.023529412, 1)
 MenuTabBar/colors/font_selected_color = Color(1, 0.94509804, 0.75686276, 1)
 MenuTabBar/colors/font_unselected_color = Color(0.9254902, 0.8509804, 0.69803923, 1)
+MenuTabBar/constants/icon_max_width = 30
 MenuTabBar/constants/outline_size = 5
 MenuTabBar/font_sizes/font_size = 40
 MenuTabBar/fonts/font = SubResource("FontVariation_h8sou")

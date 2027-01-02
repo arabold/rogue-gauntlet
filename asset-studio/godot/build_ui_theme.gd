@@ -266,6 +266,8 @@ func _buttons(theme: Theme) -> void:
 		theme.set_color(state, "MenuTabBar", PALETTE.gold_glint)
 	theme.set_color("font_outline_color", "MenuTabBar", INK)
 	theme.set_constant("outline_size", "MenuTabBar", 5)
+	# A tab's icon is a small marker beside its title, not the 96 px its picture is stored at.
+	theme.set_constant("icon_max_width", "MenuTabBar", 30)
 	# Back stands on the same plank in the same lettering.
 	theme.set_type_variation("PlankButton", "Button")
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
