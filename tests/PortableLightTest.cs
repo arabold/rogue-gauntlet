@@ -94,6 +94,7 @@ public class PortableLightTest
 		AssertBool(playerLight.Light.Visible).IsFalse();
 		level.Lighting.IsDark = true;
 		AssertBool(playerLight.Light.Visible).IsFalse();
+		AssertBool(playerLight.Highlight.Visible).OverrideFailureMessage("The hero is lost in the dark without a light").IsTrue();
 
 		foreach (string name in Lights)
 		{

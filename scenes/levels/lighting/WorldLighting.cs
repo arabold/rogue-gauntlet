@@ -55,19 +55,59 @@ public partial class WorldLighting : WorldEnvironment
 	/// </summary>
 	[Export] public DirectionalLight3D InteractiveLight { get; set; }
 
-	/// <summary>Whether the world's lights are out; debug changes last for this scene only.</summary>
+	/// <summary>
+	/// Whether the world's lights are out: because the world itself is dark, which is what setting this changes, or
+	/// because a hero snuffs them (<see cref="Snuff"/>). Debug changes last for this scene only.
+	/// </summary>
 	[Export]
 	public bool IsDark
 	{
-		get;
+		get => _dark || _snuffed;
 		set
 		{
-			if (field == value) { return; }
-			field = value;
-			if (!IsNodeReady()) { return; }
-			ApplyLighting();
-			EmitSignal(SignalName.DarknessChanged, value);
+			if (_dark == value) { return; }
+			bool was = IsDark;
+			_dark = value;
+			ApplyDarkness(was);
 		}
+	}
+
+	private bool _dark, _snuffed;
+	/// <summary>How much of the shared light is left while a hero snuffs it or lets it return.</summary>
+	private float _remainingLight = 1f;
+	private Tween _snuffTween;
+
+	/// <summary>
+	/// Puts out every light while a hero carries the Darkness curse, or lets them burn again. Flames go at once; the
+	/// shared light follows over <paramref name="seconds"/>.
+	/// </summary>
+	public void Snuff(bool snuffed, float seconds)
+	{
+		if (_snuffed == snuffed) return;
+		bool was = IsDark;
+		_snuffed = snuffed;
+		_snuffTween?.Kill();
+		float target = snuffed ? 0f : 1f;
+		if (seconds > 0f && IsInsideTree())
+		{
+			_snuffTween = CreateTween();
+			_snuffTween.TweenMethod(Callable.From<float>(SetRemainingLight), _remainingLight, target, seconds);
+		}
+		else _remainingLight = target;
+		ApplyDarkness(was);
+	}
+
+	private void SetRemainingLight(float light)
+	{
+		_remainingLight = light;
+		ApplyLighting();
+	}
+
+	private void ApplyDarkness(bool was)
+	{
+		if (!IsNodeReady()) return;
+		ApplyLighting();
+		if (IsDark != was) EmitSignal(SignalName.DarknessChanged, IsDark);
 	}
 
 	/// <summary>Temporary world-local overrides; authored effects retain their individual settings.</summary>
@@ -194,6 +234,8 @@ public partial class WorldLighting : WorldEnvironment
 
 	public bool IsEffectEnabled(EnvironmentalEffect effect) => (DisabledEffects & effect) == 0;
 
+	private float _normalActor;
+	private float _normalInteractive;
 	private float _normalOverhead;
 	private Color _normalOverheadColor;
 	private float _normalAmbient;
@@ -209,6 +251,8 @@ public partial class WorldLighting : WorldEnvironment
 	{
 		// The editor shows the authored environment; only the running world owns and adjusts a copy.
 		if (Engine.IsEditorHint()) return;
+		_normalActor = ActorLight?.LightEnergy ?? 0f;
+		_normalInteractive = InteractiveLight?.LightEnergy ?? 0f;
 		if (OverheadLight != null)
 		{
 			_normalOverhead = OverheadLight.LightEnergy;
@@ -234,10 +278,12 @@ public partial class WorldLighting : WorldEnvironment
 	{
 		// Inspector edits in the editor must never write into the shared environment resource.
 		if (Engine.IsEditorHint()) return;
-		bool overhead = !IsDark && IsEffectEnabled(EnvironmentalEffect.OverheadLight);
-		bool graded = !IsDark && IsEffectEnabled(EnvironmentalEffect.ColorGrade);
+		float light = _dark ? 0f : _remainingLight;
+		bool lit = light > 0f;
+		bool overhead = lit && IsEffectEnabled(EnvironmentalEffect.OverheadLight);
+		bool graded = lit && IsEffectEnabled(EnvironmentalEffect.ColorGrade);
 		float tension = graded ? Tension : 0f;
-		float fill = FillScale * Mathf.Lerp(1f, BattleLook.Fill, tension);
+		float fill = light * FillScale * Mathf.Lerp(1f, BattleLook.Fill, tension);
 		Color tint = FillTint * Colors.White.Lerp(Grade?.Hue ?? Colors.White, BattleLook.Tint * tension);
 		if (OverheadLight != null)
 		{
@@ -245,14 +291,22 @@ public partial class WorldLighting : WorldEnvironment
 			OverheadLight.LightEnergy = _normalOverhead * fill;
 			OverheadLight.LightColor = _normalOverheadColor * tint;
 		}
-		if (ActorLight != null) ActorLight.Visible = !IsDark && IsEffectEnabled(EnvironmentalEffect.ActorLight);
-		if (InteractiveLight != null) InteractiveLight.Visible = !IsDark && IsEffectEnabled(EnvironmentalEffect.InteractiveLight);
+		if (ActorLight != null)
+		{
+			ActorLight.Visible = lit && IsEffectEnabled(EnvironmentalEffect.ActorLight);
+			ActorLight.LightEnergy = _normalActor * light;
+		}
+		if (InteractiveLight != null)
+		{
+			InteractiveLight.Visible = lit && IsEffectEnabled(EnvironmentalEffect.InteractiveLight);
+			InteractiveLight.LightEnergy = _normalInteractive * light;
+		}
 		if (Environment != null)
 		{
 			Environment.AmbientLightEnergy = overhead ? _normalAmbient * fill : 0f;
 			Environment.AmbientLightColor = _normalAmbientColor * tint;
-			bool reflections = !IsDark && IsEffectEnabled(EnvironmentalEffect.Reflections);
-			bool fog = !IsDark && IsEffectEnabled(EnvironmentalEffect.Fog);
+			bool reflections = lit && IsEffectEnabled(EnvironmentalEffect.Reflections);
+			bool fog = lit && IsEffectEnabled(EnvironmentalEffect.Fog);
 			Environment.ReflectedLightSource = reflections ? _normalReflections : Environment.ReflectionSource.Disabled;
 			Environment.SsrEnabled = reflections && _normalSsr;
 			Environment.FogEnabled = fog && _normalFog;

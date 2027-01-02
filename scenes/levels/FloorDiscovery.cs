@@ -35,6 +35,8 @@ public partial class FloorDiscovery : Node3D
 	public const int AboveFogRenderPriority = FogRenderPriority + 1;
 
 	private const double PollSeconds = 0.1;
+	/// <summary>Pace of the fog closing over forgotten ground; each step uploads the exploration texture.</summary>
+	private const double ForgetStepSeconds = 0.05;
 	private static readonly StringName ExplorationGlobal = "fog_exploration";
 	private static readonly StringName MapOriginGlobal = "fog_map_origin";
 	private static readonly StringName MapExtentGlobal = "fog_map_extent";
@@ -65,6 +67,10 @@ public partial class FloorDiscovery : Node3D
 	private float _lastRadius;
 	private bool _refresh = true;
 	private HashSet<Vector2I> _mappedTiles;
+	private bool _forgetful;
+	/// <summary>Coverage left of samples the fog is closing over again.</summary>
+	private readonly Dictionary<int, float> _forgetting = new();
+	private double _untilForgetStep;
 
 	/// <summary>Seconds since this floor's exploration began, offset so immediate reveals (stored as -1) are always faded in.</summary>
 	private float Clock => 1f + (float)(FrameClock.Seconds - _clockStart);
@@ -107,6 +113,8 @@ public partial class FloorDiscovery : Node3D
 		_floor = null;
 		_player = null;
 		_mappedTiles = null;
+		_forgetful = false;
+		_forgetting.Clear();
 		_doorsByConnector.Clear();
 		_indicatorDoors.Clear();
 		_indicatorsShown.Clear();
@@ -184,7 +192,7 @@ public partial class FloorDiscovery : Node3D
 
 	private void OnDoorChanged(Node3D door)
 	{
-		DoorRevision++;
+		MapRevision++;
 		_untilPoll = 0;
 		_refresh = true;
 		if (_walls == null) return;
@@ -221,16 +229,25 @@ public partial class FloorDiscovery : Node3D
 		_untilPoll -= delta;
 		if (_untilPoll > 0 || _model == null || !IsInstanceValid(_player) || !_player.IsInsideTree()) return;
 		_untilPoll = PollSeconds;
+		if (_forgetful != HeroIsForgetful)
+		{
+			_forgetful = !_forgetful;
+			_refresh = true;
+		}
+		// Only while it lasts: magic mapping ends it and draws the map in one go.
+		if (_forgetful) _mappedTiles = null;
 		if (!_refresh && _lastRadius == SightRadius && _lastPosition.DistanceSquaredTo(_player.GlobalPosition) < 0.0225f) return;
 		_refresh = false;
 		_lastPosition = _player.GlobalPosition;
 		_lastRadius = SightRadius;
 		RevealFrom(_lastPosition);
+		if (_forgetful) ForgetFrom(_lastPosition);
 	}
 
 	public override void _Process(double delta)
 	{
 		if (_wallsDirty) RefreshDoorWalls();
+		if (_forgetting.Count > 0) CloseFog(delta);
 		if (_textureDirty)
 		{
 			_texture.Update(_image);
@@ -238,7 +255,7 @@ public partial class FloorDiscovery : Node3D
 		}
 		float clock = Clock;
 		RenderingServer.GlobalShaderParameterSet(ElapsedGlobal, clock);
-		if (clock > _fadeUntil) SetProcess(false);
+		if (clock > _fadeUntil && _forgetting.Count == 0) SetProcess(false);
 	}
 
 	public bool IsRevealedAt(Vector3 worldPosition) => _model != null && _model.RevealedTiles.Contains(_floor.Map.WorldToTile(worldPosition));
@@ -251,6 +268,12 @@ public partial class FloorDiscovery : Node3D
 	/// they are: their silhouettes through walls and fog, and their marks on the floor map.
 	/// </summary>
 	public bool HeroSensesMonsters => IsInstanceValid(_player) && _player.BuffController?.HasState(ActorState.MindVision) == true;
+
+	/// <summary>
+	/// Whether the hero cannot hold on to where they have been (<see cref="ActorState.Forgetful"/>): there is no map, and
+	/// only the room they stand in and what they see stays explored. What was forgotten stays lost afterwards.
+	/// </summary>
+	public bool HeroIsForgetful => IsInstanceValid(_player) && _player.BuffController?.HasState(ActorState.Forgetful) == true;
 
 	/// <summary>Whether the hero holds this floor's map (<see cref="Map"/>).</summary>
 	public bool IsMapped => _mappedTiles != null;
@@ -288,8 +311,8 @@ public partial class FloorDiscovery : Node3D
 	/// <summary>Whether this door borders explored space on a side that can see the threshold.</summary>
 	internal bool IsDoorRevealed(Door door) => _indicatorsShown.Contains(door);
 
-	/// <summary>Changes when a connector may have opened or closed, invalidating any cached map outline.</summary>
-	internal uint DoorRevision { get; private set; }
+	/// <summary>Changes when a connector may have opened or closed or ground was forgotten, invalidating any cached map outline.</summary>
+	internal uint MapRevision { get; private set; }
 
 	/// <summary>Whether wall-clipped visuals are cut off at this position: it lies inside a solid wall or a closed door.</summary>
 	public bool IsWallAt(Vector3 worldPosition) => _walls?.IsWall(new Vector2(worldPosition.X, worldPosition.Z)) == true;
@@ -304,6 +327,46 @@ public partial class FloorDiscovery : Node3D
 		if (!map.IsExplorable(tile.X, tile.Y)) return;
 		Vector2 origin = map.WorldToTileSpace(worldPosition);
 		Present(_model.Reveal(origin, SightRadius / Room.TileSize, _canSeeAcross), false);
+	}
+
+	/// <summary>Closes the fog over all explored ground but the hero's room and what they see from here.</summary>
+	private void ForgetFrom(Vector3 worldPosition)
+	{
+		MapData map = _floor.Map;
+		Vector2I tile = map.WorldToTile(worldPosition);
+		if (!map.IsExplorable(tile.X, tile.Y)) return;
+		int room = _floor.RoomIdAt(tile);
+		var keep = room < 0 ? new HashSet<Vector2I>() : _floor.Rooms[room].Tiles.ToHashSet();
+		var forgotten = _model.Forget(map.WorldToTileSpace(worldPosition), SightRadius / Room.TileSize, _canSeeAcross, keep);
+		if (forgotten.Count == 0) return;
+		MapRevision++;
+		var beside = DoorsBeside(_model.RevealedTiles).ToHashSet();
+		foreach (var door in _indicatorsShown.Where(door => !beside.Contains(door)).ToList())
+		{
+			_indicatorsShown.Remove(door);
+			if (IsInstanceValid(door)) door.SetIndicatorVisible(false);
+		}
+		if (_surface == null) return;
+		foreach (int sample in forgotten) _forgetting[sample] = 1f;
+		SetProcess(true);
+	}
+
+	/// <summary>Fades forgotten samples out. The texture's own clock only fades ground in, so their coverage is stepped here.</summary>
+	private void CloseFog(double delta)
+	{
+		_untilForgetStep -= delta;
+		if (_untilForgetStep > 0) return;
+		_untilForgetStep = ForgetStepSeconds;
+		float step = (float)(ForgetStepSeconds / FadeSeconds);
+		foreach (var (sample, coverage) in _forgetting.ToList())
+		{
+			float left = Mathf.Max(0f, coverage - step);
+			// Green is the discovery time times coverage; -1 counts as long faded in.
+			_image.SetPixel(sample % _model.Width, sample / _model.Width, new Color(left, -left, 0, 1));
+			if (left > 0f) _forgetting[sample] = left;
+			else _forgetting.Remove(sample);
+		}
+		_textureDirty = true;
 	}
 
 	/// <summary>Explicit debug/test reveal of one room, without revealing connected corridors or rooms.</summary>
@@ -391,20 +454,27 @@ public partial class FloorDiscovery : Node3D
 		foreach (int sample in added)
 		{
 			_image?.SetPixel(sample % _model.Width, sample / _model.Width, new Color(1, time, 0, 1));
+			_forgetting.Remove(sample);
 			tiles.Add(_model.TileAt(sample));
 		}
 		// Ground explored after a mapping, such as behind a secret door found since, joins the map.
 		_mappedTiles?.UnionWith(tiles);
-		foreach (var tile in tiles)
-		foreach (var offset in MapData.CardinalOffsets)
-		{
-			if (_floor.Map.RequiresInteriorWall(tile.X, tile.Y, offset) || !_indicatorDoors.TryGetValue(tile + offset, out var doors)) continue;
-			foreach (var door in doors)
-				if (_indicatorsShown.Add(door) && IsInstanceValid(door)) door.SetIndicatorVisible(true);
-		}
+		foreach (var door in DoorsBeside(tiles))
+			if (_indicatorsShown.Add(door) && IsInstanceValid(door)) door.SetIndicatorVisible(true);
 		if (_surface == null) return;
 		_textureDirty = true;
 		if (!immediate) _fadeUntil = time + FadeSeconds;
 		SetProcess(true);
+	}
+
+	/// <summary>The doors whose threshold borders one of <paramref name="tiles"/> on a side that can see it.</summary>
+	private IEnumerable<Door> DoorsBeside(IEnumerable<Vector2I> tiles)
+	{
+		foreach (var tile in tiles)
+		foreach (var offset in MapData.CardinalOffsets)
+		{
+			if (_floor.Map.RequiresInteriorWall(tile.X, tile.Y, offset) || !_indicatorDoors.TryGetValue(tile + offset, out var doors)) continue;
+			foreach (var door in doors) yield return door;
+		}
 	}
 }

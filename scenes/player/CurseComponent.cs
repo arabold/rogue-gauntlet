@@ -5,14 +5,15 @@ using Godot;
 /// Wearer-wide effects. An ordinary duplicate never overwrites a bargain, and a worn item that stopped working
 /// (<see cref="Inventory.IsDisabled"/>) keeps its drawback but pays no bargain. All values are rebuilt from gear.
 /// </summary>
-public readonly record struct WornCurses(float BlockedHealth, float LowHealthDamage, float DodgeDelay, float Armor, float DarknessCoverage, float CriticalDamage, float BrittleBonus, float ArmorLoss);
+public readonly record struct WornCurses(float BlockedHealth, float LowHealthDamage, float DodgeDelay, float Armor, bool SnuffsLights, float CriticalDamage, float BrittleBonus, float ArmorLoss);
 
 /// <summary>Applies equipment changes before the stat controller publishes the new sheet.</summary>
 [GlobalClass]
 public partial class CurseComponent : Node
 {
-	[Signal] public delegate void DarknessChangedEventHandler(float coverage);
-	public float DarknessCoverage => Player?.Stats?.Curses.DarknessCoverage ?? 0;
+	[Signal] public delegate void SnuffsLightsChangedEventHandler(bool snuffs);
+	/// <summary>Whether the Darkness curse puts out every light around the hero but the one they carry.</summary>
+	public bool SnuffsLights => Player?.Stats?.Curses.SnuffsLights ?? false;
 
 	[Export] public Player Player { get; set; }
 
@@ -158,7 +159,7 @@ public partial class CurseComponent : Node
 					effects = effects with { DodgeDelay = curse.Drawback, Armor = Mathf.Max(effects.Armor, bonus) };
 					break;
 				case CurseFamily.Darkness:
-					effects = effects with { DarknessCoverage = curse.Drawback, CriticalDamage = Mathf.Max(effects.CriticalDamage, bonus) };
+					effects = effects with { SnuffsLights = true, CriticalDamage = Mathf.Max(effects.CriticalDamage, bonus) };
 					break;
 			}
 		}
@@ -179,10 +180,10 @@ public partial class CurseComponent : Node
 		}
 		float before = stats.Health;
 		bool clamping = effects.BlockedHealth > stats.Curses.BlockedHealth;
-		bool darknessChanged = effects.DarknessCoverage != stats.Curses.DarknessCoverage;
+		bool snuffChanged = effects.SnuffsLights != stats.Curses.SnuffsLights;
 		stats.Curses = effects;
 		if (Player.DodgeComponent != null) Player.DodgeComponent.CooldownScale = 1 + effects.DodgeDelay;
-		if (darknessChanged) EmitSignalDarknessChanged(effects.DarknessCoverage);
+		if (snuffChanged) EmitSignalSnuffsLightsChanged(effects.SnuffsLights);
 		Player.StatsController.SyncStats();
 		if (Restoring || !Player.IsNodeReady()) return;
 		if (clamping)

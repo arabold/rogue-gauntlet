@@ -17,7 +17,7 @@
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="13_state_effect"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="14_stat_change"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="15_stat_modifier"]
-[ext_resource type="Resource" uid="uid://bsbovj21263pj" path="res://scenes/buffs/conditions/blinded.tres" id="look_blinded"]
+[ext_resource type="Resource" uid="uid://bsbovj21263pj" path="res://scenes/buffs/conditions/forgetful.tres" id="look_forgetful"]
 [ext_resource type="Resource" uid="uid://dyewx46m7t6nt" path="res://scenes/buffs/conditions/chilled.tres" id="look_chilled"]
 [ext_resource type="Resource" uid="uid://b2ekvd6xmyqpf" path="res://scenes/buffs/conditions/confused.tres" id="look_confused"]
 [ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="look_exposed"]
@@ -123,11 +123,11 @@ State = 2
 Seconds = 0.0
 Look = ExtResource("look_exposed")
 
-[sub_resource type="Resource" id="status_blinded"]
+[sub_resource type="Resource" id="status_forgetful"]
 script = ExtResource("13_state_effect")
 State = 3
 Seconds = 0.0
-Look = ExtResource("look_blinded")
+Look = ExtResource("look_forgetful")
 
 [sub_resource type="Resource" id="status_confused"]
 script = ExtResource("13_state_effect")
@@ -207,7 +207,7 @@ script = ExtResource("7_hero_tool")
 Title = "Hero"
 ExpectedHero = ExtResource("16_expected_hero")
 CreationPolicy = ExtResource("2_quality_rules")
-StatusEffects = [SubResource("status_frozen"), SubResource("status_goo_bound"), SubResource("status_webbed"), SubResource("status_petrified"), SubResource("status_paralyzed"), SubResource("status_chilled"), SubResource("status_slowed"), SubResource("status_exposed"), SubResource("status_blinded"), SubResource("status_confused"), SubResource("status_invisible"), SubResource("status_weakened")]
+StatusEffects = [SubResource("status_frozen"), SubResource("status_goo_bound"), SubResource("status_webbed"), SubResource("status_petrified"), SubResource("status_paralyzed"), SubResource("status_chilled"), SubResource("status_slowed"), SubResource("status_exposed"), SubResource("status_forgetful"), SubResource("status_confused"), SubResource("status_invisible"), SubResource("status_weakened")]
 
 [node name="CombatDisplayTool" type="Node" parent="."]
 script = ExtResource("8_combat_tool")

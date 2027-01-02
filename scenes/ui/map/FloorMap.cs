@@ -31,7 +31,7 @@ public partial class FloorMap : Control
 	private MapData _map;
 	private BasinKind _basinKind;
 	private int _revealedCount;
-	private uint _doorRevision;
+	private uint _mapRevision;
 	private Transform2D _view = Transform2D.Identity;
 	private Transform2D _tileToScreen = Transform2D.Identity;
 	private Vector2 _playerPosition;
@@ -55,14 +55,14 @@ public partial class FloorMap : Control
 		var revealed = discovery.MapTiles;
 		MapData map = level.Floor.Map;
 		bool floorChanged = _map != map;
-		bool terrainChanged = floorChanged || _revealedCount != revealed.Count || _doorRevision != discovery.DoorRevision;
+		bool terrainChanged = floorChanged || _revealedCount != revealed.Count || _mapRevision != discovery.MapRevision;
 		if (terrainChanged)
 		{
 			_map = map;
 			_basinKind = level.Floor.BasinKind;
 			if (floorChanged) CacheInteriorWalls(level.Floor.InteriorWallSegments);
 			_revealedCount = revealed.Count;
-			_doorRevision = discovery.DoorRevision;
+			_mapRevision = discovery.MapRevision;
 			RebuildTerrain(discovery, revealed);
 		}
 		if (terrainChanged || !_view.IsEqualApprox(view))

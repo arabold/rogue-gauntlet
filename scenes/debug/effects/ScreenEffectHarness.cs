@@ -19,7 +19,7 @@ public partial class ScreenEffectHarness : Node
 	/// <summary>Effects listed in the panel, in key order.</summary>
 	[Export] public Array<ScreenEffect> Effects { get; set; } = [];
 
-	/// <summary>Potions whose buffs the panel can apply to the player, e.g. poison, blindness and slowness.</summary>
+	/// <summary>Potions whose buffs the panel can apply to the player, e.g. poison, confusion and slowness.</summary>
 	[Export] public Array<BuffedItem> Potions { get; set; } = [];
 
 	/// <summary>Container the harness fills with controls.</summary>

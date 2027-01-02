@@ -5,6 +5,8 @@ public partial class FloorMapOverlay : Control
 {
 	[Export] public Level Level { get; set; }
 	[Export] public FloorMap Map { get; set; }
+	/// <summary>Stands in the map's place while the hero is forgetful (<see cref="FloorDiscovery.HeroIsForgetful"/>).</summary>
+	[Export] public Control Forgotten { get; set; }
 
 	private static readonly StringName MapAction = "map_overlay";
 	private static readonly StringName PlayerGroup = "player";
@@ -14,8 +16,8 @@ public partial class FloorMapOverlay : Control
 	public override void _Ready()
 	{
 		HideOverlay();
-		if (Level != null && Map != null) return;
-		GD.PushError($"{Name}: assign Level and Map.");
+		if (Level != null && Map != null && Forgotten != null) return;
+		GD.PushError($"{Name}: assign Level, Map and Forgotten.");
 		SetProcessInput(false);
 	}
 
@@ -43,7 +45,7 @@ public partial class FloorMapOverlay : Control
 
 	private bool TryShowOverlay(bool touch)
 	{
-		if (Map == null || GetTree().GetFirstNodeInGroup(PlayerGroup) is not Player player || !CanShowFor(player))
+		if (Map == null || Forgotten == null || GetTree().GetFirstNodeInGroup(PlayerGroup) is not Player player || !CanShowFor(player))
 			return false;
 		_touchOpened = touch;
 		_player = player;
@@ -62,6 +64,11 @@ public partial class FloorMapOverlay : Control
 	/// <summary>Projects the map's world X and Z axes onto the active camera's screen axes.</summary>
 	private void PresentMap(double delta, bool refreshMarkers = false)
 	{
+		bool forgotten = Level.Discovery.HeroIsForgetful;
+		refreshMarkers |= Forgotten.Visible;
+		Forgotten.Visible = forgotten;
+		Map.Visible = !forgotten;
+		if (forgotten) return;
 		Transform2D view = Transform2D.Identity;
 		if (GetViewport().GetCamera3D() is { } camera)
 		{
