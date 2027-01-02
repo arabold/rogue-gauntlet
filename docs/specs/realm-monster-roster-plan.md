@@ -136,7 +136,7 @@ The [horde density](../balance-model.md#floors-and-gatekeepers) rules hold: fodd
 
 ## Threat variety
 
-Every threat is a status payload on an attack, a spell or a passive reaction, or a way a group fights. Afflictions end with time or a cure ([status conditions](../stats-and-itemization.md#buffs-and-status-conditions)). Confusion and blindness apply to the hero only, through the conditions, `ConfusionComponent` and blindness overlay the bad potions already use; monsters are never confused or blinded. A monster's blinding or confusion lasts seconds, not a potion's minutes. *Italics* mark planned monsters.
+Every threat is a status payload on an attack, a spell or a passive reaction, or a way a group fights. Afflictions end with time or a cure ([status conditions](../stats-and-itemization.md#buffs-and-status-conditions)). Confusion and blindness apply to the hero only, confusion through `ConfusionComponent`, which the bad potion already uses; blindness needs a state and a look of its own, since the potion that had them became forgetfulness; monsters are never confused or blinded. A monster's blinding or confusion lasts seconds, not a potion's minutes. *Italics* mark planned monsters.
 
 | Threat | Garrison | Prison | Sewer | Mines | Cathedral and Sanctum | The hero's answer |
 | --- | --- | --- | --- | --- | --- | --- |

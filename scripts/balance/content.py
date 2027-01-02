@@ -1226,13 +1226,13 @@ def supplies(match=None) -> Group:
 
 # --- Statuses -------------------------------------------------------------------------------------
 
-STATUS_POTIONS = {"potion.poison": "poison", "potion.blindness": "blindness", "potion.confusion": "confusion",
+STATUS_POTIONS = {"potion.poison": "poison", "potion.forgetfulness": "forgetfulness", "potion.confusion": "confusion",
                   "potion.slowness": "slowness", "potion.mind_vision": "mind_vision"}
 
 
 def statuses(match=None) -> Group:
     """
-    Poison potions and spoiled food take their model's points in whole ticks over the model's poison time; blindness,
+    Poison potions and spoiled food take their model's points in whole ticks over the model's poison time; forgetfulness,
     confusion, slowness and mind vision potions last their size's seconds.
     """
     g = Group("Statuses", headers=["item", "now", "derived"])

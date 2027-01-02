@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/small_bite.tres" id="small_bite"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rat_rush.tres" id="cue_rat_rush"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/sounds/giant_rat_attack_voice.tres" id="audio_giant_rat_attack_voice"]
 
 [sub_resource type="Resource" id="venom"]
 script = ExtResource("health_over_time")
@@ -36,6 +36,7 @@ WindUpTurnRate = 240.0
 [sub_resource type="Resource" id="bite"]
 resource_name = "bite"
 script = ExtResource("attack_action")
+VoiceCue = ExtResource("audio_giant_rat_attack_voice")
 Attack = SubResource("bite_attack")
 RiposteEligible = true
 Duration = 0.94
@@ -61,6 +62,7 @@ SuppressWarning = true
 [sub_resource type="Resource" id="rush"]
 resource_name = "rush"
 script = ExtResource("attack_action")
+VoiceCue = ExtResource("audio_giant_rat_attack_voice")
 Attack = SubResource("rush_attack")
 RiposteEligible = true
 Style = &"rat.pounce"
@@ -75,7 +77,6 @@ MaximumRange = 6.0
 [sub_resource type="Resource" id="pursuit"]
 resource_name = "Pursuit"
 script = ExtResource("pursuit_action")
-TravelCue = ExtResource("cue_rat_rush")
 Speed = 9.5
 StartDistance = 7.0
 StopDistance = 1.5

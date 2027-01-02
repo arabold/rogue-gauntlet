@@ -7,11 +7,9 @@ using System;
 public partial class WorldSound : AudioStreamPlayer3D
 {
 	private Action<WorldSound> _finishedCallback;
-	private float _loudest;
 
 	public override void _Ready()
 	{
-		_loudest = MaxDb;
 		Finished += OnFinished;
 	}
 
@@ -22,7 +20,7 @@ public partial class WorldSound : AudioStreamPlayer3D
 		// Close to the listener Godot raises a sound up to MaxDb whatever its volume, so a quieter one needs a lower limit too.
 		float share = Mathf.LinearToDb(Mathf.Clamp(volume, 0.001f, 1f));
 		VolumeDb = profile.GainDb + share;
-		MaxDb = _loudest + share;
+		MaxDb = profile.LoudestDb + share;
 		PitchScale = pitch;
 		PanningStrength = profile.PanningStrength;
 		UnitSize = profile.UnitSize;

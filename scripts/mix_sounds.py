@@ -51,6 +51,11 @@ def medieval(name, count):
 	return [f"stillnorth-medieval-weapons/audio/{name}_{take}.wav" for take in range(count)]
 
 
+def generated(name):
+	"""Takes made for the game with Stable Audio 3 (scripts/generate_sounds.py)."""
+	return [f"stable-audio/audio/{name}_{take}.wav" for take in range(TAKES)]
+
+
 def blades(*takes):
 	"""Thin blades that ring on, for the tail of a clash."""
 	return [f"vehicle-weapons-apparel/audio/blade_clash_{take:02d}.wav" for take in takes]
@@ -154,6 +159,23 @@ def placed(clip, peak, tail, pitch, backwards, take):
 		fade = min(len(voice), int(tail * RATE * 0.7))
 		voice[-fade:] *= np.linspace(1, 0, fade) ** 1.5
 	return voice
+
+
+def opened(clip, rise, boom, fall):
+	"""The recording behind `gentle`."""
+	voice = load(clip)
+	size = 1 << int(np.ceil(np.log2(len(voice))))
+	deep = 1 / (1 + (np.fft.rfftfreq(size, 1 / RATE) / 250) ** 4)
+	low = np.fft.irfft(np.fft.rfft(voice, size) * deep, size)[:len(voice)]
+	time = np.arange(len(voice)) / RATE
+	voice = (voice - low) * (0.25 + 0.75 * np.minimum(1, time / rise)) + boom * low * np.minimum(1, time / (2 * rise))
+	return voice * np.exp(-np.maximum(0, time - 2 * rise) / fall)
+
+
+def gentle(clips, rise, boom, fall):
+	"""Recordings that open over `rise` seconds instead of at once, keep only a `boom` share of their depth and die away over
+	`fall` seconds: a crack with a hard start and a deep boom reads as a gunshot."""
+	return layer([partial(opened, clip, rise, boom, fall) for clip in clips])
 
 
 def drawn(clip, start, length, pitch, take):
@@ -303,17 +325,21 @@ SPIRIT = "brainclaim-ghost/audio/sad_lonely_ghost.wav"
 HOWLS = fight("NPC/shade", "shade", 12, 13, 12, 13, 11)
 
 RECIPES = {
-	# The heavier the weapon, the longer and deeper the air it moves. Recorded swings only.
-	"swing_light": [layer(medieval("swing_dagger", 5), 1.1)],
-	"swing_medium": [layer(medieval("swing_sabre", 5))],
-	"swing_heavy": [layer(medieval("swing_axe", 5), 0.85), layer(medieval("swing_katana", 5), 0.8, -2, 0.02)],
-	"swing_giant": [layer(medieval("swing_axe", 5), 0.65), layer(medieval("swing_katana", 5), 0.65, -1, 0.04)],
+	# The heavier the weapon, the longer and deeper the air it moves.
+	"swing_light": [layer(generated("light_swing"), 1.1)],
+	"swing_medium": [layer(medieval("swing_sabre", 5), 0.9), layer(generated("heavy_swing"), 1.2, -4)],
+	"swing_heavy": [layer(generated("heavy_swing"), 0.9)],
+	"swing_giant": [layer(generated("giant_swing"), 0.6)],
+	# A monster's one-handed weapon: short, rough and lighter than the hero's blade.
+	"swing_monster": [layer(generated("axe_swish"), 0.95)],
+	# A machine drives the blade: a clunk as it turns, a ratchet and the groaning pivot as it falls, then the blade crossing the path.
+	"pendulum_swing": [layer(generated("mech_clunk"), 0.9, -2, length=0.4), layer(generated("mech_ratchet"), 0.5, -10, 0.1, 0.7),
+		layer(generated("pendulum_creak"), 0.7, -9, 0, 0.45), layer(generated("giant_swing"), 0.55, 0, 0.3)],
 	# Steel on steel, ringing on: the reward for a parry.
 	"parry": [layer(medieval("blade_clash", 10)), layer(pack("starninjas-sword", "sword_clash_", *[f"{take}.ogg" for take in range(1, 11)]), 1, -5),
 		layer(RINGING, 0.85, -7)],
-	"shield_block": [layer(SHIELD), layer(medieval("haft_knock", 7), 0.9, -4), layer(medieval("blade_clash", 10), 0.9, -3)],
-	"guard_break": [layer(medieval("mace_clash", 6), 0.75), layer(SHIELD, 0.8, -1), layer(BREAKS, 0.8, -5, 0.02),
-		layer(RINGING, 0.7, -9, 0.02)],
+	"shield_block": [layer(generated("shield_edge")), layer(generated("shield_body"), 1, -3)],
+	"guard_break": [layer(SHIELD, 0.8), layer(BREAKS, 0.8, -3, 0.02), layer(generated("guard_debris"), 0.9, -3, 0.03, 0.75)],
 	# A heavy blow on plate: the strike, the body behind it and shaken mail. No ringing tone: it reads as a bell.
 	"hit_armor": [layer(medieval("mace_clash", 6), 0.72, 1), layer(medieval("axe_clash", 5), 0.75, -2, 0.006),
 		layer(impact("impactPlate_heavy"), 1, -3, length=0.3), layer(impact("impactPunch_heavy"), 0.8, -2, length=0.2),
@@ -329,6 +355,8 @@ RECIPES = {
 	# Armor shifting as its wearer winds up: the warning a heavy attacker gives without a voice.
 	"armor_windup": [layer(fight("inventory", "chainmail", 1, 2), 1.05, length=0.35),
 		layer(inventory("armor-light"), 1, -4, 0.05, 0.3)],
+	"warden_armor_windup": [layer(impact("impactPlate_heavy"), 0.6, 0, 0, 0.22), layer(fight("inventory", "chainmail", 1, 2), 0.85, 0, 0.03, 0.35),
+		layer(inventory("armor-light"), 0.8, -4, 0.1, 0.3)],
 	"plate_fall": later(1.0, [layer(impact("impactPlate_heavy"), 1, -1), layer(["vehicle-weapons-apparel/audio/metal_hit.wav"], 0.65, -6, 0.02),
 		layer(fight("inventory", "chainmail", 1, 2), 0.8, -3, 0.05), layer(medieval("mace_clash", 6), 0.65, -4, 0.2),
 		layer(medieval("mace_clash", 6), 0.75, -8, 0.36), layer(RINGING, 0.6, -14, 0.36)]),
@@ -343,8 +371,8 @@ RECIPES = {
 	# Nothing but breaking glass: the crystals burst, then their shards patter down, ever smaller.
 	"ice_shatter": [layer(GLASS), layer(GLASS, 1.25, -3, 0.03)] + [layer(GLASS, 1.5 + 0.35 * (shard % 3), -6 - 1.2 * shard, at, 0.09)
 		for shard, at in enumerate((0.09, 0.14, 0.17, 0.25, 0.29, 0.37, 0.48, 0.55, 0.7))],
-	# A door swings on squeaking hinges; a chest is the same wood, smaller, with a latch and no squeak.
-	"door_open": [layer(rpg("door_open_1", "door_open_2")), layer(rpg("creak_1", "creak_2", "creak_3"), 0.7, -3, 0.15)],
+	# A door swings on hinges that squeak low and briefly, so the latch stays audible; a chest is the same wood, smaller, with a latch and no squeak.
+	"door_open": [layer(rpg("door_open_1", "door_open_2")), layer(rpg("creak_1", "creak_2", "creak_3"), 0.55, -10, 0.15, 0.4)],
 	"door_close": [layer(rpg("creak_2", "creak_1"), 0.85, -9), layer(rpg("door_close_1", "door_close_2", "door_close_3", "door_close_4"), 1, 0, 0.12)],
 	# The great double doors at the keep's threshold and between the realms, heard with the halls behind them (HALLS): hinges and chains groaning for as
 	# long as the leaves swing, then iron and oak falling shut.
@@ -355,7 +383,7 @@ RECIPES = {
 		layer(rpg("creak_3", "creak_1", "creak_2"), 0.42, -2, 0.7, 1.1), layer(fight("inventory", "chainmail", 1, 2), 0.55, -6, 0.35),
 		layer(impact("impactPunch_heavy"), 0.4, -1, 1.35), layer(impact("impactWood_heavy"), 0.45, -3, 1.36)],
 	"chest_open": [layer(rpg("metal_latch"), 0.85, -5), layer(rpg("door_open_1", "door_open_2"), 1.2, 0, 0.06)],
-	"item_pickup": [layer(rpg("handle_small_leather", "handle_small_leather_2")), layer(impact("impactSoft_medium"), 1.2, -3, 0.03, 0.15)],
+	"item_pickup": [layer(generated("pouch_drop"))],
 	# Something hidden shows itself: the same glimmer for both, over a trap's mechanism or a wall's stones.
 	"reveal_trap": [hit(spell("healing", 6), 0.12, 0, 0.9, 0.5), layer(rpg("metal_latch"), 0.7, -4, 0.1), layer(impact("impactMining"), 0.8, -8, 0.12, 0.2)],
 	"reveal_secret": [hit(spell("healing", 6), 0.2, 0, 0.75, 0.8)]
@@ -378,6 +406,9 @@ RECIPES = {
 	# A hoarse undead cry at half speed: the roar behind a werewolf's smash and, deeper still, a Minotaur's charge.
 	"beast_roar": [layer([(f"artisticdude-rpg-sound-pack/NPC/shade/shade{number}.wav", pitch)
 		for number, pitch in ((8, 0.5), (9, 0.48), (12, 0.5), (13, 0.42), (8, 0.43))], length=2)],
+	"minotaur_charge": [layer(impact("impactPunch_heavy"), 0.5, 0, 0, 0.25), layer(impact("impactMining"), 0.6, -6, 0, 0.15),
+		layer([(f"artisticdude-rpg-sound-pack/NPC/shade/shade{number}.wav", pitch)
+		for number, pitch in ((8, 0.41), (9, 0.39), (12, 0.41), (13, 0.34), (8, 0.35))], 1, 3, 0.02, 1.6)],
 	"ghoul_growl": [layer([(f"{GROWL}yucky_beast_{number}.wav", pitch) for number, pitch in ((4, 0.95), (6, 1.05), (5, 1), (4, 1.1), (6, 0.95))])],
 	"mimic_growl": [layer([(f"{GROWL}yucky_beast{number}.wav", pitch) for number, pitch in (("_1", 0.7), ("_2", 0.7), ("_3", 0.78), ("", 0.6), ("_2", 0.78))])],
 	"gargoyle_growl": [layer([(f"{MONSTER}{number}.wav", pitch) for number, pitch in ((12, 0.7), (9, 0.72), (16, 0.75), (12, 0.8), (9, 0.65))]), layer(impact("impactMining"), 0.5, -14, 0, 0.2)],
@@ -469,7 +500,7 @@ RECIPES = {
 	# What takes hold of a body. Healing swells until its energy reaches the hero, 0.75 s in.
 	"healing": [hit(spell("healing", 3), 0.55), hit(spell("healing", 12), 0.72, -6), layer(impact("impactSoft_heavy"), 0.5, -6, 0.76, 0.25)],
 	"blessing": [hit(spell("healing", 4), 0.25)],
-	"affliction": [hit(spell("plant", 3), 0.12, 0, 0.8, 0.4)],
+	"affliction": [layer(generated("affliction_growl"), 1.2, length=0.6), layer(generated("affliction_squelch"), 0.8, -7)],
 	"stone_skin": [layer(impact("impactMining"), 0.7, 0, 0, 0.25), layer(impact("impactMining"), 0.85, -4, 0.12, 0.2)],
 	"vanish": [hit(spell("wind", 5), 0.2, 0, 1.2, 0.5), hit(spell("healing", 10), 0.22, -7)],
 	"web_bind": [layer(rpg("cloth_1", "cloth_2", "cloth_3"), 1.3), layer(SLIMES, 1.3, -6, 0.04, 0.25)],
@@ -487,22 +518,25 @@ RECIPES = {
 	"fire_blast": [hit(sampler("fire_blast_02"), 0.02), hit(sampler("fire_flame_burst_02"), 0.08, -2, 0.9)],
 	"frost_nova": [hit(spell("ice", 1), 0.06, tail=0.9), hit(spell("wind", 5), 0.08, -6, 1.2, 0.5)],
 	"ice_burst": [hit(spell("ice", 4), 0.3)],
-	"lightning_strike": [hit(spell("lightning", 4), 0.02, tail=0.9)],
+	# An electric zap that crackles out, without the bang of thunder.
+	"lightning_strike": [gentle(generated("zap"), 0.05, 0.35, 0.3), layer(crackle(50, 0.4), gain=-12)],
+	"lightning_snap": [hit(spark("electro"), 0.01, tail=0.09)],
 	"arcane_hit": [hit(sampler("arcane_impact_04"), 0.03, tail=0.45), layer(impact("impactSoft_medium"), 1.1, -4)],
 	"earth_burst": [layer(impact("impactPunch_heavy"), 0.4, 2), layer(impact("impactMining"), 0.6, 0, 0.02, 0.3), layer(impact("impactMining"), 0.8, -5, 0.15, 0.25),
 		layer(crackle(50, 0.6, 700), gain=-9, at=0.2)],
 	"goo_splash": [layer(SLIMES, 0.85), layer(impact("impactSoft_heavy"), 0.8, -4), layer(BUBBLES, 0.7, -7, 0.1, 0.2)],
 
 	# How monsters attack without a weapon.
-	# Teeth sinking in, in place of the body blow: a quick snap and the wet of the wound under a hiss. A large mouth is deeper.
-	"bite_hit": BITE,
+	# Teeth sinking in, in place of the body blow. A small mouth snaps shut and tugs at cloth; a large one is deeper, with the wet of the wound under a hiss.
+	"bite_hit": [layer(generated("jaw_snap"), 0.85, -1), layer(generated("cloth_tug"), 1.1, -5, 0.05, 0.18),
+		layer(impact("impactPunch_medium"), 1.1, -5, 0.01, 0.12)],
 	"bite_hit_large": deeper(0.75, BITE),
 	# Two quick cuts through the air, one claw after the other, with no blade in them; the hit has its own sound.
-	"claw_swipe": [layer(medieval("swing_dagger", 5), 0.72), layer(medieval("swing_seax", 5), 0.75, -4, 0.045)],
-	# The hero's voice, as recorded but a little deeper: one cry a take, never layered.
+	"claw_swipe": [layer(generated("light_swing"), 0.72), layer(generated("giant_swing"), 0.85, -4, 0.045)],
+	# The hero's voice, as recorded but a little deeper: one cry a take, never layered. Death is a short groan, never a long yell.
 	"hero_ouch": [layer(pack("haeldb-yells", "", "3grunt3.wav", "3grunt5.wav", "1yell9.wav", "3grunt4.wav", "1yell16.wav"), 0.88)],
 	"hero_strain": [layer(pack("qubodup-strain", "strain_", "01.wav", "03.wav", "06.wav", "09.wav", "14.wav"), 0.86)],
-	"hero_death": [layer(pack("haeldb-yells", "", "yell2.wav", "yell3.wav", "2yell9.wav", "yell5.wav", "yell6.wav"), 0.95)],
+	"hero_death": [layer([(f"haeldb-yells/audio/{clip}.wav", pitch) for clip, pitch in (("yell3", 0.9), ("yell6", 0.95), ("2yell9", 0.85), ("yell6", 0.86), ("yell3", 0.82))])],
 	# The wraith howls as it reaches for the hero, deep, and the howl sinks away as it dies. The ghost cries.
 	"ghost_howl": [cry(SPIRIT, 1.2)],
 	"ghost_death": [cry(SPIRIT, 1.2, 0.95, 0.4)],
@@ -515,9 +549,9 @@ RECIPES = {
 	# A cursed item takes hold: it crackles, and a ghost's howl rises out of it.
 	"curse": [layer(crackle(55, 0.7, 900), gain=-3), layer([spark("electro")], 0.8, -10, 0, 0.2),
 		layer(HOWLS, 0.62, 0, 0.1)],
-	# What strikes the hero may be a claw, a tooth or a mace: a body blow and torn cloth, never a blade.
-	"hit_hero": [layer(BREAKS, 0.95, length=0.18), layer(impact("impactPunch_medium"), 1.05, 0, length=0.2),
-		layer(rpg("cloth_4"), 1.2, -8, 0.01, 0.15)],
+	# What strikes the hero may be a claw, a tooth or a mace: a low body blow and torn cloth, never a blade. The sharp crack belongs to bone.
+	"hit_hero": [layer(generated("body_blow")), layer(impact("impactPunch_medium"), 0.8, -4, length=0.18),
+		layer(rpg("cloth_4"), 1.1, -10, 0.01, 0.15)],
 	"zombie_moan": [moan(f"{GROWL}demon_call_one_voice.wav", (3, 5.5, 8, 10, 12), 1.5, 1.15)],
 	"fist_heavy": [layer(rpg("cloth_1", "cloth_2", "cloth_3"), 0.7)],
 	"goo_spit": [layer(fight("NPC/slime", "slime", 6, 7, 8, 9, 10), 1.2, 0, 0, 0.3)],
@@ -554,6 +588,8 @@ RECIPES = {
 	"bat_chirp": colony(0.45, 1.1),
 	# Heavy chains pulled taut, then one breaking and its loose end falling. Kept low and short, so it does not ring like a bell.
 	"chain_strain": [layer(fight("inventory", "chainmail", 1, 2), 0.55, 0, 0, 0.5), layer(impact("impactPlate_heavy"), 0.55, -4, 0.04, 0.2), layer(impact("impactPunch_heavy"), 0.6, -2, 0.02, 0.2)],
+	# The Warden's chain: the links run out and snap taut.
+	"chain_throw": [layer(generated("chain"), 0.78), layer(fight("inventory", "chainmail", 1, 2), 0.7, -4), layer(medieval("haft_knock", 7), 0.7, -6, 0, 0.15)],
 	"chain_snap": [layer(impact("impactMetal_heavy"), 0.8, 0, 0, 0.16), layer(BREAKS, 0.8, -2, 0, 0.12), layer(fight("inventory", "chainmail", 1, 2), 0.7, -2, 0.06, 0.5),
 		layer(fight("inventory", "chainmail", 1, 2), 0.6, -4, 0.45, 0.5)],
 	"giant_slam": [layer(impact("impactPunch_heavy"), 0.42, 1, 0, 0.5), layer(impact("impactMining"), 0.45, -1, 0.01, 0.45)]

@@ -619,17 +619,17 @@ SUPPLY = dict(
 )
 # Harmful potions and spoiled food. Poison takes fixed points, as healing gives them, in `poison_ticks` whole ticks over
 # `poison_seconds`: a poison potion takes `poison` of what the healing potion of its size gives, spoiled food
-# `food_poison` times what its portion heals. Any healing potion cures poison and blindness. Floors take one to three
+# `food_poison` times what its portion heals. Any healing potion cures poison and forgetfulness. Floors take one to three
 # minutes with a fight every 20 to 40 s, and a hero can wait out any timer in a cleared room, so a harmful effect lasts
-# long enough to reach the next fight: poison still ticks there, blindness and confusion outlast a pack finding the
-# hero (Rogue blinds for hundreds of turns; its confusion is short, but it also turns blows, ours only steering), and
+# long enough to reach the next fight: poison still ticks there, forgetfulness and confusion outlast a pack finding the
+# hero (Rogue's confusion is short, but it also turns blows, ours only steering), and
 # slowness, the most dangerous in a fight, a little less. Rat venom is priced with the rat (ARCHETYPES' `status`).
 STATUS = dict(
     poison=0.5,
     food_poison=2.0,
     poison_seconds=20.0,
     poison_ticks=5,
-    blindness=dict(small=30, medium=45, large=60),
+    forgetfulness=dict(small=30, medium=45, large=60),
     confusion=dict(small=30, medium=45, large=60),
     slowness=dict(small=20, medium=30, large=45),
     # Mind Vision shows every monster on the floor for its seconds: a large one about a whole floor (playtest floors took
@@ -660,7 +660,7 @@ CURSES = dict(
         bloodthirst=(0.005, 0.20),  # full HP per damaging attack, hand damage
         burden=(0.35, 0.15),        # dodge recovery delay, armor
         blight=(0.20, 0.25),        # blocked HP, low-health damage
-        darkness=(0.60, 0.30),      # vignette coverage, added crit multiplier
+        darkness=(1.0, 0.30),       # every light goes out (no amount), added crit multiplier
         backlash=(0.015, 0.25),     # full HP per paid cast, mana discount
     ),
 )

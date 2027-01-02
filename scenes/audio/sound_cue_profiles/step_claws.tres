@@ -21,3 +21,4 @@ Priority = 2
 MaxVoicesPerSource = 2
 MaxVoicesGlobal = 3
 MinIntervalSeconds = 0.08
+MinIntervalGlobalSeconds = 0.22

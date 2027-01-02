@@ -30,6 +30,8 @@ public partial class AudioController : Node
 	private readonly List<AudioStreamPlayer> _uiVoices = [];
 	private readonly HashSet<ulong> _validCues = [];
 	private readonly Dictionary<SoundKey, double> _lastPlayedAt = [];
+	/// <summary>When each cue with a shared wait last played, whatever its source.</summary>
+	private readonly Dictionary<ulong, double> _lastPlayedByCue = [];
 	private readonly Dictionary<ulong, int> _lastVariantByCue = [];
 	private readonly RandomNumberGenerator _random = new();
 	/// <summary>The running scene, whose world sounds end with it.</summary>
@@ -102,6 +104,7 @@ public partial class AudioController : Node
 	{
 		foreach (WorldVoice voice in _worldVoices.ToArray()) ReleaseWorldVoice(voice.Player);
 		_lastPlayedAt.Clear();
+		_lastPlayedByCue.Clear();
 	}
 
 	private void CreateUiVoiceSlots()
@@ -156,6 +159,8 @@ public partial class AudioController : Node
 		RecordPlayed(cue, source);
 		AudioStream stream = SelectVariant(cue);
 		float pitch = _random.RandfRange(cue.PitchMinimum, cue.PitchMaximum);
+		if (cue.CrowdDropDb > 0f)
+			volume *= Mathf.DbToLinear(-cue.CrowdDropDb * _worldVoices.Count(other => other.Cue == cue));
 		WorldSound voice = TakeWorldVoice();
 		_worldVoices.Add(new(voice, cue, source, distance, ++_voiceSequence));
 		// A pause holds what was already sounding. What is asked for during one belongs to what runs on through it: a menu
@@ -308,12 +313,14 @@ public partial class AudioController : Node
 	private bool CanPlayNow(SoundCueProfile cue, Node source)
 	{
 		if (cue.Chance < 1f && _random.Randf() >= cue.Chance) return false;
+		double now = FrameClock.Seconds;
+		if (cue.MinIntervalGlobalSeconds > 0f && _lastPlayedByCue.TryGetValue(cue.GetInstanceId(), out double lastOfAny)
+			&& now - lastOfAny < cue.MinIntervalGlobalSeconds) return false;
 		if (cue.MinIntervalSeconds <= 0f)
 		{
 			return true;
 		}
 
-		double now = FrameClock.Seconds;
 		SoundKey key = new(cue.GetInstanceId(), source.GetInstanceId());
 		if (_lastPlayedAt.TryGetValue(key, out double lastPlayed) && now - lastPlayed < cue.MinIntervalSeconds)
 		{
@@ -324,6 +331,7 @@ public partial class AudioController : Node
 
 	private void RecordPlayed(SoundCueProfile cue, Node source)
 	{
+		if (cue.MinIntervalGlobalSeconds > 0f) _lastPlayedByCue[cue.GetInstanceId()] = FrameClock.Seconds;
 		if (cue.MinIntervalSeconds > 0f)
 		{
 			_lastPlayedAt[new SoundKey(cue.GetInstanceId(), source.GetInstanceId())] = FrameClock.Seconds;

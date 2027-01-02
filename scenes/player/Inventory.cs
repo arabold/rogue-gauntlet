@@ -635,13 +635,21 @@ public partial class Inventory : Resource
 	internal void NotifyConsumed(ConsumableItem item) => EmitSignalItemConsumed(item);
 	internal void NotifyDropped(Item item, int quantity) => EmitSignalItemDropped(item, quantity);
 
+	/// <summary>Destroys a whole stack for good. A wand or staff breaks instead: its crystal takes its place in the pack.</summary>
 	public void DestroyItem(InventoryItemSlot entry)
 	{
 		if (entry == null || entry.Item?.IsQuestItem != false || !CanRemove(entry, entry.Quantity).Success) { return; }
 		using var update = DeferChanges();
+		Item item = entry.Item;
 		int count = entry.Quantity;
-		RemoveItem(entry, count);
-		EmitSignalItemDestroyed(entry.Item, count);
+		if (item is MagicStaff { Crystal: not null } staff)
+		{
+			ReleaseEntry(entry);
+			entry.Item = staff.CreateEjectedCrystal();
+			NotifyChanged();
+		}
+		else RemoveItem(entry, count);
+		EmitSignalItemDestroyed(item, count);
 	}
 
 	public void SplitItem(InventoryItemSlot entry, int quantity) => TrySplit(entry, quantity);

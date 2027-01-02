@@ -206,15 +206,16 @@ public class InventoryEquipSlotTest
 			}
 
 			// With empty hands everything just goes where it belongs.
-			foreach (Item item in new[] { sword, wand, twoHanded, shield, torch })
+			foreach (Item item in new[] { sword, twoHanded, shield, torch })
 				AssertArray(Offers(item)).ContainsExactly("Equip", "Drop", "Destroy");
+			AssertArray(Offers(wand)).ContainsExactly("Equip", "Drop", "Break");
 			Choose(shield, "Equip");
 			Choose(sword, "Equip");
 			Holds(sword, shield);
 			AssertArray(Offers(sword)).ContainsExactly("Unequip");
 
 			// A second melee weapon replaces the first or joins it, in the shield's place; a wand only replaces it.
-			AssertArray(Offers(wand)).ContainsExactly("Equip", "Drop", "Destroy");
+			AssertArray(Offers(wand)).ContainsExactly("Equip", "Drop", "Break");
 			AssertArray(Offers(axe)).ContainsExactly("Main Hand", "Off Hand", "Drop", "Destroy");
 			Choose(axe, "Off Hand");
 			Holds(sword, axe);

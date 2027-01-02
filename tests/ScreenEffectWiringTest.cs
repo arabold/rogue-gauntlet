@@ -8,8 +8,8 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Runs the real gameplay scene and checks that its authored wiring follows the spawned player: near death
-/// from health, the poison, confusion and blindness overlays from the real potions' conditions, healing curing
-/// blindness, and slowness on the game clock. Fade times are zeroed so a few frames settle each effect
+/// from health, the poison and confusion overlays from the real potions' conditions, healing curing
+/// both, and slowness on the game clock. Fade times are zeroed so a few frames settle each effect
 /// deterministically; component details are unit-tested elsewhere and the shader look is checked in the harness.
 /// </summary>
 [TestSuite]
@@ -29,7 +29,6 @@ public class ScreenEffectWiringTest
 
 		HealthScreenEffectDriver nearDeathDriver = layer.HealthDrivers.Single();
 		StatusScreenEffectDriver poisonDriver = layer.StatusDrivers.Single(driver => driver.Effect.Name == "Poison");
-		StatusScreenEffectDriver blindnessDriver = layer.StatusDrivers.Single(driver => driver.Effect.Name == "Blindness");
 		CurseScreenEffectDriver curseDriver = layer.CurseDrivers.Single();
 		nearDeathDriver.ResponseTime = 0f;
 		foreach (StatusScreenEffectDriver driver in layer.StatusDrivers)
@@ -40,11 +39,9 @@ public class ScreenEffectWiringTest
 		curseDriver.FadeInTime = 0f;
 		curseDriver.HoldTime = 0.04f;
 		curseDriver.FadeOutTime = 0.04f;
-		layer.DarknessDriver.FadeOutTime = 0f;
 
 		ScreenEffect nearDeath = nearDeathDriver.Effect;
 		ScreenEffect poison = poisonDriver.Effect;
-		ScreenEffect blindness = blindnessDriver.Effect;
 		ScreenEffect curse = curseDriver.Effect;
 		HealthComponent health = player.HealthComponent;
 		using var sounds = new CueLog();
@@ -80,28 +77,10 @@ public class ScreenEffectWiringTest
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(poison.Intensity).IsEqual(1f);
 
-			// Blindness closes vision; healing cures it, as in Rogue, together with the poison and the confusion.
-			Drink(player, "blindness");
-			await TestFactories.AwaitPhysicsFrames(runner, 2);
-			AssertFloat(blindness.Intensity).IsEqual(1f);
-			var lighting = runner.Scene().GetNode<Level>("Level").Lighting;
-			lighting.IsDark = true;
-			AssertFloat(layer.Darkness.Intensity).IsEqual(1f);
-			var lamp = ItemFactory.Create(TestFactories.Load<PortableLightItem>("res://scenes/items/tools/lamp/tool_lamp_oil.tres"));
-			AssertBool(player.Inventory.TryAdd(lamp).Success).IsTrue();
-			InventoryItemSlot lampSlot = player.Inventory.Items.Single(entry => entry.Item == lamp);
-			AssertBool(player.InventoryController.TryEquip(lampSlot, EquipmentSlot.ShieldHand).Success).IsTrue();
-			AssertBool(layer.Darkness.Visible).IsFalse();
-			AssertFloat(blindness.Intensity).IsEqual(1f);
-			AssertBool(player.InventoryController.TryUnequip(lampSlot).Success).IsTrue();
-			AssertFloat(layer.Darkness.Intensity).IsEqual(1f);
 			// The healing potion is a shared spell; drinking it cures every affliction.
 			TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_healing_small.tres").PerformAction(player);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
-			AssertFloat(blindness.Intensity).IsEqual(0f);
-			AssertFloat(layer.Darkness.Intensity).IsEqual(1f);
 			AssertFloat(poison.Intensity).IsEqual(0f);
-			lighting.IsDark = false;
 			Drink(player, "confusion");
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 

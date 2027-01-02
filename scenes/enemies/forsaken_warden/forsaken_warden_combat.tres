@@ -17,7 +17,7 @@
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 [ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="stunned"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release_heavy.tres" id="audio_attack_release_heavy"]
-[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/armor_windup.tres" id="audio_armor_windup"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/sounds/warden_armor_windup.tres" id="audio_armor_windup"]
 [ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/warden_overhead_release.tres" id="audio_warden_overhead_release"]
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/sounds/warden_windup.tres" id="audio_warden_windup"]
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/sounds/warden_chain_release.tres" id="audio_warden_chain_release"]

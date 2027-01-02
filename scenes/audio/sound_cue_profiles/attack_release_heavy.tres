@@ -11,7 +11,7 @@
 script = ExtResource("script")
 Variants = [ExtResource("clip_0"), ExtResource("clip_1"), ExtResource("clip_2"), ExtResource("clip_3"), ExtResource("clip_4")]
 Category = 0
-GainDb = -3.0
+GainDb = -7.0
 PitchMinimum = 0.94
 PitchMaximum = 1.06
 PanningStrength = 0.2

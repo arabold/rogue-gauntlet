@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-/// <summary>Persistent sub-tile exploration, independent of rendering and room entry. Sight crosses only explicitly
+/// <summary>Persistent sub-tile exploration, independent of rendering and room entry; only <see cref="Forget"/> hides
+/// explored ground again. Sight crosses only explicitly
 /// permitted cardinal edges; exact corner crossings require both routes to be open, preventing diagonal wall leaks.</summary>
 public sealed class DungeonDiscovery
 {
@@ -47,7 +48,7 @@ public sealed class DungeonDiscovery
 			yield return (tile.Y * SamplesPerTile + y) * Width + tile.X * SamplesPerTile + x;
 	}
 
-	/// <summary>Discovers sample centers within a circular radius. Previously explored samples never become hidden.</summary>
+	/// <summary>Discovers sample centers within a circular radius.</summary>
 	public List<int> Reveal(Vector2 origin, float radius, Func<Vector2I, Vector2I, bool> canCross)
 	{
 		var added = new List<int>();
@@ -60,12 +61,28 @@ public sealed class DungeonDiscovery
 		{
 			int index = y * Width + x;
 			if (Explored.Contains(index)) continue;
-			var target = new Vector2((x + 0.5f) / SamplesPerTile, (y + 0.5f) / SamplesPerTile);
-			if (origin.DistanceSquaredTo(target) > radius * radius || !HasSight(origin, target, canCross)) continue;
+			if (!Sees(origin, radius, index, canCross)) continue;
 			Explore(index);
 			added.Add(index);
 		}
 		return added;
+	}
+
+	private bool Sees(Vector2 origin, float radius, int index, Func<Vector2I, Vector2I, bool> canCross)
+	{
+		var target = new Vector2((index % Width + 0.5f) / SamplesPerTile, (index / Width + 0.5f) / SamplesPerTile);
+		return origin.DistanceSquaredTo(target) <= radius * radius && HasSight(origin, target, canCross);
+	}
+
+	/// <summary>Hides every explored sample again that is out of sight and not on a tile to <paramref name="keep"/>; returns them.</summary>
+	public List<int> Forget(Vector2 origin, float radius, Func<Vector2I, Vector2I, bool> canCross, IReadOnlySet<Vector2I> keep)
+	{
+		var forgotten = Explored.Where(index => !keep.Contains(TileAt(index)) && !Sees(origin, radius, index, canCross)).ToList();
+		if (forgotten.Count == 0) return forgotten;
+		Explored.ExceptWith(forgotten);
+		RevealedTiles.Clear();
+		foreach (int index in Explored) RevealedTiles.Add(TileAt(index));
+		return forgotten;
 	}
 
 	/// <summary>Walks tile boundaries rather than sampling along a ray, so even thin separating walls block sight.</summary>

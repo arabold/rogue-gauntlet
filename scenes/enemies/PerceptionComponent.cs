@@ -56,7 +56,7 @@ public partial class PerceptionComponent : Node
 	/// </param>
 	public Node3D FindVisibleTarget(Func<Node3D, bool> isReachable)
 	{
-		if (IsBlinded) return null;
+		if (IsForgetful) return null;
 		bool isPossessed = _actor is EnemyBase { IsPossessed: true };
 		Node3D best = null;
 		float rangeSq = _profile.DetectionRange * _profile.DetectionRange;
@@ -100,7 +100,7 @@ public partial class PerceptionComponent : Node
 	/// </summary>
 	public bool CanPerceive(Node3D node)
 	{
-		if (_actor == null || _profile == null || _sightRay == null || IsBlinded) return false;
+		if (_actor == null || _profile == null || _sightRay == null || IsForgetful) return false;
 		float distance = _actor.GlobalPosition.DistanceTo(node.GlobalPosition);
 		if (distance > _profile.DetectionRange) return false;
 		if (distance >= _profile.DetectionRange * _profile.CloseDetectionRangeMultiplier && !IsWithinVisionCone(node)) return false;
@@ -109,7 +109,7 @@ public partial class PerceptionComponent : Node
 		return HasLineOfSight(eye, to, 1 | 2 | 16, node);
 	}
 
-	private bool IsBlinded => _actor is EnemyBase { IsBlinded: true };
+	private bool IsForgetful => _actor is EnemyBase { IsForgetful: true };
 
 	private bool IsWithinVisionCone(Node3D node)
 	{

@@ -10,7 +10,6 @@ The landscape layout is implemented. The [touch HUD implementation plan](hud-tou
 
 The run menu is built ([user interface](../user-interface.md#in-run-screens)). Left for later:
 
-- **Gamepad glyphs:** the key row shows keyboard keys only; `KeyBinding` has the Xbox table but nothing switches to it.
 - **Stacks:** splitting and merging stacks went with the context menu. Stacks merge on pickup; add a prompt only if playtests miss it.
 - **The harnesses** (combat and room) have no run menu; add it once a harness scenario needs gear changes by hand.
 

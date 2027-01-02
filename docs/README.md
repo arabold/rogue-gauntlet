@@ -60,7 +60,7 @@ These documents explain code that exists today. Proposed extensions are marked s
 | [User interface](user-interface.md) | Visual language and layout rules, fonts, the generated UI kit, the theme and its variations, the front end on its 3D stage, depth card, HUD and message feed, floor map, run menu (Inventory, Notes, System; Buy and Sell for trades), death and confirmation |
 | [Cutscenes](cutscenes.md) | Opening and closing cutscenes, 2.5D storybook chronicle slides, unified word-synced voiceover captions, direct 2D↔3D cross-fades, Depth 25 World-Anchor climax and repeatable VO/plate authoring workflow |
 | [Actor and item world effects](world-effects.md) | Reusable burst/sustained VFX, status looks (frozen, chilled, burning, goo, invisibility), shared cloak/skin ownership, item auras (curse, spell element), glowing weapons, item-use and level-up bursts, fountains, teleports and the workbench |
-| [Screen effects](screen-effects.md) | Focus blur, darkness, blindness, poison, near-death and curse overlays, their wiring through health, light and status conditions, and the harness |
+| [Screen effects](screen-effects.md) | Focus blur, poison, near-death and curse overlays, their wiring through health and status conditions, and the harness |
 | [Ambient motion](ambient-motion.md) | Generated banner/foliage motion, shared airflow, per-prop response components and exported authoring controls |
 
 ### Tools
@@ -109,7 +109,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Landscape touch HUD](specs/hud-touch-plan.md) | Reviewed layout, virtual joystick, thumb actions and phone verification |
 | [Original sound and music](specs/audio-system-plan.md) | Mix and phone targets, attack outcomes and materials, six gatekeepers, spells, curses, story cutscenes, and effect, music and ambience production |
 | [Audio listening and acceptance](specs/audio-combat-integration-plan.md) | Bite and slash timing pilot, encounter, ending and content checks, loudness, phone and voice limits |
-| [UI redesign](specs/ui-system-plan.md) | Gamepad glyphs, readable item lines, credits and settings |
+| [UI redesign](specs/ui-system-plan.md) | Credits, the remaining settings, run menu follow-ups and later polish |
 | [Story, ending and cutscenes](specs/story-and-cutscenes-plan.md) | Implemented (see [Cutscenes](cutscenes.md)); open decisions remain on optional post-victory Ascent mode and repeat-run auto-skip |
 | [Color scheme](specs/color-scheme-plan.md) | Slices 1–3 done (the `GamePalette` source and audit script; the combat read: warning tiers, Vulnerable numbers and fill, steel poise meter; the elements: ochre earth, teal air, deep water, arcane teleport, element tints on badges, bolts and crystals); lightning waits for the effects rework; next: statuses and text. One meaning per color family for gameplay feedback, the audit of today's colors and their conflicts, and the recoloring slices |
 

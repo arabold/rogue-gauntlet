@@ -194,27 +194,27 @@ public class WeaponCoatingTest
 		AssertInt(wounds).IsGreater(taken);
 	}
 
-	/// <summary>A blinded monster stops attacking a hero who walks away, and finds them again once it sees.</summary>
+	/// <summary>A forgetful monster stops attacking the hero, and finds them again once its memory clears.</summary>
 	[TestCase]
-	public async Task ABlindedMonsterLosesTheHeroUntilItSeesAgain()
+	public async Task AForgetfulMonsterLosesTheHeroUntilItsMemoryClears()
 	{
 		var (runner, harness, monster) = await TestFactories.StageHarnessMonster(TestFactories.WarriorScene, 4);
 		using var scope = runner;
 		Player hero = harness.Player;
 		var mind = monster.EnemyBehaviorComponent;
 		await TestFactories.AwaitPhysicsUntil(runner, () => mind.Target == hero, 5);
-		Effect blinding = TestFactories.Load<ConsumableItem>($"{Potions}blindness_small.tres").Coating.Effect;
-		blinding = (Effect)blinding.Duplicate();
-		blinding.Chance = 1;
-		AssertBool(blinding.TryApply(monster, default)).IsTrue();
+		Effect forgetting = TestFactories.Load<ConsumableItem>($"{Potions}forgetfulness_small.tres").Coating.Effect;
+		forgetting = (Effect)forgetting.Duplicate();
+		forgetting.Chance = 1;
+		AssertBool(forgetting.TryApply(monster, default)).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => mind.Target == null, 2);
 		AssertBool(mind.IsUnaware).IsFalse();
-		await TestFactories.AwaitPhysicsUntil(runner, () => !monster.IsBlinded, 5);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !monster.IsForgetful, 5);
 		await TestFactories.AwaitPhysicsUntil(runner, () => mind.Target == hero, 8);
 
 		// A gatekeeper is never taken out of its fight.
 		EnemyBase warden = TestFactories.SpawnHarnessMonster(harness, TestFactories.WardenScene, 6);
-		AssertBool(blinding.TryApply(warden, default)).IsFalse();
+		AssertBool(forgetting.TryApply(warden, default)).IsFalse();
 	}
 
 	[TestCase]

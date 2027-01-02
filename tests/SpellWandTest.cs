@@ -362,6 +362,33 @@ public partial class SpellWandTest
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
 	}
 
+	/// <summary>Even in a full pack, and with the curse still on the crystal and as hidden as it was.</summary>
+	[TestCase]
+	public void BreakingAWandLeavesItsCrystalWithItsQualityAndCurse()
+	{
+		var inventory = new Inventory { BaseCapacity = 2 };
+		var definition = TestFactories.Load<MagicStaff>(WandPath);
+		var curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/backlash.tres");
+		var clean = (MagicStaff)ItemFactory.Create(definition);
+		clean.CrystalQuality = ItemQuality.Rare;
+		var cursed = (MagicStaff)ItemFactory.Create(definition);
+		cursed.Curse = curse;
+		cursed.CurseStatusKnown = false;
+		AssertBool(inventory.TryAdd(clean).Success && inventory.TryAdd(cursed).Success).IsTrue();
+		AssertBool(inventory.IsFull).IsTrue();
+
+		foreach (InventoryItemSlot entry in inventory.Items.ToArray()) inventory.DestroyItem(entry);
+
+		AssertInt(inventory.Items.Count).IsEqual(2);
+		var freed = (SpellCrystal)inventory.Items[0].Item;
+		AssertObject(freed.Spell).IsEqual(clean.BoundSpell);
+		AssertObject(freed.Quality).IsEqual(ItemQuality.Rare);
+		AssertBool(freed.IsCursed).IsFalse();
+		var bound = (SpellCrystal)inventory.Items[1].Item;
+		AssertObject(bound.Curse).IsEqual(curse);
+		AssertBool(bound.CurseStatusKnown).IsFalse();
+	}
+
 	private static void EquipBoth(Player player, Item main, Item offhand)
 	{
 		TestFactories.EquipItem(player, main, EquipmentSlot.WeaponHand);

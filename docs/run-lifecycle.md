@@ -18,6 +18,8 @@ The hero's death (`HealthComponent.Died`) emits `SignalBus.PlayerDeath`. The ses
 - replaces the slot's save with a record of the fallen run: `SaveGame.Outcome` becomes `RunOutcome.Died`, keeping the seed, class, depth reached, the hero's final stats (level, gold) and the run's [statistics](specs/run-statistics-plan.md) (what killed the hero, time played in unpaused game time, tallies per floor), and dropping the floors and inventory. If that write fails, the slot is deleted instead, so the run can never resume;
 - marks the run over (`IsRunOver`), after which nothing saves it and stairs no longer travel. A death while the depth card comes up for the stairs stays on the floor it left.
 
+Monsters finish the attack they are in, then drop the dead hero as a target and wander off.
+
 After a short delay (`Main.DeathScreenDelay`) the gameplay scene pauses under the death screen, which reports the record, its cause of death and [statistics](specs/run-statistics-plan.md#end-screen), and returns to the menu. The near-death red stays behind it but its heartbeat stops ([screen effects](screen-effects.md#gameplay-wiring)). The run menu cannot open over a dead hero.
 
 In the menu's Runs screen, a fallen run's card reads "Fell on Depth N". Pressing it opens the same death screen instead of the run; `GameSession.LoadGame` refuses any save that is not in progress. A new run takes the first free slot; when all four hold runs, the player picks one to replace after a confirmation ([front end](user-interface.md#front-end)). Because the record keeps the seed and class, restarting the same run from depth 1 (`StartNewGame(slot, classId, seed)`) is possible without new save data.

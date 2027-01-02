@@ -218,7 +218,7 @@ public partial class GameNarrator : Node
 	}
 
 	private void OnItemDropped(Player player, Item item, int quantity) => TellLoss("Dropped", item, quantity);
-	private void OnItemDestroyed(Player player, Item item, int quantity) => TellLoss("Destroyed", item, quantity);
+	private void OnItemDestroyed(Player player, Item item, int quantity) => TellLoss(item is MagicStaff ? "Broke" : "Destroyed", item, quantity);
 
 	/// <summary>Tells that the hero parted with an item by choice, in one word for how.</summary>
 	private static void TellLoss(string verb, Item item, int quantity)

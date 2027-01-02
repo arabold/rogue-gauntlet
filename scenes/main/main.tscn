@@ -29,7 +29,7 @@ Level = NodePath("../Level")
 script = ExtResource("statistics")
 Level = NodePath("../Level")
 
-[node name="FloorMapOverlay" type="Control" parent="." node_paths=PackedStringArray("Level", "Map")]
+[node name="FloorMapOverlay" type="Control" parent="." node_paths=PackedStringArray("Level", "Map", "Forgotten")]
 process_priority = 310
 visible = false
 layout_mode = 3
@@ -42,6 +42,7 @@ mouse_filter = 2
 script = ExtResource("13_map_overlay")
 Level = NodePath("../Level")
 Map = NodePath("Map")
+Forgotten = NodePath("Forgotten")
 
 [node name="Map" type="Control" parent="FloorMapOverlay" node_paths=PackedStringArray("Markers")]
 layout_mode = 1
@@ -56,6 +57,21 @@ Markers = NodePath("Markers")
 
 [node name="Markers" type="Control" parent="FloorMapOverlay/Map"]
 mouse_filter = 2
+
+[node name="Forgotten" type="Label" parent="FloorMapOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -260.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HeaderLabel"
+text = "You can't remember where you have been."
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HUD" parent="." unique_id=2078119296 node_paths=PackedStringArray("TouchRunMenu", "TouchMap") instance=ExtResource("3_stuk7")]
 TouchRunMenu = NodePath("../RunMenu")

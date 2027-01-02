@@ -28,7 +28,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 OUT = Path(__file__).resolve().parents[2] / 'assets' / 'ui-kit'
 
@@ -71,7 +71,7 @@ MARK_TONES = [(255,) * 3, (214,) * 3, (150,) * 3, (84,) * 3]
 # sheet: the name of each cell in reading order, None for an empty one.
 ICON_SHEETS = {
     'icons_a': ['attribute_dexterity', 'attribute_intelligence', 'attribute_strength', 'attribute_vitality',
-                'icon_armor', 'icon_audio', 'icon_blast', 'icon_blindness',
+                'icon_armor', 'icon_audio', 'icon_blast', None,
                 'icon_bolt', 'icon_book', 'icon_burst', 'icon_cast',
                 'icon_charge', 'icon_chest', 'icon_clarity', 'icon_confusion'],
     'icons_b': ['icon_crit', 'icon_damage', 'icon_dodge', 'icon_door',
@@ -88,7 +88,9 @@ ICON_SHEETS = {
                 'mark_ward', None, None, None],
 }
 # Icons that conditions show as well, in a color of their own.
-MARKED = ['healing', 'slowness', 'rage', 'invisibility', 'weakness', 'mind_vision', 'stone_skin', 'poison', 'confusion', 'blindness']
+MARKED = ['healing', 'slowness', 'rage', 'invisibility', 'weakness', 'mind_vision', 'stone_skin', 'poison', 'confusion']
+# Icons drawn as another one struck through: what the hero has lost.
+STRUCK = {'icon_map': 'icon_forgetfulness'}
 
 
 def adjust(image, brightness, saturation):
@@ -174,6 +176,23 @@ def finish_icon(icon, tones):
     return Image.alpha_composite(result, art)
 
 
+def strike(icon, tones):
+    """A finished icon with a bar across it in its own tones."""
+    scale = 8
+    size = ICON_SIZE * scale
+    layers = []
+    for width in (17, 9):
+        bar = Image.new('L', (size, size))
+        ImageDraw.Draw(bar).line([(x * scale, y * scale) for x, y in ((14, 82), (82, 14))], fill=255, width=width * scale)
+        layers.append(bar.resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS))
+    result = icon.copy()
+    # Cut a gap around the bar, so it stands clear of the drawing.
+    result.putalpha(ImageChops.subtract(icon.getchannel('A'), layers[0]))
+    result = Image.alpha_composite(Image.merge('RGBA', [Image.new('L', icon.size, c) for c in (22, 12, 6)] + [layers[0].point(lambda value: value * 7 // 10)]), result)
+    result.paste(tones[0], (0, 0), layers[1])
+    return result
+
+
 def trim(band):
     """The gold scrolls along the carved header band's lower edge, without the wood above them."""
     image = band.convert('RGBA')
@@ -197,6 +216,10 @@ def save_icons(load, save):
             save(name, finish_icon(icon, MARK_TONES if kind == 'mark' else ICON_TONES))
             if subject in MARKED:
                 save(f'mark_{subject}', finish_icon(icon, MARK_TONES))
+            if name in STRUCK:
+                lost = STRUCK[name].split('_', 1)[1]
+                save(f'icon_{lost}', strike(finish_icon(icon, ICON_TONES), ICON_TONES))
+                save(f'mark_{lost}', strike(finish_icon(icon, MARK_TONES), MARK_TONES))
 
 
 def save_plain(quiet, save):

@@ -5,8 +5,9 @@
 [resource]
 script = ExtResource("1_profile")
 Energy = 0.0
-HighlightEnergy = 0.85
-HighlightRange = 10.0
-HighlightAttenuation = 1.2
+HighlightEnergy = 0.5
+HighlightRange = 3.3
+HighlightAttenuation = 0.0
+HighlightSpecular = 0.0
 HighlightLayers = 255
-HighlightHeight = 5.25
+HighlightOffset = Vector3(0.7, 2.4, 0.5)

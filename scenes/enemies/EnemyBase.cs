@@ -123,7 +123,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	/// </summary>
 	public bool IsPossessed => HealthComponent?.IsDead != true && BuffController?.HasState(ActorState.Possessed) == true;
 	/// <summary>Sees and hears no target while it lasts.</summary>
-	public bool IsBlinded => HealthComponent?.IsDead != true && BuffController?.HasState(ActorState.Blinded) == true;
+	public bool IsForgetful => HealthComponent?.IsDead != true && BuffController?.HasState(ActorState.Forgetful) == true;
 	private bool _possessed;
 	private DamageSourceFlags _hostileDamageFilter;
 

@@ -262,8 +262,8 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		}
 	}
 
-	/// <summary>Sneak-attack window: no target yet, and not searching, chasing or fleeing. A blinded monster knows it is in a fight.</summary>
-	public bool IsUnaware => _context != null && !IsDead && Target == null && !Actor.IsBlinded
+	/// <summary>Sneak-attack window: no target yet, and not searching, chasing or fleeing. A forgetful monster knows it is in a fight.</summary>
+	public bool IsUnaware => _context != null && !IsDead && Target == null && !Actor.IsForgetful
 		&& CurrentBehavior is EnemyBehaviorState.Sleeping or EnemyBehaviorState.Idle or EnemyBehaviorState.Guarding or EnemyBehaviorState.Patrolling;
 
 	/// <summary>A sneak attack wakes the monster and turns it on the hostile attacker who struck it.</summary>

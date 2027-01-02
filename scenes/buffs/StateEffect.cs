@@ -10,10 +10,11 @@ public enum ActorState
 	/// <summary>Takes +50% from every hit (<see cref="StateEffect.VulnerableDamageScale"/>).</summary>
 	Vulnerable,
 	/// <summary>
-	/// Sees little: the hero's sight closes in (a screen effect), a monster loses its target and searches where it last
-	/// stood (<see cref="EnemyBase.IsBlinded"/>).
+	/// Remembers no ground: the hero's map of the floor is lost and stays away, and the fog closes again over every room
+	/// they leave (<see cref="FloorDiscovery.HeroIsForgetful"/>). A monster forgets its target and searches where it last stood
+	/// (<see cref="EnemyBase.IsForgetful"/>).
 	/// </summary>
-	Blinded,
+	Forgetful,
 	/// <summary>
 	/// Staggers instead of walking straight (<see cref="ConfusionComponent"/>); a monster also neither attacks nor defends
 	/// (<see cref="EnemyBehaviorComponent.IsDisoriented"/>).
@@ -59,9 +60,9 @@ public partial class StateEffect : LastingEffect
 
 	/// <summary>
 	/// Whether the state takes its target out of the fight: Stunned stops it acting, Confused sends it astray, Possessed
-	/// turns it on its own side, Blinded loses it its target.
+	/// turns it on its own side, Forgetful makes it lose its target.
 	/// </summary>
-	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused or ActorState.Possessed or ActorState.Blinded;
+	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused or ActorState.Possessed or ActorState.Forgetful;
 
 	/// <summary>
 	/// Refused on a target that shrugs off incapacitation (<see cref="IBuffTarget.ResistsIncapacitation"/>) or fear
@@ -81,7 +82,7 @@ public partial class StateEffect : LastingEffect
 
 	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) => State == ActorState.Vulnerable
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
-		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
+		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Forgetful => "Wipes the map and your memory of every room you leave",
 			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", ActorState.Rooted => "Roots",
 			ActorState.Cowering => "Scares monsters",
 			ActorState.MindVision => "Senses every monster on the floor",
