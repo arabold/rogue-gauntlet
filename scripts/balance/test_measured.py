@@ -62,7 +62,7 @@ class MeasuredTest(unittest.TestCase):
         """Timing, movement and moves are authored (docs/balance-model.md, "Authored, derived, measured")."""
         written = {value.key for value in X.C.monsters().values if value.file.script_class != "ThreatProfile"}
         self.assertEqual(written,
-                         {"MaxHealth", "Armor", "MinDamage", "MaxDamage", "MaxPoise", "BreakGrowth", "BreakMemory"})
+                         {"MaxHealth", "Armor", "MinDamage", "MaxDamage", "MaxPoise", "BreakGrowth", "BreakMemory", "Points"})
         self.assertEqual({v.key for v in X.C.threat().values}, {"ThreatLevel"})
 
     def test_the_game_holds_the_measured_threat(self):

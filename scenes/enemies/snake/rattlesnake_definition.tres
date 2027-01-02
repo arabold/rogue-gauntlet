@@ -37,4 +37,4 @@ MoveSpeed = 4.5
 PoisonResistance = 0.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-ThreatLevel = 7.67
+ThreatLevel = 7.73
