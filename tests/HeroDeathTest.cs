@@ -70,4 +70,23 @@ public class HeroDeathTest
 		AssertBool(near.IsCollected || underfoot.IsCollected).IsFalse();
 		AssertVector(near.GlobalPosition).IsEqual(rest);
 	}
+
+	/// <summary>Monsters fighting the hero leave the body alone: none starts another attack or squeaks a warning at it.</summary>
+	[TestCase]
+	public async Task MonstersStopAttackingADeadHero()
+	{
+		var squeak = TestFactories.Load<SoundCueProfile>("res://scenes/enemies/rat/sounds/rat_attack_voice.tres");
+		var (runner, harness, rat) = await TestFactories.StageHarnessMonster(TestFactories.RatScene, 1.2f);
+		using var scope = runner;
+		using var sounds = new CueLog();
+		await TestFactories.AwaitPhysicsUntil(runner, () => sounds.Count(squeak, rat) > 0, 5);
+
+		var hp = harness.Player.HealthComponent;
+		hp.TakeDamage(hp.CurrentHealth);
+		AssertBool(harness.Player.IsDead).IsTrue();
+		int warned = sounds.Count(squeak, rat);
+		await TestFactories.AwaitPhysicsSeconds(runner, 6);
+		AssertInt(sounds.Count(squeak, rat)).IsEqual(warned);
+		AssertObject(rat.EnemyBehaviorComponent.Target).IsNull();
+	}
 }
