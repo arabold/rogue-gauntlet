@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="ShopProfile" format=3 uid="uid://bsbj18y1y8hp4"]
 
-[ext_resource type="Resource" uid="uid://s7cb00hy20sn" path="res://scenes/items/weapons/battleaxe_starter.tres" id="battleaxe"]
 [ext_resource type="Resource" uid="uid://cgbd0fbxkfh1f" path="res://scenes/items/bolts/bolt_blast.tres" id="bolt_blast"]
 [ext_resource type="Resource" uid="uid://d07a4kuopa60d" path="res://scenes/items/bolts/bolt_fire.tres" id="bolt_fire"]
 [ext_resource type="Resource" uid="uid://bicmr1v2skjsd" path="res://scenes/items/bolts/bolt_frost.tres" id="bolt_frost"]
@@ -9,33 +8,37 @@
 [ext_resource type="Resource" uid="uid://crkfvfbnh6yth" path="res://scenes/items/bolts/bolt_shock.tres" id="bolt_shock"]
 [ext_resource type="Resource" uid="uid://c4occq3qievxk" path="res://scenes/items/bolts/bolt_triple.tres" id="bolt_triple"]
 [ext_resource type="Resource" uid="uid://boghi6jhnn5ku" path="res://scenes/items/food/food/food_bread_loaf.tres" id="bread"]
-[ext_resource type="Resource" uid="uid://xlc06smquk3u" path="res://scenes/items/armor/body/ranger_coat.tres" id="coat"]
-[ext_resource type="Resource" uid="uid://biricifur5j8u" path="res://scenes/items/weapons/crossbow.tres" id="crossbow"]
-[ext_resource type="Resource" uid="uid://cfjd6iimvn0lp" path="res://scenes/items/weapons/dagger.tres" id="dagger"]
 [ext_resource type="Resource" uid="uid://ba0n4ypxt32nj" path="res://scenes/items/potions/potion_dexterity_small.tres" id="dexterity"]
 [ext_resource type="Script" uid="uid://b2kapi7dsmanb" path="res://scenes/components/LootTableItem.cs" id="entry"]
 [ext_resource type="Resource" uid="uid://b0ek7egdqm8bc" path="res://scenes/items/potions/potion_healing_small.tres" id="healing"]
 [ext_resource type="Resource" uid="uid://dugi60t1urnyh" path="res://scenes/items/scrolls/scroll_identify.tres" id="identify"]
 [ext_resource type="Resource" uid="uid://dnf4tucojxwjd" path="res://scenes/items/potions/potion_intelligence_small.tres" id="intelligence"]
 [ext_resource type="Resource" uid="uid://bc8si4apomghf" path="res://scenes/items/tools/tool/tool_lockpick_set.tres" id="lockpick"]
-[ext_resource type="Resource" uid="uid://c31ecruut7mr6" path="res://scenes/items/armor/body/knight_armor.tres" id="plate"]
 [ext_resource type="Resource" uid="uid://d3kpg3c41u8jc" path="res://scenes/shops/quartermaster_item_policy.tres" id="policy"]
 [ext_resource type="Script" uid="uid://p7dafq67a6wh" path="res://scenes/components/LootPool.cs" id="pool"]
 [ext_resource type="Resource" path="res://scenes/shops/shop_pricing.tres" id="pricing"]
 [ext_resource type="Resource" uid="uid://ctb8db6bp7487" path="res://scenes/items/scrolls/scroll_protection.tres" id="protection"]
 [ext_resource type="Resource" uid="uid://cpc1aw76gd5ue" path="res://scenes/items/scrolls/scroll_remove_curse.tres" id="remove_curse"]
 [ext_resource type="Script" uid="uid://cxutcu3qi26wj" path="res://scenes/shops/ShopProfile.cs" id="script"]
-[ext_resource type="Resource" uid="uid://cd0vlv38kknxn" path="res://scenes/items/armor/shield/shield_round_wood.tres" id="shield"]
 [ext_resource type="Script" uid="uid://cd4olr6yru174" path="res://scenes/shops/ShopStockProfile.cs" id="stock"]
 [ext_resource type="Resource" uid="uid://s56ddo74vavs" path="res://scenes/items/potions/potion_strength_small.tres" id="strength"]
-[ext_resource type="Resource" uid="uid://k2qh6pkx5fat" path="res://scenes/items/weapons/sword.tres" id="sword"]
 [ext_resource type="Resource" uid="uid://ddqh0ws61k85u" path="res://scenes/items/potions/potion_vitality_small.tres" id="vitality"]
-[ext_resource type="Resource" uid="uid://5nn8gnmv1h84" path="res://scenes/items/weapons/wand/wand_crooked.tres" id="wand"]
-[ext_resource type="Resource" path="res://scenes/items/weapons/crossbow_spiked_t1.tres" id="crossbow_spiked"]
 
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement"]
 [ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_reinforced.tres" id="reinforced"]
 [ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_expedition.tres" id="expedition"]
+[ext_resource type="Resource" uid="uid://cduhmwfbx508k" path="res://scenes/items/loot/pools/weapons.tres" id="weapon_pool"]
+[ext_resource type="Resource" uid="uid://bnq5e1k6ieboj" path="res://scenes/items/loot/pools/armor.tres" id="armor_pool"]
+[ext_resource type="Resource" uid="uid://bcbnk0ocrjssw" path="res://scenes/items/potions/potion_healing_medium.tres" id="healing_medium"]
+[ext_resource type="Resource" uid="uid://dsyy4q24rthif" path="res://scenes/items/potions/potion_strength_medium.tres" id="strength_medium"]
+[ext_resource type="Resource" uid="uid://b5onjvyg2yp1b" path="res://scenes/items/potions/potion_dexterity_medium.tres" id="dexterity_medium"]
+[ext_resource type="Resource" uid="uid://cciifhgm4l58t" path="res://scenes/items/potions/potion_vitality_medium.tres" id="vitality_medium"]
+[ext_resource type="Resource" uid="uid://bn727iqn81vty" path="res://scenes/items/potions/potion_intelligence_medium.tres" id="intelligence_medium"]
+[ext_resource type="Resource" uid="uid://b0fxsr0kyyrj" path="res://scenes/items/potions/potion_healing_large.tres" id="healing_large"]
+[ext_resource type="Resource" uid="uid://c0djfnxymv7kd" path="res://scenes/items/potions/potion_strength_large.tres" id="strength_large"]
+[ext_resource type="Resource" uid="uid://4cvgrmvj8eqy" path="res://scenes/items/potions/potion_dexterity_large.tres" id="dexterity_large"]
+[ext_resource type="Resource" uid="uid://btuyxpuqonbof" path="res://scenes/items/potions/potion_vitality_large.tres" id="vitality_large"]
+[ext_resource type="Resource" uid="uid://4ohp20o5delb" path="res://scenes/items/potions/potion_intelligence_large.tres" id="intelligence_large"]
 
 [sub_resource type="Resource" id="Entry_bread"]
 script = ExtResource("entry")
@@ -51,30 +54,100 @@ Id = "food"
 Pool = SubResource("Pool_food")
 Quantity = 2
 
+[sub_resource type="Resource" id="Band_small"]
+script = ExtResource("placement")
+UntilTier = 2
+
+[sub_resource type="Resource" id="Band_medium"]
+script = ExtResource("placement")
+FromTier = 3
+UntilTier = 4
+
+[sub_resource type="Resource" id="Band_large"]
+script = ExtResource("placement")
+FromTier = 5
+
 [sub_resource type="Resource" id="Entry_healing"]
 script = ExtResource("entry")
 Weight = 5.0
 Item = ExtResource("healing")
+Placement = SubResource("Band_small")
 
 [sub_resource type="Resource" id="Entry_strength"]
 script = ExtResource("entry")
 Item = ExtResource("strength")
+Placement = SubResource("Band_small")
 
 [sub_resource type="Resource" id="Entry_dexterity"]
 script = ExtResource("entry")
 Item = ExtResource("dexterity")
+Placement = SubResource("Band_small")
 
 [sub_resource type="Resource" id="Entry_vitality"]
 script = ExtResource("entry")
 Item = ExtResource("vitality")
+Placement = SubResource("Band_small")
 
 [sub_resource type="Resource" id="Entry_intelligence"]
 script = ExtResource("entry")
 Item = ExtResource("intelligence")
+Placement = SubResource("Band_small")
+
+[sub_resource type="Resource" id="Entry_healing_medium"]
+script = ExtResource("entry")
+Weight = 5.0
+Item = ExtResource("healing_medium")
+Placement = SubResource("Band_medium")
+
+[sub_resource type="Resource" id="Entry_strength_medium"]
+script = ExtResource("entry")
+Item = ExtResource("strength_medium")
+Placement = SubResource("Band_medium")
+
+[sub_resource type="Resource" id="Entry_dexterity_medium"]
+script = ExtResource("entry")
+Item = ExtResource("dexterity_medium")
+Placement = SubResource("Band_medium")
+
+[sub_resource type="Resource" id="Entry_vitality_medium"]
+script = ExtResource("entry")
+Item = ExtResource("vitality_medium")
+Placement = SubResource("Band_medium")
+
+[sub_resource type="Resource" id="Entry_intelligence_medium"]
+script = ExtResource("entry")
+Item = ExtResource("intelligence_medium")
+Placement = SubResource("Band_medium")
+
+[sub_resource type="Resource" id="Entry_healing_large"]
+script = ExtResource("entry")
+Weight = 5.0
+Item = ExtResource("healing_large")
+Placement = SubResource("Band_large")
+
+[sub_resource type="Resource" id="Entry_strength_large"]
+script = ExtResource("entry")
+Item = ExtResource("strength_large")
+Placement = SubResource("Band_large")
+
+[sub_resource type="Resource" id="Entry_dexterity_large"]
+script = ExtResource("entry")
+Item = ExtResource("dexterity_large")
+Placement = SubResource("Band_large")
+
+[sub_resource type="Resource" id="Entry_vitality_large"]
+script = ExtResource("entry")
+Item = ExtResource("vitality_large")
+Placement = SubResource("Band_large")
+
+[sub_resource type="Resource" id="Entry_intelligence_large"]
+script = ExtResource("entry")
+Item = ExtResource("intelligence_large")
+Placement = SubResource("Band_large")
 
 [sub_resource type="Resource" id="Pool_potions"]
 script = ExtResource("pool")
-Items = [SubResource("Entry_healing"), SubResource("Entry_strength"), SubResource("Entry_dexterity"), SubResource("Entry_vitality"), SubResource("Entry_intelligence")]
+Items = [SubResource("Entry_healing"), SubResource("Entry_strength"), SubResource("Entry_dexterity"), SubResource("Entry_vitality"), SubResource("Entry_intelligence"), SubResource("Entry_healing_medium"), SubResource("Entry_strength_medium"), SubResource("Entry_dexterity_medium"), SubResource("Entry_vitality_medium"), SubResource("Entry_intelligence_medium"), SubResource("Entry_healing_large"), SubResource("Entry_strength_large"), SubResource("Entry_dexterity_large"), SubResource("Entry_vitality_large"), SubResource("Entry_intelligence_large")]
 
 [sub_resource type="Resource" id="Stock_potions"]
 script = ExtResource("stock")
@@ -117,63 +190,19 @@ script = ExtResource("stock")
 Id = "tool"
 Pool = SubResource("Pool_tool")
 
-[sub_resource type="Resource" id="Entry_battleaxe"]
-script = ExtResource("entry")
-Item = ExtResource("battleaxe")
-
-[sub_resource type="Resource" id="Entry_sword"]
-script = ExtResource("entry")
-Item = ExtResource("sword")
-
-[sub_resource type="Resource" id="Entry_dagger"]
-script = ExtResource("entry")
-Item = ExtResource("dagger")
-
-[sub_resource type="Resource" id="Entry_crossbow"]
-script = ExtResource("entry")
-Item = ExtResource("crossbow")
-
-[sub_resource type="Resource" id="Entry_wand"]
-script = ExtResource("entry")
-Item = ExtResource("wand")
-
-[sub_resource type="Resource" id="Entry_crossbow_spiked"]
-script = ExtResource("entry")
-Item = ExtResource("crossbow_spiked")
-
-[sub_resource type="Resource" id="Pool_weapon"]
-script = ExtResource("pool")
-Items = [SubResource("Entry_battleaxe"), SubResource("Entry_sword"), SubResource("Entry_dagger"), SubResource("Entry_crossbow"), SubResource("Entry_wand"), SubResource("Entry_crossbow_spiked")]
-DropsByTier = true
-
 [sub_resource type="Resource" id="Stock_weapon"]
 script = ExtResource("stock")
 Id = "weapon"
-Pool = SubResource("Pool_weapon")
+Pool = ExtResource("weapon_pool")
+NewestTierOnly = true
 Quantity = 2
 DistinctItems = true
-
-[sub_resource type="Resource" id="Entry_coat"]
-script = ExtResource("entry")
-Item = ExtResource("coat")
-
-[sub_resource type="Resource" id="Entry_shield"]
-script = ExtResource("entry")
-Item = ExtResource("shield")
-
-[sub_resource type="Resource" id="Entry_plate"]
-script = ExtResource("entry")
-Item = ExtResource("plate")
-
-[sub_resource type="Resource" id="Pool_armor"]
-script = ExtResource("pool")
-Items = [SubResource("Entry_coat"), SubResource("Entry_shield"), SubResource("Entry_plate")]
-DropsByTier = true
 
 [sub_resource type="Resource" id="Stock_armor"]
 script = ExtResource("stock")
 Id = "armor"
-Pool = SubResource("Pool_armor")
+Pool = ExtResource("armor_pool")
+NewestTierOnly = true
 
 [sub_resource type="Resource" id="Entry_bolt_seeker"]
 script = ExtResource("entry")

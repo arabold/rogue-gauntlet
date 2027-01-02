@@ -65,7 +65,7 @@ public partial class ShopComponent : Node
 		{
 			string source = $"depth:{place.Depth}:shop:{Id}:{stock.Id}";
 			using var rng = _level.CreateSourceLootRng(source);
-			var drawn = stock.Pool.Draw(place, stock.Quantity, stock.DistinctItems, rng, ShopProfile.CanStock);
+			var drawn = stock.Draw(place, rng);
 			for (int i = 0; i < drawn.Count; i++)
 			{
 				var item = ItemFactory.Create(drawn[i].Item, Profile.CreationPolicy, place, rng, $"{source}:{i}");
