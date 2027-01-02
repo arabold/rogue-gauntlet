@@ -58,8 +58,8 @@ public partial class InventoryTab : RunMenuTab
 	/// <summary>What was selected when the pointer went down: the pointer moves the focus on press, before the niche
 	/// reports the click on release.</summary>
 	private GearSlotPanel _pressedSelection;
-	/// <summary>The held crystal as an entry of its own to show, and the weapon and crystal it was made for.</summary>
-	private (MagicStaff Staff, SpellCrystal Crystal, ItemQuality Quality, InventoryItemSlot Entry) _held;
+	/// <summary>The held crystal as an entry of its own to show, and the weapon and state it was made for.</summary>
+	private ((MagicStaff, SpellCrystal, ItemQuality, CurseProfile, bool, bool) State, InventoryItemSlot Entry) _held;
 
 	private Inventory Inventory => Player.Inventory;
 	private PlayerInventoryController Controller => Player.InventoryController;
@@ -290,7 +290,13 @@ public partial class InventoryTab : RunMenuTab
 		(string destroy, string sure) = entry.Item is MagicStaff ? ("Break", "Take Crystal?")
 			: ("Destroy", entry.Quantity > 1 ? $"Destroy All {entry.Quantity}?" : "Destroy It?");
 		return acts.Append(new("Drop", Drop, () => Report(Controller.TryDrop(entry, entry.Quantity)), Quiet: true))
-			.Append(new(_destroying ? sure : destroy, Destroy, () => Report(Controller.TryDestroy(entry)), Quiet: true));
+			.Append(new(_destroying ? sure : destroy, Destroy, () => DestroyEntry(entry), Quiet: true));
+	}
+
+	/// <summary>Destroys or breaks <paramref name="entry"/>; the accept key then rests, also on the crystal a broken wand left.</summary>
+	private void DestroyEntry(InventoryItemSlot entry)
+	{
+		if (Report(Controller.TryDestroy(entry))) _resting = _selected != null;
 	}
 
 	private IEnumerable<Act> WornActs(InventoryItemSlot entry)
@@ -513,8 +519,8 @@ public partial class InventoryTab : RunMenuTab
 	private InventoryItemSlot HeldCrystal(MagicStaff staff)
 	{
 		if (staff.Crystal == null) return null;
-		if (_held.Staff != staff || _held.Crystal != staff.Crystal || _held.Quality != staff.CrystalQuality)
-			_held = (staff, staff.Crystal, staff.CrystalQuality, new InventoryItemSlot { Item = staff.CreateEjectedCrystal(), Quantity = 1 });
+		var state = (staff, staff.Crystal, staff.CrystalQuality, staff.Curse, staff.IsBargain, staff.CurseStatusKnown);
+		if (_held.State != state) _held = (state, new InventoryItemSlot { Item = staff.CreateEjectedCrystal(), Quantity = 1 });
 		return _held.Entry;
 	}
 

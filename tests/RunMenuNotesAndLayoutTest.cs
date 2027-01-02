@@ -182,6 +182,53 @@ public class RunMenuNotesAndLayoutTest
 		}
 	}
 
+	/// <summary>
+	/// The accept press after breaking a wand only looks at the crystal it left; the next one sockets it. The worn wand's
+	/// crystal shows the wand's curse, and no longer once it is lifted.
+	/// </summary>
+	[TestCase]
+	public async Task ABrokenWandsCrystalIsLookedAtBeforeItIsSocketed()
+	{
+		using ISceneRunner runner = TestFactories.LoadCombatHarness();
+		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
+		RunMenu menu = TestFactories.AddRunMenu();
+		Player player = harness.Player;
+		try
+		{
+			var definition = TestFactories.Load<MagicStaff>("res://scenes/items/weapons/wand.tres");
+			var worn = (MagicStaff)ItemFactory.Create(definition);
+			var spare = (MagicStaff)ItemFactory.Create(definition);
+			spare.Crystal = TestFactories.Load<SpellCrystal>("res://scenes/items/crystals/crystal_tremor.tres");
+			SpellCrystal before = worn.Crystal;
+			TestFactories.EquipItem(player, worn, EquipmentSlot.WeaponHand);
+			AssertBool(player.InventoryController.PickupItem(spare)).IsTrue();
+			menu.Open(player, RunMenuPage.Inventory);
+			InventoryTab tab = menu.InventoryTab;
+
+			tab.List.Panels.Single(panel => panel.Slot?.Item == spare).FocusSlot();
+			tab.Invoke("menu_destroy");
+			tab.Invoke("menu_destroy");
+			AssertObject(tab.SelectedEntry.Item).IsInstanceOf<SpellCrystal>();
+			tab.Invoke("ui_accept");
+			AssertObject(worn.Crystal).IsEqual(before);
+			tab.Invoke("ui_accept");
+			AssertObject(worn.Crystal).IsEqual(spare.Crystal);
+
+			InventoryItemSlot wand = player.Inventory.Items.Single(entry => entry.Item == worn);
+			bool ShowsCurse() => ((SpellCrystal)tab.LoadSlot.Slot.Item).IsCursed;
+			var curse = TestFactories.Load<CurseProfile>("res://scenes/items/curse_profiles/backlash.tres");
+			player.Inventory.ChangeItem<MagicStaff>(wand, staff => staff.Curse = curse);
+			AssertBool(ShowsCurse()).IsTrue();
+			player.Inventory.ChangeItem<MagicStaff>(wand, staff => staff.LiftCurse());
+			AssertBool(ShowsCurse()).IsFalse();
+		}
+		finally
+		{
+			menu.Close();
+			menu.QueueFree();
+		}
+	}
+
 	[TestCase]
 	public async Task NotesTabSitsBetweenInventoryAndSystemAndDisplaysRunLogs()
 	{
