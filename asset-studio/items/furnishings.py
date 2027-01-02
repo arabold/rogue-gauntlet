@@ -22,7 +22,7 @@ from items import blood_fountains, borders, boss_doors, bosses, cathedral, den_c
 from items.solid import Assembly, lathe, loop, welded
 from items.furnishing_kit import (block, cushion, post, rod, ball, bend, framed, board, planks, square_post, stones, rivet,
                                   candle, lit, outline, rect, star, disc, facade, floor_plan, jag, painted, bands, strut,
-                                  turned, moved, grounded, ring, chain, torus, log, random, bone, skull, around, part)
+                                  turned, moved, grounded, ring, chain, torus, log, random, bone, skull, around, part, sweep)
 
 
 # ---------------------------------------------------------------------------- chapel
@@ -282,20 +282,27 @@ def vase_broken():
     return kit.Piece.merge(*pieces)
 
 
+BUST_CUT = .16  # how far up the pack's hero the bust ends
+
+
 def bust():
+    """A carved hero's head and shoulders (2.5 m tall) on a stepped pedestal with a name plate."""
     a, rng = Assembly(), random('bust')
-    stones(a, rng, -.5, .5, 0, .18, 1.0, 0, 1, 'stone_dark', span=(.5, .6))
-    square_post(a, rng, .56, .18, 1.25, slot='stone')
-    board(a, rng, (.86, .16, .86), (0, 1.3, 0), 'stone', chips=2, chip_slot='stone_cut')
-    a.add(cushion((1.0, .44, .58), (0, 1.56, 0), .5), 'marble')
-    a.add(post(.15, 1.7, 1.86, sides=10), 'marble')
-    a.add(ball((0, 2.08, .02), (.32, .34, .32), 12), 'marble')
-    a.add(block((.1, .14, .12), (0, 2.04, .33), .03), 'marble')
-    a.add(ball((0, 2.16, -.04), (.33, .3, .32), 12), 'marble')
-    a.add(loop((0, 0, 0), (.34, .36), .07, 16).rotate((90, 0, 0)).translate((0, 2.2, -.02)), 'gold')
+    stones(a, rng, -.58, .58, 0, .2, 1.16, 0, 1, 'stone_dark', span=(.5, .65))
+    board(a, rng, (.92, .16, .92), (0, .27, 0), 'stone', chips=2, chip_slot='stone_cut')
+    square_post(a, rng, .72, .34, 1.0, slot='stone')
+    board(a, rng, (1.0, .18, 1.0), (0, 1.06, 0), 'stone', chips=3, chip_slot='stone_cut')
+    a.add(block((.5, .26, .08), (0, .68, .37), .025), 'gold')
     for s in (-1, 1):
-        a.add(ball((s * .3, 2.22, .1), (.08, .05, .1), 6), 'gold')
-    return a.build()
+        a.add(rivet((s * .19, .68, .415), .035), 'bolt')
+    # The pack's own hero, cut off below the chest as sculptors do, on a turned foot.
+    a.add(lathe([(.36, 1.12), (.36, 1.18), (.24, 1.22), (.26, 1.34)], 12), 'marble')
+    hero = figure('knight_idle', ('Knight_Body', 'Knight_Head'))
+    lo, hi = np.asarray(hero.bounding_box()[:3]), np.asarray(hero.bounding_box()[3:])
+    cut = lo[1] + BUST_CUT * (hi[1] - lo[1])
+    hero = hero.trim_by_plane((0, 1, 0), cut).translate((-(lo[0] + hi[0]) / 2, -cut, 0)).scale((.84,) * 3).translate((0, 1.26, 0))
+    a.add(hero, 'marble')
+    return a.build(loose=True)
 
 
 def armor_stand():
@@ -448,19 +455,49 @@ def chopping_block():
 
 
 def pot_rack():
-    a = Assembly()
+    """A kitchen beam on iron straps (2.5 m wide, hung at 3 m): a skillet, a copper pot, a ladle, a string of onions and a
+    smoked ham, each on its own hook."""
+    a, rng = Assembly(), random('pot_rack')
     for s in (-1, 1):
-        a.add(block((.14, .16, .5), (s * .86, 2.64, .25)), 'iron_dark')
-        a.add(rivet((s * .86, 2.73, .12), .05, (0, 1, 0)), 'bolt')
-    a.add(rod((-1.0, 2.64, .42), (1.0, 2.64, .42), .06), 'iron')
-    for x in (-.55, 0, .55):
-        a.add(rod((x, 2.66, .42), (x, 2.38, .42), .03, 6), 'iron')
-    a.add(block((.1, .5, .06), (-.55, 2.16, .42), .02), 'iron')
-    a.add(lathe([(.32, 0), (.34, .08), (.3, .1), (.01, .05)], 14).rotate((90, 0, 0)).translate((-.55, 1.62, .42)), 'iron')
-    a.add(loop((0, 0, 0), (.17, .15), .04, 12).translate((0, 2.26, .42)), 'iron')
-    a.add(lathe([(.18, 1.8), (.27, 1.88), (.29, 2.04), (.25, 2.14), (.28, 2.18)], 12).translate((0, 0, .42)), 'iron')
-    a.add(rod((.55, 2.4, .42), (.55, 1.86, .42), .04, 6), 'wood')
-    a.add(ball((.55, 1.8, .44), (.14, .09, .14), 8), 'wood')
+        a.add(block((.2, .62, .1), (s * .92, 2.84, .05), .025), 'band')
+        a.add(block((.2, .16, .5), (s * .92, 2.72, .27), .03), 'band')
+        for y in (2.62, 3.06):
+            a.add(rivet((s * .92, y, .1), .055), 'bolt')
+    board(a, rng, (2.5, .24, .26), (0, 2.88, .36), 'wood', chips=3, wobble=.3)
+    for s in (-1, 1):
+        a.add(block((.12, .32, .34), (s * .92, 2.88, .36), .03), 'band')
+
+    def hook(x, y):
+        a.add(bend([(x, 2.84, .46), (x, 2.68, .54), (x, y, .46)], [.04, .04, .035], 6), 'iron')
+    for x, y in ((-.98, 2.44), (-.34, 2.5), (.18, 2.46), (.58, 2.44), (1.02, 2.46)):
+        hook(x, y)
+    # The skillet, its cooking side out.
+    pan = part(a)
+    pan.add(lathe([(.34, 0), (.42, .16), (.38, .17), (.3, .05), (.001, .05)], 14).rotate((90, 0, 0)).translate((-.98, 1.66, .36)), 'iron')
+    pan.add(bend([(-.98, 2.02, .44), (-.98, 2.3, .46), (-.98, 2.5, .46)], [.06, .05, .07], 7), 'iron')
+    a.join(pan.build_solid())
+    # The copper pot: a fat belly, a rolled rim and a bail.
+    a.add(lathe([(.22, 1.72), (.35, 1.84), (.37, 2.02), (.31, 2.16), (.35, 2.2), (.3, 2.21), (.001, 2.14)], 14).translate((-.34, 0, .42)), 'copper')
+    a.add(loop((0, 0, 0), (.3, .32), .035, 14).translate((-.34, 2.2, .42)), 'iron')
+    for s in (-1, 1):
+        a.add(ball((-.34 + s * .33, 2.16, .42), (.06, .07, .06), 7), 'bolt')
+    # The ladle.
+    a.add(bend([(.18, 2.5, .46), (.18, 2.1, .44), (.18, 1.86, .42)], [.05, .04, .05], 7), 'steel')
+    ladle = part(a)
+    ladle.add(ball((.18, 1.78, .46), (.17, .15, .16), 10), 'steel')
+    ladle.cut(ball((.18, 1.86, .52), (.13, .11, .12), 9), 'steel')
+    a.join(ladle.build_solid())
+    # Onions plaited on a rope.
+    a.add(rod((.58, 2.5, .44), (.58, 1.62, .4), .04, 6), 'rope')
+    for k, (dx, y, dz) in enumerate(((-.12, 2.26, .03), (.12, 2.14, .05), (-.1, 1.98, .06), (.12, 1.84, .04), (-.04, 1.66, .05))):
+        a.add(lathe([(.001, -.13), (.1, -.11), (.155, 0), (.11, .09), (.035, .14), (.025, .2)], 9).translate((.58 + dx, y, .42 + dz)), 'linen')
+    # A smoked ham, its bone up, tied round once.
+    a.add(lathe([(.001, 1.46), (.15, 1.48), (.27, 1.6), (.3, 1.76), (.24, 1.96), (.13, 2.12), (.09, 2.2)], 12).translate((1.02, 0, .4)), 'crust')
+    a.add(rod((1.02, 2.1, .4), (1.02, 2.38, .4), .06, 7), 'bone')
+    for dx in (-.06, .06):
+        a.add(ball((1.02 + dx, 2.4, .4), (.085, .085, .085), 8), 'bone')
+    a.add(torus(.255, .03, 1.95, 12, 5).translate((1.02, 0, .4)), 'rope')
+    a.add(torus(.1, .035, 2.3, 9, 5).translate((1.02, 0, .4)), 'rope')
     return a.build()
 
 
@@ -518,24 +555,64 @@ def weapon_rack():
     return a.build()
 
 
+def _tuft(a, rng, at, way, count, length, spread):
+    """Thick straws bursting out of a seam at `at` along `way`, their roots `spread` apart."""
+    at, way = np.asarray(at, float), np.asarray(way, float) / np.linalg.norm(way)
+    for k in range(count):
+        out = way + rng.uniform(-.4, .4, 3)
+        side = rng.uniform(-1, 1, 3) * spread
+        start = at + side - way * (side @ way)
+        a.add(rod(tuple(start - way * .1), tuple(start + out / np.linalg.norm(out) * length * rng.uniform(.7, 1.15)), .034, 5),
+              'hay' if k % 3 else 'straw_dark')
+
+
 def training_dummy():
+    """A stuffed sackcloth dummy (2.5 m tall) on a crossed foot: roped round the middle, straw bursting from its neck,
+    cuffs and a split seam, a battered target nailed to its chest and a pot for a helmet."""
     a, rng = Assembly(), random('training_dummy')
-    board(a, rng, (1.1, .14, .26), (0, .07, 0), 'wood_dark', chips=2)
-    board(a, rng, (.26, .14, 1.1), (0, .08, 0), 'wood_dark', chips=2)
-    square_post(a, rng, .2, .14, 2.0)
-    a.add(lathe([(.3, .86), (.4, 1.0), (.42, 1.5), (.34, 1.74), (.16, 1.84)], 10), 'straw')
-    for y in (1.06, 1.42):
-        a.add(ring(.36, .46, y, y + .09, 10), 'rope')
-    board(a, rng, (1.5, .16, .16), (0, 1.6, 0), chips=2)
+    board(a, rng, (1.3, .16, .3), (0, .08, 0), 'wood_dark', chips=2)
+    board(a, rng, (.3, .16, 1.3), (0, .1, 0), 'wood_dark', chips=2)
+    square_post(a, rng, .24, .14, 1.9)
     for s in (-1, 1):
-        a.add(rod((s * .5, 1.6, 0), (s * .72, 1.6, 0), .15, 8), 'straw')
-        a.add(rod((s * .58, 1.6, 0), (s * .64, 1.6, 0), .17, 8), 'rope')
-    a.add(ball((0, 2.12, 0), (.3, .32, .29), 10), 'linen')
-    a.add(ring(.1, .2, 1.82, 1.92, 8), 'rope')
+        strut(a, rng, (s * .5, .16, 0), (s * .08, .66, 0), .15, 'wood_dark')
+    board(a, rng, (1.7, .19, .19), (0, 1.56, 0), chips=2)
+    a.add(lathe([(.24, .68), (.43, .76), (.5, .94), (.4, 1.14), (.46, 1.36), (.47, 1.6), (.34, 1.76), (.15, 1.84)], 12)
+          .scale((1, 1, .86)), 'linen')
+    for y, tilt in ((1.1, 3), (1.18, -4)):
+        a.add(torus(.42, .05, 0, 12, 6).scale((1, 1, .88)).rotate((tilt, 0, tilt)).translate((0, y, 0)), 'rope')
+    a.add(bend([(.04, 1.14, .38), (.1, .98, .47), (.07, .8, .46)], [.05, .045, .05], 6), 'rope')
+    for s in (-1, 1):
+        sleeve = [(s * .3, 1.58, 0), (s * .5, 1.57, 0), (s * .68, 1.55, 0)]
+        a.add(bend(sleeve, [.22, .2, .18], 9), 'linen')
+        a.add(torus(.17, .05, 0, 9, 6).rotate((0, 0, 90)).translate((s * .64, 1.55, 0)), 'rope')
+        _tuft(a, rng, (s * .66, 1.55, 0), (s, -.1, .05), 11, .3, .13)
+    _tuft(a, rng, (0, .76, 0), (0, -1, .1), 14, .28, .34)
+    # A split seam on the hip.
+    _tuft(a, rng, (.36, .98, .24), (.7, .3, .7), 7, .24, .08)
+    # The target: a planked disc with painted rings, one arrow still in it.
+    face = [((90, 0, 0), (0, 0, 0)), ((-4, 0, 7), (-.02, 1.47, .47))]
+    target = part(a)
+    target.add(post(.36, -.05, .05, sides=14), 'wood_light')
+    for inner, outer, slot in ((.24, .31, 'cloth_red'), (.001, .13, 'cloth_red')):
+        target.cut(ring(inner, outer, .03, .12, 14) if inner > .01 else post(outer, .03, .12, sides=12), slot)
+    for x in (-.12, .12):
+        target.cut(block((.022, .05, .8), (x, .05, 0), .003), 'wood_light')
+    a.join(framed(target.build_solid(), face))
+    a.add(rod((.05, 1.5, .5), (.2, 1.62, .98), .03, 6), 'wood_dark')
+    for turn in (0, 90):
+        a.add(block((.15, .02, .2), (0, 0, 0), .004).rotate((0, 0, turn)).rotate((-14, 17, 0)).translate((.18, 1.604, .91)), 'cloth_red')
+    # The head: a tied sack with stitched eyes under an old pot.
+    a.add(ball((0, 2.12, .02), (.36, .34, .34), 12), 'linen')
+    a.add(torus(.17, .055, 1.84, 10, 6), 'rope')
+    _tuft(a, rng, (0, 1.82, 0), (0, -.15, 1), 6, .24, .2)
     for s in (-1, 1):
         for turn in (45, -45):
-            a.cut(block((.14, .035, .1), (0, 0, 0), .01).rotate((0, 0, turn)).translate((s * .12, 2.16, .27)), 'wick')
-    a.cut(block((.22, .03, .1), (0, 1.98, .27), .01), 'wick')
+            a.cut(block((.17, .045, .12), (0, 0, 0), .01).rotate((0, 0, turn)).translate((s * .14, 2.12, .345)), 'wick')
+    pot = part(a)
+    pot.add(lathe([(.42, 0), (.39, .1), (.37, .26), (.25, .38), (.001, .42)], 12), 'iron')
+    pot.add(torus(.405, .045, .02, 12, 6), 'iron')
+    pot.add(bend([(.36, .1, 0), (.62, .13, 0), (.8, .1, 0)], [.05, .045, .06], 6), 'iron')
+    a.join(pot.build_solid().rotate((-8, 24, -9)).translate((0, 2.24, 0)))
     return a.build()
 
 
@@ -686,16 +763,18 @@ def bucket():
 
 
 def bone_pile():
-    a, rng = Assembly(), random('bone_pile')
-    skull(a, -.2, .12, 20)
-    skull(a, .3, -.12, -35, .02)
-    for _ in range(8):
-        t = rng.uniform(0, np.pi)
-        length = rng.uniform(.5, .72)
-        cx, cz = rng.uniform(-.42, .42), rng.uniform(-.34, .34)
-        d = np.array([np.cos(t), 0, np.sin(t)]) * length / 2
-        y = rng.uniform(.07, .18)
-        bone(a, (cx - d[0], y, cz - d[2]), (cx + d[0], y + rng.uniform(-.04, .06), cz + d[2]))
+    """Picked bones in a loose heap (1.5 m across): a big skull leaning on a small one, a curl of ribs behind them and
+    long bones thrown round, with gaps that let each one read."""
+    a = Assembly()
+    skull(a, -.14, .16, 16, .06, tilt=-12, size=1.25)
+    skull(a, .42, -.02, 48, .0, tilt=8, size=.92)
+    a.add(bend([(-.72, .09, -.44), (-.3, .11, -.5), (.16, .09, -.46)], [.075, .08, .07], 7), 'bone')
+    for x, top in ((-.6, .42), (-.32, .52), (-.04, .44)):
+        arch = [(x, .1, -.5), (x - .04, top * .8, -.52), (x - .02, top, -.3), (x + .04, top * .72, -.08)]
+        a.add(sweep(arch, [.07, .075, .065, .035], 8, 6), 'bone')
+    for start, end, r in (((-.74, .07, .3), (-.3, .07, .62), .055), ((.06, .07, .62), (.62, .08, .42), .06), ((-.82, .06, -.2), (-.66, .07, .16), .055),
+                          ((.34, .08, -.56), (.78, .07, -.3), .055)):
+        bone(a, start, end, r, 4)
     return a.build(loose=True)
 
 
@@ -902,36 +981,6 @@ def fighting_ring():
     return a.build()
 
 
-def rat_king_heap():
-    """The rat king's heap (2.7 m across, 1.4 m tall): a mound of muck piled with broken boards, rags and bones, crowned
-    by a tarnished gold crown."""
-    a, rng = Assembly(), random('rat_king_heap')
-    a.add(ball((0, 0, 0), (1.3, .75, 1.2), 10).trim_by_plane((0, 1, 0), 0), 'soil')
-    for _ in range(3):
-        center = (rng.uniform(-.6, .6), 0, rng.uniform(-.6, .6))
-        a.add(ball(center, (rng.uniform(.45, .7), rng.uniform(.4, .6), rng.uniform(.45, .7)), 8).trim_by_plane((0, 1, 0), 0), 'soil')
-    for k in range(7):
-        t = rng.uniform(0, 2 * np.pi)
-        r = rng.uniform(.4, 1.0)
-        y = .75 * np.sqrt(max(0, 1 - (r / 1.25) ** 2)) - .08
-        frame = ((rng.uniform(-35, 35), np.degrees(t) + rng.uniform(-40, 40), rng.uniform(-30, 30)), (np.cos(t) * r, y, np.sin(t) * r))
-        board(a, rng, (rng.uniform(.7, 1.1), .08, .2), (0, 0, 0), 'wood' if k % 2 else 'wood_dark', frame, chips=1)
-    for k, (x, z) in enumerate(((.7, .5), (-.8, .2), (.2, -.85), (-.3, .8))):
-        a.add(cushion((.5, .12, .4), (0, 0, 0), .5).rotate((rng.uniform(-20, 20), rng.uniform(0, 180), 0))
-              .translate((x, .45 * np.sqrt(max(0, 1 - (np.hypot(x, z) / 1.3) ** 2)) + .05, z)), 'cloth_red' if k % 2 else 'linen')
-    for start, end in [((.9, .2, -.3), (1.3, .08, .1)), ((-1.1, .12, -.5), (-.7, .3, -.8)), ((.3, .55, .5), (.7, .3, .9))]:
-        bone(a, start, end, .07)
-    skull(a, -.5, .55, 30, .38, size=.7)
-    # The crown on top: a gold band with points.
-    top = .7
-    a.add(lathe([(.26, top - .04), (.26, top + .12), (.22, top + .12), (.22, top - .04)], 10), 'gold')
-    for k in range(5):
-        t = 2 * np.pi * k / 5
-        a.add(lathe([(.07, 0), (.001, .16)], 4).translate((np.cos(t) * .24, top + .1, np.sin(t) * .24)), 'gold')
-        a.add(ball((np.cos(t) * .24, top + .27, np.sin(t) * .24), (.035, .035, .035), 5), 'cloth_red')
-    return a.build()
-
-
 def archery_target():
     """A fat straw archery butt on a three-legged easel, taller than a man (2.4 m): a cushion-thick round of straw bound
     with rope bands, red and cream rings sunk into its face, leaning back on a rest bar, three arrows stuck in it."""
@@ -965,20 +1014,44 @@ def archery_target():
 
 
 def fallen_beam():
-    """A collapsed ceiling beam, one end propped on fallen stones, the other splintered."""
+    """A roof beam come down (4 m long): cracked along its grain, its upper end torn to long splinters over the stones it
+    brought with it, its iron strap sprung open, and a snapped rafter lying across it."""
     a, rng = Assembly(), random('fallen_beam')
-    board(a, rng, (4.0, .64, .64), (0, 0, 0), chips=4, wobble=0)
-    a.add(block((.22, .72, .72), (1.1, 0, 0), .04), 'iron_dark')
-    for y in (-.2, .2):
-        a.add(rivet((1.1, y, .36), .065), 'bolt')
-    tip = [(1.55 + .22 * (i % 2) + .1 * (i % 3), -.36 + .72 * i / 6) for i in range(7)]
-    a.cut(facade(outline(tip + [(2.4, .36), (2.4, -.36)]), .9, -.45), 'endgrain')
-    beam = turned(a.build(), 9, 'z')
-    beam = moved(beam, (0, -beam.verts[:, 1].min(), 0))
-    rubble = Assembly()
-    for x, y, z, size in [(1.35, .2, .02, (.7, .4, .6)), (1.82, .16, -.3, (.5, .32, .44)), (1.0, .14, .42, (.46, .28, .4))]:
-        board(rubble, rng, size, (x, y, z), 'stone', chips=2, wobble=12, chip_slot='stone_cut')
-    return kit.Piece.merge(beam, grounded(rubble.build(loose=True)))
+    lie = ((0, 0, 9), (0, .62, 0))
+    beam = part(a)
+    beam.add(block((3.2, .6, .6), (-.4, 0, 0), .06), 'wood')
+    # Splinters: wedges of heartwood, longest along one edge.
+    for y, z, length, w in ((.2, .2, .62, .2), (.2, -.03, .84, .22), (.18, -.22, .42, .17), (-.03, .2, .36, .2), (-.02, -.02, .56, .24), (-.05, -.22, .7, .17),
+                            (-.22, .18, .74, .17), (-.22, -.04, .4, .2), (-.2, -.22, .5, .18)):
+        root, tip = block((.1, w, w), (1.16, y, z), .01), block((.05, .04, .05), (1.2 + length, y * 1.15, z * 1.1), .005)
+        beam.add(mf.Manifold.batch_hull([root, tip]), 'wood_light')
+    # Long drying cracks, the sawn end's rings and bites out of the edges.
+    for x, y, length, w in ((-.9, .07, 1.5, .05), (.3, -.12, 1.0, .045), (-.1, .16, .6, .035)):
+        for side in (0, 90):
+            groove = mf.Manifold.batch_hull([block((length, .02, w), (0, -.07, 0), 0), block((length * .7, .02, .01), (0, -.0, 0), 0)])
+            groove = groove.rotate((180, 0, 0)).translate((x + side * .003, .3, y)).rotate((side, 0, 0))
+            beam.cut(groove, 'wood_dark')
+    beam.cut(block((.08, .7, .7), (-2.03, 0, 0), .0), 'endgrain')
+    for r in (.1, .2):
+        beam.cut(ring(r, r + .03, -.04, .04, 10).rotate((0, 0, 90)).translate((-1.99, .02, .02)), 'wood')
+    for x, y, z, s in ((-1.3, .3, .3, .2), (-.2, .3, -.3, .24), (.62, .3, .3, .18), (-1.94, .3, -.28, .26), (.1, -.3, .3, .2)):
+        beam.cut(block((s * 1.5, s, s), (0, 0, 0), .01).rotate((45, rng.uniform(-14, 14), rng.uniform(-10, 10))).translate((x, y, z)), 'wood_light')
+    # Iron straps, the far one sprung.
+    for x in (-1.3, .72):
+        beam.add(block((.24, .7, .7), (x, 0, 0), .04), 'iron_dark')
+        for y, z in ((.19, .35), (-.19, .35), (.19, -.35), (-.19, -.35)):
+            beam.add(rivet((x, y, z), .06), 'bolt')
+        for z in (-.18, .18):
+            beam.add(rivet((x, .35, z), .06, (0, 1, 0)), 'bolt')
+    beam.add(bend([(.72, .3, .36), (.8, .44, .5), (.92, .46, .68)], [.08, .07, .06], 4), 'iron_dark')
+    a.join(framed(beam.build_solid(), lie))
+    # The rafter over it.
+    board(a, rng, (1.9, .2, .28), (0, 0, 0), 'wood_dark', [((0, 0, 12), (0, 0, 0)), ((0, 62, 0), (-.5, .98, .0))], chips=3)
+    for x, y, z, size in ((1.3, .22, .1, (.74, .46, .64)), (1.72, .16, -.34, (.5, .34, .46)), (.96, .15, .46, (.48, .32, .42)), (1.72, .12, .4, (.34, .26, .34)),
+                          (.6, .11, -.46, (.36, .24, .32)), (-.1, .1, .5, (.3, .2, .28))):
+        board(a, rng, size, (x, y, z), 'stone', chips=3, wobble=12, chip_slot='stone_cut')
+    a.cut(block((8, 2, 8), (0, -1, 0), 0), 'stone')
+    return a.build(loose=True)
 
 
 # ---------------------------------------------------------------------------- rubble
@@ -1301,6 +1374,8 @@ def valve():
     for y in (.5, .92):
         flange(a, (0, y, z), (0, 1, 0))
     a.add(rod((0, .72, z + .3), (0, .72, z + .66), .24, 12), 'pipe')
+    a.add(torus(PIPE + .03, .055, .24, 14, 6).translate((0, 0, z)), 'band')
+    a.add(torus(PIPE + .03, .055, 0, 14, 6).rotate((90, 0, 0)).translate((0, 1.62, -.5)), 'band')
     flange(a, (0, .72, z + .64), (0, 0, 1), .36, .1, 6)
     a.add(ball((0, .72, z + .69), (.2, .2, .08), 12), 'pipe')
     return a.build()
@@ -1314,6 +1389,8 @@ def pipe_outlet():
     a.add(rod((0, y, WALL_END), (0, y, mouth), .52, 14), 'pipe')
     flange(a, (0, y, -.47), (0, 0, 1), .66, .14, 8)
     flange(a, (0, y, mouth - .06), (0, 0, 1), .62, .14, 8)
+    for z in (-.2, .2):
+        a.add(torus(.55, .06, 0, 16, 6).rotate((90, 0, 0)).translate((0, y, z)), 'band')
     a.cut(rod((0, y, -.3), (0, y, mouth + .1), .4, 14), 'socket')
     # Sludge lies in the bottom of the bore, held back by a riveted weir plate across the mouth.
     a.add(block((.6, .14, .8), (0, y - .34, .1), .02) ^ rod((0, y, -.3), (0, y, mouth - .14), .41, 14), 'slime')
@@ -1393,13 +1470,14 @@ def goo_barrel():
 
 
 def goo_puddle(width=1.6, depth=1.1, lobes=4, height=.16, seed='goo_puddle'):
-    """A slick of thick sewer goo heaped on the floor: overlapping soft lobes melted into one, domed up to `height`
-    (goo stands proud where water would run flat), flat underneath, a few bubbles swelling on top."""
+    """A slick of thick sewer goo on the floor: soft lobes melted into one, domed up to `height` (goo stands proud where
+    water would run flat), with fat bubbles in a cluster, burst ones sunk in the middle, and drops flung clear of it."""
     rng = random(seed)
     blobs = [(0.0, 0.0, width * .3, depth * .34, height)]
-    for _ in range(lobes):
-        blobs.append((rng.uniform(-.3, .3) * width, rng.uniform(-.24, .24) * depth, rng.uniform(.16, .26) * width,
-                      rng.uniform(.18, .28) * depth, height * rng.uniform(.55, .9)))
+    for k in range(lobes):
+        t = 2 * np.pi * (k + rng.uniform(-.25, .25)) / lobes
+        blobs.append((np.cos(t) * width * .27, np.sin(t) * depth * .25, rng.uniform(.15, .22) * width,
+                      rng.uniform(.17, .25) * depth, height * rng.uniform(.6, 1.0)))
 
     def field(x, y, z):
         # A smooth union of flattened ellipsoids: positive inside, as the level set expects.
@@ -1408,17 +1486,32 @@ def goo_puddle(width=1.6, depth=1.1, lobes=4, height=.16, seed='goo_puddle'):
             total += np.exp(-6 * (((x - cx) / rx) ** 2 + (y / h) ** 2 + ((z - cz) / rz) ** 2))
         # Zero where a lone lobe's ellipsoid surface would be; neighbours swell into one another.
         return float(np.log(max(total, 1e-12)) / 6 + 1)
-    reach = width * .62, height * 1.3, depth * .62
-    goo = mf.Manifold.level_set(field, [-reach[0], -.05, -reach[2], reach[0], reach[1], reach[2]], .05)
-    goo = goo.trim_by_plane((0, 1, 0), 0.0).simplify(.004)
+
+    def top(x, z):
+        return max((y for y in np.linspace(0, height * 1.5, 50) if field(x, y, z) > 0), default=0.0)
+    reach = width * .62, height * 1.5, depth * .62
+    # Cut a little above the floor: a grid this coarse frays where the dome runs down to it.
+    goo = mf.Manifold.level_set(field, [-reach[0], -.1, -reach[2], reach[0], reach[1], reach[2]], .05)
     a = Assembly()
-    a.add(goo, 'slime')
-    for _ in range(3):
-        x, z = rng.uniform(-.2, .2) * width, rng.uniform(-.15, .15) * depth
-        top = max(y for y in np.linspace(0, reach[1], 40) if field(x, y, z) > 0)
-        r = rng.uniform(.05, .09)
-        a.add(ball((x, top - r * .2, z), (r, r * .8, r), 8), 'slime')
-    return a.build()
+    a.add(goo.trim_by_plane((0, 1, 0), .025).translate((0, -.025, 0)).simplify(.006), 'slime')
+    cluster = rng.uniform(-.16, .16, 2) * (width, depth)
+    for k in range(6):
+        t, r = k * 2.4, (.15, .11, .13, .08, .1, .07)[k] * min(1, depth)
+        x, z = cluster + np.array([np.cos(t) * width, np.sin(t) * depth]) * .075 * np.sqrt(k) * 1.5
+        y = top(x, z) - .025
+        if y <= .03:
+            continue
+        if k % 3 == 2:
+            # A burst bubble: a soft rim round a dimple.
+            a.add(torus(r, r * .34, y, 12, 6).translate((x, 0, z)), 'slime')
+            a.cut(ball((x, y + r * .3, z), (r * .75, r * .6, r * .75), 9), 'slime')
+        else:
+            a.add(ball((x, y, z), (r, r * .85, r), 11), 'slime')
+    for k in range(5):
+        t = 2 * np.pi * (k + rng.uniform(.1, .8)) / 5
+        s = rng.uniform(.04, .085)
+        a.add(ball((np.cos(t) * width * .5, 0, np.sin(t) * depth * .5), (s * 1.2, s * .7, s), 9).trim_by_plane((0, 1, 0), 0), 'slime')
+    return a.build(loose=True)
 
 
 # ---------------------------------------------------------------------------- wall decor
@@ -1641,7 +1734,7 @@ KINDS = {
     'ham': ham, 'bread': bread, 'weapon_rack': weapon_rack, 'training_dummy': training_dummy, 'bunk_bed': bunk_bed,
     'war_map': war_map, 'shackles': shackles, 'hay_bale': hay_bale, 'hay_bales': hay_bales, 'bucket': bucket, 'bone_pile': bone_pile,
     'hanging_cage': hanging_cage,
-    'desk': desk, 'gallows': gallows, 'fighting_ring': fighting_ring, 'rat_king_heap': rat_king_heap,
+    'desk': desk, 'gallows': gallows, 'fighting_ring': fighting_ring,
     'archery_target': archery_target,
     'fallen_beam': fallen_beam, 'tapestry': tapestry, 'heraldic_shield': heraldic_shield, 'sconce': sconce,
     'rubble_scatter': rubble_scatter, 'rubble_small': rubble_small, 'rubble_medium': rubble_medium,

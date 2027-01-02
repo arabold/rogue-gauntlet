@@ -10,8 +10,12 @@ import numpy as np
 import manifold3d as mf
 from core import kit
 from items.foliage import lump
-from items.furnishing_kit import (around, ball, bend, block, board, bone, crate, cushion, framed, jag, keg, part, planks, post,
-                                  random, ring, rod, square_post, strut, sweep, tied_sack, torus)
+from items.furnishing_kit import (around, ball, bend, block, board, bone, coin, crate, cushion, floor_plan, floored, framed, jag, keg,
+                                  outline, part, planks, post, random, ring, rod, skull, solid, square_post, strut, sweep,
+                                  tied_sack, torus)
+from items.great_nests import _wonky
+from items.mining import _rock_chunk
+from items.rarities import _crown
 from items.sewer import _tooth_wheel
 from items.solid import Assembly, lathe
 
@@ -125,32 +129,69 @@ def gear_crate():
 
 # ---------------------------------------------------------------------------- settling basin
 
-def dredge_heap():
-    """What the basin gave up (2.8 m across): a slumped heap of silt with a fish's bones, a barrel's lid, a pipe end and an
-    old boot sticking out of it."""
-    a, r = Assembly(), random('dredge_heap')
-    a.add(_melted([((0, 0, 0), (1.3, .72, .95)), ((.72, 0, .3), (.72, .42, .66)), ((-.76, 0, -.14), (.7, .5, .68)), ((-.2, .4, -.2), (.6, .5, .5))]), 'soil')
-    # The fish: a spine out of the mud with ribs and a tail as wide as a hand is long.
-    spine = np.array([(-.34, .56, .5), (-.6, .96, .62), (-.94, 1.2, .66), (-1.26, 1.26, .62)])
-    a.add(sweep(spine, [.07, .07, .05], 9, 7), 'bone')
-    for k, t in enumerate((.3, .5, .7)):
-        c = spine[0] + (spine[-1] - spine[0]) * t + (0, .12, .03)
-        for s in (-1, 1):
-            a.add(bend([tuple(c), tuple(c + (.06, .04, s * (.3 - k * .05))), tuple(c + (.16, -.06, s * (.42 - k * .08)))], [.05, .045, .03], 6), 'bone')
-    a.add(mf.Manifold.hull_points(np.array([(-1.2, 1.26, .58), (-1.2, 1.26, .68), (-1.6, 1.6, .6), (-1.6, 1.6, .68), (-1.44, 1.22, .6), (-1.44, 1.22, .68),
-                                            (-1.66, .98, .6), (-1.66, .98, .68)], float)), 'bone')
-    lid = [((0, 0, 0), (0, 0, 0)), ((62, 0, 0), (0, 0, 0)), ((0, -24, 0), (.58, .62, .48))]
-    a.add(framed(post(.46, -.06, .06, sides=14), lid), 'wood')
-    a.add(framed(ring(.42, .5, -.08, .08, 14), lid), 'band')
-    for x in (-.14, .14):
-        a.cut(framed(block((.03, .06, 1.2), (x, .07, 0), .004), lid), 'wood_dark')
+def _fish_bones(a, frame):
+    """A big fish picked clean (1.5 m long), lying on its side about its middle before `frame`, its head toward -X: a wedge
+    of a skull with an open mouth and an eye hole through it, a knuckled spine, curved ribs and a forked tail."""
     b = part(a)
-    b.add(rod((.2, .5, -.3), (.62, 1.36, -.52), .24, 12), 'band')
-    _collar(b, (.6, 1.32, -.51), (-14, 0, -26), .34, 6, 'iron')
-    b.cut(rod((.45, 1.0, -.43), (.78, 1.7, -.61), .17, 12), 'socket')
+    head = [(-.8, .1), (-.62, .25), (-.38, .33), (-.17, .25), (-.1, 0), (-.17, -.25), (-.36, -.3), (-.6, -.2), (-.76, -.1), (-.52, .0)]
+    b.add(floor_plan(outline(head), .2, -.1), 'bone')
+    b.cut(post(.08, -.3, .3, -.4, -.12, 8), 'socket')
+    spine = [(-.16, 0, 0), (.1, .05, .01), (.38, .05, 0), (.62, 0, -.02)]
+    b.add(sweep(spine, [.085, .075, .05], 10, 7), 'bone')
+    for k, (x, reach) in enumerate(((.02, .36), (.17, .33), (.32, .26), (.46, .18))):
+        b.add(ball((x, .05, 0), (.06, .1, .1), 7), 'bone')
+        for s in (-1, 1):
+            b.add(bend([(x, .05, 0), (x + .05, .1, s * reach * .55), (x + .17, .04, s * reach)], [.05, .045, .022], 6), 'bone')
+    tail = [(.56, .05), (.72, .12), (.92, .34), (.86, .06), (.92, -.3), (.72, -.12), (.56, -.07)]
+    b.add(floor_plan(outline(tail), .1, -.06), 'bone')
+    a.join(framed(b.build_solid(), frame))
+
+
+def _barrel_lid(a, frame):
+    """A barrel's head torn off with its rim (1.2 m across): stubby stave ends in an iron hoop round a sunken plank disc."""
+    b = part(a)
+    b.add(ring(.43, .58, -.14, .14, 12), 'wood')
+    b.add(post(.47, -.1, .04, sides=12), 'wood_light')
+    b.add(ring(.54, .64, -.13, .03, 12), 'band')
+    for d in around(12, np.pi / 12):
+        turn = -np.degrees(np.arctan2(d[2], d[0]))
+        b.cut(block((.3, .16, .03), (.5, .15, 0), .004).rotate((0, turn, 0)), 'wood')
+    for x in (-.15, .14):
+        b.cut(block((.045, .09, .84), (x, .04, 0), .004), 'wood')
+    for d in around(6):
+        b.add(ball(tuple(d * .625 + (0, -.05, 0)), (.05, .05, .05), 6), 'bolt')
+    a.join(framed(b.build_solid(), frame))
+
+
+def dredge_heap():
+    """What the basin gave up (3.2 m across, 1.7 m tall): a bank of silt slumped out in lobes, and on it a fish's bones,
+    a barrel's lid, a bent pipe end, a broken plank and the stones the rakes brought up."""
+    a, rng = Assembly(), random('dredge_heap')
+    silt = _wonky(_melted([((.05, 0, -.3), (1.15, .86, .72)), ((.72, 0, -.2), (.72, .6, .7)), ((-.8, 0, -.2), (.74, .56, .7)),
+                           ((-.3, 0, .5), (.8, .36, .5)), ((.62, 0, .55), (.66, .28, .46)), ((-1.1, 0, .35), (.44, .2, .42)),
+                           ((1.15, 0, .3), (.4, .22, .4))], .11, 9), rng, .035)
+    a.add(silt, 'soil')
+
+    def top(x, z):
+        """The silt's height at x, z."""
+        return (silt ^ block((.04, 4, .04), (x, 1, z), 0)).bounding_box()[4]
+    # Clods that slid down the bank and stones raked up with the silt, both sunk in it.
+    for x, z, size in ((-.05, .9, .3), (1.06, .6, .3), (-1.28, .05, .32), (.2, -.2, .36), (1.36, -.12, .28)):
+        a.add(solid(_rock_chunk((x, top(x, z), z), (size * 1.3, size, size * 1.2), rng, tilt_deg=rng.uniform(-14, 14))), 'soil')
+    for x, z, size, slot in ((.2, .78, .27, 'stone_light'), (-.12, -.12, .22, 'stone'), (1.34, .28, .2, 'stone_light'), (-1.28, .5, .2, 'stone'),
+                             (.66, .9, .2, 'stone'), (-.34, -.5, .28, 'stone_light'), (-.62, .84, .15, 'stone_light')):
+        a.add(solid(_rock_chunk((x, top(x, z) + size * .16, z), (size * 1.25, size, size), rng, tilt_deg=rng.uniform(-25, 25))), slot)
+    _fish_bones(a, [((30, 0, 4), (0, 0, 0)), ((0, -12, 0), (-.74, top(-.74, .36) + .1, .36))])
+    _barrel_lid(a, [((48, 0, 0), (0, 0, 0)), ((0, 18, 0), (.66, top(.66, .2) + .22, .2))])
+    # The pipe: a bolted foot in the silt, a fat bend and an empty mouth.
+    b = part(a)
+    b.add(sweep([(.62, .3, -.5), (.64, .96, -.5), (.78, 1.3, -.46), (1.14, 1.42, -.36), (1.3, 1.42, -.32)], [.23], 16, 12), 'band')
+    _collar(b, (.63, .78, -.5), (0, 0, 0), .36, 6, 'iron')
+    _collar(b, (1.3, 1.42, -.32), (0, -14, -90), .36, 6, 'iron')
+    b.cut(rod((1.02, 1.42, -.39), (1.6, 1.42, -.245), .165, 12), 'socket')
     a.join(b.build_solid())
-    a.add(lump(r, (-.9, .1, .7), (.3, .16, .24), 'moss'))
-    return a.build()
+    board(a, rng, (.3, 1.15, .13), (0, .3, 0), 'wood', ((-24, 20, 32), (-.95, top(-.95, -.4), -.4)), chips=2)
+    return floored(a, 'soil')
 
 
 def dredge_rack():
@@ -176,28 +217,82 @@ def dredge_rack():
     return a.build()
 
 
+# ---------------------------------------------------------------------------- rat king's nest
+
+def rat_king_heap():
+    """The rat king's hoard (2.9 m across, 1.9 m tall), good from every side: a trampled bank of filth with burst kegs,
+    a crate and sacks sunk in it, and on top a gnawed cheese as wide as a cartwheel wearing a stolen crown."""
+    a, rng = Assembly(), random('rat_king_heap')
+    a.add(_wonky(_melted([((0, 0, 0), (1.2, .72, 1.15)), ((.85, 0, .5), (.56, .34, .56)), ((-.85, 0, .55), (.56, .3, .5)), ((-.75, 0, -.7), (.6, .36, .52)),
+                          ((.75, 0, -.75), (.56, .32, .5)), ((0, 0, 1.05), (.5, .22, .36))], .11, 9), rng, .03), 'soil')
+    # The cheese: a wedge cut out, holes gnawed through its rind, tooth marks along its edge.
+    cheese = part(a)
+    cheese.add(lathe([(.72, 0), (.8, .08), (.8, .48), (.72, .56), (.001, .58)], 18), 'rind')
+    cheese.cut(floor_plan(outline([(0, .08), (.62, .95), (-.3, 1.1)]), 1, -.1), 'cheese')
+    for degrees, y, r in ((150, .3, .13), (185, .16, .09), (205, .4, .1), (262, .26, .14), (300, .42, .09), (335, .2, .12), (12, .36, .1)):
+        t = np.radians(degrees)
+        cheese.cut(ball((np.cos(t) * .82, y, np.sin(t) * .82), (r, r, r), 9), 'cheese')
+    for x, z, r in ((-.42, -.1, .12), (.34, -.4, .1), (.5, .06, .08), (-.1, -.55, .09)):
+        cheese.cut(ball((x, .6, z), (r, r * .8, r), 9), 'cheese')
+    for k in range(4):
+        cheese.cut(ball((-.62 + k * .11, .58, .5 - k * -.05), (.09, .1, .09), 7), 'cheese')
+    a.join(cheese.build_solid().rotate((5, 0, -4)).translate((0, .6, -.05)))
+    _crown(a, (-.08, 1.16, -.16), .4, ((9, 20, -7), (0, 0, 0)), points=5)
+    keg(a, (-1.02, .36, .2), .38, .86, ((84, 64, 0), (0, 0, 0)), open_end=True)
+    keg(a, (.98, .44, -.3), .38, .84, ((10, 0, -16), (0, 0, 0)))
+    crate(a, (-.46, .14, -.82), .74, 24, -8)
+    tied_sack(a, (.84, .16, .62), .8, turn=30, tilt=8)
+    tied_sack(a, (.34, .2, -.96), .74, 'clay', turn=160, tilt=-8)
+    skull(a, .1, 1.08, 10, .16, tilt=-10, size=1.15)
+    for start, end, r in (((-.6, .3, .92), (-.16, .22, 1.3), .075), ((.3, .22, 1.0), (.84, .22, .98), .065), ((1.1, .2, .1), (1.36, .1, .5), .065),
+                          ((-1.3, .12, -.5), (-1.02, .3, -.84), .065)):
+        bone(a, start, end, r)
+    for k in range(13):
+        t, r = 2 * np.pi * k / 13 + rng.uniform(-.14, .14), rng.uniform(1.0, 1.2)
+        x, z = np.cos(t) * r, np.sin(t) * r
+        a.add(coin((x, .24 + rng.uniform(-.02, .1), z), .15, (rng.uniform(-30, 30), 0, rng.uniform(-30, 30))), 'trim' if k % 2 else 'gold')
+    return floored(a, 'soil')
+
+
 # ---------------------------------------------------------------------------- slime pit
 
 def slime_mound():
-    """A heap of living slime (1.9 m tall) that has eaten well: long bones and a dented helmet stand out of it, fat
-    bubbles swell on its flanks and it runs out across the floor."""
+    """A heap of living slime (2 m tall) that has eaten well: it runs down itself in thick folds and out across the floor,
+    bubbling, with a skull, ribs, a sword and a dented helmet half digested in it."""
     a = Assembly()
-    a.add(_melted([((0, 0, 0), (1.0, 1.2, .95)), ((.1, .9, -.05), (.62, .72, .6)), ((.8, 0, .4), (.7, .36, .6)), ((-.8, 0, .3), (.72, .42, .6)),
-                   ((.1, 0, .9), (.6, .3, .5)), ((-.3, 0, -.8), (.7, .4, .5)), ((1.3, 0, .6), (.4, .16, .3))]), 'slime')
-    for at, r in (((.5, 1.16, .16), .2), ((-.52, .72, .62), .25), ((-.1, .5, .9), .16), ((-.74, .4, -.3), .2), ((.72, .4, -.4), .17), ((-.1, 1.4, .46), .13)):
-        a.add(ball(at, (r, r, r), 12), 'slime')
-    # Bones on one side only and the helmet low on the other, so the heap never reads as a body.
-    bone(a, (-.2, 1.2, -.1), (-.62, 2.02, -.16), .1)
-    bone(a, (-.44, .8, .2), (-1.02, 1.56, .34), .1)
-    bone(a, (-.6, .3, .6), (-1.3, .44, 1.0), .085)
+    body = [((0, 0, 0), (1.0, .95, .95)), ((.1, .8, -.08), (.64, .7, .6)), ((.16, 1.4, -.1), (.42, .56, .4)),
+            ((.95, 0, .4), (.62, .3, .5)), ((-.9, 0, .4), (.62, .34, .5)), ((.1, 0, 1.02), (.55, .26, .46)), ((-.4, 0, -.85), (.66, .36, .46)),
+            ((.7, 0, -.7), (.5, .3, .42)), ((1.4, 0, .5), (.3, .15, .24)), ((-.6, 0, 1.08), (.3, .16, .26))]
+    # Folds run down from the crown and swell into fat drops; melted in, they stand out as soft ridges.
+    for turn, foot, r in ((95, .42, .2), (35, .74, .17), (152, .6, .18), (-62, .5, .2), (-140, .66, .17), (-12, 1.0, .14)):
+        d = np.array([np.cos(np.radians(turn)), 0, np.sin(np.radians(turn))])
+        for y in np.arange(1.5, foot, -.16):
+            out = np.interp(y, [.4, .9, 1.5], [1.0, .68, .36])
+            body.append((tuple(d * out + (.12, y, -.06)), (r * .8, r * 1.1, r * .8)))
+        body.append((tuple(d * (np.interp(foot, [.4, .9, 1.5], [1.0, .68, .36]) + .07) + (.12, foot, -.06)), (r * 1.25, r * 1.4, r * 1.25)))
+    a.add(_melted(body, .075, 6), 'slime')
+    for at, r in (((.42, 1.0, .5), .19), ((.62, .78, .56), .12), ((.36, .7, .62), .12), ((-.4, .46, .9), .13), ((-.8, .74, -.16), .2), ((-.66, .98, -.2), .11), ((.86, .52, -.24), .17),
+                  ((1.2, .2, .62), .12), ((.3, .24, 1.28), .11), ((-1.2, .24, .5), .13)):
+        a.add(ball(at, (r, r, r), 11), 'slime')
+    # The ribs and the sword on one side, skull and helmet low on the other, so the heap never reads as a body.
+    for k, (x, z) in enumerate(((-.5, .34), (-.68, .1), (-.78, -.16))):
+        a.add(sweep([(x + .1, .8, z), (x - .2, 1.14, z + .02), (x - .18, 1.38, z + .1), (x + .04, 1.52, z + .18)], [.085, .085, .07, .035], 9, 6), 'bone')
+    skull(a, -.5, .98, -24, .12, tilt=-16, size=1.3)
+    bone(a, (.5, .2, 1.0), (1.02, .34, 1.24), .085)
+    sword = part(a)
+    sword.add(block((.2, 1.1, .07), (0, -.5, 0), .03), 'steel')
+    sword.add(block((.62, .13, .16), (0, .08, 0), .04), 'gold')
+    sword.add(rod((0, .1, 0), (0, .46, 0), .065, 8), 'leather')
+    sword.add(ball((0, .52, 0), (.11, .11, .11), 9), 'gold')
+    a.join(sword.build_solid().rotate((-10, 24, -24)).translate((.46, 1.5, -.28)))
     b = part(a)
     b.add(lathe([(.4, 0), (.42, .16), (.34, .4), (.16, .54), (.001, .57)], 14), 'steel')
     b.add(ring(.34, .48, -.02, .12, 14), 'band')
     b.add(block((.1, .3, .16), (0, .02, .42), .03), 'band')
     b.add(block((.1, .2, .72), (0, .48, 0), .04), 'band')
     b.cut(post(.32, -.2, .2, sides=14), 'socket')
-    a.join(b.build_solid().rotate((58, 0, -34)).rotate((0, 20, 0)).translate((.64, .5, .6)))
-    return a.build()
+    a.join(b.build_solid().rotate((24, 0, -20)).rotate((0, 30, 0)).translate((.84, .34, .74)))
+    return floored(a, 'slime')
 
 
 def slime_eggs():
@@ -450,7 +545,7 @@ def column_capital():
 
 KINDS = {
     'great_pump': great_pump, 'pipe_rack': pipe_rack, 'pressure_drum': pressure_drum, 'gear_crate': gear_crate,
-    'dredge_heap': dredge_heap, 'dredge_rack': dredge_rack,
+    'rat_king_heap': rat_king_heap, 'dredge_heap': dredge_heap, 'dredge_rack': dredge_rack,
     'slime_mound': slime_mound, 'slime_eggs': slime_eggs, 'slime_outfall': slime_outfall,
     'root_trunk': root_trunk, 'root_breach': root_breach,
     'tarp_cargo': tarp_cargo, 'bale_stack': bale_stack, 'cargo_sled': cargo_sled, 'bottle_crate': bottle_crate,

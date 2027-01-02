@@ -1,29 +1,29 @@
 {
   "key": "furnishings/dredge_heap",
-  "inputs": "a5e3cc0d9d7835092f088e05170f46aeabc4c14c9d395d0c0ad000372f5431cd",
+  "inputs": "548382b5b3528df2420027cf0521085aeb6eda54852c5c1cf62bdd21b48857a8",
   "files": {
-    "dredge_heap.glb": "c0131c3f1dfedeeb5ecbcf15721adf20126ef4250e959fa5c065053d30235e81",
-    "lineup.png": "c65630633d66908f63c665b3e5eff994cdf4265766aba831ff7c91b2de0f4569"
+    "dredge_heap.glb": "87d5bb2cc0aff15559382df42221f03912c157e5f924f8f98b91fd0870b343c9",
+    "lineup.png": "ede49bf8ae30d2f4333e303b8ba7e4357086bbeea0d31425187f0c4ece4c2212"
   },
   "metadata": {
     "report": {
-      "triangles": 3616,
+      "triangles": 6796,
       "bounds": [
         [
-          -1.659999966621399,
+          -1.6067577600479126,
           0.0,
-          -0.9485888481140137
+          -1.0292224884033203
         ],
         [
-          1.4478261470794678,
-          1.600000023841858,
-          1.0066100358963013
+          1.5324944257736206,
+          1.7760456800460815,
+          1.0661696195602417
         ]
       ],
       "dimensions": [
-        3.1078261137008667,
-        1.600000023841858,
-        1.955198884010315
+        3.139252185821533,
+        1.7760456800460815,
+        2.095392107963562
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 2.395244121665557
+        "signed_volume": 2.901384990893978
       },
       "host_fit": null,
       "warnings": [],

@@ -1,29 +1,29 @@
 {
   "key": "furnishings/goo_puddle_small",
-  "inputs": "458249df48915c6cc872c51998494585e7e8e63c34686a8414e8213ca9cd3f61",
+  "inputs": "5e9eaa4372f7931cd646baf47cad77d40a5c446d3fd8fab40500ef3e970c453e",
   "files": {
-    "goo_puddle_small.glb": "80c46818fd0b71de7242f4146ba9a20365a325a27b3be9a667b508115ab26e5d",
-    "lineup.png": "e6f2184edfbdae4c920f8f600aab9bc15e83f3c45d8d63f4eae7f94430cab579"
+    "goo_puddle_small.glb": "a70d8a588d6ef0aef7163806b23f23b47f650015f86ff5f6a70b70ce675aaeb0",
+    "lineup.png": "faf97efe970f9f01a73296f2e3e2db5011d8ded06eb292aeb0ac00029cb29607"
   },
   "metadata": {
     "report": {
-      "triangles": 958,
+      "triangles": 2092,
       "bounds": [
         [
-          -0.508886456489563,
-          0.0,
-          -0.38130101561546326
+          -0.6932942271232605,
+          -0.011500000022351742,
+          -0.42234528064727783
         ],
         [
-          0.4426151216030121,
-          0.16753634810447693,
-          0.3719600737094879
+          0.5713709592819214,
+          0.22260713577270508,
+          0.5107584595680237
         ]
       ],
       "dimensions": [
-        0.9515015780925751,
-        0.16753634810447693,
-        0.7532610893249512
+        1.2646651864051819,
+        0.23410713579505682,
+        0.9331037402153015
       ],
       "materials": 1,
       "textures": [
@@ -33,15 +33,17 @@
         ]
       ],
       "topology": {
-        "components": 1,
+        "components": 6,
         "boundary_edges": 0,
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.04505185541379958
+        "signed_volume": 0.04455412728473109
       },
       "host_fit": null,
-      "warnings": [],
+      "warnings": [
+        "6 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
       "errors": []
     },
     "recipe": {

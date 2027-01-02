@@ -1,29 +1,29 @@
 {
   "key": "furnishings/bust_pedestal",
-  "inputs": "1287cd0ab0cec2e023372536c827763bf078b233fd8cd724915df8309a60b88d",
+  "inputs": "e0cfdd3497835976f37b6059dd51290af03e4fed67c55ee845c1eb54095e2376",
   "files": {
-    "bust_pedestal.glb": "d60a041134a9ba12a455a6aa1f9f6aaec0d0b28784c8b1b23f2c021162ba4fc9",
-    "lineup.png": "c7de0a3739b5124d9f9537fa60266554ff1c38bd831aceba2a240b1154c9ef88"
+    "bust_pedestal.glb": "fc8d165b32270fa73a8aafc2a8bc91b85942d4ec1b3849adabcbcdfc206364a1",
+    "lineup.png": "8dacb7bec234e5fa29180525eba4111efe2f6811b1a77308c54231a2a0175a0b"
   },
   "metadata": {
     "report": {
-      "triangles": 1302,
+      "triangles": 2960,
       "bounds": [
         [
-          -0.5086551904678345,
-          -0.0066290851682424545,
-          -0.5024285316467285
+          -0.5867379307746887,
+          -0.007319607771933079,
+          -0.5943618416786194
         ],
         [
-          0.5047351717948914,
-          2.4600000381469727,
-          0.5032227039337158
+          0.510171115398407,
+          2.6275291442871094,
+          0.599493145942688
         ]
       ],
       "dimensions": [
-        1.0133903622627258,
-        2.466629123315215,
-        1.0056512355804443
+        1.0969090461730957,
+        2.6348487520590425,
+        1.1938549876213074
       ],
       "materials": 2,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.941919524041956
+        "signed_volume": 1.3668921188754508
       },
       "host_fit": null,
       "warnings": [],
@@ -53,13 +53,13 @@
         "kind": "bust"
       },
       "color_mode": "world",
-      "topology": "closed_surface",
+      "topology": "closed_assembly",
       "placement": {
         "pivot": "authored",
         "scale": 1
       },
       "budget": {
-        "triangles": 1800,
+        "triangles": 4000,
         "materials": 2,
         "texture_size": 1024
       },

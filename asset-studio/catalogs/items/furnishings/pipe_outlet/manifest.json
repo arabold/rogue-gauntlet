@@ -1,13 +1,13 @@
 {
   "key": "furnishings/pipe_outlet",
-  "inputs": "b818fc64a9e94100ec90826c5c543bc0c85a1bc33b370ffa06ba5edeb13f5d9c",
+  "inputs": "4578de26d78246334fb7aae16b347165c6739281cbd229db759af1bd94c3aded",
   "files": {
-    "pipe_outlet.glb": "85b2c9164a83c4f242f6a34eb4a29e5261c9cbb98e1a9d716768fd7837e621a9",
-    "lineup.png": "d9e76b2b59f977e20036692d356edbc86462cf8202b491199559a7d6c24894d2"
+    "pipe_outlet.glb": "a22a0b02e17ac7fe9600268145ca25aa0869f224124dfb90d27b1715d2bbb402",
+    "lineup.png": "e4c6d23dcdb7e4f794b0a8e1f0e6e86fdbbdbead01c5c37ab53c2a60556510c8"
   },
   "metadata": {
     "report": {
-      "triangles": 1198,
+      "triangles": 1768,
       "bounds": [
         [
           -0.6600000262260437,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.1994792353134718
+        "signed_volume": 1.2380562371810127
       },
       "host_fit": null,
       "warnings": [],

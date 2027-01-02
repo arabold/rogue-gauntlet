@@ -1,29 +1,29 @@
 {
   "key": "furnishings/slime_mound",
-  "inputs": "8441800e477ec932fcbd041e3c1c9ef17723da3a6a9a290a817c3fb3f29f37c2",
+  "inputs": "c57dc22dbaff0242206bda5da9fd64668ede6e2317c30199edf90a72e69279cb",
   "files": {
-    "slime_mound.glb": "f1159e3d360c3f27c0fe8596251511b071a71c9d4cbb6bd2508d1b30e6a14c64",
-    "lineup.png": "10905db60fab0f230ff1aa4c2cbcea2efa635b6284090b5289b98acfc536ad8a"
+    "slime_mound.glb": "c3acaa8d4ab245a4f96b7d6c5a10de3d7c7695a32fd3f3ac64ed12b6c6942f6c",
+    "lineup.png": "6062a720cd495162d965fb3d6c82640199d3329cc69dbfea7f36281317d278f0"
   },
   "metadata": {
     "report": {
-      "triangles": 5378,
+      "triangles": 11318,
       "bounds": [
         [
-          -1.519726037979126,
+          -1.517985224723816,
           0.0,
-          -1.2986650466918945
+          -1.3087769746780396
         ],
         [
-          1.698067545890808,
-          2.1549999713897705,
-          1.398418664932251
+          1.6984009742736816,
+          2.0916428565979004,
+          1.4793133735656738
         ]
       ],
       "dimensions": [
-        3.217793583869934,
-        2.1549999713897705,
-        2.6970837116241455
+        3.2163861989974976,
+        2.0916428565979004,
+        2.7880903482437134
       ],
       "materials": 2,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 3.6744781926054606
+        "signed_volume": 4.158826520722044
       },
       "host_fit": null,
       "warnings": [],

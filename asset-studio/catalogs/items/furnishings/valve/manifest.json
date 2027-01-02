@@ -1,13 +1,13 @@
 {
   "key": "furnishings/valve",
-  "inputs": "b4455f27977f8fd594d43e7698d80f2d3d6e925a40d4efa8aa2996306f678fcc",
+  "inputs": "1e28bfde14e91a0b336166192b0ac97c043c33e885806c46d0e20d80fa6853ab",
   "files": {
-    "valve.glb": "5e76a6d864a4d39c97ba5b196cd38e4c0782f16519cf1f0fe99d150b042f0367",
-    "lineup.png": "ebebc726c8291c454b27d8ef3a182745c5282a9e21b702a7e7b5df5a3e382c68"
+    "valve.glb": "e4585e1cf71c6c3b2324ac730f23fc2b34c09a1daeaa10b57cdc77a2e6c10dbc",
+    "lineup.png": "9722f9efd1e9c8fe094a1fda435015adaf889a75a6ee9e1e1720d19c2e8a3518"
   },
   "metadata": {
     "report": {
-      "triangles": 1808,
+      "triangles": 2510,
       "bounds": [
         [
           -0.5400000214576721,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.4467565595106688
+        "signed_volume": 1.4834510465985857
       },
       "host_fit": null,
       "warnings": [],

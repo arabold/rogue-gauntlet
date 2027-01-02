@@ -7,13 +7,13 @@
     "kind": "bust"
   },
   "color_mode": "world",
-  "topology": "closed_surface",
+  "topology": "closed_assembly",
   "placement": {
     "pivot": "authored",
     "scale": 1
   },
   "budget": {
-    "triangles": 1800,
+    "triangles": 4000,
     "materials": 2,
     "texture_size": 1024
   },
