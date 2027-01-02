@@ -412,7 +412,7 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
-	/// <summary>Destroys the whole stack in <paramref name="source"/> for good: nothing lands on the floor and nothing is paid.</summary>
+	/// <summary>Destroys the whole stack in <paramref name="source"/> for good: nothing lands on the floor and nothing is paid. A wand or staff leaves its crystal in the pack.</summary>
 	public ItemOperationResult TryDestroy(InventoryItemSlot source)
 	{
 		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) { return Report(ItemFailure.Busy); }

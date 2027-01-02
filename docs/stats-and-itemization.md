@@ -159,7 +159,7 @@ Bloodthirst follows the original attack through cleaves, volleys, piercing shots
 
 Eligible random drops roll 15% ordinary, with a further 5% bargain from the second gear band onward. Compatible families have equal weight. Harmful jewelry always rolls ordinary Darkness. Fixed items, gatekeeper rewards, shop stock and portable lights stay clean. Uniques roll curses like any other drop.
 
-A bound item cannot be removed, displaced, dropped or destroyed while worn. A compatible crystal always exchanges with the one in a clean focus, even for an identical spell and quality. A cursed crystal binds the focus and prevents another exchange until cleansed.
+A bound item cannot be removed, displaced, dropped or destroyed while worn. A compatible crystal always exchanges with the one in a clean focus, even for an identical spell and quality. A cursed crystal binds the focus and prevents another exchange until cleansed. Breaking an unworn cursed wand or staff returns its crystal with the curse or bargain on it, known or still hidden.
 
 Remove Curse clears either variant on equipment or loose crystals. Known bargains require confirmation of the lost benefit. All unknown targets get the same warning. Enchantment adds an affix and lifts ordinary curses while preserving bargains. Cleansing preserves ordinary properties, leaves worn items equipped and releases any health ceiling without healing.
 

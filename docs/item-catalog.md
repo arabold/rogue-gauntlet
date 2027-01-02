@@ -208,7 +208,7 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 
 ### Spell crystals (4)
 
-One crystal per element ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) drops all four from Realm 1 in Normal, Magic (+15% spell power), and Rare (+30% spell power) qualities, tinted in `GamePalette.Quality` colors. One Asset Studio gem per element (fire, ice, air, earth) displays its spell name and element immediately; a dropped crystal may still carry a hidden curse that curses the weapon it is socketed into.
+One crystal per element ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it; breaking an unworn wand or staff returns its crystal too. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) drops all four from Realm 1 in Normal, Magic (+15% spell power), and Rare (+30% spell power) qualities, tinted in `GamePalette.Quality` colors. One Asset Studio gem per element (fire, ice, air, earth) displays its spell name and element immediately; a dropped crystal may still carry a hidden curse that curses the weapon it is socketed into.
 
 | Crystal | Element & role | Value |
 | --- | --- | --- |

@@ -7,7 +7,8 @@ using Godot;
 /// level and base hit, the crystal which spell it casts and its rarity bonus (<see cref="Quality"/>). Socketing a
 /// crystal into a wielded wand or staff swaps it for the one inside, which returns to the pack
 /// (<see cref="Inventory.Load"/>), so crystals are kept, never spent, and a weapon is never empty; a cursed weapon
-/// keeps its crystal. A dropped crystal may be cursed; socketing it passes the curse to the weapon, which then keeps it.
+/// keeps its crystal. Breaking a wand or staff frees its crystal (<see cref="Inventory.DestroyItem"/>). A dropped crystal may
+/// be cursed; socketing it passes the curse to the weapon, and breaking the weapon gives it back.
 /// </summary>
 [Tool]
 [GlobalClass]
