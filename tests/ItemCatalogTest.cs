@@ -364,9 +364,9 @@ public class ItemCatalogTest
 			((Node)instance).Free();
 		}
 
-		// Every missile set fires a homing volley of each element.
+		// Every missile set fires a homing volley of each spell element; no spell deals poison.
 		foreach (var missiles in weapons.Select(weapon => weapon.Missiles).Distinct())
-			foreach (DamageElement element in Enum.GetValues<DamageElement>().Where(element => element != DamageElement.None))
+			foreach (DamageElement element in Enum.GetValues<DamageElement>().Where(element => element is not (DamageElement.None or DamageElement.Poison)))
 			{
 				var attack = missiles.For(element);
 				AssertString(attack.ResourcePath).OverrideFailureMessage(missiles.ResourcePath).StartsWith("res://scenes/magic/missile/");

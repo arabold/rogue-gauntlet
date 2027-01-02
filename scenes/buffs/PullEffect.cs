@@ -20,5 +20,5 @@ public partial class PullEffect : Effect
 	public override DamageContext Carry(in DamageContext contact, int level, float powerScale = 1f) =>
 		contact with { Pull = new ContactPull(Gap, ScaledAmountAt(level, powerScale)) };
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => "Drags the target in";
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) => "Drags the target in";
 }

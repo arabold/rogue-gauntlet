@@ -36,7 +36,6 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 	/// <summary>Optional standing-ground zone left by impacts or across the cast area.</summary>
 	[Export] public StandingGroundProfile Ground { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(TargetsByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
-	public override float DamageScaleAt(int level) => SpellLevels.At(DamageScaleByLevel, level, 1f);
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
@@ -56,9 +55,9 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
 		List<DescriptionLine> lines = [new(SpellLevels.Damage(hit) + " per hit", StatType.MinDamage)];
 		if (Delivery.Splashes && SplashDamageScale < 1) lines.Add($"{SplashDamageScale:0%} to those beside it");
-		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, powerScale: power.EffectScale));
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, powerScale: power.EffectScale));
 		if (Ground != null)
-			lines.AddRange(Ground.DescribeAttached(in power, hit));
+			lines.AddRange(Ground.DescribeAttached(in power));
 		lines.AddRange(Delivery.DescribeLevel(power.Level));
 		return lines;
 	}

@@ -97,6 +97,8 @@ public partial class MonsterDefinition : Resource
 	[Export(PropertyHint.Range, "-1,1,0.05")] public float EarthResistance { get; set; }
 	[Export(PropertyHint.Range, "-1,1,0.05")] public float AirResistance { get; set; }
 	[Export(PropertyHint.Range, "-1,1,0.05")] public float WaterResistance { get; set; }
+	/// <summary>The dead and things of stone are immune (1); spiders, snakes and slimes resist half.</summary>
+	[Export(PropertyHint.Range, "-1,1,0.05")] public float PoisonResistance { get; set; }
 	/// <summary>What the monster drops on death and how often.</summary>
 	[Export] public LootDropProfile Loot { get; set; }
 	[Export] public EnemyBehaviorProfile Behavior { get; set; }
@@ -108,6 +110,7 @@ public partial class MonsterDefinition : Resource
 		DamageElement.Earth => EarthResistance,
 		DamageElement.Air => AirResistance,
 		DamageElement.Water => WaterResistance,
+		DamageElement.Poison => PoisonResistance,
 		_ => 0,
 	};
 

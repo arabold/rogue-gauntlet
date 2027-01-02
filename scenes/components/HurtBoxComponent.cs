@@ -201,6 +201,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		bool reactionSuppressed = false;
 		bool lethal = false;
 		float healthLost = 0;
+		ulong applied = 0;
 		DamageResolution Resolved(DamageOutcome outcome, float amount = 0)
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "damage.resolved", ("source", CombatTrace.Identity(snapshot.SourceNode)),
@@ -221,7 +222,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			var feedback = new CombatContactFeedback(snapshot, this, outcome, amount, healthLost, emphasis, reaction,
 				reactionSuppressed, lethal || HealthComponent?.IsDead == true,
 				armorReduction > 0 ? armorReduction / (armorReduction + amount) : 0, ContactPoint(snapshot), snapshot.IncomingDirection,
-				snapshot.Feedback ?? FeedbackProfile?.Capture() ?? default);
+				snapshot.Feedback ?? FeedbackProfile?.Capture() ?? default, applied);
 			PublishContactResolved(in feedback);
 			return new DamageResolution(outcome, amount, hitStopScale);
 		}
@@ -316,14 +317,14 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			{
 				// A ward takes the damage, not the chain around the body: what holds the target there lands with it.
 				Pull(contact);
-				ApplyEffects(contact, attackerFaction, random, 0);
+				applied = ApplyEffects(contact, attackerFaction, random, 0);
 			}
 			NoticeHit();
 			if (isDefended) return Resolved(defenseEval.Outcome);
 			// An attack without damage of its own lands its effects, unless a ward stands in its way.
 			if (!pulls && contact.Amount <= 0 && shield == null && Buffs != null && !contact.Payload.IsEmpty)
 			{
-				ApplyEffects(contact, attackerFaction, random, 0);
+				applied = ApplyEffects(contact, attackerFaction, random, 0);
 				return Resolved(DamageOutcome.Affected);
 			}
 			// An element the defender resists outright reads as immunity, not as a ward's absorption.
@@ -355,7 +356,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		else if (pushes && !lethal)
 			MovementComponent?.PushForced(contact.ForcedPushDirection, contact.ForcedPush, contact.PushBreaksCommitment);
 		if (pulls && !lethal) Pull(contact);
-		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
+		if (!isDefended && !lethal) applied = ApplyEffects(contact, attackerFaction, random, finalDamage);
 
 		return isDefended ? Resolved(defenseEval.Outcome, finalDamage) : Resolved(DamageOutcome.Damaged, finalDamage);
 	}
@@ -418,15 +419,14 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	/// <summary>
 	/// Apply the contact's entries only after it has survived defenses, armor, wards and death, whatever delivered
 	/// it, each rolling its chance on the contact's stream and dosed by the defender's resistance to its element, which
-	/// can resist it outright. Lasting ones belong to the defender, lit by the contact's hit and credited to its
-	/// attacker, so they outlive the spell or blow that set them.
+	/// can resist it outright. Lasting ones belong to the defender and are credited to the attacker, so they outlive the spell or blow that set them.
 	/// </summary>
-	private void ApplyEffects(in DamageContext contact, DamageSourceFlags attackerFaction, RandomNumberGenerator random, float finalDamage)
+	private ulong ApplyEffects(in DamageContext contact, DamageSourceFlags attackerFaction, RandomNumberGenerator random, float finalDamage)
 	{
-		if (Buffs == null || contact.Payload.IsEmpty) return;
-		var context = new EffectContext(contact.Payload.Level, contact.Amount, contact.OwnerNode, attackerFaction, random,
+		if (Buffs == null || contact.Payload.IsEmpty) return 0;
+		var context = new EffectContext(contact.Payload.Level, contact.OwnerNode, attackerFaction, random,
 			PowerScale: contact.Payload.EffectScale, Dealt: finalDamage, Credit: contact.Credit);
-		Effect.ApplyDosed(Buffs.Target, this, in context, contact.Payload.Effects, contact.Element, contact.ExecutionId);
+		return Effect.ApplyDosed(Buffs.Target, this, in context, contact.Payload.Effects, contact.Element, contact.ExecutionId);
 	}
 
 	/// <summary>The actor's facing: its movement's look direction, or the hurtbox's own forward without one.</summary>

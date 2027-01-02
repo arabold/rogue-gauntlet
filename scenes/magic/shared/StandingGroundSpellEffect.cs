@@ -32,5 +32,5 @@ public partial class StandingGroundSpellEffect : SpellEffect
 	}
 
 	public override IEnumerable<DescriptionLine> DescribeLevel(in SpellPower power) =>
-		Contact?.Ground?.DescribeAttached(in power, power.Hit) ?? [];
+		Contact?.Ground?.DescribeAttached(in power) ?? [];
 }

@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-HitShare = 0.25
+WeaponShare = 0.3
 Element = 1
 Ticks = 2.0
 Seconds = 2.0

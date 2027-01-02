@@ -68,7 +68,7 @@ public partial class StateEffect : LastingEffect
 		base.CanApplyTo(target) && !(Incapacitates && target?.ResistsIncapacitation == true)
 			&& !(State == ActorState.Cowering && target?.ResistsFear == true);
 
-	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => new SaveData(State);
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation, int level) => new SaveData(State);
 
 	/// <summary>A save's state effect: the state it puts its target in.</summary>
 	public sealed record SaveData(ActorState State) : LastingEffectSaveData
@@ -76,7 +76,7 @@ public partial class StateEffect : LastingEffect
 		public override LastingEffect CreateEffect() => new StateEffect { State = State };
 	}
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => State == ActorState.Vulnerable
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) => State == ActorState.Vulnerable
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
 		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
 			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", ActorState.Rooted => "Roots",

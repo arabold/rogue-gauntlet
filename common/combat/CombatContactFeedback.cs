@@ -4,12 +4,20 @@ using Godot;
 /// One immutable observation of a completed damage-resolution path. <paramref name="Damage"/> is what the blow was worth,
 /// overkill included; <paramref name="HealthLost"/> is what it really took from the target. <paramref name="ArmorShare"/> is the
 /// fraction of it armor stopped, and <paramref name="Position"/> the point on the target's side where it landed.
+/// <paramref name="AppliedEffects"/> has a bit set for each of the contact's entries that took hold (<see cref="Applied"/>).
 /// </summary>
 public readonly record struct CombatContactFeedback(DamageContext Context, HurtBoxComponent Target,
 	DamageOutcome Outcome, float Damage, float HealthLost, DamageEmphasis Emphasis, HitReaction? Reaction,
 	bool ReactionSuppressed, bool Lethal, float ArmorShare, Vector3 Position, Vector3 IncomingDirection,
-	CombatFeedbackSettings Settings)
+	CombatFeedbackSettings Settings, ulong AppliedEffects = 0)
 {
+	/// <summary>Whether <paramref name="effect"/> rode this contact and took hold of the target.</summary>
+	public bool Applied(Effect effect)
+	{
+		int index = System.Array.IndexOf(Context.Payload.Effects ?? [], effect);
+		return index >= 0 && (AppliedEffects & 1UL << index) != 0;
+	}
+
 	private const float LightestWeight = .75f, HeaviestWeight = 1.7f, KillingWeight = 1.5f;
 	/// <summary>The share of the target's full health that makes a blow as heavy as it gets.</summary>
 	private const float HeavyHealthShare = .35f;

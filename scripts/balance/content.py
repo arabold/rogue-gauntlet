@@ -163,6 +163,18 @@ def _damaging_actions(file: R.TextResource, definition: R.Section):
     return [(f, a) for f, a in actions if (f.get(a, "MaxDamage") or 0) > 0]
 
 
+def _action_entries(file: R.TextResource, action: R.Section):
+    """The burn and poison entries an action's attack or spell leaves, including those its spell scene's definition holds."""
+    found = _entries(file, action)
+    if isinstance(spell := file.get(action, "Spell"), R.Ref):
+        f, s = file.follow(spell)
+        if isinstance(ref := f.get(s, "SpellScene"), R.Ref):
+            scene = R.load(R.res_path(f.ext_path(ref.id)))
+            if isinstance(definition := scene.get(scene.root, "Definition"), R.Ref):
+                found += _entries(*scene.follow(definition))
+    return [(f, e) for f, e in found if f.get(e, "Points", 0.0) < 0]
+
+
 def _volley(file: R.TextResource, action: R.Section) -> tuple[int, float]:
     """Projectiles per attack and the share of the action's damage each deals."""
     attack = file.get(action, "Attack")
@@ -229,12 +241,23 @@ def monsters(match=None) -> Group:
         g.add(name, d, s, "MaxHealth", float(max(1, round(target.hp))))
         g.add(name, d, s, "Armor", snap(target.armor, 0.5))
         damage_scale = (lo + hi) / (pf.get(primary, "MinDamage") + pf.get(primary, "MaxDamage"))
+        marked = set()
         for f, a in attacks:
             label = f"{name}: {f.get(a, 'resource_name') or a.id}"
             new_lo, new_hi = (lo, hi) if a is primary else (snap(f.get(a, "MinDamage") * damage_scale, 0.5),
                                                               snap(f.get(a, "MaxDamage") * damage_scale, 0.5, 0.5))
             g.add(label, f, a, "MinDamage", new_lo)
             g.add(label, f, a, "MaxDamage", new_hi)
+            for ef, entry in _action_entries(f, a):
+                if (ef.path, entry.start) in marked:
+                    continue  # attacks that share one venom take the first one's amount
+                marked.add((ef.path, entry.start))
+                share = P.LASTING_DAMAGE.get(ef.path.stem)
+                if share is None:
+                    g.note(f"{label}: no burn or poison share in params.LASTING_DAMAGE, so its points stay as authored")
+                    continue
+                per_second = snap(share * (new_lo + new_hi) / 2, 1.0, 1.0)
+                g.add(label, ef, entry, "Points", -per_second / ef.get(entry, "Ticks", 1.0), exact=True)
         _poise(g, d, name, archetype)
         radius, typical = _body_radius(d), P.ARCHETYPES[archetype]["radius"]
         if radius is not None and abs(radius - typical) > P.RADIUS_TOLERANCE:
@@ -712,6 +735,14 @@ def weapons(match=None) -> Group:
 
 # --- Spells ---------------------------------------------------------------------------------------
 
+@functools.cache
+def _mage_hit(level: int) -> float:
+    """The expected Mage's mean spell hit over the depths where a spell of `level` is the one in hand."""
+    last = M.tier_depth(level + 1) - 1 if level < len(W.tier_bands()) else P.DEPTHS
+    depths = range(1 if level == 1 else int(M.tier_depth(level)), int(last) + 1)
+    return sum(M.hero("mage", depth).spell_hit for depth in depths) / len(depths)
+
+
 def spells(match=None) -> Group:
     """
     Each spell's level series, built from its base and the level rules (`spells.derive`), and its mana per level from
@@ -748,6 +779,10 @@ def spells(match=None) -> Group:
                 g.note(f"{s.title} {note}")
             s = replace(s, values=s.values | series)  # priced on the series as written, so one run settles the mana
         levels = range(1, s.levels + 1)
+        for e in s.of("burn"):
+            g.add(s.title, e.file, e.section, "PointsByLevel", R.Floats(
+                -snap(P.MAGIC["burn_share"] * _mage_hit(level) * s.scale(level) / e.file.get(e.section, "Ticks", 1.0), 0.5, 0.5)
+                for level in levels))
         mana = R.Floats(s.mana(level) for level in levels)
         g.add(s.title, s.file, s.section, "ManaCostByLevel", mana)
         current = s.file.get(s.section, "ManaCostByLevel") or []

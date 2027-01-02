@@ -17,7 +17,8 @@
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-HitShare = 0.3
+Points = -19.0
+Element = 6
 Seconds = 4.0
 Look = ExtResource("fx_1")
 StartMessage = "You feel sick as venom courses through your veins."

@@ -239,13 +239,16 @@ GRADES |= {base: dict(power=UNIQUE_POWER) for base in UNIQUES}
 #   exponential with this mean in metres (2,825 monster positions, depths 1-25).
 # - `slowed`: a chilled monster's share of its speed (SlowStatusComponent). `chill`: the monster-seconds each chilled
 #   second takes, which the harness's standing hero cannot measure directly; the simulator plays the slow itself.
+# - `burn_share`: a spell's burn takes this share of the expected Mage's hit at each level a second. `derive` writes it as
+#   fixed points (HealthOverTime.PointsByLevel), so no single hit changes it.
 # - `zone_presence`: average fraction of a monster pack caught in a standing-ground zone per second (unmeasured).
 # - `cast`: the seconds a cast takes (MagicStaff.SecondaryPerformDuration).
 # - `cap`: no cast is worth more than this share of the Mage's pool where its level drops, so a full pool holds two;
 #   `derive` builds each level to fit it (SPELL_RULES).
 # - `lone`: a cast on one monster keeps at least this share of its worth on the pack, and `audit` flags a level below
 #   it: aimed spells (`aimed`) and area spells with their mark (`area`).
-MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.30, burn=0.70, slowed=0.5,
+MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.30, burn=0.70,
+             burn_share=0.25, slowed=0.5,
              deceleration=16.0, room=5.15, cast=0.36, projectile=0.2, zone_presence=0.15,
              bands=dict(tempo=(0.26, 0.34, 0.40, 0.45, 0.50),
                         control=(0.50, 0.50, 0.50, 0.50, 0.50)),
@@ -416,6 +419,14 @@ REQUIREMENTS = dict(
 SURVIVAL_TOLERANCE = 0.05     # absolute difference from the playable class mean after each gatekeeper
 PARITY_TOLERANCE = 0.10        # every class's realm cost (its floors and the gatekeeper) within +-10% of the class mean
 MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ more: classes have favorable matchups
+
+# The burn or poison a monster's attack leaves: the health it takes a second over the mean hit of the first action that
+# carries it, by the file that holds the entry. `derive` writes it as fixed points, so a grazing and a heavy blow of one
+# attack poison alike. Pools and trails, which have no hit, keep authored points.
+LASTING_DAMAGE = dict(rat_combat=0.30, sewer_rat_combat=0.30, giant_rat_combat=0.07, spiderling_combat=0.24,
+                      spiderling_brood_combat=0.24, giant_spider_combat=0.17, snake_combat=0.25,
+                      snake_summoned_combat=0.25, acid_spatter_combat=0.44, gelatinous_cube_combat=0.24,
+                      demon_combat=0.25, demon_hellfire_rain_combat=0.25)
 
 # --- Monster archetypes, relative to the standard monster at the same depth ------------------------
 # armor = share of the reference hero's mean hit (it blocks half that on average); kind decides avoidance; support heals

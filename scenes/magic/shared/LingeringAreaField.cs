@@ -50,7 +50,6 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	public SpellContactDefinition Definition { get; private set; }
 	public VisualEffectInstance Visual { get; private set; }
 	public AreaVisibility Visibility { get; private set; }
-	public AttackStats CastHit { get; private set; }
 	public DamageSourceFlags CasterFaction { get; private set; }
 	public int Level { get; private set; }
 	public float EffectScale { get; private set; } = 1f;
@@ -102,7 +101,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	}
 
 	private void ConfigureStandingGround(in AreaCastLifecycle.Cast cast, SpellContactDefinition definition,
-		StandingGroundProfile profile, AttackStats hit, int level, float effectScale, Vector3 center, float radius,
+		StandingGroundProfile profile, int level, float effectScale, Vector3 center, float radius,
 		float duration, VisualEffectInstance visual, AreaVisibility visibility)
 	{
 		_ended = false;
@@ -111,7 +110,6 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		Cast = cast;
 		Definition = definition;
 		_profile = profile;
-		CastHit = hit;
 		Level = level;
 		EffectScale = effectScale;
 		Radius = radius;
@@ -190,7 +188,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 			if (_nextStatusTick.TryGetValue(target, out double next) && Clock < next) continue;
 			if (!IsVisibleTarget(target)) continue;
 			if (target is not IBuffTarget { Buffs: not null, HurtBox: { Invulnerable: false } hurtBox } buffTarget) continue;
-			var context = new EffectContext(Level, CastHit.Average, casterOrNull, CasterFaction, Cast.Random, PowerScale: EffectScale, Credit: Cast.Credit);
+			var context = new EffectContext(Level, casterOrNull, CasterFaction, Cast.Random, PowerScale: EffectScale, Credit: Cast.Credit);
 			Effect.ApplyDosed(buffTarget, hurtBox, in context, effects, Definition.Element);
 			_nextStatusTick[target] = Clock + _profile.TickInterval;
 		}
@@ -248,8 +246,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		visual.Position = Vector3.Zero;
 		visual.ResetPhysicsInterpolation();
 		visual.SetVisibility(visibility);
-		AttackStats resolvedHit = power.ResolveDamage(definition.DamageScaleAt(power.Level));
-		field.ConfigureStandingGround(cast, definition, profile, resolvedHit, power.Level, power.EffectScale, position, boundingRadius,
+		field.ConfigureStandingGround(cast, definition, profile, power.Level, power.EffectScale, position, boundingRadius,
 			profile.DurationAt(power.Level), visual, visibility);
 		return field;
 	}

@@ -18,16 +18,17 @@ public static class ResistanceRules
 	public const float Immune = 1f;
 
 	/// <summary>
-	/// Each element a resistance can name, with the stat that resists it and the stat of a weapon's extra damage in it: the
-	/// one list a resistible element joins. Arcane never joins it, so every resistance to it reads 0, whatever a monster,
-	/// gear or a potion would set, and no weapon deals extra arcane damage.
+	/// Each element a resistance can name, with the stat that resists it and the stat of a weapon's extra damage in it (none
+	/// for poison, which weapons carry as a coating): the one list a resistible element joins. Arcane never joins it, so every
+	/// resistance to it reads 0, whatever a monster, gear or a potion would set, and no weapon deals extra arcane damage.
 	/// </summary>
-	private static readonly (DamageElement Element, StatType Resistance, StatType Damage)[] Stats =
+	private static readonly (DamageElement Element, StatType Resistance, StatType? Damage)[] Stats =
 	[
 		(DamageElement.Fire, StatType.FireResistance, StatType.FireDamage),
 		(DamageElement.Earth, StatType.EarthResistance, StatType.EarthDamage),
 		(DamageElement.Air, StatType.AirResistance, StatType.AirDamage),
 		(DamageElement.Water, StatType.WaterResistance, StatType.WaterDamage),
+		(DamageElement.Poison, StatType.PoisonResistance, null),
 	];
 
 	/// <summary>The elements a resistance can name.</summary>
@@ -49,7 +50,7 @@ public static class ResistanceRules
 		return null;
 	}
 
-	/// <summary>The stat of a weapon's extra damage in <paramref name="element"/>; null for physical damage and arcane.</summary>
+	/// <summary>The stat of a weapon's extra damage in <paramref name="element"/>; null for physical damage, arcane and poison.</summary>
 	public static StatType? DamageStat(DamageElement element)
 	{
 		foreach (var entry in Stats)

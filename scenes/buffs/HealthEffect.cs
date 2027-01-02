@@ -58,7 +58,7 @@ public partial class HealthEffect : Effect
 
 	protected override StatType? LineStat => HealsAttacker || Amount > 0 ? StatType.MaxHealth : StatType.MinDamage;
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f)
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f)
 	{
 		if (HealsAttacker)
 			return $"Heals the attacker for {HitShare * PowerFactor(powerScale):0%} of damage dealt";

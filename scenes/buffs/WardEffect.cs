@@ -34,7 +34,7 @@ public partial class WardEffect : LastingEffect
 		activation.State = null;
 	}
 
-	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) =>
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation, int level) =>
 		new SaveData(((Pool)activation.State).Remaining);
 
 	/// <summary>
@@ -46,7 +46,7 @@ public partial class WardEffect : LastingEffect
 		public override LastingEffect CreateEffect() => new WardEffect { _savedPool = Pool };
 	}
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) =>
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) =>
 		$"Shields you from damage worth {HealthShare:P0} of your health for {ScaledAmountAt(level, powerScale):0.#} s";
 
 	/// <summary>One activation's remaining pool.</summary>

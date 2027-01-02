@@ -62,14 +62,14 @@ public partial class CrossbowBolt : Item
 		return bolt;
 	}
 
-	/// <summary>What the bolt does, one line each, for the item details.</summary>
-	public IEnumerable<DescriptionLine> Describe()
+	/// <summary>What the bolt does from <paramref name="crossbow"/> (null for none in hand), one line each, for the item details.</summary>
+	public IEnumerable<DescriptionLine> Describe(Weapon crossbow)
 	{
 		yield return new(Count > 1 ? $"{Count} bolts × {DamageScale:0.##} crossbow hit" : $"{DamageScale:0.##}× crossbow hit", StatType.MinDamage);
 		if (HomingTurnRate > 0) yield return "Seeks its target";
 		if (PierceCount > 0) yield return PierceCount == 1 ? "Pierces a monster" : $"Pierces {PierceCount} monsters";
 		if (Element != DamageElement.None) yield return new($"{Element} damage, passes armor", ResistanceRules.DamageStat(Element));
-		foreach (var line in Effect.DescribeAll(Effects)) yield return line;
+		foreach (var line in Effect.DescribeAll(Effect.ForWeapon(Effects, crossbow))) yield return line;
 		if (RootProperty(Projectile.PropertyName.ImpactRadius, 0) is > 0 and var radius)
 			yield return $"Bursts {radius:0.#} m around, {RootProperty(Projectile.PropertyName.SplashDamageScale, 1):0%} to the rest";
 	}

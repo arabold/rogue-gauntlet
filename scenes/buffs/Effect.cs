@@ -3,8 +3,7 @@ using Godot;
 
 /// <summary>
 /// What one application of an effect carries besides the entry: the spell <paramref name="Level"/> that set it (0 for none,
-/// which keeps each entry's own amount; see <see cref="Effect.AmountByLevel"/>), the <paramref name="Hit"/> that set it
-/// before armor (a burn deals its share of it), who set it (<paramref name="Origin"/>, <paramref name="Faction"/>), whom its
+/// which keeps each entry's own amount; see <see cref="Effect.AmountByLevel"/>), who set it (<paramref name="Origin"/>, <paramref name="Faction"/>), whom its
 /// ticks strike as, the gameplay stream its chance rolls on (<paramref name="Random"/>; without one the target's own
 /// stream rolls), the <paramref name="Dose"/> the target's resistance lets through (<see cref="ResistanceRules.Share"/>),
 /// which scales a lasting effect's seconds and a health entry's points; none (as in <c>default</c>) is the full dose, and
@@ -12,7 +11,7 @@ using Godot;
 /// <paramref name="Dealt"/> post-mitigation contact damage for <see cref="HealthEffect.HealsAttacker"/>.
 /// <paramref name="Credit"/> names what set it and every loss of health it causes.
 /// </summary>
-public readonly record struct EffectContext(int Level = 0, float Hit = 0, Node Origin = null,
+public readonly record struct EffectContext(int Level = 0, Node Origin = null,
 	DamageSourceFlags Faction = DamageSourceFlags.None, RandomNumberGenerator Random = null, float? Dose = null,
 	float PowerScale = 1f, float Dealt = 0, DamageCredit Credit = default)
 {
@@ -112,14 +111,21 @@ public abstract partial class Effect : Resource
 	/// <summary>A contact built with this entry at spell <paramref name="level"/>; only the effects that ride the hit change it.</summary>
 	public virtual DamageContext Carry(in DamageContext contact, int level, float powerScale = 1f) => contact;
 
+	/// <summary>The entry as an attack with <paramref name="weapon"/> deals it; only one that takes a share of the weapon differs.</summary>
+	public virtual Effect ForWeapon(Weapon weapon) => this;
+
+	/// <summary>Every entry as an attack with <paramref name="weapon"/> deals it.</summary>
+	public static Effect[] ForWeapon(Effect[] effects, Weapon weapon) =>
+		System.Array.ConvertAll(effects ?? [], effect => effect?.ForWeapon(weapon));
+
 	/// <summary>Whether applying to <paramref name="target"/> would change anything; AI casters and potions skip useless uses.</summary>
 	public virtual bool IsUsefulOn(IBuffTarget target) => true;
 
 	/// <summary>
-	/// The tooltip line at spell <paramref name="level"/> (0 for none), for a contact of <paramref name="hit"/> (none for a
-	/// potion or a ward's reflection) landing <paramref name="hits"/> times on one target: "Chills for 2 s".
+	/// The tooltip line at spell <paramref name="level"/> (0 for none), for a contact landing <paramref name="hits"/> times on
+	/// one target: "Chills for 2 s".
 	/// </summary>
-	public abstract string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f);
+	public abstract string Describe(int level = 0, int hits = 1, float powerScale = 1f);
 
 	/// <summary>The stat its line is about, for the picture beside it; a lasting effect's <see cref="LastingEffect.Look"/> comes first.</summary>
 	protected virtual StatType? LineStat => null;
@@ -132,9 +138,13 @@ public abstract partial class Effect : Resource
 		return true;
 	}
 
-	/// <summary>Applies each entry to <paramref name="target"/>, each rolling its own chance; true when any applied.</summary>
+	/// <summary>
+	/// Applies each entry to <paramref name="target"/>, each rolling its own chance and dosed by the target's resistance to its
+	/// own element, as poison is (<see cref="ApplyDosed"/>); true when any applied.
+	/// </summary>
 	public static bool ApplyAll(Effect[] effects, IBuffTarget target, in EffectContext context)
 	{
+		if (target?.HurtBox is { } hurtBox) return ApplyDosed(target, hurtBox, in context, effects, DamageElement.None) != 0;
 		bool applied = false;
 		foreach (var effect in effects ?? []) applied |= effect?.TryApply(target, in context) == true;
 		return applied;
@@ -143,27 +153,28 @@ public abstract partial class Effect : Resource
 	/// <summary>
 	/// Applies contact <paramref name="effects"/> to <paramref name="target"/> dosed by <paramref name="hurtBox"/>'s
 	/// element resistance, rolling each chance and logging to <see cref="CombatTrace"/>. Shared by hurtboxes and
-	/// status-only standing ground.
+	/// status-only standing ground. Returns a bit for each entry that applied, by its place in the list.
 	/// </summary>
-	public static bool ApplyDosed(IBuffTarget target, HurtBoxComponent hurtBox, in EffectContext context,
+	public static ulong ApplyDosed(IBuffTarget target, HurtBoxComponent hurtBox, in EffectContext context,
 		Effect[] effects, DamageElement contactElement, AttackIdentity executionId = default)
 	{
-		if (target == null || hurtBox == null || effects is not { Length: > 0 }) return false;
-		bool any = false;
-		foreach (var effect in effects)
+		if (target == null || hurtBox == null || effects is not { Length: > 0 }) return 0;
+		ulong appliedEntries = 0;
+		for (int index = 0; index < effects.Length; index++)
 		{
+			var effect = effects[index];
 			if (effect == null || effect.RidesHit) continue;
 			float resist = ResistanceRules.Share(hurtBox.Resistance(effect.DoseElement(contactElement)));
 			float powerFactor = effect.PowerFactor(context.PowerScale);
 			bool applied = resist > 0 && powerFactor > 0 && effect.TryApply(target, context with { Dose = resist });
-			any |= applied;
+			if (applied) appliedEntries |= 1UL << index;
 			if (CombatTrace.Enabled)
 				CombatTrace.Write(hurtBox, "status.resolved", ("execution_source", executionId.SourceInstanceId),
 					("execution", executionId.Sequence), ("effect", effect.GetType().Name),
 					("look", (effect as LastingEffect)?.Look?.ResourceName), ("chance", effect.Chance), ("dose", resist),
 					("applied", applied));
 		}
-		return any;
+		return appliedEntries;
 	}
 
 	/// <summary>Whether any entry would act at <paramref name="level"/> and change something on <paramref name="target"/>.</summary>
@@ -175,10 +186,10 @@ public abstract partial class Effect : Resource
 	}
 
 	/// <summary>Every entry's tooltip line, as <see cref="Describe"/>.</summary>
-	public static IEnumerable<DescriptionLine> DescribeAll(Effect[] effects, int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f)
+	public static IEnumerable<DescriptionLine> DescribeAll(Effect[] effects, int level = 0, int hits = 1, float powerScale = 1f)
 	{
 		foreach (var effect in effects ?? [])
-			if (effect != null && effect.ActsAt(level) && effect.Describe(level, hit, hits, powerScale) is { Length: > 0 } line)
+			if (effect != null && effect.ActsAt(level) && effect.Describe(level, hits, powerScale) is { Length: > 0 } line)
 				yield return new(effect.Chance < 1 ? $"{line} ({effect.Chance:P0} chance)" : line, effect.LineStat, (effect as LastingEffect)?.Look);
 	}
 }

@@ -182,6 +182,7 @@ public partial class PlayerAttackController : AttackController
 			if (!Effect.AreValid(weaponEffects)) return false;
 			attack = attack with { Effects = [.. attack.Effects ?? [], .. weaponEffects] };
 		}
+		if (weapon != null) attack = attack with { Effects = Effect.ForWeapon(attack.Effects, weapon) };
 		if (attack.Feedback == null)
 		{
 			var profile = isSpecial ? SecondaryFeedbackProfile : PrimaryFeedbackProfile;

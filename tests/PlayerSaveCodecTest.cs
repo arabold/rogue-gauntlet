@@ -27,11 +27,11 @@ public class PlayerSaveCodecTest
 		var focus = new Node { Name = "SavedFocus" }; player.AddChild(focus); focus.Owner = player;
 		player.BuffController.Hold(freeze, focus, true);
 		var burning = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres");
-		player.BuffController.ApplyBuff(new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2, Seconds = 5,
-			Look = burning }, new EffectContext(Hit: 12));
+		player.BuffController.ApplyBuff(new HealthOverTime { PointsByLevel = [-2, -5], Element = DamageElement.Fire, Ticks = 2, Seconds = 5,
+			Look = burning }, new EffectContext(Level: 2));
 		var poisoned = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
 		player.BuffController.ApplyBuff(new HealthOverTime { Points = -16, Ticks = .25f, Seconds = 20, Look = poisoned });
-		player.BuffController.ApplyBuff(new HealthOverTime { HitShare = .3f, Seconds = 4, Look = poisoned }, new EffectContext(Hit: 40));
+		player.BuffController.ApplyBuff(new HealthOverTime { Points = -12, Seconds = 4, Look = poisoned });
 		player.BuffController.ApplyBuff(new StatChange { Name = "Strength", EndMessage = "Your strength fades.", Seconds = 12,
 			Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 3 }] });
 		player.BuffController.ApplyBuff(new HealthOverTime { Name = "Healing", Seconds = 10, Ticks = 2, Points = 1 });
@@ -54,8 +54,8 @@ public class PlayerSaveCodecTest
 		AssertBool(restored.Frozen).IsTrue();
 		restored.BuffController.RemoveStatuses(restoredFocus);
 		AssertBool(restored.Frozen).IsFalse();
-		// A burn keeps the hit that lit it, so it burns as hard after the load.
-		AssertFloat(restored.BuffController.ActiveBuffs.Single(active => active.Effect.Look == burning).Hit).IsEqual(12);
+		// A spell's burn keeps its level's amount, so it burns as hard after the load.
+		AssertFloat(restored.BuffController.ActiveBuffs.Single(active => active.Effect.Look == burning).Doses.Single().Strength).IsEqualApprox(10, .001);
 		// Venom over a spoiled meal comes back as one poison: the venom for its own seconds, then the meal for the rest.
 		var doses = restored.BuffController.ActiveBuffs.Single(active => active.Effect.Look == poisoned).Doses.ToArray();
 		AssertArray(doses.Select(dose => (int)System.Math.Round(dose.Remaining)).ToArray()).ContainsExactly(4, 20);

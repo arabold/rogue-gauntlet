@@ -385,7 +385,7 @@ Archetypes are multiples of the standard monster at the same depth (`ARCHETYPES`
 
 Behavior gives each role its response and numbers only scale it: rats flank to the rear, bite and dart out; minions
 close in numbers and surround; warriors guard and counter; shooters keep their distance; casters heal and keep back
-(see [monster authoring](monster-authoring-design.md)). A swarmer's archetype includes its venom, priced with it. A venomous attack's poison is a share of its hit (`HitShare`), never fixed points, so it follows whatever `derive` writes for the bite; pools and trails, which have no hit, keep points.
+(see [monster authoring](monster-authoring-design.md)). A swarmer's archetype includes its venom, priced with it. Burns and poison take a fixed amount a second, whatever the blow that set them did: `derive` writes each monster's from its attack's mean hit (`LASTING_DAMAGE`), and a spell's per level from the expected Mage's (`burn_share`). Pools and trails, which have no hit, keep authored points.
 
 Wind-ups are the time from an attack's start to its contact. The game's timings and speeds
 are [authored](#authored-derived-measured); the archetypes' own only time the simulator's fights. Quick monster tells are

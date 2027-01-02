@@ -47,7 +47,7 @@ Everything that acts on an actor (an attack, a projectile, a spell, a trap or po
 | `PushEffect` | Instant, on the hit | Metres added to the contact's push |
 | `StaggerEffect` | Instant, on the hit | Poise added to the contact's |
 | `CureEffect` | Instant | Ends every timed harmful activation |
-| `HealthOverTime` | Lasting | Points a tick (signed), or a share of the hit that lit it a second: burning, poison, regeneration |
+| `HealthOverTime` | Lasting | Points a tick (signed), a fixed amount its source sets whatever the blow did: a monster's own, a spell's by its level, a coating's or bolt's as a share of the weapon's top damage. Burning, poison, regeneration |
 | `StatChange` | Lasting | Stat modifiers, registered under the activation: stat potions and scrolls, rage, weakness, equipment |
 | `StateEffect` | Lasting | Slowed (half speed), Stunned (cannot act), Vulnerable (+50% from every hit), Blinded, Confused, Invisible, Possessed (fights for the hero), Rooted (cannot walk or dodge, but still fights), MindVision (the hero senses every monster on the floor), Steadfast (hits neither interrupt nor stagger), Cowering (a monster stops and neither attacks nor defends) |
 
@@ -114,15 +114,18 @@ A Unique is a named piece of a set: body armor, helmet and weapon with a look of
 | warding ("Guarded") | prefix | armor % of the piece's points | shields, body armor, helmets |
 | fire, earth, air and water damage ("Flaming", "Crushing", "Shocking", "Freezing") | prefix | additional elemental damage from the Prison | metal and wooden weapons except spell weapons |
 | earth, frost, fire and air | suffix | Strength, Vitality, Intelligence or Dexterity plus a smaller elemental damage bonus from the Prison | metal and wooden weapons except spell weapons |
-| fire, earth, air and water resistance ("Fireproof", "Rooted", "Insulated", "Frostproof") | prefix | that element's resistance, from the Prison | shields, body armor, helmets, jewelry |
+| fire, earth, air, water and poison resistance ("Fireproof", "Rooted", "Insulated", "Frostproof", "Venomproof") | prefix | that element's resistance, from the Prison | shields, body armor, helmets, jewelry |
 | strength, dexterity, vitality, intelligence ("of the Ox", "of the Fox", "of the Bear", "of the Owl") | suffix | attribute | every table |
 | earth, frost, fire and air ("of Earth" → "of the Golem", "of Frost" → "of Winter", "of Fire" → "of the Phoenix", "of the Wind" → "of the Tempest") | suffix | Strength, Vitality, Intelligence or Dexterity with a smaller share of that element's resistance, from the Prison; the same family as the element's prefix, so an item holds one or the other | shields, body armor, helmets, jewelry |
+| poison ("of Purity" → "of the Serpent" → "of the Basilisk") | suffix | Vitality with a smaller poison resistance, from the Prison; the same family as its prefix | shields, body armor, helmets, jewelry |
 | health ("of Vigor") | suffix | maximum health | every table |
 | speed ("of Haste") | suffix | speed % | shields, body armor, helmets, jewelry |
 
 **Flat and percent pairs.** Damage and armor each have a flat family and a percent family on the same ladder depths: sharpness and ferocity from depths 1, 3, 6, 10 and 14, plating and warding from 1, 4, 8, 12 and 16. A percentage counts on the item's base only, so the two do different jobs: the flat bonus is worth most on small or fast gear (daggers, light armor, helmets, shields), the percentage on big or slow gear (two-handed weapons, heavy armor). Each percent tier is sized so the two are worth the same on a mid-sized weapon or a medium body armor of its depth.
 
 **Elemental weapons.** A Magic or Rare weapon can roll one damage element through loot or enchantment. Its three prefix rungs ("Flaming", "Searing", "Blazing" for fire) add 10–14%, 14–18% and 18–21%, its suffix rungs ("of Fire", "of the Salamander", "of the Phoenix") 5–8%, 8–11% and 11–13% beside +1–2, +2–3 or +3–4 to the element's attribute, from depths 6, 11 and 16; resistance ladders share the suffixes and climb 10–16%, 16–22% and 22–26% on their prefixes. The suffixes use the same names and attribute pairings as their resistance counterparts. Each weapon can take only one elemental affix. The Flame Sword, Stone Maul, Storm Trident and Frost Blade already deal fire, earth, air and water damage respectively at any quality. They gain 3% per tier above the first and can roll only their own element as a further bonus. See [elemental hits](weapon-attack-system.md#elemental-hits).
+
+**Poison.** Poison is a damage type of its own, never a weapon's rolled bonus. Its resistance shortens poison from bites, clouds, potions and spoiled food alike, and weakens each tick of a pool while the hero stands in it. It does nothing against confusion, blindness or slowness, and Stone Skin leaves it out. The undead and things of stone are immune; spiders, snakes, slimes and Medusa resist half.
 
 Arcane, the fifth spell element, has no resistance affix, potion or ward: nothing resists it ([contact resolution](combat-system.md#contact-resolution)).
 

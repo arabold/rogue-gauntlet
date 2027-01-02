@@ -78,11 +78,10 @@ public partial class StatusConditionTest
 	{
 		var poisoned = new StatusCondition();
 		var meal = new HealthOverTime { Points = -16, Ticks = .25f, Seconds = 20, Element = element, Look = poisoned };
-		var venom = new HealthOverTime { HitShare = .3f, Seconds = 4, Element = element, Look = poisoned };
-		var bite = new EffectContext(Hit: 40);
+		var venom = new HealthOverTime { Points = -12, Seconds = 4, Element = element, Look = poisoned };
 
 		void Eat(BuffController controller) => controller.ApplyBuff(meal);
-		void Bitten(BuffController controller) => controller.ApplyBuff(venom, bite);
+		void Bitten(BuffController controller) => controller.ApplyBuff(venom);
 		float mealAlone = LossOver(Eat), venomAlone = LossOver(Bitten);
 		AssertFloat(mealAlone).IsEqualApprox(80, .01);
 		AssertFloat(venomAlone).IsEqualApprox(48, .01);

@@ -55,7 +55,7 @@ public partial class DetectMagicEffect : Effect
 			.Select(pickup => pickup.Item);
 	}
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => Reach <= 0
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) => Reach <= 0
 		? "Senses curses and hidden properties in what you carry"
 		: Reach >= WholeFloor ? "Senses curses and hidden properties in what you carry and everywhere on this floor"
 		: $"Senses curses and hidden properties in what you carry and within {Reach:0} m";

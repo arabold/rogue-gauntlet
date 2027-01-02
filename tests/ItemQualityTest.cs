@@ -340,7 +340,7 @@ public class ItemQualityTest
 			}
 			if (weapon == staff) AssertInt(found.Count).IsEqual(0);
 			else if (weapon == frost) AssertBool(found.SetEquals([DamageElement.Water])).IsTrue();
-			else AssertBool(found.SetEquals(ResistanceRules.Elements)).IsTrue();
+			else AssertBool(found.SetEquals(ResistanceRules.Elements.Where(element => element != DamageElement.Poison))).IsTrue();
 		}
 		for (int i = 0; i < 24; i++)
 		{

@@ -64,6 +64,7 @@ const PALETTE := {
 	"element_earth": Color("b8915a"),
 	# Arcane, the element nothing resists; also the cast flare of a spell without an element.
 	"element_arcane": Color("9e59f2"),
+	"element_poison": Color("9ccc2e"),
 	# Message feed lines.
 	"feed_info": Color(0.89, 0.91, 0.94),
 	"feed_discovery": Color(0.22, 0.74, 0.97),

@@ -1,5 +1,3 @@
-using System.Linq;
-
 /// <summary>
 /// The entries a contact carries and the spell <paramref name="Level"/> that set them (0 for none, which keeps each entry's
 /// own amount): a blow's, a bolt's, a trap's or a spell's. It rides on the contact, so every delivery applies its entries
@@ -22,11 +20,4 @@ public readonly record struct ContactPayload(Effect[] Effects, int Level = 0, fl
 				carried = effect.Carry(carried, Level, EffectScale);
 		return carried;
 	}
-
-	/// <summary>
-	/// The tooltip line, for a contact of <paramref name="hit"/> (none for a ward's reflection) landing
-	/// <paramref name="hits"/> times on one monster; null for none.
-	/// </summary>
-	public string Describe(AttackStats hit = default, int hits = 1) =>
-		Effect.DescribeAll(Effects, Level, hit, hits, EffectScale).ToArray() is { Length: > 0 } lines ? string.Join(". ", lines) : null;
 }

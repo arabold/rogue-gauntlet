@@ -416,6 +416,8 @@ public class ClassActionTest
 		var gatekeeper = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(1.6f, 0, .6f), "Gatekeeper", "res://scenes/enemies/minotaur/minotaur.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		EnemyBase[] all = [near, far, gatekeeper];
+		// The stand-ins are skeletons, which poison never touches.
+		foreach (var monster in all) monster.HurtBoxComponent.SetResistance(DamageElement.Poison, 0);
 
 		async Task<float[]> SmokeAt(int level)
 		{

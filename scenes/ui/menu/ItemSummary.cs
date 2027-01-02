@@ -160,7 +160,7 @@ public sealed class ItemSummary
 
 	private static IEnumerable<DescriptionLine> LinesOf(Item item, Player viewer) => item switch
 	{
-		CrossbowBolt bolt => bolt.Describe(),
+		CrossbowBolt bolt => bolt.Describe(viewer?.Inventory?.EquippedWeapon as RangedWeapon),
 		SpellCrystal { Spell: not null } crystal => DescribeCrystal(crystal, viewer),
 		FoodItem food => [new(food.Description, StatType.MaxHealth)],
 		ConsumableItem consumable when ItemIdentity.IsTypeKnown(item) => Effect.DescribeAll(consumable.Effects),

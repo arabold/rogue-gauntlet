@@ -367,7 +367,8 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	{
 		foreach (var element in ResistanceRules.Elements)
 		{
-			float fraction = ResolveStat(ResistanceRules.DamageStat(element).Value, 0, weapon);
+			if (ResistanceRules.DamageStat(element) is not { } stat) continue;
+			float fraction = ResolveStat(stat, 0, weapon);
 			if (fraction > 0) return new(element, fraction);
 		}
 		return default;

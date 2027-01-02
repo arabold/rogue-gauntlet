@@ -52,7 +52,7 @@ Every move grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage 
 | --- | --- | --- |
 | **War Cry** | The cry reaches 5.5 m and monsters cower for 2.5 s | Each kill keeps the rage going 1 s longer, at most 4 s a cry (`LastingEffect.KillSecondsByLevel`) |
 | **Protective Burst** | The air explodes: half a normal hit of air damage, with a heavier impact | Radius and push grow to 4 m, damage to three quarters of a hit |
-| **Smoke Bomb** | The smoke turns green and also poisons: 15% of a hit a second, past armor, until 2 s after leaving it; gatekeepers too | The cloud is 6 m wide and stays 4.5 s |
+| **Smoke Bomb** | The smoke turns green and also poisons: 4 damage a second, 7 from level 16, past armor, until 2 s after leaving it; gatekeepers too | The cloud is 6 m wide and stays 4.5 s |
 | **Shield Charge** | Rushes 6.5 m at the same speed and reaches 2.6 m ahead instead of 2.2 m | What it throws is also stunned for 1.5 s; it takes twice the poise (40), which is what a gatekeeper feels, as none can be stunned |
 
 - **As a spell:** the cry, the burst and the smoke are spells without a mana price (`SpellClassAction`): two `BurstSpellEffect`s and a `StandingGroundSpellEffect`.
@@ -71,7 +71,7 @@ A crossbow fires plain bolts on J without limit. K fires one bolt of the hero's 
 | Seeker | 1.6× | Homes in on its target |
 | Triple | 1.0× each | Three bolts in a 24° fan |
 | Blast | 1.4× | Explodes over 2.2 m: the full hit on what it strikes, 50% on the rest |
-| Fire | 1.6× | Fire; burns for 3 s |
+| Fire | 1.6× | Fire; burns for 2 s, 30% of the crossbow's maximum damage a second |
 | Frost | 1.2× | Water; freezes for 1.5 s |
 | Shock | 1.4× | Air; four times the poise damage, a stagger |
 | Piercing | 1.4× | Passes through two monsters, striking each, and stops in the third |

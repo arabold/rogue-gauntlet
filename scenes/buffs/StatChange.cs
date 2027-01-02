@@ -26,7 +26,7 @@ public partial class StatChange : LastingEffect
 	protected override StatType? LineStat => Modifiers is [{ } first, ..] ? first.Stat : null;
 
 	/// <summary>The size of its changes together; entries of one look change the same stats, so their sizes compare.</summary>
-	public override float Strength(float hit)
+	public override float Strength(int level)
 	{
 		float strength = 0;
 		foreach (StatModifier modifier in Modifiers) strength += Mathf.Abs(modifier.Value);
@@ -40,7 +40,7 @@ public partial class StatChange : LastingEffect
 	public override bool CanApplyTo(IBuffTarget target) => base.CanApplyTo(target)
 		&& target?.Modifiers != null && target.Modifiers.SupportsModifiers(Modifiers);
 
-	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => new SaveData(ItemSaveCodec.CaptureModifiers(Modifiers));
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation, int level) => new SaveData(ItemSaveCodec.CaptureModifiers(Modifiers));
 
 	/// <summary>A save's stat change: its modifiers, rebuilt and checked as an item's are.</summary>
 	public sealed record SaveData(List<StatModifierSaveData> Modifiers) : LastingEffectSaveData

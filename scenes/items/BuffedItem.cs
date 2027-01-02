@@ -9,8 +9,9 @@ public partial class BuffedItem : Item
 	/// <summary>What using or wearing the item does: a heal, a cure, poison, a stat change, a state.</summary>
 	[Export] public Effect[] Effects { get; set => SetValue(ref field, value ?? []); } = [];
 
-	/// <summary>Applies every entry to <paramref name="player"/> once, each rolling its chance on the player's stream.</summary>
-	protected void ApplyEffects(Player player) => Effect.ApplyAll(Effects, player, new EffectContext(Credit: DamageCredit.Of(this)));
+	/// <summary>Applies <paramref name="effects"/>, the item's own or what else it does, to <paramref name="player"/> once.</summary>
+	protected void Apply(Effect[] effects, Player player) =>
+		Effect.ApplyAll(effects, player, new EffectContext(Credit: DamageCredit.Of(this)));
 
 	/// <summary>Holds the lasting entries on <paramref name="player"/> while the item is worn, or lets them go.</summary>
 	protected void HoldEffects(Player player, bool held)

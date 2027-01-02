@@ -41,11 +41,16 @@ EFFECT = "effect"
 ARCANE = "Arcane"
 
 
+def _rung(ladder: tuple, level: int, unset: float) -> float:
+    """A ladder's step at spell `level`, its last past the end; `unset` without a ladder or a level."""
+    return ladder[min(level, len(ladder)) - 1] if ladder and level >= 1 else unset
+
+
 @dataclass(frozen=True, eq=False)
 class Entry:
     """
     One entry of a spell's effect list (Effect.cs) as the model prices it. `kind` is what it does: "burn" (a
-    HealthOverTime ticking `hit_share` of the hit that lit it a second), "freeze", "chill", "mark", "push" or "stagger",
+    HealthOverTime taking a fixed `loss` a second by spell level, priced as MAGIC `burn_share` of the expected hit), "freeze", "chill", "mark", "push" or "stagger",
     else its class. It lands at `chance` for `amount` (seconds, metres or poise), or at a spell level for that level's
     `ladder` step (AmountByLevel). `file` and `section` are where `derive` writes its ladder.
     """
@@ -53,14 +58,18 @@ class Entry:
     chance: float
     amount: float
     ladder: tuple
-    hit_share: float
+    loss: tuple
     file: R.TextResource
     section: R.Section
     scales_with_power: bool = False
 
     def at(self, level: int) -> float:
         """Its amount at spell `level` (Effect.AmountAt): the ladder's step, its last past the end, else its own."""
-        return self.ladder[min(level, len(self.ladder)) - 1] if self.ladder and level >= 1 else self.amount
+        return _rung(self.ladder, level, self.amount)
+
+    def loss_at(self, level: int) -> float:
+        """Health it takes a second at spell `level`."""
+        return _rung(self.loss, level, 0.0)
 
 
 @dataclass(frozen=True)
@@ -285,7 +294,7 @@ class Spell:
         """The burns one cast lights on `n` monsters, in focus hits, discounted by MAGIC `burn`."""
         worth = 0.0
         for e in self.of("burn"):
-            worth += e.chance * e.hit_share * self.scale(level) * self.seconds(e, level, n, radius)
+            worth += e.chance * P.MAGIC["burn_share"] * self.scale(level) * self.seconds(e, level, n, radius)
         return P.MAGIC["burn"] * worth
 
     def held(self, level: int, n: float, archetype: str = "standard", sure: float = 1.0, power_scale: float = 1.0,
@@ -362,7 +371,7 @@ class Spell:
         share = 1.0 if self.aimed else self.strikes(level, n, radius).share
         later = max(0.0, self.carriers(level, n, radius) - self.reached(level, n, radius)) * share
         vulnerable = max(self.seconds(e, level, n, radius) for e in exposing)
-        burns = sum(e.chance * e.hit_share * self.scale(level) * min(self.seconds(e, level, n, radius), vulnerable)
+        burns = sum(e.chance * P.MAGIC["burn_share"] * self.scale(level) * min(self.seconds(e, level, n, radius), vulnerable)
                     for e in self.of("burn"))
         return (P.VULNERABLE["damage"] - 1) * chance * (later * self.scale(level) + burns)
 
@@ -407,11 +416,13 @@ def resisted() -> float:
     monster: each definition's resistance r to each element withholds r of both. Gatekeepers are left out, as the
     simulator fights them with their own (`model.monster`). Weaknesses are not credited back, by design and unmeasured:
     an element some monsters resist is worth less per mana than one nobody resists, whatever else is weak to it.
+    Poison is left out: no spell deals it.
     """
+    elements = [e for e in resistible() if e != "Poison"]
     gatekeepers = {R.definition_of(scene)[0].path for n in range(1, len(W.realms()) + 1) if (scene := W.gatekeeper_scene(n))}
     found = [R.load(path) for path in R.monster_definitions() if path not in gatekeepers]
-    withheld = sum(max(0.0, r) for f in found for r in resistances(f, f.main).values())
-    return withheld / (len(found) * len(resistible())) if found else 0.0
+    withheld = sum(max(0.0, r) for f in found for e, r in resistances(f, f.main).items() if e in elements)
+    return withheld / (len(found) * len(elements)) if found else 0.0
 
 
 def missile_rate(kind: str = None) -> float:
@@ -674,7 +685,7 @@ _KEYS = ("TargetsByLevel", "DamageScaleByLevel", "WavesByLevel", "HitRadius", "S
 
 
 def entries(f: R.TextResource, section: R.Section) -> tuple[Entry, ...]:
-    """The effect list (`Effects`) a definition or bolt authors, as the model prices it (Entry)."""
+    """The effect list (`Effects`) a definition or its ground authors, as the model prices it (Entry)."""
     found = []
     for ref in f.get(section, "Effects") or []:
         ef, es = f.follow(ref)
@@ -682,13 +693,14 @@ def entries(f: R.TextResource, section: R.Section) -> tuple[Entry, ...]:
         kind = cls
         if cls == "StateEffect":
             kind = STATE_KINDS.get(R.csharp_enum("ActorState")[ef.get(es, "State")], cls)
-        elif cls == "HealthOverTime" and ef.get(es, "HitShare", 0.0) > 0:
+        elif cls == "HealthOverTime" and ef.get(es, "PointsByLevel"):
             kind = "burn"
         elif cls in ("PushEffect", "StaggerEffect"):
             kind = cls.removesuffix("Effect").lower()
         amount = ef.get(es, AMOUNTS[cls], 0.0) if cls in AMOUNTS else 0.0
+        loss = tuple(-points * ef.get(es, "Ticks", 1.0) for points in ef.get(es, "PointsByLevel") or ())
         found.append(Entry(kind=kind, chance=ef.get(es, "Chance", 1.0), amount=amount,
-                           ladder=tuple(ef.get(es, "AmountByLevel") or ()), hit_share=ef.get(es, "HitShare", 0.0),
+                           ladder=tuple(ef.get(es, "AmountByLevel") or ()), loss=loss,
                            file=ef, section=es, scales_with_power=bool(ef.get(es, "ScalesWithPower", False))))
     return tuple(found)
 

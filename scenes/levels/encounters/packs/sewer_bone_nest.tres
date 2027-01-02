@@ -17,4 +17,4 @@ Id = "sewer_bone_nest"
 Members = PackedStringArray("res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn")
 NestScene = "res://scenes/levels/encounters/bone_nest.tscn"
 Placements = [SubResource("placement_sewer")]
-ThreatLevel = 11.04
+ThreatLevel = 11.2
