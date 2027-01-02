@@ -96,11 +96,12 @@ public abstract partial class FurnishingStep : Resource
 		return true;
 	}
 
-	/// <summary>Stands a plan against a wall run at <paramref name="along"/>; wall-mounted plans also need decor support.</summary>
+	/// <summary>Stands a plan against a wall run at <paramref name="along"/>; wall-mounted plans and those that
+	/// <see cref="Prop.NeedsPlainWall"/> also need decor support.</summary>
 	protected static bool TryPlaceAgainstWall(RoomBlueprint room, Placeable choice, PlacementPlan plan, WallRun run, float along)
 	{
 		var at = room.AgainstWall(plan, run, along);
-		if (plan.Pieces[0].Prop.Mount == PropMount.Wall && !room.HasWallSupport(at * plan.Bounds(), run)) return false;
+		if (plan.Pieces[0].Prop is { Mount: PropMount.Wall } or { NeedsPlainWall: true } && !room.HasWallSupport(at * plan.Bounds(), run)) return false;
 		return TryPlace(room, choice, plan, at);
 	}
 
