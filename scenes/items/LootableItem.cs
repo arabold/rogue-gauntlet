@@ -316,6 +316,9 @@ public partial class LootableItem : Node3D
 			}
 		}
 
+		// A dead hero's run is already recorded: loot neither flies to the body nor is collected by it.
+		if (_player.IsDead) return;
+
 		Vector3 target = _player.GlobalPosition + Vector3.Up * 0.8f;
 		float dist = GlobalPosition.DistanceTo(target);
 
@@ -432,10 +435,11 @@ public partial class LootableItem : Node3D
 	/// Attempts to add the item to the player's inventory. Idempotent (guarded by
 	/// <see cref="_collected"/>) so the magnet and the collider fallback can't double-collect.
 	/// A failed pickup (e.g. full inventory) blocks further pulls until the player leaves range.
+	/// A dead hero collects nothing, also when the body falls or slides onto the item.
 	/// </summary>
 	private void TryCollect(Player player)
 	{
-		if (_collected || _throwing || player == null || !RefreshDiscoveryVisibility())
+		if (_collected || _throwing || player == null || player.IsDead || !RefreshDiscoveryVisibility())
 		{
 			return;
 		}
