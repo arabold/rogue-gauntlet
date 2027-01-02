@@ -13,7 +13,7 @@ using static GdUnit4.Assertions;
 /// see-through gap), wall pieces never interpenetrate, doorway frames and secret disguises keep clear of the floor's
 /// walls, every walkable tile is reachable and every doorway opens onto a corridor, every room door stands in the
 /// gap of its doorway, no solid corridor prop stands in a doorway's approach, corridor wall decor hangs on its wall's
-/// mounting face, no prop placed on the finished floor stands inside another, and on floors with monsters every resident
+/// mounting face, pipes enter plain wall, no prop placed on the finished floor stands inside another, and on floors with monsters every resident
 /// keeps to its lair. A floor that fails to generate at all is a failure too. Coverage is measured from mesh footprints
 /// (<see cref="WallFootprints"/>), not the narrower colliders.
 /// </summary>
@@ -56,6 +56,7 @@ public class GeneratedFloorSweepTest
 			AssertInt(contracts.Doors).IsGreater(0);
 			AssertInt(contracts.Frames).IsGreater(0);
 			AssertInt(contracts.Secrets).IsGreater(0);
+			AssertInt(contracts.Pipes).IsGreater(0);
 		}
 	}
 
@@ -672,13 +673,14 @@ public class GeneratedFloorSweepTest
 		{
 			["generation"] = [], ["wall gaps"] = [], ["overlapping wall pieces"] = [], ["doorway frames overlapping walls"] = [],
 			["connectivity"] = [], ["doors outside their doorways"] = [], ["solid corridor props in doorways"] = [],
-			["corridor wall props off their wall"] = [], ["descent stairs"] = [], ["walls outside their motifs"] = [],
+			["corridor wall props off their wall"] = [], ["pipes off plain wall"] = [], ["descent stairs"] = [], ["walls outside their motifs"] = [],
 			["gatekeeper's company"] = [], ["lairs"] = [], ["chests outside rooms"] = [], ["props inside other props"] = [],
 		};
 
 		public int Doors { get; private set; }
 		public int Frames { get; private set; }
 		public int Secrets { get; private set; }
+		public int Pipes { get; private set; }
 		/// <summary>The kinds of placed prop <see cref="CheckProps"/> has inspected.</summary>
 		public HashSet<string> PropKinds { get; } = [];
 		/// <summary>The ninths of the map, three across and three deep, that some floor's arrival lay in.</summary>
@@ -735,6 +737,7 @@ public class GeneratedFloorSweepTest
 				foreach (string failure in WallPropsOffTheirWall(generator, corridorProps))
 					_failures["corridor wall props off their wall"].Add($"{label}: {failure}");
 			}
+			foreach (string failure in PipesOffPlainWall(generator)) _failures["pipes off plain wall"].Add($"{label}: {failure}");
 			CheckLairs(generator, label);
 			CheckProps(generator, label);
 		}
@@ -907,6 +910,21 @@ public class GeneratedFloorSweepTest
 					: new[] { box.Position.Z - (center.Z - half), center.Z + half - box.End.Z }).MinBy(Mathf.Abs);
 				if (offset < .27f || offset > .36f)
 					yield return $"{node.GetMeta("prop_id")} at {node.GlobalPosition} has its back {offset:F3} from the wall line";
+			}
+		}
+
+		/// <summary>Pipes (<see cref="Prop.NeedsPlainWall"/>) with a junction's post or seam behind them on the finished floor.</summary>
+		private IEnumerable<string> PipesOffPlainWall(MapGenerator generator)
+		{
+			MountSpan[] MountsAt(Vector2I tile, Vector2I outward) =>
+				WallFootprints.MeasureEdge(generator.WallGridMap, WallStyle.EdgeCell(tile, outward), -outward, TileSize).Mounts;
+			foreach (var node in generator.FloorContent.GetChildren().OfType<Room>().Where(room => !room.IsQueuedForDeletion())
+				.SelectMany(room => room.GetNode("Props").GetChildren()).OfType<Node3D>())
+			{
+				if (node.GetMeta("prop_id", "").AsString() is not ("pipe_outlet" or "pipe_run" or "valve") || MeshBounds(node) is not Aabb box) continue;
+				Pipes++;
+				if (!RoomBlueprint.HasWallSupport(box, WallRun.Behind(box, node.GlobalTransform.Basis.Z.Normalized()), MountsAt))
+					yield return $"{node.GetMeta("prop_id")} at {node.GlobalPosition}";
 			}
 		}
 

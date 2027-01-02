@@ -658,9 +658,9 @@ public sealed class RoomBlueprint
 			else root.AddChild(node);
 			Room.Furnishings.Add((node, piece.EnvelopeIn(node)));
 			// A wall prop's front faces +Z of its placement, into the room. Only those flat on one wall hang on its mounts;
-			// a corner piece turned across two walls keeps the corner it was placed by.
+			// a corner piece turned across two walls keeps the corner it was placed by. Pipes need their wall as much as decor does.
 			var inward = piece.Transform.Basis.Z.Normalized();
-			if (piece.Prop.Mount == PropMount.Wall && Mathf.Max(Mathf.Abs(inward.X), Mathf.Abs(inward.Z)) > .99f)
+			if (piece.Prop is { Mount: PropMount.Wall } or { NeedsPlainWall: true } && Mathf.Max(Mathf.Abs(inward.X), Mathf.Abs(inward.Z)) > .99f)
 				Room.WallProps.Add((node, node.Transform.AffineInverse() * piece.Envelope, node.Basis.Inverse() * inward));
 			if (piece.Prop.Grave) Room.Graves.Add((node, node.Transform.AffineInverse() * piece.Envelope));
 			if (piece.Prop.Structural)
