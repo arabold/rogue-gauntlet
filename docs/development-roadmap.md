@@ -46,7 +46,7 @@ Authoring acceptance also requires creating an inherited monster scene in Godot,
 
 ## Monster roster
 
-The roster is complete for now: every realm has its own cast and a gatekeeper ([monster catalog](monster-catalog/README.md)). The [roster plan](specs/realm-monster-roster-plan.md) keeps the ideas that were not built, such as elites, goblins and a rare hunter that haunts some runs; none is scheduled. Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
+No further monsters are scheduled: every realm has a gatekeeper and monsters of its own, and returning ones fill the rest of the Cathedral's and the Sanctum's budgets ([monster catalog](monster-catalog/README.md)). The [roster plan](specs/realm-monster-roster-plan.md) keeps the ideas that were not built, such as most elites, goblins, nests for the last realms and a rare hunter that haunts some runs. Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
 
 ## Dungeon progression
 
