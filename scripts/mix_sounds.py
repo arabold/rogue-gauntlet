@@ -161,6 +161,23 @@ def placed(clip, peak, tail, pitch, backwards, take):
 	return voice
 
 
+def opened(clip, rise, boom, fall):
+	"""The recording behind `gentle`."""
+	voice = load(clip)
+	size = 1 << int(np.ceil(np.log2(len(voice))))
+	deep = 1 / (1 + (np.fft.rfftfreq(size, 1 / RATE) / 250) ** 4)
+	low = np.fft.irfft(np.fft.rfft(voice, size) * deep, size)[:len(voice)]
+	time = np.arange(len(voice)) / RATE
+	voice = (voice - low) * (0.25 + 0.75 * np.minimum(1, time / rise)) + boom * low * np.minimum(1, time / (2 * rise))
+	return voice * np.exp(-np.maximum(0, time - 2 * rise) / fall)
+
+
+def gentle(clips, rise, boom, fall):
+	"""Recordings that open over `rise` seconds instead of at once, keep only a `boom` share of their depth and die away over
+	`fall` seconds: a crack with a hard start and a deep boom reads as a gunshot."""
+	return layer([partial(opened, clip, rise, boom, fall) for clip in clips])
+
+
 def drawn(clip, start, length, pitch, take):
 	"""The recording behind `moan`."""
 	source = load(clip)[int(start * RATE):]
@@ -501,7 +518,8 @@ RECIPES = {
 	"fire_blast": [hit(sampler("fire_blast_02"), 0.02), hit(sampler("fire_flame_burst_02"), 0.08, -2, 0.9)],
 	"frost_nova": [hit(spell("ice", 1), 0.06, tail=0.9), hit(spell("wind", 5), 0.08, -6, 1.2, 0.5)],
 	"ice_burst": [hit(spell("ice", 4), 0.3)],
-	"lightning_strike": [hit(spell("lightning", 4), 0.02, tail=0.9)],
+	# An electric zap that crackles out, without the bang of thunder.
+	"lightning_strike": [gentle(generated("zap"), 0.05, 0.35, 0.3), layer(crackle(50, 0.4), gain=-12)],
 	"lightning_snap": [hit(spark("electro"), 0.01, tail=0.09)],
 	"arcane_hit": [hit(sampler("arcane_impact_04"), 0.03, tail=0.45), layer(impact("impactSoft_medium"), 1.1, -4)],
 	"earth_burst": [layer(impact("impactPunch_heavy"), 0.4, 2), layer(impact("impactMining"), 0.6, 0, 0.02, 0.3), layer(impact("impactMining"), 0.8, -5, 0.15, 0.25),

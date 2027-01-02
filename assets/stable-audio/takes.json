@@ -768,6 +768,51 @@
 				0.79,
 				0.93
 			]
+		},
+		"zap_0": {
+			"prompt": "a magic lightning bolt arcs into a body, electric arc sizzling and crackling, bright buzzing discharge that builds quickly then fizzles out, no explosion, no boom, sound effect",
+			"seconds": 2,
+			"seed": 7,
+			"cut": [
+				0.005,
+				0.8
+			]
+		},
+		"zap_1": {
+			"prompt": "a magic lightning bolt arcs into a body, electric arc sizzling and crackling, bright buzzing discharge that builds quickly then fizzles out, no explosion, no boom, sound effect",
+			"seconds": 2,
+			"seed": 5,
+			"cut": [
+				0.005,
+				0.8
+			]
+		},
+		"zap_2": {
+			"prompt": "a magic lightning bolt arcs into a body, electric arc sizzling and crackling, bright buzzing discharge that builds quickly then fizzles out, no explosion, no boom, sound effect",
+			"seconds": 2,
+			"seed": 4,
+			"cut": [
+				0.005,
+				0.8
+			]
+		},
+		"zap_3": {
+			"prompt": "a magic lightning bolt arcs into a body, electric arc sizzling and crackling, bright buzzing discharge that builds quickly then fizzles out, no explosion, no boom, sound effect",
+			"seconds": 2,
+			"seed": 6,
+			"cut": [
+				0.005,
+				0.8
+			]
+		},
+		"zap_4": {
+			"prompt": "a magic lightning bolt arcs into a body, electric arc sizzling and crackling, bright buzzing discharge that builds quickly then fizzles out, no explosion, no boom, sound effect",
+			"seconds": 2,
+			"seed": 2,
+			"cut": [
+				0.005,
+				0.8
+			]
 		}
 	}
 }

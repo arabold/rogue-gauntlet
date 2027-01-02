@@ -14,6 +14,7 @@
 [ext_resource type="Resource" uid="uid://b0ynmlxhbkgx4" path="res://scenes/enemies/rat/rat_retreat.tres" id="retreat"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/landed_blows/small_bite.tres" id="small_bite"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/sounds/rat_attack_voice.tres" id="audio_rat_attack_voice"]
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
@@ -37,6 +38,7 @@ WindUpTurnRate = 720.0
 [sub_resource type="Resource" id="bite"]
 resource_name = "bite"
 script = ExtResource("attack_action")
+VoiceCue = ExtResource("audio_rat_attack_voice")
 Attack = SubResource("bite_attack")
 RiposteEligible = true
 Duration = 0.52
@@ -61,6 +63,7 @@ SuppressWarning = true
 [sub_resource type="Resource" id="rush"]
 resource_name = "rush"
 script = ExtResource("attack_action")
+VoiceCue = ExtResource("audio_rat_attack_voice")
 Attack = SubResource("rush_attack")
 RiposteEligible = true
 Style = &"rat.pounce"
