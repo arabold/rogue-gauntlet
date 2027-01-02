@@ -33,5 +33,6 @@ MoveSpeed = 5.6
 Armor = 2.5
 FireResistance = -0.25
 PoisonResistance = 1.0
+Immunities = Array[int]([10])
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://js4ma047wsqw"]
 
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/water_burst.tres" id="cue_wake"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://ct6ahv8ml0jcy" path="res://assets/custom-monsters/grasper/sewer_tentacle.glb" id="2_glb"]
 [ext_resource type="Script" uid="uid://w8m5ahv2keay" path="res://scenes/enemies/AmbushComponent.cs" id="ambush_script"]
@@ -133,6 +134,7 @@ WakeClip = &"Emerge"
 WakeRadius = 3.6
 WakeDelay = 0.0
 Tell = NodePath("../TentacleBubbles")
+WakeCue = ExtResource("cue_wake")
 
 [node name="WaterLurkerComponent" type="Node" parent="." node_paths=PackedStringArray("Actor")]
 script = ExtResource("lurker_script")

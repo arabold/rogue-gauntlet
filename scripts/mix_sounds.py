@@ -608,6 +608,14 @@ RECIPES = {
 	# The vampire's mist draws together for 0.7 s: the dark magic burst, backwards.
 	"mist_gather": [hit(sampler("arcane_impact_04"), 0.68, 0, 0.5, 0.12, backwards=True)],
 
+	# How what lies in wait gives itself away. A statue cracks and bursts: the sharp break carries on small speakers, the blast has the weight.
+	"statue_burst": [layer(generated("rock_blast"), 1.1, -4), layer(generated("rock_crack"), 1, 2), layer(impact("impactMining"), 0.75, -2, 0, 0.25)]
+		+ rockfall(6, 0.8, 0.75, -7, 0.3),
+	"water_burst": [layer(generated("water_burst"), 0.92), layer(impact("impactSoft_heavy"), 0.55, -5, 0, 0.3)],
+	"snake_rattle": [layer(generated("snake_rattle"))],
+	"snake_hiss": [layer(generated("snake_hiss"))],
+	"mimic_snap": [layer(generated("chest_snap"), 0.95), layer([(f"{GROWL}yucky_beast{number}.wav", pitch) for number, pitch in (("_1", 0.7), ("_2", 0.7), ("_3", 0.78), ("", 0.6), ("_2", 0.78))], 1, -3, 0.08)],
+
 	# Doors, gates and traps.
 	"gate_open": [layer(rpg("metal_latch"), 0.6, -2), layer(medieval("mace_clash", 6), 0.5, -8, 0.05), layer(rpg("creak_1", "creak_2", "creak_3"), 0.55, 1, 0.12),
 		layer(fight("inventory", "chainmail", 1, 2), 0.6, -6, 0.2)],

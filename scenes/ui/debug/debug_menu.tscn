@@ -160,7 +160,6 @@ Look = ExtResource("look_weakened")
 [node name="DebugMenu" type="HBoxContainer" node_paths=PackedStringArray("Tools")]
 visible = false
 custom_minimum_size = Vector2(0, 32)
-theme_override_constants/separation = 8
 script = ExtResource("1_debug_menu")
 Tools = [NodePath("ItemSpawnTool"), NodePath("SpellCastTool"), NodePath("MonsterTool"), NodePath("HeroTool"), NodePath("CombatDisplayTool"), NodePath("LevelTool"), NodePath("VisualEffectsTool"), NodePath("StatisticsTool")]
 

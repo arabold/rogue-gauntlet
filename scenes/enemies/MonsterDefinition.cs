@@ -99,6 +99,11 @@ public partial class MonsterDefinition : Resource
 	[Export(PropertyHint.Range, "-1,1,0.05")] public float WaterResistance { get; set; }
 	/// <summary>The dead and things of stone are immune (1); spiders, snakes and slimes resist half.</summary>
 	[Export(PropertyHint.Range, "-1,1,0.05")] public float PoisonResistance { get; set; }
+	/// <summary>
+	/// States nothing can put this monster in, for what it is: the dead and demons know no fear, a mindless slime has no wits
+	/// to confuse. What its <see cref="Archetype"/> already shrugs off need not be listed (<see cref="IsImmuneTo"/>).
+	/// </summary>
+	[Export] public Godot.Collections.Array<ActorState> Immunities { get; set; } = [];
 	/// <summary>What the monster drops on death and how often.</summary>
 	[Export] public LootDropProfile Loot { get; set; }
 	[Export] public EnemyBehaviorProfile Behavior { get; set; }
@@ -112,6 +117,17 @@ public partial class MonsterDefinition : Resource
 		DamageElement.Water => WaterResistance,
 		DamageElement.Poison => PoisonResistance,
 		_ => 0,
+	};
+
+	/// <summary>
+	/// Whether nothing can put it in <paramref name="state"/>: one of its <see cref="Immunities"/>, or its role's. A boss is
+	/// the fight, so nothing takes it out of it, and neither a boss nor a brute ever cowers.
+	/// </summary>
+	public bool IsImmuneTo(ActorState state) => Immunities?.Contains(state) == true || Archetype switch
+	{
+		MonsterArchetype.Boss => state == ActorState.Cowering || StateEffect.Incapacitates(state),
+		MonsterArchetype.Brute => state == ActorState.Cowering,
+		_ => false,
 	};
 
 	/// <summary>The balance model owns <see cref="ThreatLevel"/>, so the Inspector shows it without letting it be edited.</summary>
@@ -141,6 +157,9 @@ public partial class MonsterDefinition : Resource
 		foreach (var element in ResistanceRules.Elements)
 			context.Check(Resistance(element) is >= ResistanceRules.Floor and <= ResistanceRules.Immune,
 				$"Definition.{element}Resistance: must lie within {ResistanceRules.Floor:P0} and {ResistanceRules.Immune:P0}.");
+		if (context.Check(Immunities != null, "Definition.Immunities: use an empty list for no immunity."))
+			context.Check(Immunities.All(state => System.Enum.IsDefined(state)) && Immunities.Distinct().Count() == Immunities.Count,
+				"Definition.Immunities: list each state once.");
 		if (context.Check(Behavior != null, "Definition.Behavior: assign a behavior Resource."))
 			using (context.Scope("Behavior")) Behavior.Validate(context);
 	}

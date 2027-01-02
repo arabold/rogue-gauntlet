@@ -116,7 +116,6 @@ anchor_bottom = 1.0
 offset_left = 236.0
 offset_right = 1300.0
 mouse_filter = 2
-theme_override_constants/separation = 8
 
 [node name="PreviousKey" parent="Header/Tabs" instance=ExtResource("7_key")]
 custom_minimum_size = Vector2(40, 40)
@@ -158,7 +157,6 @@ offset_left = -264.0
 offset_right = -64.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_constants/separation = 8
 alignment = 2
 
 [node name="Coin" type="TextureRect" parent="Header/Gold"]

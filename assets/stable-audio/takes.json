@@ -813,6 +813,276 @@
 				0.005,
 				0.8
 			]
+		},
+		"rock_blast_0": {
+			"prompt": "rock explosion, sudden violent burst of stone, heavy rubble and debris tumbling, close recording",
+			"seconds": 2.5,
+			"seed": 1001,
+			"cut": [
+				0,
+				1.9
+			]
+		},
+		"rock_blast_1": {
+			"prompt": "rock explosion, sudden violent burst of stone, heavy rubble and debris tumbling, close recording",
+			"seconds": 2.5,
+			"seed": 1002,
+			"cut": [
+				0,
+				1.9
+			]
+		},
+		"rock_blast_2": {
+			"prompt": "rock explosion, sudden violent burst of stone, heavy rubble and debris tumbling, close recording",
+			"seconds": 2.5,
+			"seed": 1004,
+			"cut": [
+				0,
+				1.9
+			]
+		},
+		"rock_blast_3": {
+			"prompt": "rock explosion, sudden violent burst of stone, heavy rubble and debris tumbling, close recording",
+			"seconds": 2.5,
+			"seed": 1003,
+			"cut": [
+				0,
+				1.9
+			]
+		},
+		"rock_blast_4": {
+			"prompt": "rock explosion, sudden violent burst of stone, heavy rubble and debris tumbling, close recording",
+			"seconds": 2.5,
+			"seed": 1006,
+			"cut": [
+				0,
+				1.9
+			]
+		},
+		"rock_crack_0": {
+			"prompt": "stone statue exploding, sharp loud crack of breaking rock, chunks of stone scattering over a stone floor, close, dry",
+			"seconds": 2.5,
+			"seed": 1,
+			"cut": [
+				0,
+				1.5
+			]
+		},
+		"rock_crack_1": {
+			"prompt": "stone statue exploding, sharp loud crack of breaking rock, chunks of stone scattering over a stone floor, close, dry",
+			"seconds": 2.5,
+			"seed": 4,
+			"cut": [
+				0,
+				1.5
+			]
+		},
+		"rock_crack_2": {
+			"prompt": "stone statue exploding, sharp loud crack of breaking rock, chunks of stone scattering over a stone floor, close, dry",
+			"seconds": 2.5,
+			"seed": 5,
+			"cut": [
+				0,
+				1.5
+			]
+		},
+		"rock_crack_3": {
+			"prompt": "stone statue exploding, sharp loud crack of breaking rock, chunks of stone scattering over a stone floor, close, dry",
+			"seconds": 2.5,
+			"seed": 6,
+			"cut": [
+				0,
+				1.3
+			]
+		},
+		"rock_crack_4": {
+			"prompt": "stone statue exploding, sharp loud crack of breaking rock, chunks of stone scattering over a stone floor, close, dry",
+			"seconds": 2.5,
+			"seed": 2,
+			"cut": [
+				1.17,
+				1.75
+			]
+		},
+		"water_burst_0": {
+			"prompt": "big water splash, large creature bursting up out of a pool, water raining back down, close, dry",
+			"seconds": 2.0,
+			"seed": 1,
+			"cut": [
+				0,
+				1.6
+			]
+		},
+		"water_burst_1": {
+			"prompt": "big water splash, large creature bursting up out of a pool, water raining back down, close, dry",
+			"seconds": 2.0,
+			"seed": 2,
+			"cut": [
+				0.08,
+				1.7
+			]
+		},
+		"water_burst_2": {
+			"prompt": "big water splash, large creature bursting up out of a pool, water raining back down, close, dry",
+			"seconds": 2.0,
+			"seed": 3,
+			"cut": [
+				0.1,
+				1.7
+			]
+		},
+		"water_burst_3": {
+			"prompt": "big water splash, large creature bursting up out of a pool, water raining back down, close, dry",
+			"seconds": 2.0,
+			"seed": 5,
+			"cut": [
+				0,
+				1.6
+			]
+		},
+		"water_burst_4": {
+			"prompt": "big water splash, large creature bursting up out of a pool, water raining back down, close, dry",
+			"seconds": 2.0,
+			"seed": 6,
+			"cut": [
+				0.08,
+				1.8
+			]
+		},
+		"snake_rattle_0": {
+			"prompt": "rattlesnake warning rattle, rapid continuous dry maraca-like buzz, desert, close",
+			"seconds": 1.6,
+			"seed": 1001,
+			"cut": [
+				0.02,
+				0.98
+			]
+		},
+		"snake_rattle_1": {
+			"prompt": "rattlesnake warning rattle, rapid continuous dry maraca-like buzz, desert, close",
+			"seconds": 1.6,
+			"seed": 1002,
+			"cut": [
+				0.02,
+				1.0
+			]
+		},
+		"snake_rattle_2": {
+			"prompt": "rattlesnake warning rattle, rapid continuous dry maraca-like buzz, desert, close",
+			"seconds": 1.6,
+			"seed": 1004,
+			"cut": [
+				0.02,
+				1.0
+			]
+		},
+		"snake_rattle_3": {
+			"prompt": "rattlesnake warning rattle, rapid continuous dry maraca-like buzz, desert, close",
+			"seconds": 1.6,
+			"seed": 1005,
+			"cut": [
+				0.02,
+				1.0
+			]
+		},
+		"snake_rattle_4": {
+			"prompt": "rattlesnake warning rattle, rapid continuous dry maraca-like buzz, desert, close",
+			"seconds": 1.6,
+			"seed": 1006,
+			"cut": [
+				0.02,
+				1.0
+			]
+		},
+		"snake_hiss_0": {
+			"prompt": "short aggressive snake hiss, close recording, dry",
+			"seconds": 1.2,
+			"seed": 1,
+			"cut": [
+				0.22,
+				0.85
+			]
+		},
+		"snake_hiss_1": {
+			"prompt": "short aggressive snake hiss, close recording, dry",
+			"seconds": 1.2,
+			"seed": 2,
+			"cut": [
+				0.14,
+				0.8
+			]
+		},
+		"snake_hiss_2": {
+			"prompt": "short aggressive snake hiss, close recording, dry",
+			"seconds": 1.2,
+			"seed": 3,
+			"cut": [
+				0.2,
+				0.85
+			]
+		},
+		"snake_hiss_3": {
+			"prompt": "short aggressive snake hiss, close recording, dry",
+			"seconds": 1.2,
+			"seed": 4,
+			"cut": [
+				0.19,
+				0.8
+			]
+		},
+		"snake_hiss_4": {
+			"prompt": "short aggressive snake hiss, close recording, dry",
+			"seconds": 1.2,
+			"seed": 6,
+			"cut": [
+				0,
+				0.65
+			]
+		},
+		"chest_snap_0": {
+			"prompt": "old heavy wooden treasure chest lid bursting open violently, wood crack and iron hinge clatter, close, dry",
+			"seconds": 1.5,
+			"seed": 1,
+			"cut": [
+				0.77,
+				1.2
+			]
+		},
+		"chest_snap_1": {
+			"prompt": "old heavy wooden treasure chest lid bursting open violently, wood crack and iron hinge clatter, close, dry",
+			"seconds": 1.5,
+			"seed": 2,
+			"cut": [
+				0.36,
+				0.85
+			]
+		},
+		"chest_snap_2": {
+			"prompt": "old heavy wooden treasure chest lid bursting open violently, wood crack and iron hinge clatter, close, dry",
+			"seconds": 1.5,
+			"seed": 3,
+			"cut": [
+				0.68,
+				1.1
+			]
+		},
+		"chest_snap_3": {
+			"prompt": "old heavy wooden treasure chest lid bursting open violently, wood crack and iron hinge clatter, close, dry",
+			"seconds": 1.5,
+			"seed": 4,
+			"cut": [
+				1.06,
+				1.45
+			]
+		},
+		"chest_snap_4": {
+			"prompt": "old heavy wooden treasure chest lid bursting open violently, wood crack and iron hinge clatter, close, dry",
+			"seconds": 1.5,
+			"seed": 5,
+			"cut": [
+				0.56,
+				1.05
+			]
 		}
 	}
 }

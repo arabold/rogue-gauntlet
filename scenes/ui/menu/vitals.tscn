@@ -5,14 +5,14 @@
 
 [node name="Vitals" type="HBoxContainer"]
 mouse_filter = 2
-theme_override_constants/separation = 32
+theme_type_variation = &"GapLarge"
 alignment = 1
 
 [node name="Health" type="VBoxContainer" parent="." node_paths=PackedStringArray("ValueLabel", "Bar")]
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_type_variation = &"GapNone"
 script = ExtResource("vital")
 ValueLabel = NodePath("Words/Value")
 Bar = NodePath("Gauge/Bar")
@@ -20,7 +20,7 @@ Bar = NodePath("Gauge/Bar")
 [node name="Words" type="HBoxContainer" parent="Health"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_type_variation = &"GapWide"
 alignment = 1
 
 [node name="Caption" type="Label" parent="Health/Words"]
@@ -42,7 +42,7 @@ theme_type_variation = &"FramedHealthBar"
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_type_variation = &"GapNone"
 script = ExtResource("vital")
 ValueLabel = NodePath("Words/Value")
 Bar = NodePath("Gauge/Bar")
@@ -50,7 +50,7 @@ Bar = NodePath("Gauge/Bar")
 [node name="Words" type="HBoxContainer" parent="Mana"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_type_variation = &"GapWide"
 alignment = 1
 
 [node name="Caption" type="Label" parent="Mana/Words"]

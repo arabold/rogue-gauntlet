@@ -35,7 +35,16 @@ public partial class BestiaryTab : RunMenuTab
 	[Export] public Rect2 UnknownArea { get; set; } = new(218, 250, 364, 292);
 	[Export] public Label Heading { get; set; }
 	[Export] public HBoxContainer Matchups { get; set; }
+	/// <summary>The states that never take hold of it, below the elements; hidden when there are none.</summary>
+	[Export] public Label Immunities { get; set; }
 	[Export] public Label Description { get; set; }
+
+	/// <summary>What the guide calls the states a hero can put a monster in.</summary>
+	private static readonly (ActorState State, string Name)[] StateNames =
+	[
+		(ActorState.Cowering, "fear"), (ActorState.Confused, "confusion"), (ActorState.Amnesiac, "amnesia"),
+		(ActorState.Stunned, "stuns"), (ActorState.Slowed, "slowing"),
+	];
 
 	private BestiaryEntry[] _entries = [];
 	private readonly List<BestiarySlot> _slots = [];
@@ -151,6 +160,9 @@ public partial class BestiaryTab : RunMenuTab
 			AddElements("Weak against", value => value < 0);
 		}
 		Matchups.Visible = Matchups.GetChildCount() > 0;
+		string[] immunities = known ? [.. StateNames.Where(state => Selected.Monster.IsImmuneTo(state.State)).Select(state => state.Name)] : [];
+		Immunities.Text = $"Unaffected by {string.Join(", ", immunities)}";
+		Immunities.Visible = immunities.Length > 0;
 
 		// Wait out quick navigation before loading a model or clearing an unread star.
 		_dwell?.Kill();

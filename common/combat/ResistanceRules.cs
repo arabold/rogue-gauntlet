@@ -10,11 +10,11 @@ using System;
 /// </summary>
 public static class ResistanceRules
 {
-	/// <summary>The most the hero's gear resists an element: the hero is never immune.</summary>
+	/// <summary>The most the hero's gear resists an element, poison aside (<see cref="HeroCap"/>).</summary>
 	public const float Cap = 0.75f;
 	/// <summary>The deepest weakness a resistance reaches: double the damage and the dose.</summary>
 	public const float Floor = -1f;
-	/// <summary>Full resistance, which only a monster can author: nothing of the element gets through.</summary>
+	/// <summary>Full resistance, which a monster can author and the hero reaches against poison alone: nothing of the element gets through.</summary>
 	public const float Immune = 1f;
 
 	/// <summary>
@@ -70,6 +70,9 @@ public static class ResistanceRules
 	public static DamageElement? ElementOf(StatType stat) => Element(stat) ?? DamageElementOf(stat);
 
 	public static bool IsResistance(StatType stat) => Element(stat) != null;
+
+	/// <summary>The most the hero resists <paramref name="element"/>: poison is the one thing a hero can become immune to.</summary>
+	public static float HeroCap(DamageElement element) => element == DamageElement.Poison ? Immune : Cap;
 
 	/// <summary><paramref name="resistance"/> within <see cref="Floor"/> and <paramref name="most"/>, <see cref="Immune"/> unless given.</summary>
 	public static float Clamp(float resistance, float most = Immune) => Math.Clamp(resistance, Floor, most);

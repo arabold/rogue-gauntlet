@@ -16,11 +16,14 @@ public enum ItemLore
 /// zero when the item's is better, below when worse.</summary>
 public readonly record struct ItemMeasure(string Caption, string Value, LineIcon Icon = default, string Worn = "", int Change = 0);
 
-/// <summary>A bonus, its number apart from its words: "+2" and "Intelligence".</summary>
-public readonly record struct ItemBonus(string Value, string Words, StatType? Stat = null)
+/// <summary>
+/// A bonus, its number apart from its words: "+2" and "Intelligence". It carries the icon of its <paramref name="Stat"/>,
+/// or of the condition it causes, its <paramref name="Look"/>.
+/// </summary>
+public readonly record struct ItemBonus(string Value, string Words, StatType? Stat = null, StatusCondition Look = null)
 {
-	/// <summary>The element it wards against or adds; none for any other bonus.</summary>
-	public DamageElement Element => Stat is { } stat ? ResistanceRules.ElementOf(stat) ?? DamageElement.None : DamageElement.None;
+	/// <summary>The element it wards against, adds or causes; none for any other bonus.</summary>
+	public DamageElement Element => Look != null ? Look.Element : Stat is { } stat ? ResistanceRules.ElementOf(stat) ?? DamageElement.None : DamageElement.None;
 }
 
 /// <summary>
@@ -159,7 +162,6 @@ public sealed class ItemSummary
 		ConsumableItem { IsKnownCoating: true } coating => [.. Effect.DescribeAll(coating.Effects),
 			coating.Coating.DescribePotion(coating.CoatingHits, viewer?.InventoryController?.CoatableWeapon)],
 		ConsumableItem consumable when ItemIdentity.IsTypeKnown(item) => Effect.DescribeAll(consumable.Effects),
-		Weapon { Coating: { } coating } weapon => [coating.Coating.DescribeWeapon(weapon.CoatingHits, weapon)],
 		_ => [],
 	};
 
@@ -183,11 +185,12 @@ public sealed class ItemSummary
 	}
 
 	/// <summary>
-	/// The bonuses as far as they are known: with numbers once known, else each named property's with "?" for the number and
-	/// one line for the rest.
+	/// The bonuses as far as they are known, a coating before the item's own: with numbers once known, else each named
+	/// property's with "?" for the number and one line for the rest.
 	/// </summary>
 	private static IEnumerable<ItemBonus> BonusesOf(EquipableItem item)
 	{
+		if (item is Weapon { Coating: { } potion } weapon) yield return potion.Coating.DescribeWeapon(weapon.CoatingHits, weapon);
 		// Damage and armor lead the box as its measures.
 		var own = item.BaseModifiers.Where(modifier => item is IdentifiableEquipableItem
 			|| modifier.Stat is not (StatType.MinDamage or StatType.MaxDamage or StatType.Armor));

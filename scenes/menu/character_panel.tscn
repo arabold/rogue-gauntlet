@@ -53,19 +53,16 @@ theme_type_variation = &"ItemPanel"
 
 [node name="Margin" type="MarginContainer" parent="Sheet"]
 layout_mode = 2
-theme_override_constants/margin_left = 44
-theme_override_constants/margin_top = 30
-theme_override_constants/margin_right = 44
-theme_override_constants/margin_bottom = 38
+theme_type_variation = &"SheetMargin"
 
 [node name="Column" type="VBoxContainer" parent="Sheet/Margin"]
 custom_minimum_size = Vector2(636, 0)
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_type_variation = &"GapTight"
 
 [node name="NameRow" type="HBoxContainer" parent="Sheet/Margin/Column"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="PreviousButton" type="Button" parent="Sheet/Margin/Column/NameRow"]
 custom_minimum_size = Vector2(100, 96)
@@ -101,7 +98,6 @@ horizontal_alignment = 1
 [node name="Skill" type="HBoxContainer" parent="Sheet/Margin/Column"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 7
 alignment = 1
 
 [node name="Name" type="Label" parent="Sheet/Margin/Column/Skill"]
@@ -121,8 +117,7 @@ size_flags_horizontal = 4
 
 [node name="Stats" type="GridContainer" parent="Sheet/Margin/Column"]
 layout_mode = 2
-theme_override_constants/h_separation = 40
-theme_override_constants/v_separation = 4
+theme_type_variation = &"GapColumns"
 columns = 2
 
 [node name="Strength" parent="Sheet/Margin/Column/Stats" instance=ExtResource("row")]

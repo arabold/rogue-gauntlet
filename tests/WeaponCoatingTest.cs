@@ -73,7 +73,14 @@ public class WeaponCoatingTest
 			Weapon sword = hero.Inventory.EquippedWeapon;
 			AssertInt(sword.CoatingHits).IsEqual(6);
 			AssertInt(poison.Quantity).IsEqual(1);
-			AssertBool(ItemSummary.Of(sword, hero).Lines.Any(line => line.Text.StartsWith("Poisoned: ") && line.Text.EndsWith("(6 hits)"))).IsTrue();
+			ItemBonus bonus = ItemSummary.Of(sword, hero).Bonuses[0];
+			AssertString(bonus.Value).StartsWith("+");
+			AssertString(bonus.Words).IsEqual("poison damage/sec (6 hits)");
+			// The open menu marks the weapon at once.
+			ItemSlotOverlay niche = tab.MainHandSlot.Overlay;
+			AssertBool(niche.EffectIcon.Visible).IsTrue();
+			AssertObject(niche.EffectIcon.Texture).IsEqual(((ConsumableItem)poison.Item).Badge);
+			AssertString(niche.CornerLabel.Text).IsEqual("×6");
 
 			// Bare magic takes no coating and costs no potion.
 			Wield(hero, "res://scenes/items/weapons/wand.tres");

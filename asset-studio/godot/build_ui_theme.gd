@@ -100,6 +100,28 @@ const PALETTE := {
 	"map_loot": Color(1, 0.86, 0.51, 0.89),
 }
 
+## Every gap between controls, in px: the theme's own default and the steps beside it, each a variation for rows,
+## columns, grids and flows. tests/UiSpacingTest.cs keeps hand-typed gaps out of the scenes.
+const DEFAULT_GAP := 8
+const GAPS := {
+	"GapNone": 0,
+	"GapTight": 4,
+	"GapWide": 16,
+	"GapLarge": 24,
+	"GapSection": 40,
+}
+## The room a MarginContainer leaves around its content: left, top, right, bottom.
+const MARGINS := {
+	"PadSmall": Vector4i(8, 8, 8, 8),
+	"PadMedium": Vector4i(16, 16, 16, 16),
+	"PadSides": Vector4i(16, 0, 16, 0),
+	# The content of a page's sheet.
+	"SheetMargin": Vector4i(48, 32, 48, 32),
+	# A sheet that scrolls: its bar stands halfway between the content, which ends at the gutter, and the frame.
+	"ScrollSheetMargin": Vector4i(48, 32, 24, 32),
+	"ScrollGutter": Vector4i(0, 0, 24, 0),
+}
+
 var display: FontVariation
 var display_semi: FontVariation
 var body: FontVariation
@@ -131,6 +153,7 @@ func _init() -> void:
 	theme.default_font = body
 	theme.default_font_size = 28
 
+	_spacing(theme)
 	_labels(theme)
 	_buttons(theme)
 	_front_end(theme)
@@ -190,7 +213,32 @@ func _lettering(theme: Theme, type: String, size: int, color: Color, lit: Color,
 	theme.set_constant("outline_size", type, outline)
 
 
+func _spacing(theme: Theme) -> void:
+	for box in ["HBoxContainer", "VBoxContainer"]:
+		theme.set_constant("separation", box, DEFAULT_GAP)
+	for grid in ["GridContainer", "HFlowContainer", "VFlowContainer"]:
+		_gaps(theme, grid, DEFAULT_GAP, DEFAULT_GAP)
+	for step: String in GAPS:
+		theme.set_type_variation(step, "Container")
+		theme.set_constant("separation", step, GAPS[step])
+		_gaps(theme, step, GAPS[step], GAPS[step])
+	# Columns of readouts stand apart while their rows stay together.
+	theme.set_type_variation("GapColumns", "GridContainer")
+	_gaps(theme, "GapColumns", GAPS.GapSection, GAPS.GapTight)
+	for pad: String in MARGINS:
+		var room: Vector4i = MARGINS[pad]
+		theme.set_type_variation(pad, "MarginContainer")
+		for side: Array in [["left", room.x], ["top", room.y], ["right", room.z], ["bottom", room.w]]:
+			theme.set_constant("margin_" + side[0], pad, side[1])
+
+
+func _gaps(theme: Theme, type: String, across: int, down: int) -> void:
+	theme.set_constant("h_separation", type, across)
+	theme.set_constant("v_separation", type, down)
+
+
 func _labels(theme: Theme) -> void:
+	theme.set_constant("line_spacing", "Label", GAPS.GapTight)
 	theme.set_color("font_color", "Label", PALETTE.ui_cream)
 	theme.set_color("font_outline_color", "Label", INK)
 	theme.set_color("font_shadow_color", "Label", SHADOW)
@@ -705,8 +753,6 @@ func _painted(theme: Theme) -> void:
 	_label_variation(theme, "PageStateLabel", display_semi, 27, PALETTE.ui_gold, 4)
 	_label_variation(theme, "PageStateValueLabel", display, 28, PALETTE.ui_cream, 4)
 	_label_variation(theme, "RibbonLabel", display_semi, 26, Color("ffe6dc"), 3)
-	theme.set_constant("line_spacing", "PageLabel", -2)
-	theme.set_constant("line_spacing", "PageNoteLabel", -4)
 
 
 func _patch(color: Color, radius: int) -> StyleBoxFlat:

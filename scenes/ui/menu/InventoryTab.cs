@@ -374,13 +374,13 @@ public partial class InventoryTab : RunMenuTab
 
 	private int FocusedQuickSlot => Mathf.Max(0, Card.QuickSlots.ToList().FindIndex(slot => slot.Button.HasFocus()));
 
-	/// <summary>Has the player pick one of the four quick slots for the selected item; the first free one is offered.</summary>
+	/// <summary>Has the player pick one of the four quick slots for the selected item; the first free one is offered, then a used-up one.</summary>
 	private void PickQuickSlot()
 	{
 		Card.PicksQuickSlot = true;
 		ShowQuickSlots();
 		GearSlotPanel[] slots = [.. Card.QuickSlots];
-		(slots.FirstOrDefault(slot => slot.Slot == null) ?? slots[0]).FocusSlot();
+		(slots.FirstOrDefault(slot => slot.Slot == null && slot.Echo == null) ?? slots.FirstOrDefault(slot => slot.Slot == null) ?? slots[0]).FocusSlot();
 	}
 
 	private void ShowQuickSlots()
@@ -389,6 +389,8 @@ public partial class InventoryTab : RunMenuTab
 		for (int i = 0; i < slots.Length; i++)
 		{
 			slots[i].SetItem(Player.QuickItemController.EntryIn(i), false);
+			// A used-up item keeps its slot, so the slot still shows what it waits for.
+			slots[i].Echo = Player.ActionManager.GetAction(i) as Item;
 			slots[i].QuickNumber = i + 1;
 			Lead(slots[i], slots[Mathf.Max(0, i - 1)], slots[Mathf.Min(slots.Length - 1, i + 1)], slots[i], slots[i]);
 		}

@@ -50,6 +50,16 @@ public partial class AmbushComponent : Node
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float WakeDelay { get; set; } = 2.5f;
 	/// <summary>Optional subtle hint shown only while it waits, such as bubbles over the tentacle's pool.</summary>
 	[Export] public Node3D Tell { get; set; }
+	/// <summary>
+	/// Optional pieces it sheds the first time it wakes, such as a statue's stone. They stay where it woke, and outlast it
+	/// when it dies soon after.
+	/// </summary>
+	[Export] public BurstEffect WakeBurst { get; set; }
+	/// <summary>Optional sound of it giving itself away. A buried monster's entrance has its own.</summary>
+	[Export] public SoundCueProfile WakeCue { get; set; }
+	/// <summary>Optional dust and jolt as it wakes, out to <see cref="WakeImpactRadius"/>.</summary>
+	[Export] public GroundImpact WakeImpact { get; set; }
+	[Export(PropertyHint.Range, "0.5,6,0.1,suffix:m")] public float WakeImpactRadius { get; set; } = 1.5f;
 
 	public AmbushState State { get; private set; } = AmbushState.Waiting;
 	/// <summary>Waiting or waking: the monster's own behavior has not taken over yet.</summary>
@@ -230,6 +240,7 @@ public partial class AmbushComponent : Node
 		if (CombatTrace.Enabled) CombatTrace.Write(Actor, "ambush.woke", ("target", CombatTrace.Identity(target)));
 		EmitSignalWoke();
 		if (Tell != null) Tell.Visible = false;
+		PlayWakeEffects();
 		if (Buried)
 		{
 			(Actor.CollisionLayer, Actor.HurtBoxComponent.CollisionLayer) = (_bodyLayer, _hurtBoxLayer);
@@ -247,6 +258,17 @@ public partial class AmbushComponent : Node
 		if (AnimationTree != null) AnimationTree.Active = false;
 		AnimationPlayer.Play(WakeClip);
 		GetTree().CreateTimer(duration, false, true).Timeout += () => Hunt(target);
+	}
+
+	private void PlayWakeEffects()
+	{
+		WakeCue?.EmitFrom(Actor);
+		if (WakeBurst != null)
+		{
+			WakeBurst.PlayAndLeave(Actor.GetParent());
+			WakeBurst = null;
+		}
+		WakeImpact?.Play(Actor, Actor.GlobalPosition, WakeImpactRadius);
 	}
 
 	/// <summary>

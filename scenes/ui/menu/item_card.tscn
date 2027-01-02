@@ -76,7 +76,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
 alignment = 2
 
 [node name="Shortcut" parent="Body/Eye/Row" instance=ExtResource("key")]
@@ -125,7 +124,6 @@ theme_type_variation = &"CurseRibbon"
 [node name="Row" type="HBoxContainer" parent="Body/CurseRibbon"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Skull" type="TextureRect" parent="Body/CurseRibbon/Row"]
@@ -162,18 +160,16 @@ script = ExtResource("scroll")
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 8
 
 [node name="Margin" type="MarginContainer" parent="Body/Info/Details/Lines"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_right = 12
+theme_type_variation = &"PadSides"
 
 [node name="Column" type="VBoxContainer" parent="Body/Info/Details/Lines/Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_type_variation = &"GapNone"
 
 [node name="Measures" type="VBoxContainer" parent="Body/Info/Details/Lines/Margin/Column"]
 layout_mode = 2
@@ -220,7 +216,7 @@ offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_type_variation = &"GapWide"
 alignment = 1
 
 [node name="Quick1" parent="Body/Info/QuickRow" instance=ExtResource("slot")]
@@ -246,7 +242,7 @@ size_flags_vertical = 4
 [node name="Actions" type="HBoxContainer" parent="."]
 layout_mode = 0
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_type_variation = &"GapLarge"
 
 [node name="First" parent="Actions" instance=ExtResource("plaque")]
 visible = false
@@ -261,7 +257,7 @@ size_flags_horizontal = 3
 [node name="QuietActions" type="HBoxContainer" parent="."]
 layout_mode = 0
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_type_variation = &"GapLarge"
 
 [node name="Drop" parent="QuietActions" instance=ExtResource("plaque")]
 visible = false

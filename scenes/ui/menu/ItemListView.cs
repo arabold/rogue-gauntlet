@@ -22,8 +22,8 @@ public partial class ItemListView : VBoxContainer
 	[Export] public PackedScene SlotScene { get; set; }
 
 	/// <summary>Around the grid, so the outline of a niche at its edge is not cut off.</summary>
-	public const int Padding = 10;
-	private const int SlotGap = 12;
+	public int Padding => Grid.GetParent<MarginContainer>().GetThemeConstant("margin_left");
+	private int SlotGap => Grid.GetThemeConstant("h_separation");
 
 	private int _finger = -1;
 	private float _touchStart;

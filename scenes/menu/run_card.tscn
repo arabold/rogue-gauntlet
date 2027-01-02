@@ -25,7 +25,7 @@ offset_top = 16.0
 offset_right = -24.0
 offset_bottom = -16.0
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_type_variation = &"GapWide"
 alignment = 1
 
 [node name="PortraitView" type="SubViewportContainer" parent="Layout"]
@@ -52,7 +52,7 @@ vertical_alignment = 1
 [node name="Text" type="VBoxContainer" parent="Layout"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_type_variation = &"GapNone"
 alignment = 1
 
 [node name="Name" type="Label" parent="Layout/Text"]

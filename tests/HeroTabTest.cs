@@ -138,7 +138,7 @@ public class HeroTabTest
 		buffs.ClearBuffs();
 		buffs.ApplyBuff(new HealthOverTime { Name = "Venom", Points = -3, Ticks = 1, Seconds = 8 });
 		buffs.ApplyBuff(new HealthOverTime { Name = "Mending", Points = 2, Ticks = 2, Seconds = 8 });
-		AssertString(Effects(tab)).Contains("Venom: 8 s left | −3 health a second").Contains("Mending: +4 health a second\n8 s left | ");
+		AssertString(Effects(tab)).Contains("Venom: 8 s left | −3 health/sec").Contains("Mending: +4 health/sec\n8 s left | ");
 		buffs.ApplyBuff(new StateEffect { Name = "Marked", State = ActorState.Vulnerable, Seconds = 5 });
 		AssertString(Effects(tab)).Contains("| +50% damage taken");
 		AssertString(tab.Movement.Value.Text).IsEqual("100%");
@@ -170,7 +170,7 @@ public class HeroTabTest
 		var poisoned = new StatusCondition();
 		hero.BuffController.ApplyBuff(new HealthOverTime { Name = "Meal", Points = -1, Ticks = 1, Seconds = 20, Look = poisoned });
 		hero.BuffController.ApplyBuff(new HealthOverTime { Name = "Venom", Points = -5, Ticks = 1, Seconds = 4, Look = poisoned });
-		AssertString(Effects(tab)).Contains("4 s left | −5 health a second");
+		AssertString(Effects(tab)).Contains("4 s left | −5 health/sec");
 		return Task.CompletedTask;
 	});
 

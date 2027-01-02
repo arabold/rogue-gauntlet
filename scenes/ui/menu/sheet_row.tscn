@@ -5,7 +5,6 @@
 
 [node name="SheetRow" type="HBoxContainer" node_paths=PackedStringArray("Icon", "Caption", "Value", "Bonus")]
 mouse_filter = 2
-theme_override_constants/separation = 12
 script = ExtResource("1")
 Icon = NodePath("Icon")
 Caption = NodePath("Caption")

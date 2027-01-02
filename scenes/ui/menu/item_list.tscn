@@ -5,7 +5,7 @@
 
 [node name="Items" type="VBoxContainer" node_paths=PackedStringArray("Title", "CountLabel", "Scroll", "Grid")]
 mouse_filter = 2
-theme_override_constants/separation = -10
+theme_type_variation = &"GapNone"
 script = ExtResource("1_script")
 Title = NodePath("Heading/Title")
 CountLabel = NodePath("Heading/CountLabel")
@@ -14,7 +14,7 @@ Grid = NodePath("Scroll/Padding/Grid")
 SlotScene = ExtResource("2_slot")
 
 [node name="Heading" type="HBoxContainer" parent="."]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
@@ -49,13 +49,10 @@ scroll_deadzone = 16
 [node name="Padding" type="MarginContainer" parent="Scroll"]
 layout_mode = 2
 mouse_filter = 1
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_bottom = 10
+theme_type_variation = &"PadSmall"
 
 [node name="Grid" type="GridContainer" parent="Scroll/Padding"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
+theme_type_variation = &"GapWide"
 columns = 4

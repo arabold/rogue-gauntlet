@@ -406,9 +406,9 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	// Defense Stats
 	public float Armor => ResolveStat(StatType.Armor, BaseArmor) * (1 + Curses.Armor) * (1 + Curses.BrittleBonus) * (1 - Curses.ArmorLoss);
 
-	/// <summary>The resistance to <paramref name="element"/> the hero's gear grants, capped at <see cref="ResistanceRules.Cap"/>.</summary>
+	/// <summary>The resistance to <paramref name="element"/> the hero's gear grants, capped at <see cref="ResistanceRules.HeroCap"/>.</summary>
 	public float Resistance(DamageElement element) =>
-		ResistanceRules.Stat(element) is { } stat ? ResistanceRules.Clamp(ResolveStat(stat, 0), ResistanceRules.Cap) : 0;
+		ResistanceRules.Stat(element) is { } stat ? ResistanceRules.Clamp(ResolveStat(stat, 0), ResistanceRules.HeroCap(element)) : 0;
 
 	/// <summary>Reads a derivation coefficient from the profile, or 0 when none is set.</summary>
 	/// <summary>

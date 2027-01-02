@@ -35,10 +35,7 @@ Overhang = 14.0
 [node name="GlyphMargin" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 18
+theme_type_variation = &"PadMedium"
 
 [node name="ClassGlyph" type="TextureRect" parent="GlyphMargin"]
 layout_mode = 2

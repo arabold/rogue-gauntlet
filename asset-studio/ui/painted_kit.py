@@ -23,6 +23,7 @@ elements and conditions.
 
 Run it on a folder of originals named as below:
     ./.venv/bin/python asset-studio/ui/painted_kit.py <originals> [out_dir]
+or with --drawn alone for the icons this script draws itself.
 """
 import argparse
 from pathlib import Path
@@ -89,8 +90,11 @@ ICON_SHEETS = {
 }
 # Icons that conditions show as well, in a color of their own.
 MARKED = ['healing', 'slowness', 'rage', 'invisibility', 'weakness', 'mind_vision', 'stone_skin', 'poison', 'confusion']
-# Icons drawn as another one struck through: what the hero has lost.
-STRUCK = {'icon_map': 'icon_amnesia'}
+# The amnesia icon is drawn here, as question marks: (x, y, height, tilt in degrees) of each, in widths of the drawing.
+QUESTION_MARKS = [(.47, .48, .94, 0), (.84, .72, .5, 14), (.14, .74, .4, -16)]
+# One of them: its hook's middle line from tip to foot, and its dot, in heights from its own middle.
+HOOK = [(-.235, -.2), (-.17, -.36), (0, -.42), (.17, -.36), (.235, -.2), (.16, -.05), (.01, .04), (.01, .19)]
+DOT, DOT_RADIUS, HOOK_WIDTH = (.01, .4), .115, .185
 
 
 def adjust(image, brightness, saturation):
@@ -176,21 +180,44 @@ def finish_icon(icon, tones):
     return Image.alpha_composite(result, art)
 
 
-def strike(icon, tones):
-    """A finished icon with a bar across it in its own tones."""
-    scale = 8
-    size = ICON_SIZE * scale
-    layers = []
-    for width in (17, 9):
-        bar = Image.new('L', (size, size))
-        ImageDraw.Draw(bar).line([(x * scale, y * scale) for x, y in ((14, 82), (82, 14))], fill=255, width=width * scale)
-        layers.append(bar.resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS))
-    result = icon.copy()
-    # Cut a gap around the bar, so it stands clear of the drawing.
-    result.putalpha(ImageChops.subtract(icon.getchannel('A'), layers[0]))
-    result = Image.alpha_composite(Image.merge('RGBA', [Image.new('L', icon.size, c) for c in (22, 12, 6)] + [layers[0].point(lambda value: value * 7 // 10)]), result)
-    result.paste(tones[0], (0, 0), layers[1])
-    return result
+def draw_question_marks():
+    """Question marks in different sizes, each a folded band like the spiral of confusion: a lit and a shaded side a stretch."""
+    size = ICON_ART * 12
+    # Room on every side, cropped at the end, so that no mark is cut off.
+    image = Image.new('RGBA', (size * 2, size * 2))
+    draw = ImageDraw.Draw(image)
+    light = np.array([-.5, -.866])
+
+    def tone(normal):
+        facing = float(np.dot(normal, light))
+        return ICON_TONES[0 if facing > .6 else 1 if facing > -.25 else 2] + (255,)
+
+    for x, y, height, tilt in QUESTION_MARKS:
+        angle = np.radians(tilt)
+        turn = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+
+        def place(points):
+            return (np.array([x, y]) + .5 + np.asarray(points) @ turn.T * height) * size
+
+        line = place(HOOK)
+        along = np.diff(line, axis=0)
+        along /= np.linalg.norm(along, axis=1)[:, None]
+        normals = np.stack([along[:, 1], -along[:, 0]], 1)
+        # At a bend both stretches end on the line halfway between them.
+        ends = np.concatenate([normals[:1], normals[:-1] + normals[1:], normals[-1:]])
+        ends /= np.linalg.norm(ends, axis=1)[:, None]
+        reach = HOOK_WIDTH / 2 * height * size / (ends * np.concatenate([normals[:1], normals])).sum(1)
+        sides = ends * reach[:, None]
+        for k, normal in enumerate(normals):
+            for side in (1, -1):
+                draw.polygon([tuple(point) for point in (line[k], line[k + 1], line[k + 1] + side * sides[k + 1], line[k] + side * sides[k])],
+                             fill=tone(side * normal))
+        corners = [np.array([np.cos(a), np.sin(a)]) for a in np.radians(np.arange(6) * 60 + 30)]
+        middle = tuple(place([DOT])[0])
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            rim = place([np.array(DOT) + a * DOT_RADIUS, np.array(DOT) + b * DOT_RADIUS])
+            draw.polygon([middle, tuple(rim[0]), tuple(rim[1])], fill=tone(turn @ (a + b) / np.linalg.norm(a + b)))
+    return image.crop(image.getchannel('A').getbbox())
 
 
 def trim(band):
@@ -216,10 +243,13 @@ def save_icons(load, save):
             save(name, finish_icon(icon, MARK_TONES if kind == 'mark' else ICON_TONES))
             if subject in MARKED:
                 save(f'mark_{subject}', finish_icon(icon, MARK_TONES))
-            if name in STRUCK:
-                lost = STRUCK[name].split('_', 1)[1]
-                save(f'icon_{lost}', strike(finish_icon(icon, ICON_TONES), ICON_TONES))
-                save(f'mark_{lost}', strike(finish_icon(icon, MARK_TONES), MARK_TONES))
+    save_drawn(save)
+
+
+def save_drawn(save):
+    """The icons drawn here, which need no originals."""
+    for kind, tones in (('icon', ICON_TONES), ('mark', MARK_TONES)):
+        save(f'{kind}_amnesia', finish_icon(draw_question_marks(), tones))
 
 
 def save_plain(quiet, save):
@@ -231,9 +261,10 @@ def save_plain(quiet, save):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('originals', type=Path)
+    parser.add_argument('originals', type=Path, nargs='?')
     parser.add_argument('out', type=Path, nargs='?', default=OUT)
     parser.add_argument('--icons', action='store_true', help='only the icons')
+    parser.add_argument('--drawn', action='store_true', help='only the icons drawn here, which need no originals')
     args = parser.parse_args()
 
     def load(name):
@@ -243,6 +274,10 @@ def main():
         image.save(args.out / f'{name}.png', optimize=True)
         print(name, image.size)
 
+    if args.drawn:
+        return save_drawn(save)
+    if args.originals is None:
+        parser.error('name the folder of originals')
     if args.icons:
         return save_icons(load, save)
     for original, piece, width, height, brightness, saturation in PIECES:

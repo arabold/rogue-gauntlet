@@ -73,8 +73,8 @@ public partial class HealthOverTime : LastingEffect
 	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f)
 	{
 		float loss = LossPerSecond(level);
-		if (loss < 0) return $"{Verb("Heals")} {SpellLevels.Points(-loss)} a second for {AmountAt(level):0.#} s";
+		if (loss < 0) return $"{Verb("Heals")} {SpellLevels.Points(-loss)}/sec for {AmountAt(level):0.#} s";
 		string verb = ForSeconds(Element == DamageElement.Fire ? "Burns" : "Poisons", level, powerScale);
-		return loss > 0 ? $"{verb}: {SpellLevels.Points(loss)} damage a second" : verb;
+		return loss > 0 ? $"{verb}: {SpellLevels.Points(loss)} damage/sec" : verb;
 	}
 }
