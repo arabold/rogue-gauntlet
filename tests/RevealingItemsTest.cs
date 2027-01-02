@@ -78,15 +78,30 @@ public class RevealingItemsTest
 		discovery.RevealAll();
 		discovery.Map();
 		int whole = discovery.MapTiles.Count;
+		await TestFactories.AwaitPhysicsSeconds(runner, .5f);
+		// Torch flames and chest silhouettes stop looking for the fog once revealed, so they have to hear of forgotten ground.
+		var flames = level.FindChildren("*", "", true, false).OfType<ExplorationGateComponent>()
+			.Where(gate => gate.Target.Visible && gate.GlobalPosition.DistanceTo(away) < 8).ToList();
+		var outlines = level.FindChildren("*", "", true, false).OfType<OcclusionXrayComponent>()
+			.Where(xray => xray.Category == XrayCategory.Loot && xray.IsShown).ToList();
+		AssertBool(flames.Count > 0 && outlines.Count > 0).IsTrue();
 
 		var forget = (StateEffect)TestFactories.Load<ConsumableItem>(Forgetfulness).Effects.Single().Duplicate();
-		forget.Seconds = 2;
+		forget.Seconds = 3;
 		player.BuffController.ApplyBuff(forget);
 		overlay.ToggleFromHud();
 		AssertBool(overlay.Forgotten.Visible && !overlay.Map.Visible).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !discovery.IsRevealedAt(away), 1);
 		AssertBool(discovery.IsMapped).IsFalse();
 		AssertBool(discovery.IsRevealedAt(home)).IsTrue();
+		AssertBool(flames.Any(gate => gate.Target.Visible && !discovery.IsRevealedAt(gate.GlobalPosition))).IsFalse();
+		AssertBool(outlines.Any(xray => xray.IsShown && !discovery.IsRevealedAt(((Node3D)xray.GetParent()).GlobalPosition))).IsFalse();
+
+		// A doorway still belongs to the room the hero stands in.
+		var room = floor.Rooms[floor.RoomIdAt(home)];
+		player.GlobalPosition = (Vector3)floor.Map.TileToWorld(room.ConnectorTiles[0]) with { Y = home.Y };
+		await TestFactories.AwaitPhysicsSeconds(runner, .3f);
+		AssertBool(room.Tiles.All(discovery.RevealedTiles.Contains)).IsTrue();
 
 		player.GlobalPosition = away with { Y = home.Y };
 		await TestFactories.AwaitPhysicsUntil(runner, () => discovery.IsRevealedAt(away), 1);

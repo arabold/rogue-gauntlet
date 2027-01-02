@@ -15,6 +15,9 @@ using Godot;
 [Tool, GlobalClass]
 public partial class FloorDiscovery : Node3D
 {
+	/// <summary>Explored ground was hidden again (<see cref="HeroIsForgetful"/>), so what waits for a reveal once must wait anew.</summary>
+	[Signal] public delegate void GroundForgottenEventHandler();
+
 	/// <summary>Omnidirectional exploration reach in world units; independent of lighting and camera zoom.</summary>
 	[Export(PropertyHint.Range, "4,64,0.5")] public float SightRadius { get; set; } = 24f;
 	/// <summary>How long a newly explored sample takes to fade in. Drives the shader and when this node goes idle.</summary>
@@ -68,8 +71,12 @@ public partial class FloorDiscovery : Node3D
 	private bool _refresh = true;
 	private HashSet<Vector2I> _mappedTiles;
 	private bool _forgetful;
+	/// <summary>The room the hero is in, its doorways included, or -1 in a corridor.</summary>
+	private int _heroRoom = -1;
 	/// <summary>Coverage left of samples the fog is closing over again.</summary>
 	private readonly Dictionary<int, float> _forgetting = new();
+	/// <summary>Reused copy of <see cref="_forgetting"/>, which changes while it is walked: a whole floor is some 25,000 samples.</summary>
+	private readonly List<KeyValuePair<int, float>> _closing = [];
 	private double _untilForgetStep;
 
 	/// <summary>Seconds since this floor's exploration began, offset so immediate reveals (stored as -1) are always faded in.</summary>
@@ -114,6 +121,7 @@ public partial class FloorDiscovery : Node3D
 		_player = null;
 		_mappedTiles = null;
 		_forgetful = false;
+		_heroRoom = -1;
 		_forgetting.Clear();
 		_doorsByConnector.Clear();
 		_indicatorDoors.Clear();
@@ -240,6 +248,7 @@ public partial class FloorDiscovery : Node3D
 		_refresh = false;
 		_lastPosition = _player.GlobalPosition;
 		_lastRadius = SightRadius;
+		TrackRoom(_lastPosition);
 		RevealFrom(_lastPosition);
 		if (_forgetful) ForgetFrom(_lastPosition);
 	}
@@ -329,14 +338,22 @@ public partial class FloorDiscovery : Node3D
 		Present(_model.Reveal(origin, SightRadius / Room.TileSize, _canSeeAcross), false);
 	}
 
+	/// <summary>A doorway belongs to no room by itself, so a hero standing in one is still in the room they came from.</summary>
+	private void TrackRoom(Vector3 worldPosition)
+	{
+		Vector2I tile = _floor.Map.WorldToTile(worldPosition);
+		int room = _floor.RoomIdAt(tile);
+		if (room < 0 && _heroRoom >= 0 && _floor.Rooms[_heroRoom].ConnectorTiles.Contains(tile)) return;
+		_heroRoom = room;
+	}
+
 	/// <summary>Closes the fog over all explored ground but the hero's room and what they see from here.</summary>
 	private void ForgetFrom(Vector3 worldPosition)
 	{
 		MapData map = _floor.Map;
 		Vector2I tile = map.WorldToTile(worldPosition);
 		if (!map.IsExplorable(tile.X, tile.Y)) return;
-		int room = _floor.RoomIdAt(tile);
-		var keep = room < 0 ? new HashSet<Vector2I>() : _floor.Rooms[room].Tiles.ToHashSet();
+		var keep = _heroRoom < 0 ? new HashSet<Vector2I>() : _floor.Rooms[_heroRoom].Tiles.ToHashSet();
 		var forgotten = _model.Forget(map.WorldToTileSpace(worldPosition), SightRadius / Room.TileSize, _canSeeAcross, keep);
 		if (forgotten.Count == 0) return;
 		MapRevision++;
@@ -346,9 +363,19 @@ public partial class FloorDiscovery : Node3D
 			_indicatorsShown.Remove(door);
 			if (IsInstanceValid(door)) door.SetIndicatorVisible(false);
 		}
-		if (_surface == null) return;
-		foreach (int sample in forgotten) _forgetting[sample] = 1f;
-		SetProcess(true);
+		if (_surface != null)
+		{
+			foreach (int sample in forgotten) _forgetting[sample] = CoverageOf(sample);
+			SetProcess(true);
+		}
+		EmitSignalGroundForgotten();
+	}
+
+	/// <summary>How much of a sample shows right now: <c>fog_faded</c> in the shader, so one still fading in closes from there.</summary>
+	private float CoverageOf(int sample)
+	{
+		Color stored = _image.GetPixel(sample % _model.Width, sample / _model.Width);
+		return stored.R * Mathf.SmoothStep(0f, FadeSeconds, Clock - stored.G / Mathf.Max(stored.R, 0.00001f));
 	}
 
 	/// <summary>Fades forgotten samples out. The texture's own clock only fades ground in, so their coverage is stepped here.</summary>
@@ -358,7 +385,9 @@ public partial class FloorDiscovery : Node3D
 		if (_untilForgetStep > 0) return;
 		_untilForgetStep = ForgetStepSeconds;
 		float step = (float)(ForgetStepSeconds / FadeSeconds);
-		foreach (var (sample, coverage) in _forgetting.ToList())
+		_closing.Clear();
+		_closing.AddRange(_forgetting);
+		foreach (var (sample, coverage) in _closing)
 		{
 			float left = Mathf.Max(0f, coverage - step);
 			// Green is the discovery time times coverage; -1 counts as long faded in.
