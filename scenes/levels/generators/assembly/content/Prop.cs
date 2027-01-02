@@ -43,6 +43,8 @@ public partial class Prop : Placeable
 	/// back the prop stands on; measuring leaves it out, and placement lets it sink into the wall.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float WallReach { get => _wallReach; set { _wallReach = value; _geometry = null; } }
+	/// <summary>Back-to-wall props that only stand before plain wall: a pipe never enters a wall piece with a drain of its own.</summary>
+	[Export] public bool NeedsPlainWall { get; set; }
 	/// <summary>True for light-emitting fixtures (torches, sconces, braziers) that need inter-prop light spacing.</summary>
 	[Export]
 	public bool EmitsLight
@@ -127,6 +129,7 @@ public partial class Prop : Placeable
 		if (Mount == PropMount.Wall && BackToWall) errors.Add("wall props are always mounted on a wall; clear BackToWall");
 		if (Mount == PropMount.Ceiling && (BackToWall || Blocking)) errors.Add("ceiling props hang over walkers; clear BackToWall and Blocking");
 		if (WallReach > 0 && !BackToWall) errors.Add("only back-to-wall props reach into a wall; clear WallReach");
+		if (NeedsPlainWall && !BackToWall) errors.Add("only back-to-wall props ask for plain wall; clear NeedsPlainWall");
 		if (Mount == PropMount.Wall && (TurnJitter > 0 || ShiftJitter > 0)) errors.Add("wall props hang flat on the wall; clear the jitter");
 		return errors.Select(error => $"Prop {Id}: {error}.").ToArray();
 	}

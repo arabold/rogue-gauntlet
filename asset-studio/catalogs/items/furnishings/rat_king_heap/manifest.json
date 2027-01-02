@@ -1,29 +1,29 @@
 {
   "key": "furnishings/rat_king_heap",
-  "inputs": "51c0b224cff032dd3cc9a44815ff19b58ec6df86eba0f9644faf5cf4befe824d",
+  "inputs": "829dc94d9fe896b2b891ebfc381123f8da296fcc67b8260dafc05dcc58091961",
   "files": {
-    "rat_king_heap.glb": "691356d5e91c5bc7c0b6c6b1b1c3f495d74fc5ac953efc2dcaf6b4940ec2e035",
-    "lineup.png": "9e8f3d2d99c799dfaf7b4226f0ae60c8e67e8b847d86299d2d9ad146b317741c"
+    "rat_king_heap.glb": "83959cf46684c3e888077ec039adf79782fbef3320efcdaadc87e301bfa4c357",
+    "lineup.png": "542eb9ba5856a26bebc99a30c074b3d37745965ca8dd1dc28be4580834618528"
   },
   "metadata": {
     "report": {
-      "triangles": 2808,
+      "triangles": 10054,
       "bounds": [
         [
-          -1.2999999523162842,
-          -0.014499999582767487,
-          -1.2495673894882202
+          -1.5376291275024414,
+          0.0,
+          -1.4431520700454712
         ],
         [
-          1.4390476942062378,
-          1.0049999952316284,
-          1.2000000476837158
+          1.4967989921569824,
+          1.78886079788208,
+          1.4523355960845947
         ]
       ],
       "dimensions": [
-        2.739047646522522,
-        1.019499994814396,
-        2.449567437171936
+        3.034428119659424,
+        1.78886079788208,
+        2.895487666130066
       ],
       "materials": 2,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 2.1828624824172276
+        "signed_volume": 4.126940672060256
       },
       "host_fit": null,
       "warnings": [],
@@ -59,7 +59,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 3600,
+        "triangles": 12000,
         "materials": 2,
         "texture_size": 1024
       },

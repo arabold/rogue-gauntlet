@@ -8,6 +8,7 @@ script = ExtResource("1_Prop")
 Scenes = [ExtResource("2_pipe_outlet")]
 BackToWall = true
 WallReach = 0.35
+NeedsPlainWall = true
 Gap = 0.3
 Id = "pipe_outlet"
 metadata/_custom_type_script = ExtResource("1_Prop")

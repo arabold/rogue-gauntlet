@@ -1,29 +1,29 @@
 {
   "key": "furnishings/fallen_beam",
-  "inputs": "0d4bf50b5155916d10ede573c541444d177a02427481a6c71c0c4a2f48512eab",
+  "inputs": "580c37b9b651d4a85a7e474aea52fdb1890afa0aa3cb04373c96faa1692e6084",
   "files": {
-    "fallen_beam.glb": "2448c0e6119690a169ffd56ad3bbc09c0a50ce4f1cef63d26cb374888c448952",
-    "lineup.png": "795a2b34e0e670321141d96e19db8cd27ccf08c7fcbb02d8a04236ce7cee7f84"
+    "fallen_beam.glb": "c79ed72301b1059241a6a90c2118e083ef1964499231c26610d2800d99ce8955",
+    "lineup.png": "2f277301fe85a34a39810f8f5a0dec3ee6b0da1162b30caf88c558836e267369"
   },
   "metadata": {
     "report": {
-      "triangles": 864,
+      "triangles": 2624,
       "bounds": [
         [
-          -2.030207633972168,
+          -2.004608392715454,
           0.0,
-          -0.5367447137832642
+          -0.8639675974845886
         ],
         [
-          2.0841872692108154,
-          1.205546498298645,
-          0.634257435798645
+          2.0059430599212646,
+          1.277055263519287,
+          0.8623455166816711
         ]
       ],
       "dimensions": [
-        4.114394903182983,
-        1.205546498298645,
-        1.1710021495819092
+        4.010551452636719,
+        1.277055263519287,
+        1.7263131141662598
       ],
       "materials": 1,
       "textures": [
@@ -33,16 +33,16 @@
         ]
       ],
       "topology": {
-        "components": 2,
+        "components": 3,
         "boundary_edges": 0,
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.8385727177816265
+        "signed_volume": 1.7183080283099528
       },
       "host_fit": null,
       "warnings": [
-        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+        "3 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
       ],
       "errors": []
     },
@@ -61,7 +61,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 1200,
+        "triangles": 3600,
         "materials": 2,
         "texture_size": 1024
       },

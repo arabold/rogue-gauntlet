@@ -1,31 +1,31 @@
 {
   "key": "furnishings/pot_rack",
-  "inputs": "643b1623612d6a8d237570a107d6e277bb14defad1b887fd5167de3fd963b67c",
+  "inputs": "8c305699e635c2ba20f98b29e3b34ceec63e12268a5ab4d14fa8b4760a054146",
   "files": {
-    "pot_rack.glb": "6f9ae3bc082c29010b364dc38d15b5ec6cda85b7be8140b62ed30b4a6636e1e7",
-    "lineup.png": "30eac97bec73e133d2c985c7932ad7e845d97153c252aa28b0436ca21d338c2c"
+    "pot_rack.glb": "7b332cd6d9d4d6424a46f6da1f49f5fb174996ffe0565669b124eb752a3002c0",
+    "lineup.png": "1d0a90a9844bfead3c59e1f0142383b9b7471667760fbcd5e7d0b205d1ef5785"
   },
   "metadata": {
     "report": {
-      "triangles": 902,
+      "triangles": 3276,
       "bounds": [
         [
-          -1.0,
-          1.2885245084762573,
+          -1.399999976158142,
+          1.2505302429199219,
           0.0
         ],
         [
-          1.0,
-          2.757499933242798,
-          0.7099999785423279
+          1.3200000524520874,
+          3.1500000953674316,
+          0.7807233333587646
         ]
       ],
       "dimensions": [
-        2.0,
-        1.4689754247665405,
-        0.7099999785423279
+        2.7200000286102295,
+        1.8994698524475098,
+        0.7807233333587646
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.15689514514329317
+        "signed_volume": 0.596275190948818
       },
       "host_fit": null,
       "warnings": [],
@@ -59,7 +59,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 1200,
+        "triangles": 4500,
         "materials": 2,
         "texture_size": 1024
       },

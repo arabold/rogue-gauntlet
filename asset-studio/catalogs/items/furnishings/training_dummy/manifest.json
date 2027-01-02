@@ -1,29 +1,29 @@
 {
   "key": "furnishings/training_dummy",
-  "inputs": "0eeebe753631b9ea54d88ee80fad7a6e443a4aee1a87683245269c0585376ce1",
+  "inputs": "925607f5741d96bbe5b2eb15ec380d65ec7f02b2246817f8ac4b1efa32252aa3",
   "files": {
-    "training_dummy.glb": "8ab138a54351ab8802302e404950ea2be9d1deaa7d750f297dd23ba86abc4c69",
-    "lineup.png": "d59ef166a287553ebfc0e9f8c5e527e34d6541f42ee9c41addc1d85780751ddb"
+    "training_dummy.glb": "d1b3ef598bdf6a03c22025f222e721e52e26b25f82d27c7173a1bb5439f3f168",
+    "lineup.png": "77a845f9eeef341aebed1d1aa231f59bd328bfccaca132d0562642426e7377fe"
   },
   "metadata": {
     "report": {
-      "triangles": 1388,
+      "triangles": 5304,
       "bounds": [
         [
-          -0.7596179842948914,
-          -0.0028409971855580807,
-          -0.5574041604995728
+          -0.9911059141159058,
+          -0.0033781924284994602,
+          -0.6587318181991577
         ],
         [
-          0.7596179842948914,
-          2.440000057220459,
-          0.5574041604995728
+          0.9644805788993835,
+          2.6552813053131104,
+          1.024936318397522
         ]
       ],
       "dimensions": [
-        1.5192359685897827,
-        2.442841054406017,
-        1.1148083209991455
+        1.9555864930152893,
+        2.65865949774161,
+        1.6836681365966797
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.6684747533457251
+        "signed_volume": 1.124857285057668
       },
       "host_fit": null,
       "warnings": [],
@@ -59,7 +59,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 1800,
+        "triangles": 6500,
         "materials": 2,
         "texture_size": 1024
       },
