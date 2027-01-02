@@ -52,8 +52,10 @@ public partial class ItemCard : Control
 		LabelLook = "PageLabel", ValueLook = "PageValueLabel", OldLook = "PageOldValueLabel", GainLook = "PageGainLabel",
 		LossLook = "PageLossLabel", LoreLook = "PageStateLabel", HarmLook = "PageHarmLabel", NoGap = "GapNone";
 	private const string Separator = " · ";
-	/// <summary>The theme's default gap, for the widths worked out here, and the margin beside the details.</summary>
-	private const int Gap = 8, SideMargin = 16;
+	/// <summary>The theme's gap between the parts of a row, for the widths worked out here.</summary>
+	private int Gap => GetThemeConstant("separation", "HBoxContainer");
+	/// <summary>The theme's margin beside the details.</summary>
+	private int SideMargin => GetThemeConstant("margin_left", "PadSides");
 	private const float CaptionWidth = 130, IconWidth = 38, FrameSide = 34, FrameTop = 20,
 		NameHeight = 64, TypeHeight = 36, RibbonWidth = 176;
 	/// <summary>The font size below which a name takes a second line instead.</summary>
