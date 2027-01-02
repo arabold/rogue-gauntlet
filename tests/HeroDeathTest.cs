@@ -38,4 +38,36 @@ public class HeroDeathTest
 		AssertBool(hero.IsDead).IsTrue();
 		AssertFloat(hero.Stats.Health).IsLessEqual(0);
 	}
+
+	/// <summary>Coins a living hero would collect neither fly to a dead one nor pay out, so the recorded run's gold stands.</summary>
+	[TestCase]
+	public async Task LootStaysWhereItLiesOnceTheHeroIsDead()
+	{
+		const string Coins = "res://scenes/items/gold/gold.tres";
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var hero = harness.Player;
+		LootableItem Drop(float distance)
+		{
+			var coins = TestFactories.Pickup(Coins, 5);
+			coins.Position = hero.GlobalPosition + Vector3.Right * distance;
+			harness.Arena.AddChild(coins);
+			return coins;
+		}
+
+		int before = hero.Stats.Gold;
+		Drop(2);
+		await TestFactories.AwaitPhysicsUntil(runner, () => hero.Stats.Gold > before, 3);
+		int gold = hero.Stats.Gold;
+		AssertInt(gold).IsGreater(before);
+
+		hero.HealthComponent.TakeDamage(hero.HealthComponent.CurrentHealth);
+		AssertBool(hero.IsDead).IsTrue();
+		LootableItem near = Drop(2), underfoot = Drop(0);
+		Vector3 rest = near.GlobalPosition;
+		await TestFactories.AwaitPhysicsSeconds(runner, 2);
+		AssertInt(hero.Stats.Gold).IsEqual(gold);
+		AssertBool(near.IsCollected || underfoot.IsCollected).IsFalse();
+		AssertVector(near.GlobalPosition).IsEqual(rest);
+	}
 }
