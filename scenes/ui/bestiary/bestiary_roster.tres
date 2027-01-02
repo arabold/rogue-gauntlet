@@ -136,7 +136,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="skeleton_mage_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("skeleton_mage")
-Description = "The Garrison’s dead march a little taller in this mage’s company. It mends their bones and stokes their fury. Slip past the escort before it gets comfortable."
+Description = "The Garrison’s dead don’t stay few for long around this mage. It calls up fresh bones and saps the strength from your sword arm. Slip past the escort and silence it."
 Portrait = ExtResource("skeleton_mage_portrait")
 Scene = "res://scenes/enemies/skeleton/skeleton_mage.tscn"
 Body = Rect2(-1.075, -0.058, 1.842, 2.450)
@@ -146,7 +146,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="ghoul_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("ghoul")
-Description = "Down in the Garrison crypts, a ghoul likes to get in a quick scratch and skip away. Let those claws rake empty air. Chasing it may lead you straight into a walker’s arms."
+Description = "Down in the Garrison crypts, a ghoul likes to get in a quick scratch and skip away. Dodge the rising claw above all. Its touch locks your limbs while a walker shuffles closer."
 Portrait = ExtResource("ghoul_portrait")
 Scene = "res://scenes/enemies/undead/ghoul.tscn"
 Body = Rect2(-0.842, -0.133, 1.492, 2.108)
@@ -156,7 +156,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="zombie_walker_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("zombie_walker")
-Description = "There’s scarcely a hurry in the Garrison graveyards. A walker will follow all evening for a chance to put its whole weight behind a blow. Watch for the lean."
+Description = "There’s scarcely a hurry in the Garrison graveyards. A walker will follow all evening to put its whole weight behind one blow. Step back once it falls. The rot lingers."
 Portrait = ExtResource("zombie_walker_portrait")
 Scene = "res://scenes/enemies/undead/zombie_walker.tscn"
 Body = Rect2(-0.858, -0.083, 1.342, 2.167)
@@ -196,7 +196,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="forsaken_warden_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("forsaken_warden")
-Description = "The last watch of the Garrison has worn a hollow in the flagstones. Respect the Warden’s guard, and when that heavy boot rises, give the floor some room to shake."
+Description = "The last watch of the Garrison has worn a hollow in the flagstones. Distance won’t save you from his chain. Sidestep the throw, and respect that guard."
 Portrait = ExtResource("forsaken_warden_portrait")
 Scene = "res://scenes/enemies/forsaken_warden/forsaken_warden.tscn"
 Body = Rect2(-1.975, -0.267, 4.425, 4.767)
@@ -336,7 +336,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="gelatinous_cube_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("gelatinous_cube")
-Description = "The Sewer’s tidiest resident leaves nothing behind but a sticky trail. Even behind a wall you’ll want to keep moving. It can lob a helping of itself right over the top."
+Description = "The Sewer’s tidiest resident leaves only a stinging trail. Even walls won’t stop the helpings it lobs at you, and a good beating shakes smaller blobs loose."
 Portrait = ExtResource("gelatinous_cube_portrait")
 Scene = "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"
 Body = Rect2(-2.008, -0.533, 4.058, 3.550)
@@ -356,7 +356,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="soldier_ant_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("soldier_ant")
-Description = "In the crystal caverns, a sudden click of jaws means a soldier has picked its line. Let it come, then slip across its path."
+Description = "In the crystal caverns, a click of jaws in front of you usually means another pair behind. Soldiers are quick on their feet and like to circle, so keep a wall at your back."
 Portrait = ExtResource("soldier_ant_portrait")
 Scene = "res://scenes/enemies/ant/soldier_ant.tscn"
 Body = Rect2(-0.633, -0.133, 1.192, 1.342)
@@ -556,7 +556,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="vampire_overlord_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("vampire_overlord")
-Description = "The lord of the Cathedral greets guests with fire. When the blood mist clears, look up. His second welcome is a great deal more personal."
+Description = "The lord of the Cathedral drinks your life from across the hall. Put a pillar between you, and mind his bats. Once he spreads his wings, he comes to bite."
 Portrait = ExtResource("vampire_overlord_portrait")
 Scene = "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"
 Body = Rect2(-1.017, -0.150, 2.392, 3.467)
@@ -576,7 +576,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="succubus_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("succubus")
-Description = "A kiss blown across the Sanctum can draw you straight into a pair of daggers. Step out of its path. Every drop those blades draw restores their mistress."
+Description = "A kiss blown across the Sanctum can draw you straight onto a dagger. Step out of its path. Every drop that blade draws restores its mistress."
 Portrait = ExtResource("succubus_portrait")
 Scene = "res://scenes/enemies/succubus/succubus.tscn"
 Body = Rect2(-1.483, -0.025, 2.792, 2.458)
@@ -586,7 +586,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="demon_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("demon")
-Description = "The Sanctum’s master has a burning blade long enough to clear a hall. Save room to dodge a second sweep. His temper grows shorter with every wound."
+Description = "The Sanctum’s master sends flames rolling down the hall while his imps keep you busy. Wound him, and he calls the fire down from above. Watch the floor."
 Portrait = ExtResource("demon_portrait")
 Scene = "res://scenes/enemies/demon/demon.tscn"
 Body = Rect2(-2.175, -0.192, 4.483, 5.142)
