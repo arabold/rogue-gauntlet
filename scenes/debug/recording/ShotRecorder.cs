@@ -72,6 +72,9 @@ public partial class ShotRecorder : Node
 		// Door, monster and loot outlines through walls read as stray shapes in footage; a shot may turn them off.
 		GameDebug.DoorXrayEnabled = GameDebug.MonsterXrayEnabled = GameDebug.LootXrayEnabled = _shot.Xray;
 		GameDebug.WallCutawayEnabled = _shot.Cutaway;
+		if (_shot.World == "floor") GameSession.Instance.PrepareUnsavedFloor(_shot.Seed, _shot.Depth);
+		// Before the world enters the tree, so its hero is dressed as the class when it spawns.
+		if (!string.IsNullOrEmpty(_shot.Class)) GameSession.Instance.UseCharacterClass(_shot.Class);
 		if (_shot.World == "room")
 		{
 			_world = RoomScene.Instantiate();
@@ -87,7 +90,6 @@ public partial class ShotRecorder : Node
 		}
 		else
 		{
-			GameSession.Instance.PrepareUnsavedFloor(_shot.Seed, _shot.Depth);
 			_world = FloorScene.Instantiate();
 			AddChild(_world);
 		}
@@ -421,6 +423,11 @@ public partial class ShotRecorder : Node
 		public string Room { get; set; } = "";
 		/// <summary>Quarter turns of a harness room.</summary>
 		public int Rotation { get; set; }
+		/// <summary>
+		/// The hero's class id (<c>barbarian</c>, <c>knight</c>, <c>rogue</c>, <c>mage</c>): its model, stats and starting
+		/// gear. Empty, the hero is the player scene's own, the default class's model without its gear.
+		/// </summary>
+		public string Class { get; set; } = "";
 		/// <summary>
 		/// Whether the labels drawn in the world show (monster names and health bars, prompts over doors and chests),
 		/// which the hidden interface takes with it otherwise: on for a shot that wants a boss's name and health bar.

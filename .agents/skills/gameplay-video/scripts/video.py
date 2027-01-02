@@ -10,11 +10,11 @@
 A take is <workdir>/out/<name>.avi plus the log record_shots.sh writes beside it. Every time counts from the take's
 SHOT_START, so a cut stays valid when its takes are recorded again (they are deterministic).
 
-A cut is {"clips": [...], "card": {...}}. A clip plays one take, or a 3 by 2 grid of takes:
+A cut is {"clips": [...], "card": {...}}. A clip plays one take, or a grid of takes (six 3 by 2, four 2 by 2):
     {"shot", "in", "out", "speed": 1, "drift": [1, 1.03], "center": [.5, .5],
      "enter": "cut"|"zoom"|"flash"|"black", "exit": "cut"|"zoom"|"black", "shake": 0,
      "pulse": [big, small, seconds], "caption": "Title"}
-    {"tiles": [[take, in], ... six], "seconds", "exit", "caption"}
+    {"tiles": [[take, in], ...], "seconds", "exit", "caption"}
 `drift` zooms slowly through the clip; `pulse` snaps in to `big` at each step the take's log records (a map flip)
 and settles to `small`; `shake` is pixels of jolt fading over 0.3 s. The card plays a take on, blurred and darkened
 (`"blurred": true` from its first frame), punches in the menu's title logo and fades up its `lines`.
@@ -180,10 +180,12 @@ class Cutter:
 			yield with_caption(image, caption, n)
 
 	def grid(self, clip):
-		"""Six takes as tiles, 3 by 2, each the middle of its frame, punching in one after another."""
-		cols, gap = 3, 8
-		tile_w, tile_h = (W - gap * (cols + 1)) // cols, (H - gap * 3) // 2
-		crop_w = round(H * tile_w / tile_h)
+		"""Takes as tiles, six 3 by 2 or four 2 by 2, each the middle of its frame, punching in one after another."""
+		cols = 3 if len(clip['tiles']) > 4 else 2
+		rows, gap = -(-len(clip['tiles']) // cols), 8
+		tile_w, tile_h = (W - gap * (cols + 1)) // cols, (H - gap * (rows + 1)) // rows
+		# The middle of the frame in the tile's shape.
+		crop_w, crop_h = min(W, round(H * tile_w / tile_h)), min(H, round(W * tile_h / tile_w))
 		count = round(clip['seconds'] * FPS)
 		caption = caption_layer(clip['caption']) if 'caption' in clip else None
 		for n in range(count):
@@ -193,7 +195,8 @@ class Cutter:
 				if appear < 0:
 					continue
 				frame = self.take(name).at(start + n / FPS)
-				frame = frame.crop(((W - crop_w) // 2, 0, (W + crop_w) // 2, H)).resize((tile_w, tile_h), Image.BICUBIC)
+				frame = frame.crop(((W - crop_w) // 2, (H - crop_h) // 2, (W + crop_w) // 2, (H + crop_h) // 2))
+				frame = frame.resize((tile_w, tile_h), Image.BICUBIC)
 				if appear < 8:
 					settle = 1 - (1 - appear / 8) ** 3
 					zoom = 1 + 0.3 * (1 - settle)
