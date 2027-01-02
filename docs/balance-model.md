@@ -40,7 +40,7 @@ For monsters and their packs:
 | Authored | How strong its other attacks are against its first (`derive` keeps the ratio) |
 | Authored | How monsters work together: pack members, escorts, healing, attack slots, and where and how often packs appear |
 | Authored | Its role and the depth it is made for (`Archetype`, `BalanceDepth`): the two inputs of its derived values |
-| Derived | Health, armor, attack damage, and how much it takes to stagger it (its poise meter) |
+| Derived | Health, armor, attack damage, what its burns and poison take, and how much it takes to stagger it (its poise meter) |
 | Derived | Floor budgets, XP growth and the caps in the threat profile |
 | Measured | Threat level of each monster (sets its XP) and each pack (sets its cost), damage per second, damage per phase |
 

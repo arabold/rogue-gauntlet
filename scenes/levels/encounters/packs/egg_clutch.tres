@@ -17,4 +17,4 @@ Id = "egg_clutch"
 Members = PackedStringArray("res://scenes/enemies/spider/spiderling.tscn", "res://scenes/enemies/spider/spiderling.tscn")
 NestScene = "res://scenes/levels/encounters/egg_clutch.tscn"
 Placements = [SubResource("placement_garrison")]
-ThreatLevel = 1.62
+ThreatLevel = 1.66

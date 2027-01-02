@@ -25,4 +25,4 @@ Id = "bat_roost"
 Members = PackedStringArray("res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn")
 NestScene = "res://scenes/levels/encounters/bat_roost.tscn"
 Placements = [SubResource("placement_prison"), SubResource("placement_mines")]
-ThreatLevel = 8.0
+ThreatLevel = 8.04
