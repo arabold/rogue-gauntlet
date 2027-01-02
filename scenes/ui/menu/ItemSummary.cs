@@ -163,7 +163,10 @@ public sealed class ItemSummary
 		CrossbowBolt bolt => bolt.Describe(viewer?.Inventory?.EquippedWeapon as RangedWeapon),
 		SpellCrystal { Spell: not null } crystal => DescribeCrystal(crystal, viewer),
 		FoodItem food => [new(food.Description, StatType.MaxHealth)],
+		ConsumableItem { IsKnownCoating: true } coating => [.. Effect.DescribeAll(coating.Effects),
+			coating.Coating.DescribePotion(coating.CoatingHits, viewer?.InventoryController?.CoatableWeapon)],
 		ConsumableItem consumable when ItemIdentity.IsTypeKnown(item) => Effect.DescribeAll(consumable.Effects),
+		Weapon { Coating: { } coating } weapon => [coating.Coating.DescribeWeapon(weapon.CoatingHits, weapon)],
 		_ => [],
 	};
 

@@ -9,7 +9,7 @@ using Godot;
 public partial class ItemSlotOverlay : Control
 {
 	[Export] public TextureRect EffectIcon { get; set; }
-	/// <summary>The upper right's number: a stack's count.</summary>
+	/// <summary>The upper right's number: a stack's count, or the hits a weapon's coating still lasts.</summary>
 	[Export] public Label CornerLabel { get; set; }
 
 	/// <summary>
@@ -46,7 +46,8 @@ public partial class ItemSlotOverlay : Control
 		_item = item;
 		_quantity = quantity;
 		EffectIcon.ShowEffectIcon(ShowsWeaponEffects || item is ConsumableItem ? item : null);
-		CornerLabel.Text = item is { CanStack: true } ? $"×{quantity}" : "";
+		CornerLabel.Text = item is { CanStack: true } ? $"×{quantity}"
+			: ShowsWeaponEffects && item is Weapon { Coating: not null } weapon ? $"×{weapon.CoatingHits}" : "";
 		CornerLabel.Visible = CornerLabel.Text != "";
 	}
 

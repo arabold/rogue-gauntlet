@@ -67,6 +67,7 @@ public partial class RunStatisticsObserver : Node
 			bus.ItemStolen += OnItemStolen;
 			bus.DoorOpened += OnDoorOpened;
 			bus.ItemConsumed += OnItemConsumed;
+			bus.WeaponCoated += OnWeaponCoated;
 			bus.ItemIdentified += OnItemIdentified;
 			SignalBus.CombatContactResolved += OnContactResolved;
 		}, bus =>
@@ -78,6 +79,7 @@ public partial class RunStatisticsObserver : Node
 			bus.ItemStolen -= OnItemStolen;
 			bus.DoorOpened -= OnDoorOpened;
 			bus.ItemConsumed -= OnItemConsumed;
+			bus.WeaponCoated -= OnWeaponCoated;
 			bus.ItemIdentified -= OnItemIdentified;
 			SignalBus.CombatContactResolved -= OnContactResolved;
 		});
@@ -403,6 +405,9 @@ public partial class RunStatisticsObserver : Node
 	{
 		if (item is not Gold) OnItemDropped(hero, item, quantity);
 	}
+
+	/// <summary>A potion on a blade is a potion used.</summary>
+	private void OnWeaponCoated(Player hero, Weapon weapon, ConsumableItem potion) => OnItemConsumed(hero, potion);
 
 	private void OnItemConsumed(Player hero, ConsumableItem item)
 	{

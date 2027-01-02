@@ -171,7 +171,8 @@ class follows the same curves:
   to scrolls, about one and a half a floor, of which one in ten identifies. Mind Vision, Stone Skin and Detect Magic
   take their share of the potion weight from the scrolls as well, so healing and attribute potions drop as often as
   before; the survival simulation uses none of them, nor cursed crystals (a dropped crystal curses at gear's chance and
-  passes the curse to the wand it goes into).
+  passes the curse to the wand it goes into). Harmful potions as
+  [weapon coatings](weapon-attack-system.md#weapon-coatings) are not priced either.
 
 ### Gear
 

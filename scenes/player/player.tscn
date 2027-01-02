@@ -39,6 +39,7 @@
 [ext_resource type="Script" uid="uid://c3ep64ls3jnhc" path="res://scenes/player/PlayerAttackController.cs" id="17_sh3lf"]
 [ext_resource type="Script" uid="uid://btkadncaox871" path="res://scenes/player/GearFamiliarityComponent.cs" id="gear_familiarity_script"]
 [ext_resource type="Resource" path="res://scenes/player/familiarity_profile.tres" id="familiarity_profile"]
+[ext_resource type="Script" path="res://scenes/player/WeaponCoatingComponent.cs" id="weapon_coating_script"]
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="19_projectile"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="50_5xbmr"]
 [ext_resource type="Script" uid="uid://bh83jdlbm1ga7" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate_script"]
@@ -593,6 +594,10 @@ script = ExtResource("gear_familiarity_script")
 Player = NodePath("..")
 HurtBox = NodePath("../HurtBoxComponent")
 Profile = ExtResource("familiarity_profile")
+
+[node name="WeaponCoatingComponent" type="Node" parent="." node_paths=PackedStringArray("Player")]
+script = ExtResource("weapon_coating_script")
+Player = NodePath("..")
 
 [node name="PlayerInputController" type="Node" parent="." unique_id=980165432 node_paths=PackedStringArray("Player", "InputComponent", "MovementComponent", "ActionManager", "InteractionController", "PointerController")]
 script = ExtResource("16_1atg5")

@@ -203,6 +203,9 @@ public sealed class ItemEntrySaveData
 	public string QualityAdjective { get; set; } = string.Empty;
 	public bool AttributesKnown { get; set; } = true;
 	public int VolatilityHits { get; set; }
+	/// <summary>The potion a weapon is coated with, empty for none, and the hits it still lasts.</summary>
+	public string CoatingPath { get; set; } = string.Empty;
+	public int CoatingHits { get; set; }
 	public string CurseId { get; set; }
 	public bool IsBargain { get; set; }
 	public bool CurseStatusKnown { get; set; } = true;

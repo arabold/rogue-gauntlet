@@ -96,6 +96,9 @@ public partial class SignalBus : Node
     /// (an <see cref="IdentificationSource"/>: Use, Wear or Scroll).
     /// </summary>
     [Signal] public delegate void ItemIdentityRevealedEventHandler(string typeId, string disguisedName, string trueName, string source);
+    /// <summary>The hero coated <c>weapon</c> with one <c>potion</c>, which is used up.</summary>
+    [Signal] public delegate void WeaponCoatedEventHandler(Player player, Weapon weapon, ConsumableItem potion);
+    public static void EmitWeaponCoated(Player player, Weapon weapon, ConsumableItem potion) => Instance?.EmitSignalWeaponCoated(player, weapon, potion);
     public static void EmitItemConsumed(Player player, ConsumableItem item) => Instance?.EmitSignalItemConsumed(player, item);
     public static void EmitItemIdentified(string typeId) => Instance?.EmitSignalItemIdentified(typeId);
     public static void EmitItemIdentityRevealed(string typeId, string disguisedName, string trueName, string source) =>

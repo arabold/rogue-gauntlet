@@ -11,6 +11,26 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	[Export] public SoundCueProfile SecondaryReleaseCue { get; set => SetValue(ref field, value); }
 
 	public int VolatilityHits { get; internal set; }
+
+	/// <summary>The potion on this weapon's blade or bolts; null without one.</summary>
+	public ConsumableItem Coating { get; private set; }
+	/// <summary>What the <see cref="Coating"/> adds to this weapon's hits; null without one.</summary>
+	public LastingEffect CoatingEffect { get; private set; }
+	/// <summary>Hits the <see cref="Coating"/> still takes hold on.</summary>
+	public int CoatingHits { get; private set; }
+	/// <summary>Whether a potion can go on it: anything that cuts, crushes or shoots bolts, but no wand or staff.</summary>
+	public virtual bool TakesCoating => true;
+
+	/// <summary>Coats it with <paramref name="potion"/> for <paramref name="hits"/>, in place of any coating it had.</summary>
+	internal void Coat(ConsumableItem potion, int hits) =>
+		(Coating, CoatingEffect, CoatingHits) = (potion, potion?.Coating.EffectOn(this), hits);
+
+	/// <summary>One hit used up; the last takes the coating with it.</summary>
+	internal void SpendCoating()
+	{
+		if (--CoatingHits <= 0) Coat(null, 0);
+	}
+
 	/// <summary>Element built into the base weapon. An affix can reinforce it but cannot change it.</summary>
 	[Export] public DamageElement InnateElement { get; set => SetValue(ref field, value); }
 	[Export(PropertyHint.Range, "0,1,0.01")] public float BaseElementalDamage { get; set => SetValue(ref field, value); }
@@ -67,9 +87,9 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 		.Select(modifier => modifier == null ? null : ResistanceRules.DamageElementOf(modifier.Stat))
 		.FirstOrDefault(element => element != null) ?? DamageElement.None;
 
-	/// <summary>The bolt badge of <see cref="KnownElement"/>.</summary>
-	public override Texture2D EffectIcon => ElementBadges.Of(KnownElement);
-	public override Color EffectIconTint => GamePalette.Element(KnownElement);
+	/// <summary>The coating's badge while it lasts, else the bolt badge of <see cref="KnownElement"/>.</summary>
+	public override Texture2D EffectIcon => Coating?.Badge ?? ElementBadges.Of(KnownElement);
+	public override Color EffectIconTint => Coating != null ? Colors.White : GamePalette.Element(KnownElement);
 
 	/// <summary>A weapon learns its numbers by the hits it lands.</summary>
 	public override FamiliarityKind LearnsBy => FamiliarityKind.Hits;

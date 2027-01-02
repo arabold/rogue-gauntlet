@@ -78,6 +78,21 @@ A crossbow fires plain bolts on J without limit. K fires one bolt of the hero's 
 
 Elemental bolts pass armor, as spells do. The hero's loaded stack (`Inventory.LoadedBolts`) is a crossbow's [load](#loads), and **Load** picks another. When the loaded one runs out, the next stack in pack order loads, the same kind first. A bolt is spent when the shot starts, so an interrupted shot keeps it spent, as a spell keeps its mana. A special shot is a plain shot with a better bolt: it takes the crossbow's own timing and has no cooldown, since the bolts run out, so K pressed again fires the next as fast as a plain bolt (`BoltShotAction`). Each kind carries an effect icon (`CrossbowBolt.Badge`, shown as its `Item.EffectIcon`; `assets/ui-kit/`): the K hand slot shows the bolt icon at the upper left and the count at the upper right. The hand slot dims when the bolts run out. Item details show the icon above the description. Chests, skeleton crossbowmen and the [Quartermaster](shops.md) supply stacks, and the Rogue starts with eight triple bolts. The [balance model](balance-model.md#gear) prices them (`BOLTS`).
 
+### Weapon coatings
+
+A known harmful potion coats the melee weapon or crossbow in hand (**Coat Weapon** in the Inventory, `PlayerInventoryController.TryCoat`). Wands, staves and bare hands take none. The coating's entries then ride every attack of that weapon, plain, heavy or a bolt of any kind:
+
+| Potion | Chance | What takes hold |
+| --- | --- | --- |
+| Poison | 100% | a fifth of the weapon's maximum damage a second for 5 s, past armor, whatever the hit dealt |
+| Slowness | 100% | half speed for 5 s |
+| Blindness | 50% | the monster loses its target for 4 s and searches where it last stood ([blinded monsters](stats-and-itemization.md#buffs-and-status-conditions)) |
+| Confusion | 35% | the monster staggers about for 2 s without attacking or defending |
+
+A small bottle lasts 6 hits, a medium 10, a large 16; size changes nothing else. An attack on which the coating takes hold costs one hit however many monsters it strikes (`WeaponCoatingComponent`). A miss, a blocked or killing blow, a failed chance and a gatekeeper that refuses the effect cost none, so a chance never wastes a bottle. A repeat restarts the effect and never stacks. A new coating replaces the old one. It stays on its weapon through swaps, drops and saves; on an off-hand weapon it waits, since a pair strikes with the main weapon's effects. In play the weapon shows the potion's badge and the hits left, except on a crossbow with special bolts loaded, which shows the bolts.
+
+The entries are shared `WeaponCoating` files in [`scenes/items/coatings/`](../scenes/items/coatings/); each potion names its coating and `CoatingHits`.
+
 ### Held aim
 
 A crossbow stays raised while the hero keeps shooting. A shot raises the crossbow during its action's delay (0.15 s for J), fires, holds its aim and lowers it at the end. From 70% of the shot (the binding's `RefireStart`, where `1H_Ranged_Shoot` starts lowering) a press of J or K, or a held J, cuts the rest short: the next shot, plain or special, starts already raised and skips the delay (`AttackController.CanRefire`). Shots then follow every 0.56 s instead of 0.95 s, and the action gate lets any shot replace another's recovery (`TryAcquire`'s `refire`). A dodge still cancels any shot; a pause longer than the hold lowers the crossbow.

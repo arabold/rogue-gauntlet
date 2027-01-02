@@ -40,6 +40,8 @@ public partial class MagicStaff : RangedWeapon
 	/// <summary>Whether this weapon can cast <paramref name="spell"/>: the spell must support the weapon's tier.</summary>
 	public bool CanBind(SpellDefinition spell) => spell?.IsValidLevel(SpellLevel) == true;
 
+	public override bool TakesCoating => false;
+
 	/// <summary>A crystal whose spell it can cast.</summary>
 	public override bool Accepts(Item load) => load is SpellCrystal crystal && CanBind(crystal.Spell);
 

@@ -122,6 +122,8 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	/// the dungeon's monsters become its foes. Bosses shrug the state off (<see cref="StateEffect.Incapacitates"/>).
 	/// </summary>
 	public bool IsPossessed => HealthComponent?.IsDead != true && BuffController?.HasState(ActorState.Possessed) == true;
+	/// <summary>Sees and hears no target while it lasts.</summary>
+	public bool IsBlinded => HealthComponent?.IsDead != true && BuffController?.HasState(ActorState.Blinded) == true;
 	private bool _possessed;
 	private DamageSourceFlags _hostileDamageFilter;
 

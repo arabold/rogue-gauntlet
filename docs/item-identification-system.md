@@ -62,6 +62,8 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 
 Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and See Invisible and Levitation, each of which needs its system first.
 
+Once its type is known, a Poison, Slowness, Blindness or Confusion potion is a [weapon coating](weapon-attack-system.md#weapon-coatings), so harmful bottles stay worth picking up. An unknown bottle can only be drunk.
+
 **Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its family, any bargain and aura) or Uncursed. Magic and Rare gear it reaches is marked `MagicSensed`: every property shows its name, so a Rare's "Unknown property" lines become "+? Fire Damage". Nothing else: affix numbers and the types of potions, scrolls and jewelry stay hidden, so the scroll of identify remains the way to read one item whole, while the potion reads many items at once. Mostly it finds curses. What it reveals stays known; it is never timed, and it lights no aura of its own.
 
 ## Per-item knowledge

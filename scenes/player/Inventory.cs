@@ -104,6 +104,14 @@ public partial class Inventory : Resource
 
 	public bool IsFull => Items.Count >= Capacity;
 
+	/// <summary>The pack's entry, worn or not, holding the item <paramref name="instanceId"/>; null when it is gone.</summary>
+	public InventoryItemSlot EntryOf(string instanceId)
+	{
+		foreach (InventoryItemSlot entry in Items)
+			if (entry?.Item?.InstanceId == instanceId) return entry;
+		return null;
+	}
+
 	private InventoryItemSlot _loadedBolts;
 
 	/// <summary>

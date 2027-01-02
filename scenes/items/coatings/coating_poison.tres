@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponCoating" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/WeaponCoating.cs" id="coating"]
+[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="effect"]
+[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="look"]
+
+[sub_resource type="Resource" id="dose"]
+script = ExtResource("effect")
+WeaponShare = 0.2
+Element = 6
+Seconds = 5.0
+Look = ExtResource("look")
+
+[resource]
+script = ExtResource("coating")
+Effect = SubResource("dose")
+Verb = "poison"

@@ -9,7 +9,10 @@ public enum ActorState
 	Stunned,
 	/// <summary>Takes +50% from every hit (<see cref="StateEffect.VulnerableDamageScale"/>).</summary>
 	Vulnerable,
-	/// <summary>Sees little (the hero's screen effect).</summary>
+	/// <summary>
+	/// Sees little: the hero's sight closes in (a screen effect), a monster loses its target and searches where it last
+	/// stood (<see cref="EnemyBase.IsBlinded"/>).
+	/// </summary>
 	Blinded,
 	/// <summary>
 	/// Staggers instead of walking straight (<see cref="ConfusionComponent"/>); a monster also neither attacks nor defends
@@ -56,9 +59,9 @@ public partial class StateEffect : LastingEffect
 
 	/// <summary>
 	/// Whether the state takes its target out of the fight: Stunned stops it acting, Confused sends it astray, Possessed
-	/// turns it on its own side.
+	/// turns it on its own side, Blinded loses it its target.
 	/// </summary>
-	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused or ActorState.Possessed;
+	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused or ActorState.Possessed or ActorState.Blinded;
 
 	/// <summary>
 	/// Refused on a target that shrugs off incapacitation (<see cref="IBuffTarget.ResistsIncapacitation"/>) or fear

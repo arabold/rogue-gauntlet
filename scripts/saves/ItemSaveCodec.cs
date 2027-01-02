@@ -35,6 +35,11 @@ public static class ItemSaveCodec
 			data.IsBargain = cursable.IsBargain;
 			data.CurseStatusKnown = cursable.CurseStatusKnown;
 		}
+		if (item is Weapon { Coating: { } coating } coated)
+		{
+			data.CoatingPath = coating.DefinitionPath;
+			data.CoatingHits = coated.CoatingHits;
+		}
 		if (item is MagicStaff staff)
 		{
 			data.CrystalPath = staff.Crystal?.ResourcePath ?? "";
@@ -100,6 +105,14 @@ public static class ItemSaveCodec
 				|| data.VolatilityHits < 0 || data.VolatilityHits >= volatileWeapon.Curse.Count)
 				throw new InvalidOperationException("Invalid Volatility progress. A new run is required.");
 			volatileWeapon.VolatilityHits = data.VolatilityHits;
+		}
+		if (!string.IsNullOrEmpty(data.CoatingPath) || data.CoatingHits != 0)
+		{
+			if (item is not Weapon { TakesCoating: true } coated || !ResourceLoader.Exists(data.CoatingPath)
+				|| ResourceLoader.Load(data.CoatingPath) is not ConsumableItem { CanCoat: true } coating
+				|| data.CoatingHits < 1 || data.CoatingHits > coating.CoatingHits)
+				throw new InvalidOperationException("Invalid saved weapon coating.");
+			coated.Coat(coating, data.CoatingHits);
 		}
 		return item;
 	}

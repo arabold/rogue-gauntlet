@@ -19,6 +19,7 @@ public partial class GameNarrator : Node
 			bus =>
 			{
 				bus.ItemConsumed += OnItemConsumed;
+				bus.WeaponCoated += OnWeaponCoated;
 				bus.ItemIdentityRevealed += OnItemIdentityRevealed;
 				bus.ItemEquipped += OnItemEquipped;
 				bus.ItemAttributesLearned += OnItemAttributesLearned;
@@ -42,6 +43,7 @@ public partial class GameNarrator : Node
 			bus =>
 			{
 				bus.ItemConsumed -= OnItemConsumed;
+				bus.WeaponCoated -= OnWeaponCoated;
 				bus.ItemIdentityRevealed -= OnItemIdentityRevealed;
 				bus.ItemEquipped -= OnItemEquipped;
 				bus.ItemAttributesLearned -= OnItemAttributesLearned;
@@ -99,6 +101,9 @@ public partial class GameNarrator : Node
 
 		_pendingReveals[typeId] = (disguisedName, trueName);
 	}
+
+	private void OnWeaponCoated(Player player, Weapon weapon, ConsumableItem potion) =>
+		GameLog.Player($"Coated [b]{ItemIdentity.ResolveDisplayName(weapon)}[/b] with [b]{ItemIdentity.ResolveDisplayName(potion)}[/b]", LogSeverity.Info);
 
 	private void OnItemConsumed(Player player, ConsumableItem item)
 	{
