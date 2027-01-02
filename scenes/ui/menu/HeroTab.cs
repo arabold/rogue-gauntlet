@@ -28,7 +28,6 @@ public partial class HeroTab : RunMenuTab
 	[Export] public KeyBinding PreviousKey { get; set; }
 	[Export] public KeyBinding NextKey { get; set; }
 	[Export] public Control Sheet { get; set; }
-	[Export] public MarginContainer SheetMargin { get; set; }
 	/// <summary>The sheet's pages; each scrolls when it has more to say than fits.</summary>
 	[Export] public ScrollContainer[] Pages { get; set; } = [];
 
@@ -251,9 +250,6 @@ public partial class HeroTab : RunMenuTab
 		PreviousKey.Place(sheetLeft - KeySize - 14, keyTop, KeySize, KeySize);
 		NextKey.Place(sheetLeft + sheetWidth + 14, keyTop, KeySize, KeySize);
 		Sheet.Place(sheetLeft, sheetTop, sheetWidth, Size.Y - sheetTop - Mathf.Lerp(24, 92, room));
-		int inset = Mathf.RoundToInt(Mathf.Lerp(24, 34, room));
-		SheetMargin.AddThemeConstantOverride("margin_top", inset);
-		SheetMargin.AddThemeConstantOverride("margin_bottom", inset);
 
 		_rowHeight = Mathf.Lerp(54, 66, room);
 		foreach (SheetRow row in new[] { Strength, Dexterity, Vitality, Intelligence, Damage, Crit, Armor, Movement })

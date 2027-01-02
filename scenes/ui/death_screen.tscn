@@ -51,7 +51,6 @@ theme_type_variation = &"DangerPanel"
 
 [node name="Content" type="VBoxContainer" parent="Frame"]
 layout_mode = 2
-theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Frame/Content"]
 layout_mode = 2
@@ -68,7 +67,7 @@ horizontal_alignment = 1
 [node name="Summary" type="VBoxContainer" parent="Frame/Content"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 alignment = 1
 
 [node name="Epitaph" type="Label" parent="Frame/Content/Summary"]
@@ -84,12 +83,12 @@ size_flags_horizontal = 4
 [node name="Stats" type="HBoxContainer" parent="Frame/Content/Summary"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 16
+theme_type_variation = &"GapWide"
 
 [node name="Level" type="VBoxContainer" parent="Frame/Content/Summary/Stats"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
-theme_override_constants/separation = 0
+theme_type_variation = &"GapNone"
 
 [node name="Caption" type="Label" parent="Frame/Content/Summary/Stats/Level"]
 layout_mode = 2
@@ -107,7 +106,7 @@ horizontal_alignment = 1
 [node name="Gold" type="VBoxContainer" parent="Frame/Content/Summary/Stats"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
-theme_override_constants/separation = 0
+theme_type_variation = &"GapNone"
 
 [node name="Caption" type="Label" parent="Frame/Content/Summary/Stats/Gold"]
 layout_mode = 2
@@ -125,7 +124,7 @@ horizontal_alignment = 1
 [node name="Time" type="VBoxContainer" parent="Frame/Content/Summary/Stats"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
-theme_override_constants/separation = 0
+theme_type_variation = &"GapNone"
 
 [node name="Caption" type="Label" parent="Frame/Content/Summary/Stats/Time"]
 layout_mode = 2
@@ -150,18 +149,15 @@ scroll_deadzone = 12
 [node name="Padding" type="MarginContainer" parent="Frame/Content/Statistics"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 32
+theme_type_variation = &"PadMedium"
 
 [node name="Columns" type="HBoxContainer" parent="Frame/Content/Statistics/Padding"]
 layout_mode = 2
-theme_override_constants/separation = 72
+theme_type_variation = &"GapSection"
 
 [node name="Combat" type="VBoxContainer" parent="Frame/Content/Statistics/Padding/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
 
 [node name="Heading" type="Label" parent="Frame/Content/Statistics/Padding/Columns/Combat"]
 layout_mode = 2
@@ -172,7 +168,6 @@ uppercase = true
 [node name="Journey" type="VBoxContainer" parent="Frame/Content/Statistics/Padding/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
 
 [node name="Heading" type="Label" parent="Frame/Content/Statistics/Padding/Columns/Journey"]
 layout_mode = 2
@@ -187,7 +182,7 @@ layout_mode = 2
 [node name="Buttons" type="HBoxContainer" parent="Frame/Content"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 40
+theme_type_variation = &"GapSection"
 
 [node name="StatisticsButton" type="Button" parent="Frame/Content/Buttons"]
 custom_minimum_size = Vector2(320, 80)

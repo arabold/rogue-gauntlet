@@ -14,7 +14,8 @@ public partial class ItemSlotOverlay : Control
 
 	/// <summary>
 	/// Whether weapons and their loads show an element or effect. The HUD does, for the shot about to be fired; in the menus
-	/// the item's details tell it. Potions and scrolls always do, since a run gives them their looks at random.
+	/// the item's details tell it. Potions and scrolls always do, since a run gives them their looks at random, and so does
+	/// a coated weapon, since its coating wears off.
 	/// </summary>
 	[Export] public bool ShowsWeaponEffects { get; set; } = true;
 
@@ -45,9 +46,10 @@ public partial class ItemSlotOverlay : Control
 	{
 		_item = item;
 		_quantity = quantity;
-		EffectIcon.ShowEffectIcon(ShowsWeaponEffects || item is ConsumableItem ? item : null);
+		var coated = item is Weapon { Coating: not null } weapon ? weapon : null;
+		EffectIcon.ShowEffectIcon(ShowsWeaponEffects || item is ConsumableItem || coated != null ? item : null);
 		CornerLabel.Text = item is { CanStack: true } ? $"×{quantity}"
-			: ShowsWeaponEffects && item is Weapon { Coating: not null } weapon ? $"×{weapon.CoatingHits}" : "";
+			: coated != null ? $"×{coated.CoatingHits}" : "";
 		CornerLabel.Visible = CornerLabel.Text != "";
 	}
 

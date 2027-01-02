@@ -38,7 +38,6 @@ theme_type_variation = &"FramePanel"
 
 [node name="Content" type="VBoxContainer" parent="Frame"]
 layout_mode = 2
-theme_override_constants/separation = 8
 
 [node name="Question" type="Label" parent="Frame/Content"]
 layout_mode = 2
@@ -58,7 +57,7 @@ layout_mode = 2
 
 [node name="Buttons" type="HBoxContainer" parent="Frame/Content"]
 layout_mode = 2
-theme_override_constants/separation = 40
+theme_type_variation = &"GapSection"
 
 [node name="CancelButton" type="Button" parent="Frame/Content/Buttons"]
 custom_minimum_size = Vector2(320, 80)

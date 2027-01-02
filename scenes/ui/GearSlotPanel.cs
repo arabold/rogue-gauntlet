@@ -61,7 +61,8 @@ public partial class GearSlotPanel : ItemSlotPanel
 		}
 	}
 
-	/// <summary>Drawn faintly in the empty niche: the two-handed weapon that also fills the off hand.</summary>
+	/// <summary>Drawn faintly in the empty niche: the two-handed weapon that also fills the off hand, or the used-up item a quick slot
+	/// waits for, with its badge and a count of none as in play.</summary>
 	public Item Echo
 	{
 		get;
@@ -93,6 +94,7 @@ public partial class GearSlotPanel : ItemSlotPanel
 		bool echoes = item == null && Echo != null;
 		if (echoes) ThemeTypeVariation = FilledLook;
 		Icon.ShapeOnly = item == null && !echoes;
-		Icon.Modulate = new Color(1, 1, 1, echoes ? EchoAlpha : 1);
+		if (echoes && Echo is ConsumableItem) Overlay.ShowItem(Echo, 0);
+		Icon.Modulate = Overlay.EffectIcon.Modulate = new Color(1, 1, 1, echoes ? EchoAlpha : 1);
 	}
 }

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/ui/StatisticRow.cs" id="1_row"]
 
 [node name="StatisticRow" type="HBoxContainer" node_paths=PackedStringArray("Caption", "Value")]
-theme_override_constants/separation = 32
+theme_type_variation = &"GapLarge"
 script = ExtResource("1_row")
 Caption = NodePath("Caption")
 Value = NodePath("Value")
