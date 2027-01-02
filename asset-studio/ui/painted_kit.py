@@ -12,11 +12,14 @@ self beside a picture of those models: "chunky toy-like shapes built from a few 
 edges, each facet ONE flat matte color. No gradients, no texture, no engraved lines, no outline." Frames, dividers and the
 header stay ornamental on purpose.
 
-Every icon of the game comes from here too, so they stay one family: sheets of 4 x 4, painted from the four attribute
-icons with "Paint sixteen NEW icons in exactly this style, material, color and lighting [...] Bold simple silhouettes
-with few, thick details: each must be recognised at 24 pixels," then redrawn low poly, "at most eight facets". They are split, brought to one gold and given one dark
-edge. An `icon_*` is gold; a `mark_*` is the same picture in pale grey, for what the game colors itself: elements
-and conditions.
+Every icon of the game comes from here too, so they stay one family: sheets of 4 x 4, redrawn together in four flat tones
+(ICON_TONES): "exactly FOUR flat colors and nothing else: a highlight, a light mid tone, a dark mid tone and a deep shadow.
+Every facet is filled with one of those colors. Light falls from the upper left: faces toward it take the highlight, every
+hole or opening the deep shadow. Neighbouring parts must differ in tone so that each part reads by contrast alone. Merge or
+drop any detail too small to need its own tone: chunky low poly shapes made of few large flat facets, each icon
+recognisable at 24 pixels." The model still strays from the four, so this script snaps every pixel to the nearest and gives
+each icon one dark edge. An `icon_*` is gold; a `mark_*` is the same picture in pale grey, for what the game colors itself:
+elements and conditions.
 
 Run it on a folder of originals named as below:
     ./.venv/bin/python asset-studio/ui/painted_kit.py <originals> [out_dir]
@@ -57,23 +60,28 @@ FOCUSED = ['plaque_primary', 'plaque_normal', 'plaque_primary_large', 'plaque_no
 FOCUS_PAD = 12
 FOCUS_TONE = (255, 232, 176)
 ICON_SIZE, ICON_ART = 96, 86
-GOLD_RAMP = [(0, (70, 42, 20)), (.35, (142, 98, 52)), (.7, (222, 184, 122)), (1, (255, 240, 204))]
-# sheet: the name of each cell in reading order, None for a drawing not used.
+# The icons' only tones, from highlight to deep shadow: as they are painted, and in grey for what the game tints.
+ICON_TONES = [(255, 239, 196), (227, 181, 103), (168, 112, 47), (87, 48, 15)]
+MARK_TONES = [(255,) * 3, (214,) * 3, (150,) * 3, (84,) * 3]
+# sheet: the name of each cell in reading order, None for an empty one.
 ICON_SHEETS = {
-    'icons_a': ['icon_damage', 'icon_armor', 'icon_mana', 'icon_healing', 'icon_crit', 'icon_movement', None, 'icon_slowness',
-                None, 'icon_cast', 'icon_rage', 'icon_burst', 'icon_smoke', 'icon_charge', 'icon_dodge', 'icon_map'],
-    'icons_b': ['icon_pouch', 'icon_menu', None, None, 'icon_key', None, 'icon_drink', 'icon_trade',
-                None, None, 'icon_music', None, 'icon_voice', None, 'icon_eye', None],
-    'icons_c': ['mark_fire', 'mark_frost', 'mark_shock', 'mark_earth', 'icon_blast', 'icon_piercing', None, 'icon_triple',
-                None, None, 'icon_clarity', 'icon_enchant', 'icon_haste', 'icon_identify', 'icon_invisibility', 'icon_remove_curse'],
-    'icons_d': [None, 'icon_teleport', 'icon_weakness', 'icon_protection', 'icon_mind_vision', None, 'icon_stone_skin', None,
-                None, 'mark_ward', 'icon_unread', None, None, None, None, None],
-    'icons_e': ['mark_skull', 'icon_summon', 'icon_chest', 'icon_door', 'icon_interface', 'icon_technique', 'icon_audio', 'icon_poison',
-                'icon_lockpick', 'icon_confusion', 'icon_blindness', None, 'icon_book', 'icon_seeker', 'icon_bolt', 'icon_effects'],
+    'icons_a': ['attribute_dexterity', 'attribute_intelligence', 'attribute_strength', 'attribute_vitality',
+                'icon_armor', 'icon_audio', 'icon_blast', 'icon_blindness',
+                'icon_bolt', 'icon_book', 'icon_burst', 'icon_cast',
+                'icon_charge', 'icon_chest', 'icon_clarity', 'icon_confusion'],
+    'icons_b': ['icon_crit', 'icon_damage', 'icon_dodge', 'icon_door',
+                'icon_drink', 'icon_effects', 'icon_enchant', 'icon_eye',
+                'icon_haste', 'icon_healing', 'icon_identify', 'icon_interface',
+                'icon_invisibility', 'icon_key', 'icon_lockpick', 'icon_mana'],
+    'icons_c': ['icon_map', 'icon_menu', 'icon_mind_vision', 'icon_movement',
+                'icon_music', 'icon_piercing', 'icon_poison', 'icon_pouch',
+                'icon_protection', 'icon_rage', 'icon_remove_curse', 'icon_seeker',
+                'icon_slowness', 'icon_smoke', 'icon_stone_skin', 'icon_summon'],
+    'icons_d': ['icon_technique', 'icon_teleport', 'icon_trade', 'icon_triple',
+                'icon_unread', 'icon_voice', 'icon_weakness', 'mark_earth',
+                'mark_fire', 'mark_frost', 'mark_shock', 'mark_skull',
+                'mark_ward', None, None, None],
 }
-ATTRIBUTES = ['attribute_strength', 'attribute_dexterity', 'attribute_vitality', 'attribute_intelligence']
-# Upright drawings too slim for a square: laid across it, they get as large as the others.
-SLANTED = ['icon_damage']
 # Icons that conditions show as well, in a color of their own.
 MARKED = ['healing', 'slowness', 'rage', 'invisibility', 'weakness', 'mind_vision', 'stone_skin', 'poison', 'confusion', 'blindness']
 
@@ -116,39 +124,37 @@ def highlight(image):
 
 
 def split(sheet, names, columns):
-    """The named drawings of a sheet of equal cells, each trimmed."""
+    """The named drawings of a sheet of equal cells, each trimmed and with a hard outline."""
     cell = sheet.width // columns
     for index, name in enumerate(names):
         if name is None:
             continue
         x, y = index % columns * cell, index // columns * cell
         icon = sheet.crop((x, y, x + cell, y + cell))
-        if name in SLANTED:
-            icon = icon.rotate(-45, Image.BICUBIC, expand=True)
-        yield name, icon.crop(icon.getchannel('A').point(lambda value: 255 if value > 40 else 0).getbbox())
+        icon.putalpha(icon.getchannel('A').point(lambda value: 255 if value > 127 else 0))
+        yield name, icon.crop(icon.getchannel('A').getbbox())
 
 
-def finish_icon(icon, pale):
-    """Centres an icon on its square in the kit's one gold, or in `pale` grey to be tinted, on a thin dark edge that keeps
-    it legible over the game and over an item."""
+def finish_icon(icon, tones):
+    """Snaps an icon to ICON_TONES, shown in `tones`, and centres it on its square on a thin dark edge that keeps it legible
+    over the game and over an item."""
+    paint = np.asarray(icon.convert('RGB')).astype(int)
+    nearest = ((paint[:, :, None] - np.array(ICON_TONES)) ** 2).sum(-1).argmin(-1).astype('uint8')
+    # Specks and the blends between two facets go to the tone around them.
+    nearest = np.asarray(Image.fromarray(nearest).filter(ImageFilter.ModeFilter(9)))
+    flat = Image.fromarray(np.array(tones, 'uint8')[nearest]).convert('RGBA')
+    flat.putalpha(icon.getchannel('A'))
     side = max(icon.size)
     square = Image.new('RGBA', (side, side))
-    square.paste(icon, ((side - icon.width) // 2, (side - icon.height) // 2))
+    square.paste(flat, ((side - icon.width) // 2, (side - icon.height) // 2))
     art = Image.new('RGBA', (ICON_SIZE, ICON_SIZE))
-    art.paste(resize(square, ICON_ART), ((ICON_SIZE - ICON_ART) // 2,) * 2)
-    alpha, light = art.getchannel('A'), art.convert('L')
-    if pale:
-        painted = light.point(lambda value: min(255, round(255 * (value / 225) ** .6))).convert('RGB')
-    else:
-        # Mostly one gold by brightness, so that wood and stone do not stand out; a rest of the paint keeps it alive.
-        steps, tones = zip(*GOLD_RAMP)
-        ramp = [round(np.interp(value / 235, steps, [tone[band] for tone in tones])) for band in range(3) for value in range(256)]
-        painted = Image.blend(art.convert('RGB'), Image.merge('RGB', [light] * 3).point(ramp), .7)
-    edge = alpha.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.6)).point(lambda value: value * 7 // 10)
+    # Premultiplied, so that the clear pixels' black does not darken the outline.
+    small = square.convert('RGBa').resize((ICON_ART, ICON_ART), Image.LANCZOS).convert('RGBA')
+    art.paste(small, ((ICON_SIZE - ICON_ART) // 2,) * 2)
+    edge = art.getchannel('A').filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.6))
     result = Image.new('RGBA', art.size, (22, 12, 6, 0))
-    result.putalpha(edge)
-    painted.putalpha(alpha)
-    return Image.alpha_composite(result, painted)
+    result.putalpha(edge.point(lambda value: value * 7 // 10))
+    return Image.alpha_composite(result, art)
 
 
 def trim(band):
@@ -168,14 +174,12 @@ def trim(band):
 
 
 def save_icons(load, save):
-    for name, icon in split(load('icons').convert('RGBA'), ATTRIBUTES, 2):
-        save(name, finish_icon(icon, False))
     for sheet, names in ICON_SHEETS.items():
         for name, icon in split(load(sheet).convert('RGBA'), names, 4):
             kind, subject = name.split('_', 1)
-            save(name, finish_icon(icon, kind == 'mark'))
+            save(name, finish_icon(icon, MARK_TONES if kind == 'mark' else ICON_TONES))
             if subject in MARKED:
-                save(f'mark_{subject}', finish_icon(icon, True))
+                save(f'mark_{subject}', finish_icon(icon, MARK_TONES))
 
 
 def main():
