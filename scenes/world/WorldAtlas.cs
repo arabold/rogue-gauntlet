@@ -107,6 +107,10 @@ public partial class WorldAtlas : Resource
 		return new((int)FirstDepthOf(realm), tier == last ? 0 : (int)LastDepthOf(realm) + GearOverlapFloors);
 	}
 
+	/// <summary>The newest equipment tier on <paramref name="depth"/>: its realm's own, or the last tier where no realm
+	/// introduces another. Older tiers may still overlap it (<see cref="GearBand"/>).</summary>
+	public int NewestGearTier(uint depth) => Math.Min(GearTiers, Array.IndexOf(Realms, RealmAt(depth)) + 1);
+
 	/// <summary>
 	/// How far <paramref name="depth"/> lies through <paramref name="tier"/>'s gear band (<see cref="GearBand"/>): 0 at its
 	/// first depth, 1 at its last, which rolled equipment leans along (<see cref="QualityLadder.Lean"/>). The last tier's band

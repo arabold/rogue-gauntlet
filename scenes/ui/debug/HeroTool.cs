@@ -179,7 +179,7 @@ public partial class HeroTool : DebugTool
 	/// </summary>
 	private void EquipFloorGear(Player player, FloorPlace place)
 	{
-		int tier = NewestTier(place);
+		int tier = place.Atlas.NewestGearTier(place.Depth);
 		var catalog = GearDirectories.SelectMany(DebugCatalog.Resources<EquipableItem>).Select(entry => entry.Resource)
 			.Where(piece => piece.Quality != ItemQuality.Unique).ToList();
 		var worn = player.Inventory.EquippedItems.Where(pair => pair.Value?.Item is Weapon or Armor)
@@ -206,17 +206,6 @@ public partial class HeroTool : DebugTool
 			EquipmentSlot hand = piece is Weapon { IsTwoHanded: true } ? EquipmentSlot.WeaponHand : slot;
 			Replace(player, entry, hand, Roll(definition, place, piece));
 		}
-	}
-
-	/// <summary>The newest gear tier whose band has begun by <paramref name="place"/>'s depth.</summary>
-	private static int NewestTier(FloorPlace place)
-	{
-		int newest = 1;
-		for (int tier = 1; tier <= place.Atlas.GearTiers; tier++)
-		{
-			if (place.Atlas.GearBand(tier) is { X: > 0 } band && band.X <= place.Depth) newest = tier;
-		}
-		return newest;
 	}
 
 	/// <summary>

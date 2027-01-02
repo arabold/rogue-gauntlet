@@ -212,12 +212,12 @@ public partial class GameNarratorTest
 
 			// A burn takes health over time like poison but speaks as the burning it shows, and landing again does not
 			// say the hero feels worse.
-			var burn = new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2, Seconds = 1.5f,
+			var burn = new HealthOverTime { Points = -1, Element = DamageElement.Fire, Ticks = 2, Seconds = 1.5f,
 				Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres") };
-			player.BuffController.ApplyBuff(burn, new EffectContext(Hit: 8));
+			player.BuffController.ApplyBuff(burn);
 			AssertString(sink.Entries[^1].Message).IsEqual(burn.Look.StartMessage);
 			int beforeBurnRefresh = sink.Entries.Count;
-			player.BuffController.ApplyBuff(burn, new EffectContext(Hit: 8));
+			player.BuffController.ApplyBuff(burn);
 			AssertInt(sink.Entries.Count).IsEqual(beforeBurnRefresh);
 
 			var trap = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/props/traps/pressure_plate_spikes.tscn").Instantiate<PressurePlate>());

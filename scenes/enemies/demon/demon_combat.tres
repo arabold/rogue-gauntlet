@@ -23,7 +23,7 @@
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-HitShare = 0.25
+Points = -17.5
 Element = 1
 Ticks = 2.0
 Seconds = 1.5
@@ -88,7 +88,7 @@ Conditions = Array[ExtResource("7_20rbw")]([SubResource("phase_two")])
 
 [sub_resource type="Resource" id="wave_burn"]
 script = ExtResource("fx_2")
-HitShare = 0.25
+Points = -13.0
 Element = 1
 Ticks = 2.0
 Seconds = 1.5

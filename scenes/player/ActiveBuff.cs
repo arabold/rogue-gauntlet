@@ -4,8 +4,8 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// One activation of a <see cref="LastingEffect"/> on its target: its clock, its ticks, the hit that lit it and who set
-/// it. The entry is a shared definition; everything one application changes lives here.
+/// One activation of a <see cref="LastingEffect"/> on its target: its clock, its ticks, its level and who set it.
+/// The entry is a shared definition; everything one application changes lives here.
 /// </summary>
 public partial class ActiveBuff : Node
 {
@@ -17,9 +17,7 @@ public partial class ActiveBuff : Node
 	/// <summary>Seconds the acting entry has left: its changes and ticks end then, or give way to a weaker entry's.</summary>
 	public double ActingDuration => _remaining;
 	public double TickProgress => _tickAccumulator;
-	/// <summary>The hit that set it, before armor; a burn deals its share of it (<see cref="HealthOverTime.HitShare"/>). 0 for none.</summary>
-	public float Hit { get; private set; }
-	/// <summary>Level that applied the current effect, used by its appearance. Untiered effects use the base look.</summary>
+	/// <summary>Spell level that applied the current effect, used by its amount and appearance. Untiered effects use the base look.</summary>
 	public int Level { get; private set; }
 	/// <summary>Who set it and deals its ticks while it lives; null for none (a potion, a restored save).</summary>
 	public Node Origin { get; private set; }
@@ -41,12 +39,12 @@ public partial class ActiveBuff : Node
 	public readonly record struct Dose(LastingEffect Effect, EffectContext Context, double Remaining, double TickProgress, int TicksLeft,
 		float KillSecondsLeft = 0)
 	{
-		public float Strength => Effect.Strength(Context.Hit);
+		public float Strength => Effect.Strength(Context.Level);
 	}
 
 	/// <summary>The acting entry, then the weaker ones that outlast it, each for longer than the one before.</summary>
 	public IEnumerable<Dose> Doses => _waiting.Prepend(new Dose(Effect,
-		new EffectContext(Level, Hit, Origin, Faction, Credit: Credit), _remaining, _tickAccumulator, _ticksLeft, _killSecondsLeft));
+		new EffectContext(Level, Origin, Faction, Credit: Credit), _remaining, _tickAccumulator, _ticksLeft, _killSecondsLeft));
 
 	/// <summary>The acting entry ran out and a waiting one took over.</summary>
 	[Signal] public delegate void HandedOverEventHandler();
@@ -178,7 +176,6 @@ public partial class ActiveBuff : Node
 
 	private void Take(in EffectContext context)
 	{
-		Hit = context.Hit;
 		Level = context.Level;
 		Origin = context.Origin;
 		Credit = context.Credit;
@@ -195,9 +192,13 @@ public partial class ActiveBuff : Node
 		_killSecondsLeft = killSecondsLeft;
 	}
 
-	/// <summary>Lands one tick of <paramref name="amount"/> on the target like any hit (<see cref="HealthEffect.Strike"/>).</summary>
+	/// <summary>
+	/// Lands one tick of <paramref name="amount"/> on the target like any hit (<see cref="HealthEffect.Strike"/>). A timed
+	/// effect's seconds already took the target's resistance; a hold has none to shorten, so its ticks take it.
+	/// </summary>
 	public void Strike(float amount, DamageElement element)
 	{
+		if (IsPermanent && Target?.HurtBox is { } hurtBox) amount *= ResistanceRules.Share(hurtBox.Resistance(element));
 		if (amount <= 0 || Target?.Health == null || Target.Health.IsDead) return;
 		float before = Target.Health.CurrentHealth;
 		HealthEffect.Strike(Target, amount, element, Origin, Faction, Credit, this);

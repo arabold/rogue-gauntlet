@@ -16,7 +16,7 @@ Definitions and stateless strategies are authored in Godot. `ItemFactory` create
 
 ## Effects
 
-Potions follow Rogue and NetHack (see [potion effects](item-identification-system.md#potion-effects)): Healing, Strength, Dexterity, Vitality, Intelligence, Mind Vision, Stone Skin, Detect Magic, Poison, Slowness, Forgetfulness and Confusion. Each type has small, medium and large definitions (`potion_<type>_<size>.tres`); size scales healing, damage, attribute gain or duration. No model or color belongs to a type: each run assigns every type a random color from the Asset Studio potion models, shared by all three sizes.
+Potions follow Rogue and NetHack (see [potion effects](item-identification-system.md#potion-effects)): Healing, Strength, Dexterity, Vitality, Intelligence, Mind Vision, Stone Skin, Detect Magic, Poison, Slowness, Amnesia and Confusion. Each type has small, medium and large definitions (`potion_<type>_<size>.tres`); size scales healing, damage, attribute gain or duration. No model or color belongs to a type: each run assigns every type a random color from the Asset Studio potion models, shared by all three sizes.
 
 Scrolls work the same way: one `Scroll` definition per type (`scroll_<type>.tres`), so the UI offers Read. Identify, enchant, remove curse, teleport, summon and magic mapping are `ScrollEffect` strategies; haste, protection, rage, weakness, invisibility and clarity are plain buffs. Each run assigns every type one of the 12 Asset Studio rune scrolls; all 12 are in use, so another scroll type needs new models first.
 
@@ -170,7 +170,7 @@ Twelve foods and drinks drop from depth 1 with per-piece contamination: [drinks]
 
 ### Potions (36)
 
-Small potions drop at depths 1–12, medium from 9 and large from 17. Healing has the largest share of the potion budget, then forgetfulness and confusion, then Mind Vision, Stone Skin and Detect Magic, then poison and slowness. Attribute potions (Strength, Dexterity, Vitality, Intelligence) are the exception: they raise their attribute for good, small +1, medium +2 and large +3, and every size drops at every depth, each bigger one half as often.
+Small potions drop at depths 1–12, medium from 9 and large from 17. Healing has the largest share of the potion budget, then amnesia and confusion, then Mind Vision, Stone Skin and Detect Magic, then poison and slowness. Attribute potions (Strength, Dexterity, Vitality, Intelligence) are the exception: they raise their attribute for good, small +1, medium +2 and large +3, and every size drops at every depth, each bigger one half as often.
 
 | Type | Family | Definitions |
 | --- | --- | --- |
@@ -181,7 +181,7 @@ Small potions drop at depths 1–12, medium from 9 and large from 17. Healing ha
 | Intelligence | `potion.intelligence` | [small](../scenes/items/potions/potion_intelligence_small.tres), [medium](../scenes/items/potions/potion_intelligence_medium.tres), [large](../scenes/items/potions/potion_intelligence_large.tres) |
 | Poison | `potion.poison` | [small](../scenes/items/potions/potion_poison_small.tres), [medium](../scenes/items/potions/potion_poison_medium.tres), [large](../scenes/items/potions/potion_poison_large.tres) |
 | Slowness | `potion.slowness` | [small](../scenes/items/potions/potion_slowness_small.tres), [medium](../scenes/items/potions/potion_slowness_medium.tres), [large](../scenes/items/potions/potion_slowness_large.tres) |
-| Forgetfulness | `potion.forgetfulness` | [small](../scenes/items/potions/potion_forgetfulness_small.tres), [medium](../scenes/items/potions/potion_forgetfulness_medium.tres), [large](../scenes/items/potions/potion_forgetfulness_large.tres) |
+| Amnesia | `potion.amnesia` | [small](../scenes/items/potions/potion_amnesia_small.tres), [medium](../scenes/items/potions/potion_amnesia_medium.tres), [large](../scenes/items/potions/potion_amnesia_large.tres) |
 | Confusion | `potion.confusion` | [small](../scenes/items/potions/potion_confusion_small.tres), [medium](../scenes/items/potions/potion_confusion_medium.tres), [large](../scenes/items/potions/potion_confusion_large.tres) |
 | Mind Vision | `potion.mind_vision` | [small](../scenes/items/potions/potion_mind_vision_small.tres), [medium](../scenes/items/potions/potion_mind_vision_medium.tres), [large](../scenes/items/potions/potion_mind_vision_large.tres) |
 | Stone Skin | `potion.stone_skin` | [small](../scenes/items/potions/potion_stone_skin_small.tres), [medium](../scenes/items/potions/potion_stone_skin_medium.tres), [large](../scenes/items/potions/potion_stone_skin_large.tres) |
@@ -197,7 +197,7 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | [Scroll of Enchantment](../scenes/items/scrolls/scroll_enchant.tres) | `scroll.enchant` | Adds one affix to a chosen item and lifts ordinary curses. Dark bargains remain bound. |
 | [Scroll of Remove Curse](../scenes/items/scrolls/scroll_remove_curse.tres) | `scroll.remove_curse` | Lifts the curse from a chosen item or crystal (targeted) |
 | [Scroll of Teleportation](../scenes/items/scrolls/scroll_teleport.tres) | `scroll.teleport` | Moves the reader to a random free spot |
-| [Scroll of Magic Mapping](../scenes/items/scrolls/scroll_magic_mapping.tres) | `scroll.magic_mapping` | Draws the floor on the map, its doors and stairs included, but nothing behind an undiscovered secret door; the fog stays, so rooms, loot and monsters are still found by walking in; ends forgetfulness |
+| [Scroll of Magic Mapping](../scenes/items/scrolls/scroll_magic_mapping.tres) | `scroll.magic_mapping` | Draws the floor on the map, its doors and stairs included, but nothing behind an undiscovered secret door; the fog stays, so rooms, loot and monsters are still found by walking in; ends amnesia |
 | [Scroll of Summoning](../scenes/items/scrolls/scroll_summon.tres) | `scroll.summon` | Summons monsters around the reader (harmful) |
 | [Scroll of Haste](../scenes/items/scrolls/scroll_haste.tres) | `scroll.haste` | Timed speed |
 | [Scroll of Protection](../scenes/items/scrolls/scroll_protection.tres) | `scroll.protection` | Timed armor |

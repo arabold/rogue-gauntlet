@@ -19,6 +19,7 @@ public static class ElementBadges
 			DamageElement.Water => "res://assets/ui-kit/mark_frost.png",
 			DamageElement.Air => "res://assets/ui-kit/mark_shock.png",
 			DamageElement.Earth => "res://assets/ui-kit/mark_earth.png",
+			DamageElement.Poison => "res://assets/ui-kit/mark_poison.png",
 			_ => null,
 		};
 		return Loaded[element] = path == null ? null : GD.Load<Texture2D>(path);

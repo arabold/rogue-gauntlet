@@ -64,6 +64,7 @@ const PALETTE := {
 	"element_earth": Color("b8915a"),
 	# Arcane, the element nothing resists; also the cast flare of a spell without an element.
 	"element_arcane": Color("9e59f2"),
+	"element_poison": Color("9ccc2e"),
 	# Message feed lines.
 	"feed_info": Color(0.89, 0.91, 0.94),
 	"feed_discovery": Color(0.22, 0.74, 0.97),
@@ -178,6 +179,17 @@ func focus(name: String, slice: Vector4, inset := 0) -> StyleBoxTexture:
 	return box
 
 
+## A button's own words: `lit` is their color while it is hovered, pressed or focused.
+func _lettering(theme: Theme, type: String, size: int, color: Color, lit: Color, outline: int) -> void:
+	theme.set_font("font", type, display_semi)
+	theme.set_font_size("font_size", type, size)
+	theme.set_color("font_color", type, color)
+	for state in ["font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		theme.set_color(state, type, lit)
+	theme.set_color("font_outline_color", type, INK)
+	theme.set_constant("outline_size", type, outline)
+
+
 func _labels(theme: Theme) -> void:
 	theme.set_color("font_color", "Label", PALETTE.ui_cream)
 	theme.set_color("font_outline_color", "Label", INK)
@@ -220,9 +232,21 @@ func _world_label_variation(theme: Theme, name: String, size: int, outline: int)
 
 
 func _buttons(theme: Theme) -> void:
-	_plaque(theme, "Button", "button", PALETTE.ui_cream, INK, 5)
-	theme.set_type_variation("PrimaryButton", "Button")
-	_plaque(theme, "PrimaryButton", "button_primary", GOLD_TEXT, INK, 0)
+	# The default is a flat box for the debug tools' many small buttons; the game's own pick a plaque.
+	for look: Array in [["normal", Color("3a2c22", 0.9)], ["hover", Color("55412f", 0.95)], ["pressed", Color("6b4a22")],
+			["hover_pressed", Color("7a5628")], ["disabled", Color("3a2c22", 0.45)]]:
+		var box := _patch(look[1], 3)
+		box.content_margin_left = 14
+		box.content_margin_right = 14
+		box.content_margin_top = 5
+		box.content_margin_bottom = 7
+		theme.set_stylebox(look[0], "Button", box)
+	var outline := _patch(Color.TRANSPARENT, 3)
+	outline.set_border_width_all(2)
+	outline.border_color = PALETTE.ui_gold
+	theme.set_stylebox("focus", "Button", outline)
+	_lettering(theme, "Button", 32, PALETTE.ui_cream, PALETTE.ui_cream, 4)
+	theme.set_color("font_disabled_color", "Button", Color(MUTED, 0.5))
 
 	# Carousel arrows: the kit's carved dart as the button's icon, with no plaque behind it.
 	theme.set_type_variation("ArrowButton", "Button")
@@ -273,13 +297,7 @@ func _buttons(theme: Theme) -> void:
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		theme.set_stylebox(state, "PlankButton", StyleBoxEmpty.new())
 	_label_variation(theme, "PlankButtonLabel", display_semi, 38, PLANK_TEXT, 5)
-	theme.set_font("font", "PlankButton", display_semi)
-	theme.set_font_size("font_size", "PlankButton", 38)
-	theme.set_color("font_color", "PlankButton", PLANK_TEXT)
-	for state in ["font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		theme.set_color(state, "PlankButton", PALETTE.gold_glint)
-	theme.set_color("font_outline_color", "PlankButton", INK)
-	theme.set_constant("outline_size", "PlankButton", 5)
+	_lettering(theme, "PlankButton", 38, PLANK_TEXT, PALETTE.gold_glint, 5)
 
 	# A save slot: a wooden board that wears a golden frame while it is chosen.
 	theme.set_type_variation("CardButton", "Button")
@@ -288,26 +306,6 @@ func _buttons(theme: Theme) -> void:
 			["hover_pressed", Color(0.85, 0.8, 0.75)], ["disabled", Color(0.7, 0.7, 0.7)]]:
 		theme.set_stylebox(look[0], "CardButton", kit("run_card", corner, corner, look[1]))
 	theme.set_stylebox("focus", "CardButton", kit("run_card_selected", corner, corner))
-
-
-func _plaque(theme: Theme, type: String, texture: String, text: Color, outline: Color, outline_size: int) -> void:
-	var slice := Vector4(34, 26, 34, 26)
-	var padding := Vector4(44, 12, 44, 16)
-	theme.set_stylebox("normal", type, kit(texture + "_normal", slice, padding))
-	theme.set_stylebox("hover", type, kit(texture + "_hover", slice, padding))
-	# Pressing sinks the plaque: its texture drops 2 px, so the label drops with it.
-	var pressed := kit(texture + "_pressed", slice, Vector4(44, 14, 44, 14))
-	theme.set_stylebox("pressed", type, pressed)
-	theme.set_stylebox("hover_pressed", type, pressed)
-	theme.set_stylebox("disabled", type, kit(texture + "_disabled", slice, padding))
-	theme.set_stylebox("focus", type, focus("button", slice))
-	theme.set_font("font", type, display_semi)
-	theme.set_font_size("font_size", type, 32)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		theme.set_color(state, type, text)
-	theme.set_color("font_disabled_color", type, Color(MUTED, 0.5))
-	theme.set_color("font_outline_color", type, outline)
-	theme.set_constant("outline_size", type, outline_size)
 
 
 ## The gate and journal pages use the same metal, ink and lettering as the HUD at a larger touch scale.
@@ -324,8 +322,6 @@ func _front_end(theme: Theme) -> void:
 	_label_variation(theme, "MenuCaption", body_strong, 28, MUTED, 3)
 	_label_variation(theme, "MenuAccent", body_strong, 32, PALETTE.ui_gold, 3)
 	_label_variation(theme, "MenuValue", display, 40, PALETTE.ui_cream, 4)
-	_label_variation(theme, "HealthValue", display, 40, PALETTE.harm_text, 4)
-	_label_variation(theme, "ManaValue", display, 40, PALETTE.mana_text, 4)
 	theme.set_type_variation("MenuLink", "ArrowButton")
 	theme.set_font("font", "MenuLink", display)
 	theme.set_font_size("font_size", "MenuLink", 43)
@@ -347,9 +343,9 @@ func _front_end(theme: Theme) -> void:
 		theme.set_stylebox(look[0], "PennantButton", flag)
 	theme.set_constant("icon_max_width", "PennantButton", 32)
 	# One of two outputs: the chosen one is the golden plaque.
-	_painted_plaque(theme, "OutputButton", "plaque_normal", 55, PALETTE.ui_gold, 0, 34)
+	_painted_plaque(theme, "OutputButton", "plaque_plain", 22, PALETTE.ui_gold, 0, 34)
 	for state in ["pressed", "hover_pressed"]:
-		theme.set_stylebox(state, "OutputButton", _plaque_box("plaque_primary", 55))
+		theme.set_stylebox(state, "OutputButton", _plaque_box("plaque_plain_gold", 22))
 		theme.set_color("font_" + state + "_color", "OutputButton", GOLD_TEXT)
 	var line := StyleBoxLine.new()
 	line.vertical = true
@@ -673,12 +669,15 @@ func _painted(theme: Theme) -> void:
 	theme.set_stylebox("panel", "CurseBar", bar)
 
 	# Plaques: the gold one is the press the accept key makes, the wooden ones the others, the quiet pair throws away.
+	# The plain ones have no points at their sides, for buttons that stand close together.
 	for plaque: Array in [["GoldPlaque", "plaque_primary", 55, GOLD_TEXT, 0], ["WoodPlaque", "plaque_normal", 55, PALETTE.ui_gold, 4],
-			["QuietPlaque", "plaque_quiet", 22, QUIET_TEXT, 4]]:
+			["QuietPlaque", "plaque_quiet", 22, QUIET_TEXT, 4], ["PlainPlaque", "plaque_plain", 22, PALETTE.ui_gold, 4],
+			["PlainGoldPlaque", "plaque_plain_gold", 22, GOLD_TEXT, 0]]:
 		_painted_plaque(theme, plaque[0], plaque[1], plaque[2], plaque[3], plaque[4], 36)
 		_label_variation(theme, plaque[0] + "Label", display_semi, 29, plaque[3], plaque[4])
-	theme.set_constant("shadow_offset_y", "GoldPlaqueLabel", 0)
-	theme.set_color("font_shadow_color", "GoldPlaqueLabel", Color.TRANSPARENT)
+	for bright in ["GoldPlaqueLabel", "PlainGoldPlaqueLabel"]:
+		theme.set_constant("shadow_offset_y", bright, 0)
+		theme.set_color("font_shadow_color", bright, Color.TRANSPARENT)
 
 	# The vitals: a framed channel with the fill inside it.
 	for vital: Array in [["FramedHealthBar", PALETTE.health_fill], ["FramedManaBar", PALETTE.mana_fill]]:
@@ -719,13 +718,13 @@ func _patch(color: Color, radius: int) -> StyleBoxFlat:
 
 ## How far each plaque's side ornaments reach past its frame, in texture pixels. They hang outside the button, so the
 ## frames of plain and ornamented buttons line up.
-const PLAQUE_OVERHANG := {"plaque_primary": 10, "plaque_normal": 11, "plaque_disabled": 11, "plaque_quiet": 0,
+const PLAQUE_OVERHANG := {"plaque_primary": 10, "plaque_normal": 11, "plaque_disabled": 11, "plaque_quiet": 0, "plaque_plain": 0, "plaque_plain_gold": 0,
 	"plaque_primary_large": 16, "plaque_normal_large": 14}
 
 
 func _plaque_box(texture: String, slice: int, tint := Color.WHITE) -> StyleBoxTexture:
-	var ends := slice if texture == "plaque_quiet" else 0
 	var overhang: int = PLAQUE_OVERHANG[texture]
+	var ends := slice if overhang == 0 else 0
 	var box := kit(texture, Vector4(slice, ends, slice, ends), Vector4(slice - overhang, 0, slice - overhang, 0), tint)
 	box.expand_margin_left = overhang
 	box.expand_margin_right = overhang
@@ -742,17 +741,12 @@ func _painted_plaque(theme: Theme, type: String, texture: String, slice: int, te
 	theme.set_stylebox("hover_pressed", type, _plaque_box(texture, slice, Color(0.84, 0.82, 0.8)))
 	theme.set_stylebox("disabled", type, _plaque_box("plaque_disabled", slice) if texture in ["plaque_primary", "plaque_normal"]
 		else _plaque_box(texture, slice, Color(1, 1, 1, 0.45)))
-	if ResourceLoader.exists(KIT + texture + "_focus.png"):
+	if PLAQUE_OVERHANG[texture] == 0:
+		theme.set_stylebox("focus", type, focus("plaque_plain", Vector4.ONE * slice))
+	else:
 		var highlight := kit(texture + "_focus", Vector4(slice + 12, 0, slice + 12, 0), Vector4.ZERO)
 		highlight.set_expand_margin_all(12)
 		highlight.expand_margin_left += PLAQUE_OVERHANG[texture]
 		highlight.expand_margin_right += PLAQUE_OVERHANG[texture]
 		theme.set_stylebox("focus", type, highlight)
-	else:
-		theme.set_stylebox("focus", type, StyleBoxEmpty.new())
-	theme.set_font("font", type, display_semi)
-	theme.set_font_size("font_size", type, font_size)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		theme.set_color(state, type, text)
-	theme.set_color("font_outline_color", type, INK)
-	theme.set_constant("outline_size", type, outline)
+	_lettering(theme, type, font_size, text, text, outline)

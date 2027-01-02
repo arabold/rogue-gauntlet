@@ -78,11 +78,10 @@ public partial class StatusConditionTest
 	{
 		var poisoned = new StatusCondition();
 		var meal = new HealthOverTime { Points = -16, Ticks = .25f, Seconds = 20, Element = element, Look = poisoned };
-		var venom = new HealthOverTime { HitShare = .3f, Seconds = 4, Element = element, Look = poisoned };
-		var bite = new EffectContext(Hit: 40);
+		var venom = new HealthOverTime { Points = -12, Seconds = 4, Element = element, Look = poisoned };
 
 		void Eat(BuffController controller) => controller.ApplyBuff(meal);
-		void Bitten(BuffController controller) => controller.ApplyBuff(venom, bite);
+		void Bitten(BuffController controller) => controller.ApplyBuff(venom);
 		float mealAlone = LossOver(Eat), venomAlone = LossOver(Bitten);
 		AssertFloat(mealAlone).IsEqualApprox(80, .01);
 		AssertFloat(venomAlone).IsEqualApprox(48, .01);
@@ -196,7 +195,7 @@ public partial class StatusConditionTest
 		var effects = new[]
 		{
 			new CountingEffect { Name = "Poison", Seconds = 6, Look = poisoned },
-			new CountingEffect { Name = "Forgetfulness", Seconds = 6, Look = new StatusCondition() },
+			new CountingEffect { Name = "Amnesia", Seconds = 6, Look = new StatusCondition() },
 			new CountingEffect { Name = "Haste", Seconds = 6 },
 		};
 		foreach (CountingEffect effect in effects)
@@ -216,11 +215,11 @@ public partial class StatusConditionTest
 	public void ACureEndsTimedAfflictionsButNotBoonsOrHolds()
 	{
 		(BuffController controller, var changes) = NewController();
-		var forgetful = new StatusCondition { Harmful = true };
+		var amnesiac = new StatusCondition { Harmful = true };
 		var confused = new StatusCondition { Harmful = true };
 		var slowed = new StatusCondition { Harmful = true };
 		var ironSkin = new StatusCondition();
-		controller.ApplyBuff(new StateEffect { State = ActorState.Forgetful, Seconds = 5, Look = forgetful });
+		controller.ApplyBuff(new StateEffect { State = ActorState.Amnesiac, Seconds = 5, Look = amnesiac });
 		controller.ApplyBuff(new StateEffect { State = ActorState.Confused, Seconds = 5, Look = confused });
 		controller.ApplyBuff(new CountingEffect { Name = "Iron Skin", Seconds = 5, Look = ironSkin });
 		// A slowing field holds its slow for as long as the hero stands in it.
@@ -229,7 +228,7 @@ public partial class StatusConditionTest
 
 		AssertBool(new CureEffect().TryApply(controller.Target, default)).IsTrue();
 
-		AssertBool(controller.HasCondition(forgetful)).IsFalse();
+		AssertBool(controller.HasCondition(amnesiac)).IsFalse();
 		AssertBool(controller.HasCondition(confused)).IsFalse();
 		AssertBool(controller.HasCondition(ironSkin)).IsTrue();
 		AssertBool(controller.HasCondition(slowed)).IsTrue();

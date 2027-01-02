@@ -26,4 +26,5 @@ VariantOf = "skeleton_minion"
 MaxHealth = 50.0
 MoveSpeed = 5.0
 EarthResistance = -0.25
+PoisonResistance = 1.0
 Behavior = SubResource("behavior")

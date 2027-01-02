@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/vital_gauge.tscn" id="gauge"]
+[ext_resource type="Script" path="res://scenes/ui/menu/VitalReadout.cs" id="vital"]
+
+[node name="Vitals" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="Health" type="VBoxContainer" parent="." node_paths=PackedStringArray("ValueLabel", "Bar")]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("vital")
+ValueLabel = NodePath("Words/Value")
+Bar = NodePath("Gauge/Bar")
+
+[node name="Words" type="HBoxContainer" parent="Health"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Caption" type="Label" parent="Health/Words"]
+layout_mode = 2
+theme_type_variation = &"PageLabel"
+text = "Health"
+
+[node name="Value" type="Label" parent="Health/Words"]
+layout_mode = 2
+theme_type_variation = &"PageStateValueLabel"
+
+[node name="Gauge" parent="Health" instance=ExtResource("gauge")]
+layout_mode = 2
+
+[node name="Bar" parent="Health/Gauge" index="0"]
+theme_type_variation = &"FramedHealthBar"
+
+[node name="Mana" type="VBoxContainer" parent="." node_paths=PackedStringArray("ValueLabel", "Bar")]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("vital")
+ValueLabel = NodePath("Words/Value")
+Bar = NodePath("Gauge/Bar")
+
+[node name="Words" type="HBoxContainer" parent="Mana"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Caption" type="Label" parent="Mana/Words"]
+layout_mode = 2
+theme_type_variation = &"PageLabel"
+text = "Mana"
+
+[node name="Value" type="Label" parent="Mana/Words"]
+layout_mode = 2
+theme_type_variation = &"PageStateValueLabel"
+
+[node name="Gauge" parent="Mana" instance=ExtResource("gauge")]
+layout_mode = 2
+
+[node name="Bar" parent="Mana/Gauge" index="0"]
+theme_type_variation = &"FramedManaBar"
+
+[editable path="Health/Gauge"]
+[editable path="Mana/Gauge"]

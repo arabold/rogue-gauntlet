@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvk8gm3fc3h1d"
-path="res://.godot/imported/button_primary_pressed.png-117ec5a154758307820787289156f78f.ctex"
+uid="uid://1odsrigfyx8m"
+path="res://.godot/imported/icon_amnesia.png-a37eed7453455b0fe86da6f4ca604f70.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui-kit/button_primary_pressed.png"
-dest_files=["res://.godot/imported/button_primary_pressed.png-117ec5a154758307820787289156f78f.ctex"]
+source_file="res://assets/ui-kit/icon_amnesia.png"
+dest_files=["res://.godot/imported/icon_amnesia.png-a37eed7453455b0fe86da6f4ca604f70.ctex"]
 
 [params]
 

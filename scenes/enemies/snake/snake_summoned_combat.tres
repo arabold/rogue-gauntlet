@@ -23,7 +23,8 @@ EngagementMargin = 0.12
 
 [sub_resource type="Resource" id="venom"]
 script = ExtResource("hot")
-HitShare = 0.25
+Points = -15.0
+Element = 6
 Seconds = 4.0
 Look = ExtResource("poisoned")
 StartMessage = "You feel sick as venom courses through your veins."

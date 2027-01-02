@@ -4,11 +4,17 @@ using Godot;
 /// Default state when no target is known: the enemy wanders around its spawn point and keeps
 /// scanning for a player. The roam target, roam pause, and "have a roam target" flag are state-local
 /// and persist across re-entry (the single instance is reused for the enemy's lifetime), matching
-/// the original per-component roam fields.
+/// the original per-component roam fields. A monster with amnesia (<see cref="EnemyBase.IsAmnesiac"/>) first walks off,
+/// away from where its target stood.
 /// </summary>
 public sealed class PatrollingState : IEnemyState
 {
 	public EnemyBehaviorState Id => EnemyBehaviorState.Patrolling;
+
+	/// <summary>How far a monster with amnesia walks off, and the shorter ways it settles for in a tight place.</summary>
+	private static readonly float[] WalkOffDistances = [9, 6, 3];
+	/// <summary>Turns from straight away to try, so it goes around what stands behind it.</summary>
+	private static readonly float[] WalkOffTurns = [0, 35, -35, 70, -70, 100, -100];
 
 	private bool _hasRoamTarget;
 	private Vector3 _roamTargetPosition;
@@ -17,6 +23,9 @@ public sealed class PatrollingState : IEnemyState
 
 	public void Enter(EnemyContext ctx)
 	{
+		if (!ctx.Actor.IsAmnesiac) return;
+		_needsInitialPause = false;
+		_roamPauseCooldown.Start(0);
 	}
 
 	/// <summary>
@@ -58,7 +67,7 @@ public sealed class PatrollingState : IEnemyState
 
 		if (!_hasRoamTarget)
 		{
-			if (!TrySetRoamTarget(ctx))
+			if (!(ctx.Actor.IsAmnesiac ? TryWalkOff(ctx) : TrySetRoamTarget(ctx)))
 			{
 				StartRoamPause(ctx);
 				ctx.Movement.Stop();
@@ -95,6 +104,25 @@ public sealed class PatrollingState : IEnemyState
 			return true;
 		}
 
+		return false;
+	}
+
+	/// <summary>Picks a spot away from where the forgotten target stood, as straight away as the room allows.</summary>
+	private bool TryWalkOff(EnemyContext ctx)
+	{
+		Vector3 position = ctx.Actor.GlobalPosition;
+		if (!(position - ctx.LastKnownTargetPosition).TryNormalizeHorizontal(out Vector3 away)) away = ctx.Actor.GlobalBasis.Z;
+		foreach (float distance in WalkOffDistances)
+		{
+			foreach (float turn in WalkOffTurns)
+			{
+				Vector3 spot = position + away.Rotated(Vector3.Up, Mathf.DegToRad(turn)) * distance;
+				if (!ctx.Navigation.CanTravelTo(spot)) continue;
+				_roamTargetPosition = spot;
+				_hasRoamTarget = true;
+				return true;
+			}
+		}
 		return false;
 	}
 

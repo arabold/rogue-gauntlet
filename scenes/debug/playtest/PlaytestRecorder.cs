@@ -78,6 +78,7 @@ public partial class PlaytestRecorder : Node
 			bus.PlayerSpawned += OnPlayerSpawned;
 			bus.ItemPickedUp += OnItemPickedUp;
 			bus.ItemConsumed += OnItemConsumed;
+			bus.WeaponCoated += OnWeaponCoated;
 			bus.ItemEquipped += OnItemEquipped;
 			bus.ItemUnequipped += OnItemUnequipped;
 			bus.ItemDropped += OnItemDropped;
@@ -93,6 +94,7 @@ public partial class PlaytestRecorder : Node
 			bus.PlayerSpawned -= OnPlayerSpawned;
 			bus.ItemPickedUp -= OnItemPickedUp;
 			bus.ItemConsumed -= OnItemConsumed;
+			bus.WeaponCoated -= OnWeaponCoated;
 			bus.ItemEquipped -= OnItemEquipped;
 			bus.ItemUnequipped -= OnItemUnequipped;
 			bus.ItemDropped -= OnItemDropped;
@@ -161,6 +163,8 @@ public partial class PlaytestRecorder : Node
 
 	private void OnItemPickedUp(Player player, Item item, int quantity) => CombatTrace.Write(player, "item.picked_up", ("item", Describe(item, quantity)));
 	private void OnItemConsumed(Player player, ConsumableItem item) => CombatTrace.Write(player, "item.consumed", ("item", Describe(item, 1)));
+	private void OnWeaponCoated(Player player, Weapon weapon, ConsumableItem potion) =>
+		CombatTrace.Write(player, "weapon.coated", ("item", Describe(weapon, 1)), ("with", Describe(potion, 1)));
 	private void OnItemEquipped(Player player, EquipableItem item, string priorName) => CombatTrace.Write(player, "item.equipped", ("item", Describe(item, 1)));
 	private void OnItemUnequipped(Player player, EquipableItem item) => CombatTrace.Write(player, "item.unequipped", ("item", Describe(item, 1)));
 	private void OnItemDropped(Player player, Item item, int quantity) => CombatTrace.Write(player, "item.dropped", ("item", Describe(item, quantity)));

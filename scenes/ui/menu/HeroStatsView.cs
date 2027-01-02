@@ -15,7 +15,7 @@ internal sealed class HeroStatsView : System.IDisposable
 	private const string Unknown = " (+?)";
 
 	private readonly Player _hero;
-	private readonly PlayerStats _known, _basis;
+	private readonly PlayerStats _known;
 	private readonly HashSet<StatType> _hidden;
 	private readonly Weapon _weapon, _offhand;
 
@@ -23,14 +23,12 @@ internal sealed class HeroStatsView : System.IDisposable
 	{
 		_hero = hero;
 		_known = hero.Stats.KnownView(hero.Inventory.WorkingGear, out _hidden);
-		_basis = _known.Baseline(hero.Class);
 		_weapon = hero.Inventory.EquippedWeapon;
 		_offhand = PlayerStats.IsEligibleMeleePair(_weapon, hero.Inventory.EquippedOffhandWeapon) ? hero.Inventory.EquippedOffhandWeapon : null;
 	}
 
 	public void Dispose()
 	{
-		_basis.Dispose();
 		if (_known != _hero.Stats) _known.Dispose();
 	}
 
@@ -49,17 +47,17 @@ internal sealed class HeroStatsView : System.IDisposable
 	private static bool IsBloodBargain(Weapon weapon) => weapon is { IsBargain: true, CurseStatusKnown: true, Curse.Family: CurseFamily.Bloodthirst };
 
 	/// <summary>
-	/// The hero's whole points in <paramref name="attribute"/>, as every requirement counts them, and what gear, effects
-	/// and permanent gains add to the class's own: "+2", or "+?" while that is hidden.
+	/// The hero's whole points in <paramref name="attribute"/>, as every requirement counts them, and what gear
+	/// and passing effects add to their own: "+2", or "+?" while that is hidden. Permanent gains are the hero's own.
 	/// </summary>
 	internal (string Value, string Bonus) Attribute(StatType attribute)
 	{
 		(float own, float total) = attribute switch
 		{
-			StatType.Strength => (_basis.BaseStrength, _known.Strength),
-			StatType.Dexterity => (_basis.BaseDexterity, _known.Dexterity),
-			StatType.Vitality => (_basis.BaseVitality, _known.Vitality),
-			_ => (_basis.BaseIntelligence, _known.Intelligence),
+			StatType.Strength => (_known.BaseStrength, _known.Strength),
+			StatType.Dexterity => (_known.BaseDexterity, _known.Dexterity),
+			StatType.Vitality => (_known.BaseVitality, _known.Vitality),
+			_ => (_known.BaseIntelligence, _known.Intelligence),
 		};
 		int whole = PlayerStats.WholeAttribute(total), bonus = whole - PlayerStats.WholeAttribute(own);
 		return (whole.ToString(), _hidden.Contains(attribute) ? "+?" : bonus == 0 ? "" : bonus.ToString("+0;−0"));
@@ -71,7 +69,7 @@ internal sealed class HeroStatsView : System.IDisposable
 	internal string Armor => $"{_known.Armor:0}{(_hidden.Contains(StatType.Armor) ? Unknown : "")}";
 	/// <summary>How fast the hero walks right now, against the class's own pace.</summary>
 	internal string Movement =>
-		$"{_known.Speed * _hero.MovementComponent.StatusSpeedFactor / _basis.Speed:0%}{(_hidden.Contains(StatType.Speed) ? Unknown : "")}";
+		$"{_known.Speed * _hero.MovementComponent.StatusSpeedFactor / _known.BaseSpeed:0%}{(_hidden.Contains(StatType.Speed) ? Unknown : "")}";
 
 	/// <summary>The share of <paramref name="element"/>'s damage the hero resists, and whether it is less than none.</summary>
 	internal (string Text, bool Weak) Resistance(DamageElement element)
@@ -118,7 +116,7 @@ internal sealed class HeroStatsView : System.IDisposable
 				good.Add(HealthHidden ? "Absorbs damage" : $"Absorbs {WardEffect.Remaining(active):0} damage");
 				break;
 			case HealthOverTime rate:
-				float gain = -rate.LossPerSecond(active.Hit);
+				float gain = -rate.LossPerSecond(active.Level);
 				(gain > 0 ? good : bad).Add($"{gain:+0.#;−0.#} health a second");
 				break;
 			case StateEffect { State: ActorState.Vulnerable }:

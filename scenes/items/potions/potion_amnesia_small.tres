@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://ia4rs0uwx602"]
 
-[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_forgetfulness.png" id="badge"]
-[ext_resource type="Resource" uid="uid://bsbovj21263pj" path="res://scenes/buffs/conditions/forgetful.tres" id="condition"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_amnesia.png" id="badge"]
+[ext_resource type="Resource" uid="uid://bsbovj21263pj" path="res://scenes/buffs/conditions/amnesiac.tres" id="condition"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_1"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
 [ext_resource type="Resource" path="res://scenes/items/sound_profiles/potion.tres" id="sounds"]
+[ext_resource type="Resource" path="res://scenes/items/coatings/coating_amnesia.tres" id="coating"]
 
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
@@ -16,12 +17,14 @@ Look = ExtResource("condition")
 script = ExtResource("item")
 Sounds = ExtResource("sounds")
 Badge = ExtResource("badge")
-TypeId = "potion.forgetfulness"
-TrueName = "Small Potion of Forgetfulness"
+Coating = ExtResource("coating")
+CoatingHits = 6
+TypeId = "potion.amnesia"
+TrueName = "Small Potion of Amnesia"
 UnidentifiedNameTemplate = "small {descriptor} potion"
 AppearanceForm = "small"
 Effects = [SubResource("Buff")]
-Name = "Small Potion of Forgetfulness"
+Name = "Small Potion of Amnesia"
 Value = 40
 IsStackable = true
 MaxStackSize = 20

@@ -5,10 +5,12 @@
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
 [ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
 [ext_resource type="Resource" path="res://scenes/items/sound_profiles/potion.tres" id="sounds"]
+[ext_resource type="Resource" path="res://scenes/items/coatings/coating_poison.tres" id="coating"]
 
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
 Points = -48
+Element = 6
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("poisoned")
@@ -18,6 +20,8 @@ StartMessage = "The potion burns your throat. You feel very sick."
 script = ExtResource("item")
 Sounds = ExtResource("sounds")
 Badge = ExtResource("badge")
+Coating = ExtResource("coating")
+CoatingHits = 10
 TypeId = "potion.poison"
 TrueName = "Medium Potion of Poison"
 UnidentifiedNameTemplate = "medium {descriptor} potion"

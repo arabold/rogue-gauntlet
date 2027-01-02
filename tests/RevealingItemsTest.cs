@@ -52,14 +52,14 @@ public class RevealingItemsTest
 		AssertFloat(player.Stats.Resistance(DamageElement.Arcane)).IsEqual(0);
 	}
 
-	private const string Forgetfulness = "res://scenes/items/potions/potion_forgetfulness_small.tres";
+	private const string Amnesia = "res://scenes/items/potions/potion_amnesia_small.tres";
 
 	/// <summary>
-	/// Forgetfulness loses the map and every room the hero leaves, puts a message where the map was, and gives back a map
+	/// Amnesia loses the map and every room the hero leaves, puts a message where the map was, and gives back a map
 	/// that holds only where the hero stands; magic mapping ends it.
 	/// </summary>
 	[TestCase]
-	public async Task ForgetfulnessClosesTheFogBehindTheHeroAndReturnsAnEmptyMap()
+	public async Task AmnesiaClosesTheFogBehindTheHeroAndReturnsAnEmptyMap()
 	{
 		using var runner = TestFactories.LoadScene("res://scenes/main/main.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 5);
@@ -86,7 +86,7 @@ public class RevealingItemsTest
 			.Where(xray => xray.Category == XrayCategory.Loot && xray.IsShown).ToList();
 		AssertBool(flames.Count > 0 && outlines.Count > 0).IsTrue();
 
-		var forget = (StateEffect)TestFactories.Load<ConsumableItem>(Forgetfulness).Effects.Single().Duplicate();
+		var forget = (StateEffect)TestFactories.Load<ConsumableItem>(Amnesia).Effects.Single().Duplicate();
 		forget.Seconds = 3;
 		player.BuffController.ApplyBuff(forget);
 		overlay.ToggleFromHud();
@@ -116,15 +116,15 @@ public class RevealingItemsTest
 		await TestFactories.AwaitPhysicsSeconds(runner, .3f);
 		AssertBool(discovery.IsRevealedAt(away)).IsTrue();
 
-		TestFactories.Load<ConsumableItem>(Forgetfulness).PerformAction(player);
+		TestFactories.Load<ConsumableItem>(Amnesia).PerformAction(player);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !discovery.IsRevealedAt(away), 1);
 		TestFactories.Load<Scroll>(MagicMapping).PerformAction(player);
 		await TestFactories.AwaitPhysicsSeconds(runner, .3f);
-		AssertBool(discovery.HeroIsForgetful).IsFalse();
+		AssertBool(discovery.HeroIsAmnesiac).IsFalse();
 		AssertInt(discovery.MapTiles.Count).IsGreater(whole / 2);
 
 		// It travels with the hero: the next floor is forgotten too, whatever was explored there before.
-		TestFactories.Load<ConsumableItem>(Forgetfulness).PerformAction(player);
+		TestFactories.Load<ConsumableItem>(Amnesia).PerformAction(player);
 		var traveler = PlayerSaveCodec.Capture(player, false);
 		TestFactories.Regenerate(level, 43, 2);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);

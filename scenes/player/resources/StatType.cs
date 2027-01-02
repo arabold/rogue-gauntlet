@@ -35,4 +35,6 @@ public enum StatType
 	EarthDamage,
 	AirDamage,
 	WaterDamage,
+
+	PoisonResistance,
 }

@@ -327,7 +327,7 @@ def fight(h, state, members, skill, rng):
     spell_ground = bool(spell and spell.has_status_circle)
     has_chill = bool(spell and spell.of("chill"))
     spell_burns = {}  # (pack size, mean radius): seconds a cast keeps each monster it reaches burning (`spells.lasting`)
-    burn_rate = spell.scale(spell_level) * sum(e.chance * e.hit_share for e in spell.of("burn")) if spell else 0.0
+    burn_rate = sum(e.chance * e.loss_at(spell_level) for e in spell.of("burn")) if spell else 0.0  # fixed health a second
     spell_freeze = spell.amount("freeze", spell_level, effect_scale) if spell else 0.0
     # The attacks a cast takes from one monster it touches, by whether it is a gatekeeper, which resists the freeze and
     # the push (`spells.stall`). Scale stall by effect_scale where ScalesWithPower applies to holds/push.
@@ -529,7 +529,7 @@ def fight(h, state, members, skill, rng):
                     spell_chills[(n, radius)] = spell.lasting("chill", spell_level, n, radius, effect_scale)
                 spell_chill = spell_chills.get((n, radius), 0.0)
                 if burn_rate > 0 and (n, radius) not in spell_burns:
-                    spell_burns[(n, radius)] = spell.lasting("burn", spell_level, n, radius)
+                    spell_burns[(n, radius)] = spell.lasting("burn", spell_level, n, radius, effect_scale)
                 if spell_ground:
                     covered = spell.zone_covered(spell_level, n, radius)
                     ground_odds = max(0.0, (covered - 1.0) / max(1, n - 1)) if n > 1 else 0.0
@@ -557,7 +557,7 @@ def fight(h, state, members, skill, rng):
                     if worn and meter and not u.poise_base and u.hp > 0 and rng.random() < worn / meter:
                         stagger(u)
                     if (touched or in_ground) and burn_rate > 0:
-                        ignite(u, spell_hit * burn_rate * u.m.share(crystal), spell_burns[(n, radius)])
+                        ignite(u, burn_rate * u.m.share(crystal), spell_burns[(n, radius)])
                     if touched and u.m.boss and spell_push:
                         wear(u, spell_push)
                     if u.hp > 0 and touched:

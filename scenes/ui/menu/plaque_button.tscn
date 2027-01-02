@@ -22,13 +22,10 @@ theme_override_constants/separation = 4
 alignment = 1
 
 [node name="Shortcut" parent="Row" instance=ExtResource("2")]
+visible = false
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 2
-texture = null
-expand_mode = 1
-stretch_mode = 5
 ActionBinding = ""
 RoundGamepadBadge = true
 

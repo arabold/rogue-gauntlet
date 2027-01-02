@@ -56,8 +56,8 @@ public abstract partial class LastingEffect : Effect
 	/// <summary>Useful unless the target already carries it, or its look.</summary>
 	public override bool IsUsefulOn(IBuffTarget target) => target?.Buffs?.HasEquivalent(this) == false;
 
-	/// <summary>How hard an activation lit by <paramref name="hit"/> acts, so the strongest of one look's entries acts first; of equals, the longest.</summary>
-	public virtual float Strength(float hit) => 0;
+	/// <summary>How hard an activation set at spell <paramref name="level"/> acts, so the strongest of one look's entries acts first; of equals, the longest.</summary>
+	public virtual float Strength(int level) => 0;
 
 	/// <summary>
 	/// Starts the effect for one <paramref name="activation"/>. An entry can be active several times at once (a stat
@@ -66,10 +66,10 @@ public abstract partial class LastingEffect : Effect
 	public virtual void OnApply(ActiveBuff activation) { }
 
 	/// <summary>
-	/// What a save keeps of <paramref name="activation"/>'s kind: the settings the kind adds to what every activation shares (seconds, look, name,
+	/// What a save keeps of <paramref name="activation"/>'s kind, as set at spell <paramref name="level"/>: the settings the kind adds to what every activation shares (seconds, look, name,
 	/// end line, clock and source), as a plain record that rebuilds it. None for a kind that cannot be saved.
 	/// </summary>
-	public virtual LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => null;
+	public virtual LastingEffectSaveData CaptureSaveData(ActiveBuff activation, int level) => null;
 
 	/// <summary>Reverses exactly what <see cref="OnApply"/> registered for <paramref name="activation"/>.</summary>
 	public virtual void OnRemove(ActiveBuff activation) { }
@@ -84,7 +84,7 @@ public abstract partial class LastingEffect : Effect
 	protected string ForSeconds(string verb, int level, float powerScale = 1f) =>
 		$"{Verb(verb)} for {ScaledAmountAt(level, powerScale):0.#} s";
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) =>
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) =>
 		ForSeconds(DisplayName, level, powerScale);
 }
 

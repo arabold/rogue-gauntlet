@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chyo74tr120iu"
-path="res://.godot/imported/mark_forgetfulness.png-94169736f356eb7e96931c5ba5ace348.ctex"
+uid="uid://c4eelrxx5a0rc"
+path="res://.godot/imported/plaque_plain_gold.png-84f418452605e60359b3c86209f3a317.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui-kit/mark_forgetfulness.png"
-dest_files=["res://.godot/imported/mark_forgetfulness.png-94169736f356eb7e96931c5ba5ace348.ctex"]
+source_file="res://assets/ui-kit/plaque_plain_gold.png"
+dest_files=["res://.godot/imported/plaque_plain_gold.png-84f418452605e60359b3c86209f3a317.ctex"]
 
 [params]
 

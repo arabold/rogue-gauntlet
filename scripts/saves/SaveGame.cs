@@ -18,7 +18,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 224;
+	public const int CurrentVersion = 226;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -123,8 +123,6 @@ public sealed class ActiveBuffSaveData
 	public int TicksLeft { get; set; }
 	/// <summary>Seconds the hero's kills may still add (<see cref="ActiveBuff.ExtendOnKill"/>).</summary>
 	public float KillSecondsLeft { get; set; }
-	/// <summary>The hit that set it, before armor (<see cref="ActiveBuff.Hit"/>): a burn deals its share of it.</summary>
-	public float Hit { get; set; }
 	/// <summary>What set it (<see cref="ActiveBuff.Credit"/>), so a loaded poison still names its monster.</summary>
 	public DamageCredit Credit { get; set; }
 }
@@ -205,6 +203,9 @@ public sealed class ItemEntrySaveData
 	public string QualityAdjective { get; set; } = string.Empty;
 	public bool AttributesKnown { get; set; } = true;
 	public int VolatilityHits { get; set; }
+	/// <summary>The potion a weapon is coated with, empty for none, and the hits it still lasts.</summary>
+	public string CoatingPath { get; set; } = string.Empty;
+	public int CoatingHits { get; set; }
 	public string CurseId { get; set; }
 	public bool IsBargain { get; set; }
 	public bool CurseStatusKnown { get; set; } = true;

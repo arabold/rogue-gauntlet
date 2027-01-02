@@ -26,7 +26,8 @@ Look = ExtResource("exposed")
 
 [sub_resource type="Resource" id="poison"]
 script = ExtResource("over_time")
-HitShare = 0.15
+PointsByLevel = PackedFloat32Array(0, -4, -7)
+Element = 6
 Seconds = 2.0
 AmountByLevel = PackedFloat32Array(0, 2, 2)
 Look = ExtResource("poisoned")

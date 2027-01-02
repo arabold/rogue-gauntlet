@@ -47,7 +47,7 @@ public partial class LifeDrainDefinition : SpellContactDefinition
 			new($"{beams} {(beams == 1 ? "beam" : "beams")}, {SpellLevels.Damage(tick)} per tick for {Duration:0.#} s", StatType.MinDamage),
 			new($"Heals {LifeStealFraction:0%} of the damage dealt", StatType.MaxHealth)
 		};
-		lines.AddRange(Effect.DescribeAll(Effects, power.Level, tick, Ticks));
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, Ticks));
 		return lines;
 	}
 }

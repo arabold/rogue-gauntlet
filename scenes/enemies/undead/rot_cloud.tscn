@@ -9,6 +9,7 @@
 [sub_resource type="Resource" id="rot_poison"]
 script = ExtResource("hot")
 Points = -10.0
+Element = 6
 Look = ExtResource("poisoned")
 
 [sub_resource type="BoxMesh" id="gas_mesh"]

@@ -23,4 +23,5 @@ Id = "snake_summoned"
 DisplayName = "Snake"
 VariantOf = "snake"
 MoveSpeed = 3.7
+PoisonResistance = 0.5
 Behavior = SubResource("movement")

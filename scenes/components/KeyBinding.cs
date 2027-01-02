@@ -118,6 +118,13 @@ public partial class KeyBinding : TextureRect
 		}
 	}
 
+	/// <summary>Shows the active device's glyph, or nothing where hints are off.</summary>
+	public void FollowDevice()
+	{
+		UseGamepad = GamepadActive;
+		Visible = HintsShown;
+	}
+
 	public override void _Ready()
 	{
 		Update();

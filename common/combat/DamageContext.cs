@@ -66,10 +66,10 @@ public enum DamageDeliveryKind
 
 /// <summary>
 /// Optional elemental identity for protection and resistance; ordinary damage has none. Elemental damage is magic:
-/// armor does not absorb it, wards do. Fire, Earth, Air and Water can be resisted; Arcane never is
+/// armor does not absorb it, wards do. Fire, Earth, Air, Water and Poison can be resisted; Arcane never is
 /// (<see cref="ResistanceRules"/>).
 /// </summary>
-public enum DamageElement { None, Fire, Earth, Air, Water, Arcane }
+public enum DamageElement { None, Fire, Earth, Air, Water, Arcane, Poison }
 
 public readonly record struct AttackIdentity(ulong SourceInstanceId, ulong Sequence);
 

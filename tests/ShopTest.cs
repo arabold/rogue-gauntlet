@@ -32,6 +32,39 @@ public class ShopTest
 	}
 
 	/// <summary>
+	/// Every realm's shelf sells two weapons and a piece of armor of its own tier, never cursed, and two potions of
+	/// different types in the one bottle size that grows with depth, in every run.
+	/// </summary>
+	[TestCase]
+	public void EveryShelfSellsItsOwnTierAndBottleSize()
+	{
+		var shop = TestFactories.Load<ShopProfile>("res://scenes/shops/quartermaster_profile.tres");
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		var shelves = new (uint Depth, int Tier, string Bottle)[]
+		{
+			(6, 2, "small"), (11, 3, "medium"), (16, 4, "medium"), (21, 5, "large"), (24, 5, "large"),
+		};
+		AssertArray(atlas.Realms.Where(realm => realm.Shops.Length > 0).Select(atlas.FirstDepthOf).ToArray())
+			.ContainsExactly(shelves.Select(shelf => shelf.Depth).ToArray());
+		foreach (var (depth, tier, bottle) in shelves)
+			for (ulong seed = 1; seed <= 20; seed++)
+			{
+				var place = atlas.Place(depth, seed);
+				using var rng = GenerationRandom.Create(seed, "shop-shelf-test");
+				Item[] Roll(string id) => [.. shop.Stock.Single(stock => stock.Id == id).Draw(place, rng)
+					.Select((entry, index) => ItemFactory.Create(entry.Item, shop.CreationPolicy, place, rng, $"{id}:{index}"))];
+				EquipableItem[] weapons = [.. Roll("weapon").Cast<EquipableItem>()], armor = [.. Roll("armor").Cast<EquipableItem>()];
+				ConsumableItem[] potions = [.. Roll("potions").Cast<ConsumableItem>()];
+				string shelf = $"depth {depth}, seed {seed}";
+				AssertInt(weapons.Length).OverrideFailureMessage(shelf).IsEqual(2);
+				AssertInt(armor.Length).OverrideFailureMessage(shelf).IsEqual(1);
+				AssertBool(weapons.Concat(armor).All(gear => gear.Tier == tier && !gear.IsCursed)).OverrideFailureMessage(shelf).IsTrue();
+				AssertInt(potions.Select(potion => potion.TypeId).Distinct().Count()).OverrideFailureMessage(shelf).IsEqual(2);
+				AssertBool(potions.All(potion => potion.AppearanceForm == bottle)).OverrideFailureMessage(shelf).IsTrue();
+			}
+	}
+
+	/// <summary>
 	/// Generation stands the Quartermaster as a solid prop the hero can walk up to: monsters cannot path through the
 	/// counter and nothing spawns or drops into it. Its shelf holds only sound, fully revealed goods, and what the hero
 	/// bought stays sold when the floor regenerates for the same run; another run rolls the same shelf unsold. A deeper

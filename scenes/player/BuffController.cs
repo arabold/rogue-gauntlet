@@ -170,10 +170,10 @@ public partial class BuffController : Node
 	public bool IsRestoring { get; private set; }
 
 	/// <summary>Restore a prevalidated activation without reapplying its one-time cure.</summary>
-	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, int ticksLeft, float hit = 0,
+	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, int ticksLeft,
 		DamageCredit credit = default, float killSecondsLeft = 0)
 	{
-		var context = new EffectContext(Hit: hit, Credit: credit);
+		var context = new EffectContext(Credit: credit);
 		// Overlapping entries of one look are saved one by one and come back as the one activation they were.
 		var active = source == null && effect.Look != null ? TimedActivationOf(effect.Look) : null;
 		if (active is { IsPermanent: false } && remaining > 0) active.Overlap(new ActiveBuff.Dose(effect, context, remaining, tickProgress, ticksLeft, killSecondsLeft));

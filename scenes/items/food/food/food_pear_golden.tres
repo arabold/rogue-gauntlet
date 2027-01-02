@@ -15,6 +15,7 @@ StartMessage = "Sweet juice runs down your chin. You feel refreshed."
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
 Points = -6
+Element = 6
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("fx_2")

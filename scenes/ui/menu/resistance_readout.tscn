@@ -2,12 +2,11 @@
 
 [ext_resource type="Script" path="res://scenes/ui/menu/ResistanceReadout.cs" id="1"]
 
-[node name="ResistanceReadout" type="BoxContainer" node_paths=PackedStringArray("Icon", "ValueLabel", "NameLabel")]
+[node name="ResistanceReadout" type="VBoxContainer" node_paths=PackedStringArray("Icon", "ValueLabel", "NameLabel")]
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 1
-vertical = true
 script = ExtResource("1")
 Icon = NodePath("Icon")
 ValueLabel = NodePath("Words/Value")

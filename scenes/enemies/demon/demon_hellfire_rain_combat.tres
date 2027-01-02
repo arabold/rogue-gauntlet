@@ -26,7 +26,7 @@ MaxPerCast = 6
 
 [sub_resource type="Resource" id="burning_dot"]
 script = ExtResource("fx_2")
-HitShare = 0.25
+Points = -16.0
 Element = 1
 Ticks = 2.0
 Seconds = 2.0

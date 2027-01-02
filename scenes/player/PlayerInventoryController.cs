@@ -366,6 +366,32 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
+	/// <summary>The weapon in hand that a potion can coat; null for bare hands, a wand or a staff.</summary>
+	public Weapon CoatableWeapon => Inventory.EquippedWeapon is { TakesCoating: true } weapon ? weapon : null;
+
+	/// <summary>
+	/// Empties one of <paramref name="source"/> over the weapon in hand, at once, in place of any coating it had. The hero
+	/// does so only with a potion they know.
+	/// </summary>
+	public ItemOperationResult TryCoat(InventoryItemSlot source)
+	{
+		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) return Report(ItemFailure.Busy);
+		if (!Inventory.CanRemove(source, 1).Success) return Report(ItemFailure.NotOwned);
+		if (source.Item is not ConsumableItem { IsKnownCoating: true } || CoatableWeapon is not { } weapon) return Report(ItemFailure.InvalidTarget);
+		var potion = (ConsumableItem)source.Item;
+		IsCommittingItemOperation = true;
+		try
+		{
+			using var update = Inventory.DeferChanges();
+			Inventory.RemoveItem(source, 1);
+			weapon.Coat(potion, potion.CoatingHits);
+			SignalBus.EmitWeaponCoated(Player, weapon, potion);
+			(weapon.Sounds?.EquipCue ?? DefaultSounds?.EquipCue)?.EmitFrom(Player);
+			return Report(ItemFailure.None);
+		}
+		finally { IsCommittingItemOperation = false; }
+	}
+
 	/// <summary>A curse makes itself known: the screen flashes and the item howls.</summary>
 	private void TakeHold(EquipableItem item)
 	{

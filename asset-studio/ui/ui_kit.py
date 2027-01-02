@@ -1,5 +1,5 @@
 """Renders the game's UI kit into assets/ui-kit/: hand-carved wooden frames with oversized gold curls, recessed
-translucent item slots, wooden and gold plaques, curl-ended dividers, a scalloped header band, a tone-on-tone
+translucent item slots, curl-ended dividers, a scalloped header band, a tone-on-tone
 backdrop, and the quiet pieces in-game UI is built from: feathered dark shades and thin carved outlines.
 
 Everything is drawn from signed distance fields, supersampled and box-filtered, so the kit is our own art (CC0)
@@ -38,7 +38,6 @@ BRONZE = color('#6b4a22')
 GOLD_DARK = color('#7a531b')
 GOLD = color('#c99a42')
 GOLD_LIGHT = color('#f6d684')
-OCHRE = color('#b8862c')
 GLOW = color('#fff3d2')
 BACKDROP = color('#3a2819')
 SHADE = color('#140c07')
@@ -310,49 +309,19 @@ def shade(out):
 
 
 # The hand-cut outline of each piece that has a focus highlight, shared so the highlight always repeats it.
-PLAQUE = dict(edge=8, radius=14, seed=11, amount=0.45)
 SLOT = dict(edge=6, radius=14, seed=31, amount=0.4)
 CARD = dict(edge=4, radius=12, seed=41, amount=0.4)
 
 
-def piece_outline(c, edge, radius, seed, amount, sink=0):
-    """A piece's outline, `edge` px inside its texture; `sink` drops its top edge."""
-    return box(c, edge, edge + sink, c.width - edge, c.height - edge, radius, seed=seed, amount=amount)
-
-
-def plaque(out, name, base, rim, state='normal'):
-    """A wooden (or gold) button plaque with end-cap studs. 9-slice: 34/26."""
-    h = 80
-    c = Canvas(200, h)
-    edge = PLAQUE['edge']
-    sink = 2 if state == 'pressed' else 0
-    resting = piece_outline(c, **PLAQUE)
-    shape = piece_outline(c, **PLAQUE, sink=sink)
-    drop_shadow(c, resting, offset=4 - sink, spread=6, opacity=0.55)
-    c.over(INK, fill(shape - 1.6 * CHUNK))
-    bevel = (4 if state != 'pressed' else 2.5) * CHUNK
-    height = smooth(0, bevel, -shape) * bevel
-    shading = lit(height if state != 'pressed' else -height, 1.4)
-    brighten = {'normal': 1.0, 'hover': 1.18, 'pressed': 0.82, 'disabled': 0.6}[state]
-    vertical = (1.12 - 0.3 * (c.y - edge) / (h - 2 * edge))[..., None]
-    tone = base * brighten * vertical * texture(c, 11, 0.12)[..., None]
-    if state == 'disabled':
-        tone = mix(tone, tone.mean(axis=2, keepdims=True).repeat(3, axis=2), 0.7)
-    c.over(np.clip(tone * np.clip(shading, 0.4, 1.7)[..., None], 0, 1), fill(shape))
-    rim_tone = rim * (1.35 if state == 'hover' else 1.0) * (0.55 if state == 'disabled' else 1.0)
-    c.over(np.clip(rim_tone, 0, 1), fill(np.abs(shape + 5) - 0.9 * CHUNK) * 0.95)
-    # End caps inside the 9-slice margins: diamond studs.
-    for side in (-1, 1):
-        cx = 100 + side * (100 - edge - 15)
-        stud = (np.abs(c.x - cx) + np.abs(c.y - h / 2 - sink) - 6.5 * CHUNK ** 0.5) / math.sqrt(2)
-        raised(c, stud, 3, np.clip(rim_tone * 0.55, 0, 1), np.clip(rim_tone * 1.5, 0, 1), outline=1.2)
-    c.save(out / f'{name}_{state}.png')
+def piece_outline(c, edge, radius, seed, amount):
+    """A piece's outline, `edge` px inside its texture."""
+    return box(c, edge, edge, c.width - edge, c.height - edge, radius, seed=seed, amount=amount)
 
 
 FOCUS_PAD = 12  # room for a focus highlight's halo around the piece it belongs to
 
 
-def focus(out, name, width, height, edge, radius, seed, amount, rim, tone=GOLD_LIGHT):
+def focus(out, name, width, height, edge, radius, seed, amount, rim):
     """The highlight of a focused or selected piece: a fine bright line on its own hand-cut outline and a faint warm
     halo, hollow inside. It repeats the outline of the `width` x `height` piece from the same `edge`, `radius`, `seed`
     and `amount`, drawn `rim` px inside it. Its 9-slice is the piece's plus FOCUS_PAD on every side."""
@@ -361,8 +330,8 @@ def focus(out, name, width, height, edge, radius, seed, amount, rim, tone=GOLD_L
     c = Canvas(width + 2 * FOCUS_PAD, height + 2 * FOCUS_PAD)
     near, x1, y1 = edge + FOCUS_PAD, width - edge + FOCUS_PAD, height - edge + FOCUS_PAD
     shape = round_rect(c.x, c.y, near, near, x1, y1, radius) + np.pad(cut, FOCUS_PAD * SS, mode='edge')
-    c.over(tone, np.where(shape > 0, 0.5 * np.exp(-shape / 4) * smooth(edge + FOCUS_PAD, 4, shape), 0.22 * np.exp(shape / 6)))
-    c.over(tone, fill(np.abs(shape + rim) - 1.3))
+    c.over(GLOW, np.where(shape > 0, 0.5 * np.exp(-shape / 4) * smooth(edge + FOCUS_PAD, 4, shape), 0.22 * np.exp(shape / 6)))
+    c.over(GLOW, fill(np.abs(shape + rim) - 1.3))
     c.save(out / f'{name}.png')
 
 
@@ -547,11 +516,7 @@ def main():
     panel_frame(out)
     outline_frame(out)
     shade(out)
-    for state in ('normal', 'hover', 'pressed', 'disabled'):
-        plaque(out, 'button', WOOD, GOLD, state=state)
-        plaque(out, 'button_primary', OCHRE, GOLD_DARK, state=state)
-    focus(out, 'button_focus', 200, 80, **PLAQUE, rim=1)
-    focus(out, 'slot_focus', 128, 128, **SLOT, rim=2, tone=GLOW)
+    focus(out, 'slot_focus', 128, 128, **SLOT, rim=2)
     link_focus(out)
     slot(out, 'slot', gilded=False)
     slot(out, 'slot_gilded', gilded=True)

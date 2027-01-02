@@ -91,6 +91,7 @@ Gaps found while balancing combat, kept here until each gets a decision or an is
 - **Gear requirements:** attribute requirements on weapons, armor and shields (`gear-requirements-plan.md`, Slices 1–3 built) wait on a playtest across shields, magic robes, bear hoods and two-handers.
 - **Ground warnings on plain swings (2026-12-12):** every monster attack used to paint its hit area on the floor, which read as excessive with many monsters about; most action games warn on the ground only where the body cannot show the reach. Plain swings (guardable melee that neither travels nor strikes all around — plus `SuppressWarning` fast beast lunges) now warn through their wind-up alone (`AttackController.WarnsPlainSwings`, off); heavy, unblockable, all-around, charging/pouncing and aimed attacks and spells still warn, and Combat's **Plain swing warnings** turns the old look back on. A 2026-12-12 playtest found it looks and feels better. Still open: the model's `REACTION` assumes every tell is seen, so plain swings may land more often than it counts; measure it in a recorded arena session before re-deriving monsters.
 - **Special bolts' effects:** the fire bolt's burn and the frost bolt's chill are not in the bolts' price (`model.bolt_hits` counts hits), and the simulator plays the chill but not the burn.
+- **Weapon coatings (2027-01-02):** the doses, chances and hit counts of [coatings](weapon-attack-system.md#weapon-coatings) are authored first guesses. Neither the model nor the simulator prices them; playtest whether confusion and amnesia make single strong monsters harmless, and whether harmful potions are now worth carrying.
 
 ## Audio
 
@@ -102,7 +103,7 @@ Narration has its own volume and lowers the music while it speaks, and music sto
 
 - **Architecture cleanup** ([#39](https://github.com/arabold/rogue-gauntlet/issues/39)): item use through one context (consumable and scroll-effect signatures, `ActionManager` slot creation), and a scene autoload for the session-flow scene paths shared with `SceneDebugBootstrap`.
 - **Logging** ([#49](https://github.com/arabold/rogue-gauntlet/issues/49)): the player channel, narrator, HUD feed and saved Notes exist ([user interface](user-interface.md#message-feed-and-notes)); Internal/Debug channels replacing the Combat/AI log toggles, settings, command-line switches and JSONL output remain ([logging plan](specs/logging-plan.md)).
-- **Shops** ([#165](https://github.com/arabold/rogue-gauntlet/issues/165)): equipment stock beyond tier 1 (shelves from depth 11 on sell no weapons or armor) and larger potions, playtesting gold and purchase choices after the Warden, then optionally the [shop ward and realm merchants](specs/shop-design.md).
+- **Shops** ([#165](https://github.com/arabold/rogue-gauntlet/issues/165)): playtesting gold and purchase choices after the Warden, then the [shop ward and realm merchants](specs/shop-design.md).
 - **UI** ([#163](https://github.com/arabold/rogue-gauntlet/issues/163)): display, control and log settings, and credits ([UI plan](specs/ui-system-plan.md)).
 - **Scale** ([#45](https://github.com/arabold/rogue-gauntlet/issues/45)): [attack slots](combat-system.md#attack-slots) bound simultaneous attackers; establish a readable crowd size and a measured performance budget before increasing density or adding coordinated AI.
 

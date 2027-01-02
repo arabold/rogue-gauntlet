@@ -18,12 +18,14 @@ public readonly record struct ItemPageLayout(float Room)
 
 	/// <summary>
 	/// Places the list and, right of it, the item box, with <paramref name="before"/> left free for what stands at the
-	/// page's left. A page wider than it needs stands in the middle; returns where it starts.
+	/// page's left. A page wider than it needs stands in the middle; returns where it starts. With
+	/// nothing at the left, the parts share the free width evenly, up to twice the usual gap.
 	/// </summary>
 	public float Place(ItemListView list, ItemCard card, Vector2 page, float before = 0)
 	{
 		list.SlotSize = Slot;
-		float cardLeft = before + list.ContentWidth + Gap - 20;
+		float gap = before > 0 ? Gap : Mathf.Clamp((page.X - list.ContentWidth - WidestCard) / 3, Gap, Gap * 2);
+		float cardLeft = before + list.ContentWidth + gap - 20;
 		float cardWidth = Mathf.Min(WidestCard, page.X - Margin * 2 - cardLeft);
 		float left = (page.X - cardLeft - cardWidth) / 2;
 		list.Place(left + before - ItemListView.Padding, Top, list.ContentWidth + 18, page.Y - Top - Mathf.Lerp(30, 60, Room));

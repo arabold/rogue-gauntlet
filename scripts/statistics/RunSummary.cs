@@ -70,7 +70,7 @@ public sealed class RunSummary
 		string means = death.MeansId.Length > 0 ? StatisticsNames.OfDefinition(death.MeansId)
 			: !death.ByLastingEffect ? "" : death.Element switch
 			{
-				DamageElement.None => "poison",
+				DamageElement.Poison => "poison",
 				DamageElement.Fire => "flames",
 				_ => "magic",
 			};

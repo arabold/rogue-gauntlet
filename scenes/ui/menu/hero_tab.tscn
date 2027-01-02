@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/vital_gauge.tscn" id="gauge"]
+[ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="key"]
 [ext_resource type="Script" path="res://scenes/ui/menu/HeroTab.cs" id="script"]
-[ext_resource type="Script" path="res://scenes/ui/menu/VitalReadout.cs" id="vital"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/vitals.tscn" id="vitals"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/hero_figure.tscn" id="hero"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/plaque_button.tscn" id="plaque"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/sheet_row.tscn" id="row"]
@@ -10,7 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/resistance_readout.tscn" id="resistance"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/hero_arch.png" id="arch"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/menu_corner.png" id="corner"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/scroll_divider.png" id="divider"]
+[ext_resource type="PackedScene" path="res://scenes/ui/widgets/scroll_divider.tscn" id="divider"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/slider_gem.png" id="gem"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/attribute_strength.png" id="Strength"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/attribute_dexterity.png" id="Dexterity"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/attribute_vitality.png" id="Vitality"]
@@ -21,7 +22,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_movement.png" id="row_movement"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_clarity.png" id="stat_other"]
 
-[node name="Hero" type="Control" node_paths=PackedStringArray("Arch", "Corners", "Hero", "Who", "NameLabel", "LevelLabel", "Health", "Mana", "PageButtons", "Sheet", "SheetMargin", "Pages", "Strength", "Dexterity", "Vitality", "Intelligence", "Dividers", "EffectsDivider", "Effects", "Damage", "Crit", "Armor", "Movement", "Resistances", "CombatRows", "JourneyRows")]
+[node name="Hero" type="Control" node_paths=PackedStringArray("Arch", "Corners", "Hero", "Who", "NameLabel", "LevelLabel", "Health", "Mana", "PageButtons", "PreviousKey", "NextKey", "Sheet", "SheetMargin", "Pages", "Strength", "Dexterity", "Vitality", "Intelligence", "Dividers", "EffectsDivider", "Effects", "Damage", "Crit", "Armor", "Movement", "Resistances", "Skill", "SkillIcon", "SkillName", "SkillText", "SkillStages", "CombatRows", "JourneyRows")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,14 +40,16 @@ LevelLabel = NodePath("Who/Level")
 Health = NodePath("Who/Vitals/Health")
 Mana = NodePath("Who/Vitals/Mana")
 PageButtons = NodePath("PageButtons")
+PreviousKey = NodePath("PreviousKey")
+NextKey = NodePath("NextKey")
 Sheet = NodePath("Sheet")
 SheetMargin = NodePath("Sheet/Margin")
-Pages = [NodePath("Sheet/Margin/Attributes"), NodePath("Sheet/Margin/Combat"), NodePath("Sheet/Margin/Run")]
+Pages = [NodePath("Sheet/Margin/Attributes"), NodePath("Sheet/Margin/Combat"), NodePath("Sheet/Margin/Skill"), NodePath("Sheet/Margin/Run")]
 Strength = NodePath("Sheet/Margin/Attributes/Inset/Rows/Strength")
 Dexterity = NodePath("Sheet/Margin/Attributes/Inset/Rows/Dexterity")
 Vitality = NodePath("Sheet/Margin/Attributes/Inset/Rows/Vitality")
 Intelligence = NodePath("Sheet/Margin/Attributes/Inset/Rows/Intelligence")
-Dividers = [NodePath("Sheet/Margin/Attributes/Inset/Rows/Divider"), NodePath("Sheet/Margin/Combat/Inset/Rows/Divider"), NodePath("Sheet/Margin/Run/Inset/Rows/Divider")]
+Dividers = [NodePath("Sheet/Margin/Attributes/Inset/Rows/Divider"), NodePath("Sheet/Margin/Combat/Inset/Rows/Divider"), NodePath("Sheet/Margin/Skill/Inset/Rows/Divider"), NodePath("Sheet/Margin/Run/Inset/Rows/Divider")]
 EffectsDivider = NodePath("Sheet/Margin/Attributes/Inset/Rows/Divider")
 Effects = NodePath("Sheet/Margin/Attributes/Inset/Rows/Effects")
 EffectScene = ExtResource("effect")
@@ -55,7 +58,13 @@ Damage = NodePath("Sheet/Margin/Combat/Inset/Rows/Damage")
 Crit = NodePath("Sheet/Margin/Combat/Inset/Rows/Crit")
 Armor = NodePath("Sheet/Margin/Combat/Inset/Rows/Armor")
 Movement = NodePath("Sheet/Margin/Combat/Inset/Rows/Movement")
-Resistances = [NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Fire"), NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Water"), NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Earth"), NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Air")]
+Resistances = [NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Fire"), NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Water"), NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Earth"), NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Air"), NodePath("Sheet/Margin/Combat/Inset/Rows/Resistances/Poison")]
+Skill = NodePath("Sheet/Margin/Skill/Inset")
+SkillIcon = NodePath("Sheet/Margin/Skill/Inset/Rows/Head/Icon")
+SkillName = NodePath("Sheet/Margin/Skill/Inset/Rows/Head/Words/Name")
+SkillText = NodePath("Sheet/Margin/Skill/Inset/Rows/Head/Words/Text")
+SkillStages = NodePath("Sheet/Margin/Skill/Inset/Rows/Stages")
+StageMarker = ExtResource("gem")
 CombatRows = NodePath("Sheet/Margin/Run/Inset/Rows/Combat")
 JourneyRows = NodePath("Sheet/Margin/Run/Inset/Rows/Journey")
 RowScene = ExtResource("row")
@@ -105,90 +114,23 @@ layout_mode = 2
 theme_type_variation = &"PageNameLabel"
 horizontal_alignment = 1
 
-[node name="Divider" type="TextureRect" parent="Who"]
+[node name="Divider" parent="Who" instance=ExtResource("divider")]
 custom_minimum_size = Vector2(480, 34)
 layout_mode = 2
 size_flags_horizontal = 4
-mouse_filter = 2
-texture = ExtResource("divider")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Level" type="Label" parent="Who"]
 layout_mode = 2
 theme_type_variation = &"PageStateValueLabel"
 horizontal_alignment = 1
 
-[node name="Vitals" type="HBoxContainer" parent="Who"]
+[node name="Vitals" parent="Who" instance=ExtResource("vitals")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="Health" type="VBoxContainer" parent="Who/Vitals" node_paths=PackedStringArray("ValueLabel", "Bar")]
-custom_minimum_size = Vector2(256, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("vital")
-ValueLabel = NodePath("Words/Value")
-Bar = NodePath("Gauge/Bar")
-
-[node name="Words" type="HBoxContainer" parent="Who/Vitals/Health"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-alignment = 1
-
-[node name="Caption" type="Label" parent="Who/Vitals/Health/Words"]
-layout_mode = 2
-theme_type_variation = &"PageLabel"
-text = "Health"
-
-[node name="Value" type="Label" parent="Who/Vitals/Health/Words"]
-layout_mode = 2
-theme_type_variation = &"PageStateValueLabel"
-
-[node name="Gauge" parent="Who/Vitals/Health" instance=ExtResource("gauge")]
-layout_mode = 2
-
-[node name="Bar" parent="Who/Vitals/Health/Gauge" index="0"]
-theme_type_variation = &"FramedHealthBar"
-
-[node name="Mana" type="VBoxContainer" parent="Who/Vitals" node_paths=PackedStringArray("ValueLabel", "Bar")]
-custom_minimum_size = Vector2(256, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("vital")
-ValueLabel = NodePath("Words/Value")
-Bar = NodePath("Gauge/Bar")
-
-[node name="Words" type="HBoxContainer" parent="Who/Vitals/Mana"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-alignment = 1
-
-[node name="Caption" type="Label" parent="Who/Vitals/Mana/Words"]
-layout_mode = 2
-theme_type_variation = &"PageLabel"
-text = "Mana"
-
-[node name="Value" type="Label" parent="Who/Vitals/Mana/Words"]
-layout_mode = 2
-theme_type_variation = &"PageStateValueLabel"
-
-[node name="Gauge" parent="Who/Vitals/Mana" instance=ExtResource("gauge")]
-layout_mode = 2
-
-[node name="Bar" parent="Who/Vitals/Mana/Gauge" index="0"]
-theme_type_variation = &"FramedManaBar"
 
 [node name="PageButtons" type="HBoxContainer" parent="."]
 layout_mode = 0
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 14
 
 [node name="Attributes" parent="PageButtons" instance=ExtResource("plaque")]
 layout_mode = 2
@@ -204,12 +146,27 @@ size_flags_horizontal = 3
 [node name="Caption" parent="PageButtons/Combat/Row" index="1"]
 text = "Combat"
 
+[node name="Skill" parent="PageButtons" instance=ExtResource("plaque")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Caption" parent="PageButtons/Skill/Row" index="1"]
+text = "Skill"
+
 [node name="Run" parent="PageButtons" instance=ExtResource("plaque")]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Caption" parent="PageButtons/Run/Row" index="1"]
-text = "This Run"
+text = "Stats"
+
+[node name="PreviousKey" parent="." instance=ExtResource("key")]
+layout_mode = 0
+ActionBinding = "menu_previous_page"
+
+[node name="NextKey" parent="." instance=ExtResource("key")]
+layout_mode = 0
+ActionBinding = "menu_next_page"
 
 [node name="Sheet" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -267,14 +224,10 @@ Title = "Intelligence"
 Picture = ExtResource("Intelligence")
 HasBonus = true
 
-[node name="Divider" type="TextureRect" parent="Sheet/Margin/Attributes/Inset/Rows"]
+[node name="Divider" parent="Sheet/Margin/Attributes/Inset/Rows" instance=ExtResource("divider")]
 custom_minimum_size = Vector2(480, 78)
 layout_mode = 2
 size_flags_horizontal = 4
-mouse_filter = 2
-texture = ExtResource("divider")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Effects" type="GridContainer" parent="Sheet/Margin/Attributes/Inset/Rows"]
 layout_mode = 2
@@ -324,14 +277,10 @@ layout_mode = 2
 Title = "Movement"
 Picture = ExtResource("row_movement")
 
-[node name="Divider" type="TextureRect" parent="Sheet/Margin/Combat/Inset/Rows"]
+[node name="Divider" parent="Sheet/Margin/Combat/Inset/Rows" instance=ExtResource("divider")]
 custom_minimum_size = Vector2(480, 78)
 layout_mode = 2
 size_flags_horizontal = 4
-mouse_filter = 2
-texture = ExtResource("divider")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Heading" type="Label" parent="Sheet/Margin/Combat/Inset/Rows"]
 custom_minimum_size = Vector2(0, 56)
@@ -360,6 +309,66 @@ Element = 2
 layout_mode = 2
 Element = 3
 
+[node name="Poison" parent="Sheet/Margin/Combat/Inset/Rows/Resistances" instance=ExtResource("resistance")]
+layout_mode = 2
+Element = 6
+
+[node name="Skill" type="ScrollContainer" parent="Sheet/Margin"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+scroll_deadzone = 16
+
+[node name="Inset" type="MarginContainer" parent="Sheet/Margin/Skill"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 26
+
+[node name="Rows" type="VBoxContainer" parent="Sheet/Margin/Skill/Inset"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Sheet/Margin/Skill/Inset/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Sheet/Margin/Skill/Inset/Rows/Head"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Sheet/Margin/Skill/Inset/Rows/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Sheet/Margin/Skill/Inset/Rows/Head/Words"]
+layout_mode = 2
+theme_type_variation = &"PageValueLabel"
+
+[node name="Text" type="Label" parent="Sheet/Margin/Skill/Inset/Rows/Head/Words"]
+layout_mode = 2
+theme_type_variation = &"PageLabel"
+autowrap_mode = 3
+
+[node name="Divider" parent="Sheet/Margin/Skill/Inset/Rows" instance=ExtResource("divider")]
+custom_minimum_size = Vector2(480, 78)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Stages" type="VBoxContainer" parent="Sheet/Margin/Skill/Inset/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
 [node name="Run" type="ScrollContainer" parent="Sheet/Margin"]
 layout_mode = 2
 horizontal_scroll_mode = 0
@@ -382,14 +391,10 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Divider" type="TextureRect" parent="Sheet/Margin/Run/Inset/Rows"]
+[node name="Divider" parent="Sheet/Margin/Run/Inset/Rows" instance=ExtResource("divider")]
 custom_minimum_size = Vector2(480, 78)
 layout_mode = 2
 size_flags_horizontal = 4
-mouse_filter = 2
-texture = ExtResource("divider")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Journey" type="VBoxContainer" parent="Sheet/Margin/Run/Inset/Rows"]
 layout_mode = 2
@@ -398,7 +403,5 @@ theme_override_constants/separation = 0
 
 [editable path="PageButtons/Attributes"]
 [editable path="PageButtons/Combat"]
+[editable path="PageButtons/Skill"]
 [editable path="PageButtons/Run"]
-
-[editable path="Who/Vitals/Health/Gauge"]
-[editable path="Who/Vitals/Mana/Gauge"]

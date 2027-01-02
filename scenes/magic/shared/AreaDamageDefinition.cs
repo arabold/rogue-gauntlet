@@ -29,7 +29,6 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	/// <summary>The collision layers that shield a target from this area.</summary>
 	public uint Cover => PassesProps ? WorldSight.Walls : WorldSight.Blockers;
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
-	public override float DamageScaleAt(int level) => SpellLevels.At(DamageScaleByLevel, level, 1f);
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public virtual bool IsValidLevel(int level)
 	{
@@ -52,9 +51,9 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
 		string damage = SpellLevels.Damage(hit);
 		var lines = new List<DescriptionLine> { new(waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit", StatType.MinDamage) };
-		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, waves, power.EffectScale));
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, waves, power.EffectScale));
 		if (Ground != null)
-			lines.AddRange(Ground.DescribeAttached(in power, hit));
+			lines.AddRange(Ground.DescribeAttached(in power));
 		return lines;
 	}
 }

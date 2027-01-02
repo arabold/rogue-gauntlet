@@ -121,18 +121,7 @@ public partial class PlayerQuickItemController : Node
 			}
 			return count;
 		}
-		if (binding.Kind == QuickItemBindingKind.Instance)
-		{
-			for (int i = 0; i < Inventory.Items.Count; i++)
-			{
-				var entry = Inventory.Items[i];
-				if (entry?.Item?.InstanceId == binding.InstanceId)
-				{
-					return entry.Quantity;
-				}
-			}
-		}
-		return 0;
+		return binding.Kind == QuickItemBindingKind.Instance ? Inventory.EntryOf(binding.InstanceId)?.Quantity ?? 0 : 0;
 	}
 
 	public bool IsSlotDepleted(int slotIndex)
@@ -203,14 +192,7 @@ public partial class PlayerQuickItemController : Node
 	private InventoryItemSlot FindSlot(QuickItemBinding binding)
 	{
 		if (Inventory == null || !binding.IsAssigned) return null;
-		if (binding.Kind == QuickItemBindingKind.Instance)
-		{
-			for (int i = 0; i < Inventory.Items.Count; i++)
-			{
-				var entry = Inventory.Items[i];
-				if (entry?.Item?.InstanceId == binding.InstanceId) return entry;
-			}
-		}
+		if (binding.Kind == QuickItemBindingKind.Instance && Inventory.EntryOf(binding.InstanceId) is { } held) return held;
 		for (int i = 0; i < Inventory.Items.Count; i++)
 		{
 			var entry = Inventory.Items[i];

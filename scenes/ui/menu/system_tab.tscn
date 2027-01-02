@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dnvu5682j8eww" path="res://scenes/ui/menu/SystemTab.cs" id="1_script"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/audio_settings_panel.tscn" id="audio_settings"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/scroll_divider.png" id="divider"]
+[ext_resource type="PackedScene" path="res://scenes/ui/widgets/scroll_divider.tscn" id="divider"]
 
 [node name="System" type="Control" node_paths=PackedStringArray("ResumeButton", "SaveAndQuitButton", "Menu", "AudioSettingsButton", "AudioSettings", "StatusLabel")]
 layout_mode = 3
@@ -52,13 +52,9 @@ theme_type_variation = &"TitleLabel"
 text = "Paused"
 horizontal_alignment = 1
 
-[node name="Divider" type="TextureRect" parent="Center/Sheet/Margin/Column"]
+[node name="Divider" parent="Center/Sheet/Margin/Column" instance=ExtResource("divider")]
 custom_minimum_size = Vector2(420, 48)
 layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("divider")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="ResumeButton" type="Button" parent="Center/Sheet/Margin/Column"]
 custom_minimum_size = Vector2(420, 86)

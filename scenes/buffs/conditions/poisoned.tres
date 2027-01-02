@@ -7,6 +7,7 @@
 resource_name = "Poisoned"
 script = ExtResource("1_condition")
 Icon = ExtResource("icon")
+Element = 6
 Harmful = true
 Verb = "Poisons"
 StartMessage = "You feel very sick and nauseous."

@@ -14,7 +14,8 @@ public partial class SheetRow : HBoxContainer
 	[Export] public Label Value { get; set; }
 	[Export] public Label Bonus { get; set; }
 
-	private static readonly StringName GainLook = "PageBonusLabel", LossLook = "PageNoteHarmLabel";
+	private static readonly StringName GainLook = "PageBonusLabel", LossLook = "PageNoteHarmLabel",
+		ReachedLook = "PageStateValueLabel", AheadLook = "PageLabel";
 
 	public override void _Ready()
 	{
@@ -29,6 +30,18 @@ public partial class SheetRow : HBoxContainer
 		Value.Text = value;
 		Bonus.Text = bonus;
 		Bonus.ThemeTypeVariation = bonus.StartsWith('−') ? LossLook : GainLook;
+	}
+
+	/// <summary>A step of a path: lit once <paramref name="reached"/>, dim before.</summary>
+	public void ShowStep(Texture2D marker, string title, string when, bool reached)
+	{
+		Icon.Texture = marker;
+		Icon.Visible = true;
+		Icon.SelfModulate = new Color(1, 1, 1, reached ? 1 : 0.3f);
+		Caption.Text = title;
+		Caption.ThemeTypeVariation = reached ? ReachedLook : AheadLook;
+		Show(when);
+		Value.ThemeTypeVariation = reached ? ReachedLook : AheadLook;
 	}
 
 	public void Show(StatisticLine line)

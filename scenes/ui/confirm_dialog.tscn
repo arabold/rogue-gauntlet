@@ -58,17 +58,18 @@ layout_mode = 2
 
 [node name="Buttons" type="HBoxContainer" parent="Frame/Content"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 40
 
 [node name="CancelButton" type="Button" parent="Frame/Content/Buttons"]
-custom_minimum_size = Vector2(320, 64)
+custom_minimum_size = Vector2(320, 80)
 layout_mode = 2
 focus_mode = 2
+theme_type_variation = &"WoodPlaque"
 text = "Cancel"
 
 [node name="ConfirmButton" type="Button" parent="Frame/Content/Buttons"]
-custom_minimum_size = Vector2(320, 64)
+custom_minimum_size = Vector2(320, 80)
 layout_mode = 2
 focus_mode = 2
-theme_type_variation = &"PrimaryButton"
+theme_type_variation = &"GoldPlaque"
 text = "Replace"

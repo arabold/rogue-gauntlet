@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bw2nr2x6ctih5"
-path="res://.godot/imported/button_hover.png-bb77019ea8072a3a4bd38c1719272d07.ctex"
+uid="uid://nxojquqinfv5"
+path="res://.godot/imported/plaque_plain.png-7485bd1eeec78769a234000379cbce44.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui-kit/button_hover.png"
-dest_files=["res://.godot/imported/button_hover.png-bb77019ea8072a3a4bd38c1719272d07.ctex"]
+source_file="res://assets/ui-kit/plaque_plain.png"
+dest_files=["res://.godot/imported/plaque_plain.png-7485bd1eeec78769a234000379cbce44.ctex"]
 
 [params]
 

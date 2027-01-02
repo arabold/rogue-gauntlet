@@ -1,10 +1,10 @@
 using Godot;
 
 /// <summary>
-/// The hero's resistance to one element: the element's icon in its color, the share the hero resists and the element's
-/// name. They stand on top of each other, or on a low screen beside the icon.
+/// The hero's resistance to one element, from top to bottom: the element's icon in its color, the share the hero resists
+/// and the element's name.
 /// </summary>
-public partial class ResistanceReadout : BoxContainer
+public partial class ResistanceReadout : VBoxContainer
 {
 	[Export] public DamageElement Element { get; set; }
 	[Export] public TextureRect Icon { get; set; }
@@ -24,12 +24,5 @@ public partial class ResistanceReadout : BoxContainer
 	{
 		ValueLabel.Text = share;
 		ValueLabel.ThemeTypeVariation = weak ? WeakLook : ValueLook;
-	}
-
-	/// <summary>Stacks the parts, or lays them side by side.</summary>
-	public void Stack(bool stacked)
-	{
-		Vertical = stacked;
-		ValueLabel.HorizontalAlignment = NameLabel.HorizontalAlignment = stacked ? HorizontalAlignment.Center : HorizontalAlignment.Left;
 	}
 }

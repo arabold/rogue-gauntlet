@@ -43,6 +43,6 @@ public partial class AttributeEffect : Effect
 
 	protected override StatType? LineStat => Attribute;
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) =>
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) =>
 		$"Permanently raises {Attribute} by {SpellLevels.Points(AmountAt(level))}";
 }

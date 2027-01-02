@@ -308,6 +308,13 @@ public partial class InventoryTab : RunMenuTab
 
 	private IEnumerable<Act> UseActs(InventoryItemSlot entry, ConsumableItem consumable)
 	{
+		// A potion known to harm belongs on the weapon; drinking it stays possible, in the second place.
+		if (consumable.IsKnownCoating)
+		{
+			yield return new("Coat Weapon", Accept, () => Report(Controller.TryCoat(entry)), Controller.CoatableWeapon != null, MainHandSlot);
+			yield return new("Drink", Alternate, () => Use(entry));
+			yield break;
+		}
 		yield return new(consumable is Scroll ? "Read" : consumable is FoodItem { IsDrink: false } ? "Eat" : "Drink", Accept, () => Use(entry));
 		if (consumable.AllowQuickUse) yield return new("Quick Slot", Alternate, PickQuickSlot);
 	}

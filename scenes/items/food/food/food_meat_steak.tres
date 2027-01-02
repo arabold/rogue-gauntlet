@@ -15,6 +15,7 @@ StartMessage = "A hearty, juicy steak. You are thoroughly sated."
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
 Points = -16
+Element = 6
 Ticks = 0.25
 Seconds = 20.0
 Look = ExtResource("fx_2")

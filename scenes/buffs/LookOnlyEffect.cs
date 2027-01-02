@@ -12,7 +12,7 @@ public sealed partial class LookOnlyEffect : LastingEffect
 
 	protected override bool Apply(IBuffTarget target, in EffectContext context) => false;
 
-	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation) => new SaveData();
+	public override LastingEffectSaveData CaptureSaveData(ActiveBuff activation, int level) => new SaveData();
 
 	/// <summary>A save's look held alone: nothing beyond the look, which every activation saves.</summary>
 	public sealed record SaveData : LastingEffectSaveData
@@ -20,5 +20,5 @@ public sealed partial class LookOnlyEffect : LastingEffect
 		public override LastingEffect CreateEffect() => new LookOnlyEffect();
 	}
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => "";
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) => "";
 }

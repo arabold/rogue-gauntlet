@@ -32,7 +32,7 @@ public sealed class ItemSummary
 	public string Name { get; private init; } = "";
 	/// <summary>"Rare Wand", "Broadsword · two-handed".</summary>
 	public string Kind { get; private init; } = "";
-	/// <summary>What the hero lacks to use it, "needs 25 STR"; empty when nothing stands in the way.</summary>
+	/// <summary>What the hero lacks to use it, "needs 25 Strength"; empty when nothing stands in the way.</summary>
 	public string Need { get; private init; } = "";
 	public ItemLore Lore { get; private init; }
 	public IReadOnlyList<ItemMeasure> Measures { get; private init; } = [];
@@ -96,16 +96,9 @@ public sealed class ItemSummary
 		return shortfalls.Length == 0 ? "" : NeedOf(shortfalls);
 	}
 
-	/// <summary>"needs 25 STR, 14 DEX".</summary>
+	/// <summary>"needs 25 Strength, 14 Dexterity".</summary>
 	internal static string NeedOf(IEnumerable<RequirementShortfall> shortfalls) =>
-		"needs " + string.Join(", ", shortfalls.Select(lack => $"{lack.Required} {Abbreviation(lack.Attribute)}"));
-
-	internal static string Abbreviation(StatType attribute) => attribute switch
-	{
-		StatType.Strength => "STR",
-		StatType.Dexterity => "DEX",
-		_ => "INT",
-	};
+		"needs " + string.Join(", ", shortfalls.Select(lack => $"{lack.Required} {lack.Attribute}"));
 
 	private static ItemLore LoreOf(Item item) => item switch
 	{
@@ -160,10 +153,13 @@ public sealed class ItemSummary
 
 	private static IEnumerable<DescriptionLine> LinesOf(Item item, Player viewer) => item switch
 	{
-		CrossbowBolt bolt => bolt.Describe(),
+		CrossbowBolt bolt => bolt.Describe(viewer?.Inventory?.EquippedWeapon as RangedWeapon),
 		SpellCrystal { Spell: not null } crystal => DescribeCrystal(crystal, viewer),
 		FoodItem food => [new(food.Description, StatType.MaxHealth)],
+		ConsumableItem { IsKnownCoating: true } coating => [.. Effect.DescribeAll(coating.Effects),
+			coating.Coating.DescribePotion(coating.CoatingHits, viewer?.InventoryController?.CoatableWeapon)],
 		ConsumableItem consumable when ItemIdentity.IsTypeKnown(item) => Effect.DescribeAll(consumable.Effects),
+		Weapon { Coating: { } coating } weapon => [coating.Coating.DescribeWeapon(weapon.CoatingHits, weapon)],
 		_ => [],
 	};
 

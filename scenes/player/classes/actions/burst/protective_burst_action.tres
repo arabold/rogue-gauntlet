@@ -8,9 +8,10 @@
 script = ExtResource("action")
 Spell = ExtResource("spell")
 DisplayName = "Protective Burst"
-Description = "A magic shield flares up around you: it throws everything back and takes damage for you for three seconds."
+Description = "Throws monsters back and shields you."
 Glyph = ExtResource("glyph")
 StageLevels = PackedInt32Array(1, 8, 16)
+StageTitles = PackedStringArray("Pushes back and shields", "Explodes and wounds monsters", "Larger, stronger blast")
 UpgradeLines = PackedStringArray("Your Protective Burst now explodes, wounding what it throws back.", "Your Protective Burst grows into a storm that reaches and throws farther.")
 Recharge = 8.0
 Duration = 0.5

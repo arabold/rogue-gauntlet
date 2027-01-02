@@ -5,7 +5,7 @@ public partial class FloorMapOverlay : Control
 {
 	[Export] public Level Level { get; set; }
 	[Export] public FloorMap Map { get; set; }
-	/// <summary>Stands in the map's place while the hero is forgetful (<see cref="FloorDiscovery.HeroIsForgetful"/>).</summary>
+	/// <summary>Stands in the map's place while the hero is amnesiac (<see cref="FloorDiscovery.HeroIsAmnesiac"/>).</summary>
 	[Export] public Control Forgotten { get; set; }
 
 	private static readonly StringName MapAction = "map_overlay";
@@ -64,7 +64,7 @@ public partial class FloorMapOverlay : Control
 	/// <summary>Projects the map's world X and Z axes onto the active camera's screen axes.</summary>
 	private void PresentMap(double delta, bool refreshMarkers = false)
 	{
-		bool forgotten = Level.Discovery.HeroIsForgetful;
+		bool forgotten = Level.Discovery.HeroIsAmnesiac;
 		refreshMarkers |= Forgotten.Visible;
 		Forgotten.Visible = forgotten;
 		Map.Visible = !forgotten;

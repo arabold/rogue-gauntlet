@@ -46,13 +46,13 @@ L is the class's own move (`CharacterClass.Action`, a `ClassAction` under `scene
 | Rogue | **Smoke Bomb** | A blinding flash and a 4 m wide cloud, as wide as melee monsters stand off, that stays for 3 s: monsters inside stumble about unable to attack or defend and are [Vulnerable](combat-system.md#facing-and-sneak-attacks); a gatekeeper is only Vulnerable | 12 s |
 | Knight | **Shield Charge** | Rushes 5 m where the Knight faces, with or without a shield: everything in the half circle ahead takes half a normal hit once, is thrown 2 m to the side it stands on and is Vulnerable for 2 s | 10 s |
 
-Every move grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage follows from the hero's level alone, so nothing is chosen or saved, and it is the spell level the move casts at. The recharge never changes. Reaching a stage writes a log line and flashes the move's button.
+Every move grows at hero levels 8 and 16 (`ClassAction.StageLevels`). The stage follows from the hero's level alone, so nothing is chosen or saved, and it is the spell level the move casts at. The recharge never changes. Reaching a stage writes a log line and flashes the move's button; the Hero page's [Skill page](user-interface.md) lists all stages.
 
 | Move | From level 8 | From level 16 |
 | --- | --- | --- |
 | **War Cry** | The cry reaches 5.5 m and monsters cower for 2.5 s | Each kill keeps the rage going 1 s longer, at most 4 s a cry (`LastingEffect.KillSecondsByLevel`) |
 | **Protective Burst** | The air explodes: half a normal hit of air damage, with a heavier impact | Radius and push grow to 4 m, damage to three quarters of a hit |
-| **Smoke Bomb** | The smoke turns green and also poisons: 15% of a hit a second, past armor, until 2 s after leaving it; gatekeepers too | The cloud is 6 m wide and stays 4.5 s |
+| **Smoke Bomb** | The smoke turns green and also poisons: 4 damage a second, 7 from level 16, past armor, until 2 s after leaving it; gatekeepers too | The cloud is 6 m wide and stays 4.5 s |
 | **Shield Charge** | Rushes 6.5 m at the same speed and reaches 2.6 m ahead instead of 2.2 m | What it throws is also stunned for 1.5 s; it takes twice the poise (40), which is what a gatekeeper feels, as none can be stunned |
 
 - **As a spell:** the cry, the burst and the smoke are spells without a mana price (`SpellClassAction`): two `BurstSpellEffect`s and a `StandingGroundSpellEffect`.
@@ -71,12 +71,27 @@ A crossbow fires plain bolts on J without limit. K fires one bolt of the hero's 
 | Seeker | 1.6× | Homes in on its target |
 | Triple | 1.0× each | Three bolts in a 24° fan |
 | Blast | 1.4× | Explodes over 2.2 m: the full hit on what it strikes, 50% on the rest |
-| Fire | 1.6× | Fire; burns for 3 s |
+| Fire | 1.6× | Fire; burns for 2 s, 30% of the crossbow's maximum damage a second |
 | Frost | 1.2× | Water; freezes for 1.5 s |
 | Shock | 1.4× | Air; four times the poise damage, a stagger |
 | Piercing | 1.4× | Passes through two monsters, striking each, and stops in the third |
 
 Elemental bolts pass armor, as spells do. The hero's loaded stack (`Inventory.LoadedBolts`) is a crossbow's [load](#loads), and **Load** picks another. When the loaded one runs out, the next stack in pack order loads, the same kind first. A bolt is spent when the shot starts, so an interrupted shot keeps it spent, as a spell keeps its mana. A special shot is a plain shot with a better bolt: it takes the crossbow's own timing and has no cooldown, since the bolts run out, so K pressed again fires the next as fast as a plain bolt (`BoltShotAction`). Each kind carries an effect icon (`CrossbowBolt.Badge`, shown as its `Item.EffectIcon`; `assets/ui-kit/`): the K hand slot shows the bolt icon at the upper left and the count at the upper right. The hand slot dims when the bolts run out. Item details show the icon above the description. Chests, skeleton crossbowmen and the [Quartermaster](shops.md) supply stacks, and the Rogue starts with eight triple bolts. The [balance model](balance-model.md#gear) prices them (`BOLTS`).
+
+### Weapon coatings
+
+A known harmful potion coats the melee weapon or crossbow in hand (**Coat Weapon** in the Inventory, `PlayerInventoryController.TryCoat`). Wands, staves and bare hands take none. The coating's entries then ride every attack of that weapon, plain, heavy or a bolt of any kind:
+
+| Potion | Chance | What takes hold |
+| --- | --- | --- |
+| Poison | 100% | a fifth of the weapon's maximum damage a second for 5 s, past armor, whatever the hit dealt |
+| Slowness | 100% | half speed for 5 s |
+| Amnesia | 50% | the monster forgets the hero for 6 s and walks away, and hits do not remind it ([amnesiac monsters](stats-and-itemization.md#buffs-and-status-conditions)) |
+| Confusion | 35% | the monster staggers about for 2 s without attacking or defending |
+
+A small bottle lasts 6 hits, a medium 10, a large 16; size changes nothing else. An attack on which the coating takes hold costs one hit however many monsters it strikes (`WeaponCoatingComponent`). A miss, a blocked or killing blow, a failed chance and a gatekeeper that refuses the effect cost none, so a chance never wastes a bottle. A repeat restarts the effect and never stacks. A new coating replaces the old one. It stays on its weapon through swaps, drops and saves; on an off-hand weapon it waits, since a pair strikes with the main weapon's effects. In play the weapon shows the potion's badge and the hits left, except on a crossbow with special bolts loaded, which shows the bolts.
+
+The entries are shared `WeaponCoating` files in [`scenes/items/coatings/`](../scenes/items/coatings/); each potion names its coating and `CoatingHits`.
 
 ### Held aim
 

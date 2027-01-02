@@ -34,6 +34,7 @@ shader_parameter/is_trail = true
 script = ExtResource("poison_script")
 Look = ExtResource("poisoned")
 Points = -2.0
+Element = 6
 Ticks = 4.0
 
 [sub_resource type="ShaderMaterial" id="jelly"]

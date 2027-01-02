@@ -54,13 +54,15 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 | Strength, Dexterity, Vitality, Intelligence | raises the attribute for good: +1, +2 or +3 by size | `AttributeEffect` |
 | Poison | damage over several seconds, less than healing of its size restores | `HealthOverTime` + `poisoned` |
 | Slowness | halves the hero's speed | `StateEffect` Slowed + `slowed` (`SlowStatusComponent`) |
-| Forgetfulness | wipes the floor map, which stays away, and fog closes again over every room the hero leaves, for 30, 45 or 60 s by size; what was forgotten must be explored again | `StateEffect` Forgetful + `forgetful` (`FloorDiscovery`) |
+| Amnesia | wipes the floor map, which stays away, and fog closes again over every room the hero leaves, for 30, 45 or 60 s by size; what was forgotten must be explored again | `StateEffect` Amnesiac + `amnesiac` (`FloorDiscovery`) |
 | Confusion | movement staggers off course; faint poison overlay | `StateEffect` Confused + `confused` (`ConfusionComponent`) |
 | Mind Vision | every monster on the floor shows through walls and fog and on the floor map, for 45, 90 or 180 s by size | `StateEffect` MindVision + `mind_vision` |
 | Detect Magic | shows which gear and crystals are cursed and names unknown properties of Magic and Rare gear, the hero's own only (small), also within 30 m (medium) or on the whole floor (large) | `DetectMagicEffect` |
 | Stone Skin | resists fire, earth, air and water by 20%, 30% or 40% by size for 60 s | `StatChange` of the four resistances + `stone_skin` |
 
 Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and See Invisible and Levitation, each of which needs its system first.
+
+Once its type is known, a Poison, Slowness, Amnesia or Confusion potion is a [weapon coating](weapon-attack-system.md#weapon-coatings), so harmful bottles stay worth picking up. An unknown bottle can only be drunk.
 
 **Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its family, any bargain and aura) or Uncursed. Magic and Rare gear it reaches is marked `MagicSensed`: every property shows its name, so a Rare's "Unknown property" lines become "+? Fire Damage". Nothing else: affix numbers and the types of potions, scrolls and jewelry stay hidden, so the scroll of identify remains the way to read one item whole, while the potion reads many items at once. Mostly it finds curses. What it reveals stays known; it is never timed, and it lights no aura of its own.
 

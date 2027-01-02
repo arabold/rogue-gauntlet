@@ -28,6 +28,6 @@ public partial class PushEffect : Effect
 			PushBreaksCommitment = contact.PushBreaksCommitment || BreaksCommitment
 		};
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) =>
+	public override string Describe(int level = 0, int hits = 1, float powerScale = 1f) =>
 		SpellLevels.Pushes(ScaledAmountAt(level, powerScale) * hits);
 }

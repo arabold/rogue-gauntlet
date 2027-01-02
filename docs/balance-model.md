@@ -163,7 +163,7 @@ class follows the same curves:
   costs more than a good one gives. Food heals without curing; the healing that cures afflictions is listed under
   [status conditions](stats-and-itemization.md#buffs-and-status-conditions). A hero can wait out any timer in a
   cleared room, and floors bring a fight every 20 to 40 s, so harmful effects last until the next one: poison still
-  ticks there; forgetfulness and confusion (30, 45 or 60 s by potion size) outlast a pack finding the hero; slowness, the
+  ticks there; amnesia and confusion (30, 45 or 60 s by potion size) outlast a pack finding the hero; slowness, the
   most dangerous in a fight, runs 20, 30 or 45 s; and the scroll of weakness 90 s. Rogue confuses for
   about twenty turns, but its confusion also turns blows, ours only steering. The survival simulation does
   not charge the timed effects yet. Harmful potions are about a quarter of the potions
@@ -171,7 +171,8 @@ class follows the same curves:
   to scrolls, about one and a half a floor, of which one in ten identifies. Mind Vision, Stone Skin and Detect Magic
   take their share of the potion weight from the scrolls as well, so healing and attribute potions drop as often as
   before; the survival simulation uses none of them, nor cursed crystals (a dropped crystal curses at gear's chance and
-  passes the curse to the wand it goes into).
+  passes the curse to the wand it goes into). Harmful potions as
+  [weapon coatings](weapon-attack-system.md#weapon-coatings) are not priced either.
 
 ### Gear
 
@@ -385,7 +386,7 @@ Archetypes are multiples of the standard monster at the same depth (`ARCHETYPES`
 
 Behavior gives each role its response and numbers only scale it: rats flank to the rear, bite and dart out; minions
 close in numbers and surround; warriors guard and counter; shooters keep their distance; casters heal and keep back
-(see [monster authoring](monster-authoring-design.md)). A swarmer's archetype includes its venom, priced with it. A venomous attack's poison is a share of its hit (`HitShare`), never fixed points, so it follows whatever `derive` writes for the bite; pools and trails, which have no hit, keep points.
+(see [monster authoring](monster-authoring-design.md)). A swarmer's archetype includes its venom, priced with it. Burns and poison take a fixed amount a second, whatever the blow that set them did: `derive` writes each monster's from its attack's mean hit (`LASTING_DAMAGE`), and a spell's per level from the expected Mage's (`burn_share`). Pools and trails, which have no hit, keep authored points.
 
 Wind-ups are the time from an attack's start to its contact. The game's timings and speeds
 are [authored](#authored-derived-measured); the archetypes' own only time the simulator's fights. Quick monster tells are
@@ -510,11 +511,12 @@ and `DamagePerDepth`. `fit` shows gauntlet attrition in its own column; re-measu
 ### Shops
 
 Shops are bounded by their stock instead of simulated. From the Prison on, the first floor of each realm stands a
-merchant who sells one finite shelf: the Quartermaster's holds two small potions of different types (healing favored),
-two loaves, a scroll, a lockpick, two stacks of special bolts, backpack upgrades and up to three pieces of eligible gear. At most that adds one healing potion per realm,
+merchant who sells one finite shelf: the Quartermaster's holds two potions of different types (healing favored, in bottles that grow with depth),
+two loaves, a scroll, a lockpick, two stacks of special bolts, backpack upgrades and three pieces of gear of the realm's own tier. At most that adds one healing potion per realm,
 less than a fountain's full heal. The model therefore leaves gold out of the run. `supply` reports the gold a floor
 holds, so prices can be checked against it by hand: a thorough hero who clears the Garrison gathers about what the
-Quartermaster's shelf costs, plus what selling spare loot (a fifth of its retail value) brings. Re-measure after
+first shelf's weapons cost, plus what selling spare loot (a fifth of its retail value) brings, which adds about half
+as much again in every realm. Re-measure after
 changing gold drops, and model shops only if merchants ever restock or sell more than a shelf.
 
 ## Experience
@@ -721,7 +723,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight. Attribute potions get their size's points and weight, and drop at every depth.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
   `PoisonEffect`, one per portion: `food_poison_small.tres` to `_large`) its portion's, as `DamagePointsPerTick`,
-  `Duration` and `TicksPerSecond`. Forgetfulness, confusion, slowness and Mind Vision potions get their size's `Duration`.
+  `Duration` and `TicksPerSecond`. Amnesia, confusion, slowness and Mind Vision potions get their size's `Duration`.
 - **Traps:** the spike plate (`SpikeBurst`), each wall launcher (`scenes/props/traps/launchers/`) and each gauntlet
   hazard (a `WallSpout` or `PendulumBlade` scene in `scenes/props/traps/`) get their damage line as `Damage` and
   `DamagePerDepth`; an elemental shot takes the fireball's. The audit notes trap counts, plate trap odds, the gauntlets
@@ -841,7 +843,7 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
 ## Not modeled yet
 
 Gold (shops are bounded by stock instead; see [Shops](#shops)), stealth and skipped fights, partial floor clears, the
-cost of harmful potions, spoiled food, forgetfulness and confusion, monster holds on the hero (webs, frost) and the
+cost of harmful potions, spoiled food, amnesia and confusion, monster holds on the hero (webs, frost) and the
 punish window they open (1.25×), and the gatekeepers' individual attacks: each
 gatekeeper is the archetype above. Nor are the special monster capabilities: nests, lobs that ignore cover, ground
 pools, ambushes, thefts, revives, flight's evasion and per-monster floor caps; each such monster starts on its nearest

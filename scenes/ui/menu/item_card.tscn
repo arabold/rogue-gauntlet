@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/round_gear_slot_panel.tscn" id="slot"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_eye.png" id="eye"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/mark_skull.png" id="skull"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/scroll_divider.png" id="divider"]
+[ext_resource type="PackedScene" path="res://scenes/ui/widgets/scroll_divider.tscn" id="divider"]
 
 [node name="ItemCard" type="Control" node_paths=PackedStringArray("Frame", "Body", "NameLabel", "Eye", "EyeIcon", "TypeRow", "KindLabel", "NeedLabel", "LoreLabel", "CurseRibbon", "Info", "Details", "Measures", "Divider", "Bonuses", "CurseBar", "CurseLabel", "Picture", "QuickRow", "Actions", "FirstButton", "SecondButton", "QuietActions", "DropButton", "DestroyButton")]
 layout_mode = 3
@@ -83,10 +83,6 @@ alignment = 2
 custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 2
-texture = null
-expand_mode = 1
-stretch_mode = 5
 ActionBinding = "menu_inspect"
 
 [node name="Icon" type="TextureRect" parent="Body/Eye/Row"]
@@ -178,13 +174,9 @@ theme_override_constants/separation = 0
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Divider" type="TextureRect" parent="Body/Info/Details/Lines/Margin/Column"]
+[node name="Divider" parent="Body/Info/Details/Lines/Margin/Column" instance=ExtResource("divider")]
 custom_minimum_size = Vector2(0, 53)
 layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("divider")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Bonuses" type="VBoxContainer" parent="Body/Info/Details/Lines/Margin/Column"]
 layout_mode = 2

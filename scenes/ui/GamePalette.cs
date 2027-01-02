@@ -47,6 +47,7 @@ public static class GamePalette
 	public static Color ElementEarth => Get("element_earth");
 	/// <summary>Arcane, the element nothing resists; also the cast flare of a spell without an element.</summary>
 	public static Color ElementArcane => Get("element_arcane");
+	public static Color ElementPoison => Get("element_poison");
 
 	public static Color FeedInfo => Get("feed_info");
 	public static Color FeedDiscovery => Get("feed_discovery");
@@ -106,6 +107,7 @@ public static class GamePalette
 		DamageElement.Air => ElementAir,
 		DamageElement.Water => ElementWater,
 		DamageElement.Arcane => ElementArcane,
+		DamageElement.Poison => ElementPoison,
 		_ => Colors.White,
 	};
 

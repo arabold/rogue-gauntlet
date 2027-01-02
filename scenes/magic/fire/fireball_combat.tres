@@ -22,7 +22,8 @@ MaxPerCast = 3
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-HitShare = 0.25
+PointsByLevel = PackedFloat32Array(-2.5, -4, -6, -11, -21)
+ScalesWithPower = true
 Element = 1
 Ticks = 2.0
 Seconds = 2.0

@@ -8,7 +8,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// The rules of the one effect list on real monsters: health lands through the hurtbox past armor and Vulnerable
-/// raises it, health over time heals by the tick, a burn ticks a share of the hit that lit it (harder on a held
+/// raises it, health over time heals by the tick, a burn ticks at its own fixed rate (harder on a held
 /// monster), Slowed halves movement while it lasts, an attribute potion raises its attribute for good without healing,
 /// every entry lands at its chance on a seeded stream, and an element's resistance scales its damage and its effects'
 /// doses. Freezes
@@ -68,23 +68,23 @@ public partial class EffectRulesTest
 	}
 
 	[TestCase]
-	public async Task ABurnTicksByTheHitThatLitItAndHarderOnAHeldMonster()
+	public async Task ABurnTicksAtItsOwnRateAndHarderOnAHeldMonster()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var free = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Free");
 		var held = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 0), "Held");
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(free); TestFactories.PrepareCombatMonster(held);
-		var burn = new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2, Seconds = 1,
+		var burn = new HealthOverTime { Points = -1, Element = DamageElement.Fire, Ticks = 2, Seconds = 1,
 			Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres") };
 		held.BuffController.ApplyBuff(new StateEffect { State = ActorState.Stunned, Seconds = 8 });
 		foreach (var monster in new[] { free, held })
 		{
-			monster.BuffController.ApplyBuff(burn, new EffectContext(0, 8, harness.Player, DamageSourceFlags.Player));
-			monster.BuffController.ApplyBuff(burn, new EffectContext(0, 4, harness.Player, DamageSourceFlags.Player));
+			monster.BuffController.ApplyBuff(burn, new EffectContext(0, harness.Player, DamageSourceFlags.Player));
+			monster.BuffController.ApplyBuff(burn, new EffectContext(0, harness.Player, DamageSourceFlags.Player));
 		}
 		await TestFactories.AwaitPhysicsUntil(runner, () => !free.Burning && !held.Burning);
-		float burned = burn.LossPerSecond(8);
+		float burned = burn.LossPerSecond();
 		AssertFloat(free.HealthComponent.CurrentHealth).IsEqualApprox(50 - burned, .01);
 		AssertFloat(held.HealthComponent.CurrentHealth).IsEqualApprox(50 - burned * StateEffect.VulnerableDamageScale, .01);
 	}
@@ -108,16 +108,16 @@ public partial class EffectRulesTest
 		resists.HurtBoxComponent.SetResistance(DamageElement.Fire, .5f);
 		weak.HurtBoxComponent.SetResistance(DamageElement.Fire, -.5f);
 
-		// A fire blast carrying a burn, a chill and a poison: the poison has no element, so no resistance shortens it.
-		var burn = new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Seconds = 2 };
+		// A fire blast carrying a burn, a chill and a poison: the poison is its own element, so no fire resistance shortens it.
+		var burn = new HealthOverTime { Points = -2.5f, Element = DamageElement.Fire, Seconds = 2 };
 		var chill = new StateEffect { State = ActorState.Slowed, Seconds = 2 };
-		var poison = new HealthOverTime { Points = -1, Seconds = 2 };
+		var poison = new HealthOverTime { Points = -1, Element = DamageElement.Poison, Seconds = 2 };
 		var blast = new DamageContext { Amount = 10, Element = DamageElement.Fire, Faction = DamageSourceFlags.Player,
 			OwnerNode = harness.Player, DeliveryKind = DamageDeliveryKind.AreaImpact, Payload = new ContactPayload([burn, chill, poison]) };
 		double Seconds(EnemyBase monster, LastingEffect effect) =>
 			monster.BuffController.ActiveBuffs.FirstOrDefault(active => active.Effect == effect)?.RemainingDuration ?? 0;
 
-		// +50%: half the damage and half the fire's seconds; −50%: half again of both. The poison has no element.
+		// +50%: half the damage and half the fire's seconds; −50%: half again of both. The poison is untouched.
 		AssertFloat(resists.HurtBoxComponent.ResolveDamage(in blast).Amount).IsEqualApprox(5, .001);
 		AssertFloat(plain.HurtBoxComponent.ResolveDamage(in blast).Amount).IsEqualApprox(10, .001);
 		AssertFloat(weak.HurtBoxComponent.ResolveDamage(in blast).Amount).IsEqualApprox(15, .001);
@@ -128,12 +128,30 @@ public partial class EffectRulesTest
 		AssertThat(new[] { Seconds(plain, burn), Seconds(plain, chill), Seconds(plain, poison) }).IsEqual(new[] { 2d, 2d, 2d });
 		AssertThat(new[] { Seconds(weak, burn), Seconds(weak, chill), Seconds(weak, poison) }).IsEqual(new[] { 3d, 3d, 2d });
 
-		// The burn's ticks take nothing more: a quarter of the hit a second, for however long the dose lets it burn, so a
-		// burn half as long deals half its damage.
+		// The burn's ticks take nothing more: its own 2.5 a second after every hit, for however long the dose lets it burn,
+		// so a burn half as long deals half its damage.
 		await TestFactories.AwaitPhysicsUntil(runner, () => monsters.All(monster => monster.BuffController.ActiveBuffs.Count == 0), 6);
 		AssertFloat(resists.HealthComponent.CurrentHealth).IsEqualApprox(50 - 5 - 2.5 * 1 - 2, .01);
 		AssertFloat(plain.HealthComponent.CurrentHealth).IsEqualApprox(50 - 10 - 2.5 * 2 - 2, .01);
 		AssertFloat(weak.HealthComponent.CurrentHealth).IsEqualApprox(50 - 15 - 2.5 * 3 - 2, .01);
+
+		// Poison resistance does to the poison what fire resistance does to the burn, and full resistance stops it.
+		resists.HurtBoxComponent.SetResistance(DamageElement.Poison, .5f);
+		weak.HurtBoxComponent.SetResistance(DamageElement.Poison, ResistanceRules.Immune);
+		foreach (var monster in monsters) Effect.ApplyDosed(monster, monster.HurtBoxComponent, default, [poison], DamageElement.None);
+		AssertThat(monsters.Select(monster => Seconds(monster, poison)).ToArray()).IsEqual(new[] { 1d, 2d, 0d });
+		foreach (var monster in monsters) monster.BuffController.ClearBuffs();
+
+		// A pool has no seconds to shorten, so its ticks take the resistance instead.
+		foreach (var monster in monsters)
+		{
+			monster.HealthComponent.SetHealth(50, 50);
+			monster.BuffController.Hold(poison, harness, true);
+		}
+		await TestFactories.AwaitPhysicsUntil(runner, () => plain.HealthComponent.CurrentHealth <= 48, 4);
+		AssertFloat(resists.HealthComponent.CurrentHealth).IsEqualApprox(49, .01);
+		AssertFloat(weak.HealthComponent.CurrentHealth).IsEqual(50);
+		foreach (var monster in monsters) monster.BuffController.RemoveStatuses(harness);
 
 		// 100% resists the element outright: no damage, nothing takes hold, and the hit reads as immunity.
 		plain.HurtBoxComponent.SetResistance(DamageElement.Fire, ResistanceRules.Immune);
